@@ -41,7 +41,7 @@ Open [android](android/) in Android Studio, or use JDK 21 and the Android SDK wi
 ./gradlew connectedDebugAndroidTest
 ```
 
-The second command needs a connected device or emulator running Android 8.0 or later. The device tests cover speech generation, timed emphasis, mouse, touch, keyboard, activity recreation and a complete round. [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) runs the JVM tests and lint, builds the app and instrumented tests, and retains ARM64, x86-64 and universal debug APKs on successful pushes to main. The release bundle is unsigned.
+The second command needs a connected device or emulator running Android 8.0 or later. The device tests cover speech generation, timed emphasis, mouse, touch, keyboard, activity recreation and a complete round. [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) runs the JVM tests and lint and builds the app, instrumented tests and release bundle. Installers are kept out of GitHub Releases and Actions artifacts.
 
 ## Google Play Games on PC
 
