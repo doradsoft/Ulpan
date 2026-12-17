@@ -2,7 +2,8 @@ package com.doradsoft.ulpan.matching
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -13,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -78,31 +80,37 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
             }
 
             Box(Modifier.fillMaxSize().pointerInput(state, constraints) {
-                detectDragGestures(
-                    onDragStart = { position ->
-                        cursor = position
-                        drag = geometry.hit(position)?.takeUnless {
-                            if (it.first) it.slot in pairs else it.slot in pairs.values
-                        }
-                    },
-                    onDragCancel = { drag = null },
-                    onDragEnd = {
-                        val start = drag
-                        val end = geometry.hit(cursor)
-                        drag = null
-                        if (start != null && end != null && start.first != end.first) {
+                // A PC mouse can cross the whole board between two events. Use the
+                // original press and release, even if there's no intermediate move.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val start = geometry.hit(down.position) ?: return@awaitEachGesture
+                    val locked = if (start.first) pairs.keys else pairs.values
+                    if (start.slot in locked) return@awaitEachGesture
+                    try {
+                        while (true) {
+                            val change = awaitPointerEvent(PointerEventPass.Initial).changes
+                                .firstOrNull { it.id == down.id } ?: break
+                            if (change.isConsumed) break
+                            if (drag == null && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                                drag = start
+                            }
+                            if (drag != null) {
+                                change.consume()
+                                cursor = change.position
+                            }
+                            if (change.pressed) continue
+                            val end = geometry.hit(change.position) ?: break
+                            if (drag == null || start.first == end.first) break
                             val a = if (start.first) start.slot else end.slot
                             val b = if (start.first) end.slot else start.slot
-                            if (a !in pairs && b !in pairs.values) {
-                                val clean = state.copy(first = null, second = null)
-                                update(pickSecond(pickFirst(clean, a), b))
-                            }
+                            if (a in pairs || b in pairs.values) break
+                            val clean = state.copy(first = null, second = null)
+                            update(pickSecond(pickFirst(clean, a), b))
+                            break
                         }
-                    },
-                ) { change, _ ->
-                    if (drag != null) {
-                        change.consume()
-                        cursor = change.position
+                    } finally {
+                        drag = null
                     }
                 }
             }) {

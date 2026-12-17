@@ -1,13 +1,17 @@
 # אולפן · Ulpan
 
-אולפן מציע משחקי למידה לכל גיל ברוח ישראל סבא. במשחק שערי ירושלים מתאימים בין תצלומי השערים בחומת העיר העתיקה לשמותיהם. במשחק הטריוויה מתרגלים קריאה, כתיב וחשבון בעזרת פסוקים ומשניות.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. במשחק הראשון, שערי ירושלים, מחברים בקו בין תצלומי שמונת השערים בחומת העיר העתיקה לשמותיהם.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. Both games work offline with touch, mouse or keyboard.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. Its first game, **שערי ירושלים**, works offline on Android and Google Play Games on PC.
 
-* **1 · שערי ירושלים** — Match [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names across two boards. Drag a line between a photo and its name, tap both cards, or use **1–4** for photos and **5–8** for names. Either direction works. Correct lines stay on the board. Try missed pairs again.
-* **2 · טריוויה** — Read an excerpt from Mikra or Mishnah and answer one of six short questions. Choose with **1–4** to see the explanation.
+## How to play
 
-Press **Enter** to continue after solving a board or question, or to play again at the end. **Escape**, Android Back and the משחקים button return to the menu.
+Choose **מתחילים לשחק** or press **1** to start. Match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names across two shuffled boards.
+
+* Drag a line from a photo to its name or from a name to its photo.
+* You can also tap or click both cards, or press **1–4** for photos and **5–8** for names.
+* Correct lines stay on the board. Try missed pairs again.
+* Press **Enter** after completing a board to continue or play again. **Escape**, Android Back and **הביתה** return home.
 
 ## Build and test
 
@@ -34,13 +38,12 @@ Check both mouse modes, number keys, Enter and resizing. Google Play distributio
 
 ## Project layout
 
-[Ulpan.kt](android/app/src/main/java/com/doradsoft/ulpan/Ulpan.kt) owns the menu, navigation and keyboard shortcuts. Each game has its own package.
+[Ulpan.kt](android/app/src/main/java/com/doradsoft/ulpan/Ulpan.kt) owns the home screen, navigation and keyboard shortcuts. The matching code is independent of the Jerusalem content.
 
 * [MatchingGame&lt;T&gt;](android/app/src/main/java/com/doradsoft/ulpan/matching/MatchingGame.kt) handles shuffled boards, pair identity, retries and progress in plain Kotlin.
 * [LineMatchingGame&lt;T&gt;](android/app/src/main/java/com/doradsoft/ulpan/matching/LineMatchingGame.kt) extends it with a two-sided Compose board and draggable lines. Subclasses render the two representations of each item.
 * [JerusalemGatesGame](android/app/src/main/java/com/doradsoft/ulpan/gates/GatesScreen.kt) extends the line game with one photo and one Hebrew name for each gate.
-* [Trivia](android/app/src/main/java/com/doradsoft/ulpan/quiz/) uses its own round rules. Add questions in `Questions.kt`.
 
-The game includes [photo credits and licenses](android/app/src/main/assets/gates.txt), also available in the menu under מקורות התצלומים. The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
+The game includes [photo credits and licenses](android/app/src/main/assets/gates.txt), also available on the home screen under מקורות התצלומים. The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
 
 The [illustration](android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](android/app/src/main/assets/licenses/).

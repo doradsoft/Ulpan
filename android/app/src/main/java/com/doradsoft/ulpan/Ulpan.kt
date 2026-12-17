@@ -31,11 +31,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.gates.GatesScreen
-import com.doradsoft.ulpan.quiz.QuizScreen
 
-enum class Game(val title: String, val description: String) {
-    GATES("שערי ירושלים", "מתאימים בין השערים לשמותיהם"),
-    TRIVIA("טריוויה", "חידות מן המקרא ומדברי חז״ל"),
+enum class Game(val title: String) {
+    GATES("שערי ירושלים"),
 }
 
 @Composable
@@ -54,7 +52,6 @@ fun Ulpan() {
         when (game) {
             null -> Home { game = it }
             Game.GATES -> GatesScreen(home)
-            Game.TRIVIA -> QuizScreen(home)
         }
     }
 }
@@ -62,7 +59,7 @@ fun Ulpan() {
 @Composable
 private fun Home(open: (Game) -> Unit) {
     BoxWithConstraints(
-        Modifier.fillMaxSize().gameKeys(Unit, { Game.entries.getOrNull(it)?.let(open) }),
+        Modifier.fillMaxSize().gameKeys(Unit, { if (it == 0) open(Game.GATES) }),
         contentAlignment = Alignment.Center,
     ) {
         val wide = maxWidth >= 800.dp
@@ -120,35 +117,15 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
             },
         )
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Text("במה נשחק היום?", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-            fontFamily = Heading, fontSize = if (wide) 38.sp else 30.sp, color = Ink, fontWeight = FontWeight.Bold)
-        for ((i, entry) in Game.entries.withIndex()) {
-            val primary = entry == Game.GATES
-            val color = if (primary) Color.White else Ink
-            Pressable(
-                Modifier.fillMaxWidth(),
-                if (primary) Teal else Color.White,
-                if (primary) Ink else Color(0xFFDDD4C2),
-                onClick = { open(entry) },
-            ) {
-                Row(Modifier.fillMaxWidth().padding(if (wide) 24.dp else 18.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(38.dp).background(
-                        if (primary) Color(0xFFFFDA82) else Color(0xFFE3F2EC), CircleShape),
-                        contentAlignment = Alignment.Center) {
-                        Text((i + 1).toString(), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Body)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(entry.title, color = color, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
-                            fontSize = if (wide) 30.sp else 25.sp)
-                        Text(entry.description, color = color, fontFamily = Body, fontSize = if (wide) 21.sp else 17.sp)
-                    }
-                    Text("←", color = color, fontSize = 28.sp)
-                }
-            }
-        }
-        TextButton(onClick = { credits = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(Game.GATES.title, textAlign = TextAlign.Center, fontFamily = Heading,
+            fontSize = if (wide) 46.sp else 36.sp, color = Ink, fontWeight = FontWeight.ExtraBold)
+        Text("הכירו את שמונת שערי העיר העתיקה.\nחברו בקו כל שער לשמו.",
+            textAlign = TextAlign.Center, fontFamily = Body, color = Ink,
+            fontSize = if (wide) 24.sp else 20.sp, fontWeight = FontWeight.SemiBold)
+        ActionButton("מתחילים לשחק") { open(Game.GATES) }
+        TextButton(onClick = { credits = true }) {
             Text("מקורות התצלומים", fontFamily = Body, fontSize = 16.sp, color = Teal)
         }
     }
@@ -158,7 +135,7 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
 fun GameHeader(game: Game, count: Int, total: Int, onHome: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Pressable(Modifier, Color.White, Color(0xFFDDD4C2), onClick = onHome) {
-            Text("משחקים", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            Text("הביתה", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 fontSize = 17.sp, fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal)
         }
         Text(game.title, Modifier.weight(1f).padding(horizontal = 8.dp), color = Ink,

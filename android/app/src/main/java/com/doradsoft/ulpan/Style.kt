@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.IntOffset
 
 val Ink = Color(0xFF133F39)
 val Teal = Color(0xFF126558)
-val Gold = Color(0xFFC88A2C)
 val Paper = Color(0xFFFFFAF1)
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)

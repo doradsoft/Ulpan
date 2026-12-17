@@ -27,7 +27,7 @@ class GatesScreenTest {
 
     @Test
     fun retryMatchBothBoardsReplayAndReturnHome() {
-        ui.onNodeWithText("שערי ירושלים").performClick()
+        ui.onNodeWithText("מתחילים לשחק").performClick()
         val first = board()
         photo(first[0]).performMouseInput { click() }
         name(first[1]).performTouchInput { click() }
@@ -48,13 +48,13 @@ class GatesScreenTest {
         }
         assertEquals(Gate.entries.toSet(), seen)
         board().forEach { photo(it).assertIsEnabled() }
-        ui.onNodeWithText("משחקים").performClick()
-        ui.onNodeWithText("טריוויה").assertHasClickAction()
+        ui.onNodeWithText("הביתה").performClick()
+        ui.onNodeWithText("מתחילים לשחק").assertHasClickAction()
     }
 
     @Test
     fun draggingBetweenOppositeCardsWorksInEitherDirection() {
-        ui.onNodeWithText("שערי ירושלים").performClick()
+        ui.onNodeWithText("מתחילים לשחק").performClick()
         val gates = board()
         for (i in 0..1) {
             val photo = photo(gates[i])
@@ -63,7 +63,17 @@ class GatesScreenTest {
             val to = if (i == 0) label else photo
             val start = from.fetchSemanticsNode().boundsInRoot.center
             val end = to.fetchSemanticsNode().boundsInRoot.center
-            ui.onRoot().performTouchInput { swipe(start, end, 400) }
+            if (i == 0) {
+                ui.onRoot().performTouchInput { swipe(start, end, 400) }
+            } else {
+                // A fast PC drag may deliver its first move over the target card.
+                ui.onRoot().performMouseInput {
+                    moveTo(start)
+                    press()
+                    moveTo(end)
+                    release()
+                }
+            }
             photo.assertIsNotEnabled()
         }
     }
@@ -79,6 +89,13 @@ class GatesScreenTest {
             photo(gate).assertIsNotEnabled()
         }
         ui.onNodeWithText("לשערים הבאים").assertIsEnabled()
+        ui.activityRule.scenario.recreate()
+        board().forEach { photo(it).assertIsNotEnabled() }
+        ui.onRoot().performKeyInput { pressKey(Key.Enter) }
+        board().forEach { photo(it).assertIsEnabled() }
+        ui.onNodeWithText("4 מתוך 8").assertExists()
+        ui.onRoot().performKeyInput { pressKey(Key.Escape) }
+        ui.onNodeWithText("מתחילים לשחק").assertHasClickAction()
     }
 
     private fun SemanticsNodeInteraction.shortcut(): Key {
