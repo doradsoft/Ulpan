@@ -1,7 +1,7 @@
 package com.doradsoft.ulpan.speech
 
 /** Matching syllable boundaries in the display spelling and the voice's stressed IPA. */
-class Reading(spelling: String, pronunciation: String) {
+class Reading(spelling: String, pronunciation: String, val cue: String? = null) {
     val text = spelling.replace("|", "")
     val ipa = pronunciation.replace("|", "")
     val syllables = ranges(spelling)

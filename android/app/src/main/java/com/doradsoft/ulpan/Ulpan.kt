@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.painterResource
@@ -31,9 +32,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.gates.GatesScreen
+import com.doradsoft.ulpan.tour.TourScreen
 
-enum class Game(val title: String) {
-    GATES("שערי ירושלים"),
+enum class Game(val title: String, val description: String, val progressLabel: String) {
+    GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח"),
+    TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער"),
 }
 
 @Composable
@@ -52,6 +55,7 @@ fun Ulpan() {
         when (game) {
             null -> Home { game = it }
             Game.GATES -> GatesScreen(home)
+            Game.TOUR -> TourScreen(home)
         }
     }
 }
@@ -59,7 +63,7 @@ fun Ulpan() {
 @Composable
 private fun Home(open: (Game) -> Unit) {
     BoxWithConstraints(
-        Modifier.fillMaxSize().gameKeys(Unit, { if (it == 0) open(Game.GATES) }),
+        Modifier.fillMaxSize().gameKeys(Unit, { Game.entries.getOrNull(it)?.let(open) }),
         contentAlignment = Alignment.Center,
     ) {
         val wide = maxWidth >= 800.dp
@@ -119,12 +123,28 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(Game.GATES.title, textAlign = TextAlign.Center, fontFamily = Heading,
-            fontSize = if (wide) 46.sp else 36.sp, color = Ink, fontWeight = FontWeight.ExtraBold)
-        Text("הכירו את שמונת שערי העיר העתיקה.\nחברו בקו כל שער לשמו.",
-            textAlign = TextAlign.Center, fontFamily = Body, color = Ink,
-            fontSize = if (wide) 24.sp else 20.sp, fontWeight = FontWeight.SemiBold)
-        ActionButton("מתחילים לשחק") { open(Game.GATES) }
+        Text("שערי ירושלים", textAlign = TextAlign.Center, fontFamily = Heading,
+            fontSize = if (wide) 44.sp else 34.sp, color = Ink, fontWeight = FontWeight.ExtraBold)
+        Game.entries.forEachIndexed { index, game ->
+            val primary = game == Game.GATES
+            val textColor = if (primary) Color.White else Ink
+            Pressable(Modifier.fillMaxWidth(), if (primary) Teal else Color(0xFFFFE9B5),
+                if (primary) Ink else Color(0xFFDFB464), onClick = { open(game) }) {
+                Row(Modifier.fillMaxWidth().padding(if (wide) 20.dp else 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(32.dp).background(Paper, CircleShape), contentAlignment = Alignment.Center) {
+                        Text((index + 1).toString(), fontSize = 18.sp, color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(game.title, fontFamily = Body, color = textColor,
+                            fontSize = if (wide) 28.sp else 23.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(game.description, fontFamily = Body, color = textColor, fontSize = if (wide) 20.sp else 16.sp)
+                    }
+                    Text("←", color = textColor, fontSize = 25.sp)
+                }
+            }
+        }
         TextButton(onClick = { credits = true }) {
             Text("מקורות וקריינות", fontFamily = Body, fontSize = 16.sp, color = Teal)
         }
@@ -145,7 +165,7 @@ fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit) {
         }
         Column(Modifier.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("לוח $board מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
+            Text("${game.progressLabel} $board מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
                 color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 repeat(total) { i ->
@@ -169,8 +189,7 @@ private fun KeyEvent.letterIndex(): Int {
     }
 }
 
-// Physical keys work even before the first click. Leave Enter to focused buttons
-// when the screen has no explicit continuation action.
+// Physical shortcuts work immediately. Enter belongs to the focused control.
 @Composable
 fun Modifier.gameKeys(
     key: Any,
@@ -179,6 +198,7 @@ fun Modifier.gameKeys(
     onEnter: (() -> Unit)? = null,
 ): Modifier {
     val focus = remember { FocusRequester() }
+    var rootFocused by remember { mutableStateOf(false) }
     LaunchedEffect(key) { focus.requestFocus() }
     return onPreviewKeyEvent { event ->
         val k = event.nativeKeyEvent
@@ -188,7 +208,7 @@ fun Modifier.gameKeys(
         val action = when (k.keyCode) {
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_1) }
             in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_NUMPAD_1) }
-            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> onEnter
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (rootFocused) onEnter else null
             else -> onLetter?.let { select ->
                 val index = k.letterIndex()
                 if (index in matchingLetters.indices) ({ select(index) }) else null
@@ -196,5 +216,5 @@ fun Modifier.gameKeys(
         } ?: return@onPreviewKeyEvent false
         if (k.repeatCount == 0) action()
         true
-    }.focusRequester(focus).focusable()
+    }.focusRequester(focus).onFocusChanged { rootFocused = it.isFocused }.focusable()
 }

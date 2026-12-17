@@ -6,6 +6,20 @@ https://creativecommons.org/licenses/by/4.0/
 המודל הוקטן ונוספה לו תמיכה בתזמון ההברות.
 ONNX Runtime, Microsoft (MIT)
 
+צליל הניסיון החוזר עובד במיוחד לאולפן באמצעות הקול האנגלי של מודל נועה.
+
+תרשים העיר העתיקה עובד על פי מפה מאת Benherz, נחלת הכלל.
+Jerusalem oldcity hebrew.svg
+https://commons.wikimedia.org/wiki/File:Jerusalem_oldcity_hebrew.svg
+מיקומי השערים לפי ויקינתונים (CC0). המפה להמחשה בלבד.
+
+הר הבית במבט מדרום. תצלום האוויר הוקטן והומר לפורמט WebP.
+Andrew Shiva / Wikipedia
+ISR-2013-Aerial-Jerusalem-Temple Mount 02.jpg
+https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg
+CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
 תצלומי שערי ירושלים מתוך ויקישיתוף. התצלומים הוקטנו והומרו לפורמט WebP. כל תצלום מופץ ברישיון המקורי שלו.
 
 שער יפו

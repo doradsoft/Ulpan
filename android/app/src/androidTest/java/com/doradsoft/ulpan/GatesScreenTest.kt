@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.text.font.FontWeight
 import com.doradsoft.ulpan.gates.Gate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,14 +29,14 @@ class GatesScreenTest {
 
     @Test
     fun retryMatchBothBoardsReplayAndReturnHome() {
-        ui.onNodeWithText("מתחילים לשחק").performClick()
+        ui.onNodeWithText("התאמה בקווים").performClick()
         val first = board()
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         photo(first[0]).performMouseInput { click() }
         name(first[1]).performTouchInput { click() }
-        ui.onNodeWithText("או־או! נסו שוב").assertExists()
+        ui.onNodeWithText("נסו שוב").assertExists()
         ui.activityRule.scenario.recreate()
-        ui.onNodeWithText("או־או! נסו שוב").assertExists()
+        ui.onNodeWithText("נסו שוב").assertExists()
         assertEquals(first, board())
 
         val seen = mutableSetOf<Gate>()
@@ -52,12 +53,12 @@ class GatesScreenTest {
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         ui.onNodeWithText("✓").assertDoesNotExist()
         ui.onNodeWithText("הביתה").performClick()
-        ui.onNodeWithText("מתחילים לשחק").assertHasClickAction()
+        ui.onNodeWithText("התאמה בקווים").assertHasClickAction()
     }
 
     @Test
     fun draggingBetweenOppositeCardsWorksInEitherDirection() {
-        ui.onNodeWithText("מתחילים לשחק").performClick()
+        ui.onNodeWithText("התאמה בקווים").performClick()
         val gates = board()
         for (i in 0..1) {
             val photo = photo(gates[i])
@@ -83,18 +84,23 @@ class GatesScreenTest {
 
     @Test
     fun wrongDragSpeaksRetryAndKeepsCorrectLines() {
-        ui.onNodeWithText("מתחילים לשחק").performClick()
+        ui.onNodeWithText("התאמה בקווים").performClick()
         val gates = board()
         photo(gates[0]).performClick()
         name(gates[0]).performClick()
         val start = photo(gates[1]).fetchSemanticsNode().boundsInRoot.center
         val end = name(gates[2]).fetchSemanticsNode().boundsInRoot.center
+        val lastCard = photo(gates.last()).fetchSemanticsNode().boundsInRoot
         ui.onRoot().performTouchInput { swipe(start, end, 300) }
-        val prompt = ui.onNodeWithText("או־או! נסו שוב")
+        val prompt = ui.onNodeWithText("נסו שוב")
         ui.waitUntil(timeoutMillis = 30_000) {
             val text = prompt.fetchSemanticsNode().config[SemanticsProperties.Text].single()
-            text.spanStyles.any { it.start >= text.text.indexOf("נסו") }
+            text.spanStyles.isNotEmpty()
         }
+        assertEquals(start, photo(gates[1]).fetchSemanticsNode().boundsInRoot.center)
+        assertEquals(end, name(gates[2]).fetchSemanticsNode().boundsInRoot.center)
+        assertEquals(lastCard, photo(gates.last()).fetchSemanticsNode().boundsInRoot)
+        assertTrue(prompt.fetchSemanticsNode().boundsInRoot.top >= lastCard.bottom)
         photo(gates[0]).assertTextContains("✓")
         ui.onAllNodesWithText("✓").assertCountEquals(2)
         photo(gates[1]).performClick()
@@ -120,12 +126,12 @@ class GatesScreenTest {
         ui.onNodeWithText("✓").assertDoesNotExist()
         ui.onNodeWithText("לוח 2 מתוך 2").assertExists()
         ui.onRoot().performKeyInput { pressKey(Key.Escape) }
-        ui.onNodeWithText("מתחילים לשחק").assertHasClickAction()
+        ui.onNodeWithText("התאמה בקווים").assertHasClickAction()
     }
 
     @Test
     fun tapsHighlightTheSpokenSyllableAndReplayLockedCards() {
-        ui.onNodeWithText("מתחילים לשחק").performClick()
+        ui.onNodeWithText("התאמה בקווים").performClick()
         val gate = board().first()
         fun awaitEmphasis(card: SemanticsNodeInteraction) {
             ui.waitUntil(timeoutMillis = 30_000) {

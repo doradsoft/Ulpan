@@ -1,0 +1,239 @@
+package com.doradsoft.ulpan.tour
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.gates.*
+import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.rememberBoardReader
+import kotlin.math.roundToInt
+
+private val sand = Color(0xFFE1D1B6)
+private val gold = Color(0xFFFFD785)
+private val panel = RoundedCornerShape(22.dp)
+
+@Composable
+fun TourScreen(onHome: () -> Unit) {
+    var tour by rememberSaveable { mutableStateOf(Tour()) }
+    val reader = rememberBoardReader(remember { Gate.entries.associateWith { it.reading } }, listOf(retry))
+    var arrived by rememberSaveable(tour.seed, tour.index) { mutableStateOf(false) }
+    val journey = remember(tour.seed, tour.index) {
+        Animatable(if (arrived || tour.selection != null) 1f else 0f)
+    }
+    val progress = if (tour.selection != null) 1f else journey.value
+    val scroll = rememberScrollState()
+    var target by remember { mutableStateOf(Rect.Zero) }
+    var root by remember { mutableStateOf(Offset.Zero) }
+    var dragging by remember { mutableStateOf<Gate?>(null) }
+    var cursor by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(journey) {
+        if (journey.value < 1f) {
+            scroll.scrollTo(0)
+            journey.animateTo(1f, tween(1800, easing = LinearEasing))
+            arrived = true
+        }
+    }
+    fun pick(gate: Gate) {
+        if (tour.solved && gate != tour.gate) return
+        tour = tour.pick(gate)
+        reader.read(gate, if (tour.mistake) retry else null)
+    }
+    val advance = {
+        reader.stop()
+        tour = tour.advance()
+    }
+    var detail by rememberSaveable { mutableStateOf<MapDetail?>(null) }
+    detail?.let { MapDialog(tour, progress, it, onChange = { detail = it }) }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().onGloballyPositioned { root = it.positionInRoot() }
+            .gameKeys(journey, { tour.options.getOrNull(it)?.let(::pick) }, onEnter = if (tour.solved) advance else null),
+        contentAlignment = Alignment.Center,
+    ) {
+        val wide = maxWidth >= 720.dp || maxWidth >= 580.dp && maxHeight < 490.dp
+        val gap = if (maxHeight < 670.dp) 8.dp else 14.dp
+        val usable = (maxHeight - 56.dp - gap * 3).coerceIn(330.dp, 815.dp)
+        val compact = usable < 500.dp
+        val answerHeight = if (compact) 52.dp else 64.dp
+        val mapHeight = if (wide) (usable - answerHeight * 2 - 64.dp - gap * 4).coerceAtLeast(115.dp)
+            else (usable * 0.21f).coerceIn(114.dp, 175.dp)
+        val sceneHeight = if (wide) usable else
+            (usable - mapHeight - answerHeight * 2 - 64.dp - gap * 5).coerceIn(190.dp, 405.dp)
+
+        val scene = @Composable { modifier: Modifier ->
+            StopView(tour, progress, dragging != null && target.contains(cursor), modifier
+                .height(sceneHeight).onGloballyPositioned { target = it.boundsInRoot() })
+        }
+        val controls = @Composable { modifier: Modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+                MapPanel(tour, progress, Modifier.fillMaxWidth().height(mapHeight)
+                    .clip(panel).border(1.dp, sand, panel)) { detail = it }
+                val choices = tour.options
+                for (row in 0..1) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (slot in row * 2..row * 2 + 1) {
+                            val gate = choices[slot]
+                            val chosen = tour.selection == gate
+                            val enabled = !tour.solved || chosen
+                            val fill = when {
+                                dragging == gate -> gold
+                                chosen && tour.solved -> Color(0xFFCEF0DE)
+                                chosen -> Color(0xFFFFE6D8)
+                                else -> Color.White
+                            }
+                            val edge = if (!chosen) sand else if (tour.solved) Teal else Color(0xFFAE4120)
+                            var origin by remember { mutableStateOf(Offset.Zero) }
+                            Pressable(
+                                Modifier.weight(1f).height(answerHeight).semantics { selected = chosen }
+                                    .onGloballyPositioned { origin = it.positionInRoot() }
+                                    .dragAnswer(gate, !tour.solved, { origin }, { position ->
+                                        dragging = if (position == null) null else gate
+                                        if (position != null) cursor = position
+                                    }, { if (target.contains(it)) pick(gate) }),
+                                fill, edge, enabled = enabled, tag = "option-${gate.name}",
+                                onClick = { pick(gate) },
+                            ) {
+                                Row(Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (tour.solved && chosen) "✓" else (slot + 1).toString(),
+                                        Modifier.size(25.dp).background(Paper, CircleShape), color = Ink,
+                                        fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    GateName(gate, reader.highlight.takeIf { reader.active == gate },
+                                        Modifier.weight(1f).padding(horizontal = 3.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+                TourFooter(tour, reader, advance)
+            }
+        }
+        Column(
+            Modifier.widthIn(max = if (wide) 1360.dp else 570.dp).fillMaxWidth()
+                .verticalScroll(scroll).padding(horizontal = if (wide) 26.dp else 14.dp, vertical = gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            GameHeader(Game.TOUR, tour.index + 1, tour.route.size, onHome)
+            if (wide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    scene(Modifier.weight(1.55f))
+                    controls(Modifier.weight(1f))
+                }
+            } else {
+                scene(Modifier.fillMaxWidth())
+                controls(Modifier.fillMaxWidth())
+            }
+        }
+        dragging?.let { gate ->
+            Text(gate.label, Modifier.align(Alignment.TopEnd).absoluteOffset {
+                IntOffset((cursor.x - root.x).roundToInt() - 75.dp.roundToPx(),
+                    (cursor.y - root.y).roundToInt() - 52.dp.roundToPx())
+            }.width(150.dp).background(gold, panel).padding(8.dp),
+                textAlign = TextAlign.Center, color = Ink, fontFamily = Body,
+                fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+private fun StopView(tour: Tour, progress: Float, hovered: Boolean, modifier: Modifier) {
+    val arrive = ((progress - 0.54f) / 0.46f).coerceIn(0f, 1f)
+    Box(modifier.clip(panel).testTag("stop-${tour.gate.name}")) {
+        if (arrive < 1f) WallApproach(progress, Modifier.fillMaxSize().graphicsLayer {
+            scaleX = if (tour.clockwise) 1f else -1f
+        })
+        Image(painterResource(tour.gate.photo), if (tour.solved) tour.gate.label else "השער שלפנינו",
+            Modifier.fillMaxSize().graphicsLayer {
+                alpha = arrive
+                scaleX = 1f + 0.06f * arrive
+                scaleY = scaleX
+            }, contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+            0.52f to Color.Transparent, 1f to Color(0xA0122824))))
+        val sign = when {
+            tour.complete -> "יישר כוח! זיהיתם את כל השערים"
+            tour.solved -> "✓  " + tour.gate.label
+            hovered -> "הניחו כאן"
+            arrive < 0.3f -> "בדרך לשער…"
+            else -> "איזה שער לפנינו?"
+        }
+        Text(sign, Modifier.align(Alignment.BottomCenter).padding(14.dp)
+            .background(if (hovered) gold else if (tour.solved) Teal else Paper, panel)
+            .padding(horizontal = 20.dp, vertical = 8.dp), textAlign = TextAlign.Center,
+            fontFamily = Heading, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold,
+            color = if (tour.solved) Color.White else Ink)
+    }
+}
+
+@Composable
+private fun TourFooter(tour: Tour, reader: BoardReader<Gate>, advance: () -> Unit) {
+    Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
+        when {
+            tour.solved -> ActionButton(if (tour.complete) "סיבוב נוסף" else "לשער הבא", advance)
+            tour.mistake -> RetryMessage(reader.highlight.takeIf { reader.active == null })
+            else -> Text("גררו את שם השער לתמונה או הקישו עליו", fontFamily = Body,
+                color = Teal, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+private fun Modifier.dragAnswer(
+    gate: Gate, enabled: Boolean, origin: () -> Offset,
+    move: (Offset?) -> Unit, drop: (Offset) -> Unit,
+): Modifier = if (!enabled) this else pointerInput(gate) {
+    awaitEachGesture {
+        val press = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var moved = false
+        try {
+            while (true) {
+                val pointer = awaitPointerEvent(PointerEventPass.Initial).changes
+                    .firstOrNull { it.id == press.id } ?: break
+                if (pointer.isConsumed) break
+                if ((pointer.position - press.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                if (moved) {
+                    pointer.consume()
+                    move(origin() + pointer.position)
+                }
+                if (!pointer.pressed) {
+                    if (moved) drop(origin() + pointer.position)
+                    break
+                }
+            }
+        } finally {
+            move(null)
+        }
+    }
+}
