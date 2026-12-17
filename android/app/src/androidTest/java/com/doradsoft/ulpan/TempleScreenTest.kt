@@ -42,6 +42,7 @@ class TempleScreenTest {
         ui.onRoot().performKeyInput { pressKey(Key.Three) }
         val seen = mutableSetOf<CourtGate>()
         repeat(13) { index ->
+            if (index == 11) ui.onNodeWithTag("step-12").performClick()
             val gate = gates("court-").single()
             seen += gate
             val choices = gates("answer-")
@@ -59,6 +60,10 @@ class TempleScreenTest {
             ui.onNodeWithText("נסו שוב").assertDoesNotExist()
             val next = ui.onNodeWithText(if (index == 12) "משחק נוסף" else "לשער הבא")
             next.assertIsEnabled()
+            if (index == 12) {
+                ui.onNodeWithTag("step-11").assertIsSelected()
+                ui.onNodeWithText("שער 13 מתוך 13").assertExists()
+            }
             if (index == 0) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
             else next.performClick()
         }

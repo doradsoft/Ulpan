@@ -36,6 +36,21 @@ class TourScreenTest {
     private fun option(gate: Gate) = ui.onNodeWithTag("option-${gate.name}")
 
     @Test
+    fun finishingOnTheSeventhGateCountsAllEightWithoutChangingTheView() {
+        ui.onRoot().performKeyInput { pressKey(Key.Two) }
+        for (index in listOf(0, 1, 2, 3, 4, 5, 7, 6)) {
+            ui.onNodeWithTag("step-$index").performClick()
+            ui.onNodeWithText("שער ${index + 1} מתוך 8").assertExists()
+            option(gatesWithTag("stop-").single()).performClick()
+        }
+        ui.onNodeWithText("שער 8 מתוך 8").assertExists()
+        ui.onNodeWithText("סיבוב נוסף").assertIsEnabled()
+        ui.onNodeWithTag("step-6").assertIsSelected()
+        ui.onNodeWithText("סיבוב נוסף").performClick()
+        ui.onNodeWithText("שער 1 מתוך 8").assertExists()
+    }
+
+    @Test
     fun skipFromStepsAndBothMapsWithoutLosingAnAnswer() {
         ui.onNodeWithText("סיבוב שערים").performClick()
         val first = arrive()

@@ -188,7 +188,7 @@ fun TourScreen(onHome: () -> Unit) {
 
 @Composable
 private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hovered: Boolean, modifier: Modifier) {
-    val arrive = ((progress - 0.54f) / 0.46f).coerceIn(0f, 1f)
+    val arrive = photoOpacity(progress)
     Box(modifier.clip(panel).testTag("stop-${tour.gate.name}")) {
         if (arrive < 1f) WallApproach(progress, Modifier.fillMaxSize().graphicsLayer {
             scaleX = if (tour.clockwise) 1f else -1f

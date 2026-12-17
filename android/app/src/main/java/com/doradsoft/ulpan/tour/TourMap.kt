@@ -130,22 +130,15 @@ internal fun TourMap(
             drawImage(photo, dstSize = IntSize(1180, 724))
             drawRect(Color(0x280F211C), size = Size(1180f, 724f))
             val fraction = progress.coerceIn(0f, 1f)
-            val moving = tour.index > 0 && tour.walkingFrom == route[tour.index - 1] && fraction < 1f
-            val next = if (moving) tour.index - 1 else tour.index
-            // At rest face the outgoing section, except at the last stop, where we face forward
-            // along the section just travelled. The leg's own geometry includes travel direction.
-            val active = legs[minOf(next, legs.lastIndex)].measure
-            val distance = when {
-                moving -> active.length * fraction
-                next == route.lastIndex -> active.length
-                else -> 0f
-            }
-            val position = active.getPosition(distance)
+            val incoming = if (fraction < 1f && tour.walkingFrom != null)
+                legs.getOrNull(tour.index - 1) else null
+            val distance = (incoming?.measure?.length ?: 0f) * fraction
+            val position = incoming?.measure?.getPosition(distance) ?: wall.getValue(tour.gate).first()
             for ((i, leg) in legs.withIndex()) {
-                val walked = i in tour.walked && !(moving && i == next)
+                val walked = i in tour.walked && leg !== incoming
                 drawPath(leg.path, Color(0xBC142D28), style = Stroke(11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 drawPath(leg.path, if (walked) Color(0xFF6DEBC4) else Paper, style = if (walked) routeStroke else futureStroke)
-                if (moving && i == next) {
+                if (leg === incoming) {
                     val travelled = Path()
                     leg.measure.getSegment(0f, distance, travelled)
                     drawPath(travelled, Color(0xFF6DEBC4), style = routeStroke)
@@ -165,11 +158,14 @@ internal fun TourMap(
                     drawCircle(Color(0xFFFFDE87), radius * 0.62f, point)
                 }
             }
-            // Sample the wall on both sides of the pin so tiny stone notches don't make it spin.
-            val before = active.getPosition((distance - 32f).coerceAtLeast(0f))
-            val after = active.getPosition((distance + 32f).coerceAtMost(active.length))
-            drawPin(position, after - before, pinRadius)
-            if (!moving && tour.gate in tour.completed) drawCheck(position, pinRadius)
+            val pathAngle = incoming?.measure?.let { path ->
+                val before = path.getPosition((distance - 32f).coerceAtLeast(0f))
+                val after = path.getPosition((distance + 32f).coerceAtMost(path.length))
+                val along = after - before
+                Math.toDegrees(atan2(along.y, along.x).toDouble()).toFloat()
+            }
+            drawPin(position, tour.viewAngle(fraction, pathAngle), pinRadius)
+            if (incoming == null && tour.solved) drawCheck(position, pinRadius)
         }
     }
 }
@@ -183,14 +179,13 @@ private fun DrawScope.drawCheck(point: Offset, radius: Float) {
     drawPath(check, Paper, style = Stroke(radius * 0.27f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.drawPin(position: Offset, direction: Offset, radius: Float) {
+private fun DrawScope.drawPin(position: Offset, angle: Float, radius: Float) {
     // Keep the circular marker and its short tip together as a single silhouette.
     val marker = Path().apply {
         arcTo(Rect(position, radius), 38f, 284f, true)
         lineTo(position.x + 1.68f * radius, position.y)
         close()
     }
-    val angle = Math.toDegrees(atan2(direction.y, direction.x).toDouble()).toFloat()
     rotate(angle, position) {
         drawPath(marker, Paper, style = Stroke(7f, join = StrokeJoin.Round))
         drawPath(marker, pin)

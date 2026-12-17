@@ -20,7 +20,7 @@ Choose **התאמה בקווים** or press **1** to match photos of [the eight 
 
 Choose **סיבוב שערים** or press **2** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and four answer choices are randomized.
 
-Tap a circle on the aerial map or a numbered step to visit a gate. The tip of the red marker shows the direction of travel. A green line traces the sections walked. Zoom into the full photo with the camera button. The gate positions are approximate, particularly at New Gate and Flowers Gate, which are partly obscured.
+Tap a circle on the aerial map or a numbered step to visit a gate. The tip of the red marker shows where you are looking. It turns with the view as the gate photograph appears. The same photograph faces the same way on either circuit. A green line traces the sections walked. Zoom into the full photo with the camera button. Photo angles and gate positions are approximate, particularly at New Gate and Flowers Gate, which are partly obscured.
 
 ### 3 · שערי המקדש
 
