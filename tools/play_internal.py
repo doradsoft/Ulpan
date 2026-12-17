@@ -6,12 +6,19 @@ import json
 import os
 import sys
 from pathlib import Path
+from time import sleep
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 HOST = "https://androidpublisher.googleapis.com"
 APP = "/androidpublisher/v3/applications/com.doradsoft.ulpan"
+EXTERNAL_CHANGE = "A change was made to the application outside of this Edit, please create a new edit."
+MAX_ATTEMPTS = 3
+
+
+class EditInvalidated(RuntimeError):
+    """A concurrent Play Console change invalidated the open edit."""
 
 
 def request(method, path, body=None):
@@ -28,10 +35,14 @@ def request(method, path, body=None):
             return json.loads(response.read() or b"{}")
     except HTTPError as error:
         try:
-            message = json.load(error)["error"]["message"]
+            with error:
+                message = json.load(error)["error"]["message"]
         except (ValueError, KeyError, TypeError):
             message = error.reason
-        raise RuntimeError(f"Play {method} {path} failed (HTTP {error.code}): {message}") from None
+        detail = f"Play {method} {path} failed (HTTP {error.code}): {message}"
+        if path.startswith("/edits/") and error.code == 400 and message == EXTERNAL_CHANGE:
+            raise EditInvalidated(detail) from None
+        raise RuntimeError(detail) from None
 
 
 def report_release(track, code):
@@ -58,6 +69,17 @@ def upload(bundle, code):
         raise ValueError("Expected a signed .aab and a positive versionCode.")
     data = bundle.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            return upload_once(data, digest, code)
+        except EditInvalidated:
+            if attempt == MAX_ATTEMPTS:
+                raise
+            print(f"Play changed outside this edit. Retrying with fresh tracks ({attempt + 1}/{MAX_ATTEMPTS}).")
+            sleep(3)
+
+
+def upload_once(data, digest, code):
     edit = "/edits/" + quote(request("POST", "/edits", {})["id"], safe="")
     committed = False
     try:

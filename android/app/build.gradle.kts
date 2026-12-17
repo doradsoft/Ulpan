@@ -13,11 +13,13 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
-        versionName = "0.4.1"
+        versionName = "0.4.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures { compose = true }
+    // Package the same privacy policy served by GitHub Pages for offline reading.
+    sourceSets.getByName("main").assets.srcDir("../../docs")
     androidResources { noCompress += "onnx" }
     // Keep sideloads small, too. Play selects the device ABI from the app bundle.
     packaging { jniLibs.useLegacyPackaging = true }
