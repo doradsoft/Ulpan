@@ -6,11 +6,13 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import org.json.JSONObject
 import java.io.Closeable
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 import kotlin.math.abs
 
 /** One offline inference session. The model can be released once the board is ready. */
-class NoaVoice(assets: AssetManager) : Closeable {
+class NoaVoice(private val assets: AssetManager) : Closeable {
     private val env = OrtEnvironment.getEnvironment()
     private val config = assets.open("noa.json").bufferedReader().use { JSONObject(it.readText()) }
     private val ids = config.getJSONObject("phoneme_id_map")
@@ -48,11 +50,21 @@ class NoaVoice(assets: AssetManager) : Closeable {
                 check(ends.remaining() == tokens.size && ends[tokens.lastIndex].toInt() * hop == audio.remaining())
                 val peak = (0 until audio.remaining()).maxOf { abs(audio[it]) }
                 check(peak.isFinite() && peak > 0f)
-                val pcm = ShortArray(audio.remaining()) { (audio[it] * (29_500f / peak)).toInt().toShort() }
+                // A game's optional earcon is signed 16-bit mono at the voice's sample rate.
+                val cue = reading.cue?.let { path ->
+                    val bytes = assets.open(path).use { it.readBytes() }
+                    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+                }
+                val offset = cue?.remaining() ?: 0
+                val pcm = ShortArray(offset + audio.remaining())
+                cue?.get(pcm, 0, offset)
+                for (i in 0 until audio.remaining()) {
+                    pcm[offset + i] = (audio[i] * (29_500f / peak)).toInt().toShort()
+                }
                 val spans = reading.sounds.map { sounds ->
                     val start = ends[2 * sounds.first].toInt() * hop
                     val end = ends[2 * (sounds.last + 1)].toInt() * hop
-                    start until end
+                    offset + start until offset + end
                 }
                 return SpeechClip(pcm, spans)
             }

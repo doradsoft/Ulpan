@@ -1,18 +1,26 @@
 # אולפן · Ulpan
 
-אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. במשחק הראשון, שערי ירושלים, מחברים בקו בין תצלומי שמונת השערים בחומת העיר העתיקה לשמותיהם.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. בשני המשחקים הראשונים מכירים את שמונת שערי העיר העתיקה בירושלים. מחברים שערים לשמותיהם או יוצאים לסיבוב שערים סביב החומות.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. Its first game, **שערי ירושלים**, works offline on Android and Google Play Games on PC.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. Both games work offline on Android and Google Play Games on PC.
 
 ## How to play
 
-Choose **מתחילים לשחק** or press **1** to start. Match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names. The header counts boards, starting at **לוח 1 מתוך 2**. Replay changes the groups and shuffles the cards. Rotating the screen keeps the current board and lines.
+### 1 · התאמה בקווים
+
+Choose **התאמה בקווים** or press **1** to match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names. The header counts boards, starting at **לוח 1 מתוך 2**. Replay changes the groups and shuffles the cards. Rotating the screen keeps the current board and lines.
 
 * Drag a line from a photo to its name or from a name to its photo.
 * You can also tap or click both cards, or press **1–4** for photos and **א–ד** for names (**A–D** with an English keyboard).
 * Select a card to hear the gate name and follow the emphasized syllables. Tap either card again after a match to hear it again.
-* Correct lines stay on the board. A wrong line fades as the voice encourages another try with **או־או! נסו שוב**. Select another card at any time to interrupt the prompt.
+* Correct lines stay on the board. A wrong line fades. A short “uh-oh” sound plays, followed by **נסו שוב** below the board. Select another card at any time to interrupt the prompt.
 * Press **Enter** after completing a board to continue or play again. **Escape**, Android Back and **הביתה** return home.
+
+### 2 · סיבוב שערים
+
+Choose **סיבוב שערים** or press **2** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and four answer choices are randomized.
+
+The red marker on the offline map follows the route. Tap the map to enlarge it, or choose **תצלום אוויר** to explore the Temple Mount from the south. Double-tap or pinch to zoom and drag to look around. The schematic shows all eight gates. The photograph covers only part of the Old City.
 
 ## Build and test
 
@@ -44,10 +52,13 @@ Check both mouse modes, number keys, Enter and resizing. Google Play distributio
 * [MatchingGame&lt;T&gt;](android/app/src/main/java/com/doradsoft/ulpan/matching/MatchingGame.kt) handles shuffled boards, pair identity, retries and progress in plain Kotlin.
 * [LineMatchingGame&lt;T&gt;](android/app/src/main/java/com/doradsoft/ulpan/matching/LineMatchingGame.kt) extends it with a two-sided Compose board and draggable lines. Subclasses render the two representations of each item.
 * [JerusalemGatesGame](android/app/src/main/java/com/doradsoft/ulpan/gates/GatesScreen.kt) extends the line game with one photo and one Hebrew name for each gate.
+* [Tour](android/app/src/main/java/com/doradsoft/ulpan/tour/Tour.kt) models the sequence of stops and choices. [TourMap](android/app/src/main/java/com/doradsoft/ulpan/tour/TourMap.kt) draws the wall and progress along its perimeter.
 
 ## Offline Hebrew speech
 
-When a board opens, [BoardReader](android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes its four names and the retry prompt in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes when the board is prepared. Changing boards discards those clips. No recordings, network connection or system voice installation are needed.
+[BoardReader](android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the current board or tour’s names and the Hebrew retry prompt in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
+
+The only bundled sound effect, [uh_oh.pcm](android/app/src/main/assets/uh_oh.pcm), was created offline with Noa's English speaker and edited for pitch, timing and volume. It uses 22,050 Hz mono signed 16-bit little-endian samples. The app offsets the first Hebrew highlight by the length of the cue.
 
 [Gate.kt](android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
 
@@ -55,6 +66,6 @@ The [Noa Hebrew voice and configuration by thewh1teagle](https://huggingface.co/
 
 ## Credits
 
-The game includes [photo and voice credits](android/app/src/main/assets/gates.txt), also available on the home screen under מקורות וקריינות. The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
+The game includes [photo, map and voice credits](android/app/src/main/assets/gates.txt), also available on the home screen under מקורות וקריינות. The offline map uses the geometry of [Benherz’s public-domain diagram](https://commons.wikimedia.org/wiki/File:Jerusalem_oldcity_hebrew.svg). The [aerial photograph](https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg) by Andrew Shiva / Wikipedia was resized and converted to WebP under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
 
 The [illustration](android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](android/app/src/main/assets/licenses/).
