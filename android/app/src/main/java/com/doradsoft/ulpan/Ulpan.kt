@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan
 
+import android.text.Html
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -107,26 +108,52 @@ private fun Welcome(modifier: Modifier, wide: Boolean) {
     }
 }
 
+private enum class InfoPage(val title: String, val asset: String) {
+    CREDITS("מקורות וקריינות", "gates.txt"),
+    PRIVACY("מדיניות פרטיות", "index.html"),
+}
+
+@Composable
+private fun InfoDialog(page: InfoPage, close: () -> Unit) {
+    val assets = LocalContext.current.assets
+    val sections = remember(page) {
+        val text = assets.open(page.asset).bufferedReader().use { it.readText() }
+        if (page == InfoPage.CREDITS) listOf("" to listOf(text))
+        else {
+            // Keep the web page's headings navigable with TalkBack.
+            text.substringAfter("<main>").substringBefore("</main>").split("<h2>").map { section ->
+                val body = Html.fromHtml(section.substringAfter("</h2>"), Html.FROM_HTML_MODE_COMPACT)
+                section.substringBefore("</h2>", "") to body.toString().trim().lines()
+            }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = close,
+        containerColor = Paper,
+        title = { Text(page.title, Modifier.semantics { heading() }, fontFamily = Heading, color = Ink) },
+        text = {
+            SelectionContainer {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for ((title, paragraphs) in sections) {
+                        if (title.isNotEmpty()) {
+                            Text(title, Modifier.padding(top = 6.dp).semantics { heading() }, color = Teal,
+                                fontSize = 20.sp, lineHeight = 25.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
+                        }
+                        for (paragraph in paragraphs) {
+                            Text(paragraph, color = Ink, fontFamily = Body, fontSize = 17.sp, lineHeight = 24.sp)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = close) { Text("סגירה", color = Teal) } },
+    )
+}
+
 @Composable
 private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
-    var credits by rememberSaveable { mutableStateOf(false) }
-    if (credits) {
-        val assets = LocalContext.current.assets
-        val text = remember { assets.open("gates.txt").bufferedReader().use { it.readText() } }
-        AlertDialog(
-            onDismissRequest = { credits = false },
-            containerColor = Paper,
-            title = { Text("מקורות וקריינות", fontFamily = Heading, color = Ink) },
-            text = {
-                SelectionContainer {
-                    Text(text, Modifier.verticalScroll(rememberScrollState()), color = Ink)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { credits = false }) { Text("סגירה", color = Teal) }
-            },
-        )
-    }
+    var info by rememberSaveable { mutableStateOf<InfoPage?>(null) }
+    info?.let { page -> InfoDialog(page) { info = null } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text("שערי ירושלים והמקדש", textAlign = TextAlign.Center, fontFamily = Heading,
@@ -160,8 +187,12 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
                 }
             }
         }
-        TextButton(onClick = { credits = true }) {
-            Text("מקורות וקריינות", fontFamily = Body, fontSize = 16.sp, color = Teal)
+        FlowRow(horizontalArrangement = Arrangement.Center) {
+            for (page in InfoPage.entries) {
+                TextButton(onClick = { info = page }) {
+                    Text(page.title, fontFamily = Body, fontSize = 16.sp, color = Teal)
+                }
+            }
         }
     }
 }

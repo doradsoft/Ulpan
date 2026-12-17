@@ -45,6 +45,8 @@ The second command needs a connected device or emulator running Android 8.0 or l
 
 ## Internal testing on Google Play
 
+The [Hebrew privacy policy](https://doradsoft.github.io/Ulpan/) is also available offline from **מדיניות פרטיות** on the main menu. The website and app use [the same source](docs/index.html).
+
 After tests, lint and builds pass on `main`, [Android](.github/workflows/android.yml) signs one app bundle for all supported architectures and submits it to the internal testing track for `com.doradsoft.ulpan`. Distribution stays in Google Play. The workflow does not change testers or promote releases to production. The first upload (code 5) was made in Play Console.
 
 * Delivery uses the first-parent commit count on `main` as the Play version code. Keep that history intact. Set `versionName` separately in [app/build.gradle.kts](android/app/build.gradle.kts). Local builds default to code 5.

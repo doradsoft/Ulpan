@@ -14,12 +14,18 @@ UPLOADED = {"versionCode": 6, "sha256": hashlib.sha256(BUNDLE).hexdigest()}
 APP = "/androidpublisher/v3/applications/com.doradsoft.ulpan"
 
 
+def external_change(status=400):
+    body = b'{"error":{"message":"A change was made to the application outside of this Edit, please create a new edit."}}'
+    return HTTPError("", status, "", {}, io.BytesIO(body))
+
+
 class PlayInternalTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict("os.environ", PLAY_ACCESS_TOKEN="fake-token"))
         self.enterContext(patch.object(Path, "read_bytes", return_value=BUNDLE))
         self.out = self.enterContext(patch("sys.stdout", new_callable=io.StringIO))
         self.http = self.enterContext(patch("play_internal.urlopen"))
+        self.sleep = self.enterContext(patch("play_internal.sleep"))
 
     def run_upload(self, tracks, *responses):
         replies = [{"id": "72"}, {"tracks": tracks}, *responses]
@@ -109,3 +115,48 @@ class PlayInternalTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "already in review"):
             self.run_upload([{"track": "internal"}], UPLOADED, {}, conflict, {})
         self.assert_discarded()
+        self.sleep.assert_not_called()
+
+    def test_external_change_retries_with_new_edit_and_current_tracks(self):
+        self.run_upload([{"track": "internal"}], UPLOADED, {}, external_change(), {},
+                        {"id": "73"}, {"tracks": [{"track": "qa"}]}, UPLOADED, {}, {}, {})
+        self.sleep.assert_called_once_with(3)
+        self.assertEqual([(r.method, r.selector) for r in self.requests[5:]], [
+            ("DELETE", APP + "/edits/72"),
+            ("POST", APP + "/edits"),
+            ("GET", APP + "/edits/73/tracks"),
+            ("POST", "/upload" + APP + "/edits/73/bundles?uploadType=media"),
+            ("PUT", APP + "/edits/73/tracks/qa"),
+            ("POST", APP + "/edits/73:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"),
+            ("GET", APP + "/tracks/qa/releases"),
+        ])
+
+    def test_retry_skips_upload_if_newer_version_appeared(self):
+        updated = {"track": "internal", "releases": [{"versionCodes": ["7"]}]}
+        self.run_upload([{"track": "internal"}], external_change(), {},
+                        {"id": "73"}, {"tracks": [updated]}, {})
+        self.assertEqual(self.requests[-1].selector, APP + "/edits/73")
+        self.assertEqual(self.requests[-1].method, "DELETE")
+        self.assertIn("Skipping versionCode 6", self.out.getvalue())
+
+    def test_external_changes_stop_after_three_attempts(self):
+        track = {"track": "internal"}
+        with self.assertRaises(play_internal.EditInvalidated):
+            self.run_upload([track], external_change(), {},
+                            {"id": "73"}, {"tracks": [track]}, external_change(), {},
+                            {"id": "74"}, {"tracks": [track]}, external_change(), {})
+        self.assertEqual(self.sleep.call_count, 2)
+        self.assertEqual([r.selector for r in self.requests if r.method == "DELETE"],
+                         [APP + "/edits/" + edit for edit in ("72", "73", "74")])
+
+    def test_same_message_with_different_http_status_stops(self):
+        with self.assertRaisesRegex(RuntimeError, "HTTP 409"):
+            self.run_upload([{"track": "internal"}], external_change(409), {})
+        self.assert_discarded()
+        self.sleep.assert_not_called()
+
+    def test_lifecycle_error_after_commit_never_retries_upload(self):
+        with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
+            self.run_upload([{"track": "internal"}], UPLOADED, {}, {}, external_change())
+        self.assertEqual(self.requests[-1].selector, APP + "/tracks/internal/releases")
+        self.sleep.assert_not_called()
