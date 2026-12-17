@@ -31,7 +31,7 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
     fun synthesize(reading: Reading): SpeechClip {
         // The Noa vocabulary uses a single token per IPA character and an interleaved blank.
         fun token(c: Char) = ids.getJSONArray(c.toString()).getLong(0)
-        val text = reading.ipa + "."
+        val text = reading.ipa + if (reading.text.endsWith('?')) "?" else "."
         val tokens = LongArray(text.length * 2 + 2) { token('_') }
         tokens[0] = token('^')
         text.forEachIndexed { index, char -> tokens[index * 2 + 1] = token(char) }

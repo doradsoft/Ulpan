@@ -7,6 +7,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.text.font.FontWeight
 import com.doradsoft.ulpan.gates.Gate
+import com.doradsoft.ulpan.gates.findGate
+import com.doradsoft.ulpan.gates.matchGates
+import com.doradsoft.ulpan.gates.nameGate
+import com.doradsoft.ulpan.speech.Reading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -107,6 +111,39 @@ class GatesScreenTest {
         prompt.assertDoesNotExist()
         name(gates[1]).performClick()
         ui.onAllNodesWithText("✓").assertCountEquals(4)
+    }
+
+    @Test
+    fun instructionsPlayAutomaticallyAndContextQuestionsReplayWithoutMovingCards() {
+        ui.onNodeWithText("התאמה בקווים").performClick()
+        val gates = board()
+        val card = photo(gates[0])
+        val bounds = card.fetchSemanticsNode().boundsInRoot
+        val prompt = ui.onNodeWithTag("question-replay")
+        fun awaitReading(reading: Reading) {
+            prompt.assertHasClickAction().assertTextEquals(reading.text)
+            ui.waitUntil(timeoutMillis = 30_000) {
+                val text = prompt.fetchSemanticsNode().config[SemanticsProperties.Text].single()
+                text.spanStyles.any { it.start until it.end in reading.syllables }
+            }
+        }
+        awaitReading(matchGates)
+        card.performClick()
+        prompt.performClick()
+        awaitReading(nameGate)
+        assertEquals(bounds, card.fetchSemanticsNode().boundsInRoot)
+        name(gates[0]).performClick()
+        name(gates[1]).performClick()
+        prompt.performClick()
+        awaitReading(findGate)
+        assertEquals(bounds, card.fetchSemanticsNode().boundsInRoot)
+        photo(gates[1]).performClick()
+        for (gate in gates.drop(2)) {
+            photo(gate).performClick()
+            name(gate).performClick()
+        }
+        ui.onNodeWithText("לשערים הבאים").performClick()
+        awaitReading(matchGates)
     }
 
     @Test

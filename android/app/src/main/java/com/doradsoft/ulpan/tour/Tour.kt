@@ -44,8 +44,12 @@ data class Tour(
     val seed: Int = Random.nextInt(),
     val index: Int = 0,
     val selection: Gate? = null,
+    val completed: Set<Gate> = emptySet(),
+    // Leg i joins route[i] to route[i + 1]. Marker jumps never add a leg.
+    val walked: Set<Int> = emptySet(),
+    val walkingFrom: Gate? = null,
 ) : Serializable {
-    // Keep only the seed, index and selection in the Android saved state.
+    // Recreate the route and choices from the saved seed.
     @Transient private var cached: Stop? = null
     private val stop get() = cached ?: Stop(seed, index).also { cached = it }
 
@@ -54,15 +58,28 @@ data class Tour(
     val gate: Gate get() = route[index]
     val options: List<Gate> get() = stop.options
 
-    val solved get() = selection == gate
+    val solved get() = gate in completed
     val mistake get() = selection != null && !solved
-    val complete get() = solved && index == perimeter.size - 1
+    val complete get() = completed.size == perimeter.size
 
-    fun pick(gate: Gate) = if (solved || gate !in options) this else copy(selection = gate)
+    fun pick(gate: Gate): Tour = when {
+        solved || gate !in options -> this
+        gate == this.gate -> copy(selection = gate, completed = completed + gate)
+        else -> copy(selection = gate)
+    }
 
-    fun advance(): Tour = when {
-        !solved -> this
-        complete -> generateSequence { Tour() }.first { it.route != route }
-        else -> copy(index = index + 1, selection = null)
+    fun jump(target: Gate): Tour {
+        if (target == gate) return this
+        return copy(index = route.indexOf(target), selection = target.takeIf { it in completed }, walkingFrom = null)
+    }
+
+    fun advance(): Tour {
+        if (!solved) return this
+        if (complete) return generateSequence { Tour() }.first { it.route != route }
+
+        val next = route.drop(index + 1).firstOrNull { it !in completed }
+            ?: route.first { it !in completed }
+        if (next != route.getOrNull(index + 1)) return jump(next)
+        return copy(index = index + 1, selection = null, walked = walked + index, walkingFrom = gate)
     }
 }

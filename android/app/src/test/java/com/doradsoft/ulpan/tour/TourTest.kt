@@ -14,6 +14,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TourTest {
+    private fun restore(tour: Tour): Tour {
+        val bytes = ByteArrayOutputStream()
+        ObjectOutputStream(bytes).use { it.writeObject(tour) }
+        return ObjectInputStream(ByteArrayInputStream(bytes.toByteArray())).use {
+            it.readObject() as Tour
+        }
+    }
+
     @Test
     fun everyRouteFollowsTheWallsInOneDirectionFromAnyGate() {
         val clockwise = listOf(Gate.JAFFA, Gate.NEW, Gate.DAMASCUS, Gate.FLOWERS,
@@ -39,11 +47,7 @@ class TourTest {
         val miss = tour.pick(tour.options.first { it != tour.gate })
         assertTrue(miss.mistake)
         assertEquals(miss, miss.advance())
-        val bytes = ByteArrayOutputStream()
-        ObjectOutputStream(bytes).use { it.writeObject(miss) }
-        val restored = ObjectInputStream(ByteArrayInputStream(bytes.toByteArray())).use {
-            it.readObject() as Tour
-        }
+        val restored = restore(miss)
         assertEquals(miss, restored)
         assertEquals(tour.clockwise, restored.clockwise)
         assertEquals(tour.route, restored.route)
@@ -75,5 +79,74 @@ class TourTest {
         assertEquals(0, tour.index)
         assertNull(tour.selection)
         assertNotEquals(route, tour.route)
+    }
+
+    @Test
+    fun jumpsKeepSolvedAnswersAndChoicesButClearMistakes() {
+        val start = Tour(seed = 9)
+        val stop = start.jump(start.route[4])
+        val wrong = stop.pick(stop.options.first { it != stop.gate })
+        assertTrue(wrong.mistake)
+        val back = wrong.jump(start.gate)
+        assertNull(back.selection)
+        assertFalse(back.jump(stop.gate).mistake)
+        val solved = back.pick(start.gate)
+        val adjacent = solved.jump(start.route[1])
+        assertNull(adjacent.walkingFrom)
+        assertTrue(adjacent.walked.isEmpty())
+        val revisit = adjacent.jump(start.gate)
+        assertTrue(revisit.solved)
+        assertEquals(start.gate, revisit.selection)
+        assertEquals(start.options, revisit.options)
+        assertEquals(stop.options, revisit.jump(stop.gate).options)
+        assertEquals(setOf(start.gate), revisit.completed)
+    }
+
+    @Test
+    fun advancingSkipsSolvedGatesAndRestoresOnlyLegsActuallyWalked() {
+        val start = Tour(seed = 41)
+        val route = start.route
+        val second = start.jump(route[1]).pick(route[1])
+        val skipped = second.jump(route[0]).pick(route[0]).advance()
+        assertEquals(route[2], skipped.gate)
+        assertNull(skipped.walkingFrom)
+        assertTrue(skipped.walked.isEmpty())
+        val walked = skipped.pick(route[2]).advance()
+        val restored = restore(walked)
+        assertEquals(walked, restored)
+        assertEquals(route, restored.route)
+        assertEquals(route[3], restored.gate)
+        assertEquals(route[2], restored.walkingFrom)
+        assertEquals(setOf(2), restored.walked)
+        assertEquals(route.take(3).toSet(), restored.completed)
+        val jumped = restored.jump(route[6])
+        assertNull(jumped.walkingFrom)
+        assertEquals(setOf(2, 6), jumped.pick(route[6]).advance().walked)
+    }
+
+    @Test
+    fun solvingLastMarkerFirstWrapsAndReplayRequiresAllEightAnswers() {
+        val start = Tour(seed = 26)
+        val route = start.route
+        val last = start.jump(route.last()).pick(route.last())
+        assertFalse(last.complete)
+        var tour = last.advance()
+        assertEquals(0, tour.index)
+        assertNull(tour.walkingFrom)
+        assertTrue(tour.walked.isEmpty())
+        for (gate in route.dropLast(1)) {
+            assertEquals(gate, tour.gate)
+            assertFalse(tour.complete)
+            tour = tour.pick(gate)
+            if (!tour.complete) tour = tour.advance()
+        }
+        assertTrue(tour.complete)
+        assertEquals(route.toSet(), tour.completed)
+        val replay = tour.advance()
+        assertTrue(replay.completed.isEmpty())
+        assertTrue(replay.walked.isEmpty())
+        assertNull(replay.walkingFrom)
+        assertNull(replay.selection)
+        assertNotEquals(route, replay.route)
     }
 }

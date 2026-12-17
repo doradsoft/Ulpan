@@ -20,23 +20,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.matching.Endpoint
 import com.doradsoft.ulpan.matching.LineMatchingGame
 import com.doradsoft.ulpan.matching.MatchState
-import com.doradsoft.ulpan.speech.Reading
-import com.doradsoft.ulpan.speech.rememberBoardReader
+import com.doradsoft.ulpan.speech.*
 
 internal val retry = Reading("נ|סו שוב", "na|sˈu ʃˈuv", cue = "uh_oh.pcm")
+internal val matchGates = Reading("ח|ב|רו ב|קו כל ש|ער ל|שמו", "χa|be|ʁˈu be|kˈav kol ʃˈa|ʔaʁ li|ʃmˈo")
+internal val nameGate = Reading("מה שם ה|ש|ער ש|ב|חר|תם?", "ma ʃˈem ha|ʃˈa|ʔaʁ ʃe|be|χaʁ|tˈem")
+internal val findGate = Reading("ב|ח|רו את ה|תמו|נה ה|מת|אי|מה", "ba|χa|ʁˈu et ha|tmu|nˈa ha|mat|ʔi|mˈa")
 
 internal val Gate.photo: Int
     get() = when (this) {
@@ -73,18 +72,6 @@ object JerusalemGatesGame : LineMatchingGame<Gate>(Gate.entries, boardSize = 4) 
     }
 }
 
-internal fun readAlong(text: String, highlight: IntRange?) =
-    buildAnnotatedString {
-        append(text)
-        if (highlight != null && !highlight.isEmpty()) {
-            addStyle(
-                SpanStyle(fontSize = 1.3.em, fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF7C3306), background = Color(0xFFFFE49B)),
-                highlight.first, highlight.last + 1,
-            )
-        }
-    }
-
 @Composable
 internal fun GateName(item: Gate, highlight: IntRange?, modifier: Modifier) {
     BasicText(readAlong(item.label, highlight), modifier, maxLines = 1,
@@ -116,10 +103,19 @@ fun GatesScreen(onHome: () -> Unit) {
             game.second(state).forEachIndexed { i, gate -> put(Endpoint(false, i), gate.reading) }
         }
     }
-    val reader = rememberBoardReader(cards, listOf(retry))
+    val reader = rememberBoardReader(cards, listOf(matchGates, retry, nameGate, findGate))
+    AutoReadQuestion(reader, matchGates, key = state.seed to state.page,
+        ready = state.matched.isEmpty() && state.first == null && state.second == null)
     fun submit(next: MatchState, tapped: Endpoint?) {
         if (tapped != null && tapped !in cards) return
-        val prompt = if (next.mismatch && next !== state) retry else null
+        // Let the tapped card finish speaking before asking for its partner.
+        val prompt = when {
+            next === state -> null
+            next.mismatch -> retry
+            next.first != null -> nameGate
+            next.second != null -> findGate
+            else -> null
+        }
         reader.read(tapped, prompt)
         state = next
     }
@@ -136,7 +132,7 @@ fun GatesScreen(onHome: () -> Unit) {
     ) {
         val compact = maxHeight < 600.dp
         val gap = if (compact) 6.dp else 14.dp
-        val height = (maxHeight - 166.dp - gap * 5).coerceIn(320.dp, 720.dp)
+        val height = (maxHeight - 172.dp - gap * 5).coerceIn(320.dp, 720.dp)
         val width = (height * 1.4f).coerceIn(480.dp, 1040.dp)
         Column(
             Modifier.widthIn(max = width).fillMaxWidth().verticalScroll(scroll)
@@ -145,19 +141,23 @@ fun GatesScreen(onHome: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             GameHeader(Game.GATES, state.page + 1, game.pages, onHome)
-            val message = when {
-                solved && final -> "יישר כוח! זיהיתם את כל שמונת השערים"
-                solved -> "יפה מאוד! התאמתם את כל ארבעת השערים"
-                state.mismatch -> "חברו בקו כל שער לשמו"
-                state.first != null -> "מה שם השער שבחרתם?"
-                state.second != null -> "בחרו את התמונה המתאימה"
-                else -> "חברו בקו כל שער לשמו"
-            }
-            Box(Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
-                BasicText(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 25.sp, 0.5.sp),
-                    style = TextStyle(color = Teal, fontFamily = Body,
-                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+            Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                if (solved) {
+                    val message = if (final) "יישר כוח! זיהיתם את כל שמונת השערים"
+                        else "יפה מאוד! התאמתם את כל ארבעת השערים"
+                    BasicText(message, live, maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 25.sp, 0.5.sp),
+                        style = TextStyle(color = Teal, fontFamily = Body,
+                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+                } else {
+                    val question = when {
+                        state.mismatch -> matchGates
+                        state.first != null -> nameGate
+                        state.second != null -> findGate
+                        else -> matchGates
+                    }
+                    QuestionSign(reader, question, live.fillMaxWidth())
+                }
             }
             game.Board(state, Modifier.fillMaxWidth().height(height), replayable = true,
                 highlight = { endpoint ->
@@ -171,7 +171,7 @@ fun GatesScreen(onHome: () -> Unit) {
                 if (solved) {
                     ActionButton(if (final) "משחק נוסף" else "לשערים הבאים", advance)
                 } else if (state.mismatch) {
-                    RetryMessage(reader.highlight.takeIf { reader.active == null })
+                    RetryMessage(reader.highlightFor(retry))
                 } else if (reader.preparing || reader.failed) {
                     Text(if (reader.failed) "ההקראה אינה זמינה" else "מכינים את ההקראה…",
                         color = Teal, fontFamily = Body, fontSize = 18.sp)

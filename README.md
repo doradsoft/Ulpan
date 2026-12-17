@@ -1,8 +1,8 @@
 # אולפן · Ulpan
 
-אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. בשני המשחקים הראשונים מכירים את שמונת שערי העיר העתיקה בירושלים. מחברים שערים לשמותיהם או יוצאים לסיבוב שערים סביב החומות.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. ארץ ישראל לעם ישראל על פי תורת ישראל. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. Both games work offline on Android and Google Play Games on PC.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All three games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the speaker or the question to hear it again.
 
 ## How to play
 
@@ -20,7 +20,15 @@ Choose **התאמה בקווים** or press **1** to match photos of [the eight 
 
 Choose **סיבוב שערים** or press **2** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and four answer choices are randomized.
 
-The red marker on the offline map follows the route. Tap the map to enlarge it, or choose **תצלום אוויר** to explore the Temple Mount from the south. Double-tap or pinch to zoom and drag to look around. The schematic shows all eight gates. The photograph covers only part of the Old City.
+Tap a circle on the aerial map or a numbered step to visit a gate. The tip of the red marker shows the direction of travel. A green line traces the sections walked. Zoom into the full photo with the camera button. The gate positions are approximate, particularly at New Gate and Flowers Gate, which are partly obscured.
+
+### 3 · שערי המקדש
+
+Choose **שערי המקדש** or press **3** to identify the highlighted opening on a diagram of the Temple courtyard. The four choices change with each question. Tap a gate on the plan to visit it. Tap the explanation below the answers to study the names by wall. The photo shows the modern Temple Mount from the south. The diagram illustrates the order in the Mishnah.
+
+The seven gates counted by the Sages appear without parentheses. The six additional openings in Abba Yose ben Hanan’s count of thirteen appear in parentheses. Two northern gates have alternative names. The western openings have descriptive location labels because the Mishnah gives them no names. See [Middot 1:4](https://he.wikisource.org/wiki/משנה_מידות_א_ד), [1:5](https://he.wikisource.org/wiki/משנה_מידות_א_ה), [2:6 with Tiferet Yisrael](https://he.wikisource.org/wiki/משנה_מידות_ב_ו) and [Shekalim 6:3](https://he.wikisource.org/wiki/משנה_שקלים_ו_ג).
+
+In the tour and Temple game, a checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
 
 ## Build and test
 
@@ -56,7 +64,7 @@ Check both mouse modes, number keys, Enter and resizing. Google Play distributio
 
 ## Offline Hebrew speech
 
-[BoardReader](android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the current board or tour’s names and the Hebrew retry prompt in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
+[BoardReader](android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the questions, names and Hebrew retry prompt for the current game in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
 
 The only bundled sound effect, [uh_oh.pcm](android/app/src/main/assets/uh_oh.pcm), was created offline with Noa's English speaker and edited for pitch, timing and volume. It uses 22,050 Hz mono signed 16-bit little-endian samples. The app offsets the first Hebrew highlight by the length of the cue.
 
@@ -66,6 +74,6 @@ The [Noa Hebrew voice and configuration by thewh1teagle](https://huggingface.co/
 
 ## Credits
 
-The game includes [photo, map and voice credits](android/app/src/main/assets/gates.txt), also available on the home screen under מקורות וקריינות. The offline map uses the geometry of [Benherz’s public-domain diagram](https://commons.wikimedia.org/wiki/File:Jerusalem_oldcity_hebrew.svg). The [aerial photograph](https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg) by Andrew Shiva / Wikipedia was resized and converted to WebP under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
+The game includes [photo, map and voice credits](android/app/src/main/assets/gates.txt), also available on the home screen under מקורות וקריינות. The minimap uses [Avraham Graicer’s aerial photo of the Old City](https://commons.wikimedia.org/wiki/File:JERUSALEM_THE_OLD_CITY_%26_THE_TEMPLE_MOUNT.JPG). The photo was resized and converted to WebP. The image and the version with the route drawn on it are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Temple Mount photograph](https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg) by Andrew Shiva / Wikipedia was resized and converted to WebP under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
 
 The [illustration](android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](android/app/src/main/assets/licenses/).
