@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,18 +18,90 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - &java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
 
-      - name: Ensure Android SDK packages are installed
+      - &android-sdk
+        name: Ensure Android SDK packages are installed
         run: |
           if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.1.0/aapt2" ]]; then
             sdkmanager "platforms;android-36" "build-tools;36.1.0"
           fi
 
+      - name: Test the Play uploader
+        run: python -m unittest discover -s tools -p 'test_*.py'
+
       - name: Test, lint and build the APK and app bundle
         working-directory: android
         run: ./gradlew --no-daemon test lint assembleDebug assembleDebugAndroidTest bundleRelease
+
+      - name: Report pending Google Play setup
+        if: >-
+          always() && github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          vars.PLAY_WORKLOAD_IDENTITY_PROVIDER == ''
+        run: |
+          echo "Google Play internal testing was skipped because PLAY_WORKLOAD_IDENTITY_PROVIDER is unset." >> "$GITHUB_STEP_SUMMARY"
+
+  play-internal:
+    needs: build
+    if: >-
+      github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      vars.PLAY_WORKLOAD_IDENTITY_PROVIDER != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: google-play-internal
+    concurrency:
+      group: play-internal
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - *java
+      - *android-sdk
+
+      - name: Build the main commit's app bundle
+        working-directory: android
+        run: |
+          code=$(git rev-list --first-parent --count HEAD)
+          if (( code <= 5 )); then
+            echo "::error::The Play version code must be newer than the bootstrap bundle (5)."
+            exit 1
+          fi
+          echo "PLAY_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          ./gradlew --no-daemon "-PplayVersionCode=$code" bundleRelease
+
+      - name: Sign and verify the app bundle
+        env:
+          PLAY_UPLOAD_KEY_BASE64: ${{ secrets.PLAY_UPLOAD_KEY_BASE64 }}
+          PLAY_UPLOAD_PASSWORD: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
+          PLAY_UPLOAD_SHA256: ${{ vars.PLAY_UPLOAD_SHA256 }}
+        run: bash tools/sign_aab.sh android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/ulpan.aab"
+
+      - name: Request short-lived Google Play access
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Publish to Google Play internal testing
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -o pipefail
+          python tools/play_internal.py "$RUNNER_TEMP/ulpan.aab" "$PLAY_VERSION_CODE" | tee -a "$GITHUB_STEP_SUMMARY"

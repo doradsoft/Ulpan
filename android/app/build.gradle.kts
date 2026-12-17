@@ -12,7 +12,7 @@ android {
         applicationId = "com.doradsoft.ulpan"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
+        versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
         versionName = "0.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

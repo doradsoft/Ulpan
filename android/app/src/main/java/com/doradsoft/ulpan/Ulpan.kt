@@ -93,17 +93,15 @@ private fun Home(open: (Game) -> Unit) {
 
 @Composable
 private fun Welcome(modifier: Modifier, wide: Boolean) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.letter), contentDescription = null,
-                Modifier.size(if (wide) 66.dp else 54.dp).background(Teal, RoundedCornerShape(16.dp)))
-            Spacer(Modifier.width(14.dp))
+            Image(painterResource(R.drawable.ulpan), contentDescription = null,
+                Modifier.size(if (wide) 110.dp else 82.dp))
+            Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.app_name), color = Ink, fontFamily = Heading,
                 fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 68.sp else 54.sp)
         }
-        Text("ארץ ישראל לעם ישראל על פי תורת ישראל", Modifier.padding(top = 4.dp, bottom = 18.dp),
-            color = Teal, fontSize = if (wide) 24.sp else 18.sp, fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center, fontFamily = Body)
         Image(painterResource(R.drawable.landscape), contentDescription = null,
             Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(26.dp)))
     }
@@ -174,7 +172,7 @@ fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Pressable(Modifier, Color.White, Color(0xFFDDD4C2), onClick = onHome) {
-                Text("הביתה", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                Text("לאולפן", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                     fontSize = 17.sp, fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal)
             }
             BoxWithConstraints(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
