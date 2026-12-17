@@ -18,19 +18,59 @@ class MatchingGameTest {
 
     @Test
     fun eachPairAppearsOnceAcrossAllBoardsInTwoDifferentOrders() {
+        val openings = mutableSetOf<Set<Char>>()
         repeat(100) { seed ->
             val seen = mutableListOf<Char>()
+            var previous = emptyList<Int>()
             for (page in 0 until game.pages) {
                 val state = MatchState(seed, page)
                 val first = game.first(state)
                 val second = game.second(state)
+                if (page == 0) openings += first.toSet()
                 assertEquals(4, first.size)
                 assertEquals(first.sorted(), second.sorted())
                 assertNotEquals(first, second)
+                val pattern = second.map(first::indexOf)
+                assertNotEquals(previous, pattern)
+                previous = pattern
                 seen += first
             }
             assertEquals(items, seen.sorted())
         }
+        assertTrue(openings.size > 1)
+    }
+
+    @Test
+    fun replayDealsNewGroupsInsteadOfRepeatingOrSwappingTheSameBoards() {
+        fun pattern(state: MatchState) = game.second(state).map(game.first(state)::indexOf)
+        var state = MatchState(seed = 31)
+        repeat(50) {
+            val opening = game.first(state).toSet()
+            val last = state.copy(page = 1, matched = setOf(0, 1, 2, 3))
+            state = game.advance(last)
+            assertEquals(0, state.page)
+            assertNotEquals(opening, game.first(state).toSet())
+            assertNotEquals(game.first(last).toSet(), game.first(state).toSet())
+            assertNotEquals(pattern(last), pattern(state))
+        }
+    }
+
+    @Test
+    fun smallGamesReplayEvenWhenOnlyOnePatternIsPossible() {
+        for (count in 1..3) {
+            val tiny = object : MatchingGame<Char>(items.take(count), boardSize = 4) {}
+            val done = MatchState(seed = 14, matched = (0 until count).toSet())
+            val replay = tiny.advance(done)
+            assertFalse(tiny.solved(replay))
+            if (count > 1) {
+                assertNotEquals(tiny.first(done), tiny.first(replay))
+                assertNotEquals(tiny.second(done), tiny.second(replay))
+            }
+        }
+        val singles = object : MatchingGame<Char>(items.take(2), boardSize = 1) {}
+        val first = MatchState(seed = 11)
+        val replay = singles.advance(first.copy(page = 1, matched = setOf(0)))
+        assertNotEquals(singles.first(first), singles.first(replay))
     }
 
     @Test

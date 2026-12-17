@@ -35,14 +35,26 @@ abstract class MatchingGame<T>(items: List<T>, val boardSize: Int) {
 
     private fun size(state: MatchState) = minOf(boardSize, total - offset(state))
 
+    // Deal every page from one shuffled deck, including after activity recreation.
     fun first(state: MatchState): List<T> =
         items.shuffled(Random(state.seed)).drop(offset(state)).take(boardSize)
 
     // Map each second-side slot back to its partner on the first side.
     private fun secondOrder(state: MatchState): List<Int> {
-        val slots = (0 until size(state)).toList()
-        val shuffled = slots.shuffled(Random(state.seed + state.page + 1))
-        return if (shuffled == slots) slots.reversed() else shuffled
+        val slots = List(size(state)) { it }
+        if (slots.size <= 2) return slots.reversed()
+
+        // Recreate each page's pattern from a separate stream, skipping the identity and repeats.
+        val random = Random(state.seed.inv())
+        var previous = emptyList<Int>()
+        repeat(state.page + 1) {
+            var order: List<Int>
+            do {
+                order = slots.shuffled(random)
+            } while (order == slots || order == previous)
+            previous = order
+        }
+        return previous
     }
 
     fun second(state: MatchState): List<T> {
@@ -72,6 +84,22 @@ abstract class MatchingGame<T>(items: List<T>, val boardSize: Int) {
     fun advance(state: MatchState) = when {
         !solved(state) -> state
         state.page + 1 < pages -> MatchState(seed = state.seed, page = state.page + 1)
-        else -> MatchState()
+        else -> replay(state)
+    }
+
+    private fun replay(state: MatchState): MatchState {
+        if (total == 1) return MatchState()
+        val opening = first(MatchState(seed = state.seed))
+        val last = first(state).toSet()
+        val pattern = secondOrder(state)
+        return generateSequence { MatchState() }.first { next ->
+            if (pattern.size > 2 && secondOrder(next) == pattern) return@first false
+            val board = first(next)
+            when {
+                pages == 1 -> board != opening && second(next) != second(state)
+                boardSize == 1 -> board != opening
+                else -> board.toSet() != opening.toSet() && board.toSet() != last
+            }
+        }
     }
 }

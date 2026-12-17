@@ -106,7 +106,7 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
         AlertDialog(
             onDismissRequest = { credits = false },
             containerColor = Paper,
-            title = { Text("מקורות התצלומים", fontFamily = Heading, color = Ink) },
+            title = { Text("מקורות וקריינות", fontFamily = Heading, color = Ink) },
             text = {
                 SelectionContainer {
                     Text(text, Modifier.verticalScroll(rememberScrollState()), color = Ink)
@@ -126,26 +126,30 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
             fontSize = if (wide) 24.sp else 20.sp, fontWeight = FontWeight.SemiBold)
         ActionButton("מתחילים לשחק") { open(Game.GATES) }
         TextButton(onClick = { credits = true }) {
-            Text("מקורות התצלומים", fontFamily = Body, fontSize = 16.sp, color = Teal)
+            Text("מקורות וקריינות", fontFamily = Body, fontSize = 16.sp, color = Teal)
         }
     }
 }
 
 @Composable
-fun GameHeader(game: Game, count: Int, total: Int, onHome: () -> Unit) {
+fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Pressable(Modifier, Color.White, Color(0xFFDDD4C2), onClick = onHome) {
             Text("הביתה", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 fontSize = 17.sp, fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal)
         }
-        Text(game.title, Modifier.weight(1f).padding(horizontal = 8.dp), color = Ink,
-            fontFamily = Heading, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        Column(Modifier.width(88.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        BoxWithConstraints(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+            Text(game.title, color = Ink, fontFamily = Heading,
+                fontSize = if (maxWidth < 175.dp) 22.sp else 27.sp,
+                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        }
+        Column(Modifier.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("$count מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, fontSize = 17.sp)
+            Text("לוח $board מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
+                color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 repeat(total) { i ->
-                    val color = if (i < count) Teal else Color(0xFFE2D6C1)
+                    val color = if (i < board) Teal else Color(0xFFE2D6C1)
                     Box(Modifier.weight(1f).height(7.dp).background(color, CircleShape))
                 }
             }
@@ -153,10 +157,27 @@ fun GameHeader(game: Game, count: Int, total: Int, onHome: () -> Unit) {
     }
 }
 
+val matchingLetters = "אבגדהוזחטיכלמנסעפצקרשת"
+
+private fun KeyEvent.letterIndex(): Int {
+    val letter = unicodeChar.toChar().lowercaseChar()
+    return when {
+        letter in 'a'..'z' -> letter - 'a'
+        letter == '\u0000' && keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z ->
+            keyCode - KeyEvent.KEYCODE_A
+        else -> matchingLetters.indexOf(letter)
+    }
+}
+
 // Physical keys work even before the first click. Leave Enter to focused buttons
 // when the screen has no explicit continuation action.
 @Composable
-fun Modifier.gameKeys(key: Any, onNumber: (Int) -> Unit, onEnter: (() -> Unit)? = null): Modifier {
+fun Modifier.gameKeys(
+    key: Any,
+    onNumber: (Int) -> Unit,
+    onLetter: ((Int) -> Unit)? = null,
+    onEnter: (() -> Unit)? = null,
+): Modifier {
     val focus = remember { FocusRequester() }
     LaunchedEffect(key) { focus.requestFocus() }
     return onPreviewKeyEvent { event ->
@@ -168,7 +189,10 @@ fun Modifier.gameKeys(key: Any, onNumber: (Int) -> Unit, onEnter: (() -> Unit)? 
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_1) }
             in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_NUMPAD_1) }
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> onEnter
-            else -> null
+            else -> onLetter?.let { select ->
+                val index = k.letterIndex()
+                if (index in matchingLetters.indices) ({ select(index) }) else null
+            }
         } ?: return@onPreviewKeyEvent false
         if (k.repeatCount == 0) action()
         true

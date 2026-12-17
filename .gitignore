@@ -11,4 +11,5 @@ keystore.properties
 *.apk
 *.apks
 captures/
+__pycache__/
 .DS_Store

@@ -1,5 +1,7 @@
 package com.doradsoft.ulpan.matching
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -28,7 +30,7 @@ private val miss = Color(0xFFB53121)
 private val pending = Color(0xFFE79D13)
 private val idle = Color(0xFFDFD5BF)
 
-private data class Endpoint(val first: Boolean, val slot: Int)
+data class Endpoint(val first: Boolean, val slot: Int)
 
 // Geometry is local to the board. Store slots in game state so a resize can redraw every line.
 private class BoardGeometry(val width: Float, val height: Float, val size: Int, val cardFraction: Float) {
@@ -51,17 +53,30 @@ private class BoardGeometry(val width: Float, val height: Float, val size: Int, 
 }
 
 abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGame<T>(items, boardSize) {
-    @Composable protected abstract fun First(item: T, slot: Int, matched: Boolean)
-    @Composable protected abstract fun Second(item: T)
+    @Composable protected abstract fun First(item: T, slot: Int, matched: Boolean, highlight: IntRange?)
+    @Composable protected abstract fun Second(item: T, highlight: IntRange?)
     protected open fun firstTag(item: T): String? = null
+    protected open fun secondTag(item: T): String? = null
 
     @Composable
-    fun Board(state: MatchState, modifier: Modifier, update: (MatchState) -> Unit) {
+    fun Board(
+        state: MatchState,
+        modifier: Modifier,
+        replayable: Boolean = false,
+        highlight: (Endpoint) -> IntRange? = { null },
+        update: (next: MatchState, tapped: Endpoint?) -> Unit,
+    ) {
         val left = second(state)
         val right = first(state)
         val pairs = state.matched.associateWith { left.indexOf(right[it]) }
         var drag by remember(state) { mutableStateOf<Endpoint?>(null) }
         var cursor by remember { mutableStateOf(Offset.Zero) }
+        // Two consecutive drags can make the very same mistake.
+        var dragAttempt by remember { mutableIntStateOf(0) }
+        val missAlpha = remember(state, dragAttempt) { Animatable(1f) }
+        LaunchedEffect(missAlpha) {
+            if (state.mismatch) missAlpha.animateTo(0f, tween(durationMillis = 650, delayMillis = 350))
+        }
 
         BoxWithConstraints(modifier) {
             val fraction = if (maxWidth >= 650.dp) 0.31f else 0.37f
@@ -106,7 +121,8 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
                             val b = if (start.first) end.slot else start.slot
                             if (a in pairs || b in pairs.values) break
                             val clean = state.copy(first = null, second = null)
-                            update(pickSecond(pickFirst(clean, a), b))
+                            dragAttempt++
+                            update(pickSecond(pickFirst(clean, a), b), null)
                             break
                         }
                     } finally {
@@ -121,37 +137,39 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
                             verticalAlignment = Alignment.CenterVertically) {
                             // Widths are based on the full board, including the central drawing space.
                             val card = Modifier.width(this@BoxWithConstraints.maxWidth * fraction)
-                            Cell(card.fillMaxHeight(0.89f), color(Endpoint(true, index)),
-                                index in pairs, index + 1, firstTag(right[index]),
-                                { update(pickFirst(state, index)) }) {
-                                First(right[index], index, index in pairs)
+                            val a = Endpoint(true, index)
+                            val b = Endpoint(false, index)
+                            Cell(card.fillMaxHeight(0.89f), color(a),
+                                index in pairs, replayable, (index + 1).toString(), firstTag(right[index]),
+                                { update(pickFirst(state, index), a) }) {
+                                First(right[index], index, index in pairs, highlight(a))
                             }
-                            Cell(card.fillMaxHeight(0.69f), color(Endpoint(false, index)),
-                                index in pairs.values, index + boardSize + 1, null,
-                                { update(pickSecond(state, index)) }) {
-                                Second(left[index])
+                            Cell(card.fillMaxHeight(0.69f), color(b),
+                                index in pairs.values, replayable, matchingLetters[index].toString(), secondTag(left[index]),
+                                { update(pickSecond(state, index), b) }) {
+                                Second(left[index], highlight(b))
                             }
                         }
                     }
                 }
 
                 Canvas(Modifier.fillMaxSize()) {
-                    fun line(from: Offset, to: Offset, shade: Color) {
+                    fun line(from: Offset, to: Offset, shade: Color, alpha: Float = 1f) {
                         val bend = (to.x - from.x) * 0.4f
                         val path = Path().apply {
                             moveTo(from.x, from.y)
                             cubicTo(from.x + bend, from.y, to.x - bend, to.y, to.x, to.y)
                         }
-                        drawPath(path, Paper, style = Stroke(9.dp.toPx()))
-                        drawPath(path, shade, style = Stroke(4.dp.toPx()))
+                        drawPath(path, Paper, alpha = alpha, style = Stroke(9.dp.toPx()))
+                        drawPath(path, shade, alpha = alpha, style = Stroke(4.dp.toPx()))
                     }
                     for ((a, b) in pairs) {
                         val point = Endpoint(true, a)
                         line(geometry.anchor(point), geometry.anchor(Endpoint(false, b)), color(point))
                     }
-                    if (state.mismatch && drag == null) {
+                    if (state.mismatch && drag == null && missAlpha.value > 0f) {
                         line(geometry.anchor(Endpoint(true, state.first!!)),
-                            geometry.anchor(Endpoint(false, state.second!!)), miss)
+                            geometry.anchor(Endpoint(false, state.second!!)), miss, missAlpha.value)
                     }
                     drag?.let { line(geometry.anchor(it), cursor, pending) }
                     for (i in right.indices) {
@@ -167,10 +185,10 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
 
     @Composable
     private fun Cell(
-        modifier: Modifier, shade: Color, done: Boolean, number: Int, tag: String?,
+        modifier: Modifier, shade: Color, done: Boolean, replayable: Boolean, badge: String, tag: String?,
         onPick: () -> Unit, content: @Composable () -> Unit,
     ) {
-        Pressable(modifier, Color.White, shade, enabled = !done, tag = tag, onClick = onPick) {
+        Pressable(modifier, Color.White, shade, enabled = !done || replayable, tag = tag, onClick = onPick) {
             Box(
                 Modifier.fillMaxSize().background(shade).padding(if (shade == idle) 1.dp else 4.dp)
                     .background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(15.dp))
@@ -181,7 +199,7 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
                 Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(22.dp)
                     .background(if (shade == idle) Paper else shade, CircleShape),
                     contentAlignment = Alignment.Center) {
-                    Text(if (done) "✓" else number.toString(),
+                    Text(if (done) "✓" else badge,
                         color = if (shade == idle || shade == pending) Ink else Color.White,
                         fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }

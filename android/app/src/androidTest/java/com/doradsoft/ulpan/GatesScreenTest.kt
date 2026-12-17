@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.text.font.FontWeight
 import com.doradsoft.ulpan.gates.Gate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -14,7 +15,7 @@ class GatesScreenTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     private fun photo(gate: Gate) = ui.onNodeWithTag("photo-${gate.name}")
-    private fun name(gate: Gate) = ui.onNode(hasText(gate.label) and hasClickAction())
+    private fun name(gate: Gate) = ui.onNodeWithTag("name-${gate.name}").assertTextContains(gate.label)
 
     private fun board(): List<Gate> {
         val photos = ui.onAllNodes(SemanticsMatcher("gate photo") {
@@ -29,11 +30,12 @@ class GatesScreenTest {
     fun retryMatchBothBoardsReplayAndReturnHome() {
         ui.onNodeWithText("מתחילים לשחק").performClick()
         val first = board()
+        ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         photo(first[0]).performMouseInput { click() }
         name(first[1]).performTouchInput { click() }
-        ui.onNodeWithText("עדיין לא מתאים. נסו שוב").assertExists()
+        ui.onNodeWithText("או־או! נסו שוב").assertExists()
         ui.activityRule.scenario.recreate()
-        ui.onNodeWithText("עדיין לא מתאים. נסו שוב").assertExists()
+        ui.onNodeWithText("או־או! נסו שוב").assertExists()
         assertEquals(first, board())
 
         val seen = mutableSetOf<Gate>()
@@ -41,13 +43,14 @@ class GatesScreenTest {
             for (gate in board()) {
                 name(gate).performClick()
                 photo(gate).performClick()
-                photo(gate).assertIsNotEnabled()
+                photo(gate).assertTextContains("✓")
                 seen += gate
             }
             ui.onNodeWithText(action).performClick()
         }
         assertEquals(Gate.entries.toSet(), seen)
-        board().forEach { photo(it).assertIsEnabled() }
+        ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
+        ui.onNodeWithText("✓").assertDoesNotExist()
         ui.onNodeWithText("הביתה").performClick()
         ui.onNodeWithText("מתחילים לשחק").assertHasClickAction()
     }
@@ -74,33 +77,78 @@ class GatesScreenTest {
                     release()
                 }
             }
-            photo.assertIsNotEnabled()
+            photo.assertTextContains("✓")
         }
     }
 
     @Test
-    fun numericShortcutsOpenAndSolveTheFirstBoard() {
+    fun wrongDragSpeaksRetryAndKeepsCorrectLines() {
+        ui.onNodeWithText("מתחילים לשחק").performClick()
+        val gates = board()
+        photo(gates[0]).performClick()
+        name(gates[0]).performClick()
+        val start = photo(gates[1]).fetchSemanticsNode().boundsInRoot.center
+        val end = name(gates[2]).fetchSemanticsNode().boundsInRoot.center
+        ui.onRoot().performTouchInput { swipe(start, end, 300) }
+        val prompt = ui.onNodeWithText("או־או! נסו שוב")
+        ui.waitUntil(timeoutMillis = 30_000) {
+            val text = prompt.fetchSemanticsNode().config[SemanticsProperties.Text].single()
+            text.spanStyles.any { it.start >= text.text.indexOf("נסו") }
+        }
+        photo(gates[0]).assertTextContains("✓")
+        ui.onAllNodesWithText("✓").assertCountEquals(2)
+        photo(gates[1]).performClick()
+        prompt.assertDoesNotExist()
+        name(gates[1]).performClick()
+        ui.onAllNodesWithText("✓").assertCountEquals(4)
+    }
+
+    @Test
+    fun numberAndLetterShortcutsSolveTheFirstBoard() {
         ui.onRoot().performKeyInput { pressKey(Key.One) }
         for (gate in board()) {
-            val photoKey = photo(gate).shortcut()
-            val nameKey = name(gate).shortcut()
+            val photoKey = photo(gate).shortcut("1234", listOf(Key.One, Key.Two, Key.Three, Key.Four))
+            val nameKey = name(gate).shortcut("אבגד", listOf(Key.A, Key.B, Key.C, Key.D))
             ui.onRoot().performKeyInput { pressKey(photoKey) }
             ui.onRoot().performKeyInput { pressKey(nameKey) }
-            photo(gate).assertIsNotEnabled()
+            photo(gate).assertTextContains("✓")
         }
         ui.onNodeWithText("לשערים הבאים").assertIsEnabled()
         ui.activityRule.scenario.recreate()
-        board().forEach { photo(it).assertIsNotEnabled() }
+        board().forEach { photo(it).assertTextContains("✓") }
         ui.onRoot().performKeyInput { pressKey(Key.Enter) }
-        board().forEach { photo(it).assertIsEnabled() }
-        ui.onNodeWithText("4 מתוך 8").assertExists()
+        ui.onNodeWithText("✓").assertDoesNotExist()
+        ui.onNodeWithText("לוח 2 מתוך 2").assertExists()
         ui.onRoot().performKeyInput { pressKey(Key.Escape) }
         ui.onNodeWithText("מתחילים לשחק").assertHasClickAction()
     }
 
-    private fun SemanticsNodeInteraction.shortcut(): Key {
+    @Test
+    fun tapsHighlightTheSpokenSyllableAndReplayLockedCards() {
+        ui.onNodeWithText("מתחילים לשחק").performClick()
+        val gate = board().first()
+        fun awaitEmphasis(card: SemanticsNodeInteraction) {
+            ui.waitUntil(timeoutMillis = 30_000) {
+                card.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().any { label ->
+                    label.text == gate.label && label.spanStyles.any { span ->
+                        span.start until span.end in gate.reading.syllables &&
+                            span.item.fontWeight == FontWeight.ExtraBold && span.item.fontSize.value > 1f
+                    }
+                }
+            }
+        }
+        name(gate).performTouchInput { click() }
+        awaitEmphasis(name(gate))
+        photo(gate).performClick()
+        photo(gate).assertTextContains("✓").performClick()
+        awaitEmphasis(photo(gate))
+        name(gate).assertTextContains("✓")
+        ui.onAllNodesWithText("✓").assertCountEquals(2)
+    }
+
+    private fun SemanticsNodeInteraction.shortcut(badges: String, keys: List<Key>): Key {
         val texts = fetchSemanticsNode().config[SemanticsProperties.Text]
-        val digit = texts.mapNotNull { it.text.toIntOrNull() }.single()
-        return listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight)[digit - 1]
+        val badge = texts.single { it.text.length == 1 && it.text.first() in badges }.text
+        return keys[badges.indexOf(badge)]
     }
 }
