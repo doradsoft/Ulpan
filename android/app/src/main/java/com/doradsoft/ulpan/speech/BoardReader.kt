@@ -21,7 +21,7 @@ class BoardReader<K : Any>(
     private val scope: CoroutineScope,
 ) {
     // A photo and its matching name share one utterance for this board only.
-    private val clips = (readings.values + prompts).distinct().associateWith { CompletableDeferred<SpeechClip?>() }
+    private val clips = (prompts + readings.values).distinct().associateWith { CompletableDeferred<SpeechClip?>() }
     private var playback: Job? = null
     private var requested by mutableStateOf<Reading?>(null)
     var active by mutableStateOf<K?>(null)
@@ -71,6 +71,12 @@ class BoardReader<K : Any>(
             requested = null
         }
     }
+
+    internal fun readIfIdle(prompt: Reading) {
+        if (playback?.isActive != true) read(null, prompt)
+    }
+
+    fun highlightFor(prompt: Reading): IntRange? = highlight.takeIf { requested === prompt }
 
     private suspend fun speak(reading: Reading) {
         requested = reading

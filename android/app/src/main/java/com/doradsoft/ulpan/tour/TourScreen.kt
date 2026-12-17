@@ -37,31 +37,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.gates.*
-import com.doradsoft.ulpan.speech.BoardReader
-import com.doradsoft.ulpan.speech.rememberBoardReader
+import com.doradsoft.ulpan.speech.*
 import kotlin.math.roundToInt
 
 private val sand = Color(0xFFE1D1B6)
 private val gold = Color(0xFFFFD785)
 private val panel = RoundedCornerShape(22.dp)
+internal val tourQuestion = Reading("אי|זה ש|ער ל|פ|ני|נו?", "ˈe|ze ʃˈa|ʔaʁ le|fa|nˈe|nu")
 
 @Composable
 fun TourScreen(onHome: () -> Unit) {
     var tour by rememberSaveable { mutableStateOf(Tour()) }
-    val reader = rememberBoardReader(remember { Gate.entries.associateWith { it.reading } }, listOf(retry))
-    var arrived by rememberSaveable(tour.seed, tour.index) { mutableStateOf(false) }
+    val reader = rememberBoardReader(remember { Gate.entries.associateWith { it.reading } }, listOf(tourQuestion, retry))
+    var arrived by rememberSaveable { mutableStateOf(false) }
     val journey = remember(tour.seed, tour.index) {
         Animatable(if (arrived || tour.selection != null) 1f else 0f)
     }
-    val progress = if (tour.selection != null) 1f else journey.value
-    val scroll = rememberScrollState()
+    val progress = if (arrived || tour.selection != null) 1f else journey.value
+    val scroll = key(tour.seed, tour.index) { rememberScrollState() }
     var target by remember { mutableStateOf(Rect.Zero) }
     var root by remember { mutableStateOf(Offset.Zero) }
     var dragging by remember { mutableStateOf<Gate?>(null) }
     var cursor by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(journey) {
         if (journey.value < 1f) {
-            scroll.scrollTo(0)
             journey.animateTo(1f, tween(1800, easing = LinearEasing))
             arrived = true
         }
@@ -73,10 +72,24 @@ fun TourScreen(onHome: () -> Unit) {
     }
     val advance = {
         reader.stop()
-        tour = tour.advance()
+        val next = tour.advance()
+        arrived = !tour.complete && next.walkingFrom == null
+        tour = next
     }
     var detail by rememberSaveable { mutableStateOf<MapDetail?>(null) }
-    detail?.let { MapDialog(tour, progress, it, onChange = { detail = it }) }
+    fun jump(target: Gate) {
+        val current = target == tour.gate
+        reader.stop()
+        detail = null
+        dragging = null
+        arrived = true
+        tour = tour.jump(target)
+        if (tour.solved) reader.read(target)
+        else if (current) reader.read(null, tourQuestion)
+    }
+    detail?.let { MapDialog(tour, progress, it, onGate = ::jump, onChange = { detail = it }) }
+    AutoReadQuestion(reader, tourQuestion, key = tour.seed to tour.index,
+        ready = arrived && tour.selection == null && detail == null && dragging == null)
     BoxWithConstraints(
         Modifier.fillMaxSize().onGloballyPositioned { root = it.positionInRoot() }
             .gameKeys(journey, { tour.options.getOrNull(it)?.let(::pick) }, onEnter = if (tour.solved) advance else null),
@@ -84,7 +97,7 @@ fun TourScreen(onHome: () -> Unit) {
     ) {
         val wide = maxWidth >= 720.dp || maxWidth >= 580.dp && maxHeight < 490.dp
         val gap = if (maxHeight < 670.dp) 8.dp else 14.dp
-        val usable = (maxHeight - 56.dp - gap * 3).coerceIn(330.dp, 815.dp)
+        val usable = (maxHeight - 96.dp - gap * 3).coerceIn(330.dp, 815.dp)
         val compact = usable < 500.dp
         val answerHeight = if (compact) 52.dp else 64.dp
         val mapHeight = if (wide) (usable - answerHeight * 2 - 64.dp - gap * 4).coerceAtLeast(115.dp)
@@ -93,13 +106,16 @@ fun TourScreen(onHome: () -> Unit) {
             (usable - mapHeight - answerHeight * 2 - 64.dp - gap * 5).coerceIn(190.dp, 405.dp)
 
         val scene = @Composable { modifier: Modifier ->
-            StopView(tour, progress, dragging != null && target.contains(cursor), modifier
+            StopView(tour, reader, progress, dragging != null && target.contains(cursor), modifier
                 .height(sceneHeight).onGloballyPositioned { target = it.boundsInRoot() })
         }
         val controls = @Composable { modifier: Modifier ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
                 MapPanel(tour, progress, Modifier.fillMaxWidth().height(mapHeight)
-                    .clip(panel).border(1.dp, sand, panel)) { detail = it }
+                    .clip(panel).border(1.dp, sand, panel), onGate = ::jump) {
+                    reader.stop()
+                    detail = it
+                }
                 val choices = tour.options
                 for (row in 0..1) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -145,7 +161,9 @@ fun TourScreen(onHome: () -> Unit) {
                 .verticalScroll(scroll).padding(horizontal = if (wide) 26.dp else 14.dp, vertical = gap),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            GameHeader(Game.TOUR, tour.index + 1, tour.route.size, onHome)
+            GameHeader(Game.TOUR, tour.index + 1, tour.route.size, onHome,
+                completed = tour.completed.mapTo(mutableSetOf()) { tour.route.indexOf(it) },
+                onStep = { jump(tour.route[it]) })
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -169,7 +187,7 @@ fun TourScreen(onHome: () -> Unit) {
 }
 
 @Composable
-private fun StopView(tour: Tour, progress: Float, hovered: Boolean, modifier: Modifier) {
+private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hovered: Boolean, modifier: Modifier) {
     val arrive = ((progress - 0.54f) / 0.46f).coerceIn(0f, 1f)
     Box(modifier.clip(panel).testTag("stop-${tour.gate.name}")) {
         if (arrive < 1f) WallApproach(progress, Modifier.fillMaxSize().graphicsLayer {
@@ -183,18 +201,22 @@ private fun StopView(tour: Tour, progress: Float, hovered: Boolean, modifier: Mo
             }, contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0.52f to Color.Transparent, 1f to Color(0xA0122824))))
-        val sign = when {
+        val label = when {
             tour.complete -> "יישר כוח! זיהיתם את כל השערים"
             tour.solved -> "✓  " + tour.gate.label
             hovered -> "הניחו כאן"
             arrive < 0.3f -> "בדרך לשער…"
-            else -> "איזה שער לפנינו?"
+            else -> null
         }
-        Text(sign, Modifier.align(Alignment.BottomCenter).padding(14.dp)
+        val sign = Modifier.align(Alignment.BottomCenter).padding(14.dp)
             .background(if (hovered) gold else if (tour.solved) Teal else Paper, panel)
-            .padding(horizontal = 20.dp, vertical = 8.dp), textAlign = TextAlign.Center,
-            fontFamily = Heading, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold,
-            color = if (tour.solved) Color.White else Ink)
+        if (label == null) {
+            QuestionSign(reader, tourQuestion, sign.width(270.dp).height(54.dp))
+        } else {
+            Text(label, sign.padding(horizontal = 20.dp, vertical = 8.dp), textAlign = TextAlign.Center,
+                fontFamily = Heading, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold,
+                color = if (tour.solved) Color.White else Ink)
+        }
     }
 }
 
@@ -203,7 +225,7 @@ private fun TourFooter(tour: Tour, reader: BoardReader<Gate>, advance: () -> Uni
     Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
         when {
             tour.solved -> ActionButton(if (tour.complete) "סיבוב נוסף" else "לשער הבא", advance)
-            tour.mistake -> RetryMessage(reader.highlight.takeIf { reader.active == null })
+            tour.mistake -> RetryMessage(reader.highlightFor(retry))
             else -> Text("גררו את שם השער לתמונה או הקישו עליו", fontFamily = Body,
                 color = Teal, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }

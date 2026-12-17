@@ -1,11 +1,14 @@
 package com.doradsoft.ulpan
 
+import android.os.SystemClock
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.doradsoft.ulpan.gates.Gate
+import com.doradsoft.ulpan.tour.tourQuestion
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +34,63 @@ class TourScreenTest {
     }
 
     private fun option(gate: Gate) = ui.onNodeWithTag("option-${gate.name}")
+
+    @Test
+    fun skipFromStepsAndBothMapsWithoutLosingAnAnswer() {
+        ui.onNodeWithText("סיבוב שערים").performClick()
+        val first = arrive()
+        option(first).performClick()
+        val done = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "הושלם")
+        ui.onNodeWithTag("step-0").assert(done)
+        ui.onNodeWithTag("step-6").performClick().assertIsSelected()
+        ui.onNodeWithText("שער 7 מתוך 8").assertExists()
+        ui.onNodeWithTag("step-3").assert(!done)
+        fun tapGate(tag: String, x: Float, y: Float) {
+            ui.onNodeWithTag(tag).performTouchInput {
+                val scale = minOf(width / 898f, height / 348f)
+                click(center + Offset(x - 483f, y - 381f) * scale)
+            }
+        }
+        tapGate("tour-map", 218f, 379f)
+        ui.onNodeWithTag("stop-JAFFA").assertExists()
+        ui.onNodeWithTag("map-expand").performClick()
+        tapGate("tour-expanded-map", 635f, 466f)
+        ui.onNodeWithTag("stop-DUNG").assertExists()
+        ui.onNodeWithTag("tour-expanded-map").assertDoesNotExist()
+        ui.onNodeWithTag("step-0").assert(done).performClick()
+        ui.onNodeWithTag("stop-${first.name}").assertExists()
+        ui.onNodeWithText("לשער הבא").performClick()
+        ui.onNodeWithTag("step-1").assertIsSelected()
+    }
+
+    @Test
+    fun questionPlaysOnArrivalAndCanBeReplayedBeforeContinuing() {
+        ui.onNodeWithText("סיבוב שערים").performClick()
+        val gate = arrive()
+        val sign = ui.onNodeWithTag("question-replay")
+        fun highlighted(): Boolean {
+            val text = sign.fetchSemanticsNode().config[SemanticsProperties.Text].single()
+            return text.spanStyles.any { it.start until it.end in tourQuestion.syllables }
+        }
+        fun awaitSpeech() {
+            sign.assertHasClickAction().assertTextEquals("איזה שער לפנינו?")
+            ui.waitUntil(timeoutMillis = 30_000) { highlighted() }
+        }
+        awaitSpeech()
+        // Ignore the short unhighlighted gaps between words.
+        var lastSyllable = SystemClock.elapsedRealtime()
+        ui.waitUntil(timeoutMillis = 15_000) {
+            if (highlighted()) lastSyllable = SystemClock.elapsedRealtime()
+            SystemClock.elapsedRealtime() - lastSyllable > 750
+        }
+        sign.performTouchInput { click() }
+        awaitSpeech()
+        option(gate).performClick()
+        ui.onNodeWithText("לשער הבא").performClick()
+        arrive()
+        ui.onNodeWithText("שער 2 מתוך 8").assertExists()
+        awaitSpeech()
+    }
 
     @Test
     fun retryVisitEveryGateReplayAndReturnHome() {
@@ -69,7 +129,7 @@ class TourScreenTest {
         ui.onNodeWithTag("tour-map").performClick()
         map.assertIsDisplayed()
         ui.onNode(hasText("תצלום אוויר") and isSelectable()).performClick()
-        aerial.assertIsDisplayed().assertContentDescriptionEquals("הר הבית במבט מדרום")
+        aerial.assertIsDisplayed().assertContentDescriptionEquals("העיר העתיקה והר הבית במבט מדרום")
             .performTouchInput { doubleClick() }
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "250%"))
         ui.onNodeWithText("מפת המסלול").performClick()

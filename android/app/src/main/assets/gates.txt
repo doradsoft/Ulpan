@@ -8,10 +8,13 @@ ONNX Runtime, Microsoft (MIT)
 
 צליל הניסיון החוזר עובד במיוחד לאולפן באמצעות הקול האנגלי של מודל נועה.
 
-תרשים העיר העתיקה עובד על פי מפה מאת Benherz, נחלת הכלל.
-Jerusalem oldcity hebrew.svg
-https://commons.wikimedia.org/wiki/File:Jerusalem_oldcity_hebrew.svg
-מיקומי השערים לפי ויקינתונים (CC0). המפה להמחשה בלבד.
+העיר העתיקה והר הבית במבט מדרום. התצלום הוקטן והומר לפורמט WebP. מסלול הסיור והסמנים נוספו באולפן. מיקומי השערים משוערים ונועדו להמחשה.
+Avraham Graicer
+JERUSALEM THE OLD CITY & THE TEMPLE MOUNT.JPG
+https://commons.wikimedia.org/wiki/File:JERUSALEM_THE_OLD_CITY_%26_THE_TEMPLE_MOUNT.JPG
+CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+קואורדינטות השערים לפי ויקינתונים (CC0).
 
 הר הבית במבט מדרום. תצלום האוויר הוקטן והומר לפורמט WebP.
 Andrew Shiva / Wikipedia
@@ -19,6 +22,12 @@ ISR-2013-Aerial-Jerusalem-Temple Mount 02.jpg
 https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg
 CC BY-SA 4.0
 https://creativecommons.org/licenses/by-sa/4.0/
+
+שערי העזרה לפי משנה מידות א׳, ד׳–ה׳ וב׳, ו׳ ומשנה שקלים ו׳, ג׳. זיהוי שמות השערים בצפון לפי תפארת ישראל, יכין, מידות ב׳, ו׳. פתחי המערב מתוארים לפי מיקומם כי המשנה לא מסרה את שמותיהם. התרשים להמחשה בלבד.
+https://he.wikisource.org/wiki/משנה_מידות_א_ד
+https://he.wikisource.org/wiki/משנה_מידות_א_ה
+https://he.wikisource.org/wiki/משנה_מידות_ב_ו
+https://he.wikisource.org/wiki/משנה_שקלים_ו_ג
 
 תצלומי שערי ירושלים מתוך ויקישיתוף. התצלומים הוקטנו והומרו לפורמט WebP. כל תצלום מופץ ברישיון המקורי שלו.
 

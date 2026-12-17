@@ -4,6 +4,8 @@ import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +27,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,11 +36,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.gates.GatesScreen
+import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.tour.TourScreen
 
 enum class Game(val title: String, val description: String, val progressLabel: String) {
     GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח"),
     TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער"),
+    TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער"),
 }
 
 @Composable
@@ -56,6 +62,7 @@ fun Ulpan() {
             null -> Home { game = it }
             Game.GATES -> GatesScreen(home)
             Game.TOUR -> TourScreen(home)
+            Game.TEMPLE -> TempleScreen(home)
         }
     }
 }
@@ -94,8 +101,9 @@ private fun Welcome(modifier: Modifier, wide: Boolean) {
             Text(stringResource(R.string.app_name), color = Ink, fontFamily = Heading,
                 fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 68.sp else 54.sp)
         }
-        Text("לומדים ברוח ישראל סבא", Modifier.padding(top = 4.dp, bottom = 22.dp),
-            color = Teal, fontSize = if (wide) 25.sp else 21.sp, fontWeight = FontWeight.SemiBold, fontFamily = Body)
+        Text("ארץ ישראל לעם ישראל על פי תורת ישראל", Modifier.padding(top = 4.dp, bottom = 18.dp),
+            color = Teal, fontSize = if (wide) 24.sp else 18.sp, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center, fontFamily = Body)
         Image(painterResource(R.drawable.landscape), contentDescription = null,
             Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(26.dp)))
     }
@@ -123,13 +131,22 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("שערי ירושלים", textAlign = TextAlign.Center, fontFamily = Heading,
-            fontSize = if (wide) 44.sp else 34.sp, color = Ink, fontWeight = FontWeight.ExtraBold)
+        Text("שערי ירושלים והמקדש", textAlign = TextAlign.Center, fontFamily = Heading,
+            fontSize = if (wide) 39.sp else 32.sp, color = Ink, fontWeight = FontWeight.ExtraBold)
         Game.entries.forEachIndexed { index, game ->
             val primary = game == Game.GATES
             val textColor = if (primary) Color.White else Ink
-            Pressable(Modifier.fillMaxWidth(), if (primary) Teal else Color(0xFFFFE9B5),
-                if (primary) Ink else Color(0xFFDFB464), onClick = { open(game) }) {
+            val fill = when (game) {
+                Game.GATES -> Teal
+                Game.TOUR -> Color(0xFFFFE9B5)
+                Game.TEMPLE -> Color(0xFFD8EDE4)
+            }
+            val edge = when (game) {
+                Game.GATES -> Ink
+                Game.TOUR -> Color(0xFFDFB464)
+                Game.TEMPLE -> Color(0xFF87B9A7)
+            }
+            Pressable(Modifier.fillMaxWidth(), fill, edge, onClick = { open(game) }) {
                 Row(Modifier.fillMaxWidth().padding(if (wide) 20.dp else 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -152,25 +169,58 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
 }
 
 @Composable
-fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Pressable(Modifier, Color.White, Color(0xFFDDD4C2), onClick = onHome) {
-            Text("הביתה", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                fontSize = 17.sp, fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal)
+fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
+               completed: Set<Int> = emptySet(), onStep: ((Int) -> Unit)? = null) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Pressable(Modifier, Color.White, Color(0xFFDDD4C2), onClick = onHome) {
+                Text("הביתה", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    fontSize = 17.sp, fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal)
+            }
+            BoxWithConstraints(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                Text(game.title, color = Ink, fontFamily = Heading,
+                    fontSize = if (maxWidth < 175.dp) 22.sp else 27.sp,
+                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            }
+            Column(Modifier.width(if (total > 9) 104.dp else 92.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("${game.progressLabel} $board מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
+                    color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
+                if (onStep == null) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    repeat(total) { i ->
+                        val color = if (i < board) Teal else Color(0xFFE2D6C1)
+                        Box(Modifier.weight(1f).height(7.dp).background(color, CircleShape))
+                    }
+                }
+            }
         }
-        BoxWithConstraints(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-            Text(game.title, color = Ink, fontFamily = Heading,
-                fontSize = if (maxWidth < 175.dp) 22.sp else 27.sp,
-                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        }
-        Column(Modifier.width(92.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("${game.progressLabel} $board מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
-                color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                repeat(total) { i ->
-                    val color = if (i < board) Teal else Color(0xFFE2D6C1)
-                    Box(Modifier.weight(1f).height(7.dp).background(color, CircleShape))
+        if (onStep != null) StepButtons(board - 1, total, completed, onStep)
+    }
+}
+
+@Composable
+private fun StepButtons(current: Int, total: Int, completed: Set<Int>, onStep: (Int) -> Unit) {
+    Row(Modifier.widthIn(max = (total * 52).dp).fillMaxWidth().height(40.dp)) {
+        repeat(total) { index ->
+            val done = index in completed
+            val active = index == current
+            Box(Modifier.weight(1f).fillMaxHeight().testTag("step-$index")
+                .clip(CircleShape).clickable(role = Role.Button) { onStep(index) }
+                .semantics {
+                    selected = active
+                    contentDescription = "שער ${index + 1}"
+                    stateDescription = if (done) "הושלם" else "טרם הושלם"
+                }, contentAlignment = Alignment.Center) {
+                val background = when {
+                    done -> Teal
+                    active -> Color(0xFFFFDB8D)
+                    else -> Color(0xFFF2E8D5)
+                }
+                Box(Modifier.sizeIn(maxWidth = 29.dp, maxHeight = 29.dp).aspectRatio(1f).background(background, CircleShape)
+                    .then(if (active) Modifier.border(2.dp, Color(0xFFAD620E), CircleShape) else Modifier),
+                    contentAlignment = Alignment.Center) {
+                    Text(if (done) "✓" else (index + 1).toString(),
+                        fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (done) Color.White else Ink)
                 }
             }
         }

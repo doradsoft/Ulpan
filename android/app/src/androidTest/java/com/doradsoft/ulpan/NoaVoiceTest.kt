@@ -2,8 +2,14 @@ package com.doradsoft.ulpan
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.gates.Gate
+import com.doradsoft.ulpan.gates.findGate
+import com.doradsoft.ulpan.gates.matchGates
+import com.doradsoft.ulpan.gates.nameGate
 import com.doradsoft.ulpan.gates.retry
 import com.doradsoft.ulpan.speech.NoaVoice
+import com.doradsoft.ulpan.temple.CourtGate
+import com.doradsoft.ulpan.temple.courtQuestion
+import com.doradsoft.ulpan.tour.tourQuestion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNull
@@ -28,24 +34,27 @@ class NoaVoiceTest {
     }
 
     @Test
-    fun everyGateProducesAudibleSpeechWithOrderedSyllableTimings() {
+    fun gatesAndQuestionsProduceAudibleSpeechWithOrderedSyllableTimings() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val sampleRate = 22_050
+        val readings = Gate.entries.map { it.reading } +
+            CourtGate.entries.flatMap { listOfNotNull(it.reading, it.alias) } +
+            listOf(tourQuestion, matchGates, nameGate, findGate, courtQuestion)
         NoaVoice(assets).use { voice ->
-            for (gate in Gate.entries) {
-                val clip = voice.synthesize(gate.reading)
-                assertTrue(gate.name, clip.pcm.size in sampleRate / 2..sampleRate * 8)
-                assertTrue(gate.name, clip.pcm.any { it > 0 } && clip.pcm.any { it < 0 })
-                assertEquals(gate.name, gate.reading.syllables.size, clip.spans.size)
+            for (reading in readings) {
+                val clip = voice.synthesize(reading)
+                assertTrue(reading.text, clip.pcm.size in sampleRate / 2..sampleRate * 8)
+                assertTrue(reading.text, clip.pcm.any { it > 0 } && clip.pcm.any { it < 0 })
+                assertEquals(reading.text, reading.syllables.size, clip.spans.size)
                 var next = 0
                 for ((i, span) in clip.spans.withIndex()) {
-                    assertTrue(gate.name, !span.isEmpty() && span.first >= next && span.last < clip.pcm.size)
-                    if (span.first > next) assertNull(gate.name, clip.syllableAt(next))
-                    assertEquals(gate.name, i, clip.syllableAt(span.first))
-                    assertEquals(gate.name, i, clip.syllableAt(span.last))
+                    assertTrue(reading.text, !span.isEmpty() && span.first >= next && span.last < clip.pcm.size)
+                    if (span.first > next) assertNull(reading.text, clip.syllableAt(next))
+                    assertEquals(reading.text, i, clip.syllableAt(span.first))
+                    assertEquals(reading.text, i, clip.syllableAt(span.last))
                     next = span.last + 1
                 }
-                assertNull(gate.name, clip.syllableAt(next))
+                assertNull(reading.text, clip.syllableAt(next))
             }
         }
     }
