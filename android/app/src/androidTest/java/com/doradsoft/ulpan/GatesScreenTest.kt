@@ -64,7 +64,7 @@ class GatesScreenTest {
         assertEquals(Gate.entries.toSet(), seen)
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         ui.onNodeWithText("✓").assertDoesNotExist()
-        ui.onNodeWithText("הביתה").performClick()
+        ui.onNodeWithText("לאולפן").performClick()
         ui.onNodeWithText("התאמה בקווים").assertHasClickAction()
     }
 

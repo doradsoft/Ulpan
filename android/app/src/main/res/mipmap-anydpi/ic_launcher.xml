@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/teal" />
-    <foreground android:drawable="@drawable/letter" />
-    <monochrome android:drawable="@drawable/letter" />
+    <background android:drawable="@color/paper" />
+    <foreground android:drawable="@drawable/ulpan_foreground" />
+    <monochrome android:drawable="@drawable/ulpan_foreground" />
 </adaptive-icon>

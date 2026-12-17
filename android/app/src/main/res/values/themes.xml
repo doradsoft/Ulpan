@@ -4,5 +4,4 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
     <color name="paper">#FFFAF1</color>
-    <color name="teal">#12574F</color>
 </resources>

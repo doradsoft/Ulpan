@@ -167,7 +167,7 @@ class TourScreenTest {
         arrive()
         ui.onNodeWithText("שער 1 מתוך 8").assertExists()
         ui.onNodeWithText("סיבוב נוסף").assertDoesNotExist()
-        ui.onNodeWithText("הביתה").performClick()
+        ui.onNodeWithText("לאולפן").performClick()
         ui.onNodeWithText("סיבוב שערים").assertHasClickAction()
     }
 

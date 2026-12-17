@@ -107,7 +107,7 @@ class TempleScreenTest {
         assertEquals(6, seen.count { it.extra })
         ui.onNodeWithText("משחק נוסף").assertDoesNotExist()
         answer(gates("court-").single()).assertIsEnabled()
-        ui.onNodeWithText("הביתה").performClick()
+        ui.onNodeWithText("לאולפן").performClick()
         ui.onNodeWithText(Game.TEMPLE.title).assertHasClickAction()
     }
 

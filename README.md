@@ -1,6 +1,6 @@
 # אולפן · Ulpan
 
-אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. ארץ ישראל לעם ישראל על פי תורת ישראל. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה.
 
 Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All three games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the speaker or the question to hear it again.
 
@@ -16,7 +16,7 @@ Choose **התאמה בקווים** or press **1** to match photos of [the eight 
 * You can also tap or click both cards, or press **1–4** for photos and **א–ד** for names (**A–D** with an English keyboard).
 * Select a card to hear the gate name and follow the emphasized syllables. Tap either card again after a match to hear it again.
 * Correct lines stay on the board. A wrong line fades. A short “uh-oh” sound plays, followed by **נסו שוב** below the board. Select another card at any time to interrupt the prompt.
-* Press **Enter** after completing a board to continue or play again. **Escape**, Android Back and **הביתה** return home.
+* Press **Enter** after completing a board to continue or play again. **Escape**, Android Back and **לאולפן** return to the main menu.
 
 ### 2 · סיבוב שערים
 
@@ -42,6 +42,17 @@ Open [android](android/) in Android Studio, or use JDK 21 and the Android SDK wi
 ```
 
 The second command needs a connected device or emulator running Android 8.0 or later. The device tests cover speech generation, timed emphasis, mouse, touch, keyboard, activity recreation and a complete round. [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) runs the JVM tests and lint and builds the app, instrumented tests and release bundle. Installers are kept out of GitHub Releases and Actions artifacts.
+
+## Internal testing on Google Play
+
+After tests, lint and builds pass on `main`, [Android](.github/workflows/android.yml) signs one app bundle for all supported architectures and submits it to the internal testing track for `com.doradsoft.ulpan`. Distribution stays in Google Play. The workflow does not change testers or promote releases to production. The first upload (code 5) was made in Play Console.
+
+* Delivery uses the first-parent commit count on `main` as the Play version code. Keep that history intact. Set `versionName` separately in [app/build.gradle.kts](android/app/build.gradle.kts). Local builds default to code 5.
+* Use **Run workflow** on `main` for a retry. The [uploader](tools/play_internal.py) checks assigned codes, verifies the uploaded hash, and stops on review conflicts. The summary distinguishes a committed edit from a published release. Check Play Console if processing or review is pending.
+* The repository variable `PLAY_WORKLOAD_IDENTITY_PROVIDER` enables deployment. Restrict Google Cloud federation to the repository and owner IDs, the Android workflow on `main`, push and manual runs, and the `google-play-internal` environment. Grant its service account only app information and testing releases for Ulpan.
+* Restrict the GitHub environment to `main`. Its variables are `PLAY_SERVICE_ACCOUNT` and `PLAY_UPLOAD_SHA256` (certificate SHA-256 in hex without separators). Its secrets are `PLAY_UPLOAD_KEY_BASE64` (PKCS12, alias `ulpan`) and `PLAY_UPLOAD_PASSWORD`. The [signing script](tools/sign_aab.sh) checks the certificate before signing and verifies the signed bundle. Google Play holds the app signing key.
+
+Run the uploader tests without credentials using `python -m unittest discover -s tools -p 'test_*.py'` from the repository root with Python 3.11 or later.
 
 ## Google Play Games on PC
 
