@@ -4,6 +4,8 @@
 
 Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All three games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the speaker or the question to hear it again.
 
+Finish a game to hear applause after the last answer. In line matching, complete both boards. Revisiting a solved gate or replaying a name only reads it aloud.
+
 ## How to play
 
 ### 1 · התאמה בקווים
@@ -28,7 +30,7 @@ Choose **שערי המקדש** or press **3** to identify the highlighted openin
 
 The seven gates counted by the Sages appear without parentheses. The six additional openings in Abba Yose ben Hanan’s count of thirteen appear in parentheses. Two northern gates have alternative names. The western openings have descriptive location labels because the Mishnah gives them no names. See [Middot 1:4](https://he.wikisource.org/wiki/משנה_מידות_א_ד), [1:5](https://he.wikisource.org/wiki/משנה_מידות_א_ה), [2:6 with Tiferet Yisrael](https://he.wikisource.org/wiki/משנה_מידות_ב_ו) and [Shekalim 6:3](https://he.wikisource.org/wiki/משנה_שקלים_ו_ג).
 
-In the tour and Temple game, a checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
+In the tour and Temple game, tap **רמז** to see every gate’s name on the map or plan. Close the hint to return to the same question. A checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
 
 ## Build and test
 
@@ -66,7 +68,7 @@ Check both mouse modes, number keys, Enter and resizing. Google Play distributio
 
 [BoardReader](android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the questions, names and Hebrew retry prompt for the current game in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
 
-The only bundled sound effect, [uh_oh.pcm](android/app/src/main/assets/uh_oh.pcm), was created offline with Noa's English speaker and edited for pitch, timing and volume. It uses 22,050 Hz mono signed 16-bit little-endian samples. The app offsets the first Hebrew highlight by the length of the cue.
+Both bundled effects use 22,050 Hz mono signed 16-bit little-endian samples. [uh_oh.pcm](android/app/src/main/assets/uh_oh.pcm) was created offline with Noa's English speaker and edited for pitch, timing and volume. The app offsets the first Hebrew highlight by the length of the cue. [applause.pcm](android/app/src/main/assets/applause.pcm) is a 2.35-second edit of [Small applause by Breviceps](https://freesound.org/people/Breviceps/sounds/462362/) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
 [Gate.kt](android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
 

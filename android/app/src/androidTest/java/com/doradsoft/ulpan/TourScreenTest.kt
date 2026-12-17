@@ -36,6 +36,40 @@ class TourScreenTest {
     private fun option(gate: Gate) = ui.onNodeWithTag("option-${gate.name}")
 
     @Test
+    fun hintLabelsAllEightGatesWithoutAnsweringTheSkippedStop() {
+        ui.onNodeWithText("סיבוב שערים").performClick()
+        option(arrive()).performClick()
+        val step = ui.onNodeWithTag("step-5")
+        step.performClick().assertIsSelected()
+        val gate = gatesWithTag("stop-").single()
+        val choices = gatesWithTag("option-")
+        ui.onNodeWithTag("hint").assertTextContains("רמז").performClick()
+        ui.onNodeWithTag("hint-map").assertIsDisplayed()
+        val inDialog = hasAnyAncestor(isDialog())
+        for (item in Gate.entries) {
+            val label = ui.onNode(hasText(item.label) and inDialog)
+            if (item == gate) label.assertIsSelected() else label.assertIsNotSelected()
+        }
+        ui.onNode(hasText("סגירה") and inDialog).performClick()
+        ui.onNodeWithTag("hint-map").assertDoesNotExist()
+
+        val done = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "הושלם")
+        for (i in Gate.entries.indices) {
+            ui.onNodeWithTag("step-$i").assert(if (i == 0) done else !done)
+        }
+        step.assertIsSelected()
+        assertEquals(gate, gatesWithTag("stop-").single())
+        assertEquals(choices, gatesWithTag("option-"))
+        val sign = ui.onNodeWithTag("question-replay").assertTextEquals(tourQuestion.text)
+        sign.performClick()
+        ui.waitUntil(timeoutMillis = 30_000) {
+            sign.fetchSemanticsNode().config[SemanticsProperties.Text].single().spanStyles.isNotEmpty()
+        }
+        option(gate).performClick()
+        step.assert(done)
+    }
+
+    @Test
     fun finishingOnTheSeventhGateCountsAllEightWithoutChangingTheView() {
         ui.onRoot().performKeyInput { pressKey(Key.Two) }
         for (index in listOf(0, 1, 2, 3, 4, 5, 7, 6)) {
@@ -46,6 +80,7 @@ class TourScreenTest {
         ui.onNodeWithText("שער 8 מתוך 8").assertExists()
         ui.onNodeWithText("סיבוב נוסף").assertIsEnabled()
         ui.onNodeWithTag("step-6").assertIsSelected()
+        ui.awaitApplause()
         ui.onNodeWithText("סיבוב נוסף").performClick()
         ui.onNodeWithText("שער 1 מתוך 8").assertExists()
     }
@@ -124,6 +159,7 @@ class TourScreenTest {
             ui.onNodeWithText("נסו שוב").assertDoesNotExist()
             val action = if (i == Gate.entries.lastIndex) "סיבוב נוסף" else "לשער הבא"
             val next = ui.onNodeWithText(action).assertIsEnabled()
+            if (i == Gate.entries.lastIndex) ui.awaitApplause()
             if (i == 0) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
             else next.performClick()
         }

@@ -19,6 +19,7 @@ class BoardReader<K : Any>(
     private val readings: Map<K, Reading>,
     prompts: List<Reading>,
     private val scope: CoroutineScope,
+    private val assets: AssetManager,
 ) {
     // A photo and its matching name share one utterance for this board only.
     private val clips = (prompts + readings.values).distinct().associateWith { CompletableDeferred<SpeechClip?>() }
@@ -33,7 +34,7 @@ class BoardReader<K : Any>(
     var failed by mutableStateOf(false)
         private set
 
-    internal suspend fun prepare(assets: AssetManager) = withContext(synthesis) {
+    internal suspend fun prepare() = withContext(synthesis) {
         try {
             NoaVoice(assets).use { voice ->
                 val pending = clips.keys.toMutableSet()
@@ -61,7 +62,7 @@ class BoardReader<K : Any>(
         }
     }
 
-    fun read(key: K?, followUp: Reading? = null) {
+    fun read(key: K?, followUp: Reading? = null, celebrate: Boolean = false) {
         stop()
         playback = scope.launch {
             active = key
@@ -69,6 +70,18 @@ class BoardReader<K : Any>(
             active = null
             if (followUp != null) speak(followUp)
             requested = null
+            if (celebrate) applaud()
+        }
+    }
+
+    private suspend fun applaud() {
+        try {
+            val pcm = withContext(Dispatchers.IO) { assets.readPcm("applause.pcm") }
+            SpeechClip(pcm, emptyList()).play(AudioAttributes.CONTENT_TYPE_SONIFICATION) {}
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Ulpan", "Could not play applause", e)
         }
     }
 
@@ -114,7 +127,7 @@ fun <K : Any> rememberBoardReader(
     val assets = LocalContext.current.applicationContext.assets
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
-    val reader = remember(readings, prompts) { BoardReader(readings, prompts, scope) }
+    val reader = remember(readings, prompts, assets) { BoardReader(readings, prompts, scope, assets) }
     DisposableEffect(reader, lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE) reader.stop()
@@ -125,16 +138,19 @@ fun <K : Any> rememberBoardReader(
             reader.stop()
         }
     }
-    LaunchedEffect(reader) { reader.prepare(assets) }
+    LaunchedEffect(reader) { reader.prepare() }
     return reader
 }
 
 private const val sampleRate = 22_050
 
-private suspend fun SpeechClip.play(highlight: (Int?) -> Unit) {
+private suspend fun SpeechClip.play(
+    contentType: Int = AudioAttributes.CONTENT_TYPE_SPEECH,
+    highlight: (Int?) -> Unit,
+) {
     val track = AudioTrack.Builder()
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setContentType(contentType).build())
         .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setSampleRate(sampleRate).build())
         .setTransferMode(AudioTrack.MODE_STATIC)

@@ -36,7 +36,7 @@ import com.doradsoft.ulpan.gates.Gate
 private const val aerialDescription = "העיר העתיקה והר הבית במבט מדרום"
 
 internal enum class MapDetail(val title: String) {
-    ROUTE("מפת המסלול"), AERIAL("תצלום אוויר"),
+    ROUTE("מפת המסלול"), HINT("כל השמות"), AERIAL("תצלום אוויר"),
 }
 
 @Composable
@@ -106,17 +106,22 @@ internal fun MapDialog(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                if (detail == MapDetail.AERIAL) {
+            val area = Modifier.fillMaxWidth().weight(1f, fill = false)
+            when (detail) {
+                MapDetail.HINT -> GateHintMap(tour, area.testTag("hint-map"))
+                MapDetail.AERIAL -> Box(area, contentAlignment = Alignment.Center) {
                     AerialView(R.drawable.jerusalem_walls, aerialDescription, "tour-aerial")
-                } else {
+                }
+                MapDetail.ROUTE -> Box(area, contentAlignment = Alignment.Center) {
                     TourMap(tour, progress, Modifier.aspectRatio(2.25f)
                         .clip(RoundedCornerShape(14.dp)).testTag("tour-expanded-map"), onGate = onGate)
                 }
             }
-            val caption = if (detail == MapDetail.AERIAL)
-                "$aerialDescription  ·  Avraham Graicer\nהקישו פעמיים להגדלה וגררו כדי להתבונן מקרוב"
-            else "הקישו על עיגול כדי לעבור לשער. הקו הירוק מסמן את הדרך שעברנו."
+            val caption = when (detail) {
+                MapDetail.AERIAL -> "$aerialDescription  ·  Avraham Graicer\nהקישו פעמיים להגדלה וגררו כדי להתבונן מקרוב"
+                MapDetail.HINT -> "הסמן האדום מציין את השער שלפנינו"
+                MapDetail.ROUTE -> "הקישו על עיגול כדי לעבור לשער. הקו הירוק מסמן את הדרך שעברנו."
+            }
             Text(caption, Modifier.padding(top = 10.dp), fontFamily = Body, color = Ink,
                 textAlign = TextAlign.Center, fontSize = 16.sp)
         }

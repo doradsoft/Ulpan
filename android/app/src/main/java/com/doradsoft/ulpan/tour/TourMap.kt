@@ -54,6 +54,8 @@ private val wall = linkedMapOf(
     Gate.ZION to points(237,493, 155,484, 89,484, 135,456, 156,432, 197,393),
 )
 
+internal val Gate.mapPoint: Offset get() = wall.getValue(this).first()
+
 private fun line(points: List<Offset>) = Path().apply {
     moveTo(points.first().x, points.first().y)
     for (i in 1..points.lastIndex) lineTo(points[i].x, points[i].y)
@@ -70,15 +72,15 @@ private class Leg(from: Gate, to: Gate, clockwise: Boolean) {
 private val routeStroke = Stroke(8f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 private val futureStroke = Stroke(6f, cap = StrokeCap.Round,
     pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 11f)))
-private val pin = Color(0xFFC63620)
+internal val pin = Color(0xFFC63620)
 
 // Keep hit testing in the same unmirrored frame as the drawing, including any letterboxing.
-private class MapFrame(size: Size) {
+internal class MapFrame(size: Size) {
     val scale = minOf(size.width / 898f, size.height / 348f)
     val origin = Offset(size.width / 2 - 483f * scale, size.height / 2 - 381f * scale)
 
     fun gateAt(point: Offset, minRadius: Float): Gate? {
-        fun distance(gate: Gate) = (origin + wall.getValue(gate).first() * scale - point).getDistance()
+        fun distance(gate: Gate) = (origin + gate.mapPoint * scale - point).getDistance()
         val closest = wall.keys.minBy { distance(it) }
         return closest.takeIf { distance(it) <= maxOf(minRadius, 19f * scale) }
     }
@@ -133,7 +135,7 @@ internal fun TourMap(
             val incoming = if (fraction < 1f && tour.walkingFrom != null)
                 legs.getOrNull(tour.index - 1) else null
             val distance = (incoming?.measure?.length ?: 0f) * fraction
-            val position = incoming?.measure?.getPosition(distance) ?: wall.getValue(tour.gate).first()
+            val position = incoming?.measure?.getPosition(distance) ?: tour.gate.mapPoint
             for ((i, leg) in legs.withIndex()) {
                 val walked = i in tour.walked && leg !== incoming
                 drawPath(leg.path, Color(0xBC142D28), style = Stroke(11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
@@ -147,7 +149,7 @@ internal fun TourMap(
             val pinRadius = if (compact) 22f else 18f
             val radius = if (compact) 18f else 14f
             for (gate in route) {
-                val point = wall.getValue(gate).first()
+                val point = gate.mapPoint
                 if ((point - position).getDistance() < radius + pinRadius + 3f) continue
                 drawCircle(Paper, radius + 3f, point)
                 if (gate in tour.completed) {
@@ -179,7 +181,7 @@ private fun DrawScope.drawCheck(point: Offset, radius: Float) {
     drawPath(check, Paper, style = Stroke(radius * 0.27f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.drawPin(position: Offset, angle: Float, radius: Float) {
+internal fun DrawScope.drawPin(position: Offset, angle: Float, radius: Float) {
     // Keep the circular marker and its short tip together as a single silhouette.
     val marker = Path().apply {
         arcTo(Rect(position, radius), 38f, 284f, true)
