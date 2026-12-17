@@ -67,8 +67,9 @@ fun TourScreen(onHome: () -> Unit) {
     }
     fun pick(gate: Gate) {
         if (tour.solved && gate != tour.gate) return
-        tour = tour.pick(gate)
-        reader.read(gate, if (tour.mistake) retry else null)
+        val next = tour.pick(gate)
+        reader.read(gate, if (next.mistake) retry else null, celebrate = next.complete && !tour.complete)
+        tour = next
     }
     val advance = {
         reader.stop()
@@ -107,7 +108,10 @@ fun TourScreen(onHome: () -> Unit) {
 
         val scene = @Composable { modifier: Modifier ->
             StopView(tour, reader, progress, dragging != null && target.contains(cursor), modifier
-                .height(sceneHeight).onGloballyPositioned { target = it.boundsInRoot() })
+                .height(sceneHeight).onGloballyPositioned { target = it.boundsInRoot() }) {
+                reader.stop()
+                detail = MapDetail.HINT
+            }
         }
         val controls = @Composable { modifier: Modifier ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -187,8 +191,9 @@ fun TourScreen(onHome: () -> Unit) {
 }
 
 @Composable
-private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hovered: Boolean, modifier: Modifier) {
-    val arrive = ((progress - 0.54f) / 0.46f).coerceIn(0f, 1f)
+private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hovered: Boolean,
+                     modifier: Modifier, hint: () -> Unit) {
+    val arrive = photoOpacity(progress)
     Box(modifier.clip(panel).testTag("stop-${tour.gate.name}")) {
         if (arrive < 1f) WallApproach(progress, Modifier.fillMaxSize().graphicsLayer {
             scaleX = if (tour.clockwise) 1f else -1f
@@ -201,6 +206,7 @@ private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hov
             }, contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0.52f to Color.Transparent, 1f to Color(0xA0122824))))
+        HintButton(Modifier.align(Alignment.TopEnd).padding(12.dp), hint)
         val label = when {
             tour.complete -> "יישר כוח! זיהיתם את כל השערים"
             tour.solved -> "✓  " + tour.gate.label

@@ -11,6 +11,13 @@ import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 import kotlin.math.abs
 
+// Game sounds use signed 16-bit mono at the voice's sample rate.
+internal fun AssetManager.readPcm(path: String): ShortArray {
+    val bytes = open(path).use { it.readBytes() }
+    val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+    return ShortArray(buffer.remaining()).also { buffer.get(it) }
+}
+
 /** One offline inference session. The model can be released once the board is ready. */
 class NoaVoice(private val assets: AssetManager) : Closeable {
     private val env = OrtEnvironment.getEnvironment()
@@ -50,14 +57,10 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
                 check(ends.remaining() == tokens.size && ends[tokens.lastIndex].toInt() * hop == audio.remaining())
                 val peak = (0 until audio.remaining()).maxOf { abs(audio[it]) }
                 check(peak.isFinite() && peak > 0f)
-                // A game's optional earcon is signed 16-bit mono at the voice's sample rate.
-                val cue = reading.cue?.let { path ->
-                    val bytes = assets.open(path).use { it.readBytes() }
-                    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
-                }
-                val offset = cue?.remaining() ?: 0
+                val cue = reading.cue?.let { assets.readPcm(it) }
+                val offset = cue?.size ?: 0
                 val pcm = ShortArray(offset + audio.remaining())
-                cue?.get(pcm, 0, offset)
+                cue?.copyInto(pcm)
                 for (i in 0 until audio.remaining()) {
                     pcm[offset + i] = (audio[i] * (29_500f / peak)).toInt().toShort()
                 }

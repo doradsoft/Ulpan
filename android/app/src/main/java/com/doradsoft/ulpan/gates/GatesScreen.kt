@@ -116,7 +116,7 @@ fun GatesScreen(onHome: () -> Unit) {
             next.second != null -> findGate
             else -> null
         }
-        reader.read(tapped, prompt)
+        reader.read(tapped, prompt, celebrate = final && !game.solved(state) && game.solved(next))
         state = next
     }
     LaunchedEffect(state.page) { scroll.scrollTo(0) }

@@ -25,8 +25,8 @@ internal fun WallApproach(progress: Float, modifier: Modifier = Modifier) {
         val eye = 1.63f + .024f * cos(2f * stride)
         val sway = .034f * sin(stride)
         val horizon = h * (.465f + .0025f * cos(2f * stride))
-        val center = w * .405f
         val focal = h * .88f
+        val center = w * .5f - focal * wallPerspective
 
         // World coordinates in metres. Project the near and far edges separately as we walk.
         fun at(x: Float, y: Float, z: Float): Offset {

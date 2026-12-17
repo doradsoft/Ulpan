@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -21,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.gates.RetryMessage
 import com.doradsoft.ulpan.gates.retry
@@ -34,17 +37,19 @@ internal fun TempleScreen(onHome: () -> Unit) {
     var round by rememberSaveable { mutableStateOf(TempleRound()) }
     var photo by rememberSaveable { mutableStateOf(false) }
     var guide by rememberSaveable { mutableStateOf(false) }
+    var hint by rememberSaveable { mutableStateOf(false) }
     val reader = rememberBoardReader(cards, prompts)
     val step = round.seed to round.index
     val scroll = rememberScrollState()
     LaunchedEffect(step) { scroll.scrollTo(0) }
     AutoReadQuestion(reader, courtQuestion, key = step,
-        ready = !photo && !guide && round.selection == null)
+        ready = !photo && !guide && !hint && round.selection == null)
 
     fun pick(gate: CourtGate) {
         if (round.solved && gate != round.gate) return
-        round = round.pick(gate)
-        reader.read(gate, if (round.solved) gate.alias else retry)
+        val next = round.pick(gate)
+        reader.read(gate, if (next.solved) gate.alias else retry, celebrate = next.complete && !round.complete)
+        round = next
     }
     fun jump(gate: CourtGate) {
         reader.stop()
@@ -59,6 +64,7 @@ internal fun TempleScreen(onHome: () -> Unit) {
 
     if (photo) PhotoDialog { photo = false }
     if (guide) StudyGuide { guide = false }
+    if (hint) CourtHintDialog(round) { hint = false }
 
     BoxWithConstraints(Modifier.fillMaxSize().gameKeys(step,
         onNumber = { round.options.getOrNull(it)?.let(::pick) },
@@ -89,7 +95,13 @@ internal fun TempleScreen(onHome: () -> Unit) {
                     reader.stop()
                     photo = true
                 }
-                QuestionSign(reader, courtQuestion, Modifier.fillMaxWidth().height(52.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    QuestionSign(reader, courtQuestion, Modifier.weight(1f).height(52.dp))
+                    HintButton {
+                        reader.stop()
+                        hint = true
+                    }
+                }
                 Answers(round, reader, Modifier.fillMaxWidth().height(answerHeight * 2 + gap), ::pick)
                 Box(Modifier.height(62.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
@@ -165,6 +177,23 @@ private fun Answers(round: TempleRound, reader: BoardReader<CourtGate>, modifier
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CourtHintDialog(round: TempleRound, close: () -> Unit) {
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.padding(8.dp).widthIn(max = 1260.dp).fillMaxWidth()
+            .background(Paper, RoundedCornerShape(24.dp)).padding(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("שערי העזרה", Modifier.weight(1f), fontFamily = Heading,
+                    fontWeight = FontWeight.Bold, color = Ink, fontSize = 24.sp)
+                TextButton(onClick = close) {
+                    Text("סגירה", fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal, fontSize = 17.sp)
+                }
+            }
+            CourtHintMap(round, Modifier.fillMaxWidth().weight(1f, fill = false).testTag("hint-map"))
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.doradsoft.ulpan.temple.CourtGate
+import com.doradsoft.ulpan.temple.courtQuestion
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -21,6 +22,40 @@ class TempleScreenTest {
         }
 
     private fun answer(gate: CourtGate) = ui.onNodeWithTag("answer-${gate.name}")
+
+    @Test
+    fun hintLabelsAllThirteenGatesWithoutAnsweringTheSkippedStep() {
+        ui.onNodeWithText(Game.TEMPLE.title).performClick()
+        answer(gates("court-").single()).performClick()
+        val step = ui.onNodeWithTag("step-10")
+        step.performClick().assertIsSelected()
+        val gate = gates("court-").single()
+        val choices = gates("answer-")
+        ui.onNodeWithTag("hint").assertTextContains("רמז").performClick()
+        ui.onNodeWithTag("hint-map").assertIsDisplayed()
+        val inDialog = hasAnyAncestor(isDialog())
+        for (item in CourtGate.entries) {
+            val label = ui.onNode(hasText(item.label) and inDialog)
+            if (item == gate) label.assertIsSelected() else label.assertIsNotSelected()
+        }
+        ui.onNode(hasText("סגירה") and inDialog).performClick()
+        ui.onNodeWithTag("hint-map").assertDoesNotExist()
+
+        val done = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "הושלם")
+        for (i in CourtGate.entries.indices) {
+            ui.onNodeWithTag("step-$i").assert(if (i == 0) done else !done)
+        }
+        step.assertIsSelected()
+        assertEquals(gate, gates("court-").single())
+        assertEquals(choices, gates("answer-"))
+        val sign = ui.onNodeWithTag("question-replay").assertTextEquals(courtQuestion.text)
+        sign.performClick()
+        ui.waitUntil(timeoutMillis = 30_000) {
+            sign.fetchSemanticsNode().config[SemanticsProperties.Text].single().spanStyles.isNotEmpty()
+        }
+        answer(gate).performClick()
+        step.assert(done)
+    }
 
     @Test
     fun tappingAnArchAndAStepPreservesTheFirstAnswer() {
@@ -42,6 +77,7 @@ class TempleScreenTest {
         ui.onRoot().performKeyInput { pressKey(Key.Three) }
         val seen = mutableSetOf<CourtGate>()
         repeat(13) { index ->
+            if (index == 11) ui.onNodeWithTag("step-12").performClick()
             val gate = gates("court-").single()
             seen += gate
             val choices = gates("answer-")
@@ -59,6 +95,11 @@ class TempleScreenTest {
             ui.onNodeWithText("נסו שוב").assertDoesNotExist()
             val next = ui.onNodeWithText(if (index == 12) "משחק נוסף" else "לשער הבא")
             next.assertIsEnabled()
+            if (index == 12) {
+                ui.onNodeWithTag("step-11").assertIsSelected()
+                ui.onNodeWithText("שער 13 מתוך 13").assertExists()
+                ui.awaitApplause()
+            }
             if (index == 0) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
             else next.performClick()
         }

@@ -46,11 +46,19 @@ class GatesScreenTest {
         val seen = mutableSetOf<Gate>()
         for (action in listOf("לשערים הבאים", "משחק נוסף")) {
             for (gate in board()) {
-                name(gate).performClick()
-                photo(gate).performClick()
+                if (seen.size == first.lastIndex) {
+                    // A drag finishes board one without narration that could delay an unwanted cue.
+                    val start = photo(gate).fetchSemanticsNode().boundsInRoot.center
+                    val end = name(gate).fetchSemanticsNode().boundsInRoot.center
+                    ui.onRoot().performTouchInput { swipe(start, end, 300) }
+                } else {
+                    name(gate).performClick()
+                    photo(gate).performClick()
+                }
                 photo(gate).assertTextContains("✓")
                 seen += gate
             }
+            if (seen.size == Gate.entries.size) ui.awaitApplause() else ui.assertNoApplauseYet()
             ui.onNodeWithText(action).performClick()
         }
         assertEquals(Gate.entries.toSet(), seen)

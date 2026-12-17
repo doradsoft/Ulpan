@@ -184,7 +184,9 @@ fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
             }
             Column(Modifier.width(if (total > 9) 104.dp else 92.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("${game.progressLabel} $board מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
+                // A player can finish on any gate after jumping past it earlier.
+                val progress = if (completed.size == total) total else board
+                Text("${game.progressLabel} $progress מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
                     color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
                 if (onStep == null) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     repeat(total) { i ->

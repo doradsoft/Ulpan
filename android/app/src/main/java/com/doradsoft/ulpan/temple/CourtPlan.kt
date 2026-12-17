@@ -31,7 +31,7 @@ private val ivory = Color(0xFFFFF5DB)
 private val brown = Color(0xFF75471F)
 
 // A teaching diagram. The order on each wall is significant, distances are illustrative.
-private fun CourtGate.position(): Offset {
+internal fun CourtGate.position(): Offset {
     val gates = byWall.getValue(wall)
     val fraction = (gates.indexOf(this) + 0.5f) / gates.size
     return when (wall) {
@@ -103,7 +103,7 @@ internal fun CourtPlan(round: TempleRound, jump: (CourtGate) -> Unit, modifier: 
     }
 }
 
-private fun DrawScope.drawGateway(door: Color) {
+internal fun DrawScope.drawGateway(door: Color) {
     drawRect(brown, Offset(4f, 6f), Size(40f, 39f))
     drawRect(ivory, Offset(7f, 7f), Size(34f, 35f))
     drawRect(brown, Offset(1f, 2f), Size(46f, 8f))
@@ -113,7 +113,7 @@ private fun DrawScope.drawGateway(door: Color) {
     for (x in listOf(20f, 28f)) drawCircle(ivory, 1.5f, Offset(x, 30f))
 }
 
-private fun DrawScope.drawCourtyard() {
+internal fun DrawScope.drawCourtyard() {
     drawRect(Color(0xFFD5B884), Offset(93f, 65f), Size(542f, 341f))
     drawRect(ivory, Offset(104f, 72f), Size(510f, 306f))
     for (i in 1..16) {
