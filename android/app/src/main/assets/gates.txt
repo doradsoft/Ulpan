@@ -1,3 +1,11 @@
+הקריינות נוצרת במכשיר באמצעות מודל הקול נועה.
+Piper Hebrew – Noa (medium), thewh1teagle
+https://huggingface.co/thewh1teagle/piper-he-noa
+CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+המודל הוקטן ונוספה לו תמיכה בתזמון ההברות.
+ONNX Runtime, Microsoft (MIT)
+
 תצלומי שערי ירושלים מתוך ויקישיתוף. התצלומים הוקטנו והומרו לפורמט WebP. כל תצלום מופץ ברישיון המקורי שלו.
 
 שער יפו

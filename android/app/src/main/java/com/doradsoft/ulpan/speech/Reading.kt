@@ -1,0 +1,32 @@
+package com.doradsoft.ulpan.speech
+
+/** Matching syllable boundaries in the display spelling and the voice's stressed IPA. */
+class Reading(spelling: String, pronunciation: String) {
+    val text = spelling.replace("|", "")
+    val ipa = pronunciation.replace("|", "")
+    val syllables = ranges(spelling)
+    val sounds = ranges(pronunciation)
+
+    init {
+        require(syllables.isNotEmpty() && syllables.size == sounds.size)
+    }
+
+    private fun ranges(marked: String): List<IntRange> {
+        var index = 0
+        val result = mutableListOf<IntRange>()
+        for (part in marked.split(' ')) {
+            for (syllable in part.split('|')) {
+                require(syllable.isNotEmpty())
+                result += index until index + syllable.length
+                index += syllable.length
+            }
+            index++ // Word separator
+        }
+        return result
+    }
+}
+
+/** Frame offsets in the final PCM stream, including any leading silence and pauses. */
+class SpeechClip(val pcm: ShortArray, val spans: List<IntRange>) {
+    fun syllableAt(sample: Int): Int? = spans.indexOfFirst { sample in it }.takeIf { it >= 0 }
+}

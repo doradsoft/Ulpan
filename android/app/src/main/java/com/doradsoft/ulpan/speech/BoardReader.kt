@@ -1,0 +1,152 @@
+package com.doradsoft.ulpan.speech
+
+import android.content.res.AssetManager
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.util.Log
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.*
+
+// Serialize model loads even if an activity is recreated during inference.
+private val synthesis = Dispatchers.Default.limitedParallelism(1)
+
+class BoardReader<K : Any>(
+    private val readings: Map<K, Reading>,
+    prompts: List<Reading>,
+    private val scope: CoroutineScope,
+) {
+    // A photo and its matching name share one utterance for this board only.
+    private val clips = (readings.values + prompts).distinct().associateWith { CompletableDeferred<SpeechClip?>() }
+    private var playback: Job? = null
+    private var requested by mutableStateOf<Reading?>(null)
+    var active by mutableStateOf<K?>(null)
+        private set
+    var highlight by mutableStateOf<IntRange?>(null)
+        private set
+    var preparing by mutableStateOf(false)
+        private set
+    var failed by mutableStateOf(false)
+        private set
+
+    internal suspend fun prepare(assets: AssetManager) = withContext(synthesis) {
+        try {
+            NoaVoice(assets).use { voice ->
+                val pending = clips.keys.toMutableSet()
+                while (pending.isNotEmpty()) {
+                    ensureActive()
+                    val reading = requested?.takeIf { it in pending } ?: pending.first()
+                    val clip = try {
+                        voice.synthesize(reading)
+                    } catch (e: Exception) {
+                        Log.e("Ulpan", "Could not generate a reading", e)
+                        null
+                    }
+                    clips.getValue(reading).complete(clip)
+                    pending.remove(reading)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: LinkageError) {
+            Log.e("Ulpan", "Could not load speech runtime", e)
+        } catch (e: Exception) {
+            Log.e("Ulpan", "Could not prepare Hebrew voice", e)
+        } finally {
+            clips.values.forEach { it.complete(null) }
+        }
+    }
+
+    fun read(key: K?, followUp: Reading? = null) {
+        stop()
+        playback = scope.launch {
+            active = key
+            readings[key]?.let { speak(it) }
+            active = null
+            if (followUp != null) speak(followUp)
+            requested = null
+        }
+    }
+
+    private suspend fun speak(reading: Reading) {
+        requested = reading
+        preparing = true
+        val clip = clips.getValue(reading).await()
+        preparing = false
+        failed = clip == null
+        if (clip == null) return
+        try {
+            clip.play { index -> highlight = index?.let { reading.syllables[it] } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Ulpan", "Could not play Hebrew speech", e)
+            failed = true
+        }
+        highlight = null
+    }
+
+    internal fun stop() {
+        playback?.cancel()
+        requested = null
+        active = null
+        highlight = null
+        preparing = false
+        failed = false
+    }
+}
+
+@Composable
+fun <K : Any> rememberBoardReader(
+    readings: Map<K, Reading>,
+    prompts: List<Reading> = emptyList(),
+): BoardReader<K> {
+    val assets = LocalContext.current.applicationContext.assets
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
+    val reader = remember(readings, prompts) { BoardReader(readings, prompts, scope) }
+    DisposableEffect(reader, lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) reader.stop()
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            reader.stop()
+        }
+    }
+    LaunchedEffect(reader) { reader.prepare(assets) }
+    return reader
+}
+
+private const val sampleRate = 22_050
+
+private suspend fun SpeechClip.play(highlight: (Int?) -> Unit) {
+    val track = AudioTrack.Builder()
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+        .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setSampleRate(sampleRate).build())
+        .setTransferMode(AudioTrack.MODE_STATIC)
+        .setBufferSizeInBytes(pcm.size * 2)
+        .build()
+    try {
+        check(track.write(pcm, 0, pcm.size) == pcm.size)
+        track.play()
+        // Follow the output clock, including device startup latency. Guard against a stalled route.
+        withTimeoutOrNull(1500L + pcm.size * 1000L / sampleRate) {
+            while (true) {
+                val sample = track.playbackHeadPosition
+                if (sample >= pcm.size) break
+                highlight(syllableAt(sample))
+                delay(16)
+            }
+        }
+    } finally {
+        track.release()
+    }
+}
