@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Ulpan" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="paper">#FFFAF1</color>
+    <color name="teal">#12574F</color>
+</resources>
