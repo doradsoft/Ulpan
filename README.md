@@ -89,14 +89,24 @@ Both games have five randomized challenges. Changing level deals a fresh set. Th
 
 ## Build and test
 
-Open [android](android/) in Android Studio, or use JDK 21 and the Android SDK with platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` or use Android Studio’s local SDK configuration. From `android/`, run the following commands with `./gradlew` on macOS or Linux or `.\gradlew.bat` on Windows.
+Open [android](android/) in Android Studio, or use JDK 21, Python 3.11+ and the Android SDK with platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` and run the affected tests from the repository root.
 
 ```sh
-./gradlew test lint assembleDebug bundleRelease
-./gradlew connectedDebugAndroidTest
+python tools/dirty_tests.py
+python tools/dirty_tests.py --plan
+python tools/dirty_tests.py --device emulator-5584 --device localhost:6520
 ```
 
-The second command needs a connected device or emulator running Android 8.0 or later. The device tests cover speech generation, timed emphasis, mouse, touch, keyboard, activity recreation and a complete round. [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) runs the JVM tests and lint and builds the app, instrumented tests and release bundle. Installers are kept out of GitHub Releases and Actions artifacts.
+The default command runs affected JVM and Python tests. `--plan` lists the counts and writes the selection and reasons in `android/app/build/impact/selection-*.json` without executing tests. Each optional `--device` adds an Android 8.0+ device from `adb devices`. When device tests are selected, this installs the coverage-enabled debug app and test APK and interrupts any active game. Each device has its own coverage history. To build the uninstrumented app, run `./gradlew lint assembleDebug assembleDebugAndroidTest bundleRelease` from `android/` (use `.\gradlew.bat` on Windows).
+
+### How test selection works
+
+The [runner](tools/dirty_tests.py) uses the per-test coverage approach from [Bible On Site](https://github.com/bible-on-site/bible-on-site/blob/d41f6a9847032d68933e022bb360ecbbb4f360ce/docs/devops/e2e-test-selection.md). JaCoCo records executed app classes for each JUnit method and the compiler's source metadata maps those classes to Kotlin files. Python records calls to project modules during each unittest case. Coverage collection is opt-in for test builds. The Play bundle contains no collector.
+
+* A first run measures the whole suite. Subsequent runs compare the current working files, including uncommitted changes, with the last successful snapshot in `android/build/coverage-trees/`. Use `--full` to rebuild the coverage from scratch.
+* A product file change selects the methods which executed that file. Changing a test file selects its cases. New cases and previously unsuccessful cases also run. Successful partial runs retain evidence for untouched cases. If inputs match, the suite runs zero tests.
+* The [selector](tools/impact.py) falls back to the entire affected suite for unknown product files, shared inputs, resources or missing, invalid or unrelated coverage. It checks actual outcomes against the selected IDs. Coverage is file-level. Formatting changes count, and a past execution cannot predict every possible branch of a randomized game.
+* [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) restores the JVM and Python trees from successful main builds and reports selection reasons. Only main saves new trees. Device tests run on the specified local emulators. CI always builds their APK and runs lint and packaging. Installers stay out of GitHub Releases and Actions artifacts.
 
 ## Internal testing on Google Play
 

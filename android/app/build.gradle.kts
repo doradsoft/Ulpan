@@ -1,7 +1,17 @@
+import com.android.build.api.artifact.ScopedArtifact
+import com.android.build.api.variant.ScopedArtifacts
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.Opcodes
+import java.util.zip.ZipFile
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val impact = providers.gradleProperty("ulpanImpact").orNull == "true"
+val jacocoVersion = "0.8.14"
 
 android {
     namespace = "com.doradsoft.ulpan"
@@ -18,6 +28,12 @@ android {
     }
 
     buildFeatures { compose = true }
+    if (impact) {
+        buildTypes.getByName("debug").enableAndroidTestCoverage = true
+        testCoverage.jacocoVersion = jacocoVersion
+        sourceSets.getByName("test").kotlin.directories.addAll(listOf("src/impact/java", "src/impactJvm/java"))
+        sourceSets.getByName("androidTest").kotlin.directories.addAll(listOf("src/impact/java", "src/impactAndroid/java"))
+    }
     // Package the same privacy policy served by GitHub Pages for offline reading.
     sourceSets.getByName("main").assets.srcDir("../../docs")
     androidResources { noCompress += "onnx" }
@@ -46,4 +62,66 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Read the compiler's SourceFile attribute, including Kotlin file facades and synthetic classes.
+abstract class ImpactMap : DefaultTask() {
+    @get:Classpath abstract val jars: ListProperty<RegularFile>
+    @get:Classpath abstract val dirs: ListProperty<Directory>
+    @get:OutputFile abstract val output: RegularFileProperty
+
+    @TaskAction fun writeMap() {
+        val classes = sortedMapOf<String, String>()
+        fun read(bytes: ByteArray) {
+            val reader = ClassReader(bytes)
+            val name = reader.className
+            reader.accept(object : ClassVisitor(Opcodes.ASM9) {
+                override fun visitSource(source: String?, debug: String?) {
+                    if (source != null) classes[name] = name.substringBeforeLast('/') + "/" + source
+                }
+            }, ClassReader.SKIP_CODE or ClassReader.SKIP_FRAMES)
+        }
+        for (dir in dirs.get()) dir.asFile.walkTopDown().filter { it.extension == "class" }.forEach { read(it.readBytes()) }
+        for (jar in jars.get()) ZipFile(jar.asFile).use { zip ->
+            for (entry in zip.entries()) if (entry.name.endsWith(".class")) read(zip.getInputStream(entry).use { it.readBytes() })
+        }
+        check(classes.isNotEmpty()) { "No debug app classes found" }
+        output.get().asFile.bufferedWriter().use { writer ->
+            for ((name, source) in classes) {
+                // A Kotlin inlined lambda can name the library's source instead of its enclosing file.
+                val owner = classes[name.substringBefore('$')] ?: source
+                writer.appendLine("$name\tandroid/app/src/main/java/$owner")
+            }
+        }
+    }
+}
+
+if (impact) {
+    val agent = configurations.create("impactAgent")
+    dependencies {
+        add(agent.name, "org.jacoco:org.jacoco.agent:$jacocoVersion:runtime")
+        testImplementation("org.jacoco:org.jacoco.core:$jacocoVersion")
+        androidTestImplementation("org.jacoco:org.jacoco.core:$jacocoVersion")
+    }
+    val impactDir = layout.buildDirectory.dir("impact")
+    val mapping = tasks.register<ImpactMap>("impactMap") {
+        output.set(impactDir.map { it.file("classes.tsv") })
+    }
+    androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
+        variant.artifacts.forScope(ScopedArtifacts.Scope.PROJECT).use(mapping)
+            .toGet(ScopedArtifact.CLASSES, ImpactMap::jars, ImpactMap::dirs)
+    }
+    val tests = providers.gradleProperty("impactTests")
+    tasks.register<JavaExec>("impactTest") {
+        val unit = tasks.named<Test>("testDebugUnitTest").get()
+        dependsOn(mapping, unit.testClassesDirs)
+        classpath = unit.classpath
+        mainClass.set("com.doradsoft.ulpan.impact.ImpactRunner")
+        enableAssertions = true
+        args(impactDir.get().asFile, tests.orNull ?: "--all")
+        doFirst {
+            jvmArgs("-javaagent:${agent.singleFile}=output=none,includes=com.doradsoft.ulpan.*")
+            args(unit.testClassesDirs.files)
+        }
+    }
 }
