@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.tour
 
+import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.gates.Gate
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -20,6 +21,49 @@ class TourTest {
         return ObjectInputStream(ByteArrayInputStream(bytes.toByteArray())).use {
             it.readObject() as Tour
         }
+    }
+
+    @Test
+    fun eachLevelVariesDistractorsAndAnswerPositionsAndPersistsThroughReplay() {
+        for ((level, count) in mapOf(Difficulty.LITTLE to 2, Difficulty.BIG to 4, Difficulty.TEEN to 6)) {
+            val choices = (0..127).map { seed ->
+                Tour(seed, difficulty = level).jump(Gate.JAFFA).options.also {
+                    assertEquals(count, it.size)
+                    assertEquals(count, it.toSet().size)
+                    assertTrue(Gate.JAFFA in it)
+                }
+            }
+            assertEquals(Gate.entries.toSet(), choices.flatten().toSet())
+            assertEquals((0 until count).toSet(), choices.map { it.indexOf(Gate.JAFFA) }.toSet())
+
+            var tour = Tour(seed = 9, difficulty = level)
+            for (gate in tour.route) {
+                assertEquals(count, tour.options.size)
+                assertTrue(gate in tour.options)
+                tour = tour.pick(gate).advance()
+            }
+            assertEquals(level, tour.difficulty)
+            assertEquals(count, tour.options.size)
+            assertTrue(tour.completed.isEmpty())
+        }
+    }
+
+    @Test
+    fun changingDifficultyKeepsVisitedGatesAndWalkingProgressAndClearsWrongPicks() {
+        val first = Tour(seed = 55, difficulty = Difficulty.LITTLE)
+        val solved = first.pick(first.gate).withDifficulty(Difficulty.TEEN)
+        assertEquals(first.gate, solved.selection)
+        assertEquals(first.route, solved.route)
+        val second = solved.advance()
+        val miss = second.pick(second.options.first { it != second.gate })
+        val easier = restore(miss.withDifficulty(Difficulty.LITTLE))
+        assertEquals(second.gate, easier.gate)
+        assertEquals(first.gate, easier.walkingFrom)
+        assertEquals(setOf(0), easier.walked)
+        assertEquals(setOf(first.gate), easier.completed)
+        assertNull(easier.selection)
+        assertEquals(2, easier.options.size)
+        assertEquals(second.options, easier.withDifficulty(Difficulty.TEEN).options)
     }
 
     @Test

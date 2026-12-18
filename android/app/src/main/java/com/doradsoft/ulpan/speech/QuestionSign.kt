@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -19,6 +20,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -33,13 +37,24 @@ import com.doradsoft.ulpan.Body
 import com.doradsoft.ulpan.Teal
 import kotlinx.coroutines.flow.first
 
+internal val retry = Reading("נ|סו שוב", "na|sˈu ʃˈuv", cue = "uh_oh.pcm")
+
+@Composable
+internal fun RetryMessage(highlight: IntRange?) {
+    Text(readAlong(retry.text, highlight),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = Color(0xFF9B341A), fontFamily = Body,
+        fontSize = 23.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold,
+        maxLines = 1, textAlign = TextAlign.Center)
+}
+
 /** Keep this at the screen level so hiding a prompt or rotating cannot restart it. */
 @Composable
 internal fun AutoReadQuestion(reader: BoardReader<*>, question: Reading, key: Any, ready: Boolean = true) {
     var announced by rememberSaveable(key) { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(reader, question, key, ready, lifecycle) {
-        if (!ready || announced) return@LaunchedEffect
+        if (!reader.soundOn || !ready || announced) return@LaunchedEffect
         lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
         announced = true
         reader.readIfIdle(question)
@@ -62,12 +77,12 @@ internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: M
     Row(
         modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(22.dp))
             .testTag("question-replay")
-            .clickable(role = Role.Button, onClickLabel = "הקראה חוזרת") { reader.read(null, question) }
+            .clickable(enabled = reader.soundOn, role = Role.Button, onClickLabel = "הקראה חוזרת") { reader.read(null, question) }
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(32.dp).background(Teal, CircleShape).padding(6.dp)) {
+        if (reader.soundOn) Canvas(Modifier.size(32.dp).background(Teal, CircleShape).padding(6.dp)) {
             val unit = size.width / 20f
             drawPath(Path().apply {
                 moveTo(unit, 7 * unit)

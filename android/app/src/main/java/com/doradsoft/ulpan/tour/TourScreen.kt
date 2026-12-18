@@ -46,8 +46,8 @@ private val panel = RoundedCornerShape(22.dp)
 internal val tourQuestion = Reading("אי|זה ש|ער ל|פ|ני|נו?", "ˈe|ze ʃˈa|ʔaʁ le|fa|nˈe|nu")
 
 @Composable
-fun TourScreen(onHome: () -> Unit) {
-    var tour by rememberSaveable { mutableStateOf(Tour()) }
+fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
+    var tour by rememberSaveable { mutableStateOf(Tour(difficulty = difficulty)) }
     val reader = rememberBoardReader(remember { Gate.entries.associateWith { it.reading } }, listOf(tourQuestion, retry))
     var arrived by rememberSaveable { mutableStateOf(false) }
     val journey = remember(tour.seed, tour.index) {
@@ -59,6 +59,13 @@ fun TourScreen(onHome: () -> Unit) {
     var root by remember { mutableStateOf(Offset.Zero) }
     var dragging by remember { mutableStateOf<Gate?>(null) }
     var cursor by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(difficulty) {
+        if (tour.difficulty != difficulty) {
+            reader.stop()
+            dragging = null
+            tour = tour.withDifficulty(difficulty)
+        }
+    }
     LaunchedEffect(journey) {
         if (journey.value < 1f) {
             journey.animateTo(1f, tween(1800, easing = LinearEasing))
@@ -71,6 +78,7 @@ fun TourScreen(onHome: () -> Unit) {
         reader.read(gate, if (next.mistake) retry else null, celebrate = next.complete && !tour.complete)
         tour = next
     }
+    val pickOnDrop by rememberUpdatedState { gate: Gate -> pick(gate) }
     val advance = {
         reader.stop()
         val next = tour.advance()
@@ -97,14 +105,23 @@ fun TourScreen(onHome: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         val wide = maxWidth >= 720.dp || maxWidth >= 580.dp && maxHeight < 490.dp
-        val gap = if (maxHeight < 670.dp) 8.dp else 14.dp
+        val width = maxWidth.coerceAtMost(if (wide) 1360.dp else 570.dp)
+        val padding = if (wide) 26.dp else 14.dp
+        val panelGap = 22.dp
+        val innerWidth = width - padding * 2
+        val controlsWidth = if (wide) ((innerWidth - panelGap) / 2.55f).coerceAtLeast(276.dp) else innerWidth
+        val choices = tour.options
+        val columns = if (choices.size == 6 && controlsWidth >= 440.dp) 3 else 2
+        val rows = choices.size / columns
+        val compactGrid = rows == 3 && maxHeight < 740.dp
+        val gap = if (compactGrid) 6.dp else if (maxHeight < 670.dp) 8.dp else 14.dp
         val usable = (maxHeight - 96.dp - gap * 3).coerceIn(330.dp, 815.dp)
-        val compact = usable < 500.dp
-        val answerHeight = if (compact) 52.dp else 64.dp
-        val mapHeight = if (wide) (usable - answerHeight * 2 - 64.dp - gap * 4).coerceAtLeast(115.dp)
+        val answerHeight = if (compactGrid) 48.dp else if (usable < 500.dp) 52.dp else 64.dp
+        val answersHeight = answerHeight * rows + gap * (rows - 1)
+        val mapHeight = if (wide) (usable - answersHeight - 64.dp - gap * 3).coerceAtLeast(115.dp)
             else (usable * 0.21f).coerceIn(114.dp, 175.dp)
         val sceneHeight = if (wide) usable else
-            (usable - mapHeight - answerHeight * 2 - 64.dp - gap * 5).coerceIn(190.dp, 405.dp)
+            (usable - mapHeight - answersHeight - 64.dp - gap * 4).coerceIn(190.dp, 405.dp)
 
         val scene = @Composable { modifier: Modifier ->
             StopView(tour, reader, progress, dragging != null && target.contains(cursor), modifier
@@ -120,10 +137,10 @@ fun TourScreen(onHome: () -> Unit) {
                     reader.stop()
                     detail = it
                 }
-                val choices = tour.options
-                for (row in 0..1) {
+                repeat(rows) { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        for (slot in row * 2..row * 2 + 1) {
+                        repeat(columns) { col ->
+                            val slot = row * columns + col
                             val gate = choices[slot]
                             val chosen = tour.selection == gate
                             val enabled = !tour.solved || chosen
@@ -141,7 +158,7 @@ fun TourScreen(onHome: () -> Unit) {
                                     .dragAnswer(gate, !tour.solved, { origin }, { position ->
                                         dragging = if (position == null) null else gate
                                         if (position != null) cursor = position
-                                    }, { if (target.contains(it)) pick(gate) }),
+                                    }, { if (target.contains(it)) pickOnDrop(gate) }),
                                 fill, edge, enabled = enabled, tag = "option-${gate.name}",
                                 onClick = { pick(gate) },
                             ) {
@@ -161,18 +178,17 @@ fun TourScreen(onHome: () -> Unit) {
             }
         }
         Column(
-            Modifier.widthIn(max = if (wide) 1360.dp else 570.dp).fillMaxWidth()
-                .verticalScroll(scroll).padding(horizontal = if (wide) 26.dp else 14.dp, vertical = gap),
+            Modifier.width(width).verticalScroll(scroll).padding(horizontal = padding, vertical = gap),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             GameHeader(Game.TOUR, tour.index + 1, tour.route.size, onHome,
                 completed = tour.completed.mapTo(mutableSetOf()) { tour.route.indexOf(it) },
                 onStep = { jump(tour.route[it]) })
             if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp),
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(panelGap),
                     verticalAlignment = Alignment.CenterVertically) {
-                    scene(Modifier.weight(1.55f))
-                    controls(Modifier.weight(1f))
+                    scene(Modifier.weight(1f))
+                    controls(Modifier.width(controlsWidth))
                 }
             } else {
                 scene(Modifier.fillMaxWidth())

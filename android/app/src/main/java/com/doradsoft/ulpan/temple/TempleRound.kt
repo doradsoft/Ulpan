@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.temple
 
+import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.speech.Reading
 import java.io.Serializable
 import kotlin.random.Random
@@ -47,15 +48,24 @@ internal data class TempleRound(
     val index: Int = 0,
     val selection: CourtGate? = null,
     val completed: Set<CourtGate> = emptySet(),
+    val difficulty: Difficulty = Difficulty.BIG,
 ) : Serializable {
     val order = CourtGate.entries.shuffled(Random(seed))
     val gate = order[index]
     val options: List<CourtGate> = Random(seed + index + 1).let { random ->
-        val other = (order - gate).shuffled(random).take(3)
+        val count = when (difficulty) {
+            Difficulty.BIG -> 4
+            Difficulty.TEEN -> 6
+            else -> error("Temple starts at BIG")
+        }
+        val other = (order - gate).shuffled(random).take(count - 1)
         (other + gate).shuffled(random)
     }
     val solved get() = gate in completed
     val complete get() = completed.size == order.size
+
+    fun withDifficulty(level: Difficulty) = if (level == difficulty) this else
+        copy(difficulty = level, selection = gate.takeIf { solved })
 
     fun jump(target: CourtGate) = if (target == gate) this else
         copy(index = order.indexOf(target), selection = target.takeIf { it in completed })
@@ -67,7 +77,8 @@ internal data class TempleRound(
     }
     fun advance() = when {
         !solved -> this
-        complete -> generateSequence { TempleRound() }.first { it.gate != gate && it.order != order }
+        complete -> generateSequence { TempleRound(difficulty = difficulty) }
+            .first { it.gate != gate && it.order != order }
         else -> jump((order.drop(index + 1) + order.take(index)).first { it !in completed })
     }
 }

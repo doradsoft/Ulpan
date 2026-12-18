@@ -10,7 +10,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.doradsoft.ulpan.LocalGameOptions
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 
 // Serialize model loads even if an activity is recreated during inference.
 private val synthesis = Dispatchers.Default.limitedParallelism(1)
@@ -20,7 +22,9 @@ class BoardReader<K : Any>(
     prompts: List<Reading>,
     private val scope: CoroutineScope,
     private val assets: AssetManager,
+    private val soundEnabled: State<Boolean>,
 ) {
+    internal val soundOn get() = soundEnabled.value
     // A photo and its matching name share one utterance for this board only.
     private val clips = (prompts + readings.values).distinct().associateWith { CompletableDeferred<SpeechClip?>() }
     private var playback: Job? = null
@@ -63,6 +67,7 @@ class BoardReader<K : Any>(
     }
 
     fun read(key: K?, followUp: Reading? = null, celebrate: Boolean = false) {
+        if (!soundOn) return
         stop()
         playback = scope.launch {
             active = key
@@ -127,8 +132,13 @@ fun <K : Any> rememberBoardReader(
     val assets = LocalContext.current.applicationContext.assets
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
-    val reader = remember(readings, prompts, assets) { BoardReader(readings, prompts, scope, assets) }
-    DisposableEffect(reader, lifecycle) {
+    // Toggling sound must not invalidate prepared clips or leave an in-flight
+    // drag holding a different reader from the question and tap handlers.
+    val sound = rememberUpdatedState(LocalGameOptions.current.soundOn)
+    val reader = remember(readings, prompts, assets) {
+        BoardReader(readings, prompts, scope, assets, sound)
+    }
+    DisposableEffect(reader, lifecycle, sound.value) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE) reader.stop()
         }
@@ -138,7 +148,10 @@ fun <K : Any> rememberBoardReader(
             reader.stop()
         }
     }
-    LaunchedEffect(reader) { reader.prepare() }
+    LaunchedEffect(reader) {
+        snapshotFlow { reader.soundOn }.first { it }
+        reader.prepare()
+    }
     return reader
 }
 
@@ -169,6 +182,11 @@ private suspend fun SpeechClip.play(
             }
         }
     } finally {
-        track.release()
+        // Drop queued samples immediately on mute, navigation or a new answer.
+        try {
+            if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.pause()
+        } finally {
+            track.release()
+        }
     }
 }

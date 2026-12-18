@@ -25,20 +25,24 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.doradsoft.ulpan.*
-import com.doradsoft.ulpan.gates.RetryMessage
-import com.doradsoft.ulpan.gates.retry
 import com.doradsoft.ulpan.speech.*
 
 private val prompts = listOf(courtQuestion, retry) + CourtGate.entries.mapNotNull { it.alias }
 private val cards = CourtGate.entries.associateWith { it.reading }
 
 @Composable
-internal fun TempleScreen(onHome: () -> Unit) {
-    var round by rememberSaveable { mutableStateOf(TempleRound()) }
+internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
+    var round by rememberSaveable { mutableStateOf(TempleRound(difficulty = difficulty)) }
     var photo by rememberSaveable { mutableStateOf(false) }
     var guide by rememberSaveable { mutableStateOf(false) }
     var hint by rememberSaveable { mutableStateOf(false) }
     val reader = rememberBoardReader(cards, prompts)
+    LaunchedEffect(difficulty) {
+        if (round.difficulty != difficulty) {
+            reader.stop()
+            round = round.withDifficulty(difficulty)
+        }
+    }
     val step = round.seed to round.index
     val scroll = rememberScrollState()
     LaunchedEffect(step) { scroll.scrollTo(0) }
@@ -70,11 +74,19 @@ internal fun TempleScreen(onHome: () -> Unit) {
         onNumber = { round.options.getOrNull(it)?.let(::pick) },
         onEnter = if (round.solved) next else null), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 700.dp || maxWidth >= 580.dp && maxHeight < 490.dp
-        val compact = maxHeight < 700.dp
+        val width = maxWidth.coerceAtMost(if (wide) 1360.dp else 565.dp)
+        val padding = if (wide) 24.dp else 12.dp
+        val panelGap = 22.dp
+        val innerWidth = width - padding * 2
+        val controlsWidth = if (wide) ((innerWidth - panelGap) / 2.45f).coerceAtLeast(288.dp) else innerWidth
+        val columns = if (round.options.size == 6 && controlsWidth >= 460.dp) 3 else 2
+        val rows = round.options.size / columns
+        val compact = maxHeight < 700.dp || rows == 3 && maxHeight < 760.dp
         val gap = if (compact) 6.dp else 12.dp
-        val answerHeight = if (compact) 56.dp else 66.dp
+        val answerHeight = if (!compact) 66.dp else if (rows == 3) 52.dp else 56.dp
+        val answersHeight = answerHeight * rows + gap * (rows - 1)
         val available = (maxHeight - 94.dp - gap * 3).coerceAtMost(800.dp)
-        val fixed = answerHeight * 2 + 118.dp + gap * 4
+        val fixed = answersHeight + 118.dp + gap * 3
         val photoHeight = if (wide) (available - fixed).coerceIn(84.dp, 320.dp)
             else ((available - fixed) * 0.36f).coerceIn(74.dp, 175.dp)
         val planHeight = if (wide) (photoHeight + fixed).coerceAtLeast(298.dp)
@@ -102,7 +114,7 @@ internal fun TempleScreen(onHome: () -> Unit) {
                         hint = true
                     }
                 }
-                Answers(round, reader, Modifier.fillMaxWidth().height(answerHeight * 2 + gap), ::pick)
+                Answers(round, reader, columns, Modifier.fillMaxWidth().height(answersHeight), ::pick)
                 Box(Modifier.height(62.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
                         round.solved -> ActionButton(if (round.complete) "משחק נוסף" else "לשער הבא", next)
@@ -124,16 +136,15 @@ internal fun TempleScreen(onHome: () -> Unit) {
                 }
             }
         }
-        Column(Modifier.widthIn(max = if (wide) 1360.dp else 565.dp).fillMaxWidth()
-            .verticalScroll(scroll).padding(horizontal = if (wide) 24.dp else 12.dp, vertical = gap),
+        Column(Modifier.width(width).verticalScroll(scroll).padding(horizontal = padding, vertical = gap),
             verticalArrangement = Arrangement.spacedBy(gap)) {
             GameHeader(Game.TEMPLE, round.index + 1, round.order.size, onHome,
                 round.completed.mapTo(mutableSetOf()) { round.order.indexOf(it) }) { jump(round.order[it]) }
             if (wide) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp),
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(panelGap),
                     verticalAlignment = Alignment.CenterVertically) {
-                    plan(Modifier.weight(1.45f))
-                    controls(Modifier.weight(1f))
+                    plan(Modifier.weight(1f))
+                    controls(Modifier.width(controlsWidth))
                 }
             } else {
                 MountPhoto(Modifier.fillMaxWidth().height(photoHeight)) { reader.stop(); photo = true }
@@ -145,12 +156,15 @@ internal fun TempleScreen(onHome: () -> Unit) {
 }
 
 @Composable
-private fun Answers(round: TempleRound, reader: BoardReader<CourtGate>, modifier: Modifier, pick: (CourtGate) -> Unit) {
+private fun Answers(
+    round: TempleRound, reader: BoardReader<CourtGate>, columns: Int,
+    modifier: Modifier, pick: (CourtGate) -> Unit,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        repeat(2) { row ->
+        repeat(round.options.size / columns) { row ->
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(2) { col ->
-                    val slot = row * 2 + col
+                repeat(columns) { col ->
+                    val slot = row * columns + col
                     val gate = round.options[slot]
                     val chosen = round.selection == gate
                     val edge = if (!chosen) Color(0xFFD4C6AF) else if (round.solved) Teal else Color(0xFFB13B12)

@@ -24,6 +24,32 @@ class TempleScreenTest {
     private fun answer(gate: CourtGate) = ui.onNodeWithTag("answer-${gate.name}")
 
     @Test
+    fun sixChoicesSurviveRecreationAndReturningToBigKeepsCompletedSteps() {
+        ui.onNodeWithText(Game.TEMPLE.title).performClick()
+        val first = gates("court-").single()
+        ui.onNodeWithTag("difficulty-button").performClick()
+        ui.onNodeWithTag("level-BABY").assertIsNotEnabled()
+        ui.onNodeWithTag("level-LITTLE").assertIsNotEnabled()
+        ui.onNodeWithTag("level-TEEN").performClick()
+        assertEquals(first, gates("court-").single())
+        val options = gates("answer-")
+        assertEquals(6, options.toSet().size)
+        options.forEach { answer(it).assertTextContains(it.label) }
+        ui.activityRule.scenario.recreate()
+        assertEquals(options, gates("answer-"))
+        ui.onRoot().performKeyInput { pressKey(Key.Six) }
+        ui.onNode(hasText("לשער הבא") or hasText("נסו שוב")).assertExists()
+        answer(first).performClick()
+        ui.onNodeWithText("לשער הבא").performClick()
+        val second = gates("court-").single()
+        ui.onNodeWithTag("difficulty-button").performClick()
+        ui.onNodeWithTag("level-BIG").performClick()
+        assertEquals(second, gates("court-").single())
+        assertEquals(4, gates("answer-").size)
+        ui.onNodeWithTag("step-0").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "הושלם"))
+    }
+
+    @Test
     fun hintLabelsAllThirteenGatesWithoutAnsweringTheSkippedStep() {
         ui.onNodeWithText(Game.TEMPLE.title).performClick()
         answer(gates("court-").single()).performClick()
@@ -107,7 +133,7 @@ class TempleScreenTest {
         assertEquals(6, seen.count { it.extra })
         ui.onNodeWithText("משחק נוסף").assertDoesNotExist()
         answer(gates("court-").single()).assertIsEnabled()
-        ui.onNodeWithText("לאולפן").performClick()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onNodeWithText(Game.TEMPLE.title).assertHasClickAction()
     }
 

@@ -36,6 +36,36 @@ class TourScreenTest {
     private fun option(gate: Gate) = ui.onNodeWithTag("option-${gate.name}")
 
     @Test
+    fun changingLevelsKeepsTheRouteAndLimitsKeyboardPicksToTheVisibleOptions() {
+        ui.onNodeWithText(Game.TOUR.title).performClick()
+        val first = arrive()
+        option(first).performClick()
+        ui.onNodeWithTag("difficulty-button").performClick()
+        ui.onNodeWithTag("level-BABY").assertIsNotEnabled()
+        ui.onNodeWithTag("level-LITTLE").performClick()
+        assertEquals(first, gatesWithTag("stop-").single())
+        assertEquals(2, gatesWithTag("option-").size)
+        ui.onNodeWithText("לשער הבא").performClick()
+        ui.mainClock.advanceTimeBy(1_800)
+        val second = gatesWithTag("stop-").single()
+        ui.onRoot().performKeyInput { pressKey(Key.Six) }
+        val feedback = hasText("לשער הבא") or hasText("נסו שוב")
+        ui.onNode(feedback).assertDoesNotExist()
+
+        ui.onNodeWithTag("difficulty-button").performClick()
+        ui.onNodeWithTag("level-TEEN").performClick()
+        assertEquals(second, gatesWithTag("stop-").single())
+        val options = gatesWithTag("option-")
+        assertEquals(6, options.toSet().size)
+        options.forEach { option(it).assertTextContains(it.label) }
+        ui.onNodeWithTag("step-0").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "הושלם"))
+        ui.onRoot().performKeyInput { pressKey(Key.Six) }
+        ui.onNode(feedback).assertExists()
+        option(second).performClick()
+        ui.onNodeWithText("לשער הבא").assertIsEnabled()
+    }
+
+    @Test
     fun hintLabelsAllEightGatesWithoutAnsweringTheSkippedStop() {
         ui.onNodeWithText("סיבוב שערים").performClick()
         option(arrive()).performClick()
@@ -167,7 +197,7 @@ class TourScreenTest {
         arrive()
         ui.onNodeWithText("שער 1 מתוך 8").assertExists()
         ui.onNodeWithText("סיבוב נוסף").assertDoesNotExist()
-        ui.onNodeWithText("לאולפן").performClick()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onNodeWithText("סיבוב שערים").assertHasClickAction()
     }
 

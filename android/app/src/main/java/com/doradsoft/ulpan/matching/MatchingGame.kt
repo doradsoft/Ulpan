@@ -42,7 +42,8 @@ abstract class MatchingGame<T>(items: List<T>, val boardSize: Int) {
     // Map each second-side slot back to its partner on the first side.
     private fun secondOrder(state: MatchState): List<Int> {
         val slots = List(size(state)) { it }
-        if (slots.size <= 2) return slots.reversed()
+        // With two choices, always crossing the lines gives away the answer.
+        if (slots.size <= 2) return slots.shuffled(Random(state.seed.inv() + state.page))
 
         // Recreate each page's pattern from a separate stream, skipping the identity and repeats.
         val random = Random(state.seed.inv())

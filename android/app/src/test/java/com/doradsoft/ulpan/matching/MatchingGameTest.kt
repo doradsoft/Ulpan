@@ -1,5 +1,8 @@
 package com.doradsoft.ulpan.matching
 
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.gates.Gate
+import com.doradsoft.ulpan.gates.JerusalemGatesGame
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.ObjectInputStream
@@ -15,6 +18,30 @@ import org.junit.Test
 class MatchingGameTest {
     private val items = ('a'..'h').toList()
     private val game = object : MatchingGame<Char>(items, boardSize = 4) {}
+
+    @Test
+    fun gateDifficultyChangesGroupSizeButStillDealsEveryGate() {
+        for ((level, counts) in mapOf(
+            Difficulty.BABY to listOf(2, 2, 2, 2),
+            Difficulty.LITTLE to listOf(3, 3, 2),
+            Difficulty.BIG to listOf(4, 4),
+        )) {
+            val gates = JerusalemGatesGame(level)
+            val pages = List(gates.pages) { gates.first(MatchState(seed = 7, page = it)) }
+            assertEquals(counts, pages.map { it.size })
+            assertEquals(Gate.entries.toSet(), pages.flatten().toSet())
+        }
+    }
+
+    @Test
+    fun twoPairBoardsCanUseEitherLinePattern() {
+        val tiny = object : MatchingGame<Char>(items, boardSize = 2) {}
+        val patterns = (0 until 50).map { seed ->
+            val state = MatchState(seed)
+            tiny.second(state).map(tiny.first(state)::indexOf)
+        }
+        assertEquals(setOf(listOf(0, 1), listOf(1, 0)), patterns.toSet())
+    }
 
     @Test
     fun eachPairAppearsOnceAcrossAllBoardsInTwoDifferentOrders() {
@@ -146,7 +173,10 @@ class MatchingGameTest {
         assertEquals(state, restored)
         assertEquals(game.first(state), game.first(restored))
         assertEquals(game.second(state), game.second(restored))
-        assertTrue(game.solved(game.pickSecond(restored, 0)))
+        // A two-pair board can now have either order.
+        val remaining = game.first(restored)[requireNotNull(restored.first)]
+        val partner = game.second(restored).indexOf(remaining)
+        assertTrue(game.solved(game.pickSecond(restored, partner)))
     }
 
     @Test
