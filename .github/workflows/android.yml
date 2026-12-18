@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full_tests:
+        description: Rebuild coverage for all tests
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - &java
@@ -32,12 +38,26 @@ jobs:
             sdkmanager "platforms;android-36" "build-tools;36.1.0"
           fi
 
-      - name: Test the Play uploader
-        run: python -m unittest discover -s tools -p 'test_*.py'
+      - name: Restore successful main test coverage
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: android/build/coverage-trees
+          key: ulpan-coverage-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ulpan-coverage-v1-
 
-      - name: Test, lint and build the APK and app bundle
+      - name: Run affected JVM and Python tests
+        run: python tools/dirty_tests.py ${{ inputs.full_tests && '--full' || '' }}
+
+      - name: Lint and build the APK, device tests and app bundle
         working-directory: android
-        run: ./gradlew --no-daemon test lint assembleDebug assembleDebugAndroidTest bundleRelease
+        run: ./gradlew --no-daemon lint assembleDebug assembleDebugAndroidTest bundleRelease
+
+      - name: Save verified coverage for future runs
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: android/build/coverage-trees
+          key: ulpan-coverage-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Report pending Google Play setup
         if: >-
