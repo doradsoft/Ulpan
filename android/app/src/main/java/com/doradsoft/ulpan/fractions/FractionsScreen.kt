@@ -68,16 +68,18 @@ internal class FractionsGame private constructor(deck: List<Fraction>) :
     @Composable
     override fun Second(item: Fraction, highlight: IntRange?) {
         FractionCard(item, highlight) {
-            Column(
-                Modifier.heightIn(max = 128.dp).fillMaxHeight(0.93f).aspectRatio(0.7f)
-                    .semantics { contentDescription = item.reading.text },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                DigitRow(item.numerator)
-                Spacer(Modifier.fillMaxWidth(0.78f).height(2.5.dp).background(Ink, CircleShape))
-                DigitRow(item.denominator)
-            }
+            FractionDigits(item, Modifier.heightIn(max = 128.dp).fillMaxHeight(0.93f).aspectRatio(0.7f))
         }
+    }
+}
+
+@Composable
+internal fun FractionDigits(item: Fraction, modifier: Modifier = Modifier) {
+    Column(modifier.semantics { contentDescription = item.reading.text },
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        DigitRow(item.numerator)
+        Spacer(Modifier.fillMaxWidth(0.78f).height(2.5.dp).background(Ink, CircleShape))
+        DigitRow(item.denominator)
     }
 }
 

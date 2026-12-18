@@ -1,8 +1,8 @@
 # אולפן · Ulpan
 
-אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה ולומדים שברים בעזרת עוגות.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה ולומדים שברים בעזרת עוגות, רימונים ומאזניים.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All four games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All six games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
 
 Finish a game to hear applause after the last answer. In line matching, complete all the boards. Revisiting a solved gate or replaying a name only reads it aloud.
 
@@ -10,11 +10,11 @@ Finish a game to hear applause after the last answer. In line matching, complete
 
 Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. The numbers on the cards correspond to keyboard shortcuts.
 
-* **מעגל השנה** selects games tagged for today's Hebrew date using the device's local calendar day. Both Jerusalem games and the Temple game appear on עשרה בטבת and throughout שלושת השבועות (י״ז בתמוז through ט׳ באב inclusive). The Jerusalem games also appear on כ״ח באייר. The cake game appears on שבועות.
-* **קטגוריות נבחרות** opens subject and age choices. A game must match the enabled date, at least one checked subject and at least one checked age. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
+* **מעגל השנה** shows games for the current Hebrew date or this week's Torah portion in Israel. The app uses the device's local calendar day and needs no location permission.
+* **קטגוריות נבחרות** opens subject and age choices. A game must match each enabled filter, including the calendar when checked. Within a group, one matching topic or age is enough. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. Each row shows one game at a time. Swipe or use the dots to switch games. Returning home restores your place.
-* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, dates and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
+* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
@@ -31,7 +31,21 @@ Tap the age icon in any game to change difficulty. Tap a stop or drag the slider
 | Jerusalem matching | 2 pairs | 3 pairs | 4 pairs | — |
 | City tour | — | 2 choices | 4 choices | 6 choices |
 | Temple gates | — | — | 4 choices | 6 choices |
-| Fractions | — | 2 pairs | 3 pairs | 4 pairs |
+| Cake fractions | — | 2 pairs | 3 pairs | 4 pairs |
+| Pomegranate basket | — | 3–8 fruits | 6–12 fruits | 10–16 fruits |
+| Fraction scales | — | denominators up to 4 | up to 6 | up to 10, close values |
+
+## מעגל השנה
+
+The [weekly reading](android/app/src/main/java/com/doradsoft/ulpan/Parasha.kt) follows the Israeli schedule for the upcoming Shabbat, including Shabbat itself. Either half of a double portion matches. A festival reading replaces the regular portion. Simchat Torah includes וזאת הברכה even on a weekday. The calculation runs offline and was checked against [Hebcal’s Israel calendar](https://www.hebcal.com/home/195/jewish-calendar-rest-api).
+
+| Game | Inclusive calendar window | Independent Torah portion |
+| --- | --- | --- |
+| התאמה בקווים, סיבוב שערים | ג׳–י׳ בטבת, כ״ח באייר, י״ז בתמוז עד ט׳ באב | [שופטים](https://www.hebcal.com/sedrot/shoftim) |
+| שערי המקדש | ג׳–י׳ בטבת, י״ז בתמוז עד ט׳ באב | [תרומה](https://www.hebcal.com/sedrot/terumah) |
+| שברים | ו׳ בסיוון | [וירא](https://www.hebcal.com/sedrot/vayera) |
+| סל הרימונים | ל׳ בשבט עד סוף אדר, כולל שני האדרים בשנה מעוברת | [עקב](https://www.hebcal.com/sedrot/eikev) |
+| מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 
 ## How to play
 
@@ -62,6 +76,16 @@ In the tour and Temple game, tap **רמז** to see every gate’s name on the ma
 ### 4 · שברים
 
 Choose **שברים** or press **4**. Match the part of each cake that remains to the written fraction. Count the shaded slices for the numerator and all the equal slices for the denominator. The two boards use the same matching engine, keyboard shortcuts and speech controls as the gates game. Examples draw on [Genesis 18:6](https://he.wikisource.org/wiki/בראשית_יח_ו) and [Bava Metzia 1:1](https://he.wikisource.org/wiki/משנה_בבא_מציעא_א_א).
+
+### 5 · סל הרימונים
+
+Choose **סל הרימונים** or press **5**. Tap the requested fraction of the pomegranates for משלוח מנות and press **בדיקה**. For instance, one third of six means two fruits. Tap again to remove a fruit from the selection. The game draws on [Deuteronomy 8:8](https://he.wikisource.org/wiki/דברים_ח_ח).
+
+### 6 · מאזני שברים
+
+Choose **מאזני שברים** or press **6**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
+
+Both games have five randomized challenges. Changing level deals a fresh set. The current question and selections survive rotation. Completing the fifth challenge triggers applause when sound is on.
 
 ## Build and test
 

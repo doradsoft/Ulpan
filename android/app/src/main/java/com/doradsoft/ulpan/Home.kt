@@ -28,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,7 +74,15 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
                     DateFormat.getInstanceForSkeleton("MMMMd", ULocale("he_IL@calendar=hebrew;numbers=hebr"))
                         .format(Date())
                 }
-                Text(listOfNotNull(date, occasion?.label).joinToString("  ·  "),
+                val portion = today.parashot.takeIf { it.isNotEmpty() }
+                    ?.joinToString("־", prefix = "פרשת ") { it.label }
+                val season = when {
+                    occasion == Occasion.TEVET && today.day < 10 -> "לקראת עשרה בטבת"
+                    occasion == Occasion.ADAR -> if (today.day == 30) "ראש חודש אדר" else null
+                    else -> occasion?.label
+                }
+                Text(listOfNotNull(date, season, portion).joinToString("  ·  "),
+                    Modifier.testTag("calendar-summary"), textAlign = TextAlign.Center,
                     fontFamily = Body, fontSize = 17.sp, color = Teal, fontWeight = FontWeight.Bold)
             }
             if (games.isEmpty()) {
@@ -218,6 +227,8 @@ private fun GameCard(game: Game, height: Dp, open: (Game) -> Unit) {
     val (image, fill, edge) = when (game) {
         Game.GATES -> Triple(R.drawable.logo_gates, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.FRACTIONS -> Triple(R.drawable.logo_fractions, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.BASKET -> Triple(R.drawable.logo_basket, Color(0xFFFFE1E7), Color(0xFFD6828C))
+        Game.SCALES -> Triple(R.drawable.logo_scales, Color(0xFFE7E1FF), Color(0xFFAB98DE))
         Game.TOUR -> Triple(R.drawable.logo_tour, Color(0xFFD7F0E7), Color(0xFF82B4A5))
         Game.TEMPLE -> Triple(R.drawable.logo_temple, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
     }

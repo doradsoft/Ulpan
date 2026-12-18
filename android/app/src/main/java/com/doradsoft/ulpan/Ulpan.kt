@@ -34,6 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.fractions.FractionsScreen
+import com.doradsoft.ulpan.fractions.FractionRounds
+import com.doradsoft.ulpan.fractions.basketRounds
+import com.doradsoft.ulpan.fractions.scalesRounds
 import com.doradsoft.ulpan.gates.GatesScreen
 import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.tour.TourScreen
@@ -79,6 +82,8 @@ fun Ulpan() {
                 when (current) {
                     Game.GATES -> key(level) { GatesScreen(home, level) }
                     Game.FRACTIONS -> key(level) { FractionsScreen(home, level) }
+                    Game.BASKET -> key(level) { FractionRounds(current, home, level, ::basketRounds) }
+                    Game.SCALES -> key(level) { FractionRounds(current, home, level, ::scalesRounds) }
                     Game.TOUR -> TourScreen(home, level)
                     Game.TEMPLE -> TempleScreen(home, level)
                 }

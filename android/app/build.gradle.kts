@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
-        versionName = "0.5.1"
+        versionName = "0.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
