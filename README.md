@@ -13,7 +13,8 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 * **מעגל השנה** selects games tagged for today's Hebrew date using the device's local calendar day. Both Jerusalem games and the Temple game appear on עשרה בטבת and throughout שלושת השבועות (י״ז בתמוז through ט׳ באב inclusive). The Jerusalem games also appear on כ״ח באייר. The cake game appears on שבועות.
 * **קטגוריות נבחרות** opens subject and age choices. A game must match the enabled date, at least one checked subject and at least one checked age. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
-* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, dates, supported levels and a carousel to each game. Each game inherits the subjects of all its subcategories. A game appears only once, even if several tags match.
+* Each subject groups its subcategories into full-width rows. Each row shows one game at a time. Swipe or use the dots to switch games. Returning home restores your place.
+* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, dates and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |

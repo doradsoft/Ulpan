@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +53,7 @@ fun Ulpan() {
     var filter by rememberSaveable { mutableStateOf(GameFilter()) }
     var level by rememberSaveable { mutableStateOf(Difficulty.BIG) }
     var soundOn by rememberSaveable { mutableStateOf(true) }
+    val homeState = rememberSaveableStateHolder()
     val home = { game = null }
     BackHandler(enabled = game != null, onBack = home)
     Box(
@@ -64,10 +66,12 @@ fun Ulpan() {
     ) {
         val current = game
         if (current == null) {
-            Home(filter, { filter = it }) { chosen ->
-                val supported = filter.levelsFor(chosen)
-                level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
-                game = chosen
+            homeState.SaveableStateProvider("home") {
+                Home(filter, { filter = it }) { chosen ->
+                    val supported = filter.levelsFor(chosen)
+                    level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
+                    game = chosen
+                }
             }
         } else {
             val options = GameOptions(level, { if (it in current.levels) level = it }, soundOn, { soundOn = it })

@@ -9,7 +9,6 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,8 +62,8 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
         val tall = maxHeight >= 720.dp
-        Column(Modifier.widthIn(max = if (wide) 1260.dp else 680.dp)
-            .fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = margin, vertical = 10.dp),
+        Column(Modifier.fillMaxWidth().padding(horizontal = margin).testTag("library")
+            .verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Welcome(wide, tall, games.isNotEmpty(), play)
             FilterBar(filter, update, choose = { choosing = true })
@@ -84,18 +83,11 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
                     Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter()) } }
                 }
             } else {
-                val shelves = games.groupBy { it.shelf }
-                @Composable
-                fun ShelfContent(shelf: Shelf, items: List<Game>, modifier: Modifier) {
-                    key(shelf, items) { GameCarousel(modifier, shelf, items, wide || tall, open) }
-                }
-                if (wide && shelves.size > 1) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                        shelves.forEach { (shelf, items) -> ShelfContent(shelf, items, Modifier.weight(1f)) }
-                    }
-                } else {
-                    shelves.forEach { (shelf, items) ->
-                        ShelfContent(shelf, items, Modifier.widthIn(max = 680.dp).fillMaxWidth())
+                val sections = remember(filter, games) { filter.sections(games) }
+                sections.forEach { (subject, rows) ->
+                    SubjectHeading(subject, wide)
+                    rows.forEach { (topic, items) ->
+                        key(topic, items) { GameCarousel(topic, items, wide, open) }
                     }
                 }
             }
@@ -140,7 +132,7 @@ private fun Welcome(wide: Boolean, tall: Boolean, enabled: Boolean, play: () -> 
         }
     }
     if (wide) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
+        Row(Modifier.widthIn(max = 1260.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(0.88f), verticalArrangement = Arrangement.spacedBy(26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
@@ -161,7 +153,18 @@ private fun Welcome(wide: Boolean, tall: Boolean, enabled: Boolean, play: () -> 
 }
 
 @Composable
-private fun GameCarousel(modifier: Modifier, shelf: Shelf, games: List<Game>, large: Boolean, open: (Game) -> Unit) {
+private fun SubjectHeading(subject: Category, wide: Boolean) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(subject.label, Modifier.testTag("subject-${subject.name}").semantics { heading() },
+            color = Teal, fontFamily = Heading, fontSize = if (wide) 32.sp else 27.sp,
+            fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.weight(1f).height(2.dp).background(Color(0xFFE6D5B8), CircleShape))
+    }
+}
+
+@Composable
+private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, open: (Game) -> Unit) {
     val pager = rememberPagerState { games.size }
     val scope = rememberCoroutineScope()
     val dragging by pager.interactionSource.collectIsDraggedAsState()
@@ -173,18 +176,18 @@ private fun GameCarousel(modifier: Modifier, shelf: Shelf, games: List<Game>, la
     if (games.size > 1 && !dragging && !focused && !hovering) {
         LaunchedEffect(lifecycle, pager.settledPage) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val interval = if (shelf == Shelf.MATCH) 6500L else 8500L
+                val interval = 8500L
                 delay(accessibility?.calculateRecommendedTimeoutMillis(interval,
                     containsIcons = true, containsText = true, containsControls = true) ?: interval)
                 pager.animateScrollToPage((pager.settledPage + 1) % games.size, animationSpec = tween(650))
             }
         }
     }
-    Column(modifier.testTag("carousel-${shelf.name}").hoverable(interaction)
+    Column(Modifier.fillMaxWidth().testTag("carousel-${topic.name}").hoverable(interaction)
         .onFocusChanged { focused = it.hasFocus }.focusGroup()) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(shelf.title, Modifier.weight(1f).semantics { heading() }, color = Ink, fontFamily = Heading,
-                fontSize = if (large) 25.sp else 22.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(topic.label, Modifier.weight(1f).semantics { heading() }, color = Ink, fontFamily = Body,
+                fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
             if (games.size > 1) {
                 games.forEachIndexed { index, game ->
                     val current = pager.currentPage == index
@@ -201,10 +204,8 @@ private fun GameCarousel(modifier: Modifier, shelf: Shelf, games: List<Game>, la
             }
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val height = (maxWidth * .36f).coerceIn(108.dp, if (large) 182.dp else 125.dp)
-            val reveal = if (games.size > 1) (maxWidth * .19f).coerceAtMost(110.dp) else 0.dp
-            HorizontalPager(state = pager, pageSize = PageSize.Fixed(maxWidth - reveal),
-                pageSpacing = 12.dp, beyondViewportPageCount = 1,
+            val height = (maxWidth * .32f).coerceIn(108.dp, 150.dp)
+            HorizontalPager(state = pager, pageSpacing = 12.dp,
                 modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp)) { index ->
                 GameCard(games[index], height, open)
             }
@@ -221,10 +222,12 @@ private fun GameCard(game: Game, height: Dp, open: (Game) -> Unit) {
         Game.TEMPLE -> Triple(R.drawable.logo_temple, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
-        Row(Modifier.fillMaxWidth().heightIn(min = height).padding(horizontal = 9.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = height)
+            .padding(start = 9.dp, end = 30.dp, top = 5.dp, bottom = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
             Image(painterResource(image), null, Modifier.size(height * .79f))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(game.title, fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink,
                     fontSize = if (height >= 145.dp) 26.sp else 21.sp)
                 Text(game.description, fontFamily = Body, color = Ink,
