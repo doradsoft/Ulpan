@@ -16,6 +16,11 @@ import org.junit.Test
 class TourScreenTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    private fun openTour() {
+        ui.onNodeWithContentDescription("הצגת ${Game.TOUR.title}").performScrollTo().performClick()
+        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()
+    }
+
     private fun gatesWithTag(prefix: String): List<Gate> =
         ui.onAllNodes(SemanticsMatcher("gate tagged $prefix") {
             it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
@@ -37,7 +42,7 @@ class TourScreenTest {
 
     @Test
     fun changingLevelsKeepsTheRouteAndLimitsKeyboardPicksToTheVisibleOptions() {
-        ui.onNodeWithText(Game.TOUR.title).performClick()
+        openTour()
         val first = arrive()
         option(first).performClick()
         ui.onNodeWithTag("difficulty-button").performClick()
@@ -67,7 +72,7 @@ class TourScreenTest {
 
     @Test
     fun hintLabelsAllEightGatesWithoutAnsweringTheSkippedStop() {
-        ui.onNodeWithText("סיבוב שערים").performClick()
+        openTour()
         option(arrive()).performClick()
         val step = ui.onNodeWithTag("step-5")
         step.performClick().assertIsSelected()
@@ -117,7 +122,7 @@ class TourScreenTest {
 
     @Test
     fun skipFromStepsAndBothMapsWithoutLosingAnAnswer() {
-        ui.onNodeWithText("סיבוב שערים").performClick()
+        openTour()
         val first = arrive()
         option(first).performClick()
         val done = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "הושלם")
@@ -145,7 +150,7 @@ class TourScreenTest {
 
     @Test
     fun questionPlaysOnArrivalAndCanBeReplayedBeforeContinuing() {
-        ui.onNodeWithText("סיבוב שערים").performClick()
+        openTour()
         val gate = arrive()
         val sign = ui.onNodeWithTag("question-replay")
         fun highlighted(): Boolean {
@@ -198,12 +203,12 @@ class TourScreenTest {
         ui.onNodeWithText("שער 1 מתוך 8").assertExists()
         ui.onNodeWithText("סיבוב נוסף").assertDoesNotExist()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onNodeWithText("סיבוב שערים").assertHasClickAction()
+        ui.onNodeWithContentDescription("הצגת ${Game.TOUR.title}").assertHasClickAction()
     }
 
     @Test
     fun switchBetweenRouteAndAerialThenReopenFromPreview() {
-        ui.onNodeWithText("סיבוב שערים").performClick()
+        openTour()
         val gate = arrive()
         val map = ui.onNodeWithTag("tour-expanded-map")
         val aerial = ui.onNodeWithTag("tour-aerial")
@@ -228,7 +233,7 @@ class TourScreenTest {
 
     @Test
     fun dragNameToGate() {
-        ui.onNodeWithText("סיבוב שערים").performClick()
+        openTour()
         val gate = arrive()
         option(gatesWithTag("option-").first { it != gate }).performClick()
         ui.onNodeWithText("נסו שוב").assertExists()

@@ -25,7 +25,7 @@ class TempleScreenTest {
 
     @Test
     fun sixChoicesSurviveRecreationAndReturningToBigKeepsCompletedSteps() {
-        ui.onNodeWithText(Game.TEMPLE.title).performClick()
+        ui.libraryCard(Subcategory.MISHNA, Game.TEMPLE).performClick()
         val first = gates("court-").single()
         ui.onNodeWithTag("difficulty-button").performClick()
         ui.onNodeWithTag("level-BABY").assertIsNotEnabled()
@@ -51,7 +51,7 @@ class TempleScreenTest {
 
     @Test
     fun hintLabelsAllThirteenGatesWithoutAnsweringTheSkippedStep() {
-        ui.onNodeWithText(Game.TEMPLE.title).performClick()
+        ui.libraryCard(Subcategory.MISHNA, Game.TEMPLE).performClick()
         answer(gates("court-").single()).performClick()
         val step = ui.onNodeWithTag("step-10")
         step.performClick().assertIsSelected()
@@ -134,12 +134,12 @@ class TempleScreenTest {
         ui.onNodeWithText("משחק נוסף").assertDoesNotExist()
         answer(gates("court-").single()).assertIsEnabled()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onNodeWithText(Game.TEMPLE.title).assertHasClickAction()
+        ui.libraryCard(Subcategory.MISHNA, Game.TEMPLE).assertHasClickAction()
     }
 
     @Test
     fun replayQuestionAndZoomAerialWithoutChangingGate() {
-        ui.onNodeWithText(Game.TEMPLE.title).performClick()
+        ui.libraryCard(Subcategory.MISHNA, Game.TEMPLE).performClick()
         val gate = gates("court-").single()
         ui.onNodeWithText("איזה שער מסומן?").assertExists()
         ui.onNodeWithTag("question-replay").performClick()

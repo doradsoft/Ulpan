@@ -33,7 +33,7 @@ class GatesScreenTest {
 
     @Test
     fun retryMatchBothBoardsReplayAndReturnHome() {
-        ui.onNodeWithText("התאמה בקווים").performClick()
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         val first = board()
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         photo(first[0]).performMouseInput { click() }
@@ -65,12 +65,12 @@ class GatesScreenTest {
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         ui.onNodeWithText("✓").assertDoesNotExist()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onNodeWithText("התאמה בקווים").assertHasClickAction()
+        ui.libraryCard(Subcategory.READING, Game.GATES).assertHasClickAction()
     }
 
     @Test
     fun draggingBetweenOppositeCardsWorksInEitherDirection() {
-        ui.onNodeWithText("התאמה בקווים").performClick()
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         val gates = board()
         for (i in 0..1) {
             val photo = photo(gates[i])
@@ -96,7 +96,7 @@ class GatesScreenTest {
 
     @Test
     fun wrongDragSpeaksRetryAndKeepsCorrectLines() {
-        ui.onNodeWithText("התאמה בקווים").performClick()
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         val gates = board()
         photo(gates[0]).performClick()
         name(gates[0]).performClick()
@@ -127,7 +127,7 @@ class GatesScreenTest {
 
     @Test
     fun instructionsPlayAutomaticallyAndContextQuestionsReplayWithoutMovingCards() {
-        ui.onNodeWithText("התאמה בקווים").performClick()
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         val gates = board()
         val card = photo(gates[0])
         val bounds = card.fetchSemanticsNode().boundsInRoot
@@ -175,12 +175,12 @@ class GatesScreenTest {
         ui.onNodeWithText("✓").assertDoesNotExist()
         ui.onNodeWithText("לוח 2 מתוך 2").assertExists()
         ui.onRoot().performKeyInput { pressKey(Key.Escape) }
-        ui.onNodeWithText("התאמה בקווים").assertHasClickAction()
+        ui.libraryCard(Subcategory.READING, Game.GATES).assertHasClickAction()
     }
 
     @Test
     fun tapsHighlightTheSpokenSyllableAndReplayLockedCards() {
-        ui.onNodeWithText("התאמה בקווים").performClick()
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         val gate = board().first()
         fun awaitEmphasis(card: SemanticsNodeInteraction) {
             ui.waitUntil(timeoutMillis = 30_000) {

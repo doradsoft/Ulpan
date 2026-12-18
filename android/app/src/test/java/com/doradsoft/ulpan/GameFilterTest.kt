@@ -71,6 +71,34 @@ class GameFilterTest {
     }
 
     @Test
+    fun sectionsFollowEnumOrderAndRepeatMultiTaggedGamesOnlyForDisplay() {
+        val filter = GameFilter()
+        val games = filter.games(tevetFast)
+        val sections = filter.sections(games)
+        assertEquals(listOf(Category.MATH, Category.HEBREW, Category.TORAH), sections.keys.toList())
+        assertEquals(mapOf(Subcategory.FRACTIONS to listOf(Game.FRACTIONS)), sections[Category.MATH])
+        assertEquals(mapOf(Subcategory.READING to listOf(Game.GATES)), sections[Category.HEBREW])
+        val torah = sections.getValue(Category.TORAH)
+        assertEquals(listOf(Subcategory.MISHNA, Subcategory.JERUSALEM), torah.keys.toList())
+        assertEquals(listOf(Game.TEMPLE), torah[Subcategory.MISHNA])
+        assertEquals(gateGames, torah[Subcategory.JERUSALEM])
+        assertEquals(Game.entries, games)
+    }
+
+    @Test
+    fun sectionsHideUnselectedRowsAndRowsEmptiedByAgeOrSeason() {
+        val filter = GameFilter(
+            selected = true, seasonal = true, ages = setOf(Difficulty.LITTLE),
+            subcategories = setOf(Subcategory.READING, Subcategory.MISHNA, Subcategory.FRACTIONS),
+        )
+        assertEquals(
+            mapOf(Category.HEBREW to mapOf(Subcategory.READING to listOf(Game.GATES))),
+            filter.sections(filter.games(tevetFast)),
+        )
+        assertTrue(filter.sections(filter.games(tevetFast.copy(day = 11))).isEmpty())
+    }
+
+    @Test
     fun threeWeeksIncludeEveryDayFromSeventeenthOfTammuzThroughNinthOfAv() {
         val days = (17..29).map { HebrewDay(HebrewCalendar.TAMUZ, it) } +
             (1..9).map { HebrewDay(HebrewCalendar.AV, it) }
@@ -98,8 +126,10 @@ class GameFilterTest {
     @Test
     fun emptyOrInactiveSelectionsLeaveAllGamesAndSupportedLevelsAvailable() {
         val inactive = GameFilter(subcategories = Category.MATH.subcategories, ages = setOf(Difficulty.BABY))
+        val allSections = GameFilter().sections(Game.entries)
         for (filter in listOf(GameFilter(), GameFilter(selected = true), inactive)) {
             assertEquals(Game.entries, filter.games(tevetFast))
+            assertEquals(allSections, filter.sections(Game.entries))
             for (game in Game.entries) assertEquals(game.levels, filter.levelsFor(game))
         }
         assertEquals(gateGames, inactive.copy(seasonal = true).games(tevetFast))

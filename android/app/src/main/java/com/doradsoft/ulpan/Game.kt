@@ -32,10 +32,6 @@ enum class Subcategory(val category: Category, val label: String) {
     PHYSICS(Category.SCIENCE, "פיזיקה"),
 }
 
-enum class Shelf(val title: String) {
-    MATCH("מחברים זוגות"), EXPLORE("מסיירים ומזהים"),
-}
-
 // Use ICU month constants rather than counting months from Tishrei. Adar I
 // has its own slot even when the year has only one Adar.
 data class HebrewDay(val month: Int, val day: Int) {
@@ -67,22 +63,21 @@ enum class Game(
     val title: String,
     val description: String,
     val progressLabel: String,
-    val shelf: Shelf,
     val levels: Set<Difficulty>,
     val subcategories: Set<Subcategory>,
     val dates: Set<Occasion>,
 ) {
-    GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח", Shelf.MATCH,
+    GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח",
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
         setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates),
-    TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער", Shelf.EXPLORE,
+    TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער",
         setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.JERUSALEM), jerusalemDates),
-    TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער", Shelf.EXPLORE,
+    TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער",
         setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
         templeDates),
-    FRACTIONS("שברים", "חברו כל עוגה לשבר המתאים", "לוח", Shelf.MATCH,
+    FRACTIONS("שברים", "חברו כל עוגה לשבר המתאים", "לוח",
         setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT));
 
@@ -103,4 +98,13 @@ internal data class GameFilter(
             (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
             levelsFor(game).isNotEmpty()
     }
+
+    /** Group the filtered catalog for display. Random selection uses the original list once per game. */
+    fun sections(games: List<Game>): Map<Category, Map<Subcategory, List<Game>>> =
+        Category.entries.associateWith { category ->
+            category.subcategories
+                .filter { !selected || subcategories.isEmpty() || it in subcategories }
+                .associateWith { row -> games.filter { row in it.subcategories } }
+                .filterValues { it.isNotEmpty() }
+        }.filterValues { it.isNotEmpty() }
 }
