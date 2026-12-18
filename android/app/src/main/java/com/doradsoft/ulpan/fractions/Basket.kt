@@ -31,7 +31,7 @@ private val vocabulary by lazy {
     listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN).flatMap(::fractionsFor).associateBy { it.key }
 }
 
-internal fun basketRounds(difficulty: Difficulty, random: Random): List<FractionChallenge> {
+internal fun basketRounds(difficulty: Difficulty, random: Random): List<Challenge> {
     fun deal(total: Int, vararg choices: String) =
         BasketChallenge(total, vocabulary.getValue(choices.random(random)))
 
@@ -52,7 +52,7 @@ internal fun basketRounds(difficulty: Difficulty, random: Random): List<Fraction
     }.shuffled(random)
 }
 
-internal class BasketChallenge(val total: Int, val part: Fraction) : FractionChallenge {
+internal class BasketChallenge(val total: Int, val part: Fraction) : Challenge {
     init {
         require(part.numerator in 1 until part.denominator && total in 1..16 && total % part.denominator == 0)
     }

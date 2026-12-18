@@ -17,8 +17,7 @@ class TourScreenTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     private fun openTour() {
-        ui.onNodeWithContentDescription("הצגת ${Game.TOUR.title}").performScrollTo().performClick()
-        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()
+        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).assertIsDisplayed().performClick()
     }
 
     private fun gatesWithTag(prefix: String): List<Gate> =
@@ -203,7 +202,7 @@ class TourScreenTest {
         ui.onNodeWithText("שער 1 מתוך 8").assertExists()
         ui.onNodeWithText("סיבוב נוסף").assertDoesNotExist()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onNodeWithContentDescription("הצגת ${Game.TOUR.title}").assertHasClickAction()
+        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).assertHasClickAction()
     }
 
     @Test

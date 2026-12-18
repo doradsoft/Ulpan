@@ -1,8 +1,14 @@
 package com.doradsoft.ulpan
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.fractions.basketRounds
 import com.doradsoft.ulpan.fractions.scalesRounds
+import com.doradsoft.ulpan.fractions.sliceRounds
+import com.doradsoft.ulpan.pictures.Figure
+import com.doradsoft.ulpan.pictures.pictureRounds
+import com.doradsoft.ulpan.writing.TypingRound
+import com.doradsoft.ulpan.writing.traceLetters
 import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.gates.findGate
 import com.doradsoft.ulpan.gates.matchGates
@@ -22,6 +28,29 @@ import java.nio.ByteOrder
 import kotlin.random.Random
 
 class NoaVoiceTest {
+    @Test
+    fun newGamesSpeakThePromptsAndHighlightWordsAndShortClues() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val today = HebrewDay.today()
+        val random = Random(7)
+        val copy = TypingRound("ירושלים", "יום ירושלים")
+        val clips = listOf(
+            copy.question, copy.spelling, numberReading(312),
+            traceLetters.first().prompt, traceLetters.last().prompt,
+            sliceRounds(Difficulty.LITTLE, random).first().question,
+            pictureRounds(Game.HIDDEN, Difficulty.BIG, random, today).first().question,
+            pictureRounds(Game.DIFFERENCE, Difficulty.BIG, random, today).first().question,
+        ) + Figure.entries.map { it.nameReading }
+        NoaVoice(assets).use { voice ->
+            for (reading in clips) {
+                val clip = voice.synthesize(reading)
+                assertEquals(reading.text, reading.syllables.size, clip.spans.size)
+                assertTrue(reading.text, clip.spans.all { !it.isEmpty() && it.last < clip.pcm.size })
+                assertTrue(reading.text, clip.pcm.any { it > 100 })
+            }
+        }
+    }
+
     @Test
     fun retryCueComesBeforeTheHebrewSpeechAndHighlights() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets

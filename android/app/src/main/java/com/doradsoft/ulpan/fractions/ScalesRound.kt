@@ -1,6 +1,7 @@
 package com.doradsoft.ulpan.fractions
 
 import androidx.compose.runtime.Composable
+import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
@@ -12,7 +13,7 @@ internal enum class ScalesChoice(val label: String, val sign: String) {
     LEFT("השמאלי", ">"), EQUAL("שווים", "="), RIGHT("הימני", "<"),
 }
 
-internal class ScalesRound(val left: Fraction, val right: Fraction) : FractionChallenge {
+internal class ScalesRound(val left: Fraction, val right: Fraction) : Challenge {
     override val question = scalesQuestion
     override val readings = listOf(left.reading, right.reading)
     override val source = "מֹאזְנֵי צֶדֶק אַבְנֵי צֶדֶק\nויקרא י״ט, ל״ו · פרשת קדושים"
@@ -32,7 +33,7 @@ internal class ScalesRound(val left: Fraction, val right: Fraction) : FractionCh
 // Comparing cross-products keeps equivalent fractions exactly equal.
 private fun difference(a: Fraction, b: Fraction) = a.numerator * b.denominator - b.numerator * a.denominator
 
-internal fun scalesRounds(difficulty: Difficulty, random: Random): List<FractionChallenge> {
+internal fun scalesRounds(difficulty: Difficulty, random: Random): List<Challenge> {
     val deck = fractionsFor(difficulty)
     val pairs = buildList {
         for (a in deck) for (b in deck) {

@@ -2,6 +2,7 @@ package com.doradsoft.ulpan
 
 import android.icu.util.Calendar
 import android.icu.util.HebrewCalendar
+import com.doradsoft.ulpan.pictures.PictureScene
 import java.io.Serializable
 
 enum class Difficulty(val label: String) {
@@ -20,8 +21,9 @@ enum class Subcategory(val category: Category, val label: String) {
     ALGEBRA(Category.MATH, "אלגברה"),
     GEOMETRY(Category.MATH, "גאומטריה"),
     FRACTIONS(Category.MATH, "שברים"),
-    READING(Category.HEBREW, "קריאה"),
+    ARITHMETIC(Category.MATH, "פעולות חשבון"),
     WRITING(Category.HEBREW, "כתיבה"),
+    READING(Category.HEBREW, "קריאה"),
     PARASHA(Category.TORAH, "פרשת שבוע"),
     TANAKH(Category.TORAH, "תנ״ך"),
     MISHNA(Category.TORAH, "משנה"),
@@ -34,7 +36,10 @@ enum class Subcategory(val category: Category, val label: String) {
 
 // Use ICU month constants rather than counting months from Tishrei. Adar I
 // has its own slot even when the year has only one Adar.
-data class HebrewDay(val month: Int, val day: Int, val parashot: Set<Parasha> = emptySet()) {
+data class HebrewDay(
+    val month: Int, val day: Int, val parashot: Set<Parasha> = emptySet(),
+    val shortKislev: Boolean = false,
+) : Serializable {
     companion object {
         fun today(): HebrewDay {
             val calendar = HebrewCalendar()
@@ -42,12 +47,19 @@ data class HebrewDay(val month: Int, val day: Int, val parashot: Set<Parasha> = 
         }
 
         fun inYear(year: Int, month: Int, day: Int) =
-            HebrewDay(month, day, IsraelParasha.forWeek(year, month, day))
+            HebrewDay(month, day, IsraelParasha.forWeek(year, month, day), IsraelParasha.shortKislev(year))
     }
 }
 
 /** Author-maintained dates. A game can be marked for several occasions. */
 enum class Occasion(val label: String, private val matches: (HebrewDay) -> Boolean) {
+    SUKKOT("סוכות", { it.month == HebrewCalendar.TISHRI && it.day in 11..21 }),
+    SIMCHAT_TORAH("שמחת תורה", { it.month == HebrewCalendar.TISHRI && it.day == 22 }),
+    HANUKKAH("חנוכה", {
+        it.month == HebrewCalendar.KISLEV && it.day >= 25 ||
+            it.month == HebrewCalendar.TEVET && it.day <= (if (it.shortKislev) 3 else 2)
+    }),
+    PESACH("פסח", { it.month == HebrewCalendar.NISAN && it.day in 9..21 }),
     TEVET("עשרה בטבת", { it.month == HebrewCalendar.TEVET && it.day in 3..10 }),
     // Include the first day of a two-day Rosh Chodesh and both Adars in a leap year.
     ADAR("אדר", {
@@ -71,6 +83,11 @@ enum class Occasion(val label: String, private val matches: (HebrewDay) -> Boole
 private val templeDates = setOf(Occasion.TEVET, Occasion.THREE_WEEKS)
 private val jerusalemDates = templeDates + Occasion.JERUSALEM_DAY
 private val fractionLevels = setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)
+private val allLevels = Difficulty.entries.toSet()
+private val studyDates = Occasion.entries.toSet()
+private val studyReadings = Parasha.entries.toSet()
+private val pictureDates = PictureScene.entries.flatMap { it.dates }.toSet()
+private val pictureReadings = PictureScene.entries.flatMap { it.readings }.toSet()
 
 enum class Game(
     val title: String,
@@ -96,9 +113,27 @@ enum class Game(
     BASKET("סל הרימונים", "בחרו חלק מהרימונים למשלוח מנות", "סבב", fractionLevels,
         setOf(Subcategory.FRACTIONS), setOf(Occasion.ADAR), setOf(Parasha.EIKEV)),
     SCALES("מאזני שברים", "השוו בין השברים שעל כפות המאזניים", "סבב", fractionLevels,
-        setOf(Subcategory.FRACTIONS), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.KEDOSHIM));
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.KEDOSHIM)),
+    TYPING("מקלידים מילים", "העתיקו מילים מהפרשה ומהחגים", "מילה", allLevels - Difficulty.BABY,
+        setOf(Subcategory.WRITING, Subcategory.PARASHA), studyDates, studyReadings),
+    TRACE("כותבים אותיות", "כתבו על השורות בעזרת החצים", "אות", allLevels,
+        setOf(Subcategory.WRITING)),
+    ADDITION("חיבור", "חברו מספרים או ספרו פריטים", "תרגיל", allLevels,
+        setOf(Subcategory.ARITHMETIC), studyDates, studyReadings),
+    DIFFERENCE("מה השתנה?", "מצאו את ההבדלים בין התמונות", "תמונה", allLevels,
+        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
+    HIDDEN("חפצים חבויים", "גלו מה מסתתר בתמונה", "תמונה", allLevels,
+        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
+    SLICES("מרכיבים עוגה", "גררו פרוסות לפי השבר המבוקש", "סבב", fractionLevels,
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT), setOf(Parasha.VAYERA));
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
+    val shortcut: String get() = when (this) {
+        DIFFERENCE -> "D"
+        HIDDEN -> "H"
+        SLICES -> "S"
+        else -> (ordinal + 1).toString()
+    }
 }
 
 internal data class GameFilter(

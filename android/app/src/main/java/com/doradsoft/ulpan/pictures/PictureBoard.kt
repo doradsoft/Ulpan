@@ -1,0 +1,162 @@
+package com.doradsoft.ulpan.pictures
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.R
+import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.readAlong
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+@Composable
+internal fun PictureBoard(
+    round: PictureRound, solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit,
+) {
+    val sheet = ImageBitmap.imageResource(R.drawable.scene_objects)
+    var found by rememberSaveable { mutableIntStateOf(0) }
+    var hint by remember { mutableStateOf<Int?>(null) }
+    fun marked(index: Int) = found and (1 shl index) != 0
+    LaunchedEffect(hint) {
+        if (hint != null) {
+            delay(1700)
+            hint = null
+        }
+    }
+    fun choose(index: Int?) {
+        if (solved) return
+        if (index == null) return answer(false)
+        if (marked(index)) return
+        hint = null
+        found = found or (1 shl index)
+        if (found.countOneBits() == round.targets.size) answer(true)
+    }
+    val panel = @Composable { side: Int, modifier: Modifier, alignment: Alignment ->
+        Box(modifier, contentAlignment = alignment) {
+            val shape = RoundedCornerShape(16.dp)
+            Box(Modifier.aspectRatio(round.scene.aspect).clip(shape).border(1.dp, Color(0xFFC6A26D), shape)
+                .testTag("picture-$side").pointerInput(round, solved) {
+                    if (!solved) detectTapGestures { tap ->
+                        choose(round.hit(tap.x / size.width, tap.y / size.height, 22.dp.toPx() / size.width))
+                    }
+                }) {
+                Image(painterResource(round.scene.background), round.scene.story, Modifier.fillMaxSize(),
+                    contentScale = ContentScale.FillBounds)
+                Canvas(Modifier.fillMaxSize()) {
+                    val width = round.size * size.width
+                    fun Detail.center() = Offset(spot.x * size.width / 100, spot.y * size.height / 100)
+                    fun drawDetail(detail: Detail) {
+                        detail.onSide(side)?.let {
+                            drawFigure(sheet, it, detail.center(), width)
+                        }
+                    }
+                    round.decoration.forEach { drawDetail(it) }
+                    round.targets.forEachIndexed { i, detail ->
+                        drawDetail(detail)
+                        if (marked(i) || hint == i) {
+                            val radius = width * .58f
+                            drawCircle(Color.White, radius, detail.center(), style = Stroke(6.dp.toPx()))
+                            drawCircle(if (marked(i)) Teal else Color(0xFFE68511), radius,
+                                detail.center(), style = Stroke(3.dp.toPx()))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val across = maxWidth > maxHeight * 1.4f
+        val short = maxHeight < 345.dp
+        val labels = !short && maxWidth >= (round.targets.size * 88 + 70).dp
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (round.comparing && across) {
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    panel(0, Modifier.weight(1f).fillMaxHeight(), Alignment.CenterEnd)
+                    panel(1, Modifier.weight(1f).fillMaxHeight(), Alignment.CenterStart)
+                }
+            } else {
+                Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val slot = Modifier.fillMaxWidth().weight(1f)
+                    if (round.comparing) {
+                        panel(0, slot, Alignment.BottomCenter)
+                        panel(1, slot, Alignment.TopCenter)
+                    } else panel(0, slot, Alignment.Center)
+                }
+            }
+            Row(Modifier.widthIn(max = 630.dp).fillMaxWidth().height(if (short) 54.dp else 74.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically) {
+                val total = round.targets.size
+                val count = found.countOneBits()
+                if (round.comparing) {
+                    Text("מצאתם $count מתוך $total", Modifier.testTag("picture-progress")
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                        fontFamily = Body, fontSize = 19.sp, color = Ink, fontWeight = FontWeight.Bold)
+                } else {
+                    round.targets.forEachIndexed { i, target ->
+                        val name = target.figure.nameReading
+                        val done = marked(i)
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                            .background(if (done) Color(0xFFCCF0DB) else Color(0xFFFFEDC1))
+                            .testTag("clue-$i").clickable(enabled = !solved && reader.soundOn,
+                                role = Role.Button) { reader.read(name) }
+                            .semantics {
+                                if (!labels) contentDescription = name.text
+                                stateDescription = if (done) "נמצא" else "טרם נמצא"
+                            }, horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.fillMaxWidth().height(if (labels) 42.dp else 48.dp)) {
+                                Canvas(Modifier.fillMaxSize().padding(3.dp)) {
+                                    drawFigure(sheet, target.figure, center, size.minDimension)
+                                }
+                                if (done) Text("✓", Modifier.align(Alignment.TopEnd).background(Teal, CircleShape)
+                                    .padding(horizontal = 3.dp), fontSize = 14.sp, color = Color.White)
+                            }
+                            if (labels) Text(readAlong(name.text, reader.highlightFor(name)), color = Ink,
+                                fontFamily = Body, fontSize = 15.sp, lineHeight = 24.sp, maxLines = 1)
+                        }
+                    }
+                }
+                TextButton(onClick = { hint = round.targets.indices.firstOrNull { !marked(it) } },
+                    enabled = !solved, modifier = Modifier.testTag("picture-hint")) {
+                    Text("רמז", color = if (solved) Color.Gray else Teal, fontFamily = Body,
+                        fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawFigure(sheet: ImageBitmap, figure: Figure, at: Offset, width: Float) {
+    val side = sheet.width / 4
+    drawImage(sheet, srcOffset = IntOffset(figure.ordinal % 4 * side, figure.ordinal / 4 * side),
+        srcSize = IntSize(side, side),
+        dstOffset = IntOffset((at.x - width / 2).roundToInt(), (at.y - width / 2).roundToInt()),
+        dstSize = IntSize(width.roundToInt(), width.roundToInt()))
+}

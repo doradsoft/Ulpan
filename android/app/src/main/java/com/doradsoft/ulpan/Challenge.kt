@@ -1,4 +1,4 @@
-package com.doradsoft.ulpan.fractions
+package com.doradsoft.ulpan
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,26 +17,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.*
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /** A single puzzle owns its interactions. The session owns progress, audio and replay. */
-internal interface FractionChallenge {
+internal interface Challenge {
     val question: Reading
     val readings: List<Reading> get() = emptyList()
     val source: String
+    val acceptsText: Boolean get() = false
+    val boardWidth: Dp get() = 940.dp
+    fun onNumber(index: Int): Boolean? = null
 
     @Composable
     fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit)
 }
 
 @Composable
-internal fun FractionRounds(
+internal fun ChallengeRounds(
     game: Game, onHome: () -> Unit, difficulty: Difficulty,
-    deal: (Difficulty, Random) -> List<FractionChallenge>,
+    deal: (Difficulty, Random) -> List<Challenge>,
 ) {
     var seed by rememberSaveable { mutableIntStateOf(Random.nextInt()) }
     var index by rememberSaveable { mutableIntStateOf(0) }
@@ -45,9 +49,22 @@ internal fun FractionRounds(
         val round = rounds[index]
         val last = index == rounds.lastIndex
         var solved by rememberSaveable { mutableStateOf(false) }
-        var wrong by rememberSaveable { mutableStateOf(false) }
+        var mistakes by rememberSaveable { mutableIntStateOf(0) }
+        LaunchedEffect(mistakes) {
+            if (mistakes > 0) {
+                delay(3500)
+                mistakes = 0
+            }
+        }
         val reader = rememberBoardReader(round.readings.associateWith { it }, listOf(round.question, retry))
-        AutoReadQuestion(reader, round.question, key = index, ready = !solved && !wrong)
+        AutoReadQuestion(reader, round.question, key = index, ready = !solved && mistakes == 0)
+
+        fun checkAnswer(correct: Boolean) {
+            if (solved) return
+            if (!correct) mistakes++
+            solved = correct
+            reader.read(null, if (correct) null else retry, celebrate = correct && last)
+        }
 
         fun advance() {
             if (last) {
@@ -56,11 +73,14 @@ internal fun FractionRounds(
             } else index++
         }
 
-        BoxWithConstraints(Modifier.fillMaxSize().gameKeys(index, onNumber = {},
-            onEnter = if (solved) ::advance else null), contentAlignment = Alignment.Center) {
+        // Let the system text field own focus, digits and Enter while copying a word.
+        val keys = if (round.acceptsText && !solved) Modifier else Modifier.gameKeys(index,
+            onNumber = { round.onNumber(it)?.let(::checkAnswer) }, onEnter = if (solved) ::advance else null)
+        BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
+            val minimum = if (round.acceptsText) 318.dp else 400.dp
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
-            Column(Modifier.widthIn(max = 940.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                .height(maxHeight.coerceAtLeast(400.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+            Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
+                .height(maxHeight.coerceAtLeast(minimum)).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, index + 1, rounds.size, onHome)
                 Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
@@ -71,13 +91,7 @@ internal fun FractionRounds(
                     } else QuestionSign(reader, round.question, Modifier.fillMaxWidth())
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    round.Play(solved, reader) { correct ->
-                        if (!solved) {
-                            wrong = !correct
-                            solved = correct
-                            reader.read(null, if (correct) null else retry, celebrate = correct && last)
-                        }
-                    }
+                    round.Play(solved, reader, ::checkAnswer)
                 }
                 Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().height(64.dp),
                     contentAlignment = Alignment.Center) {
@@ -88,7 +102,7 @@ internal fun FractionRounds(
                                 color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
                                 fontSize = 21.sp, textAlign = TextAlign.Center)
                         }
-                        wrong -> RetryMessage(reader.highlightFor(retry))
+                        mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
                         reader.failed -> Text("ההקראה אינה זמינה", color = Teal, fontFamily = Body)
                         else -> BasicText(round.source, maxLines = 2,
                             autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),

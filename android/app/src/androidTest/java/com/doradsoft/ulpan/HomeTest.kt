@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,7 +38,12 @@ class HomeTest {
 
     @Test
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
-        val rows = arrayOf(Subcategory.FRACTIONS, Subcategory.READING, Subcategory.MISHNA, Subcategory.JERUSALEM)
+        val rows = arrayOf(
+            Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
+            Subcategory.WRITING, Subcategory.READING,
+            Subcategory.PARASHA, Subcategory.MISHNA, Subcategory.JERUSALEM,
+            Subcategory.PUZZLES,
+        )
         assertLibrary(*rows)
         val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
         assertTrue(library.right > library.left)
@@ -55,29 +61,54 @@ class HomeTest {
             assertTrue("$row must have positive height", bounds.bottom > bounds.top)
             bottom = bounds.bottom
         }
-        for ((row, game) in listOf(Subcategory.READING to Game.GATES, Subcategory.MISHNA to Game.TEMPLE)) {
-            val card = ui.libraryCard(row, game).assertHasClickAction().getUnclippedBoundsInRoot()
-            assertEquals("$game width", (library.right - library.left).value, (card.right - card.left).value, 1f)
-        }
-        // All page selectors stay available even when a card has moved off screen.
-        val fractions = hasAnyAncestor(hasTestTag("carousel-FRACTIONS"))
-        for (game in listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES)) {
-            ui.onNode(fractions and hasContentDescription("הצגת ${game.title}")).assertHasClickAction()
-        }
-        val jerusalem = hasAnyAncestor(hasTestTag("carousel-JERUSALEM"))
-        for (game in listOf(Game.GATES, Game.TOUR, Game.TEMPLE)) {
-            ui.onNode(jerusalem and hasContentDescription("הצגת ${game.title}")).assertHasClickAction()
+    }
+
+    @Test
+    fun cardsFitSideBySideAndOnlyScrollableRowsHavePageSelectors() {
+        val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
+        val typing = ui.libraryCard(Subcategory.WRITING, Game.TYPING).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val trace = ui.libraryCard(Subcategory.WRITING, Game.TRACE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertEquals(typing.top.value, trace.top.value, 1f)
+        assertTrue("Cards must run right to left with a gap", trace.right < typing.left)
+        val width = typing.right - typing.left
+        val gap = typing.left - trace.right
+        // Count slots from the rendered cards on this device, independently of the layout breakpoints.
+        val slots = ((library.right - library.left + gap) / (width + gap)).roundToInt()
+        assertTrue("At least two cards must fit", slots >= 2)
+        for (row in Subcategory.entries) {
+            val games = Game.entries.filter { row in it.subcategories }
+            if (games.isEmpty()) continue
+            val inRow = hasAnyAncestor(hasTestTag("carousel-${row.name}"))
+            val positions = if (games.size > slots) games.size - slots + 1 else 0
+            ui.onAllNodes(inRow and hasContentDescription("הצגת ", substring = true)).assertCountEquals(positions)
+            for (game in games.take(positions)) {
+                ui.onNode(inRow and hasContentDescription("הצגת ${game.title}")).assertHasClickAction()
+            }
+            for (game in games.take(slots)) {
+                val card = ui.libraryCard(row, game).assertHasClickAction().assertIsDisplayed()
+                    .assertTextContains(game.title).assertTextContains(game.shortcut).getUnclippedBoundsInRoot()
+                assertEquals("$row $game width", width.value, (card.right - card.left).value, 1f)
+                assertTrue("$game fits on screen", card.left.value >= library.left.value - 1f &&
+                    card.right.value <= library.right.value + 1f)
+            }
         }
     }
 
     @Test
     fun returningHomeRestoresTheScrolledRowAndChosenPage() {
-        val tour = ui.onNodeWithContentDescription("הצגת ${Game.TOUR.title}")
-        tour.performScrollTo().performClick()
-        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).assertIsDisplayed().performClick()
+        ui.onNodeWithTag("carousel-JERUSALEM").performScrollTo()
+        // On a phone the tour can lead the second page. On a wide PC all three games already fit.
+        val selector = hasContentDescription("הצגת ${Game.TOUR.title}")
+        val paged = ui.onAllNodes(selector).fetchSemanticsNodes().isNotEmpty()
+        if (paged) ui.onNode(selector).performClick().assertIsSelected()
+        val tour = ui.onNodeWithTag("game-TOUR").assertIsDisplayed()
+        val before = tour.getUnclippedBoundsInRoot()
+        tour.performClick()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        tour.assertIsDisplayed().assertIsSelected()
-        ui.onNodeWithTag("game-TOUR").assertIsDisplayed()
+        if (paged) ui.onNode(selector).assertIsDisplayed().assertIsSelected()
+        val after = tour.assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertEquals(before.top.value, after.top.value, 1f)
+        assertEquals(before.left.value, after.left.value, 1f)
     }
 
     @Test
@@ -115,12 +146,13 @@ class HomeTest {
         ui.onNodeWithTag("category-MATH").assertIsOn()
         apply()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.FRACTIONS)
-        ui.onNodeWithContentDescription("הצגת ${Game.FRACTIONS.title}").assertExists()
+        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS)
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
+        ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).assertIsDisplayed()
         ui.onRoot().performKeyInput { pressKey(Key.One) }
         tap("play-random")
-        ui.onNode(hasText(Game.FRACTIONS.title) or hasText(Game.BASKET.title) or hasText(Game.SCALES.title))
-            .assertExists()
+        val math = Game.entries.filter { Category.MATH in it.categories }
+        ui.onNode(math.map { hasText(it.title) }.reduce { a, b -> a or b }).assertExists()
         tap("difficulty-button")
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
@@ -130,6 +162,13 @@ class HomeTest {
         tap("edit-filters")
         tap("age-LITTLE")
         tap("age-BABY")
+        apply()
+        assertLibrary(Subcategory.ARITHMETIC)
+        ui.onRoot().performKeyInput { pressKey(Key.Four) }
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
+        tap("edit-filters")
+        tap("expand-MATH")
+        tap("subcategory-ARITHMETIC")
         apply()
         ui.onNodeWithTag("play-random").assertIsNotEnabled()
         assertLibrary()
