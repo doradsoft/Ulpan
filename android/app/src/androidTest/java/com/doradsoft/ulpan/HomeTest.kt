@@ -3,6 +3,8 @@ package com.doradsoft.ulpan
 import android.media.AudioAttributes
 import android.media.AudioManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import org.junit.Assert.assertFalse
@@ -14,6 +16,32 @@ class HomeTest {
 
     private fun tap(tag: String) = ui.onNodeWithTag(tag).performClick()
     private fun apply() = ui.onNodeWithText("אישור").performClick()
+
+    @Test
+    fun subjectsExpandAndNarrowRandomPlayToOneSubcategory() {
+        tap("filter-selection")
+        val torah = ui.onNodeWithTag("category-TORAH")
+        torah.performScrollTo().performClick().assertIsOn()
+        ui.onNodeWithTag("expand-TORAH").performScrollTo().performClick()
+        ui.onNodeWithTag("subcategory-MISHNA").performScrollTo().assertIsOn()
+        torah.performScrollTo().performClick().assertIsOff()
+        ui.onNodeWithTag("subcategory-MISHNA").performScrollTo().performClick()
+        torah.assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Indeterminate))
+        ui.activityRule.scenario.recreate()
+        ui.onNodeWithTag("subcategory-MISHNA").assertIsOn()
+        apply()
+        ui.onNodeWithTag("game-TEMPLE").assertExists()
+        ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
+        ui.onNodeWithTag("carousel-MATCH").assertDoesNotExist()
+        tap("play-random")
+        ui.onNodeWithText(Game.TEMPLE.title).assertExists()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        tap("edit-filters")
+        ui.onNodeWithTag("expand-SCIENCE").performScrollTo().performClick()
+        ui.onNodeWithTag("subcategory-PHYSICS").performScrollTo().assertIsOff()
+        ui.onNodeWithText("ביטול").performClick()
+        ui.onNodeWithTag("game-TEMPLE").assertExists()
+    }
 
     @Test
     fun categoryAndAgeConstrainPlayCardsAndKeyboardAfterRotation() {

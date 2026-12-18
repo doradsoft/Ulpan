@@ -1,23 +1,30 @@
 package com.doradsoft.ulpan
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,10 +55,14 @@ internal fun FilterBar(filter: GameFilter, update: (GameFilter) -> Unit, choose:
         }
     }
     if (filter.selected) {
-        val selection = filter.categories.map { it.label } + filter.ages.map { it.label }
+        // Summarize a fully selected branch just once.
+        val selection = Category.entries.flatMap { category ->
+            if (filter.subcategories.containsAll(category.subcategories)) listOf(category.label)
+            else category.subcategories.filter { it in filter.subcategories }.map { it.label }
+        } + filter.ages.map { it.label }
         val description = selection.ifEmpty { listOf("כל הקטגוריות והגילים") }.joinToString(" · ")
         Text("$description    לשינוי ›", Modifier.clip(RoundedCornerShape(18.dp))
-            .background(androidx.compose.ui.graphics.Color(0xFFDFF1E7))
+            .background(Color(0xFFDFF1E7))
             .testTag("edit-filters").clickable(role = Role.Button, onClick = choose)
             .padding(horizontal = 15.dp, vertical = 8.dp),
             fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -76,17 +87,6 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Text("בלי סימון יוצגו כל האפשרויות באותה קבוצה", color = Ink,
                     fontSize = 16.sp, fontFamily = Body)
-                GroupHeading("נושאים")
-                Category.entries.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth()) {
-                        row.forEach { category ->
-                            Choice(category.label, category in draft.categories, "category-${category.name}",
-                                Modifier.weight(1f)) {
-                                draft = draft.copy(categories = draft.categories.toggle(category))
-                            }
-                        }
-                    }
-                }
                 GroupHeading("גיל")
                 Difficulty.entries.chunked(2).forEach { row ->
                     Row(Modifier.fillMaxWidth()) {
@@ -97,15 +97,79 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
                         }
                     }
                 }
-                val count = draft.games(today).size
-                Text(when (count) {
-                    0 -> "אין משחקים מתאימים"
-                    1 -> "משחק אחד מתאים"
-                    else -> "$count משחקים מתאימים"
-                }, Modifier.padding(vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                    fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = Body, color = Teal)
+                GroupHeading("קטגוריות")
+                CategoryTree(draft.subcategories) { draft = draft.copy(subcategories = it) }
             }
+            val count = draft.games(today).size
+            Text(when (count) {
+                0 -> "אין משחקים מתאימים"
+                1 -> "משחק אחד מתאים"
+                else -> "$count משחקים מתאימים"
+            }, Modifier.padding(vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = Body, color = Teal)
             ActionButton("אישור") { apply(draft) }
+        }
+    }
+}
+
+@Composable
+private fun CategoryTree(selected: Set<Subcategory>, select: (Set<Subcategory>) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf<Category?>(null) }
+    for (category in Category.entries) {
+        val children = category.subcategories
+        val state = when {
+            selected.containsAll(children) -> ToggleableState.On
+            children.none { it in selected } -> ToggleableState.Off
+            else -> ToggleableState.Indeterminate
+        }
+        val open = expanded == category
+        val available = Game.entries.count { category in it.categories }
+        val shape = RoundedCornerShape(14.dp)
+        Column(Modifier.fillMaxWidth().padding(top = 3.dp).clip(shape)
+            .background(if (open) Color(0xFFE6F4ED) else Color(0xFFF6F0E3))) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).testTag("category-${category.name}")
+                    .semantics { contentDescription = "כל הנושאים ב${category.label}" }
+                    .triStateToggleable(state, role = Role.Checkbox) {
+                        select(if (state == ToggleableState.On) selected - children else selected + children)
+                    }, contentAlignment = Alignment.Center) {
+                    TriStateCheckbox(state, onClick = null, colors = CheckboxDefaults.colors(
+                        checkedColor = Teal, uncheckedColor = Teal, checkmarkColor = Paper))
+                }
+                Row(Modifier.weight(1f).heightIn(min = 48.dp).testTag("expand-${category.name}")
+                    .clickable(role = Role.Button, onClickLabel = if (open) "סגירת נושאים" else "הצגת נושאים") {
+                        expanded = if (open) null else category
+                    }.padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(category.label, Modifier.weight(1f), fontFamily = Body, fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold, color = Ink)
+                    Text(when (available) {
+                        0 -> "ללא משחקים"
+                        1 -> "משחק אחד"
+                        else -> "$available משחקים"
+                    }, fontFamily = Body, fontSize = 15.sp, color = Teal)
+                    Spacer(Modifier.width(14.dp))
+                    Canvas(Modifier.size(16.dp)) {
+                        val y = size.height * if (open) .67f else .33f
+                        val point = Offset(center.x, size.height - y)
+                        for (x in listOf(.13f, .87f)) {
+                            drawLine(Teal, Offset(size.width * x, y), point, 2.dp.toPx(), StrokeCap.Round)
+                        }
+                    }
+                }
+            }
+            if (open) {
+                for (child in children) {
+                    Row(Modifier.padding(start = 42.dp, end = 14.dp).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Choice(child.label, child in selected, "subcategory-${child.name}", Modifier.weight(1f)) {
+                            select(selected.toggle(child))
+                        }
+                        if (Game.entries.none { child in it.subcategories }) {
+                            Text("ללא משחקים", color = Ink, fontFamily = Body, fontSize = 14.sp)
+                        }
+                    }
+                }
+            }
         }
     }
 }

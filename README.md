@@ -8,11 +8,20 @@ Finish a game to hear applause after the last answer. In line matching, complete
 
 ## Find a game
 
-Press **משחקים** or **Enter** on the home screen to play a random matching game from the current selection. Swipe the illustrated rows or use their dots to browse. The numbers on the cards correspond to keyboard shortcuts.
+Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. The numbers on the cards correspond to keyboard shortcuts.
 
 * **מעגל השנה** selects games tagged for today's Hebrew date using the device's local calendar day. Both Jerusalem games and the Temple game appear on עשרה בטבת and throughout שלושת השבועות (י״ז בתמוז through ט׳ באב inclusive). The Jerusalem games also appear on כ״ח באייר. The cake game appears on שבועות.
 * **קטגוריות נבחרות** opens subject and age choices. A game must match the enabled date, at least one checked subject and at least one checked age. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
-* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subjects, dates, supported levels and a carousel to each game. New dates can include more than one Hebrew month.
+* Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
+* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, dates, supported levels and a carousel to each game. Each game inherits the subjects of all its subcategories. A game appears only once, even if several tags match.
+
+| Subject | Subcategories |
+| --- | --- |
+| חשבון | אלגברה, גאומטריה, שברים |
+| עברית | קריאה, כתיבה |
+| תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
+| לוגיקה | פאזלים |
+| מדעים | ביולוגיה, כימיה, פיזיקה |
 
 Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
 

@@ -9,7 +9,27 @@ enum class Difficulty(val label: String) {
 }
 
 enum class Category(val label: String) {
-    JERUSALEM("ירושלים"), MISHNA("משנה"), MATH("חשבון"), READING("קריאה"),
+    MATH("חשבון"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים");
+
+    val subcategories: Set<Subcategory> by lazy {
+        Subcategory.entries.filterTo(linkedSetOf()) { it.category == this }
+    }
+}
+
+enum class Subcategory(val category: Category, val label: String) {
+    ALGEBRA(Category.MATH, "אלגברה"),
+    GEOMETRY(Category.MATH, "גאומטריה"),
+    FRACTIONS(Category.MATH, "שברים"),
+    READING(Category.HEBREW, "קריאה"),
+    WRITING(Category.HEBREW, "כתיבה"),
+    PARASHA(Category.TORAH, "פרשת שבוע"),
+    TANAKH(Category.TORAH, "תנ״ך"),
+    MISHNA(Category.TORAH, "משנה"),
+    JERUSALEM(Category.TORAH, "ירושלים"),
+    PUZZLES(Category.LOGIC, "פאזלים"),
+    BIOLOGY(Category.SCIENCE, "ביולוגיה"),
+    CHEMISTRY(Category.SCIENCE, "כימיה"),
+    PHYSICS(Category.SCIENCE, "פיזיקה"),
 }
 
 enum class Shelf(val title: String) {
@@ -49,28 +69,30 @@ enum class Game(
     val progressLabel: String,
     val shelf: Shelf,
     val levels: Set<Difficulty>,
-    val categories: Set<Category>,
+    val subcategories: Set<Subcategory>,
     val dates: Set<Occasion>,
 ) {
     GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח", Shelf.MATCH,
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
-        setOf(Category.JERUSALEM, Category.READING), jerusalemDates),
+        setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates),
     TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער", Shelf.EXPLORE,
         setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
-        setOf(Category.JERUSALEM), jerusalemDates),
+        setOf(Subcategory.JERUSALEM), jerusalemDates),
     TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער", Shelf.EXPLORE,
         setOf(Difficulty.BIG, Difficulty.TEEN),
-        setOf(Category.JERUSALEM, Category.MISHNA),
+        setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
         templeDates),
     FRACTIONS("שברים", "חברו כל עוגה לשבר המתאים", "לוח", Shelf.MATCH,
         setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
-        setOf(Category.MATH), setOf(Occasion.SHAVUOT)),
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT));
+
+    val categories: Set<Category> = subcategories.map { it.category }.toSet()
 }
 
 internal data class GameFilter(
     val seasonal: Boolean = false,
     val selected: Boolean = false,
-    val categories: Set<Category> = emptySet(),
+    val subcategories: Set<Subcategory> = emptySet(),
     val ages: Set<Difficulty> = emptySet(),
 ) : Serializable {
     fun levelsFor(game: Game): Set<Difficulty> =
@@ -78,7 +100,7 @@ internal data class GameFilter(
 
     fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
         (!seasonal || game.dates.any { today in it }) &&
-            (!selected || categories.isEmpty() || game.categories.any { it in categories }) &&
+            (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
             levelsFor(game).isNotEmpty()
     }
 }
