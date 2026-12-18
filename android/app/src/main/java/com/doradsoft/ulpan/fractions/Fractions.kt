@@ -3,7 +3,7 @@ package com.doradsoft.ulpan.fractions
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.speech.Reading
 
-internal class Fraction(val numerator: Int, val denominator: Int, spelling: String, pronunciation: String) {
+internal class Fraction(val numerator: Int, val denominator: Int, val spelling: String, val pronunciation: String) {
     val reading = Reading(spelling, pronunciation)
     val key = "$numerator-$denominator"
 }

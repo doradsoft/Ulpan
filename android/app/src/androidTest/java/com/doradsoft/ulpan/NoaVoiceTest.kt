@@ -1,6 +1,8 @@
 package com.doradsoft.ulpan
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.fractions.basketRounds
+import com.doradsoft.ulpan.fractions.scalesRounds
 import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.gates.findGate
 import com.doradsoft.ulpan.gates.matchGates
@@ -17,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.random.Random
 
 class NoaVoiceTest {
     @Test
@@ -37,9 +40,14 @@ class NoaVoiceTest {
     fun gatesAndQuestionsProduceAudibleSpeechWithOrderedSyllableTimings() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val sampleRate = 22_050
+        val random = Random(42)
+        val challenges = Game.BASKET.levels.flatMap { level ->
+            basketRounds(level, random) + scalesRounds(level, random)
+        }
         val readings = Gate.entries.map { it.reading } +
             CourtGate.entries.flatMap { listOfNotNull(it.reading, it.alias) } +
-            listOf(tourQuestion, matchGates, nameGate, findGate, courtQuestion)
+            listOf(tourQuestion, matchGates, nameGate, findGate, courtQuestion) +
+            challenges.flatMap { it.readings + it.question }.distinctBy { it.ipa }
         NoaVoice(assets).use { voice ->
             for (reading in readings) {
                 val clip = voice.synthesize(reading)

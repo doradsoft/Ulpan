@@ -12,7 +12,7 @@ Create a luminous, beautifully designed hand-painted gouache picture-book panora
 
 ## Game carousel illustrations
 
-The built-in OpenAI image generation tool created four transparent emblems. The app uses WebP files with a maximum dimension of 400 pixels. Each generation combined this shared prompt with one subject below.
+The built-in OpenAI image generation tool created six transparent emblems. The app uses WebP files with a maximum dimension of 400 pixels. Each generation combined this shared prompt with one subject below.
 
 ```text
 Use case: illustration-story. One original polished minigame emblem for a Hebrew children's educational game. A transparent square canvas. A single richly colored object in a charming hand-painted gouache storybook style, dimensional forms, warm sunlit golden edges, deep teal outlines and shadow planes, vermilion accents, two tiny golden glints. Strong simple silhouette and legible even at small size. Center the isolated object, filling about 88% of the square with clear space on all sides. No background, no tile, no enclosing circle, no sticker border, no scenery, no ground, no people, no writing beyond any explicitly requested letter. Subject:
@@ -22,6 +22,8 @@ Use case: illustration-story. One original polished minigame emblem for a Hebrew
 * [tour](android/app/src/main/res/drawable-nodpi/logo_tour.webp) — A small folded parchment city map with green paths, one bold red location pin and a tiny three-dimensional golden limestone crenellated Jerusalem gate standing on the map. A dotted teal route curls up to the pin.
 * [temple](android/app/src/main/res/drawable-nodpi/logo_temple.webp) — A monumental white dressed-stone courtyard entrance of the ancient Jewish Temple in Jerusalem, two square stone pillars, flat broad gold lintel, two majestic gold paneled doors slightly ajar revealing a deep blue gap. Three white stone steps and a small olive branch at the base. No arches, domes, pediment, stars or symbols.
 * [fractions](android/app/src/main/res/drawable-nodpi/logo_fractions.webp) — A small round chocolate layer cake viewed from slightly above with a distinct quarter wedge pulled slightly out, showing the cut honey sponge and raspberry cream layers, thick glossy chocolate icing, and a few red strawberries on top. Simple teal plate.
+* [basket](android/app/src/main/res/drawable-nodpi/logo_basket.webp) — A little honey-gold woven basket with a single arched handle and a deep teal ribbon tied around the side, filled with three gleaming crimson pomegranates with unmistakable crown calyxes and a pair of green leaves. One pomegranate is cut open revealing glistening ruby seeds.
+* [scales](android/app/src/main/res/drawable-nodpi/logo_scales.webp) — A handsome old-fashioned tabletop balance scale, straight on, its level golden crossbeam pivoting on a deep teal pedestal with a red jewel and golden foot. Two equal round shallow gold pans dangling from delicate golden chains, one to each side. A warm glint of sunlight on the rim of each pan. No letters or numbers.
 
 ## Ulpan logo
 

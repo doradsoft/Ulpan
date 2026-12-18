@@ -34,23 +34,35 @@ enum class Subcategory(val category: Category, val label: String) {
 
 // Use ICU month constants rather than counting months from Tishrei. Adar I
 // has its own slot even when the year has only one Adar.
-data class HebrewDay(val month: Int, val day: Int) {
+data class HebrewDay(val month: Int, val day: Int, val parashot: Set<Parasha> = emptySet()) {
     companion object {
         fun today(): HebrewDay {
             val calendar = HebrewCalendar()
-            return HebrewDay(calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+            return inYear(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
         }
+
+        fun inYear(year: Int, month: Int, day: Int) =
+            HebrewDay(month, day, IsraelParasha.forWeek(year, month, day))
     }
 }
 
 /** Author-maintained dates. A game can be marked for several occasions. */
 enum class Occasion(val label: String, private val matches: (HebrewDay) -> Boolean) {
-    TEVET("עשרה בטבת", { it == HebrewDay(HebrewCalendar.TEVET, 10) }),
-    JERUSALEM_DAY("יום ירושלים", { it == HebrewDay(HebrewCalendar.IYAR, 28) }),
-    SHAVUOT("שבועות", { it == HebrewDay(HebrewCalendar.SIVAN, 6) }),
+    TEVET("עשרה בטבת", { it.month == HebrewCalendar.TEVET && it.day in 3..10 }),
+    // Include the first day of a two-day Rosh Chodesh and both Adars in a leap year.
+    ADAR("אדר", {
+        (it.month == HebrewCalendar.SHEVAT && it.day == 30) ||
+            it.month == HebrewCalendar.ADAR_1 || it.month == HebrewCalendar.ADAR
+    }),
+    JERUSALEM_DAY("יום ירושלים", { it.month == HebrewCalendar.IYAR && it.day == 28 }),
+    SHAVUOT("שבועות", { it.month == HebrewCalendar.SIVAN && it.day == 6 }),
     THREE_WEEKS("שלושת השבועות", {
         (it.month == HebrewCalendar.TAMUZ && it.day >= 17) ||
             (it.month == HebrewCalendar.AV && it.day <= 9)
+    }),
+    HIGH_HOLIDAYS("ימים נוראים", {
+        (it.month == HebrewCalendar.AV && it.day == 30) || it.month == HebrewCalendar.ELUL ||
+            (it.month == HebrewCalendar.TISHRI && it.day <= 10)
     });
 
     operator fun contains(date: HebrewDay) = matches(date)
@@ -58,6 +70,7 @@ enum class Occasion(val label: String, private val matches: (HebrewDay) -> Boole
 
 private val templeDates = setOf(Occasion.TEVET, Occasion.THREE_WEEKS)
 private val jerusalemDates = templeDates + Occasion.JERUSALEM_DAY
+private val fractionLevels = setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)
 
 enum class Game(
     val title: String,
@@ -65,21 +78,25 @@ enum class Game(
     val progressLabel: String,
     val levels: Set<Difficulty>,
     val subcategories: Set<Subcategory>,
-    val dates: Set<Occasion>,
+    val dates: Set<Occasion> = emptySet(),
+    val parashot: Set<Parasha> = emptySet(),
 ) {
     GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח",
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
-        setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates),
+        setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates, setOf(Parasha.SHOFTIM)),
     TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער",
         setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.JERUSALEM), jerusalemDates),
+        setOf(Subcategory.JERUSALEM), jerusalemDates, setOf(Parasha.SHOFTIM)),
     TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער",
         setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
-        templeDates),
-    FRACTIONS("שברים", "חברו כל עוגה לשבר המתאים", "לוח",
-        setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT));
+        templeDates, setOf(Parasha.TERUMAH)),
+    FRACTIONS("שברים", "חברו כל עוגה לשבר המתאים", "לוח", fractionLevels,
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT), setOf(Parasha.VAYERA)),
+    BASKET("סל הרימונים", "בחרו חלק מהרימונים למשלוח מנות", "סבב", fractionLevels,
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.ADAR), setOf(Parasha.EIKEV)),
+    SCALES("מאזני שברים", "השוו בין השברים שעל כפות המאזניים", "סבב", fractionLevels,
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.KEDOSHIM));
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
 }
@@ -94,7 +111,7 @@ internal data class GameFilter(
         if (!selected || ages.isEmpty()) game.levels else game.levels.intersect(ages)
 
     fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
-        (!seasonal || game.dates.any { today in it }) &&
+        (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
             (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
             levelsFor(game).isNotEmpty()
     }

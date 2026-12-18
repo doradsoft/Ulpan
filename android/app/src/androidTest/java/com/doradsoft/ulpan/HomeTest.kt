@@ -55,12 +55,15 @@ class HomeTest {
             assertTrue("$row must have positive height", bounds.bottom > bounds.top)
             bottom = bounds.bottom
         }
-        for ((row, game) in listOf(Subcategory.FRACTIONS to Game.FRACTIONS,
-            Subcategory.READING to Game.GATES, Subcategory.MISHNA to Game.TEMPLE)) {
+        for ((row, game) in listOf(Subcategory.READING to Game.GATES, Subcategory.MISHNA to Game.TEMPLE)) {
             val card = ui.libraryCard(row, game).assertHasClickAction().getUnclippedBoundsInRoot()
             assertEquals("$game width", (library.right - library.left).value, (card.right - card.left).value, 1f)
         }
         // All page selectors stay available even when a card has moved off screen.
+        val fractions = hasAnyAncestor(hasTestTag("carousel-FRACTIONS"))
+        for (game in listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES)) {
+            ui.onNode(fractions and hasContentDescription("הצגת ${game.title}")).assertHasClickAction()
+        }
         val jerusalem = hasAnyAncestor(hasTestTag("carousel-JERUSALEM"))
         for (game in listOf(Game.GATES, Game.TOUR, Game.TEMPLE)) {
             ui.onNode(jerusalem and hasContentDescription("הצגת ${game.title}")).assertHasClickAction()
@@ -113,10 +116,11 @@ class HomeTest {
         apply()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
         assertLibrary(Subcategory.FRACTIONS)
-        ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).assertIsDisplayed()
+        ui.onNodeWithContentDescription("הצגת ${Game.FRACTIONS.title}").assertExists()
         ui.onRoot().performKeyInput { pressKey(Key.One) }
         tap("play-random")
-        ui.onNodeWithText(Game.FRACTIONS.title).assertExists()
+        ui.onNode(hasText(Game.FRACTIONS.title) or hasText(Game.BASKET.title) or hasText(Game.SCALES.title))
+            .assertExists()
         tap("difficulty-button")
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
@@ -142,7 +146,10 @@ class HomeTest {
         ui.onNodeWithText("ביטול").performClick()
         ui.onNodeWithTag("filter-selection").assertIsOff()
         tap("filter-calendar")
-        val expected = GameFilter(seasonal = true).games(HebrewDay.today())
+        val today = HebrewDay.today()
+        val summary = ui.onNodeWithTag("calendar-summary").assertExists()
+        today.parashot.forEach { summary.assertTextContains(it.label, substring = true) }
+        val expected = GameFilter(seasonal = true).games(today)
         val rows = Subcategory.entries.filter { row -> expected.any { row in it.subcategories } }
         assertLibrary(*rows.toTypedArray())
         if (expected.isEmpty()) ui.onNodeWithTag("play-random").assertIsNotEnabled()
