@@ -147,20 +147,15 @@ fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
             val small = maxWidth < 485.dp
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 HomeButton(onHome)
-                if (!small) {
-                    GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
-                }
+                if (!small) GameProgress(game, board, total, completed, onStep == null)
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(game.title, color = Ink, fontFamily = Heading, maxLines = 1,
                         fontSize = if (small) 19.sp else 26.sp,
                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                     if (small) GameProgress(game, board, total, completed, onStep == null)
                 }
-                if (small) {
-                    GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
-                } else {
-                    GameProgress(game, board, total, completed, onStep == null)
-                }
+                // Keep the picker in the same composition when a PC window is resized.
+                GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
             }
         }
         if (onStep != null) StepButtons(board - 1, total, completed, onStep)

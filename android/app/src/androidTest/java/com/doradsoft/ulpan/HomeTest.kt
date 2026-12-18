@@ -30,6 +30,7 @@ class HomeTest {
         tap("play-random")
         ui.onNodeWithText(Game.FRACTIONS.title).assertExists()
         tap("difficulty-button")
+        ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
         ui.onNodeWithText("סגירה").performClick()
         ui.onNodeWithContentDescription("לאולפן").performClick()
