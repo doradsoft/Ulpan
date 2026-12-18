@@ -1,24 +1,24 @@
 # אולפן · Ulpan
 
-אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה ולומדים שברים בעזרת עוגות, רימונים ומאזניים.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. כותבים אותיות ומילים, מתרגלים חיבור ושברים, מגלים פרטים באיורים של סיפורי התורה ומכירים את שערי ירושלים והמקדש.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All six games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All twelve games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
 
 Finish a game to hear applause after the last answer. In line matching, complete all the boards. Revisiting a solved gate or replaying a name only reads it aloud.
 
 ## Find a game
 
-Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. The numbers on the cards correspond to keyboard shortcuts.
+Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. Each card shows its keyboard shortcut.
 
 * **מעגל השנה** shows games for the current Hebrew date or this week's Torah portion in Israel. The app uses the device's local calendar day and needs no location permission.
 * **קטגוריות נבחרות** opens subject and age choices. A game must match each enabled filter, including the calendar when checked. Within a group, one matching topic or age is enough. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
-* Each subject groups its subcategories into full-width rows. Each row shows one game at a time. Swipe or use the dots to switch games. Returning home restores your place.
+* Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
 * The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
-| חשבון | אלגברה, גאומטריה, שברים |
+| חשבון | פעולות חשבון, אלגברה, גאומטריה, שברים |
 | עברית | קריאה, כתיבה |
 | תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
 | לוגיקה | פאזלים |
@@ -34,6 +34,12 @@ Tap the age icon in any game to change difficulty. Tap a stop or drag the slider
 | Cake fractions | — | 2 pairs | 3 pairs | 4 pairs |
 | Pomegranate basket | — | 3–8 fruits | 6–12 fruits | 10–16 fruits |
 | Fraction scales | — | denominators up to 4 | up to 6 | up to 10, close values |
+| Copy a word | — | 2–4 letters | mixed lengths | 5+ letters |
+| Write a letter | dense dashes | fewer dashes | sparse dashes and final forms | no dashes, includes final forms |
+| Addition with items | sums 2–5 | 4–10 | 11–18 | 19–30 |
+| Addition with numbers | sums 2–5 | 4–10 | 20–99 | 200–999 |
+| Differences and hidden objects | 2 large targets | 3 targets | 4 targets | 5 small targets |
+| Build a cake | — | 2–4 slots | 3–6 slots | 5–10 slots |
 
 ## מעגל השנה
 
@@ -43,9 +49,13 @@ The [weekly reading](android/app/src/main/java/com/doradsoft/ulpan/Parasha.kt) f
 | --- | --- | --- |
 | התאמה בקווים, סיבוב שערים | ג׳–י׳ בטבת, כ״ח באייר, י״ז בתמוז עד ט׳ באב | [שופטים](https://www.hebcal.com/sedrot/shoftim) |
 | שערי המקדש | ג׳–י׳ בטבת, י״ז בתמוז עד ט׳ באב | [תרומה](https://www.hebcal.com/sedrot/terumah) |
-| שברים | ו׳ בסיוון | [וירא](https://www.hebcal.com/sedrot/vayera) |
+| שברים, מרכיבים עוגה | ו׳ בסיוון | [וירא](https://www.hebcal.com/sedrot/vayera) |
 | סל הרימונים | ל׳ בשבט עד סוף אדר, כולל שני האדרים בשנה מעוברת | [עקב](https://www.hebcal.com/sedrot/eikev) |
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
+| מקלידים מילים, חיבור | All ten occasions | All 54 portions |
+| מה השתנה?, חפצים חבויים | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
+
+The [word and item bank](android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt) includes the six occasions above plus Sukkot (11–21 Tishri), Simchat Torah (22 Tishri), Hanukkah (eight days from 25 Kislev) and Pesach (9–21 Nisan). The Sukkot and Pesach windows include preparation days. Words use everyday Hebrew spelling. Each topic identifies a source for its counting item.
 
 ## How to play
 
@@ -86,6 +96,30 @@ Choose **סל הרימונים** or press **5**. Tap the requested fraction of t
 Choose **מאזני שברים** or press **6**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
 
 Both games have five randomized challenges. Changing level deals a fresh set. The current question and selections survive rotation. Completing the fifth challenge triggers applause when sound is on.
+
+### 7 · מקלידים מילים
+
+Copy five words with the device’s Hebrew keyboard. Tap the word to hear it spelled letter by letter. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
+
+### 8 · כותבים אותיות
+
+Use a finger, stylus or mouse to write five Hebrew block letters on ruled paper. Follow the start dot and arrow. Tap **הדגמה** to see the next stroke. The game checks the direction and approximate shape of each stroke and keeps accepted strokes during a retry. **ביטול קו** undoes the last stroke.
+
+### 9 · חיבור
+
+Choose **פריטים** to count two groups of objects or **מספרים** for a numerical equation. Tap a group to reveal its value and tap again to see its objects. Tap an answer or use its number key. Changing the mode starts a new set of five exercises.
+
+### D · מה השתנה?
+
+Compare two versions of the same scene. Tap a difference in either picture, even where an object is missing. On harder levels, look for objects that have changed into something else too. The game marks both pictures. Tap **רמז** for a brief hint.
+
+### H · חפצים חבויים
+
+Find the objects shown below the scene. Tap a clue to hear its name. Each picture game draws three scenes per play from fifteen illustrations. Twelve come from [תנ״ך על הפרק](https://תנך.co.il/), one per Torah portion in Genesis. The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Replaying shuffles the scenes, objects, hiding places and differences locally. Rotation keeps the same puzzle.
+
+### S · מרכיבים עוגה
+
+Drag slices from the pile into the divided cake mold. The denominator tells you how many slots there are. Fill as many as the numerator, then press **בדיקה**. Tap a filled slot to return its slice or use the minus button to undo. You can also tap the pile to add the next slice or tap an empty slot to fill it.
 
 ## Build and test
 

@@ -34,9 +34,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.fractions.FractionsScreen
-import com.doradsoft.ulpan.fractions.FractionRounds
+import com.doradsoft.ulpan.addition.AdditionScreen
+import com.doradsoft.ulpan.pictures.pictureRounds
+import com.doradsoft.ulpan.writing.traceRounds
+import com.doradsoft.ulpan.writing.typingRounds
 import com.doradsoft.ulpan.fractions.basketRounds
 import com.doradsoft.ulpan.fractions.scalesRounds
+import com.doradsoft.ulpan.fractions.sliceRounds
 import com.doradsoft.ulpan.gates.GatesScreen
 import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.tour.TourScreen
@@ -77,13 +81,24 @@ fun Ulpan() {
                 }
             }
         } else {
+            // Freeze the reading for this session, even if midnight passes during a game.
+            val today = rememberSaveable { HebrewDay.today() }
             val options = GameOptions(level, { if (it in current.levels) level = it }, soundOn, { soundOn = it })
             CompositionLocalProvider(LocalGameOptions provides options) {
                 when (current) {
                     Game.GATES -> key(level) { GatesScreen(home, level) }
                     Game.FRACTIONS -> key(level) { FractionsScreen(home, level) }
-                    Game.BASKET -> key(level) { FractionRounds(current, home, level, ::basketRounds) }
-                    Game.SCALES -> key(level) { FractionRounds(current, home, level, ::scalesRounds) }
+                    Game.BASKET -> key(level) { ChallengeRounds(current, home, level, ::basketRounds) }
+                    Game.SCALES -> key(level) { ChallengeRounds(current, home, level, ::scalesRounds) }
+                    Game.SLICES -> key(level) { ChallengeRounds(current, home, level, ::sliceRounds) }
+                    Game.TYPING -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> typingRounds(age, rng, today) }
+                    }
+                    Game.TRACE -> key(level) { ChallengeRounds(current, home, level, ::traceRounds) }
+                    Game.ADDITION -> AdditionScreen(home, level, today)
+                    Game.DIFFERENCE, Game.HIDDEN -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> pictureRounds(current, age, rng, today) }
+                    }
                     Game.TOUR -> TourScreen(home, level)
                     Game.TEMPLE -> TempleScreen(home, level)
                 }
@@ -173,7 +188,8 @@ fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
 
 @Composable
 private fun GameProgress(game: Game, board: Int, total: Int, completed: Set<Int>, showBar: Boolean) {
-    Column(Modifier.width(if (total > 9) 104.dp else 92.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    Column(Modifier.width(if (game.progressLabel.length >= 5) 120.dp else if (total > 9) 104.dp else 92.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         // A player can finish on any gate after jumping past it earlier.
         val progress = if (completed.size == total) total else board
@@ -236,6 +252,7 @@ fun Modifier.gameKeys(
     onNumber: (Int) -> Unit,
     onLetter: ((Int) -> Unit)? = null,
     onEnter: (() -> Unit)? = null,
+    physicalLetters: Boolean = false,
 ): Modifier {
     val focus = remember { FocusRequester() }
     var rootFocused by remember { mutableStateOf(false) }
@@ -250,8 +267,9 @@ fun Modifier.gameKeys(
             in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_NUMPAD_1) }
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (rootFocused) onEnter else null
             else -> onLetter?.let { select ->
-                val index = k.letterIndex()
-                if (index in matchingLetters.indices) ({ select(index) }) else null
+                // Home badges refer to physical keys even with a Hebrew keyboard layout.
+                val index = if (physicalLetters) k.keyCode - KeyEvent.KEYCODE_A else k.letterIndex()
+                if (index in 0..25) ({ select(index) }) else null
             }
         } ?: return@onPreviewKeyEvent false
         if (k.repeatCount == 0) action()

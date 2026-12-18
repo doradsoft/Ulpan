@@ -36,7 +36,7 @@ private val icing = Brush.radialGradient(
     center = Offset(-34f, -46f), radius = 126f,
 )
 
-private fun DrawScope.drawPlate() {
+internal fun DrawScope.drawPlate() {
     drawCircle(Color(0x254B4039), 100f, Offset(2f, 8f))
     drawCircle(Color(0xFF78AFA7), 99f, Offset(0f, 4f))
     drawCircle(china, 99f, Offset.Zero)
@@ -46,16 +46,11 @@ private fun DrawScope.drawPlate() {
     drawCircle(china, 81f, Offset(0f, 1f))
 }
 
-private const val radius = 80f
-private val diameter = Size(radius * 2, radius * 2)
-private val corner = Offset(-radius, -radius)
+internal const val cakeRadius = 80f
+private val diameter = Size(cakeRadius * 2, cakeRadius * 2)
+private val corner = Offset(-cakeRadius, -cakeRadius)
 
-// Count every sector, including the empty ones. Toppings sit halfway between two cuts.
-private fun DrawScope.drawSlices(fraction: Fraction) {
-    val sector = 360f / fraction.denominator
-    val sweep = fraction.numerator * sector
-    val start = -90f
-
+internal fun DrawScope.drawCakeSection(start: Float, sweep: Float) {
     // Sponge, filling and chocolate icing, all with exactly the same angle.
     fun layer(depth: Float, color: Color) {
         drawArc(color, start, sweep, true, corner + Offset(0f, depth), diameter)
@@ -68,25 +63,34 @@ private fun DrawScope.drawSlices(fraction: Fraction) {
     drawArc(crust, start, sweep, true, corner, diameter, style = Stroke(2f))
     drawArc(Color(0xFFEEAB72), start, sweep, false, Offset(-76f, -76f), Size(152f, 152f),
         style = Stroke(2.5f))
+}
 
+internal fun DrawScope.drawTopping(middle: Float) {
+    drawCherry(radialPoint(middle, 56f))
+    drawCircle(Color(0xFFF8CE85), 2.6f, radialPoint(middle, 32f))
+}
+
+// Count every sector, including the empty ones. Toppings sit halfway between two cuts.
+private fun DrawScope.drawSlices(fraction: Fraction) {
+    val sector = 360f / fraction.denominator
+    val start = -90f
+    drawCakeSection(start, fraction.numerator * sector)
     for (i in 0 until fraction.denominator) {
         val angle = start + i * sector
-        val edge = radialPoint(angle, radius)
+        val edge = radialPoint(angle, cakeRadius)
         if (i < fraction.numerator) {
             if (i > 0) {
                 drawLine(crust, Offset.Zero, edge, 6f)
                 drawLine(cream, Offset.Zero, edge, 3.5f)
             }
-            val middle = angle + sector / 2f
-            drawCherry(radialPoint(middle, 56f))
-            drawCircle(Color(0xFFF8CE85), 2.6f, radialPoint(middle, 32f))
+            drawTopping(angle + sector / 2f)
         } else if (i > fraction.numerator) {
             drawLine(Color(0xFF659B98), Offset.Zero, edge, 3f)
         }
     }
 }
 
-private fun radialPoint(angle: Float, distance: Float): Offset {
+internal fun radialPoint(angle: Float, distance: Float): Offset {
     val radians = angle * PI / 180.0
     return Offset(cos(radians).toFloat(), sin(radians).toFloat()) * distance
 }

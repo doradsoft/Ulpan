@@ -1,0 +1,96 @@
+package com.doradsoft.ulpan.writing
+
+import android.icu.util.HebrewCalendar.*
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.Game
+import com.doradsoft.ulpan.HebrewDay
+import com.doradsoft.ulpan.Parasha
+import com.doradsoft.ulpan.studyTopics
+import kotlin.random.Random
+import org.junit.Assert.*
+import org.junit.Test
+
+class TypingTest {
+    @Test
+    fun fiveDistinctWordsFromEveryPortionAndFestivalFitTheChosenAge() {
+        val dates = Parasha.entries.map { HebrewDay(HESHVAN, 1, setOf(it)) } + listOf(
+            HebrewDay(ELUL, 1), HebrewDay(TISHRI, 10), HebrewDay(TISHRI, 16),
+            HebrewDay(TISHRI, 22), HebrewDay(KISLEV, 25), HebrewDay(TEVET, 10),
+            HebrewDay(ADAR, 14), HebrewDay(NISAN, 15), HebrewDay(IYAR, 28),
+            HebrewDay(SIVAN, 6), HebrewDay(AV, 9),
+        )
+        for (day in dates) {
+            val topic = studyTopics(day).single()
+            for (level in Game.TYPING.levels) {
+                val rounds = typingRounds(level, Random(17), day)
+                val words = rounds.map { it.word }.toSet()
+                assertEquals(topic.source, 5, rounds.size)
+                assertEquals(topic.source, 5, words.size)
+                assertTrue(rounds.all { it.source == topic.source && it.acceptsText })
+                val eligible = topic.words.filter {
+                    when (level) {
+                        Difficulty.LITTLE -> it.length <= 4
+                        Difficulty.TEEN -> it.length >= 5
+                        else -> true
+                    }
+                }
+                assertTrue("${topic.source} / $level", eligible.containsAll(words))
+            }
+        }
+        assertThrows(IllegalStateException::class.java) {
+            typingRounds(Difficulty.BABY, Random(17), dates.first())
+        }
+    }
+
+    @Test
+    fun seedRestoresTheDealButReplayCanChangeTheWordsAndOrder() {
+        val day = HebrewDay.inYear(5785, TISHRI, 23)
+        fun words(seed: Int) = typingRounds(Difficulty.BIG, Random(seed), day).map { it.word }
+        assertEquals(words(8), words(8))
+        val deals = (0..20).map(::words)
+        assertTrue(deals.distinct().size > 1)
+        assertEquals(setOf("ים", "יום", "אור", "עץ", "אדם", "שמיים", "כוכבים", "מאורות", "תנינים", "בראשית"),
+            deals.flatten().toSet())
+    }
+
+    @Test
+    fun purimAndBothReadingsGetATurnEvenWhenTheyShareWords() {
+        val day = HebrewDay.inYear(5786, ADAR, 25)
+        val topics = studyTopics(day).associate { it.source to it.words }
+        for (level in Game.TYPING.levels) {
+            repeat(32) { seed ->
+                val rounds = typingRounds(level, Random(seed), day)
+                assertEquals(5, rounds.map { it.word }.distinct().size)
+                assertEquals("פורים", rounds.first().source)
+                assertEquals("$level / $seed", setOf("פורים", "פרשת ויקהל", "פרשת פקודי"),
+                    rounds.map { it.source }.toSet())
+                for (round in rounds) assertTrue(round.word in topics.getValue(round.source))
+            }
+        }
+    }
+
+    @Test
+    fun copyingIgnoresPointingCantillationAndOuterWhitespaceButPreservesSpelling() {
+        assertEquals("שלום", unpointed("  שָׁל֖וֹם "))
+        assertEquals("מים", unpointed("\u200f מַיִם \u200e"))
+        assertEquals("", unpointed(" \u200f\u05b0\u05c7 "))
+        for (different in listOf("שלומ", "של ם", "של־ום", "שלום!", "שלום1", "שלם")) {
+            assertNotEquals("שלום", unpointed(different))
+        }
+    }
+
+    @Test
+    fun spellingHighlightsOneLetterAtATimeIncludingItsEntireFinalName() {
+        for (word in listOf("דרך", "מים", "ענן", "כסף", "ארץ")) {
+            val round = TypingRound(word, "תרגול")
+            assertEquals("הקלידו את המילה", round.question.text)
+            val spelling = round.readings.single()
+            assertSame(round.spelling, spelling)
+            assertEquals(word, spelling.text)
+            assertEquals(word.indices.map { it..it }, spelling.syllables)
+            val sounds = spelling.sounds.map { spelling.ipa.substring(it).trimEnd(',') }
+            assertEquals(word.map { letterName(it).ipa.replace(' ', ',') }, sounds)
+            assertTrue(sounds.last().endsWith("sofˈit"))
+        }
+    }
+}

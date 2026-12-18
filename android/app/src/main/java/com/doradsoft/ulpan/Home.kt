@@ -9,9 +9,12 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -59,7 +63,8 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
     }
     BoxWithConstraints(Modifier.fillMaxSize().gameKeys(Unit,
         onNumber = { index -> Game.entries.getOrNull(index)?.takeIf { it in games }?.let(open) },
-        onEnter = play), contentAlignment = Alignment.Center) {
+        onLetter = { index -> games.firstOrNull { it.shortcut == ('A' + index).toString() }?.let(open) },
+        onEnter = play, physicalLetters = true), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
         val tall = maxHeight >= 720.dp
@@ -78,6 +83,8 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
                     ?.joinToString("־", prefix = "פרשת ") { it.label }
                 val season = when {
                     occasion == Occasion.TEVET && today.day < 10 -> "לקראת עשרה בטבת"
+                    occasion == Occasion.PESACH && today.day < 15 -> "לקראת פסח"
+                    occasion == Occasion.SUKKOT && today.day < 15 -> "לקראת סוכות"
                     occasion == Occasion.ADAR -> if (today.day == 30) "ראש חודש אדר" else null
                     else -> occasion?.label
                 }
@@ -173,57 +180,60 @@ private fun SubjectHeading(subject: Category, wide: Boolean) {
 }
 
 @Composable
-private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, open: (Game) -> Unit) {
-    val pager = rememberPagerState { games.size }
-    val scope = rememberCoroutineScope()
-    val dragging by pager.interactionSource.collectIsDraggedAsState()
-    val interaction = remember { MutableInteractionSource() }
-    val hovering by interaction.collectIsHoveredAsState()
-    var focused by remember { mutableStateOf(false) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val accessibility = LocalAccessibilityManager.current
-    if (games.size > 1 && !dragging && !focused && !hovering) {
-        LaunchedEffect(lifecycle, pager.settledPage) {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val interval = 8500L
-                delay(accessibility?.calculateRecommendedTimeoutMillis(interval,
-                    containsIcons = true, containsText = true, containsControls = true) ?: interval)
-                pager.animateScrollToPage((pager.settledPage + 1) % games.size, animationSpec = tween(650))
-            }
-        }
-    }
-    Column(Modifier.fillMaxWidth().testTag("carousel-${topic.name}").hoverable(interaction)
-        .onFocusChanged { focused = it.hasFocus }.focusGroup()) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(topic.label, Modifier.weight(1f).semantics { heading() }, color = Ink, fontFamily = Body,
-                fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
-            if (games.size > 1) {
-                games.forEachIndexed { index, game ->
-                    val current = pager.currentPage == index
-                    Box(Modifier.size(40.dp).clip(CircleShape)
-                        .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
-                        .semantics {
-                            selected = current
-                            contentDescription = "הצגת ${game.title}"
-                        }, contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(if (current) 23.dp else 11.dp, 11.dp)
-                            .background(if (current) Teal else Color(0xFFCCB993), CircleShape))
-                    }
+private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, open: (Game) -> Unit) =
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Allocate slots from the viewport, independent of how many games survive the filters.
+        val gap = if (wide) 16.dp else 10.dp
+        val slots = ((maxWidth + gap) / ((if (wide) 210.dp else 156.dp) + gap)).toInt().coerceAtLeast(2)
+        val cardWidth = ((maxWidth + gap) / slots - gap).coerceAtMost(270.dp)
+        val lastStart = (games.size - slots).coerceAtLeast(0)
+        val pager = rememberPagerState { games.size }
+        val scope = rememberCoroutineScope()
+        val dragging by pager.interactionSource.collectIsDraggedAsState()
+        val interaction = remember { MutableInteractionSource() }
+        val hovering by interaction.collectIsHoveredAsState()
+        var focused by remember { mutableStateOf(false) }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        val accessibility = LocalAccessibilityManager.current
+        if (lastStart > 0 && !dragging && !focused && !hovering) {
+            LaunchedEffect(lifecycle, pager.settledPage, lastStart) {
+                lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    val interval = 8500L
+                    delay(accessibility?.calculateRecommendedTimeoutMillis(interval,
+                        containsIcons = true, containsText = true, containsControls = true) ?: interval)
+                    pager.animateScrollToPage((pager.settledPage + 1) % (lastStart + 1), animationSpec = tween(650))
                 }
             }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val height = (maxWidth * .32f).coerceIn(108.dp, 150.dp)
-            HorizontalPager(state = pager, pageSpacing = 12.dp,
+        Column(Modifier.fillMaxWidth().testTag("carousel-${topic.name}").hoverable(interaction)
+            .onFocusChanged { focused = it.hasFocus }.focusGroup()) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(topic.label, Modifier.weight(1f).semantics { heading() }, color = Ink, fontFamily = Body,
+                    fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
+                if (lastStart > 0) {
+                    for (index in 0..lastStart) {
+                        val current = pager.currentPage == index
+                        Box(Modifier.size(40.dp).clip(CircleShape)
+                            .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
+                            .semantics {
+                                selected = current
+                                contentDescription = "הצגת ${games[index].title}"
+                            }, contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(if (current) 23.dp else 11.dp, 11.dp)
+                                .background(if (current) Teal else Color(0xFFCCB993), CircleShape))
+                        }
+                    }
+                }
+            }
+            HorizontalPager(state = pager, pageSize = PageSize.Fixed(cardWidth), pageSpacing = gap,
                 modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp)) { index ->
-                GameCard(games[index], height, open)
+                GameCard(games[index], cardWidth, open)
             }
         }
     }
-}
 
 @Composable
-private fun GameCard(game: Game, height: Dp, open: (Game) -> Unit) {
+private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
     val (image, fill, edge) = when (game) {
         Game.GATES -> Triple(R.drawable.logo_gates, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.FRACTIONS -> Triple(R.drawable.logo_fractions, Color(0xFFFFE2D5), Color(0xFFDA9379))
@@ -231,23 +241,28 @@ private fun GameCard(game: Game, height: Dp, open: (Game) -> Unit) {
         Game.SCALES -> Triple(R.drawable.logo_scales, Color(0xFFE7E1FF), Color(0xFFAB98DE))
         Game.TOUR -> Triple(R.drawable.logo_tour, Color(0xFFD7F0E7), Color(0xFF82B4A5))
         Game.TEMPLE -> Triple(R.drawable.logo_temple, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.TYPING -> Triple(R.drawable.logo_typing, Color(0xFFDDF3F7), Color(0xFF77B4C4))
+        Game.TRACE -> Triple(R.drawable.logo_trace, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.ADDITION -> Triple(R.drawable.logo_addition, Color(0xFFD7F0E7), Color(0xFF82B4A5))
+        Game.DIFFERENCE -> Triple(R.drawable.logo_difference, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.HIDDEN -> Triple(R.drawable.logo_hidden, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.SLICES -> Triple(R.drawable.logo_slices, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
-        Row(Modifier.fillMaxWidth().heightIn(min = height)
-            .padding(start = 9.dp, end = 30.dp, top = 5.dp, bottom = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-            Image(painterResource(image), null, Modifier.size(height * .79f))
-            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(game.title, fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink,
-                    fontSize = if (height >= 145.dp) 26.sp else 21.sp)
-                Text(game.description, fontFamily = Body, color = Ink,
-                    fontSize = if (height >= 145.dp) 19.sp else 16.sp)
-            }
+        val large = width >= 200.dp
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Image(painterResource(image), null, Modifier.size((width * .54f).coerceAtMost(116.dp)))
+            BasicText(game.title, Modifier.height(if (large) 31.dp else 27.dp), maxLines = 1,
+                autoSize = TextAutoSize.StepBased(12.sp, if (large) 23.sp else 20.sp, .5.sp),
+                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
+            BasicText(game.description, Modifier.height(if (large) 46.dp else 40.dp), maxLines = 2,
+                autoSize = TextAutoSize.StepBased(10.sp, if (large) 17.sp else 15.sp, .5.sp),
+                style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
         }
         Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(23.dp).background(Paper, CircleShape),
             contentAlignment = Alignment.Center) {
-            Text((game.ordinal + 1).toString(), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Teal)
+            Text(game.shortcut, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Teal)
         }
     }
 }

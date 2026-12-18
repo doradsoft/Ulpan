@@ -26,6 +26,8 @@ enum class Parasha(val label: String) {
 }
 
 object IsraelParasha {
+    internal fun shortKislev(year: Int) = (roshHashana(year + 1L) - roshHashana(year.toLong())) % 10 == 3L
+
     /**
      * Upcoming Shabbat, including today. Use the Hebrew year and ICU's zero-based month.
      * Festival readings have no weekly portion, except Simchat Torah (even on a weekday).
