@@ -1,36 +1,66 @@
 # אולפן · Ulpan
 
-אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה.
+אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. מכירים את שערי ירושלים ואת שערי העזרה בבית המקדש על פי המשנה ולומדים שברים בעזרת עוגות.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All three games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the speaker or the question to hear it again.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All four games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
 
-Finish a game to hear applause after the last answer. In line matching, complete both boards. Revisiting a solved gate or replaying a name only reads it aloud.
+Finish a game to hear applause after the last answer. In line matching, complete all the boards. Revisiting a solved gate or replaying a name only reads it aloud.
+
+## Find a game
+
+Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. The numbers on the cards correspond to keyboard shortcuts.
+
+* **מעגל השנה** selects games tagged for today's Hebrew date using the device's local calendar day. Both Jerusalem games and the Temple game appear on עשרה בטבת and throughout שלושת השבועות (י״ז בתמוז through ט׳ באב inclusive). The Jerusalem games also appear on כ״ח באייר. The cake game appears on שבועות.
+* **קטגוריות נבחרות** opens subject and age choices. A game must match the enabled date, at least one checked subject and at least one checked age. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
+* Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
+* The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, dates, supported levels and a carousel to each game. Each game inherits the subjects of all its subcategories. A game appears only once, even if several tags match.
+
+| Subject | Subcategories |
+| --- | --- |
+| חשבון | אלגברה, גאומטריה, שברים |
+| עברית | קריאה, כתיבה |
+| תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
+| לוגיקה | פאזלים |
+| מדעים | ביולוגיה, כימיה, פיזיקה |
+
+Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
+
+| Game | פעוטות | קטנים | גדולים | נוער |
+| --- | --- | --- | --- | --- |
+| Jerusalem matching | 2 pairs | 3 pairs | 4 pairs | — |
+| City tour | — | 2 choices | 4 choices | 6 choices |
+| Temple gates | — | — | 4 choices | 6 choices |
+| Fractions | — | 2 pairs | 3 pairs | 4 pairs |
 
 ## How to play
 
 ### 1 · התאמה בקווים
 
-Choose **התאמה בקווים** or press **1** to match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names. The header counts boards, starting at **לוח 1 מתוך 2**. Replay changes the groups and shuffles the cards. Rotating the screen keeps the current board and lines.
+Choose **התאמה בקווים** or press **1** to match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names. The header counts boards, starting at **לוח 1 מתוך 2** on the default level. Replay changes the groups and shuffles the cards. Rotating the screen keeps the current board and lines.
 
 * Drag a line from a photo to its name or from a name to its photo.
 * You can also tap or click both cards, or press **1–4** for photos and **א–ד** for names (**A–D** with an English keyboard).
 * Select a card to hear the gate name and follow the emphasized syllables. Tap either card again after a match to hear it again.
 * Correct lines stay on the board. A wrong line fades. A short “uh-oh” sound plays, followed by **נסו שוב** below the board. Select another card at any time to interrupt the prompt.
-* Press **Enter** after completing a board to continue or play again. **Escape**, Android Back and **לאולפן** return to the main menu.
+* Press **Enter** after completing a board to continue or play again. The house with the Ulpan logo returns to the main menu, as do **Escape** and Android Back.
 
 ### 2 · סיבוב שערים
 
-Choose **סיבוב שערים** or press **2** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and four answer choices are randomized.
+Choose **סיבוב שערים** or press **2** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and answer choices are randomized.
 
 Tap a circle on the aerial map or a numbered step to visit a gate. The tip of the red marker shows where you are looking. It turns with the view as the gate photograph appears. The same photograph faces the same way on either circuit. A green line traces the sections walked. Zoom into the full photo with the camera button. Photo angles and gate positions are approximate, particularly at New Gate and Flowers Gate, which are partly obscured.
 
 ### 3 · שערי המקדש
 
-Choose **שערי המקדש** or press **3** to identify the highlighted opening on a diagram of the Temple courtyard. The four choices change with each question. Tap a gate on the plan to visit it. Tap the explanation below the answers to study the names by wall. The photo shows the modern Temple Mount from the south. The diagram illustrates the order in the Mishnah.
+Choose **שערי המקדש** or press **3** to identify the highlighted opening on a diagram of the Temple courtyard. The choices change with each question. Tap a gate on the plan to visit it. Tap the explanation below the answers to study the names by wall. The photo shows the modern Temple Mount from the south. The diagram illustrates the order in the Mishnah.
 
 The seven gates counted by the Sages appear without parentheses. The six additional openings in Abba Yose ben Hanan’s count of thirteen appear in parentheses. Two northern gates have alternative names. The western openings have descriptive location labels because the Mishnah gives them no names. See [Middot 1:4](https://he.wikisource.org/wiki/משנה_מידות_א_ד), [1:5](https://he.wikisource.org/wiki/משנה_מידות_א_ה), [2:6 with Tiferet Yisrael](https://he.wikisource.org/wiki/משנה_מידות_ב_ו) and [Shekalim 6:3](https://he.wikisource.org/wiki/משנה_שקלים_ו_ג).
 
 In the tour and Temple game, tap **רמז** to see every gate’s name on the map or plan. Close the hint to return to the same question. A checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
+
+### 4 · שברים
+
+Choose **שברים** or press **4**. Match the part of each cake that remains to the written fraction. Count the shaded slices for the numerator and all the equal slices for the denominator. The two boards use the same matching engine, keyboard shortcuts and speech controls as the gates game. Examples draw on [Genesis 18:6](https://he.wikisource.org/wiki/בראשית_יח_ו) and [Bava Metzia 1:1](https://he.wikisource.org/wiki/משנה_בבא_מציעא_א_א).
 
 ## Build and test
 

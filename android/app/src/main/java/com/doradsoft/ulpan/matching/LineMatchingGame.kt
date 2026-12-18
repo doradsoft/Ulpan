@@ -53,6 +53,7 @@ private class BoardGeometry(val width: Float, val height: Float, val size: Int, 
 }
 
 abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGame<T>(items, boardSize) {
+    protected open val secondCardHeight = 0.69f
     @Composable protected abstract fun First(item: T, slot: Int, matched: Boolean, highlight: IntRange?)
     @Composable protected abstract fun Second(item: T, highlight: IntRange?)
     protected open fun firstTag(item: T): String? = null
@@ -68,6 +69,7 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
     ) {
         val left = second(state)
         val right = first(state)
+        val submit by rememberUpdatedState(update)
         val pairs = state.matched.associateWith { left.indexOf(right[it]) }
         var drag by remember(state) { mutableStateOf<Endpoint?>(null) }
         var cursor by remember { mutableStateOf(Offset.Zero) }
@@ -122,7 +124,7 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
                             if (a in pairs || b in pairs.values) break
                             val clean = state.copy(first = null, second = null)
                             dragAttempt++
-                            update(pickSecond(pickFirst(clean, a), b), null)
+                            submit(pickSecond(pickFirst(clean, a), b), null)
                             break
                         }
                     } finally {
@@ -144,7 +146,7 @@ abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGam
                                 { update(pickFirst(state, index), a) }) {
                                 First(right[index], index, index in pairs, highlight(a))
                             }
-                            Cell(card.fillMaxHeight(0.69f), color(b),
+                            Cell(card.fillMaxHeight(secondCardHeight), color(b),
                                 index in pairs.values, replayable, matchingLetters[index].toString(), secondTag(left[index]),
                                 { update(pickSecond(state, index), b) }) {
                                 Second(left[index], highlight(b))

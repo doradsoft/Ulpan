@@ -1,0 +1,106 @@
+package com.doradsoft.ulpan
+
+import android.icu.util.Calendar
+import android.icu.util.HebrewCalendar
+import java.io.Serializable
+
+enum class Difficulty(val label: String) {
+    BABY("פעוטות"), LITTLE("קטנים"), BIG("גדולים"), TEEN("נוער"),
+}
+
+enum class Category(val label: String) {
+    MATH("חשבון"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים");
+
+    val subcategories: Set<Subcategory> by lazy {
+        Subcategory.entries.filterTo(linkedSetOf()) { it.category == this }
+    }
+}
+
+enum class Subcategory(val category: Category, val label: String) {
+    ALGEBRA(Category.MATH, "אלגברה"),
+    GEOMETRY(Category.MATH, "גאומטריה"),
+    FRACTIONS(Category.MATH, "שברים"),
+    READING(Category.HEBREW, "קריאה"),
+    WRITING(Category.HEBREW, "כתיבה"),
+    PARASHA(Category.TORAH, "פרשת שבוע"),
+    TANAKH(Category.TORAH, "תנ״ך"),
+    MISHNA(Category.TORAH, "משנה"),
+    JERUSALEM(Category.TORAH, "ירושלים"),
+    PUZZLES(Category.LOGIC, "פאזלים"),
+    BIOLOGY(Category.SCIENCE, "ביולוגיה"),
+    CHEMISTRY(Category.SCIENCE, "כימיה"),
+    PHYSICS(Category.SCIENCE, "פיזיקה"),
+}
+
+enum class Shelf(val title: String) {
+    MATCH("מחברים זוגות"), EXPLORE("מסיירים ומזהים"),
+}
+
+// Use ICU month constants rather than counting months from Tishrei. Adar I
+// has its own slot even when the year has only one Adar.
+data class HebrewDay(val month: Int, val day: Int) {
+    companion object {
+        fun today(): HebrewDay {
+            val calendar = HebrewCalendar()
+            return HebrewDay(calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+        }
+    }
+}
+
+/** Author-maintained dates. A game can be marked for several occasions. */
+enum class Occasion(val label: String, private val matches: (HebrewDay) -> Boolean) {
+    TEVET("עשרה בטבת", { it == HebrewDay(HebrewCalendar.TEVET, 10) }),
+    JERUSALEM_DAY("יום ירושלים", { it == HebrewDay(HebrewCalendar.IYAR, 28) }),
+    SHAVUOT("שבועות", { it == HebrewDay(HebrewCalendar.SIVAN, 6) }),
+    THREE_WEEKS("שלושת השבועות", {
+        (it.month == HebrewCalendar.TAMUZ && it.day >= 17) ||
+            (it.month == HebrewCalendar.AV && it.day <= 9)
+    });
+
+    operator fun contains(date: HebrewDay) = matches(date)
+}
+
+private val templeDates = setOf(Occasion.TEVET, Occasion.THREE_WEEKS)
+private val jerusalemDates = templeDates + Occasion.JERUSALEM_DAY
+
+enum class Game(
+    val title: String,
+    val description: String,
+    val progressLabel: String,
+    val shelf: Shelf,
+    val levels: Set<Difficulty>,
+    val subcategories: Set<Subcategory>,
+    val dates: Set<Occasion>,
+) {
+    GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח", Shelf.MATCH,
+        setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
+        setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates),
+    TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער", Shelf.EXPLORE,
+        setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.JERUSALEM), jerusalemDates),
+    TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער", Shelf.EXPLORE,
+        setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
+        templeDates),
+    FRACTIONS("שברים", "חברו כל עוגה לשבר המתאים", "לוח", Shelf.MATCH,
+        setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT));
+
+    val categories: Set<Category> = subcategories.map { it.category }.toSet()
+}
+
+internal data class GameFilter(
+    val seasonal: Boolean = false,
+    val selected: Boolean = false,
+    val subcategories: Set<Subcategory> = emptySet(),
+    val ages: Set<Difficulty> = emptySet(),
+) : Serializable {
+    fun levelsFor(game: Game): Set<Difficulty> =
+        if (!selected || ages.isEmpty()) game.levels else game.levels.intersect(ages)
+
+    fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
+        (!seasonal || game.dates.any { today in it }) &&
+            (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
+            levelsFor(game).isNotEmpty()
+    }
+}

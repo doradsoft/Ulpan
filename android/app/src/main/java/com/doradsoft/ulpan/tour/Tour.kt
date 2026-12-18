@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.tour
 
+import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.gates.Gate
 import java.io.Serializable
 import kotlin.random.Random
@@ -20,7 +21,7 @@ private val perimeter = linkedMapOf(
 
 val Gate.location: Location get() = perimeter.getValue(this)
 
-private class Stop(seed: Int, index: Int) {
+private class Stop(seed: Int, index: Int, difficulty: Difficulty) {
     val clockwise: Boolean
     val route: List<Gate>
     val options: List<Gate>
@@ -35,7 +36,13 @@ private class Stop(seed: Int, index: Int) {
 
         val shuffle = Random(seed + index + 1)
         val answer = route[index]
-        val others = (gates - answer).shuffled(shuffle).take(3)
+        val count = when (difficulty) {
+            Difficulty.LITTLE -> 2
+            Difficulty.BIG -> 4
+            Difficulty.TEEN -> 6
+            Difficulty.BABY -> error("Tour starts at LITTLE")
+        }
+        val others = (gates - answer).shuffled(shuffle).take(count - 1)
         options = (others + answer).shuffled(shuffle)
     }
 }
@@ -48,10 +55,11 @@ data class Tour(
     // Leg i joins route[i] to route[i + 1]. Marker jumps never add a leg.
     val walked: Set<Int> = emptySet(),
     val walkingFrom: Gate? = null,
+    val difficulty: Difficulty = Difficulty.BIG,
 ) : Serializable {
     // Recreate the route and choices from the saved seed.
     @Transient private var cached: Stop? = null
-    private val stop get() = cached ?: Stop(seed, index).also { cached = it }
+    private val stop get() = cached ?: Stop(seed, index, difficulty).also { cached = it }
 
     val clockwise: Boolean get() = stop.clockwise
     val route: List<Gate> get() = stop.route
@@ -61,6 +69,9 @@ data class Tour(
     val solved get() = gate in completed
     val mistake get() = selection != null && !solved
     val complete get() = completed.size == perimeter.size
+
+    fun withDifficulty(level: Difficulty) = if (level == difficulty) this else
+        copy(difficulty = level, selection = gate.takeIf { solved })
 
     fun pick(gate: Gate): Tour = when {
         solved || gate !in options -> this
@@ -75,7 +86,7 @@ data class Tour(
 
     fun advance(): Tour {
         if (!solved) return this
-        if (complete) return generateSequence { Tour() }.first { it.route != route }
+        if (complete) return generateSequence { Tour(difficulty = difficulty) }.first { it.route != route }
 
         val next = route.drop(index + 1).firstOrNull { it !in completed }
             ?: route.first { it !in completed }

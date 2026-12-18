@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.temple
 
+import com.doradsoft.ulpan.Difficulty
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.ObjectInputStream
@@ -18,6 +19,42 @@ class TempleRoundTest {
         return ObjectInputStream(ByteArrayInputStream(bytes.toByteArray())).use {
             it.readObject() as TempleRound
         }
+    }
+
+    @Test
+    fun teenVariesAllSixSlotsAndKeepsSixChoicesOnEveryStepAndReplay() {
+        val choices = (0..127).map { seed ->
+            TempleRound(seed, difficulty = Difficulty.TEEN).jump(CourtGate.WATER).options
+        }
+        assertEquals(CourtGate.entries.toSet(), choices.flatten().toSet())
+        assertEquals((0..5).toSet(), choices.map { it.indexOf(CourtGate.WATER) }.toSet())
+
+        var round = TempleRound(seed = 14, difficulty = Difficulty.TEEN)
+        for (gate in round.order) {
+            assertEquals(6, round.options.size)
+            assertEquals(6, round.options.toSet().size)
+            assertTrue(gate in round.options)
+            round = round.pick(gate).advance()
+        }
+        assertEquals(Difficulty.TEEN, round.difficulty)
+        assertEquals(6, round.options.size)
+        assertTrue(round.completed.isEmpty())
+    }
+
+    @Test
+    fun changingDifficultyPreservesOrderAndProgressAndClearsWrongPicks() {
+        val first = TempleRound(seed = 33)
+        val solved = first.pick(first.gate).withDifficulty(Difficulty.TEEN)
+        assertEquals(first.gate, solved.selection)
+        assertEquals(first.order, solved.order)
+        val second = solved.advance()
+        val miss = second.pick(second.options.first { it != second.gate })
+        val easier = recreate(miss.withDifficulty(Difficulty.BIG))
+        assertEquals(second.gate, easier.gate)
+        assertEquals(setOf(first.gate), easier.completed)
+        assertNull(easier.selection)
+        assertEquals(4, easier.options.size)
+        assertEquals(second.options, easier.withDifficulty(Difficulty.TEEN).options)
     }
 
     @Test

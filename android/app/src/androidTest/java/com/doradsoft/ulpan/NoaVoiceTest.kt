@@ -5,7 +5,7 @@ import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.gates.findGate
 import com.doradsoft.ulpan.gates.matchGates
 import com.doradsoft.ulpan.gates.nameGate
-import com.doradsoft.ulpan.gates.retry
+import com.doradsoft.ulpan.speech.retry
 import com.doradsoft.ulpan.speech.NoaVoice
 import com.doradsoft.ulpan.temple.CourtGate
 import com.doradsoft.ulpan.temple.courtQuestion

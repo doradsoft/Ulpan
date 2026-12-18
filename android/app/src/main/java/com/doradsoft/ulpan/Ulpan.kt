@@ -3,7 +3,6 @@ package com.doradsoft.ulpan
 import android.text.Html
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -30,25 +28,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.gates.GatesScreen
 import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.tour.TourScreen
 
-enum class Game(val title: String, val description: String, val progressLabel: String) {
-    GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח"),
-    TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער"),
-    TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער"),
-}
+internal class GameOptions(
+    val difficulty: Difficulty,
+    val setDifficulty: (Difficulty) -> Unit,
+    val soundOn: Boolean,
+    val setSound: (Boolean) -> Unit,
+)
+
+internal val LocalGameOptions = compositionLocalOf { GameOptions(Difficulty.BIG, {}, true, {}) }
 
 @Composable
 fun Ulpan() {
     var game by rememberSaveable { mutableStateOf<Game?>(null) }
+    var filter by rememberSaveable { mutableStateOf(GameFilter()) }
+    var level by rememberSaveable { mutableStateOf(Difficulty.BIG) }
+    var soundOn by rememberSaveable { mutableStateOf(true) }
     val home = { game = null }
     BackHandler(enabled = game != null, onBack = home)
     Box(
@@ -59,52 +62,24 @@ fun Ulpan() {
             } else false
         },
     ) {
-        when (game) {
-            null -> Home { game = it }
-            Game.GATES -> GatesScreen(home)
-            Game.TOUR -> TourScreen(home)
-            Game.TEMPLE -> TempleScreen(home)
-        }
-    }
-}
-
-@Composable
-private fun Home(open: (Game) -> Unit) {
-    BoxWithConstraints(
-        Modifier.fillMaxSize().gameKeys(Unit, { Game.entries.getOrNull(it)?.let(open) }),
-        contentAlignment = Alignment.Center,
-    ) {
-        val wide = maxWidth >= 800.dp
-        val content = Modifier.widthIn(max = if (wide) 1360.dp else 540.dp)
-            .fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp)
-        if (wide) {
-            Row(content, horizontalArrangement = Arrangement.spacedBy(48.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Welcome(Modifier.weight(1.4f), true)
-                Menu(Modifier.weight(1f), true, open)
+        val current = game
+        if (current == null) {
+            Home(filter, { filter = it }) { chosen ->
+                val supported = filter.levelsFor(chosen)
+                level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
+                game = chosen
             }
         } else {
-            Column(content, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                Welcome(Modifier.fillMaxWidth(), false)
-                Menu(Modifier.fillMaxWidth(), false, open)
+            val options = GameOptions(level, { if (it in current.levels) level = it }, soundOn, { soundOn = it })
+            CompositionLocalProvider(LocalGameOptions provides options) {
+                when (current) {
+                    Game.GATES -> key(level) { GatesScreen(home, level) }
+                    Game.FRACTIONS -> key(level) { FractionsScreen(home, level) }
+                    Game.TOUR -> TourScreen(home, level)
+                    Game.TEMPLE -> TempleScreen(home, level)
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun Welcome(modifier: Modifier, wide: Boolean) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.ulpan), contentDescription = null,
-                Modifier.size(if (wide) 110.dp else 82.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.app_name), color = Ink, fontFamily = Heading,
-                fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 68.sp else 54.sp)
-        }
-        Image(painterResource(R.drawable.landscape), contentDescription = null,
-            Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(26.dp)))
     }
 }
 
@@ -151,47 +126,13 @@ private fun InfoDialog(page: InfoPage, close: () -> Unit) {
 }
 
 @Composable
-private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
+internal fun InfoLinks() {
     var info by rememberSaveable { mutableStateOf<InfoPage?>(null) }
     info?.let { page -> InfoDialog(page) { info = null } }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("שערי ירושלים והמקדש", textAlign = TextAlign.Center, fontFamily = Heading,
-            fontSize = if (wide) 39.sp else 32.sp, color = Ink, fontWeight = FontWeight.ExtraBold)
-        Game.entries.forEachIndexed { index, game ->
-            val primary = game == Game.GATES
-            val textColor = if (primary) Color.White else Ink
-            val fill = when (game) {
-                Game.GATES -> Teal
-                Game.TOUR -> Color(0xFFFFE9B5)
-                Game.TEMPLE -> Color(0xFFD8EDE4)
-            }
-            val edge = when (game) {
-                Game.GATES -> Ink
-                Game.TOUR -> Color(0xFFDFB464)
-                Game.TEMPLE -> Color(0xFF87B9A7)
-            }
-            Pressable(Modifier.fillMaxWidth(), fill, edge, onClick = { open(game) }) {
-                Row(Modifier.fillMaxWidth().padding(if (wide) 20.dp else 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(32.dp).background(Paper, CircleShape), contentAlignment = Alignment.Center) {
-                        Text((index + 1).toString(), fontSize = 18.sp, color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(game.title, fontFamily = Body, color = textColor,
-                            fontSize = if (wide) 28.sp else 23.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(game.description, fontFamily = Body, color = textColor, fontSize = if (wide) 20.sp else 16.sp)
-                    }
-                    Text("←", color = textColor, fontSize = 25.sp)
-                }
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.Center) {
-            for (page in InfoPage.entries) {
-                TextButton(onClick = { info = page }) {
-                    Text(page.title, fontFamily = Body, fontSize = 16.sp, color = Teal)
-                }
+    FlowRow(horizontalArrangement = Arrangement.Center) {
+        for (page in InfoPage.entries) {
+            TextButton(onClick = { info = page }) {
+                Text(page.title, fontFamily = Body, fontSize = 16.sp, color = Teal)
             }
         }
     }
@@ -201,31 +142,40 @@ private fun Menu(modifier: Modifier, wide: Boolean, open: (Game) -> Unit) {
 fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
                completed: Set<Int> = emptySet(), onStep: ((Int) -> Unit)? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Pressable(Modifier, Color.White, Color(0xFFDDD4C2), onClick = onHome) {
-                Text("לאולפן", Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                    fontSize = 17.sp, fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal)
-            }
-            BoxWithConstraints(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                Text(game.title, color = Ink, fontFamily = Heading,
-                    fontSize = if (maxWidth < 175.dp) 22.sp else 27.sp,
-                    fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            }
-            Column(Modifier.width(if (total > 9) 104.dp else 92.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // A player can finish on any gate after jumping past it earlier.
-                val progress = if (completed.size == total) total else board
-                Text("${game.progressLabel} $progress מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
-                    color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
-                if (onStep == null) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    repeat(total) { i ->
-                        val color = if (i < board) Teal else Color(0xFFE2D6C1)
-                        Box(Modifier.weight(1f).height(7.dp).background(color, CircleShape))
-                    }
+        val options = LocalGameOptions.current
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val small = maxWidth < 485.dp
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                HomeButton(onHome)
+                if (!small) GameProgress(game, board, total, completed, onStep == null)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(game.title, color = Ink, fontFamily = Heading, maxLines = 1,
+                        fontSize = if (small) 19.sp else 26.sp,
+                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    if (small) GameProgress(game, board, total, completed, onStep == null)
                 }
+                // Keep the picker in the same composition when a PC window is resized.
+                GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
             }
         }
         if (onStep != null) StepButtons(board - 1, total, completed, onStep)
+    }
+}
+
+@Composable
+private fun GameProgress(game: Game, board: Int, total: Int, completed: Set<Int>, showBar: Boolean) {
+    Column(Modifier.width(if (total > 9) 104.dp else 92.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        // A player can finish on any gate after jumping past it earlier.
+        val progress = if (completed.size == total) total else board
+        Text("${game.progressLabel} $progress מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
+            color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
+        if (showBar) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            repeat(total) { i ->
+                val color = if (i < board) Teal else Color(0xFFE2D6C1)
+                Box(Modifier.weight(1f).height(7.dp).background(color, CircleShape))
+            }
+        }
     }
 }
 

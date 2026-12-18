@@ -64,7 +64,7 @@ class GatesScreenTest {
         assertEquals(Gate.entries.toSet(), seen)
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         ui.onNodeWithText("✓").assertDoesNotExist()
-        ui.onNodeWithText("לאולפן").performClick()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onNodeWithText("התאמה בקווים").assertHasClickAction()
     }
 
@@ -103,6 +103,10 @@ class GatesScreenTest {
         val start = photo(gates[1]).fetchSemanticsNode().boundsInRoot.center
         val end = name(gates[2]).fetchSemanticsNode().boundsInRoot.center
         val lastCard = photo(gates.last()).fetchSemanticsNode().boundsInRoot
+        ui.onNodeWithTag("sound-button").performClick().assertIsOff()
+        ui.onRoot().performTouchInput { swipe(start, end, 300) }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("sound-button").performClick().assertIsOn()
         ui.onRoot().performTouchInput { swipe(start, end, 300) }
         val prompt = ui.onNodeWithText("נסו שוב")
         ui.waitUntil(timeoutMillis = 30_000) {
