@@ -1,0 +1,238 @@
+# Ulpan · אולפן
+
+This is the shared product specification for the native Android and iOS apps. The initial baseline is Android 0.11.0, build 23. The game guide explains the controls to players. This file defines what both implementations have to do.
+
+## Keeping the platforms together
+
+1. Start with the relevant behavior and acceptance cases here. A correction discovered on either platform also starts here.
+2. Implement the change in Kotlin and Swift and test both. A game identifier describes a lesson. Reuse interactions behind distinct cards. Never add a lesson without a request from the owner.
+3. Use the same subject hierarchy, Hebrew copy, illustrations, source references, level ranges, dates, weekly portions, feedback, answer rules and round counts. Generate platform resources from the common catalog and content. Keep the Hebrew text in logical reading order.
+4. A platform-specific adaptation must preserve the learning goal. Document the reason and evidence for a divergence here. Prefer equivalent algorithms and appearance. Investigate any performance or package-size regression over 15% on comparable hardware and inputs. Treat lost answers, crashes and inaccurate scoring as defects even below that threshold.
+5. Validate the catalog and routes, run affected tests and exercise both device classes. A successful build on one platform cannot stand in for checks on the other.
+
+## Shared experience
+
+- Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy. A player can open מקורות וקריינות or מדיניות פרטיות from home, read scrollable selectable text and close the dialog.
+- Use warm paper, deep teal text, pastel cards, high contrast success and retry states, the אולפן mark, Frank Ruhl Libre headings and Assistant body. Honor safe areas and right-to-left reading order. Keep numbers, fractions, clock dials, geographic directions, photos and plans in physical orientation.
+- Start at home. Show the landscape, logo and large משחקים action. Below it, show מעגל השנה, קטגוריות נבחרות and the four age choices פעוטות, קטנים, גדולים and נוער. The category dialog supports expandable topics, tri-state parent selection, counts, unavailable topics and cancellation. לשינוי edits an active selection.
+- Apply age, topic and calendar filters together. Within one filter, any match qualifies. No age or topic selection means unrestricted. Calendar eligibility is date OR weekly portion. Hide empty rows and groups. A game may occur in several rows. Draw uniformly from unique eligible games for random play. Match keyboard shortcuts against that same selection. Offer a clear-filters action when empty.
+- Each subject has its own heading. Each populated topic owns a full-width horizontal carousel with two or more card slots. Calculate slots from usable width plus a gap divided by minimum card width plus gap, rounded down with a minimum of two. Use 156 and 10 logical units on narrow devices, 210 and 16 from 820 units wide. Cap card width at 270. Keep card art, a subject-specific title, activity subtitle and keyboard badge together.
+- Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. With nine games at 360 units, תפיסה חזותית is one line above eight buttons. At 320 units it is one line above two rows of four. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
+- An open game has the home logo, title, progress, difficulty and sound. Add a hint only if the activity provides one. Expose disabled difficulty stops visually and to accessibility. Never allow them by tap or drag. Use a supported starting level within the home age selection. A new level deals an appropriate board unless a game below explicitly preserves progress. Preserve mute state across games within a session.
+- Support touch, accessible taps and where applicable mouse, keyboard and drop gestures. Home shortcuts use physical number and letter keys independent of keyboard language. Use F1–F6 for new lessons after the 35 original badges. Enter starts a random eligible game or advances a completed stage. Back or Escape returns home. A focused writing field owns its keyboard input.
+- Keep a session's random deal, date, position and correct placements stable across rotation and in-app hints. Returning home and reopening starts a new deal. Vary question subsets, distractors and layouts when the lesson allows it. Do not shuffle fixed geography, spelling order, clock geometry or Torah facts. No duplicate correct targets or accidentally ambiguous alternatives.
+- Read the question on stage load and allow replay. Reserve space for feedback below the playing area so enlarged syllables never shift the board. Reject a wrong answer without losing earned progress. On completion, lock the stage, show success and offer the next stage or another round after the final one. The progress label counts grouped stages and starts at one. Preserve completed markers when visiting tour stations out of order.
+
+## Places, sanctity and the journey
+
+These three games share illustrations and placement controls. The diagrams teach relationships. They are schematic, with neither a scale nor present-day entrance instructions. Keep the source and current interpretation visible on every board. Shuffle the prompts, guide the eye with a gold highlight, allow replay of names, and include a timed hint.
+
+- **עשר קדושות** uses ten nested bands, from the outside inward, following Rambam, Hilchot Beit HaBechirah 7:12–22 and Mishnah Kelim 1:6–9. Eretz Yisrael is the setting. The ten levels within it are עיירות מוקפות חומה, ירושלים, הר הבית, החיל, עזרת נשים, עזרת ישראל, עזרת כהנים, בין האולם ולמזבח, ההיכל, קודש הקודשים. Show three consecutive bands in a magnified view with their positions on the complete scale. Place their names from the outside inward. Give younger players rank clues and older players fewer prefilled names. Success requires all missing labels.
+- **שלושת המחנות** uses three concentric regions. Match מחנה ישראל, מחנה לויה and מחנה שכינה to their boundaries in the wilderness and then in Jerusalem. Distinguish the encampment of the four banners, the Levites surrounding the Tabernacle and the courtyard inward. Their permanent counterparts run from the gates of Jerusalem to the Temple Mount, from the entrance of the Mount to the courtyard gate and from that gate inward. Follow Rambam 7:11. עזרת כהנים is a specific sanctity level.
+- **דגלי השבטים** places one representative of each banner at a time. East יהודה יששכר זבולון, south ראובן שמעון גד, west אפרים מנשה בנימין, north דן אשר נפתלי. Distinguish encampment from travel. Show both travel interpretations with explicit captions, כתיבה retaining relative compass positions and כקורה in successive groups led by יהודה, ראובן, אפרים and דן. Display the four tribal groups only. Do not imply exact positions within a group or count Levi among the twelve. Use Numbers 2, 10:14–28, Yerushalmi Eruvin 5:1 and Rashi to Numbers 10:25.
+
+## Hebrew calendar and lesson selection
+
+Use the local civil date, converted to the Hebrew calendar offline. Recheck when Home resumes and every 30 seconds while visible. Freeze the date on game entry through replay and changes of difficulty. With מעגל השנה enabled, a game qualifies if any of its occasions or either of the upcoming Israeli portions matches. Intersect that result with active subject and age choices.
+
+| Occasion | Inclusive dates |
+| --- | --- |
+| סוכות | 11–21 Tishri |
+| שמחת תורה | 22 Tishri |
+| חנוכה | Eight days from 25 Kislev through 2 Tevet, or 3 Tevet after a short Kislev |
+| פסח | 9–21 Nisan |
+| עשרה בטבת | 3–10 Tevet |
+| אדר | 30 Shevat through the last day of Adar, including both Adars |
+| יום ירושלים | 28 Iyar |
+| שבועות | 6 Sivan |
+| שלושת השבועות | 17 Tammuz through 9 Av |
+| ימים נוראים | 30 Av through 10 Tishri |
+
+Show the Hebrew date, first matching occasion above and weekly reading in order, separated by a centered dot. Prefix the preholiday periods for סוכות, פסח and עשרה בטבת with לקראת. Omit a redundant אדר label except ראש חודש אדר on day 30. Join double readings with a maqaf following פרשת. Retain **all** matches in lesson selection, including simultaneous חנוכה and עשרה בטבת on 3 Tevet after a short Kislev.
+
+Use the upcoming Shabbat including today. Reject impossible dates including Adar I in a common year. Account for late Elul crossing into the next year. In Tishri, days 1–2, 10 and 15–21 have festival readings, 5–6 have וילך and remaining Shabbatot before 22 have האזינו. Assign וזאת הברכה to 22 Tishri even on a weekday and to the week leading up to it when it falls on Shabbat. Begin בראשית on the next Shabbat. Skip the Shabbat within 15–21 Nisan. Use the Israeli pairings below in Torah order, keeping חוקת and בלק separate.
+
+* In common years pair ויקהל־פקודי except when Rosh Hashanah is Thursday and Pesach starts Sunday. Pair תזריע־מצורע and אחרי מות־קדושים. Pair בהר־בחוקותי unless Pesach starts on Shabbat.
+* Pair מטות־מסעי in common years or when Rosh Hashanah is Shabbat or Pesach starts Thursday. Pair ניצבים־וילך when the next Rosh Hashanah is Thursday or Shabbat.
+
+Follow [the calendar rules](https://eclipse.gsfc.nasa.gov/SEhelp/calendars.html) and [Israeli pairings](https://www.shoresh.org.il/spages/articles/parashathibur.htm). Cross-check against the [Israeli yearly calendar](https://www.hebcal.com/sedrot/5786?i=on) and the Android ParashaTest vectors, including 25 Adar 5786 yielding ויקהל־פקודי, 27 Adar I 5787 yielding ויקהל, and 29 Elul 5786 yielding no weekly portion.
+
+## Recitation and feedback
+
+Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use.
+
+* Sound starts enabled. One session-wide toolbar toggle silences voice, error cue and clapping together. Keep visual feedback and controls usable when muted. Stop playback and clear highlights on mute, navigation, pause or replacement. Preserve prepared readings across a sound toggle. Audio failures leave play available, displaying ההקראה אינה זמינה where feedback permits.
+* Read each new playable question once when foregrounded, followed by any lesson readings. Rotation, redisplay of the same prompt and revisiting solved boards must not restart it. Never interrupt an active player request with automatic speech. Tapping a question or speaker explicitly replays it. A new requested reading interrupts earlier playback.
+* Align nonempty written syllables to stressed IPA segments one to one. Strip vertical bars, preserve spaces and skip them when highlighting. Synthesize the continuous utterance locally. Prepare unique clips per board off the UI thread, prioritize taps, and release model resources after preparation. The reference uses Noa with speaker 0, scales 0.45, 1.5, 0.35 and phoneme frame ends. Follow the playback clock with silence and cue offsets. Highlight the current syllable in extra bold at 1.3× on amber without moving controls. Word spelling advances by whole letter names.
+* A failed answer plays the embedded uh-oh cue then נסו שוב. Reserve feedback space beneath the board, announce changes politely and keep correct work. Standard challenge feedback lasts 3.5 seconds or until replaced. A newly completed stage plays the first 760 ms of applause at 80% gain with a 160 ms fade before any answer narration. The last stage plays the full recording after answer narration. Never reward a solved stage twice. Use the shared 22,050 Hz mono signed 16-bit little-endian recordings and retain [credits and licenses](guides/credits.md).
+
+## Hebrew writing
+
+**Shared word selection.** Use the 54 Torah portions, ten occasions and item references in [StudyTopic](android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt). Include matching occasions first and then the portions in order. אדר uses פורים, and ימים נוראים uses עשרת ימי תשובה on 3–10 Tishri. If no topic applies use שבעת המינים (Deuteronomy 8:8). Shuffle each source and take turns drawing one previously unused word from each until five distinct words have been chosen. Show each source. The two youngest levels use up to four letters, with shortest words first and randomized ties for פעוטות. גדולים uses all lengths, נוער five letters or more. A replay gets a new deal. A level change starts fresh.
+
+Read the prompt, then the complete word, then spell it letter by letter including the full names of final forms. Use the contextual pronunciations in [WordReadings](android/app/src/main/java/com/doradsoft/ulpan/writing/WordReadings.kt). The word speaker replays both readings. Each letter separately reads its name, highlighting only that occurrence even for repeated letters. Keep the original RTL positions, focus and progress.
+
+### TYPING · מילות השבוע
+
+Available from קטנים. Show מילה i מתוך 5, הקלידו את המילה and a focused single-line native RTL field with autocorrection off. Request Hebrew where supported, leaving the system keyboard choice with the player. Provide שפה where the system picker is available. Ignore niqqud, cantillation, LRM/RLM and outside whitespace for scoring. Preserve exact spelling, final forms and internal separators.
+
+* Lock the longest correct prefix against deletion and replacement. Mark its cells with green checks. Retain only the first wrong Unicode scalar after that prefix, underline the error in red, mark its cell with a cross and block further input until the player deletes the mistake. Even deleting a selection preserves locked letters. Process composition, pasted text and suggestions against the current draft, ignoring proposals over 48 UTF-16 units. Keep the insertion point at the end. Lock a completed word pending explicit submission.
+* Expose letter names and נכון, שגוי or טרם הוקלד. Report המילה שונה מהדוגמה on error. Preserve the draft and rejection state through rotation. בדיקה, keyboard Done or a single Enter submit nonempty text. Empty submissions do nothing. Reject incomplete words without clearing them. Success locks the field, disables the card, and enables advancement. Keep shortcuts out of the field.
+
+### TRACE · אותיות ומילים
+
+Start in מילים with אותיות סמוכות checked. Each of מילים and אותיות keeps a separate five-round notebook, including ink, through mode switches and rotation. Standalone practice shuffles five distinct letters from the alphabet, adding ךםןףץ at גדולים and נוער. All word decks retain correct final letters at every level.
+
+* Prompt כתבו את המילה or כתבו את האות followed by the letter name. In word mode render an RTL strip with live and accepted ink over pale remaining models. Show previous handwriting on the right and the next model on the left, keeping empty margins at the ends. Turning off neighbors enlarges the focused letter without losing work. Expose בכתיבה, הושלם and טרם נכתב per occurrence. Announce the next letter after completing one. Show the player's complete handwritten word when solved.
+* Use the ordered paths for all 27 forms in [TraceLetters](android/app/src/main/java/com/doradsoft/ulpan/writing/TraceLetters.kt) for rendering and grading. Use a 100-unit square, guides at 5, 20, 50, 80 and 95 with emphasis on 20 and 80. Show an amber start dot, a direction arrow and קו i מתוך N. Dash spacing is 6, 10, 16 or no dashes in ascending level order. הדגמה names the letter and animates the next stroke for 1.5 seconds with a 350 ms hold.
+* Consume drawing gestures without scrolling the page. Stop narration and demonstration on pen-down. Record at most 512 points, ignoring motion of 0.65 units or less. On release accept lengths 55–170% of the model, endpoints within 12 units, and 65 matched samples equally spaced along each path with mean error at most 9 and maximum error at most 17. Reject taps, reversals, shortcuts and scribbles. Fade rejected ink in red over 600 ms. Keep accepted strokes in notebook coordinates and let ביטול קו undo one across letter boundaries until solved. Reward only the completed word or standalone letter.
+
+## Matching and line controls
+
+Use one matching model for both a single shuffled deck paginated by capacity and an ordered set of nonempty boards that can differ in size. Each pair has a unique identity on its board and separate presentations, accessible labels and readings on its two sides. Save the deal seed, page, solved first-side slots and pending endpoints. Restore the same deal and selections on recreation. Count solved pairs across pages, display לוח i מתוך N by page and require every pair before advancing.
+
+Line matching deals the right column first (1–4), then an independent permutation on the left (א–ד, keyboard A–D). Allow both permutations with two pairs. With more pairs exclude the identity and avoid repeating a consecutive pattern. Tap either side, then its partner, or drag between the two in either direction. A tap on the same side changes the pending selection. Ignore invalid drops and preserve locked pairs. Keep lines anchored through resizing. A pending line is gold. Correct pairs lock with two checks and a persistent colored line. A mismatch shows a red line for 350 ms then fades it over 650 ms, with the retry cue below the board. The next attempt clears the mismatch.
+
+Speak the page instruction on entry. A tapped card reads its own content, including locked cards. Use the remaining side's prompt for a pending pair. Celebrate each completed board and the full game separately. The primary action or Enter advances, then משחק נוסף redeals from the first page with a fresh seed. Avoid the previous opening and final layout when alternatives exist.
+
+## Mathematics and colors
+
+Levels here follow BABY, LITTLE, BIG, TEEN in that order. Each game uses its own subject card. Preserve Hebrew readings for labels, prompts and hints, and keep arithmetic and degree expressions left to right.
+
+### Fractions
+
+Use LITTLE through TEEN. Display stacked numerator, bar and denominator. Read each fraction as written. Use integer arithmetic for scoring. The three decks in level order are
+
+- LITTLE — 1/2, 1/3, 1/4, 3/4
+- BIG — 2/3, 1/5, 2/5, 4/5, 1/6, 5/6
+- TEEN — 3/5, 3/7, 5/7, 3/8, 7/8, 4/9, 8/9, 7/10
+
+| Card | Session and success condition |
+| --- | --- |
+| שברים | Match cakes showing n remaining pieces out of d equal slots to n/d on two boards of 2, 3 or 4 pairs. Both sides read the fraction. |
+| פרוסות של עוגה | Five distinct shuffled targets from the deck, adding 2/4 for LITTLE. Drag pieces from the pile to any empty slot of a divided cake. Ignore occupied or outside drops. Tapping the pile fills the next slot. Tapping a slot toggles it. Undo removes the last placed slice, preserving order on restoration. Enable בדיקה with any selection and accept exactly n filled slots out of d. |
+| סל הרימונים | Five shuffled משלוח מנות rounds. Toggle individual pomegranates and show the selected count and target. Enable בדיקה with any selection. Accept when selected × d = total × n. Preserve the selection on retry. |
+| מאזני שברים | Five shuffled comparisons. Four distinct unequal pairs from the deck put the larger on each side twice. For TEEN use different denominators and gaps up to 1/6. The remaining pair has one reduced and one equivalent expanded fraction in random order. Expanded choices are 2/4 for LITTLE, 2/6, 3/6 or 4/6 for BIG, and 6/8, 4/10 or 6/10 for TEEN. Tap either pan to hear it. Select left, equal or right. Compare cross products and lower the heavier pan or balance the scale. |
+
+Basket rounds by level, with one choice from each parenthesis
+
+- LITTLE — 3 × 1/3, 4 × 1/2, 4 × (1/4 or 3/4), 6 × 1/2, 8 × (1/4 or 1/2)
+- BIG — 6 × 1/3, 6 × 2/3, 8 × (1/4 or 3/4), 10 × (2/5 or 4/5), 12 × (1/3 or 1/4)
+- TEEN — 10 × (3/5 or 4/5), 12 × (2/3 or 3/4), 12 × 5/6, 15 × (2/5 or 3/5), 16 × (3/8 or 7/8)
+
+Lesson references include בראשית י״ח ו׳ for cakes, משנה בבא מציעא א׳ א׳ for shares, דברים ח׳ ח׳ for pomegranates and ויקרא י״ט ל״ו for scales.
+
+### Arithmetic and visual matching
+
+- **חיבור** starts in פריטים. Switching to מספרים or back starts five new rounds. Keep the mode on level change. Items follow the current holiday or parasha topics and sources used by the writing game. Tap groups to toggle counts and tap numbers for speech. Tap one shuffled answer or use its number key. Offer 2/3/4/4 distinct choices. Distractors use offsets ±1, 2, 3 up to 30 and ±1, 2, 10, 20, 100 above 30, within the allowed positive range. BABY samples five of 1+1, 1+2, 1+3, 2+2, 1+4 and 2+3 with random order of operands. Other levels use five distinct totals. LITTLE totals 4–10 with operands 1–7. BIG item totals 11–18 with operands 1–10 and numeral totals 20–99 with operands 10–89. TEEN item totals 19–30 with operands 4–15 and numeral totals 200–999 with operands 100–899.
+- **מספרים של מצווה** matches a countable illustration and its spoken Hebrew clue to a spoken numeral. Each number has one possible partner per board. Group A has tablets 2, tallit corners 4, side branches of the menorah 6 and thread ends of one tzitzit 8. Group B has shamash 1, books of Torah 5, menorah lamps 7 and Hanukkah lights excluding the shamash 8. Group C has breastplate stones 12, Seder cups 4, myrtle branches 3 and willow branches 2. BABY splits A and B into four pairs of questions. LITTLE omits the first question from A and B. BIG uses both complete groups. TEEN uses all three. Preserve distinctions such as the central shaft versus side branches and the shamash versus the mitzvah lights. See [the game guide](guides/games.md) for sources.
+- **עולם הצבעים** uses the first 4, 6 or 8 colors through BIG. Ordered associations are red pomegranate, blue jug, yellow lemon, green apple, purple grapes, orange orange fruit, white feather and pink rose. Each half of the palette appears on two consecutive boards, once with objects and once with Hebrew names, matched to outlined paint splashes. Show objects first at BABY and LITTLE, names first at BIG. Speak the subject or word on the right and the color on the left.
+
+### Geometry
+
+Draw diagrams with uniform scaling, explicit right-angle squares and accurate equality marks. LITTLE diagrams are upright, BIG rotates up to 30° either way and TEEN permits full rotation.
+
+- **משולשים** has two three-pair boards from LITTLE. First classify by sides as שווה צלעות, שווה שוקיים with כאן רק שתיים שוות, and שונה צלעות. Then classify by largest angle as חד זווית, ישר זווית or קהה זווית using 72°, 90° and 126° (106° at TEEN).
+- **זוויות** starts at LITTLE. Match חדה, ישרה and קהה to rays, then to the orange marked corner of a triangle. Use 45°, 90° and 126° (76°, 90° and 106° at TEEN). BIG and TEEN add a measured-angle board with 30° intervals for 60°, 90°, 120° and also 30° at TEEN, then a four-pair board of angle relationships.
+- **זוויות בין ישרים** at BIG and TEEN asks players to mark one of the four relationships per shuffled round. Tap a sector or use keys 1–8. Ignore the orange reference. Indicate a mistake in red for 850 ms and show a requested hint for 2.2 s.
+
+For both relationship activities draw two parallel lines and a transversal at 62°, 72°, 108° or 118°. TEEN rotates the diagram by ±16°, ±74° or ±90°. Index sectors 0–3 then 4–7 clockwise from each parallel's positive direction. Pick interior reference 0, 1, 6 or 7. The partner index equals the reference XOR 6 for מתחלפות, 4 for מתאימות, 2 for קודקודיות and 7 for חד צדדיות.
+
+### Moving shelves
+
+Each of the seven subjects is a separate card. Use three phases of four distinct requests with no immediate repeat across phases. Show the instructor with a replayable thought bubble. The two fridge shelves scroll in opposite directions, wrap after intervening objects and carry a mixture of items with stable identifiers and key badges 1–9 then A–C. Use two visible columns or three when the lane is at least 510 logical units wide with five or more objects. Advance one slot per 2.6 s or 3 s by lane. Fade clipped objects and disable substantially clipped targets. Pause on contact. Provide pause and alignment controls and independent step arrows.
+
+Put at least one correct object on each shelf. Find all 2/3/4 targets by phase, always two for colors. Mark each only once and show the count. Preserve found objects on retry and restoration. Total objects by phase are 8/8/10 at BABY, 8/10/12 at LITTLE, 10/10/12 at BIG and 10/12/12 at TEEN. Quantities use grouped bananas, connected yogurts and partly filled egg cartons. Mix packages and distract with adjacent quantities and common calculation errors. Read counts with the correct Hebrew gender. BABY also sees a visual shape or color cue.
+
+| Card | Requests by level |
+| --- | --- |
+| כמה על המדף? | Match quantities 1–5, 3–8, 4–12 or 7–12. |
+| פירות בצבעים | Through BIG. Find both fruits of the requested hue among pomegranate and strawberry, lemon and banana, apple and pear, grapes and plum, orange and apricot, grapefruit and guava. |
+| עוגיות בצורות | BABY uses circle, triangle, square, star and heart. LITTLE adds oval and rectangle. BIG adds rhombus, pentagon and hexagon. TEEN uses the five added shapes. Rotate up to 7°, 20°, 55° or 179°. Include two fruit distractors. Never reject a square as a rectangle or rhombus. |
+| חיבור על המדף | LITTLE sums 3–8, BIG sums 6–12, TEEN missing addend 3–12 excluding 10 with carry. |
+| חיסור על המדף | BIG differences 2–10 with minuend up to 14. TEEN uses borrowing with missing value 3–12 excluding 10. |
+| כפל על המדף | BIG products 4, 6, 8, 9, 10 and 12. TEEN missing second factor 5–12. |
+| חזקות על המדף | TEEN finds a missing base 3–12 in squares or up to 9 in cubes. |
+
+### יום-יום · מדידת זמן
+
+**מה השעה?** cycles four times through reading, setting and building an analog clock. Use distinct hours for read and set. LITTLE uses whole hours. BIG uses all four quarters once per mode. TEEN shuffles 5, 10, 20, 25, 35, 40, 50 and 55 minutes. Read the Hebrew time naturally including half past, quarter to and remaining minutes. Hints for reading and setting last 4.2 s.
+
+- Read by choosing one of three times at LITTLE or four at higher levels. Include a nearby hour and, where relevant, adjacent minute steps.
+- Set from a different initial time by dragging hands or using hour and minute step controls. Carry through twelve in both directions and verify the result modulo 720 minutes. Clockwise from twelve, the short green hand moves 0.5° per elapsed minute and the long orange hand 6° per minute.
+- In round 3 place missing hours with 12 at the top. In round 9 place minutes 00–55 in steps of five with 00 at the top, or hours again at LITTLE. Leave 3/6/12 blanks by level. In rounds 6 and 12 place both hands with distinct destinations separated by at least two clockwise marks. Accept the correct hour numeral or the true fractional hour tip within 12°. Use puzzle placement by drag or by selecting a piece and then its destination.
+
+## Gates, blessings and sorting
+
+The [game guide](guides/games.md) records the teachings and sources for these cards. Level sequences run from BABY to TEEN, with a dash for an unavailable level.
+
+### שערי ירושלים · GATES
+
+Shuffle eight photographs and names into boards of 2 / 3 / 4 / — pairs. Include every gate exactly once, keeping a shorter final board. Use the shared line matching rules. Pictures on the right have numbers. Names on the left have letters. Keep the spoken name and syllable emphasis below the photograph so the gate stays visible. Preserve the source תהלים קכ״ב, ב׳. Replay changes grouping.
+
+### סיבוב שערים · TOUR and שערי המקדש · TEMPLE
+
+Auto-read each unanswered question on entry and allow replay. Offer distinct shuffled answers stable for the session, step and difficulty. Tap an answer or use its number. Show mistakes in red and allow retries. Mark each correct step once on both the progress strip and map. Tapping any step or marker jumps to it. Returning to solved steps shows the answer and allows speech without scoring again. Preserve order and completed gates through difficulty changes. Clear wrong selections when changing step or level. Advance only after solving, wrapping to the next unanswered step. Show N of N once every gate is solved, even when answered out of order. Start a different itinerary on replay.
+
+The toolbar hint shows all answers linked to their positions with readable labels clear of the openings. Dismissing hints and enlarged views leaves the current step intact. Render photos, plans and coordinates in physical orientation throughout, independent of text direction.
+
+* **TOUR** starts at a random gate in either direction. The clockwise perimeter is שער יפו, השער החדש, שער שכם, שער הפרחים, שער האריות, שער הרחמים, שער האשפות, שער ציון. Offer — / 2 / 4 / 6 choices for איזה שער לפנינו? and allow dragging a name onto the photograph. Animate a first-person approach into the gate photo. Keep the offline aerial, route view, enlargement and interactive markers. Use the 1180 × 724 reference path and positions in `TourMap`, without quarter labels. A single red pointed circle shows the viewer’s sightline. Blend from the moving camera into the photograph heading by the shortest turn. At rest the respective headings are 12, 78, 35, 38, 175, −176, 60 and −110 degrees clockwise from physical right, independent of travel direction. Color only actually walked consecutive legs green. Jumps and wraparound add no leg.
+* **TEMPLE** shuffles all thirteen courtyard openings and offers — / — / 4 / 6 answers to איזה שער מסומן? Distinguish the schematic עזרה from the zoomable modern Temple Mount photograph viewed from the south. Explain each wall and its order. Mark only the six additions in the count of אבא יוסי בן חנן with parentheses. Seven ordinary names follow the Sages. Northern aliases describe the same openings. Western labels give positions because the Mishnah leaves them unnamed. Follow מידות א׳ ד׳–ה׳, ב׳ ו׳ with תפארת ישראל and שקלים ו׳ ג׳.
+
+| Wall | Physical order | Labels |
+| --- | --- | --- |
+| North | West to east | שער הניצוץ also שער יכניה, שער הקרבן, (שער הנשים), שער בית המוקד also שער השיר |
+| South | West to east | (שער העליון), שער הדלק, שער הבכורות, שער המים |
+| East | North to south | (פשפש צפוני), שער ניקנור, (פשפש דרומי) |
+| West | North to south | (פתח מערבי צפוני), (פתח מערבי דרומי) |
+
+### ברכות הנהנין · BLESSINGS
+
+Play four line boards with one distinct food per first blessing. Treat each plain food separately and speak the distinguishing blessing words. Draw one each from the tree and ground pools without replacement across boards. BABY includes a small matching clue. LITTLE pairs produce with a tree or soil illustration alone. Tapping the illustration speaks the blessing. BIG uses text, adding bread and שהכל on boards 1 and 3, מזונות and הגפן on 2 and 4. TEEN uses all six every board. Follow ברכות ו׳ א׳ and the rulings linked in the guide.
+
+| Examples | Spoken answer |
+| --- | --- |
+| Apple, grapes, pomegranate, orange | בורא פרי העץ |
+| Cucumber, tomato, watermelon, pepper | בורא פרי האדמה |
+| Wheat bread | המוציא לחם מן הארץ |
+| Cooked wheat noodles | בורא מיני מזונות |
+| Pure grape juice | בורא פרי הגפן |
+| Milk, hard-boiled egg | שהכל נהיה בדברו |
+
+### Drop boards
+
+Play five boards each. Shuffle pieces and targets. Arrange pieces from the right, in two rows above four pieces. Tap a piece and its destination or drag into a highlighted lane. Accelerate downward for 400 ms, blocking additional choices. A wrong drop returns in 280 ms and can be retried. Consume a correct piece once. A shared target remains available for its other pieces. Preserve accepted drops across rotation.
+
+* **PLATES · מאכלים וכלים** pairs each food with exactly one vessel. Shuffle the bread and plate board (בראשית י״ח ה׳) with four different settings drawn from apple and basket, orange and bowl, cake and baking pan, cookie and tin, chocolate and box, egg and egg cup. Use 2 / 3 / 4 / 4 sizes with varied gaps, closer together at higher levels. Draw each piece at the same scale as its vessel's inner space. Speak the board-specific question and identify each item and its size rank for accessibility.
+* **ARK · תיבת נח** uses 1 / 2 / 3 / 4 animals per group. Cycle shuffled decks before reusing species, minimizing overlap between successive boards. טהורות · שביעיות includes cow, sheep, goat, deer, gazelle, ibex and domestic water buffalo. טמאות · זוגות includes camel, donkey, rabbit, pig, lion, zebra and elephant. Spread each match into seven or two over 540 ms in the ark. See בראשית ז׳ ב׳ and דברים י״ד.
+* **ROLES · כהן, לוי וישראל** deals — / 3 / 4 / 6 spoken clues, one per role plus a rotating fourth on BIG, two per role on TEEN. Cycle five clues per role, avoiding successive repeats. Reveal the specific source on every match. In the usual reading order all three groups are present. כהן takes the first aliyah, blesses, serves at the altar, offers incense and sounds the trumpets over offerings. Preserve the five finger openings and raised right hand in the approved blessing illustration per אורח חיים קכ״ח י״ב and משנה ברורה מ״ג. לוי takes the second aliyah, sings, guards Temple gates, carries the covered Ark in the wilderness as a son of Kehat or receives the tithe. ישראל clues cover the third aliyah, the original territorial allotment, David of Judah, **האב** redeeming his firstborn son whose mother is a בת ישראל and **בעל האתון** obligated in פטר חמור.
+
+## Visual recognition and placement
+
+### גבוהים ונמוכים · SIZE_COMPARE
+
+Play five distinct comparisons. Tap or use a number and reveal heights on success. Use [rounded adult shoulder heights](heights.md) in cm, ארנב 15, כבש 69, עז 78, אייל 89, חמור 108, פרה 143 and גמל 200. Keep adjacent ratios at least 1.55. The first two levels scale two images proportionally with a maximum ratio of 5.3. BABY asks for taller only with a minimum ratio of 2. LITTLE can ask either direction. BIG shows two equally sized images, TEEN three. Ask גבוהה יותר or נמוכה יותר for two and הכי גבוהה or הכי נמוכה for three.
+
+### Paintings
+
+Use fifteen offline scenes. Keep the full תנ״ך על הפרק captions, vocalization, cantillation, commentary and image descriptions for בראשית chapters 2, 9, 13, 21, 24, 25, 29, 33, 37, 41, 45 and 49, one per portion, on 800 × 450 coordinates. Tapping the caption opens the full text. The three 750 × 500 scenes show Noah's ark for נח, Sinai camp for פסח, שבועות, יתרו, במדבר or ואתחנן and first fruits for שבועות, סוכות, כי תבוא or עקב. Shuffle then prioritize the current reading or season. Deal three different scenes per play for DIFFERENCE, HIDDEN and JIGSAW.
+
+* **DIFFERENCE · מראות התורה** and **HIDDEN · אוצרות הפרשה** sample 2 / 3 / 4 / 5 details per scene from the first 4 / 6 / 8 / all eligible details in recognition order. For differences place the unchanged painting beside a variant on a random side. Change only authored regions using texture-preserving copies, scale, reflection or tint, blended by polygon masks or feathered ellipses. Accept each difference on either painting. For hidden details show and read tappable crops from the painting. Use physical top-left coordinates and nearest bounds with center distance as a tiebreaker. Allow 14 logical units of touch tolerance converted to 10–45 painting units. Ignore repeat finds. Hold for 2.25× synchronized zoom. Hint marks the first missing detail for 1.7 seconds or until found.
+* **MEMORY · זוגות מהתורה** uses three boards with 2 / 4 / 6 / 10 pairs. Prioritize relevant scenes and rotate unused pictures. Shuffle exactly two of each. Tap two distinct face-down cards for one move. A match stays visible and awards a point and another turn. Tap a matched picture for the enlarged caption. A miss locks the board for 1.25 seconds before concealment and the next turn. Allow solo or 2–4 local players here only. Rotate the starter each board, carry points across boards and share tied wins. Replay and difficulty or roster changes reset scores. Preserve roster when changing difficulty. Validate board, player and revision in the turn model, advance revision on accepted moves and ignore stale moves and timers.
+
+### Shared placement boards
+
+Drag or tap a piece then its destination. Preserve selection and placements on rotation. Lock correct placements, count them and mark wrong spots for 650 ms. Support accessible piece and target names. For shadow-based boards prefer the actual hit slot, then accept a nearby intended slot within 18% tolerance. Hint reveals answers for 4.2 seconds.
+
+* **JIGSAW · סיפורי התורה** cuts a painting into 2×2 / 3×2 / 4×3 / 5×4 pieces with randomized complementary tabs and flat outer edges. Shuffle the tray away from solved order. Guide opacity is 50 / 32 / 15 / 0 percent. Allow 24% placement tolerance. A 3.2-second hint shows the image and selected destination. Finish with the whole picture.
+* **ANIMAL_SILHOUETTES · חיות ובהמות** asks למי שייך הצל? across five boards of 2 / 4 / 6 / — drawn cyclically from the fourteen animals. BIG rotates dark silhouettes ±25° or ±40° at 73% scale. Show color on match or hint.
+* **REFUGE · ערי מקלט** uses an approximate north-up 1000 × 1200 map. In north-to-south order the west bank has קדש in הגליל (523,196), שכם in הר אפרים (425,621), חברון in הר יהודה (350,932). The east has גולן in הבשן (715,243), ראמות in הגלעד (730,577), בצר in המישור (691,900). LITTLE places three on each bank separately then two complementary mixed triples. BIG places all six with region labels, TEEN all six without them. Give accessible bank and area cues. See יהושע כ׳ ז׳–ח׳ and מכות ט׳ ע״ב.
+* **COMPASS · רוחות השמים** uses a red north point and physical clockwise 45° increments. East is always a quarter turn clockwise from north. LITTLE starts north-up with two opposing directions, the other pair, three, then four. BIG places four cardinal, four intermediate with cardinals supplied, six, then all eight. TEEN uses four distinct random nonzero rotations with all eight missing. See בראשית י״ג י״ד and כ״ח י״ד.
+
+## Hebrew vowel points · עברית / ניקוד
+
+From קטנים through נוער use three separate subjects. The sign sets are cumulative. Start with פתח, קמץ, חיריק, צירי, סגול, חולם. Add שווא, קיבוץ and שורוק at גדולים. Add חטף פתח, חטף סגול and חטף קמץ at נוער. Keep visually similar signs distinct, including the above-left dot of חולם and the dot beside ו of שורוק. Put the two dots of the שווא on the right in composite signs. Use the [Hebrew Academy's names and signs](https://hebrew-academy.org.il/wp-content/uploads/2024/11/meeting227.pdf#page=14). On both drawing and word boards a temporary hint shows the model for four seconds without changing progress.
+
+* **NIQQUD_NAMES · שמות סימני הניקוד** uses the shared line matching game. Shuffle the full set, deal three boards of 2, 3 or 4 pairs per board by level, and connect each mark to its exact name. Either card speaks the name. Use a neutral letter placeholder for locating marks and show ו for שורוק.
+* **NIQQUD_DRAW · כותבים ניקוד** asks for five distinct signs by spoken and written name. Draw the missing mark freely beside the supplied carrier. Accept taps for dots and strokes in either direction. בדיקה checks position, shape, number and relative arrangement without requiring a particular stroke order. Reject extra marks and scribbles. Keep ink after a failed check, allow undo and clear until solved, and preserve ink through resize.
+* **NIQQUD_WORDS · מנקדים מילים** plays five different examples from [בראשית א](https://mechon-mamre.org/i/t/t0101.htm). Show the verse reference and pronounce the example on load and on request. Use single words at the first two levels and short phrases at the third. Hide 1, 2 or 3 vowel points among the eligible letters and offer 2, 3 or 4 distinct reusable mark cards by level. Preserve the verse's spelling, dagesh and shin or sin dots. Drag a card to a marked letter or tap the card and then the letter. Speak sign names on selection. Accept each correct placement immediately, including identical marks used several times. Lock correct letters, ignore drops outside open targets and retry a wrong placement without losing work. Reward the complete example only. Expose each open letter and its position without revealing the missing sign.
