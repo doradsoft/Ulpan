@@ -25,7 +25,8 @@ class GameFilterTest {
     fun everySubcategoryBelongsToItsLabeledParent() {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.ALGEBRA,
-                Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.TIME),
+                Subcategory.GEOMETRY, Subcategory.FRACTIONS),
+            Category.DAILY_LIFE to setOf(Subcategory.TIME),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
             Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY),
@@ -158,7 +159,8 @@ class GameFilterTest {
     @Test
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
-            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER + Game.CLOCK).sortedBy { it.ordinal },
+            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER).sortedBy { it.ordinal },
+            Category.DAILY_LIFE to listOf(Game.CLOCK),
             Category.HEBREW to listOf(Game.GATES) + writingGames,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE),
             Category.LOGIC to pictureGames + otherVisualGames,
@@ -198,9 +200,10 @@ class GameFilterTest {
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
         assertEquals(Category.entries, sections.keys.toList())
+        assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK)), sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.GEOGRAPHY to listOf(Game.COMPASS)), sections[Category.SCIENCE])
         val math = sections.getValue(Category.MATH)
-        assertEquals(listOf(Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC, Subcategory.TIME),
+        assertEquals(listOf(Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC),
             math.keys.toList())
         assertEquals(listOf(Game.SHELF_POWER), math[Subcategory.ALGEBRA])
         assertEquals(geometryGames, math[Subcategory.GEOMETRY])
