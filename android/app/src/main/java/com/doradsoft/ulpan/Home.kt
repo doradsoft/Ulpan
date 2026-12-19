@@ -248,6 +248,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.HIDDEN -> Triple(R.drawable.logo_hidden, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.SLICES -> Triple(R.drawable.logo_slices, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.JIGSAW -> Triple(R.drawable.logo_jigsaw, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+        Game.MEMORY -> Triple(R.drawable.logo_memory, Color(0xFFFFE7DA), Color(0xFFE39C75))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp

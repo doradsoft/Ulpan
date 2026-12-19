@@ -40,6 +40,7 @@ import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.addition.AdditionScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
+import com.doradsoft.ulpan.memory.memoryRounds
 import com.doradsoft.ulpan.writing.TraceScreen
 import com.doradsoft.ulpan.writing.typingRounds
 import com.doradsoft.ulpan.fractions.basketRounds
@@ -102,6 +103,9 @@ fun Ulpan() {
                     Game.ADDITION -> AdditionScreen(home, level, today)
                     Game.JIGSAW -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> jigsawRounds(age, rng, today) }
+                    }
+                    Game.MEMORY -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> memoryRounds(age, rng, today) }
                     }
                     Game.DIFFERENCE, Game.HIDDEN -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> pictureRounds(current, age, rng, today) }

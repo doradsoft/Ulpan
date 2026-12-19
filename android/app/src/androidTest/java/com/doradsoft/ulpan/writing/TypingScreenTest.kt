@@ -109,8 +109,7 @@ class TypingScreenTest {
         ui.onNodeWithTag("question-replay").assertIsNotEnabled()
     }
 
-    @Test
-    fun speakerReadsWholeWordBeforeSpellingAndTapsSelectJustOneOccurrence() {
+    private fun showRepeatedLetters(): TypingRound {
         val round = TypingRound("שמיים", "פרשת בראשית")
         ui.activityRule.scenario.onActivity { activity ->
             activity.setContent {
@@ -119,6 +118,46 @@ class TypingScreenTest {
                 }
             }
         }
+        return round
+    }
+
+    @Test
+    fun lockCorrectLettersAndKeepTheMistakeUntilTheChildPressesBackspace() {
+        val round = showRepeatedLetters()
+        fun letter(index: Int) = ui.onNodeWithTag("typing-letter-$index")
+        fun backspace() = field().performKeyInput { pressKey(Key.Backspace) }
+
+        field().assertIsFocused().performTextInput("שמי")
+        for (i in 0..2) letter(i).assert(hasStateDescription("נכון"))
+        letter(3).assert(hasStateDescription("טרם הוקלד"))
+        backspace()
+        assertEquals("שמי", input())
+
+        field().performTextInput("א")
+        assertEquals("שמיא", input())
+        field().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+        letter(3).assert(hasStateDescription("שגוי"))
+        field().performTextInput("י")
+        assertEquals("שמיא", input())
+        letter(3).assert(hasStateDescription("שגוי"))
+        letter(4).assert(hasStateDescription("טרם הוקלד"))
+
+        backspace()
+        assertEquals("שמי", input())
+        field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+        letter(2).assert(hasStateDescription("נכון"))
+        letter(3).assert(hasStateDescription("טרם הוקלד"))
+        field().performTextInput("ים")
+        assertEquals(round.word, input())
+        for (i in round.word.indices) letter(i).assert(hasStateDescription("נכון"))
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        ui.onNodeWithTag("typing-check").assertIsEnabled().performClick()
+        ui.onNodeWithTag("replay-rounds").assertIsEnabled()
+    }
+
+    @Test
+    fun speakerReadsWholeWordBeforeSpellingAndTapsSelectJustOneOccurrence() {
+        val round = showRepeatedLetters()
         fun waitForHighlight(matches: (Int, Int) -> Boolean) {
             ui.waitUntil(timeoutMillis = 30_000) {
                 target().spanStyles.any { matches(it.start, it.end) }

@@ -79,12 +79,14 @@ class BoardReader<K : Any>(
         if (!soundOn) return
         stop()
         playback = scope.launch {
+            // Give immediate feedback even when the player advances during a long gate name.
+            if (applause == Applause.STAGE) applaud(applause)
             active = key
             readings[key]?.let { speak(it) }
             active = null
             for (reading in followUps) speak(reading)
             requested = null
-            if (applause != null) applaud(applause)
+            if (applause == Applause.GAME) applaud(applause)
         }
     }
 

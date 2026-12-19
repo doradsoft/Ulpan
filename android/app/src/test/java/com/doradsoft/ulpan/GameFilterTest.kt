@@ -12,7 +12,7 @@ class GameFilterTest {
     private val writingGames = listOf(Game.TYPING, Game.TRACE)
     private val studyGames = writingGames + Game.ADDITION
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
-    private val pictureGames = observationGames + Game.JIGSAW
+    private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -22,7 +22,7 @@ class GameFilterTest {
                 Subcategory.GEOMETRY, Subcategory.FRACTIONS),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.JERUSALEM),
-            Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES),
+            Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY),
             Category.SCIENCE to setOf(Subcategory.BIOLOGY, Subcategory.CHEMISTRY, Subcategory.PHYSICS),
         )
         assertEquals(hierarchy.keys, Category.entries.toSet())
@@ -52,6 +52,7 @@ class GameFilterTest {
             Game.DIFFERENCE to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.HIDDEN to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.JIGSAW to setOf(Subcategory.PUZZLES),
+            Game.MEMORY to setOf(Subcategory.MEMORY),
             Game.SLICES to setOf(Subcategory.FRACTIONS),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
@@ -116,6 +117,7 @@ class GameFilterTest {
             Subcategory.MISHNA to listOf(Game.TEMPLE),
             Subcategory.VISUAL_PERCEPTION to observationGames,
             Subcategory.PUZZLES to listOf(Game.JIGSAW),
+            Subcategory.MEMORY to listOf(Game.MEMORY),
         )
         for ((parent, games) in byParent) {
             val filter = GameFilter(selected = true, subcategories = parent.subcategories)
@@ -145,7 +147,8 @@ class GameFilterTest {
         assertEquals(listOf(Game.TEMPLE), torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW)), sections[Category.LOGIC])
+            Subcategory.PUZZLES to listOf(Game.JIGSAW),
+            Subcategory.MEMORY to listOf(Game.MEMORY)), sections[Category.LOGIC])
         assertEquals(Game.entries, games)
     }
 

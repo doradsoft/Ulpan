@@ -76,7 +76,7 @@ internal fun TraceBoard(
     }
 
     val showExample = {
-        reader.read(model.reading)
+        reader.readPrompt(model.reading, emptyList())
         demo = current != null
     }
     val undo = {
@@ -235,8 +235,9 @@ private fun WritingDesk(
             val enabled = canUndo && !solved
             Pressable(modifier.height(48.dp), if (enabled) Color.White else Color(0xFFF6F2E9),
                 Color(0xFFD7C6A7), enabled, "trace-undo", undo) {
-                TraceText("ביטול קו", Modifier.align(Alignment.Center).fillMaxWidth(),
-                    if (enabled) Teal else Color(0xFF847F75))
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    TraceText("ביטול קו", Modifier.fillMaxWidth(), if (enabled) Teal else Color(0xFF847F75))
+                }
             }
         }
         if (sideBySide) {

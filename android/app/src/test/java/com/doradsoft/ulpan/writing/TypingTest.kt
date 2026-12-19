@@ -85,6 +85,42 @@ class TypingTest {
     }
 
     @Test
+    fun correctPrefixSurvivesDeletionAndReplacementsAndErrorsNeedManualDeletion() {
+        val start = TypingProgress("שמיים", "שמי")
+        assertEquals(3, start.locked)
+        assertFalse(start.wrong)
+        for (edit in listOf("שמ", "", "שמיים".drop(1), "שלום")) {
+            assertEquals("שמי", start.edit(edit))
+        }
+        val mistake = TypingProgress("שמיים", start.edit("שמיאים"))
+        assertEquals(3, mistake.locked)
+        assertEquals("שמיא", mistake.typed)
+        assertTrue(mistake.wrong)
+        for (edit in listOf("שמיאי", "שמיים", "שמיX")) assertEquals("שמיא", mistake.edit(edit))
+        for (edit in listOf("שמי", "שמ", "")) assertEquals("שמי", mistake.edit(edit))
+        val fixed = TypingProgress("שמיים", mistake.edit("שמי"))
+        assertEquals("שמיים", fixed.edit("שמיים"))
+        assertEquals("שמיים", TypingProgress("שמיים", "שמיים").edit("שמיי"))
+    }
+
+    @Test
+    fun keyboardEditsCompareUnpointedHebrewAndNeverSplitAPastedCharacter() {
+        val blank = TypingProgress("שלום", "")
+        assertEquals("🙂", blank.edit("🙂ב"))
+        assertEquals("", TypingProgress("שלום", "🙂").edit(""))
+        val first = TypingProgress("שלום", blank.edit("שָׁ"))
+        assertEquals(1, first.locked)
+        assertEquals("שָׁ", first.edit(""))
+        assertEquals("ש🙂", first.edit("שָׁ🙂ו"))
+        val suggestion = TypingProgress("שלום", first.edit("של "))
+        assertEquals("של", suggestion.edit("של "))
+        assertEquals("שלו", suggestion.edit("שלו"))
+        assertEquals(" שָׁל֖וֹם ", first.edit(" שָׁל֖וֹם "))
+        assertEquals("שלומ", first.edit("שלומ"))
+        assertEquals("שָׁ", first.edit("ש".repeat(49)))
+    }
+
+    @Test
     fun spellingHighlightsOneLetterAtATimeIncludingItsEntireFinalName() {
         for (word in listOf("דרך", "מים", "ענן", "כסף", "ארץ")) {
             val round = TypingRound(word, "תרגול")
