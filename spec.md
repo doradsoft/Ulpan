@@ -327,3 +327,5 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 Each of the 41 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
+
+Platform exception (iOS) Treat the landscape as decorative even where SwiftUI scales its image beyond the clipped frame. A single tap anywhere inside the enabled משחקים button must start a game. Verify on iPad and iPhone after changing the calendar and age filters. The game must expose the home and sound controls and preserve the selected age on return.

@@ -22,7 +22,9 @@ struct Home: View {
     private var games: [Lesson] { filter.games(on: today) }
 
     private func launch(_ game: Lesson) {
-        guard active else { return }
+        // Scene phase gates timers and keyboard shortcuts. A tap can arrive
+        // before SwiftUI reports the transition back to the active phase.
+        guard enabled && sheet == nil else { return }
         let choice = filter.level(for: game, preferred: level)
         level = choice
         open(game, choice, today)
@@ -48,7 +50,7 @@ struct Home: View {
             let width = geo.size.width - (wide ? 56 : 28)
             let choices = games
             ScrollView {
-                VStack(spacing: 8) {
+                LazyVStack(spacing: 8) {
                     Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty, play: play)
                     filters
                     if filter.seasonal {
@@ -192,6 +194,7 @@ private struct Welcome: View {
                 Image(uiImage: image).resizable().scaledToFill()
             }
         }.clipShape(RoundedRectangle(cornerRadius: 26))
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 
     private var button: some View {
@@ -205,6 +208,7 @@ private struct Welcome: View {
             }.foregroundStyle(.white).frame(width: wide ? 278 : 218)
                 .padding(.vertical, wide ? 15 : 9)
                 .background(available ? Color.tealGame : .gray, in: RoundedRectangle(cornerRadius: 19))
+                .contentShape(Rectangle())
                 .shadow(color: Color.ink, radius: 0, y: 4)
         }.disabled(!available).accessibilityIdentifier("play-random")
     }
