@@ -150,7 +150,9 @@ enum class Game(
     COLORS("עולם הצבעים", "חברו כתמי צבע לשמות ולחפצים", "לוח", allLevels - Difficulty.TEEN,
         setOf(Subcategory.VISUAL_PERCEPTION)),
     BLESSINGS("ברכות הנהנין", "חברו כל מאכל לברכה המתאימה", "לוח", allLevels,
-        setOf(Subcategory.MISHNA), parashot = setOf(Parasha.EIKEV));
+        setOf(Subcategory.MISHNA), parashot = setOf(Parasha.EIKEV)),
+    SHELVES("מה במקרר?", "מצאו על המדפים את מה שביקשתי", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.ARITHMETIC, Subcategory.GEOMETRY));
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
     val shortcut: String get() = when (this) {
@@ -168,6 +170,7 @@ enum class Game(
         MARK_ANGLES -> "V"
         COLORS -> "L"
         BLESSINGS -> "F"
+        SHELVES -> "R"
         else -> (ordinal + 1).toString()
     }
 }

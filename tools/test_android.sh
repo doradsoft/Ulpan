@@ -6,14 +6,25 @@ image='system-images;android-36;google_apis;x86_64'
 serial=emulator-5554
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 sdkmanager --install emulator platform-tools "$image"
-printf 'no\n' | avdmanager create avd --force --name ulpan --package "$image" --device pixel_6
+export ANDROID_USER_HOME="$RUNNER_TEMP/ulpan-android"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd="$ANDROID_AVD_HOME/ulpan.avd"
+printf 'no\n' | avdmanager create avd --force --name ulpan --package "$image" --device pixel_6 --path "$avd"
+test -s "$avd/config.ini"
+# SDK tools and the emulator can choose different default paths for the index.
+if [[ ! -s "$ANDROID_AVD_HOME/ulpan.ini" ]]; then
+  printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$avd" > "$ANDROID_AVD_HOME/ulpan.ini"
+fi
+emulator -list-avds | grep -Fx ulpan
 sudo chown "$USER" /dev/kvm
 adb start-server
 emulator -avd ulpan -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim \
   -gpu swiftshader -accel on -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
-if ! timeout 240 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; do sleep 2; done'; then
+if ! timeout 240 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; do kill -0 "$1" || exit 1; sleep 2; done' boot "$pid"; then
   tail -100 "$RUNNER_TEMP/emulator.log"
   exit 1
 fi

@@ -42,6 +42,7 @@ import com.doradsoft.ulpan.blessings.BlessingsScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.memory.MemoryScreen
+import com.doradsoft.ulpan.moving.ShelfScreen
 import com.doradsoft.ulpan.perception.arkRounds
 import com.doradsoft.ulpan.perception.plateRounds
 import com.doradsoft.ulpan.perception.sizeRounds
@@ -120,6 +121,7 @@ fun Ulpan() {
                     Game.NUMBERS -> key(level) { NumbersScreen(home, level) }
                     Game.COLORS -> key(level) { ColorsScreen(home, level) }
                     Game.BLESSINGS -> key(level) { BlessingsScreen(home, level) }
+                    Game.SHELVES -> key(level) { ShelfScreen(home, level) }
                     Game.TRIANGLES -> TrianglesScreen(home, level)
                     Game.ANGLES -> AnglesScreen(home, level)
                     Game.MARK_ANGLES -> MarkAnglesScreen(home, level)

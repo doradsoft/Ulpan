@@ -17,6 +17,7 @@ import com.doradsoft.ulpan.fractions.sliceRounds
 import com.doradsoft.ulpan.pictures.PictureScene
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.memory.memoryRounds
+import com.doradsoft.ulpan.moving.*
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.writing.TypingRound
 import com.doradsoft.ulpan.writing.TraceRound
@@ -41,6 +42,22 @@ import java.nio.ByteOrder
 import kotlin.random.Random
 
 class NoaVoiceTest {
+    @Test
+    fun fridgeSpeaksEachKindOfRequestAndEachGroupOfFood() {
+        val shelves = Difficulty.entries.flatMap { age ->
+            shelfModes(age).flatMap { mode -> shelfGames(age, Random(9), mode) }
+        }
+        val prompts = shelves.distinctBy { it.mode }.flatMap { listOf(it.question, it.prompt) }
+        val groups = shelves.flatMap { it.choices }.distinctBy { it.kind }.map { it.reading }
+        NoaVoice(InstrumentationRegistry.getInstrumentation().targetContext.assets).use { voice ->
+            for (reading in prompts + groups) {
+                val clip = voice.synthesize(reading)
+                assertEquals(reading.text, reading.syllables.size, clip.spans.size)
+                assertTrue(reading.text, clip.pcm.any { it > 100 })
+            }
+        }
+    }
+
     @Test
     fun geometryAnimalsCountsAndColorsHavePlayableVoicePrompts() {
         val level = Difficulty.TEEN

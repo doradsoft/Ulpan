@@ -258,6 +258,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.MARK_ANGLES -> Triple(R.drawable.logo_mark_angles, Color(0xFFD7F0E7), Color(0xFF82B6A7))
         Game.COLORS -> Triple(R.drawable.logo_palette, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.BLESSINGS -> Triple(R.drawable.logo_blessings, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.SHELVES -> Triple(R.drawable.shelf_guide, Color(0xFFDDF3F7), Color(0xFF77B4C4))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
