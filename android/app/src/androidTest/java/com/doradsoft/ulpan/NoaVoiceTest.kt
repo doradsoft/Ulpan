@@ -45,9 +45,9 @@ class NoaVoiceTest {
     @Test
     fun fridgeSpeaksEachKindOfRequestAndEachGroupOfFood() {
         val shelves = Difficulty.entries.flatMap { age ->
-            shelfModes(age).flatMap { mode -> shelfGames(age, Random(9), mode) }
+            ShelfMode.entries.filter { age in it.levels }.flatMap { mode -> shelfGames(age, Random(9), mode) }
         }
-        val prompts = shelves.distinctBy { it.mode }.flatMap { listOf(it.question, it.prompt) }
+        val prompts = shelves.distinctBy { it.mode to it.question.text }.flatMap { listOf(it.question, it.prompt) }
         val groups = shelves.flatMap { it.choices }.distinctBy { it.kind }.map { it.reading }
         NoaVoice(InstrumentationRegistry.getInstrumentation().targetContext.assets).use { voice ->
             for (reading in prompts + groups) {

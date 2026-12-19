@@ -4,7 +4,7 @@
 
 אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. כותבים אותיות ומילים, מתרגלים חיבור ושברים, מרכיבים איורים של סיפורי התורה, מגלים בהם פרטים ומכירים את שערי ירושלים והמקדש.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All 24 games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All 30 games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
 
 Each completed stage earns a short burst of applause. The last stage gets the full applause. A stage is a whole round, a matching board or a newly identified gate. Revisiting a solved gate or replaying a name only reads it aloud. Muting the game silences both speech and applause.
 
@@ -52,7 +52,11 @@ Tap the age icon in any game to change difficulty. Tap a stop or drag the slider
 | Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
 | Colors | 4 colors | 6 colors | 8 colors | — |
 | Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
-| Refrigerator | quantities, colors and shapes | adds addition | adds subtraction and multiplication | arithmetic including powers, quantities and shapes |
+| Counting and cookie shapes | 2 choices | 4 choices | 6 choices | 6 choices |
+| Fruit colors | 2 choices | 4 choices | 6 choices | — |
+| Addition on the shelf | — | 4 choices | 6 choices | 6 choices |
+| Subtraction and multiplication on the shelf | — | — | 6 choices | 6 choices |
+| Powers on the shelf | — | — | — | 6 choices |
 | Triangles | — | upright | tilted | freely rotated |
 | Angles | — | names and corners | degrees and pairs | more measures and rotations |
 | Mark angles | — | — | parallel lines | rotated lines |
@@ -186,9 +190,21 @@ Open **תורה → משנה**. Match each food to the first blessing for that i
 
 The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [cooked wheat noodles](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רח_ב), [pure grape juice](https://ph.yhb.org.il/10-07-06/) and [milk or a hard-boiled egg](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רד_א). The game leaves out mixtures, meal context and disputed cases.
 
-### R · מה במקרר?
+### Games with moving shelves
 
-The guide's thought bubble shows what to find on the moving shelves. Choose a topic or mix five rounds. Look for fruit by color, cookies by shape, or the requested count of bananas, yogurt cups or eggs. For a calculation, choose the group whose size equals the answer. Count the eggs that remain in the carton. Empty spaces do not count.
+Pick a card on the home screen. Each game stays on that subject for five rounds. The guide's thought bubble shows what to find.
+
+| Row | Card | What to find |
+| --- | --- | --- |
+| תפיסה חזותית | **O** · פירות בצבעים | Fruit of the requested color |
+| הנדסה | **G** · עוגיות בצורות | A cookie of the requested shape, even when it has been turned |
+| פעולות חשבון | **R** · כמה על המדף? | A group with the requested number of items |
+| פעולות חשבון | **I** · חיבור על המדף | The sum or a missing addend |
+| פעולות חשבון | **U** · חיסור על המדף | The difference |
+| פעולות חשבון | **X** · כפל על המדף | The product or a missing factor |
+| אלגברה | **E** · חזקות על המדף | The missing number in a power |
+
+The counting and arithmetic games use groups of bananas, joined yogurt cups and partly filled egg cartons. Count only the eggs that remain. From the second level, neighboring amounts compete on the same shelves.
 
 Tap or click a group, or press its number key. You can pause the movement to take a closer look and tap the request to hear it again.
 

@@ -15,14 +15,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.doradsoft.ulpan.R
+import com.doradsoft.ulpan.colors.Paint
 import kotlin.math.*
 
 /** Each edible unit is drawn separately so a spoken number always matches the picture. */
 @Composable
 internal fun ShelfItem(item: ShelfItem, modifier: Modifier) {
     when (item.kind) {
-        ShelfKind.COLOR -> Image(painterResource(checkNotNull(item.paint).drawable), null, modifier)
-        ShelfKind.COOKIE -> Canvas(modifier) { biscuit(checkNotNull(item.shape)) }
+        ShelfKind.COLOR -> {
+            val fruit = if (item.paint == Paint.PINK) R.drawable.food_pink else checkNotNull(item.paint).drawable
+            Image(painterResource(fruit), null, modifier)
+        }
+        ShelfKind.COOKIE -> Canvas(modifier) { biscuit(checkNotNull(item.shape), item.rotation) }
         ShelfKind.EGGS -> {
             val egg = ImageBitmap.imageResource(R.drawable.shelf_egg)
             Canvas(modifier) { carton(egg, item.count) }
@@ -70,7 +74,8 @@ private fun DrawScope.bunch(image: ImageBitmap, count: Int, bananas: Boolean) {
 }
 
 private fun DrawScope.carton(egg: ImageBitmap, count: Int) {
-    val columns = if (count < 6) 3 else 6
+    // Identical cartons keep the remaining eggs as the only clue.
+    val columns = 6
     val unit = min(size.width / (columns + .32f), size.height / 2.52f)
     val w = (columns + .26f) * unit
     val h = unit * 2.16f
@@ -89,12 +94,27 @@ private fun DrawScope.carton(egg: ImageBitmap, count: Int) {
     }
 }
 
-private fun DrawScope.biscuit(shape: ShelfShape) {
+private fun DrawScope.biscuit(shape: ShelfShape, angle: Float) {
     val outline = Path().apply {
         when (shape) {
             ShelfShape.CIRCLE -> addOval(Rect(-46f, -46f, 46f, 46f))
+            ShelfShape.OVAL -> addOval(Rect(-61f, -35f, 61f, 35f))
             ShelfShape.SQUARE -> addRect(Rect(-41f, -41f, 41f, 41f))
             ShelfShape.RECTANGLE -> addRect(Rect(-66f, -32f, 66f, 32f))
+            ShelfShape.DIAMOND -> {
+                moveTo(0f, -48f)
+                lineTo(32f, 0f)
+                lineTo(0f, 48f)
+                lineTo(-32f, 0f)
+            }
+            ShelfShape.PENTAGON, ShelfShape.HEXAGON -> {
+                val n = if (shape == ShelfShape.PENTAGON) 5 else 6
+                moveTo(0f, -48f)
+                for (i in 1 until n) {
+                    val a = (2 * PI * i / n).toFloat()
+                    lineTo(48 * sin(a), -48 * cos(a))
+                }
+            }
             ShelfShape.TRIANGLE -> {
                 moveTo(0f, -46f)
                 lineTo(-49f, 39f)
@@ -113,10 +133,14 @@ private fun DrawScope.biscuit(shape: ShelfShape) {
         }
         close()
     }
-    val scale = min(size.width / (if (shape == ShelfShape.RECTANGLE) 140f else 106f), size.height / 106f)
+    // Measure the actual rotated silhouette so long biscuits never leave their shelf slot.
+    outline.transform(Matrix().apply { rotateZ(angle) })
+    val bounds = outline.getBounds()
+    val scale = min(size.width / (bounds.width + 9f), size.height / (bounds.height + 15f))
     withTransform({
         translate(center.x, center.y)
         scale(scale, scale, Offset.Zero)
+        translate(-bounds.center.x, -bounds.center.y - 2f)
     }) {
         translate(0f, 4f) { drawPath(outline, Color(0xFF894514), style = Stroke(4f, join = StrokeJoin.Round)) }
         drawPath(outline, Color(0xFFB7601A), style = Stroke(5f, join = StrokeJoin.Round))

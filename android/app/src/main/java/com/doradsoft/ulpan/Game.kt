@@ -2,6 +2,7 @@ package com.doradsoft.ulpan
 
 import android.icu.util.Calendar
 import android.icu.util.HebrewCalendar
+import com.doradsoft.ulpan.moving.ShelfMode
 import com.doradsoft.ulpan.pictures.PictureScene
 import java.io.Serializable
 
@@ -99,6 +100,7 @@ enum class Game(
     val subcategories: Set<Subcategory>,
     val dates: Set<Occasion> = emptySet(),
     val parashot: Set<Parasha> = emptySet(),
+    internal val shelfMode: ShelfMode? = null,
 ) {
     GATES("שערי ירושלים", "חברו בקו כל שער לשמו", "לוח",
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
@@ -151,8 +153,16 @@ enum class Game(
         setOf(Subcategory.VISUAL_PERCEPTION)),
     BLESSINGS("ברכות הנהנין", "חברו כל מאכל לברכה המתאימה", "לוח", allLevels,
         setOf(Subcategory.MISHNA), parashot = setOf(Parasha.EIKEV)),
-    SHELVES("מה במקרר?", "מצאו על המדפים את מה שביקשתי", "סבב", allLevels,
-        setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.ARITHMETIC, Subcategory.GEOMETRY));
+    SHELF_NUMBERS("כמה על המדף?", "ספרו ומצאו את הכמות המבוקשת", ShelfMode.NUMBER, Subcategory.ARITHMETIC),
+    SHELF_COLORS("פירות בצבעים", "מצאו פרי בצבע המבוקש", ShelfMode.COLOR, Subcategory.VISUAL_PERCEPTION),
+    SHELF_SHAPES("עוגיות בצורות", "בחרו עוגייה לפי הצורה", ShelfMode.GEOMETRY, Subcategory.GEOMETRY),
+    SHELF_ADD("חיבור על המדף", "פתרו את תרגיל החיבור ובחרו את הכמות", ShelfMode.ADD, Subcategory.ARITHMETIC),
+    SHELF_SUBTRACT("חיסור על המדף", "חשבו כמה נשאר ובחרו את הכמות", ShelfMode.SUBTRACT, Subcategory.ARITHMETIC),
+    SHELF_MULTIPLY("כפל על המדף", "פתרו את תרגיל הכפל ובחרו את הכמות", ShelfMode.MULTIPLY, Subcategory.ARITHMETIC),
+    SHELF_POWER("חזקות על המדף", "מצאו את הבסיס החסר בחזקה", ShelfMode.POWER, Subcategory.ALGEBRA);
+
+    private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
+        this(title, description, "סבב", mode.levels, setOf(topic), shelfMode = mode)
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
     val shortcut: String get() = when (this) {
@@ -170,7 +180,13 @@ enum class Game(
         MARK_ANGLES -> "V"
         COLORS -> "L"
         BLESSINGS -> "F"
-        SHELVES -> "R"
+        SHELF_NUMBERS -> "R"
+        SHELF_COLORS -> "O"
+        SHELF_SHAPES -> "G"
+        SHELF_ADD -> "I"
+        SHELF_SUBTRACT -> "U"
+        SHELF_MULTIPLY -> "X"
+        SHELF_POWER -> "E"
         else -> (ordinal + 1).toString()
     }
 }

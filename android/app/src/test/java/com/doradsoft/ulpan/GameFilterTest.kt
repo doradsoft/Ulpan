@@ -1,6 +1,7 @@
 package com.doradsoft.ulpan
 
 import android.icu.util.HebrewCalendar
+import com.doradsoft.ulpan.moving.ShelfMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,13 +10,15 @@ class GameFilterTest {
     private val seasonal = GameFilter(seasonal = true)
     private val gateGames = listOf(Game.GATES, Game.TOUR, Game.TEMPLE)
     private val fractionGames = listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES, Game.SLICES)
-    private val arithmeticGames = listOf(Game.ADDITION, Game.NUMBERS, Game.SHELVES)
-    private val geometryGames = listOf(Game.TRIANGLES, Game.ANGLES, Game.MARK_ANGLES, Game.SHELVES)
+    private val arithmeticGames = listOf(Game.ADDITION, Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_ADD,
+        Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY)
+    private val geometryGames = listOf(Game.TRIANGLES, Game.ANGLES, Game.MARK_ANGLES, Game.SHELF_SHAPES)
     private val writingGames = listOf(Game.TYPING, Game.TRACE)
     private val studyGames = writingGames + Game.ADDITION
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
     private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY)
-    private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK, Game.NUMBERS, Game.COLORS, Game.SHELVES)
+    private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK, Game.NUMBERS,
+        Game.COLORS, Game.SHELF_COLORS)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -66,11 +69,36 @@ class GameFilterTest {
             Game.MARK_ANGLES to setOf(Subcategory.GEOMETRY),
             Game.COLORS to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.BLESSINGS to setOf(Subcategory.MISHNA),
-            Game.SHELVES to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.ARITHMETIC, Subcategory.GEOMETRY),
+            Game.SHELF_NUMBERS to setOf(Subcategory.ARITHMETIC),
+            Game.SHELF_COLORS to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.SHELF_SHAPES to setOf(Subcategory.GEOMETRY),
+            Game.SHELF_ADD to setOf(Subcategory.ARITHMETIC),
+            Game.SHELF_SUBTRACT to setOf(Subcategory.ARITHMETIC),
+            Game.SHELF_MULTIPLY to setOf(Subcategory.ARITHMETIC),
+            Game.SHELF_POWER to setOf(Subcategory.ALGEBRA),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
             assertEquals(game.name, children.map { it.category }.toSet(), game.categories)
+        }
+    }
+
+    @Test
+    fun eachShelfActivityOpensItsOwnModeWithThatModesDifficultyLevels() {
+        val modes = mapOf(
+            Game.SHELF_NUMBERS to ShelfMode.NUMBER,
+            Game.SHELF_COLORS to ShelfMode.COLOR,
+            Game.SHELF_SHAPES to ShelfMode.GEOMETRY,
+            Game.SHELF_ADD to ShelfMode.ADD,
+            Game.SHELF_SUBTRACT to ShelfMode.SUBTRACT,
+            Game.SHELF_MULTIPLY to ShelfMode.MULTIPLY,
+            Game.SHELF_POWER to ShelfMode.POWER,
+        )
+        assertEquals(modes, Game.entries.associateWith { it.shelfMode }.filterValues { it != null })
+        assertEquals(ShelfMode.entries.toSet(), modes.values.toSet())
+        for ((game, mode) in modes) {
+            assertEquals(game.name, mode.levels, game.levels)
+            assertTrue(game.name, game.dates.isEmpty() && game.parashot.isEmpty())
         }
     }
 
@@ -124,13 +152,14 @@ class GameFilterTest {
     @Test
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
-            Category.MATH to (fractionGames + arithmeticGames + geometryGames).distinct().sortedBy { it.ordinal },
+            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER).sortedBy { it.ordinal },
             Category.HEBREW to listOf(Game.GATES) + writingGames,
             Category.TORAH to gateGames + writingGames + Game.BLESSINGS,
             Category.LOGIC to pictureGames + otherVisualGames,
             Category.SCIENCE to emptyList<Game>(),
         )
         val byChild = mapOf(
+            Subcategory.ALGEBRA to listOf(Game.SHELF_POWER),
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.GEOMETRY to geometryGames,
             Subcategory.FRACTIONS to fractionGames,
@@ -160,7 +189,9 @@ class GameFilterTest {
         val sections = filter.sections(games)
         assertEquals(listOf(Category.MATH, Category.HEBREW, Category.TORAH, Category.LOGIC), sections.keys.toList())
         val math = sections.getValue(Category.MATH)
-        assertEquals(listOf(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC), math.keys.toList())
+        assertEquals(listOf(Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC),
+            math.keys.toList())
+        assertEquals(listOf(Game.SHELF_POWER), math[Subcategory.ALGEBRA])
         assertEquals(geometryGames, math[Subcategory.GEOMETRY])
         assertEquals(arithmeticGames, math[Subcategory.ARITHMETIC])
         assertEquals(fractionGames, math[Subcategory.FRACTIONS])
@@ -288,11 +319,12 @@ class GameFilterTest {
     @Test
     fun eachAgeOffersOnlyGamesThatSupportIt() {
         val supported = mapOf(
-            Difficulty.BABY to (listOf(Game.GATES, Game.TRACE, Game.ADDITION, Game.BLESSINGS) +
-                pictureGames + otherVisualGames).sortedBy { it.ordinal },
-            Difficulty.LITTLE to Game.entries - Game.TEMPLE - Game.MARK_ANGLES,
-            Difficulty.BIG to Game.entries,
-            Difficulty.TEEN to Game.entries - Game.GATES - Game.COLORS,
+            Difficulty.BABY to (listOf(Game.GATES, Game.TRACE, Game.ADDITION, Game.BLESSINGS,
+                Game.SHELF_NUMBERS, Game.SHELF_SHAPES) + pictureGames + otherVisualGames).sortedBy { it.ordinal },
+            Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
+                Game.SHELF_MULTIPLY, Game.SHELF_POWER),
+            Difficulty.BIG to Game.entries - Game.SHELF_POWER,
+            Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(ages = setOf(level))
@@ -305,14 +337,14 @@ class GameFilterTest {
     }
 
     @Test
-    fun toddlerMathListsShelvesInBothRowsButOnlyOnceForRandomPlay() {
+    fun toddlerMathSeparatesCountingFromShapesAndOmitsTheOtherShelfActivities() {
         val filter = GameFilter(selected = true, subcategories = Category.MATH.subcategories,
             ages = setOf(Difficulty.BABY))
         val games = filter.games(tevetFast)
-        assertEquals(listOf(Game.ADDITION, Game.NUMBERS, Game.SHELVES), games)
+        assertEquals(listOf(Game.ADDITION, Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES), games)
         assertEquals(mapOf(Category.MATH to mapOf(
-            Subcategory.GEOMETRY to listOf(Game.SHELVES),
-            Subcategory.ARITHMETIC to games,
+            Subcategory.GEOMETRY to listOf(Game.SHELF_SHAPES),
+            Subcategory.ARITHMETIC to listOf(Game.ADDITION, Game.NUMBERS, Game.SHELF_NUMBERS),
         )), filter.sections(games))
     }
 

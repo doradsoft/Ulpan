@@ -121,7 +121,9 @@ fun Ulpan() {
                     Game.NUMBERS -> key(level) { NumbersScreen(home, level) }
                     Game.COLORS -> key(level) { ColorsScreen(home, level) }
                     Game.BLESSINGS -> key(level) { BlessingsScreen(home, level) }
-                    Game.SHELVES -> key(level) { ShelfScreen(home, level) }
+                    Game.SHELF_NUMBERS, Game.SHELF_COLORS, Game.SHELF_SHAPES, Game.SHELF_ADD,
+                    Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY, Game.SHELF_POWER ->
+                        key(level) { ShelfScreen(current, home, level) }
                     Game.TRIANGLES -> TrianglesScreen(home, level)
                     Game.ANGLES -> AnglesScreen(home, level)
                     Game.MARK_ANGLES -> MarkAnglesScreen(home, level)

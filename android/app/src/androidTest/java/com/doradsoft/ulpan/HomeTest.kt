@@ -39,7 +39,7 @@ class HomeTest {
     @Test
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
-            Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
+            Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
             Subcategory.WRITING, Subcategory.READING,
             Subcategory.PARASHA, Subcategory.MISHNA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
@@ -148,7 +148,9 @@ class HomeTest {
         ui.onNodeWithTag("age-TEEN").assertIsOn()
         ui.onNodeWithTag("filter-selection").assertIsOff()
         ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
+        ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed().assertTextContains("E")
         ui.onRoot().performKeyInput { pressKey(Key.L) }
+        ui.onRoot().performKeyInput { pressKey(Key.O) }
         ui.onNodeWithTag("play-random").assertIsEnabled()
         ui.onRoot().performKeyInput { pressKey(Key.Two) }
         tap("difficulty-button")
@@ -188,7 +190,8 @@ class HomeTest {
         ui.onRoot().performKeyInput { pressKey(Key.One) }
         ui.onRoot().performKeyInput { pressKey(Key.V) }
         tap("play-random")
-        ui.onNode(math.map { hasText(it.title) }.reduce { a, b -> a or b }).assertExists()
+        val mathTitle = math.map { hasText(it.title) }.reduce { a, b -> a or b }
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(mathTitle))
         tap("difficulty-button")
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
@@ -199,11 +202,11 @@ class HomeTest {
         tap("age-BABY")
         assertLibrary(Subcategory.GEOMETRY, Subcategory.ARITHMETIC)
         ui.onRoot().performKeyInput { pressKey(Key.Four) }
-        ui.libraryCard(Subcategory.GEOMETRY, Game.SHELVES).assertIsDisplayed().assertTextContains("R")
+        ui.libraryCard(Subcategory.GEOMETRY, Game.SHELF_SHAPES).assertIsDisplayed().assertTextContains("G")
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.NUMBERS).assertIsDisplayed()
         ui.onRoot().performKeyInput { pressKey(Key.R) }
-        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.SHELVES.title)))
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.SHELF_NUMBERS.title)))
         ui.onNodeWithContentDescription("לאולפן").performClick()
         tap("edit-filters")
         tap("expand-MATH")

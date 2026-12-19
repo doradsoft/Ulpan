@@ -2,19 +2,16 @@ package com.doradsoft.ulpan.moving
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.AbsoluteAlignment
@@ -27,6 +24,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -34,23 +33,23 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.speech.*
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @Composable
-internal fun ShelfScreen(onHome: () -> Unit, difficulty: Difficulty) {
-    var mode by rememberSaveable(difficulty) { mutableStateOf<ShelfMode?>(null) }
+internal fun ShelfScreen(game: Game, onHome: () -> Unit, difficulty: Difficulty) {
+    val mode = checkNotNull(game.shelfMode)
     val paused = rememberSaveable { mutableStateOf(false) }
-    key(difficulty, mode) {
-        ChallengeRounds(Game.SHELVES, onHome, difficulty) { level, random ->
-            shelfGames(level, random, mode).map { game ->
-                ShelfRound(game, level, mode, paused) { mode = it }
-            }
+    key(game, difficulty) {
+        ChallengeRounds(game, onHome, difficulty) { level, random ->
+            shelfGames(level, random, mode).map { ShelfRound(it, level, paused) }
         }
     }
 }
@@ -58,16 +57,14 @@ internal fun ShelfScreen(onHome: () -> Unit, difficulty: Difficulty) {
 internal class ShelfRound(
     private val game: ShelfGame,
     private val level: Difficulty,
-    private val mode: ShelfMode?,
     private val paused: MutableState<Boolean>,
-    private val select: (ShelfMode?) -> Unit,
 ) : Challenge {
     override val question = game.question
     override val autoReadings = listOf(game.prompt)
     override val readings = game.choices.map { it.reading }
-    override val source = ""
+    override val source = "אפשר לעצור את התנועה ולבחור בנחת"
     override val minimumHeight = 378.dp
-    override val caption: @Composable () -> Unit = { Controls(level, mode, select, paused) }
+    override val boardWidth = 1240.dp
     private var attempted by mutableIntStateOf(-1)
 
     override fun onNumber(index: Int): Boolean? {
@@ -78,36 +75,40 @@ internal class ShelfRound(
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        val phase = movingPhase(!solved && !paused.value)
         BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 3.dp)) {
+            val landscape = maxWidth > maxHeight * 1.15f || maxHeight < 290.dp
+            val columns = when {
+                game.choices.size == 2 -> 1
+                landscape && maxWidth >= 480.dp && game.choices.size == 6 -> 3
+                else -> 2
+            }
             val scene: @Composable (Modifier) -> Unit = { modifier ->
                 Fridge(modifier) {
-                    // Each shelf is a separate lane. Even two choices get their own shelves.
-                    val upper = (game.choices.size + 1) / 2
-                    for (row in game.choices.indices.chunked(upper)) {
-                        Row(Modifier.fillMaxWidth().weight(1f).glassShelf()) {
-                            for (index in row) {
-                                val item = game.choices[index]
-                                MovingChoice(Modifier.weight(1f).fillMaxHeight(), phase, index, row.size,
-                                    item.reading.text, solved && game.accepts(index), !solved && attempted == index,
-                                    !solved || reader.soundOn, onClick = {
-                                        if (solved) reader.read(item.reading)
-                                        else onNumber(index)?.let(answer)
-                                    }) { ShelfItem(item, it) }
-                            }
-                        }
+                    MovingShelves(game, columns, paused.value || solved) { index, item ->
+                        Choice(Modifier.weight(1f).fillMaxHeight(), index, item.reading.text,
+                            solved && game.accepts(index), !solved && attempted == index,
+                            !solved || reader.soundOn, onClick = {
+                                if (solved) reader.read(item.reading)
+                                else onNumber(index)?.let(answer)
+                            }) { ShelfItem(item, it) }
                     }
                 }
             }
-            if (maxHeight < 300.dp || maxWidth > maxHeight * 1.15f) {
+            if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Guide(game, reader, level, Modifier.weight(.3f).fillMaxHeight())
-                    scene(Modifier.weight(.7f).fillMaxHeight())
+                    Column(Modifier.weight(.27f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Guide(game, reader, level, Modifier.fillMaxWidth().weight(1f))
+                        MotionButton(paused)
+                    }
+                    scene(Modifier.weight(.73f).fillMaxHeight())
                 }
             } else {
-                val guideHeight = minOf(184.dp, maxHeight * .31f)
+                val guideHeight = minOf(170.dp, maxHeight * .27f)
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Guide(game, reader, level, Modifier.fillMaxWidth().height(guideHeight))
+                    Row(Modifier.fillMaxWidth().height(guideHeight), verticalAlignment = Alignment.CenterVertically) {
+                        Guide(game, reader, level, Modifier.weight(1f).fillMaxHeight())
+                        MotionButton(paused)
+                    }
                     scene(Modifier.fillMaxWidth().weight(1f))
                 }
             }
@@ -116,59 +117,21 @@ internal class ShelfRound(
 }
 
 @Composable
-private fun Controls(level: Difficulty, mode: ShelfMode?, select: (ShelfMode?) -> Unit, paused: MutableState<Boolean>) {
-    val modes = listOf(null) + shelfModes(level)
-    val label = { item: ShelfMode? -> item?.title ?: "הכול" }
-    Row(Modifier.widthIn(max = 780.dp).fillMaxWidth().height(48.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BoxWithConstraints(Modifier.weight(1f)) {
-            if (maxWidth >= 62.dp * modes.size) {
-                Row(Modifier.fillMaxSize().selectableGroup().background(Color(0xFFF3E7D2), CircleShape)) {
-                    for (item in modes) {
-                        val active = item == mode
-                        Box(Modifier.weight(1f).fillMaxHeight().testTag("shelf-mode-${item?.name ?: "ALL"}")
-                            .clip(CircleShape).background(if (active) Teal else Color.Transparent)
-                            .selectable(active, role = Role.RadioButton) { select(item) },
-                            contentAlignment = Alignment.Center) {
-                            BasicText(label(item), Modifier.padding(horizontal = 4.dp), maxLines = 1,
-                                autoSize = TextAutoSize.StepBased(11.sp, 19.sp),
-                                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
-                                    color = if (active) Color.White else Ink))
-                        }
-                    }
-                }
-            } else {
-                var expanded by remember { mutableStateOf(false) }
-                Box(Modifier.fillMaxSize().testTag("shelf-modes").clip(CircleShape).background(Teal)
-                    .clickable(role = Role.Button, onClickLabel = "בחירת נושא") { expanded = true },
-                    contentAlignment = Alignment.Center) {
-                    Text("נושא · ${label(mode)}  ▾", color = Color.White, fontFamily = Body,
-                        fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                }
-                DropdownMenu(expanded, { expanded = false }, containerColor = Paper) {
-                    for (item in modes) DropdownMenuItem(
-                        text = { Text(label(item), color = Ink, fontFamily = Body, fontSize = 18.sp) },
-                        modifier = Modifier.testTag("shelf-mode-${item?.name ?: "ALL"}")
-                            .semantics { selected = item == mode },
-                        onClick = { expanded = false; select(item) })
-                }
-            }
-        }
-        val still = paused.value
-        Box(Modifier.size(48.dp).testTag("shelf-motion").clip(CircleShape).background(Color(0xFFFFE4A1))
-            .clickable(role = Role.Button) { paused.value = !still }
-            .semantics { contentDescription = if (still) "המשך תנועה" else "עצירת תנועה" },
-            contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(18.dp)) {
-                if (still) drawPath(Path().apply {
-                    moveTo(0f, 0f)
-                    lineTo(size.width, center.y)
-                    lineTo(0f, size.height)
-                    close()
-                }, Ink)
-                else for (x in listOf(.3f, .7f)) drawLine(Ink, Offset(size.width * x, 0f),
-                    Offset(size.width * x, size.height), size.width * .23f, StrokeCap.Round)
-            }
+private fun MotionButton(paused: MutableState<Boolean>) {
+    val still = paused.value
+    Box(Modifier.size(48.dp).testTag("shelf-motion").clip(CircleShape).background(Color(0xFFFFE4A1))
+        .clickable(role = Role.Button) { paused.value = !still }
+        .semantics { contentDescription = if (still) "המשך תנועה" else "עצירת תנועה" },
+        contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp)) {
+            if (still) drawPath(Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, center.y)
+                lineTo(0f, size.height)
+                close()
+            }, Ink)
+            else for (x in listOf(.3f, .7f)) drawLine(Ink, Offset(size.width * x, 0f),
+                Offset(size.width * x, size.height), size.width * .23f, StrokeCap.Round)
         }
     }
 }
@@ -179,11 +142,11 @@ private val caramel = Color(0xFFD69D52)
 private fun Guide(game: ShelfGame, reader: BoardReader<Reading>, level: Difficulty, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val wide = maxWidth > maxHeight * 1.32f
-        val child = if (wide) maxHeight else minOf(maxWidth * .94f, maxHeight * .61f)
+        val child = if (wide) minOf(maxWidth * .44f, maxHeight) else minOf(maxWidth * .94f, maxHeight * .61f)
         val w = if (wide) minOf(264.dp, maxWidth - child) else maxWidth * .94f
         val h = if (wide) child * .72f else minOf(maxHeight - child, w * .67f)
         val x = if (wide) (maxWidth - child - w) / 2 else 0.dp
-        val y = if (wide) 0.dp else maxHeight - child - h
+        val y = if (wide) maxHeight - child else maxHeight - child - h
         Image(painterResource(R.drawable.shelf_guide), null,
             Modifier.align(AbsoluteAlignment.BottomLeft).absoluteOffset(x = if (wide) x + w else maxWidth - child)
                 .size(child))
@@ -191,7 +154,7 @@ private fun Guide(game: ShelfGame, reader: BoardReader<Reading>, level: Difficul
             val unit = h.toPx().coerceAtMost(96.dp.toPx())
             for (i in 0..1) {
                 val point = if (wide) Offset((x + w).toPx() + unit * (.05f + .12f * i),
-                    h.toPx() * (.58f + .13f * i))
+                    y.toPx() + h.toPx() * (.58f + .13f * i))
                 else Offset(w.toPx() * (.28f + .10f * i), (y + h).toPx() + unit * (.08f + .12f * i))
                 val radius = unit * (.075f - .03f * i)
                 drawCircle(Color.White, radius, point)
@@ -207,11 +170,11 @@ private fun Guide(game: ShelfGame, reader: BoardReader<Reading>, level: Difficul
             }.padding(horizontal = w * .11f, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
-            val symbol = Modifier.size(minOf(w * .25f, h * .6f))
+            val symbol = Modifier.testTag("shelf-symbol").size(minOf(w * .25f, h * .6f))
             val paint = game.answer.paint
-            if (paint != null) {
+            if (level == Difficulty.BABY && paint != null) {
                 Box(symbol.background(paint.ink, CircleShape).border(1.dp, Ink.copy(alpha = .35f), CircleShape))
-            } else if (game.mode == ShelfMode.GEOMETRY && level <= Difficulty.LITTLE) {
+            } else if (game.mode == ShelfMode.GEOMETRY && level == Difficulty.BABY) {
                 ShelfItem(game.answer, symbol)
             }
             BasicText(readAlong(prompt.text, reader.highlightFor(prompt)), Modifier.weight(1f, fill = false),
@@ -223,12 +186,45 @@ private fun Guide(game: ShelfGame, reader: BoardReader<Reading>, level: Difficul
     }
 }
 
-/** Keep a stable, generous tap area. Only its illustration slides, never across a sibling. */
+/** Each row moves as a unit so pictures can fill their slots without colliding. Stop the
+ * whole scene at first contact, including a long press, without consuming a child's tap. */
 @Composable
-private fun MovingChoice(
-    modifier: Modifier, phase: State<Float>, index: Int, columns: Int, label: String,
-    correct: Boolean, wrong: Boolean, enabled: Boolean, onClick: () -> Unit,
-    content: @Composable (Modifier) -> Unit,
+internal fun <T> MovingShelves(
+    game: MovingChallenge<T>, columns: Int, paused: Boolean, content: @Composable RowScope.(Int, T) -> Unit,
+) {
+    var touching by remember { mutableStateOf(false) }
+    val phase = movingPhase(!paused && !touching)
+    Column(Modifier.fillMaxSize().pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            touching = true
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                touching = false
+            }
+        }
+    }) {
+        for ((lane, slots) in game.choices.indices.chunked(columns).withIndex()) {
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).glassShelf(), contentAlignment = Alignment.Center) {
+                val travel = maxWidth * (.22f / columns)
+                Row(Modifier.width(maxWidth - travel * 2).fillMaxHeight().absoluteOffset {
+                    val angle = phase.value * 2f * PI.toFloat() + lane * 2.45f
+                    IntOffset((travel.toPx() * sin(angle)).roundToInt(), 0)
+                }) {
+                    slots.forEach { index -> content(index, game.choices[index]) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Choice(
+    modifier: Modifier, index: Int, label: String, correct: Boolean, wrong: Boolean,
+    enabled: Boolean, onClick: () -> Unit, content: @Composable (Modifier) -> Unit,
 ) {
     val input = remember { MutableInteractionSource() }
     val hover by input.collectIsHoveredAsState()
@@ -246,19 +242,15 @@ private fun MovingChoice(
         .semantics {
             contentDescription = label
             if (correct || wrong) stateDescription = if (correct) "נכון" else "נסו שוב"
-        }, contentAlignment = Alignment.Center) {
-        val travel = maxWidth * if (columns == 1) .16f else .08f
-        content(Modifier.fillMaxHeight().width(maxWidth - travel * 2).graphicsLayer {
-            translationX = travel.toPx() * sin(phase.value * 2f * PI.toFloat() + index * 1.7f)
-        }.testTag("shelf-picture-$index"))
-        if (correct || wrong || maxWidth > 190.dp) {
-            Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(23.dp).clearAndSetSemantics {}
-                .background(if (correct || wrong) accent else Paper, CircleShape),
-                contentAlignment = Alignment.Center) {
-                Text(if (correct) "✓" else if (wrong) "×" else "${index + 1}", fontFamily = Body,
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    color = if (correct || wrong) Color.White else Ink)
-            }
+        }) {
+        val badge = (maxHeight * .16f).coerceIn(18.dp, 26.dp)
+        content(Modifier.fillMaxSize().padding(top = badge + 1.dp).testTag("shelf-picture-$index"))
+        Box(Modifier.align(Alignment.TopStart).size(badge).testTag("shelf-key-$index").clearAndSetSemantics {}
+            .background(if (correct || wrong) accent else Paper, CircleShape), contentAlignment = Alignment.Center) {
+            BasicText(if (correct) "✓" else if (wrong) "×" else "${index + 1}",
+                maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
+                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
+                    color = if (correct || wrong) Color.White else Ink))
         }
     }
 }
@@ -270,7 +262,7 @@ private fun movingPhase(running: Boolean): State<Float> {
     if (!running) return frozen
     val start = remember { frozen.floatValue }
     val phase = rememberInfiniteTransition(label = "Shelf motion").animateFloat(start, start + 1f,
-        infiniteRepeatable(tween(7700, easing = LinearEasing)), label = "Slide")
+        infiniteRepeatable(tween(6200, easing = LinearEasing)), label = "Slide")
     DisposableEffect(phase) { onDispose { frozen.floatValue = phase.value % 1f } }
     return phase
 }
@@ -279,7 +271,7 @@ private fun movingPhase(running: Boolean): State<Float> {
 private fun Fridge(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(modifier) {
         val edge = (minOf(maxWidth, maxHeight) * .05f).coerceIn(7.dp, 20.dp)
-        val door = maxWidth * .105f
+        val door = maxWidth * .086f
         Canvas(Modifier.fillMaxSize()) {
             val t = edge.toPx()
             val d = door.toPx()

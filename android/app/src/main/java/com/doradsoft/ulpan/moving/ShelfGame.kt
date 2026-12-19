@@ -3,22 +3,21 @@ package com.doradsoft.ulpan.moving
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.colors.Paint
+import com.doradsoft.ulpan.moving.ShelfShape.*
 import com.doradsoft.ulpan.speech.Reading
+import kotlin.math.abs
 import kotlin.random.Random
 
-internal enum class ShelfMode(val title: String, val arithmetic: Boolean = false) {
-    NUMBER("מספרים"), COLOR("צבעים"), GEOMETRY("צורות"),
-    ADD("חיבור", true), SUBTRACT("חיסור", true), MULTIPLY("כפל", true), POWER("חזקות", true),
-}
-
-internal fun shelfModes(level: Difficulty) = ShelfMode.entries.filter {
-    when (it) {
-        ShelfMode.NUMBER, ShelfMode.GEOMETRY -> true
-        ShelfMode.COLOR -> level != Difficulty.TEEN
-        ShelfMode.ADD -> level >= Difficulty.LITTLE
-        ShelfMode.SUBTRACT, ShelfMode.MULTIPLY -> level >= Difficulty.BIG
-        ShelfMode.POWER -> level == Difficulty.TEEN
-    }
+internal enum class ShelfMode(
+    val levels: Set<Difficulty> = Difficulty.entries.toSet(), val arithmetic: Boolean = false,
+) {
+    NUMBER,
+    COLOR(Difficulty.entries.toSet() - Difficulty.TEEN),
+    GEOMETRY,
+    ADD(Difficulty.entries.toSet() - Difficulty.BABY, true),
+    SUBTRACT(setOf(Difficulty.BIG, Difficulty.TEEN), true),
+    MULTIPLY(setOf(Difficulty.BIG, Difficulty.TEEN), true),
+    POWER(setOf(Difficulty.TEEN), true),
 }
 
 internal enum class ShelfKind { BANANAS, YOGURTS, EGGS, COLOR, COOKIE }
@@ -30,13 +29,19 @@ internal enum class ShelfShape(val label: Reading) {
     RECTANGLE(Reading("מל|בן", "mal|bˈen")),
     STAR(Reading("כו|כב", "ko|χˈav")),
     HEART(Reading("לב", "lˈev")),
+    OVAL(Reading("א|ליפ|סה מ|או|ר|כת", "ʔe|lˈip|sa me|ʔo|ʁˈe|χet")),
+    DIAMOND(Reading("מ|עו|ין", "me|ʔu|jˈan")),
+    PENTAGON(Reading("מ|חו|מש", "me|χu|mˈaʃ")),
+    HEXAGON(Reading("מ|שו|שה", "me|ʃu|ʃˈe")),
 }
 
 private val containers = listOf(ShelfKind.BANANAS, ShelfKind.YOGURTS, ShelfKind.EGGS)
-private val fruits = listOf(Paint.RED, Paint.YELLOW, Paint.GREEN, Paint.PURPLE, Paint.ORANGE)
+private val fruits = listOf(Paint.RED, Paint.YELLOW, Paint.GREEN, Paint.PURPLE, Paint.ORANGE, Paint.PINK)
+private val grapefruit = Reading("אש|כו|לית", "ʔeʃ|ko|lˈit")
 
 internal data class ShelfItem(
     val kind: ShelfKind, val count: Int = 1, val paint: Paint? = null, val shape: ShelfShape? = null,
+    val rotation: Float = 0f,
 ) {
     init {
         require(count in 1..12 && (kind in containers || count == 1))
@@ -45,17 +50,23 @@ internal data class ShelfItem(
     }
 
     val reading = when (kind) {
-        ShelfKind.COLOR -> checkNotNull(paint).subject
+        ShelfKind.COLOR -> if (paint == Paint.PINK) grapefruit else checkNotNull(paint).subject
         ShelfKind.COOKIE -> checkNotNull(shape).label
         else -> quantityReading(kind, count)
     }
 }
 
 // One speech span per printed numeral, including multiword Hebrew numbers.
-private fun digitSound(n: Int) = if (n == 0) "ʔˈefes" else numberReading(n).ipa.replace(' ', ',')
+private fun digitSound(n: Int) = numberReading(n).ipa.replace(' ', ',')
 
-internal data class ShelfExpression(val mode: ShelfMode, val left: Int, val right: Int) {
-    val result = when (mode) {
+internal data class ShelfExpression(
+    val mode: ShelfMode, val left: Int, val right: Int, val missingOperand: Boolean,
+) {
+    init {
+        if (mode == ShelfMode.POWER) require(missingOperand && right in 2..3)
+    }
+
+    private val value = when (mode) {
         ShelfMode.ADD -> left + right
         ShelfMode.SUBTRACT -> left - right
         ShelfMode.MULTIPLY -> left * right
@@ -63,12 +74,31 @@ internal data class ShelfExpression(val mode: ShelfMode, val left: Int, val righ
         else -> error("Expected a calculation")
     }
 
-    val reading: Reading = when (mode) {
-        ShelfMode.ADD -> Reading("$left + $right", "${digitSound(left)} plˈus ${digitSound(right)}")
-        ShelfMode.SUBTRACT -> Reading("$left − $right", "${digitSound(left)} mˈinus ${digitSound(right)}")
-        ShelfMode.MULTIPLY -> Reading("$left × $right", "${digitSound(left)} kaˈful ${digitSound(right)}")
-        ShelfMode.POWER -> Reading("$left|${"⁰¹²³"[right]}", "${digitSound(left)}|beχezkˈat,${digitSound(right)}")
+    // Older learners can solve larger calculations while every answer still fits on a shelf.
+    val answer = when {
+        !missingOperand -> value
+        mode == ShelfMode.POWER -> left
+        else -> right
+    }
+    val reading = when (mode) {
+        ShelfMode.ADD -> binary("+", "veʔˈod")
+        ShelfMode.SUBTRACT -> binary("−", "paχˈot")
+        ShelfMode.MULTIPLY -> binary("×", "kafˈul")
+        ShelfMode.POWER -> Reading("?|${if (right == 2) '²' else '³'} = $value",
+            "kˈama|beχezkˈat,${digitSound(right)} ʃavˈe ${digitSound(value)}")
         else -> error("Expected a calculation")
+    }
+
+    private fun binary(symbol: String, sound: String) = if (missingOperand)
+        Reading("$left $symbol ? = $value", "${digitSound(left)} $sound kˈama ʃavˈe ${digitSound(value)}")
+    else Reading("$left $symbol $right", "${digitSound(left)} $sound ${digitSound(right)}")
+
+    fun commonMistakes(): List<Int> = when (mode) {
+        ShelfMode.ADD -> if (missingOperand) listOf(answer + 10, answer - 10) else listOf(abs(left - right))
+        ShelfMode.SUBTRACT -> listOf(left + right, abs(left % 10 - right % 10))
+        ShelfMode.MULTIPLY -> if (missingOperand) listOf(left) else listOf(left + right, value - left, value - right)
+        ShelfMode.POWER -> listOf(value / right, right)
+        else -> emptyList()
     }
 }
 
@@ -89,8 +119,8 @@ internal data class ShelfGame(
     val expression: ShelfExpression? = null,
 ) : MovingChallenge<ShelfItem> {
     init {
-        require(target in choices.indices && choices.size in 2..4)
-        require(if (mode.arithmetic) expression?.mode == mode && expression.result == answer.count
+        require(target in choices.indices && choices.size in 2..6)
+        require(if (mode.arithmetic) expression?.mode == mode && expression.answer == answer.count
             else expression == null)
     }
 
@@ -98,7 +128,9 @@ internal data class ShelfGame(
         ShelfMode.NUMBER -> Reading("מצ|או את ה|כ|מות ה|מת|אי|מה", "mits|ʔˈu ʔet ha|ka|mˈut ha|mat|ʔi|mˈa")
         ShelfMode.COLOR -> Reading("מצ|או פ|רי ב|צ|בע ה|זה", "mits|ʔˈu pe|ʁˈi ba|tsˈe|va ha|zˈe")
         ShelfMode.GEOMETRY -> Reading("מצ|או עו|גי|יה ב|צו|רה ה|זאת", "mits|ʔˈu ʔu|ɡi|jˈa ba|tsu|ʁˈa ha|zˈot")
-        else -> Reading("פת|רו ו|ב|ח|רו את ה|כ|מות ה|מת|אי|מה",
+        else -> if (expression?.missingOperand == true)
+            Reading("מ|הו ה|מס|פר ה|ח|סר?", "ma|hˈu ha|mis|pˈaʁ ha|χa|sˈeʁ")
+        else Reading("פת|רו ו|ב|ח|רו את ה|כ|מות ה|מת|אי|מה",
             "pit|ʁˈu ve|va|χa|ʁˈu ʔet ha|ka|mˈut ha|mat|ʔi|mˈa")
     }
     override val prompt = when (mode) {
@@ -109,98 +141,147 @@ internal data class ShelfGame(
     }
 }
 
-private fun mixedModes(level: Difficulty, random: Random): List<ShelfMode> {
-    val modes = shelfModes(level)
-    val mix = when (level) {
-        Difficulty.BABY -> modes + ShelfMode.NUMBER + listOf(ShelfMode.COLOR, ShelfMode.GEOMETRY).random(random)
-        Difficulty.LITTLE -> modes + modes.random(random)
-        Difficulty.BIG -> modes - modes.filter { it.arithmetic }.random(random)
-        Difficulty.TEEN -> modes - listOf(ShelfMode.NUMBER, ShelfMode.GEOMETRY).random(random)
-    }
-    return mix.shuffled(random)
-}
-
 private fun calculations(mode: ShelfMode, level: Difficulty, random: Random): List<ShelfExpression> {
+    fun five(range: IntRange) = range.shuffled(random).take(5)
     val pairs = when (mode) {
-        ShelfMode.ADD -> {
-            val sums = when (level) {
-                Difficulty.LITTLE -> 2..7
-                Difficulty.BIG -> 4..10
-                else -> 7..12
+        ShelfMode.ADD, ShelfMode.SUBTRACT -> if (level == Difficulty.TEEN) {
+            // Always cross a tens boundary. The same facts work in either direction.
+            (3..12).filterNot { it == 10 }.shuffled(random).take(5).map { amount ->
+                val known = (2..7).random(random) * 10 + (10 - amount % 10..9).random(random)
+                if (mode == ShelfMode.ADD) known to amount else (known + amount) to known
             }
+        } else if (mode == ShelfMode.ADD) {
             val minimum = if (level == Difficulty.LITTLE) 1 else 2
-            sums.shuffled(random).take(5).map { sum ->
+            five(if (level == Difficulty.LITTLE) 3..8 else 6..12).map { sum ->
                 val left = (minimum..sum - minimum).random(random)
-                left to sum - left
+                left to (sum - left)
+            }
+        } else {
+            five(2..10).map { difference ->
+                val right = (2..14 - difference).random(random)
+                (difference + right) to right
             }
         }
-        ShelfMode.SUBTRACT -> {
-            val differences = if (level == Difficulty.TEEN) 1..12 else 1..10
-            differences.shuffled(random).take(5).map { difference ->
-                val right = if (level == Difficulty.TEEN) (11..25).random(random)
-                    else (1..12 - difference).random(random)
-                difference + right to right
-            }
-        }
-        ShelfMode.MULTIPLY -> {
+        ShelfMode.MULTIPLY -> if (level == Difficulty.TEEN) {
+            five(5..12).map { factor -> ((4..12) - factor).random(random) to factor }
+        } else {
             val dozen = if (random.nextBoolean()) 3 to 4 else 2 to 6
             listOf(2 to 2, 2 to 3, 2 to 4, 3 to 3, 2 to 5, dozen).shuffled(random).take(5)
                 .map { (a, b) -> if (random.nextBoolean()) a to b else b to a }
         }
-        // These are all nontrivial positive integer powers up to 12, plus the two identities.
-        ShelfMode.POWER -> listOf(2 to 2, 2 to 3, 3 to 2, (2..12).random(random) to 0,
-            listOf(5, 6, 7, 10, 11, 12).random(random) to 1).shuffled(random)
+        ShelfMode.POWER -> {
+            // Every set has squares and cubes. Keep the spoken power within numberReading's range.
+            val bases = five(3..12)
+            val cubes = bases.filter { it <= 9 }.take(2)
+            bases.map { it to if (it in cubes) 3 else 2 }
+        }
         else -> error("Expected a calculation")
     }
-    return pairs.map { (left, right) -> ShelfExpression(mode, left, right) }
+    val missing = level == Difficulty.TEEN && mode != ShelfMode.SUBTRACT
+    return pairs.map { (left, right) -> ShelfExpression(mode, left, right, missing) }
 }
 
-/** Deal the same five rounds after recreation, without relying on drawn positions or object identity. */
-internal fun shelfGames(level: Difficulty, random: Random, mode: ShelfMode? = null): List<ShelfGame> {
-    require(mode == null || mode in shelfModes(level))
-    val modes = if (mode == null) mixedModes(level, random) else List(5) { mode }
-    val (size, limit) = when (level) {
-        Difficulty.BABY -> 2 to 5
-        Difficulty.LITTLE -> 3 to 7
-        Difficulty.BIG, Difficulty.TEEN -> 4 to 12
+private fun colorOptions(answer: Paint, size: Int, random: Random): List<ShelfItem> {
+    val close = when (answer) {
+        Paint.RED, Paint.ORANGE, Paint.YELLOW -> listOf(Paint.RED, Paint.ORANGE, Paint.YELLOW)
+        Paint.PURPLE, Paint.PINK -> listOf(Paint.PINK, Paint.PURPLE, Paint.RED)
+        else -> listOf(Paint.GREEN, Paint.YELLOW, Paint.ORANGE)
     }
-    val numbers = (1..limit).shuffled(random).iterator()
-    val colors = fruits.shuffled(random).iterator()
-    val shapes = ShelfShape.entries.filter { level >= Difficulty.BIG || it != ShelfShape.RECTANGLE }
-    val cookies = shapes.shuffled(random).iterator()
-    val problems = modes.distinct().filter { it.arithmetic }.associateWith { calculations(it, level, random).iterator() }
-    val kinds = containers.shuffled(random)
-    var nextKind = 0
+    val options = if (size == 2) fruits.shuffled(random) else close + fruits.shuffled(random)
+    return (listOf(answer) + options).distinct().take(size).map { ShelfItem(ShelfKind.COLOR, paint = it) }
+}
 
-    return modes.map { current ->
-        val target = random.nextInt(size)
-        val problem = problems[current]?.next()
-        fun <T> choices(options: List<T>, answer: T): List<T> =
-            (options - answer).shuffled(random).take(size - 1).toMutableList().apply { add(target, answer) }
+private val firstShapes = listOf(CIRCLE, TRIANGLE, SQUARE, STAR, HEART)
+private val advancedShapes = listOf(OVAL, RECTANGLE, DIAMOND, PENTAGON, HEXAGON)
 
-        val items = when (current) {
-            ShelfMode.COLOR -> choices(fruits, colors.next()).map { ShelfItem(ShelfKind.COLOR, paint = it) }
-            ShelfMode.GEOMETRY -> {
-                val shape = cookies.next()
-                // A square is also a rectangle. Avoid asking a child to reject it.
-                val options = if (shape == ShelfShape.RECTANGLE) shapes - ShelfShape.SQUARE else shapes
-                choices(options, shape).map { ShelfItem(ShelfKind.COOKIE, shape = it) }
-            }
-            else -> {
-                val value = problem?.result ?: numbers.next()
-                val counts = choices((1..limit).toList(), value)
-                val boxes = MutableList(size) { kinds[nextKind++ % kinds.size] }.apply { shuffle(random) }
-                // Keep a twelve-place egg tray visibly incomplete.
-                val dozen = counts.indexOf(12)
-                if (dozen != -1 && boxes[dozen] == ShelfKind.EGGS) {
-                    val other = boxes.indexOfFirst { it != ShelfKind.EGGS }
-                    boxes[dozen] = boxes[other]
-                    boxes[other] = ShelfKind.EGGS
-                }
-                counts.mapIndexed { i, n -> ShelfItem(boxes[i], n) }
-            }
+private fun shapeOptions(answer: ShelfShape, level: Difficulty, size: Int, random: Random): List<ShelfItem> {
+    val similar = when (answer) {
+        CIRCLE -> listOf(OVAL, HEART)
+        OVAL -> listOf(CIRCLE, RECTANGLE)
+        TRIANGLE -> listOf(DIAMOND, PENTAGON)
+        STAR -> listOf(PENTAGON, HEXAGON)
+        HEART -> listOf(OVAL, CIRCLE)
+        SQUARE -> listOf(RECTANGLE, DIAMOND)
+        DIAMOND -> listOf(RECTANGLE, HEXAGON)
+        RECTANGLE -> listOf(DIAMOND, OVAL)
+        PENTAGON -> listOf(HEXAGON, STAR)
+        HEXAGON -> listOf(PENTAGON, DIAMOND)
+    }
+    // A square is both a rectangle and a rhombus. Do not offer a second valid cookie.
+    val options = if (level == Difficulty.BABY) firstShapes.shuffled(random)
+        else (similar + ShelfShape.entries.shuffled(random)).filterNot {
+            it == SQUARE && (answer == RECTANGLE || answer == DIAMOND)
         }
-        ShelfGame(current, items, target, problem)
+    return (listOf(answer) + options).distinct().take(size).map { shape ->
+        val angle = when (level) {
+            Difficulty.BABY -> 0
+            Difficulty.LITTLE -> (10..18).random(random)
+            Difficulty.BIG -> (18..35).random(random)
+            Difficulty.TEEN -> (1..179).random(random)
+        }
+        ShelfItem(ShelfKind.COOKIE, shape = shape,
+            rotation = if (shape == CIRCLE) 0f else if (random.nextBoolean()) angle.toFloat() else -angle.toFloat())
+    }
+}
+
+private fun quantities(
+    answer: Int, expression: ShelfExpression?, kind: ShelfKind, size: Int, level: Difficulty, random: Random,
+): List<ShelfItem> {
+    val limit = when (level) {
+        Difficulty.BABY -> 5
+        Difficulty.LITTLE -> 9
+        else -> if (kind == ShelfKind.EGGS) 11 else 12
+    }
+    val pool = (1..limit).shuffled(random)
+    // Keep both adjacent counts and one realistic calculation error, then fill by distance.
+    val options = if (level == Difficulty.BABY) pool else {
+        val slip = expression?.commonMistakes()?.firstOrNull { it in pool && abs(it - answer) > 1 }
+        listOfNotNull(answer - 1, answer + 1, slip).filter { it in pool } + pool.sortedBy { abs(it - answer) }
+    }
+    return (listOf(answer) + options).distinct().take(size).map { ShelfItem(kind, it) }
+}
+
+/** Each card has five rounds of its own subject. The seed also restores all rotations and positions. */
+internal fun shelfGames(level: Difficulty, random: Random, mode: ShelfMode): List<ShelfGame> {
+    require(level in mode.levels)
+    val size = when (level) {
+        Difficulty.BABY -> 2
+        Difficulty.LITTLE -> 4
+        Difficulty.BIG, Difficulty.TEEN -> 6
+    }
+    fun round(items: List<ShelfItem>, expression: ShelfExpression? = null): ShelfGame {
+        val shuffled = items.shuffled(random)
+        return ShelfGame(mode, shuffled, shuffled.indexOf(items.first()), expression)
+    }
+    if (mode == ShelfMode.COLOR) {
+        return fruits.shuffled(random).take(5).map { round(colorOptions(it, size, random)) }
+    }
+    if (mode == ShelfMode.GEOMETRY) {
+        val shapes = when (level) {
+            Difficulty.BABY -> firstShapes
+            Difficulty.LITTLE -> firstShapes + listOf(OVAL, RECTANGLE)
+            Difficulty.BIG -> ShelfShape.entries
+            Difficulty.TEEN -> advancedShapes
+        }
+        return shapes.shuffled(random).take(5).map { round(shapeOptions(it, level, size, random)) }
+    }
+
+    val problems = if (mode.arithmetic) calculations(mode, level, random) else emptyList()
+    val numbers = when (level) {
+        Difficulty.BABY -> 1..5
+        Difficulty.LITTLE -> 3..8
+        Difficulty.BIG -> 4..12
+        Difficulty.TEEN -> 7..12
+    }
+    val values = if (mode.arithmetic) problems.map { it.answer } else numbers.shuffled(random).take(5)
+    // Use the same packaging across one board. Choose trays only where even one extra egg fits.
+    val eggRounds = values.indices.filter { values[it] <= 10 }.shuffled(random).take(2)
+    val others = listOf(ShelfKind.BANANAS, ShelfKind.YOGURTS).shuffled(random)
+    var pack = 0
+    return values.mapIndexed { i, value ->
+        val kind = if (i in eggRounds) ShelfKind.EGGS else others[pack++ % others.size]
+        val expression = problems.getOrNull(i)
+        round(quantities(value, expression, kind, size, level, random), expression)
     }
 }
 
