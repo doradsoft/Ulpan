@@ -117,6 +117,16 @@ class CIShardsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ci.run_shard("phone")
 
+    def test_merge_requires_passing_host_results_without_running_any_tests(self):
+        with patch.object(runner, "BASELINES", self.path), patch.object(runner, "EVIDENCE", self.path), \
+                patch.object(runner, "output", return_value=HEAD), patch.object(runner, "inputs", return_value=FILES), \
+                patch.object(runner, "python_tests", return_value=CASES), patch.object(runner, "kotlin_tests", return_value=CASES), \
+                patch.object(runner, "run_python") as python, patch.object(runner, "gradle") as gradle:
+            with self.assertRaisesRegex(ValueError, "host job"):
+                runner.run(self.args, verified_trees={ci.DEVICE: {}})
+            python.assert_not_called()
+            gradle.assert_not_called()
+
     def test_plan_exports_empty_or_selected_matrix_to_actions(self):
         with patch.object(ci, "selection") as selection:
             for matrix, cases in [([], {}), (self.matrix[:1], {A: ["new test"]})]:

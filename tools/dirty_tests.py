@@ -273,6 +273,8 @@ def run(args, *, verified_trees=None):
             trees[path] = tree
     if args.plan:
         return
+    if verified_trees is not None and plans:
+        raise ValueError("The host job did not provide current evidence for all JVM and Python tests")
 
     def execute(plan):
         suite, adb, files, tests, path, tree, selected = plan

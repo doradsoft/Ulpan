@@ -38,7 +38,7 @@ The [runner](../tools/dirty_tests.py) uses the per-test coverage approach from [
 The [Android workflow](../.github/workflows/android.yml) plans affected device tests before starting an emulator. Run `python tools/ci_shards.py plan` to preview the counts. A checkout without the CI coverage cache plans the full suite. Local `--device` runs still check each selected device independently.
 
 * Following [Bible On Site](https://github.com/bible-on-site/bible-on-site/blob/master/devops/github/ci/e2e-impact/shard-plan.ts), the [planner](../tools/shard_plan.py) assigns the longest tests first to the least busy runner. It targets three minutes of test time per emulator, with up to six runners. New tests start with a twelve-second estimate. Short runs share a runner and an empty selection starts no emulator.
-* Lint and packaging run alongside the tests. Each emulator builds its own test APKs. Only test results, timing and coverage evidence pass between jobs. GitHub keeps these temporary files for one day.
+* JVM and Python tests, Android device tests, and lint and packaging run in parallel. Each Android worker builds its test APKs while setting up the emulator. Only test results, timing and coverage evidence pass between jobs. GitHub keeps these temporary files for one day.
 * The final job restores the exact baseline used for planning. It checks the commit, emulator profile and assigned tests, then verifies every affected test passed exactly once. Only a successful build on `main` can update coverage and the running time averages. Each new result contributes at least one twentieth of its test's estimate.
 
 ## Line coverage

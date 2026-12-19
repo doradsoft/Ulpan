@@ -70,8 +70,6 @@ def run_shard(serial):
                runner.output(*adb, "shell", "wm", "size"), runner.output(*adb, "shell", "wm", "density")]
     head = runner.output("git", "rev-parse", "HEAD")
     print(f"Shard {number}: running {len(cases)} tests on {profile}", flush=True)
-    # Build locally on each worker. No application packages are uploaded to GitHub.
-    runner.gradle(":app:assembleDebug", ":app:assembleDebugAndroidTest")
     raw = runner.run_device(adb, cases, False)
     timings = membership(raw, cases)
     runner.write_json(RESULTS / f"shard-{number}.json",
@@ -121,7 +119,8 @@ def merge(args):
         tree = updated
     print(f"Verified {len(selected)} Android tests from {len(matrix)} shards, "
           f"reused {len(tests) - len(selected)}", flush=True)
-    # Same final gate as local runs, including Python/JVM test selection and full JaCoCo validation.
+    # The host already honored --full. Validate its evidence instead of rerunning the tests.
+    args.full = False
     runner.run(args, verified_trees={DEVICE: tree})
 
 
@@ -130,10 +129,13 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(dest="command", required=True)
     for action in ("plan", "merge"):
         commands.add_parser(action).add_argument("--full", action="store_true")
+    commands.add_parser("assemble")
     commands.add_parser("run").add_argument("--device", required=True)
     args = parser.parse_args()
     if args.command == "plan":
         plan(args.full)
+    elif args.command == "assemble":
+        runner.gradle(":app:assembleDebug", ":app:assembleDebugAndroidTest")
     elif args.command == "run":
         run_shard(args.device)
     else:

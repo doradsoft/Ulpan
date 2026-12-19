@@ -5,6 +5,17 @@ set -euo pipefail
 image='system-images;android-36;google_apis;x86_64'
 serial=emulator-5554
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+cleanup() {
+  if [[ -n "${logger:-}" ]]; then kill "$logger" 2>/dev/null || true; fi
+  if [[ -n "${pid:-}" ]]; then kill "$pid" 2>/dev/null || true; fi
+  if [[ -n "${assembly:-}" ]]; then kill "$assembly" 2>/dev/null || true; fi
+}
+trap cleanup EXIT
+# The workflow has installed the compile SDK. APK assembly does not need a running emulator.
+if [[ -n "${SHARD_NUMBER:-}" ]]; then
+  python tools/ci_shards.py assemble &
+  assembly=$!
+fi
 sdkmanager --install emulator platform-tools "$image"
 export ANDROID_USER_HOME="$RUNNER_TEMP/ulpan-android"
 export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
@@ -27,11 +38,6 @@ adb start-server
 emulator -avd ulpan -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim \
   -gpu lavapipe -feature -Vulkan -accel on -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
-cleanup() {
-  if [[ -n "${logger:-}" ]]; then kill "$logger" 2>/dev/null || true; fi
-  kill "$pid" 2>/dev/null || true
-}
-trap cleanup EXIT
 if ! timeout 240 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; do kill -0 "$1" || exit 1; sleep 2; done' boot "$pid"; then
   tail -100 "$RUNNER_TEMP/emulator.log"
   exit 1
@@ -44,6 +50,8 @@ adb -s "$serial" logcat -T 1 -v time TestRunner:I AndroidRuntime:E '*:S' &
 logger=$!
 runner=(tools/dirty_tests.py --device "$serial" "$@")
 if [[ -n "${SHARD_NUMBER:-}" ]]; then
+  wait "$assembly"
+  unset assembly
   runner=(tools/ci_shards.py run --device "$serial")
 fi
 if ! python "${runner[@]}"; then
