@@ -162,7 +162,7 @@ enum class Game(
     SHELF_POWER("חזקות על המדף", "מצאו את הבסיס החסר בחזקה", ShelfMode.POWER, Subcategory.ALGEBRA);
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
-        this(title, description, "סבב", mode.levels, setOf(topic), shelfMode = mode)
+        this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
     val shortcut: String get() = when (this) {

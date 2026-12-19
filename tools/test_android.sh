@@ -13,8 +13,9 @@ mkdir -p "$ANDROID_AVD_HOME"
 avd="$ANDROID_AVD_HOME/ulpan.avd"
 printf 'no\n' | avdmanager create avd --force --name ulpan --package "$image" --device pixel_6 --path "$avd"
 test -s "$avd/config.ini"
-# Preserve phone proportions at a smaller software framebuffer size.
-sed -i -E 's/^hw.lcd.width *= *.*/hw.lcd.width=720/; s/^hw.lcd.height *= *.*/hw.lcd.height=1600/; s/^hw.lcd.density *= *.*/hw.lcd.density=280/' "$avd/config.ini"
+# Keep a 411 x 914 dp phone viewport with a small software framebuffer.
+sed -i -E '/^hw\.lcd\.(width|height|density) *=/d' "$avd/config.ini"
+printf '\nhw.lcd.width=540\nhw.lcd.height=1200\nhw.lcd.density=210\n' >> "$avd/config.ini"
 # SDK tools and the emulator can choose different default paths for the index.
 if [[ ! -s "$ANDROID_AVD_HOME/ulpan.ini" ]]; then
   printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$avd" > "$ANDROID_AVD_HOME/ulpan.ini"
@@ -26,15 +27,23 @@ adb start-server
 emulator -avd ulpan -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim \
   -gpu lavapipe -feature -Vulkan -accel on -memory 3072 -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
+cleanup() {
+  if [[ -n "${logger:-}" ]]; then kill "$logger" 2>/dev/null || true; fi
+  kill "$pid" 2>/dev/null || true
+}
+trap cleanup EXIT
 if ! timeout 240 bash -c 'until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; do kill -0 "$1" || exit 1; sleep 2; done' boot "$pid"; then
   tail -100 "$RUNNER_TEMP/emulator.log"
   exit 1
 fi
 adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
+adb -s "$serial" shell wm size
+adb -s "$serial" shell wm density
+adb -s "$serial" logcat -T 1 -v time TestRunner:I AndroidRuntime:E '*:S' &
+logger=$!
 if ! python tools/dirty_tests.py --device "$serial" "$@"; then
   tail -60 "$RUNNER_TEMP/emulator.log"
-  adb -s "$serial" logcat -d -t 150 TestRunner:I AndroidRuntime:E '*:S' || true
+  timeout 10 adb -s "$serial" logcat -d -t 150 TestRunner:I AndroidRuntime:E '*:S' || true
   exit 1
 fi

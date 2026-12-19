@@ -23,7 +23,17 @@ import kotlin.math.*
 internal fun ShelfItem(item: ShelfItem, modifier: Modifier) {
     when (item.kind) {
         ShelfKind.COLOR -> {
-            val fruit = if (item.paint == Paint.PINK) R.drawable.food_pink else checkNotNull(item.paint).drawable
+            val paint = checkNotNull(item.paint)
+            val fruit = when {
+                item.variant == 0 -> if (paint == Paint.PINK) R.drawable.food_pink else paint.drawable
+                paint == Paint.RED -> R.drawable.fruit_strawberry
+                paint == Paint.GREEN -> R.drawable.fruit_pear
+                paint == Paint.YELLOW -> R.drawable.fruit_banana
+                paint == Paint.ORANGE -> R.drawable.fruit_apricot
+                paint == Paint.PURPLE -> R.drawable.fruit_plum
+                paint == Paint.PINK -> R.drawable.fruit_guava
+                else -> error("Unknown fruit color")
+            }
             Image(painterResource(fruit), null, modifier)
         }
         ShelfKind.COOKIE -> Canvas(modifier) { biscuit(checkNotNull(item.shape), item.rotation) }

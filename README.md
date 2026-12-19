@@ -52,11 +52,11 @@ Tap the age icon in any game to change difficulty. Tap a stop or drag the slider
 | Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
 | Colors | 4 colors | 6 colors | 8 colors | — |
 | Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
-| Counting and cookie shapes | 2 choices | 4 choices | 6 choices | 6 choices |
-| Fruit colors | 2 choices | 4 choices | 6 choices | — |
-| Addition on the shelf | — | 4 choices | 6 choices | 6 choices |
-| Subtraction and multiplication on the shelf | — | — | 6 choices | 6 choices |
-| Powers on the shelf | — | — | — | 6 choices |
+| Counting and cookie shapes | picture clues and small counts | close alternatives | rotated shapes and larger counts | similar polygons and larger counts |
+| Fruit colors | color clue | spoken and written color | more alternatives | — |
+| Addition on the shelf | — | sums up to 8 | sums up to 12 | missing addend |
+| Subtraction and multiplication on the shelf | — | — | small differences and products | borrowing and missing factors |
+| Powers on the shelf | — | — | — | missing base |
 | Triangles | — | upright | tilted | freely rotated |
 | Angles | — | names and corners | degrees and pairs | more measures and rotations |
 | Mark angles | — | — | parallel lines | rotated lines |
@@ -192,7 +192,7 @@ The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikis
 
 ### Games with moving shelves
 
-Pick a card on the home screen. Each game stays on that subject for five rounds. The guide's thought bubble shows what to find.
+Pick a card on the home screen. Each game has three phases with four requests per phase. The thought bubble shows what to find. Select **every** match. The counter advances once per correct item, and the round ends when you have found them all.
 
 | Row | Card | What to find |
 | --- | --- | --- |
@@ -204,9 +204,9 @@ Pick a card on the home screen. Each game stays on that subject for five rounds.
 | פעולות חשבון | **X** · כפל על המדף | The product or a missing factor |
 | אלגברה | **E** · חזקות על המדף | The missing number in a power |
 
-The counting and arithmetic games use groups of bananas, joined yogurt cups and partly filled egg cartons. Count only the eggs that remain. From the second level, neighboring amounts compete on the same shelves.
+The counting and arithmetic games mix bananas, joined yogurt cups and partly filled egg cartons. For example, if the answer is six, find every group of six, whether it contains bananas, eggs or yogurt cups. Count only the eggs that remain. From the second level, neighboring amounts compete on the same shelves.
 
-Tap or click a group, or press its number key. You can pause the movement to take a closer look and tap the request to hear it again.
+Tap or click a group, or press the key on its badge. Each shelf carries items out of view and back again. Pause to take a closer look and tap the request to hear it again.
 
 ## Build and test
 

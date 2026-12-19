@@ -18,6 +18,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -39,9 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.speech.*
-import kotlin.math.PI
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 @Composable
 internal fun ShelfScreen(game: Game, onHome: () -> Unit, difficulty: Difficulty) {
@@ -62,53 +61,80 @@ internal class ShelfRound(
     override val question = game.question
     override val autoReadings = listOf(game.prompt)
     override val readings = game.choices.map { it.reading }
-    override val source = "אפשר לעצור את התנועה ולבחור בנחת"
+    override val source = "לחצו על החצים כדי להזיז את המדפים"
     override val minimumHeight = 378.dp
     override val boardWidth = 1240.dp
+    override val stepsPerPhase = SHELF_STEPS
+    private var marks by mutableStateOf<MutableIntState?>(null)
+    private val visible = BooleanArray(game.choices.size)
     private var attempted by mutableIntStateOf(-1)
+    override val progressValue get() = marks?.intValue?.countOneBits() ?: 0
 
-    override fun onNumber(index: Int): Boolean? {
-        if (index !in game.choices.indices) return null
+    override fun onLetter(index: Int, reader: BoardReader<Reading>) = onNumber(index + 9, reader)
+
+    override fun onNumber(index: Int, reader: BoardReader<Reading>): Boolean? {
+        val found = marks ?: return null
+        if (index !in visible.indices || !visible[index]) return null
+        val bit = 1 shl index
+        if (found.intValue and bit != 0) return null
         attempted = index
-        return game.accepts(index)
+        if (!game.accepts(index)) return false
+        found.intValue = found.intValue or bit
+        if (progressValue == game.targets.size) return true
+        reader.read(game.choices[index].reading)
+        return null
     }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        // Both physical keys and pointer clicks update the same saved set of item indices.
+        val found = rememberSaveable { mutableIntStateOf(0) }
+        SideEffect { marks = found }
         BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 3.dp)) {
+            val compact = maxWidth < 560.dp
             val landscape = maxWidth > maxHeight * 1.15f || maxHeight < 290.dp
-            val columns = when {
-                game.choices.size == 2 -> 1
-                landscape && maxWidth >= 480.dp && game.choices.size == 6 -> 3
-                else -> 2
-            }
             val scene: @Composable (Modifier) -> Unit = { modifier ->
-                Fridge(modifier) {
-                    MovingShelves(game, columns, paused.value || solved) { index, item ->
-                        Choice(Modifier.weight(1f).fillMaxHeight(), index, item.reading.text,
-                            game.mode == ShelfMode.NUMBER || game.mode.arithmetic,
-                            solved && game.accepts(index), !solved && attempted == index,
-                            !solved || reader.soundOn, onClick = {
-                                if (solved) reader.read(item.reading)
-                                else onNumber(index)?.let(answer)
-                            }) { ShelfItem(item, it) }
-                    }
+                MovingShelves(modifier, game, paused.value || solved) { index, item, inView, tile ->
+                    SideEffect { visible[index] = inView }
+                    val picked = found.intValue and (1 shl index) != 0
+                    Choice(tile, index, item.reading.text, game.mode == ShelfMode.NUMBER || game.mode.arithmetic,
+                        picked, !solved && !picked && attempted == index,
+                        inView && ((!solved && !picked) || reader.soundOn), onClick = {
+                            if (solved || picked) reader.read(item.reading)
+                            else onNumber(index, reader)?.let(answer)
+                        }) { ShelfItem(item, it) }
                 }
+            }
+            val progress: @Composable (Modifier) -> Unit = { modifier ->
+                BasicText("נמצאו ${found.intValue.countOneBits()} מתוך ${game.targets.size}",
+                    modifier.testTag("shelf-progress").semantics { liveRegion = LiveRegionMode.Polite },
+                    maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 22.sp),
+                    style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal,
+                        textAlign = TextAlign.Center))
             }
             if (landscape) {
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(.27f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.weight(.28f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Guide(game, reader, level, Modifier.fillMaxWidth().weight(1f))
-                        MotionButton(paused)
+                        if (compact) {
+                            progress(Modifier.fillMaxWidth())
+                            MotionButton(paused)
+                        } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            progress(Modifier.weight(1f))
+                            MotionButton(paused)
+                        }
                     }
-                    scene(Modifier.weight(.73f).fillMaxHeight())
+                    scene(Modifier.weight(.72f).fillMaxHeight())
                 }
             } else {
                 val guideHeight = minOf(170.dp, maxHeight * .27f)
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth().height(guideHeight), verticalAlignment = Alignment.CenterVertically) {
                         Guide(game, reader, level, Modifier.weight(1f).fillMaxHeight())
-                        MotionButton(paused)
+                        Column(Modifier.width(100.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            progress(Modifier.fillMaxWidth())
+                            MotionButton(paused)
+                        }
                     }
                     scene(Modifier.fillMaxWidth().weight(1f))
                 }
@@ -187,35 +213,58 @@ private fun Guide(game: ShelfGame, reader: BoardReader<Reading>, level: Difficul
     }
 }
 
-/** Each row moves as a unit so pictures can fill their slots without colliding. Stop the
- * whole scene at first contact, including a long press, without consuming a child's tap. */
+/** Each item has a single physical hit target and a stable shortcut. A slot wraps only
+ * after leaving the viewport, so repeated passes cannot create a duplicate answer. */
 @Composable
 internal fun <T> MovingShelves(
-    game: MovingChallenge<T>, columns: Int, paused: Boolean, content: @Composable RowScope.(Int, T) -> Unit,
+    modifier: Modifier, game: MovingChallenge<T>, paused: Boolean,
+    content: @Composable (index: Int, item: T, inView: Boolean, tile: Modifier) -> Unit,
 ) {
+    val shifts = rememberSaveable { mutableStateOf(intArrayOf(0, 0)) }
+    val perRow = game.choices.size / 2
     var touching by remember { mutableStateOf(false) }
-    val phase = movingPhase(!paused && !touching)
-    Column(Modifier.fillMaxSize().pointerInput(Unit) {
-        awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            touching = true
-            try {
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                } while (event.changes.any { it.pressed })
-            } finally {
-                touching = false
-            }
-        }
+    Fridge(modifier, advance = { lane ->
+        shifts.value = shifts.value.copyOf().also { it[lane]++ }
     }) {
-        for ((lane, slots) in game.choices.indices.chunked(columns).withIndex()) {
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).glassShelf(), contentAlignment = Alignment.Center) {
-                val travel = maxWidth * (.22f / columns)
-                Row(Modifier.width(maxWidth - travel * 2).fillMaxHeight().absoluteOffset {
-                    val angle = phase.value * 2f * PI.toFloat() + lane * 2.45f
-                    IntOffset((travel.toPx() * sin(angle)).roundToInt(), 0)
-                }) {
-                    slots.forEach { index -> content(index, game.choices[index]) }
+        Column(Modifier.fillMaxSize().pointerInput(Unit) {
+            // Stop at first contact without consuming the click, even for a long press.
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                touching = true
+                try {
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                    } while (event.changes.any { it.pressed })
+                } finally {
+                    touching = false
+                }
+            }
+        }) {
+            repeat(2) { lane ->
+                val phase = movingPhase(paused, touching, perRow, perRow * (2600 + lane * 400))
+                val shift = animateFloatAsState(shifts.value[lane].toFloat(), tween(320), label = "Manual step")
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).glassShelf().clipToBounds()
+                    .testTag("shelf-lane-$lane"), contentAlignment = AbsoluteAlignment.TopLeft) {
+                    val columns = if (maxWidth >= 510.dp && perRow >= 5) 3 else 2
+                    val slot = maxWidth / columns
+                    repeat(perRow) { item ->
+                        val index = lane * perRow + item
+                        // Range [-1, perRow - 1). Count from the right, like the Hebrew labels.
+                        val position = remember(phase, shift, perRow, lane, item) {
+                            {
+                                val distance = phase.value * perRow + shift.value
+                                val turn = if (lane == 0) distance else -distance
+                                (item + turn + 1f).mod(perRow.toFloat()) - 1f
+                            }
+                        }
+                        val visible by remember(position, columns) {
+                            derivedStateOf { position() in -.5f..(columns - .5f) }
+                        }
+                        val tile = Modifier.width(slot).fillMaxHeight().absoluteOffset {
+                            IntOffset(((columns - 1 - position()) * slot.toPx()).roundToInt(), 0)
+                        }
+                        content(index, game.choices[index], visible, tile)
+                    }
                 }
             }
         }
@@ -253,31 +302,43 @@ private fun Choice(
         Box(Modifier.align(Alignment.TopCenter).padding(top = 2.dp).size(badge)
             .testTag("shelf-key-$index").clearAndSetSemantics {}
             .background(if (correct || wrong) accent else Paper, CircleShape), contentAlignment = Alignment.Center) {
-            BasicText(if (correct) "✓" else if (wrong) "×" else "${index + 1}",
+            BasicText(if (index < 9) "${index + 1}" else ('A' + (index - 9)).toString(),
                 maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
                     color = if (correct || wrong) Color.White else Ink))
+        }
+        if (correct || wrong) {
+            BasicText(if (correct) "✓" else "×", Modifier.align(Alignment.TopStart)
+                .padding(start = 7.dp).height(badge).clearAndSetSemantics {},
+                autoSize = TextAutoSize.StepBased(10.sp, 21.sp), maxLines = 1,
+                style = TextStyle(color = accent, fontWeight = FontWeight.ExtraBold))
         }
     }
 }
 
 @Composable
-private fun movingPhase(running: Boolean): State<Float> {
-    // InfiniteTransition respects Android's animation scale. Disposing it freezes the current frame.
-    val frozen = remember { mutableFloatStateOf(0f) }
-    if (!running) return frozen
+private fun movingPhase(paused: Boolean, touching: Boolean, slots: Int, duration: Int): State<Float> {
+    val frozen = rememberSaveable { mutableFloatStateOf(0f) }
+    if (paused || touching) {
+        // The running animation's onDispose captures its last frame before this effect.
+        // Align whole groups for counting and stepping, but never move one under a finger.
+        if (paused && !touching) SideEffect {
+            frozen.floatValue = (frozen.floatValue * slots).roundToInt().toFloat() / slots
+        }
+        return frozen
+    }
     val start = remember { frozen.floatValue }
     val phase = rememberInfiniteTransition(label = "Shelf motion").animateFloat(start, start + 1f,
-        infiniteRepeatable(tween(6200, easing = LinearEasing)), label = "Slide")
+        infiniteRepeatable(tween(duration, easing = LinearEasing)), label = "Slide")
     DisposableEffect(phase) { onDispose { frozen.floatValue = phase.value % 1f } }
     return phase
 }
 
 @Composable
-private fun Fridge(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun Fridge(modifier: Modifier, advance: (Int) -> Unit, content: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(modifier) {
         val edge = (minOf(maxWidth, maxHeight) * .05f).coerceIn(7.dp, 20.dp)
-        val door = maxWidth * .086f
+        val door = maxOf(48.dp, maxWidth * .086f)
         Canvas(Modifier.fillMaxSize()) {
             val t = edge.toPx()
             val d = door.toPx()
@@ -306,6 +367,26 @@ private fun Fridge(modifier: Modifier, content: @Composable ColumnScope.() -> Un
                 drawRoundRect(enamel, Offset(.15f*t, h * position), Size(d - .16f*t, h * .12f), CornerRadius(.25f*t))
                 drawRoundRect(Color(0xFFE1F5F6), Offset(d - .18f*t, h * position),
                     Size(.52f*t, h * .10f), CornerRadius(.12f*t))
+            }
+        }
+        Column(Modifier.align(AbsoluteAlignment.CenterLeft).fillMaxHeight().width(door)) {
+            repeat(2) { lane ->
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).testTag("shelf-next-$lane").clip(CircleShape)
+                        .clickable(role = Role.Button) { advance(lane) }
+                        .semantics {
+                            contentDescription = if (lane == 0) "הזזת המדף העליון" else "הזזת המדף התחתון"
+                        }, contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.size(38.dp).background(Teal, CircleShape)) {
+                            val dx = size.width * if (lane == 0) -.13f else .13f
+                            val tip = center + Offset(dx, 0f)
+                            for (y in listOf(.29f, .71f)) {
+                                drawLine(Color.White, Offset(center.x - dx, size.height * y), tip,
+                                    3.dp.toPx(), StrokeCap.Round)
+                            }
+                        }
+                    }
+                }
             }
         }
         Column(Modifier.fillMaxSize().absolutePadding(door + edge, edge, edge, edge), content = content)
