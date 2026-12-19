@@ -42,7 +42,11 @@ adb -s "$serial" shell wm size
 adb -s "$serial" shell wm density
 adb -s "$serial" logcat -T 1 -v time TestRunner:I AndroidRuntime:E '*:S' &
 logger=$!
-if ! python tools/dirty_tests.py --device "$serial" "$@"; then
+runner=(tools/dirty_tests.py --device "$serial" "$@")
+if [[ -n "${SHARD_NUMBER:-}" ]]; then
+  runner=(tools/ci_shards.py run --device "$serial")
+fi
+if ! python "${runner[@]}"; then
   tail -60 "$RUNNER_TEMP/emulator.log"
   timeout 10 adb -s "$serial" logcat -d -t 150 TestRunner:I AndroidRuntime:E '*:S' || true
   exit 1

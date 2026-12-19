@@ -36,6 +36,8 @@ def inputs(suite, paths):
             return True
         if path == "tools/test_android.sh":
             return suite == "device"
+        if path in ("tools/ci_shards.py", "tools/shard_plan.py"):
+            return suite in ("python", "device")
         if suite == "python":
             return path.startswith("tools/") and path.endswith(".py")
         if path.startswith(("android/app/src/test/", "android/app/src/impactJvm/")):
@@ -238,12 +240,12 @@ def write_json(path, data):
     temp.replace(path)
 
 
-def run(args):
+def run(args, *, verified_trees=None):
     if not args.plan:
         (EVIDENCE / "lines.json").unlink(missing_ok=True)
     head = output("git", "rev-parse", "HEAD")
     paths = output("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
-    plans, trees = [], {}
+    plans, trees = [], dict(verified_trees or {})
     for suite, serial in [("python", None), ("jvm", None)] + [("device", s) for s in dict.fromkeys(args.device)]:
         key, adb = suite, None
         if serial:

@@ -23,6 +23,7 @@ open class CoverageListener(
         Class.forName("org.jacoco.agent.rt.IAgent").getMethod("getExecutionData", Boolean::class.javaPrimitiveType)
     }
     private var active: String? = null
+    private var startedAt = 0L
     private var outcome = "passed"
 
     private fun drain() = snapshot.invoke(agent, true) as ByteArray
@@ -36,6 +37,7 @@ open class CoverageListener(
             if (error.cause !is IllegalStateException) throw error
         }
         active = description.id
+        startedAt = System.nanoTime()
         outcome = "passed"
     }
 
@@ -45,6 +47,7 @@ open class CoverageListener(
 
     override fun testFinished(description: Description) {
         check(active == description.id) { "Unexpected test completion: ${description.id}" }
+        val milliseconds = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(1L)
         val hits = sortedSetOf<String>()
         val reader = ExecutionDataReader(drain().inputStream())
         val probes = ByteArrayOutputStream()
@@ -62,7 +65,8 @@ open class CoverageListener(
         reader.read()
         writer.flush()
         val encoded = Base64.getEncoder().encodeToString(probes.toByteArray())
-        output.appendText((listOf(description.id, outcome, encoded) + hits).joinToString("\t", postfix = "\n"))
+        output.appendText((listOf(description.id, outcome, encoded) + hits)
+            .joinToString("\t", postfix = "\tms=$milliseconds\n"))
         active = null
     }
 }
