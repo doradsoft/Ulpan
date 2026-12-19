@@ -70,7 +70,7 @@ class NoaVoiceTest {
             markAngleRounds(level, rng) +
             com.doradsoft.ulpan.refuge.refugeRounds(Difficulty.LITTLE, rng) +
             com.doradsoft.ulpan.refuge.refugeRounds(Difficulty.BIG, rng) +
-            com.doradsoft.ulpan.jigsaw.silhouetteRounds(Difficulty.BIG, rng)
+            com.doradsoft.ulpan.perception.animalSilhouetteRounds(Difficulty.BIG, rng)
         val animals = listOf(Animal.RABBIT, Animal.GOAT, Animal.CAMEL)
         val comparisons = listOf(2, 3).flatMap { count ->
             listOf(true, false).map { SizeRound(animals.take(count), false, it).question }

@@ -18,36 +18,22 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Difficulty
-import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.Teal
-import com.doradsoft.ulpan.perception.Animal
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
 internal data class Cutout(val image: Int, val name: Reading)
 
-private val pictures by lazy {
-    Animal.entries.map { Cutout(it.image, it.nameReading) } + listOf(
-        Cutout(R.drawable.shadow_butterfly, Reading("פר|פר", "paʁ|pˈaʁ")),
-        Cutout(R.drawable.fruit_banana, Reading("ב|נ|נה", "ba|na|nˈa")),
-        Cutout(R.drawable.fruit_strawberry, Reading("תות", "tˈut")),
-        Cutout(R.drawable.fruit_pear, Reading("א|גס", "ʔa|ɡˈas")),
-        Cutout(R.drawable.food_pepper, Reading("פל|פל", "pil|pˈel")),
-        Cutout(R.drawable.food_cucumber, Reading("מ|ל|פ|פון", "me|la|fe|fˈon")),
-        Cutout(R.drawable.role_king, Reading("כ|תר", "kˈe|teʁ")),
-        Cutout(R.drawable.role_song, Reading("ת|וים", "ta|vˈim")),
-        Cutout(R.drawable.role_scroll, Reading("ס|פר תו|רה", "sˈe|feʁ to|ʁˈa")),
-        Cutout(R.drawable.role_tithe, Reading("שי|בו|לים", "ʃi|bo|lˈim")),
-    )
-}
-
-internal fun silhouetteRounds(level: Difficulty, random: Random): List<SilhouetteRound> {
+internal fun silhouetteRounds(
+    pictures: List<Cutout>, level: Difficulty, random: Random,
+): List<SilhouetteRound> {
     val count = when (level) {
         Difficulty.BABY -> 2
         Difficulty.LITTLE -> 4
         Difficulty.BIG -> 6
         Difficulty.TEEN -> error("Unsupported level")
     }
+    require(pictures.distinctBy { it.image }.size == pictures.size && pictures.size >= count)
     val deck = pictures.shuffled(random)
     return List(5) { board ->
         val set = List(count) { i -> deck[(board * count + i) % deck.size] }

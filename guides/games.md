@@ -52,7 +52,7 @@ A short round of applause marks each completed stage, such as a board or a newly
 | כהן, לוי וישראל | — | 3 cards | 4 cards | 6 cards |
 | Cities of refuge | — | 3 cities with region clues | 6 cities with labeled regions | 6 cities without labels |
 | Telling time | — | whole hours | quarter hours | five-minute steps |
-| Silhouettes | 2 objects | 4 objects | 6 with rotated silhouettes | — |
+| Wild and domestic animals | 2 animals | 4 animals | 6 with rotated silhouettes | — |
 | Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
 | Colors | 4 colors | 6 colors | 8 colors | — |
 | Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
@@ -78,7 +78,7 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 | מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
 | מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
-| גבוהים ונמוכים | — | בראשית, נח |
+| גבוהים ונמוכים, חיות ובהמות | — | בראשית, נח |
 | לחם על השולחן | — | וירא |
 | תיבת נח | — | נח, שמיני, ראה |
 | כהן, לוי וישראל | — | במדבר, נשא, בהעלותך, קרח |
@@ -205,9 +205,9 @@ The map illustrates the regions in [יהושע כ׳ ז׳–ח׳](https://mechon-
 
 Under **חשבון → מדידת זמן**, alternate between reading a clock and setting it over eight rounds. The short green hand shows the hour. The long orange hand shows minutes. Choose the matching time or move the hands to the requested time and check your answer. You can also use the adjustment buttons. Watch the short hand move between hours as the minutes advance.
 
-### Z · למי שייך הצל?
+### Z · חיות ובהמות
 
-Open **לוגיקה → תפיסה חזותית**. Drag each picture to its silhouette, or tap the picture and then its shadow. The five boards draw from 24 pictures. Look closely at the outlines when the shadows turn. The hint briefly shows the matching pictures.
+Open **לוגיקה → תפיסה חזותית**. When you hear **למי שייך הצל?**, drag each animal to its silhouette, or tap the animal and then its shadow. Five boards draw from 14 wild and domestic animals. Look closely at ears and horns when the silhouettes turn. The hint briefly shows the matching pictures.
 
 ### N · מספרים של מצווה
 

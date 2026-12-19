@@ -29,6 +29,16 @@ components, curriculum, artwork, prompts, narration, tests and documentation.
   finger and thumb. Rest the right thumb on the left to preserve the fifth
   opening below them. Check the orientation from the kohen's perspective.
 
+## Game cards
+
+- Give each card a specific learning subject, its own artwork, an appropriate
+  difficulty range and a short subtitle that explains the activity. Keep the
+  reusable mechanic in the code and the prompt. For example, חיות ובהמות is
+  the card title and למי שייך הצל? is the question inside the game.
+- Keep the examples on a board relevant to that card. Use separate cards for
+  requested subjects that share a mechanic. Avoid tabs that mix subjects.
+  Only add a new game when the owner explicitly requests it.
+
 ## Before shipping
 
 - Check the question, spoken prompt, visual clue, hint, accepted answers and

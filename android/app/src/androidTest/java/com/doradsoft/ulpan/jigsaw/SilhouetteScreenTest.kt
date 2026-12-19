@@ -17,6 +17,8 @@ class SilhouetteScreenTest {
         val restore = StateRestorationTester(ui)
         restore.setContent { Ulpan() }
         ui.onRoot().performKeyInput { pressKey(Key.Z) }
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText("חיות ובהמות")))
+        ui.onNodeWithText("למי שייך הצל?").assertIsDisplayed()
         ui.onNodeWithTag("shadow-count").assertTextEquals("0 מתוך 6")
         ui.onNodeWithTag("difficulty-button").performClick()
         ui.onNodeWithTag("level-BABY").performClick()

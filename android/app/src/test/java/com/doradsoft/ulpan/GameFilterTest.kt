@@ -18,7 +18,7 @@ class GameFilterTest {
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
     private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY)
     private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK, Game.NUMBERS,
-        Game.COLORS, Game.SHELF_COLORS, Game.SHADOWS)
+        Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -49,7 +49,7 @@ class GameFilterTest {
             Game.ROLES to setOf(Subcategory.HALACHA),
             Game.REFUGE to setOf(Subcategory.TANAKH),
             Game.CLOCK to setOf(Subcategory.TIME),
-            Game.SHADOWS to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.ANIMAL_SILHOUETTES to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.GATES to setOf(Subcategory.JERUSALEM, Subcategory.READING),
             Game.TOUR to setOf(Subcategory.JERUSALEM),
             Game.TEMPLE to setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
@@ -134,8 +134,8 @@ class GameFilterTest {
             val date = HebrewDay(HebrewCalendar.HESHVAN, 1, setOf(portion))
             val pictures = if (portion in readings) pictureGames else emptyList()
             val otherGames = when (portion) {
-                Parasha.BERESHIT -> listOf(Game.SIZE_COMPARE)
-                Parasha.NOACH -> listOf(Game.SIZE_COMPARE, Game.ARK)
+                Parasha.BERESHIT -> listOf(Game.SIZE_COMPARE, Game.ANIMAL_SILHOUETTES)
+                Parasha.NOACH -> listOf(Game.SIZE_COMPARE, Game.ARK, Game.ANIMAL_SILHOUETTES)
                 Parasha.VAYERA -> listOf(Game.PLATES)
                 Parasha.SHEMINI, Parasha.REEH -> listOf(Game.ARK)
                 Parasha.SHLACH, Parasha.KI_TETZE, Parasha.TERUMAH, Parasha.BEHAALOTCHA -> listOf(Game.NUMBERS)
@@ -331,7 +331,7 @@ class GameFilterTest {
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
                 Game.SHELF_MULTIPLY, Game.SHELF_POWER),
             Difficulty.BIG to Game.entries - Game.SHELF_POWER,
-            Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS, Game.SHADOWS),
+            Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(ages = setOf(level))

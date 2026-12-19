@@ -167,8 +167,8 @@ enum class Game(
     REFUGE("ערי מקלט", "מקמו את הערים משני עברי הירדן", "מפה", allLevels - Difficulty.BABY,
         setOf(Subcategory.TANAKH), parashot = setOf(Parasha.MASEI, Parasha.VAETCHANAN, Parasha.SHOFTIM)),
     CLOCK("מה השעה?", "קראו את השעה וכוונו את המחוגים", "סבב", allLevels - Difficulty.BABY, setOf(Subcategory.TIME)),
-    SHADOWS("למי שייך הצל?", "גררו כל איור אל הצללית שלו", "לוח", allLevels - Difficulty.TEEN,
-        setOf(Subcategory.VISUAL_PERCEPTION));
+    ANIMAL_SILHOUETTES("חיות ובהמות", "התאימו כל בעל חיים לצללית שלו", "לוח", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -199,7 +199,7 @@ enum class Game(
         ROLES -> "K"
         REFUGE -> "Y"
         CLOCK -> "W"
-        SHADOWS -> "Z"
+        ANIMAL_SILHOUETTES -> "Z"
         else -> (ordinal + 1).toString()
     }
 }

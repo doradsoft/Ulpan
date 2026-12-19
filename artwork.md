@@ -78,7 +78,7 @@ Use case: illustration-story. One LANDSCAPE TRANSPARENT sprite atlas. EXACTLY fo
 
 Use case: illustration-story. A perfect 3 x 2 sprite sheet on TRANSPARENT alpha PNG background, landscape 3:2 aspect ratio. STRICTLY THREE equal columns TWO equal rows of invisible square cells. Six vivid individual fruits. Each fruit is centered in its own cell occupying 78% of its cell. All six are separate sprites, fully contained. Very clear contours and a large margin around each. For a color recognition game for toddlers. Warm polished children's book gouache illustration. Golden highlights and deep color in shadow, fine contour, no cast shadow, clean shapes, instantly recognizable at tiny sizes. FIRST ROW left to right: 1. one bright saturated RED strawberry with tiny green leafy top; 2. a single vivid grassy GREEN pear with short stem, no blush; 3. one single ripe saturated bright YELLOW curved banana, no bunch, no brown spots. SECOND ROW left to right: 1. one whole round vivid ORANGE apricot with seam and a tiny leaf, orange skin all over with no blush; 2. one single dark rich PURPLE plum with tiny stem; 3. one large half of a guava with the cut face facing the audience, very thin rim of pale light green skin, lots of vivid bubblegum PINK flesh and a few tiny cream seeds near center. Colors must be vivid, pink flesh should occupy nearly the entire surface. No letters, no words, no numbers, no frame, no lines, no container, no background, absolutely nothing else.
 
-### Roles, cities, clocks and silhouettes
+### Roles, cities, clocks and animals
 
 The following prompts document how the illustrations were made. The first sheet supplied the scroll, incense, trumpets, gates, wheat, field, crown and father. The finished cards use separate illustrations for the [covered Ark](https://he.wikisource.org/wiki/במדבר_ד_ו), [altar with a ramp](https://he.wikisource.org/wiki/רמב%22ם_הלכות_בית_הבחירה_ב), singing and the hands of the kohen. The location markers on the [map](guides/games.md#y--ערי-מקלט) and both hands on the playable clock are drawn in code.
 
@@ -120,10 +120,18 @@ Use case: illustration-story. Asset type: transparent game sprite atlas, landsca
 Use case: background-extraction. Remove all background and ALL haze in this supplied game sprite atlas. Return the six animals with a genuinely transparent PNG (alpha zero in ALL the empty areas, also between legs, under tails and between horns). Absolutely no grey or white backing. Maintain their exact colors, anatomy, leftward side profiles, two rows of three. Ensure enough padding for each animal to fit within its individual third of the row. Preserve sequence gazelle, ibex, water buffalo in first row, lion, zebra, elephant in second. Do not add ground shadows, haze, lighting effects, frames or grid lines.
 ```
 
-#### Four game covers
+#### Cover sheet
+
+The roles, cities and clock cards use the first three illustrations. Both butterfly drawings were omitted. The animal card uses the separate gazelle and sheep illustration below.
 
 ```text
 Use case: illustration-story. A square transparent sprite sheet, exactly two equal columns and two equal rows, four original small game cover emblems for an illustrated Hebrew education app for children. Distinct icon within each imaginary square cell centered precisely, with 12 percent clear padding around each. Painterly children's picture book gouache, high-quality hand-painted dimensional emblems, vivid saturated jewel tones, warm honey-gold edges, gentle deep teal shadows, bright highlights. Top left emblem: a rolled white tallit with sapphire blue stripes, a golden wooden ancient lyre and golden wheat ears together as one compact illustration. Top right emblem: a rolled parchment map of the Jordan river valley, blue river and two small lakes, over it a tiny cream-walled biblical town with crenelated towers and a bright red map pin. Bottom left emblem: beautiful small classic round children's alarm clock with rich teal enamel rim, two little brass bells and two red hands, ivory dial with simple short gold hour ticks and absolutely no numerals. Bottom right emblem: a bright orange butterfly in front and a slightly offset dark teal silhouette of that same butterfly behind it, like a shadow. Transparent background, no cast shadow or scenery, no framing, no outlines between cells, absolutely no text, digits, letters or captions anywhere.
+```
+
+#### חיות ובהמות
+
+```text
+Use case: illustration-story. One square game cover emblem for a Hebrew children's educational game about recognizing wild animals and livestock. A friendly pair, a tawny adult mountain gazelle with slender slightly curved black horns and white markings standing just behind a smaller fluffy ivory domestic sheep with brown ears facing left. Both animals appear in three quarter view facing toward the LEFT, charming, accurate adult animal proportions, brown expressive eyes, clearly distinct shapes. Show complete bodies with all feet visible, with the sheep in the lower right foreground. Make the composition a single compact cohesive icon that reads well at 64px. Lovely dimensional hand-painted gouache storybook art, rich honey-gold light, cream highlights, deep teal shadow planes, a few small tufts of fresh emerald grass at their feet. Air around both animals, no scenery, no ground shadow, no background colors, no lettering, no frame or panel. Isolated on fully transparent alpha.
 ```
 
 ## Picture games
