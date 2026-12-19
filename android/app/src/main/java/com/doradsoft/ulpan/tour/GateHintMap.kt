@@ -14,8 +14,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,15 +48,18 @@ internal fun GateHintMap(tour: Tour, modifier: Modifier = Modifier) {
         // Reserve room for the outermost pins even when the dialog is short and wide.
         val width = minOf(maxWidth, (height - band * 2) * 3.1f)
         Box(Modifier.size(width, height).clip(RoundedCornerShape(16.dp))) {
-            Canvas(Modifier.matchParentSize()) {
+            // Only the leaders extend past the photo, ending underneath the two rows of names.
+            Canvas(Modifier.matchParentSize().padding(vertical = band).testTag("hint-photo")) {
                 val frame = MapFrame(size)
-                withTransform({
-                    translate(frame.origin.x, frame.origin.y)
-                    scale(frame.scale, frame.scale, pivot = Offset.Zero)
-                }) {
-                    drawImage(photo, dstSize = IntSize(1180, 724))
+                clipRect {
+                    withTransform({
+                        translate(frame.origin.x, frame.origin.y)
+                        scale(frame.scale, frame.scale, pivot = Offset.Zero)
+                    }) {
+                        drawImage(photo, dstSize = IntSize(1180, 724))
+                    }
+                    drawRect(Color(0x280F211C))
                 }
-                drawRect(Color(0x280F211C))
 
                 fun leaders(gates: List<Gate>, y: Float) {
                     gates.forEachIndexed { i, gate ->
@@ -64,8 +69,8 @@ internal fun GateHintMap(tour: Tour, modifier: Modifier = Modifier) {
                         drawLine(if (gate == tour.gate) pin else Teal, label, point, 2.dp.toPx())
                     }
                 }
-                leaders(upper, band.toPx() / 2f)
-                leaders(lower, size.height - band.toPx() / 2f)
+                leaders(upper, -band.toPx() / 2f)
+                leaders(lower, size.height + band.toPx() / 2f)
                 withTransform({
                     translate(frame.origin.x, frame.origin.y)
                     scale(frame.scale, frame.scale, pivot = Offset.Zero)

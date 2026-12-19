@@ -57,7 +57,8 @@ class TempleScreenTest {
         step.performClick().assertIsSelected()
         val gate = gates("court-").single()
         val choices = gates("answer-")
-        ui.onNodeWithTag("hint").assertTextContains("רמז").performClick()
+        ui.onNodeWithTag("hint").assert(hasAnyAncestor(hasTestTag("game-toolbar")))
+            .assertTextContains("רמז").performClick()
         ui.onNodeWithTag("hint-map").assertIsDisplayed()
         val inDialog = hasAnyAncestor(isDialog())
         for (item in CourtGate.entries) {

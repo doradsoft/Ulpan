@@ -55,7 +55,8 @@ class JigsawScreenTest {
         part(0).assertDoesNotExist()
         val position = part(1).fetchSemanticsNode().boundsInRoot
         part(1).performClick().assertIsSelected()
-        ui.onNodeWithTag("jigsaw-hint").performClick().assert(hasStateDescription("רמז מוצג"))
+        ui.onNodeWithTag("hint").assert(hasAnyAncestor(hasTestTag("game-toolbar")))
+            .performClick().assert(hasStateDescription("רמז מוצג"))
         count(1)
         restore.emulateSavedInstanceStateRestore()
         assertEquals(position, part(1).fetchSemanticsNode().boundsInRoot)
@@ -69,6 +70,8 @@ class JigsawScreenTest {
                 place(id).performClick()
             }
             ui.onNodeWithTag("jigsaw-complete").assertIsDisplayed()
+            ui.onNodeWithTag("hint").assertIsNotEnabled()
+            ui.onNodeWithTag("illustration-caption").assertIsDisplayed()
             if (stage == 2) ui.awaitApplause()
             ui.onNodeWithTag(if (stage == 2) "replay-rounds" else "next-round").performClick()
             count(0)

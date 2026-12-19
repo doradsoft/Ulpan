@@ -9,6 +9,16 @@ import org.junit.Test
 
 class PictureRoundTest {
     @Test
+    fun bibleOnSiteCaptionsKeepTheVowelsCantillationAndCommentary() {
+        val scenes = PictureScene.entries.filter { it.caption != null }
+        assertEquals(12, scenes.size)
+        assertEquals(12, scenes.map { it.description }.distinct().size)
+        assertEquals("אֶת־קַשְׁתִּ֕י נָתַ֖תִּי בֶּֽעָנָ֑ן", PictureScene.RAINBOW.caption)
+        assertTrue(PictureScene.CAMELS.caption!!.endsWith("(רמב\"ן)"))
+        assertTrue(PictureScene.DOE.caption!!.endsWith("וְתָשׁוּב לִמְעוֹנָהּ"))
+    }
+
+    @Test
     fun detailsAndSourceSamplesFitTheirPaintings() {
         for (scene in PictureScene.entries) {
             assertTrue(scene.details.count { it.change != null } >= 6)

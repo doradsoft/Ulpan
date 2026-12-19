@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.tour.tourQuestion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -77,12 +78,16 @@ class TourScreenTest {
         step.performClick().assertIsSelected()
         val gate = gatesWithTag("stop-").single()
         val choices = gatesWithTag("option-")
-        ui.onNodeWithTag("hint").assertTextContains("רמז").performClick()
+        ui.onNodeWithTag("hint").assert(hasAnyAncestor(hasTestTag("game-toolbar")))
+            .assertTextContains("רמז").performClick()
         ui.onNodeWithTag("hint-map").assertIsDisplayed()
+        val photo = ui.onNodeWithTag("hint-photo").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val inDialog = hasAnyAncestor(isDialog())
         for (item in Gate.entries) {
             val label = ui.onNode(hasText(item.label) and inDialog)
             if (item == gate) label.assertIsSelected() else label.assertIsNotSelected()
+            val bounds = label.fetchSemanticsNode().boundsInRoot
+            assertTrue(item.label, bounds.bottom <= photo.top || bounds.top >= photo.bottom)
         }
         ui.onNode(hasText("סגירה") and inDialog).performClick()
         ui.onNodeWithTag("hint-map").assertDoesNotExist()
@@ -240,8 +245,14 @@ class TourScreenTest {
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("stop-${gate.name}").assertIsDisplayed()
         val start = option(gate).fetchSemanticsNode().boundsInRoot.center
-        val end = ui.onNodeWithTag("stop-${gate.name}").fetchSemanticsNode().boundsInRoot.center
-        ui.onRoot().performTouchInput { swipe(start, end, 400) }
+        val picture = ui.onNodeWithTag("gate-picture").assertIsDisplayed()
+        val before = picture.fetchSemanticsNode().boundsInRoot
+        val caption = ui.onNodeWithTag("gate-caption")
+        assertTrue(before.bottom <= caption.fetchSemanticsNode().boundsInRoot.top)
+        ui.onRoot().performTouchInput { swipe(start, before.center, 400) }
         ui.onNodeWithText("לשער הבא").assertIsEnabled()
+        assertEquals(before, picture.fetchSemanticsNode().boundsInRoot)
+        val name = ui.onNodeWithText("✓  " + gate.label).fetchSemanticsNode().boundsInRoot
+        assertTrue(before.bottom <= name.top)
     }
 }

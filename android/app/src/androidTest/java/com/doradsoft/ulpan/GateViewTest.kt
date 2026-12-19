@@ -14,6 +14,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.gates.Gate
+import com.doradsoft.ulpan.gates.JerusalemGatesGame
+import com.doradsoft.ulpan.matching.Endpoint
+import com.doradsoft.ulpan.matching.MatchState
 import com.doradsoft.ulpan.tour.Tour
 import com.doradsoft.ulpan.tour.TourMap
 import kotlin.math.abs
@@ -24,6 +27,29 @@ import org.junit.Test
 
 class GateViewTest {
     @get:Rule val ui = createComposeRule()
+
+    @Test
+    fun matchingReadAlongStaysBelowThePhotoOnACompactBoard() {
+        val game = JerusalemGatesGame()
+        val board = MatchState(seed = 1, first = 0)
+        val gate = game.first(board).first()
+        val highlight = mutableStateOf<IntRange?>(null)
+        ui.setContent {
+            game.Board(board, Modifier.size(300.dp, 320.dp),
+                highlight = { if (it == Endpoint(true, 0)) highlight.value else null },
+                update = { _, _ -> })
+        }
+        val card = ui.onNodeWithTag("photo-${gate.name}")
+        val initial = card.fetchSemanticsNode().boundsInRoot
+        val picture = ui.onNodeWithTag("gate-picture-${gate.name}", useUnmergedTree = true)
+        val name = ui.onNodeWithTag("gate-caption-${gate.name}", useUnmergedTree = true)
+        for (syllable in gate.reading.syllables) {
+            ui.runOnIdle { highlight.value = syllable }
+            assertEquals(initial, card.fetchSemanticsNode().boundsInRoot)
+            val bounds = picture.fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.height > 0 && bounds.bottom <= name.fetchSemanticsNode().boundsInRoot.top)
+        }
+    }
 
     @Test
     fun mercyGateFacesLeftWhetherStartingClockwiseOrFinishingCounterclockwise() {

@@ -9,6 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -168,20 +171,24 @@ internal fun InfoLinks() {
 
 @Composable
 fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
-               completed: Set<Int> = emptySet(), onStep: ((Int) -> Unit)? = null) {
+               completed: Set<Int> = emptySet(), onHint: (() -> Unit)? = null,
+               hintVisible: Boolean = false, hintEnabled: Boolean = true,
+               onStep: ((Int) -> Unit)? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val options = LocalGameOptions.current
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val small = maxWidth < 485.dp
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().testTag("game-toolbar"), verticalAlignment = Alignment.CenterVertically) {
                 HomeButton(onHome)
                 if (!small) GameProgress(game, board, total, completed, onStep == null)
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(game.title, color = Ink, fontFamily = Heading, maxLines = 1,
-                        fontSize = if (small) 19.sp else 26.sp,
-                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    BasicText(game.title, maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(12.sp, if (small) 19.sp else 26.sp),
+                        style = TextStyle(color = Ink, fontFamily = Heading,
+                            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center))
                     if (small) GameProgress(game, board, total, completed, onStep == null)
                 }
+                if (onHint != null) HintButton(hintVisible, hintEnabled, onHint)
                 // Keep the picker in the same composition when a PC window is resized.
                 GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
             }

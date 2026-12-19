@@ -9,15 +9,17 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -30,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -123,12 +126,10 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
         val sceneHeight = if (wide) usable else
             (usable - mapHeight - answersHeight - 64.dp - gap * 4).coerceIn(190.dp, 405.dp)
 
+        val overGate = dragging?.takeIf { target.contains(cursor) }
         val scene = @Composable { modifier: Modifier ->
-            StopView(tour, reader, progress, dragging != null && target.contains(cursor), modifier
-                .height(sceneHeight).onGloballyPositioned { target = it.boundsInRoot() }) {
-                reader.stop()
-                detail = MapDetail.HINT
-            }
+            StopView(tour, reader, progress, overGate, modifier
+                .height(sceneHeight).onGloballyPositioned { target = it.boundsInRoot() })
         }
         val controls = @Composable { modifier: Modifier ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -183,6 +184,11 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
         ) {
             GameHeader(Game.TOUR, tour.index + 1, tour.route.size, onHome,
                 completed = tour.completed.mapTo(mutableSetOf()) { tour.route.indexOf(it) },
+                onHint = {
+                    reader.stop()
+                    detail = MapDetail.HINT
+                },
+                hintVisible = detail == MapDetail.HINT,
                 onStep = { jump(tour.route[it]) })
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(panelGap),
@@ -195,7 +201,7 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
                 controls(Modifier.fillMaxWidth())
             }
         }
-        dragging?.let { gate ->
+        dragging?.takeIf { overGate == null }?.let { gate ->
             Text(gate.label, Modifier.align(Alignment.TopEnd).absoluteOffset {
                 IntOffset((cursor.x - root.x).roundToInt() - 75.dp.roundToPx(),
                     (cursor.y - root.y).roundToInt() - 52.dp.roundToPx())
@@ -207,37 +213,40 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
 }
 
 @Composable
-private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hovered: Boolean,
-                     modifier: Modifier, hint: () -> Unit) {
+private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hovered: Gate?,
+                     modifier: Modifier) {
     val arrive = photoOpacity(progress)
-    Box(modifier.clip(panel).testTag("stop-${tour.gate.name}")) {
-        if (arrive < 1f) WallApproach(progress, Modifier.fillMaxSize().graphicsLayer {
-            scaleX = if (tour.clockwise) 1f else -1f
-        })
-        Image(painterResource(tour.gate.photo), if (tour.solved) tour.gate.label else "השער שלפנינו",
-            Modifier.fillMaxSize().graphicsLayer {
-                alpha = arrive
-                scaleX = 1f + 0.06f * arrive
-                scaleY = scaleX
-            }, contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0.52f to Color.Transparent, 1f to Color(0xA0122824))))
-        HintButton(Modifier.align(Alignment.TopEnd).padding(12.dp), hint)
+    Column(modifier.clip(panel).border(1.dp, sand, panel).testTag("stop-${tour.gate.name}")) {
+        Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+            if (arrive < 1f) WallApproach(progress, Modifier.fillMaxSize().graphicsLayer {
+                scaleX = if (tour.clockwise) 1f else -1f
+            })
+            Image(painterResource(tour.gate.photo), if (tour.solved) tour.gate.label else "השער שלפנינו",
+                Modifier.fillMaxSize().testTag("gate-picture").graphicsLayer {
+                    alpha = arrive
+                    scaleX = 1f + 0.06f * (1f - arrive)
+                    scaleY = scaleX
+                }.background(Ink), contentScale = ContentScale.Fit)
+        }
+        // Keep the full photo and drop target steady from arrival through the answer.
         val label = when {
             tour.complete -> "יישר כוח! זיהיתם את כל השערים"
             tour.solved -> "✓  " + tour.gate.label
-            hovered -> "הניחו כאן"
+            hovered != null -> "הניחו כאן · " + hovered.label
             arrive < 0.3f -> "בדרך לשער…"
             else -> null
         }
-        val sign = Modifier.align(Alignment.BottomCenter).padding(14.dp)
-            .background(if (hovered) gold else if (tour.solved) Teal else Paper, panel)
-        if (label == null) {
-            QuestionSign(reader, tourQuestion, sign.width(270.dp).height(54.dp))
-        } else {
-            Text(label, sign.padding(horizontal = 20.dp, vertical = 8.dp), textAlign = TextAlign.Center,
-                fontFamily = Heading, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold,
-                color = if (tour.solved) Color.White else Ink)
+        val fill = if (hovered != null) gold else if (tour.solved) Teal else Color.White
+        Box(Modifier.fillMaxWidth().height(52.dp).background(fill).testTag("gate-caption"),
+            contentAlignment = Alignment.Center) {
+            if (label == null) {
+                QuestionSign(reader, tourQuestion, Modifier.fillMaxSize())
+            } else {
+                BasicText(label, Modifier.padding(horizontal = 12.dp), maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(12.sp, 23.sp, 0.5.sp),
+                    style = TextStyle(textAlign = TextAlign.Center, fontFamily = Heading,
+                        fontWeight = FontWeight.ExtraBold, color = if (tour.solved) Color.White else Ink))
+            }
         }
     }
 }

@@ -11,8 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -56,13 +56,18 @@ class JerusalemGatesGame(difficulty: Difficulty = Difficulty.BIG) : LineMatching
 
     @Composable
     override fun First(item: Gate, slot: Int, matched: Boolean, highlight: IntRange?) {
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.BottomCenter) {
+        Column(Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))) {
             Image(
                 painterResource(item.photo), if (matched) item.label else "תמונת שער מספר ${slot + 1}",
-                Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                Modifier.fillMaxWidth().weight(1f).background(Ink).testTag("gate-picture-${item.name}"),
+                contentScale = ContentScale.Fit,
             )
             if (highlight != null) {
-                GateName(item, highlight, Modifier.fillMaxWidth().background(Paper.copy(alpha = 0.96f)).padding(4.dp))
+                // Fit the entire gate above the caption and keep the card still while syllables grow.
+                Box(Modifier.fillMaxWidth().height(28.dp).background(Paper),
+                    contentAlignment = Alignment.Center) {
+                    GateName(item, highlight, Modifier.testTag("gate-caption-${item.name}").padding(horizontal = 5.dp))
+                }
             }
         }
     }

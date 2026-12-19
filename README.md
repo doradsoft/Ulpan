@@ -66,7 +66,7 @@ Choose **שערי ירושלים** or press **1** to match photos of [the eight 
 
 * Drag a line from a photo to its name or from a name to its photo.
 * You can also tap or click both cards, or press **1–4** for photos and **א–ד** for names (**A–D** with an English keyboard).
-* Select a card to hear the gate name and follow the emphasized syllables. Tap either card again after a match to hear it again.
+* Select a card to hear the gate name and follow the emphasized syllables. On a photo card the name appears just below the image. Tap either card again after a match to hear it again.
 * Correct lines stay on the board. A wrong line fades. A short “uh-oh” sound plays, followed by **נסו שוב** below the board. Select another card at any time to interrupt the prompt.
 * Press **Enter** after completing a board to continue or play again. The house with the Ulpan logo returns to the main menu, as do **Escape** and Android Back.
 
@@ -82,7 +82,7 @@ Choose **שערי המקדש** or press **3** to identify the highlighted openin
 
 The seven gates counted by the Sages appear without parentheses. The six additional openings in Abba Yose ben Hanan’s count of thirteen appear in parentheses. Two northern gates have alternative names. The western openings have descriptive location labels because the Mishnah gives them no names. See [Middot 1:4](https://he.wikisource.org/wiki/משנה_מידות_א_ד), [1:5](https://he.wikisource.org/wiki/משנה_מידות_א_ה), [2:6 with Tiferet Yisrael](https://he.wikisource.org/wiki/משנה_מידות_ב_ו) and [Shekalim 6:3](https://he.wikisource.org/wiki/משנה_שקלים_ו_ג).
 
-In the tour and Temple game, tap **רמז** to see every gate’s name on the map or plan. Close the hint to return to the same question. A checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
+In the tour and Temple game, tap **רמז** in the toolbar to see every gate’s name on the map or plan. On the aerial map, lines connect each label outside the image to its gate. Close the hint to return to the same question. A checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
 
 ### 4 · שברים
 
@@ -123,6 +123,8 @@ Find each close-up in the original painting. Tap a clue to hear its name. Press 
 Drag the interlocking pieces from the tray onto the board or tap a piece and then its place. Tap **רמז** to see the painting and where the selected piece goes. Higher levels have more pieces and a fainter guide. Every replay shuffles the tray and varies the cuts.
 
 All three picture games draw three scenes per play from fifteen illustrations. Twelve come from [תנ״ך על הפרק](https://תנך.co.il/), one per Torah portion in Genesis. The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Rotation preserves your progress.
+
+Tap the caption under a Genesis illustration to read the full text from תנ״ך על הפרק. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
 
 ### S · פרוסות של עוגה
 
