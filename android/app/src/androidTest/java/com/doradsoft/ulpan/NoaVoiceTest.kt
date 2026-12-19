@@ -67,7 +67,10 @@ class NoaVoiceTest {
         val prompts = lessons.map { it.prompts } + ColorsGame(Difficulty.BIG).questions + countingPrompts +
             Difficulty.entries.map(::blessingPrompts)
         val challenges = sizeRounds(level, rng) + plateRounds(level, rng) + arkRounds(level, rng) +
-            markAngleRounds(level, rng)
+            markAngleRounds(level, rng) +
+            com.doradsoft.ulpan.refuge.refugeRounds(Difficulty.LITTLE, rng) +
+            com.doradsoft.ulpan.refuge.refugeRounds(Difficulty.BIG, rng) +
+            com.doradsoft.ulpan.jigsaw.silhouetteRounds(Difficulty.BIG, rng)
         val animals = listOf(Animal.RABBIT, Animal.GOAT, Animal.CAMEL)
         val comparisons = listOf(2, 3).flatMap { count ->
             listOf(true, false).map { SizeRound(animals.take(count), false, it).question }

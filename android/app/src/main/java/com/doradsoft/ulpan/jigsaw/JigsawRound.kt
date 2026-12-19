@@ -1,8 +1,17 @@
 package com.doradsoft.ulpan.jigsaw
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.dp
-import com.doradsoft.ulpan.pictures.IllustratedRound
+import com.doradsoft.ulpan.pictures.IllustrationCaption
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.HebrewDay
 import com.doradsoft.ulpan.pictures.PictureScene
@@ -17,13 +26,15 @@ internal fun jigsawRounds(level: Difficulty, random: Random, today: HebrewDay) =
 // An edge is flat (0), a tab (+1) or a socket (-1). Neighbours share a single cut.
 internal data class Edges(val top: Int, val right: Int, val bottom: Int, val left: Int)
 
-internal class JigsawRound(scene: PictureScene, level: Difficulty, random: Random) :
-    IllustratedRound(scene, hintMillis = 3200) {
+internal class JigsawRound(val scene: PictureScene, level: Difficulty, random: Random) :
+    PuzzleRound<JigsawLayout>("jigsaw") {
+    override val source = scene.story
+    override val caption: @Composable () -> Unit = { IllustrationCaption(scene) }
     override val question = Reading("הר|כי|בו את ה|תמו|נה", "haʁ|ki|vˈu ʔˈet ha|tmu|nˈa")
     override val boardWidth = 1280.dp
     val columns = 2 + level.ordinal
     val rows = maxOf(2, columns - 1)
-    val count = columns * rows
+    override val count = columns * rows
     val guideOpacity = when (level) {
         Difficulty.BABY -> .50f
         Difficulty.LITTLE -> .32f
@@ -44,12 +55,26 @@ internal class JigsawRound(scene: PictureScene, level: Difficulty, random: Rando
             ))
         }
     }
-    val tray = pieces.indices.shuffled(random).let { order ->
+    override val tray = pieces.indices.shuffled(random).let { order ->
         if (order.indices.all { order[it] == it }) order.reversed() else order
+    }
+
+    override fun layout(width: Float, height: Float, dp: Float) = JigsawLayout(this, width, height, 9 * dp)
+    override fun placeName(id: Int) = "שורה ${id / columns + 1}, עמודה ${columns - id % columns} מימין"
+
+    @Composable
+    override fun Art(layout: JigsawLayout, placed: Int, chosen: Int?, miss: Int?, drag: Drag?) {
+        val image = ImageBitmap.imageResource(scene.background)
+        val art = remember(layout) { JigsawArt(this, layout) }
+        Canvas(Modifier.fillMaxSize()) {
+            with(art) { draw(image, placed, chosen, hint.visible, miss, drag) }
+        }
     }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        JigsawBoard(this, solved, answer)
+        if (solved) Image(ImageBitmap.imageResource(scene.background), scene.description,
+            Modifier.aspectRatio(scene.aspect).testTag("jigsaw-complete"))
+        else super.Play(false, reader, answer)
     }
 }

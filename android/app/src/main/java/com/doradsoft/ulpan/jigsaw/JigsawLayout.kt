@@ -5,11 +5,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 
 /** Keep the whole tray accessible while dragging, even on a short landscape display. */
-internal class JigsawLayout(round: JigsawRound, width: Float, height: Float, padding: Float) {
+internal class JigsawLayout(round: JigsawRound, width: Float, height: Float, padding: Float) : PuzzleGeometry {
     val board: Rect
     val tray: Rect
-    val places: List<Rect>
-    val pockets: List<Rect>
+    override val places: List<Rect>
+    override val pockets: List<Rect>
     val looseScale: Float
 
     init {
@@ -70,7 +70,7 @@ internal class JigsawLayout(round: JigsawRound, width: Float, height: Float, pad
     }
 
     // Accept a drop on a protruding tab, even if it extends into the next cell.
-    fun dropAt(point: Offset, piece: Int): Int? {
+    override fun dropAt(point: Offset, piece: Int): Int? {
         val target = places[piece]
         if (target.inflate(minOf(target.width, target.height) * .24f).contains(point)) return piece
         return places.indexOfFirst { it.contains(point) }.takeIf { it >= 0 }

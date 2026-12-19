@@ -23,11 +23,13 @@ enum class Subcategory(val category: Category, val label: String) {
     GEOMETRY(Category.MATH, "הנדסה"),
     FRACTIONS(Category.MATH, "שברים"),
     ARITHMETIC(Category.MATH, "פעולות חשבון"),
+    TIME(Category.MATH, "מדידת זמן"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
     PARASHA(Category.TORAH, "פרשת שבוע"),
     TANAKH(Category.TORAH, "תנ״ך"),
     MISHNA(Category.TORAH, "משנה"),
+    HALACHA(Category.TORAH, "הלכה"),
     JERUSALEM(Category.TORAH, "ירושלים"),
     VISUAL_PERCEPTION(Category.LOGIC, "תפיסה חזותית"),
     PUZZLES(Category.LOGIC, "פאזלים"),
@@ -159,7 +161,14 @@ enum class Game(
     SHELF_ADD("חיבור על המדף", "פתרו את תרגיל החיבור ובחרו את הכמות", ShelfMode.ADD, Subcategory.ARITHMETIC),
     SHELF_SUBTRACT("חיסור על המדף", "חשבו כמה נשאר ובחרו את הכמות", ShelfMode.SUBTRACT, Subcategory.ARITHMETIC),
     SHELF_MULTIPLY("כפל על המדף", "פתרו את תרגיל הכפל ובחרו את הכמות", ShelfMode.MULTIPLY, Subcategory.ARITHMETIC),
-    SHELF_POWER("חזקות על המדף", "מצאו את הבסיס החסר בחזקה", ShelfMode.POWER, Subcategory.ALGEBRA);
+    SHELF_POWER("חזקות על המדף", "מצאו את הבסיס החסר בחזקה", ShelfMode.POWER, Subcategory.ALGEBRA),
+    ROLES("כהן, לוי וישראל", "מיינו מצוות ותפקידים לפי הקבוצות", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BAMIDBAR, Parasha.NASO, Parasha.BEHAALOTCHA, Parasha.KORACH)),
+    REFUGE("ערי מקלט", "מקמו את הערים משני עברי הירדן", "מפה", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TANAKH), parashot = setOf(Parasha.MASEI, Parasha.VAETCHANAN, Parasha.SHOFTIM)),
+    CLOCK("מה השעה?", "קראו את השעה וכוונו את המחוגים", "סבב", allLevels - Difficulty.BABY, setOf(Subcategory.TIME)),
+    SHADOWS("למי שייך הצל?", "גררו כל איור אל הצללית שלו", "לוח", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.VISUAL_PERCEPTION));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -187,6 +196,10 @@ enum class Game(
         SHELF_SUBTRACT -> "U"
         SHELF_MULTIPLY -> "X"
         SHELF_POWER -> "E"
+        ROLES -> "K"
+        REFUGE -> "Y"
+        CLOCK -> "W"
+        SHADOWS -> "Z"
         else -> (ordinal + 1).toString()
     }
 }

@@ -32,8 +32,13 @@ internal enum class ArkGroup(val label: String, val copies: Int) {
 
 internal fun arkRounds(level: Difficulty, random: Random): List<ArkRound> {
     val perGroup = level.ordinal + 1
-    return List(5) {
-        val animals = Animal.entries.groupBy { it.clean }.values.flatMap { it.shuffled(random).take(perGroup) }
+    val groups = Animal.entries.groupBy { it.clean }.values.map { it.shuffled(random) }
+    return List(5) { board ->
+        // Deal from each shuffled group without replacement until every species has appeared.
+        // Seven species per group keeps all five sets distinct even with four slots.
+        val animals = groups.flatMap { group ->
+            List(perGroup) { i -> group[(board * perGroup + i) % group.size] }
+        }
         ArkRound(animals, random)
     }
 }

@@ -1,0 +1,40 @@
+# Working on Ulpan
+
+These instructions apply throughout the repository, including minigames, shared
+components, curriculum, artwork, prompts, narration, tests and documentation.
+
+## Torah and rabbinic accuracy
+
+- Follow Orthodox Judaism and the rabbinic tradition of Torah shebikhtav and
+  Torah shebe'al peh. Exclude Reform, Progressive and other non-Orthodox
+  interpretations, practices and educational framing from Ulpan's content.
+- Express the spirit of ישראל סבא and ארץ ישראל לעם ישראל על פי תורת ישראל
+  through the choice of material and its presentation. Keep slogans out of the UI.
+- Verify each teaching against the relevant sources. Start with the precise
+  passage in Tanakh, Chazal, the classical commentaries or the halachic codes.
+  For practice, check the applicable Orthodox rulings and customs. Record
+  the source and location in the lesson or its accompanying guide.
+- Preserve distinctions among periods, roles, circumstances and accepted
+  Orthodox opinions. Name the opinion or custom when it changes the answer.
+  For single-answer questions, use an unambiguous case. If a material detail
+  remains uncertain, use a verified example and flag the uncertainty for review.
+- Apply the same care to illustrations, gestures, maps, dates, Hebrew spelling,
+  pronunciation and examples used to teach general subjects. Check generated
+  assets against the source at their actual display size. A prompt alone
+  cannot establish that the resulting image is correct.
+- For example, check ברכת כהנים against [Orach Chaim 128:12 and Mishnah
+  Berurah 43](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_קכח_יב).
+  In Ulpan’s illustration the kohen's right hand is slightly higher. On each
+  hand, separate the two pairs of fingers and leave space between the index
+  finger and thumb. Rest the right thumb on the left to preserve the fifth
+  opening below them. Check the orientation from the kohen's perspective.
+
+## Before shipping
+
+- Check the question, spoken prompt, visual clue, hint, accepted answers and
+  distractors together. A child following the stated opinion or custom must
+  receive credit for a correct answer. Preserve factual qualifications when
+  simplifying the wording for younger children.
+- Add regression tests for details that affect scoring. Use the affected-test
+  runner described in [the development guide](guides/development.md). Inspect
+  changed screens on a phone and on Google Play Games on PC when available.

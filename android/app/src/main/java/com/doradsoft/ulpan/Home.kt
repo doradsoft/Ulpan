@@ -265,6 +265,10 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.SHELF_SUBTRACT -> Triple(R.drawable.logo_shelf_subtract, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.SHELF_MULTIPLY -> Triple(R.drawable.logo_shelf_multiply, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.SHELF_POWER -> Triple(R.drawable.logo_shelf_power, Color(0xFFE7E1FF), Color(0xFFAB98DE))
+        Game.ROLES -> Triple(R.drawable.logo_roles, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.REFUGE -> Triple(R.drawable.logo_refuge, Color(0xFFD7F0E7), Color(0xFF82B6A7))
+        Game.CLOCK -> Triple(R.drawable.logo_clock, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.SHADOWS -> Triple(R.drawable.logo_shadows, Color(0xFFDCEEFF), Color(0xFF86AEDD))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp

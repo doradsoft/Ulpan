@@ -40,8 +40,8 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
-            Subcategory.WRITING, Subcategory.READING,
-            Subcategory.PARASHA, Subcategory.MISHNA, Subcategory.JERUSALEM,
+            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING,
+            Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
         )
         assertLibrary(*rows)
@@ -181,7 +181,8 @@ class HomeTest {
         apply()
         ui.onNodeWithTag("age-LITTLE").assertIsOn()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC)
+        assertLibrary(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC, Subcategory.TIME)
+        ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
         ui.libraryCard(Subcategory.GEOMETRY, Game.TRIANGLES).assertIsDisplayed()
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
         ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
