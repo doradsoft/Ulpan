@@ -22,7 +22,7 @@ extension Array where Element == CGPoint {
                 next += 1
                 segment = self[next - 1].penDistance(self[next])
             }
-            let t = segment == 0 ? 0 : min(1, max(0, (distance - start) / segment))
+            let t = segment == 0 ? 0 : Swift.min(1, Swift.max(0, (distance - start) / segment))
             let a = self[next - 1], b = self[next]
             return CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
         }

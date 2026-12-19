@@ -9,6 +9,20 @@ import org.junit.Test
 class SacredScreenTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test fun bannersKeepTheirSidesUntilTheColumnStage() {
+        ui.setContent { ChallengeRounds(Game.TRIBES, {}, Difficulty.LITTLE, ::tribeRounds) }
+        val sides = listOf("מזרח", "דרום", "מערב", "צפון")
+        val order = listOf("ראשון", "שני", "שלישי", "רביעי")
+        for ((stage, places) in listOf(sides, sides, order).withIndex()) {
+            for ((id, place) in places.withIndex()) {
+                ui.onNodeWithTag("sacred-piece-$id").performClick()
+                ui.onNodeWithTag("sacred-place-$id").assertContentDescriptionEquals(place).performClick()
+                ui.onNodeWithTag("sacred-place-$id").assertDoesNotExist()
+            }
+            if (stage < 2) ui.onNodeWithTag("next-round").performClick()
+        }
+    }
+
     @Test fun rankMistakeHintAndProgress() {
         ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
         ui.onNodeWithTag("sacred-piece-0").performClick()

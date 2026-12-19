@@ -1,7 +1,7 @@
 import SwiftUI
 
 @MainActor
-final class GameSession: ObservableObject, Identifiable {
+final class GameSession: ObservableObject {
     let lesson: Lesson
     var id: String { lesson.id }
     let level: Level

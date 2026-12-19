@@ -176,17 +176,24 @@ private struct BlessingLines: View {
                 LineMatchingBoard(s: s, pages: boards.map { $0.map(pair) },
                                   prompts: Array(repeating: prompt, count: boards.count))
             }
-        }.onAppear {
-            guard boards.isEmpty else { return }
-            var fresh: [[VisualLibrary.Food]]
-            var produce: Set<String>
-            repeat {
-                fresh = VisualLibrary.shared.blessingBoards(s.level)
-                produce = Set(fresh.flatMap { $0 }.filter { $0.group == "TREE" || $0.group == "GROUND" }.map(\.name))
-            } while produce == ProduceHistory.last
-            ProduceHistory.last = produce
-            boards = fresh
-        }
+        }.onAppear(perform: deal)
+    }
+
+    private func deal() {
+        guard boards.isEmpty else { return }
+        var fresh: [[VisualLibrary.Food]]
+        var produce: Set<String>
+        repeat {
+            fresh = VisualLibrary.shared.blessingBoards(s.level)
+            produce = []
+            for board in fresh {
+                for food in board where food.group == "TREE" || food.group == "GROUND" {
+                    produce.insert(food.name)
+                }
+            }
+        } while produce == ProduceHistory.last
+        ProduceHistory.last = produce
+        boards = fresh
     }
 
     private func pair(_ food: VisualLibrary.Food) -> LinePair {

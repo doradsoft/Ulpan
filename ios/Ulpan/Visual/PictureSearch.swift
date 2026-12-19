@@ -109,6 +109,7 @@ private extension VisualLibrary.Detail {
 
 struct PictureSearch: View {
     @ObservedObject var s: GameSession
+    @Environment(\.verticalSizeClass) private var verticalSize
     @State private var boards: [SearchPage] = []
     @State private var patches: [UIImage] = []
     @State private var found = Set<Int>()
@@ -121,7 +122,6 @@ struct PictureSearch: View {
         VStack(spacing: 5) {
             if boards.indices.contains(s.stage) {
                 let board = boards[s.stage]
-                if board.changedPanel == nil { clues(board) }
                 GeometryReader { g in
                     let side = g.size.width > g.size.height * board.scene.ratio
                     let layout = side ? AnyLayout(HStackLayout(spacing: 5)) : AnyLayout(VStackLayout(spacing: 5))
@@ -130,8 +130,11 @@ struct PictureSearch: View {
                         if board.changedPanel != nil { panel(board, index: 1) }
                     }
                 }
+                if board.changedPanel == nil && !s.solved { clues(board) }
                 HStack {
-                    Text("\(found.count) / \(board.targets.count)").monospacedDigit()
+                    if board.changedPanel != nil {
+                        Text("מצאתם \(found.count) מתוך \(board.targets.count)").monospacedDigit()
+                    }
                     Button { caption = board.scene } label: {
                         Text(board.scene.caption.isEmpty ? board.scene.story : board.scene.caption)
                             .lineLimit(2).multilineTextAlignment(.center)
@@ -168,24 +171,50 @@ struct PictureSearch: View {
     }
 
     private func clues(_ board: SearchPage) -> some View {
-        HStack {
-            ForEach(board.targets.indices, id: \.self) { i in
-                let d = board.targets[i]
-                Button { s.say(d.name) } label: {
-                    GeometryReader { g in
-                        let factor = min(g.size.width, g.size.height) / (max(d.rx, d.ry) * 2.4)
-                        Art(board.scene.image)
-                            .frame(width: board.scene.width * factor, height: board.scene.height * factor)
-                            .position(x: g.size.width / 2 + (board.scene.width / 2 - d.x) * factor,
-                                      y: g.size.height / 2 + (board.scene.height / 2 - d.y) * factor)
+        GeometryReader { area in
+            let labels = verticalSize != .compact && area.size.width >= CGFloat(board.targets.count * 88)
+            HStack(spacing: 5) {
+                ForEach(board.targets.indices, id: \.self) { i in
+                    let d = board.targets[i]
+                    let done = found.contains(i)
+                    Button { s.say(d.name) } label: {
+                        VStack(spacing: 2) {
+                            crop(board.scene, d)
+                                .overlay(alignment: .topTrailing) {
+                                    if done {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundStyle(.white, Color.tealGame)
+                                    }
+                                }
+                            if labels {
+                                LineReading(reader: s.reader, text: d.name, size: 15, lines: 1)
+                                    .frame(height: 21)
+                            }
+                        }
+                        .padding(4)
+                        .background(Color(hex: done ? "CCF0DB" : "FFEDC1"), in: RoundedRectangle(cornerRadius: 12))
                     }
-                    .environment(\.layoutDirection, .leftToRight)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay { if found.contains(i) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.white, Color.tealGame) } }
+                    .buttonStyle(.plain).accessibilityLabel(d.name)
+                    .accessibilityValue(done ? "נמצא" : "טרם נמצא")
                 }
-                .buttonStyle(.plain).accessibilityLabel(d.name)
             }
-        }.frame(height: 60)
+        }
+        .frame(maxWidth: 630).frame(height: verticalSize == .compact ? 54 : 88)
+    }
+
+    private func crop(_ scene: SearchPage.Scene, _ d: SearchPage.Detail) -> some View {
+        GeometryReader { g in
+            let factor = min(g.size.width / d.rx, g.size.height / d.ry) / 2.56
+            let width = scene.width * factor
+            let height = scene.height * factor
+            let x = min(max(0, width - g.size.width), max(0, d.x * factor - g.size.width / 2))
+            let y = min(max(0, height - g.size.height), max(0, d.y * factor - g.size.height / 2))
+            Art(scene.image)
+                .frame(width: width, height: height)
+                .position(x: max(width, g.size.width) / 2 - x, y: max(height, g.size.height) / 2 - y)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     private func panel(_ board: SearchPage, index: Int) -> some View {
