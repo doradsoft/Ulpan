@@ -33,11 +33,13 @@ class PerceptionScreenTest {
         }
         fun width(index: Int) = ui.onNodeWithTag("size-image-$index", useUnmergedTree = true)
             .fetchSemanticsNode().boundsInRoot.width
+        ui.onNodeWithText("איזו חיה גבוהה יותר?").assertExists()
         assertTrue(width(0) < width(1) / 2)
         ui.onNodeWithTag("size-GOAT").performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("size-CAMEL").performClick()
         ui.onNodeWithTag("next-round").performClick()
+        ui.onNodeWithText("איזו חיה נמוכה יותר?").assertExists()
         assertEquals(width(0), width(1), 2f)
         ui.onRoot().performKeyInput { pressKey(Key.One) }
         for (animal in animals) ui.onNodeWithText("כ־${animal.shoulderCm} ס״מ").assertIsDisplayed()

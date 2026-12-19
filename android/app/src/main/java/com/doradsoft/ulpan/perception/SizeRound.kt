@@ -19,8 +19,10 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.*
 import kotlin.random.Random
 
-private val tall = Reading("אי|זו ח|יה ה|כי גבו|הה?", "ˈej|zo χa|jˈa ha|χˈi ɡvo|hˈa")
-private val short = Reading("אי|זו ח|יה ה|כי נ|מו|כה?", "ˈej|zo χa|jˈa ha|χˈi ne|mu|χˈa")
+private val taller = Reading("אי|זו ח|יה גבו|הה יו|תר?", "ˈej|zo χa|jˈa ɡvo|hˈa jo|tˈeʁ")
+private val shorter = Reading("אי|זו ח|יה נ|מו|כה יו|תר?", "ˈej|zo χa|jˈa ne|mu|χˈa jo|tˈeʁ")
+private val tallestQuestion = Reading("אי|זו ח|יה ה|כי גבו|הה?", "ˈej|zo χa|jˈa ha|χˈi ɡvo|hˈa")
+private val shortestQuestion = Reading("אי|זו ח|יה ה|כי נ|מו|כה?", "ˈej|zo χa|jˈa ha|χˈi ne|mu|χˈa")
 
 internal fun sizeRounds(level: Difficulty, random: Random): List<SizeRound> {
     val animals = Animal.entries.filter { it.shoulderCm != null }.sortedBy { it.shoulderCm }
@@ -43,7 +45,11 @@ internal fun sizeRounds(level: Difficulty, random: Random): List<SizeRound> {
 }
 
 internal class SizeRound(val animals: List<Animal>, val scaled: Boolean, val tallest: Boolean) : Challenge {
-    override val question = if (tallest) tall else short
+    override val question = when {
+        animals.size == 2 -> if (tallest) taller else shorter
+        tallest -> tallestQuestion
+        else -> shortestQuestion
+    }
     override val source = if (scaled) "השוו את גובה החיות עד לכתף"
         else "חשבו על גובה הכתף של חיה בוגרת במציאות"
     override val readings = animals.map { it.nameReading }

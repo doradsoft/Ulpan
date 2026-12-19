@@ -67,7 +67,11 @@ class NoaVoiceTest {
             Difficulty.entries.map(::blessingPrompts)
         val challenges = sizeRounds(level, rng) + plateRounds(level, rng) + arkRounds(level, rng) +
             markAngleRounds(level, rng)
-        val readings = challenges.flatMap { it.readings + it.question } +
+        val animals = listOf(Animal.RABBIT, Animal.GOAT, Animal.CAMEL)
+        val comparisons = listOf(2, 3).flatMap { count ->
+            listOf(true, false).map { SizeRound(animals.take(count), false, it).question }
+        }
+        val readings = comparisons + challenges.flatMap { it.readings + it.question } +
             prompts.flatMap { listOf(it.instruction, it.chooseFirst, it.chooseSecond) } +
             lessons.flatMap { lesson -> lesson.cards.flatMap { listOf(it.label, it.clue) } } +
             Paint.entries.flatMap { listOf(it.label, it.subject) } + CountItem.entries.map { it.clue } +

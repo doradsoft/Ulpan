@@ -8,6 +8,18 @@ import org.junit.Test
 
 class PerceptionTest {
     @Test
+    fun compareTwoAnimalsAndUseSuperlativesOnlyForGroups() {
+        val group = listOf(Animal.RABBIT, Animal.GOAT, Animal.CAMEL)
+        for (scaled in listOf(true, false)) {
+            val pair = group.take(2)
+            assertEquals("איזו חיה גבוהה יותר?", SizeRound(pair, scaled, true).question.text)
+            assertEquals("איזו חיה נמוכה יותר?", SizeRound(pair, scaled, false).question.text)
+            assertEquals("איזו חיה הכי גבוהה?", SizeRound(group, scaled, true).question.text)
+            assertEquals("איזו חיה הכי נמוכה?", SizeRound(group, scaled, false).question.text)
+        }
+    }
+
+    @Test
     fun sizesUseDistinctWellSeparatedAdultsAndOnlyScaleTheEasierCards() {
         for (level in Difficulty.entries) {
             val deals = (0..15).map { seed ->
