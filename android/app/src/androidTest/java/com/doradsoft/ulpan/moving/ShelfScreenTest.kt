@@ -152,6 +152,10 @@ class ShelfScreenTest {
         }
         // Pause mid-slot on both timelines. A clipped pack could look like a different quantity.
         ui.mainClock.advanceTimeBy(940)
+        choice(1).assertIsDisplayed().assertIsNotEnabled()
+        choice(6).assertIsDisplayed().assertIsNotEnabled()
+        key(6)
+        progress(0, 4)
         motion().performClick()
         ui.mainClock.advanceTimeBy(80)
         ui.mainClock.autoAdvance = true

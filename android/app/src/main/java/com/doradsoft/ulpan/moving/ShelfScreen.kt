@@ -257,13 +257,19 @@ internal fun <T> MovingShelves(
                                 (item + turn + 1f).mod(perRow.toFloat()) - 1f
                             }
                         }
-                        val visible by remember(position, columns) {
-                            derivedStateOf { position() in -.5f..(columns - .5f) }
+                        // A clipped six-pack can look like five. Fade the edges and only accept
+                        // picks while the centre of every unit (up to six per row) is in view.
+                        val clipped by remember(position, columns) {
+                            derivedStateOf { position() !in -.08f..(columns - 1 + .08f) }
                         }
                         val tile = Modifier.width(slot).fillMaxHeight().absoluteOffset {
                             IntOffset(((columns - 1 - position()) * slot.toPx()).roundToInt(), 0)
+                        }.graphicsLayer {
+                            val x = position()
+                            val outside = maxOf(0f, -x, x - (columns - 1))
+                            alpha = (1f - outside * 1.75f).coerceIn(.2f, 1f)
                         }
-                        content(index, game.choices[index], visible, tile)
+                        content(index, game.choices[index], !clipped, tile)
                     }
                 }
             }
