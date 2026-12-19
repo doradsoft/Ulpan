@@ -31,7 +31,17 @@ The [runner](../tools/dirty_tests.py) uses the per-test coverage approach from [
 * A first run measures the whole suite. Subsequent runs compare the current working files, including uncommitted changes, with the last successful snapshot in `android/build/coverage-trees/`. Use `--full` to rebuild the coverage from scratch.
 * A product file change selects the methods which executed that file. Changing a test file selects its cases. New cases and previously unsuccessful cases also run. Successful partial runs retain evidence for untouched cases. If inputs match, the suite runs zero tests.
 * The [selector](../tools/impact.py) falls back to the entire affected suite for unknown product files, shared inputs, resources or missing, invalid or unrelated coverage. It checks actual outcomes against the selected IDs. Coverage is file-level. Formatting changes count, and a past execution cannot predict every possible branch of a randomized game.
-* [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) restores the JVM and Python trees from successful main builds and reports selection reasons. Only main saves new trees. Device tests run on the specified local emulators. CI always builds their APK and runs lint and packaging. Installers stay out of GitHub Releases and Actions artifacts.
+* [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) restores coverage data from successful builds of `main` and runs affected JVM and Python tests. Only `main` saves new coverage data. CI also runs lint and builds the app bundle and test APK. Installers stay out of GitHub Releases and Actions artifacts.
+
+## Line coverage
+
+In checkouts with the [coverage tools from PR #16](https://github.com/doradsoft/Ulpan/pull/16), CI also runs affected device tests on an API 36 emulator. The runner combines JVM and device JaCoCo results and reuses coverage from unchanged tests. After running the tests locally, compare your working tree with `origin/main` from the repository root.
+
+```sh
+python tools/coverage_report.py --base origin/main
+```
+
+Open `android/app/build/impact/report/README.md` for the per-file totals and uncovered changes. PR summaries compare against the exact base commit. The first successful coverage run on `main` publishes the [line report and badge](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md) alongside `lcov.info` on the [coverage branch](https://github.com/doradsoft/Ulpan/tree/codex/coverage).
 
 ## Google Play Games on PC
 
