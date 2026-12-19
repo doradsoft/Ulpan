@@ -207,10 +207,13 @@ private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, o
         }
         Column(Modifier.fillMaxWidth().testTag("carousel-${topic.name}").hoverable(interaction)
             .onFocusChanged { focused = it.hasFocus }.focusGroup()) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(topic.label, Modifier.weight(1f).semantics { heading() }, color = Ink, fontFamily = Body,
+            // Measure the title at its natural width. Move the page buttons together to the
+            // next line when needed, and wrap the buttons themselves on very narrow screens.
+            FlowRow(Modifier.fillMaxWidth().heightIn(min = 36.dp),
+                horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(topic.label, Modifier.padding(end = 8.dp).semantics { heading() }, color = Ink, fontFamily = Body,
                     fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
-                if (lastStart > 0) {
+                if (lastStart > 0) FlowRow(horizontalArrangement = Arrangement.Center) {
                     for (index in 0..lastStart) {
                         val current = pager.currentPage == index
                         Box(Modifier.size(40.dp).clip(CircleShape)

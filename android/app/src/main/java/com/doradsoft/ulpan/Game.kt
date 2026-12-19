@@ -11,7 +11,7 @@ enum class Difficulty(val label: String) {
 }
 
 enum class Category(val label: String) {
-    MATH("חשבון"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים");
+    MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים");
 
     val subcategories: Set<Subcategory> by lazy {
         Subcategory.entries.filterTo(linkedSetOf()) { it.category == this }
@@ -23,7 +23,7 @@ enum class Subcategory(val category: Category, val label: String) {
     GEOMETRY(Category.MATH, "הנדסה"),
     FRACTIONS(Category.MATH, "שברים"),
     ARITHMETIC(Category.MATH, "פעולות חשבון"),
-    TIME(Category.MATH, "מדידת זמן"),
+    TIME(Category.DAILY_LIFE, "מדידת זמן"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
     PARASHA(Category.TORAH, "פרשת שבוע"),

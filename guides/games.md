@@ -17,7 +17,8 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 
 | Subject | Subcategories |
 | --- | --- |
-| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים, מדידת זמן |
+| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים |
+| יום-יום | מדידת זמן |
 | עברית | קריאה, כתיבה |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
@@ -205,7 +206,7 @@ The map illustrates the regions in [יהושע כ׳ ז׳–ח׳](https://mechon-
 
 ### W · מה השעה?
 
-Open **חשבון → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons and check your answer. Watch the short hand move between hours as the minutes advance.
+Open **יום-יום → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons and check your answer. Watch the short hand move between hours as the minutes advance.
 
 In rounds 3 and 9, fill the spaces on the clock face. On the hour dial, 12 goes at the top. On the minute dial, start at 00 at the top and count clockwise in fives. The youngest players practice hours twice. In rounds 6 and 12, place the two loose hands to show the requested time.
 

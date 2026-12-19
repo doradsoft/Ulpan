@@ -171,6 +171,21 @@ class HomeTest {
     }
 
     @Test
+    fun dailyLifeSelectsTheClockAndItsTimeTopic() {
+        tap("filter-selection")
+        tap("category-DAILY_LIFE")
+        tap("expand-DAILY_LIFE")
+        ui.onNodeWithTag("subcategory-TIME").assertIsOn()
+        ui.onNodeWithTag("category-MATH").assertIsOff()
+        apply()
+        assertLibrary(Subcategory.TIME)
+        ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
+        ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
+        tap("play-random")
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.CLOCK.title)))
+    }
+
+    @Test
     fun categoryAndAgeConstrainPlayCardsAndKeyboardAfterRotation() {
         val math = Game.entries.filter { Category.MATH in it.categories && Difficulty.LITTLE in it.levels }
         tap("age-LITTLE")
@@ -182,8 +197,8 @@ class HomeTest {
         apply()
         ui.onNodeWithTag("age-LITTLE").assertIsOn()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC, Subcategory.TIME)
-        ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
+        assertLibrary(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC)
+        ui.onNodeWithTag("game-CLOCK").assertDoesNotExist()
         ui.libraryCard(Subcategory.GEOMETRY, Game.TRIANGLES).assertIsDisplayed()
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
         ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
@@ -191,6 +206,7 @@ class HomeTest {
         ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).assertIsDisplayed()
         ui.onRoot().performKeyInput { pressKey(Key.One) }
         ui.onRoot().performKeyInput { pressKey(Key.V) }
+        ui.onRoot().performKeyInput { pressKey(Key.W) }
         tap("play-random")
         val mathTitle = math.map { hasText(it.title) }.reduce { a, b -> a or b }
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(mathTitle))
