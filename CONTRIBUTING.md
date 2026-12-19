@@ -1,6 +1,6 @@
 # Contributing to Ulpan
 
-Anyone can [report a bug or suggest a correction](https://github.com/doradsoft/Ulpan/issues/new/choose). Only the owner and invited collaborators can open pull requests. If you have a fix in mind, describe it in the issue first.
+Anyone can [report a bug or suggest a correction](https://github.com/doradsoft/Ulpan/issues/new/choose) or open a pull request from a fork.
 
 ## Reporting an issue
 
@@ -21,8 +21,10 @@ For example, an incorrect answer that blocks a game may be both `P1` and `D1` if
 
 ## Preparing a pull request
 
-1. Start from `main` and follow the [build and test guide](guides/development.md). Include a regression test for a bug when possible.
+Open your pull request against `main`. GitHub waits for [maintainer approval](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks) before running CI for external contributors, including returning contributors. If you push more commits, the new run also needs approval.
+
+1. Follow the [build and test guide](guides/development.md). Include a regression test for a bug when possible.
 2. For game changes, try the affected difficulty and input method. Check Hebrew layout and narration offline. Update the [game guide](guides/games.md) if the controls or rules changed.
-3. Describe the change and what you tested. Link the issue and mention any device checks you could not run. Keep local builds, signing files and test reports out of the commit.
+3. Describe the change and what you tested. Link any related issue and mention any device checks you could not run. Keep local builds, signing files and test reports out of the commit.
 
 Keep the README short and in English. Put detailed instructions in `guides/`. The app bundles `docs/` as assets and GitHub Pages serves it as the [privacy site](https://doradsoft.github.io/Ulpan/).
