@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a security or privacy issue privately
-    url: https://github.com/doradsoft/Ulpan/security/advisories/new
-    about: Share sensitive details with the maintainer through GitHub.
+  - name: Read the game guide
+    url: https://github.com/doradsoft/Ulpan/blob/main/guides/games.md
+    about: Check the controls, difficulty levels and calendar filters for each game.

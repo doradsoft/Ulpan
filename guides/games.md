@@ -1,5 +1,7 @@
 # Playing Ulpan
 
+This guide covers the 30-game edition in [PR #16](https://github.com/doradsoft/Ulpan/pull/16). If the age controls are inside the category picker, use the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
 ## Find a game
@@ -7,14 +9,15 @@
 Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. Each card shows its keyboard shortcut. Tap the question in a game to hear it again.
 
 * **מעגל השנה** shows games for the current Hebrew date or this week's Torah portion in Israel. The app uses the device's local calendar day and needs no location permission.
-* **קטגוריות נבחרות** opens subject and age choices. A game must match each enabled filter, including the calendar when checked. Within a group, one matching topic or age is enough. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
+* **פעוטות, קטנים, גדולים, נוער** on the home screen filter by supported difficulty. Select several ages for siblings or clear all four to see all ages. For example, choosing only נוער hides עולם הצבעים.
+* **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play, carousels and keyboard shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
-* The catalog in [Game.kt](../android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
+* The catalog in [Game.kt](https://github.com/doradsoft/Ulpan/blob/6479a03a375e4f9ac644ae74937cca2ac6878fd3/android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
-| חשבון | פעולות חשבון, אלגברה, גאומטריה, שברים |
+| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים |
 | עברית | קריאה, כתיבה |
 | תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
@@ -43,6 +46,20 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Jigsaw | 4 pieces | 6 pieces | 12 pieces | 20 pieces |
 | Memory | 2 pairs | 4 pairs | 6 pairs | 10 pairs |
 | Build a cake | — | 2–4 slots | 3–6 slots | 5–10 slots |
+| Animal heights | taller, to scale | taller or shorter, to scale | 2 equal cards | 3 equal cards |
+| Bread and plates | 2 sizes | 3 sizes | 4 sizes | 4 closer sizes |
+| Noah's ark | 2 animals | 4 animals | 6 animals | 8 animals |
+| Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
+| Colors | 4 colors | 6 colors | 8 colors | — |
+| Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
+| Counting and cookie shapes | picture clues and small counts | close alternatives | rotated shapes and larger counts | similar polygons and larger counts |
+| Fruit colors | color clue | spoken and written color | more alternatives | — |
+| Addition on the shelf | — | sums up to 8 | sums up to 12 | missing addend |
+| Subtraction and multiplication on the shelf | — | — | small differences and products | borrowing and missing factors |
+| Powers on the shelf | — | — | — | missing base |
+| Triangles | — | upright | tilted | freely rotated |
+| Angles | — | names and corners | degrees and pairs | more measures and rotations |
+| Mark angles | — | — | parallel lines | rotated lines |
 
 ## Calendar filter
 
@@ -57,12 +74,17 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 | מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
 | מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
+| גבוהים ונמוכים | — | בראשית, נח |
+| לחם על השולחן | — | וירא |
+| תיבת נח | — | נח, שמיני, ראה |
+| מספרים של מצווה | חנוכה | שלח, כי תצא, תרומה, בהעלותך |
+| ברכות הנהנין | — | עקב |
 
 The [word and item bank](../android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt) includes the six occasions above plus Sukkot (11–21 Tishri), Simchat Torah (22 Tishri), Hanukkah (eight days from 25 Kislev) and Pesach (9–21 Nisan). The Sukkot and Pesach windows include preparation days. Words use everyday Hebrew spelling. Each topic identifies a source for its counting item.
 
 ## How to play
 
-The number or letter before each game is its keyboard shortcut on the home screen.
+Use the number or letter next to a game title as its keyboard shortcut on the home screen.
 
 ### 1 · שערי ירושלים
 
@@ -138,6 +160,52 @@ Tap the caption under a Genesis illustration to read the full caption from תנ�
 
 Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season.
 
+Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](https://github.com/doradsoft/Ulpan/tree/6479a03a375e4f9ac644ae74937cca2ac6878fd3/android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
+
 ### S · פרוסות של עוגה
 
 Drag slices from the pile into the divided cake mold. The denominator tells you how many slots there are. Fill as many as the numerator, then press **בדיקה**. Tap a filled slot to return its slice or use the minus button to undo. You can also tap the pile to add the next slice or tap an empty slot to fill it.
+
+### L · עולם הצבעים
+
+Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. See [the artwork and prompts](https://github.com/doradsoft/Ulpan/blob/6479a03a375e4f9ac644ae74937cca2ac6878fd3/artwork.md#new-game-artwork).
+
+### C · גבוהים ונמוכים
+
+Choose the taller or shorter animal. The first two levels show the relative sizes. Older children judge the animals from equally sized cards. The comparison uses [rounded reference heights](https://github.com/doradsoft/Ulpan/blob/6479a03a375e4f9ac644ae74937cca2ac6878fd3/heights.md) and avoids close calls.
+
+### P · לחם על השולחן and B · תיבת נח
+
+Drag a loaf onto the matching plate, or select the loaf and then the plate. A plate accepts one loaf. In the ark, each group accepts several animals. A correct drop spreads the illustration into a group of seven or a pair, illustrating שִׁבְעָה שִׁבְעָה and שְׁנַיִם in [בראשית ז׳, ב׳](https://he.wikisource.org/wiki/בראשית_ז_ב).
+
+### N · מספרים של מצווה
+
+Connect each illustration to a number. Count the eight [tzitzit ends](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_יא_יב) at one corner, four [corners](https://he.wikisource.org/wiki/דברים_כב_יב), six [side branches](https://he.wikisource.org/wiki/שמות_כה_לב) of the menorah or eight [Hanukkah lights](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרעא_ב) excluding the shamash. Equal answers appear on different boards.
+
+### T · משולשים, A · זוויות and V · זוויות בין ישרים
+
+Under **חשבון → הנדסה**, classify triangles first by sides and then by largest angle. Match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help.
+
+### F · ברכות הנהנין
+
+Open **תורה → משנה**. Match each food to the first blessing for that item eaten on its own. Tap a food to hear its name. Tap a blessing card to hear the distinguishing words. The first level gives a small matching picture. The second shows only produce and pictures of a tree and soil. Older players match written blessings, with all six המג״ע א״ש choices on each teen board.
+
+The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [cooked wheat noodles](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רח_ב), [pure grape juice](https://ph.yhb.org.il/10-07-06/) and [milk or a hard-boiled egg](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רד_א). The game leaves out mixtures, meal context and disputed cases.
+
+### Games with moving shelves
+
+Pick a card on the home screen. Each game has three phases with four requests per phase. The thought bubble shows what to find. Select **every** match. The counter advances once per correct item, and the round ends when you have found them all.
+
+| Row | Card | What to find |
+| --- | --- | --- |
+| תפיסה חזותית | **O** · פירות בצבעים | Fruit of the requested color |
+| הנדסה | **G** · עוגיות בצורות | A cookie of the requested shape, even when it has been turned |
+| פעולות חשבון | **R** · כמה על המדף? | A group with the requested number of items |
+| פעולות חשבון | **I** · חיבור על המדף | The sum or a missing addend |
+| פעולות חשבון | **U** · חיסור על המדף | The difference |
+| פעולות חשבון | **X** · כפל על המדף | The product or a missing factor |
+| אלגברה | **E** · חזקות על המדף | The missing number in a power |
+
+The counting and arithmetic games mix bananas, joined yogurt cups and partly filled egg cartons. For example, if the answer is six, find every group of six, whether it contains bananas, eggs or yogurt cups. Count only the eggs that remain. Check each group carefully. The same shelf can hold groups that differ by one item.
+
+Tap or click a group, or press the key on its badge. Each shelf carries items out of view and back again. Pause to take a closer look and tap the request to hear it again.

@@ -1,6 +1,7 @@
 # Ulpan
 
 [![Android build and tests](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml/badge.svg?branch=main&event=push)](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml?query=branch%3Amain+event%3Apush)
+[![Android line coverage](https://raw.githubusercontent.com/doradsoft/Ulpan/refs/heads/codex/coverage/coverage.svg)](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md)
 
 Ulpan offers offline learning games in Hebrew for Android and Google Play Games on PC. Trace Hebrew letters, compare fractions, explore the gates of Jerusalem or solve puzzles based on Torah illustrations.
 
