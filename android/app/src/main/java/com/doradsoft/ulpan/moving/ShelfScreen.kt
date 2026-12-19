@@ -86,6 +86,7 @@ internal class ShelfRound(
                 Fridge(modifier) {
                     MovingShelves(game, columns, paused.value || solved) { index, item ->
                         Choice(Modifier.weight(1f).fillMaxHeight(), index, item.reading.text,
+                            game.mode == ShelfMode.NUMBER || game.mode.arithmetic,
                             solved && game.accepts(index), !solved && attempted == index,
                             !solved || reader.soundOn, onClick = {
                                 if (solved) reader.read(item.reading)
@@ -223,7 +224,7 @@ internal fun <T> MovingShelves(
 
 @Composable
 private fun Choice(
-    modifier: Modifier, index: Int, label: String, correct: Boolean, wrong: Boolean,
+    modifier: Modifier, index: Int, label: String, group: Boolean, correct: Boolean, wrong: Boolean,
     enabled: Boolean, onClick: () -> Unit, content: @Composable (Modifier) -> Unit,
 ) {
     val input = remember { MutableInteractionSource() }
@@ -236,16 +237,21 @@ private fun Choice(
         else -> Color.Transparent
     }
     val shape = RoundedCornerShape(14.dp)
+    val outlined = group && accent == Color.Transparent
     BoxWithConstraints(modifier.padding(2.dp).testTag("shelf-choice-$index")
-        .clip(shape).background(accent.copy(alpha = accent.alpha * .12f)).border(2.dp, accent, shape)
+        .clip(shape).background(if (outlined) Color(0x75FFFFFF) else accent.copy(alpha = accent.alpha * .12f))
+        .border(if (outlined) 1.dp else 2.dp, if (outlined) Color(0x6657908A) else accent, shape)
         .clickable(input, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
         .semantics {
             contentDescription = label
             if (correct || wrong) stateDescription = if (correct) "נכון" else "נסו שוב"
         }) {
         val badge = (maxHeight * .16f).coerceIn(18.dp, 26.dp)
-        content(Modifier.fillMaxSize().padding(top = badge + 1.dp).testTag("shelf-picture-$index"))
-        Box(Modifier.align(Alignment.TopStart).size(badge).testTag("shelf-key-$index").clearAndSetSemantics {}
+        val inset = if (group) 4.dp else 0.dp
+        content(Modifier.fillMaxSize().padding(start = inset, end = inset, top = badge + 3.dp, bottom = inset)
+            .testTag("shelf-picture-$index"))
+        Box(Modifier.align(Alignment.TopCenter).padding(top = 2.dp).size(badge)
+            .testTag("shelf-key-$index").clearAndSetSemantics {}
             .background(if (correct || wrong) accent else Paper, CircleShape), contentAlignment = Alignment.Center) {
             BasicText(if (correct) "✓" else if (wrong) "×" else "${index + 1}",
                 maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
