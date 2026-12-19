@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers the 30-game edition in [PR #16](https://github.com/doradsoft/Ulpan/pull/16). If the age controls are inside the category picker, use the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 35 games in Ulpan 0.11. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -13,15 +13,15 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 * **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play, carousels and keyboard shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
-* The catalog in [Game.kt](https://github.com/doradsoft/Ulpan/blob/6479a03a375e4f9ac644ae74937cca2ac6878fd3/android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
+* The catalog in [Game.kt](../android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
-| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים |
+| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים, מדידת זמן |
 | עברית | קריאה, כתיבה |
-| תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
+| תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
-| מדעים | ביולוגיה, כימיה, פיזיקה |
+| מדעים | ביולוגיה, כימיה, פיזיקה, גאוגרפיה |
 
 ## Difficulty
 
@@ -49,6 +49,11 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Animal heights | taller, to scale | taller or shorter, to scale | 2 equal cards | 3 equal cards |
 | Bread and plates | 2 sizes | 3 sizes | 4 sizes | 4 closer sizes |
 | Noah's ark | 2 animals | 4 animals | 6 animals | 8 animals |
+| כהן, לוי וישראל | — | 3 cards | 4 cards | 6 cards |
+| Cities of refuge | — | 3 cities with region clues | 6 cities with labeled regions | 6 cities without labels |
+| Telling time | — | whole hours, 3 missing labels | quarter hours, 6 missing labels | five-minute steps, 12 missing labels |
+| Compass directions | — | 4 directions with clues | build up to 8 directions | 8 directions with a rotating north needle |
+| Wild and domestic animals | 2 animals | 4 animals | 6 with rotated silhouettes | — |
 | Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
 | Colors | 4 colors | 6 colors | 8 colors | — |
 | Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
@@ -74,9 +79,12 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 | מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
 | מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
-| גבוהים ונמוכים | — | בראשית, נח |
+| גבוהים ונמוכים, חיות ובהמות | — | בראשית, נח |
 | לחם על השולחן | — | וירא |
 | תיבת נח | — | נח, שמיני, ראה |
+| כהן, לוי וישראל | — | במדבר, נשא, בהעלותך, קרח |
+| ערי מקלט | — | מסעי, ואתחנן, שופטים |
+| רוחות השמים | — | לך לך, ויצא |
 | מספרים של מצווה | חנוכה | שלח, כי תצא, תרומה, בהעלותך |
 | ברכות הנהנין | — | עקב |
 
@@ -160,7 +168,7 @@ Tap the caption under a Genesis illustration to read the full caption from תנ�
 
 Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season.
 
-Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](https://github.com/doradsoft/Ulpan/tree/6479a03a375e4f9ac644ae74937cca2ac6878fd3/android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
+Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](../android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
 
 ### S · פרוסות של עוגה
 
@@ -168,15 +176,48 @@ Drag slices from the pile into the divided cake mold. The denominator tells you 
 
 ### L · עולם הצבעים
 
-Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. See [the artwork and prompts](https://github.com/doradsoft/Ulpan/blob/6479a03a375e4f9ac644ae74937cca2ac6878fd3/artwork.md#new-game-artwork).
+Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. See [the artwork and prompts](../artwork.md#new-game-artwork).
 
 ### C · גבוהים ונמוכים
 
-Choose the taller or shorter animal. The first two levels show the relative sizes. Older children judge the animals from equally sized cards. The comparison uses [rounded reference heights](https://github.com/doradsoft/Ulpan/blob/6479a03a375e4f9ac644ae74937cca2ac6878fd3/heights.md) and avoids close calls.
+Choose the taller or shorter animal. The first two levels show the relative sizes. Older children judge the animals from equally sized cards. The comparison uses [rounded reference heights](../heights.md) and avoids close calls.
 
 ### P · לחם על השולחן and B · תיבת נח
 
 Drag a loaf onto the matching plate, or select the loaf and then the plate. A plate accepts one loaf. In the ark, each group accepts several animals. A correct drop spreads the illustration into a group of seven or a pair, illustrating שִׁבְעָה שִׁבְעָה and שְׁנַיִם in [בראשית ז׳, ב׳](https://he.wikisource.org/wiki/בראשית_ז_ב).
+
+The ark draws from 14 animals. Each group cycles through all seven species before repeating any. Even on the hardest level, six of the eight animals change between consecutive boards. For the signs of a clean animal, see [דברים י״ד](https://mechon-mamre.org/i/t/t0514.htm). The water buffalo card refers to the [domestic ג׳מוס](https://www.zoharamar.org.il/category/behind-the-scences/).
+
+### K · כהן, לוי וישראל
+
+In **תורה → הלכה**, drag each card to the person it describes, or tap the card and then the group. Tap a card to hear the clue. A correct match reveals its source. The five boards draw on 15 clues.
+
+* The [usual order of aliyot](https://he.wikisource.org/wiki/משנה_גיטין_ה#משנה_ח) assumes that all three groups are present. The drawing for ברכת כהנים follows the five openings described in [Shulchan Aruch and Mishnah Berurah, Orach Chaim 128, paragraph 12](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_קכח_יב).
+* Listen for the difference between [singing and guarding the gates](https://he.wikisource.org/wiki/רמב%22ם_הלכות_כלי_המקדש_והעובדין_בו_ג) and [blowing trumpets over the offerings](https://he.wikisource.org/wiki/במדבר_י_י). The [covered Ark](https://he.wikisource.org/wiki/במדבר_ד_ו) refers to [the sons of Kehat carrying it in the wilderness](https://he.wikisource.org/wiki/במדבר_ד_טו).
+* For פדיון הבן, identify **האב**, the father obligated to redeem his firstborn son, whose mother in this case is a בת ישראל. For פטר חמור, identify **בעל האתון**, the owner who owes the redemption. See [Rambam, Bikkurim 11](https://he.wikisource.org/wiki/רמב%22ם_הלכות_ביכורים_ושאר_מתנות_כהונה_שבגבולין_יא) and [Mishnah Bekhorot 1:1](https://he.wikisource.org/wiki/משנה_בכורות_א_א).
+* The field represents [the original tribal allotment](https://he.wikisource.org/wiki/יהושע_יד_ד). The crown refers specifically to [David of the tribe of Yehudah](https://he.wikisource.org/wiki/דברי_הימים_א_כח_ד).
+
+### Y · ערי מקלט
+
+Open **תורה → תנ״ך**. Place each name on the map by dragging or tapping. North is up. The easiest level visits each bank of the Jordan, then mixes both banks for two more boards. Older players place all six cities at once. Tap the hint to see the names briefly.
+
+The map illustrates the regions in [יהושע כ׳ ז׳–ח׳](https://mechon-mamre.org/i/t/t0620.htm) and the three pairs in [מכות ט׳ ע״ב](https://he.wikisource.org/wiki/ביאור%3Aהל%22מ_מכות_ט_ב). Positions are approximate. The unpointed label ראמות represents רָאמֹת in [דברים ד׳ מ״ג](https://he.wikisource.org/wiki/מ%22ג_דברים_ד_מג).
+
+### W · מה השעה?
+
+Open **חשבון → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons and check your answer. Watch the short hand move between hours as the minutes advance.
+
+In rounds 3 and 9, fill the spaces on the clock face. On the hour dial, 12 goes at the top. On the minute dial, start at 00 at the top and count clockwise in fives. The youngest players practice hours twice. In rounds 6 and 12, place the two loose hands to show the requested time.
+
+### Q · רוחות השמים
+
+Open **מדעים → גאוגרפיה**. The red point of the needle shows north. Drag each direction onto the compass or tap the label and then its place. Use the hint for a brief view of the answers. In the last difficulty level, find north again at the start of every board. East is always one quarter turn clockwise from north.
+
+The four directions appear in the promise to Avram in [בראשית י״ג, י״ד](https://he.wikisource.org/wiki/בראשית_יג_יד) and to Yaakov in [בראשית כ״ח, י״ד](https://he.wikisource.org/wiki/מ%22ג_בראשית_כח_יד).
+
+### Z · חיות ובהמות
+
+Open **לוגיקה → תפיסה חזותית**. When you hear **למי שייך הצל?**, drag each animal to its silhouette, or tap the animal and then its shadow. Five boards draw from 14 wild and domestic animals. Look closely at ears and horns when the silhouettes turn. The hint briefly shows the matching pictures.
 
 ### N · מספרים של מצווה
 

@@ -14,4 +14,10 @@ internal enum class Animal(
     DONKEY(R.drawable.animal_donkey, Reading("ח|מור", "χa|mˈoʁ"), false, 108),
     RABBIT(R.drawable.animal_rabbit, Reading("אר|נב", "ʔaʁ|nˈav"), false, 15),
     PIG(R.drawable.animal_pig, Reading("ח|זיר", "χa|zˈiʁ"), false, null),
+    GAZELLE(R.drawable.animal_gazelle, Reading("צבי", "tsvˈi"), true, null),
+    IBEX(R.drawable.animal_ibex, Reading("י|על", "ja|ʔˈel"), true, null),
+    BUFFALO(R.drawable.animal_buffalo, Reading("ת|או ה|מים", "te|ʔˈo ha|mˈajim"), true, null),
+    LION(R.drawable.animal_lion, Reading("אר|יה", "ʔaʁ|jˈe"), false, null),
+    ZEBRA(R.drawable.animal_zebra, Reading("זב|רה", "zˈeb|ʁa"), false, null),
+    ELEPHANT(R.drawable.animal_elephant, Reading("פיל", "pˈil"), false, null),
 }

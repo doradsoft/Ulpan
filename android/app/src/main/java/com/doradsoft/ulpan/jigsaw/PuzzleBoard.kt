@@ -1,7 +1,5 @@
 package com.doradsoft.ulpan.jigsaw
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -18,12 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -31,18 +27,45 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.doradsoft.ulpan.Body
-import com.doradsoft.ulpan.Ink
-import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.Reading
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 internal fun Int.hasPiece(id: Int) = this and (1 shl id) != 0
 internal data class Drag(val id: Int, val at: Offset)
 
+/** Geometry is independent of drawing. All rectangles use physical pixels from the top left. */
+internal interface PuzzleGeometry {
+    val pockets: List<Rect>
+    val places: List<Rect>
+    fun dropAt(point: Offset, piece: Int): Int?
+}
+
+internal abstract class PuzzleRound<L : PuzzleGeometry>(
+    val tag: String, hintMillis: Long = 3200,
+) : Challenge {
+    abstract val count: Int
+    abstract val tray: List<Int>
+    override val hint = TimedHint(hintMillis)
+    open val instruction = "גררו חלק או בחרו בו"
+    open val selectedInstruction = "בחרו מקום לחלק"
+    open fun pieceReading(id: Int): Reading? = null
+    abstract fun placeName(id: Int): String
+    abstract fun layout(width: Float, height: Float, dp: Float): L
+    @Composable abstract fun Art(layout: L, placed: Int, chosen: Int?, miss: Int?, drag: Drag?)
+
+    @Composable
+    override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        PuzzleBoard(this, solved, reader, answer)
+    }
+}
+
 @Composable
-internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) -> Unit) {
-    val image = ImageBitmap.imageResource(round.scene.background)
+private fun <L : PuzzleGeometry> PuzzleBoard(
+    round: PuzzleRound<L>, solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit,
+) {
     var placed by rememberSaveable { mutableIntStateOf(0) }
     var chosen by rememberSaveable { mutableStateOf<Int?>(null) }
     var miss by remember { mutableStateOf<Int?>(null) }
@@ -69,46 +92,42 @@ internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) 
     val text = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, color = Ink)
     val autoSize = TextAutoSize.StepBased(11.sp, 19.sp, .5.sp)
-    if (solved) {
-        Image(image, round.scene.description, Modifier.aspectRatio(round.scene.aspect)
-            .testTag("jigsaw-complete"))
-        return
+    fun select(id: Int?) {
+        chosen = id
+        if (id != null) round.pieceReading(id)?.let { reader.read(it) }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        JigsawStage(round, image, placed, chosen, round.hint.visible, miss, Modifier.weight(1f).fillMaxWidth(),
-            select = { chosen = it }, place = ::place)
+        PuzzleStage(round, placed, chosen, miss, Modifier.weight(1f).fillMaxWidth(), ::select, ::place)
         Row(Modifier.widthIn(max = 620.dp).fillMaxWidth().height(48.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             BasicText("${placed.countOneBits()} מתוך ${round.count}",
-                Modifier.testTag("jigsaw-count").semantics { liveRegion = LiveRegionMode.Polite }
+                Modifier.testTag("${round.tag}-count").semantics { liveRegion = LiveRegionMode.Polite }
                     .background(Color(0xFFDAF1E7), RoundedCornerShape(16.dp))
                     .padding(horizontal = 11.dp, vertical = 4.dp),
                 style = text.copy(color = Teal, fontSize = 17.sp))
-            BasicText(if (chosen == null) "גררו חלק או בחרו בו" else "בחרו מקום לחלק",
+            BasicText(when {
+                solved -> ""
+                chosen == null -> round.instruction
+                else -> round.selectedInstruction
+            },
                 Modifier.weight(1f), maxLines = 1, style = text, autoSize = autoSize)
         }
     }
 }
 
 @Composable
-private fun JigsawStage(
-    round: JigsawRound, image: ImageBitmap, placed: Int, chosen: Int?, hint: Boolean, miss: Int?,
+private fun <L : PuzzleGeometry> PuzzleStage(
+    round: PuzzleRound<L>, placed: Int, chosen: Int?, miss: Int?,
     modifier: Modifier, select: (Int?) -> Unit, place: (Int, Int) -> Unit,
 ) {
     BoxWithConstraints(modifier.padding(3.dp)) {
         if (constraints.maxWidth == 0 || constraints.maxHeight == 0) return@BoxWithConstraints
         val density = LocalDensity.current
         val layout = remember(round, constraints, density) {
-            JigsawLayout(round, constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(),
-                with(density) { 9.dp.toPx() })
+            round.layout(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), density.density)
         }
-        val art = remember(layout) { JigsawArt(round, layout) }
         var drag by remember(layout, placed) { mutableStateOf<Drag?>(null) }
-        fun area(rect: Rect) = with(density) {
-            Modifier.absoluteOffset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
-                .size(rect.width.toDp(), rect.height.toDp())
-        }
         Box(Modifier.fillMaxSize().pointerInput(layout, placed) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -134,27 +153,29 @@ private fun JigsawStage(
                 }
             }
         }, contentAlignment = AbsoluteAlignment.TopLeft) {
-            Canvas(Modifier.fillMaxSize()) {
-                with(art) { draw(image, placed, chosen, hint, miss, drag) }
-            }
+            round.Art(layout, placed, chosen, miss, drag)
             for ((index, id) in round.tray.withIndex()) {
                 if (placed.hasPiece(id)) continue
-                Box(area(layout.pockets[index]).testTag("jigsaw-piece-$id")
+                Box(puzzleArea(layout.pockets[index]).testTag("${round.tag}-piece-$id")
                     .semantics {
-                        contentDescription = "חלק ${index + 1}"
+                        contentDescription = round.pieceReading(id)?.text ?: "חלק ${index + 1}"
                         selected = chosen == id
                     }.clickable(role = Role.Button) { select(if (chosen == id) null else id) })
             }
             for ((spot, rect) in layout.places.withIndex()) {
                 if (placed.hasPiece(spot)) continue
-                Box(area(rect).testTag("jigsaw-place-$spot").semantics {
-                    val row = spot / round.columns + 1
-                    val column = round.columns - spot % round.columns
-                    contentDescription = "שורה $row, עמודה $column מימין"
+                Box(puzzleArea(rect).testTag("${round.tag}-place-$spot").semantics {
+                    contentDescription = round.placeName(spot)
                 }.clickable(enabled = chosen != null, role = Role.Button, onClickLabel = "הנחת החלק") {
                     if (chosen != null) place(chosen, spot)
                 })
             }
         }
     }
+}
+
+@Composable
+internal fun puzzleArea(rect: Rect) = with(LocalDensity.current) {
+    Modifier.absoluteOffset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
+        .size(rect.width.toDp(), rect.height.toDp())
 }

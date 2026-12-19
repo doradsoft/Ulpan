@@ -41,6 +41,11 @@ import com.doradsoft.ulpan.addition.AdditionScreen
 import com.doradsoft.ulpan.blessings.BlessingsScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
+import com.doradsoft.ulpan.perception.animalSilhouetteRounds
+import com.doradsoft.ulpan.clock.clockLessons
+import com.doradsoft.ulpan.compass.compassRounds
+import com.doradsoft.ulpan.refuge.refugeRounds
+import com.doradsoft.ulpan.perception.rolesRounds
 import com.doradsoft.ulpan.memory.MemoryScreen
 import com.doradsoft.ulpan.moving.ShelfScreen
 import com.doradsoft.ulpan.perception.arkRounds
@@ -118,6 +123,13 @@ fun Ulpan() {
                     Game.SIZE_COMPARE -> key(level) { ChallengeRounds(current, home, level, ::sizeRounds) }
                     Game.PLATES -> key(level) { ChallengeRounds(current, home, level, ::plateRounds) }
                     Game.ARK -> key(level) { ChallengeRounds(current, home, level, ::arkRounds) }
+                    Game.ROLES -> key(level) { ChallengeRounds(current, home, level, ::rolesRounds) }
+                    Game.REFUGE -> key(level) { ChallengeRounds(current, home, level, ::refugeRounds) }
+                    Game.CLOCK -> key(level) { ChallengeRounds(current, home, level, ::clockLessons) }
+                    Game.COMPASS -> key(level) { ChallengeRounds(current, home, level, ::compassRounds) }
+                    Game.ANIMAL_SILHOUETTES -> key(level) {
+                        ChallengeRounds(current, home, level, ::animalSilhouetteRounds)
+                    }
                     Game.NUMBERS -> key(level) { NumbersScreen(home, level) }
                     Game.COLORS -> key(level) { ColorsScreen(home, level) }
                     Game.BLESSINGS -> key(level) { BlessingsScreen(home, level) }

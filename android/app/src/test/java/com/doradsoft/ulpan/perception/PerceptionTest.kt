@@ -64,10 +64,24 @@ class PerceptionTest {
                     val animals = round.contents(state, slot)
                     assertEquals(level.ordinal + 1, animals.size)
                     for (animal in animals) {
-                        val clean = animal in setOf(Animal.COW, Animal.GOAT, Animal.SHEEP, Animal.DEER)
+                        val clean = animal in setOf(Animal.COW, Animal.GOAT, Animal.SHEEP, Animal.DEER,
+                            Animal.GAZELLE, Animal.IBEX, Animal.BUFFALO)
                         assertEquals(if (clean) 7 else 2, group.copies)
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    fun arkDealsDifferentSpeciesOnEveryBoardEvenAtTheHardestLevel() {
+        for (level in Difficulty.entries) for (seed in 0..30) {
+            val sets = arkRounds(level, Random(seed)).map { it.pieces.toSet() }
+            assertEquals(5, sets.distinct().size)
+            assertEquals(sets, arkRounds(level, Random(seed)).map { it.pieces.toSet() })
+            assertEquals(minOf(Animal.entries.size, 10 * (level.ordinal + 1)), sets.flatten().distinct().size)
+            for ((previous, next) in sets.zipWithNext()) {
+                assertEquals(if (level == Difficulty.TEEN) 2 else 0, previous.intersect(next).size)
             }
         }
     }

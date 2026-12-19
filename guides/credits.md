@@ -4,9 +4,13 @@ The home screen links to [the in-app credits](../android/app/src/main/assets/gat
 
 ## Maps and photographs
 
+The [cities of refuge map](games.md#y--ערי-מקלט) is an original schematic illustration drawn on the device. It shows approximate locations on both sides of the Jordan.
+
 The minimap uses [Avraham Graicer’s aerial photo of the Old City](https://commons.wikimedia.org/wiki/File:JERUSALEM_THE_OLD_CITY_%26_THE_TEMPLE_MOUNT.JPG). The photo was resized and converted to WebP. The image and the version with the route drawn on it are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Temple Mount photograph](https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg) by Andrew Shiva / Wikipedia was resized and converted to WebP under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
 
 ## Illustrations and fonts
+
+See [the illustration prompts](../artwork.md#new-game-artwork) for the game covers, animals, foods and illustrated Torah clues created for Ulpan.
 
 The twelve Genesis paintings and their captions come from [Bible On Site](https://תנך.co.il/). The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
 

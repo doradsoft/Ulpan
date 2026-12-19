@@ -78,6 +78,70 @@ Use case: illustration-story. One LANDSCAPE TRANSPARENT sprite atlas. EXACTLY fo
 
 Use case: illustration-story. A perfect 3 x 2 sprite sheet on TRANSPARENT alpha PNG background, landscape 3:2 aspect ratio. STRICTLY THREE equal columns TWO equal rows of invisible square cells. Six vivid individual fruits. Each fruit is centered in its own cell occupying 78% of its cell. All six are separate sprites, fully contained. Very clear contours and a large margin around each. For a color recognition game for toddlers. Warm polished children's book gouache illustration. Golden highlights and deep color in shadow, fine contour, no cast shadow, clean shapes, instantly recognizable at tiny sizes. FIRST ROW left to right: 1. one bright saturated RED strawberry with tiny green leafy top; 2. a single vivid grassy GREEN pear with short stem, no blush; 3. one single ripe saturated bright YELLOW curved banana, no bunch, no brown spots. SECOND ROW left to right: 1. one whole round vivid ORANGE apricot with seam and a tiny leaf, orange skin all over with no blush; 2. one single dark rich PURPLE plum with tiny stem; 3. one large half of a guava with the cut face facing the audience, very thin rim of pale light green skin, lots of vivid bubblegum PINK flesh and a few tiny cream seeds near center. Colors must be vivid, pink flesh should occupy nearly the entire surface. No letters, no words, no numbers, no frame, no lines, no container, no background, absolutely nothing else.
 
+### Roles, cities, clocks and animals
+
+The following prompts document how the illustrations were made. The first sheet supplied the scroll, incense, trumpets, gates, wheat, field, crown and father. The finished cards use separate illustrations for the [covered Ark](https://he.wikisource.org/wiki/במדבר_ד_ו), [altar with a ramp](https://he.wikisource.org/wiki/רמב%22ם_הלכות_בית_הבחירה_ב), singing and the hands of the kohen. The location markers on the [map](guides/games.md#y--ערי-מקלט) and both hands on the playable clock are drawn in code.
+
+For the [blessing card](android/app/src/main/res/drawable-nodpi/role_blessing.webp), the correction passes started from a separate drawing with two pairs of fingers on each hand. Check the five openings and the contact between the thumbs against [Orach Chaim 128:12, Mishnah Berurah 43](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_קכח_יב).
+
+#### Role clues
+
+```text
+Use case: illustration-story. Asset type: original transparent game sprite atlas, landscape 4:3. STRICTLY four equal columns by three equal rows on a mathematically regular invisible grid. Exactly twelve separate icons, no labels. Each icon fits entirely inside its square cell with 12% empty padding to all four cell edges. Charming hand-painted gouache children's picture book illustrations, richly colored dimensional forms, honey-gold edges and deep teal shadows, warm white highlights, vivid colors, very clear silhouettes at small scale. Top row from left to right: 1 a Torah scroll in ivory parchment open between two vertical wood rollers with gold finials, viewed straight on, without any lettering, 2 exactly two upright open human hands from a single pair performing the Jewish Birkat Kohanim blessing gesture, palms facing viewer, thumbs touching each other at the center, on each hand the index and middle fingers touching, ring and pinky fingers touching, large V-shaped gap between middle and ring fingers on each hand, a white prayer shawl with navy stripes around wrists, 3 a small square stone altar of ancient Israel with four corner horns and a small fire on top, 4 a gold incense pan with wisps of gray-blue smoke. Middle row from left to right: 5 exactly two long slender straight silver biblical trumpets, 6 a beautiful wood and gold lyre with 2 turquoise music notes, 7 the gold biblical Ark of the Covenant with two long carrying poles and two winged golden cherubim facing each other on the lid, 8 ornate closed cedar wood double gates in cream limestone frame. Bottom row from left to right: 9 a golden sheaf of wheat with a smaller sheaf next to it, 10 small isolated cultivated field with green furrows and olive tree and low stone fence, 11 royal golden crown with ruby gemstones, 12 bearded young Jewish father wearing a blue kippah and simple light robe holding a swaddled baby wearing a little white cap, shown from waist up, looking lovingly at the infant. Each of the twelve icons has a separate clean silhouette against transparent alpha, no ground shadow, no background, no text or numbers, no dividers or grid lines.
+```
+
+#### Ark cover, altar, singing and butterfly
+
+```text
+Use case: illustration-story. A square sprite atlas against fully transparent alpha, strictly two equal columns and two equal rows, four different isolated large icons. Each fits one invisible square cell, 12% margin. Same warm classic hand-painted gouache style for a Jewish children's storybook, clear silhouettes, bright honey-gold rim light, teal shade, strong forms. Top left: priestly transport of the Ark. Show ONLY a rectangular box ENTIRELY draped with a single solid beautiful deep sky-blue opaque fabric cover, soft folds of cloth extending to the very bottom, NO ornaments, NO visible box, no figures, no angels, no gold on the COVER. Two parallel long straight smooth plain gold carrying poles extend from under the cover on the two long sides of the box. Top right: accurate ancient Jewish altar of offerings in Jerusalem. A solid square wide block, straight smooth ivory squared stone walls, one tiny flat-topped square stone cube rising at each of FOUR corners on the top, small wood fire at center. One broad inclined straight smooth pale stone RAMP with NO STEPS extends from the top edge down to the ground near the viewer. No curved or pointed horns, no steps. Bottom left: a lively group of three illustrated musical notes in shiny sapphire blue and gold with tiny gold gleams, no staff, no instruments. Bottom right: a single bright orange butterfly with its wings spread, symmetrical, dark warm brown wing edges, viewed from above. No scenery, floor, text, labels or grid lines, no shadows on the ground, completely transparent background.
+```
+
+#### ברכת כהנים · thumb position
+
+```text
+Edit this transparent gouache illustration of the priestly blessing. The ONE critical change is that the two THUMBS MUST ACTUALLY TOUCH AND OVERLAP at the center. Bring the hands a little closer together. The thumb on the LEFT side of the image (the priest's right thumb) rests ON TOP of the tip of the other thumb on the viewer's right with a visible overlap of roughly one thumbnail's width. Show contact with a thin line, absolutely NO air or light between the thumb tips. The two thumbs thus form one continuous connected arch with open space BELOW. Preserve the remaining exact finger configuration on both hands. Each has its index and middle fingers pressed together, then a very pronounced V gap, then the ring and little finger pressed together. The thumbs remain spread well apart from the index fingers. Five digits per hand. Keep the hand on the viewer's left a little higher than the other, palms seen from below, same blue and white tallit cloth at wrists. Show complete fingertips and wrists with a comfortable margin. Clean standalone cutout, alpha zero outside illustration, no background, no halo, no text. Landscape 3:2.
+```
+
+#### ברכת כהנים · palm detail
+
+```text
+Please make a small local anatomy correction to this transparent picture of two palms in Birkat Kohanim. ONLY remove the little fingernail on the overlapping thumb in the very middle and replace it with the ordinary slightly rounded fleshy underside of a thumb tip. The viewer sees both palms and so NO fingernails are visible anywhere. Preserve the exact outline, angle and pose of the hands, with the two thumbs physically touching and OVERLAPPING at center as they are now. Preserve both pairs of fingers on each hand, the left side of the image slightly higher, the tallit material at wrists, and all five openings. Do not change the rest. No text. Keep the entire background fully transparent so this icon can be used over white. Landscape 3:2.
+```
+
+#### Six more animals
+
+```text
+Use case: illustration-story. Asset type: transparent game sprite atlas, landscape 3:2 aspect. An absolutely even three column two row grid of six individual animals, each animal fits completely inside one invisible square cell with ample 10 percent empty alpha padding. Exactly six different animals. Top row from left to right: 1 elegant slender Israeli mountain gazelle with narrow slightly curved unbranched black horns and a fawn body with a white belly and dark flank stripe, 2 robust tan adult Nubian ibex with two very long curved ridged horns arching back over its body, 3 a large dark slate blue-gray sturdy water buffalo with broad sideways horns. Bottom row from left to right: 4 a male golden African lion with a brown mane, 5 a black and white striped zebra, 6 a large grey African elephant with fan-shaped ears and a curved trunk. All full adult animals in natural standing left-facing side profiles with legs and tails visible and correct proportions. Warm children's book gouache illustrations, expressive gentle eyes and clean silhouettes. Golden sunlight, slight teal and brown shadow planes. Each animal must fit completely inside its own cell, each has the same emphasis regardless of real size. Transparent alpha background with zero shadow or ground. No scenery, no text, no numbers, no decorative shapes or grid lines.
+```
+
+#### Animal cutouts
+
+```text
+Use case: background-extraction. Remove all background and ALL haze in this supplied game sprite atlas. Return the six animals with a genuinely transparent PNG (alpha zero in ALL the empty areas, also between legs, under tails and between horns). Absolutely no grey or white backing. Maintain their exact colors, anatomy, leftward side profiles, two rows of three. Ensure enough padding for each animal to fit within its individual third of the row. Preserve sequence gazelle, ibex, water buffalo in first row, lion, zebra, elephant in second. Do not add ground shadows, haze, lighting effects, frames or grid lines.
+```
+
+#### Cover sheet
+
+The roles, cities and clock cards use the first three illustrations. Both butterfly drawings were omitted. The animal card uses the separate gazelle and sheep illustration below.
+
+```text
+Use case: illustration-story. A square transparent sprite sheet, exactly two equal columns and two equal rows, four original small game cover emblems for an illustrated Hebrew education app for children. Distinct icon within each imaginary square cell centered precisely, with 12 percent clear padding around each. Painterly children's picture book gouache, high-quality hand-painted dimensional emblems, vivid saturated jewel tones, warm honey-gold edges, gentle deep teal shadows, bright highlights. Top left emblem: a rolled white tallit with sapphire blue stripes, a golden wooden ancient lyre and golden wheat ears together as one compact illustration. Top right emblem: a rolled parchment map of the Jordan river valley, blue river and two small lakes, over it a tiny cream-walled biblical town with crenelated towers and a bright red map pin. Bottom left emblem: beautiful small classic round children's alarm clock with rich teal enamel rim, two little brass bells and two red hands, ivory dial with simple short gold hour ticks and absolutely no numerals. Bottom right emblem: a bright orange butterfly in front and a slightly offset dark teal silhouette of that same butterfly behind it, like a shadow. Transparent background, no cast shadow or scenery, no framing, no outlines between cells, absolutely no text, digits, letters or captions anywhere.
+```
+
+#### חיות ובהמות
+
+```text
+Use case: illustration-story. One square game cover emblem for a Hebrew children's educational game about recognizing wild animals and livestock. A friendly pair, a tawny adult mountain gazelle with slender slightly curved black horns and white markings standing just behind a smaller fluffy ivory domestic sheep with brown ears facing left. Both animals appear in three quarter view facing toward the LEFT, charming, accurate adult animal proportions, brown expressive eyes, clearly distinct shapes. Show complete bodies with all feet visible, with the sheep in the lower right foreground. Make the composition a single compact cohesive icon that reads well at 64px. Lovely dimensional hand-painted gouache storybook art, rich honey-gold light, cream highlights, deep teal shadow planes, a few small tufts of fresh emerald grass at their feet. Air around both animals, no scenery, no ground shadow, no background colors, no lettering, no frame or panel. Isolated on fully transparent alpha.
+```
+
+#### רוחות השמים
+
+The cover shows an upright compass. The playable compass is drawn in code so that the red needle always agrees with the direction labels on the board.
+
+```text
+Use case: illustration-story. Create one compact square icon on transparent alpha for the Hebrew learning game about the four compass directions. A polished circular brass pocket compass viewed perfectly face-on, its little gold hanging ring at the very top. A rich deep teal enamel rim, an ivory face with exactly four bold golden triangular compass rose points up, right, down and left, with four smaller teal points at the diagonals. A very prominent ruby RED compass needle points EXACTLY STRAIGHT UP vertically with its dark navy blue tail pointing exactly straight down, round brass pin in center. No letters anywhere. Warm dimensional hand-painted children's picture-book gouache, honey-gold glints on brass and deep teal shadows, high contrast graphic shapes readable at tiny sizes. Single isolated object, fill 90 percent of the square, no scenery or other objects, no floor, absolutely no numbers, no lettering, no words, no captions, no backdrop, no frame. Background fully transparent.
+```
+
 ## Picture games
 
 ### Bible On Site
