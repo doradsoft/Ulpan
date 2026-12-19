@@ -2,7 +2,7 @@ package com.doradsoft.ulpan.jigsaw
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
-import com.doradsoft.ulpan.Challenge
+import com.doradsoft.ulpan.pictures.IllustratedRound
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.HebrewDay
 import com.doradsoft.ulpan.pictures.PictureScene
@@ -17,10 +17,10 @@ internal fun jigsawRounds(level: Difficulty, random: Random, today: HebrewDay) =
 // An edge is flat (0), a tab (+1) or a socket (-1). Neighbours share a single cut.
 internal data class Edges(val top: Int, val right: Int, val bottom: Int, val left: Int)
 
-internal class JigsawRound(val scene: PictureScene, level: Difficulty, random: Random) : Challenge {
+internal class JigsawRound(scene: PictureScene, level: Difficulty, random: Random) :
+    IllustratedRound(scene, hintMillis = 3200) {
     override val question = Reading("הר|כי|בו את ה|תמו|נה", "haʁ|ki|vˈu ʔˈet ha|tmu|nˈa")
     override val boardWidth = 1280.dp
-    override val source = scene.story
     val columns = 2 + level.ordinal
     val rows = maxOf(2, columns - 1)
     val count = columns * rows

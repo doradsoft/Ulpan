@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -36,7 +35,6 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.readAlong
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -52,19 +50,13 @@ internal fun PictureBoard(
     }
     var magnify by remember { mutableStateOf<Offset?>(null) }
     var found by rememberSaveable { mutableIntStateOf(0) }
-    var hint by remember { mutableStateOf<Int?>(null) }
     fun marked(index: Int) = found and (1 shl index) != 0
-    LaunchedEffect(hint) {
-        if (hint != null) {
-            delay(1700)
-            hint = null
-        }
-    }
+    val hint = if (round.hint.visible) round.targets.indices.firstOrNull { !marked(it) } else null
     fun choose(index: Int?) {
         if (solved) return
         if (index == null) return answer(false)
         if (marked(index)) return
-        hint = null
+        round.hint.dismiss()
         found = found or (1 shl index)
         if (found.countOneBits() == round.targets.size) answer(true)
     }
@@ -88,7 +80,7 @@ internal fun PictureBoard(
                     scaleY = scaleX
                     transformOrigin = point?.let { TransformOrigin(it.x, it.y) } ?: TransformOrigin.Center
                 }) {
-                    Image(painting, scene.story, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                    Image(painting, scene.description, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                     Canvas(Modifier.fillMaxSize()) {
                         val sx = size.width / scene.width
                         val sy = size.height / scene.height
@@ -117,7 +109,7 @@ internal fun PictureBoard(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val across = maxWidth > maxHeight * 1.4f
         val short = maxHeight < 345.dp
-        val labels = !short && maxWidth >= (round.targets.size * 88 + 70).dp
+        val labels = !short && maxWidth >= (round.targets.size * 88).dp
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (round.comparing && across) {
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -133,7 +125,7 @@ internal fun PictureBoard(
                     } else panel(0, slot, Alignment.Center)
                 }
             }
-            Row(Modifier.widthIn(max = 630.dp).fillMaxWidth().height(if (short) 54.dp else 88.dp),
+            if (!solved) Row(Modifier.widthIn(max = 630.dp).fillMaxWidth().height(if (short || round.comparing) 54.dp else 88.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically) {
                 val total = round.targets.size
@@ -165,11 +157,6 @@ internal fun PictureBoard(
                                 fontFamily = Body, fontSize = 15.sp, lineHeight = 24.sp, maxLines = 1)
                         }
                     }
-                }
-                TextButton(onClick = { hint = round.targets.indices.firstOrNull { !marked(it) } },
-                    enabled = !solved, modifier = Modifier.testTag("picture-hint")) {
-                    Text("רמז", color = if (solved) Color.Gray else Teal, fontFamily = Body,
-                        fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
         }

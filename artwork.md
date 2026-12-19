@@ -39,6 +39,8 @@ Use case: illustration-story. One original polished minigame emblem for a Hebrew
 
 The twelve original 1600 × 900 WebP illustrations are from [תנ״ך על הפרק](https://תנך.co.il/), used with permission. The hidden-detail clues come directly from each illustration. The difference game draws local variations on one panel in memory. The jigsaw clips each piece from the original. The files match the SHA-256 digests in the chapter manifests. Each illustration retains its verse reference in the game.
 
+The [scene catalog](android/app/src/main/java/com/doradsoft/ulpan/pictures/PictureRound.kt) pairs each WebP with the matching upload manifest’s `editorial.caption` and `editorial.alt_text`. The first is the Hebrew caption displayed by the site, including the Ramban excerpts for [chapter 24](https://תנך.co.il/929/24) and [chapter 49](https://תנך.co.il/929/49). The second describes the painting for screen readers. Ulpan bundles both strings with the illustration for offline play.
+
 | Portion | Chapter illustration | Verses |
 | --- | --- | --- |
 | בראשית | [גן עדן](android/app/src/main/res/drawable-nodpi/bereshit_2.webp) | 2:10–14 |

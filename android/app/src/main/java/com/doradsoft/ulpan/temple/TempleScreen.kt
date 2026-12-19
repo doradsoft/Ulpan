@@ -107,13 +107,7 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
                     reader.stop()
                     photo = true
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    QuestionSign(reader, courtQuestion, Modifier.weight(1f).height(52.dp))
-                    HintButton {
-                        reader.stop()
-                        hint = true
-                    }
-                }
+                QuestionSign(reader, courtQuestion, Modifier.fillMaxWidth().height(52.dp))
                 Answers(round, reader, columns, Modifier.fillMaxWidth().height(answersHeight), ::pick)
                 Box(Modifier.height(62.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
@@ -139,7 +133,8 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
         Column(Modifier.width(width).verticalScroll(scroll).padding(horizontal = padding, vertical = gap),
             verticalArrangement = Arrangement.spacedBy(gap)) {
             GameHeader(Game.TEMPLE, round.index + 1, round.order.size, onHome,
-                round.completed.mapTo(mutableSetOf()) { round.order.indexOf(it) }) { jump(round.order[it]) }
+                round.completed.mapTo(mutableSetOf()) { round.order.indexOf(it) },
+                onHint = { reader.stop(); hint = true }, hintVisible = hint) { jump(round.order[it]) }
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(panelGap),
                     verticalAlignment = Alignment.CenterVertically) {

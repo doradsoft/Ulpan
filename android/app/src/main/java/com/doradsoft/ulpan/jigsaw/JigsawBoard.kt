@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.AbsoluteAlignment
@@ -47,14 +45,7 @@ internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) 
     val image = ImageBitmap.imageResource(round.scene.background)
     var placed by rememberSaveable { mutableIntStateOf(0) }
     var chosen by rememberSaveable { mutableStateOf<Int?>(null) }
-    var hint by remember { mutableStateOf(false) }
     var miss by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(hint) {
-        if (hint) {
-            delay(3200)
-            hint = false
-        }
-    }
     LaunchedEffect(miss) {
         if (miss != null) {
             delay(650)
@@ -68,7 +59,7 @@ internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) 
             answer(false)
         } else {
             miss = null
-            hint = false
+            round.hint.dismiss()
             chosen = null
             placed = placed or (1 shl piece)
             if (placed.countOneBits() == round.count) answer(true)
@@ -80,11 +71,10 @@ internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) 
     val autoSize = TextAutoSize.StepBased(11.sp, 19.sp, .5.sp)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (solved) {
-            Image(image, round.source, Modifier.fillMaxWidth().weight(1f).testTag("jigsaw-complete"))
-            BasicText(round.source, Modifier.padding(top = 6.dp), style = text, autoSize = autoSize, maxLines = 1)
+            Image(image, round.scene.description, Modifier.fillMaxWidth().weight(1f).testTag("jigsaw-complete"))
             return@Column
         }
-        JigsawStage(round, image, placed, chosen, hint, miss, Modifier.weight(1f).fillMaxWidth(),
+        JigsawStage(round, image, placed, chosen, round.hint.visible, miss, Modifier.weight(1f).fillMaxWidth(),
             select = { chosen = it }, place = ::place)
         Row(Modifier.widthIn(max = 620.dp).fillMaxWidth().height(48.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -96,10 +86,6 @@ internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) 
                 style = text.copy(color = Teal, fontSize = 17.sp))
             BasicText(if (chosen == null) "גררו חלק או בחרו בו" else "בחרו מקום לחלק",
                 Modifier.weight(1f), maxLines = 1, style = text, autoSize = autoSize)
-            TextButton(onClick = { hint = !hint }, modifier = Modifier.testTag("jigsaw-hint")
-                .semantics { stateDescription = if (hint) "רמז מוצג" else "רמז מוסתר" }) {
-                Text("רמז", color = Teal, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
         }
     }
 }
