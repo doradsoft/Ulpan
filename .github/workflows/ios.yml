@@ -1,0 +1,132 @@
+name: iOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    name: Cross-platform specification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check both native implementations against spec.md
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          python3 tools/spec_sync.py --base "$BASE_SHA"
+
+  test:
+    name: Test on ${{ matrix.family }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    env:
+      FAMILY: ${{ matrix.family }}
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - *checkout
+      - name: Select an available simulator
+        run: |
+          xcodebuild -version
+          UDID="$(python3 - <<'PY'
+          import json, os, subprocess
+          devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          runtimes = [runtime for runtime in devices if ".iOS-" in runtime]
+          for runtime in sorted(runtimes, key=lambda r: tuple(map(int, r.split("iOS-")[-1].split("-"))), reverse=True):
+              matches = [d for d in devices[runtime] if d["name"].startswith(os.environ["FAMILY"])]
+              if matches:
+                  print(matches[0]["udid"])
+                  break
+          else:
+              raise SystemExit(f'No available {os.environ["FAMILY"]} simulator')
+          PY
+          )"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Generate Ulpan workspace and install dependencies
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          bash ios/setup.sh
+      - name: Run unit and interface tests
+        run: |
+          # Let Xcode boot the selected simulator concurrently with compilation.
+          xcodebuild test -workspace ios/Ulpan.xcworkspace -scheme Ulpan \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath "$RUNNER_TEMP/Ulpan.xcresult" \
+            -parallel-testing-enabled NO -enableCodeCoverage YES \
+            -only-testing:UlpanTests -only-testing:UlpanUITests
+
+      - name: Report simulator failures and line coverage
+        if: always()
+        run: |
+          result="$RUNNER_TEMP/Ulpan.xcresult"
+          if [[ -d "$result" ]]; then
+            xcrun xcresulttool get test-results summary --path "$result"
+            xcrun xccov view --report --only-targets "$result" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  archive:
+    name: Verify unsigned iOS archive
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - *checkout
+      - name: Build the Release configuration for iPhone and iPad
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          bash ios/setup.sh
+          xcodebuild archive -workspace ios/Ulpan.xcworkspace -scheme Ulpan -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Ulpan.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+          app="$RUNNER_TEMP/Ulpan.xcarchive/Products/Applications/Ulpan.app"
+          test -s "$app/noa.onnx" && test -s "$app/catalog.json"
+          du -sh "$app" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  testflight:
+    needs: [spec, test]
+    if: >-
+      github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    name: Upload to TestFlight
+    environment: testflight
+    concurrency:
+      group: testflight
+      cancel-in-progress: false
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - *checkout
+      - name: Prepare the same workspace as the simulator jobs
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          bash ios/setup.sh
+      - name: Sign Ulpan and upload to TestFlight
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: bash ios/testflight.sh

@@ -26,6 +26,7 @@ enum class Subcategory(val category: Category, val label: String) {
     TIME(Category.DAILY_LIFE, "מדידת זמן"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
+    NIQQUD(Category.HEBREW, "ניקוד"),
     PARASHA(Category.TORAH, "פרשת שבוע"),
     TANAKH(Category.TORAH, "תנ״ך"),
     MISHNA(Category.TORAH, "משנה"),
@@ -139,7 +140,7 @@ enum class Game(
         setOf(Subcategory.MEMORY), pictureDates, pictureReadings),
     SIZE_COMPARE("גבוהים ונמוכים", "השוו בין בעלי החיים", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
-    PLATES("לחם על השולחן", "התאימו לכל כיכר צלחת לפי הגודל", "סבב", allLevels,
+    PLATES("מאכלים וכלים", "התאימו לכל מאכל כלי לפי הגודל", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.VAYERA)),
     ARK("תיבת נח", "מיינו את בעלי החיים שבתיבה", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.NOACH, Parasha.SHEMINI, Parasha.REEH)),
@@ -171,7 +172,19 @@ enum class Game(
     ANIMAL_SILHOUETTES("חיות ובהמות", "התאימו כל בעל חיים לצללית שלו", "לוח", allLevels - Difficulty.TEEN,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
     COMPASS("רוחות השמים", "מקמו את הכיוונים על המצפן", "מצפן", allLevels - Difficulty.BABY,
-        setOf(Subcategory.GEOGRAPHY), parashot = setOf(Parasha.LECH_LECHA, Parasha.VAYETZEI));
+        setOf(Subcategory.GEOGRAPHY), parashot = setOf(Parasha.LECH_LECHA, Parasha.VAYETZEI)),
+    SANCTITY("עשר קדושות", "גלו מה קדוש יותר בדרך אל הקודש", "שלב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.MISHNA), templeDates, setOf(Parasha.TERUMAH)),
+    CAMPS("שלושת המחנות", "הציבו את המחנות במדבר ובירושלים", "שלב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BAMIDBAR, Parasha.NASO)),
+    TRIBES("דגלי השבטים", "סדרו את השבטים בחניה ובמסע", "שלב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TANAKH), parashot = setOf(Parasha.BAMIDBAR, Parasha.BEHAALOTCHA, Parasha.MASEI)),
+    NIQQUD_NAMES("שמות סימני הניקוד", "חברו כל סימן לשמו", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.NIQQUD)),
+    NIQQUD_DRAW("כותבים ניקוד", "ציירו את הסימן ששמעתם", "סימן", allLevels - Difficulty.BABY,
+        setOf(Subcategory.NIQQUD)),
+    NIQQUD_WORDS("מנקדים מילים", "השלימו את הניקוד מפסוקי בראשית", "קטע", allLevels - Difficulty.BABY,
+        setOf(Subcategory.NIQQUD), parashot = setOf(Parasha.BERESHIT));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -204,6 +217,12 @@ enum class Game(
         CLOCK -> "W"
         ANIMAL_SILHOUETTES -> "Z"
         COMPASS -> "Q"
+        SANCTITY -> "F1"
+        CAMPS -> "F2"
+        TRIBES -> "F3"
+        NIQQUD_NAMES -> "F4"
+        NIQQUD_DRAW -> "F5"
+        NIQQUD_WORDS -> "F6"
         else -> (ordinal + 1).toString()
     }
 }

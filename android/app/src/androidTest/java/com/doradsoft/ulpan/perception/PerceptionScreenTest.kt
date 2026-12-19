@@ -48,7 +48,7 @@ class PerceptionScreenTest {
 
     @Test
     fun loafFallsFromAboveItsPlateAndTappingWorksAfterRecreation() {
-        val round = plateRounds(Difficulty.BABY, Random(34)).first()
+        val round = plateRounds(Difficulty.BABY, Random(34)).single { it.setting == TableSetting.BREAD }
         val restore = StateRestorationTester(ui)
         restore.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

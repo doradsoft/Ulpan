@@ -1,0 +1,244 @@
+import SwiftUI
+
+@main
+struct UlpanApp: App {
+    var body: some Scene {
+        WindowGroup {
+            LibraryRoot()
+                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.locale, Locale(identifier: "he_IL"))
+                .font(.custom("Assistant-ExtraLight", size: 19, relativeTo: .body).weight(.medium))
+                .tint(.tealGame).foregroundStyle(Color.ink)
+                .preferredColorScheme(.light)
+        }
+    }
+}
+
+struct LibraryRoot: View {
+    @Environment(\.scenePhase) private var phase
+    @StateObject private var reader = BoardReader()
+    @State private var level = Level.big
+    @State private var session: GameSession?
+
+    var body: some View {
+        ZStack {
+            Color.paper.ignoresSafeArea()
+            Home(level: $level) { lesson, age, today in
+                level = age
+                session = GameSession(lesson: lesson, level: age, today: today, reader: reader)
+            }
+            .opacity(session == nil ? 1 : 0)
+            .disabled(session != nil).accessibilityHidden(session != nil)
+
+            if let s = session {
+                GameScreen(s: s, reader: reader, exit: {
+                    s.leave()
+                    session = nil
+                }, restart: { nextLevel in
+                    let age = nextLevel ?? s.level
+                    s.leave()
+                    level = age
+                    session = GameSession(lesson: s.lesson, level: age, today: s.today, reader: reader,
+                                          roundID: nextLevel == nil ? UUID() : s.roundID)
+                })
+                .id(ObjectIdentifier(s))
+            }
+        }
+        .onChange(of: phase) { _, value in
+            if value != .active { reader.stop() }
+        }
+    }
+}
+
+struct GameScreen: View {
+    @ObservedObject var s: GameSession
+    @ObservedObject var reader: BoardReader
+    let exit: () -> Void
+    let restart: (Level?) -> Void
+    @State private var choosing = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        GeometryReader { g in
+            let compact = g.size.height < 500
+            VStack(spacing: compact ? 2 : 6) {
+                toolbar
+                prompt.frame(height: compact ? 28 : 40)
+                board.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityIdentifier("board-" + s.id)
+                footer.frame(height: compact ? 44 : 60)
+            }
+            .frame(maxWidth: 1150).padding(.horizontal, compact ? 6 : 12)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.paper)
+        .focusable(s.id != "TYPING")
+        .focusEffectDisabled()
+        .focused($focused)
+        .onAppear { if s.id != "TYPING" { focused = true } }
+        .onKeyPress(.escape) { exit(); return .handled }
+        .onKeyPress(.return) {
+            if s.solved { advance(); return .handled }
+            guard let enter = s.onEnter else { return .ignored }
+            enter()
+            return .handled
+        }
+        .onKeyPress(phases: .down) { press in
+            guard !s.solved, press.modifiers.intersection([.command, .control, .option]).isEmpty,
+                  let c = press.characters.lowercased().first else { return .ignored }
+            if let digit = c.wholeNumberValue, digit > 0, let number = s.onNumber {
+                number(digit - 1)
+                return .handled
+            }
+            let letters = Array("abcdefghijklmnopqrstuvwxyz")
+            if let index = letters.firstIndex(of: c) ?? Array("אבגדהוזחטיכלמנסעפצקרשת").firstIndex(of: c),
+               let letter = s.onLetter {
+                letter(index)
+                return .handled
+            }
+            return .ignored
+        }
+        .onDisappear { s.onNumber = nil; s.onLetter = nil; s.onEnter = nil }
+    }
+
+    @ViewBuilder private var board: some View {
+        switch s.lesson.screen {
+        case "Math": MathGame(s: s)
+        case "Visual": VisualGame(s: s)
+        case "Hebrew": HebrewGame(s: s)
+        case "Sacred": SacredGame(s: s)
+        default: Text("המשחק אינו זמין")
+        }
+    }
+
+    private var toolbar: some View {
+        HStack(spacing: 1) {
+            Button(action: exit) {
+                Art("ulpan").frame(width: 48, height: 44)
+                    .overlay(alignment: .bottomLeading) {
+                        Image(systemName: "house.fill").font(.caption.bold()).foregroundStyle(.white)
+                            .padding(4).background(Color.tealGame, in: Circle())
+                    }
+            }
+            .accessibilityLabel("לאולפן").accessibilityIdentifier("home")
+            VStack(spacing: 0) {
+                Text(s.lesson.title).font(.custom("FrankRuhlLibre-Regular", size: 23)).bold()
+                Text("\(s.lesson.progress) \(s.progressOverride ?? s.stage + 1) מתוך \(s.total)")
+                    .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+            }
+            .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+            if s.hasHint {
+                Button { s.toggleHint() } label: {
+                    Image(systemName: s.hint ? "lightbulb.fill" : "lightbulb").frame(width: 42, height: 44)
+                }
+                .accessibilityLabel("רמז").disabled(s.solved)
+            }
+            Button { choosing = true } label: {
+                Image(systemName: s.level.symbol).frame(width: 42, height: 44)
+            }
+            .accessibilityLabel("דרגת קושי").accessibilityValue(s.level.label)
+            .accessibilityIdentifier("age")
+            .popover(isPresented: $choosing) {
+                DifficultyPicker(s: s) { newLevel in
+                    choosing = false
+                    if s.level != newLevel { restart(newLevel) }
+                }.presentationCompactAdaptation(.popover)
+            }
+            Button { reader.soundOn.toggle() } label: {
+                Image(systemName: reader.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .frame(width: 42, height: 44)
+            }
+            .accessibilityLabel(reader.soundOn ? "השתקת הצליל" : "הפעלת הצליל")
+            .accessibilityIdentifier("sound")
+        }.font(.title2)
+    }
+
+    private var prompt: some View {
+        Button { s.repeatPrompt() } label: {
+            HStack(spacing: 6) {
+                if !s.solved && reader.soundOn {
+                    Image(systemName: "speaker.wave.2").font(.subheadline)
+                }
+                if s.solved {
+                    Text(s.next == nil ? "יישר כוח! סיימתם את כל הסבבים" : "כל הכבוד!")
+                } else {
+                    SpokenPrompt(text: s.question, reader: reader)
+                }
+            }
+            .lineLimit(2).minimumScaleFactor(0.58).multilineTextAlignment(.center)
+            .font(.title3.bold()).frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .buttonStyle(.plain).accessibilityIdentifier("prompt").disabled(s.solved)
+    }
+
+    @ViewBuilder private var footer: some View {
+        if s.solved {
+            Tile(s.next == nil ? "משחק נוסף" : "לשלב הבא", selected: true, action: advance)
+                .frame(maxWidth: 420).accessibilityIdentifier("advance")
+        } else if s.retrying {
+            SpokenPrompt(text: "נסו שוב", reader: reader).font(.title2.bold())
+                .foregroundStyle(Color(hex: "A23D18")).accessibilityAddTraits(.isStaticText)
+        } else {
+            VStack(spacing: 0) {
+                if reader.failed { Text("הקריינות אינה זמינה").foregroundStyle(.secondary) }
+                Text(s.source).lineLimit(3).multilineTextAlignment(.center)
+            }.font(.subheadline).minimumScaleFactor(0.7)
+        }
+    }
+
+    private func advance() {
+        guard s.solved else { return }
+        if let next = s.next { s.jump(to: next, solved: false) }
+        else { restart(nil) }
+    }
+}
+
+private struct SpokenPrompt: View {
+    let text: String
+    @ObservedObject var reader: BoardReader
+    var body: some View {
+        if let reading = reader.reading(text), let range = reader.highlight(for: reading) {
+            Text(String(text[..<range.lowerBound])) +
+                Text(String(text[range])).font(.title).bold().foregroundColor(.tealGame) +
+                Text(String(text[range.upperBound...]))
+        } else { Text(text) }
+    }
+}
+
+private struct DifficultyPicker: View {
+    @ObservedObject var s: GameSession
+    let change: (Level) -> Void
+    @State private var dragging: Level?
+
+    var body: some View {
+        VStack {
+            Text("דרגת קושי").font(.headline)
+            HStack(spacing: 0) {
+                ForEach(Level.allCases) { age in
+                    let allowed = s.lesson.levels.contains(age)
+                    Button {
+                        if allowed { change(age) }
+                    } label: {
+                        VStack {
+                            Image(systemName: age.symbol).font(.title2)
+                            Circle().fill(age == (dragging ?? s.level) ? Color.tealGame : .white)
+                                .overlay(Circle().stroke(Color.tealGame, lineWidth: 3)).frame(width: 30, height: 30)
+                            Text(age.label).font(.footnote.bold())
+                        }.frame(width: 64)
+                    }
+                    .buttonStyle(.plain).disabled(!allowed).grayscale(allowed ? 0 : 1).opacity(allowed ? 1 : 0.35)
+                    .accessibilityAddTraits(age == s.level ? .isSelected : [])
+                }
+            }
+            .background(Rectangle().fill(Color.tealGame.opacity(0.35)).frame(height: 5).padding(.horizontal, 30))
+            .simultaneousGesture(DragGesture(minimumDistance: 8).onChanged { gesture in
+                let index = 3 - Int(floor(gesture.location.x / 64))
+                if let candidate = Level(rawValue: index), s.lesson.levels.contains(candidate) { dragging = candidate }
+                else { dragging = nil }
+            }.onEnded { _ in
+                if let dragging { change(dragging) }
+                dragging = nil
+            })
+        }.padding(12).background(Color.paper)
+    }
+}

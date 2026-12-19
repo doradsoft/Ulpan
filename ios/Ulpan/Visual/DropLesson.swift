@@ -1,0 +1,351 @@
+import SwiftUI
+
+struct SortingPage {
+    struct Item {
+        let name, image, destination: String
+        var size: Int?
+        var role: VisualLibrary.Role?
+    }
+    let items: [Item]
+    let targets: [String]
+    let setting: VisualLibrary.Setting?
+    let question, instruction, source: String
+
+    static func deal(_ game: String, _ level: Level) -> [Self] {
+        let books = VisualLibrary.shared
+        if game == "PLATES" {
+            let count = [2, 3, 4, 4][level.rawValue]
+            let sizes = [43...52, 44...52, 43...49, 56...62][level.rawValue].shuffled()
+            let bread = books.settings.first { $0.id == "BREAD" }!
+            let extras = books.settings.filter { $0.id != "BREAD" }.shuffled().prefix(4)
+            return ([bread] + extras).shuffled().enumerated().map { n, setting in
+                let start = sizes[n]
+                let pieces = (0..<count).map { i in
+                    let step = (Double(i) * Double(100 - start) / Double(count - 1)).rounded()
+                    return Item(name: setting.food, image: setting.image ?? "", destination: String(i),
+                                size: start + Int(step))
+                }
+                let source = setting.id == "BREAD" ? "וְאֶקְחָה פַת לֶחֶם · בראשית י״ח, ה׳" :
+                    "השוו את גודל המאכל למקום הפנוי בתוך הכלי"
+                return Self(items: pieces.shuffled(), targets: pieces.map(\.destination).shuffled(),
+                            setting: setting, question: "התאימו כל \(setting.food) ל\(setting.vessel) לפי הגודל",
+                            instruction: "גררו מאכל ושחררו מעל הכלי", source: source)
+            }
+        }
+        if game == "ARK" {
+            let n = level.rawValue + 1
+            let clean = books.animals.filter(\.clean).shuffled()
+            let unclean = books.animals.filter { !$0.clean }.shuffled()
+            return (0..<5).map { board in
+                var pieces: [Item] = []
+                for group in [clean, unclean] {
+                    for i in 0..<n {
+                        let animal = group[(n * board + i) % group.count]
+                        pieces.append(Item(name: animal.name, image: animal.image,
+                                           destination: animal.clean ? "טהורות · שביעיות" : "טמאות · זוגות"))
+                    }
+                }
+                return Self(items: pieces.shuffled(), targets: ["טהורות · שביעיות", "טמאות · זוגות"].shuffled(),
+                            setting: nil, question: "מיינו את החיות לתיבת נח", instruction: "גררו כל חיה לקבוצה שלה",
+                            source: "שִׁבְעָה שִׁבְעָה ... שְׁנַיִם אִישׁ וְאִשְׁתּוֹ · בראשית ז׳, ב׳")
+            }
+        }
+        let groups = ["KOHEN", "LEVI", "YISRAEL"].shuffled()
+        let names = ["KOHEN": "כהן", "LEVI": "לוי", "YISRAEL": "ישראל"]
+        let decks = Dictionary(grouping: books.roles, by: \.group).mapValues { $0.shuffled() }
+        var indices: [String: Int] = [:]
+        return (0..<5).map { board in
+            var pieces: [Item] = []
+            var source: [String] = []
+            for group in groups {
+                let deck = decks[group]!
+                let extra = level == .teen || (level == .big && groups[board % 3] == group)
+                for _ in 0..<(extra ? 2 : 1) {
+                    let role = deck[indices[group, default: 0] % deck.count]
+                    indices[group, default: 0] += 1
+                    pieces.append(Item(name: role.name, image: role.image, destination: names[group]!, role: role))
+                }
+            }
+            if pieces.contains(where: { $0.role?.ordinal != nil }) {
+                source.append("סדר העליות הרגיל כששלושתם בבית הכנסת")
+            }
+            if pieces.contains(where: { $0.role?.emphasis == "האב" }) {
+                source.append("בפדיון הבן מדובר כאן בבכור לאם בת ישראל")
+            }
+            if source.isEmpty { source.append("חפשו את המקור מתחת לכל כרטיס שמיינתם") }
+            return Self(items: pieces.shuffled(), targets: names.values.shuffled(), setting: nil,
+                        question: "למי מתאים כל כרטיס, לכהן, ללוי או לישראל?", instruction: "גררו כל כרטיס לקבוצה שלו",
+                        source: source.joined(separator: "\n"))
+        }
+    }
+}
+
+struct DropLesson: View {
+    @ObservedObject var s: GameSession
+    @State private var pages: [SortingPage] = []
+
+    var body: some View {
+        ZStack {
+            if pages.indices.contains(s.stage) {
+                DropPlay(s: s, page: pages[s.stage]).id(s.stage)
+            }
+        }.task(id: s.stage) {
+            if pages.isEmpty { pages = SortingPage.deal(s.id, s.level) }
+            let page = pages[s.stage]
+            s.begin(total: pages.count, question: page.question, source: page.source)
+        }
+    }
+}
+
+private struct DropLayout {
+    let objects: [CGRect]
+    let goals: [CGRect]
+    let width, height, shelf: CGFloat
+
+    init(_ page: SortingPage, _ size: CGSize) {
+        let rows = page.items.count > 4 ? 2 : 1
+        let cols = page.items.count / rows
+        let h = max(10, (size.height - 38) / 2)
+        width = size.width
+        height = size.height
+        shelf = h
+        let cw = size.width / CGFloat(cols), ch = h / CGFloat(rows)
+        objects = page.items.indices.map { i in
+            CGRect(x: CGFloat(cols - 1 - i % cols) * cw, y: CGFloat(i / cols) * ch,
+                   width: cw, height: ch).insetBy(dx: 3, dy: 3)
+        }
+        let tw = size.width / CGFloat(page.targets.count)
+        goals = page.targets.indices.map { i in
+            CGRect(x: CGFloat(page.targets.count - 1 - i) * tw, y: size.height - h,
+                   width: tw, height: h).insetBy(dx: 3, dy: 3)
+        }
+    }
+
+    func lane(_ point: CGPoint) -> Int? {
+        guard point.y >= shelf, point.y <= height, point.x >= 0, point.x <= width, width > 0 else { return nil }
+        return goals.count - 1 - min(goals.count - 1, Int(point.x / width * CGFloat(goals.count)))
+    }
+}
+
+private struct DropPlay: View {
+    struct Falling: Identifiable {
+        let id = UUID()
+        let piece, target: Int
+        let from, to: CGPoint
+    }
+    @ObservedObject var s: GameSession
+    let page: SortingPage
+    @State private var placed: [Int] = []
+    @State private var selection: Int?
+    @State private var drag: CGPoint?
+    @State private var flight: Falling?
+    @State private var position: CGPoint?
+
+    var body: some View {
+        GeometryReader { g in
+            let layout = DropLayout(page, g.size)
+            ZStack(alignment: .topLeading) {
+                Text(s.solved ? "✓" : page.instruction)
+                    .font(.headline).lineLimit(1).minimumScaleFactor(0.55).foregroundStyle(Color.tealGame)
+                    .position(x: g.size.width / 2, y: g.size.height / 2)
+                ForEach(page.targets.indices, id: \.self) { i in lane(i, layout) }
+                ForEach(page.items.indices, id: \.self) { i in piece(i, layout) }
+            }
+            .frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
+            .coordinateSpace(name: "table")
+            .disabled(flight != nil || s.solved)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .task(id: flight?.id) {
+            guard let move = flight else { return }
+            let clock = ContinuousClock()
+            let start = clock.now
+            while !Task.isCancelled {
+                let duration = start.duration(to: clock.now).components
+                let seconds = Double(duration.seconds) + Double(duration.attoseconds) * 1e-18
+                let t = CGFloat(min(1, seconds / 0.4))
+                position = CGPoint(x: move.from.x + (move.to.x - move.from.x) * t,
+                                   y: move.from.y + (move.to.y - move.from.y) * t * t)
+                if t == 1 { break }
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+            }
+            guard !Task.isCancelled else { return }
+            if page.items[move.piece].destination == page.targets[move.target] {
+                placed.append(move.piece)
+                if placed.count == page.items.count { s.answer(true) }
+            } else {
+                s.answer(false)
+                withAnimation(.easeOut(duration: 0.28)) { position = nil }
+                do { try await Task.sleep(for: .milliseconds(280)) } catch { return }
+            }
+            selection = nil
+            flight = nil
+            position = nil
+        }
+    }
+
+    private func release(_ i: Int, into target: Int, from point: CGPoint, layout: DropLayout) {
+        guard flight == nil, !placed.contains(i) else { return }
+        let area = layout.goals[target]
+        let start = CGPoint(x: point.x, y: min(point.y, area.midY - layout.height * 0.16))
+        selection = i
+        drag = nil
+        position = start
+        flight = Falling(piece: i, target: target, from: start, to: CGPoint(x: area.midX, y: area.midY))
+    }
+
+    private func piece(_ i: Int, _ layout: DropLayout) -> some View {
+        let box = layout.objects[i], item = page.items[i]
+        let origin = CGPoint(x: box.midX, y: box.midY)
+        let active = selection == i
+        let center = active ? position ?? drag ?? origin : origin
+        let completed = placed.contains(i)
+        let suffix = page.setting == nil ? "" : " בגודל \((Int(item.destination) ?? 0) + 1) מתוך \(page.items.count)"
+        return Button {
+            selection = active ? nil : i
+            s.say(item.name)
+        } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12).fill(active ? Color.yellow.opacity(0.24) : .white)
+                if completed {
+                    VStack(spacing: 1) {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.tealGame)
+                        if let role = item.role {
+                            Text(role.source).font(.caption).minimumScaleFactor(0.6).lineLimit(2)
+                        }
+                    }
+                } else if let setting = page.setting {
+                    TableDrawing(setting: setting, size: item.size!, vessel: false, food: true)
+                } else {
+                    VStack(spacing: 1) {
+                        Art(item.image).overlay(alignment: .topTrailing) {
+                            if let n = item.role?.ordinal {
+                                Text("\(n)").bold().padding(3).background(Color.paper, in: Circle())
+                            }
+                        }
+                        roleText(item).font(.subheadline).minimumScaleFactor(0.58).lineLimit(3)
+                    }.padding(3)
+                }
+                RoundedRectangle(cornerRadius: 12).stroke(active ? Color.orange : Color.tealGame.opacity(0.25))
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+            .frame(width: box.width, height: box.height)
+        }
+        .buttonStyle(.plain).disabled(completed)
+        .accessibilityLabel(item.name + suffix + (completed ? " הושלם " + (item.role?.source ?? "") : ""))
+        .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("table"))
+            .onChanged { value in
+                guard !completed, flight == nil else { return }
+                selection = i
+                drag = value.location
+            }
+            .onEnded { value in
+                drag = nil
+                if let target = layout.lane(value.location) { release(i, into: target, from: value.location, layout: layout) }
+            })
+        .position(center).zIndex(active ? 1 : 0)
+    }
+
+    private func roleText(_ item: SortingPage.Item) -> Text {
+        if let emphasis = item.role?.emphasis, item.name.hasPrefix(emphasis) {
+            return Text(emphasis).bold().foregroundColor(.tealGame) + Text(String(item.name.dropFirst(emphasis.count)))
+        }
+        return Text(item.name).bold()
+    }
+
+    private func lane(_ i: Int, _ layout: DropLayout) -> some View {
+        let box = layout.goals[i], goal = page.targets[i]
+        let occupants = placed.filter { page.items[$0].destination == goal }
+        let lit = flight?.target == i || drag.flatMap(layout.lane) == i
+        let title = page.setting.map { "\($0.vessel) בגודל \((Int(goal) ?? 0) + 1) מתוך \(page.targets.count)" } ?? goal
+        return Button {
+            if let sel = selection {
+                let rect = layout.objects[sel]
+                release(sel, into: i, from: CGPoint(x: rect.midX, y: rect.midY), layout: layout)
+            }
+        } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12).fill(lit ? Color.orange.opacity(0.3) : Color.tealGame.opacity(0.1))
+                if let setting = page.setting {
+                    let size = page.items.first { $0.destination == goal }!.size!
+                    TableDrawing(setting: setting, size: size, vessel: true, food: !occupants.isEmpty)
+                } else {
+                    VStack(spacing: 2) {
+                        Text(goal).font(.headline).minimumScaleFactor(0.5).lineLimit(1)
+                            .padding(2).frame(maxWidth: .infinity)
+                            .foregroundStyle(.white)
+                            .background(goal.hasPrefix("טמאות") ? Color.indigo : .tealGame,
+                                        in: RoundedRectangle(cornerRadius: 7))
+                        if s.id == "ARK" {
+                            let copies = goal.hasPrefix("טהורות") ? 7 : 2
+                            ForEach(0..<(page.items.count / 2), id: \.self) { row in
+                                if occupants.indices.contains(row) {
+                                    let animal = page.items[occupants[row]]
+                                    MultipliedAnimals(image: animal.image, count: copies)
+                                        .accessibilityLabel("\(animal.name) · קבוצה של \(copies)")
+                                } else {
+                                    HStack(spacing: 0) {
+                                        ForEach(0..<copies, id: \.self) { _ in
+                                            Circle().fill(Color.tealGame.opacity(0.25))
+                                                .frame(maxWidth: 9, maxHeight: 9)
+                                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        }
+                                    }
+                                }
+                            }
+                            ArkHull().frame(height: min(23, box.height * 0.17))
+                        } else {
+                            HStack(spacing: 2) {
+                                ForEach(occupants, id: \.self) { index in
+                                    Art(page.items[index].image)
+                                }
+                            }
+                        }
+                    }.padding(4).environment(\.layoutDirection, .rightToLeft)
+                }
+            }.frame(width: box.width, height: box.height)
+        }
+        .buttonStyle(.plain).accessibilityLabel(title).accessibilityValue("הונחו \(occupants.count)")
+        .position(x: box.midX, y: box.midY)
+    }
+}
+
+private struct ArkHull: View {
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            let water = CGRect(x: 0, y: h * 0.55, width: w, height: h * 0.45)
+            context.fill(Path(water), with: .color(Color(hex: "85C7D6")))
+            var hull = Path()
+            hull.move(to: .zero)
+            hull.addLine(to: CGPoint(x: w, y: 0))
+            hull.addQuadCurve(to: CGPoint(x: w * 0.8, y: h * 0.9), control: CGPoint(x: w * 0.93, y: h * 0.9))
+            hull.addLine(to: CGPoint(x: w * 0.2, y: h * 0.9))
+            hull.addQuadCurve(to: .zero, control: CGPoint(x: w * 0.07, y: h * 0.9))
+            context.fill(hull, with: .color(Color(hex: "9A5526")))
+            context.fill(Path(CGRect(x: 0, y: 0, width: w, height: h * 0.22)), with: .color(Color(hex: "EAAA54")))
+            for i in 0..<7 {
+                let x = (0.21 + CGFloat(i) * 0.096) * w
+                let rivet = CGRect(x: x - h * 0.09, y: h * 0.43, width: h * 0.18, height: h * 0.18)
+                context.fill(Path(ellipseIn: rivet), with: .color(.paper))
+            }
+        }
+    }
+}
+
+private struct MultipliedAnimals: View {
+    let image: String
+    let count: Int
+    @State private var open = false
+
+    var body: some View {
+        GeometryReader { g in
+            let width = min(g.size.width / CGFloat(count), g.size.height * 1.4)
+            ForEach(0..<count, id: \.self) { i in
+                let offset = CGFloat(i) - CGFloat(count - 1) / 2
+                Art(image).frame(width: width, height: g.size.height)
+                    .position(x: g.size.width / 2 + (open ? offset * width : 0), y: g.size.height / 2)
+            }
+        }.onAppear { withAnimation(.easeOut(duration: 0.54)) { open = true } }
+    }
+}

@@ -67,6 +67,18 @@ class MemoryGameTest {
     }
 
     @Test
+    fun noachAndShavuotRotateFeaturedScenesAndLeaveRoomForOtherStoriesOnBabyBoards() {
+        for (today in listOf(HebrewDay(HebrewCalendar.HESHVAN, 3, setOf(Parasha.NOACH)),
+                            HebrewDay(HebrewCalendar.SIVAN, 6))) {
+            val sets = dealMemoryGames(Difficulty.BABY, Random(12), today).map { it.deck.toSet() }
+            assertEquals(3, sets.distinct().size)
+            assertEquals(2, sets.flatten().filter { it.matches(today) }.distinct().size)
+            assertEquals(3, sets.flatten().filterNot { it.matches(today) }.distinct().size)
+            for (images in sets) assertEquals(1, images.count { it.matches(today) })
+        }
+    }
+
+    @Test
     fun bothThePortionAndOccasionGetPriorityWhileOtherPicturesRotate() {
         val day = HebrewDay(HebrewCalendar.TISHRI, 16, setOf(Parasha.BERESHIT))
         val boards = dealMemoryGames(Difficulty.LITTLE, Random(21), day)

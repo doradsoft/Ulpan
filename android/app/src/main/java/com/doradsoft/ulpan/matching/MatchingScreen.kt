@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.*
+import kotlin.random.Random
 
 internal class MatchingPrompts(
     val instruction: Reading,
@@ -39,6 +40,27 @@ internal class MatchingPrompts(
     }
 }
 
+// The lesson seed controls the content, while MatchState controls positions within a board.
+// Keep both through recreation and draw new content only after finishing the last board.
+@Composable
+internal fun <T, G : LineMatchingGame<T>> DealtMatchingScreen(
+    title: Game,
+    onHome: () -> Unit,
+    deal: (Random) -> G,
+    pagePrompts: (G, Int) -> MatchingPrompts,
+    firstReading: (T) -> Reading,
+    reading: (T) -> Reading,
+    changed: (G, G) -> Boolean,
+) {
+    var seed by rememberSaveable { mutableIntStateOf(Random.nextInt()) }
+    val game = remember(seed) { deal(Random(seed)) }
+    MatchingScreen(game, title, onHome, pagePrompts(game, 0), firstReading,
+        pagePrompts = { pagePrompts(game, it) },
+        onReplay = {
+            seed = generateSequence { Random.nextInt() }.first { changed(game, deal(Random(it))) }
+        }, reading = reading)
+}
+
 @Composable
 internal fun <T> MatchingScreen(
     game: LineMatchingGame<T>,
@@ -47,6 +69,7 @@ internal fun <T> MatchingScreen(
     prompts: MatchingPrompts,
     firstReading: ((T) -> Reading)? = null,
     pagePrompts: ((Int) -> MatchingPrompts)? = null,
+    onReplay: (() -> Unit)? = null,
     reading: (T) -> Reading,
 ) {
     var state by rememberSaveable { mutableStateOf(MatchState()) }
@@ -54,7 +77,10 @@ internal fun <T> MatchingScreen(
     val scroll = rememberScrollState()
     val solved = game.solved(state)
     val final = state.page == game.pages - 1
-    val advance = { state = game.advance(state) }
+    val advance = {
+        if (solved && final) onReplay?.invoke()
+        state = game.advance(state)
+    }
     val cards = remember(game, state.seed, state.page) {
         buildMap {
             game.first(state).forEachIndexed { i, item -> put(Endpoint(true, i), (firstReading ?: reading)(item)) }

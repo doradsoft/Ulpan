@@ -6,8 +6,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -20,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.matching.LineMatchingGame
-import com.doradsoft.ulpan.matching.MatchingScreen
+import com.doradsoft.ulpan.matching.DealtMatchingScreen
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -38,15 +36,22 @@ private fun GeometryMatching(
     deal: (Difficulty, Random) -> List<Lesson>,
 ) {
     key(title, difficulty) {
-        val seed = rememberSaveable { Random.nextInt() }
-        val game = remember(seed) { GeometryGame(deal(difficulty, Random(seed))) }
-        MatchingScreen(game, title, onHome, game.lessons.first().prompts,
-            firstReading = { it.clue }, pagePrompts = { game.lessons[it].prompts }) { it.label }
+        DealtMatchingScreen(title, onHome, deal = { GeometryGame(deal(difficulty, it)) },
+            pagePrompts = { game, page -> game.lessons[page].prompts },
+            firstReading = { it.clue }, reading = { it.label },
+            changed = { old, new -> old.opening != new.opening })
     }
 }
 
 internal class GeometryGame(val lessons: List<Lesson>) :
     LineMatchingGame<GeometryCard>(lessons.map { it.cards }) {
+    val opening = lessons.first().cards.map {
+        when (val diagram = it.diagram) {
+            is RayAngle -> diagram.degrees
+            is Triangle -> diagram.vertices
+            is PairDiagram -> diagram.relation
+        }
+    }
     override val secondCardHeight = .83f
     override fun firstTag(item: GeometryCard) = "diagram-${item.id}"
     override fun secondTag(item: GeometryCard) = "label-${item.id}"

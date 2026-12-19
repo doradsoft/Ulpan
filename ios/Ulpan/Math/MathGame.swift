@@ -1,0 +1,300 @@
+import SwiftUI
+
+struct MathGame: View {
+    @ObservedObject var s: GameSession
+
+    @ViewBuilder var body: some View {
+        switch s.id {
+        case "FRACTIONS", "NUMBERS", "COLORS", "ANGLES", "TRIANGLES": MathLines(s: s)
+        case "SCALES", "BASKET", "SLICES": FractionGame(s: s)
+        case "ADDITION": AdditionGame(s: s)
+        case "MARK_ANGLES": MarkAngles(s: s)
+        case "CLOCK": ClockGame(s: s)
+        default: MovingShelves(s: s)
+        }
+    }
+}
+
+struct MathLibrary: Decodable {
+    static let shared: Self = {
+        guard let url = Bundle.main.url(forResource: "math", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let library = try? JSONDecoder().decode(Self.self, from: data) else {
+            preconditionFailure("The bundled math.json is missing or invalid")
+        }
+        return library
+    }()
+
+    struct Count: Decodable, Hashable {
+        let id, label, source: String
+        let amount: Int
+    }
+    struct Paint: Decodable, Hashable {
+        let id, label, image, item: String
+        let rgb: Int
+        var ink: Color {
+            Color(red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
+        }
+    }
+    struct Basket: Decodable {
+        let total: Int
+        let choices: [String]
+    }
+    let counts: [Count]
+    let colors: [Paint]
+    let fractions, equal: [CakePart]
+    let baskets: [Basket]
+
+    func countingBoards(_ level: Level) -> [[Count]] {
+        let width = [2, 3, 4, 4][level.rawValue]
+        var pool = counts.filter { level.rawValue >= 2 || $0.amount <= 8 }
+        return (0..<[4, 2, 2, 3][level.rawValue]).map { _ in
+            var board: [Count] = []
+            if level == .teen { board.append(pool.filter { $0.amount >= 10 }.randomElement()!) }
+            var used = Set<Int>()
+            for item in pool.shuffled() where level != .teen || item.amount < 10 {
+                if used.insert(item.amount).inserted { board.append(item) }
+                if board.count == width { break }
+            }
+            pool.removeAll { board.contains($0) }
+            return board
+        }
+    }
+
+    func colorGroups(_ level: Level) -> [[Paint]] {
+        let width = level.rawValue + 2
+        let pool = colors.prefix(width * 2).shuffled()
+        return [Array(pool.prefix(width)), Array(pool.suffix(width))]
+    }
+}
+
+struct MathLesson {
+    let pairs: [LinePair]
+    let prompts: LinePrompts
+}
+
+private struct MathLines: View {
+    @ObservedObject var s: GameSession
+    @State private var lessons: [MathLesson] = []
+    @SceneStorage("math.opening") private var opening = ""
+    @SceneStorage("math.previousCounts") private var selection = ""
+
+    var body: some View {
+        ZStack {
+            if !lessons.isEmpty {
+                LineMatchingBoard(s: s, pages: lessons.map(\.pairs), prompts: lessons.map(\.prompts))
+            }
+        }.onAppear {
+            if lessons.isEmpty { start() }
+        }
+    }
+
+    private func start() {
+        if s.id == "ANGLES" || s.id == "TRIANGLES" {
+            lessons = deal()
+            return
+        }
+        var next: [MathLesson]
+        var first: String
+        var all: String
+        repeat {
+            next = deal()
+            first = next[0].pairs.map(\.id).sorted().joined(separator: ",")
+            all = next.flatMap(\.pairs).map(\.id).sorted().joined(separator: ",")
+        } while first == opening || (s.id == "NUMBERS" && all == selection)
+        opening = first
+        if s.id == "NUMBERS" { selection = all }
+        lessons = next
+    }
+
+    private func deal() -> [MathLesson] {
+        let library = MathLibrary.shared
+        switch s.id {
+        case "NUMBERS":
+            return library.countingBoards(s.level).map { board in
+                let pairs = board.map { item in
+                    let image = LineFace(item.label) {
+                        VStack(spacing: 1) {
+                            CountPicture(item: item)
+                            LineReading(reader: s.reader, text: item.label, size: 17, lines: 2)
+                        }
+                    }
+                    let number = LineFace(mathNumber(item.amount)) {
+                        Text("\(item.amount)").font(.system(size: 48, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color.tealGame).minimumScaleFactor(0.4)
+                    }
+                    return LinePair(id: item.id, first: image, second: number)
+                }
+                let prompt = LinePrompts("חברו כל איור למספר המתאים", chooseFirst: "בחרו את האיור המתאים",
+                                         chooseSecond: "כמה יש?", tip: board.map(\.source).joined(separator: " · "))
+                return MathLesson(pairs: pairs, prompts: prompt)
+            }
+        case "COLORS":
+            return library.colorGroups(s.level).flatMap { group in
+                [s.level != .big, s.level == .big].map { pictures in
+                    let pairs = group.map { paint in
+                        LinePair(id: paint.id,
+                                 first: pictures ? LineFace(paint.item, image: paint.image) : LineFace(paint.label),
+                                 second: LineFace(paint.label) { PaintSplash(ink: paint.ink) })
+                    }
+                    let prompt = LinePrompts(pictures ? "חברו כל חפץ לצבע שלו" : "חברו כל שם לצבע המתאים",
+                                             chooseFirst: pictures ? "בחרו את החפץ" : "בחרו את שם הצבע",
+                                             chooseSecond: "מצאו את הצבע",
+                                             tip: pictures ? "הסתכלו על הצבע העיקרי בכל איור" : "אפשר לגעת במילה ולשמוע אותה")
+                    return MathLesson(pairs: pairs, prompts: prompt)
+                }
+            }
+        case "FRACTIONS": return library.cakeBoards(s.level)
+        default: return GeometryLesson.deal(triangles: s.id == "TRIANGLES", level: s.level)
+        }
+    }
+}
+
+struct PaintSplash: View {
+    let ink: Color
+    var body: some View {
+        Canvas { context, size in
+            let r = min(size.width, size.height) * 0.39
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            var path = Path()
+            for i in 0...100 {
+                let angle = CGFloat(i) * .pi / 50
+                let d = r * (1 + 0.13 * cos(6 * angle) + 0.09 * sin(9 * angle))
+                let p = CGPoint(x: c.x + cos(angle) * d, y: c.y + sin(angle) * d)
+                if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
+            }
+            context.fill(path, with: .color(ink))
+            context.stroke(path, with: .color(.black.opacity(0.4)), lineWidth: 2)
+            context.fill(Path(ellipseIn: CGRect(x: c.x - r / 2, y: c.y - r / 2, width: r * 0.32,
+                                               height: r * 0.2)), with: .color(.white.opacity(0.55)))
+        }
+    }
+}
+
+func mathNumber(_ number: Int) -> String {
+    let digits = ["אפס", "אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע"]
+    let tens = ["", "עשר", "עשרים", "שלושים", "ארבעים", "חמישים", "שישים", "שבעים", "שמונים", "תשעים"]
+    if number < 10 { return digits[number] }
+    let ones = number % 10
+    if number < 20 && ones > 0 { return (ones == 2 ? "שתים" : digits[ones]) + " עשרה" }
+    if number < 100 { return tens[number / 10] + (ones == 0 ? "" : " ו" + digits[ones]) }
+    let h = number / 100
+    let name = h == 1 ? "מאה" : h == 2 ? "מאתיים" : digits[h] + " מאות"
+    let rest = number % 100
+    return rest == 0 ? name : name + (rest < 20 || ones == 0 ? " ו" : " ") + mathNumber(rest)
+}
+
+struct AdditionExercise {
+    let left, right: Int
+    let choices: [Int]
+    var sum: Int { left + right }
+
+    static func deal(_ level: Level, items: Bool) -> [Self] {
+        let totals = [2...5, 4...10, items ? 11...18 : 20...99, items ? 19...30 : 200...999][level.rawValue]
+        let operands = [1...4, 1...7, items ? 1...10 : 10...89, items ? 4...15 : 100...899][level.rawValue]
+        let pairs: [(Int, Int)]
+        if level == .baby {
+            pairs = [(1,1), (1,2), (1,3), (2,2), (1,4), (2,3)].shuffled().prefix(5).map {
+                Bool.random() ? $0 : ($0.1, $0.0)
+            }
+        } else {
+            pairs = totals.shuffled().prefix(5).map { total in
+                let low = max(operands.lowerBound, total - operands.upperBound)
+                let high = min(operands.upperBound, total - operands.lowerBound)
+                let a = Int.random(in: low...high)
+                return (a, total - a)
+            }
+        }
+        return pairs.map { a, b in
+            let offsets = totals.upperBound <= 30 ? [1, 2, 3] : [1, 2, 10, 20, 100]
+            let options = offsets.flatMap { [a + b - $0, a + b + $0] }
+                .filter { (1...totals.upperBound).contains($0) }.shuffled()
+            let choices = [a + b] + Array(options.prefix(min(3, level.rawValue + 1)))
+            return Self(left: a, right: b, choices: choices.shuffled())
+        }
+    }
+}
+
+private struct AdditionGame: View {
+    @ObservedObject var s: GameSession
+    @SceneStorage("math.addition.items") private var items = true
+    @State private var exercises: [AdditionExercise] = []
+    @State private var topics: [StudyTopic] = []
+    @State private var shown: Set<Int> = []
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Picker("חיבור", selection: $items) {
+                Text("פריטים").tag(true)
+                Text("מספרים").tag(false)
+            }.pickerStyle(.segmented)
+            if exercises.indices.contains(s.stage) {
+                let e = exercises[s.stage]
+                HStack(spacing: 5) {
+                    operand(e.left, 0)
+                    Text("+").font(.largeTitle.bold())
+                    operand(e.right, 1)
+                }.environment(\.layoutDirection, .leftToRight)
+                HStack {
+                    ForEach(e.choices.indices, id: \.self) { i in
+                        let n = e.choices[i]
+                        Tile("\(n)", selected: s.solved && n == e.sum) { check(i) }
+                    }
+                }
+            }
+        }
+        .onAppear { if exercises.isEmpty { reset() } }
+        .onChange(of: items) { _, _ in reset() }
+        .onChange(of: s.stage) { _, _ in start() }
+    }
+
+    private func reset() {
+        exercises = AdditionExercise.deal(s.level, items: items)
+        topics = studyTopics(s.today)
+        if s.stage == 0 { start() } else { s.stage = 0 }
+    }
+
+    private func start() {
+        shown = []
+        let topic = topics[s.stage % topics.count]
+        let tip = items ? "\(topic.item) · \(topic.source)\nלחצו על קבוצה כדי לגלות כמה יש בה" : "לחצו על מספר כדי לשמוע אותו"
+        s.begin(total: exercises.count, question: items ? "כמה יש ביחד?" : "מה הסכום?", source: tip)
+        s.onNumber = { check($0) }
+    }
+
+    private func check(_ i: Int) {
+        let e = exercises[s.stage]
+        guard !s.solved, e.choices.indices.contains(i) else { return }
+        s.answer(e.choices[i] == e.sum)
+    }
+
+    private func operand(_ n: Int, _ index: Int) -> some View {
+        Button {
+            if shown.contains(index) { shown.remove(index) } else { shown.insert(index) }
+            s.say(mathNumber(n))
+        } label: {
+            GeometryReader { g in
+                let columns = min(n, Int(ceil(sqrt(Double(n) * 1.35))), 5)
+                let rows = (n + columns - 1) / columns
+                let cell = min(g.size.width / CGFloat(columns), (g.size.height - 34) / CGFloat(rows), 70)
+                VStack(spacing: 0) {
+                    if items && !topics.isEmpty {
+                        let topic = topics[s.stage % topics.count]
+                        ForEach(0..<rows, id: \.self) { row in
+                            HStack(spacing: 0) {
+                                ForEach(0..<min(columns, n - row * columns), id: \.self) { _ in
+                                    Text(topic.symbol).font(.system(size: max(8, cell * 0.76)))
+                                        .frame(width: max(8, cell), height: max(8, cell))
+                                }
+                            }
+                        }
+                    }
+                    if !items || shown.contains(index) || s.solved {
+                        Text("\(n)").font(.system(size: items ? 24 : 56, weight: .heavy))
+                            .foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.45)
+                    }
+                }.frame(width: g.size.width, height: g.size.height)
+            }.background(Color.white, in: RoundedRectangle(cornerRadius: 18))
+        }.buttonStyle(.plain).accessibilityLabel(mathNumber(n))
+    }
+}

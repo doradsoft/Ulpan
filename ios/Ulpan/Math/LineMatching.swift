@@ -1,0 +1,309 @@
+import SwiftUI
+
+@MainActor
+struct LineFace {
+    let reading: String
+    let content: AnyView
+    let plain: Bool
+
+    init(_ reading: String, image: String? = nil, text: String? = nil) {
+        self.reading = reading
+        plain = image == nil && text == nil
+        if let image {
+            content = AnyView(Art(image))
+        } else {
+            content = AnyView(Text(text ?? reading).minimumScaleFactor(0.45).lineLimit(3))
+        }
+    }
+
+    init<V: View>(_ reading: String, @ViewBuilder content: () -> V) {
+        self.reading = reading
+        plain = false
+        self.content = AnyView(content())
+    }
+}
+
+struct LineReading: View {
+    @ObservedObject var reader: BoardReader
+    let text: String
+    let size: CGFloat
+    var lines = 3
+
+    var body: some View {
+        let reading = reader.reading(text) ?? Reading(text, "")
+        return label(reading)
+            .font(.system(size: size, weight: .bold))
+            .multilineTextAlignment(.center)
+            .lineLimit(lines).minimumScaleFactor(0.45)
+    }
+
+    private func label(_ reading: Reading) -> Text {
+        guard let span = reader.highlight(for: reading) else { return Text(text) }
+        return Text(String(text[..<span.lowerBound])) +
+            Text(String(text[span])).font(.system(size: size * 1.19, weight: .heavy)).foregroundColor(.tealGame) +
+            Text(String(text[span.upperBound...]))
+    }
+}
+
+struct LinePair {
+    let id: String
+    let first, second: LineFace
+}
+
+struct LinePrompts {
+    let instruction, chooseFirst, chooseSecond, tip, solved, complete, next: String
+
+    init(_ instruction: String, chooseFirst: String, chooseSecond: String, tip: String,
+         solved: String = "כל הכבוד! חיברתם את כל הזוגות",
+         complete: String = "יישר כוח! השלמתם את כל הלוחות", next: String = "ללוח הבא") {
+        self.instruction = instruction
+        self.chooseFirst = chooseFirst
+        self.chooseSecond = chooseSecond
+        self.tip = tip
+        self.solved = solved
+        self.complete = complete
+        self.next = next
+    }
+}
+
+struct MatchingRound {
+    struct Endpoint: Equatable {
+        let first: Bool
+        let slot: Int
+    }
+    var order: [Int]
+    var matched: Set<Int> = []
+    var selected: Endpoint?
+
+    static func permutation(_ size: Int, previous: [Int]) -> [Int] {
+        let slots = Array(0..<size)
+        var order = slots.shuffled()
+        while size > 2 && (order == slots || order == previous) { order = slots.shuffled() }
+        return order
+    }
+
+    func pair(_ point: Endpoint) -> Int { point.first ? point.slot : order[point.slot] }
+
+    mutating func pick(_ point: Endpoint) -> Bool? {
+        guard order.indices.contains(point.slot), !matched.contains(pair(point)) else { return nil }
+        guard let start = selected, start.first != point.first else {
+            selected = point
+            return nil
+        }
+        selected = nil
+        guard pair(start) == pair(point) else { return false }
+        matched.insert(pair(point))
+        return true
+    }
+}
+
+struct LineMatchingBoard: View {
+    @ObservedObject var s: GameSession
+    @State private var boards: [Page] = []
+    @SceneStorage("matching.previousLayout") private var previousLayout = ""
+    private let groups: [[LinePair]]
+    private let prompts: [LinePrompts]
+
+    private struct Page {
+        let pairs: [LinePair]
+        let order: [Int]
+        let prompt: LinePrompts
+    }
+
+    init(s: GameSession, pages: [[LinePair]], prompts: [LinePrompts]) {
+        self.s = s
+        self.groups = pages
+        self.prompts = prompts
+    }
+
+    init(s: GameSession, deck: [LinePair], boardSize: Int, prompt: LinePrompts) {
+        let shuffled = deck.shuffled()
+        let pages = stride(from: 0, to: deck.count, by: boardSize).map {
+            Array(shuffled.dropFirst($0).prefix(boardSize))
+        }
+        self.init(s: s, pages: pages, prompts: Array(repeating: prompt, count: pages.count))
+    }
+
+    var body: some View {
+        ZStack {
+            if boards.indices.contains(s.stage) {
+                let board = boards[s.stage]
+                LinePage(s: s, pairs: board.pairs, prompt: board.prompt, total: boards.count,
+                         round: MatchingRound(order: board.order)).id(s.stage)
+            }
+        }
+        .onAppear {
+            guard boards.isEmpty else { return }
+            let last = previousLayout.split(separator: ",").compactMap { Int($0) }
+            var previous = last
+            boards = groups.enumerated().map { index, group in
+                precondition(!group.isEmpty && Set(group.map(\.id)).count == group.count)
+                previous = MatchingRound.permutation(group.count, previous: previous)
+                return Page(pairs: group.shuffled(), order: previous, prompt: prompts[index])
+            }
+            previousLayout = previous.map(String.init).joined(separator: ",")
+        }
+    }
+}
+
+private struct LinePage: View {
+    typealias Endpoint = MatchingRound.Endpoint
+    @ObservedObject var s: GameSession
+    let pairs: [LinePair]
+    let prompt: LinePrompts
+    let total: Int
+    @State var round: MatchingRound
+    @State private var drag: CGPoint?
+    @State private var miss: (Endpoint, Endpoint)?
+    @State private var attempt = 0
+    @State private var opacity: Double = 1
+    @State private var previous: Endpoint?
+
+    private var colors: [Color] { [.tealGame, .indigo, .brown, .purple, .cyan, .pink] }
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let layout = LineLayout(size: size, count: pairs.count)
+            ZStack {
+                ForEach(Array(round.matched), id: \.self) { i in
+                    stroke(layout.anchor(Endpoint(first: true, slot: i)),
+                           layout.anchor(Endpoint(first: false, slot: round.order.firstIndex(of: i)!)),
+                           colors[i % colors.count])
+                }
+                if let miss {
+                    stroke(layout.anchor(miss.0), layout.anchor(miss.1), .red).opacity(opacity)
+                }
+                if let drag, let start = round.selected { stroke(layout.anchor(start), drag, .orange) }
+                ForEach(pairs.indices, id: \.self) { i in
+                    face(Endpoint(first: true, slot: i), layout)
+                    face(Endpoint(first: false, slot: i), layout)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                guard !s.solved, let start = layout.hit(value.startLocation),
+                      !round.matched.contains(round.pair(start)) else { return }
+                if drag == nil {
+                    previous = round.selected
+                    round.selected = start
+                    miss = nil
+                }
+                drag = value.location
+            }.onEnded { value in
+                let moving = drag != nil
+                drag = nil
+                guard !s.solved, let start = layout.hit(value.startLocation) else { return }
+                if moving { round.selected = previous }
+                guard let end = layout.hit(value.location) else { return }
+                if start == end { select(start) }
+                else if moving && start.first != end.first && !round.matched.contains(round.pair(end)) {
+                    round.selected = start
+                    select(end)
+                }
+            })
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .onAppear {
+            s.begin(total: total, question: prompt.instruction, source: prompt.tip)
+            s.onNumber = { select(Endpoint(first: true, slot: $0)) }
+            s.onLetter = { select(Endpoint(first: false, slot: $0)) }
+        }
+        .task(id: attempt) {
+            guard miss != nil else { return }
+            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+            withAnimation(.easeOut(duration: 0.65)) { opacity = 0 }
+        }
+    }
+
+    private func stroke(_ a: CGPoint, _ b: CGPoint, _ color: Color) -> some View {
+        Path { p in
+            p.move(to: a)
+            p.addLine(to: b)
+        }.stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+    }
+
+    private func face(_ point: Endpoint, _ layout: LineLayout) -> some View {
+        let i = round.pair(point)
+        let face = point.first ? pairs[i].first : pairs[i].second
+        let done = round.matched.contains(i)
+        let active = round.selected == point
+        let tint = done ? colors[i % colors.count] : (active ? Color.orange : Color.brown.opacity(0.35))
+        let rect = layout.card(point)
+        let key = point.first ? "\(point.slot + 1)" : String(Array("אבגדהוזחטיכלמנסעפצקרשת")[point.slot])
+        return Group {
+            if face.plain { LineReading(reader: s.reader, text: face.reading, size: min(27, rect.height * 0.34)) }
+            else { face.content }
+        }
+            .font(.system(size: min(27, rect.height * 0.34), weight: .bold))
+            .multilineTextAlignment(.center).foregroundStyle(Color.ink)
+            .environment(\.layoutDirection, .rightToLeft)
+            .padding(.vertical, 5)
+            .padding(.leading, 16).padding(.trailing, 12)
+            .frame(width: rect.width, height: rect.height)
+            .background(done ? tint.opacity(0.12) : Color.white, in: RoundedRectangle(cornerRadius: 15))
+            .overlay(RoundedRectangle(cornerRadius: 15).stroke(tint, lineWidth: active || done ? 2.5 : 1.25))
+            .overlay(alignment: .topLeading) {
+                Text(done ? "✓" : key).font(.caption.bold()).foregroundStyle(Color.ink)
+                    .frame(width: 20, height: 20).background(Color.paper, in: Circle()).padding(3)
+            }
+            .position(x: rect.midX, y: rect.midY)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(face.reading)
+            .accessibilityValue(done ? "נכון" : active ? "נבחר" : "")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { select(point) }
+    }
+
+    private func select(_ point: Endpoint) {
+        guard pairs.indices.contains(point.slot) else { return }
+        let pair = pairs[round.pair(point)]
+        let words = point.first ? pair.first.reading : pair.second.reading
+        if round.matched.contains(round.pair(point)) { s.say(words); return }
+        miss = nil
+        let start = round.selected
+        let result = round.pick(point)
+        if let selected = round.selected {
+            s.question = selected.first ? prompt.chooseSecond : prompt.chooseFirst
+            s.say([words, s.question])
+        } else if result == false, let start {
+            miss = (start, point)
+            opacity = 1
+            attempt += 1
+            s.question = prompt.instruction
+            s.answer(false)
+        } else if result == true {
+            s.say(words)
+            s.question = prompt.instruction
+            if round.matched.count == pairs.count {
+                s.answer(true)
+                s.question = s.stage + 1 == total ? prompt.complete : prompt.solved
+            }
+        }
+    }
+}
+
+private struct LineLayout {
+    let size: CGSize
+    let count: Int
+    var step: CGFloat { size.height / CGFloat(count) }
+    var width: CGFloat { size.width * 0.39 }
+
+    func card(_ point: MatchingRound.Endpoint) -> CGRect {
+        let h = max(18, min(step - 8, step * (point.first ? 0.94 : 0.84)))
+        return CGRect(x: point.first ? size.width - width - 2 : 2,
+                      y: step * (CGFloat(point.slot) + 0.5) - h / 2, width: width, height: h)
+    }
+
+    func anchor(_ point: MatchingRound.Endpoint) -> CGPoint {
+        let rect = card(point)
+        return CGPoint(x: point.first ? rect.minX : rect.maxX, y: rect.midY)
+    }
+
+    func hit(_ p: CGPoint) -> MatchingRound.Endpoint? {
+        guard step > 0, (0..<size.height).contains(p.y), (0...size.width).contains(p.x),
+              min(p.x, size.width - p.x) < width + 8 else { return nil }
+        return MatchingRound.Endpoint(first: p.x > size.width / 2, slot: Int(p.y / step))
+    }
+}

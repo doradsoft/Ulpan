@@ -3,9 +3,13 @@
 [![Android build and tests](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml/badge.svg?branch=main&event=push)](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml?query=branch%3Amain+event%3Apush)
 [![Android line coverage](https://raw.githubusercontent.com/doradsoft/Ulpan/refs/heads/codex/coverage/coverage.svg)](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md)
 
-**אולפן · Ulpan** brings together 35 offline learning games in Hebrew for Android and Google Play Games on PC. Trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
+[![iOS build and tests](https://github.com/doradsoft/Ulpan/actions/workflows/ios.yml/badge.svg?branch=main&event=push)](https://github.com/doradsoft/Ulpan/actions/workflows/ios.yml)
+
+**אולפן · Ulpan** brings together 41 offline learning games in Hebrew. The native apps run on Android, Google Play Games on PC, iPhone and iPad. Trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
 
 [Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Google Play in Israel](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw)
+
+The 0.11 Google Play submission includes 35 games. Version 0.12 adds three vowel-point activities, עשר קדושות, שלושת המחנות and דגלי השבטים.
 
 Choose a subject and age group, or use **מעגל השנה** to find games for the Hebrew date and the weekly Torah portion in Israel. Tap a question to hear it again. Games and Hebrew narration work offline, with no ads or sign-in.
 
@@ -14,6 +18,8 @@ Choose a subject and age group, or use **מעגל השנה** to find games for t
 ## Build and test
 
 Open [android/](android/) in Android Studio and run the Kotlin and Jetpack Compose app on Android 8.0 or later. From the repository root, run `python tools/dirty_tests.py` to test affected code.
+
+For iPhone and iPad, see [iOS builds and TestFlight](guides/ios.md). Both apps implement [spec.md](spec.md).
 
 The [development guide](guides/development.md) covers prerequisites, builds, tests and the PC emulator. See [Google Play internal testing](guides/google-play.md) for signing and delivery.
 

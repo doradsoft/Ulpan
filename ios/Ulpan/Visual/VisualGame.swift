@@ -1,0 +1,304 @@
+import SwiftUI
+
+// The build validates and exports the curated lesson tables into a single offline resource.
+struct VisualLibrary: Decodable {
+    static let shared: Self = {
+        guard let url = Bundle.main.url(forResource: "visual", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let value = try? JSONDecoder().decode(Self.self, from: data) else {
+            preconditionFailure("The visual.json lesson resource is missing or invalid")
+        }
+        return value
+    }()
+
+    struct Scene: Decodable, Identifiable {
+        let image, story, caption, alt: String
+        let width, height: CGFloat
+        let dates, portions: [String]
+        let details: [Detail]
+        var id: String { image }
+        var ratio: CGFloat { width / height }
+        func matches(_ day: HebrewDay) -> Bool {
+            dates.contains(where: day.occasions.contains) || portions.contains(where: day.parashot.contains)
+        }
+    }
+
+    struct Detail: Decodable {
+        let x, y, rx, ry: CGFloat
+        let name: String
+        let edit, hue: String?
+        let args: [CGFloat]?
+    }
+
+    struct Animal: Decodable {
+        let name, image: String
+        let clean: Bool
+        let cm: Int?
+    }
+
+    struct Role: Decodable {
+        let name, group, image, source: String
+        let ordinal: Int?
+        let emphasis: String?
+    }
+
+    struct Setting: Decodable {
+        let id, food, vessel: String
+        let image: String?
+    }
+
+    struct Food: Decodable {
+        let image, name, blessing, group: String
+    }
+
+    struct Gate: Decodable {
+        let name, image: String
+        let angle: Double
+        let points: [CGFloat]
+        var path: [CGPoint] {
+            stride(from: 0, to: points.count, by: 2).map {
+                CGPoint(x: points[$0] / 1180, y: points[$0 + 1] / 724)
+            }
+        }
+    }
+
+    struct Arch: Decodable {
+        let name, wall: String
+        let alias: String?
+    }
+
+    struct City: Decodable {
+        let name, region, clue: String
+        let west: Bool
+        let x, y: CGFloat
+    }
+
+    let scenes: [Scene]
+    let animals: [Animal]
+    let roles: [Role]
+    let settings: [Setting]
+    let foods: [Food]
+    let tour: [Gate]
+    let temple: [Arch]
+    let cities: [City]
+
+    func paintings(_ day: HebrewDay) -> [Scene] {
+        let order = scenes.shuffled()
+        return Array((order.filter { $0.matches(day) } + order.filter { !$0.matches(day) }).prefix(3))
+    }
+
+    func blessingBoards(_ level: Level) -> [[Food]] {
+        let groups = Dictionary(grouping: foods, by: \.group).mapValues { $0.shuffled() }
+        return (0..<4).map { i in
+            var keys = ["TREE", "GROUND"]
+            switch level {
+            case .baby, .little: break
+            case .big: keys += i.isMultiple(of: 2) ? ["HAMOTZI", "SHEHAKOL"] : ["MEZONOT", "GEFEN"]
+            case .teen: keys += ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"]
+            }
+            return keys.map { key in
+                let choices = groups[key]!
+                let position = level == .big && key == "SHEHAKOL" ? i / 2 : i
+                return choices[position % choices.count]
+            }
+        }
+    }
+}
+
+struct VisualGame: View {
+    @ObservedObject var s: GameSession
+
+    @ViewBuilder var body: some View {
+        switch s.id {
+        case "GATES": gateLines
+        case "BLESSINGS": BlessingLines(s: s)
+        case "TOUR", "TEMPLE": GateVisit(s: s)
+        case "DIFFERENCE", "HIDDEN": PictureSearch(s: s)
+        case "MEMORY": PictureMemory(s: s)
+        case "JIGSAW", "ANIMAL_SILHOUETTES", "REFUGE", "COMPASS": PlacementLesson(s: s)
+        case "SIZE_COMPARE": AnimalCompare(s: s)
+        case "PLATES", "ROLES", "ARK": DropLesson(s: s)
+        default: EmptyView()
+        }
+    }
+
+    private var gateLines: some View {
+        let deck = VisualLibrary.shared.tour.map { gate in
+            LinePair(id: gate.image, first: LineFace(gate.name) {
+                SpokenGatePhoto(reader: s.reader, gate: gate)
+            }, second: LineFace(gate.name))
+        }
+        let prompt = LinePrompts("חברו בקו כל שער לשמו", chooseFirst: "בחרו את התמונה המתאימה",
+                                 chooseSecond: "מה שם השער שבחרתם?",
+                                 tip: "עֹמְדוֹת הָיוּ רַגְלֵינוּ בִּשְׁעָרַיִךְ יְרוּשָׁלָ͏ִם · תהלים קכ״ב, ב׳",
+                                 solved: "יפה מאוד! התאמתם את כל השערים בלוח",
+                                 complete: "יישר כוח! זיהיתם את כל שמונת השערים", next: "לשערים הבאים")
+        return LineMatchingBoard(s: s, deck: deck, boardSize: s.level.rawValue + 2, prompt: prompt)
+    }
+}
+
+private struct SpokenGatePhoto: View {
+    @ObservedObject var reader: BoardReader
+    let gate: VisualLibrary.Gate
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Art(gate.image)
+            if let reading = Reading.lookup(gate.name), let range = reader.highlight(for: reading) {
+                let name = reading.text
+                (Text(String(name[..<range.lowerBound])) +
+                 Text(String(name[range])).font(.headline).bold().foregroundColor(.tealGame) +
+                 Text(String(name[range.upperBound...])))
+                    .font(.subheadline).lineLimit(1).minimumScaleFactor(0.55).frame(height: 22)
+            }
+        }
+    }
+}
+
+@MainActor
+private enum ProduceHistory {
+    static var last = Set<String>()
+}
+
+private struct BlessingLines: View {
+    @ObservedObject var s: GameSession
+    @State private var boards: [[VisualLibrary.Food]] = []
+
+    var body: some View {
+        let tips = ["התבוננו בציור הקטן ליד כל פרי", "געו בעץ או באדמה כדי לשמוע את הברכה",
+                    "מה מברכים לפני שאוכלים כל מאכל בפני עצמו?", "המג״ע א״ש · כל מאכל בפני עצמו, לפני האכילה"]
+        let prompt = LinePrompts("חברו כל מאכל לברכה שלו", chooseFirst: "בחרו את המאכל",
+                                 chooseSecond: "מה מברכים?", tip: tips[s.level.rawValue],
+                                 solved: "יפה מאוד! מצאתם את הברכות המתאימות",
+                                 complete: "יישר כוח! סיימתם את כל לוחות הברכות", next: "ללוח הבא")
+        ZStack {
+            if !boards.isEmpty {
+                LineMatchingBoard(s: s, pages: boards.map { $0.map(pair) },
+                                  prompts: Array(repeating: prompt, count: boards.count))
+            }
+        }.onAppear(perform: deal)
+    }
+
+    private func deal() {
+        guard boards.isEmpty else { return }
+        var fresh: [[VisualLibrary.Food]]
+        var produce: Set<String>
+        repeat {
+            fresh = VisualLibrary.shared.blessingBoards(s.level)
+            produce = []
+            for board in fresh {
+                for food in board where food.group == "TREE" || food.group == "GROUND" {
+                    produce.insert(food.name)
+                }
+            }
+        } while produce == ProduceHistory.last
+        ProduceHistory.last = produce
+        boards = fresh
+    }
+
+    private func pair(_ food: VisualLibrary.Food) -> LinePair {
+        let visual = s.level == .baby || s.level == .little
+        let tree = food.group == "TREE"
+        let picture = tree ? "food_tree" : "food_soil"
+        let baby = s.level == .baby
+        let face = LineFace(food.name) {
+            VStack(spacing: 2) {
+                Art(food.image).overlay(alignment: .bottomLeading) {
+                    if baby {
+                        GeometryReader { g in
+                            Art(picture).frame(width: g.size.width * 0.32, height: g.size.height * 0.32)
+                                .frame(maxHeight: .infinity, alignment: .bottom)
+                        }
+                    }
+                }
+                if !visual { Text(food.name).lineLimit(1).minimumScaleFactor(0.6) }
+            }
+        }
+        let partner = visual ? LineFace(food.blessing) { Art(picture) } : LineFace(food.blessing)
+        return LinePair(id: food.image, first: face, second: partner)
+    }
+}
+
+struct AnimalComparison {
+    let animals: [VisualLibrary.Animal]
+    let tall: Bool
+    let scaled: Bool
+    var height: Int { (tall ? animals.compactMap(\.cm).max() : animals.compactMap(\.cm).min())! }
+    var question: String {
+        if animals.count == 2 { return tall ? "איזו חיה גבוהה יותר?" : "איזו חיה נמוכה יותר?" }
+        return tall ? "איזו חיה הכי גבוהה?" : "איזו חיה הכי נמוכה?"
+    }
+
+    static func deal(_ level: Level) -> [Self] {
+        let scaled = level == .baby || level == .little
+        let stock = VisualLibrary.shared.animals.filter { $0.cm != nil }
+        func apart(_ a: VisualLibrary.Animal, _ b: VisualLibrary.Animal) -> Bool {
+            let ratio = Double(b.cm!) / Double(a.cm!)
+            return ratio >= (level == .baby ? 2 : 1.55) && (!scaled || ratio <= 5.3)
+        }
+        var groups: [[VisualLibrary.Animal]] = []
+        for a in stock {
+            for b in stock where apart(a, b) {
+                if level == .teen {
+                    for c in stock where apart(b, c) { groups.append([a, b, c]) }
+                } else { groups.append([a, b]) }
+            }
+        }
+        return groups.shuffled().prefix(5).map {
+            Self(animals: $0.shuffled(), tall: level == .baby || Bool.random(), scaled: scaled)
+        }
+    }
+}
+
+private struct AnimalCompare: View {
+    @ObservedObject var s: GameSession
+    @State private var boards: [AnimalComparison] = []
+    @State private var miss: String?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if boards.indices.contains(s.stage) {
+                let board = boards[s.stage]
+                ForEach(board.animals.indices, id: \.self) { i in
+                    let item = board.animals[i]
+                    let win = item.cm == board.height
+                    Button { compare(item, to: board) } label: {
+                        VStack {
+                            Text(s.solved && win ? "✓" : "\(i + 1)")
+                            GeometryReader { g in
+                                let ratio = CGFloat(item.cm!) / CGFloat(board.animals.compactMap(\.cm).max()!)
+                                let factor = board.scaled ? ratio : 1
+                                let height = min(g.size.height, g.size.width * 1.2)
+                                Art(item.image).frame(width: g.size.width * factor, height: height * factor)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            }
+                            Text(item.name)
+                            if s.solved { Text("כ־\(item.cm!) ס״מ") }
+                        }
+                        .font(.headline).minimumScaleFactor(0.55).lineLimit(1).padding(5)
+                        .background(s.solved && win ? Color.green.opacity(0.2) :
+                                    miss == item.name ? Color.red.opacity(0.2) : Color.white,
+                                    in: RoundedRectangle(cornerRadius: 15))
+                    }.buttonStyle(.plain)
+                }
+            }
+        }
+        .task(id: s.stage) {
+            if boards.isEmpty { boards = AnimalComparison.deal(s.level) }
+            let board = boards[s.stage]
+            miss = nil
+            s.begin(total: boards.count, question: board.question,
+                    source: board.scaled ? "השוו את גובה החיות עד לכתף" : "חשבו על גובה הכתף של חיה בוגרת במציאות")
+            s.onNumber = { i in
+                if board.animals.indices.contains(i) { compare(board.animals[i], to: board) }
+            }
+        }
+    }
+
+    private func compare(_ animal: VisualLibrary.Animal, to board: AnimalComparison) {
+        if s.solved { s.say(animal.name); return }
+        let correct = animal.cm == board.height
+        miss = correct ? nil : animal.name
+        s.answer(correct)
+    }
+}

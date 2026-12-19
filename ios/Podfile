@@ -1,0 +1,13 @@
+platform :ios, '17.0'
+project 'Ulpan.xcodeproj'
+use_frameworks! :linkage => :static
+
+target 'Ulpan' do
+  # ios/tools/onnx.py prepares the pinned Microsoft 1.30.0 release and podspecs.
+  pod 'onnxruntime-c', :path => '.build/onnxruntime-c'
+  pod 'onnxruntime-objc', :path => '.build/onnxruntime-objc'
+
+  target 'UlpanTests' do
+    inherit! :search_paths
+  end
+end

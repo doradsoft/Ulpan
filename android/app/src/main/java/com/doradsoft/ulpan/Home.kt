@@ -64,6 +64,7 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
     BoxWithConstraints(Modifier.fillMaxSize().gameKeys(Unit,
         onNumber = { index -> Game.entries.getOrNull(index)?.takeIf { it in games }?.let(open) },
         onLetter = { index -> games.firstOrNull { it.shortcut == ('A' + index).toString() }?.let(open) },
+        onFunction = { n -> games.firstOrNull { it.shortcut == "F$n" }?.let(open) },
         onEnter = play, physicalLetters = true), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
@@ -280,6 +281,12 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.REFUGE -> Triple(R.drawable.logo_refuge, Color(0xFFD7F0E7), Color(0xFF82B6A7))
         Game.CLOCK -> Triple(R.drawable.logo_clock, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.ANIMAL_SILHOUETTES -> Triple(R.drawable.logo_animals, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+        Game.SANCTITY -> Triple(R.drawable.logo_sanctity, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.CAMPS -> Triple(R.drawable.logo_camps, Color(0xFFD7F0E7), Color(0xFF82B6A7))
+        Game.TRIBES -> Triple(R.drawable.logo_tribes, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.NIQQUD_NAMES -> Triple(R.drawable.logo_niqqud_names, Color(0xFFFFE1E7), Color(0xFFD6828C))
+        Game.NIQQUD_DRAW -> Triple(R.drawable.logo_niqqud_draw, Color(0xFFDDF3F7), Color(0xFF77B4C4))
+        Game.NIQQUD_WORDS -> Triple(R.drawable.logo_niqqud_words, Color(0xFFE7E1FF), Color(0xFFAB98DE))
         Game.COMPASS -> Triple(R.drawable.logo_compass, Color(0xFFD0EEE5), Color(0xFF72B2A3))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {

@@ -65,6 +65,13 @@ import com.doradsoft.ulpan.gates.GatesScreen
 import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.tour.TourScreen
 
+import com.doradsoft.ulpan.sanctity.sanctityRounds
+import com.doradsoft.ulpan.sanctity.campRounds
+import com.doradsoft.ulpan.sanctity.tribeRounds
+import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
+import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
+import com.doradsoft.ulpan.niqqud.niqqudWordRounds
+
 internal class GameOptions(
     val difficulty: Difficulty,
     val setDifficulty: (Difficulty) -> Unit,
@@ -143,6 +150,12 @@ fun Ulpan() {
                         ChallengeRounds(current, home, level) { age, rng -> pictureRounds(current, age, rng, today) }
                     }
                     Game.TOUR -> TourScreen(home, level)
+                    Game.SANCTITY -> key(level) { ChallengeRounds(current, home, level, ::sanctityRounds) }
+                    Game.CAMPS -> key(level) { ChallengeRounds(current, home, level, ::campRounds) }
+                    Game.TRIBES -> key(level) { ChallengeRounds(current, home, level, ::tribeRounds) }
+                    Game.NIQQUD_NAMES -> key(level) { NiqqudNamesScreen(home, level) }
+                    Game.NIQQUD_DRAW -> key(level) { ChallengeRounds(current, home, level, ::niqqudDrawingRounds) }
+                    Game.NIQQUD_WORDS -> key(level) { ChallengeRounds(current, home, level, ::niqqudWordRounds) }
                     Game.TEMPLE -> TempleScreen(home, level)
                 }
             }
@@ -300,6 +313,7 @@ fun Modifier.gameKeys(
     onLetter: ((Int) -> Unit)? = null,
     onEnter: (() -> Unit)? = null,
     physicalLetters: Boolean = false,
+    onFunction: ((Int) -> Unit)? = null,
 ): Modifier {
     val focus = remember { FocusRequester() }
     var rootFocused by remember { mutableStateOf(false) }
@@ -310,6 +324,7 @@ fun Modifier.gameKeys(
             k.isCtrlPressed || k.isMetaPressed
         ) return@onPreviewKeyEvent false
         val action = when (k.keyCode) {
+            in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12 -> onFunction?.let { fn -> { fn(k.keyCode - KeyEvent.KEYCODE_F1 + 1) } }
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_1) }
             in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_NUMPAD_1) }
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (rootFocused) onEnter else null
