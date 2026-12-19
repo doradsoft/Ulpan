@@ -3,9 +3,11 @@
 [![Android build and tests](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml/badge.svg?branch=main&event=push)](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml?query=branch%3Amain+event%3Apush)
 [![Android line coverage](https://raw.githubusercontent.com/doradsoft/Ulpan/refs/heads/codex/coverage/coverage.svg)](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md)
 
-Ulpan offers offline learning games in Hebrew for Android and Google Play Games on PC. Trace Hebrew letters, compare fractions, explore the gates of Jerusalem or solve puzzles based on Torah illustrations.
+**אולפן · Ulpan** brings together 35 offline learning games in Hebrew for Android and Google Play Games on PC. Trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
 
-Filter games by subject or age, or use the Hebrew calendar to find games for the season and the weekly Torah portion. Tap a prompt to hear it read aloud on the device.
+[Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Google Play in Israel](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw)
+
+Choose a subject and age group, or use **מעגל השנה** to find games for the Hebrew date and the weekly Torah portion in Israel. Tap a question to hear it again. Games and Hebrew narration work offline, with no ads or sign-in.
 
 [Game guide](guides/games.md) · [Privacy policy in Hebrew](https://doradsoft.github.io/Ulpan/) · [Credits and audio sources](guides/credits.md)
 
