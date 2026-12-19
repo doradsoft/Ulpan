@@ -106,11 +106,17 @@ internal fun PictureBoard(
             }
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
         val across = maxWidth > maxHeight * 1.4f
         val short = maxHeight < 345.dp
         val labels = !short && maxWidth >= (round.targets.size * 88).dp
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val clueHeight = if (solved) 0.dp else if (short || round.comparing) 54.dp else 88.dp
+        val stack = round.comparing && !across
+        val paintingHeight = maxWidth / scene.aspect
+        // On tall phones keep the prompt, artwork, clues and caption together.
+        val limit = if (stack) paintingHeight * 2 + 8.dp else paintingHeight
+        Column(Modifier.heightIn(max = limit + clueHeight + 16.dp).fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally) {
             if (round.comparing && across) {
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     panel(0, Modifier.weight(1f).fillMaxHeight(), Alignment.CenterEnd)
@@ -125,7 +131,7 @@ internal fun PictureBoard(
                     } else panel(0, slot, Alignment.Center)
                 }
             }
-            if (!solved) Row(Modifier.widthIn(max = 630.dp).fillMaxWidth().height(if (short || round.comparing) 54.dp else 88.dp),
+            if (!solved) Row(Modifier.widthIn(max = 630.dp).fillMaxWidth().height(clueHeight),
                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically) {
                 val total = round.targets.size

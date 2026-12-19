@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.*
 import kotlin.random.Random
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -65,6 +66,9 @@ class PictureScreenTest {
         val round = PictureRound(scene, false, Difficulty.LITTLE, Random(2))
         ui.setContent { ChallengeRounds(Game.HIDDEN, {}, Difficulty.LITTLE) { _, _ -> listOf(round) } }
         ui.onNodeWithContentDescription(scene.description).assertIsDisplayed()
+        val painting = ui.onNodeWithTag("picture-0").fetchSemanticsNode().boundsInRoot
+        val clue = ui.onNodeWithTag("clue-0").fetchSemanticsNode().boundsInRoot
+        assertTrue(clue.top >= painting.bottom && clue.top - painting.bottom < clue.height)
         ui.onNodeWithTag("illustration-caption").assertTextContains(scene.story).performClick()
         ui.onNodeWithTag("full-caption").assertIsDisplayed().assertTextEquals(requireNotNull(scene.caption))
         ui.onNodeWithText("סגירה").performClick()

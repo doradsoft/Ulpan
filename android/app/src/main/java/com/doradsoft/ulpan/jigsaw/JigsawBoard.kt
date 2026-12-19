@@ -69,11 +69,12 @@ internal fun JigsawBoard(round: JigsawRound, solved: Boolean, answer: (Boolean) 
     val text = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, color = Ink)
     val autoSize = TextAutoSize.StepBased(11.sp, 19.sp, .5.sp)
+    if (solved) {
+        Image(image, round.scene.description, Modifier.aspectRatio(round.scene.aspect)
+            .testTag("jigsaw-complete"))
+        return
+    }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (solved) {
-            Image(image, round.scene.description, Modifier.fillMaxWidth().weight(1f).testTag("jigsaw-complete"))
-            return@Column
-        }
         JigsawStage(round, image, placed, chosen, round.hint.visible, miss, Modifier.weight(1f).fillMaxWidth(),
             select = { chosen = it }, place = ::place)
         Row(Modifier.widthIn(max = 620.dp).fillMaxWidth().height(48.dp),

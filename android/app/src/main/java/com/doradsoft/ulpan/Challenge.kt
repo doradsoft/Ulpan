@@ -98,37 +98,44 @@ internal fun ChallengeRounds(
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, index + 1, rounds.size, onHome,
                     onHint = hint?.let { it::toggle }, hintVisible = hint?.visible == true, hintEnabled = !solved)
-                Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                    if (solved) {
-                        Text(if (last) "יישר כוח! סיימתם את כל הסבבים" else "כל הכבוד!",
-                            Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
-                            fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
-                    } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
-                }
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    round.Play(solved, reader, ::checkAnswer)
-                }
-                // A completed painting keeps its caption above the next-round button.
-                if (solved && caption != null) {
-                    Box(Modifier.fillMaxWidth().height(captionHeight), contentAlignment = Alignment.Center) { caption() }
-                }
-                val footer = if (!solved && caption != null) Modifier.height(captionHeight)
-                    else Modifier.widthIn(max = 420.dp).height(64.dp)
-                Box(footer.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    when {
-                        solved -> Pressable(Modifier.fillMaxWidth(), Teal, Ink,
-                            tag = if (last) "replay-rounds" else "next-round", onClick = ::advance) {
-                            Text(if (last) "משחק נוסף" else "לסבב הבא", Modifier.fillMaxWidth().padding(12.dp),
-                                color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
-                                fontSize = 21.sp, textAlign = TextAlign.Center)
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                        if (solved) {
+                            Text(if (last) "יישר כוח! סיימתם את כל הסבבים" else "כל הכבוד!",
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
+                                fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
+                        } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
+                    }
+                    Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        round.Play(solved, reader, ::checkAnswer)
+                    }
+                    // A completed painting keeps its caption above the next-round button.
+                    if (solved && caption != null) {
+                        Box(Modifier.fillMaxWidth().height(captionHeight), contentAlignment = Alignment.Center) { caption() }
+                    }
+                    val footer = if (!solved && caption != null) Modifier.height(captionHeight)
+                        else Modifier.widthIn(max = 420.dp).height(64.dp)
+                    Box(footer.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        when {
+                            solved -> Pressable(Modifier.fillMaxWidth(), Teal, Ink,
+                                tag = if (last) "replay-rounds" else "next-round", onClick = ::advance) {
+                                Text(if (last) "משחק נוסף" else "לסבב הבא", Modifier.fillMaxWidth().padding(12.dp),
+                                    color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
+                                    fontSize = 21.sp, textAlign = TextAlign.Center)
+                            }
+                            mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
+                            reader.failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("ההקראה אינה זמינה", color = Teal, fontFamily = Body,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                caption?.invoke()
+                            }
+                            caption != null -> caption()
+                            else -> BasicText(round.source, maxLines = 2,
+                                autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),
+                                style = TextStyle(color = Color(0xFF795124), fontFamily = Heading,
+                                    fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center))
                         }
-                        mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
-                        caption != null -> caption()
-                        reader.failed -> Text("ההקראה אינה זמינה", color = Teal, fontFamily = Body)
-                        else -> BasicText(round.source, maxLines = 2,
-                            autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),
-                            style = TextStyle(color = Color(0xFF795124), fontFamily = Heading,
-                                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center))
                     }
                 }
             }
