@@ -21,6 +21,11 @@ class TypingTest {
         )
         for (day in dates) {
             val topic = studyTopics(day).single()
+            for (word in topic.words) {
+                val spoken = wordReading(word)
+                assertEquals(word, spoken.text)
+                assertEquals(word.indices.toList(), spoken.syllables.flatMap { it.toList() })
+            }
             for (level in Game.TYPING.levels) {
                 val rounds = typingRounds(level, Random(17), day)
                 val words = rounds.map { it.word }.toSet()
@@ -84,13 +89,25 @@ class TypingTest {
         for (word in listOf("דרך", "מים", "ענן", "כסף", "ארץ")) {
             val round = TypingRound(word, "תרגול")
             assertEquals("הקלידו את המילה", round.question.text)
-            val spelling = round.readings.single()
-            assertSame(round.spelling, spelling)
+            val spelling = round.spelling
+            assertEquals(listOf(round.wholeWord, spelling), round.autoReadings)
+            assertTrue(round.readings.containsAll(round.autoReadings))
+            assertEquals(word, round.wholeWord.text)
+            assertNotEquals(round.wholeWord.ipa, spelling.ipa)
             assertEquals(word, spelling.text)
             assertEquals(word.indices.map { it..it }, spelling.syllables)
             val sounds = spelling.sounds.map { spelling.ipa.substring(it).trimEnd(',') }
             assertEquals(word.map { letterName(it).ipa.replace(' ', ',') }, sounds)
             assertTrue(sounds.last().endsWith("sofˈit"))
         }
+    }
+
+    @Test
+    fun repeatedLettersShareSpeechButHaveTheirOwnPositions() {
+        val round = TypingRound("שמיים", "פרשת בראשית")
+        assertEquals(listOf("שין", "מם", "יוד", "יוד", "מם סופית"), round.letters.map { it.text })
+        assertSame(round.letters[2], round.letters[3])
+        assertEquals(1, round.readings.count { it === round.letters[2] })
+        assertEquals(4..4, round.spelling.syllables.last())
     }
 }

@@ -5,7 +5,8 @@ import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.fractions.basketRounds
 import com.doradsoft.ulpan.fractions.scalesRounds
 import com.doradsoft.ulpan.fractions.sliceRounds
-import com.doradsoft.ulpan.pictures.Figure
+import com.doradsoft.ulpan.pictures.PictureScene
+import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.writing.TypingRound
 import com.doradsoft.ulpan.writing.traceLetters
@@ -35,12 +36,13 @@ class NoaVoiceTest {
         val random = Random(7)
         val copy = TypingRound("ירושלים", "יום ירושלים")
         val clips = listOf(
-            copy.question, copy.spelling, numberReading(312),
+            copy.question, copy.wholeWord, copy.spelling, numberReading(312),
+            jigsawRounds(Difficulty.LITTLE, random, today).first().question,
             traceLetters.first().prompt, traceLetters.last().prompt,
             sliceRounds(Difficulty.LITTLE, random).first().question,
             pictureRounds(Game.HIDDEN, Difficulty.BIG, random, today).first().question,
             pictureRounds(Game.DIFFERENCE, Difficulty.BIG, random, today).first().question,
-        ) + Figure.entries.map { it.nameReading }
+        ) + PictureScene.entries.flatMap { scene -> scene.details.map { it.name } }.distinctBy { it.ipa }
         NoaVoice(assets).use { voice ->
             for (reading in clips) {
                 val clip = voice.synthesize(reading)

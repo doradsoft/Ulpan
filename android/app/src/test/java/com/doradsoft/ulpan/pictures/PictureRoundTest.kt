@@ -2,71 +2,81 @@ package com.doradsoft.ulpan.pictures
 
 import android.icu.util.HebrewCalendar
 import com.doradsoft.ulpan.*
+import kotlin.math.hypot
 import kotlin.random.Random
 import org.junit.Assert.*
 import org.junit.Test
 
 class PictureRoundTest {
-    private val noach = HebrewDay(HebrewCalendar.HESHVAN, 4, setOf(Parasha.NOACH))
-
     @Test
-    fun everyPictureHasDistinctVisibleTargetsAndNoFalseDifferences() {
-        for (level in Difficulty.entries) for (game in listOf(Game.HIDDEN, Game.DIFFERENCE)) {
-            repeat(20) { seed ->
-                val rounds = pictureRounds(game, level, Random(seed), noach)
-                assertEquals(3, rounds.distinctBy { it.scene }.size)
-                assertTrue(rounds.first().scene.matches(noach))
-                for (round in rounds) {
-                    val all = round.targets + round.decoration
-                    assertEquals(2 + level.ordinal, round.targets.size)
-                    assertEquals(all.size, all.distinctBy { it.figure }.size)
-                    assertTrue(round.decoration.all { it.side == null })
-                    if (game == Game.DIFFERENCE) {
-                        assertEquals(setOf(0, 1), round.targets.map { it.side }.toSet())
-                        assertTrue(round.targets.all { it.onSide(0) != it.onSide(1) })
-                        assertEquals((level.ordinal - 1).coerceAtLeast(0), round.targets.count { it.replacement != null })
-                    } else assertTrue(round.targets.all { it.onSide(0) == it.figure })
-                    val radius = round.size / 2
-                    for ((i, detail) in all.withIndex()) {
-                        val x = detail.spot.x / 100f
-                        val y = detail.spot.y / 100f
-                        val margin = radius * round.scene.aspect
-                        assertTrue(x in radius..1 - radius && y in margin..1 - margin)
-                        assertEquals(i.takeIf { i < round.targets.size }, round.hit(x, y, .08f))
-                        for (other in all.drop(i + 1)) assertTrue(round.distance(other.spot, x, y) > round.size)
+    fun detailsAndSourceSamplesFitTheirPaintings() {
+        for (scene in PictureScene.entries) {
+            assertTrue(scene.details.count { it.change != null } >= 6)
+            for ((i, d) in scene.details.withIndex()) {
+                val message = "$scene / ${d.name.text}"
+                fun fits(x: Int, y: Int) {
+                    assertTrue(message, x in d.rx..(scene.width - d.rx))
+                    assertTrue(message, y in d.ry..(scene.height - d.ry))
+                }
+                fits(d.x, d.y)
+                when (val change = d.change) {
+                    is Change.Copy -> fits(change.x, change.y)
+                    is Change.Tint -> {
+                        assertEquals(0, change.outline.size % 2)
+                        for ((x, y) in change.outline.chunked(2)) {
+                            assertTrue(message, x in d.x - d.rx..d.x + d.rx)
+                            assertTrue(message, y in d.y - d.ry..d.y + d.ry)
+                        }
                     }
-                    assertNull(round.hit(0f, 0f, .08f))
+                    else -> Unit
+                }
+                for (other in scene.details.drop(i + 1)) {
+                    val distance = hypot((other.x - d.x).toFloat(), (other.y - d.y).toFloat())
+                    assertTrue("$message and ${other.name.text}", distance >= 70)
                 }
             }
         }
     }
 
     @Test
-    fun matchingOccasionOrReadingLeadsAndReplayVariesCluesAndLocations() {
+    fun bothGamesVaryTheActualDetailsAndKeepEveryTargetPlayableAtEveryAge() {
+        for (scene in PictureScene.entries) for (level in Difficulty.entries) for (compare in listOf(false, true)) {
+            fun deal(seed: Int) = PictureRound(scene, compare, level, Random(seed))
+            val deals = (0..20).map(::deal)
+            assertEquals(deals.first().targets, deal(0).targets)
+            assertTrue(deals.distinctBy { it.targets.toSet() }.size > 1)
+            if (compare) assertEquals(setOf(0, 1), deals.map { it.alteredSide }.toSet())
+            for (round in deals) {
+                assertEquals(compare, round.alteredSide != null)
+                assertEquals(2 + level.ordinal, round.targets.distinct().size)
+                if (compare) assertTrue(round.targets.all { it.change != null })
+                else assertEquals(round.targets.map { it.name }, round.readings)
+                for ((i, target) in round.targets.withIndex()) {
+                    assertTrue(target in scene.details)
+                    assertEquals(i, round.hit(target.x.toFloat() / scene.width, target.y.toFloat() / scene.height, .08f))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun matchingOccasionOrReadingLeadsAndScenesDoNotRepeat() {
         val dates = mapOf(
             HebrewDay(HebrewCalendar.NISAN, 15) to PictureScene.CAMP,
             HebrewDay(HebrewCalendar.TISHRI, 16) to PictureScene.HARVEST,
             HebrewDay(HebrewCalendar.TEVET, 4, setOf(Parasha.VAYIGASH)) to PictureScene.GIFTS,
         )
         for ((date, expected) in dates) {
-            fun deal(seed: Int) = pictureRounds(Game.HIDDEN, Difficulty.BIG, Random(seed), date).first()
-            val first = deal(0)
-            assertEquals(expected, first.scene)
-            assertEquals(first.targets, deal(0).targets)
-            assertNotEquals(first.targets, deal(1).targets)
+            val scenes = dealScenes(Random(0), date)
+            assertEquals(expected, scenes.first())
+            assertEquals(3, scenes.distinct().size)
         }
     }
 
     @Test
     fun everyGenesisPortionHasItsOwnBibleOnSiteIllustration() {
         val backgrounds = Parasha.entries.takeWhile { it != Parasha.SHEMOT }.map { reading ->
-            val scene = PictureScene.entries.single { reading in it.readings && it.aspect == 16f / 9f }
-            val date = HebrewDay(HebrewCalendar.HESHVAN, 4, setOf(reading))
-            val deals = (1..12).map { pictureRounds(Game.HIDDEN, Difficulty.BIG, Random(it), date)
-                .single { round -> round.scene == scene } }
-            assertTrue(deals.distinctBy { it.targets.map { t -> t.spot } }.size > 1)
-            assertTrue(deals.distinctBy { it.targets.map { t -> t.figure }.toSet() }.size > 1)
-            scene.background
+            PictureScene.entries.single { reading in it.readings && it.aspect == 16f / 9f }.background
         }
         assertEquals(12, backgrounds.distinct().size)
     }

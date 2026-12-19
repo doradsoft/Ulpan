@@ -28,6 +28,7 @@ enum class Subcategory(val category: Category, val label: String) {
     TANAKH(Category.TORAH, "תנ״ך"),
     MISHNA(Category.TORAH, "משנה"),
     JERUSALEM(Category.TORAH, "ירושלים"),
+    VISUAL_PERCEPTION(Category.LOGIC, "תפיסה חזותית"),
     PUZZLES(Category.LOGIC, "פאזלים"),
     BIOLOGY(Category.SCIENCE, "ביולוגיה"),
     CHEMISTRY(Category.SCIENCE, "כימיה"),
@@ -98,7 +99,7 @@ enum class Game(
     val dates: Set<Occasion> = emptySet(),
     val parashot: Set<Parasha> = emptySet(),
 ) {
-    GATES("התאמה בקווים", "חברו בקו כל שער לשמו", "לוח",
+    GATES("שערי ירושלים", "חברו בקו כל שער לשמו", "לוח",
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
         setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates, setOf(Parasha.SHOFTIM)),
     TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער",
@@ -114,24 +115,27 @@ enum class Game(
         setOf(Subcategory.FRACTIONS), setOf(Occasion.ADAR), setOf(Parasha.EIKEV)),
     SCALES("מאזני שברים", "השוו בין השברים שעל כפות המאזניים", "סבב", fractionLevels,
         setOf(Subcategory.FRACTIONS), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.KEDOSHIM)),
-    TYPING("מקלידים מילים", "העתיקו מילים מהפרשה ומהחגים", "מילה", allLevels - Difficulty.BABY,
+    TYPING("מילות השבוע", "הקלידו מילים מהפרשה ומהחגים", "מילה", allLevels - Difficulty.BABY,
         setOf(Subcategory.WRITING, Subcategory.PARASHA), studyDates, studyReadings),
-    TRACE("כותבים אותיות", "כתבו על השורות בעזרת החצים", "אות", allLevels,
+    TRACE("אותיות הא״ב", "כתבו על השורות בעזרת החצים", "אות", allLevels,
         setOf(Subcategory.WRITING)),
     ADDITION("חיבור", "חברו מספרים או ספרו פריטים", "תרגיל", allLevels,
         setOf(Subcategory.ARITHMETIC), studyDates, studyReadings),
-    DIFFERENCE("מה השתנה?", "מצאו את ההבדלים בין התמונות", "תמונה", allLevels,
-        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
-    HIDDEN("חפצים חבויים", "גלו מה מסתתר בתמונה", "תמונה", allLevels,
-        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
-    SLICES("מרכיבים עוגה", "גררו פרוסות לפי השבר המבוקש", "סבב", fractionLevels,
-        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT), setOf(Parasha.VAYERA));
+    DIFFERENCE("מראות התורה", "מצאו את ההבדלים בין האיורים", "תמונה", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION), pictureDates, pictureReadings),
+    HIDDEN("אוצרות הפרשה", "חפשו את הפרטים החבויים באיור", "תמונה", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION), pictureDates, pictureReadings),
+    SLICES("פרוסות של עוגה", "גררו פרוסות לפי השבר המבוקש", "סבב", fractionLevels,
+        setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT), setOf(Parasha.VAYERA)),
+    JIGSAW("סיפורי התורה", "הרכיבו פאזל מחלקי האיור", "תמונה", allLevels,
+        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings);
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
     val shortcut: String get() = when (this) {
         DIFFERENCE -> "D"
         HIDDEN -> "H"
         SLICES -> "S"
+        JIGSAW -> "J"
         else -> (ordinal + 1).toString()
     }
 }

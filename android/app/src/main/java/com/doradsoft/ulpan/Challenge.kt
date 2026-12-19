@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 internal interface Challenge {
     val question: Reading
     val readings: List<Reading> get() = emptyList()
+    val autoReadings: List<Reading> get() = emptyList()
     val source: String
     val acceptsText: Boolean get() = false
     val boardWidth: Dp get() = 940.dp
@@ -56,8 +57,10 @@ internal fun ChallengeRounds(
                 mistakes = 0
             }
         }
-        val reader = rememberBoardReader(round.readings.associateWith { it }, listOf(round.question, retry))
-        AutoReadQuestion(reader, round.question, key = index, ready = !solved && mistakes == 0)
+        val reader = rememberBoardReader(round.readings.associateWith { it },
+            listOf(round.question, retry) + round.autoReadings)
+        AutoReadQuestion(reader, round.question, key = index, ready = !solved && mistakes == 0,
+            followUps = round.autoReadings)
 
         fun checkAnswer(correct: Boolean) {
             if (solved) return
@@ -88,7 +91,7 @@ internal fun ChallengeRounds(
                         Text(if (last) "יישר כוח! סיימתם את כל הסבבים" else "כל הכבוד!",
                             Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
                             fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
-                    } else QuestionSign(reader, round.question, Modifier.fillMaxWidth())
+                    } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     round.Play(solved, reader, ::checkAnswer)

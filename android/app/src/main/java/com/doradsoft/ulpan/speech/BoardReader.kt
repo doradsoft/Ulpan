@@ -67,13 +67,22 @@ class BoardReader<K : Any>(
     }
 
     fun read(key: K?, followUp: Reading? = null, celebrate: Boolean = false) {
+        playSequence(key, listOfNotNull(followUp), celebrate)
+    }
+
+    internal fun readPrompt(prompt: Reading, followUps: List<Reading>, onlyIfIdle: Boolean = false) {
+        if (onlyIfIdle && playback?.isActive == true) return
+        playSequence(null, listOf(prompt) + followUps, false)
+    }
+
+    private fun playSequence(key: K?, followUps: List<Reading>, celebrate: Boolean) {
         if (!soundOn) return
         stop()
         playback = scope.launch {
             active = key
             readings[key]?.let { speak(it) }
             active = null
-            if (followUp != null) speak(followUp)
+            for (reading in followUps) speak(reading)
             requested = null
             if (celebrate) applaud()
         }
@@ -88,10 +97,6 @@ class BoardReader<K : Any>(
         } catch (e: Exception) {
             Log.e("Ulpan", "Could not play applause", e)
         }
-    }
-
-    internal fun readIfIdle(prompt: Reading) {
-        if (playback?.isActive != true) read(null, prompt)
     }
 
     fun highlightFor(prompt: Reading): IntRange? = highlight.takeIf { requested === prompt }

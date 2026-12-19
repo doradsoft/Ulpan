@@ -50,14 +50,15 @@ internal fun RetryMessage(highlight: IntRange?) {
 
 /** Keep this at the screen level so hiding a prompt or rotating cannot restart it. */
 @Composable
-internal fun AutoReadQuestion(reader: BoardReader<*>, question: Reading, key: Any, ready: Boolean = true) {
+internal fun AutoReadQuestion(reader: BoardReader<*>, question: Reading, key: Any, ready: Boolean = true,
+                             followUps: List<Reading> = emptyList()) {
     var announced by rememberSaveable(key) { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(reader, question, key, ready, lifecycle) {
         if (!reader.soundOn || !ready || announced) return@LaunchedEffect
         lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
         announced = true
-        reader.readIfIdle(question)
+        reader.readPrompt(question, followUps, onlyIfIdle = true)
     }
 }
 
@@ -73,32 +74,19 @@ internal fun readAlong(text: String, highlight: IntRange?) = buildAnnotatedStrin
 }
 
 @Composable
-internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: Modifier = Modifier) {
+internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: Modifier = Modifier,
+                          followUps: List<Reading> = emptyList()) {
     Row(
         modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(22.dp))
             .testTag("question-replay")
-            .clickable(enabled = reader.soundOn, role = Role.Button, onClickLabel = "הקראה חוזרת") { reader.read(null, question) }
+            .clickable(enabled = reader.soundOn, role = Role.Button, onClickLabel = "הקראה חוזרת") {
+                reader.readPrompt(question, followUps)
+            }
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (reader.soundOn) Canvas(Modifier.size(32.dp).background(Teal, CircleShape).padding(6.dp)) {
-            val unit = size.width / 20f
-            drawPath(Path().apply {
-                moveTo(unit, 7 * unit)
-                lineTo(5 * unit, 7 * unit)
-                lineTo(10 * unit, 3 * unit)
-                lineTo(10 * unit, 17 * unit)
-                lineTo(5 * unit, 13 * unit)
-                lineTo(unit, 13 * unit)
-                close()
-            }, Color.White)
-            for (r in listOf(5f, 8.5f)) {
-                drawArc(Color.White, -45f, 90f, useCenter = false,
-                    topLeft = center * (1f - r / 10f), size = size * (r / 10f),
-                    style = Stroke(1.6f * unit, cap = StrokeCap.Round))
-            }
-        }
+        if (reader.soundOn) SpeakerIcon()
         BasicText(
             readAlong(question.text, reader.highlightFor(question)),
             Modifier.weight(1f, fill = false), maxLines = 1,
@@ -106,5 +94,26 @@ internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: M
             style = TextStyle(color = Teal, fontFamily = Body,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
         )
+    }
+}
+
+@Composable
+internal fun SpeakerIcon() {
+    Canvas(Modifier.size(32.dp).background(Teal, CircleShape).padding(6.dp)) {
+        val unit = size.width / 20f
+        drawPath(Path().apply {
+            moveTo(unit, 7 * unit)
+            lineTo(5 * unit, 7 * unit)
+            lineTo(10 * unit, 3 * unit)
+            lineTo(10 * unit, 17 * unit)
+            lineTo(5 * unit, 13 * unit)
+            lineTo(unit, 13 * unit)
+            close()
+        }, Color.White)
+        for (r in listOf(5f, 8.5f)) {
+            drawArc(Color.White, -45f, 90f, useCenter = false,
+                topLeft = center * (1f - r / 10f), size = size * (r / 10f),
+                style = Stroke(1.6f * unit, cap = StrokeCap.Round))
+        }
     }
 }

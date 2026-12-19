@@ -1,10 +1,19 @@
 package com.doradsoft.ulpan.writing
 
+import android.content.pm.PackageManager
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.LayoutDirection
+import com.doradsoft.ulpan.ChallengeRounds
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.MainActivity
 import com.doradsoft.ulpan.awaitApplause
 import org.junit.Assert.assertEquals
@@ -30,6 +39,9 @@ class TypingScreenTest {
             val word = target().text
             assertTrue(seen.add(word))
             field().assertIsFocused().assert(hasImeAction(ImeAction.Done))
+            if (ui.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_INPUT_METHODS)) {
+                ui.onNodeWithTag("typing-language").assertIsDisplayed().assertHasClickAction()
+            }
             assertEquals("", input())
             check.assertIsNotEnabled()
             if (index == 0) {
@@ -60,7 +72,10 @@ class TypingScreenTest {
             card().assertIsNotEnabled()
             if (index == 4) {
                 ui.awaitApplause()
-                ui.onNodeWithTag("replay-rounds").performClick()
+                // The keyboard can still be sliding away while applause starts. Activate
+                // the replay control without relying on a transient screen coordinate.
+                ui.onNodeWithTag("replay-rounds").assertIsEnabled()
+                    .performSemanticsAction(SemanticsActions.OnClick)
             } else {
                 val next = ui.onNodeWithTag("next-round").assertExists()
                 if (index == 1) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
@@ -84,12 +99,42 @@ class TypingScreenTest {
             assertTrue(target().length in lengths)
             assertEquals("", input())
         }
-        card().performClick()
+        card().performSemanticsAction(SemanticsActions.OnClick)
         ui.waitUntil(timeoutMillis = 30_000) {
             target().spanStyles.any { it.end - it.start == 1 }
         }
         ui.onNodeWithTag("sound-button").performClick()
         card().assertIsNotEnabled()
+        ui.onNodeWithTag("typing-letter-0").assertIsNotEnabled()
         ui.onNodeWithTag("question-replay").assertIsNotEnabled()
+    }
+
+    @Test
+    fun speakerReadsWholeWordBeforeSpellingAndTapsSelectJustOneOccurrence() {
+        val round = TypingRound("שמיים", "פרשת בראשית")
+        ui.activityRule.scenario.onActivity { activity ->
+            activity.setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    ChallengeRounds(Game.TYPING, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+                }
+            }
+        }
+        fun waitForHighlight(matches: (Int, Int) -> Boolean) {
+            ui.waitUntil(timeoutMillis = 30_000) {
+                target().spanStyles.any { matches(it.start, it.end) }
+            }
+        }
+        field().performTextInput("ש")
+        ui.onNodeWithTag("typing-replay", useUnmergedTree = true).performTouchInput { click() }
+        waitForHighlight { start, end -> end - start > 1 }
+        waitForHighlight { start, end -> start == 0 && end == 1 }
+        // Tap both yods and the final mem while the keyboard has a partially typed word.
+        for (i in listOf(3, 2, 4)) {
+            ui.onNodeWithTag("typing-letter-$i").assertContentDescriptionEquals(round.letters[i].text)
+                .performTouchInput { click() }
+            waitForHighlight { start, end -> start == i && end == i + 1 }
+            assertEquals("ש", input())
+            field().assertIsFocused()
+        }
     }
 }

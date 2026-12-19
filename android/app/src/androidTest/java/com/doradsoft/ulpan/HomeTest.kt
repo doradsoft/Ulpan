@@ -42,7 +42,7 @@ class HomeTest {
             Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
             Subcategory.WRITING, Subcategory.READING,
             Subcategory.PARASHA, Subcategory.MISHNA, Subcategory.JERUSALEM,
-            Subcategory.PUZZLES,
+            Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES,
         )
         assertLibrary(*rows)
         val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
