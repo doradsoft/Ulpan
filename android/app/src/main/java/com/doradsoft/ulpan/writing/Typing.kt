@@ -1,5 +1,7 @@
 package com.doradsoft.ulpan.writing
 
+import android.content.pm.PackageManager
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,11 +17,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
@@ -69,10 +73,55 @@ internal fun unpointed(text: String) = text.filterNot {
 internal class TypingRound(val word: String, override val source: String) : Challenge {
     override val question = copyPrompt
     override val acceptsText = true
+    val wholeWord = wordReading(word)
+    val letters = word.map(::letterName)
     // One playback span per letter, including the full name of a final letter.
     val spelling = Reading(word.toList().joinToString("|"),
-        word.map { letterName(it).ipa.replace(" ", ",") }.joinToString(",|"))
-    override val readings = listOf(spelling)
+        letters.joinToString(",|") { it.ipa.replace(' ', ',') })
+    override val autoReadings = listOf(wholeWord, spelling)
+    override val readings = autoReadings + letters.distinct()
+
+    @Composable
+    private fun WordCard(reader: BoardReader<Reading>, solved: Boolean, compact: Boolean, modifier: Modifier) {
+        // Identical letters share one clip, but a tap should highlight just that occurrence.
+        var tapped by remember { mutableIntStateOf(-1) }
+        val highlight = reader.highlightFor(wholeWord) ?: reader.highlightFor(spelling)
+            ?: tapped.takeIf { it in letters.indices && reader.active === letters[it] }?.let { it..it }
+        val model = readAlong(word, highlight)
+        val enabled = reader.soundOn && !solved
+        Row(modifier.clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFEDC1))
+            .testTag("typing-word").semantics { text = model }
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = "הקראת המילה ואיותה") {
+                reader.read(wholeWord, spelling)
+            }.padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(48.dp).testTag("typing-replay"), contentAlignment = Alignment.Center) {
+                if (reader.soundOn) SpeakerIcon()
+            }
+            BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxHeight()) {
+                val cell = (maxWidth / word.length).coerceAtMost(if (compact) 48.dp else 60.dp)
+                // Fixed RTL slots keep neighboring letters still during read-along enlargement.
+                Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                    letters.forEachIndexed { index, name ->
+                        val lit = highlight?.contains(index) == true
+                        Box(Modifier.width(cell).heightIn(max = 88.dp).fillMaxHeight()
+                            .padding(horizontal = 1.dp, vertical = 4.dp).clip(RoundedCornerShape(10.dp))
+                            .background(if (lit) Color(0xFFFFE49B) else Color(0xFFFFF8E7))
+                            .testTag("typing-letter-$index")
+                            .semantics { contentDescription = name.text }
+                            .clickable(enabled = enabled, role = Role.Button, onClickLabel = "הקראת האות") {
+                                tapped = index
+                                reader.read(name)
+                            }, contentAlignment = Alignment.Center) {
+                            BasicText(model.subSequence(index, index + 1), maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(12.sp, if (compact) 34.sp else 48.sp, 1.sp),
+                                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink))
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
@@ -88,6 +137,7 @@ internal class TypingRound(val word: String, override val source: String) : Chal
         LaunchedEffect(Unit) { if (!solved) focus.requestFocus() }
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val compact = maxHeight < 225.dp
+            val checkWidth = if (maxWidth < 360.dp) 72.dp else 90.dp
             val shape = RoundedCornerShape(18.dp)
             val edge = when {
                 rejected -> Color(0xFFB94725)
@@ -97,18 +147,10 @@ internal class TypingRound(val word: String, override val source: String) : Chal
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 18.dp)) {
-                Row(Modifier.fillMaxWidth().weight(1f, fill = false)
-                    .height(if (compact) 78.dp else 130.dp)
-                    .background(Color(0xFFFFEDC1), shape).testTag("typing-word")
-                    .clickable(enabled = reader.soundOn && !solved, role = Role.Button,
-                        onClickLabel = "איות המילה") { reader.read(spelling) }
-                    .padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    BasicText(readAlong(word, reader.highlightFor(spelling)), maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(16.sp, if (compact) 40.sp else 60.sp, 1.sp),
-                        style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                WordCard(reader, solved, compact, Modifier.fillMaxWidth().weight(1f, fill = false)
+                    .height(if (compact) 78.dp else 120.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KeyboardLanguageButton(focus, solved)
                     BasicTextField(value = input, onValueChange = {
                         if (it.length <= 48) {
                             input = it
@@ -144,7 +186,7 @@ internal class TypingRound(val word: String, override val source: String) : Chal
                             }
                         })
                     val enabled = !solved && typed.isNotEmpty()
-                    Pressable(Modifier.width(90.dp), if (enabled) Teal else Color(0xFFD7EAE3),
+                    Pressable(Modifier.width(checkWidth), if (enabled) Teal else Color(0xFFD7EAE3),
                         if (enabled) Ink else Color(0xFF91B6AB), enabled, "typing-check", ::submit) {
                         Text(if (solved) "✓" else "בדיקה", Modifier.fillMaxWidth().padding(vertical = 13.dp),
                             color = if (enabled) Color.White else Ink, fontSize = 20.sp,
@@ -153,5 +195,25 @@ internal class TypingRound(val word: String, override val source: String) : Chal
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun KeyboardLanguageButton(focus: FocusRequester, solved: Boolean) {
+    val context = LocalContext.current
+    val manager = remember(context) {
+        if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_INPUT_METHODS))
+            context.getSystemService(InputMethodManager::class.java) else null
+    } ?: return
+    // The Hebrew locale hint is advisory. The system picker keeps keyboard choice with the user.
+    Column(Modifier.size(56.dp, 60.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFD7EAE3))
+        .testTag("typing-language").semantics { contentDescription = "החלפת שפת המקלדת" }
+        .clickable(enabled = !solved, role = Role.Button) {
+            focus.requestFocus()
+            manager.showInputMethodPicker()
+        }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        val color = if (solved) Color.Gray else Teal
+        Text("א/A", fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = color)
+        Text("שפה", fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = color)
     }
 }

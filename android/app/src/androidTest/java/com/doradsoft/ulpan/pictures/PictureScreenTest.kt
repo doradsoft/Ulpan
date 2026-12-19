@@ -30,14 +30,16 @@ class PictureScreenTest {
                 ui.onNodeWithTag("picture-1").assertDoesNotExist()
                 ui.onNodeWithTag("clue-0").performClick()
             }
-            picture.performTouchInput { click(Offset(width * .5f, height * .04f)) }
+            val blank = (1..9).map { it / 10f }.first { round.hit(it, .08f, .08f) == null }
+            picture.performTouchInput { click(Offset(width * blank, height * .08f)) }
             ui.onNodeWithText("נסו שוב").assertExists()
             ui.onNodeWithTag("picture-hint").performClick()
             for ((j, target) in round.targets.withIndex()) {
-                // Select a missing spot on one side and an object on the other.
+                // Select differences on the original and on the altered image.
                 val side = if (round.comparing) (j / 2) % 2 else 0
                 fun tap() = ui.onNodeWithTag("picture-$side").performTouchInput {
-                    click(Offset(width * target.spot.x / 100f, height * target.spot.y / 100f))
+                    click(Offset(width * target.x.toFloat() / round.scene.width,
+                        height * target.y.toFloat() / round.scene.height))
                 }
                 tap()
                 if (j == 0) {

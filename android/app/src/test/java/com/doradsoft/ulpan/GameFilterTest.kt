@@ -11,7 +11,8 @@ class GameFilterTest {
     private val fractionGames = listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES, Game.SLICES)
     private val studyGames = listOf(Game.TYPING, Game.ADDITION)
     private val writingGames = listOf(Game.TYPING, Game.TRACE)
-    private val puzzleGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
+    private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
+    private val pictureGames = observationGames + Game.JIGSAW
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -21,7 +22,7 @@ class GameFilterTest {
                 Subcategory.GEOMETRY, Subcategory.FRACTIONS),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.JERUSALEM),
-            Category.LOGIC to setOf(Subcategory.PUZZLES),
+            Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES),
             Category.SCIENCE to setOf(Subcategory.BIOLOGY, Subcategory.CHEMISTRY, Subcategory.PHYSICS),
         )
         assertEquals(hierarchy.keys, Category.entries.toSet())
@@ -48,8 +49,9 @@ class GameFilterTest {
             Game.TYPING to setOf(Subcategory.WRITING, Subcategory.PARASHA),
             Game.TRACE to setOf(Subcategory.WRITING),
             Game.ADDITION to setOf(Subcategory.ARITHMETIC),
-            Game.DIFFERENCE to setOf(Subcategory.PUZZLES),
-            Game.HIDDEN to setOf(Subcategory.PUZZLES),
+            Game.DIFFERENCE to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.HIDDEN to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.JIGSAW to setOf(Subcategory.PUZZLES),
             Game.SLICES to setOf(Subcategory.FRACTIONS),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
@@ -79,20 +81,20 @@ class GameFilterTest {
 
     @Test
     fun pictureGamesFollowTheirSceneReadingsAndFestivals() {
-        val puzzles = seasonal.copy(selected = true, subcategories = setOf(Subcategory.PUZZLES))
+        val pictures = seasonal.copy(selected = true, subcategories = Category.LOGIC.subcategories)
         val readings = Parasha.entries.takeWhile { it != Parasha.SHEMOT } + setOf(Parasha.YITRO, Parasha.BAMIDBAR,
             Parasha.VAETCHANAN, Parasha.EIKEV, Parasha.KI_TAVO)
         for (portion in Parasha.entries) {
             val date = HebrewDay(HebrewCalendar.HESHVAN, 1, setOf(portion))
-            assertEquals(portion.name, if (portion in readings) puzzleGames else emptyList(), puzzles.games(date))
+            assertEquals(portion.name, if (portion in readings) pictureGames else emptyList(), pictures.games(date))
         }
         for (day in 8..22) {
             val pesach = HebrewDay(HebrewCalendar.NISAN, day)
             val sukkot = HebrewDay(HebrewCalendar.TISHRI, day)
-            assertEquals("Nisan $day", if (day in 9..21) puzzleGames else emptyList(), puzzles.games(pesach))
-            assertEquals("Tishri $day", if (day in 11..21) puzzleGames else emptyList(), puzzles.games(sukkot))
+            assertEquals("Nisan $day", if (day in 9..21) pictureGames else emptyList(), pictures.games(pesach))
+            assertEquals("Tishri $day", if (day in 11..21) pictureGames else emptyList(), pictures.games(sukkot))
         }
-        assertEquals(puzzleGames, puzzles.games(HebrewDay(HebrewCalendar.SIVAN, 6)))
+        assertEquals(pictureGames, pictures.games(HebrewDay(HebrewCalendar.SIVAN, 6)))
     }
 
     @Test
@@ -101,7 +103,7 @@ class GameFilterTest {
             Category.MATH to (fractionGames + Game.ADDITION).sortedBy { it.ordinal },
             Category.HEBREW to listOf(Game.GATES) + writingGames,
             Category.TORAH to gateGames + Game.TYPING,
-            Category.LOGIC to puzzleGames,
+            Category.LOGIC to pictureGames,
             Category.SCIENCE to emptyList<Game>(),
         )
         val byChild = mapOf(
@@ -112,7 +114,8 @@ class GameFilterTest {
             Subcategory.PARASHA to listOf(Game.TYPING),
             Subcategory.JERUSALEM to gateGames,
             Subcategory.MISHNA to listOf(Game.TEMPLE),
-            Subcategory.PUZZLES to puzzleGames,
+            Subcategory.VISUAL_PERCEPTION to observationGames,
+            Subcategory.PUZZLES to listOf(Game.JIGSAW),
         )
         for ((parent, games) in byParent) {
             val filter = GameFilter(selected = true, subcategories = parent.subcategories)
@@ -141,7 +144,8 @@ class GameFilterTest {
         assertEquals(listOf(Game.TYPING), torah[Subcategory.PARASHA])
         assertEquals(listOf(Game.TEMPLE), torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
-        assertEquals(mapOf(Subcategory.PUZZLES to puzzleGames), sections[Category.LOGIC])
+        assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames,
+            Subcategory.PUZZLES to listOf(Game.JIGSAW)), sections[Category.LOGIC])
         assertEquals(Game.entries, games)
     }
 
@@ -174,7 +178,7 @@ class GameFilterTest {
         val occasions = mapOf(
             HebrewDay(HebrewCalendar.IYAR, 28) to listOf(Game.GATES, Game.TOUR) + studyGames,
             HebrewDay(HebrewCalendar.SIVAN, 6) to
-                (listOf(Game.FRACTIONS, Game.SLICES) + studyGames + puzzleGames).sortedBy { it.ordinal },
+                (listOf(Game.FRACTIONS, Game.SLICES) + studyGames + pictureGames).sortedBy { it.ordinal },
         )
         for ((date, games) in occasions) {
             assertEquals(date.toString(), games, seasonal.games(date))
@@ -213,13 +217,13 @@ class GameFilterTest {
         assertEquals(highHolidays, on(HebrewCalendar.ELUL, 29))
         assertEquals(highHolidays, on(HebrewCalendar.TISHRI, 1))
         assertEquals(highHolidays, on(HebrewCalendar.TISHRI, 10))
-        assertEquals(studyGames + puzzleGames, on(HebrewCalendar.TISHRI, 11))
+        assertEquals(studyGames + pictureGames, on(HebrewCalendar.TISHRI, 11))
     }
 
     @Test
     fun eitherTheDateOrTheWeeklyReadingCanMatchAndOtherFiltersStillApply() {
         fun games(year: Int, month: Int, day: Int) = seasonal.games(HebrewDay.inYear(year, month, day))
-        assertEquals((listOf(Game.FRACTIONS, Game.SLICES) + studyGames + puzzleGames).sortedBy { it.ordinal },
+        assertEquals((listOf(Game.FRACTIONS, Game.SLICES) + studyGames + pictureGames).sortedBy { it.ordinal },
             games(5786, HebrewCalendar.HESHVAN, 11))
         assertEquals(listOf(Game.SCALES) + studyGames, games(5786, HebrewCalendar.IYAR, 8)) // second of a double portion
         assertEquals(studyGames, games(5787, HebrewCalendar.IYAR, 8))
@@ -247,7 +251,7 @@ class GameFilterTest {
     @Test
     fun eachAgeOffersOnlyGamesThatSupportIt() {
         val supported = mapOf(
-            Difficulty.BABY to listOf(Game.GATES, Game.TRACE, Game.ADDITION) + puzzleGames,
+            Difficulty.BABY to listOf(Game.GATES, Game.TRACE, Game.ADDITION) + pictureGames,
             Difficulty.LITTLE to Game.entries - Game.TEMPLE,
             Difficulty.BIG to Game.entries,
             Difficulty.TEEN to Game.entries - Game.GATES,

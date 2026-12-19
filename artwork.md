@@ -12,7 +12,7 @@ Create a luminous, beautifully designed hand-painted gouache picture-book panora
 
 ## Game carousel illustrations
 
-The built-in OpenAI image generation tool created twelve transparent emblems. The app uses WebP files with a maximum dimension of 400 pixels. Each generation combined this shared prompt with one subject below.
+The built-in OpenAI image generation tool created thirteen transparent emblems. The app uses WebP files with a maximum dimension of 400 pixels. Each generation combined this shared prompt with one subject below.
 
 ```text
 Use case: illustration-story. One original polished minigame emblem for a Hebrew children's educational game. A transparent square canvas. A single richly colored object in a charming hand-painted gouache storybook style, dimensional forms, warm sunlit golden edges, deep teal outlines and shadow planes, vermilion accents, two tiny golden glints. Strong simple silhouette and legible even at small size. Center the isolated object, filling about 88% of the square with clear space on all sides. No background, no tile, no enclosing circle, no sticker border, no scenery, no ground, no people, no writing beyond any explicitly requested letter. Subject:
@@ -31,12 +31,13 @@ Use case: illustration-story. One original polished minigame emblem for a Hebrew
 * [difference](android/app/src/main/res/drawable-nodpi/logo_difference.webp) — A pair of slightly overlapping little gold-rimmed picture cards. Both show the same green meadow with a cypress tree and a puffy white cloud against blue sky. The front card has a bright yellow sun and tiny red flowers. No lettering.
 * [hidden](android/app/src/main/res/drawable-nodpi/logo_hidden.webp) — A large gleaming golden magnifying glass with a deep teal handle angled down to the right. Its light blue glass lens magnifies a little red pomegranate with leafy sprig peeking out behind it. No lettering.
 * [slices](android/app/src/main/res/drawable-nodpi/logo_slices.webp) — Three individual triangular slices of golden sponge layer cake with glossy pink strawberry icing and cream, one small strawberry on top. Two slices sit on a small round teal platter and the third floats just above it. No writing.
+* [jigsaw](android/app/src/main/res/drawable-nodpi/logo_jigsaw.webp) — A four-piece wooden jigsaw in a two-by-two arrangement. Three interlocking chunky wooden jigsaw pieces together with rounded tabs and sockets, each painted a different bright color (deep turquoise, warm gold, sky blue), the fourth piece vermilion red floating just above the upper right gap and slightly tilted as if ready to fit. Slight three-quarter view, honey-colored wood edges, instantly recognizable as a classic jigsaw.
 
 ## Picture games
 
 ### Bible On Site
 
-The twelve original 1600 × 900 WebP illustrations are from [תנ״ך על הפרק](https://תנך.co.il/), used with permission. Ulpan draws temporary objects and highlights in a separate layer. The files match the SHA-256 digests in the chapter manifests. Each illustration retains its verse reference in the game.
+The twelve original 1600 × 900 WebP illustrations are from [תנ״ך על הפרק](https://תנך.co.il/), used with permission. The hidden-detail clues come directly from each illustration. The difference game draws local variations on one panel in memory. The jigsaw clips each piece from the original. The files match the SHA-256 digests in the chapter manifests. Each illustration retains its verse reference in the game.
 
 | Portion | Chapter illustration | Verses |
 | --- | --- | --- |
@@ -53,7 +54,7 @@ The twelve original 1600 × 900 WebP illustrations are from [תנ״ך על הפ�
 | ויגש | [מטוב מצרים](android/app/src/main/res/drawable-nodpi/bereshit_45.webp) | 45:23 |
 | ויחי | [אילה שלוחה](android/app/src/main/res/drawable-nodpi/bereshit_49.webp) | 49:21 |
 
-### Storybook scenes and objects
+### Storybook scenes
 
 The same built-in tool generated three original story illustrations. Both picture games share the 1200 × 800 WebP backgrounds. Each prompt combined this opening with the subject below.
 
@@ -64,12 +65,6 @@ Use case: illustration-story. Original biblical seek-and-find game board. A sing
 * [ark](android/app/src/main/res/drawable-nodpi/scene_ark.webp) — Noah's huge wooden ark with a pitched roof and little windows has come to rest against mountains under a luminous rainbow. A gangplank steps down into a lovely valley filled with pairs of all sorts of beautiful small animals. A pair of giraffes, pairs of elephants on the left, pairs of small zebras, rabbits, deer on the right among lush shimmering trees. Winding shallow stream, little pools, clouds clearing. Leave sky and rainbow visible at top.
 * [camp](android/app/src/main/res/drawable-nodpi/scene_camp.webp) — The ancient Israelite camp in the desert. Early morning. In the upper center, the majestic steep peaks of Mount Sinai in the distance, wispy clouds and rays of golden sunshine. Many beautiful striped beige and umber woven ancient Israelite tents at different distances to left and right. Date palms on both sides, carpets with rich turquoise, gold and terracotta stripes, colorful woven mats and cushions, ropes and posts, a camel, a little flock of sheep under a shady canopy, sandy path, many detailed pebbles. No pyramids.
 * [harvest](android/app/src/main/res/drawable-nodpi/scene_harvest.webp) — Bikkurim in an ancient hillside orchard in the land of Israel at harvest. Sunlit little stone village in the distance upper center, terraces of grapevines and wheat fields, olive trees and a few palms. In the orchard, sculptural low stone walls and steps, colorful cloth on a donkey's back by a gate, a wooden cart by the wheat, terraced pathway with flat limestone paving stones, branches framing the sides with a few little peaches and tiny olives. Flower-filled green banks. Glimpses of a blue sky.
-
-The [shared 960 × 960 transparent sheet](android/app/src/main/res/drawable-nodpi/scene_objects.webp) contains the movable details. The game draws each clue from the same cell as its object in the scene.
-
-```text
-Use case: illustration-story. A game sprite sheet of EXACTLY 16 little separate objects for a biblical seek and find game. Square transparent canvas evenly divided into FOUR rows and FOUR columns of identical square cells, no visible grid. CENTER each single object within its own square cell. Leave a transparent margin all around each object, no contact, no overlap. All objects should be fully visible, same scale on sheet, with warm highlights, deep teal outlines and soft shading in a colorful, hand-painted gouache storybook style. No shadows on ground. No text, no labels, no scenery, no background. Row 1 left to right: a white dove resting with wings folded, a little brown tortoise, an orange butterfly, a green olive sprig. Row 2: a closed brown leather waterskin with cork, a golden terracotta jug with one handle, a rolled up striped red blanket, a curved brown ram horn shofar. Row 3: a crimson pomegranate fruit with leaves, a bunch of purple grapes, a tied sheaf of golden wheat, a small woven basket with single handle. Row 4: a blue songbird in profile, a cute snail with brown shell, a red poppy bloom with leaves, a little ancient clay oil lamp with flame.
-```
 
 ## Ulpan logo
 

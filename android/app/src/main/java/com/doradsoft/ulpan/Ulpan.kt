@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.addition.AdditionScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
+import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.writing.traceRounds
 import com.doradsoft.ulpan.writing.typingRounds
 import com.doradsoft.ulpan.fractions.basketRounds
@@ -96,6 +97,9 @@ fun Ulpan() {
                     }
                     Game.TRACE -> key(level) { ChallengeRounds(current, home, level, ::traceRounds) }
                     Game.ADDITION -> AdditionScreen(home, level, today)
+                    Game.JIGSAW -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> jigsawRounds(age, rng, today) }
+                    }
                     Game.DIFFERENCE, Game.HIDDEN -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> pictureRounds(current, age, rng, today) }
                     }
