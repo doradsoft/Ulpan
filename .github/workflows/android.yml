@@ -15,15 +15,38 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.shards.outputs.matrix }}
+      count: ${{ steps.shards.outputs.count }}
+      baseline: ${{ steps.baseline.outputs.cache-matched-key }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Restore successful main test coverage
+        id: baseline
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: android/build/coverage-trees
+          key: ulpan-coverage-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ulpan-coverage-v3-
+
+      - name: Plan affected Android tests by runtime
+        id: shards
+        run: python tools/ci_shards.py plan ${{ inputs.full_tests && '--full' || '' }}
+
+  checks:
+    name: Build app and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *checkout
       - &java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -35,29 +58,129 @@ jobs:
         name: Ensure Android SDK packages are installed
         run: |
           if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/36.1.0/aapt2" ]]; then
-            sdkmanager "platforms;android-36" "build-tools;36.1.0"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.1.0"
           fi
-
-      - name: Restore successful main test coverage
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: android/build/coverage-trees
-          key: ulpan-coverage-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ulpan-coverage-v1-
-
-      - name: Run affected JVM and Python tests
-        run: python tools/dirty_tests.py ${{ inputs.full_tests && '--full' || '' }}
 
       - name: Lint and build the APK, device tests and app bundle
         working-directory: android
         run: ./gradlew --no-daemon lint assembleDebug assembleDebugAndroidTest bundleRelease
+
+  host:
+    name: JVM and Python tests
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *java
+      - *android-sdk
+      - &restore-plan
+        name: Restore the exact baseline used to plan the shards
+        if: needs.plan.outputs.baseline != ''
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: android/build/coverage-trees
+          key: ${{ needs.plan.outputs.baseline }}
+          fail-on-cache-miss: true
+
+      - name: Run affected JVM and Python tests
+        run: python tools/dirty_tests.py ${{ inputs.full_tests && '--full' || '' }}
+
+      - name: Upload passing test evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-host-results
+          path: |
+            android/build/coverage-trees/jvm.json
+            android/build/coverage-trees/python.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  device:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    name: Android shard ${{ matrix.number }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - *checkout
+      - *java
+      - *android-sdk
+      - name: Run assigned tests on a fresh emulator
+        env:
+          SHARD_NUMBER: ${{ matrix.number }}
+          SHARD_CASES: ${{ matrix.cases }}
+        run: bash tools/test_android.sh
+
+      - name: Upload test evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-evidence-${{ matrix.number }}
+          path: android/build/shards/shard-${{ matrix.number }}.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  build:
+    name: Verify results and coverage
+    needs: [plan, checks, host, device]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Rerunning only the publisher changes github.run_attempt. Use this build's cache key.
+    outputs:
+      coverage_key: ulpan-coverage-v3-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Require all scheduled checks
+        if: >-
+          needs.plan.result != 'success' || needs.checks.result != 'success' || needs.host.result != 'success' ||
+          (needs.plan.outputs.count == '0' && needs.device.result != 'skipped') ||
+          (needs.plan.outputs.count != '0' && needs.device.result != 'success')
+        run: |
+          echo "::error::Planning, packaging or required tests did not succeed."
+          exit 1
+
+      - *checkout
+      - *java
+      - *android-sdk
+
+      - *restore-plan
+
+      - name: Download JVM and Python test evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ulpan-host-results
+          path: android/build/coverage-trees
+
+      - name: Download Android test evidence
+        if: needs.plan.outputs.count != '0'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: ulpan-evidence-*
+          path: android/build/shards
+          merge-multiple: true
+
+      - name: Verify all test results and combine coverage
+        env:
+          SHARD_MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: python tools/ci_shards.py merge ${{ inputs.full_tests && '--full' || '' }}
+
+      - name: Report app and changed-line coverage
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python tools/coverage_report.py --base "$BASE" --output android/build/coverage-trees/report
 
       - name: Save verified coverage for future runs
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: android/build/coverage-trees
-          key: ulpan-coverage-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ulpan-coverage-v3-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Report pending Google Play setup
         if: >-
@@ -67,9 +190,46 @@ jobs:
         run: |
           echo "Google Play internal testing was skipped because PLAY_WORKLOAD_IDENTITY_PROVIDER is unset." >> "$GITHUB_STEP_SUMMARY"
 
+  coverage:
+    needs: build
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: ulpan-coverage
+    steps:
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: android/build/coverage-trees
+          key: ${{ needs.build.outputs.coverage_key }}
+          fail-on-cache-miss: true
+      - name: Publish the coverage badge and line report for the current main commit
+        working-directory: android/build/coverage-trees/report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit already exists."
+            exit 0
+          fi
+          gh auth setup-git
+          git init --quiet -b codex/coverage
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code origin refs/heads/codex/coverage; then
+            git fetch --depth 1 origin codex/coverage
+            git reset --soft FETCH_HEAD
+          fi
+          git add -- README.md coverage.svg lcov.info
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Coverage for $GITHUB_SHA" --allow-empty
+          git push origin HEAD:refs/heads/codex/coverage
+
   play-internal:
     needs: build
     if: >-
+      !cancelled() && needs.build.result == 'success' &&
       github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       vars.PLAY_WORKLOAD_IDENTITY_PROVIDER != ''
@@ -83,10 +243,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+      - *checkout
       - *java
       - *android-sdk
 

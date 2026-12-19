@@ -39,7 +39,7 @@ class HomeTest {
     @Test
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
-            Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
+            Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
             Subcategory.WRITING, Subcategory.READING,
             Subcategory.PARASHA, Subcategory.MISHNA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
@@ -125,10 +125,14 @@ class HomeTest {
         ui.onNodeWithTag("subcategory-MISHNA").assertIsOn()
         apply()
         ui.onNodeWithTag("game-TEMPLE").assertExists()
+        ui.onNodeWithTag("game-BLESSINGS").assertExists()
         ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
-        ui.onNodeWithText(Game.TEMPLE.title).assertExists()
+        ui.onNode(hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title)).assertExists()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        ui.onRoot().performKeyInput { pressKey(Key.F) }
+        ui.onNodeWithText(Game.BLESSINGS.title).assertIsDisplayed()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         tap("edit-filters")
         ui.onNodeWithTag("expand-SCIENCE").performScrollTo().performClick()
@@ -138,43 +142,83 @@ class HomeTest {
     }
 
     @Test
-    fun categoryAndAgeConstrainPlayCardsAndKeyboardAfterRotation() {
-        tap("filter-selection")
-        tap("category-MATH")
+    fun homeAgesControlRowsAndShortcutsWithoutChoosingCategories() {
+        tap("age-TEEN")
+        ui.activityRule.scenario.recreate()
+        ui.onNodeWithTag("age-TEEN").assertIsOn()
+        ui.onNodeWithTag("filter-selection").assertIsOff()
+        ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
+        ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed().assertTextContains("E")
+        ui.onRoot().performKeyInput { pressKey(Key.L) }
+        ui.onRoot().performKeyInput { pressKey(Key.O) }
+        ui.onNodeWithTag("play-random").assertIsEnabled()
+        ui.onRoot().performKeyInput { pressKey(Key.Two) }
+        tap("difficulty-button")
+        ui.onNodeWithTag("level-TEEN").assertIsSelected()
+        ui.onNodeWithText("סגירה").performClick()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+
         tap("age-LITTLE")
+        ui.onNodeWithTag("age-TEEN").assertIsOn()
+        ui.onNodeWithTag("age-LITTLE").assertIsOn()
+        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.onRoot().performKeyInput { pressKey(Key.L) }
+        ui.onNodeWithText(Game.COLORS.title).assertExists()
+        tap("difficulty-button")
+        ui.onNodeWithTag("level-LITTLE").assertIsSelected()
+        ui.onNodeWithTag("level-TEEN").assertIsNotEnabled()
+    }
+
+    @Test
+    fun categoryAndAgeConstrainPlayCardsAndKeyboardAfterRotation() {
+        val math = Game.entries.filter { Category.MATH in it.categories && Difficulty.LITTLE in it.levels }
+        tap("age-LITTLE")
+        tap("filter-selection")
+        ui.onNodeWithTag("expand-MATH").assertTextContains("${math.size} משחקים")
+        tap("category-MATH")
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("category-MATH").assertIsOn()
         apply()
+        ui.onNodeWithTag("age-LITTLE").assertIsOn()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS)
+        assertLibrary(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC)
+        ui.libraryCard(Subcategory.GEOMETRY, Game.TRIANGLES).assertIsDisplayed()
+        ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
+        ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
         ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).assertIsDisplayed()
         ui.onRoot().performKeyInput { pressKey(Key.One) }
+        ui.onRoot().performKeyInput { pressKey(Key.V) }
         tap("play-random")
-        val math = Game.entries.filter { Category.MATH in it.categories }
-        ui.onNode(math.map { hasText(it.title) }.reduce { a, b -> a or b }).assertExists()
+        val mathTitle = math.map { hasText(it.title) }.reduce { a, b -> a or b }
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(mathTitle))
         tap("difficulty-button")
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
         ui.onNodeWithText("סגירה").performClick()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onNodeWithTag("filter-selection").assertIsOn()
-        tap("edit-filters")
         tap("age-LITTLE")
         tap("age-BABY")
-        apply()
-        assertLibrary(Subcategory.ARITHMETIC)
+        assertLibrary(Subcategory.GEOMETRY, Subcategory.ARITHMETIC)
         ui.onRoot().performKeyInput { pressKey(Key.Four) }
+        ui.libraryCard(Subcategory.GEOMETRY, Game.SHELF_SHAPES).assertIsDisplayed().assertTextContains("G")
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.NUMBERS).assertIsDisplayed()
+        ui.onRoot().performKeyInput { pressKey(Key.R) }
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.SHELF_NUMBERS.title)))
+        ui.onNodeWithContentDescription("לאולפן").performClick()
         tap("edit-filters")
         tap("expand-MATH")
         tap("subcategory-ARITHMETIC")
+        tap("subcategory-GEOMETRY")
         apply()
         ui.onNodeWithTag("play-random").assertIsNotEnabled()
         assertLibrary()
         ui.onRoot().performKeyInput { pressKey(Key.Enter) }
         ui.onNodeWithText("להצגת כל המשחקים").performScrollTo().performClick()
         ui.onNodeWithTag("filter-selection").assertIsOff()
+        ui.onNodeWithTag("age-BABY").assertIsOff()
         ui.onNodeWithTag("play-random").assertIsEnabled()
     }
 

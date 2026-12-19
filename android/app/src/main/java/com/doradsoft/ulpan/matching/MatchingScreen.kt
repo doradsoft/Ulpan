@@ -45,22 +45,25 @@ internal fun <T> MatchingScreen(
     title: Game,
     onHome: () -> Unit,
     prompts: MatchingPrompts,
+    firstReading: ((T) -> Reading)? = null,
+    pagePrompts: ((Int) -> MatchingPrompts)? = null,
     reading: (T) -> Reading,
 ) {
     var state by rememberSaveable { mutableStateOf(MatchState()) }
+    val activePrompts = pagePrompts?.invoke(state.page) ?: prompts
     val scroll = rememberScrollState()
     val solved = game.solved(state)
     val final = state.page == game.pages - 1
     val advance = { state = game.advance(state) }
     val cards = remember(game, state.seed, state.page) {
         buildMap {
-            game.first(state).forEachIndexed { i, item -> put(Endpoint(true, i), reading(item)) }
+            game.first(state).forEachIndexed { i, item -> put(Endpoint(true, i), (firstReading ?: reading)(item)) }
             game.second(state).forEachIndexed { i, item -> put(Endpoint(false, i), reading(item)) }
         }
     }
     val reader = rememberBoardReader(cards,
-        listOf(prompts.instruction, retry, prompts.chooseSecond, prompts.chooseFirst))
-    AutoReadQuestion(reader, prompts.instruction, key = state.seed to state.page,
+        listOf(activePrompts.instruction, retry, activePrompts.chooseSecond, activePrompts.chooseFirst))
+    AutoReadQuestion(reader, activePrompts.instruction, key = state.seed to state.page,
         ready = state.matched.isEmpty() && state.first == null && state.second == null)
     fun submit(next: MatchState, tapped: Endpoint?) {
         if (tapped != null && tapped !in cards) return
@@ -68,7 +71,7 @@ internal fun <T> MatchingScreen(
         val prompt = when {
             next === state -> null
             next.mismatch -> retry
-            else -> prompts.followUp(next)
+            else -> activePrompts.followUp(next)
         }
         reader.read(tapped, prompt, applause = Applause.forCompletion(!game.solved(state) && game.solved(next), final))
         state = next
@@ -98,12 +101,12 @@ internal fun <T> MatchingScreen(
             Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
                 val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 if (solved) {
-                    val message = if (final) prompts.complete else prompts.solved
+                    val message = if (final) activePrompts.complete else activePrompts.solved
                     BasicText(message, live, maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 25.sp, 0.5.sp),
                         style = TextStyle(color = Teal, fontFamily = Body,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
                 } else {
-                    val question = prompts.followUp(state) ?: prompts.instruction
+                    val question = activePrompts.followUp(state) ?: activePrompts.instruction
                     QuestionSign(reader, question, live.fillMaxWidth())
                 }
             }
@@ -117,7 +120,7 @@ internal fun <T> MatchingScreen(
             // Keep the board anchored while the active syllable grows below it.
             Box(Modifier.widthIn(max = 440.dp).height(64.dp), contentAlignment = Alignment.Center) {
                 if (solved) {
-                    ActionButton(if (final) "משחק נוסף" else prompts.next, advance)
+                    ActionButton(if (final) "משחק נוסף" else activePrompts.next, advance)
                 } else if (state.mismatch) {
                     RetryMessage(reader.highlightFor(retry))
                 } else if (reader.preparing || reader.failed) {
@@ -125,7 +128,7 @@ internal fun <T> MatchingScreen(
                         color = Teal, fontFamily = Body, fontSize = 18.sp)
                 } else {
                     BasicText(
-                        prompts.sources[state.page % prompts.sources.size],
+                        activePrompts.sources[state.page % activePrompts.sources.size],
                         maxLines = 2, autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),
                         style = TextStyle(color = Color(0xFF795124), fontFamily = Heading,
                             fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),

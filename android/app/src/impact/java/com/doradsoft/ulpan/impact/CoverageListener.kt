@@ -1,11 +1,14 @@
 package com.doradsoft.ulpan.impact
 
 import org.jacoco.core.data.ExecutionDataReader
+import org.jacoco.core.data.ExecutionDataWriter
 import org.junit.runner.Description
 import org.junit.runner.notification.Failure
 import org.junit.runner.notification.RunListener
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.lang.reflect.InvocationTargetException
+import java.util.Base64
 
 internal val Description.id get() = "$className#$methodName"
 
@@ -20,6 +23,7 @@ open class CoverageListener(
         Class.forName("org.jacoco.agent.rt.IAgent").getMethod("getExecutionData", Boolean::class.javaPrimitiveType)
     }
     private var active: String? = null
+    private var startedAt = 0L
     private var outcome = "passed"
 
     private fun drain() = snapshot.invoke(agent, true) as ByteArray
@@ -33,6 +37,7 @@ open class CoverageListener(
             if (error.cause !is IllegalStateException) throw error
         }
         active = description.id
+        startedAt = System.nanoTime()
         outcome = "passed"
     }
 
@@ -42,17 +47,26 @@ open class CoverageListener(
 
     override fun testFinished(description: Description) {
         check(active == description.id) { "Unexpected test completion: ${description.id}" }
+        val milliseconds = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(1L)
         val hits = sortedSetOf<String>()
         val reader = ExecutionDataReader(drain().inputStream())
+        val probes = ByteArrayOutputStream()
+        val writer = ExecutionDataWriter(probes)
         reader.setSessionInfoVisitor { }
         reader.setExecutionDataVisitor { entry ->
             val name = entry.name
             if (entry.hasHits() && name.startsWith("com/doradsoft/ulpan/") &&
                 (productClasses == null || name in productClasses)
-            ) hits += name
+            ) {
+                hits += name
+                writer.visitClassExecution(entry)
+            }
         }
         reader.read()
-        output.appendText((listOf(description.id, outcome) + hits).joinToString("\t", postfix = "\n"))
+        writer.flush()
+        val encoded = Base64.getEncoder().encodeToString(probes.toByteArray())
+        output.appendText((listOf(description.id, outcome, encoded) + hits)
+            .joinToString("\t", postfix = "\tms=$milliseconds\n"))
         active = null
     }
 }

@@ -35,7 +35,11 @@ internal interface Challenge {
     val acceptsText: Boolean get() = false
     val minimumHeight: Dp get() = if (acceptsText) 318.dp else 400.dp
     val boardWidth: Dp get() = 940.dp
+    val stepsPerPhase: Int? get() = null
+    val progressValue: Int get() = 0
     fun onNumber(index: Int): Boolean? = null
+    fun onNumber(index: Int, reader: BoardReader<Reading>): Boolean? = onNumber(index)
+    fun onLetter(index: Int, reader: BoardReader<Reading>): Boolean? = null
 
     @Composable
     fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit)
@@ -60,8 +64,14 @@ internal fun ChallengeRounds(
             }
         }
         val last = index == rounds.lastIndex
+        val steps = round.stepsPerPhase
+        val phaseSize = steps ?: 1
+        val phase = index / phaseSize + 1
+        val phaseCount = (rounds.size - 1) / phaseSize + 1
+        val step = index % phaseSize + 1
+        val endOfPhase = steps != null && step == phaseSize
         var solved by rememberSaveable { mutableStateOf(false) }
-        var mistakes by rememberSaveable { mutableIntStateOf(0) }
+        var mistakes by rememberSaveable(round.progressValue) { mutableIntStateOf(0) }
         LaunchedEffect(mistakes) {
             if (mistakes > 0) {
                 delay(3500)
@@ -89,20 +99,28 @@ internal fun ChallengeRounds(
 
         // Let the system text field own focus, digits and Enter while copying a word.
         val keys = if (round.acceptsText && !solved) Modifier else Modifier.gameKeys(index,
-            onNumber = { round.onNumber(it)?.let(::checkAnswer) }, onEnter = if (solved) ::advance else null)
+            onNumber = { if (!solved) round.onNumber(it, reader)?.let(::checkAnswer) },
+            onLetter = if (steps == null) null else { slot ->
+                if (!solved) round.onLetter(slot, reader)?.let(::checkAnswer)
+            },
+            physicalLetters = steps != null, onEnter = if (solved) ::advance else null)
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
             Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                 .height(maxHeight.coerceAtLeast(round.minimumHeight)).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                GameHeader(game, index + 1, rounds.size, onHome,
+                GameHeader(game, phase, phaseCount, onHome,
                     onHint = hint?.let { it::toggle }, hintVisible = hint?.visible == true, hintEnabled = !solved)
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
                         if (solved) {
-                            Text(if (last) "יישר כוח! סיימתם את כל הסבבים" else "כל הכבוד!",
+                            Text(when {
+                                last -> "יישר כוח! סיימתם את כל הסבבים"
+                                endOfPhase -> "כל הכבוד! סיימתם את השלב"
+                                else -> "כל הכבוד!"
+                            },
                                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
                                 fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
@@ -120,7 +138,11 @@ internal fun ChallengeRounds(
                         when {
                             solved -> Pressable(Modifier.fillMaxWidth(), Teal, Ink,
                                 tag = if (last) "replay-rounds" else "next-round", onClick = ::advance) {
-                                Text(if (last) "משחק נוסף" else "לסבב הבא", Modifier.fillMaxWidth().padding(12.dp),
+                                Text(when {
+                                    last -> "משחק נוסף"
+                                    endOfPhase -> "לשלב הבא"
+                                    else -> "לסבב הבא"
+                                }, Modifier.fillMaxWidth().padding(12.dp),
                                     color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
                                     fontSize = 21.sp, textAlign = TextAlign.Center)
                             }
@@ -131,7 +153,8 @@ internal fun ChallengeRounds(
                                 caption?.invoke()
                             }
                             caption != null -> caption()
-                            else -> BasicText(round.source, maxLines = 2,
+                            else -> BasicText(if (steps == null) round.source
+                                else "סבב $step מתוך $steps · ${round.source}", maxLines = 2,
                                 autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),
                                 style = TextStyle(color = Color(0xFF795124), fontFamily = Heading,
                                     fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center))

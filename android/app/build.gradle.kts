@@ -23,7 +23,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
-        versionName = "0.9.0"
+        versionName = "0.10.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -112,6 +112,13 @@ if (impact) {
             .toGet(ScopedArtifact.CLASSES, ImpactMap::jars, ImpactMap::dirs)
     }
     val tests = providers.gradleProperty("impactTests")
+    tasks.register<JavaExec>("impactLines") {
+        val unit = tasks.named<Test>("testDebugUnitTest").get()
+        dependsOn(mapping, unit.testClassesDirs)
+        classpath = unit.classpath
+        mainClass.set("com.doradsoft.ulpan.impact.ImpactLines")
+        args(impactDir.get().asFile)
+    }
     tasks.register<JavaExec>("impactTest") {
         val unit = tasks.named<Test>("testDebugUnitTest").get()
         dependsOn(mapping, unit.testClassesDirs)

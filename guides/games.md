@@ -198,9 +198,9 @@ Pick a card on the home screen. Each game has three phases with four requests pe
 
 | Row | Card | What to find |
 | --- | --- | --- |
-| תפיסה חזותית | **O** · פירות בצבעים | Fruit of the requested color |
-| הנדסה | **G** · עוגיות בצורות | A cookie of the requested shape, even when it has been turned |
-| פעולות חשבון | **R** · כמה על המדף? | A group with the requested number of items |
+| תפיסה חזותית | **O** · פירות בצבעים | Both fruits of the requested color |
+| הנדסה | **G** · עוגיות בצורות | All cookies of the requested shape, even when turned |
+| פעולות חשבון | **R** · כמה על המדף? | All groups with the requested number of items |
 | פעולות חשבון | **I** · חיבור על המדף | The sum or a missing addend |
 | פעולות חשבון | **U** · חיסור על המדף | The difference |
 | פעולות חשבון | **X** · כפל על המדף | The product or a missing factor |
@@ -208,4 +208,4 @@ Pick a card on the home screen. Each game has three phases with four requests pe
 
 The counting and arithmetic games mix bananas, joined yogurt cups and partly filled egg cartons. For example, if the answer is six, find every group of six, whether it contains bananas, eggs or yogurt cups. Count only the eggs that remain. Check each group carefully. The same shelf can hold groups that differ by one item.
 
-Tap or click a group, or press the key on its badge. Each shelf carries items out of view and back again. Pause to take a closer look and tap the request to hear it again.
+Tap or click a group, or press the key on its badge. Each shelf carries items out of view and back again. Partly hidden groups fade out and cannot be selected while items are missing from view. Pause to line up whole groups, use either arrow to move one shelf, or tap the request to hear it again.

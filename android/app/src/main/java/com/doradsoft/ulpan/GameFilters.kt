@@ -34,14 +34,13 @@ import androidx.compose.ui.window.DialogProperties
 
 @Composable
 private fun Choice(label: String, checked: Boolean, tag: String, modifier: Modifier = Modifier,
-                   icon: Difficulty? = null, change: (Boolean) -> Unit) {
+                   change: (Boolean) -> Unit) {
     Row(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).testTag(tag)
         .toggleable(value = checked, role = Role.Checkbox, onValueChange = change)
         .padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Checkbox(checked, onCheckedChange = null, colors = CheckboxDefaults.colors(
             checkedColor = Teal, uncheckedColor = Teal, checkmarkColor = Paper))
-        if (icon != null) AgeIcon(icon, true, Modifier.size(34.dp))
         Text(label, fontFamily = Body, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
     }
 }
@@ -59,13 +58,36 @@ internal fun FilterBar(filter: GameFilter, update: (GameFilter) -> Unit, choose:
         val selection = Category.entries.flatMap { category ->
             if (filter.subcategories.containsAll(category.subcategories)) listOf(category.label)
             else category.subcategories.filter { it in filter.subcategories }.map { it.label }
-        } + filter.ages.map { it.label }
-        val description = selection.ifEmpty { listOf("כל הקטגוריות והגילים") }.joinToString(" · ")
+        }
+        val description = selection.ifEmpty { listOf("כל הקטגוריות") }.joinToString(" · ")
         Text("$description    לשינוי ›", Modifier.clip(RoundedCornerShape(18.dp))
             .background(Color(0xFFDFF1E7))
             .testTag("edit-filters").clickable(role = Role.Button, onClick = choose)
             .padding(horizontal = 15.dp, vertical = 8.dp),
             fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    }
+    AgeChoices(filter.ages) { update(filter.copy(ages = it)) }
+}
+
+@Composable
+private fun AgeChoices(ages: Set<Difficulty>, change: (Set<Difficulty>) -> Unit) {
+    Row(Modifier.widthIn(max = 388.dp).fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (age in Difficulty.entries) {
+            val checked = age in ages
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                .background(if (checked) Color(0xFFDFF1E7) else Color(0xFFF6F0E3))
+                .testTag("age-${age.name}")
+                .toggleable(checked, role = Role.Checkbox) { change(ages.toggle(age)) }
+                .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Checkbox(checked, onCheckedChange = null, colors = CheckboxDefaults.colors(
+                        checkedColor = Teal, uncheckedColor = Teal, checkmarkColor = Paper))
+                    AgeIcon(age, true, Modifier.size(34.dp))
+                }
+                Text(age.label, fontFamily = Body, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+            }
+        }
     }
 }
 
@@ -85,20 +107,11 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
                 TextButton(onClick = close) { Text("ביטול", fontFamily = Body, fontSize = 17.sp, color = Teal) }
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                Text("בלי סימון יוצגו כל האפשרויות באותה קבוצה", color = Ink,
-                    fontSize = 16.sp, fontFamily = Body)
-                GroupHeading("גיל")
-                Difficulty.entries.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth()) {
-                        row.forEach { age ->
-                            Choice(age.label, age in draft.ages, "age-${age.name}", Modifier.weight(1f), age) {
-                                draft = draft.copy(ages = draft.ages.toggle(age))
-                            }
-                        }
-                    }
+                Text("בלי סימון יוצגו כל הקטגוריות", color = Ink, fontSize = 16.sp, fontFamily = Body)
+                val eligible = filter.copy(selected = false).games(today)
+                CategoryTree(draft.subcategories, eligible) {
+                    draft = draft.copy(subcategories = it)
                 }
-                GroupHeading("קטגוריות")
-                CategoryTree(draft.subcategories) { draft = draft.copy(subcategories = it) }
             }
             val count = draft.games(today).size
             Text(when (count) {
@@ -113,7 +126,7 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
 }
 
 @Composable
-private fun CategoryTree(selected: Set<Subcategory>, select: (Set<Subcategory>) -> Unit) {
+private fun CategoryTree(selected: Set<Subcategory>, eligible: List<Game>, select: (Set<Subcategory>) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf<Category?>(null) }
     for (category in Category.entries) {
         val children = category.subcategories
@@ -123,7 +136,7 @@ private fun CategoryTree(selected: Set<Subcategory>, select: (Set<Subcategory>) 
             else -> ToggleableState.Indeterminate
         }
         val open = expanded == category
-        val available = Game.entries.count { category in it.categories }
+        val available = eligible.count { category in it.categories }
         val shape = RoundedCornerShape(14.dp)
         Column(Modifier.fillMaxWidth().padding(top = 3.dp).clip(shape)
             .background(if (open) Color(0xFFE6F4ED) else Color(0xFFF6F0E3))) {
@@ -164,7 +177,7 @@ private fun CategoryTree(selected: Set<Subcategory>, select: (Set<Subcategory>) 
                         Choice(child.label, child in selected, "subcategory-${child.name}", Modifier.weight(1f)) {
                             select(selected.toggle(child))
                         }
-                        if (Game.entries.none { child in it.subcategories }) {
+                        if (eligible.none { child in it.subcategories }) {
                             Text("ללא משחקים", color = Ink, fontFamily = Body, fontSize = 14.sp)
                         }
                     }
@@ -172,10 +185,4 @@ private fun CategoryTree(selected: Set<Subcategory>, select: (Set<Subcategory>) 
             }
         }
     }
-}
-
-@Composable
-private fun GroupHeading(label: String) {
-    Text(label, Modifier.padding(top = 12.dp).semantics { heading() },
-        fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Teal, fontSize = 20.sp)
 }
