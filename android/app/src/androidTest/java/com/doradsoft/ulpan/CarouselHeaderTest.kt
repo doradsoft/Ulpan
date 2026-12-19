@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -21,12 +22,17 @@ class CarouselHeaderTest {
     @get:Rule val ui = createComposeRule()
 
     @Test
-    fun compactPhoneKeepsTheVisualPerceptionTitleAndAllPageButtonsReadable() {
+    fun compactPhoneKeepsTheVisualPerceptionTitleAndAllPageButtonsReadable() = checkHeader(360.dp)
+
+    @Test
+    fun smallPhoneBalancesWrappedPageButtons() = checkHeader(320.dp)
+
+    private fun checkHeader(width: Dp) {
         val topic = Subcategory.VISUAL_PERCEPTION
         val filter = GameFilter(selected = true, subcategories = setOf(topic))
         ui.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Box(Modifier.width(360.dp)) { Home(filter, {}, {}) }
+                Box(Modifier.width(width)) { Home(filter, {}, {}) }
             }
         }
         val heading = ui.onNodeWithText(topic.label).performScrollTo()
@@ -41,11 +47,13 @@ class CarouselHeaderTest {
 
         val pages = Game.entries.filter { topic in it.subcategories }.dropLast(1) // two cards per page
         val bottom = heading.getUnclippedBoundsInRoot().bottom
-        for (game in pages) {
+        val buttonRows = pages.map { game ->
             val button = ui.onNodeWithContentDescription("הצגת ${game.title}").assertHasClickAction()
             val bounds = button.getUnclippedBoundsInRoot()
             assertTrue(bounds.top >= bottom && bounds.right - bounds.left >= 39.dp)
-        }
+            bounds.top
+        }.groupingBy { it }.eachCount().values
+        assertTrue(buttonRows.max() - buttonRows.min() <= 1)
         ui.onNodeWithContentDescription("הצגת ${pages.last().title}")
             .performScrollTo().performClick().assertIsSelected()
     }

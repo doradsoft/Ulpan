@@ -187,6 +187,10 @@ private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, o
         val slots = ((maxWidth + gap) / ((if (wide) 210.dp else 156.dp) + gap)).toInt().coerceAtLeast(2)
         val cardWidth = ((maxWidth + gap) / slots - gap).coerceAtMost(270.dp)
         val lastStart = (games.size - slots).coerceAtLeast(0)
+        // Balance wrapped rows of page buttons on especially narrow phones.
+        val buttonSize = 40.dp
+        val buttonsThatFit = (maxWidth / buttonSize).toInt().coerceAtLeast(1)
+        val buttonRows = lastStart / buttonsThatFit + 1
         val pager = rememberPagerState { games.size }
         val scope = rememberCoroutineScope()
         val dragging by pager.interactionSource.collectIsDraggedAsState()
@@ -213,10 +217,14 @@ private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, o
                 horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(topic.label, Modifier.padding(end = 8.dp).semantics { heading() }, color = Ink, fontFamily = Body,
                     fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
-                if (lastStart > 0) FlowRow(horizontalArrangement = Arrangement.Center) {
+                if (lastStart > 0) FlowRow(
+                    modifier = if (buttonRows > 1) Modifier.fillMaxWidth() else Modifier,
+                    maxItemsInEachRow = lastStart / buttonRows + 1,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
                     for (index in 0..lastStart) {
                         val current = pager.currentPage == index
-                        Box(Modifier.size(40.dp).clip(CircleShape)
+                        Box(Modifier.size(buttonSize).clip(CircleShape)
                             .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
                             .semantics {
                                 selected = current
