@@ -4,7 +4,7 @@
 set -euo pipefail
 image='system-images;android-36;google_apis;x86_64'
 serial=emulator-5554
-export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 sdkmanager --install emulator platform-tools "$image"
 printf 'no\n' | avdmanager create avd --force --name ulpan --package "$image" --device pixel_6
 sudo chown "$USER" /dev/kvm
