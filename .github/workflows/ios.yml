@@ -42,7 +42,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
       - *checkout
-      - name: Start an available simulator while preparing the workspace
+      - name: Select an available simulator
         run: |
           xcodebuild -version
           UDID="$(python3 - <<'PY'
@@ -59,14 +59,13 @@ jobs:
           PY
           )"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
       - name: Generate Ulpan workspace and install dependencies
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
           bash ios/setup.sh
       - name: Run unit and interface tests
         run: |
-          xcrun simctl bootstatus "$UDID" -b
+          # Let Xcode boot the selected simulator concurrently with compilation.
           xcodebuild test -workspace ios/Ulpan.xcworkspace -scheme Ulpan \
             -destination "platform=iOS Simulator,id=$UDID" \
             -parallel-testing-enabled NO -enableCodeCoverage YES \
@@ -97,7 +96,7 @@ jobs:
     if: >-
       github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    name: Upload to internal TestFlight
+    name: Upload to TestFlight
     environment: testflight
     concurrency:
       group: testflight
@@ -112,7 +111,7 @@ jobs:
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
           bash ios/setup.sh
-      - name: Sign Ulpan and upload an internal-only build
+      - name: Sign Ulpan and upload to TestFlight
         env:
           IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}

@@ -57,6 +57,7 @@ final class GameSession: ObservableObject {
     }
 
     func repeatPrompt() {
+        guard reader.soundOn else { return }
         let prompt = reader.reading(question) ?? Reading(question, "")
         reader.read(prompt, followedBy: narration)
         if !narration.isEmpty { reader.prepare(narration) }

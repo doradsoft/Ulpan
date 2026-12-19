@@ -55,7 +55,6 @@ cat > "$tmp/options.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>upload</string>
-  <key>testFlightInternalTestingOnly</key><true/>
   <key>manageAppVersionAndBuildNumber</key><false/>
   <key>teamID</key><string>$team</string>
   <key>signingStyle</key><string>manual</string>
@@ -65,4 +64,4 @@ PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$tmp/export" \
   -exportOptionsPlist "$tmp/options.plist" -authenticationKeyPath "$auth" \
   -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID"
-echo "Uploaded internal TestFlight build $code. Check processing in App Store Connect." >> "$GITHUB_STEP_SUMMARY"
+echo "Uploaded TestFlight build $code. Check processing and select builds for private external beta review in App Store Connect." >> "$GITHUB_STEP_SUMMARY"
