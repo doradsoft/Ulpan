@@ -40,7 +40,6 @@ jobs:
     env:
       FAMILY: ${{ matrix.family }}
       HOMEBREW_NO_AUTO_UPDATE: 1
-      ULPAN_SYSTEM_SPEECH: "1"
     steps:
       - *checkout
       - name: Start an available simulator while preparing the workspace
@@ -72,3 +71,53 @@ jobs:
             -destination "platform=iOS Simulator,id=$UDID" \
             -parallel-testing-enabled NO -enableCodeCoverage YES \
             -only-testing:UlpanTests -only-testing:UlpanUITests
+
+  archive:
+    name: Verify unsigned iOS archive
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - *checkout
+      - name: Build the Release configuration for iPhone and iPad
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          bash ios/setup.sh
+          xcodebuild archive -workspace ios/Ulpan.xcworkspace -scheme Ulpan -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Ulpan.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+          app="$RUNNER_TEMP/Ulpan.xcarchive/Products/Applications/Ulpan.app"
+          test -s "$app/noa.onnx" && test -s "$app/catalog.json"
+          du -sh "$app" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  testflight:
+    needs: [spec, test]
+    if: >-
+      github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    name: Upload to internal TestFlight
+    environment: testflight
+    concurrency:
+      group: testflight
+      cancel-in-progress: false
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - *checkout
+      - name: Prepare the same workspace as the simulator jobs
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          bash ios/setup.sh
+      - name: Sign Ulpan and upload an internal-only build
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: bash ios/testflight.sh

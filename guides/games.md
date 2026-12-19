@@ -13,7 +13,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 * **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play, carousels and keyboard shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
-* The catalog in [Game.kt](../android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
+* The [shared catalog](../spec.md#lesson-catalog) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
@@ -34,6 +34,9 @@ A short round of applause marks each completed stage, such as a board or a newly
 | --- | --- | --- | --- | --- |
 | Jerusalem matching | 2 pairs | 3 pairs | 4 pairs | — |
 | City tour | — | 2 choices | 4 choices | 6 choices |
+| Ten levels of sanctity | — | ordered windows with rank clues | mixed windows | mixed windows |
+| Three camps | — | spatial clues | boundaries only | boundaries only |
+| Tribal banners | — | 1 wave per diagram, direction clues | 2 waves, banner clues | all 3 waves without clues |
 | Temple gates | — | — | 4 choices | 6 choices |
 | Cake fractions | — | 2 pairs | 3 pairs | 4 pairs |
 | Pomegranate basket | — | 3–8 fruits | 6–12 fruits | 10–16 fruits |
@@ -150,6 +153,20 @@ Choose **מילים** to handwrite five words from the current Torah portion or 
 With **אותיות סמוכות** checked, the writing area shows the current letter between your previous letter and a pale model of the next one. Clear the checkbox to enlarge just the current letter. Switch views at any time without losing your strokes. **אותיות** opens a separate set of five individual letters. Switching back restores the word in progress.
 
 Use a finger, stylus or mouse. Follow the start dot and arrow. Tap **הדגמה** to see the next stroke. The game checks direction and shape and keeps accepted strokes during a retry. **ביטול קו** undoes the last stroke, even if it belongs to the previous letter. Each completed word or standalone letter earns applause.
+
+### F1 · עשר קדושות
+
+Place the names on three rings, moving from the outside in. The strip underneath shows the highlighted positions within all ten levels. Each round brings another part of the sequence into view. The boards cover the ten levels **within** ארץ ישראל following [Rambam, Beit HaBechirah 7:12–22](https://pnimi.org/corpus/rambam/הלכות%20בית%20הבחירה/7/1) and [Mishnah Kelim 1:6–9](https://he.wikisource.org/wiki/משנה_כלים_א).
+
+### F2 · שלושת המחנות
+
+Place מחנה ישראל, מחנה לויה and מחנה שכינה around the Mishkan. Repeat in Jerusalem using the gates of the city, the entrance to the Temple Mount and the gate of the courtyard as boundaries. The diagrams teach relative order only. See [Rambam, Beit HaBechirah 7:11](https://pnimi.org/corpus/rambam/הלכות%20בית%20הבחירה/7/1) and the [description of the tent](https://mechon-mamre.org/i/t/t0226.htm).
+
+### F3 · דגלי השבטים
+
+Place one tribe from each banner at a time. At rest, the four banners are led by יהודה in the east, ראובן in the south, אפרים in the west and דן in the north. During travel compare the square formation **כתיבה** with the column **כקורה**. The column shows the order of the tribal banners alone. No fixed position within a banner is required. Select or drag a name, then use the bulb for a temporary preview of every answer.
+
+See [Bamidbar 2](https://mechon-mamre.org/i/t/t0402.htm), [Bamidbar 10:14–28](https://mechon-mamre.org/i/t/t0410.htm), [Rashi on 10:25](https://he.wikisource.org/wiki/רש"י_על_במדבר_י_כה) and [Bamidbar Rabbah 2:7](https://he.wikisource.org/wiki/במדבר_רבה_ב_ז) for the colors and emblems.
 
 ### F4 · שמות סימני הניקוד
 

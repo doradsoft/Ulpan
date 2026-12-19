@@ -410,7 +410,7 @@ private struct TopicEditor: View {
         let checked = draft.topics.isSuperset(of: ids)
         let partial = !checked && !draft.topics.isDisjoint(with: ids)
         let open = category == expanded
-        let available = eligible.filter { !$0.topics.allSatisfy { !ids.contains($0) } }.count
+        let available = eligible.filter { $0.topics.contains(where: ids.contains) }.count
         return VStack(spacing: 0) {
             HStack {
                 Button {
@@ -505,7 +505,7 @@ private struct HomeKeyboard: UIViewRepresentable {
                 return
             }
             switch code {
-            case 4...29: choose(String(UnicodeScalar(code - 4 + 65)!))
+            case 4...29: choose(String(UnicodeScalar(Int(code) - 4 + 65)!))
             case 30...38: choose(String(code - 29))
             case 40, 88: choose("Enter")
             case 58...63: choose("F" + String(code - 57))

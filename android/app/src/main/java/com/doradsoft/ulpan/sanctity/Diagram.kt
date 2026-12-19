@@ -97,7 +97,8 @@ internal fun Diagram(round: SacredRound, modifier: Modifier) {
                     at(spot.first + (if (i == 3 || i == 1) -.24f else 0f), spot.second - (if (i % 2 == 0) .23f else 0f))
                 val r = u * .066f
                 drawLine(Ink, c - Offset(0f, r), c + Offset(0f, r), u * .012f)
-                drawRect(listOf(Teal, coral, gold, Color(0xFF4768AB))[i],
+                // Bamidbar Rabbah 2:7, in banner order. Judah, Reuven, Ephraim, Dan.
+                drawRect(listOf(Color(0xFF44AACC), Color(0xFFD72E3A), Color(0xFF2A344A), Color(0xFF354CA9))[i],
                     c - Offset(0f, r), Size(r * 1.16f, r * .95f))
                 drawCircle(gold, r * .14f, c - Offset(0f, r))
             }

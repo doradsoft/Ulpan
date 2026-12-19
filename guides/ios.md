@@ -1,0 +1,33 @@
+# Native iOS development
+
+Ulpan supports iPhone and iPad on iOS 17 and later. Both apps implement [spec.md](../spec.md). Android 0.11.0 was the baseline for this first translation. The implementation uses SwiftUI with native touch, keyboard, accessibility and audio support.
+
+## Build locally
+
+Use a Mac with Xcode, the iOS simulator, Git, CocoaPods, XcodeGen, Python 3.10 or later and Node 22 with npm. From the repository root run
+
+```sh
+bash ios/setup.sh
+open ios/Ulpan.xcworkspace
+```
+
+Select the Ulpan scheme, pick an iPhone or iPad simulator and run the app or its tests. The first setup requires internet access for build dependencies. It copies the shared illustrations, fonts, voice, applause, privacy policy and notices, rasterizes the Android vectors and writes a catalog and lesson data to the ignored Resources directory. Run setup again after changing source material. The installed game works offline.
+
+Microsoft's ONNX runtime comes from a pinned NuGet archive and Objective-C bindings from the corresponding release commit. The build checks the archive and podspec hashes. Update these together in `ios/tools/onnx.py` when changing versions.
+
+## Keep a change in sync
+
+1. Write the behavior and how to test it in [spec.md](../spec.md). Update the metadata tables for a catalog change. Each card belongs to a specific subject.
+2. Implement and test both versions. Use one source for shared data, such as the Torah examples and syllable boundaries exported by `ios/tools`. Keep reference correctness, right-to-left reading order, physical map directions and accessibility in the acceptance checks.
+3. Run `python tools/spec_sync.py`, the [affected Android tests](development.md) and the Ulpan scheme's tests. After committing use `python tools/spec_sync.py --base origin/main` to exercise the pull request check.
+4. For a native implementation change that leaves the other app unchanged, explain it on a new line in spec.md starting with `Platform exception (Android) ` or `Platform exception (iOS) `. Include the reason and a verifiable acceptance case. Shared changes still require both platforms.
+
+The checker compares the lesson catalog to Android source and builds the Swift catalog from the Markdown tables. It also checks that both sides of a product change are present. Human review and device tests verify gameplay. Compare launch time, frame pacing, memory and compressed download size on comparable devices and identify regressions over 15%. Compare equivalent store variants. A simulator build includes overhead that a customer download would omit.
+
+## CI and TestFlight
+
+The iOS workflow runs independently of the Android shards. The specification check runs on Linux. Two macOS jobs start iPhone and iPad simulators during dependency preparation. A third macOS job validates an unsigned device archive on pull requests. All four checks can run concurrently.
+
+On main, successful iPhone, iPad and specification checks allow a signed upload to internal TestFlight. The branch restriction on the GitHub environment `testflight` protects signing secrets. The build number is the main commit count along the first parent chain. Use a new commit for an already uploaded version. Apple processing and tester eligibility must be checked separately in App Store Connect. There is no public App Store submission or public binary artifact.
+
+For certificate renewal, generate a fresh App Store Connect provisioning profile named **Ulpan AppStore** for **com.doradsoft.ulpan** with the matching Apple Distribution certificate. Replace all three environment secrets together, `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD` and `IOS_PROVISIONING_PROFILE_BASE64`. Upload credentials use `APP_STORE_CONNECT_API_KEY_BASE64`, `APP_STORE_CONNECT_API_KEY_ID` and `APP_STORE_CONNECT_API_ISSUER_ID`. Keep private material outside the repository. Limit access to the deployment environment and review workflow changes carefully.

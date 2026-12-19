@@ -272,13 +272,28 @@ private struct DropPlay: View {
                 } else {
                     VStack(spacing: 2) {
                         Text(goal).font(.headline).minimumScaleFactor(0.5).lineLimit(1)
+                            .padding(2).frame(maxWidth: .infinity)
+                            .foregroundStyle(.white)
+                            .background(goal.hasPrefix("טמאות") ? Color.indigo : .tealGame,
+                                        in: RoundedRectangle(cornerRadius: 7))
                         if s.id == "ARK" {
-                            ForEach(occupants, id: \.self) { index in
-                                MultipliedAnimals(image: page.items[index].image,
-                                                  count: goal.hasPrefix("טהורות") ? 7 : 2)
+                            let copies = goal.hasPrefix("טהורות") ? 7 : 2
+                            ForEach(0..<(page.items.count / 2), id: \.self) { row in
+                                if occupants.indices.contains(row) {
+                                    let animal = page.items[occupants[row]]
+                                    MultipliedAnimals(image: animal.image, count: copies)
+                                        .accessibilityLabel("\(animal.name) · קבוצה של \(copies)")
+                                } else {
+                                    HStack(spacing: 0) {
+                                        ForEach(0..<copies, id: \.self) { _ in
+                                            Circle().fill(Color.tealGame.opacity(0.25))
+                                                .frame(maxWidth: 9, maxHeight: 9)
+                                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        }
+                                    }
+                                }
                             }
-                            Spacer(minLength: 0)
-                            Capsule().fill(Color.brown).frame(height: 7)
+                            ArkHull().frame(height: min(23, box.height * 0.17))
                         } else {
                             HStack(spacing: 2) {
                                 ForEach(occupants, id: \.self) { index in
@@ -292,6 +307,29 @@ private struct DropPlay: View {
         }
         .buttonStyle(.plain).accessibilityLabel(title).accessibilityValue("הונחו \(occupants.count)")
         .position(x: box.midX, y: box.midY)
+    }
+}
+
+private struct ArkHull: View {
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            let water = CGRect(x: 0, y: h * 0.55, width: w, height: h * 0.45)
+            context.fill(Path(water), with: .color(Color(hex: "85C7D6")))
+            var hull = Path()
+            hull.move(to: .zero)
+            hull.addLine(to: CGPoint(x: w, y: 0))
+            hull.addQuadCurve(to: CGPoint(x: w * 0.8, y: h * 0.9), control: CGPoint(x: w * 0.93, y: h * 0.9))
+            hull.addLine(to: CGPoint(x: w * 0.2, y: h * 0.9))
+            hull.addQuadCurve(to: .zero, control: CGPoint(x: w * 0.07, y: h * 0.9))
+            context.fill(hull, with: .color(Color(hex: "9A5526")))
+            context.fill(Path(CGRect(x: 0, y: 0, width: w, height: h * 0.22)), with: .color(Color(hex: "EAAA54")))
+            for i in 0..<7 {
+                let x = (0.21 + CGFloat(i) * 0.096) * w
+                let rivet = CGRect(x: x - h * 0.09, y: h * 0.43, width: h * 0.18, height: h * 0.18)
+                context.fill(Path(ellipseIn: rivet), with: .color(.paper))
+            }
+        }
     }
 }
 

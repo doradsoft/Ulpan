@@ -312,7 +312,7 @@ private struct SacredDiagram: View {
                     let start = CGPoint(x: c.x, y: c.y - r)
                     line(start, CGPoint(x: c.x, y: c.y + r), .ink, 0.012)
                     let flag = CGRect(origin: start, size: CGSize(width: 1.16 * r, height: 0.95 * r))
-                    let colors: [Color] = [.tealGame, bands[2], .orange, .blue]
+                    let colors = ["44AACC", "D72E3A", "2A344A", "354CA9"].map { Color(hex: $0) }
                     ctx.fill(Path(flag), with: .color(colors[i]))
                     circle(start, r * 0.14, .orange)
                 }

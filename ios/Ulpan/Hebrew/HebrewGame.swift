@@ -85,7 +85,12 @@ struct TypingProgress {
         let next = Self.plain(proposed)
         if wrong { return prefix.hasPrefix(next) ? prefix : input }
         guard next.hasPrefix(prefix) else { return input }
-        if word.hasPrefix(next) { return next == word ? proposed : next }
+        if word.hasPrefix(next) {
+            if word == next { return proposed }
+            var clean = proposed
+            while clean.last?.isWhitespace == true { clean.removeLast() }
+            return clean
+        }
         let n = word.commonPrefix(with: next).unicodeScalars.count
         if n == word.unicodeScalars.count { return word }
         return String(next.unicodeScalars.prefix(n + 1)).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -141,7 +146,10 @@ private struct TypingBoard: View {
                     Image(systemName: "speaker.wave.2.fill").frame(width: 40, height: 44)
                 }.accessibilityLabel("האזנה למילה ולאותיות")
             }.frame(maxHeight: 94)
-            HebrewField(text: Binding(get: { draft }, set: { draft = $0; rejected = false }),
+            HebrewField(text: Binding(get: { draft }, set: {
+                draft = $0
+                rejected = false
+            }),
                         word: lesson.word, solved: s.solved, submit: submit)
                 .frame(height: 50)
                 .padding(.horizontal, 14)

@@ -134,9 +134,16 @@ struct PlacementFrames {
     let destinations, tray: [Int: CGRect]
 
     init(_ page: PlacementPage, size: CGSize) {
+        if let scene = page.scene {
+            let layout = Self.puzzle(page, in: size, aspect: scene.ratio)
+            field = layout.field
+            destinations = layout.destinations
+            tray = layout.tray
+            return
+        }
         let side = size.width > size.height * 1.12
         let count = page.slots.count
-        let ratio: CGFloat = page.scene?.ratio ?? (page.kind == .map ? 1000 / 1200 : 1)
+        let ratio: CGFloat = page.kind == .map ? 1000 / 1200 : 1
         let share: CGFloat = page.kind == .silhouette ? 0.5 : 0.62
         let area = CGRect(x: 0, y: 0, width: side ? size.width * share : size.width,
                           height: side ? size.height : size.height * share)
@@ -152,24 +159,17 @@ struct PlacementFrames {
                           y: frame.minY + height * CGFloat(cell / columns), width: width, height: height)
         }
         let columns: Int
-        if page.kind == .puzzle { columns = side ? page.rows : page.cols }
-        else if page.kind == .silhouette { columns = side ? (count == 2 ? 1 : 2) : (count == 6 ? 3 : 2) }
+        if page.kind == .silhouette { columns = side ? (count == 2 ? 1 : 2) : (count == 6 ? 3 : 2) }
         else { columns = side ? (count <= 4 ? 1 : 2) : min(4, count == 6 ? 3 : count) }
         let rows = (count + columns - 1) / columns
         var pieces: [Int: CGRect] = [:], slots: [Int: CGRect] = [:]
         for (k, i) in page.tray.enumerated() {
-            let card = grid(rack, columns, rows, k).insetBy(dx: 3, dy: 3)
-            if page.kind == .puzzle {
-                let aspect = ratio * CGFloat(page.rows) / CGFloat(page.cols)
-                let width = min(card.width, card.height * aspect) * 0.73
-                pieces[i] = CGRect(x: card.midX - width / 2, y: card.midY - width / aspect / 2,
-                                   width: width, height: width / aspect)
-            } else { pieces[i] = card }
+            pieces[i] = grid(rack, columns, rows, k).insetBy(dx: 3, dy: 3)
         }
         tray = pieces
         for (k, i) in (page.kind == .compass ? page.dial : page.slots).enumerated() {
             switch page.kind {
-            case .puzzle: slots[i] = grid(fit, page.cols, page.rows, i)
+            case .puzzle: break
             case .compass:
                 let a = CGFloat(page.north + i) * .pi / 4
                 let x = fit.midX + sin(a) * w * 0.379, y = fit.midY - cos(a) * w * 0.39
@@ -184,11 +184,54 @@ struct PlacementFrames {
         destinations = slots
     }
 
+    // Test every column count on both axes. Keep the picture large enough to study
+    // while leaving room to grab each interlocking piece without covering a neighbour.
+    private static func puzzle(_ page: PlacementPage, in size: CGSize, aspect: CGFloat)
+        -> (field: CGRect, destinations: [Int: CGRect], tray: [Int: CGRect]) {
+        let pad = min(8, size.width / 16, size.height / 16)
+        let w = 1 / CGFloat(page.cols), h = 1 / (aspect * CGFloat(page.rows))
+        let gap = 0.68 * min(w, h)
+        let count = page.slots.count
+        var best: CGFloat = -1
+        var field = CGRect.zero
+        var pieces: [Int: CGRect] = [:], places: [Int: CGRect] = [:]
+        for side in [true, false] {
+            for cols in 1...count {
+                let rows = (count + cols - 1) / cols
+                let rackW = CGFloat(cols) * (w + gap), rackH = CGFloat(rows) * (h + gap)
+                let big = side ? min(size.height * aspect, (size.width - 4 * pad) / (1 + 0.68 * rackW))
+                    : min(size.width, (size.height - 4 * pad) / (1 / aspect + 0.68 * rackH))
+                let freeW = side ? size.width - 4 * pad - big : size.width - 2 * pad
+                let freeH = side ? size.height - 2 * pad : size.height - 4 * pad - big / aspect
+                let small = min(big, freeW / rackW, freeH / rackH)
+                let score = big * big * small * (0.65 + 0.35 * CGFloat(count) / CGFloat(rows * cols))
+                if score <= best { continue }
+                best = score
+                let dx = rackW * small + 4 * pad, dy = rackH * small + 4 * pad
+                let x = (size.width - big + (side ? dx : 0)) / 2
+                let y = (size.height - big / aspect - (side ? 0 : dy)) / 2
+                field = CGRect(x: x, y: y, width: big, height: big / aspect)
+                let startX = (size.width - rackW * small - (side ? big + 2 * pad : 0)) / 2
+                let startY = (size.height - rackH * small + (side ? 0 : big / aspect + 2 * pad)) / 2
+                for (k, id) in page.tray.enumerated() {
+                    let px = startX + (CGFloat(k % cols) * (w + gap) + gap / 2) * small
+                    let py = startY + (CGFloat(k / cols) * (h + gap) + gap / 2) * small
+                    pieces[id] = CGRect(x: px, y: py, width: w * small, height: h * small)
+                    let left = x + CGFloat(id % page.cols) * w * big
+                    let top = y + CGFloat(id / page.cols) * h * big
+                    places[id] = CGRect(x: left, y: top, width: w * big, height: h * big)
+                }
+            }
+        }
+        return (field, places, pieces)
+    }
+
     func hit(_ point: CGPoint, for i: Int, on page: PlacementPage) -> Int? {
-        if let exact = page.slots.first(where: { destinations[$0]!.contains(point) }) { return exact }
+        let exact = page.slots.first { destinations[$0]!.contains(point) }
+        if page.kind != .puzzle, let exact { return exact }
         let box = destinations[i]!
-        let edge: CGFloat = page.kind == .puzzle ? 0.24 : 0.18
-        return box.insetBy(dx: -box.width * edge, dy: -box.height * edge).contains(point) ? i : nil
+        let edge = min(box.width, box.height) * (page.kind == .puzzle ? 0.24 : 0.18)
+        return box.insetBy(dx: -edge, dy: -edge).contains(point) ? i : exact
     }
 }
 

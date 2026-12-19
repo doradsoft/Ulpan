@@ -3,7 +3,9 @@ project 'Ulpan.xcodeproj'
 use_frameworks! :linkage => :static
 
 target 'Ulpan' do
-  pod 'onnxruntime-objc', '1.30.0' unless ENV['ULPAN_SYSTEM_SPEECH'] == '1'
+  # ios/tools/onnx.py prepares the pinned Microsoft 1.30.0 release and podspecs.
+  pod 'onnxruntime-c', :path => '.build/onnxruntime-c'
+  pod 'onnxruntime-objc', :path => '.build/onnxruntime-objc'
 
   target 'UlpanTests' do
     inherit! :search_paths

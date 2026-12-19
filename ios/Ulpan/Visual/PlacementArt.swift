@@ -7,21 +7,23 @@ private struct InterlockingEdge: Shape {
         var line = Path()
         var start = rect.origin
         line.move(to: start)
-        let tab = min(rect.width, rect.height) * 0.21
+        let tab = min(rect.width, rect.height)
         func edge(_ dx: CGFloat, _ dy: CGFloat, _ sign: Int) {
             let length = hypot(dx, dy)
             guard length > 0 else { return }
-            func point(_ fraction: CGFloat, _ height: CGFloat) -> CGPoint {
+            let end = CGPoint(x: start.x + dx, y: start.y + dy)
+            func point(_ along: CGFloat, _ height: CGFloat) -> CGPoint {
+                let fraction = 0.5 + along * tab / length
                 let lift = height * CGFloat(sign) * tab / length
                 return CGPoint(x: start.x + dx * fraction + dy * lift,
                                y: start.y + dy * fraction - dx * lift)
             }
             if sign != 0 {
-                line.addLine(to: point(0.38, 0))
-                line.addCurve(to: point(0.5, 1), control1: point(0.48, 0), control2: point(0.22, 1))
-                line.addCurve(to: point(0.62, 0), control1: point(0.78, 1), control2: point(0.52, 0))
+                line.addLine(to: point(-0.19, 0))
+                line.addCurve(to: point(-0.128, 0.113), control1: point(0.015, 0), control2: point(-0.128, 0.034))
+                line.addCurve(to: point(0.128, 0.113), control1: point(-0.128, 0.278), control2: point(0.128, 0.278))
+                line.addCurve(to: point(0.19, 0), control1: point(0.128, 0.034), control2: point(-0.015, 0))
             }
-            let end = point(1, 0)
             line.addLine(to: end)
             start = end
         }

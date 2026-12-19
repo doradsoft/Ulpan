@@ -61,6 +61,8 @@ def data():
 
     for spelling, ipa in re.findall(r'"([^"]+)" to "([^"]+)"', source("writing/WordReadings")):
         add(spelling, ipa)
+    for letter in letters.values():
+        add("כת|בו את ה|אות " + letter["name"], "kit|vˈu ʔˈet ha|ʔˈot " + letter["ipa"])
     missing = {w for row in topics.values() for w in row["words"] if w not in readings}
     assert not missing, missing
     for path in sorted(SRC.rglob("*.kt")):

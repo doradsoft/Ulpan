@@ -7,7 +7,7 @@ struct UlpanApp: App {
             LibraryRoot()
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "he_IL"))
-                .font(.custom("Assistant-Regular", size: 19, relativeTo: .body))
+                .font(.custom("Assistant-ExtraLight", size: 19, relativeTo: .body).weight(.medium))
                 .tint(.tealGame).foregroundStyle(Color.ink)
                 .preferredColorScheme(.light)
         }
@@ -122,7 +122,7 @@ struct GameScreen: View {
             }
             .accessibilityLabel("לאולפן").accessibilityIdentifier("home")
             VStack(spacing: 0) {
-                Text(s.lesson.title).font(.custom("FrankRuhlLibre-Bold", size: 23)).bold()
+                Text(s.lesson.title).font(.custom("FrankRuhlLibre-Regular", size: 23)).bold()
                 Text("\(s.lesson.progress) \(s.progressOverride ?? s.stage + 1) מתוך \(s.total)")
                     .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
             }

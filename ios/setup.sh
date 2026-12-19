@@ -9,6 +9,7 @@ python3 tools/spec_sync.py --output ios/Resources/catalog.json
 for name in visual math hebrew sacred; do
   python3 "ios/tools/$name.py" ios/Resources
 done
+python3 ios/tools/onnx.py
 cd ios
 xcodegen generate
 pod install

@@ -98,7 +98,6 @@ final class HebrewTests: XCTestCase {
         }
     }
 
-    #if canImport(onnxruntime_objc)
     func testNoaReturnsAFrameRangePerSyllable() async throws {
         let speech = HebrewSpeech()
         let sample = try XCTUnwrap(Reading.lookup("שער יפו"))
@@ -107,5 +106,4 @@ final class HebrewTests: XCTestCase {
         XCTAssertEqual(clip.frames.count, sample.spans.count)
         XCTAssertTrue(clip.frames.allSatisfy { !$0.isEmpty && $0.upperBound <= clip.pcm.count / 2 })
     }
-    #endif
 }

@@ -71,7 +71,13 @@ struct TraceGame: View {
     var body: some View {
         VStack(spacing: 6) {
             HStack {
-                Picker("תרגול", selection: $mode) {
+                Picker("תרגול", selection: Binding(get: { mode }, set: { next in
+                    guard mode != next, notebooks.indices.contains(next) else { return }
+                    pages[mode] = s.stage
+                    mode = next
+                    let page = pages[next]
+                    s.jump(to: page, solved: notebooks[next][page].done)
+                })) {
                     Text("מילים").tag(0)
                     Text("אותיות").tag(1)
                 }.pickerStyle(.segmented)
@@ -93,10 +99,6 @@ struct TraceGame: View {
                 s.level.rawValue > 1 || !"ךםןףץ".contains($0)
             }.shuffled().prefix(5).map { TraceLesson($0) }
             notebooks = [words, letters]
-        }
-        .onChange(of: mode) { old, new in
-            pages[old] = s.stage
-            s.stage = pages[new]
         }
     }
 }
@@ -180,14 +182,12 @@ private struct TraceBoard: View {
         }
         .foregroundStyle(Color.ink)
         .onAppear {
-            s.solved = lesson.done
             if let word = lesson.word {
                 s.begin(total: 5, question: "כתבו את המילה", source: word.source, narration: [word.whole, word.spelling])
             } else {
                 s.begin(total: 5, question: "כתבו את האות " + current.reading.text,
                         source: "התחילו בנקודה והמשיכו בכיוון החץ")
             }
-            s.solved = lesson.done
         }
         .onDisappear { cancelDemo() }
     }
