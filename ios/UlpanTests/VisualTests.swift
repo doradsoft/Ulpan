@@ -25,17 +25,26 @@ final class VisualTests: XCTestCase {
                     }
                 }
                 plan.step = n - 1
+                var expectedCount = level.rawValue * 2
                 for solved in 1...n {
                     let id = plan.answer
                     let options = plan.choices[plan.step]
-                    XCTAssertEqual(Set(options).count, level.rawValue * 2)
+                    XCTAssertEqual(options.count, expectedCount)
+                    XCTAssertEqual(Set(options).count, expectedCount)
                     XCTAssertTrue(options.contains(id))
                     XCTAssertNil(plan.select(-1))
                     XCTAssertEqual(plan.select(options.first { $0 != id }!), false)
                     XCTAssertEqual(plan.select(id), true)
                     XCTAssertNil(plan.select(id))
                     XCTAssertEqual(plan.solved.count, solved)
-                    if solved == 1 { plan.deal(.teen) }
+                    if solved == 1 {
+                        let originalOrder = plan.order
+                        plan.deal(.teen)
+                        expectedCount = 6
+                        XCTAssertEqual(plan.order, originalOrder)
+                        XCTAssertEqual(plan.solved, [id])
+                        XCTAssertTrue(plan.currentSolved)
+                    }
                     if let next = plan.next {
                         XCTAssertFalse(plan.solved.contains(plan.order[next]))
                         plan.step = next

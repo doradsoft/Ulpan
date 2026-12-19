@@ -102,7 +102,8 @@ private struct TypingGame: View {
     @State private var words = [WritingWord]()
 
     var body: some View {
-        Group {
+        // Keep the host mounted while the first deal is being prepared.
+        ZStack {
             if words.indices.contains(s.stage) {
                 TypingBoard(s: s, reader: s.reader, lesson: words[s.stage])
                     .id(s.stage)

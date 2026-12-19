@@ -321,3 +321,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | NIQQUD_NAMES | שמות סימני הניקוד | חברו כל סימן לשמו | לוח | F4 | 123 | NIQQUD | - | - | logo_niqqud_names | FFE1E7 | D6828C | Hebrew |
 | NIQQUD_DRAW | כותבים ניקוד | ציירו את הסימן ששמעתם | סימן | F5 | 123 | NIQQUD | - | - | logo_niqqud_draw | DDF3F7 | 77B4C4 | Hebrew |
 | NIQQUD_WORDS | מנקדים מילים | השלימו את הניקוד מפסוקי בראשית | קטע | F6 | 123 | NIQQUD | - | BERESHIT | logo_niqqud_words | E7E1FF | AB98DE | Hebrew |
+
+## Native launch checks
+
+Each of the 41 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+
+Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.

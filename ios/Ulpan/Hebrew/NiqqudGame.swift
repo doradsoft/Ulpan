@@ -19,7 +19,8 @@ struct NiqqudGame: View {
     }
 
     var body: some View {
-        Group {
+        // Keep the host mounted while the first deal is being prepared.
+        ZStack {
             if s.id == "NIQQUD_NAMES" {
                 names
             } else if s.id == "NIQQUD_DRAW", signs.indices.contains(s.stage) {

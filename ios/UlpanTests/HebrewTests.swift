@@ -28,22 +28,46 @@ final class HebrewTests: XCTestCase {
         }
     }
 
-    func testReadingBoundariesAndBundledEffects() throws {
+    func testReadingBoundariesIncludePointedGraphemes() throws {
         let lessons = HebrewLessons.shared
         XCTAssertEqual(lessons.portions.count, 54)
         XCTAssertEqual(lessons.letters.count, 27)
-        for row in lessons.readings.values {
+        for key in lessons.readings.keys.sorted() {
+            let row = try XCTUnwrap(lessons.readings[key])
+            guard row.count == 2 else { return XCTFail("Expected spelling and IPA for " + key) }
             let reading = Reading(row[0], row[1])
+            XCTAssertEqual(reading.text, key)
             XCTAssertEqual(reading.spans.count, reading.sounds.count, row[0])
+            XCTAssertEqual(reading.spans.map { String(reading.text[$0]) }.joined(),
+                           key.replacingOccurrences(of: " ", with: ""), row[0])
         }
+    }
+
+    func testLookupIncludesGatesFoodsAndNiqqud() {
         for key in ["שער יפו", "(שער הנשים)", "התאימו כל לחם לצלחת לפי הגודל", "ציירו את סימן הניקוד"] {
             XCTAssertNotNil(Reading.lookup(key), key)
         }
+    }
+
+    func testOriginalSoundsAreBundled() throws {
+        XCTAssertNotNil(SpeechClip.recording("uh_oh"))
+        XCTAssertGreaterThan(try XCTUnwrap(SpeechClip.recording("applause")).pcm.count, 22050 * 760 / 1000 * 2)
+    }
+
+    func testBriefApplauseFadesToZeroWithoutChangingOriginal() throws {
+        let original = try XCTUnwrap(SpeechClip.recording("applause")).pcm
         let brief = try XCTUnwrap(SpeechClip.recording("applause", brief: true))
         XCTAssertEqual(brief.pcm.count, 22050 * 760 / 1000 * 2)
-        XCTAssertEqual(brief.wav.count, brief.pcm.count + 44)
-        XCTAssertNotNil(SpeechClip.recording("uh_oh"))
-        XCTAssertTrue(try XCTUnwrap(SpeechClip.recording("applause")).pcm.count > brief.pcm.count)
+        XCTAssertEqual(Array(brief.pcm.suffix(2)), [0, 0])
+        XCTAssertEqual(original, try XCTUnwrap(SpeechClip.recording("applause")).pcm)
+    }
+
+    func testWaveHeaderAndPayload() throws {
+        let sound = try XCTUnwrap(SpeechClip.recording("uh_oh"))
+        let wav = sound.wav
+        XCTAssertEqual(wav.count, sound.pcm.count + 44)
+        XCTAssertEqual(wav.prefix(4), Data("RIFF".utf8))
+        XCTAssertEqual(wav.dropFirst(44), sound.pcm)
     }
 
     func testTypingCannotOverwriteLockedLettersOrTypePastAnError() {

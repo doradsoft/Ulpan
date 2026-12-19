@@ -17,16 +17,20 @@ struct Reading: Hashable {
         let text = spelling.replacingOccurrences(of: "|", with: "")
         self.text = text
         self.ipa = pronunciation.replacingOccurrences(of: "|", with: "")
-        self.spans = Self.segments(spelling).map { range in
-            let start = text.index(text.startIndex, offsetBy: range.lowerBound)
-            let end = text.index(text.startIndex, offsetBy: range.upperBound)
+        let indices = Array(text.indices) + [text.endIndex]
+        self.spans = Self.segments(spelling).compactMap { range in
+            guard indices.indices.contains(range.lowerBound), indices.indices.contains(range.upperBound) else {
+                return nil
+            }
+            let start = indices[range.lowerBound]
+            let end = indices[range.upperBound]
             return start..<end
         }
         self.sounds = Self.segments(pronunciation)
     }
 
     static func lookup(_ text: String) -> Reading? {
-        guard let pair = HebrewLessons.shared.readings[text] else { return nil }
+        guard let pair = HebrewLessons.shared.readings[text], pair.count == 2 else { return nil }
         return Reading(pair[0], pair[1])
     }
 
@@ -75,20 +79,23 @@ struct SpeechClip {
 
     static func recording(_ name: String, brief: Bool = false) -> SpeechClip? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "pcm"),
-              var data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
-        if brief {
-            let count = min(data.count / 2, rate * 760 / 1000)
-            let fade = rate * 160 / 1000
-            data = data.prefix(count * 2)
-            data.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in
-                let samples = raw.bindMemory(to: Int16.self)
-                for i in 0..<count {
-                    let scale = 0.8 * min(1.0, Double(count - i - 1) / Double(fade))
-                    samples[i] = Int16(Double(samples[i]) * scale)
-                }
-            }
+              let data = try? Data(contentsOf: url), !data.isEmpty, data.count.isMultiple(of: 2)
+        else { return nil }
+        if !brief { return SpeechClip(pcm: data, frames: []) }
+        // The bundle is read-only. Fade an owned copy and decode little-endian
+        // signed samples without assuming alignment of the file's byte buffer.
+        let count = min(data.count / 2, rate * 760 / 1000)
+        let fade = rate * 160 / 1000
+        var bytes = Array(data.prefix(count * 2))
+        for i in 0..<count {
+            let lo = 2 * i, hi = lo + 1
+            let sample = Int16(bitPattern: UInt16(bytes[lo]) | (UInt16(bytes[hi]) << 8))
+            let scale = 0.8 * min(1.0, Double(count - i - 1) / Double(fade))
+            let faded = UInt16(bitPattern: Int16(Double(sample) * scale))
+            bytes[lo] = UInt8(truncatingIfNeeded: faded)
+            bytes[hi] = UInt8(truncatingIfNeeded: faded >> 8)
         }
-        return SpeechClip(pcm: data, frames: [])
+        return SpeechClip(pcm: Data(bytes), frames: [])
     }
 }
 

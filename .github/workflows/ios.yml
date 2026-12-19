@@ -68,8 +68,18 @@ jobs:
           # Let Xcode boot the selected simulator concurrently with compilation.
           xcodebuild test -workspace ios/Ulpan.xcworkspace -scheme Ulpan \
             -destination "platform=iOS Simulator,id=$UDID" \
+            -resultBundlePath "$RUNNER_TEMP/Ulpan.xcresult" \
             -parallel-testing-enabled NO -enableCodeCoverage YES \
             -only-testing:UlpanTests -only-testing:UlpanUITests
+
+      - name: Report simulator failures and line coverage
+        if: always()
+        run: |
+          result="$RUNNER_TEMP/Ulpan.xcresult"
+          if [[ -d "$result" ]]; then
+            xcrun xcresulttool get test-results summary --path "$result"
+            xcrun xccov view --report --only-targets "$result" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
 
   archive:
     name: Verify unsigned iOS archive
