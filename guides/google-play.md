@@ -1,10 +1,12 @@
 # Google Play internal testing
 
+Every push to `main`, including documentation changes, starts the [Android workflow](../.github/workflows/android.yml). When deployment is enabled and the build passes, the workflow signs one app bundle for all supported architectures and submits it to the internal testing track for `com.doradsoft.ulpan`. It leaves the tester list and production track unchanged.
+
 The [Hebrew privacy policy](https://doradsoft.github.io/Ulpan/) is also available offline from **מדיניות פרטיות** on the main menu. The website and app use [the same source](../docs/index.html).
 
-After tests, lint and builds pass on `main`, the [Android workflow](../.github/workflows/android.yml) signs one app bundle for all supported architectures and submits it to the internal testing track for `com.doradsoft.ulpan`. Distribution stays in Google Play. The workflow does not change testers or promote releases to production. The first upload (code 5) was made in Play Console.
+## Versions and retries
 
-* Delivery uses the first-parent commit count on `main` as the Play version code. Keep that history intact. Set `versionName` separately in [app/build.gradle.kts](../android/app/build.gradle.kts). Local builds default to code 5.
+* Delivery uses the first-parent commit count on `main` as the Play version code. Keep that history intact. Set `versionName` separately in [app/build.gradle.kts](../android/app/build.gradle.kts). Local builds default to code 5, the first upload made in Play Console.
 * Use **Run workflow** on `main` for a retry. The [uploader](../tools/play_internal.py) checks assigned codes, verifies the uploaded hash, and stops on review conflicts. The summary distinguishes a committed edit from a published release. Check Play Console if processing or review is pending.
 
 ## Signing and access
@@ -14,4 +16,8 @@ After tests, lint and builds pass on `main`, the [Android workflow](../.github/w
 
 ## Test the uploader
 
-Run the uploader tests without credentials using `python -m unittest discover -s tools -p 'test_*.py'` from the repository root with Python 3.11 or later.
+Run the uploader tests without credentials from the repository root with Python 3.11 or later.
+
+```sh
+python -m unittest discover -s tools -p 'test_play_internal.py'
+```
