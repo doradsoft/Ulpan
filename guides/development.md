@@ -1,0 +1,57 @@
+# Building and testing Ulpan
+
+Open [android/](../android/) in Android Studio or use the Gradle wrapper. Use JDK 21, Android SDK Platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` to the SDK directory. The test runner also needs Python 3.11 or later.
+
+## Build a debug APK
+
+From `android/`, run `./gradlew assembleDebug` on macOS or Linux, or `.\gradlew.bat assembleDebug` on Windows. For a device running Android 8.0 or later with USB debugging enabled, install the universal APK from the same directory.
+
+```sh
+adb install -r app/build/outputs/apk/debug/app-universal-debug.apk
+```
+
+To run lint and build the app, instrumentation APK and release bundle together, use `./gradlew lint assembleDebug assembleDebugAndroidTest bundleRelease`. See [Google Play internal testing](google-play.md) for signing and delivery.
+
+## Run tests
+
+Run these commands from the repository root. Replace the example device IDs with entries from `adb devices`.
+
+```sh
+python tools/dirty_tests.py --plan
+python tools/dirty_tests.py
+python tools/dirty_tests.py --device emulator-5584 --device localhost:6520
+```
+
+With no arguments the runner executes affected JVM and Python tests. `--plan` lists the counts and writes the selection and reasons in `android/app/build/impact/selection-*.json` without executing tests. Each optional `--device` adds an Android 8.0+ device from `adb devices`. When device tests are selected, this installs the coverage-enabled debug app and test APK and interrupts any active game. Each device has its own coverage history.
+
+## How test selection works
+
+The [runner](../tools/dirty_tests.py) uses the per-test coverage approach from [Bible On Site](https://github.com/bible-on-site/bible-on-site/blob/d41f6a9847032d68933e022bb360ecbbb4f360ce/docs/devops/e2e-test-selection.md). JaCoCo records executed app classes for each JUnit method and the compiler's source metadata maps those classes to Kotlin files. Python records calls to project modules during each unittest case. Coverage collection is opt-in for test builds. The Play bundle contains no collector.
+
+* A first run measures the whole suite. Subsequent runs compare the current working files, including uncommitted changes, with the last successful snapshot in `android/build/coverage-trees/`. Use `--full` to rebuild the coverage from scratch.
+* A product file change selects the methods which executed that file. Changing a test file selects its cases. New cases and previously unsuccessful cases also run. Successful partial runs retain evidence for untouched cases. If inputs match, the suite runs zero tests.
+* The [selector](../tools/impact.py) falls back to the entire affected suite for unknown product files, shared inputs, resources or missing, invalid or unrelated coverage. It checks actual outcomes against the selected IDs. Coverage is file-level. Formatting changes count, and a past execution cannot predict every possible branch of a randomized game.
+* [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) restores the JVM and Python trees from successful main builds and reports selection reasons. Only main saves new trees. Device tests run on the specified local emulators. CI always builds their APK and runs lint and packaging. Installers stay out of GitHub Releases and Actions artifacts.
+
+## Google Play Games on PC
+
+The same Android build supports x86-64 and ARM, adjusts to the window size and uses no required touch hardware. With the [PC developer emulator](https://developer.android.com/games/playgames/pg-emulator) running, use the debug build from the Android project directory.
+
+```sh
+adb connect localhost:6520
+adb -s localhost:6520 install -r app/build/outputs/apk/debug/app-x86_64-debug.apk
+adb -s localhost:6520 shell am start -n com.doradsoft.ulpan/.MainActivity
+```
+
+Check both mouse modes, number keys, Enter and resizing. Google Play distribution requires signing, enabling the PC form factor in Play Console and following [Google’s playability process](https://developer.android.com/games/playgames/checklist).
+
+## Project layout
+
+[Ulpan.kt](../android/app/src/main/java/com/doradsoft/ulpan/Ulpan.kt) handles navigation. [Home.kt](../android/app/src/main/java/com/doradsoft/ulpan/Home.kt) displays the game rows and handles shortcuts. [Game.kt](../android/app/src/main/java/com/doradsoft/ulpan/Game.kt) defines the catalog, difficulty levels and calendar filters.
+
+The matching engine works with different kinds of content.
+
+* [MatchingGame&lt;T&gt;](../android/app/src/main/java/com/doradsoft/ulpan/matching/MatchingGame.kt) handles shuffled boards, pair identity, retries and progress in plain Kotlin.
+* [LineMatchingGame&lt;T&gt;](../android/app/src/main/java/com/doradsoft/ulpan/matching/LineMatchingGame.kt) extends it with a two-sided Compose board and draggable lines. Subclasses render the two representations of each item.
+* [JerusalemGatesGame](../android/app/src/main/java/com/doradsoft/ulpan/gates/GatesScreen.kt) extends the line game with one photo and one Hebrew name for each gate.
+* [Tour](../android/app/src/main/java/com/doradsoft/ulpan/tour/Tour.kt) models the sequence of stops and choices. [TourMap](../android/app/src/main/java/com/doradsoft/ulpan/tour/TourMap.kt) draws the wall and progress along its perimeter.
