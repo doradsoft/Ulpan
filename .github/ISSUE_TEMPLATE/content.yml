@@ -1,0 +1,25 @@
+name: Learning content correction
+description: Flag an incorrect answer, Hebrew spelling, pronunciation, illustration or calendar match.
+labels: [content, triage]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Game and question
+      description: Include the difficulty, Torah portion or device date if it helps locate the example.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What did you see or hear?
+      description: Quote the exact text or describe the picture, answer or pronunciation. Omit personal information.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction
+      description: Explain what should change. A verse, reference or worked example helps us check it.
+    validations:
+      required: true
