@@ -1,0 +1,23 @@
+# Credits and offline speech
+
+The home screen links to [the in-app credits](../android/app/src/main/assets/gates.txt) under **מקורות וקריינות**. They include each gate photo and its license.
+
+## Maps and photographs
+
+The minimap uses [Avraham Graicer’s aerial photo of the Old City](https://commons.wikimedia.org/wiki/File:JERUSALEM_THE_OLD_CITY_%26_THE_TEMPLE_MOUNT.JPG). The photo was resized and converted to WebP. The image and the version with the route drawn on it are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Temple Mount photograph](https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg) by Andrew Shiva / Wikipedia was resized and converted to WebP under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
+
+## Illustrations and fonts
+
+The twelve Genesis paintings and their captions come from [Bible On Site](https://תנך.co.il/). The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
+
+## Offline Hebrew speech
+
+[BoardReader](../android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the questions, names and Hebrew retry prompt for the current game in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
+
+Both bundled effects use 22,050 Hz mono signed 16-bit little-endian samples. [uh_oh.pcm](../android/app/src/main/assets/uh_oh.pcm) was created offline with Noa's English speaker and edited for pitch, timing and volume. The app offsets the first Hebrew highlight by the length of the cue. [applause.pcm](../android/app/src/main/assets/applause.pcm) is a 2.35-second edit of [Small applause by Breviceps](https://freesound.org/people/Breviceps/sounds/462362/) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+
+The short stage cue uses the first 760 ms of the same recording at 80% volume, fading out over the final 160 ms.
+
+[Gate.kt](../android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
+
+The [Noa Hebrew voice and configuration by thewh1teagle](https://huggingface.co/thewh1teagle/piper-he-noa/tree/23f8e06909e9a1e562a50f99df63e3785451379a) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [The conversion script](../tools/prepare_voice.py) stores large weights at 8-bit precision and exposes the duration output. To reproduce the bundled model, run `uv run tools/prepare_voice.py` from the repository root. Normal builds use the checked-in model. Inference uses Microsoft ONNX Runtime ([MIT license](../android/app/src/main/assets/licenses/onnxruntime-LICENSE), [third-party notices](../android/app/src/main/assets/licenses/onnxruntime-ThirdPartyNotices.txt)).
