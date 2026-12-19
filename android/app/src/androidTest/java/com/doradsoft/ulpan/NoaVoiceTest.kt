@@ -3,6 +3,9 @@ package com.doradsoft.ulpan
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.blessings.*
+import com.doradsoft.ulpan.clock.ClockRound
+import com.doradsoft.ulpan.clock.clockLessons
+import com.doradsoft.ulpan.compass.compassRounds
 import com.doradsoft.ulpan.colors.ColorsGame
 import com.doradsoft.ulpan.colors.Paint
 import com.doradsoft.ulpan.counting.CountItem
@@ -60,6 +63,21 @@ class NoaVoiceTest {
     }
 
     @Test
+    fun compassAndClockPlacementInstructionsAndPiecesCanBeSpokenOffline() {
+        val random = Random(15)
+        val boards = clockLessons(Difficulty.TEEN, random).filterNot { it is ClockRound } +
+            compassRounds(Difficulty.TEEN, random).first()
+        val readings = boards.flatMap { it.readings + it.question + it.autoReadings }
+        NoaVoice(InstrumentationRegistry.getInstrumentation().targetContext.assets).use { voice ->
+            for (reading in readings.distinctBy { it.ipa }) {
+                val clip = voice.synthesize(reading)
+                assertEquals(reading.text, reading.syllables.size, clip.spans.size)
+                assertTrue(reading.text, clip.pcm.any { it > 100 })
+            }
+        }
+    }
+
+    @Test
     fun geometryAnimalsCountsAndColorsHavePlayableVoicePrompts() {
         val level = Difficulty.TEEN
         val rng = Random(18)
@@ -70,7 +88,7 @@ class NoaVoiceTest {
             markAngleRounds(level, rng) +
             com.doradsoft.ulpan.refuge.refugeRounds(Difficulty.LITTLE, rng) +
             com.doradsoft.ulpan.refuge.refugeRounds(Difficulty.BIG, rng) +
-            com.doradsoft.ulpan.perception.animalSilhouetteRounds(Difficulty.BIG, rng)
+            animalSilhouetteRounds(Difficulty.BIG, rng)
         val animals = listOf(Animal.RABBIT, Animal.GOAT, Animal.CAMEL)
         val comparisons = listOf(2, 3).flatMap { count ->
             listOf(true, false).map { SizeRound(animals.take(count), false, it).question }

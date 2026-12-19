@@ -269,6 +269,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.REFUGE -> Triple(R.drawable.logo_refuge, Color(0xFFD7F0E7), Color(0xFF82B6A7))
         Game.CLOCK -> Triple(R.drawable.logo_clock, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.ANIMAL_SILHOUETTES -> Triple(R.drawable.logo_animals, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+        Game.COMPASS -> Triple(R.drawable.logo_compass, Color(0xFFD0EEE5), Color(0xFF72B2A3))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp

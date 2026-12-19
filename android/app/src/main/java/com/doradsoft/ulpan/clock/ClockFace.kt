@@ -29,12 +29,12 @@ import kotlin.math.sin
 private const val HOUR_TIP = .48f
 private const val MINUTE_TIP = .805f
 
-private fun direction(angle: Float): Offset {
+internal fun direction(angle: Float): Offset {
     val a = Math.toRadians(angle.toDouble())
     return Offset(sin(a).toFloat(), -cos(a).toFloat())
 }
 
-private fun Offset.angle() = Math.toDegrees(atan2(x, -y).toDouble()).toFloat()
+internal fun Offset.angle() = Math.toDegrees(atan2(x, -y).toDouble()).toFloat()
 
 private fun ClockTime.grab(point: Offset): Hand {
     val short = (point - direction(hourAngle) * HOUR_TIP).getDistance()
@@ -95,13 +95,7 @@ internal fun ClockFace(
         stateDescription = time.digital
     }.then(interaction)) {
         val r = size.minDimension / 2
-        val gold = Color(0xFFFFD178)
-        drawCircle(Color(0x220C3D37), .97f*r, center + Offset(0f, .03f*r))
-        drawCircle(Ink, .978f*r)
-        drawCircle(Brush.verticalGradient(listOf(Color(0xFF61BCAC), Color(0xFF217D71), HourColor)), .963f*r)
-        drawCircle(gold, .90f*r)
-        drawCircle(Color(0xFFA96626), .87f*r)
-        drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFFFF9EB), Color(0xFFFFEBCA))), .86f*r)
+        clockRim()
 
         fun digit(value: String, at: Offset, scale: Float, ink: Color) {
             paint.textSize = r * scale
@@ -136,13 +130,28 @@ internal fun ClockFace(
         }
         hand(time.hourAngle, HOUR_TIP, .047f, HourColor, Color(0xFF2CB5A1))
         hand(time.minuteAngle, MINUTE_TIP, .027f, MinuteColor, Color(0xFFFF9842))
-        drawCircle(Ink, r * .084f)
-        drawCircle(gold, r * .065f)
-        drawCircle(Ink, r * .032f)
+        clockPin()
     }
 }
 
-private fun DrawScope.hand(angle: Float, length: Float, halfWidth: Float, ink: Color, highlight: Color) {
+internal fun DrawScope.clockRim() {
+    val r = size.minDimension / 2
+    drawCircle(Color(0x220C3D37), .97f*r, center + Offset(0f, .03f*r))
+    drawCircle(Ink, .978f*r)
+    drawCircle(Brush.verticalGradient(listOf(Color(0xFF61BCAC), Color(0xFF217D71), HourColor)), .963f*r)
+    drawCircle(Color(0xFFFFD178), .90f*r)
+    drawCircle(Color(0xFFA96626), .87f*r)
+    drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFFFF9EB), Color(0xFFFFEBCA))), .86f*r)
+}
+
+internal fun DrawScope.clockPin() {
+    val r = size.minDimension / 2
+    drawCircle(Ink, r * .084f)
+    drawCircle(Color(0xFFFFD178), r * .065f)
+    drawCircle(Ink, r * .032f)
+}
+
+internal fun DrawScope.hand(angle: Float, length: Float, halfWidth: Float, ink: Color, highlight: Color) {
     val r = size.minDimension / 2
     val w = halfWidth * r
     val tip = center.y - length * r

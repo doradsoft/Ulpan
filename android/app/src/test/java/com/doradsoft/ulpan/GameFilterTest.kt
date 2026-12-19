@@ -29,7 +29,8 @@ class GameFilterTest {
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
             Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY),
-            Category.SCIENCE to setOf(Subcategory.BIOLOGY, Subcategory.CHEMISTRY, Subcategory.PHYSICS),
+            Category.SCIENCE to setOf(Subcategory.BIOLOGY, Subcategory.CHEMISTRY, Subcategory.PHYSICS,
+                Subcategory.GEOGRAPHY),
         )
         assertEquals(hierarchy.keys, Category.entries.toSet())
         assertEquals(hierarchy.values.flatten().toSet(), Subcategory.entries.toSet())
@@ -49,6 +50,7 @@ class GameFilterTest {
             Game.ROLES to setOf(Subcategory.HALACHA),
             Game.REFUGE to setOf(Subcategory.TANAKH),
             Game.CLOCK to setOf(Subcategory.TIME),
+            Game.COMPASS to setOf(Subcategory.GEOGRAPHY),
             Game.ANIMAL_SILHOUETTES to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.GATES to setOf(Subcategory.JERUSALEM, Subcategory.READING),
             Game.TOUR to setOf(Subcategory.JERUSALEM),
@@ -160,12 +162,13 @@ class GameFilterTest {
             Category.HEBREW to listOf(Game.GATES) + writingGames,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE),
             Category.LOGIC to pictureGames + otherVisualGames,
-            Category.SCIENCE to emptyList<Game>(),
+            Category.SCIENCE to listOf(Game.COMPASS),
         )
         val byChild = mapOf(
             Subcategory.ALGEBRA to listOf(Game.SHELF_POWER),
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.TIME to listOf(Game.CLOCK),
+            Subcategory.GEOGRAPHY to listOf(Game.COMPASS),
             Subcategory.HALACHA to listOf(Game.ROLES),
             Subcategory.TANAKH to listOf(Game.REFUGE),
             Subcategory.GEOMETRY to geometryGames,
@@ -194,7 +197,8 @@ class GameFilterTest {
         val filter = GameFilter()
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
-        assertEquals(listOf(Category.MATH, Category.HEBREW, Category.TORAH, Category.LOGIC), sections.keys.toList())
+        assertEquals(Category.entries, sections.keys.toList())
+        assertEquals(mapOf(Subcategory.GEOGRAPHY to listOf(Game.COMPASS)), sections[Category.SCIENCE])
         val math = sections.getValue(Category.MATH)
         assertEquals(listOf(Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC, Subcategory.TIME),
             math.keys.toList())

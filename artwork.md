@@ -134,6 +134,14 @@ Use case: illustration-story. A square transparent sprite sheet, exactly two equ
 Use case: illustration-story. One square game cover emblem for a Hebrew children's educational game about recognizing wild animals and livestock. A friendly pair, a tawny adult mountain gazelle with slender slightly curved black horns and white markings standing just behind a smaller fluffy ivory domestic sheep with brown ears facing left. Both animals appear in three quarter view facing toward the LEFT, charming, accurate adult animal proportions, brown expressive eyes, clearly distinct shapes. Show complete bodies with all feet visible, with the sheep in the lower right foreground. Make the composition a single compact cohesive icon that reads well at 64px. Lovely dimensional hand-painted gouache storybook art, rich honey-gold light, cream highlights, deep teal shadow planes, a few small tufts of fresh emerald grass at their feet. Air around both animals, no scenery, no ground shadow, no background colors, no lettering, no frame or panel. Isolated on fully transparent alpha.
 ```
 
+#### רוחות השמים
+
+The cover shows an upright compass. The playable compass is drawn in code so that the red needle always agrees with the direction labels on the board.
+
+```text
+Use case: illustration-story. Create one compact square icon on transparent alpha for the Hebrew learning game about the four compass directions. A polished circular brass pocket compass viewed perfectly face-on, its little gold hanging ring at the very top. A rich deep teal enamel rim, an ivory face with exactly four bold golden triangular compass rose points up, right, down and left, with four smaller teal points at the diagonals. A very prominent ruby RED compass needle points EXACTLY STRAIGHT UP vertically with its dark navy blue tail pointing exactly straight down, round brass pin in center. No letters anywhere. Warm dimensional hand-painted children's picture-book gouache, honey-gold glints on brass and deep teal shadows, high contrast graphic shapes readable at tiny sizes. Single isolated object, fill 90 percent of the square, no scenery or other objects, no floor, absolutely no numbers, no lettering, no words, no captions, no backdrop, no frame. Background fully transparent.
+```
+
 ## Picture games
 
 ### Bible On Site

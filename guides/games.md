@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 34 games in Ulpan 0.11. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 35 games in Ulpan 0.11. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -21,7 +21,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | עברית | קריאה, כתיבה |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
-| מדעים | ביולוגיה, כימיה, פיזיקה |
+| מדעים | ביולוגיה, כימיה, פיזיקה, גאוגרפיה |
 
 ## Difficulty
 
@@ -51,7 +51,8 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Noah's ark | 2 animals | 4 animals | 6 animals | 8 animals |
 | כהן, לוי וישראל | — | 3 cards | 4 cards | 6 cards |
 | Cities of refuge | — | 3 cities with region clues | 6 cities with labeled regions | 6 cities without labels |
-| Telling time | — | whole hours | quarter hours | five-minute steps |
+| Telling time | — | whole hours, 3 missing labels | quarter hours, 6 missing labels | five-minute steps, 12 missing labels |
+| Compass directions | — | 4 directions with clues | build up to 8 directions | 8 directions with a rotating north needle |
 | Wild and domestic animals | 2 animals | 4 animals | 6 with rotated silhouettes | — |
 | Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
 | Colors | 4 colors | 6 colors | 8 colors | — |
@@ -83,6 +84,7 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | תיבת נח | — | נח, שמיני, ראה |
 | כהן, לוי וישראל | — | במדבר, נשא, בהעלותך, קרח |
 | ערי מקלט | — | מסעי, ואתחנן, שופטים |
+| רוחות השמים | — | לך לך, ויצא |
 | מספרים של מצווה | חנוכה | שלח, כי תצא, תרומה, בהעלותך |
 | ברכות הנהנין | — | עקב |
 
@@ -203,7 +205,15 @@ The map illustrates the regions in [יהושע כ׳ ז׳–ח׳](https://mechon-
 
 ### W · מה השעה?
 
-Under **חשבון → מדידת זמן**, alternate between reading a clock and setting it over eight rounds. The short green hand shows the hour. The long orange hand shows minutes. Choose the matching time or move the hands to the requested time and check your answer. You can also use the adjustment buttons. Watch the short hand move between hours as the minutes advance.
+Open **חשבון → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons and check your answer. Watch the short hand move between hours as the minutes advance.
+
+In rounds 3 and 9, fill the spaces on the clock face. On the hour dial, 12 goes at the top. On the minute dial, start at 00 at the top and count clockwise in fives. The youngest players practice hours twice. In rounds 6 and 12, place the two loose hands to show the requested time.
+
+### Q · רוחות השמים
+
+Open **מדעים → גאוגרפיה**. The red point of the needle shows north. Drag each direction onto the compass or tap the label and then its place. Use the hint for a brief view of the answers. In the last difficulty level, find north again at the start of every board. East is always one quarter turn clockwise from north.
+
+The four directions appear in the promise to Avram in [בראשית י״ג, י״ד](https://he.wikisource.org/wiki/בראשית_יג_יד) and to Yaakov in [בראשית כ״ח, י״ד](https://he.wikisource.org/wiki/מ%22ג_בראשית_כח_יד).
 
 ### Z · חיות ובהמות
 

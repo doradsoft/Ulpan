@@ -37,6 +37,7 @@ enum class Subcategory(val category: Category, val label: String) {
     BIOLOGY(Category.SCIENCE, "ביולוגיה"),
     CHEMISTRY(Category.SCIENCE, "כימיה"),
     PHYSICS(Category.SCIENCE, "פיזיקה"),
+    GEOGRAPHY(Category.SCIENCE, "גאוגרפיה"),
 }
 
 // Use ICU month constants rather than counting months from Tishrei. Adar I
@@ -168,7 +169,9 @@ enum class Game(
         setOf(Subcategory.TANAKH), parashot = setOf(Parasha.MASEI, Parasha.VAETCHANAN, Parasha.SHOFTIM)),
     CLOCK("מה השעה?", "קראו את השעה וכוונו את המחוגים", "סבב", allLevels - Difficulty.BABY, setOf(Subcategory.TIME)),
     ANIMAL_SILHOUETTES("חיות ובהמות", "התאימו כל בעל חיים לצללית שלו", "לוח", allLevels - Difficulty.TEEN,
-        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH));
+        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
+    COMPASS("רוחות השמים", "מקמו את הכיוונים על המצפן", "מצפן", allLevels - Difficulty.BABY,
+        setOf(Subcategory.GEOGRAPHY), parashot = setOf(Parasha.LECH_LECHA, Parasha.VAYETZEI));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -200,6 +203,7 @@ enum class Game(
         REFUGE -> "Y"
         CLOCK -> "W"
         ANIMAL_SILHOUETTES -> "Z"
+        COMPASS -> "Q"
         else -> (ordinal + 1).toString()
     }
 }

@@ -229,7 +229,7 @@ private fun Legend(label: String, color: Color, modifier: Modifier) {
 }
 
 @Composable
-private fun Digits(time: ClockTime, modifier: Modifier, max: Int) {
+internal fun Digits(time: ClockTime, modifier: Modifier, max: Int) {
     ClockText(buildAnnotatedString {
         withStyle(SpanStyle(color = HourColor)) { append(time.hour.toString()) }
         append(":")
@@ -238,7 +238,7 @@ private fun Digits(time: ClockTime, modifier: Modifier, max: Int) {
 }
 
 @Composable
-private fun ClockText(text: AnnotatedString, modifier: Modifier, color: Color, max: Int, digits: Boolean = false) {
+internal fun ClockText(text: AnnotatedString, modifier: Modifier, color: Color, max: Int, digits: Boolean = false) {
     Box(modifier, contentAlignment = Alignment.Center) {
         BasicText(text, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, max.sp),
             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = color,

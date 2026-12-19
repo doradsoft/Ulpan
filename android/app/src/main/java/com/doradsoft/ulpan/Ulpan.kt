@@ -42,7 +42,8 @@ import com.doradsoft.ulpan.blessings.BlessingsScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.perception.animalSilhouetteRounds
-import com.doradsoft.ulpan.clock.clockRounds
+import com.doradsoft.ulpan.clock.clockLessons
+import com.doradsoft.ulpan.compass.compassRounds
 import com.doradsoft.ulpan.refuge.refugeRounds
 import com.doradsoft.ulpan.perception.rolesRounds
 import com.doradsoft.ulpan.memory.MemoryScreen
@@ -124,7 +125,8 @@ fun Ulpan() {
                     Game.ARK -> key(level) { ChallengeRounds(current, home, level, ::arkRounds) }
                     Game.ROLES -> key(level) { ChallengeRounds(current, home, level, ::rolesRounds) }
                     Game.REFUGE -> key(level) { ChallengeRounds(current, home, level, ::refugeRounds) }
-                    Game.CLOCK -> key(level) { ChallengeRounds(current, home, level, ::clockRounds) }
+                    Game.CLOCK -> key(level) { ChallengeRounds(current, home, level, ::clockLessons) }
+                    Game.COMPASS -> key(level) { ChallengeRounds(current, home, level, ::compassRounds) }
                     Game.ANIMAL_SILHOUETTES -> key(level) {
                         ChallengeRounds(current, home, level, ::animalSilhouetteRounds)
                     }
