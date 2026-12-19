@@ -122,6 +122,7 @@ class TempleScreenTest {
             ui.onNodeWithText("נסו שוב").assertDoesNotExist()
             val next = ui.onNodeWithText(if (index == 12) "משחק נוסף" else "לשער הבא")
             next.assertIsEnabled()
+            if (index == 0) ui.awaitStageApplause()
             if (index == 12) {
                 ui.onNodeWithTag("step-11").assertIsSelected()
                 ui.onNodeWithText("שער 13 מתוך 13").assertExists()

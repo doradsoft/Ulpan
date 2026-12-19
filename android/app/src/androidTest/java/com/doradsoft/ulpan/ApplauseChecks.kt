@@ -22,10 +22,16 @@ internal fun ComposeTestRule.awaitApplause() {
     waitUntil(timeoutMillis = 30_000) { applausePlaying() }
 }
 
-internal fun ComposeTestRule.assertNoApplauseYet() {
+internal fun ComposeTestRule.awaitStageApplause() {
+    awaitApplause()
+    // A short cue should end on its own well before the 2.35-second finale.
+    waitUntil(timeoutMillis = 1_800) { !applausePlaying() }
+}
+
+internal fun ComposeTestRule.assertNoApplause() {
     val start = SystemClock.elapsedRealtime()
     waitUntil(timeoutMillis = 5_000) {
-        assertFalse("Applause started before the game was complete", applausePlaying())
+        assertFalse("Unexpected applause", applausePlaying())
         SystemClock.elapsedRealtime() - start >= 500
     }
 }

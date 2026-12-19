@@ -5,7 +5,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.doradsoft.ulpan.MainActivity
+import com.doradsoft.ulpan.assertNoApplause
 import com.doradsoft.ulpan.awaitApplause
+import com.doradsoft.ulpan.awaitStageApplause
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -41,9 +43,17 @@ class AdditionScreenTest {
                 assertEquals(counts, (0..1).map { addend(it).number() })
                 assertEquals(choices, keys.indices.map { choice(it).number() })
             }
+            if (round == 1) ui.onNodeWithTag("sound-button").performClick().assertIsOff()
             choice(right).performClick().assertIsNotEnabled()
             ui.onNodeWithTag("addition-result").assertTextEquals(counts.sum().toString())
-            if (round == 4) ui.awaitApplause()
+            when (round) {
+                0 -> ui.awaitStageApplause()
+                1 -> {
+                    ui.assertNoApplause()
+                    ui.onNodeWithTag("sound-button").performClick().assertIsOn()
+                }
+                4 -> ui.awaitApplause()
+            }
             ui.onNodeWithTag(if (round == 4) "replay-rounds" else "next-round").performClick()
         }
         ui.onNodeWithTag("addition-result").assertTextEquals("?")

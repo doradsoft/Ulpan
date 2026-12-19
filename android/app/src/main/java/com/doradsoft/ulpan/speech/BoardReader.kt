@@ -66,16 +66,16 @@ class BoardReader<K : Any>(
         }
     }
 
-    fun read(key: K?, followUp: Reading? = null, celebrate: Boolean = false) {
-        playSequence(key, listOfNotNull(followUp), celebrate)
+    fun read(key: K?, followUp: Reading? = null, applause: Applause? = null) {
+        playSequence(key, listOfNotNull(followUp), applause)
     }
 
     internal fun readPrompt(prompt: Reading, followUps: List<Reading>, onlyIfIdle: Boolean = false) {
         if (onlyIfIdle && playback?.isActive == true) return
-        playSequence(null, listOf(prompt) + followUps, false)
+        playSequence(null, listOf(prompt) + followUps, null)
     }
 
-    private fun playSequence(key: K?, followUps: List<Reading>, celebrate: Boolean) {
+    private fun playSequence(key: K?, followUps: List<Reading>, applause: Applause?) {
         if (!soundOn) return
         stop()
         playback = scope.launch {
@@ -84,13 +84,13 @@ class BoardReader<K : Any>(
             active = null
             for (reading in followUps) speak(reading)
             requested = null
-            if (celebrate) applaud()
+            if (applause != null) applaud(applause)
         }
     }
 
-    private suspend fun applaud() {
+    private suspend fun applaud(applause: Applause) {
         try {
-            val pcm = withContext(Dispatchers.IO) { assets.readPcm("applause.pcm") }
+            val pcm = withContext(Dispatchers.IO) { applause.samples(assets.readPcm("applause.pcm")) }
             SpeechClip(pcm, emptyList()).play(AudioAttributes.CONTENT_TYPE_SONIFICATION) {}
         } catch (e: CancellationException) {
             throw e
@@ -160,7 +160,7 @@ fun <K : Any> rememberBoardReader(
     return reader
 }
 
-private const val sampleRate = 22_050
+internal const val sampleRate = 22_050
 
 private suspend fun SpeechClip.play(
     contentType: Int = AudioAttributes.CONTENT_TYPE_SPEECH,

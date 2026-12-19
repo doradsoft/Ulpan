@@ -78,7 +78,8 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
     fun pick(gate: Gate) {
         if (tour.solved && gate != tour.gate) return
         val next = tour.pick(gate)
-        reader.read(gate, if (next.mistake) retry else null, celebrate = next.complete && !tour.complete)
+        reader.read(gate, if (next.mistake) retry else null,
+            applause = Applause.forCompletion(!tour.solved && next.solved, next.complete))
         tour = next
     }
     val pickOnDrop by rememberUpdatedState { gate: Gate -> pick(gate) }

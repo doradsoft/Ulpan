@@ -198,6 +198,7 @@ class TourScreenTest {
             ui.onNodeWithText("נסו שוב").assertDoesNotExist()
             val action = if (i == Gate.entries.lastIndex) "סיבוב נוסף" else "לשער הבא"
             val next = ui.onNodeWithText(action).assertIsEnabled()
+            if (i == 0) ui.awaitStageApplause()
             if (i == Gate.entries.lastIndex) ui.awaitApplause()
             if (i == 0) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
             else next.performClick()

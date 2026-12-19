@@ -3,24 +3,47 @@ package com.doradsoft.ulpan.writing
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
-internal fun traceRounds(difficulty: Difficulty, random: Random): List<Challenge> {
+internal fun traceRounds(difficulty: Difficulty, random: Random, practice: TracePractice? = null): List<TraceRound> {
     val letters = when (difficulty) {
         Difficulty.BABY, Difficulty.LITTLE -> traceLetters.filter { it.letter !in "ךםןףץ" }
         Difficulty.BIG, Difficulty.TEEN -> traceLetters
     }
-    return letters.shuffled(random).take(5).map { TraceRound(it, difficulty) }
+    return letters.shuffled(random).take(5).map { TraceRound(it, difficulty, practice) }
 }
 
-internal class TraceRound(val model: TraceLetter, difficulty: Difficulty) : Challenge {
-    override val question = model.prompt
-    override val readings = listOf(model.reading)
-    override val source = "התחילו בנקודה והמשיכו בכיוון החץ"
+private val writeWord = Reading("כת|בו את ה|מי|לה", "kit|vˈu ʔˈet ha|mi|lˈa")
+
+internal class TraceRound private constructor(
+    val models: List<TraceLetter>,
+    val word: WritingWord?,
+    difficulty: Difficulty,
+    val practice: TracePractice?,
+) : Challenge {
+    constructor(letter: TraceLetter, difficulty: Difficulty, practice: TracePractice? = null) :
+        this(listOf(letter), null, difficulty, practice)
+    constructor(word: WritingWord, difficulty: Difficulty, practice: TracePractice? = null) :
+        this(word.word.map { ch -> traceLetters.first { it.letter == ch } }, word, difficulty, practice)
+
+    override val question = if (word == null) models.single().prompt else writeWord
+    override val readings = word?.readings ?: listOf(models.single().reading)
+    override val autoReadings = word?.autoReadings.orEmpty()
+    override val source = word?.source ?: "התחילו בנקודה והמשיכו בכיוון החץ"
+    override val minimumHeight = if (word == null) 440.dp else 510.dp
+
+    // The stroke count is the single cursor. Undo naturally crosses a letter boundary,
+    // including two consecutive occurrences of the same letter.
+    private val boundaries = models.runningFold(0) { count, letter -> count + letter.strokes.size }
+    val strokeCount = boundaries.last()
+    fun focus(count: Int) = boundaries.indexOfLast { it <= count }.coerceAtMost(models.lastIndex)
+    fun inkFor(index: Int, strokes: List<List<Offset>>): List<List<Offset>> =
+        strokes.subList(minOf(boundaries[index], strokes.size), minOf(boundaries[index + 1], strokes.size))
 
     // Distance between successive dashes in the 100-unit notebook square.
     val dashSpacing = when (difficulty) {

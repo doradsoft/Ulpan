@@ -33,6 +33,7 @@ internal interface Challenge {
     val caption: (@Composable () -> Unit)? get() = null
     val hint: TimedHint? get() = null
     val acceptsText: Boolean get() = false
+    val minimumHeight: Dp get() = if (acceptsText) 318.dp else 400.dp
     val boardWidth: Dp get() = 940.dp
     fun onNumber(index: Int): Boolean? = null
 
@@ -76,7 +77,7 @@ internal fun ChallengeRounds(
             if (solved) return
             if (!correct) mistakes++
             solved = correct
-            reader.read(null, if (correct) null else retry, celebrate = correct && last)
+            reader.read(null, if (correct) null else retry, applause = Applause.forCompletion(correct, last))
         }
 
         fun advance() {
@@ -90,11 +91,10 @@ internal fun ChallengeRounds(
         val keys = if (round.acceptsText && !solved) Modifier else Modifier.gameKeys(index,
             onNumber = { round.onNumber(it)?.let(::checkAnswer) }, onEnter = if (solved) ::advance else null)
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
-            val minimum = if (round.acceptsText) 318.dp else 400.dp
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
             Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                .height(maxHeight.coerceAtLeast(minimum)).padding(horizontal = 12.dp, vertical = 6.dp),
+                .height(maxHeight.coerceAtLeast(round.minimumHeight)).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, index + 1, rounds.size, onHome,
                     onHint = hint?.let { it::toggle }, hintVisible = hint?.visible == true, hintEnabled = !solved)

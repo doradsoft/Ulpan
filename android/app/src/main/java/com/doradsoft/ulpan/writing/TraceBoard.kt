@@ -10,8 +10,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,13 +19,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
@@ -47,13 +44,18 @@ private val inkSaver = listSaver<List<List<Offset>>, FloatArray>(
 internal fun TraceBoard(
     round: TraceRound, solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit,
 ) {
-    val model = round.model
-    var accepted by rememberSaveable(model.letter, stateSaver = inkSaver) {
+    val neighbors = round.practice?.neighbors ?: rememberSaveable { mutableStateOf(true) }
+    val context = round.word != null && neighbors.value
+    var accepted by rememberSaveable(stateSaver = inkSaver) {
         mutableStateOf(emptyList<List<Offset>>())
     }
     var demo by remember { mutableStateOf(false) }
     var mistake by remember { mutableStateOf(emptyList<Offset>()) }
-    val step = accepted.size
+    val ink = remember { mutableStateListOf<Offset>() }
+    val focus = round.focus(accepted.size)
+    val model = round.models[focus]
+    val paths = round.inkFor(focus, accepted)
+    val step = paths.size
     val current = model.strokes.getOrNull(step)
     val demonstration = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }
@@ -78,19 +80,18 @@ internal fun TraceBoard(
         demo = current != null
     }
     val undo = {
+        reader.stop()
         demo = false
         mistake = emptyList()
         accepted = accepted.dropLast(1)
     }
     val pad = @Composable { modifier: Modifier ->
-        val shape = RoundedCornerShape(22.dp)
-        val ink = remember { mutableStateListOf<Offset>() }
-        Canvas(modifier.clip(shape).background(Color.White).border(1.dp, Color(0xFFE1CCA5), shape)
+        Canvas(modifier
             .testTag("trace-pad").semantics {
                 contentDescription = "כתיבת האות ${model.letter}"
                 stateDescription = if (solved) "הושלם" else "קו ${step + 1} מתוך ${model.strokes.size}"
             }
-            .pointerInput(current, solved) {
+            .pointerInput(accepted.size, solved, context) {
                 if (current == null || solved) return@pointerInput
                 // Consume the first movement too, so vertical strokes cannot scroll the page.
                 awaitEachGesture {
@@ -98,6 +99,7 @@ internal fun TraceBoard(
                     down.consume()
                     // The PC window can change size between strokes without a new pointer handler.
                     val unit = size.width / 100f
+                    reader.stop()
                     demo = false
                     mistake = emptyList()
                     ink.add(down.position / unit)
@@ -112,7 +114,10 @@ internal fun TraceBoard(
                                 val line = ink.toList()
                                 if (matchesStroke(current, line)) {
                                     accepted = accepted + listOf(line)
-                                    if (accepted.size == model.strokes.size) answer(true)
+                                    if (accepted.size == round.strokeCount) answer(true)
+                                    else if (round.focus(accepted.size) != focus) {
+                                        reader.readPrompt(round.models[focus + 1].reading, emptyList())
+                                    }
                                 } else {
                                     mistake = line
                                     answer(false)
@@ -125,13 +130,95 @@ internal fun TraceBoard(
                     }
                 }
             }) {
-            drawNotebook(round, accepted, ink, mistake, fade.value, if (demo) demonstration.value else null)
+            drawNotebook(model, round.dashSpacing, paths, ink, mistake, fade.value,
+                if (demo) demonstration.value else null)
         }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val gap = 12.dp
-        val sideBySide = maxWidth >= maxHeight
+        val strip = (maxHeight * .16f).coerceIn(62.dp, 90.dp)
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (round.practice != null || round.word != null) {
+                TraceSettings(round.practice, round.word != null, neighbors)
+            }
+            if (round.word != null) {
+                TraceWord(round, accepted, ink, reader, Modifier.height(strip).widthIn(max = 620.dp).fillMaxWidth())
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                if (solved && round.word != null) {
+                    FinishedWord(round, accepted)
+                } else {
+                    WritingDesk(model, step, solved, accepted.isNotEmpty(), showExample, undo,
+                        Modifier.weight(1f).fillMaxWidth(), context) { side ->
+                        TraceSheet(round, accepted, focus, context, side, pad)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TraceSheet(
+    round: TraceRound, strokes: List<List<Offset>>, focus: Int, context: Boolean, side: Dp,
+    pad: @Composable (Modifier) -> Unit,
+) {
+    val shape = RoundedCornerShape(22.dp)
+    val width = if (context) side * sheetRatio else side
+    Box(Modifier.size(width, side).clip(shape).background(Color.White)
+        .border(1.dp, Color(0xFFE1CCA5), shape), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) { drawRules() }
+        if (context) {
+            // Hebrew moves from right to left. Empty margins at either end keep the pen area stable.
+            for (index in listOf(focus - 1, focus + 1)) {
+                val alignment = if (index < focus) Alignment.CenterStart else Alignment.CenterEnd
+                val slot = Modifier.align(alignment).fillMaxHeight().width((width - side) / 2)
+                    .background(Color(0x16126558))
+                if (index in round.models.indices) {
+                    val neighbor = round.models[index]
+                    val paths = round.inkFor(index, strokes)
+                    Canvas(slot.testTag("trace-neighbor-$index").semantics {
+                        contentDescription = neighbor.reading.text
+                        stateDescription = if (index < focus) "הושלם" else "טרם נכתב"
+                    }) { drawWordLetter(neighbor, paths) }
+                } else Spacer(slot)
+            }
+        }
+        pad(Modifier.size(side))
+    }
+}
+
+@Composable
+private fun FinishedWord(round: TraceRound, strokes: List<List<Offset>>) {
+    val shape = RoundedCornerShape(20.dp)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val cell = minOf(maxWidth / round.models.size, maxHeight * .68f, 148.dp)
+        Box(Modifier.size(cell * round.models.size, cell / .68f).clip(shape)
+            .background(Color.White).border(1.dp, Color(0xFFE1CCA5), shape).testTag("trace-complete")) {
+            Canvas(Modifier.fillMaxSize()) { drawRules() }
+            Row(Modifier.fillMaxSize()) {
+                for ((index, model) in round.models.withIndex()) {
+                    val paths = round.inkFor(index, strokes)
+                    Canvas(Modifier.weight(1f).fillMaxHeight()) { drawWordLetter(model, paths) }
+                }
+            }
+        }
+    }
+}
+
+private const val sheetRatio = 2.12f
+
+@Composable
+private fun WritingDesk(
+    model: TraceLetter, step: Int, solved: Boolean, canUndo: Boolean,
+    showExample: () -> Unit, undo: () -> Unit, modifier: Modifier, context: Boolean,
+    sheet: @Composable (Dp) -> Unit,
+) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val gap = 10.dp
+        val ratio = if (context) sheetRatio else 1f
+        val sideBySide = maxWidth >= 490.dp && maxWidth >= maxHeight
         val label = if (solved) "כל הכבוד!" else "קו ${step + 1} מתוך ${model.strokes.size}"
         val preview = @Composable { modifier: Modifier ->
             Pressable(modifier, Color(0xFFFFEAB7), Color(0xFFDCA650), tag = "trace-demo", onClick = showExample) {
@@ -145,7 +232,7 @@ internal fun TraceBoard(
             }
         }
         val back = @Composable { modifier: Modifier ->
-            val enabled = step > 0 && !solved
+            val enabled = canUndo && !solved
             Pressable(modifier.height(48.dp), if (enabled) Color.White else Color(0xFFF6F2E9),
                 Color(0xFFD7C6A7), enabled, "trace-undo", undo) {
                 TraceText("ביטול קו", Modifier.align(Alignment.Center).fillMaxWidth(),
@@ -154,18 +241,18 @@ internal fun TraceBoard(
         }
         if (sideBySide) {
             val panel = (maxHeight * .44f).coerceIn(98.dp, 168.dp)
-            val side = minOf(maxHeight, maxWidth - panel - gap, 550.dp)
+            val side = minOf(maxHeight, (maxWidth - panel - gap) / ratio, 550.dp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
                 Column(Modifier.width(panel), verticalArrangement = Arrangement.spacedBy(gap)) {
                     preview(Modifier.fillMaxWidth().height(minOf(panel * 1.22f, this@BoxWithConstraints.maxHeight - 104.dp)))
                     TraceText(label, Modifier.fillMaxWidth(), Teal)
                     back(Modifier.fillMaxWidth())
                 }
-                pad(Modifier.size(side))
+                sheet(side)
             }
         } else {
             val bar = (maxHeight * .24f).coerceIn(82.dp, 130.dp)
-            val side = minOf(maxHeight - bar - gap, maxWidth, 550.dp)
+            val side = minOf(maxHeight - bar - gap, maxWidth / ratio, 550.dp)
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
                 Row(Modifier.widthIn(max = 550.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -173,15 +260,8 @@ internal fun TraceBoard(
                     TraceText(label, Modifier.weight(1f), Teal)
                     back(Modifier.width(minOf(114.dp, this@BoxWithConstraints.maxWidth * .31f)))
                 }
-                pad(Modifier.size(side))
+                sheet(side)
             }
         }
     }
-}
-
-@Composable
-private fun TraceText(label: String, modifier: Modifier, color: Color) {
-    BasicText(label, modifier.padding(horizontal = 4.dp), maxLines = 1,
-        autoSize = TextAutoSize.StepBased(10.sp, 19.sp, .5.sp),
-        style = TextStyle(color = color, fontFamily = Body, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold))
 }

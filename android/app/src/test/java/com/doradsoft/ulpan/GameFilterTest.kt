@@ -9,8 +9,8 @@ class GameFilterTest {
     private val seasonal = GameFilter(seasonal = true)
     private val gateGames = listOf(Game.GATES, Game.TOUR, Game.TEMPLE)
     private val fractionGames = listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES, Game.SLICES)
-    private val studyGames = listOf(Game.TYPING, Game.ADDITION)
     private val writingGames = listOf(Game.TYPING, Game.TRACE)
+    private val studyGames = writingGames + Game.ADDITION
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
     private val pictureGames = observationGames + Game.JIGSAW
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
@@ -47,7 +47,7 @@ class GameFilterTest {
             Game.BASKET to setOf(Subcategory.FRACTIONS),
             Game.SCALES to setOf(Subcategory.FRACTIONS),
             Game.TYPING to setOf(Subcategory.WRITING, Subcategory.PARASHA),
-            Game.TRACE to setOf(Subcategory.WRITING),
+            Game.TRACE to setOf(Subcategory.WRITING, Subcategory.PARASHA),
             Game.ADDITION to setOf(Subcategory.ARITHMETIC),
             Game.DIFFERENCE to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.HIDDEN to setOf(Subcategory.VISUAL_PERCEPTION),
@@ -68,14 +68,14 @@ class GameFilterTest {
     }
 
     @Test
-    fun studyGamesCoverEveryReadingAndOccasionButTracingIsIndependent() {
+    fun studyGamesCoverEveryReadingAndOccasionIncludingHandwritingForBeginners() {
         for (game in studyGames) {
             assertEquals(game.name, Parasha.entries.toSet(), game.parashot)
             assertEquals(game.name, Occasion.entries.toSet(), game.dates)
         }
         val writing = seasonal.copy(selected = true, subcategories = setOf(Subcategory.WRITING))
-        assertEquals(listOf(Game.TYPING), writing.games(tevetFast))
-        assertTrue(writing.copy(ages = setOf(Difficulty.BABY)).games(tevetFast).isEmpty())
+        assertEquals(writingGames, writing.games(tevetFast))
+        assertEquals(listOf(Game.TRACE), writing.copy(ages = setOf(Difficulty.BABY)).games(tevetFast))
         assertEquals(writingGames, writing.copy(seasonal = false).games(tevetFast))
     }
 
@@ -102,7 +102,7 @@ class GameFilterTest {
         val byParent = mapOf(
             Category.MATH to (fractionGames + Game.ADDITION).sortedBy { it.ordinal },
             Category.HEBREW to listOf(Game.GATES) + writingGames,
-            Category.TORAH to gateGames + Game.TYPING,
+            Category.TORAH to gateGames + writingGames,
             Category.LOGIC to pictureGames,
             Category.SCIENCE to emptyList<Game>(),
         )
@@ -111,7 +111,7 @@ class GameFilterTest {
             Subcategory.FRACTIONS to fractionGames,
             Subcategory.READING to listOf(Game.GATES),
             Subcategory.WRITING to writingGames,
-            Subcategory.PARASHA to listOf(Game.TYPING),
+            Subcategory.PARASHA to writingGames,
             Subcategory.JERUSALEM to gateGames,
             Subcategory.MISHNA to listOf(Game.TEMPLE),
             Subcategory.VISUAL_PERCEPTION to observationGames,
@@ -141,7 +141,7 @@ class GameFilterTest {
             sections[Category.HEBREW])
         val torah = sections.getValue(Category.TORAH)
         assertEquals(listOf(Subcategory.PARASHA, Subcategory.MISHNA, Subcategory.JERUSALEM), torah.keys.toList())
-        assertEquals(listOf(Game.TYPING), torah[Subcategory.PARASHA])
+        assertEquals(writingGames, torah[Subcategory.PARASHA])
         assertEquals(listOf(Game.TEMPLE), torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames,

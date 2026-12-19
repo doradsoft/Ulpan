@@ -41,27 +41,8 @@ import kotlin.random.Random
 private val copyPrompt = Reading("הק|לי|דו את ה|מי|לה", "hak|li|dˈu ʔˈet ha|mi|lˈa")
 
 internal fun typingRounds(level: Difficulty, random: Random, today: HebrewDay): List<TypingRound> {
-    // Interleave sources so both halves of a double reading and nearby holidays get a turn.
-    val decks = studyTopics(today).map { topic ->
-        val words = topic.words.filter {
-            when (level) {
-                Difficulty.LITTLE -> it.length <= 4
-                Difficulty.BIG -> true
-                Difficulty.TEEN -> it.length >= 5
-                Difficulty.BABY -> error("Typing starts at LITTLE")
-            }
-        }.shuffled(random)
-        words.map { it to topic.source }
-    }
-    val chosen = linkedMapOf<String, String>()
-    repeat(5) {
-        for (deck in decks) {
-            val (word, source) = deck.firstOrNull { it.first !in chosen } ?: continue
-            chosen[word] = source
-            if (chosen.size == 5) return chosen.map { TypingRound(it.key, it.value) }
-        }
-    }
-    error("Each reading must supply at least five distinct words for $level")
+    check(level != Difficulty.BABY) { "Typing starts at LITTLE" }
+    return writingWords(level, random, today).map(::TypingRound)
 }
 
 // Pointing and cantillation are optional when copying consonantal Hebrew.
@@ -70,16 +51,18 @@ internal fun unpointed(text: String) = text.filterNot {
         it in '\u05c4'..'\u05c5' || it == '\u05c7' || it == '\u200f' || it == '\u200e'
 }.trim()
 
-internal class TypingRound(val word: String, override val source: String) : Challenge {
+internal class TypingRound(model: WritingWord) : Challenge {
+    constructor(word: String, source: String) : this(WritingWord(word, source))
+
     override val question = copyPrompt
     override val acceptsText = true
-    val wholeWord = wordReading(word)
-    val letters = word.map(::letterName)
-    // One playback span per letter, including the full name of a final letter.
-    val spelling = Reading(word.toList().joinToString("|"),
-        letters.joinToString(",|") { it.ipa.replace(' ', ',') })
-    override val autoReadings = listOf(wholeWord, spelling)
-    override val readings = autoReadings + letters.distinct()
+    val word = model.word
+    override val source = model.source
+    val wholeWord = model.wholeWord
+    val letters = model.letters
+    val spelling = model.spelling
+    override val autoReadings = model.autoReadings
+    override val readings = model.readings
 
     @Composable
     private fun WordCard(reader: BoardReader<Reading>, solved: Boolean, compact: Boolean, modifier: Modifier) {

@@ -26,7 +26,8 @@ internal fun DrawScope.drawExample(model: TraceLetter, step: Int) {
 }
 
 internal fun DrawScope.drawNotebook(
-    round: TraceRound,
+    model: TraceLetter,
+    dashSpacing: Float?,
     accepted: List<List<Offset>>,
     drawing: List<Offset>,
     mistake: List<Offset>,
@@ -35,16 +36,10 @@ internal fun DrawScope.drawNotebook(
 ) {
     val unit = size.width / 100f
     withTransform({ scale(unit, unit, Offset.Zero) }) {
-        val rule = Color(0xFF91BAD6)
-        for (y in listOf(5f, 20f, 50f, 80f, 95f)) {
-            val main = y == 20f || y == 80f
-            drawLine(if (main) rule else Color(0xFFDCECF4), Offset(0f, y), Offset(100f, y), if (main) .65f else .38f)
-        }
-        drawLine(Color(0xFFF9BFB4), Offset(91f, 0f), Offset(91f, 100f), .5f)
-        val strokes = round.model.strokes
+        val strokes = model.strokes
         val step = accepted.size
         val finished = step == strokes.size
-        round.dashSpacing?.let { spacing ->
+        dashSpacing?.let { spacing ->
             val dashes = PathEffect.dashPathEffect(floatArrayOf(2.3f, spacing - 2.3f))
             for (i in step until strokes.size) {
                 line(strokes[i], if (i == step) Teal else Color(0xFF97C3BB), 2.1f, dashes)
@@ -65,6 +60,36 @@ internal fun DrawScope.drawNotebook(
         }
         line(mistake, Color(0xFFCD3622).copy(alpha = opacity), 4f)
         line(drawing, pen, 4f)
+    }
+}
+
+internal fun DrawScope.drawRules() {
+    val unit = size.height / 100f
+    for (y in listOf(5, 20, 50, 80, 95)) {
+        val main = y == 20 || y == 80
+        drawLine(if (main) Color(0xFF91BAD6) else Color(0xFFDCECF4),
+            Offset(0f, y * unit), Offset(size.width, y * unit), unit * if (main) .65f else .38f)
+    }
+    val margin = size.width - 9 * unit
+    drawLine(Color(0xFFF9BFB4), Offset(margin, 0f), Offset(margin, size.height), unit * .5f)
+}
+
+/** Show the child's ink at every scale, using the model only for strokes still to come. */
+internal fun DrawScope.drawWordLetter(
+    model: TraceLetter, accepted: List<List<Offset>>, drawing: List<Offset> = emptyList(),
+    highlighted: Boolean = false,
+) {
+    val unit = minOf(size.width / 68f, size.height / 100f) * if (highlighted) 1.08f else 1f
+    val complete = accepted.size == model.strokes.size
+    withTransform({
+        translate(center.x - 50f * unit, center.y - 50f * unit)
+        scale(unit, unit, Offset.Zero)
+    }) {
+        for (i in accepted.size until model.strokes.size) {
+            line(model.strokes[i], if (highlighted) Ink else Color(0xFF869DA5), if (highlighted) 7f else 5.4f)
+        }
+        for (path in accepted) line(path, if (complete) Teal else pen, 6f)
+        line(drawing, pen, 6f)
     }
 }
 

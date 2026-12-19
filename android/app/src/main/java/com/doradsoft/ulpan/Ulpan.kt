@@ -40,7 +40,7 @@ import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.addition.AdditionScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
-import com.doradsoft.ulpan.writing.traceRounds
+import com.doradsoft.ulpan.writing.TraceScreen
 import com.doradsoft.ulpan.writing.typingRounds
 import com.doradsoft.ulpan.fractions.basketRounds
 import com.doradsoft.ulpan.fractions.scalesRounds
@@ -98,7 +98,7 @@ fun Ulpan() {
                     Game.TYPING -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> typingRounds(age, rng, today) }
                     }
-                    Game.TRACE -> key(level) { ChallengeRounds(current, home, level, ::traceRounds) }
+                    Game.TRACE -> TraceScreen(home, level, today)
                     Game.ADDITION -> AdditionScreen(home, level, today)
                     Game.JIGSAW -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> jigsawRounds(age, rng, today) }

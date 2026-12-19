@@ -70,7 +70,7 @@ internal fun <T> MatchingScreen(
             next.mismatch -> retry
             else -> prompts.followUp(next)
         }
-        reader.read(tapped, prompt, celebrate = final && !game.solved(state) && game.solved(next))
+        reader.read(tapped, prompt, applause = Applause.forCompletion(!game.solved(state) && game.solved(next), final))
         state = next
     }
     LaunchedEffect(state.page) { scroll.scrollTo(0) }
