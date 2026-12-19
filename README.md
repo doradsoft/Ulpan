@@ -17,4 +17,6 @@ The [development guide](guides/development.md) covers prerequisites, builds, tes
 
 ## Contribute
 
-[Report a bug or content error](https://github.com/doradsoft/Ulpan/issues/new/choose) or [report a security issue privately](SECURITY.md). Pull requests are open to the owner and [invited collaborators](CONTRIBUTING.md).
+Anyone can [open a pull request](CONTRIBUTING.md#preparing-a-pull-request). CI for external contributors waits for approval.
+
+[Report a bug or content error](https://github.com/doradsoft/Ulpan/issues/new/choose) or [report a security issue privately](SECURITY.md).
