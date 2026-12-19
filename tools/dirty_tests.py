@@ -1,6 +1,7 @@
 """Run only affected tests using successful, per-test execution evidence."""
 
 import argparse
+import base64
 import hashlib
 import inspect
 import json
@@ -21,10 +22,11 @@ BUILD = ANDROID / "app/build"
 EVIDENCE = BUILD / "impact"
 BASELINES = ANDROID / "build/coverage-trees"
 PACKAGE = "com.doradsoft.ulpan"
+INSTRUMENTATION_TIMEOUT = 20 * 60
 
 
-def output(*args):
-    return subprocess.check_output(args, cwd=ROOT, text=True, encoding="utf-8").strip()
+def output(*args, timeout=60):
+    return subprocess.check_output(args, cwd=ROOT, text=True, encoding="utf-8", timeout=timeout).strip()
 
 
 def inputs(suite, paths):
@@ -32,6 +34,8 @@ def inputs(suite, paths):
     def relevant(path):
         if path in ("tools/dirty_tests.py", "tools/impact.py", ".github/workflows/android.yml"):
             return True
+        if path == "tools/test_android.sh":
+            return suite == "device"
         if suite == "python":
             return path.startswith("tools/") and path.endswith(".py")
         if path.startswith(("android/app/src/test/", "android/app/src/impactJvm/")):
@@ -116,28 +120,88 @@ def gradle(*tasks):
 
 
 def decode_hits(report, classes):
-    evidence = {}
+    evidence, probes = {}, {}
     for line in report.splitlines():
-        case, result, *hits = line.split("\t")
+        case, result, payload, *hits = line.split("\t")
         if result != "passed" or case in evidence:
             raise ValueError(f"Duplicate or unsuccessful test {case} ({result})")
         evidence[case] = sorted({classes[hit] for hit in hits if hit in classes})
-        if not evidence[case]:
+        if not evidence[case] or not base64.b64decode(payload, validate=True):
             raise ValueError(f"No mapped application coverage for {case}")
-    return evidence
+        probes[case] = payload
+    return evidence, probes
+
+
+def probe_digest(case, row):
+    return hashlib.sha256(json.dumps([case, row["covers"], row["probes"]]).encode()).hexdigest()
+
+
+def retain_probes(updated, previous, probes):
+    """Replace selected cases, retaining only current, unchanged successful methods."""
+    for case, row in updated["tests"].items():
+        row["probes"] = probes[case] if case in probes else previous["tests"][case]["probes"]
+        row["probe_digest"] = probe_digest(case, row)
+
+
+def line_report(trees):
+    """Count a physical product line once, even across many methods and devices."""
+    with (EVIDENCE / "probes.tsv").open("w", encoding="utf-8") as output_file:
+        for path, tree in sorted(trees.items()):
+            for case, row in sorted(tree["tests"].items()):
+                if not row["passed"] or row["probe_digest"] != probe_digest(case, row):
+                    raise ValueError(f"Unverified JaCoCo evidence for {case}")
+                output_file.write(f"{path.stem}/{case}\t{row['probes']}\n")
+    report = EVIDENCE / "lines.tsv"
+    report.unlink(missing_ok=True)
+    gradle(":app:impactLines")
+    files = next(iter(trees.values()))["files"]
+    result = {}
+    for row in report.read_text(encoding="utf-8").splitlines():
+        path, executable, covered = row.split("\t")
+        if path in result or path not in files or not path.startswith("android/app/src/main/java/"):
+            raise ValueError(f"Unexpected JaCoCo source {path}")
+        # The Kotlin compiler can assign synthetic lines past EOF to inlined functions.
+        limit = len((ROOT / path).read_text(encoding="utf-8").splitlines())
+        lines = {int(n) for n in executable.split(",")}
+        hits = {int(n) for n in covered.split(",")} if covered else set()
+        if min(lines) < 1 or not hits <= lines:
+            raise ValueError(f"Invalid JaCoCo line numbers in {path}")
+        lines = {n for n in lines if n <= limit}
+        if lines:
+            result[path] = {"executable": sorted(lines), "covered": sorted(hits & lines)}
+    if not any(row["covered"] for row in result.values()):
+        raise ValueError("Missing JaCoCo line coverage")
+    write_json(EVIDENCE / "lines.json", result)
+
+
+def instrument(adb, args):
+    try:
+        return output(*adb, "shell", "am", "instrument", "-w", "-r", *args,
+                      "-e", "listener", PACKAGE + ".impact.ImpactListener",
+                      PACKAGE + ".test/androidx.test.runner.AndroidJUnitRunner", timeout=INSTRUMENTATION_TIMEOUT)
+    except subprocess.TimeoutExpired as error:
+        # TimeoutExpired can carry bytes even when check_output requested text.
+        progress = (error.output or "")[-4096:]
+        if isinstance(progress, bytes):
+            progress = progress.decode("utf-8", errors="replace")
+        print(f"{adb[-1]}: last instrumentation output:\n{progress}", file=sys.stderr)
+        try:
+            logs = output(*adb, "logcat", "-d", "-t", "100", "TestRunner:I", "AndroidRuntime:E", "*:S", timeout=10)
+            print(f"Recent test and crash logs:\n{logs[-8192:]}", file=sys.stderr)
+        except (subprocess.SubprocessError, OSError, UnicodeError) as failure:
+            print(f"Could not read logcat: {failure}", file=sys.stderr)
+        raise RuntimeError(f"{adb[-1]}: instrumentation timed out after {error.timeout}s") from None
 
 
 def run_device(adb, selected, all_tests):
     apk = BUILD / "outputs/apk"
     abi = output(*adb, "shell", "getprop", "ro.product.cpu.abi")
     for path in (apk / f"debug/app-{abi}-debug.apk", apk / "androidTest/debug/app-debug-androidTest.apk"):
-        subprocess.run([*adb, "install", "-r", "-t", path], check=True)
+        subprocess.run([*adb, "install", "-r", "-t", path], check=True, timeout=120)
     private = [*adb, "shell", "run-as", PACKAGE]
     output(*private, "rm", "-f", "files/impact.tsv")
     args = [] if all_tests else ["-e", "class", ",".join(selected)]
-    log = output(*adb, "shell", "am", "instrument", "-w", "-r", *args,
-                 "-e", "listener", PACKAGE + ".impact.ImpactListener",
-                 PACKAGE + ".test/androidx.test.runner.AndroidJUnitRunner")
+    log = instrument(adb, args)
     if f"OK ({len(selected)} test" not in log or "INSTRUMENTATION_CODE: -1" not in log:
         print(log)
         raise RuntimeError("Instrumentation failed or executed an unexpected number of tests")
@@ -156,6 +220,14 @@ def read_baseline(path):
         return None
     if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=ROOT).returncode:
         return None
+    if tree.get("suite") in ("jvm", "device") and isinstance(tree.get("tests"), dict):
+        for case, row in tree["tests"].items():
+            if isinstance(row, dict) and row.get("passed") is True and (
+                not isinstance(row.get("probes"), str) or not row["probes"] or "covers" not in row
+                or row.get("probe_digest") != probe_digest(case, row)
+            ):
+                # A corrupt or pre-probe case needs a fresh run even if its code is unchanged.
+                row["passed"] = False
     return tree
 
 
@@ -167,9 +239,11 @@ def write_json(path, data):
 
 
 def run(args):
+    if not args.plan:
+        (EVIDENCE / "lines.json").unlink(missing_ok=True)
     head = output("git", "rev-parse", "HEAD")
     paths = output("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
-    plans = []
+    plans, trees = [], {}
     for suite, serial in [("python", None), ("jvm", None)] + [("device", s) for s in dict.fromkeys(args.device)]:
         key, adb = suite, None
         if serial:
@@ -193,6 +267,8 @@ def run(args):
                     print(f"- `{case}` — {', '.join(why)}", file=md)
         if selected:
             plans.append((suite, adb, files, tests, path, tree, selected))
+        elif suite != "python":
+            trees[path] = tree
     if args.plan:
         return
 
@@ -219,25 +295,37 @@ def run(args):
             else:
                 raw = run_device(adb, selected, all_tests)
             mapping = (EVIDENCE / "classes.tsv").read_text(encoding="utf-8").splitlines()
-            evidence = decode_hits(raw, dict(line.split("\t") for line in mapping))
+            evidence, probes = decode_hits(raw, dict(line.split("\t") for line in mapping))
         if evidence.keys() != selected.keys():
             raise ValueError(f"Selection and results disagree: {evidence.keys() ^ selected.keys()}")
         updated = impact.update(suite, files, tests, tree, evidence, head)
-        write_json(path, updated)
+        if suite == "python":
+            write_json(path, updated)
+        else:
+            retain_probes(updated, tree, probes)
         print(f"{path.stem}: verified {len(evidence)} results", flush=True)
+        return path, updated
 
     # Capture the revision before running any tests, including tests which patch the process environment.
     devices = [plan for plan in plans if plan[0] == "device"]
     if devices:
         code = output("git", "rev-list", "--first-parent", "--count", head)
     for plan in plans:
-        if plan[0] != "device":
+        if plan[0] == "python":
             execute(plan)
+        elif plan[0] == "jvm":
+            path, tree = execute(plan)
+            trees[path] = tree
     if devices:
         gradle(":app:impactMap", ":app:assembleDebug", ":app:assembleDebugAndroidTest", f"-PplayVersionCode={code}")
         # Each device runs its own cases serially. Only independent devices can run in parallel.
         with ThreadPoolExecutor(max_workers=len(devices)) as pool:
-            list(pool.map(execute, devices))
+            trees.update(pool.map(execute, devices))
+
+    # A plan with no dirty Android tests still needs a fresh report, e.g. in a new CI workspace.
+    line_report(trees)
+    for path, tree in trees.items():
+        write_json(path, tree)
 
 
 if __name__ == "__main__":

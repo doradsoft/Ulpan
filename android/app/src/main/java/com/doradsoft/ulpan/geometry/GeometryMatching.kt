@@ -1,0 +1,80 @@
+package com.doradsoft.ulpan.geometry
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.matching.LineMatchingGame
+import com.doradsoft.ulpan.matching.MatchingScreen
+import com.doradsoft.ulpan.speech.readAlong
+import kotlin.random.Random
+
+@Composable
+internal fun TrianglesScreen(onHome: () -> Unit, difficulty: Difficulty) =
+    GeometryMatching(Game.TRIANGLES, onHome, difficulty, ::triangleLessons)
+
+@Composable
+internal fun AnglesScreen(onHome: () -> Unit, difficulty: Difficulty) =
+    GeometryMatching(Game.ANGLES, onHome, difficulty, ::angleLessons)
+
+@Composable
+private fun GeometryMatching(
+    title: Game, onHome: () -> Unit, difficulty: Difficulty,
+    deal: (Difficulty, Random) -> List<Lesson>,
+) {
+    key(title, difficulty) {
+        val seed = rememberSaveable { Random.nextInt() }
+        val game = remember(seed) { GeometryGame(deal(difficulty, Random(seed))) }
+        MatchingScreen(game, title, onHome, game.lessons.first().prompts,
+            firstReading = { it.clue }, pagePrompts = { game.lessons[it].prompts }) { it.label }
+    }
+}
+
+internal class GeometryGame(val lessons: List<Lesson>) :
+    LineMatchingGame<GeometryCard>(lessons.map { it.cards }) {
+    override val secondCardHeight = .83f
+    override fun firstTag(item: GeometryCard) = "diagram-${item.id}"
+    override fun secondTag(item: GeometryCard) = "label-${item.id}"
+
+    @Composable
+    override fun First(item: GeometryCard, slot: Int, matched: Boolean, highlight: IntRange?) {
+        Column(Modifier.fillMaxSize().padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Canvas(Modifier.weight(1f).fillMaxWidth().padding(start = 19.dp, end = 6.dp)
+                .semantics { contentDescription = item.clue.text }) { drawDiagram(item.diagram) }
+            if (highlight != null) BasicText(readAlong(item.clue.text, highlight), Modifier.height(21.dp),
+                maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 17.sp, .5.sp),
+                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal))
+        }
+    }
+
+    @Composable
+    override fun Second(item: GeometryCard, highlight: IntRange?) {
+        val degrees = item.label.text.endsWith('°')
+        Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 16.dp, bottom = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            BasicText(readAlong(item.label.text, highlight), Modifier.weight(1f, fill = false),
+                maxLines = if (degrees) 1 else 2, autoSize = TextAutoSize.StepBased(10.sp, if (degrees) 38.sp else 24.sp),
+                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center,
+                    textDirection = if (degrees) TextDirection.Ltr else TextDirection.Rtl))
+            item.subtitle?.let {
+                BasicText(it, maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 16.sp),
+                    style = TextStyle(fontFamily = Body, color = Teal, textAlign = TextAlign.Center))
+            }
+        }
+    }
+}

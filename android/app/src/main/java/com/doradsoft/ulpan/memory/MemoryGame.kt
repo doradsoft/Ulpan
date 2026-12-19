@@ -18,7 +18,7 @@ internal data class MemoryState(
     fun conceal() = if (second == null) this else copy(first = null, second = null)
 }
 
-internal class MemoryGame(deck: List<PictureScene>) {
+internal class MemoryGame(deck: List<PictureScene>, val boardId: Long = 0L) {
     val deck = deck.toList()
     val pairCount = deck.size / 2
 
@@ -52,6 +52,6 @@ internal fun dealMemoryGames(level: Difficulty, random: Random, today: HebrewDay
         val chosen = scenes.sortedByDescending { it.matches(today) }.take(pairs)
         scenes.removeAll(chosen)
         scenes.addAll(chosen)
-        MemoryGame((chosen + chosen).shuffled(random))
+        MemoryGame((chosen + chosen).shuffled(random), boardId = random.nextLong())
     }
 }

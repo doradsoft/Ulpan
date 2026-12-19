@@ -1,8 +1,10 @@
 # אולפן · Ulpan
 
+[![Android line coverage](https://raw.githubusercontent.com/doradsoft/Ulpan/refs/heads/codex/coverage/coverage.svg)](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md)
+
 אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. כותבים אותיות ומילים, מתרגלים חיבור ושברים, מרכיבים איורים של סיפורי התורה, מגלים בהם פרטים ומכירים את שערי ירושלים והמקדש.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All fourteen games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All 23 games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
 
 Each completed stage earns a short burst of applause. The last stage gets the full applause. A stage is a whole round, a matching board or a newly identified gate. Revisiting a solved gate or replaying a name only reads it aloud. Muting the game silences both speech and applause.
 
@@ -11,14 +13,15 @@ Each completed stage earns a short burst of applause. The last stage gets the fu
 Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. Each card shows its keyboard shortcut.
 
 * **מעגל השנה** shows games for the current Hebrew date or this week's Torah portion in Israel. The app uses the device's local calendar day and needs no location permission.
-* **קטגוריות נבחרות** opens subject and age choices. A game must match each enabled filter, including the calendar when checked. Within a group, one matching topic or age is enough. Leave a group empty to allow every option in that group. **לשינוי** edits the selection. The same restrictions apply to random play, carousels and number shortcuts.
+* **פעוטות, קטנים, גדולים, נוער** on the home screen filter by supported difficulty. Select several ages for siblings or clear all four to see all ages. For example, choosing only נוער hides עולם הצבעים.
+* **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play, carousels and keyboard shortcuts.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
 * The catalog in [Game.kt](android/app/src/main/java/com/doradsoft/ulpan/Game.kt) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
-| חשבון | פעולות חשבון, אלגברה, גאומטריה, שברים |
+| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים |
 | עברית | קריאה, כתיבה |
 | תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
@@ -43,6 +46,15 @@ Tap the age icon in any game to change difficulty. Tap a stop or drag the slider
 | Jigsaw | 4 pieces | 6 pieces | 12 pieces | 20 pieces |
 | Memory | 2 pairs | 4 pairs | 6 pairs | 10 pairs |
 | Build a cake | — | 2–4 slots | 3–6 slots | 5–10 slots |
+| Animal heights | taller, to scale | taller or shorter, to scale | 2 equal cards | 3 equal cards |
+| Bread and plates | 2 sizes | 3 sizes | 4 sizes | 4 closer sizes |
+| Noah's ark | 2 animals | 4 animals | 6 animals | 8 animals |
+| Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
+| Colors | 4 colors | 6 colors | 8 colors | — |
+| Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
+| Triangles | — | upright | tilted | freely rotated |
+| Angles | — | names and corners | degrees and pairs | more measures and rotations |
+| Mark angles | — | — | parallel lines | rotated lines |
 
 ## מעגל השנה
 
@@ -57,6 +69,11 @@ The [weekly reading](android/app/src/main/java/com/doradsoft/ulpan/Parasha.kt) f
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 | מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
 | מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
+| גבוהים ונמוכים | — | בראשית, נח |
+| לחם על השולחן | — | וירא |
+| תיבת נח | — | נח, שמיני, ראה |
+| מספרים של מצווה | חנוכה | שלח, כי תצא, תרומה, בהעלותך |
+| ברכות הנהנין | — | עקב |
 
 The [word and item bank](android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt) includes the six occasions above plus Sukkot (11–21 Tishri), Simchat Torah (22 Tishri), Hanukkah (eight days from 25 Kislev) and Pesach (9–21 Nisan). The Sukkot and Pesach windows include preparation days. Words use everyday Hebrew spelling. Each topic identifies a source for its counting item.
 
@@ -136,9 +153,37 @@ Tap the caption under a Genesis illustration to read the full text from תנ״ך
 
 Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season.
 
+Use the player button to play solo or pass one device between two to four players. A match scores a point and keeps the turn. A miss passes the turn after the cards flip back. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](android/app/src/main/java/com/doradsoft/ulpan/multiplayer/) separates moves and validation from the local UI. No account or network is involved.
+
 ### S · פרוסות של עוגה
 
 Drag slices from the pile into the divided cake mold. The denominator tells you how many slots there are. Fill as many as the numerator, then press **בדיקה**. Tap a filled slot to return its slice or use the minus button to undo. You can also tap the pile to add the next slice or tap an empty slot to fill it.
+
+### L · עולם הצבעים
+
+Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. For the artwork and prompts see [New game artwork](artwork.md#new-game-artwork).
+
+### C · גבוהים ונמוכים
+
+Choose the taller or shorter animal. The first two levels show the relative sizes. Older children judge the animals from equally sized cards. The comparison uses [rounded reference heights](heights.md) and avoids close calls.
+
+### P · לחם על השולחן and B · תיבת נח
+
+Drag a loaf onto the matching plate, or select the loaf and then the plate. A plate accepts one loaf. In the ark, each group accepts several animals. A correct drop spreads the illustration into a group of seven or a pair, illustrating שִׁבְעָה שִׁבְעָה and שְׁנַיִם in [בראשית ז׳, ב׳](https://he.wikisource.org/wiki/בראשית_ז_ב).
+
+### N · מספרים של מצווה
+
+Connect each illustration to a number. Count the eight [tzitzit ends](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_יא_יב) at one corner, four [corners](https://he.wikisource.org/wiki/דברים_כב_יב), six [side branches](https://he.wikisource.org/wiki/שמות_כה_לב) of the menorah or eight [Hanukkah lights](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרעא_ב) excluding the shamash. Equal answers appear on different boards.
+
+### T · משולשים, A · זוויות and V · זוויות בין ישרים
+
+Under **חשבון → הנדסה**, classify triangles first by sides and then by largest angle. Match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help.
+
+### F · ברכות הנהנין
+
+Open **תורה → משנה**. Match each food to the first blessing for that item eaten on its own. Tap a food to hear its name. Tap a blessing card to hear the distinguishing words. The first level gives a small matching picture. The second shows only produce and pictures of a tree and soil. Older players match written blessings, with all six המג״ע א״ש choices on each teen board.
+
+The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [cooked wheat noodles](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רח_ב), [pure grape juice](https://ph.yhb.org.il/10-07-06/) and [milk or a hard-boiled egg](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רד_א). The game leaves out mixtures, meal context and disputed cases.
 
 ## Build and test
 
@@ -148,6 +193,7 @@ Open [android](android/) in Android Studio, or use JDK 21, Python 3.11+ and the 
 python tools/dirty_tests.py
 python tools/dirty_tests.py --plan
 python tools/dirty_tests.py --device emulator-5584 --device localhost:6520
+python tools/coverage_report.py --base origin/main
 ```
 
 The default command runs affected JVM and Python tests. `--plan` lists the counts and writes the selection and reasons in `android/app/build/impact/selection-*.json` without executing tests. Each optional `--device` adds an Android 8.0+ device from `adb devices`. When device tests are selected, this installs the coverage-enabled debug app and test APK and interrupts any active game. Each device has its own coverage history. To build the uninstrumented app, run `./gradlew lint assembleDebug assembleDebugAndroidTest bundleRelease` from `android/` (use `.\gradlew.bat` on Windows).
@@ -159,7 +205,11 @@ The [runner](tools/dirty_tests.py) uses the per-test coverage approach from [Bib
 * A first run measures the whole suite. Subsequent runs compare the current working files, including uncommitted changes, with the last successful snapshot in `android/build/coverage-trees/`. Use `--full` to rebuild the coverage from scratch.
 * A product file change selects the methods which executed that file. Changing a test file selects its cases. New cases and previously unsuccessful cases also run. Successful partial runs retain evidence for untouched cases. If inputs match, the suite runs zero tests.
 * The [selector](tools/impact.py) falls back to the entire affected suite for unknown product files, shared inputs, resources or missing, invalid or unrelated coverage. It checks actual outcomes against the selected IDs. Coverage is file-level. Formatting changes count, and a past execution cannot predict every possible branch of a randomized game.
-* [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) restores the JVM and Python trees from successful main builds and reports selection reasons. Only main saves new trees. Device tests run on the specified local emulators. CI always builds their APK and runs lint and packaging. Installers stay out of GitHub Releases and Actions artifacts.
+* [GitHub Actions](https://github.com/doradsoft/Ulpan/actions/workflows/android.yml) restores the JVM, Python and Android coverage trees from main and runs affected tests, including on an API 36 emulator. Only main saves new trees. CI also runs lint and packaging. Installers stay out of GitHub Releases and Actions artifacts.
+
+### Line coverage
+
+The runner merges JaCoCo probes from the selected JVM and device suites, including retained evidence for unchanged cases. The [report](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md) shows executable Kotlin lines hit, per-file totals and uncovered changes. PR summaries compare against the exact PR base. The badge, report and [LCOV data](https://github.com/doradsoft/Ulpan/blob/codex/coverage/lcov.info) follow main. The local report lives in `android/app/build/impact/report/`.
 
 ## Internal testing on Google Play
 

@@ -1,0 +1,119 @@
+package com.doradsoft.ulpan.geometry
+
+import androidx.compose.ui.geometry.Offset
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.matching.MatchState
+import kotlin.math.acos
+import kotlin.math.roundToInt
+import kotlin.random.Random
+import org.junit.Assert.*
+import org.junit.Test
+
+class GeometryTest {
+    private val levels = listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)
+
+    private fun Triangle.markedDegrees(): Int {
+        assertTrue(markAngle)
+        val (apex, b, c) = vertices
+        val x = b - apex
+        val y = c - apex
+        val cosine = (x.x * y.x + x.y * y.y) / (x.getDistance() * y.getDistance())
+        return Math.toDegrees(acos(cosine.toDouble())).roundToInt()
+    }
+
+    @Test
+    fun triangleBoardsClassifyActualSideLengthsAndLargestAnglesSeparately() {
+        for (level in levels) repeat(12) { seed ->
+            val (sides, angles) = triangleLessons(level, Random(seed))
+            assertEquals(listOf("שווה צלעות", "שווה שוקיים", "שונה צלעות"), sides.cards.map { it.label.text })
+            for (card in sides.cards) {
+                val shape = card.diagram as Triangle
+                val (a, b, c) = shape.vertices
+                val lengths = listOf(a - b, a - c, b - c).map { it.getDistance().roundToInt() }
+                val expected = when (lengths.distinct().size) {
+                    1 -> 3
+                    2 -> 2
+                    else -> 0
+                }
+                assertEquals(expected, shape.equalSides)
+                assertEquals(mapOf(3 to "שווה צלעות", 2 to "שווה שוקיים", 0 to "שונה צלעות")[expected], card.label.text)
+                if (expected == 2) assertEquals(lengths[0], lengths[1])
+            }
+            for (card in angles.cards) {
+                val triangle = card.diagram as Triangle
+                val (a, b, c) = triangle.vertices
+                assertTrue((b - c).getDistance() > maxOf((a - b).getDistance(), (a - c).getDistance()))
+                val adjective = listOf("חד", "ישר", "קהה")[triangle.markedDegrees().compareTo(90) + 1]
+                assertEquals("$adjective זווית", card.label.text)
+            }
+        }
+    }
+
+    @Test
+    fun angleBoardsMatchTheMarkedCornerThenUseDegreesAndPairsForOlderChildren() {
+        for (level in levels) {
+            val lessons = angleLessons(level, Random(70))
+            val game = GeometryGame(lessons)
+            assertEquals(if (level == Difficulty.LITTLE) 2 else 4, game.pages)
+            for ((page, lesson) in lessons.withIndex()) {
+                val state = MatchState(seed = 44, page = page)
+                assertEquals(lesson.cards.toSet(), game.first(state).toSet())
+                assertEquals(lesson.cards.toSet(), game.second(state).toSet())
+                assertEquals(lesson.cards.size, lesson.cards.distinctBy { it.label.text }.size)
+                for (card in lesson.cards) when (val diagram = card.diagram) {
+                    is Triangle -> assertAngle(diagram.markedDegrees(), card)
+                    is RayAngle -> if (diagram.graduated) {
+                        assertEquals("${diagram.degrees}°", card.label.text)
+                        assertEquals(0, diagram.degrees % 30)
+                    } else assertAngle(diagram.degrees, card)
+                    is PairDiagram -> assertEquals(diagram.relation.title.text, card.label.text)
+                }
+            }
+            if (level != Difficulty.LITTLE) {
+                assertEquals(if (level == Difficulty.BIG) 3 else 4, lessons[2].cards.size)
+                assertEquals(setOf("מתחלפות", "מתאימות", "קודקודיות", "חד צדדיות"),
+                    lessons.last().cards.map { it.label.text }.toSet())
+            }
+        }
+    }
+
+    private fun assertAngle(degrees: Int, card: GeometryCard) {
+        val name = when {
+            degrees < 90 -> "חדה"
+            degrees == 90 -> "ישרה"
+            else -> "קהה"
+        }
+        assertEquals(name, card.label.text)
+    }
+
+    @Test
+    fun everyInteriorReferenceHasFourDifferentAnswersAndOneHitTargetPerSector() {
+        // Alternate, corresponding, vertically opposite, same-side interior.
+        val answers = mapOf(0 to listOf(6, 4, 2, 7), 1 to listOf(7, 5, 3, 6),
+            6 to listOf(0, 2, 4, 1), 7 to listOf(1, 3, 5, 0))
+        for (level in listOf(Difficulty.BIG, Difficulty.TEEN)) {
+            val seen = mutableSetOf<Int>()
+            repeat(30) { seed ->
+                val rounds = markAngleRounds(level, Random(seed))
+                assertEquals(Relation.entries.toSet(), rounds.map { it.relation }.toSet())
+                for (round in rounds) {
+                    val lines = round.lines
+                    seen += lines.reference
+                    assertEquals(answers.getValue(lines.reference)[round.relation.ordinal], round.target)
+                    assertNull(lines.hit(Offset.Zero))
+                    lines.sectors.forEachIndexed { index, sector ->
+                        assertEquals(index, lines.hit(sector.badge))
+                        assertNull(lines.hit(sector.center))
+                    }
+                    assertNull(round.onNumber(8))
+                    assertNull(round.onNumber(lines.reference))
+                    round.hint.toggle()
+                    assertEquals(false, round.onNumber(round.target xor 1))
+                    assertFalse(round.hint.visible)
+                    assertEquals(true, round.onNumber(round.target))
+                }
+            }
+            assertEquals(answers.keys, seen)
+        }
+    }
+}

@@ -52,7 +52,9 @@ private class BoardGeometry(val width: Float, val height: Float, val size: Int, 
     }
 }
 
-abstract class LineMatchingGame<T>(items: List<T>, boardSize: Int) : MatchingGame<T>(items, boardSize) {
+abstract class LineMatchingGame<T> : MatchingGame<T> {
+    constructor(items: List<T>, boardSize: Int) : super(items, boardSize)
+    constructor(boards: List<List<T>>) : super(boards)
     protected open val secondCardHeight = 0.69f
     @Composable protected abstract fun First(item: T, slot: Int, matched: Boolean, highlight: IntRange?)
     @Composable protected abstract fun Second(item: T, highlight: IntRange?)

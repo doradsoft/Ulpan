@@ -249,6 +249,15 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.SLICES -> Triple(R.drawable.logo_slices, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.JIGSAW -> Triple(R.drawable.logo_jigsaw, Color(0xFFDCEEFF), Color(0xFF86AEDD))
         Game.MEMORY -> Triple(R.drawable.logo_memory, Color(0xFFFFE7DA), Color(0xFFE39C75))
+        Game.SIZE_COMPARE -> Triple(R.drawable.animal_camel, Color(0xFFE0F1FE), Color(0xFF82B2DD))
+        Game.PLATES -> Triple(R.drawable.logo_plates, Color(0xFFD7F0E7), Color(0xFF82B6A7))
+        Game.ARK -> Triple(R.drawable.logo_ark, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.NUMBERS -> Triple(R.drawable.logo_numbers, Color(0xFFE8E4FF), Color(0xFFA99BDC))
+        Game.TRIANGLES -> Triple(R.drawable.logo_triangles, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+        Game.ANGLES -> Triple(R.drawable.logo_angles, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.MARK_ANGLES -> Triple(R.drawable.logo_mark_angles, Color(0xFFD7F0E7), Color(0xFF82B6A7))
+        Game.COLORS -> Triple(R.drawable.logo_palette, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.BLESSINGS -> Triple(R.drawable.logo_blessings, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp

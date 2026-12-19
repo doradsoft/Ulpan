@@ -38,9 +38,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.addition.AdditionScreen
+import com.doradsoft.ulpan.blessings.BlessingsScreen
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
-import com.doradsoft.ulpan.memory.memoryRounds
+import com.doradsoft.ulpan.memory.MemoryScreen
+import com.doradsoft.ulpan.perception.arkRounds
+import com.doradsoft.ulpan.perception.plateRounds
+import com.doradsoft.ulpan.perception.sizeRounds
+import com.doradsoft.ulpan.counting.NumbersScreen
+import com.doradsoft.ulpan.colors.ColorsScreen
+import com.doradsoft.ulpan.geometry.AnglesScreen
+import com.doradsoft.ulpan.geometry.MarkAnglesScreen
+import com.doradsoft.ulpan.geometry.TrianglesScreen
 import com.doradsoft.ulpan.writing.TraceScreen
 import com.doradsoft.ulpan.writing.typingRounds
 import com.doradsoft.ulpan.fractions.basketRounds
@@ -104,9 +113,16 @@ fun Ulpan() {
                     Game.JIGSAW -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> jigsawRounds(age, rng, today) }
                     }
-                    Game.MEMORY -> key(level) {
-                        ChallengeRounds(current, home, level) { age, rng -> memoryRounds(age, rng, today) }
-                    }
+                    Game.MEMORY -> MemoryScreen(home, level, today)
+                    Game.SIZE_COMPARE -> key(level) { ChallengeRounds(current, home, level, ::sizeRounds) }
+                    Game.PLATES -> key(level) { ChallengeRounds(current, home, level, ::plateRounds) }
+                    Game.ARK -> key(level) { ChallengeRounds(current, home, level, ::arkRounds) }
+                    Game.NUMBERS -> key(level) { NumbersScreen(home, level) }
+                    Game.COLORS -> key(level) { ColorsScreen(home, level) }
+                    Game.BLESSINGS -> key(level) { BlessingsScreen(home, level) }
+                    Game.TRIANGLES -> TrianglesScreen(home, level)
+                    Game.ANGLES -> AnglesScreen(home, level)
+                    Game.MARK_ANGLES -> MarkAnglesScreen(home, level)
                     Game.DIFFERENCE, Game.HIDDEN -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> pictureRounds(current, age, rng, today) }
                     }

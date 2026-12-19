@@ -17,7 +17,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
+    # On a rerun of only the publisher, github.run_attempt differs from the successful build.
+    outputs:
+      coverage_key: ${{ steps.coverage_cache.outputs.cache-primary-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,14 +42,20 @@ jobs:
           fi
 
       - name: Restore successful main test coverage
+        id: coverage_cache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: android/build/coverage-trees
-          key: ulpan-coverage-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ulpan-coverage-v1-
+          key: ulpan-coverage-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ulpan-coverage-v2-
 
-      - name: Run affected JVM and Python tests
-        run: python tools/dirty_tests.py ${{ inputs.full_tests && '--full' || '' }}
+      - name: Run affected JVM, Android and Python tests
+        run: bash tools/test_android.sh ${{ inputs.full_tests && '--full' || '' }}
+
+      - name: Report app and changed-line coverage
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python tools/coverage_report.py --base "$BASE" --output android/build/coverage-trees/report
 
       - name: Lint and build the APK, device tests and app bundle
         working-directory: android
@@ -57,7 +66,7 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: android/build/coverage-trees
-          key: ulpan-coverage-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ steps.coverage_cache.outputs.cache-primary-key }}
 
       - name: Report pending Google Play setup
         if: >-
@@ -66,6 +75,40 @@ jobs:
           vars.PLAY_WORKLOAD_IDENTITY_PROVIDER == ''
         run: |
           echo "Google Play internal testing was skipped because PLAY_WORKLOAD_IDENTITY_PROVIDER is unset." >> "$GITHUB_STEP_SUMMARY"
+
+  coverage:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: ulpan-coverage
+    steps:
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: android/build/coverage-trees
+          key: ${{ needs.build.outputs.coverage_key }}
+          fail-on-cache-miss: true
+      - name: Publish the coverage badge and line report for the current main commit
+        working-directory: android/build/coverage-trees/report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit already exists."
+            exit 0
+          fi
+          gh auth setup-git
+          git init --quiet -b codex/coverage
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code origin refs/heads/codex/coverage; then
+            git fetch --depth 1 origin codex/coverage
+            git reset --soft FETCH_HEAD
+          fi
+          git add -- README.md coverage.svg lcov.info
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Coverage for $GITHUB_SHA" --allow-empty
+          git push origin HEAD:refs/heads/codex/coverage
 
   play-internal:
     needs: build

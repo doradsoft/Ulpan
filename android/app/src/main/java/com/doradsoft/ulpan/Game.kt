@@ -19,7 +19,7 @@ enum class Category(val label: String) {
 
 enum class Subcategory(val category: Category, val label: String) {
     ALGEBRA(Category.MATH, "אלגברה"),
-    GEOMETRY(Category.MATH, "גאומטריה"),
+    GEOMETRY(Category.MATH, "הנדסה"),
     FRACTIONS(Category.MATH, "שברים"),
     ARITHMETIC(Category.MATH, "פעולות חשבון"),
     WRITING(Category.HEBREW, "כתיבה"),
@@ -130,8 +130,27 @@ enum class Game(
         setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT), setOf(Parasha.VAYERA)),
     JIGSAW("סיפורי התורה", "הרכיבו פאזל מחלקי האיור", "תמונה", allLevels,
         setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
-    MEMORY("זוגות מהתורה", "משחק זכרון עם איורים מהתורה", "לוח", allLevels,
-        setOf(Subcategory.MEMORY), pictureDates, pictureReadings);
+    MEMORY("זוגות מהתורה", "משחק זכרון ליחיד או לכמה שחקנים", "לוח", allLevels,
+        setOf(Subcategory.MEMORY), pictureDates, pictureReadings),
+    SIZE_COMPARE("גבוהים ונמוכים", "השוו בין בעלי החיים", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
+    PLATES("לחם על השולחן", "התאימו לכל כיכר צלחת לפי הגודל", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.VAYERA)),
+    ARK("תיבת נח", "מיינו את בעלי החיים שבתיבה", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.NOACH, Parasha.SHEMINI, Parasha.REEH)),
+    NUMBERS("מספרים של מצווה", "חברו כל איור למספר המתאים", "לוח", allLevels,
+        setOf(Subcategory.ARITHMETIC, Subcategory.VISUAL_PERCEPTION), setOf(Occasion.HANUKKAH),
+        setOf(Parasha.SHLACH, Parasha.KI_TETZE, Parasha.TERUMAH, Parasha.BEHAALOTCHA)),
+    TRIANGLES("משולשים", "התאימו לפי צלעות ולפי זוויות", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.GEOMETRY)),
+    ANGLES("זוויות", "התאימו בין שרטוטים לשמות ולמעלות", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.GEOMETRY)),
+    MARK_ANGLES("זוויות בין ישרים", "סמנו בשרטוט את הזווית המתאימה", "סבב",
+        setOf(Difficulty.BIG, Difficulty.TEEN), setOf(Subcategory.GEOMETRY)),
+    COLORS("עולם הצבעים", "חברו כתמי צבע לשמות ולחפצים", "לוח", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.VISUAL_PERCEPTION)),
+    BLESSINGS("ברכות הנהנין", "חברו כל מאכל לברכה המתאימה", "לוח", allLevels,
+        setOf(Subcategory.MISHNA), parashot = setOf(Parasha.EIKEV));
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
     val shortcut: String get() = when (this) {
@@ -140,18 +159,27 @@ enum class Game(
         SLICES -> "S"
         JIGSAW -> "J"
         MEMORY -> "M"
+        SIZE_COMPARE -> "C"
+        PLATES -> "P"
+        ARK -> "B"
+        NUMBERS -> "N"
+        TRIANGLES -> "T"
+        ANGLES -> "A"
+        MARK_ANGLES -> "V"
+        COLORS -> "L"
+        BLESSINGS -> "F"
         else -> (ordinal + 1).toString()
     }
 }
 
 internal data class GameFilter(
     val seasonal: Boolean = false,
-    val selected: Boolean = false,
+    val selected: Boolean = false, // Ages and calendar stay active when categories are off.
     val subcategories: Set<Subcategory> = emptySet(),
     val ages: Set<Difficulty> = emptySet(),
 ) : Serializable {
     fun levelsFor(game: Game): Set<Difficulty> =
-        if (!selected || ages.isEmpty()) game.levels else game.levels.intersect(ages)
+        if (ages.isEmpty()) game.levels else game.levels.intersect(ages)
 
     fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
         (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&

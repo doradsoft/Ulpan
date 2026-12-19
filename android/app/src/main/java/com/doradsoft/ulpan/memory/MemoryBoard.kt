@@ -29,6 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
+import com.doradsoft.ulpan.multiplayer.Player
 import com.doradsoft.ulpan.pictures.IllustrationCaption
 import com.doradsoft.ulpan.pictures.PictureScene
 import com.doradsoft.ulpan.speech.BoardReader
@@ -36,22 +37,52 @@ import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
-internal fun memoryRounds(level: Difficulty, random: Random, today: HebrewDay) =
-    dealMemoryGames(level, random, today).map(::MemoryRound)
+private fun roster(count: Int) = List(count) { Player(it + 1) }
 
-internal class MemoryRound(val game: MemoryGame) : Challenge {
+// The roster survives board changes. The cards and pending reveals belong to one board.
+internal class LocalPlayers(val totals: MutableState<List<Player>>, val select: (Int) -> Unit)
+
+@Composable
+internal fun MemoryScreen(onHome: () -> Unit, difficulty: Difficulty, today: HebrewDay) {
+    var count by rememberSaveable { mutableIntStateOf(1) }
+    key(difficulty, count) {
+        val totals = rememberSaveable { mutableStateOf(roster(count)) }
+        ChallengeRounds(Game.MEMORY, onHome, difficulty) { age, random ->
+            memoryRounds(age, random, today, LocalPlayers(totals) { count = it })
+        }
+    }
+}
+
+internal fun memoryRounds(level: Difficulty, random: Random, today: HebrewDay, players: LocalPlayers? = null): List<MemoryRound> {
+    val games = dealMemoryGames(level, random, today)
+    return games.mapIndexed { index, game -> MemoryRound(game, players, index, index == games.lastIndex) }
+}
+
+internal class MemoryRound(
+    val game: MemoryGame,
+    private val players: LocalPlayers? = null,
+    private val index: Int = 0,
+    private val last: Boolean = false,
+) : Challenge {
+    private val count = players?.totals?.value?.size ?: 1
     override val question = Reading("מצ|או זו|גות של תמו|נות", "mits|ʔˈu zu|ɡˈot ʃel tmu|nˈot")
-    override val source = "הפכו שני קלפים בכל תור"
+    override val source = if (count == 1) "הפכו שני קלפים בכל תור" else "מצאתם זוג? קיבלתם תור נוסף"
     override val boardWidth = 1140.dp
+    override val minimumHeight = if (count == 1) 420.dp else 470.dp
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        var state by rememberSaveable { mutableStateOf(MemoryState()) }
+        var match by rememberSaveable {
+            val scores = if (index == 0 || players == null) roster(count) else players.totals.value
+            mutableStateOf(game.start(scores, index))
+        }
+        val state = match.cards
+        val turn = match.turns.turn
         var enlarged by rememberSaveable { mutableStateOf<PictureScene?>(null) }
-        LaunchedEffect(state.second) {
+        LaunchedEffect(turn) {
             if (state.second != null) {
                 delay(1250)
-                state = state.conceal()
+                match = game.reduce(match, MemoryMove.Conceal(turn))
             }
         }
         enlarged?.let { scene -> PaintingDialog(scene) { enlarged = null } }
@@ -65,19 +96,23 @@ internal class MemoryRound(val game: MemoryGame) : Challenge {
             }
         }
 
-        fun turn(index: Int) {
+        fun flip(index: Int) {
             if (state.second != null) return
             if (index in state.matched) {
                 enlarged = game.deck[index]
                 return
             }
-            val next = game.flip(state, index)
-            if (state == next || solved) return
-            state = next
-            if (next.matched.size == game.deck.size) answer(true)
+            val next = game.reduce(match, MemoryMove.Flip(turn, index))
+            if (match === next || solved) return
+            match = next
+            if (next.cards.matched.size == game.deck.size) {
+                players?.totals?.value = next.turns.players
+                answer(true)
+            }
         }
 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (count > 1) Scoreboard(match.turns, solved)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val wide = maxWidth > maxHeight * 1.2f
                 val columns = when (game.pairCount) {
@@ -100,20 +135,13 @@ internal class MemoryRound(val game: MemoryGame) : Challenge {
                                 val index = row * columns + col
                                 val scene = game.deck[index]
                                 MemoryCard(index, scene, pictures.getValue(scene), state,
-                                    Modifier.size(cardWidth, cardHeight)) { turn(index) }
+                                    Modifier.size(cardWidth, cardHeight)) { flip(index) }
                             }
                         }
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().height(44.dp).testTag("memory-progress")
-                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-                horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text("זוגות  ${state.matched.size / 2} מתוך ${game.pairCount}",
-                    fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("מהלכים  ${state.moves}", fontFamily = Body, color = Ink, fontSize = 18.sp)
-            }
+            MemoryProgress(match, game.pairCount, solved, last, players?.select)
         }
     }
 }

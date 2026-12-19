@@ -2,6 +2,15 @@ package com.doradsoft.ulpan
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.addition.numberReading
+import com.doradsoft.ulpan.blessings.*
+import com.doradsoft.ulpan.colors.ColorsGame
+import com.doradsoft.ulpan.colors.Paint
+import com.doradsoft.ulpan.counting.CountItem
+import com.doradsoft.ulpan.counting.countingPrompts
+import com.doradsoft.ulpan.geometry.angleLessons
+import com.doradsoft.ulpan.geometry.markAngleRounds
+import com.doradsoft.ulpan.geometry.triangleLessons
+import com.doradsoft.ulpan.perception.*
 import com.doradsoft.ulpan.fractions.basketRounds
 import com.doradsoft.ulpan.fractions.scalesRounds
 import com.doradsoft.ulpan.fractions.sliceRounds
@@ -32,6 +41,29 @@ import java.nio.ByteOrder
 import kotlin.random.Random
 
 class NoaVoiceTest {
+    @Test
+    fun geometryAnimalsCountsAndColorsHavePlayableVoicePrompts() {
+        val level = Difficulty.TEEN
+        val rng = Random(18)
+        val lessons = angleLessons(level, rng) + triangleLessons(level, rng)
+        val prompts = lessons.map { it.prompts } + ColorsGame(Difficulty.BIG).questions + countingPrompts +
+            Difficulty.entries.map(::blessingPrompts)
+        val challenges = sizeRounds(level, rng) + plateRounds(level, rng) + arkRounds(level, rng) +
+            markAngleRounds(level, rng)
+        val readings = challenges.flatMap { it.readings + it.question } +
+            prompts.flatMap { listOf(it.instruction, it.chooseFirst, it.chooseSecond) } +
+            lessons.flatMap { lesson -> lesson.cards.flatMap { listOf(it.label, it.clue) } } +
+            Paint.entries.flatMap { listOf(it.label, it.subject) } + CountItem.entries.map { it.clue } +
+            Food.entries.map { it.label } + Blessing.entries.map { it.words }
+        NoaVoice(InstrumentationRegistry.getInstrumentation().targetContext.assets).use { voice ->
+            for (reading in readings.distinctBy { it.ipa }) {
+                val clip = voice.synthesize(reading)
+                assertEquals(reading.text, reading.syllables.size, clip.spans.size)
+                assertTrue(reading.text, clip.pcm.any { it > 100 })
+            }
+        }
+    }
+
     @Test
     fun newGamesSpeakThePromptsAndHighlightWordsAndShortClues() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets

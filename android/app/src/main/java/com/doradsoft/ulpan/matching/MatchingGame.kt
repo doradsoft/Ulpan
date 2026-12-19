@@ -16,28 +16,40 @@ data class MatchState(
 }
 
 /** Each distinct item identifies one pair. The two sides can display it differently. */
-abstract class MatchingGame<T>(items: List<T>, val boardSize: Int) {
+abstract class MatchingGame<T> private constructor(
+    items: List<T>, val boardSize: Int, private val boards: List<List<T>>?,
+) {
+    constructor(items: List<T>, boardSize: Int) : this(items, boardSize, null)
+
+    // Keep questions with different interpretations on separate boards. For example,
+    // two different counting questions can have the same answer on different pages.
+    constructor(boards: List<List<T>>) : this(boards.flatten(), boards.maxOfOrNull { it.size } ?: 0,
+        boards.map { it.toList() })
+
     private val items = items.toList()
     val total = items.size
 
     init {
         require(boardSize > 0) { "Board size must be positive" }
         require(items.isNotEmpty()) { "At least one pair is required" }
-        require(items.toSet().size == total) { "Each pair needs a unique key" }
+        require((boards ?: listOf(items)).all { it.isNotEmpty() && it.distinct().size == it.size }) {
+            "Every board needs distinct pairs"
+        }
     }
 
-    val pages = 1 + (total - 1) / boardSize
+    val pages = boards?.size ?: (1 + (total - 1) / boardSize)
 
     private fun offset(state: MatchState): Int {
         require(state.page in 0 until pages)
-        return state.page * boardSize
+        return boards?.take(state.page)?.sumOf { it.size } ?: (state.page * boardSize)
     }
 
-    private fun size(state: MatchState) = minOf(boardSize, total - offset(state))
+    private fun size(state: MatchState) = boards?.get(state.page)?.size ?: minOf(boardSize, total - offset(state))
 
     // Deal every page from one shuffled deck, including after activity recreation.
     fun first(state: MatchState): List<T> =
-        items.shuffled(Random(state.seed)).drop(offset(state)).take(boardSize)
+        boards?.get(state.page)?.shuffled(Random(state.seed + state.page))
+            ?: items.shuffled(Random(state.seed)).drop(offset(state)).take(boardSize)
 
     // Map each second-side slot back to its partner on the first side.
     private fun secondOrder(state: MatchState): List<Int> {
@@ -97,6 +109,7 @@ abstract class MatchingGame<T>(items: List<T>, val boardSize: Int) {
             if (pattern.size > 2 && secondOrder(next) == pattern) return@first false
             val board = first(next)
             when {
+                boards != null -> opening.size == 1 || board != opening
                 pages == 1 -> board != opening && second(next) != second(state)
                 boardSize == 1 -> board != opening
                 else -> board.toSet() != opening.toSet() && board.toSet() != last
