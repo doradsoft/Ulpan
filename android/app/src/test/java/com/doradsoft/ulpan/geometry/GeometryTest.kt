@@ -87,6 +87,25 @@ class GeometryTest {
     }
 
     @Test
+    fun examplesVaryWithinEachClassificationAndEveryGraduationIsReachable() {
+        for (level in levels) {
+            val triangles = mutableSetOf<Int>()
+            val rays = mutableSetOf<Int>()
+            val measures = mutableSetOf<Int>()
+            repeat(60) { seed ->
+                val shape = triangleLessons(level, Random(seed))[1].cards.first().diagram as Triangle
+                triangles += shape.markedDegrees()
+                val lessons = angleLessons(level, Random(seed))
+                rays += (lessons.first().cards.first().diagram as RayAngle).degrees
+                if (level != Difficulty.LITTLE) measures += lessons[2].cards.map { (it.diagram as RayAngle).degrees }
+            }
+            assertTrue(triangles.size > 5)
+            assertTrue(rays.size > 5)
+            if (level != Difficulty.LITTLE) assertEquals(setOf(30, 60, 90, 120, 150), measures)
+        }
+    }
+
+    @Test
     fun everyInteriorReferenceHasFourDifferentAnswersAndOneHitTargetPerSector() {
         // Alternate, corresponding, vertically opposite, same-side interior.
         val answers = mapOf(0 to listOf(6, 4, 2, 7), 1 to listOf(7, 5, 3, 6),

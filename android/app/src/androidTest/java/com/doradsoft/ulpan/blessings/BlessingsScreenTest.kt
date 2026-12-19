@@ -25,8 +25,8 @@ class BlessingsScreenTest {
     }
 
     private fun blessing(food: String) = when (food) {
-        "APPLE", "GRAPES", "POMEGRANATE", "ORANGE" -> "TREE"
-        "CUCUMBER", "TOMATO", "WATERMELON", "PEPPER" -> "GROUND"
+        "APPLE", "GRAPES", "POMEGRANATE", "ORANGE", "PEAR", "PLUM", "APRICOT" -> "TREE"
+        "CUCUMBER", "TOMATO", "WATERMELON", "PEPPER", "STRAWBERRY" -> "GROUND"
         "BREAD" -> "HAMOTZI"
         "NOODLES" -> "MEZONOT"
         "JUICE" -> "GEFEN"
@@ -38,6 +38,7 @@ class BlessingsScreenTest {
     fun littleChildrenCanMatchProduceToTreeAndSoilWithoutReading() {
         open(Difficulty.LITTLE)
         val produce = mapOf("APPLE" to "תפוח", "GRAPES" to "ענבים", "POMEGRANATE" to "רימון", "ORANGE" to "תפוז",
+            "PEAR" to "אגס", "PLUM" to "שזיף", "APRICOT" to "משמש", "STRAWBERRY" to "תות שדה",
             "CUCUMBER" to "מלפפון", "TOMATO" to "עגבנייה", "WATERMELON" to "אבטיח", "PEPPER" to "פלפל")
         val pictures = mapOf("TREE" to "עץ", "GROUND" to "אדמה")
         val foods = cards("food-", 2)

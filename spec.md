@@ -31,6 +31,8 @@ These three games share illustrations and placement controls. The diagrams teach
 - **שלושת המחנות** uses three concentric regions. Match מחנה ישראל, מחנה לויה and מחנה שכינה to their boundaries in the wilderness and then in Jerusalem. Distinguish the encampment of the four banners, the Levites surrounding the Tabernacle and the courtyard inward. Their permanent counterparts run from the gates of Jerusalem to the Temple Mount, from the entrance of the Mount to the courtyard gate and from that gate inward. Follow Rambam 7:11. עזרת כהנים is a specific sanctity level.
 - **דגלי השבטים** places one representative of each banner at a time. East יהודה יששכר זבולון, south ראובן שמעון גד, west אפרים מנשה בנימין, north דן אשר נפתלי. Distinguish encampment from travel. Show both travel interpretations with explicit captions, כתיבה retaining relative compass positions and כקורה in successive groups led by יהודה, ראובן, אפרים and דן. Display the four tribal groups only. Do not imply exact positions within a group or count Levi among the twelve. Use Numbers 2, 10:14–28, Yerushalmi Eruvin 5:1 and Rashi to Numbers 10:25.
 
+Use four windows of three levels for עשר קדושות. Cover all ten, moving inward on LITTLE and shuffling the windows on higher levels. שלושת המחנות has two boards. For דגלי השבטים play one, two or three distinct waves per formation by level. Add rank or direction clues on LITTLE. Keep the interpretation and the destination visible after placement.
+
 ## Hebrew calendar and lesson selection
 
 Use the local civil date, converted to the Hebrew calendar offline. Recheck when Home resumes and every 30 seconds while visible. Freeze the date on game entry through replay and changes of difficulty. With מעגל השנה enabled, a game qualifies if any of its occasions or either of the upcoming Israeli portions matches. Intersect that result with active subject and age choices.
@@ -188,12 +190,12 @@ The toolbar hint shows all answers linked to their positions with readable label
 
 ### ברכות הנהנין · BLESSINGS
 
-Play four line boards with one distinct food per first blessing. Treat each plain food separately and speak the distinguishing blessing words. Draw one each from the tree and ground pools without replacement across boards. BABY includes a small matching clue. LITTLE pairs produce with a tree or soil illustration alone. Tapping the illustration speaks the blessing. BIG uses text, adding bread and שהכל on boards 1 and 3, מזונות and הגפן on 2 and 4. TEEN uses all six every board. Follow ברכות ו׳ א׳ and the rulings linked in the guide.
+Play four line boards with one distinct food per first blessing. Treat each plain food separately and speak the distinguishing blessing words. Draw one each from the tree and ground pools without replacement across boards. Change the produce set on replay. BABY includes a small matching clue. LITTLE pairs produce with a tree or soil illustration alone. Tapping the illustration speaks the blessing. BIG uses text, adding bread and שהכל on boards 1 and 3, מזונות and הגפן on 2 and 4. TEEN uses all six every board. Follow ברכות ו׳ א׳ and the rulings linked in the guide.
 
 | Examples | Spoken answer |
 | --- | --- |
-| Apple, grapes, pomegranate, orange | בורא פרי העץ |
-| Cucumber, tomato, watermelon, pepper | בורא פרי האדמה |
+| Apple, grapes, pomegranate, orange, pear, plum, apricot | בורא פרי העץ |
+| Cucumber, tomato, watermelon, pepper, strawberry | בורא פרי האדמה |
 | Wheat bread | המוציא לחם מן הארץ |
 | Cooked wheat noodles | בורא מיני מזונות |
 | Pure grape juice | בורא פרי הגפן |
@@ -218,7 +220,7 @@ Play five distinct comparisons. Tap or use a number and reveal heights on succes
 Use fifteen offline scenes. Keep the full תנ״ך על הפרק captions, vocalization, cantillation, commentary and image descriptions for בראשית chapters 2, 9, 13, 21, 24, 25, 29, 33, 37, 41, 45 and 49, one per portion, on 800 × 450 coordinates. Tapping the caption opens the full text. The three 750 × 500 scenes show Noah's ark for נח, Sinai camp for פסח, שבועות, יתרו, במדבר or ואתחנן and first fruits for שבועות, סוכות, כי תבוא or עקב. Shuffle then prioritize the current reading or season. Deal three different scenes per play for DIFFERENCE, HIDDEN and JIGSAW.
 
 * **DIFFERENCE · מראות התורה** and **HIDDEN · אוצרות הפרשה** sample 2 / 3 / 4 / 5 details per scene from the first 4 / 6 / 8 / all eligible details in recognition order. For differences place the unchanged painting beside a variant on a random side. Change only authored regions using texture-preserving copies, scale, reflection or tint, blended by polygon masks or feathered ellipses. Accept each difference on either painting. For hidden details show and read tappable crops from the painting. Use physical top-left coordinates and nearest bounds with center distance as a tiebreaker. Allow 14 logical units of touch tolerance converted to 10–45 painting units. Ignore repeat finds. Hold for 2.25× synchronized zoom. Hint marks the first missing detail for 1.7 seconds or until found.
-* **MEMORY · זוגות מהתורה** uses three boards with 2 / 4 / 6 / 10 pairs. Prioritize relevant scenes and rotate unused pictures. Shuffle exactly two of each. Tap two distinct face-down cards for one move. A match stays visible and awards a point and another turn. Tap a matched picture for the enlarged caption. A miss locks the board for 1.25 seconds before concealment and the next turn. Allow solo or 2–4 local players here only. Rotate the starter each board, carry points across boards and share tied wins. Replay and difficulty or roster changes reset scores. Preserve roster when changing difficulty. Validate board, player and revision in the turn model, advance revision on accepted moves and ignore stale moves and timers.
+* **MEMORY · זוגות מהתורה** uses three boards with 2 / 4 / 6 / 10 pairs. Prioritize relevant scenes and rotate unused pictures. Reserve a pair for other scenes even on two-pair boards. Shuffle exactly two of each. Tap two distinct face-down cards for one move. A match stays visible and awards a point and another turn. Tap a matched picture for the enlarged caption. A miss locks the board for 1.25 seconds before concealment and the next turn. Allow solo or 2–4 local players here only. Rotate the starter each board, carry points across boards and share tied wins. Replay and difficulty or roster changes reset scores. Preserve roster when changing difficulty. Validate board, player and revision in the turn model, advance revision on accepted moves and ignore stale moves and timers.
 
 ### Shared placement boards
 
@@ -236,3 +238,86 @@ From קטנים through נוער use three separate subjects. The sign sets are 
 * **NIQQUD_NAMES · שמות סימני הניקוד** uses the shared line matching game. Shuffle the full set, deal three boards of 2, 3 or 4 pairs per board by level, and connect each mark to its exact name. Either card speaks the name. Use a neutral letter placeholder for locating marks and show ו for שורוק.
 * **NIQQUD_DRAW · כותבים ניקוד** asks for five distinct signs by spoken and written name. Draw the missing mark freely beside the supplied carrier. Accept taps for dots and strokes in either direction. בדיקה checks position, shape, number and relative arrangement without requiring a particular stroke order. Reject extra marks and scribbles. Keep ink after a failed check, allow undo and clear until solved, and preserve ink through resize.
 * **NIQQUD_WORDS · מנקדים מילים** plays five different examples from [בראשית א](https://mechon-mamre.org/i/t/t0101.htm). Show the verse reference and pronounce the example on load and on request. Use single words at the first two levels and short phrases at the third. Hide 1, 2 or 3 vowel points among the eligible letters and offer 2, 3 or 4 distinct reusable mark cards by level. Preserve the verse's spelling, dagesh and shin or sin dots. Drag a card to a marked letter or tap the card and then the letter. Speak sign names on selection. Accept each correct placement immediately, including identical marks used several times. Lock correct letters, ignore drops outside open targets and retry a wrong placement without losing work. Reward the complete example only. Expose each open letter and its position without revealing the missing sign.
+
+### Replay variety
+
+Redraw the lesson content on a fresh game and on משחק נוסף. Preserve the same draw across board changes and recreation. Retain board counts, controls, labels and scoring. These rules replace fixed lists of group memberships and example angles above.
+
+- **מספרים של מצווה** draws distinct illustrations without replacement from a bank of 33. Use 4 boards of 2 at BABY, 2 of 3 at LITTLE, 2 of 4 at BIG and 3 of 4 at TEEN. Each board must have distinct numeric answers. The younger two levels count up to 8. The older two reach 12 and TEEN includes one double-digit answer per board. On replay change the opening group and the overall selection. The bank includes the original twelve clues plus etrog and lulav, silver trumpets, Shavuot loaves, ephod stones, Seder matzot according to the Shulchan Aruch, stones in a breastplate row, breastplate rows, Ark rings, altar horns, bars on one side, entrance pillars, princes' wagons, loaves in one stack, Omer weeks, shofars at Jericho, western boards including corners, inner curtains, goat-hair curtains, all showbread loaves and stones brought from the Jordan to Gilgal. Use the quantities and qualifications in [the game guide](guides/games.md). Draw each quantity visibly and narrate the same clue. Distinguish the last night of Hanukkah, the extra light, the prescribed lulav bundle without added branches and the customary set of three matzot.
+- **עולם הצבעים** randomly splits the age-appropriate palette into two equal groups. Use each group for both cue types and change the opening group on replay.
+- **משולשים** varies the isosceles height, scalene apex and marked angles while preserving exact equality ticks and ensuring the marked angle really is largest. **זוויות** varies acute and obtuse angles independently for rays and corners. Keep right angles at 90°. Use more nearly right examples for TEEN. Select three distinct 30° increments from 30°–150° for BIG and four for TEEN. Regenerate diagram orientations and crossing examples on replay.
+
+## Native catalog
+
+These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.
+
+### Topics
+
+| id | category | name |
+| --- | --- | --- |
+| ALGEBRA | חשבון | אלגברה |
+| GEOMETRY | חשבון | הנדסה |
+| FRACTIONS | חשבון | שברים |
+| ARITHMETIC | חשבון | פעולות חשבון |
+| TIME | יום-יום | מדידת זמן |
+| WRITING | עברית | כתיבה |
+| READING | עברית | קריאה |
+| NIQQUD | עברית | ניקוד |
+| PARASHA | תורה | פרשת שבוע |
+| TANAKH | תורה | תנ״ך |
+| MISHNA | תורה | משנה |
+| HALACHA | תורה | הלכה |
+| JERUSALEM | תורה | ירושלים |
+| VISUAL_PERCEPTION | לוגיקה | תפיסה חזותית |
+| PUZZLES | לוגיקה | פאזלים |
+| MEMORY | לוגיקה | זכרון |
+| BIOLOGY | מדעים | ביולוגיה |
+| CHEMISTRY | מדעים | כימיה |
+| PHYSICS | מדעים | פיזיקה |
+| GEOGRAPHY | מדעים | גאוגרפיה |
+
+### Lesson catalog
+
+| id | title | subtitle | progress | shortcut | levels | topics | dates | portions | art | fill | edge | screen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GATES | שערי ירושלים | חברו בקו כל שער לשמו | לוח | 1 | 012 | JERUSALEM,READING | TEVET,THREE_WEEKS,JERUSALEM_DAY | SHOFTIM | logo_gates | FFEDC1 | D8A751 | Visual |
+| TOUR | סיבוב שערים | צאו לסיור סביב החומות וזהו את השערים | שער | 2 | 123 | JERUSALEM | TEVET,THREE_WEEKS,JERUSALEM_DAY | SHOFTIM | logo_tour | D7F0E7 | 82B4A5 | Visual |
+| TEMPLE | שערי המקדש | זהו את שערי העזרה לפי המשנה | שער | 3 | 23 | JERUSALEM,MISHNA | TEVET,THREE_WEEKS | TERUMAH | logo_temple | DFEBFF | 8CAAD9 | Visual |
+| FRACTIONS | שברים | חברו כל עוגה לשבר המתאים | לוח | 4 | 123 | FRACTIONS | SHAVUOT | VAYERA | logo_fractions | FFE2D5 | DA9379 | Math |
+| BASKET | סל הרימונים | בחרו חלק מהרימונים למשלוח מנות | סבב | 5 | 123 | FRACTIONS | ADAR | EIKEV | logo_basket | FFE1E7 | D6828C | Math |
+| SCALES | מאזני שברים | השוו בין השברים שעל כפות המאזניים | סבב | 6 | 123 | FRACTIONS | HIGH_HOLIDAYS | KEDOSHIM | logo_scales | E7E1FF | AB98DE | Math |
+| TYPING | מילות השבוע | הקלידו מילים מהפרשה ומהחגים | מילה | 7 | 123 | WRITING,PARASHA | * | * | logo_typing | DDF3F7 | 77B4C4 | Hebrew |
+| TRACE | אותיות ומילים | כתבו ביד מילים מהפרשה ומהחגים | סבב | 8 | 0123 | WRITING,PARASHA | * | * | logo_trace | FFEDC1 | D8A751 | Hebrew |
+| ADDITION | חיבור | חברו מספרים או ספרו פריטים | תרגיל | 9 | 0123 | ARITHMETIC | * | * | logo_addition | D7F0E7 | 82B4A5 | Math |
+| DIFFERENCE | מראות התורה | מצאו את ההבדלים בין האיורים | תמונה | D | 0123 | VISUAL_PERCEPTION | @pictures | @pictures | logo_difference | E1F2D4 | 8ABB7E | Visual |
+| HIDDEN | אוצרות הפרשה | חפשו את הפרטים החבויים באיור | תמונה | H | 0123 | VISUAL_PERCEPTION | @pictures | @pictures | logo_hidden | FFE2D5 | DA9379 | Visual |
+| SLICES | פרוסות של עוגה | גררו פרוסות לפי השבר המבוקש | סבב | S | 123 | FRACTIONS | SHAVUOT | VAYERA | logo_slices | FFEDC1 | D8A751 | Math |
+| JIGSAW | סיפורי התורה | הרכיבו פאזל מחלקי האיור | תמונה | J | 0123 | PUZZLES | @pictures | @pictures | logo_jigsaw | DCEEFF | 86AEDD | Visual |
+| MEMORY | זוגות מהתורה | משחק זכרון ליחיד או לכמה שחקנים | לוח | M | 0123 | MEMORY | @pictures | @pictures | logo_memory | FFE7DA | E39C75 | Visual |
+| SIZE_COMPARE | גבוהים ונמוכים | השוו בין בעלי החיים | סבב | C | 0123 | VISUAL_PERCEPTION | - | BERESHIT,NOACH | animal_camel | E0F1FE | 82B2DD | Visual |
+| PLATES | מאכלים וכלים | התאימו לכל מאכל כלי לפי הגודל | סבב | P | 0123 | VISUAL_PERCEPTION | - | VAYERA | logo_plates | D7F0E7 | 82B6A7 | Visual |
+| ARK | תיבת נח | מיינו את בעלי החיים שבתיבה | סבב | B | 0123 | VISUAL_PERCEPTION | - | NOACH,SHEMINI,REEH | logo_ark | FFEDC1 | D8A751 | Visual |
+| NUMBERS | מספרים של מצווה | חברו כל איור למספר המתאים | לוח | N | 0123 | ARITHMETIC,VISUAL_PERCEPTION | HANUKKAH | SHLACH,KI_TETZE,TERUMAH,BEHAALOTCHA | logo_numbers | E8E4FF | A99BDC | Math |
+| TRIANGLES | משולשים | התאימו לפי צלעות ולפי זוויות | לוח | T | 123 | GEOMETRY | - | - | logo_triangles | DCEEFF | 86AEDD | Math |
+| ANGLES | זוויות | התאימו בין שרטוטים לשמות ולמעלות | לוח | A | 123 | GEOMETRY | - | - | logo_angles | FFE2D5 | DA9379 | Math |
+| MARK_ANGLES | זוויות בין ישרים | סמנו בשרטוט את הזווית המתאימה | סבב | V | 23 | GEOMETRY | - | - | logo_mark_angles | D7F0E7 | 82B6A7 | Math |
+| COLORS | עולם הצבעים | חברו כתמי צבע לשמות ולחפצים | לוח | L | 012 | VISUAL_PERCEPTION | - | - | logo_palette | FFE2D5 | DA9379 | Math |
+| BLESSINGS | ברכות הנהנין | חברו כל מאכל לברכה המתאימה | לוח | F | 0123 | MISHNA | - | EIKEV | logo_blessings | FFEDC1 | D8A751 | Visual |
+| SHELF_NUMBERS | כמה על המדף? | מצאו את כל הקבוצות בכמות המבוקשת | שלב | R | 0123 | ARITHMETIC | - | - | logo_shelf_numbers | DDF3F7 | 77B4C4 | Math |
+| SHELF_COLORS | פירות בצבעים | מצאו את כל הפירות בצבע המבוקש | שלב | O | 012 | VISUAL_PERCEPTION | - | - | logo_shelf_colors | FFE1E7 | D6828C | Math |
+| SHELF_SHAPES | עוגיות בצורות | מצאו את כל העוגיות בצורה המבוקשת | שלב | G | 0123 | GEOMETRY | - | - | logo_shelf_shapes | FFEDC1 | D8A751 | Math |
+| SHELF_ADD | חיבור על המדף | פתרו את תרגיל החיבור ובחרו את הכמות | שלב | I | 123 | ARITHMETIC | - | - | logo_shelf_add | FFEDC1 | D8A751 | Math |
+| SHELF_SUBTRACT | חיסור על המדף | חשבו כמה נשאר ובחרו את הכמות | שלב | U | 23 | ARITHMETIC | - | - | logo_shelf_subtract | FFE2D5 | DA9379 | Math |
+| SHELF_MULTIPLY | כפל על המדף | פתרו את תרגיל הכפל ובחרו את הכמות | שלב | X | 23 | ARITHMETIC | - | - | logo_shelf_multiply | E1F2D4 | 8ABB7E | Math |
+| SHELF_POWER | חזקות על המדף | מצאו את הבסיס החסר בחזקה | שלב | E | 3 | ALGEBRA | - | - | logo_shelf_power | E7E1FF | AB98DE | Math |
+| ROLES | כהן, לוי וישראל | מיינו מצוות ותפקידים לפי הקבוצות | סבב | K | 123 | HALACHA | - | BAMIDBAR,NASO,BEHAALOTCHA,KORACH | logo_roles | FFEDC1 | D8A751 | Visual |
+| REFUGE | ערי מקלט | מקמו את הערים משני עברי הירדן | מפה | Y | 123 | TANAKH | - | MASEI,VAETCHANAN,SHOFTIM | logo_refuge | D7F0E7 | 82B6A7 | Visual |
+| CLOCK | מה השעה? | קראו את השעה וכוונו את המחוגים | סבב | W | 123 | TIME | - | - | logo_clock | FFE2D5 | DA9379 | Math |
+| ANIMAL_SILHOUETTES | חיות ובהמות | התאימו כל בעל חיים לצללית שלו | לוח | Z | 012 | VISUAL_PERCEPTION | - | BERESHIT,NOACH | logo_animals | DCEEFF | 86AEDD | Visual |
+| COMPASS | רוחות השמים | מקמו את הכיוונים על המצפן | מצפן | Q | 123 | GEOGRAPHY | - | LECH_LECHA,VAYETZEI | logo_compass | D0EEE5 | 72B2A3 | Visual |
+| SANCTITY | עשר קדושות | גלו מה קדוש יותר בדרך אל הקודש | שלב | F1 | 123 | MISHNA | TEVET,THREE_WEEKS | TERUMAH | logo_sanctity | FFEDC1 | D8A751 | Sacred |
+| CAMPS | שלושת המחנות | הציבו את המחנות במדבר ובירושלים | שלב | F2 | 123 | HALACHA | - | BAMIDBAR,NASO | logo_camps | D7F0E7 | 82B6A7 | Sacred |
+| TRIBES | דגלי השבטים | סדרו את השבטים בחניה ובמסע | שלב | F3 | 123 | TANAKH | - | BAMIDBAR,BEHAALOTCHA,MASEI | logo_tribes | DFEBFF | 8CAAD9 | Sacred |
+| NIQQUD_NAMES | שמות סימני הניקוד | חברו כל סימן לשמו | לוח | F4 | 123 | NIQQUD | - | - | logo_niqqud_names | FFE1E7 | D6828C | Hebrew |
+| NIQQUD_DRAW | כותבים ניקוד | ציירו את הסימן ששמעתם | סימן | F5 | 123 | NIQQUD | - | - | logo_niqqud_draw | DDF3F7 | 77B4C4 | Hebrew |
+| NIQQUD_WORDS | מנקדים מילים | השלימו את הניקוד מפסוקי בראשית | קטע | F6 | 123 | NIQQUD | - | BERESHIT | logo_niqqud_words | E7E1FF | AB98DE | Hebrew |

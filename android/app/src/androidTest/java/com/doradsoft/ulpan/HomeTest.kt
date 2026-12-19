@@ -40,7 +40,7 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
-            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING,
+            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
             Subcategory.GEOGRAPHY,
@@ -130,7 +130,7 @@ class HomeTest {
         ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
-        ui.onNode(hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title)).assertExists()
+        ui.onNode(hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or hasText(Game.SANCTITY.title)).assertExists()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onRoot().performKeyInput { pressKey(Key.F) }
         ui.onNodeWithText(Game.BLESSINGS.title).assertIsDisplayed()

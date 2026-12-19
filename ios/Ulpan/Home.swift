@@ -1,0 +1,532 @@
+import SwiftUI
+import UIKit
+
+private let subjects = Catalog.shared.topics.reduce(into: [String]()) { all, topic in
+    if !all.contains(topic.category) { all.append(topic.category) }
+}
+
+private func topicsOf(_ subject: String) -> [Topic] {
+    Catalog.shared.topics.filter { $0.category == subject }
+}
+
+struct Home: View {
+    @Binding var level: Level
+    let open: (Lesson, Level, HebrewDay) -> Void
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.scenePhase) private var phase
+    @State private var today = HebrewDay.today()
+    @State private var filter = LibraryFilter()
+    @State private var sheet: LibrarySheet?
+
+    private var active: Bool { enabled && phase == .active && sheet == nil }
+    private var games: [Lesson] { filter.games(on: today) }
+
+    private func launch(_ game: Lesson) {
+        guard active else { return }
+        let choice = filter.level(for: game, preferred: level)
+        level = choice
+        open(game, choice, today)
+    }
+
+    private func play() {
+        if let game = games.randomElement() { launch(game) }
+    }
+
+    private var summary: String {
+        var names = [String]()
+        for category in subjects {
+            let children = topicsOf(category)
+            let included = children.filter { filter.topics.contains($0.id) }
+            names += included.count == children.count ? [category] : included.map(\.name)
+        }
+        return names.isEmpty ? "כל הקטגוריות" : names.joined(separator: " · ")
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let wide = geo.size.width >= 820
+            let width = geo.size.width - (wide ? 56 : 28)
+            let choices = games
+            ScrollView {
+                VStack(spacing: 8) {
+                    Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty, play: play)
+                    filters
+                    if filter.seasonal {
+                        Text(today.label).font(.headline).foregroundStyle(Color.tealGame)
+                            .multilineTextAlignment(.center).accessibilityIdentifier("calendar-summary")
+                    }
+                    if choices.isEmpty {
+                        Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
+                        Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
+                            .frame(maxWidth: 290, minHeight: 48)
+                    } else {
+                        sections(choices, width: width, wide: wide)
+                    }
+                    HStack(spacing: 24) {
+                        Button("מקורות וקריינות") { sheet = .credits }
+                        Button("מדיניות פרטיות") { sheet = .privacy }
+                    }.foregroundStyle(Color.tealGame).font(.body.bold()).padding(.vertical)
+                }
+                .frame(width: max(1, width))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+            }
+            .accessibilityIdentifier("library")
+        }
+        .foregroundStyle(Color.ink)
+        .background(Color.paper.ignoresSafeArea())
+        .background {
+            HomeKeyboard(active: active) { key in
+                if key == "Enter" { play() }
+                else if let game = games.first(where: { $0.shortcut == key }) { launch(game) }
+            }
+        }
+        .sheet(item: $sheet) { value in
+            Group {
+                if value == .filters {
+                    TopicEditor(day: today, filter: filter) { filter = $0 }
+                } else {
+                    LibraryInfo(sheet: value)
+                }
+            }.environment(\.layoutDirection, .rightToLeft)
+        }
+        .task(id: active) {
+            while active && !Task.isCancelled {
+                today = HebrewDay.today()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sections(_ available: [Lesson], width: CGFloat, wide: Bool) -> some View {
+        ForEach(subjects, id: \.self) { category in
+            let topics = topicsOf(category).filter { topic in
+                (!filter.selected || filter.topics.isEmpty || filter.topics.contains(topic.id)) &&
+                    available.contains { $0.topics.contains(topic.id) }
+            }
+            if !topics.isEmpty {
+                HStack(spacing: 14) {
+                    Text(category)
+                        .font(.custom("FrankRuhlLibre-Regular", size: wide ? 32 : 27).weight(.heavy))
+                        .foregroundStyle(Color.tealGame).accessibilityAddTraits(.isHeader)
+                    Capsule().fill(Color(hex: "E6D5B8")).frame(height: 2)
+                }.padding(.top, 12)
+                ForEach(topics) { topic in
+                    let cards = available.filter { $0.topics.contains(topic.id) }
+                    LibraryRow(topic: topic, cards: cards, width: width, wide: wide, active: active, launch: launch)
+                        .id(topic.id + cards.map(\.id).joined(separator: ","))
+                }
+            }
+        }
+    }
+
+    private var filters: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 12) {
+                checkButton("מעגל השנה", on: filter.seasonal) { filter.seasonal.toggle() }
+                    .accessibilityIdentifier("filter-calendar")
+                checkButton("קטגוריות נבחרות", on: filter.selected) {
+                    if filter.selected { filter.selected = false } else { sheet = .filters }
+                }.accessibilityIdentifier("filter-selection")
+            }
+            if filter.selected {
+                Button(summary + "    לשינוי ›") { sheet = .filters }
+                    .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(Color(hex: "DFF1E7"), in: Capsule())
+                    .accessibilityIdentifier("edit-filters")
+            }
+            HStack(spacing: 6) {
+                ForEach([Level.baby, .little, .big, .teen], id: \.self) { age in
+                    let checked = filter.ages.contains(age)
+                    Button {
+                        if checked { filter.ages.remove(age) } else { filter.ages.insert(age) }
+                    } label: {
+                        VStack(spacing: 3) {
+                            HStack(spacing: 5) {
+                                tick(checked)
+                                Image(systemName: age.symbol).font(.title2)
+                            }
+                            Text(age.label).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 62)
+                        .background(Color(hex: checked ? "DFF1E7" : "F6F0E3"), in: RoundedRectangle(cornerRadius: 15))
+                    }.buttonStyle(.plain)
+                        .accessibilityLabel(age.label).accessibilityAddTraits(checked ? .isSelected : [])
+                        .accessibilityIdentifier("age-" + String(describing: age).uppercased())
+                }
+            }.frame(maxWidth: 388)
+        }
+    }
+}
+
+private func tick(_ checked: Bool, partial: Bool = false) -> some View {
+    Image(systemName: partial ? "minus.square.fill" : checked ? "checkmark.square.fill" : "square")
+        .font(.title3).foregroundStyle(Color.tealGame).accessibilityHidden(true)
+}
+
+private func checkButton(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+        HStack(spacing: 6) {
+            tick(on)
+            Text(label).font(.body.bold()).lineLimit(1).minimumScaleFactor(0.72)
+        }.frame(minHeight: 44)
+    }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+}
+
+private struct Welcome: View {
+    let wide, tall, available: Bool
+    let play: () -> Void
+
+    private var heading: some View {
+        HStack(spacing: 6) {
+            Art("ulpan").frame(width: wide ? 88 : 58, height: wide ? 88 : 58)
+            Text("אולפן").font(.custom("FrankRuhlLibre-Regular", size: wide ? 58 : 38).weight(.heavy))
+        }
+    }
+
+    private var landscape: some View {
+        Color.clear.overlay {
+            if let image = Art.load("landscape") {
+                Image(uiImage: image).resizable().scaledToFill()
+            }
+        }.clipShape(RoundedRectangle(cornerRadius: 26))
+    }
+
+    private var button: some View {
+        Button(action: play) {
+            HStack(spacing: 14) {
+                Image(systemName: "play.fill")
+                    .font(.system(size: wide ? 19 : 16, weight: .bold))
+                    .foregroundStyle(Color.ink).frame(width: wide ? 42 : 34, height: wide ? 42 : 34)
+                    .background(Color(hex: "FFD77C"), in: Circle())
+                Text("משחקים").font(.system(size: wide ? 32 : 26, weight: .heavy))
+            }.foregroundStyle(.white).frame(width: wide ? 278 : 218)
+                .padding(.vertical, wide ? 15 : 9)
+                .background(available ? Color.tealGame : .gray, in: RoundedRectangle(cornerRadius: 19))
+                .shadow(color: Color.ink, radius: 0, y: 4)
+        }.disabled(!available).accessibilityIdentifier("play-random")
+    }
+
+    var body: some View {
+        Group {
+            if wide {
+                HStack(spacing: 24) {
+                    VStack(spacing: 26) {
+                        heading
+                        button
+                    }
+                    landscape.frame(height: tall ? 278 : 208)
+                }.frame(maxWidth: 1260)
+            } else {
+                VStack(spacing: 6) {
+                    heading
+                    ZStack(alignment: .bottom) {
+                        landscape.frame(height: tall ? 158 : 112).padding(.bottom, 26)
+                        button
+                    }
+                }
+            }
+        }.padding(.bottom, 6)
+    }
+}
+
+private struct LibraryRow: View {
+    let topic: Topic
+    let cards: [Lesson]
+    let width: CGFloat
+    let wide, active: Bool
+    let launch: (Lesson) -> Void
+    @State private var page: Int? = 0
+    @State private var hovering = false
+    @GestureState private var dragging = false
+    @FocusState private var focused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    private var gap: CGFloat { wide ? 16 : 10 }
+    private var slots: Int { max(2, Int((width + gap) / ((wide ? 210 : 156) + gap))) }
+    private var cardWidth: CGFloat { max(1, min(270, (width + gap) / CGFloat(slots) - gap)) }
+    private var last: Int { max(0, cards.count - slots) }
+    private var index: Int { min(last, page ?? 0) }
+    private var idle: Bool { active && last > 0 && !dragging && !hovering && !focused && !reduceMotion && !voiceOver }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if last > 0 {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        title.fixedSize()
+                        Spacer(minLength: 12)
+                        buttons(0...last).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        title
+                        let fit = max(1, Int(width / 40))
+                        let rows = last / fit + 1
+                        let perRow = (last + rows) / rows
+                        ForEach(0..<rows, id: \.self) { row in
+                            buttons((row * perRow)...min(last, row * perRow + perRow - 1))
+                        }
+                    }
+                }
+            } else { title }
+            ScrollView(.horizontal) {
+                HStack(spacing: gap) {
+                    ForEach(cards.indices, id: \.self) { i in
+                        let card = cards[i]
+                        Button { launch(card) } label: { LibraryCard(game: card, width: cardWidth) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("game-" + card.id)
+                            .id(i)
+                    }
+                }.scrollTargetLayout().padding(.bottom, 5)
+            }
+            .scrollIndicators(.hidden).scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $page, anchor: .leading)
+            .simultaneousGesture(DragGesture().updating($dragging) { _, state, _ in state = true })
+            .focused($focused)
+        }
+        .frame(width: max(1, width), alignment: .leading)
+        .onHover { hovering = $0 }
+        .onChange(of: last) { _, n in if (page ?? 0) > n { page = n } }
+        .task(id: "\(idle)-\(index)") {
+            guard idle else { return }
+            try? await Task.sleep(for: .milliseconds(8500))
+            if !Task.isCancelled { go(index == last ? 0 : index + 1) }
+        }
+    }
+
+    private var title: some View {
+        Text(topic.name).font(.system(size: wide ? 24 : 20, weight: .bold))
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("topic-" + topic.id)
+    }
+
+    private func go(_ target: Int) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.38)) { page = target }
+    }
+
+    private func buttons(_ range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(range), id: \.self) { i in
+                Button { go(i) } label: {
+                    Capsule().fill(i == index ? Color.tealGame : Color(hex: "CCB98F"))
+                        .frame(width: i == index ? 21 : 10, height: 10)
+                        .frame(width: 40, height: 40).contentShape(Rectangle())
+                }.accessibilityLabel("עמוד \(i + 1) מתוך \(last + 1)")
+                    .accessibilityAddTraits(i == index ? .isSelected : [])
+            }
+        }
+    }
+}
+
+private struct LibraryCard: View {
+    let game: Lesson
+    let width: CGFloat
+
+    var body: some View {
+        let size = min(width * 0.54, 116)
+        let large = width >= 200
+        let outline = Color(hex: game.edge)
+        VStack(spacing: 3) {
+            Art(game.art).frame(width: size, height: size)
+            Text(game.title).font(.system(size: large ? 23 : 20, weight: .heavy))
+                .lineLimit(1).minimumScaleFactor(0.58).frame(height: large ? 31 : 27)
+            Text(game.subtitle).font(.system(size: large ? 17 : 15))
+                .lineLimit(2).minimumScaleFactor(0.63).multilineTextAlignment(.center)
+                .frame(height: large ? 46 : 40)
+        }
+        .padding(.horizontal, 8).padding(.vertical, 10)
+        .frame(width: width)
+        .background(Color(hex: game.fill), in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
+        .shadow(color: outline, radius: 0, y: 3)
+        .overlay(alignment: .topTrailing) {
+            Text(game.shortcut).font(.footnote.bold()).foregroundStyle(Color.tealGame)
+                .frame(width: 26, height: 26).background(Color.paper, in: Circle()).padding(5)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private enum LibrarySheet: String, Identifiable {
+    case filters = "קטגוריות נבחרות"
+    case credits = "מקורות וקריינות"
+    case privacy = "מדיניות פרטיות"
+    var id: String { rawValue }
+}
+
+private struct TopicEditor: View {
+    let day: HebrewDay
+    let apply: (LibraryFilter) -> Void
+    @State private var draft: LibraryFilter
+    @State private var expanded: String?
+    @Environment(\.dismiss) private var close
+
+    init(day: HebrewDay, filter: LibraryFilter, apply: @escaping (LibraryFilter) -> Void) {
+        self.day = day
+        self.apply = apply
+        var copy = filter
+        copy.selected = true
+        _draft = State(initialValue: copy)
+    }
+
+    private var eligible: [Lesson] {
+        var copy = draft
+        copy.selected = false
+        return copy.games(on: day)
+    }
+
+    var body: some View {
+        let count = draft.games(on: day).count
+        VStack {
+            HStack {
+                Text("קטגוריות נבחרות").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("ביטול") { close() }
+            }
+            ScrollView {
+                Text("בלי סימון יוצגו כל הקטגוריות").font(.body)
+                ForEach(subjects, id: \.self) { category in
+                    group(category)
+                }
+            }
+            Text(count == 0 ? "אין משחקים מתאימים" : count == 1 ? "משחק אחד מתאים" : "\(count) משחקים מתאימים")
+                .foregroundStyle(Color.tealGame).font(.headline).accessibilityAddTraits(.updatesFrequently)
+            Tile("אישור", selected: true) {
+                apply(draft)
+                close()
+            }.accessibilityIdentifier("apply-filters")
+        }
+        .padding().background(Color.paper).foregroundStyle(Color.ink)
+        .presentationDetents([.medium, .large])
+    }
+
+    private func group(_ category: String) -> some View {
+        let topics = topicsOf(category)
+        let ids = Set(topics.map(\.id))
+        let checked = draft.topics.isSuperset(of: ids)
+        let partial = !checked && !draft.topics.isDisjoint(with: ids)
+        let open = category == expanded
+        let available = eligible.filter { !$0.topics.allSatisfy { !ids.contains($0) } }.count
+        return VStack(spacing: 0) {
+            HStack {
+                Button {
+                    if checked { draft.topics.subtract(ids) } else { draft.topics.formUnion(ids) }
+                } label: {
+                    tick(checked, partial: partial).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("כל הנושאים ב" + category)
+                .accessibilityValue(partial ? "בחירה חלקית" : checked ? "נבחר" : "לא נבחר")
+                Button {
+                    expanded = open ? nil : category
+                } label: {
+                    HStack {
+                        Text(category).font(.headline)
+                        Spacer()
+                        Text(available == 0 ? "ללא משחקים" : available == 1 ? "משחק אחד" : "\(available) משחקים")
+                            .font(.subheadline)
+                        Image(systemName: open ? "chevron.up" : "chevron.down")
+                    }.padding(.trailing).frame(minHeight: 46)
+                }
+            }
+            if open {
+                ForEach(topics) { topic in
+                    let selected = draft.topics.contains(topic.id)
+                    HStack {
+                        checkButton(topic.name, on: selected) {
+                            if selected { draft.topics.remove(topic.id) } else { draft.topics.insert(topic.id) }
+                        }.accessibilityIdentifier("subcategory-" + topic.id)
+                        Spacer()
+                        if !eligible.contains(where: { $0.topics.contains(topic.id) }) {
+                            Text("ללא משחקים").font(.footnote)
+                        }
+                    }.padding(.leading, 42).padding(.trailing)
+                }
+            }
+        }.background(Color(hex: open ? "E6F4ED" : "F6F0E3"), in: RoundedRectangle(cornerRadius: 15))
+    }
+}
+
+private struct LibraryInfo: View {
+    let sheet: LibrarySheet
+    @Environment(\.dismiss) private var close
+
+    private var sections: [(String, String)] {
+        let credits = sheet == .credits
+        guard let url = Bundle.main.url(forResource: credits ? "gates" : "index", withExtension: credits ? "txt" : "html"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        if credits { return [("", text)] }
+        let main = text.components(separatedBy: "<main>").last?.components(separatedBy: "</main>").first ?? ""
+        return main.components(separatedBy: "<h2>").map { part in
+            let pieces = part.components(separatedBy: "</h2>")
+            let body = (pieces.last ?? "").replacingOccurrences(of: "</p>", with: "\n")
+                .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+                .replacingOccurrences(of: "&amp;", with: "&").trimmingCharacters(in: .whitespacesAndNewlines)
+            return (pieces.count > 1 ? pieces[0] : "", body)
+        }
+    }
+
+    var body: some View {
+        VStack {
+            HStack {
+                Text(sheet.rawValue).font(.title2.bold())
+                Spacer()
+                Button("סגירה") { close() }
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(sections, id: \.0) { section in
+                        if !section.0.isEmpty {
+                            Text(section.0).font(.headline).accessibilityAddTraits(.isHeader)
+                        }
+                        Text(verbatim: section.1).font(.body)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
+            }
+        }.padding().background(Color.paper)
+    }
+}
+
+// HID usage codes keep the same shortcuts when a Hebrew keyboard layout is active.
+private struct HomeKeyboard: UIViewRepresentable {
+    let active: Bool
+    let pick: (String) -> Void
+
+    final class KeyView: UIView {
+        var choose: ((String) -> Void)?
+        override var canBecomeFirstResponder: Bool { choose != nil }
+
+        override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+            guard let code = presses.first?.key?.keyCode.rawValue, let choose else {
+                super.pressesBegan(presses, with: event)
+                return
+            }
+            switch code {
+            case 4...29: choose(String(UnicodeScalar(code - 4 + 65)!))
+            case 30...38: choose(String(code - 29))
+            case 40, 88: choose("Enter")
+            case 58...63: choose("F" + String(code - 57))
+            case 89...97: choose(String(code - 88))
+            default: super.pressesBegan(presses, with: event)
+            }
+        }
+    }
+
+    func makeUIView(context: Context) -> KeyView {
+        let view = KeyView()
+        view.isUserInteractionEnabled = true
+        return view
+    }
+
+    func updateUIView(_ view: KeyView, context: Context) {
+        view.choose = active ? pick : nil
+        if active && !view.isFirstResponder {
+            DispatchQueue.main.async { if view.canBecomeFirstResponder { view.becomeFirstResponder() } }
+        } else if !active && view.isFirstResponder {
+            view.resignFirstResponder()
+        }
+    }
+}

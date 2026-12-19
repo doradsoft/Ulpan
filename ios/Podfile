@@ -1,0 +1,11 @@
+platform :ios, '17.0'
+project 'Ulpan.xcodeproj'
+use_frameworks! :linkage => :static
+
+target 'Ulpan' do
+  pod 'onnxruntime-objc', '1.30.0' unless ENV['ULPAN_SYSTEM_SPEECH'] == '1'
+
+  target 'UlpanTests' do
+    inherit! :search_paths
+  end
+end

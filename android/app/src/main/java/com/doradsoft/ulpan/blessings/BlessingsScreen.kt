@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -37,10 +35,14 @@ internal enum class Food(val image: Int, val label: Reading, val blessing: Bless
     GRAPES(R.drawable.color_purple, Reading("ע|נ|בים", "ʔa|na|vˈim"), Blessing.TREE),
     POMEGRANATE(R.drawable.color_red, Reading("רי|מון", "ʁi|mˈon"), Blessing.TREE),
     ORANGE(R.drawable.color_orange, Reading("ת|פוז", "ta|pˈuz"), Blessing.TREE),
+    PEAR(R.drawable.fruit_pear, Reading("א|גס", "ʔa|ɡˈas"), Blessing.TREE),
+    PLUM(R.drawable.fruit_plum, Reading("ש|זיף", "ʃe|zˈif"), Blessing.TREE),
+    APRICOT(R.drawable.fruit_apricot, Reading("מש|מש", "miʃ|mˈeʃ"), Blessing.TREE),
     CUCUMBER(R.drawable.food_cucumber, Reading("מ|ל|פ|פון", "me|la|fe|fˈon"), Blessing.GROUND),
     TOMATO(R.drawable.food_tomato, Reading("ע|גב|ניי|ה", "ʔa|ɡva|ni|jˈa"), Blessing.GROUND),
     WATERMELON(R.drawable.food_watermelon, Reading("א|ב|טי|ח", "ʔa|va|tˈi|aχ"), Blessing.GROUND),
     PEPPER(R.drawable.food_pepper, Reading("פל|פל", "pil|pˈel"), Blessing.GROUND),
+    STRAWBERRY(R.drawable.fruit_strawberry, Reading("תות ש|דה", "tˈut sa|dˈe"), Blessing.GROUND),
     BREAD(R.drawable.food_bread, Reading("ל|חם חי|טה", "lˈe|χem χi|tˈa"), Blessing.HAMOTZI),
     NOODLES(R.drawable.food_noodles, Reading("א|ט|רי|ות חי|טה", "ʔi|ta|ʁi|jˈot χi|tˈa"), Blessing.MEZONOT),
     JUICE(R.drawable.food_juice, Reading("מיץ ע|נ|בים ט|הור", "mˈits ʔa|na|vˈim ta|hˈoʁ"), Blessing.GEFEN),
@@ -84,14 +86,17 @@ internal fun blessingPrompts(level: Difficulty) = MatchingPrompts(
 
 @Composable
 internal fun BlessingsScreen(onHome: () -> Unit, difficulty: Difficulty) {
-    val seed = rememberSaveable(difficulty) { Random.nextInt() }
-    val game = remember(difficulty, seed) { BlessingsGame(difficulty, seed) }
-    MatchingScreen(game, Game.BLESSINGS, onHome, blessingPrompts(difficulty),
-        firstReading = { it.label }) { it.blessing.words }
+    DealtMatchingScreen(Game.BLESSINGS, onHome,
+        deal = { BlessingsGame(difficulty, it.nextInt()) },
+        pagePrompts = { _, _ -> blessingPrompts(difficulty) },
+        firstReading = { it.label }, reading = { it.blessing.words },
+        changed = { old, next -> old.foods != next.foods })
 }
 
-internal class BlessingsGame(private val level: Difficulty, seed: Int) :
-    LineMatchingGame<Food>(foodBoards(level, seed)) {
+internal class BlessingsGame private constructor(private val level: Difficulty, boards: List<List<Food>>) :
+    LineMatchingGame<Food>(boards) {
+    constructor(level: Difficulty, seed: Int) : this(level, foodBoards(level, seed))
+    val foods = boards.flatten().toSet()
     override val secondCardHeight = .89f
     override fun firstTag(item: Food) = "food-${item.name}"
     override fun secondTag(item: Food) = "blessing-${item.blessing.name}"

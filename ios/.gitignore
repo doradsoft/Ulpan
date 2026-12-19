@@ -1,0 +1,10 @@
+/.build/
+/DerivedData/
+/Generated/
+/Pods/
+/Resources/
+/Ulpan.xcodeproj/
+/Ulpan.xcworkspace/
+/Podfile.lock
+*.xcresult
+xcuserdata/

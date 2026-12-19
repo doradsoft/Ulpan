@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import com.doradsoft.ulpan.*
 import kotlin.random.Random
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -29,9 +30,15 @@ class GeometryScreenTest {
         ui.setContent { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { screen() } }
         for ((page, lesson) in lessons.withIndex()) {
             ui.onNodeWithTag("question-replay").assertTextEquals(lesson.instruction.text)
-            for ((index, card) in lesson.cards.withIndex()) {
-                val diagram = ui.onNodeWithTag("diagram-${card.id}")
-                val label = ui.onNodeWithTag("label-${card.id}").assertTextContains(card.label.text)
+            val cards = if (lesson.cards.first().id.startsWith("degrees-")) {
+                (30..150 step 30).filter {
+                    ui.onAllNodesWithTag("diagram-degrees-$it").fetchSemanticsNodes().isNotEmpty()
+                }.map { "degrees-$it" to "$it°" }
+            } else lesson.cards.map { it.id to it.label.text }
+            assertEquals(lesson.cards.size, cards.size)
+            for ((index, card) in cards.withIndex()) {
+                val diagram = ui.onNodeWithTag("diagram-${card.first}")
+                val label = ui.onNodeWithTag("label-${card.first}").assertTextContains(card.second)
                 if (page == 0 && index == 0) {
                     val start = diagram.fetchSemanticsNode().boundsInRoot.center
                     val end = label.fetchSemanticsNode().boundsInRoot.center

@@ -1,0 +1,324 @@
+import SwiftUI
+
+struct SacredLessons: Decodable {
+    struct Texts: Decodable {
+        let title, source, question: String
+    }
+
+    let degrees, camps: [String]
+    let banners: [[String]]
+    let formations: [String: Texts]
+    static let shared: Self = {
+        guard let url = Bundle.main.url(forResource: "sacred", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let value = try? JSONDecoder().decode(Self.self, from: data) else {
+            preconditionFailure("Missing sacred.json lessons")
+        }
+        return value
+    }()
+
+    func deal(_ id: String, _ level: Level) -> [SacredRound] {
+        switch id {
+        case "SANCTITY":
+            var starts = [0, Int.random(in: 1...3), 4, 7]
+            if level != .little { starts.shuffle() }
+            return starts.map { SacredRound("RANKS", Array(degrees[$0..<($0 + 3)]), level, start: $0) }
+        case "CAMPS":
+            return ["DESERT", "CITY"].map { SacredRound($0, camps, level) }
+        default:
+            return ["REST", "BOX", "COLUMN"].flatMap { formation -> [SacredRound] in
+                let groups = banners.map { $0.shuffled() }
+                return (0..<level.rawValue).map { wave in
+                    SacredRound(formation, groups.map { $0[wave] }, level)
+                }
+            }
+        }
+    }
+}
+
+struct SacredRound {
+    let formation: String
+    let names: [String]
+    let level: Level
+    let start: Int
+    let tray: [Int]
+    var text: SacredLessons.Texts { SacredLessons.shared.formations[formation]! }
+    var column: Bool { formation == "COLUMN" }
+    var bands: Bool { names.count == 3 }
+
+    init(_ formation: String, _ names: [String], _ level: Level, start: Int = 0) {
+        self.formation = formation
+        self.names = names
+        self.level = level
+        self.start = start
+        tray = names.indices.shuffled()
+    }
+
+    func place(_ i: Int) -> String {
+        switch formation {
+        case "RANKS": return "דרגה \(start + i + 1)"
+        case "DESERT": return ["דגלי השבטים", "סביב המשכן", "מחצר המשכן פנימה"][i]
+        case "CITY": return ["משערי העיר עד הר הבית", "מהר הבית עד שער העזרה", "משער העזרה פנימה"][i]
+        case "COLUMN": return ["ראשון", "שני", "שלישי", "רביעי"][i]
+        default: return ["מזרח", "דרום", "מערב", "צפון"][i]
+        }
+    }
+
+    func clue(_ i: Int) -> String {
+        if level == .big && !bands { return "דגל " + SacredLessons.shared.banners[i][0] }
+        if level != .little { return "" }
+        if bands && formation != "RANKS" { return ["חיצוני", "אמצעי", "פנימי"][i] }
+        return place(i)
+    }
+
+    func target(_ i: Int) -> CGPoint {
+        if bands { return CGPoint(x: 0.737, y: 0.20 + CGFloat(i) * 0.30) }
+        if column { return CGPoint(x: 0.56, y: 0.143 + CGFloat(i) * 0.238) }
+        return [CGPoint(x: 0.817, y: 0.5), CGPoint(x: 0.5, y: 0.84),
+                CGPoint(x: 0.183, y: 0.5), CGPoint(x: 0.5, y: 0.16)][i]
+    }
+}
+
+struct SacredFrames {
+    let board: CGRect
+    let cards, slots: [CGRect]
+
+    init(_ round: SacredRound, _ size: CGSize) {
+        let w = size.width, h = size.height
+        let side = w >= h * 1.3
+        let gap = min(9, w / 48, h / 48)
+        let columns = side ? 1 : (round.bands ? 3 : 2)
+        let rows = round.names.count / columns
+        let width = side ? min(w * 0.25, 184) : (w + gap) / CGFloat(columns) - gap
+        let height = min(84, ((side ? h : h * 0.3) + gap) / CGFloat(rows) - gap)
+        let used = CGFloat(rows) * (height + gap)
+        let rect = CGRect(x: 0, y: 0, width: side ? w - width - gap : w, height: side ? h : h - used)
+        board = rect
+        cards = round.names.indices.map { i in
+            let x = w - width - CGFloat(i % columns) * (width + gap)
+            let y = (side ? (h - used + gap) / 2 : rect.maxY + gap) + CGFloat(i / columns) * (height + gap)
+            return CGRect(x: x, y: y, width: width, height: height)
+        }
+        slots = round.names.indices.map { i in
+            let p = round.target(i)
+            let dx = rect.width * (round.bands ? 0.244 : round.column ? 0.31 : 0.167)
+            let dy = rect.height * (round.column ? 0.105 : 0.132)
+            return CGRect(x: rect.width * p.x - dx, y: rect.height * p.y - dy, width: dx * 2, height: dy * 2)
+        }
+    }
+
+    func hit(_ p: CGPoint, piece: Int) -> Int? {
+        if let i = slots.firstIndex(where: { $0.contains(p) }) { return i }
+        let r = slots[piece]
+        return r.insetBy(dx: -r.width * 0.18, dy: -r.height * 0.18).contains(p) ? piece : nil
+    }
+}
+
+struct SacredGame: View {
+    @ObservedObject var s: GameSession
+    @State private var pages: [SacredRound] = []
+
+    var body: some View {
+        ZStack {
+            if pages.indices.contains(s.stage) {
+                SacredBoard(s: s, round: pages[s.stage]).id(s.stage)
+            }
+        }.task(id: s.stage) {
+            if pages.isEmpty { pages = SacredLessons.shared.deal(s.id, s.level) }
+            let text = pages[s.stage].text
+            s.begin(total: pages.count, question: text.question, source: text.title + "\n" + text.source, hint: true)
+        }
+    }
+}
+
+private struct SacredBoard: View {
+    @ObservedObject var s: GameSession
+    let round: SacredRound
+    @State private var placed = Set<Int>()
+    @State private var selected: Int?
+    @State private var dragging: CGPoint?
+    @State private var miss: Int?
+    @State private var attempt = 0
+
+    var body: some View {
+        VStack(spacing: 5) {
+            HStack {
+                Text("\(placed.count) / \(round.names.count)").monospacedDigit()
+                Text(selected == nil ? "בחרו שם והניחו במקום המתאים" : "בחרו מקום בתרשים")
+                    .lineLimit(1).minimumScaleFactor(0.62)
+            }.font(.subheadline.bold()).foregroundStyle(Color.ink)
+            GeometryReader { proxy in
+                let frames = SacredFrames(round, proxy.size)
+                ZStack(alignment: .topLeading) {
+                    SacredDiagram(round: round)
+                        .frame(width: frames.board.width, height: frames.board.height)
+                    ForEach(round.names.indices, id: \.self) { i in
+                        target(i, frames.slots[i])
+                    }
+                    ForEach(round.tray.indices, id: \.self) { slot in
+                        let i = round.tray[slot]
+                        if !placed.contains(i) { card(i, frames.cards[slot], frames) }
+                    }
+                }.frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                    .coordinateSpace(name: "sacred-board")
+            }.environment(\.layoutDirection, .leftToRight)
+        }
+        .task(id: attempt) {
+            guard miss != nil else { return }
+            do { try await Task.sleep(for: .milliseconds(650)) } catch { return }
+            miss = nil
+        }
+    }
+
+    private func plate(_ i: Int, _ rect: CGRect, target: Bool) -> some View {
+        let filled = placed.contains(i)
+        let show = filled || s.hint
+        let wrong = target && miss == i
+        let active = target ? s.hint && !filled : selected == i
+        let tint: Color = wrong ? .red : filled ? .tealGame : active ? .orange : .brown.opacity(0.42)
+        let name = target && !show ? round.place(i) : round.names[i]
+        let note = target ? (show ? round.place(i) : "") : round.clue(i)
+        return VStack(spacing: 2) {
+            LineReading(reader: s.reader, text: name, size: 22, lines: 2)
+            if !note.isEmpty { Text(note).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.5) }
+        }.padding(4)
+            .multilineTextAlignment(.center).environment(\.layoutDirection, .rightToLeft)
+            .frame(width: rect.width, height: rect.height)
+            .foregroundStyle(filled ? Color.white : Color.ink)
+            .background(filled ? Color.tealGame : wrong || active ? tint.opacity(0.24) : .white,
+                        in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint, lineWidth: 2))
+            .contentShape(Rectangle())
+    }
+
+    private func target(_ i: Int, _ rect: CGRect) -> some View {
+        Button {
+            if placed.contains(i) { s.say(round.names[i]) }
+            else if let selected { place(selected, i) }
+            else { s.say(round.place(i)) }
+        } label: { plate(i, rect, target: true) }
+            .buttonStyle(.plain)
+            .position(x: rect.midX, y: rect.midY)
+    }
+
+    private func card(_ i: Int, _ rect: CGRect, _ frames: SacredFrames) -> some View {
+        let moving = selected == i && dragging != nil
+        let position = moving ? dragging! : CGPoint(x: rect.midX, y: rect.midY)
+        return Button {
+            selected = selected == i ? nil : i
+            s.say(round.names[i])
+        } label: { plate(i, rect, target: false) }
+            .buttonStyle(.plain)
+            .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("sacred-board"))
+                .onChanged { value in
+                    selected = i
+                    dragging = value.location
+                }.onEnded { value in
+                    dragging = nil
+                    if let destination = frames.hit(value.location, piece: i) { place(i, destination) }
+                })
+            .position(position).zIndex(moving ? 2 : 1)
+    }
+
+    private func place(_ i: Int, _ slot: Int) {
+        guard !s.solved, !placed.contains(i), !placed.contains(slot) else { return }
+        s.dismissHint()
+        if i != slot {
+            miss = slot
+            attempt += 1
+            s.answer(false)
+            return
+        }
+        miss = nil
+        placed.insert(i)
+        selected = nil
+        if placed.count == round.names.count { s.answer(true) }
+    }
+}
+
+private struct SacredDiagram: View {
+    let round: SacredRound
+    let bands = [Color(red: 0.47, green: 0.77, blue: 0.70), Color(red: 0.96, green: 0.85, blue: 0.58),
+                 Color(red: 0.87, green: 0.47, blue: 0.35)]
+
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height, u = min(w, h)
+            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * w, y: y * h) }
+            func circle(_ c: CGPoint, _ r: CGFloat, _ color: Color) {
+                let p = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+                ctx.fill(p, with: .color(color))
+            }
+            func line(_ a: CGPoint, _ b: CGPoint, _ color: Color, _ thickness: CGFloat) {
+                var path = Path()
+                path.addLines([a, b])
+                ctx.stroke(path, with: .color(color), lineWidth: thickness * u)
+            }
+            func tent(_ c: CGPoint, _ r: CGFloat) {
+                for k in [CGFloat(1), 0.36] {
+                    var p = Path()
+                    p.addLines([CGPoint(x: c.x - r * k, y: c.y + r * 0.61),
+                                CGPoint(x: c.x, y: c.y - r * k * 0.85),
+                                CGPoint(x: c.x + r * k, y: c.y + r * 0.61)])
+                    p.closeSubpath()
+                    ctx.fill(p, with: .color(k == 1 ? .paper : .tealGame))
+                    ctx.stroke(p, with: .color(.ink), lineWidth: r * 0.07)
+                }
+            }
+            if round.bands {
+                let center = at(0.237, 0.5)
+                let r = min(0.225 * w, 0.40 * h)
+                if round.formation == "RANKS" {
+                    for i in 0..<10 {
+                        let offset = i - round.start
+                        let color = bands.indices.contains(offset) ? bands[offset] : Color.paper
+                        let point = at(0.023 + CGFloat(i) * 0.096, 0.932)
+                        let rect = CGRect(origin: point, size: CGSize(width: w * 0.084, height: h * 0.045))
+                        ctx.fill(Path(rect), with: .color(color))
+                        circle(CGPoint(x: rect.midX, y: rect.midY), u * 0.008, .ink)
+                    }
+                }
+                for i in 0..<3 {
+                    let radius = r * (1 - CGFloat(i) * 0.30)
+                    circle(center, radius + 0.007 * u, .paper)
+                    circle(center, radius, bands[i])
+                }
+                let xx: [CGFloat] = [0.53, 0.55, 0.17], yy: [CGFloat] = [-0.67, 0, 0.22]
+                for i in 0..<3 {
+                    let from = CGPoint(x: center.x + xx[i] * r, y: center.y + yy[i] * r)
+                    let to = at(0.55, round.target(i).y)
+                    line(from, to, .paper, 0.025)
+                    line(from, to, .ink, 0.009)
+                    circle(from, 0.025 * u, .ink)
+                    circle(from, 0.014 * u, bands[i])
+                }
+                if round.formation != "RANKS" { tent(center, r * 0.21) }
+            } else {
+                if round.column { line(at(0.15, 0.12), at(0.15, 0.872), .tealGame, 0.014) }
+                else {
+                    var p = Path()
+                    p.addLines((0...3).map { at(round.target($0).x, round.target($0).y) })
+                    p.closeSubpath()
+                    ctx.fill(p, with: .color(bands[0].opacity(0.43)))
+                    ctx.stroke(p, with: .color(.tealGame), lineWidth: 0.009 * u)
+                    if round.formation == "REST" { tent(at(0.5, 0.5), 0.104 * u) }
+                }
+                for i in 0...3 {
+                    let target = round.target(i)
+                    let x = target.x - (i % 2 == 1 ? 0.24 : 0)
+                    let y = target.y - (i % 2 == 0 ? 0.23 : 0)
+                    let c = round.column ? at(0.15, target.y) : at(x, y)
+                    let r = u * 0.066
+                    let start = CGPoint(x: c.x, y: c.y - r)
+                    line(start, CGPoint(x: c.x, y: c.y + r), .ink, 0.012)
+                    let flag = CGRect(origin: start, size: CGSize(width: 1.16 * r, height: 0.95 * r))
+                    let colors: [Color] = [.tealGame, bands[2], .orange, .blue]
+                    ctx.fill(Path(flag), with: .color(colors[i]))
+                    circle(start, r * 0.14, .orange)
+                }
+            }
+        }
+        .background(Color(red: 0.98, green: 0.92, blue: 0.80))
+        .clipShape(RoundedRectangle(cornerRadius: 22))
+    }
+}

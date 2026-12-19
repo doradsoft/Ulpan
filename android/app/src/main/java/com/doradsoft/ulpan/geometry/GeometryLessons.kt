@@ -34,10 +34,15 @@ private enum class AngleKind(val label: Reading, val triangle: Reading, val clue
     OBTUSE(Reading("ק|הה", "ke|hˈa"), Reading("ק|הה ז|ווית", "ke|hˈe za|vˈit"),
         Reading("יו|תר מ|תש|עים מ|ע|לות", "jo|tˈeʁ mi|tiʃ|ʔˈim ma|ʔa|lˈot"));
 
-    fun degrees(level: Difficulty, onTriangle: Boolean = false) = when (this) {
-        ACUTE -> if (onTriangle) 72 else if (level == Difficulty.TEEN) 76 else 45
+    fun degrees(level: Difficulty, random: Random, largest: Boolean = false) = when (this) {
+        // With adjacent sides of 100 and 89 the marked angle is largest above 63.6°.
+        ACUTE -> when {
+            level == Difficulty.TEEN -> random.nextInt(74, 84)
+            largest -> random.nextInt(68, 78)
+            else -> random.nextInt(36, 67)
+        }
         RIGHT -> 90
-        OBTUSE -> if (level == Difficulty.TEEN) 106 else 126
+        OBTUSE -> if (level == Difficulty.TEEN) random.nextInt(98, 110) else random.nextInt(112, 137)
     }
 }
 
@@ -59,10 +64,12 @@ internal fun triangleLessons(level: Difficulty, random: Random): List<Lesson> {
             GeometryCard("equilateral", triangle(0f, 50f * sqrt(3f), 3),
                 Reading("ש|ווה צ|ל|עות", "ʃa|vˈe ts|la|ʔˈot"),
                 Reading("ש|לוש צ|ל|עות ש|וות", "ʃa|lˈoʃ ts|la|ʔˈot ʃa|vˈot")),
-            GeometryCard("isosceles", triangle(0f, if (level == Difficulty.TEEN) 70f else 44f, 2),
+            GeometryCard("isosceles", triangle(0f, if (level == Difficulty.TEEN)
+                random.nextInt(61, 76).toFloat() else random.nextInt(34, 55).toFloat(), 2),
                 Reading("ש|ווה שו|ק|יים", "ʃa|vˈe ʃo|kˈa|jim"),
                 Reading("רק שתי צ|ל|עות ש|וות", "ʁˈak ʃtˈej ts|la|ʔˈot ʃa|vˈot"), "כאן רק שתיים שוות"),
-            GeometryCard("scalene", triangle(-22f, 42f, 0),
+            GeometryCard("scalene", triangle(random.nextInt(14, 28) * (if (random.nextBoolean()) 1f else -1f),
+                random.nextInt(38, 57).toFloat(), 0),
                 Reading("שו|נה צ|ל|עות", "ʃo|nˈe ts|la|ʔˈot"),
                 Reading("כל ה|צ|ל|עות שו|נות", "kol ha|ts|la|ʔˈot ʃo|nˈot")),
         ),
@@ -72,7 +79,7 @@ internal fun triangleLessons(level: Difficulty, random: Random): List<Lesson> {
         "במשולש חד זווית כל שלוש הזוויות קטנות מ־90°",
         AngleKind.entries.map { kind ->
             GeometryCard("triangle-${kind.name}",
-                Triangle.withAngle(kind.degrees(level, onTriangle = true), 89f, random.rotation(level)),
+                Triangle.withAngle(kind.degrees(level, random, largest = true), 89f, random.rotation(level)),
                 kind.triangle, kind.clue)
         },
     )
@@ -85,7 +92,7 @@ internal fun angleLessons(level: Difficulty, random: Random): List<Lesson> = bui
         Reading("ח|ב|רו כל ז|ווית לש|מה", "χa|be|ʁˈu kol za|vˈit liʃ|mˈa"),
         tip,
         AngleKind.entries.map { kind ->
-            GeometryCard("ray-${kind.name}", RayAngle(kind.degrees(level), random.rotation(level)),
+            GeometryCard("ray-${kind.name}", RayAngle(kind.degrees(level, random), random.rotation(level)),
                 kind.label, kind.clue)
         },
     ))
@@ -94,12 +101,12 @@ internal fun angleLessons(level: Difficulty, random: Random): List<Lesson> = bui
         "התבוננו רק בזווית הכתומה שבמשולש",
         AngleKind.entries.map { kind ->
             GeometryCard("corner-${kind.name}",
-                Triangle.withAngle(kind.degrees(level), 72f, random.rotation(level)),
+                Triangle.withAngle(kind.degrees(level, random), 72f, random.rotation(level)),
                 kind.label, kind.clue)
         },
     ))
     if (level == Difficulty.LITTLE) return@buildList
-    val measures = if (level == Difficulty.TEEN) listOf(30, 60, 90, 120) else listOf(60, 90, 120)
+    val measures = (30..150 step 30).shuffled(random).take(if (level == Difficulty.TEEN) 4 else 3)
     add(Lesson(
         Reading("ח|ב|רו כל ז|ווית ל|מס|פר ה|מ|ע|לות", "χa|be|ʁˈu kol za|vˈit le|mis|pˈaʁ ha|ma|ʔa|lˈot"),
         "כל מרווח בין שני סימנים על הקשת הוא 30°",

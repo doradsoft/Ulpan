@@ -46,7 +46,7 @@ class PerceptionTest {
     }
 
     @Test
-    fun everyLoafHasOnePlateAndEachArkGroupCollectsSeveralSpecies() {
+    fun eachFoodFitsOneVesselAndEachArkGroupCollectsSeveralSpecies() {
         for (level in Difficulty.entries) {
             for (round in plateRounds(level, Random(23))) {
                 assertEquals(round.pieces.sorted(), round.targets.sorted())
@@ -70,6 +70,41 @@ class PerceptionTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun tableSettingsChangeBothFoodsAndSizesWhileKeepingBreadInTheSession() {
+        for (level in Difficulty.entries) {
+            val deals = (0..40).map { seed ->
+                val boards = plateRounds(level, Random(seed))
+                val settings = boards.map { it.setting }
+                assertEquals(5, settings.size)
+                assertEquals(5, settings.distinct().size)
+                assertTrue(TableSetting.BREAD in settings)
+                assertEquals(5, boards.map { it.pieces.sorted() }.distinct().size)
+                assertEquals(boards.map { it.setting to it.pieces },
+                    plateRounds(level, Random(seed)).map { it.setting to it.pieces })
+                for (board in boards) {
+                    val sizes = board.pieces.sorted()
+                    assertEquals(listOf(2, 3, 4, 4)[level.ordinal], sizes.size)
+                    assertEquals(100, sizes.last())
+                    val gaps = listOf(48..57, 24..28, 17..19, 12..15)[level.ordinal]
+                    assertTrue(sizes.zipWithNext().all { (a, b) -> b - a in gaps })
+                    val food = board.setting.food.text
+                    val vessel = board.setting.vessel
+                    assertEquals("התאימו כל $food ל$vessel לפי הגודל", board.question.text)
+                    for ((i, size) in sizes.withIndex()) {
+                        assertEquals("$food בגודל ${i + 1} מתוך ${sizes.size}", board.pieceName(size))
+                        assertEquals("$vessel בגודל ${i + 1} מתוך ${sizes.size}", board.targetName(size))
+                        assertEquals(food, board.reading(size).text)
+                    }
+                }
+                settings
+            }
+            assertEquals(TableSetting.entries.toSet(), deals.flatten().toSet())
+            assertTrue(deals.map { it.toSet() }.distinct().size > 1)
+            assertTrue(deals.map { it.first() }.distinct().size > 1)
         }
     }
 

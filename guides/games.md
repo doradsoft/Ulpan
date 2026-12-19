@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 35 games in Ulpan 0.11. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 41 games in Ulpan 0.12. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -19,7 +19,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | --- | --- |
 | חשבון | פעולות חשבון, אלגברה, הנדסה, שברים |
 | יום-יום | מדידת זמן |
-| עברית | קריאה, כתיבה |
+| עברית | קריאה, כתיבה, ניקוד |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
 | מדעים | ביולוגיה, כימיה, פיזיקה, גאוגרפיה |
@@ -41,6 +41,9 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Copy a word | — | 2–4 letters | mixed lengths | 5+ letters |
 | Write a letter | dense dashes | fewer dashes | sparse dashes and final forms | no dashes, includes final forms |
 | Handwrite a word | dense dashes, shortest words first | fewer dashes, 2–4 letters | sparse dashes, mixed lengths | no dashes, 5+ letters |
+| Vowel point names | — | 2 pairs | 3 pairs | 4 pairs |
+| Draw vowel points | — | 6 signs | 9 signs | 12 signs |
+| Supply missing vowel points | — | 1 point in a word | 2 points in a word | 3 points in a phrase |
 | Addition with items | sums 2–5 | 4–10 | 11–18 | 19–30 |
 | Addition with numbers | sums 2–5 | 4–10 | 20–99 | 200–999 |
 | Differences and hidden details | 2 targets | 3 targets | 4 targets | 5 targets |
@@ -48,7 +51,7 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Memory | 2 pairs | 4 pairs | 6 pairs | 10 pairs |
 | Build a cake | — | 2–4 slots | 3–6 slots | 5–10 slots |
 | Animal heights | taller, to scale | taller or shorter, to scale | 2 equal cards | 3 equal cards |
-| Bread and plates | 2 sizes | 3 sizes | 4 sizes | 4 closer sizes |
+| Foods and containers | 2 sizes | 3 sizes | 4 sizes | 4 closer sizes |
 | Noah's ark | 2 animals | 4 animals | 6 animals | 8 animals |
 | כהן, לוי וישראל | — | 3 cards | 4 cards | 6 cards |
 | Cities of refuge | — | 3 cities with region clues | 6 cities with labeled regions | 6 cities without labels |
@@ -74,14 +77,17 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | Game | Inclusive calendar window | Independent Torah portion |
 | --- | --- | --- |
 | שערי ירושלים, סיבוב שערים | ג׳–י׳ בטבת, כ״ח באייר, י״ז בתמוז עד ט׳ באב | [שופטים](https://www.hebcal.com/sedrot/shoftim) |
-| שערי המקדש | ג׳–י׳ בטבת, י״ז בתמוז עד ט׳ באב | [תרומה](https://www.hebcal.com/sedrot/terumah) |
+| שערי המקדש, עשר קדושות | ג׳–י׳ בטבת, י״ז בתמוז עד ט׳ באב | [תרומה](https://www.hebcal.com/sedrot/terumah) |
 | שברים, פרוסות של עוגה | ו׳ בסיוון | [וירא](https://www.hebcal.com/sedrot/vayera) |
 | סל הרימונים | ל׳ בשבט עד סוף אדר, כולל שני האדרים בשנה מעוברת | [עקב](https://www.hebcal.com/sedrot/eikev) |
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 | מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
+| מנקדים מילים | — | בראשית |
+| שלושת המחנות | — | במדבר, נשא |
+| דגלי השבטים | — | במדבר, בהעלותך, מסעי |
 | מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
 | גבוהים ונמוכים, חיות ובהמות | — | בראשית, נח |
-| לחם על השולחן | — | וירא |
+| מאכלים וכלים | — | וירא |
 | תיבת נח | — | נח, שמיני, ראה |
 | כהן, לוי וישראל | — | במדבר, נשא, בהעלותך, קרח |
 | ערי מקלט | — | מסעי, ואתחנן, שופטים |
@@ -93,7 +99,7 @@ The [word and item bank](../android/app/src/main/java/com/doradsoft/ulpan/StudyT
 
 ## How to play
 
-Use the number or letter next to a game title as its keyboard shortcut on the home screen.
+On the home screen, press the shortcut shown next to a game title. A hardware keyboard can also use **F1** through **F6**.
 
 ### 1 · שערי ירושלים
 
@@ -135,7 +141,7 @@ The basket and scales games each have five randomized challenges. Changing level
 
 ### 7 · מילות השבוע
 
-Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. Each correct letter locks with a green check. A wrong letter stays marked in red until you press Backspace. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. Available languages depend on the keyboard and its settings. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
+Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. Each correct letter locks with a green check. A wrong letter stays marked in red until you press Backspace. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. On iPhone and iPad, use the system keyboard’s globe key. Available languages depend on the keyboard and its settings. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
 
 ### 8 · אותיות ומילים
 
@@ -144,6 +150,20 @@ Choose **מילים** to handwrite five words from the current Torah portion or 
 With **אותיות סמוכות** checked, the writing area shows the current letter between your previous letter and a pale model of the next one. Clear the checkbox to enlarge just the current letter. Switch views at any time without losing your strokes. **אותיות** opens a separate set of five individual letters. Switching back restores the word in progress.
 
 Use a finger, stylus or mouse. Follow the start dot and arrow. Tap **הדגמה** to see the next stroke. The game checks direction and shape and keeps accepted strokes during a retry. **ביטול קו** undoes the last stroke, even if it belongs to the previous letter. Each completed word or standalone letter earns applause.
+
+### F4 · שמות סימני הניקוד
+
+In **עברית → ניקוד**, connect the marks to their names on three boards. Tap either side to hear the name. The dashed box shows where the letter sits. Look above the box for חולם. The card for שורוק shows its dot beside a ו.
+
+The sets follow the [Hebrew Academy's table](https://hebrew-academy.org.il/wp-content/uploads/2024/11/meeting227.pdf#page=14). Start with פתח, קמץ, חיריק, צירי, סגול, חולם, add שווא, קיבוץ, שורוק for גדולים, and add חטף פתח, חטף סגול, חטף קמץ for נוער. In [compound signs](https://openscholar.huji.ac.il/sites/default/files/asherlaufer/files/htnvvt_bbryt_htbrnyt_vmshkn_lvpr_tshp.pdf#page=10) the שווא is on the right. Preserve the dot of שׁ or שׂ and any דגש when a vowel is missing. The word game uses this distinction in דֶּשֶׁא and עֵשֶׂב (בראשית א, יא).
+
+### F5 · כותבים ניקוד
+
+Listen to the name and draw the missing mark by hand. Tap once for each dot and drag for a line. Press **בדיקה** to check your drawing. The order of your strokes is up to you. **ביטול קו** undoes one mark and **ניקוי** clears the drawing. **רמז** shows the model for four seconds. A game asks for five different signs.
+
+### F6 · מנקדים מילים
+
+Complete five words or short phrases from [בראשית א](https://mechon-mamre.org/i/t/t0101.htm). Listen to each example and drag a sign to a highlighted letter, or tap the sign and then the letter. Reuse a card as needed. Correct letters stay in place. The verse reference determines the exact spelling and pointing. Press **האזנה** to listen again or **רמז** to see the complete example for four seconds.
 
 ### 9 · חיבור
 
@@ -167,7 +187,7 @@ Tap the caption under a Genesis illustration to read the full caption from תנ�
 
 ### M · זוגות מהתורה
 
-Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season.
+Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season. When several paintings fit, the two-pair boards rotate them and reserve one pair for another story.
 
 Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](../android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
 
@@ -177,15 +197,19 @@ Drag slices from the pile into the divided cake mold. The denominator tells you 
 
 ### L · עולם הצבעים
 
-Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. See [the artwork and prompts](../artwork.md#new-game-artwork).
+Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. A new game regroups the colors. Each group stays together for its two passes with names and objects. See [the artwork and prompts](../artwork.md#new-game-artwork).
 
 ### C · גבוהים ונמוכים
 
 Choose the taller or shorter animal. The first two levels show the relative sizes. Older children judge the animals from equally sized cards. The comparison uses [rounded reference heights](../heights.md) and avoids close calls.
 
-### P · לחם על השולחן and B · תיבת נח
+### P · מאכלים וכלים
 
-Drag a loaf onto the matching plate, or select the loaf and then the plate. A plate accepts one loaf. In the ark, each group accepts several animals. A correct drop spreads the illustration into a group of seven or a pair, illustrating שִׁבְעָה שִׁבְעָה and שְׁנַיִם in [בראשית ז׳, ב׳](https://he.wikisource.org/wiki/בראשית_ז_ב).
+Match the food to the vessel with the right amount of room inside. Tap the food to hear its name and choose a vessel, or drag and release above it. Every five-board session includes the bread and plate from the lesson on [בראשית י״ח ה׳](https://mechon-mamre.org/i/t/t0118.htm) and four other pairs in shuffled order. Look for apples and baskets, oranges and bowls, cakes and baking pans, cookies and tins, chocolate and boxes, and eggs and egg cups. The sizes change across boards and get closer together at higher levels.
+
+### B · תיבת נח
+
+Sort each animal into the right group. A correct drop spreads the illustration into a group of seven or a pair, illustrating שִׁבְעָה שִׁבְעָה and שְׁנַיִם in [בראשית ז׳, ב׳](https://he.wikisource.org/wiki/בראשית_ז_ב).
 
 The ark draws from 14 animals. Each group cycles through all seven species before repeating any. Even on the hardest level, six of the eight animals change between consecutive boards. For the signs of a clean animal, see [דברים י״ד](https://mechon-mamre.org/i/t/t0514.htm). The water buffalo card refers to the [domestic ג׳מוס](https://www.zoharamar.org.il/category/behind-the-scences/).
 
@@ -222,15 +246,28 @@ Open **לוגיקה → תפיסה חזותית**. When you hear **למי שיי
 
 ### N · מספרים של מצווה
 
-Connect each illustration to a number. Count the eight [tzitzit ends](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_יא_יב) at one corner, four [corners](https://he.wikisource.org/wiki/דברים_כב_יב), six [side branches](https://he.wikisource.org/wiki/שמות_כה_לב) of the menorah or eight [Hanukkah lights](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרעא_ב) excluding the shamash. Equal answers appear on different boards.
+Connect each illustration to its number. Tap a picture to hear what to count. Every game draws a fresh selection from 33 illustrations. The first two levels count up to eight. The older levels reach twelve and the hardest includes one double-digit count per board. Each clue appears once per session at most. Two questions with equal answers always go on separate boards.
+
+| Topic | Counting key and sources |
+| --- | --- |
+| Torah and tzitzit | [Two tablets](https://mechon-mamre.org/i/t/t0231.htm#18), [five books](https://he.wikisource.org/wiki/בראשית_רבה_ג_ה), [four tallit corners](https://mechon-mamre.org/i/t/t0522.htm#12), [eight thread ends at one corner](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_יא_יב). |
+| Lamps | [Six side branches](https://mechon-mamre.org/i/t/t0225.htm#32) and [seven lamps](https://mechon-mamre.org/i/t/t0225.htm#37) on the menorah. On the last night of Hanukkah, count [eight lights](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרעא_ב) on one hanukkiah. Count the [single raised shamash](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרעג_א) separately. |
+| Sukkot | The [prescribed bundle](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרנא_א) has one lulav, three myrtle branches and two willow branches. Take one etrog. The question specifies [without extra branches](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תרנא_טו) to accommodate different customs. |
+| Pesach through Shavuot | [Four Seder cups](https://he.wikisource.org/wiki/משנה_פסחים_י_א) and [three matzot as arranged in the Shulchan Aruch](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_תעג_ד), [seven weeks of counting the Omer](https://mechon-mamre.org/i/t/t0323.htm#15), [two Shavuot loaves](https://mechon-mamre.org/i/t/t0323.htm#17). |
+| Priestly garments | [Two shoham stones on the ephod](https://mechon-mamre.org/i/t/t0228.htm#9) and [twelve stones on the breastplate](https://mechon-mamre.org/i/t/t0228.htm#17) arranged in four rows of three. The stone colors are illustrative. |
+| Mishkan | [Four gold rings on the Ark](https://mechon-mamre.org/i/t/t0225.htm#12), [four horns on the copper altar](https://mechon-mamre.org/i/t/t0227.htm#2), [five entrance pillars](https://mechon-mamre.org/i/t/t0226.htm#37), [eight western boards including both corners](https://mechon-mamre.org/i/t/t0226.htm#22). [Rashi on Shemot 26, 26](https://he.wikisource.org/wiki/רש%22י_על_שמות_כו_כו) describes five bars on one wall, two above, one across the middle and two below. |
+| Curtains and showbread | [Ten inner curtains](https://mechon-mamre.org/i/t/t0226.htm#1) grouped five and five, [eleven goat-hair curtains](https://mechon-mamre.org/i/t/t0226.htm#7) grouped five and six. [Twelve showbread loaves](https://mechon-mamre.org/i/t/t0324.htm#5) in two stacks of six. |
+| Journeys | [Six wagons from the princes](https://mechon-mamre.org/i/t/t0407.htm#3), [two silver trumpets](https://mechon-mamre.org/i/t/t0410.htm#2), [twelve stones brought from the Jordan to Gilgal](https://mechon-mamre.org/i/t/t0604.htm#20), [seven shofars carried by the kohanim at Jericho](https://mechon-mamre.org/i/t/t0606.htm#4). |
 
 ### T · משולשים, A · זוויות and V · זוויות בין ישרים
 
-Under **חשבון → הנדסה**, classify triangles first by sides and then by largest angle. Match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help.
+Under **חשבון → הנדסה**, classify triangles first by sides and then by largest angle. Match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help. New rounds vary proportions, orientations and angles. Measured angles use 30° steps from 30° through 150°.
 
 ### F · ברכות הנהנין
 
 Open **תורה → משנה**. Match each food to the first blessing for that item eaten on its own. Tap a food to hear its name. Tap a blessing card to hear the distinguishing words. The first level gives a small matching picture. The second shows only produce and pictures of a tree and soil. Older players match written blessings, with all six המג״ע א״ש choices on each teen board.
+
+Every session now draws four of seven tree fruits and four of five ground crops without repetition. Replay changes the selection. The additions are pears, plums and apricots for העץ, and strawberries (תות שדה) for האדמה. See [ברכות ו׳ א׳](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [אורח חיים ר״ג ב׳](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רג_ב) and [פניני הלכה, ברכות ח׳ ב׳](https://ph.yhb.org.il/plus/10-08-02/).
 
 The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [cooked wheat noodles](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רח_ב), [pure grape juice](https://ph.yhb.org.il/10-07-06/) and [milk or a hard-boiled egg](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רד_א). The game leaves out mixtures, meal context and disputed cases.
 

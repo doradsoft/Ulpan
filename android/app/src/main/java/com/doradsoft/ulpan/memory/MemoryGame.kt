@@ -49,7 +49,9 @@ internal fun dealMemoryGames(level: Difficulty, random: Random, today: HebrewDay
     val scenes = PictureScene.entries.shuffled(random).toMutableList()
     return List(3) {
         // Stable sorting keeps unused pictures first within each priority group.
-        val chosen = scenes.sortedByDescending { it.matches(today) }.take(pairs)
+        // Even on two-pair boards in Noach or Shavuot, leave room for a new painting.
+        val featured = scenes.filter { it.matches(today) }.take(pairs - 1)
+        val chosen = featured + scenes.filterNot { it.matches(today) }.take(pairs - featured.size)
         scenes.removeAll(chosen)
         scenes.addAll(chosen)
         MemoryGame((chosen + chosen).shuffled(random), boardId = random.nextLong())

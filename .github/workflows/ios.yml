@@ -1,0 +1,74 @@
+name: iOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    name: Cross-platform specification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check both native implementations against spec.md
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          python3 tools/spec_sync.py --base "$BASE_SHA"
+
+  test:
+    name: Test on ${{ matrix.family }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    env:
+      FAMILY: ${{ matrix.family }}
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      ULPAN_SYSTEM_SPEECH: "1"
+    steps:
+      - *checkout
+      - name: Start an available simulator while preparing the workspace
+        run: |
+          xcodebuild -version
+          UDID="$(python3 - <<'PY'
+          import json, os, subprocess
+          devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          runtimes = [runtime for runtime in devices if ".iOS-" in runtime]
+          for runtime in sorted(runtimes, key=lambda r: tuple(map(int, r.split("iOS-")[-1].split("-"))), reverse=True):
+              matches = [d for d in devices[runtime] if d["name"].startswith(os.environ["FAMILY"])]
+              if matches:
+                  print(matches[0]["udid"])
+                  break
+          else:
+              raise SystemExit(f'No available {os.environ["FAMILY"]} simulator')
+          PY
+          )"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+      - name: Generate Ulpan workspace and install dependencies
+        run: |
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          bash ios/setup.sh
+      - name: Run unit and interface tests
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcodebuild test -workspace ios/Ulpan.xcworkspace -scheme Ulpan \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -parallel-testing-enabled NO -enableCodeCoverage YES \
+            -only-testing:UlpanTests -only-testing:UlpanUITests

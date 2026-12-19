@@ -1,0 +1,113 @@
+"""Export the reviewed lesson data and artwork coordinates used by both native apps."""
+from pathlib import Path
+import json
+import re
+import sys
+
+android = Path("android/app/src/main")
+src = android / "java/com/doradsoft/ulpan"
+quoted = r'"(?:[^"\\]|\\.)*"'
+
+
+def kotlin(path):
+    return (src / (path + ".kt")).read_text(encoding="utf-8")
+
+
+def words(raw):
+    return [json.loads(s).replace("|", "") for s in re.findall(quoted, raw)]
+
+
+def cases(path, enum):
+    body = kotlin(path).split(f"enum class {enum}(", 1)[1].split(") {", 1)[1]
+    body = body.split("\n}", 1)[0].split(";", 1)[0]
+    parts = re.split(r"^    ([A-Z_]+)\(", re.sub(r"//[^\n]*", "", body), flags=re.M)
+    return [(key, raw.strip().rstrip(",").removesuffix(")")) for key, raw in zip(parts[1::2], parts[2::2])]
+
+
+def image(code):
+    name = re.search(r"R.drawable.(\w+)", code)[1]
+    assert (android / f"res/drawable-nodpi/{name}.webp").exists(), name
+    return name
+
+
+def details():
+    tables = {}
+    for path in sorted((src / "pictures").glob("*Details.kt")):
+        for name, group in re.findall(r"val (\w+) = listOf\((.*?)\n\)", path.read_text("utf-8"), re.S):
+            rows = []
+            for raw in group.split("detail(")[1:]:
+                x, y, rx, ry = [int(v) for v in raw.split(",")[:4]]
+                row = dict(x=x, y=y, rx=rx, ry=ry, name=words(raw)[0])
+                edit = re.search(r"(tint|scaleBy|copyFrom|mirror)\(([^)]*)\)", raw)
+                if edit:
+                    row["edit"] = edit[1]
+                    args = edit[2]
+                    if args.startswith("Hue."):
+                        row["hue"] = args.split(",")[0][4:]
+                    row["args"] = [float(v) for v in re.findall(r"\d*\.\d+|\d+", args)]
+                rows.append(row)
+            assert sum("edit" in d for d in rows) >= 6, name
+            tables[name] = rows
+    return tables
+
+
+def library():
+    tables = details()
+    scenes = []
+    for _, body in cases("pictures/PictureRound", "PictureScene"):
+        key = re.search(r"\b(chapter\d+|\w+Details)\b", body)[1]
+        captions = words(body)
+        width, height = (800, 450) if key.startswith("chapter") else (750, 500)
+        scenes.append(dict(image=image(body), story=captions[0], caption=captions[1] if len(captions) > 1 else "",
+                           alt=captions[-1], details=tables[key], width=width, height=height,
+                           dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body)))
+
+    roles = []
+    path = "perception/RolesRound"
+    sources = dict(re.findall(r'const val (\w+) = "([^"]+)"', kotlin(path)))
+    for _, body in cases(path, "RoleClue"):
+        source = re.search(r"R.drawable.\w+, (" + quoted + r"|\w+)", body)[1]
+        ordinal = re.search(r"aliyah = (\d)", body)
+        emphasis = re.search(r'emphasis = "([^"]+)"', body)
+        roles.append(dict(image=image(body), group=re.search(r"RoleGroup\.(\w+)", body)[1],
+                          name=words(body.split("Reading(")[1])[0], source=sources.get(source, source.strip('"')),
+                          ordinal=int(ordinal[1]) if ordinal else None, emphasis=emphasis[1] if emphasis else None))
+    animals = []
+    for _, body in cases("perception/Animal", "Animal"):
+        clean, cm = body.rsplit(", ", 2)[1:]
+        animals.append(dict(image=image(body), name=words(body)[0], clean=json.loads(clean), cm=json.loads(cm)))
+    settings = [dict(id=key, food=words(body)[0], vessel=words(body)[2], image=image(body) if "R.drawable" in body else None)
+                for key, body in cases("perception/PlateRound", "TableSetting")]
+    blessings = "blessings/BlessingsScreen"
+    labels = {k: words(b)[0] for k, b in cases(blessings, "Blessing")}
+    foods = [dict(image=image(b), name=words(b)[0], group=b.split("Blessing.")[-1],
+                  blessing=labels[b.split("Blessing.")[-1]]) for _, b in cases(blessings, "Food")]
+
+    gates = dict((k, words(b)[0]) for k, b in cases("gates/Gate", "Gate"))
+    angles = dict(re.findall(r"Gate\.(\w+) -> (-?\d+)f", kotlin("tour/GateView")))
+    tour = [dict(name=gates[key], image="gate_" + key.lower(), angle=int(angles[key]),
+                 points=[int(v) for v in raw.split(",")])
+            for key, raw in re.findall(r"Gate\.(\w+) to points\((.*?)\)", kotlin("tour/TourMap"))]
+    temple = []
+    for key, b in cases("temple/TempleRound", "CourtGate"):
+        name = words(b)[0]
+        temple.append(dict(name=f"({name})" if "extra = true" in b else name,
+                           wall=b.split(",")[0].split(".")[-1], alias=words(b)[2] if "alias =" in b else None))
+    cities = []
+    for key, b in cases("refuge/RefugeRound", "RefugeCity"):
+        west, x, y = b.rsplit(", ", 3)[1:]
+        name, _, region, clue, _ = words(b)
+        cities.append(dict(name=name, region=region, clue=clue, west=json.loads(west), x=int(x), y=int(y)))
+    result = dict(scenes=scenes, animals=animals, roles=roles, settings=settings, foods=foods, tour=tour,
+                  temple=temple, cities=cities)
+    counts = {k: len(v) for k, v in result.items()}
+    if counts != dict(scenes=15, animals=14, roles=15, settings=7, foods=17, tour=8, temple=13, cities=6):
+        raise ValueError(f"Check the visual curriculum against spec.md, parsed {counts}")
+    return result
+
+
+if __name__ == "__main__":
+    destination = Path(sys.argv[1])
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "visual.json").write_text(
+        json.dumps(library(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -24,6 +23,7 @@ import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.matching.*
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.readAlong
+import kotlin.random.Random
 
 internal enum class Paint(val ink: Color, val drawable: Int, val label: Reading, val subject: Reading) {
     RED(Color(0xFFE52233), R.drawable.color_red, Reading("א|דום", "ʔa|dˈom"), Reading("רי|מון", "ʁi|mˈon")),
@@ -40,7 +40,7 @@ internal data class ColorPair(val paint: Paint, val picture: Boolean) {
     val clue = if (picture) paint.subject else paint.label
 }
 
-internal fun colorBoards(level: Difficulty): List<List<ColorPair>> {
+internal fun colorBoards(level: Difficulty, random: Random): List<List<ColorPair>> {
     val colors = Paint.entries.take(when (level) {
         Difficulty.BABY -> 4
         Difficulty.LITTLE -> 6
@@ -48,7 +48,7 @@ internal fun colorBoards(level: Difficulty): List<List<ColorPair>> {
         Difficulty.TEEN -> error("Colors is for the first three levels")
     })
     val count = colors.size / 2
-    return colors.chunked(count).flatMap { group ->
+    return colors.shuffled(random).chunked(count).flatMap { group ->
         // Revisit the same colors with a different cue. Beginning readers can listen to the name.
         val objectsFirst = level <= Difficulty.LITTLE
         listOf(objectsFirst, !objectsFirst).map { pictures ->
@@ -71,13 +71,15 @@ private fun colorPrompts(pictures: Boolean) = MatchingPrompts(
 
 @Composable
 internal fun ColorsScreen(onHome: () -> Unit, difficulty: Difficulty) {
-    val game = remember(difficulty) { ColorsGame(difficulty) }
-    MatchingScreen(game, Game.COLORS, onHome, game.questions.first(),
-        firstReading = { it.clue }, pagePrompts = { game.questions[it] }) { it.paint.label }
+    DealtMatchingScreen(Game.COLORS, onHome, deal = { ColorsGame(difficulty, it) },
+        pagePrompts = { game, page -> game.questions[page] },
+        firstReading = { it.clue }, reading = { it.paint.label },
+        changed = { old, new -> old.opening != new.opening })
 }
 
 internal class ColorsGame private constructor(boards: List<List<ColorPair>>) : LineMatchingGame<ColorPair>(boards) {
-    constructor(level: Difficulty) : this(colorBoards(level))
+    constructor(level: Difficulty, random: Random = Random.Default) : this(colorBoards(level, random))
+    val opening = boards.first().toSet()
     val questions = boards.map { colorPrompts(it.first().picture) }
     override val secondCardHeight = .89f
     override fun firstTag(item: ColorPair) = "color-clue-${item.paint.name}"
