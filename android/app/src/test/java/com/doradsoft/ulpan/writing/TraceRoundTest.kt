@@ -8,6 +8,28 @@ import org.junit.Test
 
 class TraceRoundTest {
     @Test
+    fun aWordKeepsEachOccurrenceAndItsInkWhileSteppingForwardAndBack() {
+        val word = WritingWord("שמיים", "פרשת בראשית")
+        val round = TraceRound(word, Difficulty.BIG)
+        assertEquals(word.source, round.source)
+        assertEquals("כתבו את המילה", round.question.text)
+        assertEquals(listOf(word.wholeWord, word.spelling), round.autoReadings)
+        assertEquals(word.word.toList(), round.models.map { it.letter })
+        val ink = round.models.flatMap { it.strokes }.mapIndexed { i, line ->
+            line.map { it + Offset(i * .1f, 1f) }
+        }
+        val order = round.models.flatMapIndexed { i, letter -> List(letter.strokes.size) { i } }
+        assertEquals(ink.size, round.strokeCount)
+        for (n in ink.size downTo 0) {
+            assertEquals(order.getOrElse(n) { round.models.lastIndex }, round.focus(n))
+            val written = ink.take(n)
+            for (i in round.models.indices) {
+                assertEquals(written.filterIndexed { j, _ -> order[j] == i }, round.inkFor(i, written))
+            }
+        }
+    }
+
+    @Test
     fun everyHebrewLetterHasReadableGuidesAndAcceptsANaturalStroke() {
         assertEquals(('א'..'ת').toList(), traceLetters.map { it.letter }.sorted())
         for (letter in traceLetters) {
@@ -41,14 +63,14 @@ class TraceRoundTest {
 
     @Test
     fun seededDealsReduceTheGuidesThenRemoveThemAndAddFinalForms() {
-        fun deal(age: Difficulty, seed: Int) = traceRounds(age, Random(seed)).map { it as TraceRound }
+        fun deal(age: Difficulty, seed: Int) = traceRounds(age, Random(seed))
         val spacing = Difficulty.entries.map { deal(it, 5).first().dashSpacing }
         assertEquals(listOf(6f, 10f, 16f, null), spacing)
         for (age in Difficulty.entries) {
             val seen = mutableSetOf<Char>()
             repeat(80) { seed ->
-                val deck = deal(age, seed).map { it.model.letter }
-                assertEquals(deck, deal(age, seed).map { it.model.letter })
+                val deck = deal(age, seed).map { it.models.single().letter }
+                assertEquals(deck, deal(age, seed).map { it.models.single().letter })
                 assertEquals(5, deck.size)
                 assertEquals(5, deck.distinct().size)
                 seen.addAll(deck)

@@ -30,6 +30,7 @@ enum class Subcategory(val category: Category, val label: String) {
     JERUSALEM(Category.TORAH, "ירושלים"),
     VISUAL_PERCEPTION(Category.LOGIC, "תפיסה חזותית"),
     PUZZLES(Category.LOGIC, "פאזלים"),
+    MEMORY(Category.LOGIC, "זכרון"),
     BIOLOGY(Category.SCIENCE, "ביולוגיה"),
     CHEMISTRY(Category.SCIENCE, "כימיה"),
     PHYSICS(Category.SCIENCE, "פיזיקה"),
@@ -117,8 +118,8 @@ enum class Game(
         setOf(Subcategory.FRACTIONS), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.KEDOSHIM)),
     TYPING("מילות השבוע", "הקלידו מילים מהפרשה ומהחגים", "מילה", allLevels - Difficulty.BABY,
         setOf(Subcategory.WRITING, Subcategory.PARASHA), studyDates, studyReadings),
-    TRACE("אותיות הא״ב", "כתבו על השורות בעזרת החצים", "אות", allLevels,
-        setOf(Subcategory.WRITING)),
+    TRACE("אותיות ומילים", "כתבו ביד מילים מהפרשה ומהחגים", "סבב", allLevels,
+        setOf(Subcategory.WRITING, Subcategory.PARASHA), studyDates, studyReadings),
     ADDITION("חיבור", "חברו מספרים או ספרו פריטים", "תרגיל", allLevels,
         setOf(Subcategory.ARITHMETIC), studyDates, studyReadings),
     DIFFERENCE("מראות התורה", "מצאו את ההבדלים בין האיורים", "תמונה", allLevels,
@@ -128,7 +129,9 @@ enum class Game(
     SLICES("פרוסות של עוגה", "גררו פרוסות לפי השבר המבוקש", "סבב", fractionLevels,
         setOf(Subcategory.FRACTIONS), setOf(Occasion.SHAVUOT), setOf(Parasha.VAYERA)),
     JIGSAW("סיפורי התורה", "הרכיבו פאזל מחלקי האיור", "תמונה", allLevels,
-        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings);
+        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
+    MEMORY("זוגות מהתורה", "משחק זכרון עם איורים מהתורה", "לוח", allLevels,
+        setOf(Subcategory.MEMORY), pictureDates, pictureReadings);
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
     val shortcut: String get() = when (this) {
@@ -136,6 +139,7 @@ enum class Game(
         HIDDEN -> "H"
         SLICES -> "S"
         JIGSAW -> "J"
+        MEMORY -> "M"
         else -> (ordinal + 1).toString()
     }
 }

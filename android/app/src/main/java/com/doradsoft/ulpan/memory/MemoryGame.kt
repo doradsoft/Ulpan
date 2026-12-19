@@ -1,0 +1,57 @@
+package com.doradsoft.ulpan.memory
+
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.HebrewDay
+import com.doradsoft.ulpan.pictures.PictureScene
+import java.io.Serializable
+import kotlin.random.Random
+
+/** Matched positions stay face up. A second pending position means a mismatch is on display. */
+internal data class MemoryState(
+    val matched: Set<Int> = emptySet(),
+    val first: Int? = null,
+    val second: Int? = null,
+    val moves: Int = 0,
+) : Serializable {
+    fun revealed(index: Int) = index in matched || index == first || index == second
+
+    fun conceal() = if (second == null) this else copy(first = null, second = null)
+}
+
+internal class MemoryGame(deck: List<PictureScene>) {
+    val deck = deck.toList()
+    val pairCount = deck.size / 2
+
+    init {
+        require(deck.isNotEmpty() && deck.groupingBy { it }.eachCount().values.all { it == 2 }) {
+            "A memory board needs exactly two cards for each picture"
+        }
+    }
+
+    fun flip(state: MemoryState, index: Int): MemoryState {
+        if (index !in deck.indices || state.second != null || state.revealed(index)) return state
+        val first = state.first ?: return state.copy(first = index)
+        return if (deck[first] == deck[index]) {
+            state.copy(matched = state.matched + first + index, first = null, moves = state.moves + 1)
+        } else {
+            state.copy(second = index, moves = state.moves + 1)
+        }
+    }
+}
+
+internal fun dealMemoryGames(level: Difficulty, random: Random, today: HebrewDay): List<MemoryGame> {
+    val pairs = when (level) {
+        Difficulty.BABY -> 2
+        Difficulty.LITTLE -> 4
+        Difficulty.BIG -> 6
+        Difficulty.TEEN -> 10
+    }
+    val scenes = PictureScene.entries.shuffled(random).toMutableList()
+    return List(3) {
+        // Stable sorting keeps unused pictures first within each priority group.
+        val chosen = scenes.sortedByDescending { it.matches(today) }.take(pairs)
+        scenes.removeAll(chosen)
+        scenes.addAll(chosen)
+        MemoryGame((chosen + chosen).shuffled(random))
+    }
+}

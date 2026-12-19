@@ -7,8 +7,11 @@ import com.doradsoft.ulpan.fractions.scalesRounds
 import com.doradsoft.ulpan.fractions.sliceRounds
 import com.doradsoft.ulpan.pictures.PictureScene
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
+import com.doradsoft.ulpan.memory.memoryRounds
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.writing.TypingRound
+import com.doradsoft.ulpan.writing.TraceRound
+import com.doradsoft.ulpan.writing.WritingWord
 import com.doradsoft.ulpan.writing.traceLetters
 import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.gates.findGate
@@ -38,6 +41,8 @@ class NoaVoiceTest {
         val clips = listOf(
             copy.question, copy.wholeWord, copy.spelling, numberReading(312),
             jigsawRounds(Difficulty.LITTLE, random, today).first().question,
+            memoryRounds(Difficulty.BIG, random, today).first().question,
+            TraceRound(WritingWord("ירושלים", "יום ירושלים"), Difficulty.BIG).question,
             traceLetters.first().prompt, traceLetters.last().prompt,
             sliceRounds(Difficulty.LITTLE, random).first().question,
             pictureRounds(Game.HIDDEN, Difficulty.BIG, random, today).first().question,

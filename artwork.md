@@ -12,7 +12,7 @@ Create a luminous, beautifully designed hand-painted gouache picture-book panora
 
 ## Game carousel illustrations
 
-The built-in OpenAI image generation tool created thirteen transparent emblems. The app uses WebP files with a maximum dimension of 400 pixels. Each generation combined this shared prompt with one subject below.
+The built-in OpenAI image generation tool created fourteen transparent emblems. The app uses WebP files with a maximum dimension of 400 pixels. Each generation combined this shared prompt with one subject below.
 
 ```text
 Use case: illustration-story. One original polished minigame emblem for a Hebrew children's educational game. A transparent square canvas. A single richly colored object in a charming hand-painted gouache storybook style, dimensional forms, warm sunlit golden edges, deep teal outlines and shadow planes, vermilion accents, two tiny golden glints. Strong simple silhouette and legible even at small size. Center the isolated object, filling about 88% of the square with clear space on all sides. No background, no tile, no enclosing circle, no sticker border, no scenery, no ground, no people, no writing beyond any explicitly requested letter. Subject:
@@ -32,6 +32,7 @@ Use case: illustration-story. One original polished minigame emblem for a Hebrew
 * [hidden](android/app/src/main/res/drawable-nodpi/logo_hidden.webp) — A large gleaming golden magnifying glass with a deep teal handle angled down to the right. Its light blue glass lens magnifies a little red pomegranate with leafy sprig peeking out behind it. No lettering.
 * [slices](android/app/src/main/res/drawable-nodpi/logo_slices.webp) — Three individual triangular slices of golden sponge layer cake with glossy pink strawberry icing and cream, one small strawberry on top. Two slices sit on a small round teal platter and the third floats just above it. No writing.
 * [jigsaw](android/app/src/main/res/drawable-nodpi/logo_jigsaw.webp) — A four-piece wooden jigsaw in a two-by-two arrangement. Three interlocking chunky wooden jigsaw pieces together with rounded tabs and sockets, each painted a different bright color (deep turquoise, warm gold, sky blue), the fourth piece vermilion red floating just above the upper right gap and slightly tilted as if ready to fit. Slight three-quarter view, honey-colored wood edges, instantly recognizable as a classic jigsaw.
+* [memory](android/app/src/main/res/drawable-nodpi/logo_memory.webp) — A fan of exactly three chunky illustrated matching game cards with rounded corners and golden rims. The two cream face-up cards in front, tilted slightly left and right, each show the same beautiful bright red pomegranate with a crown calyx and a green leaf, both fruit illustrations clearly visible and identical. The third card is behind them, standing a little higher in the middle, showing its deep teal back with a simple repeating golden diamond pattern. Absolutely no text, letters, numbers or logos.
 
 ## Picture games
 

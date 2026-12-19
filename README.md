@@ -2,9 +2,9 @@
 
 אולפן הוא יישומון ללמידה לכל גיל ברוח ישראל סבא. כותבים אותיות ומילים, מתרגלים חיבור ושברים, מרכיבים איורים של סיפורי התורה, מגלים בהם פרטים ומכירים את שערי ירושלים והמקדש.
 
-Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All thirteen games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
+Ulpan is a native Hebrew learning app built with Kotlin and Jetpack Compose. All fourteen games work offline on Android and Google Play Games on PC. Each board or stop reads its question aloud automatically. Tap the question to hear it again.
 
-Finish a game to hear applause after the last answer. In line matching, complete all the boards. Revisiting a solved gate or replaying a name only reads it aloud.
+Each completed stage earns a short burst of applause. The last stage gets the full applause. A stage is a whole round, a matching board or a newly identified gate. Revisiting a solved gate or replaying a name only reads it aloud. Muting the game silences both speech and applause.
 
 ## Find a game
 
@@ -21,7 +21,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | חשבון | פעולות חשבון, אלגברה, גאומטריה, שברים |
 | עברית | קריאה, כתיבה |
 | תורה | פרשת שבוע, תנ״ך, משנה, ירושלים |
-| לוגיקה | תפיסה חזותית, פאזלים |
+| לוגיקה | תפיסה חזותית, פאזלים, זכרון |
 | מדעים | ביולוגיה, כימיה, פיזיקה |
 
 Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
@@ -36,10 +36,12 @@ Tap the age icon in any game to change difficulty. Tap a stop or drag the slider
 | Fraction scales | — | denominators up to 4 | up to 6 | up to 10, close values |
 | Copy a word | — | 2–4 letters | mixed lengths | 5+ letters |
 | Write a letter | dense dashes | fewer dashes | sparse dashes and final forms | no dashes, includes final forms |
+| Handwrite a word | dense dashes, shortest words first | fewer dashes, 2–4 letters | sparse dashes, mixed lengths | no dashes, 5+ letters |
 | Addition with items | sums 2–5 | 4–10 | 11–18 | 19–30 |
 | Addition with numbers | sums 2–5 | 4–10 | 20–99 | 200–999 |
 | Differences and hidden details | 2 targets | 3 targets | 4 targets | 5 targets |
 | Jigsaw | 4 pieces | 6 pieces | 12 pieces | 20 pieces |
+| Memory | 2 pairs | 4 pairs | 6 pairs | 10 pairs |
 | Build a cake | — | 2–4 slots | 3–6 slots | 5–10 slots |
 
 ## מעגל השנה
@@ -53,8 +55,8 @@ The [weekly reading](android/app/src/main/java/com/doradsoft/ulpan/Parasha.kt) f
 | שברים, פרוסות של עוגה | ו׳ בסיוון | [וירא](https://www.hebcal.com/sedrot/vayera) |
 | סל הרימונים | ל׳ בשבט עד סוף אדר, כולל שני האדרים בשנה מעוברת | [עקב](https://www.hebcal.com/sedrot/eikev) |
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
-| מילות השבוע, חיבור | All ten occasions | All 54 portions |
-| מראות התורה, אוצרות הפרשה, סיפורי התורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
+| מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
+| מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
 
 The [word and item bank](android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt) includes the six occasions above plus Sukkot (11–21 Tishri), Simchat Torah (22 Tishri), Hanukkah (eight days from 25 Kislev) and Pesach (9–21 Nisan). The Sukkot and Pesach windows include preparation days. Words use everyday Hebrew spelling. Each topic identifies a source for its counting item.
 
@@ -96,15 +98,19 @@ Choose **סל הרימונים** or press **5**. Tap the requested fraction of t
 
 Choose **מאזני שברים** or press **6**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
 
-Both games have five randomized challenges. Changing level deals a fresh set. The current question and selections survive rotation. Completing the fifth challenge triggers applause when sound is on.
+Both games have five randomized challenges. Changing level deals a fresh set. The current question and selections survive rotation.
 
 ### 7 · מילות השבוע
 
-Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. Available languages depend on the keyboard and its settings. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
+Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. Each correct letter locks with a green check. A wrong letter stays marked in red until you press Backspace. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. Available languages depend on the keyboard and its settings. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
 
-### 8 · אותיות הא״ב
+### 8 · אותיות ומילים
 
-Use a finger, stylus or mouse to write five Hebrew block letters on ruled paper. Follow the start dot and arrow. Tap **הדגמה** to see the next stroke. The game checks the direction and approximate shape of each stroke and keeps accepted strokes during a retry. **ביטול קו** undoes the last stroke.
+Choose **מילים** to handwrite five words from the current Torah portion or holiday. Tap the speaker to hear the word and its spelling, or touch a letter to hear its name. Write from right to left. The word above the page fills in with your own handwriting as you draw.
+
+With **אותיות סמוכות** checked, the writing area shows the current letter between your previous letter and a pale model of the next one. Clear the checkbox to enlarge just the current letter. Switch views at any time without losing your strokes. **אותיות** opens a separate set of five individual letters. Switching back restores the word in progress.
+
+Use a finger, stylus or mouse. Follow the start dot and arrow. Tap **הדגמה** to see the next stroke. The game checks direction and shape and keeps accepted strokes during a retry. **ביטול קו** undoes the last stroke, even if it belongs to the previous letter. Each completed word or standalone letter earns applause.
 
 ### 9 · חיבור
 
@@ -125,6 +131,10 @@ Drag the interlocking pieces from the tray onto the board or tap a piece and the
 All three picture games draw three scenes per play from fifteen illustrations. Twelve come from [תנ״ך על הפרק](https://תנך.co.il/), one per Torah portion in Genesis. The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Rotation preserves your progress.
 
 Tap the caption under a Genesis illustration to read the full text from תנ״ך על הפרק. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
+
+### M · זוגות מהתורה
+
+Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season.
 
 ### S · פרוסות של עוגה
 
@@ -190,6 +200,8 @@ Check both mouse modes, number keys, Enter and resizing. Google Play distributio
 [BoardReader](android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the questions, names and Hebrew retry prompt for the current game in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
 
 Both bundled effects use 22,050 Hz mono signed 16-bit little-endian samples. [uh_oh.pcm](android/app/src/main/assets/uh_oh.pcm) was created offline with Noa's English speaker and edited for pitch, timing and volume. The app offsets the first Hebrew highlight by the length of the cue. [applause.pcm](android/app/src/main/assets/applause.pcm) is a 2.35-second edit of [Small applause by Breviceps](https://freesound.org/people/Breviceps/sounds/462362/) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+
+The short stage cue uses the first 760 ms of the same recording at 80% volume, fading out over the final 160 ms.
 
 [Gate.kt](android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
 

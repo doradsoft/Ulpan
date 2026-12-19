@@ -1,0 +1,77 @@
+package com.doradsoft.ulpan.memory
+
+import android.icu.util.HebrewCalendar
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.HebrewDay
+import com.doradsoft.ulpan.Parasha
+import com.doradsoft.ulpan.pictures.PictureScene
+import com.doradsoft.ulpan.pictures.PictureScene.*
+import kotlin.random.Random
+import org.junit.Assert.*
+import org.junit.Test
+
+class MemoryGameTest {
+    private val game = MemoryGame(listOf(EDEN, ARK, EDEN, ARK))
+
+    @Test
+    fun aTurnNeedsTwoDifferentUnmatchedCardsAndAMismatchPausesPlay() {
+        val initial = MemoryState()
+        val first = game.flip(initial, 2)
+        assertEquals(MemoryState(first = 2), first)
+        assertSame(first, first.conceal())
+        for (index in listOf(-1, 2, 4)) assertSame(first, game.flip(first, index))
+        val miss = game.flip(first, 1)
+        assertEquals(MemoryState(first = 2, second = 1, moves = 1), miss)
+        assertEquals(listOf(1, 2), game.deck.indices.filter(miss::revealed))
+        for (index in game.deck.indices) assertSame(miss, game.flip(miss, index))
+        assertEquals(MemoryState(moves = 1), miss.conceal())
+    }
+
+    @Test
+    fun pairsStayVisibleAcrossLaterMistakesAndFinishingLocksTheBoard() {
+        val board = MemoryGame(listOf(EDEN, ARK, EDEN, CAMP, ARK, CAMP))
+        fun turn(state: MemoryState, a: Int, b: Int) = board.flip(board.flip(state, a), b)
+        val found = turn(MemoryState(), 2, 0)
+        assertEquals(MemoryState(matched = setOf(0, 2), moves = 1), found)
+        assertSame(found, board.flip(found, 0))
+        val afterMiss = turn(found, 1, 5).conceal()
+        assertEquals(listOf(0, 2), board.deck.indices.filter(afterMiss::revealed))
+        val final = turn(turn(afterMiss, 4, 1), 3, 5)
+        assertEquals(MemoryState(matched = board.deck.indices.toSet(), moves = 4), final)
+        for (index in board.deck.indices) assertSame(final, board.flip(final, index))
+    }
+
+    @Test
+    fun rejectEmptyAndUnpairedDecks() {
+        for (deck in listOf(emptyList(), listOf(ARK), listOf(ARK, ARK, ARK, EDEN))) {
+            assertThrows(IllegalArgumentException::class.java) { MemoryGame(deck) }
+        }
+    }
+
+    @Test
+    fun eachLevelDealsThreeSeededBoardsUsingAllAvailableVariety() {
+        val day = HebrewDay(HebrewCalendar.HESHVAN, 1)
+        for ((level, pairs) in Difficulty.entries.zip(listOf(2, 4, 6, 10))) {
+            fun deal(seed: Int) = dealMemoryGames(level, Random(seed), day)
+            val boards = deal(7)
+            assertEquals(3, boards.size)
+            assertEquals(boards.map { it.deck }, deal(7).map { it.deck })
+            assertNotEquals(boards.map { it.deck }, deal(8).map { it.deck })
+            for (board in boards) {
+                assertEquals(pairs, board.pairCount)
+                assertEquals(pairs, board.deck.distinct().size)
+                assertTrue(board.deck.groupingBy { it }.eachCount().values.all { it == 2 })
+            }
+            assertEquals(minOf(pairs * 3, PictureScene.entries.size), boards.flatMap { it.deck }.distinct().size)
+        }
+    }
+
+    @Test
+    fun bothThePortionAndOccasionGetPriorityWhileOtherPicturesRotate() {
+        val day = HebrewDay(HebrewCalendar.TISHRI, 16, setOf(Parasha.BERESHIT))
+        val boards = dealMemoryGames(Difficulty.LITTLE, Random(21), day)
+        val preferred = setOf(HARVEST, EDEN)
+        assertTrue(boards.all { it.deck.containsAll(preferred) })
+        assertEquals(6, (boards.flatMap { it.deck }.toSet() - preferred).size)
+    }
+}

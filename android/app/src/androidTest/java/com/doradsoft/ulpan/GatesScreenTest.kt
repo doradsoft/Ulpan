@@ -47,7 +47,7 @@ class GatesScreenTest {
         for (action in listOf("לשערים הבאים", "משחק נוסף")) {
             for (gate in board()) {
                 if (seen.size == first.lastIndex) {
-                    // A drag finishes board one without narration that could delay an unwanted cue.
+                    // A drag finishes board one without narration. Board two ends on a spoken tap.
                     val start = photo(gate).fetchSemanticsNode().boundsInRoot.center
                     val end = name(gate).fetchSemanticsNode().boundsInRoot.center
                     ui.onRoot().performTouchInput { swipe(start, end, 300) }
@@ -58,7 +58,7 @@ class GatesScreenTest {
                 photo(gate).assertTextContains("✓")
                 seen += gate
             }
-            if (seen.size == Gate.entries.size) ui.awaitApplause() else ui.assertNoApplauseYet()
+            if (seen.size == Gate.entries.size) ui.awaitApplause() else ui.awaitStageApplause()
             ui.onNodeWithText(action).performClick()
         }
         assertEquals(Gate.entries.toSet(), seen)
@@ -91,6 +91,7 @@ class GatesScreenTest {
                 }
             }
             photo.assertTextContains("✓")
+            ui.assertNoApplause()
         }
     }
 
