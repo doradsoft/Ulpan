@@ -10,7 +10,8 @@ PHONES = json.loads((ASSETS / 'noa.json').read_text(encoding='utf-8'))['phoneme_
 banks = defaultdict(list)
 # One vowel-free timing span per blank. Short pauses keep Noa from
 # attaching the nasal sound to the previous or following Hebrew word.
-HUM = 'mmmmm'
+# With Noa at the learning rate, 26 nasal phones produce about 0.75 s of sound.
+HUM = 'm' * 26
 
 
 def ipa(words):

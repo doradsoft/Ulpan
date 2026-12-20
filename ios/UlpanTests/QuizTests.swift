@@ -31,7 +31,7 @@ final class QuizTests: XCTestCase {
                             if card.id == "COMPLETE_SENTENCE" {
                                 for (word, sound) in zip(reading.text.split(separator: " "), reading.ipa.split(separator: " ")) {
                                     let phones = sound.trimmingCharacters(in: CharacterSet(charactersIn: "."))
-                                    XCTAssertEqual(word.contains("___"), phones == "mmmmm")
+                                    XCTAssertEqual(word.contains("___"), phones == String(repeating: "m", count: 26))
                                 }
                             }
                         }

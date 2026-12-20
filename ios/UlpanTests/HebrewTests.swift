@@ -84,6 +84,22 @@ final class HebrewTests: XCTestCase {
         }
     }
 
+    func testSentenceHumsAreBoostedIndependentlyWithoutChangingWordsOrTiming() {
+        let reading = Reading("חסר ___ ועוד ___.", "χasˈer mmm veʔˈod mmm")
+        let frames = [0..<500, 500..<1000, 1000..<1500, 1500..<2000]
+        var pcm = Array(repeating: Int16(2000), count: 2000)
+        pcm[1750] = -20_000
+        reading.boostHums(in: &pcm, frames: frames)
+        XCTAssertEqual(pcm.count, 2000)
+        XCTAssertTrue(pcm[0...500].allSatisfy { $0 == 2000 })
+        XCTAssertTrue(pcm[999...1500].allSatisfy { $0 == 2000 })
+        XCTAssertEqual(pcm[610], 3550)
+        XCTAssertEqual(pcm[720], 5100)
+        XCTAssertEqual(pcm[889], 3550)
+        XCTAssertEqual(pcm[1750], -29_500)
+        XCTAssertEqual(pcm[1999], 2000)
+    }
+
     func testOnlyNoaSeesTheInitialWordBoundary() {
         let mark = Niqqud.qamats.label
         let input = NoaInput(mark)

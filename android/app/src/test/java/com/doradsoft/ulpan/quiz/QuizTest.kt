@@ -47,7 +47,7 @@ class QuizTest {
         for (row in rows(Game.COMPLETE_SENTENCE)) {
             val reading = quizDeal(listOf(row), Difficulty.TEEN, Random(0)).single().body!!
             val blanks = reading.syllables.indices.filter { "___" in reading.text.substring(reading.syllables[it]) }
-            val hums = reading.sounds.indices.filter { reading.ipa.substring(reading.sounds[it]).trim('.') == "mmmmm" }
+            val hums = reading.sounds.indices.filter { reading.ipa.substring(reading.sounds[it]).trim('.') == "m".repeat(26) }
             assertTrue(blanks.size in 2..3)
             assertEquals(reading.text, blanks, hums)
         }

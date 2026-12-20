@@ -34,6 +34,23 @@ struct Reading: Hashable {
         return Reading(pair[0], pair[1])
     }
 
+    // Raise each quiet hum independently, returning to unity at both word boundaries.
+    func boostHums(in pcm: inout [Int16], frames: [Range<Int>]) {
+        guard text.contains("___") else { return }
+        let fade = SpeechClip.rate / 100
+        for (span, frame) in zip(spans, frames) where text[span].contains("___") {
+            let range = frame.clamped(to: pcm.indices)
+            guard let peak = pcm[range].lazy.map({ abs(Int($0)) }).max(),
+                  peak > 0, peak < 29_500 else { continue }
+            let gain = min(2.55, 29_500.0 / Double(peak))
+            for i in range {
+                let edge = min(i - range.lowerBound, range.upperBound - 1 - i, fade)
+                let scale = 1 + (gain - 1) * (Double(edge) / Double(fade))
+                pcm[i] = Int16(Double(pcm[i]) * scale)
+            }
+        }
+    }
+
     private static func segments(_ marked: String) -> [Range<Int>] {
         var spans = [Range<Int>]()
         var start = 0, end = 0
@@ -181,12 +198,13 @@ private final class NoaVoice {
               let peak = samples.lazy.map({ abs($0) }).max(), peak.isFinite, peak > 0 else {
             throw VoiceError.invalidClip
         }
-        let pcm = samples.map { Int16($0 * (29500 / peak)) }
+        var pcm = samples.map { Int16($0 * (29500 / peak)) }
         let ranges = reading.sounds.map { sound in
             let first = Int(ends[input.frameIndex(sound.lowerBound)]) * hop
             let limit = Int(ends[input.frameIndex(sound.upperBound)]) * hop
             return first..<max(first, limit)
         }
+        reading.boostHums(in: &pcm, frames: ranges)
         return SpeechClip(pcm: pcm.withUnsafeBytes { Data($0) }, frames: ranges)
     }
 }
