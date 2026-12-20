@@ -478,6 +478,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 
 ## Native launch checks
 
+Platform exception (iOS) Swift reads both the displayed range and the VoiceOver description from the catalog generated from this table. Android mirrors the entries in Game.kt. Verify that פעוטות starts at 18 months on both the home filter and the in-game selector, with 1½ on the left and 3½ on the right.
+
 Platform exception (iOS) Build device archives with the iOS 27 SDK or later for [App Store Connect](https://developer.apple.com/news/?id=k1mtkt1k). Verify the archived app still supports iOS 17.0. Exercise the same catalog on iPhone, iPhone Duo and iPad.
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
