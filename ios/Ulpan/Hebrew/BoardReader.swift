@@ -24,8 +24,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     // The same unpointed word can mean a sign, an object or a color.
     // The lesson supplies its own readings before the general vocabulary.
     private var vocabulary = [String: Reading]()
+    private var level: Level = .little
 
-    func useVocabulary(for lesson: Lesson) {
+    func useVocabulary(for lesson: Lesson, level: Level) {
+        self.level = level
         vocabulary.removeAll(keepingCapacity: true)
         if lesson.topics.contains("NIQQUD") {
             for sign in Niqqud.allCases {
@@ -40,6 +42,12 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     func highlight(for reading: Reading) -> Range<String.Index>? {
         guard active == reading, let syllable, reading.spans.indices.contains(syllable) else { return nil }
         return reading.spans[syllable]
+    }
+
+    // Spelling and letter tracing use the precise audio span above at every level.
+    func emphasis(for reading: Reading) -> Range<String.Index>? {
+        guard let span = highlight(for: reading) else { return nil }
+        return reading.emphasis(span, level: level)
     }
 
     func prepare(_ readings: [Reading]) {

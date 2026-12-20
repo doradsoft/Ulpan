@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,6 +27,7 @@ import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.Teal
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -192,7 +192,7 @@ private fun ClueLabel(clue: RoleClue, modifier: Modifier) {
             addStyle(SpanStyle(color = Color(0xFF762F50), fontWeight = FontWeight.ExtraBold), 0, it.length)
         }
     }
-    BasicText(text, modifier.fillMaxWidth(), maxLines = 3, autoSize = TextAutoSize.StepBased(10.sp, 20.sp, .5.sp),
+    ReadAlongText(text, modifier.fillMaxWidth(), maxLines = 3, autoSize = TextAutoSize.StepBased(10.sp, 20.sp, .5.sp),
         style = TextStyle(fontFamily = Body, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
             color = Ink))
 }

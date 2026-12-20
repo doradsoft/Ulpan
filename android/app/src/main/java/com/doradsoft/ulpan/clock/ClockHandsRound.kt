@@ -83,7 +83,7 @@ internal class ClockHandsRound(val target: ClockTime, random: Random) : PuzzleRo
                     reader.readPrompt(requested, emptyList())
                 }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Digits(target, Modifier.weight(1f), max = 38)
-                ClockText(readAlong(requested.text, reader.highlightFor(requested)),
+                ClockReadAlong(readAlong(requested.text, reader.highlightFor(requested)),
                     Modifier.weight(1.85f), Ink, 24)
             }
             Box(Modifier.weight(1f)) { super.Play(solved, reader, answer) }

@@ -38,12 +38,12 @@ final class MatterTests: XCTestCase {
         XCTAssertTrue(library.recipes.contains(["כחול", "צהוב", "ירוק"]))
         XCTAssertTrue(library.recipes.contains(["אדום", "ירוק", "חום"]))
         XCTAssertTrue(library.recipes.contains(["שחור", "לבן", "אפור"]))
-        for level in [Level.baby, .little, .big] {
+        for level in [Level.little, .big] {
             let deal = library.paintDeal(level)
-            XCTAssertEqual(Set(deal.map { $0.colors[2] }).count, level.rawValue + 4)
+            XCTAssertEqual(Set(deal.map { $0.colors[2] }).count, level == .little ? 4 : 6)
             for (index, mix) in deal.enumerated() {
                 XCTAssertEqual(mix.hole == 2, level != .big || index.isMultiple(of: 2))
-                XCTAssertEqual(Set(mix.options).count, level.rawValue + 2)
+                XCTAssertEqual(Set(mix.options).count, level == .little ? 2 : 4)
                 XCTAssertEqual(mix.options.filter { mix.colors.contains($0) }, [mix.target])
                 XCTAssertEqual(mix.colors.filter { $0 != mix.target }.count, 2)
                 XCTAssertNotNil(Reading.lookup(mix.prompt))

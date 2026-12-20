@@ -137,7 +137,7 @@ class GatesScreenTest {
             prompt.assertHasClickAction().assertTextEquals(reading.text)
             ui.waitUntil(timeoutMillis = 30_000) {
                 val text = prompt.fetchSemanticsNode().config[SemanticsProperties.Text].single()
-                text.spanStyles.any { it.start until it.end in reading.syllables }
+                text.spanStyles.any { it.start until it.end in reading.words }
             }
         }
         awaitReading(matchGates)
@@ -180,14 +180,14 @@ class GatesScreenTest {
     }
 
     @Test
-    fun tapsHighlightTheSpokenSyllableAndReplayLockedCards() {
+    fun bigPlayersSeeTheSpokenWordAndCanReplayLockedCards() {
         ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         val gate = board().first()
         fun awaitEmphasis(card: SemanticsNodeInteraction) {
             ui.waitUntil(timeoutMillis = 30_000) {
                 card.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().any { label ->
                     label.text == gate.label && label.spanStyles.any { span ->
-                        span.start until span.end in gate.reading.syllables &&
+                        span.start until span.end in gate.reading.words &&
                             span.item.fontWeight == FontWeight.ExtraBold && span.item.fontSize.value > 1f
                     }
                 }

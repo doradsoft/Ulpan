@@ -15,7 +15,7 @@ def data():
         for key, title, citation, prompt in re.findall(
             r'([A-Z]+)\("([^"]+)", "([^"]+)",\s*Reading\("([^"]+)"', rest)
     }
-    assert set(formations) == {"RANKS", "DESERT", "CITY", "REST", "BOX", "COLUMN"}
+    assert set(formations) == {"INDIVIDUAL", "JOINT", "RANKS", "DESERT", "CITY", "REST", "BOX", "COLUMN"}
     return dict(degrees=labels[:10], camps=labels[10:13],
                 banners=[labels[i:i+3] for i in range(13, 25, 3)], formations=formations)
 

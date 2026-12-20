@@ -26,58 +26,58 @@ def add(game, levels, group, question, text, sound, clue, answer, others, extra=
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
 
 
-# Use locations near the capitals, rounded to a tenth of a degree for the world-scale pin.
+# Country, capital, pin longitude and latitude, then the Natural Earth country key.
 regions = {
     'אסיה/Asya': """
-ישראל/yisra'El ירושלים/yeruSalAyim 35.2 31.8
-יפן/yapAn טוקיו/tOkyo 139.7 35.7
-הודו/hOdu ניו_דלהי/nyU_dElhi 77.2 28.6
-סין/sIn בייג׳ינג/bEyZiŋg 116.4 39.9
-ירדן/yardEn עמאן/amAn 35.9 32
-תאילנד/tAyland בנגקוק/baŋkOk 100.5 13.8
-נפאל/nepAl קטמנדו/katmandU 85.3 27.7
-קוריאה_הדרומית/korE'a_hadromIt סיאול/se'Ul 127 37.6
+ישראל/yisra'El ירושלים/yeruSalAyim 35.2 31.8 isr
+יפן/yapAn טוקיו/tOkyo 139.7 35.7 jpn
+הודו/hOdu ניו_דלהי/nyU_dElhi 77.2 28.6 ind
+סין/sIn בייג׳ינג/bEyZiŋg 116.4 39.9 chn
+ירדן/yardEn עמאן/amAn 35.9 32 jor
+תאילנד/tAyland בנגקוק/baŋkOk 100.5 13.8 tha
+נפאל/nepAl קטמנדו/katmandU 85.3 27.7 npl
+קוריאה_הדרומית/korE'a_hadromIt סיאול/se'Ul 127 37.6 kor
 """,
     'אירופה/erOpa': """
-איטליה/itAlya רומא/rOma 12.5 41.9
-צרפת/carfAt פריז/parIz 2.4 48.9
-גרמניה/germAnya ברלין/berlIn 13.4 52.5
-ספרד/sfarAd מדריד/madrId -3.7 40.4
-פורטוגל/portugAl ליסבון/lisbOn -9.1 38.7
-פולין/pOlin ורשה/vArSa 21 52.2
-יוון/yavAn אתונה/atUna 23.7 38
-אוסטריה/Ostrya וינה/vIna 16.4 48.2
-נורווגיה/norvEgya אוסלו/Oslo 10.8 59.9
+איטליה/itAlya רומא/rOma 12.5 41.9 ita
+צרפת/carfAt פריז/parIz 2.4 48.9 fra
+גרמניה/germAnya ברלין/berlIn 13.4 52.5 deu
+ספרד/sfarAd מדריד/madrId -3.7 40.4 esp
+פורטוגל/portugAl ליסבון/lisbOn -9.14 38.72 prt
+פולין/pOlin ורשה/vArSa 21 52.2 pol
+יוון/yavAn אתונה/atUna 23.7 38 grc
+אוסטריה/Ostrya וינה/vIna 16.4 48.2 aut
+נורווגיה/norvEgya אוסלו/Oslo 10.8 59.9 nor
 """,
     'אפריקה/afrIka': """
-מרוקו/marOko רבאט/rabAt -6.8 34
-קניה/kEnya ניירובי/nayrObi 36.8 -1.3
-אתיופיה/etyOpya אדיס_אבבה/adIs_abAba 38.8 9
-גאנה/gAna אקרה/akra -0.2 5.6
-סנגל/senegAl דקר/dakAr -17.4 14.7
-ניגריה/nigErya אבוג׳ה/abUdZa 7.5 9.1
-תוניסיה/tunIsya תוניס/tUnis 10.2 36.8
+מרוקו/marOko רבאט/rabAt -6.8 34 mar
+קניה/kEnya ניירובי/nayrObi 36.8 -1.3 ken
+אתיופיה/etyOpya אדיס_אבבה/adIs_abAba 38.8 9 eth
+גאנה/gAna אקרה/akra -0.2 5.6 gha
+סנגל/senegAl דקר/dakAr -17.444 14.694 sen
+ניגריה/nigErya אבוג׳ה/abUdZa 7.5 9.1 nga
+תוניסיה/tunIsya תוניס/tUnis 10.2 36.8 tun
 """,
     'אמריקה_הצפונית/amErika_hacfonIt': """
-קנדה/kAnada אוטווה/Otava -75.7 45.4
-ארצות_הברית/arcOt_habrIt וושינגטון/vASiŋton -77 38.9
-מקסיקו/mEksiko מקסיקו_סיטי/mEksiko_sIti -99.1 19.4
-קובה/kUba הוואנה/havAna -82.4 23.1
-ג׳מייקה/dZamEyka קינגסטון/kIŋston -76.8 18
+קנדה/kAnada אוטווה/Otava -75.7 45.4 can
+ארצות_הברית/arcOt_habrIt וושינגטון/vASiŋton -77 38.9 usa
+מקסיקו/mEksiko מקסיקו_סיטי/mEksiko_sIti -99.1 19.4 mex
+קובה/kUba הוואנה/havAna -82.4 23.1 cub
+ג׳מייקה/dZamEyka קינגסטון/kIŋston -76.8 18 jam
 """,
     'אמריקה_הדרומית/amErika_hadromIt': """
-ברזיל/brazIl ברזיליה/brazIlya -47.9 -15.8
-ארגנטינה/argentIna בואנוס_איירס/bwEnos_Ayres -58.4 -34.6
-פרו/perU לימה/lIma -77 -12
-צ׳ילה/tSIle סנטיאגו/santyAgo -70.7 -33.5
-קולומביה/kolUmbya בוגוטה/bogotA -74.1 4.7
-אורוגוואי/urugwAy מונטווידאו/montevide'o -56.2 -34.9
+ברזיל/brazIl ברזיליה/brazIlya -47.9 -15.8 bra
+ארגנטינה/argentIna בואנוס_איירס/bwEnos_Ayres -58.4 -34.6 arg
+פרו/perU לימה/lIma -77 -12 per
+צ׳ילה/tSIle סנטיאגו/santyAgo -70.7 -33.5 chl
+קולומביה/kolUmbya בוגוטה/bogotA -74.1 4.7 col
+אורוגוואי/urugwAy מונטווידאו/montevide'o -56.2 -34.9 ury
 """,
     'אוקיאניה/okeyAnya': """
-אוסטרליה/ostrAlya קנברה/kAnbera 149.1 -35.3
-ניו_זילנד/nyU_zIland ולינגטון/vEliŋton 174.8 -41.3
-פיג׳י/fIdZi סובה/sUva 178.4 -18.1
-סמואה/samO'a אפיה/apI'a -171.8 -13.8
+אוסטרליה/ostrAlya קנברה/kAnbera 149.1 -35.3 aus
+ניו_זילנד/nyU_zIland ולינגטון/vEliŋton 174.8 -41.3 nzl
+פיג׳י/fIdZi סובה/sUva 178.4 -18.1 fji
+סמואה/samO'a אפיה/apI'a -171.767 -13.833 wsm
 """
 }
 
@@ -90,25 +90,20 @@ def world():
     nations = []
     for region, rows in regions.items():
         for line in rows.strip().splitlines():
-            country, city, lon, lat = line.split()
-            nations.append((term(country), term(city), term(region), lon + ',' + lat))
-    countries, cities, areas, _ = zip(*nations)
+            country, city, lon, lat, iso = line.split()
+            nations.append((term(country), term(city), term(region), ','.join((lon, lat, iso))))
+    countries, cities, _, _ = zip(*nations)
     for column in [countries, cities]:
         assert len(column) == len(set(name for name, _ in column))
     for country, city, region, point in nations:
         name, capital, place = country[0], city[0], region[0]
-        for game, key, start, answer, options, clue in [
-            ('continents', 'where', country, place, list(dict.fromkeys(a[0] for a in areas if a != region)),
-             'חפשו את הסיכה ליד עיר הבירה של ' + name),
-            ('capitals', 'city', country, capital, [c[0] for c in cities if c != city],
-             'הבירה נמצאת ב' + place + ' ושמה מתחיל באות ' + capital[0])
-        ]:
-            add(game, '123', name, key, *start, clue, answer, options, point)
+        stem = 'world_' + point.split(',')[2]
+        banks['continents'].append('\t'.join([name, ipa(country[1]), place, ipa(region[1]), stem]))
+        add('capitals', '123', name, 'city', *country,
+            'הבירה נמצאת ב' + place + ' ושמה מתחיל באות ' + capital[0],
+            capital, [c[0] for c in cities if c != city], point)
         add('capitals', '3', name, 'country', *city, 'המדינה נמצאת ב' + place, name,
             [c[0] for c in countries if c != country], point)
-        # Clients also filter repeated prompts when the direction is reversed.
-        add('continents', '3', name, 'region', *region, 'הסיכה מראה את מקום הבירה', name,
-            [c[0] for c, _, r, _ in nations if r != region], point)
 
 
 pairs = [
@@ -276,7 +271,7 @@ def main():
     reading()
     counters()
     for game, rows in banks.items():
-        path = ASSETS / ('quiz_' + game + '.tsv')
+        path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')
         data = ('\n'.join(rows) + '\n').encode('utf-8')
         if '--check' in sys.argv:
             assert path.read_bytes().replace(b'\r\n', b'\n') == data, path

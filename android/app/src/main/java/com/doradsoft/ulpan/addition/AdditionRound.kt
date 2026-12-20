@@ -18,6 +18,7 @@ internal class AdditionRound(
     val right: Int,
     val choices: List<Int>,
     val topic: StudyTopic?,
+    val showDots: Boolean,
     private val changeMode: (AdditionMode) -> Unit,
 ) : Challenge {
     val sum = left + right
@@ -75,6 +76,6 @@ internal fun additionRounds(
         val wrong = steps.flatMap { listOf(sum - it, sum + it) }
             .filter { it in 1..totals.last }.shuffled(random).take(distractors)
         val topic = if (items) topics[index % topics.size] else null
-        AdditionRound(a, b, (wrong + sum).shuffled(random), topic, changeMode)
+        AdditionRound(a, b, (wrong + sum).shuffled(random), topic, difficulty == Difficulty.BABY, changeMode)
     }
 }

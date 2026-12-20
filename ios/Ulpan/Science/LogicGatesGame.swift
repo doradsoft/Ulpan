@@ -51,7 +51,9 @@ private struct GateRule: View {
             HStack(spacing: 8) {
                 Text(gate.rawValue).font(.headline).foregroundStyle(.white)
                     .frame(width: 60, height: 32).background(violet, in: RoundedRectangle(cornerRadius: 10))
-                Text(text).font(.headline).foregroundStyle(Color.ink)
+                let span = reader.reading(gate.rule).flatMap { reader.emphasis(for: $0) }
+                SpokenText(text: gate.rule, active: span, emphasis: .title2.bold(), alignment: .leading)
+                    .font(.headline).foregroundStyle(Color.ink)
                     .lineLimit(2).minimumScaleFactor(0.54).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 7).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -59,19 +61,6 @@ private struct GateRule: View {
         }.buttonStyle(.plain)
     }
 
-    private var text: AttributedString {
-        let rule = gate.rule
-        guard let reading = reader.reading(rule), let range = reader.highlight(for: reading) else {
-            return AttributedString(rule)
-        }
-        var word = AttributedString(String(rule[range]))
-        word.font = .title2.bold()
-        word.foregroundColor = Color.tealGame
-        var result = AttributedString(String(rule[..<range.lowerBound]))
-        result.append(word)
-        result.append(AttributedString(String(rule[range.upperBound...])))
-        return result
-    }
 }
 
 private struct LogicLayout {

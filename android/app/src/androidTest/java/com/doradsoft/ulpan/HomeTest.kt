@@ -52,6 +52,7 @@ class HomeTest {
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
             Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
+            Subcategory.RABBINATE,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
             Subcategory.DIGITAL_SYSTEMS, Subcategory.PHYSICS,
             Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.WORLD, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,

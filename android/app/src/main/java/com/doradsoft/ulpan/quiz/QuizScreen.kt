@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.quiz
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,22 +17,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.readAlong
 import kotlinx.coroutines.delay
 
 @Composable
@@ -56,8 +58,8 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
         else -> "הסיכה מסמנת את מיקום עיר הבירה"
     }
     override val minimumHeight = 510.dp
-    override val autoReadings = listOfNotNull(quiz.body)
-    override val readings = autoReadings
+    override val readings = listOfNotNull(quiz.body)
+    override val autoReadings = if (quiz.mapArt == null) readings else emptyList()
     private var miss by mutableStateOf<Int?>(null)
     private var attempt by mutableIntStateOf(0)
     override fun onNumber(index: Int): Boolean? {
@@ -88,17 +90,12 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
                     val map = quiz.point.isNotEmpty()
                     val body = if (solved) quiz.revealed() else quiz.text
                     val current = if (solved) null else reader.highlightFor(voice)
-                    val active = buildAnnotatedString {
-                        append(body)
-                        current?.let { addStyle(SpanStyle(Teal, 1.08.em, FontWeight.Black,
-                            background = Color(0xFFFFE5A6)), it.first, it.last + 1) }
-                    }
-                    BasicText(active, Modifier.fillMaxWidth().weight(if (map) .4f else 1f)
+                    ReadAlongText(readAlong(body, current), Modifier.fillMaxWidth().weight(if (map) .4f else 1f)
                         .clickable(enabled = !solved) { reader.read(voice) }.wrapContentHeight(),
                         style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center), maxLines = 8,
                         autoSize = TextAutoSize.StepBased(11.sp, if (body.length < 30) 36.sp else 25.sp))
-                    if (map) WorldMap(quiz.point, solved || hint.visible || quiz.choices.size == 3, Modifier.weight(1f))
+                    if (map) CapitalMap(quiz, Modifier.weight(1.4f))
                 }
             }
             if (hint.visible || solved) {
@@ -136,15 +133,32 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
 }
 
 @Composable
-private fun WorldMap(point: List<Float>, pin: Boolean, modifier: Modifier) {
-    Box(modifier.fillMaxWidth().wrapContentSize().aspectRatio(2.5f)) {
-        Image(painterResource(R.drawable.world_land), "מפת העולם", Modifier.fillMaxSize())
-        if (pin) Canvas(Modifier.fillMaxSize()) {
-            val center = Offset(size.width * (point[0] + 180) / 360, size.height * (86 - point[1]) / 144)
-            drawCircle(Color.White, 8.dp.toPx(), center)
-            drawCircle(Color(0xFFC63420), 6.dp.toPx(), center)
-            drawCircle(Color.White, 2.dp.toPx(), center)
-        }
+internal fun RegionMap(stem: String, description: String, modifier: Modifier = Modifier) {
+    val assets = LocalContext.current.assets
+    val image = remember(stem) {
+        assets.open("world/$stem.webp").use { checkNotNull(BitmapFactory.decodeStream(it)).asImageBitmap() }
+    }
+    Image(image, description, modifier)
+}
+
+@Composable
+private fun CapitalMap(quiz: Quiz, modifier: Modifier) {
+    var globe by remember(quiz) { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val panel = Modifier.weight(1f).fillMaxWidth().wrapContentSize().aspectRatio(2.5f)
+        if (globe) Box(panel.testTag("world-view")) {
+            Image(painterResource(R.drawable.world_land), "מפת העולם", Modifier.fillMaxSize())
+            Canvas(Modifier.fillMaxSize()) {
+                val center = Offset(size.width * (quiz.point[0] + 180) / 360, size.height * (86 - quiz.point[1]) / 144)
+                drawCircle(Color.White, 8.dp.toPx(), center)
+                drawCircle(Color(0xFFC63420), 6.dp.toPx(), center)
+                drawCircle(Color.White, 2.dp.toPx(), center)
+            }
+        } else RegionMap(requireNotNull(quiz.mapArt), "המדינה מסומנת בעיגול", panel.testTag("country-view"))
+        Text(if (globe) "לתקריב המדינה" else "למפת העולם",
+            Modifier.testTag("switch-map").padding(top = 3.dp).background(Paper, CircleShape)
+                .clickable { globe = !globe }.padding(horizontal = 18.dp, vertical = 6.dp),
+            fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal, fontSize = 16.sp)
     }
 }
 

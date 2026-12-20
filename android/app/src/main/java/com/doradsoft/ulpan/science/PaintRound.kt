@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 
 internal class PaintRound(private val mix: PaintExercise) : Challenge {
@@ -93,7 +93,7 @@ private fun Swatch(pigment: Pigment, reader: BoardReader<Reading>, modifier: Mod
             drawCircle(edge, radius * .12f, center + Offset(.91f, -.84f) * radius)
             drawCircle(color, radius * .09f, center + Offset(.91f, -.84f) * radius)
         }
-        BasicText(readAlong(pigment.label.text, reader.highlightFor(pigment.label)), maxLines = 1,
+        ReadAlongText(readAlong(pigment.label.text, reader.highlightFor(pigment.label)), maxLines = 1,
             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center),
             autoSize = TextAutoSize.StepBased(10.sp, 22.sp, .5.sp))
     }

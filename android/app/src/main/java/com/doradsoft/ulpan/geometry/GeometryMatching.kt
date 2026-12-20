@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.matching.LineMatchingGame
 import com.doradsoft.ulpan.matching.DealtMatchingScreen
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -61,9 +62,11 @@ internal class GeometryGame(val lessons: List<Lesson>) :
         Column(Modifier.fillMaxSize().padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Canvas(Modifier.weight(1f).fillMaxWidth().padding(start = 19.dp, end = 6.dp)
                 .semantics { contentDescription = item.clue.text }) { drawDiagram(item.diagram) }
-            if (highlight != null) BasicText(readAlong(item.clue.text, highlight), Modifier.height(21.dp),
-                maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 17.sp, .5.sp),
-                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal))
+            Box(Modifier.height(21.dp), contentAlignment = Alignment.Center) {
+                if (highlight != null) ReadAlongText(readAlong(item.clue.text, highlight),
+                    maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 17.sp, .5.sp),
+                    style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Teal))
+            }
         }
     }
 
@@ -72,7 +75,7 @@ internal class GeometryGame(val lessons: List<Lesson>) :
         val degrees = item.label.text.endsWith('°')
         Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 16.dp, bottom = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            BasicText(readAlong(item.label.text, highlight), Modifier.weight(1f, fill = false),
+            ReadAlongText(readAlong(item.label.text, highlight), Modifier.weight(1f, fill = false),
                 maxLines = if (degrees) 1 else 2, autoSize = TextAutoSize.StepBased(10.sp, if (degrees) 38.sp else 24.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center,
                     textDirection = if (degrees) TextDirection.Ltr else TextDirection.Rtl))

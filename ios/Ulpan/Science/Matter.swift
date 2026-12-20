@@ -53,7 +53,8 @@ struct Matter: Decodable {
 
     func paintDeal(_ level: Level) -> [PaintExercise] {
         let palette = Dictionary(uniqueKeysWithValues: paints.map { ($0.reading.text, $0) })
-        let width = level.rawValue + 2
+        precondition(level == .little || level == .big)
+        let width = level == .little ? 2 : 4
         var games: [PaintExercise] = []
         for (i, recipe) in recipes.shuffled().prefix(width + 2).enumerated() {
             let pigments = recipe.map { palette[$0]! }

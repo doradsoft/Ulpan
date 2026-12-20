@@ -19,6 +19,8 @@ struct SacredLessons: Decodable {
 
     func deal(_ id: String, _ level: Level) -> [SacredRound] {
         switch id {
+        case "FIRST_ZION", "CHIEF_RABBIS":
+            return Appointment.deal(id, level)
         case "SANCTITY":
             var starts = [0, Int.random(in: 1...3), 4, 7]
             if level != .little { starts.shuffle() }
@@ -42,19 +44,23 @@ struct SacredRound {
     let level: Level
     let start: Int
     let tray: [Int]
+    let appointments: [Appointment]
     var text: SacredLessons.Texts { SacredLessons.shared.formations[formation]! }
     var column: Bool { formation == "COLUMN" }
     var bands: Bool { names.count == 3 }
 
-    init(_ formation: String, _ names: [String], _ level: Level, start: Int = 0) {
+    init(_ formation: String, _ names: [String], _ level: Level, start: Int = 0, appointments: [Appointment] = []) {
+        self.appointments = appointments
         self.formation = formation
         self.names = names
         self.level = level
         self.start = start
-        tray = names.indices.shuffled()
+        let order = names.indices.shuffled()
+        tray = !appointments.isEmpty && order == Array(names.indices) ? Array(order.reversed()) : order
     }
 
     func place(_ i: Int) -> String {
+        if !appointments.isEmpty { return appointments[i].date }
         switch formation {
         case "RANKS": return "דרגה \(start + i + 1)"
         case "DESERT": return ["דגלי השבטים", "סביב המשכן", "מחצר המשכן פנימה"][i]
@@ -85,6 +91,19 @@ struct SacredFrames {
 
     init(_ round: SacredRound, _ size: CGSize) {
         let w = size.width, h = size.height
+        if !round.appointments.isEmpty {
+            let gap = min(10, w / 45, h / 45)
+            let spine = min(29, w * 0.06)
+            let width = (w - spine - gap * 3) / 2
+            let height = (h - gap * 4) / 3
+            func column(_ x: CGFloat) -> [CGRect] {
+                (0..<3).map { CGRect(x: x, y: gap + CGFloat($0) * (height + gap), width: width, height: height) }
+            }
+            board = CGRect(origin: .zero, size: size)
+            cards = column(w - width - gap)
+            slots = column(spine + gap)
+            return
+        }
         let side = w >= h * 1.3
         let gap = min(9, w / 48, h / 48)
         let columns = side ? 1 : (round.bands ? 3 : 2)
@@ -144,14 +163,19 @@ private struct SacredBoard: View {
         VStack(spacing: 5) {
             HStack {
                 Text("\(placed.count) / \(round.names.count)").monospacedDigit()
-                Text(selected == nil ? "בחרו שם והניחו במקום המתאים" : "בחרו מקום בתרשים")
+                let prompt = round.appointments.isEmpty ? "בחרו שם והניחו במקום המתאים" : "התאימו כל כרטיס לשנה שלו"
+                Text(selected == nil ? prompt : "בחרו מקום בתרשים")
                     .lineLimit(1).minimumScaleFactor(0.62)
             }.font(.subheadline.bold()).foregroundStyle(Color.ink)
             GeometryReader { proxy in
                 let frames = SacredFrames(round, proxy.size)
                 ZStack(alignment: .topLeading) {
-                    SacredDiagram(round: round)
-                        .frame(width: frames.board.width, height: frames.board.height)
+                    if round.appointments.isEmpty {
+                        SacredDiagram(round: round)
+                            .frame(width: frames.board.width, height: frames.board.height)
+                    } else {
+                        AppointmentSpine().frame(width: frames.board.width, height: frames.board.height)
+                    }
                     ForEach(round.names.indices, id: \.self) { i in
                         target(i, frames.slots[i])
                     }
@@ -170,7 +194,19 @@ private struct SacredBoard: View {
         }
     }
 
-    private func plate(_ i: Int, _ rect: CGRect, target: Bool) -> some View {
+    @ViewBuilder private func plate(_ i: Int, _ rect: CGRect, target: Bool) -> some View {
+        if round.appointments.isEmpty {
+            traditionalPlate(i, rect, target: target)
+        } else {
+            let filled = placed.contains(i)
+            AppointmentPlate(term: round.appointments[i], people: !target || filled || s.hint,
+                             year: target || round.level == .little, active: target ? s.hint && !filled : selected == i,
+                             filled: filled, wrong: target && miss == i)
+                .frame(width: rect.width, height: rect.height)
+        }
+    }
+
+    private func traditionalPlate(_ i: Int, _ rect: CGRect, target: Bool) -> some View {
         let filled = placed.contains(i)
         let show = filled || s.hint
         let wrong = target && miss == i

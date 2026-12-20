@@ -7,6 +7,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NumberLogicPuzzleTest {
+    @Test fun youngerPlayersOnlyGetDirectComparisons() {
+        for (game in listOf(Game.NUMBER_FIGURES, Game.HIDDEN_DIGIT, Game.PICTURE_EQUATIONS)) {
+            assertFalse(Difficulty.LITTLE in game.levels)
+            assertThrows(IllegalArgumentException::class.java) {
+                numberLogicDeal(game, Difficulty.LITTLE, Random(0))
+            }
+        }
+        assertTrue(Difficulty.LITTLE in Game.INEQUALITIES.levels)
+    }
+
     @Test fun fiveRandomBoardsPerDealWithOneValidChoiceAndConsistentSpeech() {
         for (game in listOf(Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.INEQUALITIES)) {
             for (level in game.levels) {
@@ -22,7 +32,7 @@ class NumberLogicPuzzleTest {
                         assertEquals(p.prompt.reading.syllables.size, p.prompt.reading.sounds.size)
                         assertTrue(p.clue.isNotBlank())
                         if (p.diagram != null) assertDiagram(p.diagram, p.answer, level)
-                        else assertPuzzle(p, level)
+                        else assertPuzzle(p)
                     }
                     if (game == Game.NUMBER_FIGURES) {
                         assertEquals(NumberFigure.entries.toSet(), deal.map { it.diagram!!.figure }.toSet())
@@ -30,13 +40,16 @@ class NumberLogicPuzzleTest {
                     if (game == Game.HIDDEN_DIGIT) assertEquals(5, deal.map { it.answer }.distinct().size)
                     if (game == Game.PICTURE_EQUATIONS) assertEquals(2, deal.count { !it.lines.last().endsWith("?") })
                     if (game == Game.INEQUALITIES && level == Difficulty.LITTLE) {
-                        val signs = deal.filter { it.prompt == NumberPrompt.SIGN }
-                        assertEquals(setOf("<", ">", "="), signs.map { it.answer }.toSet())
-                        signs.forEach {
-                            val parts = it.lines.single().split(' ')
-                            assertEquals(parts.first(), parts.last())
+                        assertEquals(listOf("<", "<", "=", ">", ">"), deal.map { it.answer }.sorted())
+                        assertEquals(5, deal.map { it.quantities!!.toList().sorted() }.distinct().size)
+                        for (p in deal) {
+                            val (left, right) = requireNotNull(p.quantities)
+                            assertEquals(NumberPrompt.SIGN, p.prompt)
+                            assertEquals(setOf("<", "=", ">"), p.choices.toSet())
+                            assertTrue(left in 1..9 && right in 1..9)
+                            assertEquals("$left ? $right", p.lines.single())
                         }
-                    }
+                    } else assertTrue(deal.all { it.quantities == null })
                     deal.map { it.lines to it.diagram }
                 }
                 assertTrue(deals.distinct().size > 30)
@@ -46,7 +59,6 @@ class NumberLogicPuzzleTest {
 
     private fun assertDiagram(d: NumberDiagram, answer: String, level: Difficulty) {
         assertEquals(d.rows[d.missingRow][d.missing].toString(), answer)
-        val little = level == Difficulty.LITTLE
         val rows = d.rows
         when (d.figure) {
             NumberFigure.STEPS, NumberFigure.MACHINE -> {
@@ -58,7 +70,7 @@ class NumberLogicPuzzleTest {
             }
             NumberFigure.HOUSES -> rows.forEach { assertEquals(it.last(), it.dropLast(1).sum()) }
             NumberFigure.PAIRS, NumberFigure.TRIANGLES -> {
-                val offsets = rows.map { (a, b, result) -> (if (little) a + b else a * b) - result }
+                val offsets = rows.map { (a, b, result) -> a * b - result }
                 assertEquals(1, offsets.distinct().size)
                 assertTrue(offsets.first() in 0..4)
                 if (d.figure == NumberFigure.PAIRS || level != Difficulty.TEEN) assertEquals(0, offsets.first())
@@ -66,7 +78,7 @@ class NumberLogicPuzzleTest {
         }
     }
 
-    private fun assertPuzzle(p: NumberLogicPuzzle, level: Difficulty) {
+    private fun assertPuzzle(p: NumberLogicPuzzle) {
         val candidates = when (p.prompt) {
             NumberPrompt.DIGIT -> (0..9).map(Int::toString)
             NumberPrompt.INTEGER -> (-5..20).map(Int::toString)
@@ -75,11 +87,6 @@ class NumberLogicPuzzleTest {
         val values = if (p.lines.size == 1) emptyList() else Regex("""(\S+) = (\d+)""").findAll(p.clue)
             .map { it.groupValues[1] to it.groupValues[2] }.toList()
         if (p.lines.size > 1) assertEquals(p.lines.size - 1, values.size)
-        if (p.prompt == NumberPrompt.DIGIT && level == Difficulty.LITTLE) {
-            val line = p.completed(p.lines.single())
-            assertFalse(line.contains('×'))
-            assertTrue(line.split(' ').mapNotNull { it.toIntOrNull() }.all { it in 0..100 })
-        }
         val valid = candidates.filter { candidate ->
             p.lines.all { line ->
                 val expression = values.fold(line.replace(p.blank, candidate)) { text, (icon, number) ->

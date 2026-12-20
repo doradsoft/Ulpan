@@ -2,7 +2,6 @@ package com.doradsoft.ulpan.blessings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.matching.*
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -129,7 +129,7 @@ internal class BlessingsGame private constructor(private val level: Difficulty, 
     @Composable
     private fun Words(reading: Reading, highlight: IntRange?, modifier: Modifier, lines: Int = 1) {
         Box(modifier, contentAlignment = Alignment.Center) {
-            BasicText(readAlong(reading.text, highlight), maxLines = lines,
+            ReadAlongText(readAlong(reading.text, highlight), maxLines = lines,
                 autoSize = TextAutoSize.StepBased(10.sp, 26.sp, .5.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink,
                     textAlign = TextAlign.Center))

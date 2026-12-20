@@ -22,6 +22,30 @@ class ProblemsScreenTest {
 
     @Test fun electricalNotesStayOnTheirOwnBoardAndDoNotAffectScoring() = checkNotes(Game.ELECTRIC_POWER)
 
+    @Test fun littleOffersThreeChoicesAndKeepsTheStoryThroughHintAndRetry() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val book = ProblemBook(assets.open("problem_lines.tsv").bufferedReader().use { it.readText() })
+        val level = Difficulty.LITTLE
+        val story = book.deal(Game.WORD_PROBLEMS, level, Random(17)).first()
+        val correct = story.choices.indexOf(story.answer)
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalGameOptions provides GameOptions(level, {}, false, {})) {
+                ChallengeRounds(Game.WORD_PROBLEMS, {}, level) { _, _ -> listOf(ProblemRound(story)) }
+            }
+        }
+        repeat(3) { node("choice-$it").assertTextContains(story.choices[it]) }
+        node("choice-3").assertDoesNotExist()
+        node("line-3").assertDoesNotExist()
+        ui.onNodeWithTag("hint").performClick()
+        ui.onNodeWithText(story.hint).assertExists()
+        node("choice-" + (correct + 1) % 3).performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        node("line-0").assertTextContains(story.lines.first().text)
+        node("choice-$correct").performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
     private fun checkNotes(game: Game) {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val book = ProblemBook(assets.open("problem_lines.tsv").bufferedReader().use { it.readText() })

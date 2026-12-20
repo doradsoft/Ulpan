@@ -69,26 +69,34 @@ private fun symbols(level: Difficulty, random: Random): List<SeriesPuzzle> {
 }
 
 private fun arithmetic(level: Difficulty, random: Random): List<SeriesPuzzle> {
-    val steps = when (level) {
-        Difficulty.LITTLE -> 1..5
-        Difficulty.BIG -> 2..10
-        Difficulty.TEEN -> 4..18
-        Difficulty.BABY -> error("Arithmetic series start at LITTLE")
-    }.shuffled(random).take(5)
-    val signs = listOf(1, 1, -1, -1, if (random.nextBoolean()) 1 else -1).shuffled(random)
-    return steps.mapIndexed { index, magnitude ->
-        val step = if (level == Difficulty.LITTLE) magnitude else signs[index] * magnitude
-        val first = if (level == Difficulty.TEEN) {
-            // An interior term lies close to zero. Both signs occur, in either direction.
-            random.nextInt(1 - magnitude, magnitude) - step * random.nextInt(1, 4)
-        } else {
-            val limit = if (level == Difficulty.LITTLE) 25 else 90
-            random.nextInt(1, limit - 4 * magnitude + 1) + if (step < 0) 4 * magnitude else 0
+    val starts = if (level == Difficulty.LITTLE) {
+        // Any five of these totals include 9 or 10, so at least one board can count by twos.
+        val totals = (5..10).shuffled(random).take(5)
+        val byTwos = totals.filter { it >= 9 }.random(random)
+        totals.map { end ->
+            val step = if (end == byTwos || end >= 9 && random.nextBoolean()) 2 else 1
+            (end - 4 * step) to step
         }
+    } else {
+        val teen = level == Difficulty.TEEN
+        val steps = (if (teen) 4..18 else 2..10).shuffled(random).take(5)
+        val signs = listOf(1, 1, -1, -1, if (random.nextBoolean()) 1 else -1).shuffled(random)
+        steps.mapIndexed { index, magnitude ->
+            val step = signs[index] * magnitude
+            val first = if (teen) {
+                // An interior term lies close to zero. Both signs occur, in either direction.
+                random.nextInt(1 - magnitude, magnitude) - step * random.nextInt(1, 4)
+            } else {
+                random.nextInt(1, 90 - 4 * magnitude + 1) + if (step < 0) 4 * magnitude else 0
+            }
+            first to step
+        }
+    }
+    return starts.map { (first, step) ->
         val terms = List(5) { first + it * step }
         val answer = terms.last()
         val range = when (level) {
-            Difficulty.LITTLE -> 1..25
+            Difficulty.LITTLE -> 1..10
             Difficulty.BIG -> 1..99
             else -> -99..99
         }

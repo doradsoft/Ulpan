@@ -74,6 +74,10 @@ struct StudyPage: View {
         VStack(spacing: 8) {
             Text(text.diagram).font(.title3.bold()).foregroundStyle(Color.tealGame)
             switch id {
+            case "FIRST_ZION", "CHIEF_RABBIS":
+                ForEach(Appointment.roster(id), id: \.year) { term in
+                    AppointmentPlate(term: term).frame(height: term.names.count == 2 ? 166 : 112)
+                }
             case "SANCTITY":
                 StudyRegions(names: SacredLessons.shared.degrees, details: [], index: 0)
             case "CAMPS":

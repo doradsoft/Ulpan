@@ -28,6 +28,7 @@ struct NumberLogicPuzzle {
     var lines: [String] = []
     var blank = "?"
     var diagram: NumberDiagram?
+    var quantities: (left: Int, right: Int)?
 
     func matches(_ index: Int) -> Bool? {
         choices.indices.contains(index) ? choices[index] == answer : nil
@@ -38,7 +39,8 @@ struct NumberLogicPuzzle {
     }
 
     static func deal(_ id: String, _ level: Level) -> [Self] {
-        NumberLogicDealer(level: level).deal(id)
+        precondition(level == .big || level == .teen || (level == .little && id == "INEQUALITIES"))
+        return NumberLogicDealer(level: level).deal(id)
     }
 }
 
@@ -60,7 +62,7 @@ private struct NumberLogicDealer {
             return items.shuffled().prefix(5).enumerated().map { picture($0, $1.shuffled()) }.shuffled()
         case "HIDDEN_DIGIT":
             let icons = ["♥", "♣", "★", "♦", "●", "▲"].shuffled()
-            return (1...(little ? 8 : 9)).shuffled().prefix(5).enumerated().map { hidden($0, $1, icons[$0]) }.shuffled()
+            return (1...9).shuffled().prefix(5).enumerated().map { hidden($0, $1, icons[$0]) }.shuffled()
         case "INEQUALITIES":
             return inequalities()
         default:
@@ -73,7 +75,7 @@ private struct NumberLogicDealer {
         prompt: NumberPrompt = .missing, blank: String = "?", diagram: NumberDiagram? = nil
     ) -> NumberLogicPuzzle {
         let range = prompt == .digit ? 1...9 : max(0, answer - 5)...(answer + 5)
-        let others = range.filter { $0 != answer }.shuffled().prefix(little ? 2 : 3)
+        let others = range.filter { $0 != answer }.shuffled().prefix(3)
         let choices = ([answer] + others).shuffled().map { String($0) }
         return NumberLogicPuzzle(prompt: prompt, tip: tip, clue: clue, choices: choices,
                                  answer: String(answer), lines: lines, blank: blank, diagram: diagram)
@@ -87,17 +89,16 @@ private struct NumberLogicDealer {
         switch shape {
         case .steps, .machine:
             let machine = shape == .machine
-            let k = little ? 1 : Int.random(in: 2...(teen ? 8 : 5))
-            let offset = little ? Int.random(in: 2...8) : teen ? Int.random(in: 1...5) : 0
+            let k = Int.random(in: 2...(teen ? 8 : 5))
+            let offset = teen ? Int.random(in: 1...5) : 0
             var inputs = Array((1...11).shuffled().prefix(machine ? 5 : 6))
             if !machine { inputs.sort() }
             let rows = inputs.map { [$0, k * $0 + offset] }
             let tip = machine ? "אותו כלל בכל החצים" : "בכל מדרגה עוברים מלמטה למעלה באותו כלל"
-            let rule = little ? "מוסיפים \(offset) לכל מספר" :
-                teen ? "כופלים ב־\(k) ומוסיפים \(offset)" : "כופלים ב־\(k)"
+            let rule = teen ? "כופלים ב־\(k) ומוסיפים \(offset)" : "כופלים ב־\(k)"
             return board(rows, teen || !machine && Bool.random() ? 0 : 1, tip, rule)
         case .houses:
-            let maxValue = little ? 5 : teen ? 20 : 10
+            let maxValue = teen ? 20 : 10
             let rows = (0..<3).map { _ -> [Int] in
                 let floors = (0..<4).map { _ in Int.random(in: 1...maxValue) }
                 return floors + [floors.reduce(0, +)]
@@ -110,12 +111,11 @@ private struct NumberLogicDealer {
             let operands = (2...9).shuffled()
             let rows = operands.prefix(pairs ? 4 : 3).enumerated().map { i, a -> [Int] in
                 let b = operands[i + 4]
-                return [a, b, little ? a + b : a * b - offset]
+                return [a, b, a * b - offset]
             }
             let tip = pairs ? "בעיגול הקטן מופיעה תוצאת הפעולה" : "מהבסיס לקודקוד פועלים באותו כלל"
-            let rule = little ? "מחברים את שני המספרים" :
-                offset > 0 ? "כופלים את שני המספרים ומחסרים \(offset)" : "כופלים את שני המספרים"
-            let hideBase = pairs || teen || !little && Bool.random()
+            let rule = offset > 0 ? "כופלים את שני המספרים ומחסרים \(offset)" : "כופלים את שני המספרים"
+            let hideBase = pairs || teen || Bool.random()
             return board(rows, hideBase ? Int.random(in: 0...1) : 2, tip, rule)
         }
     }
@@ -124,21 +124,15 @@ private struct NumberLogicDealer {
         let (x, y, z) = (icons[0], icons[1], icons[2])
         let values = (2...8).shuffled()
         let (b, c, extra) = (values[0], values[1], values[2])
-        let a = little ? b + extra : b * c
+        let a = b * c
         let even = i.isMultiple(of: 2)
         var rows = [
-            little || even ? "\(x) + \(x) = \(2 * a)" : "\(x) × \(extra) = \(a * extra)",
-            little || even ? "\(y) + \(x) = \(a + b)" : "\(x) − \(y) = \(a - b)"
+            even ? "\(x) + \(x) = \(2 * a)" : "\(x) × \(extra) = \(a * extra)",
+            even ? "\(y) + \(x) = \(a + b)" : "\(x) − \(y) = \(a - b)"
         ]
-        if !little { rows.append(even ? "\(x) ÷ \(y) = \(z)" : "\(y) × \(z) = \(x)") }
+        rows.append(even ? "\(x) ÷ \(y) = \(z)" : "\(y) × \(z) = \(x)")
         let answer: Int
-        if little && even {
-            rows.append("\(x) + \(y) + \(y) = ?")
-            answer = a + 2 * b
-        } else if little {
-            rows.append("\(y) + ? = \(x)")
-            answer = a - b
-        } else if teen && even {
+        if teen && even {
             rows.append("\(z) + \(x) × \(y) = ?")
             answer = c + a * b
         } else if even {
@@ -148,19 +142,16 @@ private struct NumberLogicDealer {
             rows.append("\(y) + \(z) + ? = \(x)")
             answer = a - b - c
         }
-        let clue = "\(x) = \(a)     \(y) = \(b)" + (little ? "" : "     \(z) = \(c)")
+        let clue = "\(x) = \(a)     \(y) = \(b)     \(z) = \(c)"
         return numbers(answer, "לכל ציור ערך קבוע בכל השורות", clue, lines: rows)
     }
 
     private func hidden(_ i: Int, _ digit: Int, _ icon: String) -> NumberLogicPuzzle {
         let n = Int.random(in: digit...9)
-        let k = Int.random(in: 2...(little ? 8 : 9))
+        let k = Int.random(in: 2...9)
         let equation: String
         switch i {
         case 0: equation = "\(icon)\(n) − \(icon) = \(icon)\(n - digit)"
-        case 1 where little: equation = "\(icon)\(icon) + \(k) = \(11 * digit + k)"
-        case 2 where little: equation = "\(icon)\(k) + \(icon) = \(11 * digit + k)"
-        case 4 where little: equation = "\(k)\(icon) + \(icon) = \(10 * k + 2 * digit)"
         case 1: equation = "\(icon)\(icon) × \(icon) = \(11 * digit * digit)"
         case 2: equation = "\(icon)\(k) + \(k)\(icon) = \(11 * (digit + k))"
         case 3: equation = teen ? "\(icon)\(k)\(icon) − \(icon) = \(100 * digit + 10 * k)" :
@@ -174,8 +165,24 @@ private struct NumberLogicDealer {
                        lines: [equation], prompt: .digit, blank: icon)
     }
 
+    private func comparisons(_ signs: [String]) -> [NumberLogicPuzzle] {
+        // Distinct smaller values prevent a repeat even with the operands reversed.
+        let pairs = (1...8).shuffled().prefix(4).enumerated().map { i, smaller in
+            let larger = Int.random(in: (smaller + 1)...9)
+            return i < 2 ? (smaller, larger) : (larger, smaller)
+        }
+        let same = Int.random(in: 1...9)
+        return (pairs + [(same, same)]).shuffled().map { left, right in
+            let sign = left < right ? "<" : left > right ? ">" : "="
+            return NumberLogicPuzzle(prompt: .sign, tip: "ספרו את הנקודות בכל צד",
+                clue: "הפתח פונה לצד שיש בו יותר נקודות. לשוויון בחרו בסימן =",
+                choices: signs.shuffled(), answer: sign, lines: ["\(left) ? \(right)"], quantities: (left, right))
+        }
+    }
+
     private func inequalities() -> [NumberLogicPuzzle] {
         let signs = ["<", "=", ">"].shuffled()
+        if little { return comparisons(signs) }
         let bases = (4...13).shuffled()
         return bases.prefix(5).enumerated().map { i, x -> NumberLogicPuzzle in
             let a = Int.random(in: 2...5)
@@ -183,21 +190,16 @@ private struct NumberLogicDealer {
             if i < (teen ? 1 : 3) {
                 let sign = signs[i]
                 let delta = sign == "<" ? 1 : sign == ">" ? -1 : 0
-                let line = little ? "\(x) + \(a) ? \(a + delta) + \(x)" :
-                    teen ? "\(a) − \(b) × \(x) ? \(a + delta) − \(b * x)" :
+                let line = teen ? "\(a) − \(b) × \(x) ? \(a + delta) − \(b * x)" :
                     "\(x) × \(a) ? \(x * a + delta - b) + \(b)"
-                let tip = little ? "השוו בלי לחשב את הסכומים" : "השוו את שני הצדדים"
-                let clue = little ? "בשני הצדדים מוסיפים \(x). השוו את המספרים האחרים" :
-                    "הפתח פונה לצד הגדול. לשוויון בחרו בסימן ="
+                let tip = "השוו את שני הצדדים"
+                let clue = "הפתח פונה לצד הגדול. לשוויון בחרו בסימן ="
                 return NumberLogicPuzzle(prompt: .sign, tip: tip, clue: clue, choices: signs.shuffled(),
                     answer: sign, lines: [line])
             }
             let line: String
             let clue: String
-            if little {
-                line = "\(x - 1) < x < \(x + 1)"
-                clue = "חפשו את המספר שבין שני הגבולות"
-            } else if !teen {
+            if !teen {
                 line = "\(a * (x - 1)) < \(a) × x < \(a * (x + 1))"
                 clue = "חלקו את שני הגבולות ב־\(a)"
             } else if i.isMultiple(of: 2) {

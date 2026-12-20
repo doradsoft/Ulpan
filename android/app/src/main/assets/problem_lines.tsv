@@ -6,6 +6,15 @@ bananas	ב|נ|נות	ba|na|nˈot
 rolls	לח|מ|ני|ות	laχ|ma|ni|jˈot
 notebooks	מח|ב|רות	maχ|ba|ʁˈot
 cards	גלו|יות	ɡlu|jˈot
+one_cookies	עו|גי|יה	ʔu|ɡi|jˈa
+one_stickers	מד|ב|קה	mad|be|kˈa
+one_marbles	גו|לה	ɡˈu|la
+one_sweets	סו|כ|רי|יה	su|ka|ʁi|jˈa
+one_bananas	ב|נ|נה	ba|nˈa|na
+one_rolls	לח|מ|ני|יה	laχ|ma|ni|jˈa
+one_notebooks	מח|ב|רת	maχ|bˈe|ʁet
+one_cards	גלו|יה	ɡlu|jˈa
+initialOne	ב|קו|פסה היי|תה @ @.	ba|kuf|sˈa haj|tˈa @ @
 initial	ב|קו|פסה ה|יו @ @.	ba|kuf|sˈa ha|jˈu @ @
 pack	ה|כי|נו @ ש|קי|ות ו|ב|כל ש|קית @ @.	he|χˈi|nu @ ʃa|ki|jˈot u|ve|χˈol ʃa|kˈit @ @
 add	הו|סי|פו עוד @ @.	ho|sˈi|fu ʔˈod @ @
@@ -37,6 +46,8 @@ total	מה ה|הס|פק ה|כו|לל ב|וואט?	mˈa ha|hes|pˈek ha|ko|lˈel 
 powerGap	מה הפ|רש ה|הס|פ|קים ב|וואט?	mˈa hef|ʁˈeʃ ha|hes|pe|kˈim be|vˈat
 currentGap	מה הפ|רש ה|ז|ר|מים ב|אמ|פר?	mˈa hef|ʁˈeʃ ha|ze|ʁa|mˈim be|ʔam|pˈeʁ
 voltageGap	מה הפ|רש ה|מ|ת|חים ב|וולט?	mˈa hef|ʁˈeʃ ha|me|ta|χˈim be|vˈolt
+f1	א|חת	ʔa|χˈat
+f2	2	ʃtˈej
 f3	3	ʃalˈoʃ
 f4	4	ʔˈaʁba
 f5	5	χamˈeʃ
@@ -44,6 +55,7 @@ f6	6	ʃˈeʃ
 f7	7	ʃˈeva
 f8	8	ʃmˈone
 f9	9	tˈeʃa
+f10	10	ʔˈeseʁ
 m1	1	ʔeχˈad
 m2	2	ʃnˈajim
 m3	3	ʃloʃˈa

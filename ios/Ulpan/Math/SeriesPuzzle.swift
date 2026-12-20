@@ -65,20 +65,33 @@ struct SeriesPuzzle: Equatable {
             }
         }
         precondition(id == "ARITHMETIC_SERIES" && level != .baby)
-        let steps = (level == .little ? 1...5 : level == .big ? 2...10 : 4...18).shuffled()
-        let signs = [1, 1, -1, -1, Bool.random() ? 1 : -1].shuffled()
-        return steps.prefix(5).enumerated().map { index, magnitude in
-            let step = level == .little ? magnitude : signs[index] * magnitude
-            let first: Int
-            if level == .teen {
-                first = Int.random(in: (1 - magnitude)..<magnitude) - step * Int.random(in: 1...3)
-            } else {
-                let limit = level == .little ? 25 : 90
-                first = Int.random(in: 1...(limit - 4 * magnitude)) + (step < 0 ? 4 * magnitude : 0)
+        let starts: [(Int, Int)]
+        if level == .little {
+            // Any five of these totals include 9 or 10, allowing a step of two.
+            let totals = (5...10).shuffled().prefix(5)
+            let byTwos = totals.filter { $0 >= 9 }.randomElement()!
+            starts = totals.map { end in
+                let step = end == byTwos || end >= 9 && Bool.random() ? 2 : 1
+                return (end - 4 * step, step)
             }
+        } else {
+            let steps = (level == .big ? 2...10 : 4...18).shuffled()
+            let signs = [1, 1, -1, -1, Bool.random() ? 1 : -1].shuffled()
+            starts = steps.prefix(5).enumerated().map { index, magnitude in
+                let step = signs[index] * magnitude
+                let first: Int
+                if level == .teen {
+                    first = Int.random(in: (1 - magnitude)..<magnitude) - step * Int.random(in: 1...3)
+                } else {
+                    first = Int.random(in: 1...(90 - 4 * magnitude)) + (step < 0 ? 4 * magnitude : 0)
+                }
+                return (first, step)
+            }
+        }
+        return starts.map { first, step in
             let terms = (0...4).map { first + $0 * step }
             let answer = terms[4]
-            let range = level == .little ? 1...25 : level == .big ? 1...99 : -99...99
+            let range = level == .little ? 1...10 : level == .big ? 1...99 : -99...99
             let near = Set([-1, 1, -2, 2, -3, 3, step, -2 * step].map { answer + $0 })
             let wrong = near.filter { range.contains($0) && !terms.contains($0) }.shuffled()
             let extra = range.filter { !terms.contains($0) && !near.contains($0) }.shuffled()

@@ -108,7 +108,7 @@ internal fun ChallengeRounds(
         // Let the system text field own focus, digits and Enter while copying a word.
         val keys = if (round.acceptsText && !solved) Modifier else Modifier.gameKeys(index,
             onNumber = { if (!solved) round.onNumber(it, reader)?.let(::checkAnswer) },
-            onLetter = if (steps == null) null else { slot ->
+            onLetter = if (steps == null && game != Game.CONTINENTS) null else { slot ->
                 if (!solved) round.onLetter(slot, reader)?.let(::checkAnswer)
             },
             physicalLetters = steps != null, onEnter = if (solved) ::advance else null)

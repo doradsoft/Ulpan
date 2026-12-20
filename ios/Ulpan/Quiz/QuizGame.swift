@@ -23,6 +23,7 @@ private struct QuizBoard: View {
     let quiz: Quiz
     @State private var miss: Int?
     @State private var attempt = 0
+    @State private var globe = false
 
     private var tip: String {
         switch quiz.key {
@@ -64,7 +65,7 @@ private struct QuizBoard: View {
         }
         .onAppear {
             s.begin(total: 5, question: quiz.question, source: tip, hint: true,
-                    narration: [quiz.voice].compactMap { $0 })
+                    narration: quiz.mapArt == nil ? [quiz.voice].compactMap { $0 } : [])
             s.onNumber = { choose($0) }
         }
         .task(id: attempt) {
@@ -84,15 +85,20 @@ private struct QuizBoard: View {
     @ViewBuilder private var stimulus: some View {
         if let voice = quiz.voice {
             Button { reader.read(voice) } label: {
-                highlighted(voice)
-                    .font(.system(size: quiz.text.count < 30 ? 36 : 25, weight: .bold))
+                let size: CGFloat = quiz.text.count < 30 ? 36 : 25
+                // In the voice text a space replaces the single newline between clauses.
+                SpokenText(text: s.solved ? quiz.revealed : quiz.text,
+                           active: s.solved ? nil : reader.emphasis(for: voice),
+                           emphasis: .system(size: size * 1.15, weight: .heavy),
+                           color: Color(hex: "AC471D"))
+                    .font(.system(size: size, weight: .bold))
                     .minimumScaleFactor(0.4).lineLimit(8).multilineTextAlignment(.center)
-                    .foregroundStyle(Color.ink).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .foregroundStyle(Color.ink).frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? .infinity : 46)
             }.buttonStyle(.plain).disabled(s.solved)
-            if quiz.point.count == 2 {
-                Art("world_land").aspectRatio(2.5, contentMode: .fit)
+            if let stem = quiz.mapArt {
+                Art(globe ? "world_land" : stem).aspectRatio(2.5, contentMode: .fit)
                     .overlay {
-                        if s.solved || s.hint || quiz.choices.count == 3 {
+                        if globe {
                             GeometryReader { g in
                                 Circle().fill(Color(hex: "C63420"))
                                     .overlay(Circle().stroke(.white, lineWidth: 2))
@@ -104,7 +110,12 @@ private struct QuizBoard: View {
                         }
                     }
                     .environment(\.layoutDirection, .leftToRight)
-                    .accessibilityLabel("מפת העולם")
+                    .accessibilityLabel(globe ? "מפת העולם" : "המדינה מסומנת בעיגול")
+                Button { globe.toggle() } label: {
+                    Text(globe ? "לתקריב המדינה" : "למפת העולם")
+                        .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                        .padding(.horizontal, 18).padding(.vertical, 6).background(Color.paper, in: Capsule())
+                }.buttonStyle(.plain)
             }
         } else {
             let total = quiz.counters[0], known = quiz.counters[1], missing = quiz.counters[2]
@@ -126,15 +137,6 @@ private struct QuizBoard: View {
         }
     }
 
-    private func highlighted(_ voice: Reading) -> Text {
-        guard !s.solved else { return Text(quiz.revealed) }
-        guard let range = reader.highlight(for: voice) else { return Text(quiz.text) }
-        // Voice and display differ only in the one-character line break between clauses.
-        let line = quiz.text
-        return Text(String(line[..<range.lowerBound])) +
-            Text(String(line[range])).bold().foregroundColor(Color(hex: "AC471D")) +
-            Text(String(line[range.upperBound...]))
-    }
 
     private func option(_ i: Int) -> some View {
         let value = quiz.choices[i]

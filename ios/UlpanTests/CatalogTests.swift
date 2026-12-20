@@ -5,7 +5,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 81)
+        XCTAssertEqual(catalog.cards.count, 83)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -13,7 +13,24 @@ final class CatalogTests: XCTestCase {
             XCTAssertTrue(!card.levels.isEmpty && !card.topics.isEmpty)
             XCTAssertTrue(Set(card.topics).isSubset(of: ids))
             XCTAssertNotNil(Art.load(card.art), card.art)
-            XCTAssertTrue(["Visual", "Hebrew", "Math", "Sacred", "Science", "Quiz"].contains(card.screen))
+            XCTAssertTrue(["Visual", "Hebrew", "Math", "Sacred", "Science", "Quiz", "Continents"].contains(card.screen))
+        }
+    }
+
+    func testOnlyAdaptedGamesAppearInTheYoungerBands() {
+        XCTAssertEqual(Level.allCases.map(\.ageRange), ["0–3½", "3½–6½", "6½–10½", "10½+"])
+        let day = HebrewDay.today()
+        let baby = Set(LibraryFilter(age: .baby).games(on: day).map(\.id))
+        let little = Set(LibraryFilter(age: .little).games(on: day).map(\.id))
+        let school = Set(LibraryFilter(age: .big).games(on: day).map(\.id))
+        for id in ["TRACE", "ARK", "MIX_COLORS", "WORD_PROBLEMS"] {
+            XCTAssertFalse(baby.contains(id))
+            XCTAssertTrue(little.contains(id))
+        }
+        for id in ["HIDDEN_DIGIT", "PICTURE_EQUATIONS", "NUMBER_FIGURES", "COMPLETE_SENTENCE",
+                   "NEXT_SENTENCE", "PASSAGES"] {
+            XCTAssertFalse(little.contains(id))
+            XCTAssertTrue(school.contains(id))
         }
     }
 
@@ -24,7 +41,7 @@ final class CatalogTests: XCTestCase {
         filter.age = .little
         XCTAssertEqual(filter.games(on: day).map(\.id), ["CIRCUIT"])
         filter.topics = ["ALGEBRA"]
-        XCTAssertEqual(filter.games(on: day).map(\.id), ["ARITHMETIC_SERIES", "PICTURE_EQUATIONS", "HIDDEN_DIGIT", "INEQUALITIES"])
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["ARITHMETIC_SERIES", "INEQUALITIES"])
         filter.age = .baby
         XCTAssertTrue(filter.games(on: day).isEmpty)
         filter.topics = ["VISUAL_PERCEPTION"]

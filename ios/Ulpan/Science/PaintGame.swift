@@ -86,18 +86,11 @@ private struct PaintSwatch: View {
                 }.frame(width: w, height: w)
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
             }
-            label(name).lineLimit(1).minimumScaleFactor(0.5)
+            SpokenText(text: name.text, active: reader.emphasis(for: name), emphasis: .title2.bold())
+                .font(.headline).lineLimit(1).minimumScaleFactor(0.5)
         }
         .padding(4).frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityLabel(name.text)
     }
 
-    private func label(_ reading: Reading) -> some View {
-        var name = AttributedString(reading.text)
-        if let range = reader.highlight(for: reading), let active = name.range(of: String(reading.text[range])) {
-            name[active].font = Font.title2.bold()
-            name[active].foregroundColor = Color.tealGame
-        }
-        return Text(name).font(.headline)
-    }
 }

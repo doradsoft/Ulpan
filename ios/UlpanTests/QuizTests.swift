@@ -6,7 +6,7 @@ final class QuizTests: XCTestCase {
         XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1800))
         XCTAssertNotNil(Art.load("world_land"))
         let cards = Catalog.shared.cards.filter { $0.screen == "Quiz" }
-        XCTAssertEqual(cards.count, 7)
+        XCTAssertEqual(cards.count, 6)
         for card in cards {
             for level in card.levels {
                 var problems = Set<String>()
@@ -29,7 +29,14 @@ final class QuizTests: XCTestCase {
                             let reading = try XCTUnwrap(board.voice)
                             XCTAssertEqual(reading.spans.count, reading.sounds.count)
                         }
-                        if card.topics.contains("WORLD") { XCTAssertEqual(board.point.count, 2) }
+                        if card.id == "CAPITALS" {
+                            XCTAssertEqual(board.point.count, 2)
+                            XCTAssertTrue(board.question.contains(board.text))
+                            if board.key == "city" {
+                                XCTAssertEqual(board.question, "מהי עיר הבירה של \(board.text)?")
+                            }
+                            XCTAssertNotNil(Art.load(try XCTUnwrap(board.mapArt)))
+                        }
                     }
                 }
                 XCTAssertGreaterThan(problems.count, 5)

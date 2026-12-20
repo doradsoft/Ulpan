@@ -3,7 +3,6 @@ package com.doradsoft.ulpan.colors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.matching.*
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -91,7 +91,7 @@ internal class ColorsGame private constructor(boards: List<List<ColorPair>>) : L
             Image(painterResource(item.paint.drawable), item.clue.text,
                 Modifier.fillMaxSize().padding(start = 15.dp, top = 6.dp, bottom = 6.dp, end = 5.dp))
         } else {
-            BasicText(readAlong(item.clue.text, highlight), Modifier.padding(horizontal = 12.dp),
+            ReadAlongText(readAlong(item.clue.text, highlight), Modifier.padding(horizontal = 12.dp),
                 maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 34.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink))
         }

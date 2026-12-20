@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.math.roundToInt
@@ -159,8 +161,9 @@ internal fun PictureBoard(
                                 if (done) Text("✓", Modifier.align(Alignment.TopEnd).background(Teal, CircleShape)
                                     .padding(horizontal = 3.dp), fontSize = 14.sp, color = Color.White)
                             }
-                            if (labels) Text(readAlong(name.text, reader.highlightFor(name)), color = Ink,
-                                fontFamily = Body, fontSize = 15.sp, lineHeight = 24.sp, maxLines = 1)
+                            if (labels) ReadAlongText(readAlong(name.text, reader.highlightFor(name)),
+                                style = TextStyle(color = Ink, fontFamily = Body,
+                                    fontSize = 15.sp, lineHeight = 24.sp), maxLines = 1)
                         }
                     }
                 }

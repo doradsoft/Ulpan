@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -51,6 +50,8 @@ class JerusalemGatesGame(difficulty: Difficulty = Difficulty.BIG) : LineMatching
         Difficulty.TEEN -> error("Gates ends at BIG")
     },
 ) {
+    private val showThumbnail = difficulty == Difficulty.BABY
+    override val secondCardHeight = if (showThumbnail) .89f else super.secondCardHeight
     override fun firstTag(item: Gate) = "photo-${item.name}"
     override fun secondTag(item: Gate) = "name-${item.name}"
 
@@ -62,10 +63,10 @@ class JerusalemGatesGame(difficulty: Difficulty = Difficulty.BIG) : LineMatching
                 Modifier.fillMaxWidth().weight(1f).background(Ink).testTag("gate-picture-${item.name}"),
                 contentScale = ContentScale.Fit,
             )
-            if (highlight != null) {
-                // Fit the entire gate above the caption and keep the card still while syllables grow.
-                Box(Modifier.fillMaxWidth().height(28.dp).background(Paper),
-                    contentAlignment = Alignment.Center) {
+            // Revealing a caption must not resize or cover the photograph.
+            Box(Modifier.fillMaxWidth().height(28.dp).background(Paper),
+                contentAlignment = Alignment.Center) {
+                if (highlight != null) {
                     GateName(item, highlight, Modifier.testTag("gate-caption-${item.name}").padding(horizontal = 5.dp))
                 }
             }
@@ -74,13 +75,37 @@ class JerusalemGatesGame(difficulty: Difficulty = Difficulty.BIG) : LineMatching
 
     @Composable
     override fun Second(item: Gate, highlight: IntRange?) {
-        GateName(item, highlight, Modifier.padding(top = 14.dp, start = 6.dp, end = 6.dp, bottom = 3.dp))
+        if (!showThumbnail) {
+            GateName(item, highlight, Modifier.padding(top = 14.dp, start = 6.dp, end = 6.dp, bottom = 3.dp))
+            return
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 3.dp)) {
+            val thumbnail = @Composable { modifier: Modifier ->
+                Image(painterResource(item.photo), null,
+                    modifier.testTag("gate-thumbnail-${item.name}").clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Fit)
+            }
+            if (maxHeight < 90.dp && maxWidth >= 146.dp) {
+                Row(Modifier.fillMaxSize().padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    thumbnail(Modifier.weight(.4f).fillMaxHeight())
+                    GateName(item, highlight, Modifier.weight(.6f))
+                }
+            } else {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    thumbnail(Modifier.weight(1f, fill = false).padding(start = 20.dp, end = 4.dp)
+                        .sizeIn(maxWidth = 148.dp, maxHeight = 104.dp))
+                    GateName(item, highlight, Modifier.fillMaxWidth().height(26.dp))
+                }
+            }
+        }
     }
 }
 
 @Composable
 internal fun GateName(item: Gate, highlight: IntRange?, modifier: Modifier) {
-    BasicText(readAlong(item.label, highlight), modifier, maxLines = 1,
+    ReadAlongText(readAlong(item.label, highlight), modifier, maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 22.sp, stepSize = 0.5.sp),
         style = TextStyle(textAlign = TextAlign.Center, color = Ink,
             fontWeight = FontWeight.SemiBold, fontFamily = Body))

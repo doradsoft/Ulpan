@@ -13,7 +13,7 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CONTINENTS, Game.CAPITALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -43,24 +43,32 @@ class QuizTest {
         }
     }
 
-    @Test fun capitalsAndContinentsReverseWithNoSecondCorrectOption() {
+    @Test fun capitalsUseFullSpokenQuestionsAndCountrySpecificMapsInBothDirections() {
         val capitals = rows(Game.CAPITALS).filter { it[2] == "city" }.associate { it[3] to it[6] }
-        val regions = rows(Game.CONTINENTS).filter { it[2] == "where" }.associate { it[3] to it[6] }
+        val world = File("src/main/assets/continents.tsv").readLines().map { it.split('\t') }
+        val regions = world.associate { it[0] to it[2] }
         assertEquals("ירושלים", capitals["ישראל"])
         assertEquals("אסיה", regions["ישראל"])
         assertEquals(6, regions.values.toSet().size)
         assertEquals(capitals.keys, regions.keys)
-        for (row in rows(Game.CONTINENTS) + rows(Game.CAPITALS)) {
-            if (row[2] == "region" || row[2] == "country") {
-                val data = if (row[2] == "region") regions else capitals
+        assertEquals(39, capitals.size)
+        for (row in rows(Game.CAPITALS)) {
+            if (row[2] == "country") {
+                val data = capitals
                 assertEquals(row[3], data[row[6]])
                 assertTrue(row[7].split('|').none { data[it] == row[3] })
             }
             val stage = quizDeal(listOf(row), Difficulty.TEEN, Random(0)).single()
             val (x, y) = stage.point
             assertTrue(x in -180f..180f && y in -58f..86f)
-            val country = if (stage.key == "region" || stage.key == "country") stage.answer else stage.text
+            val country = if (stage.key == "country") stage.answer else stage.text
             assertEquals(row[1], country)
+            val title = if (stage.key == "city") "מהי עיר הבירה של $country?" else
+                stage.text + " היא עיר הבירה של איזו מדינה?"
+            assertEquals(title, stage.question.text)
+            assertTrue(stage.question.ipa.contains(stage.body!!.ipa))
+            assertEquals(world.single { it[0] == country }[4], stage.mapArt)
+            assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
     }

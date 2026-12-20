@@ -5,7 +5,7 @@ import XCTest
 final class StudyTests: XCTestCase {
     func testSourcesCoverTheCompleteDiagrams() throws {
         let units = StudyText.units
-        XCTAssertEqual(Set(units.keys), ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE"])
+        XCTAssertEqual(Set(units.keys), ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE", "FIRST_ZION", "CHIEF_RABBIS"])
         XCTAssertTrue(Set(units.keys).isSubset(of: Set(Catalog.shared.cards.map(\.id))))
         XCTAssertEqual(units["SANCTITY"]?.passages.first?.source, "רמב״ם, הלכות בית הבחירה ז׳, י״ג")
         XCTAssertEqual(units["SANCTITY"]?.passages.last?.source, "רמב״ם, הלכות בית הבחירה ז׳, י״ד")

@@ -131,7 +131,7 @@ struct VisualGame: View {
         let deck = VisualLibrary.shared.tour.map { gate in
             LinePair(id: gate.image, first: LineFace(gate.name) {
                 SpokenGatePhoto(reader: s.reader, gate: gate)
-            }, second: LineFace(gate.name))
+            }, second: gate.nameFace(level: s.level, reader: s.reader))
         }
         let prompt = LinePrompts("חברו בקו כל שער לשמו", chooseFirst: "בחרו את התמונה המתאימה",
                                  chooseSecond: "מה שם השער שבחרתם?",
@@ -142,6 +142,30 @@ struct VisualGame: View {
     }
 }
 
+extension VisualLibrary.Gate {
+    @MainActor func nameFace(level: Level, reader: BoardReader) -> LineFace {
+        guard level == .baby else { return LineFace(name) }
+        return LineFace(name) {
+            GeometryReader { geo in
+                let size = geo.size
+                let label = LineReading(reader: reader, text: name, size: 19, lines: 1)
+                if size.height < 90 && size.width >= 130 {
+                    HStack(spacing: 4) {
+                        Art(image).frame(width: size.width * 0.4)
+                        label.frame(maxWidth: .infinity)
+                    }.frame(height: size.height)
+                } else {
+                    let captionHeight = min(26, size.height * 0.42)
+                    VStack(spacing: 0) {
+                        Art(image).frame(maxWidth: 148, maxHeight: min(104, size.height - captionHeight))
+                        label.frame(height: captionHeight)
+                    }.frame(width: size.width, height: size.height)
+                }
+            }.padding(.trailing, 8)
+        }
+    }
+}
+
 private struct SpokenGatePhoto: View {
     @ObservedObject var reader: BoardReader
     let gate: VisualLibrary.Gate
@@ -149,12 +173,12 @@ private struct SpokenGatePhoto: View {
     var body: some View {
         VStack(spacing: 1) {
             Art(gate.image)
-            if let reading = Reading.lookup(gate.name), let range = reader.highlight(for: reading) {
-                let name = reading.text
-                (Text(String(name[..<range.lowerBound])) +
-                 Text(String(name[range])).font(.headline).bold().foregroundColor(.tealGame) +
-                 Text(String(name[range.upperBound...])))
+            if let reading = Reading.lookup(gate.name) {
+                let span = reader.emphasis(for: reading)
+                SpokenText(text: gate.name, active: span, emphasis: .headline.bold())
                     .font(.subheadline).lineLimit(1).minimumScaleFactor(0.55).frame(height: 22)
+                    .opacity(span == nil ? 0 : 1)
+                    .accessibilityHidden(span == nil)
             }
         }
     }

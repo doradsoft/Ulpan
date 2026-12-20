@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.matching.*
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -38,8 +39,11 @@ internal fun NumbersScreen(onHome: () -> Unit, difficulty: Difficulty) {
         changed = { old, new -> old.opening != new.opening && old.selection != new.selection })
 }
 
-internal class NumbersGame private constructor(boards: List<List<CountItem>>) : LineMatchingGame<CountItem>(boards) {
-    constructor(level: Difficulty, random: Random) : this(countingBoards(level, random))
+internal class NumbersGame private constructor(
+    boards: List<List<CountItem>>, private val showDots: Boolean,
+) : LineMatchingGame<CountItem>(boards) {
+    constructor(level: Difficulty, random: Random) : this(countingBoards(level, random), level == Difficulty.BABY)
+    override val secondCardHeight = if (showDots) .89f else super.secondCardHeight
     val opening = boards.first().toSet()
     val selection = boards.flatten().toSet()
     val prompts = boards.map { page ->
@@ -55,7 +59,7 @@ internal class NumbersGame private constructor(boards: List<List<CountItem>>) : 
     override fun First(item: CountItem, slot: Int, matched: Boolean, highlight: IntRange?) {
         Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             CountingPicture(item, Modifier.weight(1f).fillMaxWidth().padding(start = 12.dp))
-            BasicText(readAlong(item.clue.text, highlight), Modifier.fillMaxWidth().fillMaxHeight(.32f), maxLines = 2,
+            ReadAlongText(readAlong(item.clue.text, highlight), Modifier.fillMaxWidth().fillMaxHeight(.32f), maxLines = 2,
                 autoSize = TextAutoSize.StepBased(9.sp, 21.sp, .5.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center))
         }
@@ -63,6 +67,11 @@ internal class NumbersGame private constructor(boards: List<List<CountItem>>) : 
 
     @Composable
     override fun Second(item: CountItem, highlight: IntRange?) {
+        if (showDots) {
+            CountableNumber(item.amount, Teal, Modifier.padding(start = 24.dp, end = 7.dp, top = 4.dp, bottom = 4.dp)
+                .semantics { contentDescription = item.spokenNumber.text }, speaking = highlight != null)
+            return
+        }
         BasicText(item.amount.toString(), Modifier.padding(horizontal = 12.dp)
             .semantics { contentDescription = item.spokenNumber.text }, maxLines = 1,
             autoSize = TextAutoSize.StepBased(18.sp, if (highlight != null) 64.sp else 52.sp),

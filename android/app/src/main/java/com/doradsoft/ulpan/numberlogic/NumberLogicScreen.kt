@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import kotlinx.coroutines.delay
@@ -41,6 +44,7 @@ internal fun NumberLogicScreen(game: Game, home: () -> Unit, level: Difficulty) 
 private class NumberLogicRound(private val puzzle: NumberLogicPuzzle) : Challenge {
     override val question = puzzle.prompt.reading
     override val source = puzzle.tip
+    override val readings = puzzle.quantities?.toList()?.map(::numberReading).orEmpty()
     override val hint = TimedHint(4200)
     override val minimumHeight = 496.dp
     override val boardWidth = 720.dp
@@ -73,7 +77,23 @@ private class NumberLogicRound(private val puzzle: NumberLogicPuzzle) : Challeng
                     val fill = if (!target) Color.White else if (solved) Mint else Sand
                     Box(Modifier.weight(1f).fillMaxWidth().background(fill, RoundedCornerShape(14.dp))
                         .padding(3.dp), contentAlignment = Alignment.Center) {
-                        Expression(if (solved) puzzle.completed(line) else line)
+                        val amounts = puzzle.quantities
+                        if (amounts == null) Expression(if (solved) puzzle.completed(line) else line)
+                        else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            val common = minOf(amounts.first, amounts.second)
+                            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                                for ((index, count) in amounts.toList().withIndex()) {
+                                    if (index == 1) {
+                                        Box(Modifier.width(54.dp), contentAlignment = Alignment.Center) {
+                                            Expression(if (solved) puzzle.answer else "?")
+                                        }
+                                    }
+                                    Quantity(count, if (hint.visible || solved) common else count,
+                                        Modifier.weight(1f).testTag("comparison-side-$index")
+                                            .clickable(enabled = reader.soundOn) { reader.read(readings[index]) })
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -117,6 +137,23 @@ private fun Expression(value: String, limit: Int = 44) {
         BasicText(value, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, limit.sp),
             style = TextStyle(color = Ink, fontWeight = FontWeight.Bold,
                 textDirection = TextDirection.Ltr, textAlign = TextAlign.Center))
+    }
+}
+
+// Both sides use the same three-by-three layout. Extra dots stand out on hint.
+@Composable
+private fun Quantity(count: Int, shared: Int, modifier: Modifier) {
+    Column(modifier.fillMaxHeight().padding(6.dp).background(Color.White, RoundedCornerShape(12.dp))
+        .padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center) {
+        Canvas(Modifier.weight(1f, fill = false).fillMaxWidth().aspectRatio(1f)) {
+            val step = size.minDimension / 3f
+            repeat(count) { i ->
+                val offset = Offset((i % 3 - 1) * step, (i / 3 - 1) * step)
+                drawCircle(if (i < shared) Teal else Color(0xFFBE501E), step * .39f, center + offset)
+            }
+        }
+        Expression(count.toString(), 35)
     }
 }
 

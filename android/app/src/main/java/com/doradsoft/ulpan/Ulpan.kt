@@ -44,6 +44,7 @@ import com.doradsoft.ulpan.sequences.SeriesScreen
 import com.doradsoft.ulpan.numberlogic.NumberLogicScreen
 import com.doradsoft.ulpan.problems.ProblemsScreen
 import com.doradsoft.ulpan.patterns.PatternScreen
+import com.doradsoft.ulpan.quiz.ContinentScreen
 import com.doradsoft.ulpan.quiz.QuizScreen
 import com.doradsoft.ulpan.science.PaintScreen
 import com.doradsoft.ulpan.science.ElementScreen
@@ -78,6 +79,7 @@ import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.tour.TourScreen
 
 import com.doradsoft.ulpan.sanctity.sanctityRounds
+import com.doradsoft.ulpan.sanctity.AppointmentScreen
 import com.doradsoft.ulpan.sanctity.campRounds
 import com.doradsoft.ulpan.sanctity.tribeRounds
 import com.doradsoft.ulpan.articulation.articulationRounds
@@ -163,6 +165,7 @@ fun Ulpan() {
                         ChallengeRounds(current, home, level) { age, rng -> pictureRounds(current, age, rng, today) }
                     }
                     Game.TOUR -> TourScreen(home, level)
+                    Game.FIRST_ZION, Game.CHIEF_RABBIS -> key(level) { AppointmentScreen(current, home, level) }
                     Game.SANCTITY -> key(level) { ChallengeRounds(current, home, level, ::sanctityRounds) }
                     Game.CAMPS -> key(level) { ChallengeRounds(current, home, level, ::campRounds) }
                     Game.TRIBES -> key(level) { ChallengeRounds(current, home, level, ::tribeRounds) }
@@ -181,8 +184,9 @@ fun Ulpan() {
                         key(level) { NumberLogicScreen(current, home, level) }
                     Game.WORD_PROBLEMS, Game.TRAVEL, Game.ELECTRIC_POWER ->
                         key(level) { ProblemsScreen(current, home, level) }
+                    Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-                    Game.DOT_PUZZLES, Game.CONTINENTS, Game.CAPITALS -> key(level) { QuizScreen(current, home, level) }
+                    Game.DOT_PUZZLES, Game.CAPITALS -> key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }
                     Game.SYMBOL_SERIES, Game.ARITHMETIC_SERIES -> key(level) { SeriesScreen(current, home, level) }

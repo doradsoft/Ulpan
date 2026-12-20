@@ -3,7 +3,8 @@ import XCTest
 
 final class ProblemBookTests: XCTestCase {
     private func numbers(_ row: Reading) -> [Int] {
-        row.text.split(whereSeparator: { !$0.isNumber }).compactMap { Int(String($0)) }
+        row.text.replacingOccurrences(of: "אחת", with: "1")
+            .split(whereSeparator: { !$0.isNumber }).compactMap { Int(String($0)) }
     }
 
     func testFreshBoardsUniqueChoicesAndOfflinePronunciation() {
@@ -12,6 +13,7 @@ final class ProblemBookTests: XCTestCase {
             XCTAssertNotNil(Art.load("logo_" + id.lowercased()))
             let levels: [Level] = id == "WORD_PROBLEMS" ? [.little, .big, .teen] : [.big, .teen]
             for level in levels {
+                let count = level == .little ? 3 : 4
                 var first = Set<[String]>()
                 for _ in 0..<20 {
                     let deal = ProblemBook.deal(id, level)
@@ -20,10 +22,10 @@ final class ProblemBookTests: XCTestCase {
                     XCTAssertEqual(Set(stories).count, 5)
                     first.insert(stories[0])
                     for p in deal {
-                        XCTAssertEqual(p.choices.count, 4)
-                        XCTAssertEqual(Set(p.choices).count, 4)
+                        XCTAssertEqual(p.choices.count, count)
+                        XCTAssertEqual(Set(p.choices).count, count)
                         XCTAssertEqual(p.choices.indices.filter { p.matches($0) == true }.count, 1)
-                        XCTAssertNil(p.matches(4))
+                        XCTAssertNil(p.matches(count))
                         XCTAssertNil(p.matches(-1))
                         for row in p.lines {
                             XCTAssertFalse(row.text.contains("@") || row.ipa.contains("@"))
@@ -39,6 +41,36 @@ final class ProblemBookTests: XCTestCase {
                     }
                 }
                 XCTAssertGreaterThan(first.count, 10)
+            }
+        }
+    }
+
+    func testLittleUsesOneOperationWithinTenAndFeminineNumbers() {
+        for _ in 0..<60 {
+            let deal = ProblemBook.deal("WORD_PROBLEMS", .little)
+            XCTAssertEqual(Set(deal.map { $0.lines.last!.text }).count, 5)
+            XCTAssertEqual(Set(deal.map(\.answer)).count, 5)
+            let adds = deal.filter { $0.lines[1].text.hasPrefix("הוסיפו") }.count
+            XCTAssertTrue((2...3).contains(adds))
+            for p in deal {
+                XCTAssertEqual(p.lines.count, 3)
+                XCTAssertEqual(numbers(p.lines[0]).first, p.startingCount)
+                XCTAssertTrue(p.choices.allSatisfy { (1...10).contains(Int($0) ?? 0) })
+                let add = p.lines[1].text.hasPrefix("הוסיפו")
+                XCTAssertTrue(p.hint.contains(add ? "הוסיפו" : "נמחקו"))
+                for (i, line) in p.lines.prefix(2).enumerated() {
+                    let quantities = numbers(line)
+                    XCTAssertEqual(quantities.count, 1)
+                    let n = quantities.first ?? 0
+                    XCTAssertTrue((1...10).contains(n))
+                    if i == 0 { XCTAssertEqual(n == 1, line.text.contains("הייתה")) }
+                    if n == 1 {
+                        XCTAssertTrue(line.text.hasSuffix(" אחת."))
+                        XCTAssertTrue(line.ipa.hasSuffix("ʔaχˈat"))
+                    }
+                    if n == 2 { XCTAssertTrue(line.ipa.contains("ʃtˈej ")) }
+                    if n == 10 { XCTAssertTrue(line.ipa.contains("ʔˈeseʁ ")) }
+                }
             }
         }
     }

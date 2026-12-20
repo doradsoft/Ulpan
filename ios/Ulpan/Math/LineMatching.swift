@@ -31,17 +31,11 @@ struct LineReading: View {
 
     var body: some View {
         let reading = reader.reading(text) ?? Reading(text, "")
-        return label(reading)
+        return SpokenText(text: text, active: reader.emphasis(for: reading),
+                          emphasis: .system(size: size * 1.19, weight: .heavy))
             .font(.system(size: size, weight: .bold))
             .multilineTextAlignment(.center)
             .lineLimit(lines).minimumScaleFactor(0.45)
-    }
-
-    private func label(_ reading: Reading) -> Text {
-        guard let span = reader.highlight(for: reading) else { return Text(text) }
-        return Text(String(text[..<span.lowerBound])) +
-            Text(String(text[span])).font(.system(size: size * 1.19, weight: .heavy)).foregroundColor(.tealGame) +
-            Text(String(text[span.upperBound...]))
     }
 }
 

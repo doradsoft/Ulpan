@@ -44,14 +44,23 @@ private struct ProblemBoard: View {
                             ScratchSheet(problem: problem, table: table, reader: s.reader, notes: $notes)
                         }
                     }
-                    Text(s.hint || s.solved ? problem.hint : "")
-                        .multilineTextAlignment(.center)
-                        .font(.headline).foregroundStyle(Color.tealGame)
-                        .lineLimit(2).minimumScaleFactor(0.7).frame(height: 46)
-                    ForEach(0..<2, id: \.self) { row in
-                        HStack(spacing: 10) {
-                            choice(2 * row)
-                            choice(2 * row + 1)
+                    VStack(spacing: 0) {
+                        if let start = problem.startingCount, let result = Int(problem.answer) {
+                            StoryCounters(result: result, start: start)
+                                .frame(width: 142, height: 44)
+                        }
+                        Text(problem.hint)
+                            .multilineTextAlignment(.center)
+                            .font(.headline).foregroundStyle(Color.tealGame)
+                            .lineLimit(2).minimumScaleFactor(0.7).frame(height: 46)
+                    }
+                    .opacity(s.hint || s.solved ? 1 : 0)
+                    .accessibilityHidden(!s.hint && !s.solved)
+                    let columns = problem.startingCount == nil ? 2 : 3
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns),
+                              spacing: 10) {
+                        ForEach(problem.choices.indices, id: \.self) { index in
+                            choice(index)
                         }
                     }
                 }
@@ -84,25 +93,68 @@ private struct ProblemBoard: View {
         let fill = right ? Color(hex: "CCF1DF") : wrong ? Color(hex: "FFD7CD") : .white
         let edge = wrong ? Color(hex: "B52F1E") : Color.tealGame
         let shape = RoundedRectangle(cornerRadius: 18)
+        let little = problem.startingCount != nil
         return Button { choose(index) } label: {
-            Text(problem.choices[index])
-                .font(.title3.bold()).foregroundStyle(Color.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .padding(.leading, 26).padding(.trailing, 5)
-                .frame(maxWidth: .infinity, minHeight: 57)
+            VStack(spacing: 0) {
+                Text(problem.choices[index])
+                    .font(little ? .title.bold() : .title3.bold()).foregroundStyle(Color.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .padding(.leading, little ? 5 : 26).padding(.trailing, 5)
+                if little, let value = Int(problem.choices[index]) {
+                    StoryCounters(result: value, start: value)
+                        .frame(maxWidth: 108).frame(height: 40)
+                        .padding(.horizontal, 6)
+                }
+            }
+                .frame(maxWidth: .infinity, minHeight: little ? 92 : 57)
                 .background(shape.fill(fill))
                 .background(shape.fill(edge).offset(y: 3))
                 .overlay(shape.stroke(edge))
                 .overlay(alignment: .topLeading) {
-                    Text(right ? "✓" : wrong ? "×" : String(index + 1))
-                        .font(.caption.bold()).foregroundStyle(Color.tealGame)
-                        .frame(width: 20, height: 20)
-                        .background(Color.paper, in: Circle()).padding(4)
+                    if !little || right || wrong {
+                        Text(right ? "✓" : wrong ? "×" : String(index + 1))
+                            .font(.caption.bold()).foregroundStyle(Color.tealGame)
+                            .frame(width: 20, height: 20)
+                            .background(Color.paper, in: Circle()).padding(4)
+                    }
                 }
         }
         .buttonStyle(.plain).disabled(s.solved)
         .accessibilityLabel(problem.choices[index])
         .accessibilityIdentifier("problem-choice-\(index)")
+    }
+}
+
+private struct StoryCounters: View {
+    let result, start: Int
+
+    var body: some View {
+        Canvas { context, size in
+            let count = max(start, result)
+            let step = min(size.width / 5, size.height / 2)
+            let radius = step * 0.4
+            for i in 0..<count {
+                let x = size.width / 2 + (CGFloat(min(5, count) - 1) / 2 - CGFloat(i % 5)) * step
+                let y = size.height / 2 + (count <= 5 ? 0 : (CGFloat(i / 5) - 0.5) * step)
+                let added = i >= start
+                let removed = i >= result
+                let color = added ? Color(hex: "FFC044") : removed ? Color(hex: "FFD7CD") : .tealGame
+                let bounds = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                context.fill(Path(ellipseIn: bounds), with: .color(color))
+                if added || removed {
+                    let dx = step * (added ? 0.25 : 0.29)
+                    let dy: CGFloat = added ? 0 : dx
+                    var mark = Path()
+                    mark.move(to: CGPoint(x: x - dx, y: y - dy))
+                    mark.addLine(to: CGPoint(x: x + dx, y: y + dy))
+                    mark.move(to: CGPoint(x: x + dy, y: y - dx))
+                    mark.addLine(to: CGPoint(x: x - dy, y: y + dx))
+                    let ink = Color(hex: added ? "76420A" : "AA3020")
+                    context.stroke(mark, with: .color(ink), lineWidth: step * 0.13)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -116,7 +168,8 @@ private struct SpokenStory: View {
                 let line = problem.lines[index]
                 let question = index == problem.lines.count - 1
                 Button { reader.read(line) } label: {
-                    speech(line)
+                    SpokenText(text: line.text, active: reader.emphasis(for: line),
+                               emphasis: .title2.bold(), color: Color(hex: "7C3306"))
                         .font(.body.weight(question ? .heavy : .semibold))
                         .foregroundStyle(question ? Color.tealGame : Color.ink)
                         .multilineTextAlignment(.center)
@@ -132,12 +185,6 @@ private struct SpokenStory: View {
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "B5D3CF")))
     }
 
-    private func speech(_ line: Reading) -> Text {
-        guard let range = reader.highlight(for: line) else { return Text(line.text) }
-        return Text(String(line.text[..<range.lowerBound])) +
-            Text(String(line.text[range])).font(.title2.bold()).foregroundColor(Color(hex: "7C3306")) +
-            Text(String(line.text[range.upperBound...]))
-    }
 }
 
 private struct ScratchSheet: View {

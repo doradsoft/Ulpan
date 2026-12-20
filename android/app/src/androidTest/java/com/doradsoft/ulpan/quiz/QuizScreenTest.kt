@@ -12,6 +12,23 @@ import org.junit.Test
 class QuizScreenTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test fun fullQuestionAndCircledCountryAreAvailableBeforeAnyHint() {
+        val voice = Reading("קוריאה הדרומית", "koʁˈeʔa hadʁomˈit")
+        val quiz = Quiz("קוריאה הדרומית", "city", voice.text, voice, "אסיה", "סיאול",
+            listOf("טוקיו", "סיאול", "אוסלו", "ורשה"), "127,37.6,kor")
+        ui.setContent {
+            ChallengeRounds(Game.CAPITALS, {}, Difficulty.TEEN) { _, _ -> listOf(QuizRound(quiz)) }
+        }
+        ui.onNodeWithTag("question-replay").assertTextEquals("מהי עיר הבירה של קוריאה הדרומית?")
+        ui.onNodeWithTag("country-view").assertIsDisplayed()
+        ui.onNodeWithTag("switch-map").performClick()
+        ui.onNodeWithTag("world-view").assertIsDisplayed()
+        ui.onNodeWithTag("switch-map").performClick()
+        ui.onNodeWithTag("country-view").assertIsDisplayed()
+        ui.onNodeWithTag("quiz-choice-1").performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
     @Test fun analogyKeepsTheQuestionUntilTheCorrectWordIsChosen() {
         val text = "דוב ← פרווה\nנחש ← ?"
         val voice = Reading("דוב ← פרווה נחש ← ?", "dˈov mul paʁvˈa naχˈaʃ mul mˈa")

@@ -34,7 +34,10 @@ class SeriesPuzzleTest {
                     }
                 }
             }
-            assertTrue(openings.size > 12)
+            if (game == Game.ARITHMETIC_SERIES && level == Difficulty.LITTLE) {
+                // Six starting points for +1, two for +2.
+                assertEquals(8, openings.size)
+            } else assertTrue(openings.size > 12)
             assertEquals(minOf(4, 2 + level.ordinal), placements.size)
         }
     }
@@ -63,15 +66,20 @@ class SeriesPuzzleTest {
     @Test fun numberSeriesUseASingleNonzeroStepAndCorrectRangeForEachLevel() {
         for (level in Game.ARITHMETIC_SERIES.levels) repeat(100) { seed ->
             val boards = seriesDeal(Game.ARITHMETIC_SERIES, level, Random(seed))
-            assertEquals(5, boards.map { abs(it.difference) }.distinct().size)
-            if (level != Difficulty.LITTLE) assertTrue(boards.count { it.difference < 0 } in 2..3)
+            if (level == Difficulty.LITTLE) {
+                assertEquals(setOf(1, 2), boards.map { it.difference }.toSet())
+                assertEquals(5, boards.map { it.answer }.distinct().size)
+            } else {
+                assertEquals(5, boards.map { abs(it.difference) }.distinct().size)
+                assertTrue(boards.count { it.difference < 0 } in 2..3)
+            }
             for (p in boards) {
                 assertEquals(5, p.terms.size)
                 val step = p.terms.zipWithNext { x, y -> y - x }.distinct().single()
                 assertNotEquals(0, step)
                 assertTrue(p.choices.none { it in p.terms.dropLast(1) })
                 when (level) {
-                    Difficulty.LITTLE -> assertTrue(step in 1..5 && p.terms.all { it in 1..25 })
+                    Difficulty.LITTLE -> assertTrue(step in 1..2 && (p.terms + p.choices).all { it in 1..10 })
                     Difficulty.BIG -> assertTrue(abs(step) in 2..10 && p.terms.all { it in 1..90 })
                     Difficulty.TEEN -> assertTrue(abs(step) in 4..18 && p.terms.min() < 0 && p.terms.max() > 0)
                     Difficulty.BABY -> fail("Arithmetic series start at LITTLE")

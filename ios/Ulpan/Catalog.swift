@@ -3,7 +3,10 @@ import Foundation
 enum Level: Int, Codable, CaseIterable, Identifiable, Comparable {
     case baby, little, big, teen
     var id: Int { rawValue }
-    var label: String { ["פעוטות", "קטנים", "גדולים", "נוער"][rawValue] }
+    private var guidance: Catalog.Age { Catalog.shared.ages[rawValue] }
+    var label: String { guidance.label }
+    var ageRange: String { guidance.range }
+    var ageDescription: String { guidance.description }
     var symbol: String { ["figure.child.circle", "figure.child", "figure.walk", "figure.run"][rawValue] }
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
@@ -29,6 +32,10 @@ struct Lesson: Identifiable, Decodable, Hashable {
 }
 
 struct Catalog: Decodable {
+    struct Age: Decodable {
+        let label, range, description: String
+    }
+    let ages: [Age]
     let topics: [Topic]
     let cards: [Lesson]
 

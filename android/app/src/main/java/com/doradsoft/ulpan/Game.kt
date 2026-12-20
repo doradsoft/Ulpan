@@ -6,8 +6,11 @@ import com.doradsoft.ulpan.moving.ShelfMode
 import com.doradsoft.ulpan.pictures.PictureScene
 import java.io.Serializable
 
-enum class Difficulty(val label: String) {
-    BABY("פעוטות"), LITTLE("קטנים"), BIG("גדולים"), TEEN("נוער"),
+enum class Difficulty(val label: String, val ageRange: String, val ageDescription: String) {
+    BABY("פעוטות", "0–3½", "עד גיל שלוש וחצי"),
+    LITTLE("קטנים", "3½–6½", "מגיל שלוש וחצי עד גיל שש וחצי"),
+    BIG("גדולים", "6½–10½", "מגיל שש וחצי עד גיל עשר וחצי"),
+    TEEN("נוער", "10½+", "מגיל עשר וחצי ומעלה"),
 }
 
 enum class Category(val label: String) {
@@ -35,6 +38,7 @@ enum class Subcategory(val category: Category, val label: String) {
     MISHNA(Category.TORAH, "משנה"),
     HALACHA(Category.TORAH, "הלכה"),
     JERUSALEM(Category.TORAH, "ירושלים"),
+    RABBINATE(Category.TORAH, "הרבנות"),
     VISUAL_PERCEPTION(Category.LOGIC, "תפיסה חזותית"),
     PUZZLES(Category.LOGIC, "פאזלים"),
     MEMORY(Category.LOGIC, "זכרון"),
@@ -135,7 +139,7 @@ enum class Game(
         setOf(Subcategory.FRACTIONS), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.KEDOSHIM)),
     TYPING("מילות השבוע", "הקלידו מילים מהפרשה ומהחגים", "מילה", allLevels - Difficulty.BABY,
         setOf(Subcategory.WRITING, Subcategory.PARASHA), studyDates, studyReadings),
-    TRACE("אותיות ומילים", "כתבו ביד מילים מהפרשה ומהחגים", "סבב", allLevels,
+    TRACE("אותיות ומילים", "כתבו ביד מילים מהפרשה ומהחגים", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.WRITING, Subcategory.PARASHA), studyDates, studyReadings),
     ADDITION("חיבור", "חברו מספרים או ספרו פריטים", "תרגיל", allLevels,
         setOf(Subcategory.ARITHMETIC), studyDates, studyReadings),
@@ -153,7 +157,7 @@ enum class Game(
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
     PLATES("מאכלים וכלים", "התאימו לכל מאכל כלי לפי הגודל", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.VAYERA)),
-    ARK("תיבת נח", "מיינו את בעלי החיים שבתיבה", "סבב", allLevels,
+    ARK("תיבת נח", "מיינו את בעלי החיים שבתיבה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.TAXONOMY), parashot = setOf(Parasha.NOACH, Parasha.SHEMINI, Parasha.REEH)),
     NUMBERS("מספרים של מצווה", "חברו כל איור למספר המתאים", "לוח", allLevels,
         setOf(Subcategory.QUANTITY), setOf(Occasion.HANUKKAH),
@@ -198,7 +202,7 @@ enum class Game(
         setOf(Subcategory.NIQQUD), parashot = setOf(Parasha.BERESHIT)),
     ARTICULATION("מוצאות האותיות", "גלו היכן הוגים כל קבוצת אותיות", "קבוצה", setOf(Difficulty.TEEN),
         setOf(Subcategory.ARTICULATION)),
-    MIX_COLORS("מערבבים צבעים", "איזה גוון נקבל משני הצבעים?", "סבב", allLevels - Difficulty.TEEN,
+    MIX_COLORS("מערבבים צבעים", "איזה גוון נקבל משני הצבעים?", "סבב", setOf(Difficulty.LITTLE, Difficulty.BIG),
         setOf(Subcategory.VISUAL_PERCEPTION)),
     CIRCULATION("מערכת הדם", "גלו את מסלול הדם בלב, בריאות ובגוף", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.ANATOMY)),
@@ -248,11 +252,11 @@ enum class Game(
         setOf(Subcategory.VISUAL_PERCEPTION)),
     PAPER_FOLDING("קיפולי נייר", "היכן יהיו החורים כשנפתח את הדף?", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.VISUAL_PERCEPTION)),
-    NUMBER_FIGURES("חוקיות במספרים", "גלו איזה מספר חסר בציור", "סבב", allLevels - Difficulty.BABY,
+    NUMBER_FIGURES("חוקיות במספרים", "גלו איזה מספר חסר בציור", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.QUANTITY)),
-    PICTURE_EQUATIONS("חשבון בציורים", "מצאו את הערך של כל ציור", "סבב", allLevels - Difficulty.BABY,
+    PICTURE_EQUATIONS("חשבון בציורים", "מצאו את הערך של כל ציור", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.ALGEBRA)),
-    HIDDEN_DIGIT("הספרה המסתתרת", "גלו איזו ספרה מסתתרת מאחורי הסמל", "סבב", allLevels - Difficulty.BABY,
+    HIDDEN_DIGIT("הספרה המסתתרת", "גלו איזו ספרה מסתתרת מאחורי הסמל", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.ALGEBRA)),
     INEQUALITIES("אי־שוויונים", "השוו בין ביטויים ומצאו את הנעלם", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.ALGEBRA)),
@@ -264,18 +268,22 @@ enum class Game(
         setOf(Subcategory.PHYSICS, Subcategory.LOW_VOLTAGE)),
     WORD_RELATIONS("יחסי מילים", "מצאו זוג מילים עם קשר דומה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.READING)),
-    COMPLETE_SENTENCE("משלימים משפטים", "אילו מילים מתאימות לרווחים?", "סבב", allLevels - Difficulty.BABY,
+    COMPLETE_SENTENCE("משלימים משפטים", "אילו מילים מתאימות לרווחים?", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING)),
-    NEXT_SENTENCE("המשך הסיפור", "בחרו את ההמשך המתאים", "סבב", allLevels - Difficulty.BABY,
+    NEXT_SENTENCE("המשך הסיפור", "בחרו את ההמשך המתאים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING)),
-    PASSAGES("קוראים ומבינים", "מצאו בקטע רמזים לתשובה", "סבב", allLevels - Difficulty.BABY,
+    PASSAGES("קוראים ומבינים", "מצאו בקטע רמזים לתשובה", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING)),
     DOT_PUZZLES("כמה חסר?", "השלימו את הכמות בעזרת הנקודות", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.QUANTITY)),
-    CONTINENTS("יבשות ומדינות", "גלו היכן נמצאת כל מדינה", "סבב", allLevels - Difficulty.BABY,
+    CONTINENTS("יבשות ומדינות", "גררו כל מדינה ליבשת שלה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.WORLD)),
     CAPITALS("ערי בירה", "התאימו בין מדינה לעיר הבירה שלה", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.WORLD));
+        setOf(Subcategory.WORLD)),
+    FIRST_ZION("ראשונים לציון", "סדרו את המינויים שקדמו לייסוד הרבנות הראשית", "שלב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.RABBINATE)),
+    CHIEF_RABBIS("הרבנים הראשיים", "סדרו את הזוגות לפי תחילת הכהונה המשותפת", "שלב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.RABBINATE));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)

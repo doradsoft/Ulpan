@@ -12,6 +12,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -41,8 +43,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +57,20 @@ import kotlin.math.abs
 private val mutedInk = Color(0xFF666D6B)
 private val mint = Color(0xFFD9F0E7)
 private val honey = Color(0xFFFFE4A1)
+
+internal val Difficulty.accessibleLabel get() = "$label, $ageDescription"
+
+@Composable
+internal fun AgeLabel(level: Difficulty?, enabled: Boolean = true, active: Boolean = false) {
+    BasicText(level?.label ?: "הכל", maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 16.sp),
+        style = TextStyle(textAlign = TextAlign.Center, color = if (enabled) Ink else mutedInk,
+            fontFamily = Body, fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
+            lineHeight = 19.sp))
+    // Reserve the same baseline for הכל. Keep the + and halves in physical order even in RTL.
+    BasicText(level?.ageRange ?: " ", maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 12.sp),
+        style = TextStyle(textDirection = TextDirection.Ltr, textAlign = TextAlign.Center,
+            color = if (enabled) Teal else mutedInk, fontWeight = FontWeight.Medium, lineHeight = 15.sp))
+}
 
 @Composable
 internal fun HomeButton(onHome: () -> Unit) {
@@ -99,7 +117,7 @@ fun GameControls(
     }
     Row {
         IconButton(onClick = { open = true }, modifier = Modifier.size(48.dp).testTag("difficulty-button")
-            .semantics { contentDescription = "רמת קושי"; stateDescription = difficulty.label }) {
+            .semantics { contentDescription = "רמת קושי"; stateDescription = difficulty.accessibleLabel }) {
             Box(Modifier.size(42.dp).background(honey, CircleShape), contentAlignment = Alignment.Center) {
                 AgeIcon(difficulty, true, Modifier.size(34.dp))
                 Canvas(Modifier.align(Alignment.BottomStart).size(16.dp).background(Teal, CircleShape)) {
@@ -232,6 +250,7 @@ private fun LevelSlider(levels: Set<Difficulty>, difficulty: Difficulty, pick: (
             val enabled = level in levels
             val active = enabled && current == level
             Column(Modifier.weight(1f).testTag("level-${level.name}").clip(RoundedCornerShape(18.dp))
+                .semantics { contentDescription = level.accessibleLabel }
                 // Allow focus immediately after opening by touch, before the first D-pad event.
                 .focusRequester(focus.getValue(level)).focusProperties { canFocus = enabled }
                 .onPreviewKeyEvent { event ->
@@ -269,9 +288,7 @@ private fun LevelSlider(levels: Set<Difficulty>, difficulty: Difficulty, pick: (
                             2 * u, StrokeCap.Round)
                     }
                 }
-                Text(level.label, textAlign = TextAlign.Center, color = if (enabled) Ink else mutedInk,
-                    fontFamily = Body, fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold,
-                    fontSize = 17.sp, lineHeight = 20.sp)
+                AgeLabel(level, enabled, active)
             }
         }
     }
