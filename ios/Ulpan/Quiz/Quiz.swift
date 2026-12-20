@@ -7,13 +7,12 @@ struct Quiz {
     let choices: [String]
     let counters: [Int]
     let point: [CGFloat]
+    let mapArt: String?
 
     var question: String {
         switch key {
-        case "where": "באיזו יבשת נמצאת המדינה?"
-        case "city": "מה עיר הבירה?"
-        case "country": "של איזו מדינה זו עיר הבירה?"
-        case "region": "איזו מדינה נמצאת ביבשת?"
+        case "city": "מהי עיר הבירה של \(text)?"
+        case "country": "\(text) היא עיר הבירה של איזו מדינה?"
         case "word": "מה המילה החסרה?"
         case "pair": "באיזה זוג הקשר דומה?"
         case "fill": "אילו מילים חסרות?"
@@ -54,9 +53,11 @@ struct Quiz {
             let voice = row[4] == "-" ? nil : Reading(text.replacingOccurrences(of: "\n", with: " "), row[4])
             let wrong = row[7].components(separatedBy: "|").shuffled().prefix(min(3, level.rawValue + 1))
             let counters = row[8] == "dots" ? text.components(separatedBy: " ").compactMap(Int.init) : []
-            let point = row[8].components(separatedBy: ",").compactMap { Double($0).map { CGFloat($0) } }
+            let coords = row[8].components(separatedBy: ",")
+            let mapArt = coords.count == 3 ? "world_" + coords[2] : nil
+            let point = coords.prefix(2).compactMap { Double($0).map { CGFloat($0) } }
             result.append(Quiz(group: row[1], key: row[2], text: text, voice: voice, clue: row[5], answer: row[6],
-                               choices: (Array(wrong) + [row[6]]).shuffled(), counters: counters, point: point))
+                               choices: (Array(wrong) + [row[6]]).shuffled(), counters: counters, point: point, mapArt: mapArt))
             if result.count == 5 { break }
         }
         return result

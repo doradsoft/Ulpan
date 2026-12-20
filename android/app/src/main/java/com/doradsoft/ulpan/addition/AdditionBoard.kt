@@ -28,8 +28,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.counting.CountableNumber
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 
 @Composable
@@ -143,8 +145,8 @@ private fun Operand(
                 verticalArrangement = Arrangement.Center) {
                 BasicText(count.toString(), Modifier.weight(1f, fill = false), maxLines = 1,
                     autoSize = TextAutoSize.StepBased(12.sp, 82.sp), style = numeral)
-                if (active) {
-                    BasicText(readAlong(reading.text, reader.highlightFor(reading)),
+                Box(Modifier.fillMaxHeight(.32f), contentAlignment = Alignment.Center) {
+                    if (active) ReadAlongText(readAlong(reading.text, reader.highlightFor(reading)),
                         maxLines = 2, autoSize = TextAutoSize.StepBased(9.sp, 20.sp),
                         style = numeral.copy(color = Teal, fontWeight = FontWeight.Bold))
                 }
@@ -204,8 +206,14 @@ private fun Choices(round: AdditionRound, solved: Boolean, answer: (Boolean) -> 
                     }) {
                     Box(Modifier.fillMaxSize().padding(horizontal = if (shortcuts) 16.dp else 3.dp),
                         contentAlignment = Alignment.Center) {
-                        BasicText(value.toString(), maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 42.sp),
-                            style = numeral.copy(color = if (right) Color.White else Ink))
+                        val ink = if (right) Color.White else Ink
+                        if (round.showDots) {
+                            CountableNumber(value, ink, Modifier.padding(vertical = 3.dp)
+                                .semantics { contentDescription = numberReading(value).text })
+                        } else {
+                            BasicText(value.toString(), maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, 42.sp),
+                                style = numeral.copy(color = ink))
+                        }
                     }
                     if (shortcuts) {
                         Text("${index + 1}", Modifier.align(Alignment.TopEnd).clearAndSetSemantics {}

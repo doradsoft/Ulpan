@@ -2,12 +2,17 @@
 
 The Android and iOS boards each deal five stages from a fresh game seed or
 shuffle. Keep the same problem until the player answers it correctly. Each
-stage has four distinct, shuffled choices, one correct answer, a replayable
+stage has distinct, shuffled choices, one correct answer, a replayable
 spoken story and a hint that explains the procedure. Units and times refer
-to the particular question. Answers use whole numbers.
+to the particular question. Answers use whole numbers. Little offers three
+choices. Big and Teen offer four.
 
-* **בעיות מילוליות** varies the objects, quantities and operations. Little
-  combines addition and subtraction. Big counts equal packages before adding
+* **בעיות מילוליות** varies the objects, quantities and operations. Each
+  Little story starts with one quantity in a box. Add or take away one
+  quantity and ask how many are in the box now. All counts and options
+  stay within 1–10. Mix both operations and five different results in each
+  game. Pair each answer numeral with countable dots. The hint marks
+  additions in gold or crosses out the items removed. Big counts equal packages before adding
   or taking some away. Teen also divides all remaining items equally, with
   no remainder. A session uses five different objects.
 * **דרך, מהירות וזמן** compares two cyclists riding at constant speeds on
@@ -33,4 +38,9 @@ answer.
 Both platforms load the same Hebrew story templates and pronunciation from
 `problem_lines.tsv`. A row contains a key, a display spelling and Noa
 phonemes. Slots take either a word or a numeric value. Treat each numeral
-as one highlight, using the gender of its noun for the spoken form.
+as one highlight, using the gender of its noun for the spoken form. All
+eight objects take feminine forms. Use the singular noun followed by אחת
+for one, e.g. בקופסה הייתה עוגייה אחת. Before a plural noun read 2 as שתי.
+See the [Academy's numeral forms](https://hebrew-academy.org.il/wp-content/uploads/Intro-zihronot-54-57.pdf#page=16)
+and the pronunciations of [גולה](https://en.wiktionary.org/wiki/גולה#Etymology_2)
+and [בננה](https://en.wiktionary.org/wiki/בננה#Hebrew).

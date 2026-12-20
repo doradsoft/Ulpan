@@ -40,12 +40,14 @@ import com.doradsoft.ulpan.refuge.CityPin
 import com.doradsoft.ulpan.refuge.RefugeCity
 import com.doradsoft.ulpan.refuge.RefugeMap
 import com.doradsoft.ulpan.sanctity.camps
+import com.doradsoft.ulpan.sanctity.AppointmentPlate
+import com.doradsoft.ulpan.sanctity.rememberTimeline
 import com.doradsoft.ulpan.sanctity.degrees
 import com.doradsoft.ulpan.temple.CourtHintMap
 import org.json.JSONObject
 
 internal val Game.hasStudyUnit get() = when (this) {
-    Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE -> true
+    Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS -> true
     else -> false
 }
 
@@ -142,6 +144,10 @@ private fun Illustration(game: Game, unit: JSONObject, modifier: Modifier) {
         Text(unit.getString("diagram"), fontFamily = Body, fontSize = 20.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, color = Teal)
         when (game) {
+            Game.FIRST_ZION, Game.CHIEF_RABBIS -> rememberTimeline(game).forEach {
+                AppointmentPlate(it, true, true, false, false, false, Modifier.fillMaxWidth()
+                    .height(if (it.names.size == 2) 166.dp else 112.dp))
+            }
             Game.REFUGE -> AllCities()
             Game.TEMPLE -> CourtHintMap(round = null, modifier = Modifier.fillMaxWidth())
             Game.SANCTITY -> Regions(degrees.map { it.text }, emptyList())

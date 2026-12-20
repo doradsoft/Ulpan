@@ -175,7 +175,7 @@ private fun Answers(
                                 textAlign = TextAlign.Center, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             Column(Modifier.weight(1f).padding(horizontal = 3.dp)) {
                                 for (reading in listOfNotNull(gate.reading, gate.alias)) {
-                                    BasicText(readAlong(reading.text, reader.highlightFor(reading)),
+                                    ReadAlongText(readAlong(reading.text, reader.highlightFor(reading)),
                                         Modifier.fillMaxWidth(), maxLines = 1,
                                         autoSize = TextAutoSize.StepBased(10.sp,
                                             if (gate.alias == null) 22.sp else 17.sp, 0.5.sp),

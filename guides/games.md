@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 81 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 83 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -20,7 +20,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | חשבון | פעולות חשבון, שברים, הנדסה, אלגברה |
 | יום-יום | מדידת זמן |
 | עברית | קריאה, כתיבה, ניקוד, הגייה |
-| תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
+| תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים, הרבנות |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון, תפיסה כמותית, מערכות ספרתיות |
 | מדעים | פיזיקה |
 | גאוגרפיה | כיוונים, ארץ ישראל, העולם |
@@ -31,6 +31,15 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 
 ## Difficulty
 
+Use the age labels as a starting point. The next group begins at the boundary, and the player can always choose another supported level. The game never asks for a birth date.
+
+| Level | Suggested age | What to expect |
+| --- | --- | --- |
+| פעוטות | Under 3½ | Match pictures, colors and small visible quantities |
+| קטנים | 3½ to under 6½ | Follow spoken directions and make one change at a time |
+| גדולים | 6½ to under 10½ | Read short passages and combine steps |
+| נוער | 10½ and up | Compare close alternatives and reason with abstract rules |
+
 Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
 
 A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name. The next button fills over 1.8 seconds by default. Tap it to move on immediately. The final board waits for you to start another game.
@@ -39,7 +48,7 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 
 | Game | פעוטות | קטנים | גדולים | נוער |
 | --- | --- | --- | --- | --- |
-| Jerusalem matching | 2 pairs | 3 pairs | 4 pairs | — |
+| Jerusalem matching | 2 pairs with photo clues | 3 pairs | 4 pairs | — |
 | City tour | — | 2 choices | 4 choices | 6 choices |
 | Ten levels of sanctity | — | ordered windows with rank clues | mixed windows | mixed windows |
 | Three camps | — | spatial clues | boundaries only | boundaries only |
@@ -49,8 +58,8 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Pomegranate basket | — | 3–8 fruits | 6–12 fruits | 10–16 fruits |
 | Fraction scales | — | denominators up to 4 | up to 6 | up to 10, close values |
 | Copy a word | — | 2–4 letters | mixed lengths | 5+ letters |
-| Write a letter | dense dashes | fewer dashes | sparse dashes and final forms | no dashes, includes final forms |
-| Handwrite a word | dense dashes, shortest words first | fewer dashes, 2–4 letters | sparse dashes, mixed lengths | no dashes, 5+ letters |
+| Write a letter | — | guiding dashes | sparse dashes and final forms | no dashes, includes final forms |
+| Handwrite a word | — | guiding dashes, 2–4 letters | sparse dashes, mixed lengths | no dashes, 5+ letters |
 | Vowel point names | — | 2 pairs | 3 pairs | 4 pairs |
 | Draw vowel points | — | 6 signs | 9 signs | 12 signs |
 | Supply missing vowel points | — | 1 point in a word | 2 points in a word | 3 points in a phrase |
@@ -63,13 +72,13 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Build a cake | — | 2–4 slots | 3–6 slots | 5–10 slots |
 | Animal heights | taller, to scale | taller or shorter, to scale | 2 equal cards | 3 equal cards |
 | Foods and containers | 2 sizes | 3 sizes | 4 sizes | 4 closer sizes |
-| Noah's ark | 2 animals | 4 animals | 6 animals | 8 animals |
+| Noah's ark | — | 4 animals | 6 animals | 8 animals |
 | כהן, לוי וישראל | — | 3 cards | 4 cards | 6 cards |
 | Cities of refuge | — | 3 cities with region clues | 6 cities with labeled regions | 6 cities without labels |
 | Telling time | — | whole hours, 3 missing labels | quarter hours, 6 missing labels | five-minute steps, 12 missing labels |
 | Compass directions | — | 4 directions with clues | build up to 8 directions | 8 directions with a rotating north needle |
 | Wild and domestic animals | 2 animals | 4 animals | 6 with rotated silhouettes | — |
-| Counting | 2 pairs | 3 pairs | 4 pairs | 4 pairs, more examples |
+| Counting | 2 pairs with dots | 3 pairs | 4 pairs | 4 pairs, more examples |
 | Colors | 4 colors | 6 colors | 8 colors | — |
 | Food blessings | picture hints | tree or ground | 4 blessings | all 6 |
 | Counting and cookie shapes | picture clues and small counts | close alternatives | rotated shapes and larger counts | similar polygons and larger counts |
@@ -80,7 +89,7 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Triangles | — | upright | tilted | freely rotated |
 | Angles | — | names and corners | degrees and pairs | more measures and rotations |
 | Mark angles | — | — | parallel lines | rotated lines |
-| Mixing paints | 2 choices | 3 choices | 4 choices, including missing inputs | — |
+| Mixing paints | — | 2 choices | 4 choices, including missing inputs | — |
 | Anatomy, each of five systems | — | 2 cutouts | 3 cutouts | 4 cutouts |
 | Hormones and glands, domains | — | — | — | 2 examples per group |
 | Kingdoms, chordate classes, states of matter | — | 1 per group | 1 per group plus an extra | 2 per group |
@@ -90,17 +99,20 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Electrical circuit | — | battery and lamp | add a switch | two lamps in series |
 | Logic gates | — | — | single gate | two connected gates |
 | Symbol patterns | 2 symbols per cycle | 3 per cycle | 4 per cycle | 5 per cycle |
-| Arithmetic sequences | — | small positive steps | increasing and decreasing | signed terms |
+| Arithmetic sequences | — | count by 1 or 2 up to 10 | increasing and decreasing | signed terms |
 | Visual exceptions, motion and missing patches | — | simple pictures | multiple features | compound patterns |
 | Paper folding | — | one fold | two folds | three folds |
 | Matrices and shape analogies | — | — | simple rules | combined features |
-| Number figures, pictures and hidden digits | — | addition and subtraction | products and quotients | several operations |
-| Inequalities | — | compare sides | bounds | signed variables |
-| Arithmetic stories | — | add and subtract | equal groups | exact division |
+| Number figures, pictures and hidden digits | — | — | products and quotients | several operations |
+| Inequalities | — | compare two quantities | bounds | signed variables |
+| Arithmetic stories | — | one change within 10 | equal groups | exact division |
 | Travel and electric power | — | — | direct comparison | delayed starts or missing values |
-| Word relationships, sentence completion, stories and passages | — | three choices | four choices | more complex connections |
+| Word relationships | — | three choices | four choices | more complex connections |
+| Sentence completion, stories and passages | — | — | four choices | more complex connections |
 | Missing quantities | small totals | addition | missing terms | — |
-| Countries and capitals | — | map and three choices | four choices | reverse questions |
+| Countries and continents | — | sort 6 countries into 3 continents | 8 into 4 | 10 into 6 |
+| Capitals | — | map and three choices | four choices | reverse questions |
+| Rabbinic appointments and joint terms | — | years on cards | mixed dates | closer dates |
 
 ## Calendar filter
 
@@ -132,6 +144,8 @@ The [word and item bank](../android/app/src/main/java/com/doradsoft/ulpan/StudyT
 
 ## How to play
 
+Under **תורה / הרבנות**, arrange three appointments from earliest to latest. [ראשונים לציון](first-zion.md) covers the years before the Chief Rabbinate. [הרבנים הראשיים](chief-rabbis.md) uses pairs. The first name on each paired card is the Rishon LeZion. Tap **לימוד** to see the entire selection with the years when the terms began.
+
 In **מערכת הדם**, explore circulation through the body, circulation through the lungs and a section of the heart. Each stage has a different diagram. See the [anatomy guide](anatomy.md).
 
 * [Visual reasoning](patterns.md) includes the view after folded paper is opened. Trace the crease backwards and mirror each hole.
@@ -147,7 +161,7 @@ Choose **שערי ירושלים** to match photos of [the eight gates of Jerusa
 
 * Drag a line from a photo to its name or from a name to its photo.
 * You can also tap or click both cards, or press **1–4** for photos and **א–ד** for names (**A–D** with an English keyboard).
-* Select a card to hear the gate name and follow the emphasized syllables. On a photo card the name appears just below the image. Tap either card again after a match to hear it again.
+* Select a card to hear the gate name and follow the emphasized syllables or whole words for older players. On a photo card the name appears just below the image. Tap either card again after a match to hear it again.
 * Correct lines stay on the board. A wrong line fades. A short “uh-oh” sound plays, followed by **נסו שוב** below the board. Select another card at any time to interrupt the prompt.
 * Press **Enter** after completing a board to continue or play again. The house with the Ulpan logo returns to the main menu, as do **Escape** and Android Back.
 

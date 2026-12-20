@@ -123,8 +123,12 @@ private struct MathLines: View {
                         }
                     }
                     let number = LineFace(mathNumber(item.amount)) {
-                        Text("\(item.amount)").font(.system(size: 48, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Color.tealGame).minimumScaleFactor(0.4)
+                        if s.level == .baby {
+                            CountableNumber(value: item.amount, color: .tealGame).padding(.trailing, 8)
+                        } else {
+                            Text("\(item.amount)").font(.system(size: 48, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.tealGame).minimumScaleFactor(0.4)
+                        }
                     }
                     return LinePair(id: item.id, first: image, second: number)
                 }
@@ -241,7 +245,18 @@ private struct AdditionGame: View {
                 HStack {
                     ForEach(e.choices.indices, id: \.self) { i in
                         let n = e.choices[i]
-                        Tile("\(n)", selected: s.solved && n == e.sum) { check(i) }
+                        let selected = s.solved && n == e.sum
+                        if s.level == .baby {
+                            Button { check(i) } label: {
+                                CountableNumber(value: n, color: selected ? .white : .ink)
+                                    .padding(4).frame(height: 54)
+                                    .background(selected ? Color.tealGame : .white, in: RoundedRectangle(cornerRadius: 14))
+                                    .overlay(RoundedRectangle(cornerRadius: 14)
+                                        .stroke(selected ? Color.ink : Color(hex: "DFCEB3")))
+                            }.buttonStyle(.plain).accessibilityLabel(mathNumber(n))
+                        } else {
+                            Tile("\(n)", selected: selected) { check(i) }
+                        }
                     }
                 }
             }

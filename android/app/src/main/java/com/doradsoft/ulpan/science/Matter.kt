@@ -58,7 +58,8 @@ internal class Matter(val samples: List<Chemical>, val paints: List<Pigment>,
     }
 
     fun paintDeal(level: Difficulty, random: Random): List<PaintExercise> {
-        val width = level.ordinal + 2
+        require(level in Game.MIX_COLORS.levels)
+        val width = if (level == Difficulty.LITTLE) 2 else 4
         return recipes.shuffled(random).take(width + 2).mapIndexed { index, mix ->
             val colors = mix.take(2).shuffled(random) + mix[2]
             val hole = if (level == Difficulty.BIG && index % 2 == 1) random.nextInt(2) else 2

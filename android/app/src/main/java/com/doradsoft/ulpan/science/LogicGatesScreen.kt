@@ -30,6 +30,7 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 
 @Composable
@@ -68,7 +69,7 @@ internal class LogicRound(val puzzle: LogicExercise) : Challenge {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BitLabel(gate.name, Modifier.size(60.dp, 32.dp).background(Violet, RoundedCornerShape(10.dp)),
                         Color.White)
-                    BasicText(readAlong(gate.rule.text, reader.highlightFor(gate.rule)), Modifier.weight(1f),
+                    ReadAlongText(readAlong(gate.rule.text, reader.highlightFor(gate.rule)), Modifier.weight(1f),
                         autoSize = TextAutoSize.StepBased(10.sp, 19.sp, .5.sp), maxLines = 2,
                         style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Medium, color = Ink))
                 }

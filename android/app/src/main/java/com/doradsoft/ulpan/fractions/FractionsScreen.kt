@@ -24,6 +24,7 @@ import com.doradsoft.ulpan.matching.LineMatchingGame
 import com.doradsoft.ulpan.matching.MatchingPrompts
 import com.doradsoft.ulpan.matching.MatchingScreen
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 
 internal val fractionPrompts = MatchingPrompts(
@@ -95,8 +96,8 @@ private fun ColumnScope.DigitRow(number: Int) {
 private fun FractionCard(item: Fraction, highlight: IntRange?, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().padding(3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { content() }
-        if (highlight != null) {
-            BasicText(readAlong(item.reading.text, highlight), Modifier.height(22.dp), maxLines = 1,
+        Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+            if (highlight != null) ReadAlongText(readAlong(item.reading.text, highlight), maxLines = 1,
                 autoSize = TextAutoSize.StepBased(9.sp, 18.sp, 0.5.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink,
                     textAlign = TextAlign.Center))

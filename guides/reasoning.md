@@ -8,14 +8,16 @@ The primary examples in [Riverside's CogAT overview](https://riversideinsights.c
 
 ## Play
 
-Both clients sample five different groups, then a problem within each and distractors without replacement. Shuffle all positions. Play the question automatically and repeat it on demand. The hint explains what to look for. Use two choices for toddlers, three for Little and four for Big and Teen. Keep the correct choice marked through feedback.
+Except for the continent sorting game, both clients sample five different groups, then a problem within each and distractors without replacement. Shuffle all positions. Play the question automatically and repeat it on demand. The hint explains what to look for. Use two choices for toddlers, three for Little and four for Big and Teen. Keep the correct choice marked through feedback.
 
 * **יחסי מילים** asks for the missing word in a second relationship or, at higher levels, the whole analogous pair. Keep the direction of the relationship. One example is fur on a bear and scales on a snake.
+* **משלימים משפטים**, **המשך הסיפור** and **קוראים ומבינים** require reading the alternatives independently and start at Big.
 * **משלימים משפטים** offers ordered groups of words. Use the blanks in Hebrew reading order. Start with two, then mix in three. Reveal the filled sentence on success.
 * **המשך הסיפור** asks for a continuation consistent with the event. Look for cause, contrast or a necessary consequence.
 * **קוראים ומבינים** shows a short original passage and a question together. Choose one question per text in a deal. Progress from locating details to combining clues and identifying what a text leaves out.
 * **כמה חסר?** shows a whole and two parts in counters. Supply the missing collection. Vary which part is missing, the visible quantities and the total. Use totals up to 5, 9 and 12 at the first three levels respectively. Reveal the missing dots after a correct answer.
-* **יבשות ומדינות** and **ערי בירה** draw five countries. Start with country to continent or capital. Teen also reverses the direction. For a reverse continent question, all distractors belong to other continents. Treat North and South America separately and group Australia and the Pacific islands as Oceania. On easy boards or with a hint, show a point by the capital on a physical world map. Always reveal it on success.
+* **יבשות ומדינות** uses a queue. Three cards are visible. Match one by dragging or tapping and a fresh card arrives in that slot. The last cards empty the queue. Three rounds use 6, 8 or 10 countries each, with 3, 4 or 6 fixed destinations. Treat North and South America separately and group Australia and the Pacific islands as Oceania.
+* **ערי בירה** draws five different countries. Teen also reverses the question. The spoken prompt includes the country or city. A regional map highlights the country from the start, with a pin at the capital. Switch to a world view to locate the capital on the globe. See [regional map generation and sources](world-art.md).
 
 Country, capital and continent pairs were checked against the [GeoNames country index](https://www.geonames.org/countries/) and [world capitals reference](https://america.edu/geography/capitals/?classroom=1). The map uses the [Natural Earth 1:110m land polygons](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) under its [public domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The world is shown west to east, from 86° north to 58° south, with no political boundaries.
 

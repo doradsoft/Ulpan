@@ -121,7 +121,7 @@ internal class ClockRound(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
                 if (reader.soundOn) SpeakerIcon()
-                ClockText(readAlong(requested.text, reader.highlightFor(requested)),
+                ClockReadAlong(readAlong(requested.text, reader.highlightFor(requested)),
                     Modifier.weight(1f, false), Ink, 25)
             }
         }
@@ -143,7 +143,7 @@ internal class ClockRound(
     private fun ColumnScope.ReadPanel(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         val spoken = reader.active
         if (spoken != null) {
-            ClockText(readAlong(spoken.text, reader.highlightFor(spoken)),
+            ClockReadAlong(readAlong(spoken.text, reader.highlightFor(spoken)),
                 Modifier.fillMaxWidth().height(40.dp), Teal, 23)
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -235,6 +235,13 @@ internal fun Digits(time: ClockTime, modifier: Modifier, max: Int) {
         append(":")
         withStyle(SpanStyle(color = MinuteColor)) { append(time.digital.takeLast(2)) }
     }, modifier, Ink, max, digits = true)
+}
+
+@Composable
+internal fun ClockReadAlong(text: AnnotatedString, modifier: Modifier, color: Color, max: Int) {
+    ReadAlongText(text, modifier, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, max.sp),
+        style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = color,
+            textAlign = TextAlign.Center, textDirection = TextDirection.Rtl))
 }
 
 @Composable

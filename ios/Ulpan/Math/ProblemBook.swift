@@ -9,6 +9,7 @@ struct StoryProblem {
     let choices: [String]
     let answer, hint, source: String
     let table: ScratchTable?
+    var startingCount: Int? = nil
 
     func matches(_ index: Int) -> Bool? {
         choices.indices.contains(index) ? choices[index] == answer : nil
@@ -62,7 +63,13 @@ enum ProblemBook {
         case "WORD_PROBLEMS":
             let items = ["cookies", "stickers", "marbles", "sweets", "bananas", "rolls", "notebooks", "cards"]
             let operations = [true, false, true, false, Bool.random()].shuffled()
-            return zip(items.shuffled(), operations).map { story($0.0, $0.1, level) }
+            var remaining = Array(1...10)
+            return zip(items.shuffled(), operations).map { item, add in
+                guard level == .little else { return story(item, add, level) }
+                let result = remaining.filter { add ? $0 > 1 : $0 < 10 }.randomElement()!
+                remaining.removeAll { $0 == result }
+                return littleStory(item, add, result)
+            }
         case "TRAVEL":
             let riders = ["david", "uri", "yosef", "yaakov", "meir", "yoel"].shuffled()
             return (0..<5).map { travel(riders[$0], riders[$0 + 1], level == .teen) }
@@ -77,35 +84,38 @@ enum ProblemBook {
         }
     }
 
-    private static func story(_ item: String, _ add: Bool, _ level: Level) -> StoryProblem {
-        var rows = [Reading]()
-        let total, change, groups: Int
-        let clue: String
-        if level == .little {
-            let a = Int.random(in: 6...9)
-            let b = Int.random(in: 3..<a)
-            rows.append(line("initial", "f\(a)", item))
-            rows.append(line(add ? "take" : "add", "f\(b)", item))
-            total = add ? a - b : a + b
-            change = (3...9).filter { $0 != b && $0 < a + b }.randomElement()!
-            groups = 1
-            clue = "קודם חשבו כמה היו אחרי השינוי הראשון"
-        } else {
-            let bags = Int.random(in: 4...9)
-            let count = Int.random(in: 5...9)
-            total = bags * count
-            rows.append(line("pack", "f\(bags)", "f\(count)", item))
-            // Any seven consecutive amounts include a multiple of three.
-            var valid = [(Int, Int)]()
-            for delta in 3...9 {
-                let remaining = total + (add ? delta : -delta)
-                let divisors = level == .teen ? (3...9).filter { remaining % $0 == 0 } : [1]
-                for divisor in divisors { valid.append((delta, divisor)) }
-            }
-            (change, groups) = valid.randomElement()!
-            clue = "הכפילו את מספר השקיות בכמות שבכל אחת" +
-                (add ? ", הוסיפו" : ", החסירו") + (groups > 1 ? " ואז חלקו" : "")
+    private static func littleStory(_ item: String, _ add: Bool, _ result: Int) -> StoryProblem {
+        let start = add ? Int.random(in: 1..<result) : Int.random(in: (result + 1)...10)
+        func counted(_ key: String, _ amount: Int) -> Reading {
+            amount == 1 ? line(key, "one_\(item)", "f1") : line(key, "f\(amount)", item)
         }
+        let rows = [
+            counted(start == 1 ? "initialOne" : "initial", start),
+            counted(add ? "add" : "take", abs(result - start)),
+            line("now", item)
+        ]
+        let wrong = (1...10).filter { (1...4).contains(abs($0 - result)) }.shuffled().prefix(2)
+        let choices = (Array(wrong) + [result]).shuffled().map { String($0) }
+        let hint = add ? "הוסיפו את הנקודות הזהובות לירוקות" : "ספרו את הנקודות שלא נמחקו"
+        return StoryProblem(lines: rows, choices: choices, answer: String(result), hint: hint,
+                            source: "הקשיבו לסיפור ובחרו תשובה", table: nil, startingCount: start)
+    }
+
+    private static func story(_ item: String, _ add: Bool, _ level: Level) -> StoryProblem {
+        let bags = Int.random(in: 4...9)
+        let count = Int.random(in: 5...9)
+        let total = bags * count
+        var rows = [line("pack", "f\(bags)", "f\(count)", item)]
+        // Any seven consecutive amounts include a multiple of three.
+        var valid = [(Int, Int)]()
+        for delta in 3...9 {
+            let remaining = total + (add ? delta : -delta)
+            let divisors = level == .teen ? (3...9).filter { remaining % $0 == 0 } : [1]
+            for divisor in divisors { valid.append((delta, divisor)) }
+        }
+        let (change, groups) = valid.randomElement()!
+        let clue = "הכפילו את מספר השקיות בכמות שבכל אחת" +
+            (add ? ", הוסיפו" : ", החסירו") + (groups > 1 ? " ואז חלקו" : "")
         rows.append(line(add ? "add" : "take", "f\(change)", item))
         if groups > 1 { rows.append(line(add ? "share" : "rest", "f\(groups)")) }
         rows.append(line(groups > 1 ? "each" : "now", item))

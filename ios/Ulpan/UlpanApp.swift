@@ -137,6 +137,7 @@ struct GameScreen: View {
     @ViewBuilder private var board: some View {
         switch s.lesson.screen {
         case "Math": MathGame(s: s)
+        case "Continents": ContinentsGame(s: s)
         case "Quiz": QuizGame(s: s)
         case "Science": ScienceGame(s: s)
         case "Visual": VisualGame(s: s)
@@ -184,7 +185,7 @@ struct GameScreen: View {
             Button { choosing = true } label: {
                 Image(systemName: s.level.symbol).frame(width: 42, height: 44)
             }
-            .accessibilityLabel("דרגת קושי").accessibilityValue(s.level.label)
+            .accessibilityLabel("דרגת קושי").accessibilityValue(s.level.accessibleLabel)
             .accessibilityIdentifier("age")
             .popover(isPresented: $choosing) {
                 DifficultyPicker(s: s) { newLevel in
@@ -247,11 +248,27 @@ private struct SpokenPrompt: View {
     let text: String
     @ObservedObject var reader: BoardReader
     var body: some View {
-        if let reading = reader.reading(text), let range = reader.highlight(for: reading) {
-            Text(String(text[..<range.lowerBound])) +
-                Text(String(text[range])).font(.title).bold().foregroundColor(.tealGame) +
-                Text(String(text[range.upperBound...]))
-        } else { Text(text) }
+        let active = reader.reading(text).flatMap { reader.emphasis(for: $0) }
+        SpokenText(text: text, active: active, emphasis: .title.bold())
+    }
+}
+
+extension Level {
+    var accessibleLabel: String { "\(label), \(ageDescription)" }
+}
+
+struct AgeLabel: View {
+    let level: Level?
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(level?.label ?? "הכל").font(.subheadline.bold())
+            // Isolate the number from the Hebrew layout, especially the trailing plus.
+            Text(verbatim: "\u{2066}\(level?.ageRange ?? " ")\u{2069}")
+                .font(.caption.weight(.medium)).foregroundStyle(Color.tealGame)
+                .environment(\.layoutDirection, .leftToRight)
+        }
+        .lineLimit(1).minimumScaleFactor(0.6)
     }
 }
 
@@ -269,15 +286,16 @@ private struct DifficultyPicker: View {
                     Button {
                         if allowed { change(age) }
                     } label: {
-                        VStack {
-                            Image(systemName: age.symbol).font(.title2)
+                        VStack(spacing: 6) {
+                            Image(systemName: age.symbol).font(.title2).frame(height: 36)
                             Circle().fill(age == (dragging ?? s.level) ? Color.tealGame : .white)
                                 .overlay(Circle().stroke(Color.tealGame, lineWidth: 3)).frame(width: 30, height: 30)
-                            Text(age.label).font(.footnote.bold())
+                            AgeLabel(level: age).frame(height: 36)
                         }.frame(width: 64)
                     }
                     .buttonStyle(.plain).disabled(!allowed).grayscale(allowed ? 0 : 1).opacity(allowed ? 1 : 0.35)
-                    .accessibilityLabel(age.label)
+                    .accessibilityLabel(age.accessibleLabel)
+                    .accessibilityIdentifier("level-" + String(describing: age).uppercased())
                     .accessibilityAddTraits(age == s.level ? .isSelected : [])
                 }
             }

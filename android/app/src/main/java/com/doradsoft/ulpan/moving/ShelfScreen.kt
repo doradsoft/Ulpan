@@ -204,7 +204,7 @@ private fun Guide(game: ShelfGame, reader: BoardReader<Reading>, level: Difficul
             } else if (game.mode == ShelfMode.GEOMETRY && level == Difficulty.BABY) {
                 ShelfItem(game.answer, symbol)
             }
-            BasicText(readAlong(prompt.text, reader.highlightFor(prompt)), Modifier.weight(1f, fill = false),
+            ReadAlongText(readAlong(prompt.text, reader.highlightFor(prompt)), Modifier.weight(1f, fill = false),
                 maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 68.sp),
                 style = TextStyle(color = Ink, fontWeight = FontWeight.ExtraBold, fontFamily = Body,
                     textDirection = if (game.mode.arithmetic || game.mode == ShelfMode.NUMBER) TextDirection.Ltr

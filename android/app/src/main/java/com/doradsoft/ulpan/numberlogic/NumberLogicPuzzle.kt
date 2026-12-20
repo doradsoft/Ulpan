@@ -32,6 +32,7 @@ internal data class NumberLogicPuzzle(
     val lines: List<String> = emptyList(),
     val blank: String = "?",
     val diagram: NumberDiagram? = null,
+    val quantities: Pair<Int, Int>? = null,
 ) {
     fun matches(index: Int) = choices.getOrNull(index)?.let { it == answer }
     fun completed(line: String) = line.replace(blank, answer)
@@ -56,7 +57,7 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
         ).shuffled(random).take(5).mapIndexed { i, items -> picture(i, items.shuffled(random)) }.shuffled(random)
         Game.HIDDEN_DIGIT -> {
             val icons = listOf("♥", "♣", "★", "♦", "●", "▲").shuffled(random)
-            (1..(if (little) 8 else 9)).shuffled(random).take(5).mapIndexed { i, digit ->
+            (1..9).shuffled(random).take(5).mapIndexed { i, digit ->
                 hidden(i, digit, icons[i])
             }.shuffled(random)
         }
@@ -69,7 +70,7 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
         prompt: NumberPrompt = NumberPrompt.MISSING, blank: String = "?", diagram: NumberDiagram? = null,
     ): NumberLogicPuzzle {
         val range = if (prompt == NumberPrompt.DIGIT) 1..9 else maxOf(0, answer - 5)..answer + 5
-        val alternatives = (range.toList() - answer).shuffled(random).take(if (little) 2 else 3)
+        val alternatives = (range.toList() - answer).shuffled(random).take(3)
         val choices = (alternatives + answer).shuffled(random).map(Int::toString)
         return NumberLogicPuzzle(prompt, tip, clue, choices, answer.toString(), lines, blank, diagram)
     }
@@ -82,14 +83,13 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
         return when (shape) {
             NumberFigure.STEPS, NumberFigure.MACHINE -> {
                 val machine = shape == NumberFigure.MACHINE
-                val k = if (little) 1 else pick(2, if (teen) 8 else 5)
-                val offset = if (little) pick(2, 8) else if (teen) pick(1, 5) else 0
+                val k = pick(2, if (teen) 8 else 5)
+                val offset = if (teen) pick(1, 5) else 0
                 val rows = (1..11).shuffled(random).take(if (machine) 5 else 6)
                     .let { if (machine) it else it.sorted() }
                     .map { listOf(it, k * it + offset) }
                 val tip = if (machine) "אותו כלל בכל החצים" else "בכל מדרגה עוברים מלמטה למעלה באותו כלל"
                 val rule = when {
-                    little -> "מוסיפים $offset לכל מספר"
                     teen -> "כופלים ב־$k ומוסיפים $offset"
                     else -> "כופלים ב־$k"
                 }
@@ -97,7 +97,7 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
             }
             NumberFigure.HOUSES -> {
                 val rows = List(3) {
-                    val floors = List(4) { pick(1, if (little) 5 else if (teen) 20 else 10) }
+                    val floors = List(4) { pick(1, if (teen) 20 else 10) }
                     floors + floors.sum()
                 }
                 board(rows, if (teen) pick(0, 3) else 4, "בכל בית מחברים את כל המספרים שבקומות",
@@ -109,15 +109,14 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
                 val operands = (2..9).shuffled(random)
                 val rows = operands.take(if (pairs) 4 else 3).mapIndexed { i, a ->
                     val b = operands[i + 4]
-                    listOf(a, b, if (little) a + b else a * b - offset)
+                    listOf(a, b, a * b - offset)
                 }
                 val tip = if (pairs) "בעיגול הקטן מופיעה תוצאת הפעולה" else "מהבסיס לקודקוד פועלים באותו כלל"
                 val rule = when {
-                    little -> "מחברים את שני המספרים"
                     offset > 0 -> "כופלים את שני המספרים ומחסרים $offset"
                     else -> "כופלים את שני המספרים"
                 }
-                board(rows, if (pairs || teen || !little && random.nextBoolean()) pick(0, 1) else 2, tip, rule)
+                board(rows, if (pairs || teen || random.nextBoolean()) pick(0, 1) else 2, tip, rule)
             }
         }
     }
@@ -125,33 +124,27 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
     private fun picture(i: Int, icons: List<String>): NumberLogicPuzzle {
         val (x, y, z) = icons
         val (b, c, extra) = (2..8).shuffled(random)
-        val a = if (little) b + extra else b * c
+        val a = b * c
         val rows = mutableListOf(when {
-            little || i % 2 == 0 -> "$x + $x = " + (2 * a)
+            i % 2 == 0 -> "$x + $x = " + (2 * a)
             else -> "$x × $extra = " + a * extra
         })
-        rows += if (little || i % 2 == 0) "$y + $x = " + (a + b) else "$x − $y = " + (a - b)
-        if (!little) rows += if (i % 2 == 0) "$x ÷ $y = $z" else "$y × $z = $x"
+        rows += if (i % 2 == 0) "$y + $x = " + (a + b) else "$x − $y = " + (a - b)
+        rows += if (i % 2 == 0) "$x ÷ $y = $z" else "$y × $z = $x"
         val (target, answer) = when {
-            little && i % 2 == 0 -> "$x + $y + $y = ?" to a + 2 * b
-            little -> "$y + ? = $x" to a - b
             teen && i % 2 == 0 -> "$z + $x × $y = ?" to c + a * b
             i % 2 == 0 -> "$x + $y + $z = ?" to a + b + c
             else -> "$y + $z + ? = $x" to a - b - c
         }
         rows += target
-        return numbers(answer, "לכל ציור ערך קבוע בכל השורות", "$x = $a     $y = $b" +
-            if (little) "" else "     $z = $c", rows)
+        return numbers(answer, "לכל ציור ערך קבוע בכל השורות", "$x = $a     $y = $b     $z = $c", rows)
     }
 
     private fun hidden(i: Int, digit: Int, icon: String): NumberLogicPuzzle {
         val n = pick(digit, 9)
-        val k = pick(2, if (little) 8 else 9)
+        val k = pick(2, 9)
         val equation = when {
             i == 0 -> "$icon$n − $icon = $icon" + (n - digit)
-            i == 1 && little -> "$icon$icon + $k = " + (11 * digit + k)
-            i == 2 && little -> "$icon$k + $icon = " + (11 * digit + k)
-            i == 4 && little -> "$k$icon + $icon = " + (10 * k + 2 * digit)
             i == 1 -> "$icon$icon × $icon = " + (11 * digit * digit)
             i == 2 -> "$icon$k + $k$icon = " + (11 * (digit + k))
             i == 3 && teen -> "$icon$k$icon − $icon = " + (100 * digit + 10 * k)
@@ -165,8 +158,28 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
             listOf(equation), NumberPrompt.DIGIT, icon)
     }
 
+    private fun comparisons(signs: List<String>): List<NumberLogicPuzzle> {
+        // Different smaller operands keep the four unequal pairs distinct, even reversed.
+        val pairs = (1..8).shuffled(random).take(4).mapIndexed { i, smaller ->
+            val larger = pick(smaller + 1, 9)
+            if (i < 2) smaller to larger else larger to smaller
+        }
+        val same = pick(1, 9)
+        return (pairs + (same to same)).shuffled(random).map { (left, right) ->
+            val sign = when {
+                left < right -> "<"
+                left > right -> ">"
+                else -> "="
+            }
+            NumberLogicPuzzle(NumberPrompt.SIGN, "ספרו את הנקודות בכל צד",
+                "הפתח פונה לצד שיש בו יותר נקודות. לשוויון בחרו בסימן =",
+                signs.shuffled(random), sign, listOf("$left ? $right"), quantities = left to right)
+        }
+    }
+
     private fun inequalities(): List<NumberLogicPuzzle> {
         val signs = listOf("<", "=", ">").shuffled(random)
+        if (little) return comparisons(signs)
         val bases = (4..13).shuffled(random)
         return bases.take(5).mapIndexed { i, x ->
             val a = pick(2, 5)
@@ -175,18 +188,15 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
                 val sign = signs[i]
                 val delta = when (sign) { "<" -> 1; ">" -> -1; else -> 0 }
                 val line = when {
-                    little -> "$x + $a ? ${a + delta} + $x"
                     teen -> "$a − $b × $x ? " + (a + delta) + " − " + (b * x)
                     else -> "$x × $a ? " + (x * a + delta - b) + " + $b"
                 }
-                val tip = if (little) "השוו בלי לחשב את הסכומים" else "השוו את שני הצדדים"
-                val clue = if (little) "בשני הצדדים מוסיפים $x. השוו את המספרים האחרים"
-                    else "הפתח פונה לצד הגדול. לשוויון בחרו בסימן ="
+                val tip = "השוו את שני הצדדים"
+                val clue = "הפתח פונה לצד הגדול. לשוויון בחרו בסימן ="
                 NumberLogicPuzzle(NumberPrompt.SIGN, tip, clue,
                     signs.shuffled(random), sign, listOf(line))
             } else {
                 val line = when {
-                    little -> "${x - 1} < x < ${x + 1}"
                     !teen -> "${a * (x - 1)} < $a × x < ${a * (x + 1)}"
                     i % 2 == 0 -> "$a×x + ${b * (x - 1)} < ${a + b}×x < $a×x + ${b * (x + 1)}"
                     else -> {
@@ -195,7 +205,6 @@ private class NumberLogicDealer(private val level: Difficulty, private val rando
                     }
                 }
                 val clue = when {
-                    little -> "חפשו את המספר שבין שני הגבולות"
                     !teen -> "חלקו את שני הגבולות ב־$a"
                     i % 2 == 0 -> "חסרו מכל שלושת האגפים את הביטוי $a" + "x"
                     else -> "כשמחלקים במספר שלילי הופכים את סימני האי־שוויון"

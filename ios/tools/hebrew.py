@@ -115,6 +115,19 @@ def data():
     for spelling, ipa in sorted(special_names):
         add(spelling, ipa, label=True)
 
+    assets = SRC.parents[3] / "assets"
+    for row in (assets / "quiz_capitals.tsv").read_text(encoding="utf8").splitlines():
+        key, name, sound = row.split("\t")[2:5]
+        if key == "city":
+            add(f"מ|הי עיר ה|בי|רה של {name}?", f"ma|hˈi ʔˈiʁ ha|bi|ʁˈa ʃˈel {sound}")
+        else:
+            add(f"{name} היא עיר ה|בי|רה של אי|זו מ|די|נה?",
+                f"{sound} hˈi ʔˈiʁ ha|bi|ʁˈa ʃˈel ʔˈej|zo me|di|nˈa")
+    for row in (assets / "continents.tsv").read_text(encoding="utf8").splitlines():
+        name, sound, area, area_sound, _ = row.split("\t")
+        add(name, sound)
+        add(area, area_sound)
+
     # Recreate composed prompts using the same stressed word parts as Kotlin.
     for name in ("SliceRound", "Basket"):
         template, spoken = re.search(
@@ -137,6 +150,12 @@ def data():
                           ("שתים עש|רה", "ʃtˈejm ʔes|ʁˈe")]:
         add(number + " ב|נ|נות", sound + " ba|na|nˈot")
         add(number + " בי|צים", sound + " bej|tsˈim")
+    for file in ("first_zion", "chief_rabbis"):
+        for row in (SRC.parents[3] / "assets" / (file + ".tsv")).read_text(encoding="utf8").splitlines():
+            names = row.split("\t")[2:]
+            for spelling, sound in zip(names[::2], names[1::2]):
+                add(spelling, sound)
+            add(" ".join(names[::2]), " ".join(names[1::2]))
     return dict(portions=list(dict(portions)), occasions=list(dict(occasions)), labels=labels,
                 topics=topics, letters=letters, signs=signs, examples=examples, readings=readings,
                 articulation=articulation)

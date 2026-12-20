@@ -4,7 +4,8 @@ import XCTest
 final class NumberLogicPuzzleTests: XCTestCase {
     func testRandomBoardsAndScoring() {
         for id in ["NUMBER_FIGURES", "PICTURE_EQUATIONS", "HIDDEN_DIGIT", "INEQUALITIES"] {
-            for level in [Level.little, .big, .teen] {
+            let levels: [Level] = id == "INEQUALITIES" ? [.little, .big, .teen] : [.big, .teen]
+            for level in levels {
                 var deals = Set<String>()
                 for _ in 0..<30 {
                     let deal = NumberLogicPuzzle.deal(id, level)
@@ -21,7 +22,7 @@ final class NumberLogicPuzzleTests: XCTestCase {
                             XCTAssertEqual(String(d.rows[d.missingRow][d.missing]), p.answer)
                             check(d, level)
                         } else {
-                            check(p, level)
+                            check(p)
                         }
                     }
                     if id == "NUMBER_FIGURES" {
@@ -31,12 +32,19 @@ final class NumberLogicPuzzleTests: XCTestCase {
                     } else if id == "PICTURE_EQUATIONS" {
                         XCTAssertEqual(deal.filter { !$0.lines.last!.hasSuffix("?") }.count, 2)
                     } else if level == .little {
-                        let signs = deal.filter { $0.prompt == .sign }
-                        XCTAssertEqual(Set(signs.map(\.answer)), Set(["<", ">", "="]))
-                        for p in signs {
-                            let terms = p.lines[0].split(separator: " ")
-                            XCTAssertEqual(terms.first, terms.last)
+                        XCTAssertEqual(deal.map(\.answer).sorted(), ["<", "<", "=", ">", ">"])
+                        var pairs = Set<[Int]>()
+                        for p in deal {
+                            guard let (left, right) = p.quantities else { return XCTFail("Missing dots") }
+                            XCTAssertEqual(p.prompt, .sign)
+                            XCTAssertEqual(Set(p.choices), Set(["<", "=", ">"]))
+                            XCTAssertTrue((1...9).contains(left) && (1...9).contains(right))
+                            XCTAssertEqual(p.lines, ["\(left) ? \(right)"])
+                            pairs.insert([left, right].sorted())
                         }
+                        XCTAssertEqual(pairs.count, 5)
+                    } else {
+                        XCTAssertTrue(deal.allSatisfy { $0.quantities == nil })
                     }
                 }
                 XCTAssertGreaterThan(deals.count, 15)
@@ -56,7 +64,7 @@ final class NumberLogicPuzzleTests: XCTestCase {
             for row in rows { XCTAssertEqual(row.last!, row.dropLast().reduce(0, +)) }
         case .pairs, .triangles:
             let offsets = rows.map { row -> Int in
-                let product = level == .little ? row[0] + row[1] : row[0] * row[1]
+                let product = row[0] * row[1]
                 return product - row[2]
             }
             XCTAssertEqual(Set(offsets).count, 1)
@@ -65,7 +73,7 @@ final class NumberLogicPuzzleTests: XCTestCase {
         }
     }
 
-    private func check(_ puzzle: NumberLogicPuzzle, _ level: Level) {
+    private func check(_ puzzle: NumberLogicPuzzle) {
         let candidates: [String]
         switch puzzle.prompt {
         case .digit: candidates = (0...9).map { String($0) }
@@ -80,12 +88,6 @@ final class NumberLogicPuzzleTests: XCTestCase {
                 let items = pair.components(separatedBy: " = ")
                 lines = lines.map { $0.replacingOccurrences(of: items[0], with: items[1]) }
             }
-        }
-        if puzzle.prompt == .digit && level == .little {
-            let completed = puzzle.completed(lines[0])
-            XCTAssertFalse(completed.contains("×"))
-            let numbers = completed.split(separator: " ").compactMap { Int($0) }
-            XCTAssertTrue(numbers.allSatisfy { (0...100).contains($0) })
         }
         let valid = candidates.filter { value in
             lines.allSatisfy { line in

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -82,7 +83,7 @@ internal class NiqqudDrawing(val mark: Mark, private val level: Difficulty) : Ch
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Pressable(Modifier.height(48.dp), Color(0xFFFFEDC9), Color(0xFFDFBB75),
                 onClick = { reader.read(mark.label) }) {
-                BasicText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
+                ReadAlongText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
                     Modifier.fillMaxHeight().wrapContentHeight().padding(horizontal = 22.dp), maxLines = 1,
                     autoSize = TextAutoSize.StepBased(14.sp, 26.sp),
                     style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))

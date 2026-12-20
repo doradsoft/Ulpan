@@ -87,6 +87,11 @@ def validate():
     kotlin = read(SRC / "Game.kt")
     rows = section(spec, "Lesson catalog")
     groups = section(spec, "Topics")
+    ages = section(spec, "Age guidance")
+    android_ages = re.findall(r'([A-Z]+)\("([^"]+)", "([^"]+)", "([^"]+)"\)',
+                              kotlin.split("enum class Difficulty(")[1].split("}")[0])
+    if [tuple(row) for row in ages] != android_ages or [r[0] for r in ages] != ["BABY", "LITTLE", "BIG", "TEEN"]:
+        raise SystemExit("Age guidance differs from spec.md")
     if groups != topics(kotlin):
         raise SystemExit("Category hierarchy differs from spec.md")
     actual = list(android_rows(kotlin))
@@ -107,7 +112,8 @@ def validate():
         for key in ["dates", "portions", "topics"]:
             card[key] = [] if card[key] == "-" else card[key].split(",")
         cards.append(card)
-    return {"topics": [dict(zip(["id", "category", "name"], row)) for row in groups], "cards": cards}
+    return {"topics": [dict(zip(["id", "category", "name"], row)) for row in groups], "cards": cards,
+            "ages": [dict(zip(["label", "range", "description"], row[1:])) for row in ages]}
 
 
 if __name__ == "__main__":

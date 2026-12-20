@@ -321,6 +321,8 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.PASSAGES -> Triple(R.drawable.logo_passages, Color(0xFFDAF1E7), Color(0xFF85BBA5))
         Game.DOT_PUZZLES -> Triple(R.drawable.logo_dot_puzzles, Color(0xFFE5E3FF), Color(0xFFA99BDC))
         Game.CONTINENTS -> Triple(R.drawable.logo_continents, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.FIRST_ZION -> Triple(R.drawable.logo_first_zion, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.CHIEF_RABBIS -> Triple(R.drawable.logo_chief_rabbis, Color(0xFFD9ECFF), Color(0xFF89ABD1))
         Game.CAPITALS -> Triple(R.drawable.logo_capitals, Color(0xFFD9ECFF), Color(0xFF89ABD1))
         Game.ARTICULATION -> Triple(R.drawable.logo_articulation, Color(0xFFDDF3F1), Color(0xFF71B7B0))
         Game.COMPASS -> Triple(R.drawable.logo_compass, Color(0xFFD0EEE5), Color(0xFF72B2A3))

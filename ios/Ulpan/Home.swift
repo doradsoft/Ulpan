@@ -140,19 +140,19 @@ struct Home: View {
                 ForEach([nil] + Level.allCases.map(Optional.some), id: \.self) { age in
                     let checked = filter.age == age
                     Button { filter.age = age } label: {
-                        VStack(spacing: 5) {
+                        VStack(spacing: 3) {
                             HStack(spacing: 3) {
                                 Image(systemName: checked ? "largecircle.fill.circle" : "circle")
                                     .foregroundStyle(Color.tealGame)
                                 if let age { Image(systemName: age.symbol) }
                             }
                             .font(.title3).minimumScaleFactor(0.6).frame(height: 24)
-                            Text(age?.label ?? "הכל").font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.64)
+                            AgeLabel(level: age)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 62)
+                        .frame(maxWidth: .infinity, minHeight: 74)
                         .background(Color(hex: checked ? "DFF1E7" : "F6F0E3"), in: RoundedRectangle(cornerRadius: 15))
                     }.buttonStyle(.plain)
-                        .accessibilityLabel(age?.label ?? "כל הגילים")
+                        .accessibilityLabel(age?.accessibleLabel ?? "כל הגילים")
                         .accessibilityAddTraits(checked ? .isSelected : [])
                         .accessibilityIdentifier("age-" + (age.map { String(describing: $0).uppercased() } ?? "ALL"))
                 }

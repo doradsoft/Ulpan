@@ -120,7 +120,7 @@ internal class TypingRound(model: WritingWord) : Challenge {
                          progress: TypingProgress, modifier: Modifier) {
         // Identical letters share one clip, but a tap should highlight just that occurrence.
         var tapped by remember { mutableIntStateOf(-1) }
-        val highlight = reader.highlightFor(wholeWord) ?: reader.highlightFor(spelling)
+        val highlight = reader.highlightFor(wholeWord) ?: reader.letterHighlightFor(spelling)
             ?: tapped.takeIf { it in letters.indices && reader.active === letters[it] }?.let { it..it }
         val model = readAlong(word, highlight)
         val enabled = reader.soundOn && !solved

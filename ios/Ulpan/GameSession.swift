@@ -36,7 +36,7 @@ final class GameSession: ObservableObject {
         self.today = today
         self.reader = reader
         self.roundID = roundID
-        reader.useVocabulary(for: lesson)
+        reader.useVocabulary(for: lesson, level: level)
     }
 
     var next: Int? {

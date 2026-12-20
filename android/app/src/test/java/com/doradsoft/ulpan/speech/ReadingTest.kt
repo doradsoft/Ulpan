@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.speech
 
+import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.colors.Paint
 import com.doradsoft.ulpan.moving.ShelfItem
@@ -13,6 +14,20 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ReadingTest {
+    @Test fun olderReadersSeeWholeWordsWhileYoungerReadersSeeSyllables() {
+        val gate = Gate.JAFFA.reading
+        assertEquals(listOf(0..2, 4..6), gate.words)
+        for (level in Difficulty.entries) {
+            val shown = gate.syllables.indices.map { gate.highlightAt(it, level) }
+            val expected = when (level) {
+                Difficulty.BABY, Difficulty.LITTLE -> listOf(0..0, 1..2, 4..4, 5..6)
+                Difficulty.BIG, Difficulty.TEEN -> listOf(0..2, 0..2, 4..6, 4..6)
+            }
+            assertEquals(expected, shown)
+        }
+        assertEquals(listOf(0..0, 1..2, 4..4, 5..6), gate.syllables)
+    }
+
     @Test
     fun firstConsonantGetsAWordBoundaryOnlyInTheSynthesizer() {
         val mark = Mark.QAMATS.label

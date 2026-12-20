@@ -10,10 +10,9 @@ internal data class Quiz(
     val clue: String, val answer: String, val choices: List<String>, val extra: String,
 ) {
     val question = when (key) {
-        "where" -> Reading("ב|אי|זו י|ב|שת נמ|צאת ה|מ|די|נה?", "be|ʔˈej|zo ja|bˈe|ʃet nim|tsˈet ha|me|di|nˈa")
-        "city" -> Reading("מה עיר ה|בי|רה?", "mˈa ʔˈiʁ ha|bi|ʁˈa")
-        "country" -> Reading("של אי|זו מ|די|נה זו עיר ה|בי|רה?", "ʃˈel ʔˈej|zo me|di|nˈa zˈo ʔˈiʁ ha|bi|ʁˈa")
-        "region" -> Reading("אי|זו מ|די|נה נמ|צאת ב|י|ב|שת?", "ʔˈej|zo me|di|nˈa nim|tsˈet ba|ja|bˈe|ʃet")
+        "city" -> Reading("מ|הי עיר ה|בי|רה של $text?", "ma|hˈi ʔˈiʁ ha|bi|ʁˈa ʃˈel " + requireNotNull(body).ipa)
+        "country" -> Reading("$text היא עיר ה|בי|רה של אי|זו מ|די|נה?",
+            requireNotNull(body).ipa + " hˈi ʔˈiʁ ha|bi|ʁˈa ʃˈel ʔˈej|zo me|di|nˈa")
         "word" -> Reading("מה ה|מי|לה ה|ח|ס|רה?", "mˈa ha|mi|lˈa ha|χa|se|ʁˈa")
         "pair" -> Reading("ב|אי|זה זוג ה|ק|שר דו|מה?", "be|ʔˈej|ze zˈuɡ ha|kˈe|ʃeʁ do|mˈe")
         "fill" -> Reading("אי|לו מי|לים ח|ס|רות?", "ʔˈej|lu mi|lˈim χa|se|ʁˈot")
@@ -23,7 +22,8 @@ internal data class Quiz(
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()
-    val point = if (',' in extra) extra.split(',').map(String::toFloat) else emptyList()
+    val point = if (',' in extra) extra.split(',').take(2).map(String::toFloat) else emptyList()
+    val mapArt = if (point.isEmpty()) null else "world_" + extra.substringAfterLast(',')
 
     fun revealed(): String = when (key) {
         "fill" -> answer.split(", ").fold(text) { t, w -> t.replaceFirst("___", w) }

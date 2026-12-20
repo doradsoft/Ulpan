@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -18,16 +17,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -41,11 +44,11 @@ internal val retry = Reading("נ|סו שוב", "na|sˈu ʃˈuv", cue = "uh_oh.pc
 
 @Composable
 internal fun RetryMessage(highlight: IntRange?) {
-    Text(readAlong(retry.text, highlight),
+    ReadAlongText(readAlong(retry.text, highlight),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = Color(0xFF9B341A), fontFamily = Body,
-        fontSize = 23.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold,
-        maxLines = 1, textAlign = TextAlign.Center)
+        maxLines = 1, style = TextStyle(color = Color(0xFF9B341A), fontFamily = Body,
+            fontSize = 23.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center))
 }
 
 /** Keep this at the screen level so hiding a prompt or rotating cannot restart it. */
@@ -73,6 +76,30 @@ internal fun readAlong(text: String, highlight: IntRange?) = buildAnnotatedStrin
     }
 }
 
+/** Measure the fully enlarged text once at this width, even before playback.
+ * Only the current highlighted version is placed and exposed to accessibility.
+ * The outer dimensions never depend on the spoken word or on pauses. */
+@Composable
+internal fun ReadAlongText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: TextStyle,
+    maxLines: Int = Int.MAX_VALUE,
+    autoSize: TextAutoSize? = null,
+) {
+    val reserve = remember(text.text) { readAlong(text.text, text.text.indices) }
+    Layout(modifier = modifier, content = {
+        BasicText(reserve, Modifier.clearAndSetSemantics {}, style = style, maxLines = maxLines, autoSize = autoSize)
+        BasicText(text, style = style, maxLines = maxLines, autoSize = autoSize)
+    }) { children, constraints ->
+        val room = children[0].measure(constraints)
+        val visible = children[1].measure(Constraints(maxWidth = room.width, maxHeight = room.height))
+        layout(room.width, room.height) {
+            visible.placeRelative((room.width - visible.width) / 2, (room.height - visible.height) / 2)
+        }
+    }
+}
+
 @Composable
 internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: Modifier = Modifier,
                           followUps: List<Reading> = emptyList()) {
@@ -87,7 +114,7 @@ internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: M
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (reader.soundOn) SpeakerIcon()
-        BasicText(
+        ReadAlongText(
             readAlong(question.text, reader.highlightFor(question)),
             Modifier.weight(1f, fill = false), maxLines = 1,
             autoSize = TextAutoSize.StepBased(12.sp, 24.sp, 0.5.sp),

@@ -98,7 +98,7 @@ internal fun ArticulationBoard(
 @Composable
 private fun Mnemonic(place: Place, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
     val label = if (solved) place.explanation else place.mnemonic
-    val active = reader.highlightFor(place.spelling)?.let {
+    val active = reader.letterHighlightFor(place.spelling)?.let {
         val i = label.indexOf(place.mnemonic) + it.first
         i..i
     }
@@ -109,7 +109,7 @@ private fun Mnemonic(place: Place, solved: Boolean, reader: BoardReader<Reading>
         }.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
             if (reader.soundOn) SpeakerIcon()
-            BasicText(readAlong(label, active), Modifier.weight(1f, fill = false),
+            ReadAlongText(readAlong(label, active), Modifier.weight(1f, fill = false),
                 maxLines = if (solved) 2 else 1,
                 autoSize = TextAutoSize.StepBased(11.sp, if (solved) 24.sp else 40.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold,

@@ -36,8 +36,11 @@ final class SeriesPuzzleTests: XCTestCase {
         for level in [Level.little, .big, .teen] {
             for _ in 0..<40 {
                 let puzzles = SeriesPuzzle.deal("ARITHMETIC_SERIES", level)
-                XCTAssertEqual(Set(puzzles.map { abs($0.difference) }).count, 5)
-                if level != .little {
+                if level == .little {
+                    XCTAssertEqual(Set(puzzles.map(\.difference)), Set([1, 2]))
+                    XCTAssertEqual(Set(puzzles.map(\.answer)).count, 5)
+                } else {
+                    XCTAssertEqual(Set(puzzles.map { abs($0.difference) }).count, 5)
                     XCTAssertTrue((2...3).contains(puzzles.filter { $0.difference < 0 }.count))
                 }
                 for p in puzzles {
@@ -50,8 +53,8 @@ final class SeriesPuzzleTests: XCTestCase {
                     XCTAssertTrue(Set(p.choices).isDisjoint(with: p.terms.dropLast()))
                     switch level {
                     case .little:
-                        XCTAssertTrue((1...5).contains(p.difference))
-                        XCTAssertTrue(p.terms.allSatisfy { (1...25).contains($0) })
+                        XCTAssertTrue((1...2).contains(p.difference))
+                        XCTAssertTrue((p.terms + p.choices).allSatisfy { (1...10).contains($0) })
                     case .big:
                         XCTAssertTrue((2...10).contains(abs(p.difference)))
                         XCTAssertTrue(p.terms.allSatisfy { (1...90).contains($0) })

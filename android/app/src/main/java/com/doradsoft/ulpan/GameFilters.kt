@@ -82,6 +82,7 @@ private fun AgeChoices(selected: Difficulty?, change: (Difficulty?) -> Unit) {
             Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                 .background(if (checked) Color(0xFFDFF1E7) else Color(0xFFF6F0E3))
                 .testTag("age-" + (age?.name ?: "ALL"))
+                .semantics { contentDescription = age?.accessibleLabel ?: "כל הגילים" }
                 .selectable(selected = checked, role = Role.RadioButton) { change(age) }
                 .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.height(32.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -89,8 +90,7 @@ private fun AgeChoices(selected: Difficulty?, change: (Difficulty?) -> Unit) {
                         selectedColor = Teal, unselectedColor = Teal))
                     if (age != null) AgeIcon(age, true, Modifier.size(27.dp))
                 }
-                Text(age?.label ?: "הכל", fontFamily = Body, fontSize = 16.sp, maxLines = 1,
-                    fontWeight = FontWeight.Bold, color = Ink)
+                AgeLabel(age, active = checked)
             }
         }
     }

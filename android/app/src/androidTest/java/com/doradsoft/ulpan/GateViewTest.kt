@@ -43,10 +43,12 @@ class GateViewTest {
         val initial = card.fetchSemanticsNode().boundsInRoot
         val picture = ui.onNodeWithTag("gate-picture-${gate.name}", useUnmergedTree = true)
         val name = ui.onNodeWithTag("gate-caption-${gate.name}", useUnmergedTree = true)
+        val initialPicture = picture.fetchSemanticsNode().boundsInRoot
         for (syllable in gate.reading.syllables) {
             ui.runOnIdle { highlight.value = syllable }
             assertEquals(initial, card.fetchSemanticsNode().boundsInRoot)
             val bounds = picture.fetchSemanticsNode().boundsInRoot
+            assertEquals(initialPicture, bounds)
             assertTrue(bounds.height > 0 && bounds.bottom <= name.fetchSemanticsNode().boundsInRoot.top)
         }
     }

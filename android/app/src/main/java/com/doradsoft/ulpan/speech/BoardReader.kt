@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.LocalGameOptions
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -23,6 +24,7 @@ class BoardReader<K : Any>(
     private val scope: CoroutineScope,
     private val assets: AssetManager,
     private val soundEnabled: State<Boolean>,
+    private val level: Difficulty,
 ) {
     internal val soundOn get() = soundEnabled.value
     // A photo and its matching name share one utterance for this board only.
@@ -31,8 +33,8 @@ class BoardReader<K : Any>(
     private var requested by mutableStateOf<Reading?>(null)
     var active by mutableStateOf<K?>(null)
         private set
-    var highlight by mutableStateOf<IntRange?>(null)
-        private set
+    private var syllable by mutableStateOf<Int?>(null)
+    val highlight get() = syllable?.let { requested?.highlightAt(it, level) }
     var preparing by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
@@ -103,6 +105,10 @@ class BoardReader<K : Any>(
 
     fun highlightFor(prompt: Reading): IntRange? = highlight.takeIf { requested === prompt }
 
+    // In a spelling prompt each time interval belongs to one letter, even for older readers.
+    internal fun letterHighlightFor(prompt: Reading): IntRange? =
+        if (requested === prompt) syllable?.let { prompt.syllables[it] } else null
+
     private suspend fun speak(reading: Reading) {
         requested = reading
         preparing = true
@@ -111,21 +117,21 @@ class BoardReader<K : Any>(
         failed = clip == null
         if (clip == null) return
         try {
-            clip.play { index -> highlight = index?.let { reading.syllables[it] } }
+            clip.play { index -> syllable = index }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e("Ulpan", "Could not play Hebrew speech", e)
             failed = true
         }
-        highlight = null
+        syllable = null
     }
 
     internal fun stop() {
         playback?.cancel()
         requested = null
         active = null
-        highlight = null
+        syllable = null
         preparing = false
         failed = false
     }
@@ -142,8 +148,9 @@ fun <K : Any> rememberBoardReader(
     // Toggling sound must not invalidate prepared clips or leave an in-flight
     // drag holding a different reader from the question and tap handlers.
     val sound = rememberUpdatedState(LocalGameOptions.current.soundOn)
-    val reader = remember(readings, prompts, assets) {
-        BoardReader(readings, prompts, scope, assets, sound)
+    val level = LocalGameOptions.current.difficulty
+    val reader = remember(readings, prompts, assets, level) {
+        BoardReader(readings, prompts, scope, assets, sound, level)
     }
     DisposableEffect(reader, lifecycle, sound.value) {
         val observer = LifecycleEventObserver { _, event ->

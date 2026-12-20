@@ -36,10 +36,21 @@ private struct NumberLogicBoard: View {
                 ForEach(puzzle.lines.indices, id: \.self) { i in
                     let line = puzzle.lines[i]
                     let fill = i < puzzle.lines.count - 1 ? Color.white : s.solved ? mintFill : sandFill
-                    expression(s.solved ? puzzle.completed(line) : line)
-                        .padding(3)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(fill, in: RoundedRectangle(cornerRadius: 14))
+                    Group {
+                        if let amounts = puzzle.quantities {
+                            let shared = min(amounts.left, amounts.right)
+                            HStack(spacing: 0) {
+                                quantity(amounts.left, shared: shared, index: 0)
+                                expression(s.solved ? puzzle.answer : "?").frame(width: 54)
+                                quantity(amounts.right, shared: shared, index: 1)
+                            }.environment(\.layoutDirection, .leftToRight)
+                        } else {
+                            expression(s.solved ? puzzle.completed(line) : line)
+                        }
+                    }
+                    .padding(3)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(fill, in: RoundedRectangle(cornerRadius: 14))
                 }
             }
             .padding(6).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,6 +93,34 @@ private struct NumberLogicBoard: View {
             .font(.system(size: limit, weight: .bold, design: .rounded))
             .minimumScaleFactor(0.22).lineLimit(1).foregroundStyle(Color.ink)
             .environment(\.layoutDirection, .leftToRight)
+    }
+
+    // Same grid on both sides so the hint can mark only unpaired dots.
+    private func quantity(_ count: Int, shared: Int, index: Int) -> some View {
+        let emphasize = s.hint || s.solved
+        return Button {
+            if let name = Reading.lookup(mathNumber(count)) { s.reader.read(name) }
+        } label: {
+            VStack(spacing: 0) {
+                Canvas { context, size in
+                    let step = min(size.width, size.height) / 3
+                    for i in 0..<count {
+                        let x = size.width / 2 + CGFloat(i % 3 - 1) * step
+                        let y = size.height / 2 + CGFloat(i / 3 - 1) * step
+                        let radius = step * 0.39
+                        let dot = CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius)
+                        let ink = emphasize && i >= shared ? Color(hex: "BE501E") : Color.tealGame
+                        context.fill(Path(ellipseIn: dot), with: .color(ink))
+                    }
+                }.aspectRatio(1, contentMode: .fit)
+                expression(String(count), 35)
+            }
+            .padding(5).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.white, in: RoundedRectangle(cornerRadius: 12)).padding(6)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(mathNumber(count))
+        .accessibilityIdentifier("comparison-side-\(index)")
     }
 
     private func choice(_ index: Int) -> some View {

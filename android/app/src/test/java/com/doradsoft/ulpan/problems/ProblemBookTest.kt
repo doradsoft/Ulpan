@@ -11,10 +11,11 @@ import kotlin.random.Random
 
 class ProblemBookTest {
     private val book = ProblemBook(File("src/main/assets/problem_lines.tsv").readText())
-    private fun Reading.numbers() = Regex("\\d+").findAll(text).map { it.value.toInt() }.toList()
+    private fun Reading.numbers() = Regex("\\d+").findAll(text.replace("אחת", "1")).map { it.value.toInt() }.toList()
 
     @Test fun shuffledUniqueQuestionsChoicesAndPronunciationsSurviveRecreation() {
         for (game in listOf(Game.WORD_PROBLEMS, Game.TRAVEL, Game.ELECTRIC_POWER)) for (level in game.levels) {
+            val choiceCount = if (level == Difficulty.LITTLE) 3 else 4
             val openings = mutableSetOf<List<String>>()
             val positions = mutableSetOf<Int>()
             repeat(50) { seed ->
@@ -27,8 +28,9 @@ class ProblemBookTest {
                 assertEquals(boards.map { it.choices }, restored.map { it.choices })
                 openings += stories.first()
                 for (p in boards) {
-                    assertEquals(4, p.choices.distinct().size)
-                    assertNull(p.matches(4))
+                    assertEquals(choiceCount, p.choices.size)
+                    assertEquals(choiceCount, p.choices.distinct().size)
+                    assertNull(p.matches(choiceCount))
                     assertNull(p.matches(-1))
                     positions += p.choices.indices.single { p.matches(it) == true }
                     for (line in p.lines) {
@@ -45,8 +47,43 @@ class ProblemBookTest {
                 }
             }
             assertTrue(openings.size > 30)
-            assertEquals(setOf(0, 1, 2, 3), positions)
+            assertEquals((0 until choiceCount).toSet(), positions)
         }
+    }
+
+    @Test fun littleUsesOneOperationWithinTenAndFeminineNumbersForAllEightObjects() {
+        val seen = mutableSetOf<Int>()
+        val singles = mutableSetOf<String>()
+        repeat(100) { seed ->
+            val deal = book.deal(Game.WORD_PROBLEMS, Difficulty.LITTLE, Random(seed))
+            assertEquals(5, deal.distinctBy { it.lines.last().text }.size)
+            assertEquals(5, deal.distinctBy { it.answer }.size)
+            assertTrue(deal.count { it.lines[1].text.startsWith("הוסיפו") } in 2..3)
+            for (story in deal) {
+                assertEquals(3, story.lines.size)
+                assertEquals(story.lines[0].numbers().single(), story.startingCount)
+                assertTrue(story.choices.all { it.toInt() in 1..10 })
+                val adding = story.lines[1].text.startsWith("הוסיפו")
+                assertTrue(story.hint.contains(if (adding) "הוסיפו" else "נמחקו"))
+                for ((i, line) in story.lines.take(2).withIndex()) {
+                    val n = line.numbers().single()
+                    assertTrue(n in 1..10)
+                    seen += n
+                    if (i == 0) assertEquals(n == 1, "הייתה" in line.text)
+                    when (n) {
+                        1 -> {
+                            assertTrue(line.text.endsWith(" אחת."))
+                            assertTrue(line.ipa.endsWith("ʔaχˈat"))
+                            singles += line.text.split(' ').dropLast(1).last()
+                        }
+                        2 -> assertTrue("ʃtˈej " in line.ipa)
+                        10 -> assertTrue("ʔˈeseʁ " in line.ipa)
+                    }
+                }
+            }
+        }
+        assertEquals((1..10).toSet(), seen)
+        assertEquals(setOf("עוגייה", "מדבקה", "גולה", "סוכרייה", "בננה", "לחמנייה", "מחברת", "גלויה"), singles)
     }
 
     @Test fun recountStoriesFromVisibleNumbersAndVerbs() {

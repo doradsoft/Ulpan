@@ -15,6 +15,7 @@ internal data class Problem(
     val hint: String,
     val source: String,
     val table: ScratchTable? = null,
+    val startingCount: Int? = null,
 ) {
     fun matches(index: Int): Boolean? = choices.getOrNull(index)?.let { it == answer }
 }
@@ -57,8 +58,15 @@ internal class ProblemBook(tsv: String) {
         Game.WORD_PROBLEMS -> {
             val objects = listOf("cookies", "stickers", "marbles", "sweets", "bananas", "rolls", "notebooks", "cards")
             val operations = listOf(true, false, true, false, random.nextBoolean()).shuffled(random)
+            val remaining = (1..10).toMutableList()
             objects.shuffled(random).take(5).mapIndexed { index, item ->
-                story(item, operations[index], level, random)
+                val add = operations[index]
+                if (level == Difficulty.LITTLE) {
+                    // A positive addition cannot end at one, nor a subtraction at ten.
+                    val result = remaining.filter { if (add) it > 1 else it < 10 }.random(random)
+                    remaining.remove(result)
+                    littleStory(item, add, result, random)
+                } else story(item, add, level, random)
             }
         }
         Game.TRAVEL -> {
@@ -76,39 +84,35 @@ internal class ProblemBook(tsv: String) {
         else -> error("Unknown word problem game")
     }
 
+    private fun littleStory(item: String, add: Boolean, result: Int, random: Random): Problem {
+        val start = (if (add) 1 until result else (result + 1)..10).random(random)
+        fun counted(key: String, amount: Int) = if (amount == 1) line(key, "one_$item", "f1")
+            else line(key, "f$amount", item)
+        val rows = listOf(
+            counted(if (start == 1) "initialOne" else "initial", start),
+            counted(if (add) "add" else "take", abs(result - start)),
+            line("now", item),
+        )
+        val wrong = (1..10).filter { abs(it - result) in 1..4 }.shuffled(random).take(2)
+        val choices = (wrong + result).shuffled(random).map { it.toString() }
+        val hint = if (add) "הוסיפו את הנקודות הזהובות לירוקות" else "ספרו את הנקודות שלא נמחקו"
+        return Problem(rows, choices, result.toString(), hint, "הקשיבו לסיפור ובחרו תשובה", startingCount = start)
+    }
+
     private fun story(item: String, add: Boolean, level: Difficulty, random: Random): Problem {
-        val rows = mutableListOf<Reading>()
-        val total: Int
-        val change: Int
-        val groups: Int
-        val clue: String
-        if (level == Difficulty.LITTLE) {
-            val a = (6..9).random(random)
-            val b = (3 until a).random(random)
-            val c = (3..9).filter { it != b && it < a + b }.random(random)
-            rows += line("initial", "f$a", item)
-            rows += line(if (add) "take" else "add", "f$b", item)
-            total = if (add) a - b else a + b
-            change = c
-            groups = 1
-            clue = "קודם חשבו כמה היו אחרי השינוי הראשון"
-        } else {
-            val bags = (4..9).random(random)
-            val count = (5..9).random(random)
-            total = bags * count
-            rows += line("pack", "f$bags", "f$count", item)
-            // Every seven consecutive integers contain a multiple of three.
-            val valid = (3..9).flatMap { delta ->
-                val remaining = total + if (add) delta else -delta
-                val divisors = if (level == Difficulty.TEEN) (3..9).filter { remaining % it == 0 } else listOf(1)
-                divisors.map { delta to it }
-            }
-            val pair = valid.random(random)
-            change = pair.first
-            groups = pair.second
-            clue = "הכפילו את מספר השקיות בכמות שבכל אחת" +
-                (if (add) ", הוסיפו" else ", החסירו") + (if (groups > 1) " ואז חלקו" else "")
+        val bags = (4..9).random(random)
+        val count = (5..9).random(random)
+        val total = bags * count
+        val rows = mutableListOf(line("pack", "f$bags", "f$count", item))
+        // Every seven consecutive integers contain a multiple of three.
+        val valid = (3..9).flatMap { delta ->
+            val remaining = total + if (add) delta else -delta
+            val divisors = if (level == Difficulty.TEEN) (3..9).filter { remaining % it == 0 } else listOf(1)
+            divisors.map { delta to it }
         }
+        val (change, groups) = valid.random(random)
+        val clue = "הכפילו את מספר השקיות בכמות שבכל אחת" +
+            (if (add) ", הוסיפו" else ", החסירו") + (if (groups > 1) " ואז חלקו" else "")
         rows += line(if (add) "add" else "take", "f$change", item)
         if (groups > 1) rows += line(if (add) "share" else "rest", "f$groups")
         rows += line(if (groups > 1) "each" else "now", item)

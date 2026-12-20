@@ -3,7 +3,6 @@ package com.doradsoft.ulpan.niqqud
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +27,7 @@ import com.doradsoft.ulpan.matching.LineMatchingGame
 import com.doradsoft.ulpan.matching.MatchingPrompts
 import com.doradsoft.ulpan.matching.MatchingScreen
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 
 internal val Point.offset get() = Offset(x, y)
@@ -96,7 +96,7 @@ internal class NiqqudNames(level: Difficulty) : LineMatchingGame<Mark>(niqqudMar
 
     @Composable
     override fun Second(item: Mark, highlight: IntRange?) {
-        BasicText(readAlong(item.label.text, highlight), Modifier.padding(horizontal = 9.dp),
+        ReadAlongText(readAlong(item.label.text, highlight), Modifier.padding(horizontal = 9.dp),
             maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 34.sp),
             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink))
     }

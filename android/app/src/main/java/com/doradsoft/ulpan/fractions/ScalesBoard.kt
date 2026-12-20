@@ -35,6 +35,7 @@ import com.doradsoft.ulpan.Pressable
 import com.doradsoft.ulpan.Teal
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.math.sqrt
 
@@ -153,13 +154,14 @@ private fun ScaleWeight(item: Fraction, reader: BoardReader<Reading>, side: Stri
             verticalArrangement = Arrangement.Center) {
             if (!active || !small) FractionDigits(item, Modifier.weight(1f).fillMaxWidth(0.62f))
             if (active) {
-                BasicText(readAlong(item.reading.text, reader.highlightFor(item.reading)),
-                    Modifier.heightIn(max = if (small) 40.dp else 23.dp), maxLines = if (small) 2 else 1,
+                ReadAlongText(readAlong(item.reading.text, reader.highlightFor(item.reading)),
+                    Modifier.height(if (small) 40.dp else 23.dp), maxLines = if (small) 2 else 1,
                     autoSize = TextAutoSize.StepBased(9.sp, 18.sp, 0.5.sp),
                     style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center, color = Ink))
             } else {
-                Canvas(Modifier.fillMaxWidth(0.92f).height(if (small) 6.dp else 11.dp)) {
+                Canvas(Modifier.fillMaxWidth(0.92f).height(if (small) 6.dp else 23.dp)
+                    .padding(vertical = if (small) 0.dp else 6.dp)) {
                     val width = size.width / item.denominator
                     for (i in 0 until item.denominator) {
                         drawRect(if (i < item.numerator) Teal else Color(0xFFD4E3DE),

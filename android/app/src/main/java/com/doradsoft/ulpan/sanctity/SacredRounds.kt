@@ -38,6 +38,10 @@ internal val banners = listOf(
 )
 
 internal enum class Formation(val title: String, val citation: String, val prompt: Reading) {
+    INDIVIDUAL("ראשונים לציון · לפני ייסוד הרבנות הראשית", "שנות מינוי נבחרות · המוקדמת למעלה",
+        Reading("מי הת|מ|נה רא|שון?", "mˈi hit|ma|nˈa ʁi|ʃˈon")),
+    JOINT("תחילת הכהונה המשותפת · המוקדמת למעלה", "בכל זוג הראשון לציון ולצידו הרב הראשי האשכנזי",
+        Reading("אי|זה זוג כי|הן קו|דם?", "ʔˈej|ze zˈuɡ ki|hˈen kˈo|dem")),
     RANKS("עשר קדושות בארץ ישראל · מן החוץ פנימה", "כלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב",
         Reading("מה ס|דר ה|ק|דו|שות?", "ma sˈe|deʁ ha|ke|du|ʃˈot")),
     DESERT("במדבר · מסביב למשכן", "במדבר ב׳ · רמב״ם, בית הבחירה ז׳ י״א",
@@ -70,14 +74,16 @@ internal fun tribeRounds(level: Difficulty, random: Random) =
 
 internal class SacredRound(
     val formation: Formation, val labels: List<Reading>, val level: Difficulty, random: Random, val start: Int = 0,
+    val appointments: List<Appointment> = emptyList(),
 ) : ShadowRound(labels.size, random, "sacred") {
     override val question = formation.prompt
     override val source = formation.title + "\n" + formation.citation
-    override val instruction = "בחרו שם והניחו במקום המתאים"
+    override val instruction = if (appointments.isEmpty()) "בחרו שם והניחו במקום המתאים" else "התאימו כל כרטיס לשנה שלו"
     override val selectedInstruction = "בחרו מקום בתרשים"
     override val minimumHeight = 520.dp
     override fun pieceReading(id: Int) = labels[id]
     override fun placeName(id: Int) = when (formation) {
+        Formation.INDIVIDUAL, Formation.JOINT -> appointments[id].date
         Formation.RANKS -> "דרגה ${start + id + 1}"
         Formation.DESERT -> listOf("דגלי השבטים", "סביב המשכן", "מחצר המשכן פנימה")[id]
         Formation.CITY -> listOf("משערי העיר עד הר הבית", "מהר הבית עד שער העזרה", "משער העזרה פנימה")[id]
@@ -94,6 +100,7 @@ internal class SacredRound(
     }
 
     override fun layout(width: Float, height: Float, dp: Float): PuzzleLayout {
+        if (appointments.isNotEmpty()) return timelineLayout(width, height, dp)
         val side = width >= height * 1.3f
         val gap = minOf(9 * dp, width / 48, height / 48)
         val columns = if (side) 1 else if (count == 4) 2 else 3
@@ -122,10 +129,16 @@ internal class SacredRound(
         else -> listOf(.817f to .5f, .5f to .84f, .183f to .5f, .5f to .16f)[i]
     }
 
-    @Composable override fun Background(modifier: Modifier) = Diagram(this, modifier)
+    @Composable override fun Background(modifier: Modifier) {
+        if (appointments.isNotEmpty()) Timeline(modifier) else Diagram(this, modifier)
+    }
     @Composable override fun Piece(id: Int, selected: Boolean, modifier: Modifier) =
-        NamePlate(labels[id].text, clue(id), selected, false, false, modifier)
+        if (appointments.isNotEmpty()) AppointmentPlate(appointments[id], true, level == Difficulty.LITTLE,
+            selected, false, false, modifier)
+        else NamePlate(labels[id].text, clue(id), selected, false, false, modifier)
     @Composable override fun Shadow(id: Int, filled: Boolean, wrong: Boolean, hint: Boolean, modifier: Modifier) =
-        NamePlate(if (filled || hint) labels[id].text else placeName(id),
+        if (appointments.isNotEmpty()) AppointmentPlate(appointments[id], filled || hint, true,
+            hint && !filled, filled, wrong, modifier)
+        else NamePlate(if (filled || hint) labels[id].text else placeName(id),
             if (filled || hint) placeName(id) else "", hint && !filled, filled, wrong, modifier)
 }

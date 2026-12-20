@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
@@ -188,7 +188,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                             tag = "mark-${mark.name}", onClick = { select(mark) }) {
                             Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 MarkPicture(mark, Modifier.weight(1f).fillMaxWidth(), active)
-                                BasicText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
+                                ReadAlongText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
                                     maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 20.sp),
                                     style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink))
                             }

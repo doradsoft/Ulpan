@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.problems
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -36,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.readAlong
 import kotlinx.coroutines.delay
@@ -58,7 +61,11 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
     override val source = problem.source
     override val hint = TimedHint(4200)
     override val boardWidth = 680.dp
-    override val minimumHeight = if (problem.table == null) 566.dp else 612.dp
+    override val minimumHeight = when {
+        problem.startingCount != null -> 502.dp
+        problem.table == null -> 566.dp
+        else -> 612.dp
+    }
     private var miss by mutableStateOf<Int?>(null)
     private var attempt by mutableIntStateOf(0)
 
@@ -83,18 +90,21 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
             horizontalAlignment = Alignment.CenterHorizontally) {
             Story(problem, reader)
             if (problem.table != null && !solved) ScratchButton(problem, problem.table, reader)
-            Box(Modifier.fillMaxWidth().height(46.dp), contentAlignment = Alignment.Center) {
+            val start = problem.startingCount
+            Column(Modifier.fillMaxWidth().height(if (start == null) 46.dp else 88.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (hint.visible || solved) {
-                    BasicText(problem.hint, Modifier.fillMaxWidth(), maxLines = 2,
+                    if (start != null) Counters(problem.answer.toInt(), start, Modifier.size(142.dp, 44.dp))
+                    BasicText(problem.hint, Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2,
                         autoSize = TextAutoSize.StepBased(12.sp, 18.sp),
                         style = TextStyle(color = Teal, fontFamily = Body, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center))
                 }
             }
-            repeat(2) { row ->
+            val columns = if (start == null) 2 else 3
+            for (indices in problem.choices.indices.chunked(columns)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    repeat(2) { col ->
-                        val i = row * 2 + col
+                    for (i in indices) {
                         val right = solved && problem.matches(i) == true
                         val background = when {
                             right -> Color(0xFFCCF1DF)
@@ -104,12 +114,20 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
                         Pressable(Modifier.weight(1f), background, if (miss == i) Color(0xFFB52F1E) else Teal,
                             enabled = !solved, tag = "problem-choice-$i",
                             onClick = { onNumber(i)?.let(answer) }) {
-                            Box(Modifier.fillMaxWidth().height(57.dp), contentAlignment = Alignment.Center) {
-                                BasicText(problem.choices[i], Modifier.padding(start = 26.dp, end = 5.dp),
-                                    maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 24.sp),
-                                    style = TextStyle(color = Ink, fontFamily = Body,
-                                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
-                                Text(if (right) "✓" else if (miss == i) "×" else (i + 1).toString(),
+                            Box(Modifier.fillMaxWidth().height(if (start == null) 57.dp else 92.dp),
+                                contentAlignment = Alignment.Center) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    val number = problem.choices[i]
+                                    BasicText(number, if (start == null) Modifier.padding(start = 26.dp, end = 5.dp)
+                                        else Modifier.height(40.dp).wrapContentHeight(),
+                                        maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, if (start == null) 24.sp else 30.sp),
+                                        style = TextStyle(color = Ink, fontFamily = Body,
+                                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+                                    if (start != null) Counters(number.toInt(), number.toInt(),
+                                        Modifier.padding(horizontal = 6.dp).size(108.dp, 40.dp))
+                                }
+                                if (start == null || right || miss == i) Text(
+                                    if (right) "✓" else if (miss == i) "×" else (i + 1).toString(),
                                     Modifier.align(Alignment.TopStart).padding(4.dp)
                                         .background(Paper, CircleShape).size(20.dp),
                                     color = Teal, fontFamily = Body, fontSize = 14.sp,
@@ -118,6 +136,35 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Groups of five. A plus marks each new dot, a cross each removed dot. */
+@Composable
+private fun Counters(result: Int, start: Int, modifier: Modifier) {
+    Canvas(modifier) {
+        val count = maxOf(start, result)
+        val step = minOf(size.width / 5, size.height / 2)
+        repeat(count) { i ->
+            val columns = minOf(5, count)
+            val point = center + Offset(((columns - 1) / 2f - i % 5) * step,
+                if (count <= 5) 0f else (i / 5 - .5f) * step)
+            val added = i >= start
+            val removed = i >= result
+            drawCircle(when {
+                added -> Color(0xFFFFC044)
+                removed -> Color(0xFFFFD7CD)
+                else -> Teal
+            }, step * .4f, point)
+            if (added || removed) {
+                val d = step * if (added) .25f else .29f
+                val ink = Color(if (added) 0xFF76420A else 0xFFAA3020)
+                val arm = Offset(d, if (added) 0f else d)
+                val cross = Offset(-arm.y, arm.x)
+                drawLine(ink, point - arm, point + arm, step * .13f)
+                drawLine(ink, point - cross, point + cross, step * .13f)
             }
         }
     }
@@ -132,10 +179,10 @@ private fun Story(problem: Problem, reader: BoardReader<Reading>) {
             val question = index == problem.lines.lastIndex
             val modifier = Modifier.fillMaxWidth().testTag("problem-line-$index")
                 .clickable(enabled = reader.soundOn, role = Role.Button) { reader.read(line) }
-            Text(readAlong(line.text, reader.highlightFor(line)), modifier,
-                textAlign = TextAlign.Center, fontFamily = Body,
-                fontWeight = if (question) FontWeight.ExtraBold else FontWeight.SemiBold,
-                fontSize = 19.sp, lineHeight = 27.sp, color = if (question) Teal else Ink)
+            ReadAlongText(readAlong(line.text, reader.highlightFor(line)), modifier,
+                style = TextStyle(textAlign = TextAlign.Center, fontFamily = Body,
+                    fontWeight = if (question) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    fontSize = 19.sp, lineHeight = 30.sp, color = if (question) Teal else Ink))
         }
     }
 }

@@ -33,7 +33,7 @@ internal fun TraceWord(
     val word = requireNotNull(round.word)
     val focus = round.focus(strokes.size)
     var spoken by remember { mutableIntStateOf(-1) }
-    val highlighted = reader.highlightFor(word.wholeWord) ?: reader.highlightFor(word.spelling)
+    val highlighted = reader.highlightFor(word.wholeWord) ?: reader.letterHighlightFor(word.spelling)
         ?: spoken.takeIf { it >= 0 && reader.active === word.letters[it] }?.let { it..it }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Row(modifier.testTag("trace-word").semantics { contentDescription = word.word },

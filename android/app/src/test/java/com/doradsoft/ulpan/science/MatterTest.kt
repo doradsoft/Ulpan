@@ -52,12 +52,12 @@ class MatterTest {
         val hidden = mutableSetOf<Int>()
         for (level in Game.MIX_COLORS.levels) for (seed in 0..20) {
             val deal = library.paintDeal(level, Random(seed))
-            assertEquals(level.ordinal + 4, deal.map { it.colors[2] }.distinct().size)
+            assertEquals(if (level == Difficulty.LITTLE) 4 else 6, deal.map { it.colors[2] }.distinct().size)
             for ((i, mix) in deal.withIndex()) {
                 val round = PaintRound(mix)
                 hidden += mix.hole
                 assertEquals(level != Difficulty.BIG || i % 2 == 0, mix.hole == 2)
-                assertEquals(level.ordinal + 2, mix.options.distinct().size)
+                assertEquals(if (level == Difficulty.LITTLE) 2 else 4, mix.options.distinct().size)
                 assertEquals(listOf(mix.target), mix.options.filter { it in mix.colors })
                 assertEquals(1, mix.options.indices.count { round.onNumber(it) == true })
                 assertNull(round.onNumber(mix.options.size))

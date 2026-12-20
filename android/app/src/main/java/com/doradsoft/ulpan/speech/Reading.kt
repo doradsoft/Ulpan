@@ -1,11 +1,20 @@
 package com.doradsoft.ulpan.speech
 
+import com.doradsoft.ulpan.Difficulty
+
 /** Matching syllable boundaries in the display spelling and the voice's stressed IPA. */
 class Reading(spelling: String, pronunciation: String, val cue: String? = null) {
     val text = spelling.replace("|", "")
     val ipa = pronunciation.replace("|", "")
     val syllables = ranges(spelling)
     val sounds = ranges(pronunciation)
+    // Preserve the voice model's syllable timings. Only the visible selection changes.
+    val words by lazy { ranges(text) }
+
+    internal fun highlightAt(index: Int, level: Difficulty): IntRange {
+        val syllable = syllables[index]
+        return if (level >= Difficulty.BIG) words.first { syllable.first in it } else syllable
+    }
 
     init {
         require(syllables.isNotEmpty() && syllables.size == sounds.size)

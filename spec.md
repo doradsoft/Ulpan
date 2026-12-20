@@ -20,6 +20,11 @@ This is the shared product specification for the native Android and iOS apps. Th
 - Use the topic table order for both the home rows and category picker. Under חשבון show פעולות חשבון, שברים, הנדסה and אלגברה in that order. Filtering retains the relative order of the visible topics.
 - Each subject has its own heading. Each populated topic owns a full-width horizontal carousel with two or more card slots. Calculate slots from usable width plus a gap divided by minimum card width plus gap, rounded down with a minimum of two. Use 156 and 10 logical units on narrow devices, 210 and 16 from 820 units wide. Cap card width at 270. Show only card art, a subject-specific title and activity subtitle.
 - Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. With ten games at 360 or 320 units, תפיסה חזותית sits on one line above nine buttons in one or two balanced rows. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
+- The four difficulty bands are suggested ages, not an age gate. The home radio filter and in-game controller show פעוטות (0 to under 3½), קטנים (3½ to under 6½), גדולים (6½ to under 10½), נוער (10½ and above). A boundary belongs to the older band. Never request a birth date. Keep the unrestricted הכל option on Home. A game only advertises a level with a playable variation for that group. Disable unsupported stops and exclude those games from filtered play and the carousels.
+- At BABY prefer immediate visual and spoken matching with very few options, without requiring reading, written arithmetic or general knowledge. At LITTLE support pre-readers with spoken or illustrated prompts, simple quantities and a single operation in a story. At BIG allow multi-step problems and short independent reading. At TEEN allow abstraction, closer distinctions and complex computation. Keep age ranges consistent between both clients.
+- For BABY show a matching thumbnail on the name side in GATES, and countable dots with the numerals on the answer side of ADDITION and NUMBERS. Keep spoken labels. Begin handwriting and classifying animals in the ark at LITTLE. Multi-clause reading comprehension and text-only sentence completion begin at BIG.
+- At LITTLE use direct comparisons of quantities from 1 to 9 in INEQUALITIES, and count by 1 or 2 up to 10 in ARITHMETIC_SERIES. Reserve multi-term diagram rules, substitution and place-value riddles for BIG and TEEN.
+- For WORD_PROBLEMS at LITTLE show one starting quantity and exactly one addition or subtraction, with positive counts up to ten, three distinct choices up to ten, small spoken numbers with correct Hebrew agreement and a hint for that operation. Retain five different objects per game. At BIG and TEEN retain the more complex problems.
 - An open game has the home logo, title, progress, difficulty and sound. Add a hint only if the activity provides one. Expose disabled difficulty stops visually and to accessibility. Never allow them by tap or drag. Use a supported starting level within the home age selection. A new level deals an appropriate board unless a game below explicitly preserves progress. Preserve mute state across games within a session. Skip new speech preparation for a muted prompt.
 - Support touch, accessible taps and where applicable mouse, keyboard and drop gestures. Home cards have no shortcut badges. Pressing a letter, number or function key at home never opens a particular lesson. Keep keyboard controls inside games. Enter starts a random eligible game or advances a completed stage. Back or Escape returns home. A focused writing field owns its keyboard input.
 - Keep a session's random deal, date, position and correct placements stable across rotation and in-app hints. Returning home and reopening starts a new deal. Vary question subsets, distractors and layouts when the lesson allows it. Do not shuffle fixed geography, spelling order, clock geometry or Torah facts. No duplicate correct targets or accidentally ambiguous alternatives.
@@ -40,7 +45,7 @@ Use four windows of three levels for עשר קדושות. Cover all ten, moving 
 
 ### לימוד · illustrated sources
 
-For SANCTITY, CAMPS, REFUGE and TEMPLE place an open book labeled לימוד beside רמז in the game toolbar. Open a scrollable, untimed study unit with a close control that stays reachable. Present the Hebrew source and explanation on the right and the complete labeled diagram on the left when there is space for two columns. On a narrow screen the diagram follows the text. Keep the same question, selected pieces, score, map orientation and answered steps on return. A study unit never selects an answer. It remains distinct from the temporary hint.
+For SANCTITY, CAMPS, REFUGE, TEMPLE, FIRST_ZION and CHIEF_RABBIS place an open book labeled לימוד beside רמז in the game toolbar. Open a scrollable, untimed study unit with a close control that stays reachable. Present the Hebrew source and explanation on the right and the complete labeled diagram on the left when there is space for two columns. On a narrow screen the diagram follows the text. Keep the same question, selected pieces, score, map orientation and answered steps on return. A study unit never selects an answer. It remains distinct from the temporary hint.
 
 Both apps read the same offline passages in `study.json` and draw from the game's complete set of names, independent of difficulty and shuffled subsets.
 
@@ -76,6 +81,8 @@ Follow [the calendar rules](https://eclipse.gsfc.nasa.gov/SEhelp/calendars.html)
 
 ## Recitation and feedback
 
+Reserve the maximum highlighted text bounds before playback, including multiline questions, stories, choices and their hints. A change in speech position must leave neighbouring controls, formulas and answer rows fixed. At BIG and TEEN, group active syllables by the whole spoken word. At BABY and LITTLE, keep the aligned syllable spans. A spelling exercise or tapping an individual letter can still point at that letter. Validate both word boundaries and layout before, during and after speech.
+
 Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use.
 
 * Sound starts enabled. One session-wide toolbar toggle silences voice, error cue and clapping together. Keep visual feedback and controls usable when muted. Stop playback and clear highlights on mute, navigation, pause or replacement. Preserve prepared readings across a sound toggle. Audio failures leave play available, displaying ההקראה אינה זמינה where feedback permits.
@@ -86,7 +93,7 @@ Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and th
 
 ## Hebrew writing
 
-**Shared word selection.** Use the 54 Torah portions, ten occasions and item references in [StudyTopic](android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt). Count cups of juice at Pesach. Include גפן for נשא (Numbers 6:4) and אתון for בלק (Numbers 22:21). Include matching occasions first and then the portions in order. אדר uses פורים, and ימים נוראים uses עשרת ימי תשובה on 3–10 Tishri. If no topic applies use שבעת המינים (Deuteronomy 8:8). Shuffle each source and take turns drawing one previously unused word from each until five distinct words have been chosen. Show each source. The two youngest levels use up to four letters, with shortest words first and randomized ties for פעוטות. גדולים uses all lengths, נוער five letters or more. A replay gets a new deal. A level change starts fresh.
+**Shared word selection.** Use the 54 Torah portions, ten occasions and item references in [StudyTopic](android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt). Count cups of juice at Pesach. Include גפן for נשא (Numbers 6:4) and אתון for בלק (Numbers 22:21). Include matching occasions first and then the portions in order. אדר uses פורים, and ימים נוראים uses עשרת ימי תשובה on 3–10 Tishri. If no topic applies use שבעת המינים (Deuteronomy 8:8). Shuffle each source and take turns drawing one previously unused word from each until five distinct words have been chosen. Show each source. קטנים uses words up to four letters. גדולים uses all lengths, נוער five letters or more. A replay gets a new deal. A level change starts fresh.
 
 Read the prompt, then the complete word, then spell it letter by letter including the full names of final forms. Use the contextual pronunciations in [WordReadings](android/app/src/main/java/com/doradsoft/ulpan/writing/WordReadings.kt). The word speaker replays both readings. Each letter separately reads its name, highlighting only that occurrence even for repeated letters. Keep the original RTL positions, focus and progress.
 
@@ -102,7 +109,7 @@ Available from קטנים. Show מילה i מתוך 5, הקלידו את המי�
 Start in מילים with אותיות סמוכות checked. Each of מילים and אותיות keeps a separate five-round notebook, including ink, through mode switches and rotation. Standalone practice shuffles five distinct letters from the alphabet, adding ךםןףץ at גדולים and נוער. All word decks retain correct final letters at every level.
 
 * Prompt כתבו את המילה or כתבו את האות followed by the letter name. In word mode render an RTL strip with live and accepted ink over pale remaining models. Show previous handwriting on the right and the next model on the left, keeping empty margins at the ends. Turning off neighbors enlarges the focused letter without losing work. Expose בכתיבה, הושלם and טרם נכתב per occurrence. Announce the next letter after completing one. Show the player's complete handwritten word when solved.
-* Use the ordered paths for all 27 forms in [TraceLetters](android/app/src/main/java/com/doradsoft/ulpan/writing/TraceLetters.kt) for rendering and grading. Use a 100-unit square, guides at 5, 20, 50, 80 and 95 with emphasis on 20 and 80. Show an amber start dot, a direction arrow and קו i מתוך N. Dash spacing is 6, 10, 16 or no dashes in ascending level order. הדגמה names the letter and animates the next stroke for 1.5 seconds with a 350 ms hold.
+* Use the ordered paths for all 27 forms in [TraceLetters](android/app/src/main/java/com/doradsoft/ulpan/writing/TraceLetters.kt) for rendering and grading. Use a 100-unit square, guides at 5, 20, 50, 80 and 95 with emphasis on 20 and 80. Show an amber start dot, a direction arrow and קו i מתוך N. Dash spacing is 10, 16 or no dashes in ascending level order. הדגמה names the letter and animates the next stroke for 1.5 seconds with a 350 ms hold.
 * Consume drawing gestures without scrolling the page. Stop narration and demonstration on pen-down. Record at most 512 points, ignoring motion of 0.65 units or less. On release accept lengths 55–170% of the model, endpoints within 12 units, and 65 matched samples equally spaced along each path with mean error at most 9 and maximum error at most 17. Reject taps, reversals, shortcuts and scribbles. Fade rejected ink in red over 600 ms. Keep accepted strokes in notebook coordinates and let ביטול קו undo one across letter boundaries until solved. Reward only the completed word or standalone letter.
 
 ## Matching and line controls
@@ -187,7 +194,7 @@ Use the same offline `matter.json` examples and Hebrew readings on both platform
 - **STATES** and **MAGNETS** use the classification boards with `materials.json`. Teach the states of pure substances at 20 °C and one atmosphere. For pure metals at 20 °C distinguish strong attraction to an ordinary magnet (iron, cobalt or nickel in this set) from no strong attraction. Include at least one strongly attracted metal and one other in every round. Do not equate a weak response with zero magnetic susceptibility.
 - **TEMPERATURE** displays a fluid column with gas at top, liquid in the middle and solid below. Begin each substance with three equal, unnumbered bands. Move the lower divider to the melting point and the upper to the boiling point in either order. Give each divider its own drag grip, single-degree adjustment controls and an accessible name. Reveal the value on movement. An incorrect placement is red and adjustable. Snap a close release to the exact integer target and lock it green with a check. A locked boundary cannot move. Solve only after both are locked. Vary the scale without reversing it or crossing the dividers. State that values are approximate, in degrees Celsius at one atmosphere. Test water at 0 and 100, negative values and a swapped attempt. Big children get water and two other substances in random order. Teens get five different substances.
 - **ELEMENTS** uses the shared puzzle input on compact excerpts of the periodic table. Keep IUPAC group headings in ascending physical order and periods increasing downwards. Each session shuffles four different blocks. Leave some elements fixed as context and shuffle the tray. Big children fill three vacancies marked with atomic numbers. Teens fill five vacancies without numbered clues. Tap a piece to hear its name, then tap its destination, or drag it. A misplaced tile cannot replace a correct tile. Check the placement of symbols, names and atomic numbers against the group and period.
-- **MIX_COLORS** uses the simplified traditional paint palette, not light. Explain that actual shades depend on pigments. Each session samples four, five or six distinct two-input recipes with shuffled operands and two, three or four answer swatches respectively. Show the two paints in an equation and ask for the result. At the oldest supported level also ask for a missing input. Support spoken names and a non-color cue. One correct answer per question. In particular blue and yellow give green, red and green give brown, and black and white give grey in either order.
+- **MIX_COLORS** uses the simplified traditional paint palette, not light. Explain that actual shades depend on pigments. LITTLE starts with four simple recipes and two answer swatches. BIG uses six recipes with four choices. Shuffle the two paints and vary the recipes each session. Show the two paints in an equation and ask for the result. At the oldest supported level also ask for a missing input. Support spoken names and a non-color cue. One correct answer per question. In particular blue and yellow give green, red and green give brown, and black and white give grey in either order.
 
 Reference data come from [OpenStax Physics](https://openstax.org/books/physics/pages/a-reference-tables), the [Royal Society of Chemistry](https://periodic-table.rsc.org/), [IUPAC](https://iupac.org/what-we-do/periodic-table-of-elements/), [Illinois Physics](https://van.physics.illinois.edu/ask/listing/400), [KIT](https://publikationen.bibliothek.kit.edu/10062003/1976#page=21) and [Questacon](https://www.questacon.edu.au/sites/default/files/assets/discover/questacon-at-home/%5BQLAB%5D%20Questacon%20at%20Home%20-%20Colour%20mixing%20-%203-6.pdf).
 
@@ -233,7 +240,7 @@ Play four line boards with one distinct food per first blessing. Treat each plai
 Play five boards each. Shuffle pieces and targets. Arrange pieces from the right, in two rows above four pieces. Tap a piece and its destination or drag into a highlighted lane. Accelerate downward for 400 ms, blocking additional choices. A wrong drop returns in 280 ms and can be retried. Consume a correct piece once. A shared target remains available for its other pieces. Preserve accepted drops across rotation.
 
 * **PLATES · מאכלים וכלים** pairs each food with exactly one vessel. Shuffle the bread and plate board (בראשית י״ח ה׳) with four different settings drawn from apple and basket, orange and bowl, cake and baking pan, cookie and tin, chocolate and box, egg and egg cup. Use 2 / 3 / 4 / 4 sizes with varied gaps, closer together at higher levels. Draw each piece at the same scale as its vessel's inner space. Speak the board-specific question and identify each item and its size rank for accessibility.
-* **ARK · תיבת נח** uses 1 / 2 / 3 / 4 animals per group. Cycle shuffled decks before reusing species, minimizing overlap between successive boards. טהורות · שביעיות includes cow, sheep, goat, deer, gazelle, ibex and domestic water buffalo. טמאות · זוגות includes camel, donkey, rabbit, pig, lion, zebra and elephant. Spread each match into seven or two over 540 ms in the ark. See בראשית ז׳ ב׳ and דברים י״ד.
+* **ARK · תיבת נח** uses 2 / 3 / 4 animals per group from LITTLE. Cycle shuffled decks before reusing species, minimizing overlap between successive boards. טהורות · שביעיות includes cow, sheep, goat, deer, gazelle, ibex and domestic water buffalo. טמאות · זוגות includes camel, donkey, rabbit, pig, lion, zebra and elephant. Spread each match into seven or two over 540 ms in the ark. See בראשית ז׳ ב׳ and דברים י״ד.
 * **ROLES · כהן, לוי וישראל** deals — / 3 / 4 / 6 spoken clues, one per role plus a rotating fourth on BIG, two per role on TEEN. Cycle five clues per role, avoiding successive repeats. Reveal the specific source on every match. In the usual reading order all three groups are present. כהן takes the first aliyah, blesses, serves at the altar, offers incense and sounds the trumpets over offerings. Preserve the five finger openings and raised right hand in the approved blessing illustration per אורח חיים קכ״ח י״ב and משנה ברורה מ״ג. לוי takes the second aliyah, sings, guards Temple gates, carries the covered Ark in the wilderness as a son of Kehat or receives the tithe. ישראל clues cover the third aliyah, the original territorial allotment, David of Judah, **האב** redeeming his firstborn son whose mother is a בת ישראל and **בעל האתון** obligated in פטר חמור.
 
 ## Visual recognition and placement
@@ -317,13 +324,34 @@ The following guides are part of the native contract. Both clients draw five dis
 * [Visual reasoning](guides/patterns.md) covers the exception, motion, matrices, analogies, missing patches and folded paper.
 * [Number logic](guides/number-logic.md) covers numerical figures, simultaneous pictures, hidden digits and inequalities.
 * [Story problems](guides/word-problems.md) includes editable scratch tables independent of scoring in travel and electricity.
+* In יבשות ומדינות show three country cards at once, each with its name and a regional map. Drag a card to its continent below, or tap the card and its destination. Keep the continent tiles fixed for the entire round. Replace only the successful card in its own slot, draining the last three without duplicates. Preserve every card on a miss. Three rounds of 6, 8 or 10 unique countries each for Little, Big or Teen, with 3, 4 or 6 continent targets respectively. Offer spoken names and a temporary hint for the selected card. Shuffle the country decks on replay.
+* In ערי בירה show the full spoken and written question with its place name, e.g. מהי עיר הבירה של קוריאה הדרומית? Show a regional map with the country circled and its capital marked from the start on every level. Let learners switch to the world view with the country marked. Preserve map orientation.
 * [Early learning and world geography](guides/reasoning.md) covers four Hebrew reading cards, visual quantities, countries and capitals, with a source map for the practice formats.
 
 Check feedback and advancing with both direct selection and keyboard input. Test uniqueness, variety, level boundaries, one correct answer, chart orientation and narration. The Hebrew reading activities are year-round. PHYSICS and LOW_VOLTAGE share a single ELECTRIC_POWER entry in random play.
 
+## Rabbinic appointments
+
+The two chronological placement games in תורה / הרבנות use the same SacredRound as עשר קדושות. Each card gets its own illustration. Draw three rounds of three appointments from the offline timelines without reusing an appointment during play. Place names from the earliest year at the top down to the latest. LITTLE shows the matching Hebrew years on the pieces. BIG mixes the timeline. TEEN uses closer groups. Reserve three labelled targets, keep the tray order shuffled and never score a correct pair as two placements. Tap to hear the names. The hint shows all three placements temporarily. The study book opens the full source list in chronological order, independently of the deal.
+
+* [ראשונים לציון](guides/first-zion.md) covers documented appointments before the Chief Rabbinate was founded. The selection omits uncertain successions. It does not imply that selected terms followed each other without a gap.
+* [הרבנים הראשיים](guides/chief-rabbis.md) uses the start of each joint tenure, listing the Rishon LeZion first and his Ashkenazi colleague second. The same person can serve with successive colleagues.
+* Show a [documented portrait](guides/portraits.md) beside each corresponding name when available. Leave space for the full name without guessing faces.
+
+Test chronological ordering and disjoint rows across many deals, names and pronunciation for both members, date cutoffs, lookup of image resources, study view, drag and tap.
+
 ## Native catalog
 
 These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.
+
+### Age guidance
+
+| Level | Label | Range | Spoken guidance |
+| --- | --- | --- | --- |
+| BABY | פעוטות | 0–3½ | עד גיל שלוש וחצי |
+| LITTLE | קטנים | 3½–6½ | מגיל שלוש וחצי עד גיל שש וחצי |
+| BIG | גדולים | 6½–10½ | מגיל שש וחצי עד גיל עשר וחצי |
+| TEEN | נוער | 10½+ | מגיל עשר וחצי ומעלה |
 
 ### Topics
 
@@ -343,6 +371,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MISHNA | תורה | משנה |
 | HALACHA | תורה | הלכה |
 | JERUSALEM | תורה | ירושלים |
+| RABBINATE | תורה | הרבנות |
 | VISUAL_PERCEPTION | לוגיקה | תפיסה חזותית |
 | PUZZLES | לוגיקה | פאזלים |
 | MEMORY | לוגיקה | זכרון |
@@ -370,7 +399,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BASKET | סל הרימונים | בחרו חלק מהרימונים למשלוח מנות | סבב | 123 | FRACTIONS | ADAR | EIKEV | logo_basket | FFE1E7 | D6828C | Math |
 | SCALES | מאזני שברים | השוו בין השברים שעל כפות המאזניים | סבב | 123 | FRACTIONS | HIGH_HOLIDAYS | KEDOSHIM | logo_scales | E7E1FF | AB98DE | Math |
 | TYPING | מילות השבוע | הקלידו מילים מהפרשה ומהחגים | מילה | 123 | WRITING,PARASHA | * | * | logo_typing | DDF3F7 | 77B4C4 | Hebrew |
-| TRACE | אותיות ומילים | כתבו ביד מילים מהפרשה ומהחגים | סבב | 0123 | WRITING,PARASHA | * | * | logo_trace | FFEDC1 | D8A751 | Hebrew |
+| TRACE | אותיות ומילים | כתבו ביד מילים מהפרשה ומהחגים | סבב | 123 | WRITING,PARASHA | * | * | logo_trace | FFEDC1 | D8A751 | Hebrew |
 | ADDITION | חיבור | חברו מספרים או ספרו פריטים | תרגיל | 0123 | ARITHMETIC | * | * | logo_addition | D7F0E7 | 82B4A5 | Math |
 | DIFFERENCE | מראות התורה | מצאו את ההבדלים בין האיורים | תמונה | 0123 | VISUAL_PERCEPTION | @pictures | @pictures | logo_difference | E1F2D4 | 8ABB7E | Visual |
 | HIDDEN | אוצרות הפרשה | חפשו את הפרטים החבויים באיור | תמונה | 0123 | VISUAL_PERCEPTION | @pictures | @pictures | logo_hidden | FFE2D5 | DA9379 | Visual |
@@ -379,7 +408,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MEMORY | זוגות מהתורה | משחק זכרון ליחיד או לכמה שחקנים | לוח | 0123 | MEMORY | @pictures | @pictures | logo_memory | FFE7DA | E39C75 | Visual |
 | SIZE_COMPARE | גבוהים ונמוכים | השוו בין בעלי החיים | סבב | 0123 | VISUAL_PERCEPTION | - | BERESHIT,NOACH | animal_camel | E0F1FE | 82B2DD | Visual |
 | PLATES | מאכלים וכלים | התאימו לכל מאכל כלי לפי הגודל | סבב | 0123 | VISUAL_PERCEPTION | - | VAYERA | logo_plates | D7F0E7 | 82B6A7 | Visual |
-| ARK | תיבת נח | מיינו את בעלי החיים שבתיבה | סבב | 0123 | VISUAL_PERCEPTION,TAXONOMY | - | NOACH,SHEMINI,REEH | logo_ark | FFEDC1 | D8A751 | Visual |
+| ARK | תיבת נח | מיינו את בעלי החיים שבתיבה | סבב | 123 | VISUAL_PERCEPTION,TAXONOMY | - | NOACH,SHEMINI,REEH | logo_ark | FFEDC1 | D8A751 | Visual |
 | NUMBERS | מספרים של מצווה | חברו כל איור למספר המתאים | לוח | 0123 | QUANTITY | HANUKKAH | SHLACH,KI_TETZE,TERUMAH,BEHAALOTCHA | logo_numbers | E8E4FF | A99BDC | Math |
 | TRIANGLES | משולשים | התאימו לפי צלעות ולפי זוויות | לוח | 123 | GEOMETRY | - | - | logo_triangles | DCEEFF | 86AEDD | Math |
 | ANGLES | זוויות | התאימו בין שרטוטים לשמות ולמעלות | לוח | 123 | GEOMETRY | - | - | logo_angles | FFE2D5 | DA9379 | Math |
@@ -405,7 +434,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | NIQQUD_DRAW | כותבים ניקוד | ציירו את הסימן ששמעתם | סימן | 123 | NIQQUD | - | - | logo_niqqud_draw | DDF3F7 | 77B4C4 | Hebrew |
 | NIQQUD_WORDS | מנקדים מילים | השלימו את הניקוד מפסוקי בראשית | קטע | 123 | NIQQUD | - | BERESHIT | logo_niqqud_words | E7E1FF | AB98DE | Hebrew |
 | ARTICULATION | מוצאות האותיות | גלו היכן הוגים כל קבוצת אותיות | קבוצה | 3 | ARTICULATION | - | - | logo_articulation | DDF3F1 | 71B7B0 | Hebrew |
-| MIX_COLORS | מערבבים צבעים | איזה גוון נקבל משני הצבעים? | סבב | 012 | VISUAL_PERCEPTION | - | - | logo_mix_colors | FFE1E7 | DA8594 | Science |
+| MIX_COLORS | מערבבים צבעים | איזה גוון נקבל משני הצבעים? | סבב | 12 | VISUAL_PERCEPTION | - | - | logo_mix_colors | FFE1E7 | DA8594 | Science |
 | CIRCULATION | מערכת הדם | גלו את מסלול הדם בלב, בריאות ובגוף | לוח | 123 | ANATOMY | - | - | logo_circulation | FFE1E7 | DB8394 | Visual |
 | DIGESTION | מערכת העיכול | הרכיבו את מסלול המזון בגוף | לוח | 123 | ANATOMY | - | - | logo_digestion | FFE2D5 | DA9379 | Visual |
 | NERVES | מערכת העצבים | מקמו את המוח ואת העצבים | לוח | 123 | ANATOMY | - | - | logo_nerves | E7E1FF | AB98DE | Visual |
@@ -430,20 +459,22 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | SHAPE_ANALOGY | יחסים בין צורות | גלו מה השתנה וחזרו על הפעולה | סבב | 23 | VISUAL_PERCEPTION | - | - | logo_shape_analogy | FFEDC1 | D8A751 | Visual |
 | PATTERN_PATCH | החלק החסר | המשיכו את הדגם בתוך החלון | סבב | 123 | VISUAL_PERCEPTION | - | - | logo_pattern_patch | D9ECFF | 89ABD1 | Visual |
 | PAPER_FOLDING | קיפולי נייר | היכן יהיו החורים כשנפתח את הדף? | סבב | 123 | VISUAL_PERCEPTION | - | - | logo_paper_folding | FFE4DB | D59278 | Visual |
-| NUMBER_FIGURES | חוקיות במספרים | גלו איזה מספר חסר בציור | סבב | 123 | QUANTITY | - | - | logo_number_figures | DAF1E7 | 85BBA5 | Math |
-| PICTURE_EQUATIONS | חשבון בציורים | מצאו את הערך של כל ציור | סבב | 123 | ALGEBRA | - | - | logo_picture_equations | E5E3FF | A99BDC | Math |
-| HIDDEN_DIGIT | הספרה המסתתרת | גלו איזו ספרה מסתתרת מאחורי הסמל | סבב | 123 | ALGEBRA | - | - | logo_hidden_digit | FFEDC1 | D8A751 | Math |
+| NUMBER_FIGURES | חוקיות במספרים | גלו איזה מספר חסר בציור | סבב | 23 | QUANTITY | - | - | logo_number_figures | DAF1E7 | 85BBA5 | Math |
+| PICTURE_EQUATIONS | חשבון בציורים | מצאו את הערך של כל ציור | סבב | 23 | ALGEBRA | - | - | logo_picture_equations | E5E3FF | A99BDC | Math |
+| HIDDEN_DIGIT | הספרה המסתתרת | גלו איזו ספרה מסתתרת מאחורי הסמל | סבב | 23 | ALGEBRA | - | - | logo_hidden_digit | FFEDC1 | D8A751 | Math |
 | INEQUALITIES | אי־שוויונים | השוו בין ביטויים ומצאו את הנעלם | סבב | 123 | ALGEBRA | - | - | logo_inequalities | D9ECFF | 89ABD1 | Math |
 | WORD_PROBLEMS | בעיות מילוליות | גלו איך לפתור את הסיפור בחשבון | סבב | 123 | ARITHMETIC | - | - | logo_word_problems | FFE4DB | D59278 | Math |
 | TRAVEL | דרך, מהירות וזמן | מי יגיע קודם ובכמה זמן? | סבב | 23 | PHYSICS | - | - | logo_travel | DAF1E7 | 85BBA5 | Math |
 | ELECTRIC_POWER | זרם, מתח והספק | חשבו והשוו בין מכשירי חשמל | סבב | 23 | PHYSICS,LOW_VOLTAGE | - | - | logo_electric_power | E5E3FF | A99BDC | Math |
 | WORD_RELATIONS | יחסי מילים | מצאו זוג מילים עם קשר דומה | סבב | 123 | READING | - | - | logo_word_relations | FFEDC1 | D8A751 | Quiz |
-| COMPLETE_SENTENCE | משלימים משפטים | אילו מילים מתאימות לרווחים? | סבב | 123 | READING | - | - | logo_complete_sentence | D9ECFF | 89ABD1 | Quiz |
-| NEXT_SENTENCE | המשך הסיפור | בחרו את ההמשך המתאים | סבב | 123 | READING | - | - | logo_next_sentence | FFE4DB | D59278 | Quiz |
-| PASSAGES | קוראים ומבינים | מצאו בקטע רמזים לתשובה | סבב | 123 | READING | - | - | logo_passages | DAF1E7 | 85BBA5 | Quiz |
+| COMPLETE_SENTENCE | משלימים משפטים | אילו מילים מתאימות לרווחים? | סבב | 23 | READING | - | - | logo_complete_sentence | D9ECFF | 89ABD1 | Quiz |
+| NEXT_SENTENCE | המשך הסיפור | בחרו את ההמשך המתאים | סבב | 23 | READING | - | - | logo_next_sentence | FFE4DB | D59278 | Quiz |
+| PASSAGES | קוראים ומבינים | מצאו בקטע רמזים לתשובה | סבב | 23 | READING | - | - | logo_passages | DAF1E7 | 85BBA5 | Quiz |
 | DOT_PUZZLES | כמה חסר? | השלימו את הכמות בעזרת הנקודות | סבב | 012 | QUANTITY | - | - | logo_dot_puzzles | E5E3FF | A99BDC | Quiz |
-| CONTINENTS | יבשות ומדינות | גלו היכן נמצאת כל מדינה | סבב | 123 | WORLD | - | - | logo_continents | FFEDC1 | D8A751 | Quiz |
+| CONTINENTS | יבשות ומדינות | גררו כל מדינה ליבשת שלה | סבב | 123 | WORLD | - | - | logo_continents | FFEDC1 | D8A751 | Continents |
 | CAPITALS | ערי בירה | התאימו בין מדינה לעיר הבירה שלה | סבב | 123 | WORLD | - | - | logo_capitals | D9ECFF | 89ABD1 | Quiz |
+| FIRST_ZION | ראשונים לציון | סדרו את המינויים שקדמו לייסוד הרבנות הראשית | שלב | 123 | RABBINATE | - | - | logo_first_zion | FFEDC1 | D8A751 | Sacred |
+| CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | RABBINATE | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
 
 ## Native launch checks
 
@@ -451,7 +482,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 81 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 83 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
@@ -478,4 +509,4 @@ Provide named accessible terminals, a spoken Hebrew question, a connection count
 Use a common sequence board for two independent cards. Deal five different rounds with shuffled choices. Read the Hebrew question on entry. Tapping a visible term reads it aloud. An arrow points along the sequence. Leave the last slot open until the player selects the answer by touch, mouse or number key. Show a retry on a miss, keep the puzzle intact and use the shared stage completion control on success. The hint teaches the rule without completing the board.
 
 * **SYMBOL_SERIES · מה הסמל הבא?** belongs to visual perception. Read each row from right to left and continue on the next row. Vary the six distinct shapes, repeating pattern and stopping point. Show at least two full repeats. Use periods 2, 3, 4 and 5 with 2, 3, 4 and 4 choices respectively from BABY through TEEN. A hint highlights earlier occurrences of the position to follow.
-* **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read four terms from left to right, followed by the blank. Use a constant nonzero difference. LITTLE adds 1–5 within 25 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers and crosses zero. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.
+* **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read four terms from left to right, followed by the blank. Use a constant nonzero difference. LITTLE adds 1 or 2 within 10 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers and crosses zero. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.

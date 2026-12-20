@@ -160,7 +160,7 @@ class TourScreenTest {
         val sign = ui.onNodeWithTag("question-replay")
         fun highlighted(): Boolean {
             val text = sign.fetchSemanticsNode().config[SemanticsProperties.Text].single()
-            return text.spanStyles.any { it.start until it.end in tourQuestion.syllables }
+            return text.spanStyles.any { it.start until it.end in tourQuestion.words }
         }
         fun awaitSpeech() {
             sign.assertHasClickAction().assertTextEquals("איזה שער לפנינו?")
