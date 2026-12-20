@@ -16,6 +16,7 @@ struct VisualLibrary: Decodable {
         let width, height: CGFloat
         let dates, portions: [String]
         let details: [Detail]
+        let memory: Detail
         var id: String { image }
         var ratio: CGFloat { width / height }
         func matches(_ day: HebrewDay) -> Bool {
@@ -81,6 +82,7 @@ struct VisualLibrary: Decodable {
     let tour: [Gate]
     let temple: [Arch]
     let cities: [City]
+    let anatomy: [String: AnatomyDiagram]
 
     func paintings(_ day: HebrewDay) -> [Scene] {
         let order = scenes.shuffled()
@@ -115,7 +117,8 @@ struct VisualGame: View {
         case "TOUR", "TEMPLE": GateVisit(s: s)
         case "DIFFERENCE", "HIDDEN": PictureSearch(s: s)
         case "MEMORY": PictureMemory(s: s)
-        case "JIGSAW", "ANIMAL_SILHOUETTES", "REFUGE", "COMPASS": PlacementLesson(s: s)
+        case "JIGSAW", "ANIMAL_SILHOUETTES", "REFUGE", "COMPASS",
+             "CIRCULATION", "DIGESTION", "NERVES", "RESPIRATION": PlacementLesson(s: s)
         case "SIZE_COMPARE": AnimalCompare(s: s)
         case "PLATES", "ROLES", "ARK": DropLesson(s: s)
         default: EmptyView()

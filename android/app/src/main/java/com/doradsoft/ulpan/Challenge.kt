@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 internal interface Challenge {
     val question: Reading
     val readings: List<Reading> get() = emptyList()
+    val completionReading: Reading? get() = null
     val autoReadings: List<Reading> get() = emptyList()
     val source: String
     val caption: (@Composable () -> Unit)? get() = null
@@ -81,17 +82,23 @@ internal fun ChallengeRounds(
         }
         val reader = rememberBoardReader(round.readings.associateWith { it },
             listOf(round.question, retry) + round.autoReadings)
-        AutoReadQuestion(reader, round.question, key = index, ready = !solved && mistakes == 0,
+        var studying by rememberSaveable { mutableStateOf(false) }
+        if (studying) StudyUnit(game) { studying = false }
+        AutoReadQuestion(reader, round.question, key = index, ready = !solved && !studying && mistakes == 0,
             followUps = round.autoReadings)
 
         fun checkAnswer(correct: Boolean) {
             if (solved) return
             if (!correct) mistakes++
             solved = correct
-            reader.read(null, if (correct) null else retry, applause = Applause.forCompletion(correct, last))
+            reader.read(if (correct) round.completionReading else null, if (correct) null else retry,
+                applause = Applause.forCompletion(correct, last))
         }
 
+        val boardIndex = index
+        val boardSeed = seed
         fun advance() {
+            if (!solved || index != boardIndex || seed != boardSeed) return
             if (last) {
                 seed = Random.nextInt()
                 index = 0
@@ -112,6 +119,7 @@ internal fun ChallengeRounds(
                 .height(maxHeight.coerceAtLeast(round.minimumHeightFor(maxWidth))).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, phase, phaseCount, onHome,
+                    onStudy = if (game.hasStudyUnit) ({ reader.stop(); studying = true }) else null,
                     onHint = hint?.let { it::toggle }, hintVisible = hint?.visible == true, hintEnabled = !solved)
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally) {
@@ -137,16 +145,13 @@ internal fun ChallengeRounds(
                         else Modifier.widthIn(max = 420.dp).height(64.dp)
                     Box(footer.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         when {
-                            solved -> Pressable(Modifier.fillMaxWidth(), Teal, Ink,
-                                tag = if (last) "replay-rounds" else "next-round", onClick = ::advance) {
-                                Text(when {
+                            solved -> AdvanceButton(
+                                when {
                                     last -> "משחק נוסף"
                                     endOfPhase -> "לשלב הבא"
                                     else -> "לסבב הבא"
-                                }, Modifier.fillMaxWidth().padding(12.dp),
-                                    color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
-                                    fontSize = 21.sp, textAlign = TextAlign.Center)
-                            }
+                                }, last, index, if (last) "replay-rounds" else "next-round", ::advance,
+                            )
                             mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
                             reader.failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("ההקראה אינה זמינה", color = Teal, fontFamily = Body,

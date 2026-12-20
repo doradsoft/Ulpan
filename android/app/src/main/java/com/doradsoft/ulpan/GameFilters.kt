@@ -6,7 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -66,26 +70,27 @@ internal fun FilterBar(filter: GameFilter, update: (GameFilter) -> Unit, choose:
             .padding(horizontal = 15.dp, vertical = 8.dp),
             fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
     }
-    AgeChoices(filter.ages) { update(filter.copy(ages = it)) }
+    AgeChoices(filter.age) { update(filter.copy(age = it)) }
 }
 
 @Composable
-private fun AgeChoices(ages: Set<Difficulty>, change: (Set<Difficulty>) -> Unit) {
-    Row(Modifier.widthIn(max = 388.dp).fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (age in Difficulty.entries) {
-            val checked = age in ages
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+private fun AgeChoices(selected: Difficulty?, change: (Difficulty?) -> Unit) {
+    Row(Modifier.widthIn(max = 460.dp).fillMaxWidth().selectableGroup().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (age in listOf(null) + Difficulty.entries) {
+            val checked = age == selected
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                 .background(if (checked) Color(0xFFDFF1E7) else Color(0xFFF6F0E3))
-                .testTag("age-${age.name}")
-                .toggleable(checked, role = Role.Checkbox) { change(ages.toggle(age)) }
+                .testTag("age-" + (age?.name ?: "ALL"))
+                .selectable(selected = checked, role = Role.RadioButton) { change(age) }
                 .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Checkbox(checked, onCheckedChange = null, colors = CheckboxDefaults.colors(
-                        checkedColor = Teal, uncheckedColor = Teal, checkmarkColor = Paper))
-                    AgeIcon(age, true, Modifier.size(34.dp))
+                Row(Modifier.height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(checked, onClick = null, colors = RadioButtonDefaults.colors(
+                        selectedColor = Teal, unselectedColor = Teal))
+                    if (age != null) AgeIcon(age, true, Modifier.size(27.dp))
                 }
-                Text(age.label, fontFamily = Body, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(age?.label ?: "הכל", fontFamily = Body, fontSize = 16.sp, maxLines = 1,
+                    fontWeight = FontWeight.Bold, color = Ink)
             }
         }
     }

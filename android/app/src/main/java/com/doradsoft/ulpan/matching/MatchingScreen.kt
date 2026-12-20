@@ -146,7 +146,7 @@ internal fun <T> MatchingScreen(
             // Keep the board anchored while the active syllable grows below it.
             Box(Modifier.widthIn(max = 440.dp).height(64.dp), contentAlignment = Alignment.Center) {
                 if (solved) {
-                    ActionButton(if (final) "משחק נוסף" else activePrompts.next, advance)
+                    AdvanceButton(if (final) "משחק נוסף" else activePrompts.next, final, state.page, onClick = advance)
                 } else if (state.mismatch) {
                     RetryMessage(reader.highlightFor(retry))
                 } else if (reader.preparing || reader.failed) {

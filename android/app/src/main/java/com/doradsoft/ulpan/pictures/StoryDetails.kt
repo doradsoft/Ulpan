@@ -61,7 +61,7 @@ internal val campDetails = listOf(
     detail(576, 195, 72, 36, "סכך", "sχˈaχ",
         tint(Hue.RED, 514, 186, 570, 188, 637, 177, 644, 184, 591, 222, 544, 209)),
     detail(628, 417, 53, 30, "ס|לע", "sˈe|laʔ", mirror()),
-    detail(100, 49, 28, 40, "תמ|רים", "tma|ʁˈim", scaleBy(.50f)),
+    detail(100, 49, 28, 40, "ת|מ|רים", "te|ma|ʁˈim", scaleBy(.50f)),
     detail(331, 163, 28, 33, "ע|שן", "ʔa|ʃˈan", scaleBy(1.85f)),
     detail(473, 187, 52, 35, "או|הל", "ʔˈo|hel",
         tint(Hue.BLUE, 425, 176, 476, 157, 517, 171, 500, 181, 462, 177)),

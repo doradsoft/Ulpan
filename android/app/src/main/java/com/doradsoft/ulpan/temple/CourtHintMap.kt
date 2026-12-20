@@ -37,14 +37,16 @@ private val parchment = Color(0xFFF9EBD0)
 private const val planFraction = 0.75f
 
 @Composable
-internal fun CourtHintMap(round: TempleRound, modifier: Modifier = Modifier) {
+internal fun CourtHintMap(round: TempleRound?, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
         val scale = LocalDensity.current.fontScale
-        val wide = maxWidth >= 690.dp * scale
+        // In the study unit the outer page scrolls and the legend follows wall order.
+        val wide = round != null && maxWidth >= 690.dp * scale
         val columns = if (maxWidth < 280.dp * scale) 1 else 2
         val limit = if (wide) (maxHeight * 1.65f).coerceIn(690.dp * scale, 1200.dp * scale) else 460.dp
         Column(
-            Modifier.widthIn(max = limit).fillMaxWidth().verticalScroll(rememberScrollState())
+            Modifier.widthIn(max = limit).fillMaxWidth()
+                .then(if (round != null) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .background(parchment, RoundedCornerShape(18.dp)).padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -56,12 +58,12 @@ internal fun CourtHintMap(round: TempleRound, modifier: Modifier = Modifier) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (wall in walls) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Direction(wall, Modifier.padding(top = 6.dp))
+                                Direction(wall, Modifier.padding(top = 6.dp), showOrder = round == null)
                                 for (gate in byWall.getValue(wall)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         NumberBadge(gate, round)
                                         Spacer(Modifier.width(4.dp))
-                                        GateLabel(gate, round.gate)
+                                        GateLabel(gate, round?.gate)
                                     }
                                 }
                             }
@@ -87,8 +89,8 @@ private fun HorizontalLabels(wall: Wall, active: CourtGate) {
 }
 
 @Composable
-private fun HintDiagram(round: TempleRound, numbered: Boolean) {
-    val active = round.gate
+private fun HintDiagram(round: TempleRound?, numbered: Boolean) {
+    val active = round?.gate
     val fraction = if (numbered) 1f else planFraction
     BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(720f / (450f * fraction))) {
         val width = maxWidth * fraction
@@ -114,7 +116,16 @@ private fun HintDiagram(round: TempleRound, numbered: Boolean) {
                 }
             }
         }
-        if (!numbered || width >= 300.dp * LocalDensity.current.fontScale) {
+        if (round == null) {
+            // The east marker is centered on the wall. Keep both labels in the margins,
+            // even on a small phone or when system text scaling is high.
+            val marginLabel = Modifier.width((width * (106f / 720f) - 14.dp).coerceAtLeast(1.dp)).height(20.dp)
+            StudyDirection(Wall.WEST, marginLabel.align(AbsoluteAlignment.CenterLeft))
+            StudyDirection(Wall.EAST, marginLabel.align(AbsoluteAlignment.CenterRight))
+            val topLabel = Modifier.width(width * .28f).height(height * .15f)
+            StudyDirection(Wall.NORTH, topLabel.align(Alignment.TopCenter))
+            StudyDirection(Wall.SOUTH, topLabel.align(Alignment.BottomCenter))
+        } else if (!numbered || width >= 300.dp * LocalDensity.current.fontScale) {
             Direction(Wall.NORTH, Modifier.align(Alignment.TopCenter))
             Direction(Wall.SOUTH, Modifier.align(Alignment.BottomCenter))
         }
@@ -142,15 +153,24 @@ private fun HintDiagram(round: TempleRound, numbered: Boolean) {
 }
 
 @Composable
-private fun Direction(wall: Wall, modifier: Modifier) {
-    Text(wall.title, modifier, fontSize = 15.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+private fun StudyDirection(wall: Wall, modifier: Modifier) {
+    BasicText(wall.title, modifier, maxLines = 1,
+        autoSize = TextAutoSize.StepBased(6.sp, 15.sp, 0.5.sp),
+        style = TextStyle(color = Color(0xFF75471F), fontFamily = Body, fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center))
+}
+
+@Composable
+private fun Direction(wall: Wall, modifier: Modifier, showOrder: Boolean = false) {
+    Text(if (showOrder) "${wall.title} · ${wall.direction}" else wall.title, modifier,
+        fontSize = 15.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
         color = Color(0xFF75471F), fontWeight = FontWeight.Bold, fontFamily = Body)
 }
 
 @Composable
-private fun NumberBadge(gate: CourtGate, round: TempleRound, modifier: Modifier = Modifier) {
-    val current = gate == round.gate
-    val step = round.order.indexOf(gate) + 1
+private fun NumberBadge(gate: CourtGate, round: TempleRound?, modifier: Modifier = Modifier) {
+    val current = gate == round?.gate
+    val step = (round?.order?.indexOf(gate) ?: gate.ordinal) + 1
     Box(modifier.size(24.dp).background(if (current) highlight else Teal, CircleShape),
         contentAlignment = Alignment.Center) {
         BasicText(step.toString(), maxLines = 1,
@@ -161,7 +181,7 @@ private fun NumberBadge(gate: CourtGate, round: TempleRound, modifier: Modifier 
 }
 
 @Composable
-private fun GateLabel(gate: CourtGate, active: CourtGate) {
+private fun GateLabel(gate: CourtGate, active: CourtGate?) {
     val current = gate == active
     Column(
         Modifier.background(if (current) highlight else Color.Transparent, RoundedCornerShape(8.dp))

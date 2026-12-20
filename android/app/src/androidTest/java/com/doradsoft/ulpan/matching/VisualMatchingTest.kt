@@ -47,7 +47,7 @@ class VisualMatchingTest {
 
     @Test
     fun countTheDealtObjectsRestoreProgressAndRedrawOnReplay() {
-        ui.libraryCard(Subcategory.ARITHMETIC, Game.NUMBERS).performClick()
+        ui.libraryCard(Subcategory.QUANTITY, Game.NUMBERS).performClick()
         val first = counts()
         repeat(2) { index ->
             val page = counts()

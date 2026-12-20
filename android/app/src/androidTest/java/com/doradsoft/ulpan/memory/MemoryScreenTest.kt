@@ -91,15 +91,18 @@ class MemoryScreenTest {
                 List(3) { MemoryRound(MemoryGame(listOf(EDEN, RAINBOW, EDEN, RAINBOW))) }
             }
         }
-        ui.onNodeWithContentDescription(EDEN.story).assertDoesNotExist()
+        ui.onNodeWithContentDescription("מפל").assertDoesNotExist()
         card(0).assertContentDescriptionEquals("קלף 1").performTouchInput { click() }
-        card(0).assertIsNotEnabled().assertContentDescriptionEquals(EDEN.story)
+        card(0).assertIsNotEnabled().assertContentDescriptionEquals("מפל")
         card(1).performClick()
+        card(1).assertContentDescriptionEquals("קשת")
         card(2).assertIsNotEnabled()
         restore.emulateSavedInstanceStateRestore()
         ui.mainClock.advanceTimeBy(1700)
         card(0).assert(hasStateDescription("הפוך"))
         card(1).assert(hasStateDescription("הפוך"))
+        ui.onNodeWithContentDescription("מפל").assertDoesNotExist()
+        ui.onNodeWithContentDescription("קשת").assertDoesNotExist()
         ui.onNodeWithTag("memory-progress").assertTextContains("מהלכים  1")
         repeat(3) { board ->
             card(0).performMouseInput { click() }

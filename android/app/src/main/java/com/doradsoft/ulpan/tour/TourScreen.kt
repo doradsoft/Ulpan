@@ -256,7 +256,7 @@ private fun StopView(tour: Tour, reader: BoardReader<Gate>, progress: Float, hov
 private fun TourFooter(tour: Tour, reader: BoardReader<Gate>, advance: () -> Unit) {
     Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
         when {
-            tour.solved -> ActionButton(if (tour.complete) "סיבוב נוסף" else "לשער הבא", advance)
+            tour.solved -> AdvanceButton(if (tour.complete) "סיבוב נוסף" else "לשער הבא", tour.complete, tour.gate, onClick = advance)
             tour.mistake -> RetryMessage(reader.highlightFor(retry))
             else -> Text("גררו את שם השער לתמונה או הקישו עליו", fontFamily = Body,
                 color = Teal, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

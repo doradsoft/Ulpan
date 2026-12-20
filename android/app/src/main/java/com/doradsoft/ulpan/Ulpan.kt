@@ -36,6 +36,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.anatomy.anatomyRounds
+import com.doradsoft.ulpan.science.ClassificationScreen
+import com.doradsoft.ulpan.science.PaintScreen
+import com.doradsoft.ulpan.science.ElementScreen
+import com.doradsoft.ulpan.science.TemperatureScreen
 import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.addition.AdditionScreen
 import com.doradsoft.ulpan.blessings.BlessingsScreen
@@ -158,6 +163,14 @@ fun Ulpan() {
                     Game.NIQQUD_DRAW -> key(level) { ChallengeRounds(current, home, level, ::niqqudDrawingRounds) }
                     Game.NIQQUD_WORDS -> key(level) { ChallengeRounds(current, home, level, ::niqqudWordRounds) }
                     Game.ARTICULATION -> key(level) { ChallengeRounds(current, home, level, ::articulationRounds) }
+                    Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> anatomyRounds(current, age, rng) }
+                    }
+                    Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
+                    Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }
+                    Game.MIX_COLORS -> key(level) { PaintScreen(home, level) }
+                    Game.ELEMENTS -> key(level) { ElementScreen(home, level) }
+                    Game.TEMPERATURE -> key(level) { TemperatureScreen(home, level) }
                     Game.TEMPLE -> TempleScreen(home, level)
                 }
             }
@@ -230,28 +243,43 @@ internal fun InfoLinks() {
 fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
                completed: Set<Int> = emptySet(), onHint: (() -> Unit)? = null,
                hintVisible: Boolean = false, hintEnabled: Boolean = true,
+               onStudy: (() -> Unit)? = null,
                onStep: ((Int) -> Unit)? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val options = LocalGameOptions.current
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val small = maxWidth < 485.dp
-            Row(Modifier.fillMaxWidth().testTag("game-toolbar"), verticalAlignment = Alignment.CenterVertically) {
-                HomeButton(onHome)
-                if (!small) GameProgress(game, board, total, completed, onStep == null)
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    BasicText(game.title, maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(12.sp, if (small) 19.sp else 26.sp),
-                        style = TextStyle(color = Ink, fontFamily = Heading,
-                            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center))
-                    if (small) GameProgress(game, board, total, completed, onStep == null)
+            val stack = onStudy != null && maxWidth < 354.dp
+            Column(Modifier.fillMaxWidth().testTag("game-toolbar")) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    HomeButton(onHome)
+                    if (!small) GameProgress(game, board, total, completed, onStep == null)
+                    if (stack) Spacer(Modifier.weight(1f))
+                    else Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        GameTitle(game, small)
+                        if (small) GameProgress(game, board, total, completed, onStep == null)
+                    }
+                    if (onStudy != null) StudyButton(onStudy)
+                    if (onHint != null) HintButton(hintVisible, hintEnabled, onHint)
+                    // Keep the picker in the same composition when a PC window is resized.
+                    GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
                 }
-                if (onHint != null) HintButton(hintVisible, hintEnabled, onHint)
-                // Keep the picker in the same composition when a PC window is resized.
-                GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
+                if (stack) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    GameTitle(game, small, Modifier.weight(1f))
+                    GameProgress(game, board, total, completed, onStep == null)
+                }
             }
         }
         if (onStep != null) StepButtons(board - 1, total, completed, onStep)
     }
+}
+
+@Composable
+private fun GameTitle(game: Game, small: Boolean, modifier: Modifier = Modifier) {
+    BasicText(game.title, modifier, maxLines = 1,
+        autoSize = TextAutoSize.StepBased(12.sp, if (small) 19.sp else 26.sp),
+        style = TextStyle(color = Ink, fontFamily = Heading,
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center))
 }
 
 @Composable

@@ -43,7 +43,7 @@ internal val chapter29 = listOf(
 internal val chapter33 = listOf(
     detail(401, 350, 31, 26, "סל", "sˈal",
         tint(Hue.GREEN, 375, 332, 402, 336, 426, 331, 431, 357, 427, 368, 411, 372, 385, 370, 376, 364)),
-    detail(71, 83, 22, 29, "תמ|רים", "tma|ʁˈim", copyFrom(287, 83)),
+    detail(71, 83, 22, 29, "ת|מ|רים", "te|ma|ʁˈim", copyFrom(287, 83)),
     detail(679, 337, 30, 29, "ט|לה", "ta|lˈe", mirror()),
     detail(165, 372, 71, 16, "שו|קת", "ʃˈo|ket",
         tint(Hue.BLUE, 95, 375, 138, 366, 200, 360, 227, 363, 228, 367, 158, 379, 122, 380)),

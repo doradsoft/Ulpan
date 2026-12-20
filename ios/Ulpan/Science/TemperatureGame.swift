@@ -1,0 +1,182 @@
+import SwiftUI
+
+struct TemperatureGame: View {
+    @ObservedObject var s: GameSession
+    @State private var rounds: [ThermalScale] = []
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if rounds.indices.contains(s.stage) {
+                ThermalBoard(s: s, scale: rounds[s.stage]).id(s.stage)
+            }
+        }
+        .frame(maxWidth: 580, maxHeight: .infinity)
+        .environment(\.layoutDirection, .leftToRight)
+        .task(id: s.stage) {
+            if rounds.isEmpty { rounds = Matter.shared.temperatureDeal(s.level) }
+            s.begin(total: rounds.count, question: "כוונו את נקודות ההתכה והרתיחה",
+                    source: "מעלות צלזיוס בקירוב · לחץ של אטמוספרה אחת",
+                    hint: true, narration: [rounds[s.stage].chemical.reading])
+        }
+    }
+}
+
+private struct ThermalBoard: View {
+    @ObservedObject var s: GameSession
+    let scale: ThermalScale
+    @State private var melt: Int?
+    @State private var boil: Int?
+    @GestureState private var movement: DragGesture.Value?
+
+    func stored(_ upper: Bool) -> Int? { upper ? boil : melt }
+    func current(_ upper: Bool) -> Int { stored(upper) ?? scale.start(upper) }
+    func locked(_ upper: Bool) -> Bool { stored(upper) == scale.target(upper) }
+    func dividerName(_ upper: Bool) -> String { upper ? "רתיחה" : "התכה" }
+
+    var body: some View {
+        let sample = scale.chemical
+        VStack(spacing: 0) {
+            Button { s.reader.read(sample.reading) } label: {
+                HStack {
+                    Text(sample.symbol)
+                    Text(sample.reading.text)
+                }
+                .font(.headline).foregroundStyle(Color.ink)
+                .padding(.horizontal, 16).padding(.vertical, 4)
+                .background(Color(hex: "FFE7B1"), in: Capsule())
+            }.buttonStyle(.plain)
+            GeometryReader { proxy in
+                rail(proxy.size)
+            }
+            .accessibilityIdentifier("temperature-rail")
+            HStack(spacing: 0) {
+                controls(false)
+                Spacer(minLength: 6)
+                controls(true)
+            }
+        }
+    }
+
+    private func change(_ upper: Bool, _ value: Int, drag: Bool) {
+        guard !s.solved, !locked(upper) else { return }
+        let next = scale.move(upper, to: value, other: current(!upper), snap: drag)
+        if upper { boil = next } else { melt = next }
+        if next == scale.target(upper) {
+            if locked(!upper) { s.answer(true) }
+        } else if drag {
+            s.answer(false)
+        }
+    }
+
+    private func controls(_ upper: Bool) -> some View {
+        HStack(spacing: 0) {
+            ForEach([-1, 1], id: \.self) { step in
+                Button { change(upper, current(upper) + step, drag: false) } label: {
+                    Image(systemName: step == 1 ? "plus" : "minus")
+                        .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel((step == 1 ? "העלאת" : "הורדת") + " נקודת ה" + dividerName(upper) + " במעלה אחת")
+                .disabled(s.solved || locked(upper))
+            }
+        }.frame(maxWidth: 112)
+    }
+
+    private func rail(_ size: CGSize) -> some View {
+        let third = size.width / 3
+        let grip: CGFloat = size.height < 230 ? 50 : 68
+        let track = max(1, size.height - grip)
+        func y(_ point: CGPoint) -> CGFloat { (point.y - grip / 2) / track }
+        func side(_ point: CGPoint) -> Bool {
+            if point.x < third { return false }
+            if point.x > 2 * third { return true }
+            let mid = (scale.position(current(true)) + scale.position(current(false))) / 2
+            return y(point) <= mid
+        }
+        func shown(_ upper: Bool) -> Int? {
+            guard let movement, side(movement.startLocation) == upper, !locked(upper) else { return stored(upper) }
+            return scale.move(upper, to: scale.value(at: y(movement.location)), other: current(!upper), snap: false)
+        }
+        let top = shown(true).map(scale.position) ?? (1.0 / 3)
+        let bottom = shown(false).map(scale.position) ?? (2.0 / 3)
+        return ZStack {
+            PhaseColumn(top: top, bottom: bottom)
+                .frame(width: third, height: track).position(x: size.width / 2, y: size.height / 2)
+            handle(false, shown(false), width: third, height: grip)
+                .position(x: third, y: grip / 2 + track * bottom)
+            handle(true, shown(true), width: third, height: grip)
+                .position(x: 2 * third, y: grip / 2 + track * top)
+        }
+        .frame(width: size.width, height: size.height)
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 1)
+            .updating($movement) { value, state, _ in state = value }
+            .onEnded { value in
+                change(side(value.startLocation), scale.value(at: y(value.location)), drag: true)
+            })
+    }
+
+    private func handle(_ upper: Bool, _ value: Int?, width: CGFloat, height: CGFloat) -> some View {
+        let correct = locked(upper)
+        let color: Color = correct ? .tealGame : value == nil ? .ink : Color(hex: "B43B26")
+        let target = scale.target(upper)
+        let number = value.map { "\($0)°C" } ?? "↕"
+        let label = correct ? "✓ \(target)°C" : s.hint ? "☞ \(target)°C" : number
+        return ZStack(alignment: upper ? .trailing : .leading) {
+            Rectangle().fill(color).frame(width: 2 * width, height: 4)
+            VStack(spacing: 1) {
+                Text(dividerName(upper))
+                Text(label).monospacedDigit()
+            }
+            .font(.headline).lineLimit(1).minimumScaleFactor(0.56).foregroundStyle(.white)
+            .padding(3).frame(width: width, height: height)
+            .background(color, in: RoundedRectangle(cornerRadius: 15))
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(correct ? "ננעל" : "גררו למעלה או למטה")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: change(upper, current(upper) + 1, drag: false)
+                case .decrement: change(upper, current(upper) - 1, drag: false)
+                @unknown default: break
+                }
+            }
+        }
+    }
+}
+
+private struct PhaseColumn: View {
+    let top, bottom: CGFloat
+
+    var body: some View {
+        GeometryReader { proxy in
+            let h = proxy.size.height
+            VStack(spacing: 0) {
+                phase("גז", color: "FFDFBA", rows: 3).frame(height: h * top)
+                phase("נוזל", color: "B9E8FB", rows: 6).frame(height: h * (bottom - top))
+                phase("מוצק", color: "C7EBD6", rows: 7).frame(height: h * (1 - bottom))
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 17))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color.ink, lineWidth: 2))
+    }
+
+    private func phase(_ name: String, color: String, rows: Int) -> some View {
+        ZStack {
+            Color(hex: color)
+            Canvas { context, size in
+                let step = size.height / CGFloat(rows)
+                let radius = min(step / 3, size.width / 28)
+                for row in 0..<rows {
+                    let shift: CGFloat = rows == 7 || row.isMultiple(of: 2) ? 0 : rows == 6 ? 0.038 : 0.078
+                    let x = (0.09 + shift) * size.width
+                    let y = (CGFloat(row) + 0.5) * step
+                    for point in [x, size.width - x] {
+                        let box = CGRect(x: point - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                        context.fill(Path(ellipseIn: box), with: .color(Color.ink.opacity(0.52)))
+                    }
+                }
+            }
+            Text(name).font(.headline).minimumScaleFactor(0.45).lineLimit(1)
+        }
+    }
+}

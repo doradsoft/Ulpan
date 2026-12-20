@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 42 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 56 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -9,8 +9,8 @@ This guide covers all 42 games in the current source. For older editions, see th
 Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. Tap a card to open its game. Tap the question in a game to hear it again.
 
 * **מעגל השנה** shows games for the current Hebrew date or this week's Torah portion in Israel. The app uses the device's local calendar day and needs no location permission.
-* **פעוטות, קטנים, גדולים, נוער** on the home screen filter by supported difficulty. Select several ages for siblings or clear all four to see all ages. For example, choosing only נוער hides עולם הצבעים.
-* **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play and carousels.
+* **פעוטות, קטנים, גדולים, נוער** on the home screen filter by supported difficulty. Select one level, or tap **הכל** to see all ages. For example, choosing only נוער hides עולם הצבעים.
+* **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. One matching topic is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play and carousels.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
 * The [shared catalog](../spec.md#lesson-catalog) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
@@ -21,14 +21,20 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | יום-יום | מדידת זמן |
 | עברית | קריאה, כתיבה, ניקוד, הגייה |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
-| לוגיקה | תפיסה חזותית, פאזלים, זכרון |
-| מדעים | ביולוגיה, כימיה, פיזיקה, גאוגרפיה |
+| לוגיקה | תפיסה חזותית, פאזלים, זכרון, תפיסה כמותית |
+| מדעים | פיזיקה |
+| גאוגרפיה | כיוונים, ארץ ישראל |
+| ביולוגיה | אנטומיה, פיזיולוגיה |
+| כימיה | חומר, אטום |
+| טקסונומיה | מיון יצורים חיים |
 
 ## Difficulty
 
 Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
 
-A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name.
+A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name. The next button fills over three seconds. Tap it to move on immediately. The final board waits for you to start another game.
+
+In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and **שערי המקדש**, tap **לימוד** beside the hint to open the [source with the labelled diagram or map](../spec.md#shared-experience). Read at your own pace. Closing the book returns you to the same board. The geography row also includes both Jerusalem gate activities, the refuge cities and the sanctity diagram.
 
 | Game | פעוטות | קטנים | גדולים | נוער |
 | --- | --- | --- | --- | --- |
@@ -73,6 +79,13 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Triangles | — | upright | tilted | freely rotated |
 | Angles | — | names and corners | degrees and pairs | more measures and rotations |
 | Mark angles | — | — | parallel lines | rotated lines |
+| Mixing paints | 2 choices | 3 choices | 4 choices, including missing inputs | — |
+| Anatomy, each of four systems | — | 2 cutouts | 3 cutouts | 4 cutouts |
+| Hormones and glands, domains | — | — | — | 2 examples per group |
+| Kingdoms, chordate classes, states of matter | — | 1 per group | 1 per group plus an extra | 2 per group |
+| Animal phyla, metals and magnets | — | — | 1 per group plus an extra | 2 per group |
+| Melting and boiling | — | — | 3 substances | 5 substances |
+| Periodic table | — | — | 3 labelled vacancies | 5 blank vacancies |
 
 ## Calendar filter
 
@@ -142,7 +155,7 @@ Choose **סל הרימונים**. Tap the requested fraction of the pomegranates
 
 Choose **מאזני שברים**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
 
-The basket and scales games each have five randomized challenges. Changing level deals a fresh set. The current question and selections survive rotation.
+The basket and scales games each have five randomized challenges. The scales draw from 6, 15 or 45 written fractions, depending on the level. One comparison uses equivalent fractions, such as 2/3 and 4/6. Changing level deals a fresh set. The current question and selections survive rotation.
 
 ### מילות השבוע
 
@@ -220,7 +233,7 @@ Tap the caption under a Genesis illustration to read its caption. The captions c
 
 ### זוגות מהתורה
 
-Open **לוגיקה → זכרון**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season. When several paintings fit, the two-pair boards rotate them and reserve one pair for another story.
+Open **לוגיקה → זכרון**. Turn over two cards to find matching objects. Each card shows a single detail from a painting. You see and hear its name. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched detail to see the whole painting and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season. When several paintings fit, the two-pair boards rotate them and reserve one pair for another story.
 
 Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](../android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
 
@@ -269,7 +282,7 @@ In rounds 3 and 9, fill the spaces on the clock face. On the hour dial, 12 goes 
 
 ### רוחות השמים
 
-Open **מדעים → גאוגרפיה**. The red point of the needle shows north. Drag each direction onto the compass or tap the label and then its place. Use the hint for a brief view of the answers. In the last difficulty level, find north again at the start of every board. East is always one quarter turn clockwise from north.
+Open **גאוגרפיה → כיוונים**. The red point of the needle shows north. Drag each direction onto the compass or tap the label and then its place. Use the hint for a brief view of the answers. In the last difficulty level, find north again at the start of every board. East is always one quarter turn clockwise from north.
 
 The four directions appear in the promise to Avram in [בראשית י״ג, י״ד](https://he.wikisource.org/wiki/בראשית_יג_יד) and to Yaakov in [בראשית כ״ח, י״ד](https://he.wikisource.org/wiki/מ%22ג_בראשית_כח_יד).
 
@@ -279,7 +292,7 @@ Open **לוגיקה → תפיסה חזותית**. When you hear **למי שיי
 
 ### מספרים של מצווה
 
-Connect each illustration to its number. Tap a picture to hear what to count. Every game draws a fresh selection from 33 illustrations. The first two levels count up to eight. The older levels reach twelve and the hardest includes one double-digit count per board. Each clue appears once per session at most. Two questions with equal answers always go on separate boards.
+Open **לוגיקה → תפיסה כמותית**. Connect each illustration to its number. Tap a picture to hear what to count. Every game draws a fresh selection from 33 illustrations. The first two levels count up to eight. The older levels reach twelve and the hardest includes one double-digit count per board. Each clue appears once per session at most. Two questions with equal answers always go on separate boards.
 
 | Topic | Counting key and sources |
 | --- | --- |
@@ -303,6 +316,26 @@ Open **תורה → משנה**. Match each food to the first blessing for that i
 Every session now draws four of seven tree fruits and four of five ground crops without repetition. Replay changes the selection. The additions are pears, plums and apricots for העץ, and strawberries (תות שדה) for האדמה. See [ברכות ו׳ א׳](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [אורח חיים ר״ג ב׳](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רג_ב) and [פניני הלכה, ברכות ח׳ ב׳](https://ph.yhb.org.il/plus/10-08-02/).
 
 The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikisource.org/wiki/משנה_ברכות_ו_א), [cooked wheat noodles](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רח_ב), [pure grape juice](https://ph.yhb.org.il/10-07-06/) and [milk or a hard-boiled egg](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רד_א). The game leaves out mixtures, meal context and disputed cases.
+
+### מערבבים צבעים
+
+In **לוגיקה → תפיסה חזותית**, tap a paint to hear its name. Choose the result of the mixture or the missing input. Blue and yellow make green in this classroom model. Actual shades vary with the paint.
+
+### ביולוגיה
+
+In **אנטומיה**, choose **מערכת הדם**, **מערכת העיכול**, **מערכת העצבים** or **מערכת הנשימה**. Drag each organ or structure into its outline, or tap the cutout and its location. The hint briefly shows the [complete diagram](../spec.md#anatomy--אנטומיה). The parts already in place help you orient each piece.
+
+In **פיזיולוגיה**, **הורמונים ובלוטות** asks which gland secretes each hormone. Tap a card to hear the name, then tap a group or drag the card to it. Tap a group with no card selected to hear its name. The same controls work in the other sorting games below. See [Cleveland Clinic on hormones and glands](https://my.clevelandclinic.org/health/articles/22464-hormones) and [NCBI on pancreatic polypeptide](https://www.ncbi.nlm.nih.gov/mesh/68010191).
+
+### כימיה
+
+In **חומר**, sort substances at 20 °C and one atmosphere in **מצבי צבירה**. In **מתכות ומגנטים**, distinguish a strong pull from a weak or imperceptible response to an ordinary magnet. Every board includes at least one of iron, cobalt and nickel. In **התכה ורתיחה**, move the two dividers to the melting and boiling points. Fine tune with the step buttons. A green check locks the divider. For water, aim for 0 °C and 100 °C at one atmosphere.
+
+In **אטום**, **הטבלה המחזורית** shows four different parts of the [periodic table](https://periodic-table.rsc.org/). Use the row, group and surrounding elements to place each tile.
+
+### טקסונומיה
+
+Sort examples by the rank named in the question. **על־ממלכות** uses the [three-domain model](https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology), including archaea such as [Methanococcus](https://pubchem.ncbi.nlm.nih.gov/taxonomy/2184). **ממלכות החיים** uses plants, animals and fungi. **מערכות בעלי החיים** covers arthropods, mollusks and chordates. **מחלקות המיתרניים** compares mammals, birds and amphibians within the [vertebrates](https://openstax.org/books/concepts-biology/pages/15-6-vertebrates). These are selected examples of each rank. **תיבת נח** is also available here and uses the Torah’s distinction between טהורה and טמאה.
 
 ### Games with moving shelves
 

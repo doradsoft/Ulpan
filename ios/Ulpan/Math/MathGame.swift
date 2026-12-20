@@ -42,7 +42,7 @@ struct MathLibrary: Decodable {
     }
     let counts: [Count]
     let colors: [Paint]
-    let fractions, equal: [CakePart]
+    let fractions, weights: [CakePart]
     let baskets: [Basket]
 
     func countingBoards(_ level: Level) -> [[Count]] {

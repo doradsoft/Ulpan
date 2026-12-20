@@ -72,7 +72,9 @@ struct GameScreen: View {
     @ObservedObject var reader: BoardReader
     let exit: () -> Void
     let restart: (Level?) -> Void
+    @Environment(\.scenePhase) private var scenePhase
     @State private var choosing = false
+    @State private var studying = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -89,19 +91,26 @@ struct GameScreen: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
-        .focusable(s.id != "TYPING")
+        .focusable(s.id != "TYPING" || s.solved)
+        .onChange(of: s.solved) { _, solved in
+            if s.id == "TYPING" { focused = solved }
+        }
         .focusEffectDisabled()
         .focused($focused)
         .onAppear { if s.id != "TYPING" { focused = true } }
-        .onKeyPress(.escape) { exit(); return .handled }
+        .onKeyPress(.escape) {
+            if studying { studying = false } else { exit() }
+            return .handled
+        }
         .onKeyPress(.return) {
+            guard !studying, !choosing, !s.showingDetail else { return .ignored }
             if s.solved { advance(); return .handled }
             guard let enter = s.onEnter else { return .ignored }
             enter()
             return .handled
         }
         .onKeyPress(phases: .down) { press in
-            guard !s.solved, press.modifiers.intersection([.command, .control, .option]).isEmpty,
+            guard !studying, !choosing, !s.showingDetail, !s.solved, press.modifiers.intersection([.command, .control, .option]).isEmpty,
                   let c = press.characters.lowercased().first else { return .ignored }
             if let digit = c.wholeNumberValue, digit > 0, let number = s.onNumber {
                 number(digit - 1)
@@ -116,11 +125,19 @@ struct GameScreen: View {
             return .ignored
         }
         .onDisappear { s.onNumber = nil; s.onLetter = nil; s.onEnter = nil }
+        .allowsHitTesting(!studying)
+        .accessibilityHidden(studying)
+        .overlay {
+            if studying, let study = StudyText.units[s.id] {
+                StudyPage(id: s.id, text: study) { studying = false }
+            }
+        }
     }
 
     @ViewBuilder private var board: some View {
         switch s.lesson.screen {
         case "Math": MathGame(s: s)
+        case "Science": ScienceGame(s: s)
         case "Visual": VisualGame(s: s)
         case "Hebrew": HebrewGame(s: s)
         case "Sacred": SacredGame(s: s)
@@ -144,6 +161,19 @@ struct GameScreen: View {
                     .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
             }
             .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+            if StudyText.units[s.id] != nil {
+                Button {
+                    reader.stop()
+                    s.dismissHint()
+                    studying = true
+                } label: {
+                    VStack(spacing: 0) {
+                        Image(systemName: "book.fill").font(.headline)
+                        Text("לימוד").font(.caption.bold())
+                    }.frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("לימוד").accessibilityIdentifier("study")
+            }
             if s.hasHint {
                 Button { s.toggleHint() } label: {
                     Image(systemName: s.hint ? "lightbulb.fill" : "lightbulb").frame(width: 42, height: 44)
@@ -190,8 +220,10 @@ struct GameScreen: View {
 
     @ViewBuilder private var footer: some View {
         if s.solved {
-            Tile(s.next == nil ? "משחק נוסף" : "לשלב הבא", selected: true, action: advance)
-                .frame(maxWidth: 420).accessibilityIdentifier("advance")
+            AdvanceButton(final: s.next == nil,
+                          active: scenePhase == .active && !choosing && !studying && !s.showingDetail,
+                          advance: advance)
+                .id(s.boardID).frame(maxWidth: 420).accessibilityIdentifier("advance")
         } else if s.retrying {
             SpokenPrompt(text: "נסו שוב", reader: reader).font(.title2.bold())
                 .foregroundStyle(Color(hex: "A23D18")).accessibilityAddTraits(.isStaticText)

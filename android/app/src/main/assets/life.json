@@ -1,0 +1,406 @@
+{
+  "HORMONES": {
+    "question": "איזו בלוטה מפרישה כל הורמון?",
+    "source": "בלוטות בגוף האדם המפרישות הורמונים לדם",
+    "groups": [
+      {
+        "name": "הלבלב",
+        "symbol": "🟡",
+        "items": [
+          {
+            "name": "אינסולין",
+            "symbol": "INS"
+          },
+          {
+            "name": "גלוקגון",
+            "symbol": "GCG"
+          },
+          {
+            "name": "פוליפפטיד לבלבי",
+            "symbol": "PP"
+          }
+        ]
+      },
+      {
+        "name": "יותרת הכליה",
+        "symbol": "🟠",
+        "items": [
+          {
+            "name": "אדרנלין",
+            "symbol": "EPI"
+          },
+          {
+            "name": "קורטיזול",
+            "symbol": "CORT"
+          },
+          {
+            "name": "אלדוסטרון",
+            "symbol": "ALD"
+          }
+        ]
+      },
+      {
+        "name": "בלוטת התריס",
+        "symbol": "🟣",
+        "items": [
+          {
+            "name": "תירוקסין",
+            "symbol": "T₄"
+          },
+          {
+            "name": "טרייודותירונין",
+            "symbol": "T₃"
+          },
+          {
+            "name": "קלציטונין",
+            "symbol": "CT"
+          }
+        ]
+      }
+    ]
+  },
+  "DOMAINS": {
+    "question": "לאיזו על־ממלכה שייך כל יצור?",
+    "source": "מודל שלוש על־הממלכות של היצורים החיים",
+    "groups": [
+      {
+        "name": "חיידקים",
+        "symbol": "🦠",
+        "items": [
+          {
+            "name": "אי קולי",
+            "symbol": "E. coli"
+          },
+          {
+            "name": "לקטובצילוס",
+            "symbol": "Lactobacillus"
+          },
+          {
+            "name": "סלמונלה",
+            "symbol": "Salmonella"
+          },
+          {
+            "name": "בצילוס",
+            "symbol": "Bacillus"
+          }
+        ]
+      },
+      {
+        "name": "ארכיאונים",
+        "symbol": "🔬",
+        "items": [
+          {
+            "name": "סולפולובוס",
+            "symbol": "Sulfolobus"
+          },
+          {
+            "name": "הלובקטריום",
+            "symbol": "Halobacterium"
+          },
+          {
+            "name": "מתנוקוקוס",
+            "symbol": "Methanococcus"
+          }
+        ]
+      },
+      {
+        "name": "איקריוטים",
+        "symbol": "🧫",
+        "items": [
+          {
+            "name": "סנדלית",
+            "symbol": "Paramecium"
+          },
+          {
+            "name": "אמבה",
+            "symbol": "Amoeba"
+          },
+          {
+            "name": "שמרי אפייה",
+            "symbol": "🍞"
+          },
+          {
+            "name": "חמנית",
+            "symbol": "🌻"
+          },
+          {
+            "name": "דבורה",
+            "symbol": "🐝"
+          }
+        ]
+      }
+    ]
+  },
+  "KINGDOMS": {
+    "question": "לאיזו ממלכה שייך כל יצור?",
+    "source": "שלוש ממלכות מתוך על־ממלכת האיקריוטים",
+    "groups": [
+      {
+        "name": "צמחים",
+        "symbol": "🌱",
+        "items": [
+          {
+            "name": "חמנית",
+            "symbol": "🌻"
+          },
+          {
+            "name": "חיטה",
+            "symbol": "🌾"
+          },
+          {
+            "name": "אורן",
+            "symbol": "🌲"
+          },
+          {
+            "name": "צבעוני",
+            "symbol": "🌷"
+          },
+          {
+            "name": "דקל",
+            "symbol": "🌴"
+          },
+          {
+            "name": "צבר",
+            "symbol": "🌵"
+          }
+        ]
+      },
+      {
+        "name": "פטריות",
+        "symbol": "🍄",
+        "items": [
+          {
+            "name": "שמרי אפייה",
+            "symbol": "🍞"
+          },
+          {
+            "name": "שמפיניון",
+            "symbol": "🍄"
+          },
+          {
+            "name": "עובש הלחם",
+            "symbol": "🥖"
+          },
+          {
+            "name": "אורנייה",
+            "symbol": "🍄"
+          },
+          {
+            "name": "שיטאקה",
+            "symbol": "🍄"
+          }
+        ]
+      },
+      {
+        "name": "בעלי חיים",
+        "symbol": "🐾",
+        "items": [
+          {
+            "name": "צפרדע",
+            "symbol": "🐸"
+          },
+          {
+            "name": "דבורה",
+            "symbol": "🐝"
+          },
+          {
+            "name": "לוויתן",
+            "symbol": "🐋"
+          },
+          {
+            "name": "פרפר",
+            "symbol": "🦋"
+          },
+          {
+            "name": "צב",
+            "symbol": "🐢"
+          },
+          {
+            "name": "סוס",
+            "symbol": "🐎"
+          }
+        ]
+      }
+    ]
+  },
+  "PHYLA": {
+    "question": "לאיזו מערכה שייכת כל חיה?",
+    "source": "שלוש מערכות בממלכת בעלי החיים",
+    "groups": [
+      {
+        "name": "פרוקי רגליים",
+        "symbol": "🦗",
+        "items": [
+          {
+            "name": "עכביש",
+            "symbol": "🕷️"
+          },
+          {
+            "name": "סרטן",
+            "symbol": "🦀"
+          },
+          {
+            "name": "דבורה",
+            "symbol": "🐝"
+          },
+          {
+            "name": "נמלה",
+            "symbol": "🐜"
+          },
+          {
+            "name": "פרפר",
+            "symbol": "🦋"
+          },
+          {
+            "name": "עקרב",
+            "symbol": "🦂"
+          }
+        ]
+      },
+      {
+        "name": "רכיכות",
+        "symbol": "🐚",
+        "items": [
+          {
+            "name": "חילזון",
+            "symbol": "🐌"
+          },
+          {
+            "name": "תמנון",
+            "symbol": "🐙"
+          },
+          {
+            "name": "צדפה",
+            "symbol": "🦪"
+          },
+          {
+            "name": "דיונון",
+            "symbol": "🦑"
+          }
+        ]
+      },
+      {
+        "name": "מיתרניים",
+        "symbol": "🐟",
+        "items": [
+          {
+            "name": "כריש",
+            "symbol": "🦈"
+          },
+          {
+            "name": "לוויתן",
+            "symbol": "🐋"
+          },
+          {
+            "name": "צב",
+            "symbol": "🐢"
+          },
+          {
+            "name": "ינשוף",
+            "symbol": "🦉"
+          },
+          {
+            "name": "סוס",
+            "symbol": "🐎"
+          },
+          {
+            "name": "דולפין",
+            "symbol": "🐬"
+          }
+        ]
+      }
+    ]
+  },
+  "CLASSES": {
+    "question": "לאיזו מחלקה שייכת כל חיה?",
+    "source": "שלוש מחלקות של בעלי חוליות במערכת המיתרניים",
+    "groups": [
+      {
+        "name": "יונקים",
+        "symbol": "🐾",
+        "items": [
+          {
+            "name": "לוויתן",
+            "symbol": "🐋"
+          },
+          {
+            "name": "עטלף",
+            "symbol": "🦇"
+          },
+          {
+            "name": "קוף",
+            "symbol": "🐒"
+          },
+          {
+            "name": "סוס",
+            "symbol": "🐎"
+          },
+          {
+            "name": "דולפין",
+            "symbol": "🐬"
+          },
+          {
+            "name": "אריה",
+            "symbol": "🦁"
+          }
+        ]
+      },
+      {
+        "name": "עופות",
+        "symbol": "🪶",
+        "items": [
+          {
+            "name": "פינגווין",
+            "symbol": "🐧"
+          },
+          {
+            "name": "ינשוף",
+            "symbol": "🦉"
+          },
+          {
+            "name": "ברווז",
+            "symbol": "🦆"
+          },
+          {
+            "name": "תוכי",
+            "symbol": "🦜"
+          },
+          {
+            "name": "תרנגול",
+            "symbol": "🐓"
+          },
+          {
+            "name": "יונה",
+            "symbol": "🕊️"
+          }
+        ]
+      },
+      {
+        "name": "דו־חיים",
+        "symbol": "💧",
+        "items": [
+          {
+            "name": "צפרדע",
+            "symbol": "🐸"
+          },
+          {
+            "name": "קרפדה",
+            "symbol": "🐸"
+          },
+          {
+            "name": "סלמנדרה",
+            "symbol": "💧"
+          },
+          {
+            "name": "אילנית",
+            "symbol": "🐸"
+          },
+          {
+            "name": "טריטון",
+            "symbol": "💧"
+          }
+        ]
+      }
+    ]
+  }
+}

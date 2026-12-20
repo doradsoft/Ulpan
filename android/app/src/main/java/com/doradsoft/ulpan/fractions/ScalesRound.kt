@@ -33,38 +33,67 @@ internal class ScalesRound(val left: Fraction, val right: Fraction) : Challenge 
 // Comparing cross-products keeps equivalent fractions exactly equal.
 private fun difference(a: Fraction, b: Fraction) = a.numerator * b.denominator - b.numerator * a.denominator
 
+// Additional written forms for the scale, shared with Swift through ios/tools/math.py.
+private val extraWeights = listOf(
+    Fraction(2, 4, "שני ר|ב|עים", "ʃnˈej ʁe|va|ʔˈim"),
+    Fraction(2, 6, "שתי שי|שי|ות", "ʃtˈej ʃi|ʃi|jˈot"),
+    Fraction(3, 6, "ש|לוש שי|שי|ות", "ʃa|lˈoʃ, ʃi|ʃi|jˈot"),
+    Fraction(4, 6, "אר|בע שי|שי|ות", "ʔˈaʁ|ba ʃi|ʃi|jˈot"),
+    Fraction(1, 7, "שבי|עית", "ʃvi|ʔˈit"),
+    Fraction(2, 7, "שתי שבי|עי|ות", "ʃtˈej ʃvi|ʔi|jˈot"),
+    Fraction(4, 7, "אר|בע שבי|עי|ות", "ʔˈaʁ|ba ʃvi|ʔi|jˈot"),
+    Fraction(6, 7, "שש שבי|עי|ות", "ʃˈeʃ, ʃvi|ʔi|jˈot"),
+    Fraction(1, 8, "שמי|נית", "ʃmi|nˈit"),
+    Fraction(2, 8, "שתי שמי|ני|ות", "ʃtˈej ʃmi|ni|jˈot"),
+    Fraction(4, 8, "אר|בע שמי|ני|ות", "ʔˈaʁ|ba ʃmi|ni|jˈot"),
+    Fraction(5, 8, "ח|מש שמי|ני|ות", "χa|mˈeʃ, ʃmi|ni|jˈot"),
+    Fraction(6, 8, "שש שמי|ני|ות", "ʃˈeʃ, ʃmi|ni|jˈot"),
+    Fraction(1, 9, "ת|שי|עית", "te|ʃi|ʔˈit"),
+    Fraction(2, 9, "שתי ת|שי|עי|ות", "ʃtˈej te|ʃi|ʔi|jˈot"),
+    Fraction(3, 9, "ש|לוש ת|שי|עי|ות", "ʃa|lˈoʃ te|ʃi|ʔi|jˈot"),
+    Fraction(5, 9, "ח|מש ת|שי|עי|ות", "χa|mˈeʃ te|ʃi|ʔi|jˈot"),
+    Fraction(6, 9, "שש ת|שי|עי|ות", "ʃˈeʃ te|ʃi|ʔi|jˈot"),
+    Fraction(7, 9, "ש|בע ת|שי|עי|ות", "ʃˈe|va te|ʃi|ʔi|jˈot"),
+    Fraction(1, 10, "ע|שי|רית", "ʔa|si|ʁˈit"),
+    Fraction(2, 10, "שתי ע|שי|רי|ות", "ʃtˈej ʔa|si|ʁi|jˈot"),
+    Fraction(3, 10, "ש|לוש ע|שי|רי|ות", "ʃa|lˈoʃ ʔa|si|ʁi|jˈot"),
+    Fraction(4, 10, "אר|בע ע|שי|רי|ות", "ʔˈaʁ|ba ʔa|si|ʁi|jˈot"),
+    Fraction(5, 10, "ח|מש ע|שי|רי|ות", "χa|mˈeʃ ʔa|si|ʁi|jˈot"),
+    Fraction(6, 10, "שש ע|שי|רי|ות", "ʃˈeʃ ʔa|si|ʁi|jˈot"),
+    Fraction(8, 10, "שמו|נה ע|שי|רי|ות", "ʃmˈo|ne ʔa|si|ʁi|jˈot"),
+    Fraction(9, 10, "ת|שע ע|שי|רי|ות", "tˈe|ʃa ʔa|si|ʁi|jˈot"),
+)
+
 internal fun scalesRounds(difficulty: Difficulty, random: Random): List<Challenge> {
-    val deck = fractionsFor(difficulty)
-    val pairs = buildList {
+    require(difficulty != Difficulty.BABY)
+    val limit = listOf(0, 4, 6, 10)[difficulty.ordinal]
+    val deck = (Difficulty.entries.drop(1).flatMap(::fractionsFor) + extraWeights)
+        .filter { it.denominator <= limit }
+    // Every denominator divides 2520. Group by exact value before sampling representations.
+    val values = deck.groupBy { it.numerator * (2520 / it.denominator) }
+    val equivalents = values.values.filter { it.size > 1 }.random(random).sortedBy { it.denominator }
+    val simple = equivalents.first()
+    val expanded = equivalents.drop(1).random(random)
+    val used = mutableSetOf(simple, expanded)
+    val candidates = buildList {
         for (a in deck) for (b in deck) {
             val delta = difference(a, b)
-            // At the highest level, use different denominators and a gap of at most one sixth.
             if (delta <= 0) continue
             if (difficulty == Difficulty.TEEN &&
                 (a.denominator == b.denominator || 6 * delta > a.denominator * b.denominator)) continue
             add(a to b)
         }
+    }.shuffled(random).distinctBy { (a, b) ->
+        a.numerator * (2520 / a.denominator) to b.numerator * (2520 / b.denominator)
+    }.toMutableList()
+    val rounds = MutableList(4) { i ->
+        val pair = candidates.minBy { (a, b) -> listOf(a, b).count { it in used } }
+        candidates.remove(pair)
+        val (a, b) = pair
+        used.add(a)
+        used.add(b)
+        if (i < 2) ScalesRound(a, b) else ScalesRound(b, a)
     }
-    // Start from four distinct unordered pairs. Put the larger value on each side twice.
-    val comparisons = pairs.shuffled(random).take(4).mapIndexed { index, (larger, smaller) ->
-        if (index < 2) ScalesRound(larger, smaller) else ScalesRound(smaller, larger)
-    }
-    val expanded = when (difficulty) {
-        Difficulty.LITTLE -> Fraction(2, 4, "שני ר|ב|עים", "ʃnˈej ʁe|va|ʔˈim")
-        Difficulty.BIG -> listOf(
-            Fraction(2, 6, "שתי שי|שי|ות", "ʃtˈej ʃi|ʃi|jˈot"),
-            Fraction(3, 6, "ש|לוש שי|שי|ות", "ʃa|lˈoʃ, ʃi|ʃi|jˈot"),
-            Fraction(4, 6, "אר|בע שי|שי|ות", "ʔˈaʁ|ba ʃi|ʃi|jˈot"),
-        ).random(random)
-        Difficulty.TEEN -> listOf(
-            Fraction(6, 8, "שש שמי|ני|ות", "ʃˈeʃ, ʃmi|ni|jˈot"),
-            Fraction(4, 10, "אר|בע ע|שי|רי|ות", "ʔˈaʁ|ba, ʔa|si|ʁi|jˈot"),
-            Fraction(6, 10, "שש ע|שי|רי|ות", "ʃˈeʃ ʔa|si|ʁi|jˈot"),
-        ).random(random)
-        Difficulty.BABY -> error("Scales starts at LITTLE")
-    }
-    val reduced = (deck + fractionsFor(Difficulty.LITTLE) + fractionsFor(Difficulty.BIG))
-        .first { difference(expanded, it) == 0 }
-    val equal = if (random.nextBoolean()) ScalesRound(expanded, reduced) else ScalesRound(reduced, expanded)
-    return (comparisons + equal).shuffled(random)
+    rounds += if (random.nextBoolean()) ScalesRound(simple, expanded) else ScalesRound(expanded, simple)
+    return rounds.shuffled(random)
 }

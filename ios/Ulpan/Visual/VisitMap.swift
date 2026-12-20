@@ -194,7 +194,7 @@ private struct PointedMarker: View {
     }
 }
 
-private struct CourtDrawing: View {
+struct CourtDrawing: View {
     var body: some View {
         Canvas { ctx, size in
             ctx.scaleBy(x: size.width / 720, y: size.height / 450)

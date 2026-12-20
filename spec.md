@@ -15,8 +15,8 @@ This is the shared product specification for the native Android and iOS apps. Th
 - Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy. A player can open מקורות וקריינות or מדיניות פרטיות from home, read scrollable selectable text and close the dialog.
 - Credits include the font and runtime licenses and a source for unrestricted copies of the licensed assets. Preserve attribution and share-alike terms on adapted maps. Bundle runtime notices for the version actually used on each platform.
 - Use warm paper, deep teal text, pastel cards, high contrast success and retry states, the אולפן mark, Frank Ruhl Libre headings and Assistant body. Honor safe areas and right-to-left reading order. Keep numbers, fractions, clock dials, geographic directions, photos and plans in physical orientation.
-- Start at home. Show the landscape, logo and large משחקים action. Below it, show מעגל השנה, קטגוריות נבחרות and the four age choices פעוטות, קטנים, גדולים and נוער. The category dialog supports expandable topics, tri-state parent selection, counts, unavailable topics and cancellation. לשינוי edits an active selection.
-- Apply age, topic and calendar filters together. Within one filter, any match qualifies. No age or topic selection means unrestricted. Calendar eligibility is date OR weekly portion. Hide empty rows and groups. A game may occur in several rows. Draw uniformly from unique eligible games for random play. Offer a clear-filters action when empty.
+- Start at home. Show the landscape, logo and large משחקים action. Below it, show מעגל השנה, קטגוריות נבחרות and a single-choice radio group with הכל (unrestricted) and פעוטות, קטנים, גדולים and נוער. The category dialog supports expandable topics, tri-state parent selection, counts, unavailable topics and cancellation. לשינוי edits an active selection.
+- Apply age, topic and calendar filters together. Within one filter, any match qualifies. Selecting a different age replaces the previous one. הכל or an empty topic selection leaves that filter unrestricted. Calendar eligibility is date OR weekly portion. Hide empty rows and groups. A game may occur in several rows. Draw uniformly from unique eligible games for random play. Offer a clear-filters action when empty.
 - Use the topic table order for both the home rows and category picker. Under חשבון show פעולות חשבון, שברים, הנדסה and אלגברה in that order. Filtering retains the relative order of the visible topics.
 - Each subject has its own heading. Each populated topic owns a full-width horizontal carousel with two or more card slots. Calculate slots from usable width plus a gap divided by minimum card width plus gap, rounded down with a minimum of two. Use 156 and 10 logical units on narrow devices, 210 and 16 from 820 units wide. Cap card width at 270. Show only card art, a subject-specific title and activity subtitle.
 - Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. With nine games at 360 units, תפיסה חזותית is one line above eight buttons. At 320 units it is one line above two rows of four. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
@@ -24,6 +24,9 @@ This is the shared product specification for the native Android and iOS apps. Th
 - Support touch, accessible taps and where applicable mouse, keyboard and drop gestures. Home cards have no shortcut badges. Pressing a letter, number or function key at home never opens a particular lesson. Keep keyboard controls inside games. Enter starts a random eligible game or advances a completed stage. Back or Escape returns home. A focused writing field owns its keyboard input.
 - Keep a session's random deal, date, position and correct placements stable across rotation and in-app hints. Returning home and reopening starts a new deal. Vary question subsets, distractors and layouts when the lesson allows it. Do not shuffle fixed geography, spelling order, clock geometry or Torah facts. No duplicate correct targets or accidentally ambiguous alternatives.
 - Read the question on stage load and allow replay. Reserve space for feedback below the playing area so enlarged syllables never shift the board. Reject a wrong answer without losing earned progress. A picture hint must show the corresponding crop and label for the detail being sought. On completion, lock the stage, show success and offer the next stage or another round after the final one. The progress label counts grouped stages and starts at one. Preserve completed markers when visiting tour stations out of order.
+
+- Keep dark lettering free of shadows. Depth on a library card belongs to its rounded shape only. White play text can stay over a dark raised button.
+- After completing any non-final board, a translucent fill grows from the right across the next button over three seconds. Advance once when full. Tapping or pressing Enter advances immediately and cancels the timer. Pause when the app loses focus or a modal covers play. Never replay a finished game automatically. Abandoning a board cancels its timer.
 
 ## Places, sanctity and the journey
 
@@ -34,6 +37,16 @@ These three games share illustrations and placement controls. The diagrams teach
 - **דגלי השבטים** places one representative of each banner at a time. East יהודה יששכר זבולון, south ראובן שמעון גד, west אפרים מנשה בנימין, north דן אשר נפתלי. Distinguish encampment from travel. Show both travel interpretations with explicit captions, כתיבה retaining relative compass positions and כקורה in successive groups led by יהודה, ראובן, אפרים and דן. Display the four tribal groups only. For the lead banners use sky blue, red, black and sapphire respectively, following [Bamidbar Rabbah 2:7](https://he.wikisource.org/wiki/במדבר_רבה_ב_ז). Do not imply exact positions within a group or count Levi among the twelve. Use Numbers 2, 10:14–28, Yerushalmi Eruvin 5:1 and Rashi to Numbers 10:25.
 
 Use four windows of three levels for עשר קדושות. Cover all ten, moving inward on LITTLE and shuffling the windows on higher levels. שלושת המחנות has two boards. For דגלי השבטים play one, two or three distinct waves per formation by level. Add rank or direction clues on LITTLE. Keep the interpretation and the destination visible after placement.
+
+### לימוד · illustrated sources
+
+For SANCTITY, CAMPS, REFUGE and TEMPLE place an open book labeled לימוד beside רמז in the game toolbar. Open a scrollable, untimed study unit with a close control that stays reachable. Present the Hebrew source and explanation on the right and the complete labeled diagram on the left when there is space for two columns. On a narrow screen the diagram follows the text. Keep the same question, selected pieces, score, map orientation and answered steps on return. A study unit never selects an answer. It remains distinct from the temporary hint.
+
+Both apps read the same offline passages in `study.json` and draw from the game's complete set of names, independent of difficulty and shuffled subsets.
+
+* For [עשר קדושות](https://he.wikisource.org/wiki/רמב%22ם_הלכות_בית_הבחירה_ז) show all ten levels of the Rambam in order, with the land of Israel as their setting. For שלושת המחנות compare each of the three regions in the wilderness with its counterpart in Jerusalem. Use schematic diagrams and omit present-day entrance instructions.
+* For ערי מקלט show [Joshua 20:7](https://he.wikisource.org/wiki/יהושע_כ_ז) and [20:8](https://he.wikisource.org/wiki/יהושע_כ_ח) as read, with all six names at their approximate positions on the north-up map.
+* For שערי המקדש show the counts in [Middot 1:4](https://he.wikisource.org/wiki/משנה_מידות_א_ד) and [2:6](https://he.wikisource.org/wiki/משנה_מידות_ב_ו), including the six additions in parentheses, both northern aliases according to Tiferet Yisrael and the two unnamed western openings. Link each of the thirteen openings to its label by a stable number grouped by wall.
 
 ## Hebrew calendar and lesson selection
 
@@ -117,7 +130,7 @@ Use LITTLE through TEEN. Display stacked numerator, bar and denominator. Read ea
 | שברים | Match cakes showing n remaining pieces out of d equal slots to n/d on two boards of 2, 3 or 4 pairs. Both sides read the fraction. |
 | פרוסות של עוגה | Five distinct shuffled targets from the deck, adding 2/4 for LITTLE. Drag pieces from the pile to any empty slot of a divided cake. Ignore occupied or outside drops. Tapping the pile fills the next slot. Tapping a slot toggles it. Undo removes the last placed slice, preserving order on restoration. Enable בדיקה with any selection and accept exactly n filled slots out of d. |
 | סל הרימונים | Five shuffled משלוח מנות rounds. Toggle individual pomegranates and show the selected count and target. Enable בדיקה with any selection. Accept when selected × d = total × n. Preserve the selection on retry. |
-| מאזני שברים | Five shuffled comparisons. Four distinct unequal pairs from the deck put the larger on each side twice. For TEEN use different denominators and gaps up to 1/6. The remaining pair has one reduced and one equivalent expanded fraction in random order. Expanded choices are 2/4 for LITTLE, 2/6, 3/6 or 4/6 for BIG, and 6/8, 4/10 or 6/10 for TEEN. Tap either pan to hear it. Select left, equal or right. Compare cross products and lower the heavier pan or balance the scale. |
+| מאזני שברים | Five shuffled comparisons sampled from all proper fractions through denominator 4, 6 or 10. Four distinct unequal value pairs put the larger on each side twice. Prefer previously unused written fractions. For TEEN use different denominators and gaps up to 1/6. The remaining pair has one reduced and one equivalent expanded fraction in random order. Vary the values, not only the order. Tap either pan to hear it. Compare cross products and lower the heavier pan or balance the scale. |
 
 Basket rounds by level, with one choice from each parenthesis
 
@@ -130,7 +143,7 @@ Lesson references include בראשית י״ח ו׳ for cakes, משנה בבא מ
 ### Arithmetic and visual matching
 
 - **חיבור** starts in פריטים. Switching to מספרים or back starts five new rounds. Keep the mode on level change. Items follow the current holiday or parasha topics and sources used by the writing game. Tap groups to toggle counts and tap numbers for speech. Tap one shuffled answer or use its number key. Offer 2/3/4/4 distinct choices. Distractors use offsets ±1, 2, 3 up to 30 and ±1, 2, 10, 20, 100 above 30, within the allowed positive range. BABY samples five of 1+1, 1+2, 1+3, 2+2, 1+4 and 2+3 with random order of operands. Other levels use five distinct totals. LITTLE totals 4–10 with operands 1–7. BIG item totals 11–18 with operands 1–10 and numeral totals 20–99 with operands 10–89. TEEN item totals 19–30 with operands 4–15 and numeral totals 200–999 with operands 100–899.
-- **מספרים של מצווה** matches a countable illustration and its spoken Hebrew clue to a spoken numeral. Each number has one possible partner per board. Group A has tablets 2, tallit corners 4, side branches of the menorah 6 and thread ends of one tzitzit 8. Group B has shamash 1, books of Torah 5, menorah lamps 7 and Hanukkah lights excluding the shamash 8. Group C has breastplate stones 12, Seder cups 4, myrtle branches 3 and willow branches 2. BABY splits A and B into four pairs of questions. LITTLE omits the first question from A and B. BIG uses both complete groups. TEEN uses all three. Preserve distinctions such as the central shaft versus side branches and the shamash versus the mitzvah lights. See [the game guide](guides/games.md) for sources.
+- **מספרים של מצווה** matches a countable illustration and its spoken Hebrew clue to a spoken numeral. Sample from the 33-clue bank described below. Preserve distinctions such as the central shaft versus side branches and the shamash versus the mitzvah lights. See [the game guide](guides/games.md) for sources.
 - **עולם הצבעים** uses the first 4, 6 or 8 colors through BIG. Ordered associations are red pomegranate, blue jug, yellow lemon, green apple, purple grapes, orange orange fruit, white feather and pink rose. Each half of the palette appears on two consecutive boards, once with objects and once with Hebrew names, matched to outlined paint splashes. Show objects first at BABY and LITTLE, names first at BIG. Speak the subject or word on the right and the color on the left.
 
 ### Geometry
@@ -166,6 +179,17 @@ Put at least one correct object on each shelf. Find all 2/3/4 targets by phase, 
 - Read by choosing one of three times at LITTLE or four at higher levels. Include a nearby hour and, where relevant, adjacent minute steps.
 - Set from a different initial time by dragging hands or using hour and minute step controls. Carry through twelve in both directions and verify the result modulo 720 minutes. Clockwise from twelve, the short green hand moves 0.5° per elapsed minute and the long orange hand 6° per minute.
 - In round 3 place missing hours with 12 at the top. In round 9 place minutes 00–55 in steps of five with 00 at the top, or hours again at LITTLE. Leave 3/6/12 blanks by level. In rounds 6 and 12 place both hands with distinct destinations separated by at least two clockwise marks. Accept the correct hour numeral or the true fractional hour tip within 12°. Use puzzle placement by drag or by selecting a piece and then its destination.
+
+## Matter, atoms and paint
+
+Use the same offline `matter.json` examples and Hebrew readings on both platforms. Keep chemical symbols, signed values in °C, equations and physical group numbers left to right. The hint may reveal an answer temporarily, but cannot change a selection or solve a stage.
+
+- **STATES** and **MAGNETS** use the classification boards with `materials.json`. Teach the states of pure substances at 20 °C and one atmosphere. For pure metals at 20 °C distinguish strong attraction to an ordinary magnet (iron, cobalt or nickel in this set) from no strong attraction. Include at least one strongly attracted metal and one other in every round. Do not equate a weak response with zero magnetic susceptibility.
+- **TEMPERATURE** displays a fluid column with gas at top, liquid in the middle and solid below. Begin each substance with three equal, unnumbered bands. Move the lower divider to the melting point and the upper to the boiling point in either order. Give each divider its own drag grip, single-degree adjustment controls and an accessible name. Reveal the value on movement. An incorrect placement is red and adjustable. Snap a close release to the exact integer target and lock it green with a check. A locked boundary cannot move. Solve only after both are locked. Vary the scale without reversing it or crossing the dividers. State that values are approximate, in degrees Celsius at one atmosphere. Test water at 0 and 100, negative values and a swapped attempt. Big children get water and two other substances in random order. Teens get five different substances.
+- **ELEMENTS** uses the shared puzzle input on compact excerpts of the periodic table. Keep IUPAC group headings in ascending physical order and periods increasing downwards. Each session shuffles four different blocks. Leave some elements fixed as context and shuffle the tray. Big children fill three vacancies marked with atomic numbers. Teens fill five vacancies without numbered clues. Tap a piece to hear its name, then tap its destination, or drag it. A misplaced tile cannot replace a correct tile. Check the placement of symbols, names and atomic numbers against the group and period.
+- **MIX_COLORS** uses the simplified traditional paint palette, not light. Explain that actual shades depend on pigments. Each session samples four, five or six distinct two-input recipes with shuffled operands and two, three or four answer swatches respectively. Show the two paints in an equation and ask for the result. At the oldest supported level also ask for a missing input. Support spoken names and a non-color cue. One correct answer per question. In particular blue and yellow give green, red and green give brown, and black and white give grey in either order.
+
+Reference data come from [OpenStax Physics](https://openstax.org/books/physics/pages/a-reference-tables), the [Royal Society of Chemistry](https://periodic-table.rsc.org/), [IUPAC](https://iupac.org/what-we-do/periodic-table-of-elements/), [Illinois Physics](https://van.physics.illinois.edu/ask/listing/400), [KIT](https://publikationen.bibliothek.kit.edu/10062003/1976#page=21) and [Questacon](https://www.questacon.edu.au/sites/default/files/assets/discover/questacon-at-home/%5BQLAB%5D%20Questacon%20at%20Home%20-%20Colour%20mixing%20-%203-6.pdf).
 
 ## Gates, blessings and sorting
 
@@ -223,7 +247,7 @@ Play five distinct comparisons. Tap or use a number and reveal heights on succes
 Use fifteen offline scenes. Keep the full תנ״ך על הפרק captions, vocalization, cantillation, commentary and image descriptions for בראשית chapters 2, 9, 13, 21, 24, 25, 29, 33, 37, 41, 45 and 49, one per portion, on 800 × 450 coordinates. For the cows in chapter 41 use the closing words of verse 3 that describe the animals standing on the riverbank, with vowel marks and cantillation. Tapping the caption opens the full text. The three 750 × 500 scenes show Noah's ark for נח, Sinai camp for פסח, שבועות, יתרו, במדבר or ואתחנן and first fruits for שבועות, סוכות, כי תבוא or עקב. Shuffle then prioritize the current reading or season. Deal three different scenes per play for DIFFERENCE, HIDDEN and JIGSAW.
 
 * **DIFFERENCE · מראות התורה** and **HIDDEN · אוצרות הפרשה** sample 2 / 3 / 4 / 5 details per scene from the first 4 / 6 / 8 / all eligible details in recognition order. For differences place the unchanged painting beside a variant on a random side. Change only authored regions using texture-preserving copies, scale, reflection or tint, blended by polygon masks or feathered ellipses. Accept each difference on either painting. For hidden details show and read tappable crops from the painting. Use physical top-left coordinates and nearest bounds with center distance as a tiebreaker. Allow 14 logical units of touch tolerance converted to 10–45 painting units. Ignore repeat finds. Hold for 2.25× synchronized zoom. Hint marks the first missing detail for 1.7 seconds or until found.
-* **MEMORY · זוגות מהתורה** uses three boards with 2 / 4 / 6 / 10 pairs. Prioritize relevant scenes and rotate unused pictures. Reserve a pair for other scenes even on two-pair boards. Shuffle exactly two of each. Tap two distinct face-down cards for one move. A match stays visible and awards a point and another turn. Tap a matched picture for the enlarged caption. A miss locks the board for 1.25 seconds before concealment and the next turn. Allow solo or 2–4 local players here only. Rotate the starter each board, carry points across boards and share tied wins. Replay and difficulty or roster changes reset scores. Preserve roster when changing difficulty. Validate board, player and revision in the turn model, advance revision on accepted moves and ignore stale moves and timers.
+* **MEMORY · זוגות מהתורה** uses three boards with 2 / 4 / 6 / 10 pairs. Prioritize relevant scenes and rotate unused pictures. Show one recognizable detail from each painting with its short Hebrew name. Speak the name on every new flip, including a final pair, without revealing face-down identities. Keep the full painting accessible after matching. Reserve a pair for other scenes even on two-pair boards. Shuffle exactly two of each. Tap two distinct face-down cards for one move. A match stays visible and awards a point and another turn. Tap a matched picture for the enlarged caption. A miss locks the board for 1.25 seconds before concealment and the next turn. Allow solo or 2–4 local players here only. Rotate the starter each board, carry points across boards and share tied wins. Replay and difficulty or roster changes reset scores. Preserve roster when changing difficulty. Validate board, player and revision in the turn model, advance revision on accepted moves and ignore stale moves and timers.
 
 ### Shared placement boards
 
@@ -233,6 +257,15 @@ Drag or tap a piece then its destination. Preserve selection and placements on r
 * **ANIMAL_SILHOUETTES · חיות ובהמות** asks למי שייך הצל? across five boards of 2 / 4 / 6 / — drawn cyclically from the fourteen animals. BIG rotates dark silhouettes ±25° or ±40° at 73% scale. Show color on match or hint.
 * **REFUGE · ערי מקלט** uses an approximate north-up 1000 × 1200 map. In north-to-south order the west bank has קדש in הגליל (523,196), שכם in הר אפרים (425,621), חברון in הר יהודה (350,932). The east has גולן in הבשן (715,243), ראמות in הגלעד (730,577), בצר in המישור (691,900). LITTLE places three on each bank separately then two complementary mixed triples. BIG places all six with region labels, TEEN all six without them. Give accessible bank and area cues. See יהושע כ׳ ז׳–ח׳ and מכות ט׳ ע״ב.
 * **COMPASS · רוחות השמים** uses a red north point and physical clockwise 45° increments. East is always a quarter turn clockwise from north. LITTLE starts north-up with two opposing directions, the other pair, three, then four. BIG places four cardinal, four intermediate with cardinals supplied, six, then all eight. TEEN uses four distinct random nonzero rotations with all eight missing. See בראשית י״ג י״ד and כ״ח י״ד.
+
+### Anatomy · אנטומיה
+
+Use four separate physical-orientation illustrated puzzles. The surrounding structures and the supplied parts stay in place. A piece is a cutout of the actual structure, with no jigsaw tabs. Select a labeled cutout to hear its name, then tap its outline or drag to it. An error colors only the attempted outline. The 4.2-second hint temporarily restores the full diagram. Preserve placements and the deal through rotation. Three shuffled boards hide 2 / 3 / 4 of five structures at LITTLE / BIG / TEEN. Include each structure at least once per session, leave at least one in place and vary the missing set each round. Align the tray below or alongside the drawing without mirroring left and right. Each diagram is schematic.
+
+* **CIRCULATION** shows the heart in frontal section. Complete the four chambers and aortic arch. Blue indicates blood with less oxygen and red indicates oxygen-rich blood. See [NHLBI on blood flow](https://www.nhlbi.nih.gov/health/heart/blood-flow).
+* **DIGESTION** places the mouth, esophagus, liver, stomach and small intestine with the colon surrounding the small intestine. See [NIDDK on digestion](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works).
+* **NERVES** shows the cerebrum, cerebellum, spinal cord and the nerves to the arms in a posterior view. See [NICHD on the central and peripheral systems](https://www.nichd.nih.gov/health/topics/neuro/conditioninfo/parts) and [NINDS on brain structures](https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain).
+* **RESPIRATION** places the nasal cavity, trachea, right and left lungs and diaphragm. The right lung has three lobes, the left two. See [NHLBI on the respiratory system](https://www.nhlbi.nih.gov/health/lungs/respiratory-system).
 
 ## Hebrew vowel points · עברית / ניקוד
 
@@ -266,6 +299,14 @@ Redraw the lesson content on a fresh game and on משחק נוסף. Preserve the
 - **עולם הצבעים** randomly splits the age-appropriate palette into two equal groups. Use each group for both cue types and change the opening group on replay.
 - **משולשים** varies the isosceles height, scalene apex and marked angles while preserving exact equality ticks and ensuring the marked angle really is largest. **זוויות** varies acute and obtuse angles independently for rays and corners. Keep right angles at 90°. Use more nearly right examples for TEEN. Select three distinct 30° increments from 30°–150° for BIG and four for TEEN. Regenerate diagram orientations and crossing examples on replay.
 
+## Classification games
+
+Use a common sorting board for hormones, materials, metals and four independent biological ranks. Reuse the drop board, showing a readable name and symbol on each card. Match by tap or drag. Deal three shuffled boards, rotating items within each group, with every offered destination represented and at least one strong magnetic metal on every metals board. Keep all decisions stable during rotation. A wrong answer leaves the card in play. A hint highlights a remaining card and its destination. Correctly sorted names stay visible inside each group. LITTLE starts with one card per group, BIG adds one extra rotating among groups and TEEN includes two per group.
+
+- Hormones use a specific secreting gland, avoiding ambiguous sources. Room-temperature sorting specifies 20 °C at one atmosphere. Magnetic attraction means strong ferromagnetism of a pure metal at room temperature.
+- Use the three-domain model. For kingdoms use examples from plants, animals and fungi. For phyla use arthropods, mollusks and chordates. Pick distinct classes within Chordata. Keep the Torah classification in תיבת נח distinct from these biological ranks.
+- מספרים של מצווה belongs to תפיסה כמותית. Geography has כיוונים and ארץ ישראל. List both Jerusalem gate activities, the refuge cities and the ten degrees of sanctity in the latter while retaining their original topics. Do not double-weight cross-listed lessons in random play.
+
 ## Native catalog
 
 These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.
@@ -291,17 +332,22 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | VISUAL_PERCEPTION | לוגיקה | תפיסה חזותית |
 | PUZZLES | לוגיקה | פאזלים |
 | MEMORY | לוגיקה | זכרון |
-| BIOLOGY | מדעים | ביולוגיה |
-| CHEMISTRY | מדעים | כימיה |
+| QUANTITY | לוגיקה | תפיסה כמותית |
 | PHYSICS | מדעים | פיזיקה |
-| GEOGRAPHY | מדעים | גאוגרפיה |
+| DIRECTIONS | גאוגרפיה | כיוונים |
+| GEOGRAPHY | גאוגרפיה | ארץ ישראל |
+| ANATOMY | ביולוגיה | אנטומיה |
+| PHYSIOLOGY | ביולוגיה | פיזיולוגיה |
+| MATTER | כימיה | חומר |
+| ATOM | כימיה | אטום |
+| TAXONOMY | טקסונומיה | מיון יצורים חיים |
 
 ### Lesson catalog
 
 | id | title | subtitle | progress | levels | topics | dates | portions | art | fill | edge | screen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GATES | שערי ירושלים | חברו בקו כל שער לשמו | לוח | 012 | JERUSALEM,READING | TEVET,THREE_WEEKS,JERUSALEM_DAY | SHOFTIM | logo_gates | FFEDC1 | D8A751 | Visual |
-| TOUR | סיבוב שערים | צאו לסיור סביב החומות וזהו את השערים | שער | 123 | JERUSALEM | TEVET,THREE_WEEKS,JERUSALEM_DAY | SHOFTIM | logo_tour | D7F0E7 | 82B4A5 | Visual |
+| GATES | שערי ירושלים | חברו בקו כל שער לשמו | לוח | 012 | JERUSALEM,READING,GEOGRAPHY | TEVET,THREE_WEEKS,JERUSALEM_DAY | SHOFTIM | logo_gates | FFEDC1 | D8A751 | Visual |
+| TOUR | סיבוב שערים | צאו לסיור סביב החומות וזהו את השערים | שער | 123 | JERUSALEM,GEOGRAPHY | TEVET,THREE_WEEKS,JERUSALEM_DAY | SHOFTIM | logo_tour | D7F0E7 | 82B4A5 | Visual |
 | TEMPLE | שערי המקדש | זהו את שערי העזרה לפי המשנה | שער | 23 | JERUSALEM,MISHNA | TEVET,THREE_WEEKS | TERUMAH | logo_temple | DFEBFF | 8CAAD9 | Visual |
 | FRACTIONS | שברים | חברו כל עוגה לשבר המתאים | לוח | 123 | FRACTIONS | SHAVUOT | VAYERA | logo_fractions | FFE2D5 | DA9379 | Math |
 | BASKET | סל הרימונים | בחרו חלק מהרימונים למשלוח מנות | סבב | 123 | FRACTIONS | ADAR | EIKEV | logo_basket | FFE1E7 | D6828C | Math |
@@ -316,8 +362,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MEMORY | זוגות מהתורה | משחק זכרון ליחיד או לכמה שחקנים | לוח | 0123 | MEMORY | @pictures | @pictures | logo_memory | FFE7DA | E39C75 | Visual |
 | SIZE_COMPARE | גבוהים ונמוכים | השוו בין בעלי החיים | סבב | 0123 | VISUAL_PERCEPTION | - | BERESHIT,NOACH | animal_camel | E0F1FE | 82B2DD | Visual |
 | PLATES | מאכלים וכלים | התאימו לכל מאכל כלי לפי הגודל | סבב | 0123 | VISUAL_PERCEPTION | - | VAYERA | logo_plates | D7F0E7 | 82B6A7 | Visual |
-| ARK | תיבת נח | מיינו את בעלי החיים שבתיבה | סבב | 0123 | VISUAL_PERCEPTION | - | NOACH,SHEMINI,REEH | logo_ark | FFEDC1 | D8A751 | Visual |
-| NUMBERS | מספרים של מצווה | חברו כל איור למספר המתאים | לוח | 0123 | ARITHMETIC,VISUAL_PERCEPTION | HANUKKAH | SHLACH,KI_TETZE,TERUMAH,BEHAALOTCHA | logo_numbers | E8E4FF | A99BDC | Math |
+| ARK | תיבת נח | מיינו את בעלי החיים שבתיבה | סבב | 0123 | VISUAL_PERCEPTION,TAXONOMY | - | NOACH,SHEMINI,REEH | logo_ark | FFEDC1 | D8A751 | Visual |
+| NUMBERS | מספרים של מצווה | חברו כל איור למספר המתאים | לוח | 0123 | QUANTITY | HANUKKAH | SHLACH,KI_TETZE,TERUMAH,BEHAALOTCHA | logo_numbers | E8E4FF | A99BDC | Math |
 | TRIANGLES | משולשים | התאימו לפי צלעות ולפי זוויות | לוח | 123 | GEOMETRY | - | - | logo_triangles | DCEEFF | 86AEDD | Math |
 | ANGLES | זוויות | התאימו בין שרטוטים לשמות ולמעלות | לוח | 123 | GEOMETRY | - | - | logo_angles | FFE2D5 | DA9379 | Math |
 | MARK_ANGLES | זוויות בין ישרים | סמנו בשרטוט את הזווית המתאימה | סבב | 23 | GEOMETRY | - | - | logo_mark_angles | D7F0E7 | 82B6A7 | Math |
@@ -331,17 +377,31 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | SHELF_MULTIPLY | כפל על המדף | פתרו את תרגיל הכפל ובחרו את הכמות | שלב | 23 | ARITHMETIC | - | - | logo_shelf_multiply | E1F2D4 | 8ABB7E | Math |
 | SHELF_POWER | חזקות על המדף | מצאו את הבסיס החסר בחזקה | שלב | 3 | ALGEBRA | - | - | logo_shelf_power | E7E1FF | AB98DE | Math |
 | ROLES | כהן, לוי וישראל | מיינו מצוות ותפקידים לפי הקבוצות | סבב | 123 | HALACHA | - | BAMIDBAR,NASO,BEHAALOTCHA,KORACH | logo_roles | FFEDC1 | D8A751 | Visual |
-| REFUGE | ערי מקלט | מקמו את הערים משני עברי הירדן | מפה | 123 | TANAKH | - | MASEI,VAETCHANAN,SHOFTIM | logo_refuge | D7F0E7 | 82B6A7 | Visual |
+| REFUGE | ערי מקלט | מקמו את הערים משני עברי הירדן | מפה | 123 | TANAKH,GEOGRAPHY | - | MASEI,VAETCHANAN,SHOFTIM | logo_refuge | D7F0E7 | 82B6A7 | Visual |
 | CLOCK | מה השעה? | קראו את השעה וכוונו את המחוגים | סבב | 123 | TIME | - | - | logo_clock | FFE2D5 | DA9379 | Math |
 | ANIMAL_SILHOUETTES | חיות ובהמות | התאימו כל בעל חיים לצללית שלו | לוח | 012 | VISUAL_PERCEPTION | - | BERESHIT,NOACH | logo_animals | DCEEFF | 86AEDD | Visual |
-| COMPASS | רוחות השמים | מקמו את הכיוונים על המצפן | מצפן | 123 | GEOGRAPHY | - | LECH_LECHA,VAYETZEI | logo_compass | D0EEE5 | 72B2A3 | Visual |
-| SANCTITY | עשר קדושות | גלו מה קדוש יותר בדרך אל הקודש | שלב | 123 | MISHNA | TEVET,THREE_WEEKS | TERUMAH | logo_sanctity | FFEDC1 | D8A751 | Sacred |
+| COMPASS | רוחות השמים | מקמו את הכיוונים על המצפן | מצפן | 123 | DIRECTIONS | - | LECH_LECHA,VAYETZEI | logo_compass | D0EEE5 | 72B2A3 | Visual |
+| SANCTITY | עשר קדושות | גלו מה קדוש יותר בדרך אל הקודש | שלב | 123 | MISHNA,GEOGRAPHY | TEVET,THREE_WEEKS | TERUMAH | logo_sanctity | FFEDC1 | D8A751 | Sacred |
 | CAMPS | שלושת המחנות | הציבו את המחנות במדבר ובירושלים | שלב | 123 | HALACHA | - | BAMIDBAR,NASO | logo_camps | D7F0E7 | 82B6A7 | Sacred |
 | TRIBES | דגלי השבטים | סדרו את השבטים בחניה ובמסע | שלב | 123 | TANAKH | - | BAMIDBAR,BEHAALOTCHA,MASEI | logo_tribes | DFEBFF | 8CAAD9 | Sacred |
 | NIQQUD_NAMES | שמות סימני הניקוד | חברו כל סימן לשמו | לוח | 123 | NIQQUD | - | - | logo_niqqud_names | FFE1E7 | D6828C | Hebrew |
 | NIQQUD_DRAW | כותבים ניקוד | ציירו את הסימן ששמעתם | סימן | 123 | NIQQUD | - | - | logo_niqqud_draw | DDF3F7 | 77B4C4 | Hebrew |
 | NIQQUD_WORDS | מנקדים מילים | השלימו את הניקוד מפסוקי בראשית | קטע | 123 | NIQQUD | - | BERESHIT | logo_niqqud_words | E7E1FF | AB98DE | Hebrew |
 | ARTICULATION | מוצאות האותיות | גלו היכן הוגים כל קבוצת אותיות | קבוצה | 3 | ARTICULATION | - | - | logo_articulation | DDF3F1 | 71B7B0 | Hebrew |
+| MIX_COLORS | מערבבים צבעים | איזה גוון נקבל משני הצבעים? | סבב | 012 | VISUAL_PERCEPTION | - | - | logo_mix_colors | FFE1E7 | DA8594 | Science |
+| CIRCULATION | מערכת הדם | הרכיבו את חלקי הלב | לוח | 123 | ANATOMY | - | - | logo_circulation | FFE1E7 | DB8394 | Visual |
+| DIGESTION | מערכת העיכול | הרכיבו את מסלול המזון בגוף | לוח | 123 | ANATOMY | - | - | logo_digestion | FFE2D5 | DA9379 | Visual |
+| NERVES | מערכת העצבים | מקמו את המוח ואת העצבים | לוח | 123 | ANATOMY | - | - | logo_nerves | E7E1FF | AB98DE | Visual |
+| RESPIRATION | מערכת הנשימה | גלו את דרכו של האוויר לריאות | לוח | 123 | ANATOMY | - | - | logo_respiration | DCEEFF | 86AEDD | Visual |
+| HORMONES | הורמונים ובלוטות | התאימו כל הורמון לבלוטה שמפרישה אותו | סבב | 3 | PHYSIOLOGY | - | - | logo_hormones | E7E1FF | AB98DE | Science |
+| STATES | מצבי צבירה | מיינו חומרים בטמפרטורת החדר | סבב | 123 | MATTER | - | - | logo_states | DCEEFF | 86AEDD | Science |
+| TEMPERATURE | התכה ורתיחה | כוונו את גבולות מצבי הצבירה | סבב | 23 | MATTER | - | - | logo_temperature | FFE2D5 | DA9379 | Science |
+| MAGNETS | מתכות ומגנטים | אילו מתכות נמשכות בחוזקה למגנט? | סבב | 23 | MATTER | - | - | logo_magnets | FFE1E7 | DA8594 | Science |
+| ELEMENTS | הטבלה המחזורית | מקמו את היסודות במקומם בטבלה | סבב | 23 | ATOM | - | - | logo_elements | D7F0E7 | 82B4A5 | Science |
+| DOMAINS | על־ממלכות | שייכו כל יצור לעל־ממלכה שלו | סבב | 3 | TAXONOMY | - | - | logo_domains | DDF3F7 | 77B4C4 | Science |
+| KINGDOMS | ממלכות החיים | מי שייך לצמחים, לפטריות ולבעלי החיים? | סבב | 123 | TAXONOMY | - | - | logo_kingdoms | E1F2D4 | 8ABB7E | Science |
+| PHYLA | מערכות בעלי החיים | מיינו בעלי חיים לפי המערכה | סבב | 23 | TAXONOMY | - | - | logo_phyla | FFEDC1 | D8A751 | Science |
+| CLASSES | מחלקות המיתרניים | מיינו בעלי חוליות לפי המחלקה | סבב | 123 | TAXONOMY | - | - | logo_classes | DCEEFF | 86AEDD | Science |
 
 ## Native launch checks
 
@@ -349,7 +409,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 42 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 56 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

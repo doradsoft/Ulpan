@@ -133,6 +133,7 @@ struct GateVisit: View {
                 s.dismissHint()
             }
         }
+        .onChange(of: sheet != nil) { _, shown in s.showingDetail = shown }
         .sheet(item: $sheet, onDismiss: { s.dismissHint() }) { panel in
             if let route {
                 NavigationStack {
