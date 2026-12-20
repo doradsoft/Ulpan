@@ -41,7 +41,8 @@ class GameFilterTest {
             Category.DAILY_LIFE to setOf(Subcategory.TIME),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
                 Subcategory.ARTICULATION),
-            Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM, Subcategory.RABBINATE),
+            Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
+            Category.HISTORY to setOf(Subcategory.YISHUV),
             Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
                 Subcategory.QUANTITY, Subcategory.DIGITAL_SYSTEMS),
             Category.SCIENCE to setOf(Subcategory.PHYSICS),
@@ -147,8 +148,8 @@ class GameFilterTest {
             Game.DOT_PUZZLES to setOf(Subcategory.QUANTITY),
             Game.CONTINENTS to setOf(Subcategory.WORLD),
             Game.CAPITALS to setOf(Subcategory.WORLD),
-            Game.FIRST_ZION to setOf(Subcategory.RABBINATE),
-            Game.CHIEF_RABBIS to setOf(Subcategory.RABBINATE),
+            Game.FIRST_ZION to setOf(Subcategory.YISHUV),
+            Game.CHIEF_RABBIS to setOf(Subcategory.YISHUV),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -221,8 +222,8 @@ class GameFilterTest {
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
             Category.DAILY_LIFE to listOf(Game.CLOCK),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
-            Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES,
-                Game.FIRST_ZION, Game.CHIEF_RABBIS),
+            Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
+            Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
             Category.GEOGRAPHY to (places + Game.COMPASS + world).sortedBy { it.ordinal },
@@ -248,7 +249,7 @@ class GameFilterTest {
             Subcategory.WRITING to writingGames,
             Subcategory.PARASHA to writingGames,
             Subcategory.JERUSALEM to gateGames,
-            Subcategory.RABBINATE to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
+            Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Subcategory.MISHNA to listOf(Game.TEMPLE, Game.BLESSINGS, Game.SANCTITY),
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
             Subcategory.PUZZLES to listOf(Game.JIGSAW),
@@ -297,7 +298,8 @@ class GameFilterTest {
             Subcategory.NIQQUD to points, Subcategory.ARTICULATION to listOf(Game.ARTICULATION)),
             sections[Category.HEBREW])
         val torah = sections.getValue(Category.TORAH)
-        assertEquals(listOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM, Subcategory.RABBINATE), torah.keys.toList())
+        assertEquals(listOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM), torah.keys.toList())
+        assertEquals(mapOf(Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS)), sections[Category.HISTORY])
         assertEquals(writingGames, torah[Subcategory.PARASHA])
         assertEquals(listOf(Game.TEMPLE, Game.BLESSINGS, Game.SANCTITY), torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])

@@ -1,6 +1,8 @@
 package com.doradsoft.ulpan.science
 
 import android.content.res.AssetManager
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,7 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -22,10 +27,13 @@ import com.doradsoft.ulpan.perception.DropRound
 import com.doradsoft.ulpan.speech.Reading
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import kotlin.random.Random
 
 internal data class GroupLabel(val spoken: Reading, val symbol: String)
-internal data class Specimen(val spoken: Reading, val symbol: String, val group: GroupLabel)
+internal data class Specimen(
+    val spoken: Reading, val group: GroupLabel, val image: ImageBitmap? = null, val symbol: String? = null,
+)
 
 internal class Classification(
     private val question: Reading, private val source: String, val groups: List<List<Specimen>>,
@@ -47,7 +55,15 @@ internal class Classification(
 
 private fun <T> JSONArray.rows(read: (JSONObject) -> T) = List(length()) { read(getJSONObject(it)) }
 
-internal fun classification(assets: AssetManager, game: Game): Classification {
+private fun AssetManager.illustration(stem: String): ImageBitmap? = try {
+    open("organisms/$stem.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+} catch (_: IOException) {
+    null
+}
+
+internal fun classification(
+    assets: AssetManager, game: Game, illustration: (String) -> ImageBitmap? = assets::illustration,
+): Classification {
     val matter = game == Game.MAGNETS || game == Game.STATES
     val book = if (matter) "materials.json" else "life.json"
     val text = assets.open(book).bufferedReader().use { it.readText() }
@@ -57,8 +73,14 @@ internal fun classification(assets: AssetManager, game: Game): Classification {
     return Classification(words.getValue(lesson.getString("question")), lesson.getString("source"),
         lesson.getJSONArray("groups").rows { row ->
             val label = GroupLabel(row.name(), row.getString("symbol"))
-            row.getJSONArray("items").rows { Specimen(it.name(), it.getString("symbol"), label) }
-        })
+            row.getJSONArray("items").rows { item ->
+                if (matter || game == Game.HORMONES) {
+                    Specimen(item.name(), label, symbol = item.getString("symbol"))
+                } else {
+                    illustration(item.optString("image"))?.let { Specimen(item.name(), label, image = it) }
+                }
+            }.filterNotNull()
+        }.filter { it.size >= 2 })
 }
 
 @Composable
@@ -83,8 +105,14 @@ internal class ClassificationRound(
     @Composable
     override fun Piece(item: Specimen) {
         Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Label(item.symbol, Modifier.weight(1.2f), Teal, 50)
-            Label(pieceName(item), Modifier.weight(1f), Ink, 23)
+            if (item.image != null) {
+                Image(item.image, contentDescription = null,
+                    modifier = Modifier.weight(1f).fillMaxWidth().testTag("specimen-" + pieceName(item)))
+                Label(pieceName(item), Modifier.fillMaxHeight(.3f), Ink, 23)
+            } else {
+                Label(requireNotNull(item.symbol), Modifier.weight(1.2f), Teal, 50)
+                Label(pieceName(item), Modifier.weight(1f), Ink, 23)
+            }
         }
     }
 

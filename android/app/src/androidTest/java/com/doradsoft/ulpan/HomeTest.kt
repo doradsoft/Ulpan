@@ -52,7 +52,7 @@ class HomeTest {
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
             Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
-            Subcategory.RABBINATE,
+            Subcategory.YISHUV,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
             Subcategory.DIGITAL_SYSTEMS, Subcategory.PHYSICS,
             Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.WORLD, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,
@@ -240,6 +240,20 @@ class HomeTest {
         tap("difficulty-button")
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
         ui.onNodeWithTag("level-TEEN").assertIsNotEnabled()
+    }
+
+    @Test
+    fun historyHasItsOwnTopicAndBothAppointmentGames() {
+        tap("filter-selection")
+        tap("category-HISTORY")
+        tap("expand-HISTORY")
+        ui.onNodeWithTag("subcategory-YISHUV").assertIsOn().assertTextContains("היישוב היהודי המתחדש")
+        ui.onNodeWithTag("category-TORAH").assertIsOff()
+        apply()
+        assertLibrary(Subcategory.YISHUV)
+        ui.onNodeWithTag("subject-HISTORY").assertTextEquals("הסטוריה")
+        ui.libraryCard(Subcategory.YISHUV, Game.FIRST_ZION)
+        ui.libraryCard(Subcategory.YISHUV, Game.CHIEF_RABBIS)
     }
 
     @Test

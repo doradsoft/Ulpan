@@ -14,7 +14,7 @@ enum class Difficulty(val label: String, val ageRange: String, val ageDescriptio
 }
 
 enum class Category(val label: String) {
-    MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים"),
+    MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), HISTORY("הסטוריה"), LOGIC("לוגיקה"), SCIENCE("מדעים"),
     GEOGRAPHY("גאוגרפיה"), BIOLOGY("ביולוגיה"), CHEMISTRY("כימיה"), TAXONOMY("טקסונומיה"),
     ELECTRONICS("אלקטרוניקה");
 
@@ -38,7 +38,7 @@ enum class Subcategory(val category: Category, val label: String) {
     MISHNA(Category.TORAH, "משנה"),
     HALACHA(Category.TORAH, "הלכה"),
     JERUSALEM(Category.TORAH, "ירושלים"),
-    RABBINATE(Category.TORAH, "הרבנות"),
+    YISHUV(Category.HISTORY, "היישוב היהודי המתחדש"),
     VISUAL_PERCEPTION(Category.LOGIC, "תפיסה חזותית"),
     PUZZLES(Category.LOGIC, "פאזלים"),
     MEMORY(Category.LOGIC, "זכרון"),
@@ -281,9 +281,9 @@ enum class Game(
     CAPITALS("ערי בירה", "התאימו בין מדינה לעיר הבירה שלה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.WORLD)),
     FIRST_ZION("ראשונים לציון", "סדרו את המינויים שקדמו לייסוד הרבנות הראשית", "שלב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.RABBINATE)),
+        setOf(Subcategory.YISHUV)),
     CHIEF_RABBIS("הרבנים הראשיים", "סדרו את הזוגות לפי תחילת הכהונה המשותפת", "שלב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.RABBINATE));
+        setOf(Subcategory.YISHUV));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
