@@ -28,7 +28,8 @@ class GameFilterTest {
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,
                 Subcategory.GEOMETRY, Subcategory.ALGEBRA),
             Category.DAILY_LIFE to setOf(Subcategory.TIME),
-            Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD),
+            Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
+                Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
             Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY),
             Category.SCIENCE to setOf(Subcategory.BIOLOGY, Subcategory.CHEMISTRY, Subcategory.PHYSICS,
@@ -55,6 +56,7 @@ class GameFilterTest {
             Game.NIQQUD_NAMES to setOf(Subcategory.NIQQUD),
             Game.NIQQUD_DRAW to setOf(Subcategory.NIQQUD),
             Game.NIQQUD_WORDS to setOf(Subcategory.NIQQUD),
+            Game.ARTICULATION to setOf(Subcategory.ARTICULATION),
             Game.ROLES to setOf(Subcategory.HALACHA),
             Game.REFUGE to setOf(Subcategory.TANAKH),
             Game.CLOCK to setOf(Subcategory.TIME),
@@ -161,7 +163,7 @@ class GameFilterTest {
         val byParent = mapOf(
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER).sortedBy { it.ordinal },
             Category.DAILY_LIFE to listOf(Game.CLOCK),
-            Category.HEBREW to listOf(Game.GATES) + writingGames + points,
+            Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
             Category.LOGIC to pictureGames + otherVisualGames,
             Category.SCIENCE to listOf(Game.COMPASS),
@@ -173,6 +175,7 @@ class GameFilterTest {
             Subcategory.GEOGRAPHY to listOf(Game.COMPASS),
             Subcategory.HALACHA to listOf(Game.ROLES, Game.CAMPS),
             Subcategory.NIQQUD to points,
+            Subcategory.ARTICULATION to listOf(Game.ARTICULATION),
             Subcategory.TANAKH to listOf(Game.REFUGE, Game.TRIBES),
             Subcategory.GEOMETRY to geometryGames,
             Subcategory.FRACTIONS to fractionGames,
@@ -210,7 +213,8 @@ class GameFilterTest {
         assertEquals(geometryGames, math[Subcategory.GEOMETRY])
         assertEquals(arithmeticGames, math[Subcategory.ARITHMETIC])
         assertEquals(fractionGames, math[Subcategory.FRACTIONS])
-        assertEquals(mapOf(Subcategory.READING to listOf(Game.GATES), Subcategory.WRITING to writingGames, Subcategory.NIQQUD to points),
+        assertEquals(mapOf(Subcategory.READING to listOf(Game.GATES), Subcategory.WRITING to writingGames,
+            Subcategory.NIQQUD to points, Subcategory.ARTICULATION to listOf(Game.ARTICULATION)),
             sections[Category.HEBREW])
         val torah = sections.getValue(Category.TORAH)
         assertEquals(listOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM), torah.keys.toList())
@@ -338,8 +342,8 @@ class GameFilterTest {
             Difficulty.BABY to (listOf(Game.GATES, Game.TRACE, Game.ADDITION, Game.BLESSINGS,
                 Game.SHELF_NUMBERS, Game.SHELF_SHAPES) + pictureGames + otherVisualGames).sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
-                Game.SHELF_MULTIPLY, Game.SHELF_POWER),
-            Difficulty.BIG to Game.entries - Game.SHELF_POWER,
+                Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION),
+            Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES),
         )
         for ((level, games) in supported) {

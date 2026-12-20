@@ -68,6 +68,7 @@ import com.doradsoft.ulpan.tour.TourScreen
 import com.doradsoft.ulpan.sanctity.sanctityRounds
 import com.doradsoft.ulpan.sanctity.campRounds
 import com.doradsoft.ulpan.sanctity.tribeRounds
+import com.doradsoft.ulpan.articulation.articulationRounds
 import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
 import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
 import com.doradsoft.ulpan.niqqud.niqqudWordRounds
@@ -156,6 +157,7 @@ fun Ulpan() {
                     Game.NIQQUD_NAMES -> key(level) { NiqqudNamesScreen(home, level) }
                     Game.NIQQUD_DRAW -> key(level) { ChallengeRounds(current, home, level, ::niqqudDrawingRounds) }
                     Game.NIQQUD_WORDS -> key(level) { ChallengeRounds(current, home, level, ::niqqudWordRounds) }
+                    Game.ARTICULATION -> key(level) { ChallengeRounds(current, home, level, ::articulationRounds) }
                     Game.TEMPLE -> TempleScreen(home, level)
                 }
             }

@@ -32,6 +32,7 @@ capture TOUR 6
 capture FRACTIONS 6
 capture TRACE 12
 capture NIQQUD_WORDS 7
+capture ARTICULATION 7
 
 # Read the native PNG headers without re-encoding or changing the captures.
 python3 - "$out" "$FAMILY" <<'PY'

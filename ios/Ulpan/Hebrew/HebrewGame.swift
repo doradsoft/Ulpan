@@ -7,8 +7,18 @@ struct HebrewGame: View {
         switch s.id {
         case "TYPING": TypingGame(s: s)
         case "TRACE": TraceGame(s: s)
+        case "ARTICULATION": ArticulationGame(s: s, reader: s.reader)
         default: NiqqudGame(s: s)
         }
+    }
+}
+
+extension Reading {
+    // Highlight each letter for its entire name. A mnemonic's gershayim stay with the preceding letter.
+    static func spelled(_ text: String, names: [Reading]) -> Reading {
+        let spelling = text.map(String.init).joined(separator: "|").replacingOccurrences(of: "|״", with: "״")
+        let ipa = names.map { $0.ipa.replacingOccurrences(of: " ", with: ",") }
+        return Reading(spelling, ipa.joined(separator: ",|"))
     }
 }
 
@@ -26,8 +36,7 @@ struct WritingWord {
         whole = Reading.lookup(word) ?? Reading(word, "")
         let letters = word.map { models[String($0)]!.reading }
         self.letters = letters
-        let ipa = letters.map { $0.ipa.replacingOccurrences(of: " ", with: ",") }
-        spelling = Reading(word.map(String.init).joined(separator: "|"), ipa.joined(separator: ",|"))
+        spelling = .spelled(word, names: letters)
     }
 
     static func deal(level: Level, today: HebrewDay) -> [WritingWord] {

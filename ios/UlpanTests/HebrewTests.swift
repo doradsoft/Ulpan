@@ -2,6 +2,88 @@ import XCTest
 @testable import Ulpan
 
 final class HebrewTests: XCTestCase {
+    func testArticulationGroupsSpellTheAlphabetOnceWithoutNamingFinalForms() throws {
+        let places = ArticulationGroup.all
+        XCTAssertEqual(places.map(\.id), [1, 2, 3, 4, 5])
+        XCTAssertEqual(places.map(\.name), ["גרון", "חיך", "לשון", "שיניים", "פה (שפתיים)"])
+        XCTAssertEqual(places.map(\.mnemonic), ["אהח״ע", "גיכ״ק", "דטלנ״ת", "זשרס״ץ", "בומ״ף"])
+        XCTAssertEqual(places.map(\.letters).joined().sorted(), "אבגדהוזחטיכלמנסעפצקרשת".sorted())
+        XCTAssertEqual(places[3].names.last?.text, "צדי")
+        XCTAssertEqual(places[4].names.last?.text, "פה")
+        XCTAssertEqual(places[4].explanation, "אותיות בומ״ף יוצאות מן השפתיים")
+        for group in places {
+            let spoken = group.spelling
+            XCTAssertEqual(spoken.text, group.mnemonic)
+            XCTAssertEqual(spoken.spans.count, group.letters.count)
+            XCTAssertEqual(spoken.sounds.count, spoken.spans.count)
+            XCTAssertEqual(spoken.spans.map { String(spoken.text[$0]) }.joined(), group.mnemonic)
+            XCTAssertEqual(spoken.ipa, group.names.map(\.ipa).joined(separator: ","))
+        }
+        let question = try XCTUnwrap(Reading.lookup(ArticulationGroup.question))
+        XCTAssertEqual(question.ipa, "meheχˈan hoɡˈim ʔet haʔotijˈot")
+    }
+
+    func testArticulationPinsKeepTheirPhysicalPositionsWithLetterboxing() throws {
+        let art = try XCTUnwrap(Art.load("articulation_profile"))
+        XCTAssertEqual(art.size.width / art.size.height, 4.0 / 3, accuracy: 0.001)
+        let tall = ArticulationGroup.profile(in: CGSize(width: 400, height: 600))
+        XCTAssertEqual(tall, CGRect(x: 0, y: 150, width: 400, height: 300))
+        let wide = ArticulationGroup.profile(in: CGSize(width: 600, height: 300))
+        XCTAssertEqual(wide, CGRect(x: 100, y: 0, width: 400, height: 300))
+        let expected = [CGPoint(x: 96, y: 210), CGPoint(x: 198, y: 96), CGPoint(x: 214, y: 198),
+                        CGPoint(x: 294, y: 133.2), CGPoint(x: 360.8, y: 166.8)]
+        for (group, point) in zip(ArticulationGroup.all, expected) {
+            for rect in [tall, wide] {
+                let pin = group.pin(in: rect)
+                XCTAssertEqual(pin.x, rect.minX + point.x, accuracy: 0.001)
+                XCTAssertEqual(pin.y, rect.minY + point.y, accuracy: 0.001)
+            }
+        }
+    }
+
+    @MainActor func testArticulationNumberKeysHintsMistakesAndFiveStageCompletion() throws {
+        let lesson = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "ARTICULATION" })
+        XCTAssertEqual(lesson.levels, [.teen])
+        XCTAssertEqual(LibraryFilter().level(for: lesson, preferred: .big), .teen)
+        let reader = BoardReader()
+        reader.soundOn = false
+        let s = GameSession(lesson: lesson, level: .teen, today: .today(), reader: reader)
+        defer { s.leave() }
+        for (index, target) in ArticulationGroup.all.reversed().enumerated() {
+            target.begin(s)
+            XCTAssertEqual(s.stage, index)
+            XCTAssertEqual(s.question, ArticulationGroup.question)
+            XCTAssertEqual(s.total, 5)
+            XCTAssertFalse(s.solved)
+            XCTAssertFalse(s.retrying)
+            let press = try XCTUnwrap(s.onNumber)
+            press(-1)
+            press(5)
+            XCTAssertFalse(s.retrying)
+            press(target.id % 5)
+            XCTAssertTrue(s.retrying)
+            XCTAssertFalse(s.solved)
+            s.toggleHint()
+            XCTAssertTrue(s.hint)
+            press(target.id - 1)
+            XCTAssertTrue(s.solved)
+            XCTAssertFalse(s.hint)
+            XCTAssertFalse(s.retrying)
+            press(target.id % 5)
+            s.toggleHint()
+            XCTAssertFalse(s.retrying || s.hint)
+            if index < 4 {
+                let next = try XCTUnwrap(s.next)
+                XCTAssertEqual(next, index + 1)
+                s.jump(to: next, solved: false)
+                press(target.id - 1)
+                XCTAssertFalse(s.solved)
+            } else {
+                XCTAssertNil(s.next)
+            }
+        }
+    }
+
     func testOnlyNoaSeesTheInitialWordBoundary() {
         let mark = Niqqud.qamats.label
         let input = NoaInput(mark)

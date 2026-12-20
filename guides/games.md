@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 41 games in Ulpan 0.12. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 42 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -19,7 +19,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | --- | --- |
 | חשבון | פעולות חשבון, שברים, הנדסה, אלגברה |
 | יום-יום | מדידת זמן |
-| עברית | קריאה, כתיבה, ניקוד |
+| עברית | קריאה, כתיבה, ניקוד, הגייה |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון |
 | מדעים | ביולוגיה, כימיה, פיזיקה, גאוגרפיה |
@@ -47,6 +47,7 @@ A short round of applause marks each completed stage, such as a board or a newly
 | Vowel point names | — | 2 pairs | 3 pairs | 4 pairs |
 | Draw vowel points | — | 6 signs | 9 signs | 12 signs |
 | Supply missing vowel points | — | 1 point in a word | 2 points in a word | 3 points in a phrase |
+| Places of articulation | — | — | — | 5 groups in random order |
 | Addition with items | sums 2–5 | 4–10 | 11–18 | 19–30 |
 | Addition with numbers | sums 2–5 | 4–10 | 20–99 | 200–999 |
 | Differences and hidden details | 2 targets | 3 targets | 4 targets | 5 targets |
@@ -86,6 +87,7 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | מאזני שברים | ל׳ באב עד י׳ בתשרי | [קדושים](https://www.hebcal.com/sedrot/kedoshim) |
 | מילות השבוע, אותיות ומילים, חיבור | All ten occasions | All 54 portions |
 | מנקדים מילים | — | בראשית |
+| מוצאות האותיות | — | — |
 | שלושת המחנות | — | במדבר, נשא |
 | דגלי השבטים | — | במדבר, בהעלותך, מסעי |
 | מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
@@ -181,6 +183,20 @@ Listen to the name and draw the missing mark by hand. At קטנים follow the d
 ### מנקדים מילים
 
 Complete five words or short phrases from [בראשית א](https://mechon-mamre.org/i/t/t0101.htm). Listen to each example and drag a sign to a highlighted letter, or tap the sign and then the letter. Reuse a card as needed. Correct letters stay in place. The verse reference determines the exact spelling and pointing. Press **האזנה** to listen again or **רמז** to see the complete example for four seconds.
+
+### מוצאות האותיות
+
+Choose עברית → הגייה at the נוער level. Listen to the letters, then tap a numbered point on the [side view](articulation.svg) or the matching name, or press 1–5. Tap the letters to hear them again. רמז highlights the point and its name together. Each round covers all five groups in a fresh order.
+
+| Key | Letters | Place |
+| --- | --- | --- |
+| 1 | אהח״ע | גרון |
+| 2 | גיכ״ק | חיך |
+| 3 | דטלנ״ת | לשון |
+| 4 | זשרס״ץ | שיניים |
+| 5 | בומ״ף | פה (שפתיים) |
+
+The groups follow [ספר יצירה, נוסח הגר״א ב׳ ג׳](https://mikraot.com/read/HaGra%20on%20Sefer%20Yetzirah%20Gra%20Version%202%3A3). The order of letters within a group varies by source. See [רבנו בחיי בשם רבנו חננאל על שמות ד׳ י׳](https://he.wikisource.org/wiki/מ%22ג_שמות_ד_י#רבינו_בחיי_בן_אשר) for זשרס״ץ.
 
 ### חיבור
 

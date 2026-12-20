@@ -34,6 +34,7 @@ internal interface Challenge {
     val hint: TimedHint? get() = null
     val acceptsText: Boolean get() = false
     val minimumHeight: Dp get() = if (acceptsText) 318.dp else 400.dp
+    fun minimumHeightFor(width: Dp): Dp = minimumHeight
     val boardWidth: Dp get() = 940.dp
     val stepsPerPhase: Int? get() = null
     val progressValue: Int get() = 0
@@ -108,7 +109,7 @@ internal fun ChallengeRounds(
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
             Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                .height(maxHeight.coerceAtLeast(round.minimumHeight)).padding(horizontal = 12.dp, vertical = 6.dp),
+                .height(maxHeight.coerceAtLeast(round.minimumHeightFor(maxWidth))).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, phase, phaseCount, onHome,
                     onHint = hint?.let { it::toggle }, hintVisible = hint?.visible == true, hintEnabled = !solved)

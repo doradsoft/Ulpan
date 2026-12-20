@@ -12,6 +12,8 @@ adb install -r app/build/outputs/apk/debug/app-universal-debug.apk
 
 To run lint and build the app, instrumentation APK and release bundle together, use `./gradlew lint assembleDebug assembleDebugAndroidTest bundleRelease`. See [Google Play internal testing](google-play.md) for signing and delivery.
 
+To merge without uploading a new build while a release is under review, include `[skip distribution]` in the squash commit message on main. The Android and iOS checks still run. This skips only that push’s Google Play internal and TestFlight uploads. Manual runs and subsequent pushes keep their usual behavior.
+
 ## Run tests
 
 Run these commands from the repository root. Replace the example device IDs with entries from `adb devices`.

@@ -51,8 +51,9 @@ struct LibraryRoot: View {
         .task {
             guard let id = ProcessInfo.processInfo.environment["ULPAN_CAPTURE"] else { return }
             if id != "HOME" {
-                guard let lesson = Catalog.shared.cards.first(where: { $0.id == id && $0.levels.contains(level) }) else { return }
-                let game = GameSession(lesson: lesson, level: level, today: .today(), reader: reader)
+                guard let lesson = Catalog.shared.cards.first(where: { $0.id == id }) else { return }
+                let age = LibraryFilter().level(for: lesson, preferred: level)
+                let game = GameSession(lesson: lesson, level: age, today: .today(), reader: reader)
                 session = game
                 while game.question.isEmpty && !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(100))
@@ -243,6 +244,7 @@ private struct DifficultyPicker: View {
                         }.frame(width: 64)
                     }
                     .buttonStyle(.plain).disabled(!allowed).grayscale(allowed ? 0 : 1).opacity(allowed ? 1 : 0.35)
+                    .accessibilityLabel(age.label)
                     .accessibilityAddTraits(age == s.level ? .isSelected : [])
                 }
             }

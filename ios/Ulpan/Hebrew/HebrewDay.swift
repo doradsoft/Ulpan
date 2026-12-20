@@ -23,6 +23,7 @@ struct HebrewLessons: Decodable {
     let signs: [String: [String]]
     let examples: [[String]]
     let readings: [String: [String]]
+    let articulation: [ArticulationGroup]
 
     static let shared: HebrewLessons = {
         guard let url = Bundle.main.url(forResource: "hebrew", withExtension: "json"),

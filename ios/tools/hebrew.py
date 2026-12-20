@@ -48,6 +48,21 @@ def data():
     examples = re.findall(r'PointedText\("([^"]+)", "([^"]+)", "([^"]+)"\)', source("niqqud/PointedText"))
     assert len(signs) == 12 and len(examples) >= 10
 
+    # The pin numbers are fixed. Only the order of the questions is shuffled.
+    spec = Path("spec.md").read_text(encoding="utf-8")
+    table = spec.split("## Articulation ", 1)[1].split("| Pin |", 1)[1].split("\n\n", 1)[0]
+    articulation = []
+    for row in table.splitlines()[2:]:
+        pin, mnemonic, name, x, y = (field.strip() for field in row.strip("|").split("|"))
+        articulation.append(dict(id=int(pin), mnemonic=mnemonic, name=name, x=float(x), y=float(y)))
+    assert [group["id"] for group in articulation] == [1, 2, 3, 4, 5]
+    assert all(0 < g["x"] < 1 and 0 < g["y"] < 1 for g in articulation)
+    pins = re.findall(r'^    [A-Z_]+\("([^"]+)", "([^"]+)", ([0-9.]+)f, ([0-9.]+)f\)',
+                      source("articulation/Articulation"), re.M)
+    assert [(m, name, float(x), float(y)) for m, name, x, y in pins] == [
+        (g["mnemonic"], g["name"], g["x"], g["y"]) for g in articulation
+    ], "Android articulation groups and pin positions must match spec.md"
+
     # Keep spelling and sound boundaries for each syllable. Ignore interpolated prompts
     # which only have a concrete spelling after a board has been dealt.
     readings = {}
@@ -123,7 +138,8 @@ def data():
         add(number + " ב|נ|נות", sound + " ba|na|nˈot")
         add(number + " בי|צים", sound + " bej|tsˈim")
     return dict(portions=list(dict(portions)), occasions=list(dict(occasions)), labels=labels,
-                topics=topics, letters=letters, signs=signs, examples=examples, readings=readings)
+                topics=topics, letters=letters, signs=signs, examples=examples, readings=readings,
+                articulation=articulation)
 
 
 if __name__ == "__main__":
