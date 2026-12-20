@@ -4,7 +4,7 @@ final class AgeRangeUITests: XCTestCase {
     @MainActor func testHebrewAgeGuidanceOnHomeAndInGame() {
         continueAfterFailure = false
         let labels = [
-            "BABY": "פעוטות, עד גיל שלוש וחצי",
+            "BABY": "פעוטות, מגיל שנה וחצי עד גיל שלוש וחצי",
             "LITTLE": "קטנים, מגיל שלוש וחצי עד גיל שש וחצי",
             "BIG": "גדולים, מגיל שש וחצי עד גיל עשר וחצי",
             "TEEN": "נוער, מגיל עשר וחצי ומעלה"

@@ -36,7 +36,7 @@ Use the age labels as a starting point. The next group begins at the boundary, a
 
 | Level | Suggested age | What to expect |
 | --- | --- | --- |
-| פעוטות | Under 3½ | Match pictures, colors and small visible quantities |
+| פעוטות | 1½ to under 3½ | Match pictures, colors and small visible quantities |
 | קטנים | 3½ to under 6½ | Follow spoken directions and make one change at a time |
 | גדולים | 6½ to under 10½ | Read short passages and combine steps |
 | נוער | 10½ and up | Compare close alternatives and reason with abstract rules |

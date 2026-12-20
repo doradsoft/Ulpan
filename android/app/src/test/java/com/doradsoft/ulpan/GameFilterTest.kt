@@ -422,7 +422,8 @@ class GameFilterTest {
 
     @Test
     fun sharedAgeBoundariesAndAccessibleDescriptions() {
-        assertEquals(listOf("0–3½", "3½–6½", "6½–10½", "10½+"), Difficulty.entries.map { it.ageRange })
+        assertEquals(listOf("1½–3½", "3½–6½", "6½–10½", "10½+"), Difficulty.entries.map { it.ageRange })
+        assertEquals("מגיל שנה וחצי עד גיל שלוש וחצי", Difficulty.BABY.ageDescription)
         assertEquals("מגיל עשר וחצי ומעלה", Difficulty.TEEN.ageDescription)
         assertEquals(setOf(Difficulty.LITTLE, Difficulty.BIG), Game.MIX_COLORS.levels)
     }

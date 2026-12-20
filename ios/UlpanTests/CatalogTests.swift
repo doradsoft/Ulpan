@@ -24,7 +24,7 @@ final class CatalogTests: XCTestCase {
     }
 
     func testOnlyAdaptedGamesAppearInTheYoungerBands() {
-        XCTAssertEqual(Level.allCases.map(\.ageRange), ["0–3½", "3½–6½", "6½–10½", "10½+"])
+        XCTAssertEqual(Level.allCases.map(\.ageRange), ["1½–3½", "3½–6½", "6½–10½", "10½+"])
         let day = HebrewDay.today()
         let baby = Set(LibraryFilter(age: .baby).games(on: day).map(\.id))
         let little = Set(LibraryFilter(age: .little).games(on: day).map(\.id))
