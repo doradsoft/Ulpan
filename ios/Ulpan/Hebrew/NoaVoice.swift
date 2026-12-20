@@ -50,6 +50,21 @@ struct Reading: Hashable {
     }
 }
 
+// Noa can pronounce the /k/ of קמץ as /χ/ without an initial word boundary.
+// Only the model sees the space and the blank that follows it.
+struct NoaInput {
+    private static let boundary = " "
+    let text: String
+
+    init(_ reading: Reading) {
+        text = Self.boundary + reading.ipa + (reading.text.hasSuffix("?") ? "?" : ".")
+    }
+
+    func frameIndex(_ ipaOffset: Int) -> Int {
+        2 * (Self.boundary.count + ipaOffset)
+    }
+}
+
 struct SpeechClip {
     static let rate = 22050
     let pcm: Data
@@ -145,7 +160,8 @@ private final class NoaVoice {
             guard let id = config.phoneme_id_map[symbol]?.first else { throw VoiceError.badPhoneme }
             return id
         }
-        let ipa = reading.ipa + (reading.text.hasSuffix("?") ? "?" : ".")
+        let input = NoaInput(reading)
+        let ipa = input.text
         var ids = Array(repeating: try token("_"), count: ipa.count * 2 + 2)
         ids[0] = try token("^")
         for (i, ch) in ipa.enumerated() { ids[2 * i + 1] = try token(String(ch)) }
@@ -167,8 +183,8 @@ private final class NoaVoice {
         }
         let pcm = samples.map { Int16($0 * (29500 / peak)) }
         let ranges = reading.sounds.map { sound in
-            let first = Int(ends[2 * sound.lowerBound]) * hop
-            let limit = Int(ends[2 * sound.upperBound]) * hop
+            let first = Int(ends[input.frameIndex(sound.lowerBound)]) * hop
+            let limit = Int(ends[input.frameIndex(sound.upperBound)]) * hop
             return first..<max(first, limit)
         }
         return SpeechClip(pcm: pcm.withUnsafeBytes { Data($0) }, frames: ranges)

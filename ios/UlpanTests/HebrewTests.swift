@@ -2,6 +2,19 @@ import XCTest
 @testable import Ulpan
 
 final class HebrewTests: XCTestCase {
+    func testOnlyNoaSeesTheInitialWordBoundary() {
+        let mark = Niqqud.qamats.label
+        let input = NoaInput(mark)
+        XCTAssertEqual(mark.text, "קמץ")
+        XCTAssertEqual(mark.ipa, "kamˈats")
+        XCTAssertEqual(input.text, " kamˈats.")
+        XCTAssertEqual(mark.sounds.map { input.frameIndex($0.lowerBound) }, [2, 6])
+        XCTAssertEqual(input.frameIndex(mark.ipa.count), 16)
+        XCTAssertEqual(NoaInput(Niqqud.hatafQamats.label).text, " χatˈaf kamˈats.")
+        XCTAssertEqual(NoaInput(Niqqud.hiriq.label).text, " χiʁˈik.")
+        XCTAssertEqual(NoaInput(Reading("פ|תח?", "pa|tˈaχ")).text, " patˈaχ?")
+    }
+
     @MainActor func testIdenticalSpellingsUseTheCurrentLessonsPronunciation() throws {
         let reader = BoardReader()
         func open(_ id: String) throws {
@@ -20,6 +33,8 @@ final class HebrewTests: XCTestCase {
         XCTAssertEqual(reader.reading("פתח")?.ipa, "pˈetaχ")
         XCTAssertEqual(reader.reading("תורן")?.ipa, "tˈoʁen")
         XCTAssertEqual(reader.reading("שכם")?.ipa, "ʃχˈem")
+        XCTAssertEqual(reader.reading("אתון")?.ipa, "ʔatˈon")
+        XCTAssertEqual(reader.reading("גפן")?.ipa, "ɡˈefen")
         XCTAssertEqual(reader.reading("תפילה")?.ipa, "tefilˈa")
         XCTAssertEqual(reader.reading("תפוחים")?.ipa, "tapuχˈim")
         XCTAssertEqual(reader.reading("הרכיבו חצי מהעוגה")?.ipa, "haʁkˈivu χˈetsi mehaʔuɡˈa")
@@ -163,10 +178,12 @@ final class HebrewTests: XCTestCase {
 
     func testNoaReturnsAFrameRangePerSyllable() async throws {
         let speech = HebrewSpeech()
-        let sample = try XCTUnwrap(Reading.lookup("שער יפו"))
-        let result = await speech.clip(sample)
-        let clip = try XCTUnwrap(result)
-        XCTAssertEqual(clip.frames.count, sample.spans.count)
-        XCTAssertTrue(clip.frames.allSatisfy { !$0.isEmpty && $0.upperBound <= clip.pcm.count / 2 })
+        let gate = try XCTUnwrap(Reading.lookup("שער יפו"))
+        for sample in [gate, Niqqud.qamats.label, Niqqud.patah.label] {
+            let result = await speech.clip(sample)
+            let clip = try XCTUnwrap(result)
+            XCTAssertEqual(clip.frames.count, sample.spans.count)
+            XCTAssertTrue(clip.frames.allSatisfy { !$0.isEmpty && $0.upperBound <= clip.pcm.count / 2 })
+        }
     }
 }

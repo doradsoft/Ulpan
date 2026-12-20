@@ -114,7 +114,7 @@ private struct DrawSign: View {
             Button { reader.read(sign.label) } label: {
                 Text(sign.label.text).font(.title2.bold())
                     .foregroundStyle(Color.ink)
-                    .padding(.horizontal, 18).padding(.vertical, 6)
+                    .padding(.horizontal, 18).frame(minHeight: 48)
                     .background(.orange.opacity(reader.highlight(for: sign.label) == nil ? 0.14 : 0.38), in: Capsule())
             }
             SignPicture(sign: sign, display: .drawing(s.level, hint: s.hint, solved: s.solved),
@@ -187,7 +187,7 @@ private struct PointingBoard: View {
             Button { reader.read(board.reading) } label: {
                 Label("האזנה  ·  \(filled.count) מתוך \(board.holes.count)", systemImage: "speaker.wave.2.fill")
                     .font(.headline).foregroundStyle(Color.tealGame)
-                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .padding(.horizontal, 12).frame(minHeight: 48)
                     .background(.white, in: Capsule())
             }
             HStack(spacing: 3) {

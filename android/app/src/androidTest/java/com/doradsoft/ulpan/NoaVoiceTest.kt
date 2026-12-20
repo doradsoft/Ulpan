@@ -20,6 +20,7 @@ import com.doradsoft.ulpan.fractions.sliceRounds
 import com.doradsoft.ulpan.pictures.PictureScene
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.memory.memoryRounds
+import com.doradsoft.ulpan.niqqud.Mark
 import com.doradsoft.ulpan.moving.*
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.writing.TypingRound
@@ -158,6 +159,7 @@ class NoaVoiceTest {
         val readings = Gate.entries.map { it.reading } +
             CourtGate.entries.flatMap { listOfNotNull(it.reading, it.alias) } +
             listOf(tourQuestion, matchGates, nameGate, findGate, courtQuestion) +
+            Mark.entries.map { it.label } +
             challenges.flatMap { it.readings + it.question }.distinctBy { it.ipa }
         NoaVoice(assets).use { voice ->
             for (reading in readings) {

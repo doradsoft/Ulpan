@@ -83,7 +83,7 @@ internal class NiqqudDrawing(val mark: Mark, private val level: Difficulty) : Ch
             Pressable(Modifier.height(48.dp), Color(0xFFFFEDC9), Color(0xFFDFBB75),
                 onClick = { reader.read(mark.label) }) {
                 BasicText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
-                    Modifier.align(Alignment.Center).padding(horizontal = 22.dp), maxLines = 1,
+                    Modifier.fillMaxHeight().wrapContentHeight().padding(horizontal = 22.dp), maxLines = 1,
                     autoSize = TextAutoSize.StepBased(14.sp, 26.sp),
                     style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
             }
@@ -149,7 +149,8 @@ internal class NiqqudDrawing(val mark: Mark, private val level: Difficulty) : Ch
                     Pressable(Modifier.weight(1f).fillMaxHeight(),
                         if (!active) Color(0xFFECEDE8) else if (check) Teal else Color.White,
                         if (active) Teal else Color(0xFFBFCAC7), active, "niqqud-$tag", { act(action) }) {
-                        BasicText(label, Modifier.align(Alignment.Center).padding(horizontal = 6.dp), maxLines = 1,
+                        BasicText(label, Modifier.fillMaxSize().wrapContentSize().padding(horizontal = 6.dp),
+                            maxLines = 1,
                             autoSize = TextAutoSize.StepBased(11.sp, 20.sp),
                             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
                                 color = if (check && active) Color.White else Ink))

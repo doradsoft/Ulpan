@@ -14,6 +14,20 @@ import org.junit.Test
 
 class ReadingTest {
     @Test
+    fun firstConsonantGetsAWordBoundaryOnlyInTheSynthesizer() {
+        val mark = Mark.QAMATS.label
+        val input = NoaInput(mark)
+        assertEquals("קמץ", mark.text)
+        assertEquals("kamˈats", mark.ipa)
+        assertEquals(" kamˈats.", input.text)
+        assertEquals(listOf(2, 6), mark.sounds.map { input.frameIndex(it.first) })
+        assertEquals(16, input.frameIndex(mark.sounds.last().last + 1))
+        assertEquals(" χatˈaf kamˈats.", NoaInput(Mark.HATAF_QAMATS.label).text)
+        assertEquals(" χiʁˈik.", NoaInput(Mark.HIRIQ.label).text)
+        assertEquals(" patˈaχ?", NoaInput(Reading("פ|תח?", "pa|tˈaχ")).text)
+    }
+
+    @Test
     fun speechDistinguishesTheMeaningOfTheSameSpelling() {
         assertEquals("פתח", Mark.PATAH.label.text)
         assertEquals("patˈaχ", Mark.PATAH.label.ipa)

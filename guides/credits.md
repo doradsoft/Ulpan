@@ -14,7 +14,7 @@ The minimap uses [Avraham Graicer’s aerial photo of the Old City](https://comm
 
 See [the illustration prompts](../artwork.md#new-game-artwork) for the game covers, animals, foods and illustrated Torah clues created for Ulpan.
 
-The twelve Genesis paintings and their captions come from [Bible On Site](https://תנך.co.il/). The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
+The twelve Genesis paintings and their captions come from [Bible On Site](https://תנך.co.il/). For the scene at the Nile, the caption quotes the end of [Genesis 41:3](https://he.wikisource.org/wiki/קטגוריה:בראשית_מא_ג) to match the cows standing together in the painting. The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant and Frank Ruhl Libre are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
 
 ## Offline Hebrew speech
 
@@ -24,7 +24,7 @@ Both bundled effects use 22,050 Hz mono signed 16-bit little-endian samples. [uh
 
 The short stage cue uses the first 760 ms of the same recording at 80% volume, fading out over the final 160 ms.
 
-[Gate.kt](../android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
+[Gate.kt](../android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. Both clients prepend a word boundary in the model input so the first consonant of קמץ sounds like the ק in חטף קמץ. The boundary and its blank add two token positions to each syllable timestamp. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
 
 Use the [Noa model's convention](https://huggingface.co/thewh1teagle/piper-he-noa) with ˈ immediately before the stressed vowel. For example, פתח is `pa|tˈaχ` as a vowel and `pˈe|taχ` as a doorway. Choose b/v, k/χ and p/f for the intended word. Preserve different readings in different lessons. The voice data has no effect on the spelling displayed or accepted from the keyboard. Check שכם against [Joshua 20:7](https://he.wikisource.org/wiki/קטגוריה:יהושע_כ_ז), תורן against [Isaiah 30:17](https://he.wikisource.org/wiki/קטגוריה:ישעיהו_ל_יז) and אחד עשר against [Deuteronomy 1:2](https://he.wikisource.org/wiki/קטגוריה:דברים_א_ב).
 

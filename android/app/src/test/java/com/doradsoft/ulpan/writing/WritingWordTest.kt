@@ -11,6 +11,16 @@ import org.junit.Test
 
 class WritingWordTest {
     @Test
+    fun weeklyWordsMatchTheReadingsForNasoAndBalak() {
+        fun vocabulary(portion: Parasha) =
+            studyTopics(HebrewDay(HebrewCalendar.HESHVAN, 1, setOf(portion))).single().words
+        assertTrue("אתון" in vocabulary(Parasha.BALAK))
+        assertTrue("גפן" in vocabulary(Parasha.NASO))
+        assertEquals("ʔatˈon", wordReading("אתון").ipa)
+        assertEquals("ɡˈefen", wordReading("גפן").ipa)
+    }
+
+    @Test
     fun beginnerHandwritingStartsWithShortWordsInEveryPortion() {
         for (portion in Parasha.entries) {
             val day = HebrewDay(HebrewCalendar.HESHVAN, 1, setOf(portion))

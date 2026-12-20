@@ -200,7 +200,7 @@ Drag the interlocking pieces from the tray onto the board or tap a piece and the
 
 Spot the differences, hidden details and jigsaw draw three scenes per play from fifteen illustrations. Twelve come from [תנ״ך על הפרק](https://תנך.co.il/), one per Torah portion in Genesis. The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Rotation preserves your progress.
 
-Tap the caption under a Genesis illustration to read the full caption from תנ״ך על הפרק. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
+Tap the caption under a Genesis illustration to read its caption. The captions come from תנ״ך על הפרק, with Genesis 41:3 selected for the scene on the bank of the Nile. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
 
 ### זוגות מהתורה
 

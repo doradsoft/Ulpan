@@ -3,6 +3,7 @@ package com.doradsoft.ulpan.niqqud
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.ChallengeRounds
@@ -24,7 +25,7 @@ class NiqqudScreenTest {
         }
         val pad = ui.onNodeWithTag("niqqud-paper")
         val submit = ui.onNodeWithTag("niqqud-check")
-        submit.assertIsNotEnabled()
+        submit.assertIsNotEnabled().assertHeightIsAtLeast(47.dp)
         val pixels = pad.captureToImage().toPixelMap()
         val y = (pixels.height * .69f).toInt()
         val bar = (pixels.width * 33 / 100..pixels.width * 67 / 100).map { x -> pixels[x, y].red < .8f }
@@ -48,7 +49,7 @@ class NiqqudScreenTest {
         }
         val pad = ui.onNodeWithTag("niqqud-paper")
         val submit = ui.onNodeWithTag("niqqud-check")
-        submit.assertIsNotEnabled()
+        submit.assertIsNotEnabled().assertHeightIsAtLeast(47.dp)
         val pixels = pad.captureToImage().toPixelMap()
         val y = (pixels.height * .73f).toInt()
         assertTrue("Tap target center is hollow", pixels[pixels.width / 2, y].red > .95f)
