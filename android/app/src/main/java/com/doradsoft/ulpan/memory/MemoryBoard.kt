@@ -43,18 +43,17 @@ import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 import kotlinx.coroutines.delay
 
-private fun roster(count: Int) = List(count) { Player(it + 1) }
-
 // The roster survives board changes. The cards and pending reveals belong to one board.
 internal class LocalPlayers(val totals: MutableState<List<Player>>, val select: (Int) -> Unit)
 
 @Composable
 internal fun MemoryScreen(onHome: () -> Unit, difficulty: Difficulty, today: HebrewDay) {
-    var count by rememberSaveable { mutableIntStateOf(1) }
-    key(difficulty, count) {
-        val totals = rememberSaveable { mutableStateOf(roster(count)) }
+    val totals = rememberSaveable { mutableStateOf(listOf(Player(1))) }
+    key(difficulty, totals.value.size) {
         ChallengeRounds(Game.MEMORY, onHome, difficulty) { age, random ->
-            memoryRounds(age, random, today, LocalPlayers(totals) { count = it })
+            memoryRounds(age, random, today, LocalPlayers(totals) { count ->
+                totals.value = List(count) { totals.value.getOrNull(it) ?: Player(it + 1) }
+            })
         }
     }
 }
@@ -83,7 +82,7 @@ internal class MemoryRound(
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         var match by rememberSaveable {
-            val scores = if (index == 0 || players == null) roster(count) else players.totals.value
+            val scores = players?.totals?.value ?: listOf(Player(1))
             mutableStateOf(game.start(scores, index))
         }
         val state = match.cards
@@ -121,7 +120,10 @@ internal class MemoryRound(
         }
 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (count > 1) Scoreboard(match.turns, solved)
+            if (count > 1) Scoreboard(match.turns, solved) { id, name ->
+                match = match.copy(turns = match.turns.rename(id, name))
+                players?.totals?.value = match.turns.players
+            }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val wide = maxWidth > maxHeight * 1.2f
                 val columns = when (game.pairCount) {

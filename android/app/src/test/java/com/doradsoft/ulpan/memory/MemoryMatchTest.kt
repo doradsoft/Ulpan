@@ -58,20 +58,63 @@ class MemoryMatchTest {
     }
 
     @Test
-    fun rotateStarterCarryScoresAndRecogniseAllTiedLeaders() {
+    fun cumulativeLeaderStartsEvenWhenAnotherSeatIsDueToOpen() {
         val roster = List(4) { Player(it + 1) }
         var scores = roster
         for (round in 0..2) {
             val board = MemoryGame(game.deck, round.toLong())
             val initial = board.start(scores, round)
-            assertEquals(round + 1, initial.turns.turn.playerId)
+            assertEquals(1, initial.turns.turn.playerId)
             val end = listOf(0, 2, 1, 3).fold(initial) { state, index ->
                 board.reduce(state, Flip(state.turns.turn, index))
             }
             scores = end.turns.players
-            assertEquals(List(round + 1) { Player(it + 1, 2) }, end.turns.leaders)
+            assertEquals(listOf(Player(1, (round + 1) * 2)), end.turns.leaders)
         }
-        assertEquals(listOf(2, 2, 2, 0), scores.map { it.score })
+        assertEquals(listOf(6, 0, 0, 0), scores.map { it.score })
+        val carried = listOf(Player(17, 1), Player(31, 5), Player(52, 2))
+        assertEquals(31, game.start(carried, 2).turns.turn.playerId)
+    }
+
+    @Test
+    fun tiedLeadersShareResultAndRotationSkipsLowerScoresAndWrapsAround() {
+        val tied = listOf(Player(17, 2), Player(31, 1), Player(52, 2), Player(7, 1))
+        val turn = game.start(tied, 1).turns
+        assertEquals(listOf(tied[0], tied[2]), turn.leaders)
+        assertEquals(52, turn.turn.playerId)
+        assertEquals(52, game.start(tied, 2).turns.turn.playerId)
+        assertEquals(17, game.start(tied, 3).turns.turn.playerId)
+        assertEquals(31, game.start(players, 1).turns.turn.playerId)
+    }
+
+    @Test
+    fun renamingPreservesPendingMovesAndScoresAndReplayKeepsOnlyNames() {
+        val first = game.reduce(start, Flip(start.turns.turn, 0))
+        val miss = game.reduce(first, Flip(first.turns.turn, 1))
+        val pending = Conceal(miss.turns.turn)
+        val renamed = miss.copy(turns = miss.turns.rename(31, "  דוד\nמשה  "))
+        assertEquals("דוד משה", renamed.turns.players.last().label)
+        assertEquals("שחקן 17", renamed.turns.players.first().label)
+        val hidden = game.reduce(restored(renamed) as MemoryMatch, pending)
+        assertEquals(game.reduce(miss, pending).cards, hidden.cards)
+        val point = listOf(0, 2).fold(hidden) { state, index ->
+            game.reduce(state, Flip(state.turns.turn, index))
+        }
+        assertEquals(Player(31, 1, "דוד משה"), point.turns.leaders.single())
+        val changed = point.turns.rename(31, "אבגדהוזחטיכלמ")
+        assertEquals("אבגדהוזחטיכל", changed.leaders.single().label)
+        val replay = game.start(changed.players, 0)
+        assertEquals(17, replay.turns.turn.playerId)
+        assertEquals(Player(31, 0, "אבגדהוזחטיכל"), replay.turns.players.last())
+        assertEquals(players, replay.turns.rename(31, "  ").players)
+    }
+
+    @Test
+    fun namesAreOneLineAndLengthCountsLettersWithTheirNiqqud() {
+        val name = "א\u2028בגדהוזחטיכּל"
+        val named = start.turns.rename(17, "  $name  ")
+        assertEquals("א בגדהוזחטיכּ", named.players.first().label)
+        assertEquals("שחקן 31", named.players.last().label)
     }
 
     private fun restored(value: Serializable): Any {

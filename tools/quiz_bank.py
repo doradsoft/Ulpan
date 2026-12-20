@@ -8,6 +8,9 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / 'android/app/src/main/assets'
 PHONES = json.loads((ASSETS / 'noa.json').read_text(encoding='utf-8'))['phoneme_id_map']
 banks = defaultdict(list)
+# One vowel-free timing span per blank. Short pauses keep Noa from
+# attaching the nasal sound to the previous or following Hebrew word.
+HUM = 'mmmmm'
 
 
 def ipa(words):
@@ -15,7 +18,8 @@ def ipa(words):
     out = re.sub('[AEIOU]', lambda m: 'ˈ' + m[0].lower(), words)
     out = out.translate(str.maketrans({'S': 'ʃ', 'x': 'χ', 'r': 'ʁ', 'g': 'ɡ', 'y': 'j', "'": 'ʔ', 'c': 'ts', 'Z': 'ʒ'}))
     assert set(out) <= PHONES.keys(), out
-    assert all(re.search('[aeiou]', w) and w.count('ˈ') <= 1 for w in out.split()), out
+    assert all(w.strip('.') == HUM or (re.search('[aeiou]', w) and w.count('ˈ') <= 1)
+               for w in out.split()), out
     return out
 
 
@@ -167,7 +171,7 @@ def blanks():
         # Keep a space in multiword options distinct from the blank separator.
         assert len(parts) == spoken.count('_')
         add('complete_sentence', '123' if len(parts) == 2 else '23', text, 'fill', text,
-            spoken.replace('_', 'xasEr'), clue, ', '.join(parts), choices.split('|'))
+            spoken.replace('_', f'...{HUM}...').strip('.'), clue, ', '.join(parts), choices.split('|'))
 
 
 # Original story openings with one consequence and three incompatible continuations.

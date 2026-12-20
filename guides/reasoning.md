@@ -12,7 +12,7 @@ Except for the continent sorting game, both clients sample five different groups
 
 * **יחסי מילים** asks for the missing word in a second relationship or, at higher levels, the whole analogous pair. Keep the direction of the relationship. One example is fur on a bear and scales on a snake.
 * **משלימים משפטים**, **המשך הסיפור** and **קוראים ומבינים** require reading the alternatives independently and start at Big.
-* **משלימים משפטים** offers ordered groups of words. Use the blanks in Hebrew reading order. Start with two, then mix in three. Reveal the filled sentence on success.
+* **משלימים משפטים** offers ordered groups of words. Use the blanks in Hebrew reading order. The voice hums briefly at each blank while its line is highlighted. Start with two, then mix in three. Reveal the filled sentence on success.
 * **המשך הסיפור** asks for a continuation consistent with the event. Look for cause, contrast or a necessary consequence.
 * **קוראים ומבינים** shows a short original passage and a question together. Choose one question per text in a deal. Progress from locating details to combining clues and identifying what a text leaves out.
 * **כמה חסר?** shows a whole and two parts in counters. Supply the missing collection. Vary which part is missing, the visible quantities and the total. Use totals up to 5, 9 and 12 at the first three levels respectively. Reveal the missing dots after a correct answer.

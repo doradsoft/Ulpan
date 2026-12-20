@@ -10,8 +10,11 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -19,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -26,45 +31,84 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.multiplayer.Player
 import com.doradsoft.ulpan.multiplayer.Turns
+import com.doradsoft.ulpan.multiplayer.playerNameInput
 
 private val colors = listOf(Teal, Color(0xFF38589E), Color(0xFFA14117), Color(0xFF883C77))
 
 @Composable
 private fun Label(text: String, modifier: Modifier, color: Color) {
-    BasicText(text, modifier, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
+    BasicText(text, modifier, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
         style = TextStyle(color = color, fontWeight = FontWeight.Bold,
             fontFamily = Body, textAlign = TextAlign.Center))
 }
 
 @Composable
-internal fun Scoreboard(turns: Turns, solved: Boolean) {
-    Row(Modifier.widthIn(max = (turns.players.size * 145).dp).fillMaxWidth().height(52.dp).padding(bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        turns.players.forEachIndexed { index, player ->
-            val active = if (solved) player in turns.leaders else player.id == turns.turn.playerId
-            val color = colors[index]
-            val shape = RoundedCornerShape(14.dp)
-            Row(Modifier.weight(1f).fillMaxHeight()
-                .background(if (active) color else Color.White, shape)
-                .border(1.dp, color, shape)
-                .testTag("memory-player-${player.id}").semantics(mergeDescendants = true) {
-                    selected = active
-                    stateDescription = if (player.score == 1) "נקודה אחת" else "${player.score} נקודות"
-                }.padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Label("שחקן ${player.id}", Modifier.weight(1f), if (active) Color.White else color)
-                Box(Modifier.size(25.dp).background(if (active) Paper else color, CircleShape),
-                    contentAlignment = Alignment.Center) {
-                    Label(player.score.toString(), Modifier.padding(2.dp), if (active) color else Color.White)
-                }
+internal fun Scoreboard(turns: Turns, solved: Boolean, rename: (Int, String) -> Unit) {
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    turns.players.find { it.id == editing }?.let { player ->
+        PlayerNameDialog(player, dismiss = { editing = null }) {
+            rename(player.id, it)
+            editing = null
+        }
+    }
+    val count = turns.players.size
+    BoxWithConstraints(Modifier.widthIn(max = (count * 145).dp).fillMaxWidth().padding(bottom = 6.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (maxWidth < (count * 105).dp) 2 else count,
+            horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            turns.players.forEachIndexed { index, player ->
+                val active = if (solved) player in turns.leaders else player.id == turns.turn.playerId
+                PlayerScore(player, active, colors[index], Modifier.weight(1f)) { editing = player.id }
             }
         }
     }
+}
+
+@Composable
+private fun PlayerScore(player: Player, active: Boolean, color: Color, modifier: Modifier, edit: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(modifier.height(48.dp).clip(shape).background(if (active) color else Color.White)
+        .border(1.dp, color, shape).testTag("memory-player-${player.id}")
+        .clickable(role = Role.Button, onClickLabel = "שינוי שם", onClick = edit)
+        .semantics {
+            selected = active
+            stateDescription = if (player.score == 1) "נקודה אחת" else "${player.score} נקודות"
+        }.padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Label(player.label, Modifier.weight(1f), if (active) Color.White else color)
+        Box(Modifier.size(25.dp).background(if (active) Paper else color, CircleShape),
+            contentAlignment = Alignment.Center) {
+            Label(player.score.toString(), Modifier.padding(2.dp), if (active) color else Color.White)
+        }
+    }
+}
+
+@Composable
+private fun PlayerNameDialog(player: Player, dismiss: () -> Unit, save: (String) -> Unit) {
+    var draft by rememberSaveable(player.id) { mutableStateOf(player.name) }
+    val focus = remember { FocusRequester() }
+    AlertDialog(
+        onDismissRequest = dismiss, containerColor = Paper,
+        title = { Text("שם השחקן", fontFamily = Heading, color = Ink, fontWeight = FontWeight.Bold) },
+        text = {
+            OutlinedTextField(draft, { draft = playerNameInput(it) },
+                Modifier.fillMaxWidth().testTag("memory-name").focusRequester(focus),
+                singleLine = true, placeholder = { Text(player.defaultLabel, fontFamily = Body) },
+                textStyle = TextStyle(fontFamily = Body, fontSize = 20.sp, color = Ink),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { save(draft) }))
+            LaunchedEffect(focus) { focus.requestFocus() }
+        },
+        confirmButton = { TextButton(onClick = { save(draft) }) { Text("שמירה", fontFamily = Body, color = Teal) } },
+        dismissButton = { TextButton(onClick = dismiss) { Text("ביטול", fontFamily = Body, color = Ink) } },
+    )
 }
 
 @Composable
@@ -75,10 +119,10 @@ internal fun MemoryProgress(
     val count = turns.players.size
     val status = when {
         count == 1 -> "מהלכים  ${match.cards.moves}"
-        !solved -> "תור שחקן ${turns.turn.playerId}"
+        !solved -> "תור ${turns.players.first { it.id == turns.turn.playerId }.label}"
         turns.leaders.size > 1 -> if (last) "תיקו!" else "שוויון בנקודות"
-        last -> "שחקן ${turns.leaders.single().id} ניצח!"
-        else -> "שחקן ${turns.leaders.single().id} מוביל"
+        last -> "${turns.leaders.single().label} ניצח!"
+        else -> "${turns.leaders.single().label} מוביל"
     }
     Row(Modifier.widthIn(max = 500.dp).fillMaxWidth().height(56.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

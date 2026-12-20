@@ -43,6 +43,16 @@ class QuizTest {
         }
     }
 
+    @Test fun onlyBlanksHaveOneHumAtTheMatchingHighlight() {
+        for (row in rows(Game.COMPLETE_SENTENCE)) {
+            val reading = quizDeal(listOf(row), Difficulty.TEEN, Random(0)).single().body!!
+            val blanks = reading.syllables.indices.filter { "___" in reading.text.substring(reading.syllables[it]) }
+            val hums = reading.sounds.indices.filter { reading.ipa.substring(reading.sounds[it]).trim('.') == "mmmmm" }
+            assertTrue(blanks.size in 2..3)
+            assertEquals(reading.text, blanks, hums)
+        }
+    }
+
     @Test fun capitalsUseFullSpokenQuestionsAndCountrySpecificMapsInBothDirections() {
         val capitals = rows(Game.CAPITALS).filter { it[2] == "city" }.associate { it[3] to it[6] }
         val world = File("src/main/assets/continents.tsv").readLines().map { it.split('\t') }

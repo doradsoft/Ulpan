@@ -9,6 +9,7 @@ final class GameSession: ObservableObject {
     let roundID: UUID
     let reader: BoardReader
 
+    @Published var players = LocalPlayers()
     @Published private(set) var boardID = UUID()
     @Published var stage = 0
     @Published var solved = false
@@ -37,6 +38,13 @@ final class GameSession: ObservableObject {
         self.reader = reader
         self.roundID = roundID
         reader.useVocabulary(for: lesson, level: level)
+    }
+
+    func restarted(at nextLevel: Level?) -> GameSession {
+        let next = GameSession(lesson: lesson, level: nextLevel ?? level, today: today, reader: reader,
+                               roundID: nextLevel == nil ? UUID() : roundID)
+        next.players = players
+        return next
     }
 
     var next: Int? {

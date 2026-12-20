@@ -161,6 +161,54 @@ final class VisualTests: XCTestCase {
         XCTAssertEqual(next.moves, 1)
     }
 
+    func testMemoryLeaderStartsNextBoardAndRotationBreaksOnlyHighScoreTies() {
+        let deck = [book.scenes[0], book.scenes[0]]
+        var game = LocalMemoryMatch(deck: deck, scores: [0, 0, 0], stage: 0)
+        XCTAssertEqual(game.turn, 0)
+        XCTAssertTrue(game.flip(game.request(0)))
+        XCTAssertTrue(game.flip(game.request(1)))
+        let next = LocalMemoryMatch(deck: deck, scores: game.scores, stage: 1)
+        XCTAssertEqual(next.turn, 0)
+        XCTAssertEqual(next.scores, [1, 0, 0])
+        XCTAssertEqual(LocalMemoryMatch(deck: deck, scores: [2, 6, 3], stage: 2).turn, 1)
+        XCTAssertEqual(LocalMemoryMatch(deck: deck, scores: [4, 1, 4], stage: 1).turn, 2)
+        XCTAssertEqual(LocalMemoryMatch(deck: deck, scores: [4, 4, 2], stage: 2).turn, 0)
+    }
+
+    @MainActor func testLocalNamesBelongToSeatsUntilLeavingTheGame() throws {
+        let lesson = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "MEMORY" })
+        let reader = BoardReader()
+        let game = GameSession(lesson: lesson, level: .big, today: .today(), reader: reader)
+        game.players.resize(to: 2)
+        XCTAssertEqual(game.players.name(1), "שחקן 2")
+        var draft = game.players.edit(1)
+        draft.text = "  דוד\nלוי  "
+        game.players.save(draft)
+        XCTAssertEqual(game.players.name(1), "דוד לוי")
+        draft.text = "שם אחר"
+        // Discarding an unsaved draft must restore the last saved value on the next edit.
+        draft = game.players.edit(1)
+        XCTAssertEqual(draft.text, "דוד לוי")
+        game.players.resize(to: 4)
+        game.jump(to: 1, solved: false)
+        let changed = game.restarted(at: .little)
+        let replay = changed.restarted(at: nil)
+        XCTAssertEqual(replay.stage, 0)
+        XCTAssertEqual(replay.players.count, 4)
+        XCTAssertEqual(replay.players.name(1), "דוד לוי")
+        XCTAssertEqual(replay.players.name(3), "שחקן 4")
+        draft.text = "12345678901בּג"
+        replay.players.save(draft)
+        XCTAssertEqual(replay.players.name(1), "12345678901בּ")
+        draft.text = "   "
+        replay.players.save(draft)
+        XCTAssertEqual(replay.players.name(1), "שחקן 2")
+        let fresh = GameSession(lesson: lesson, level: .big, today: .today(), reader: reader)
+        XCTAssertEqual(fresh.players.count, 1)
+        fresh.players.resize(to: 2)
+        XCTAssertEqual(fresh.players.name(1), "שחקן 2")
+    }
+
     func testPlacementRoutesAndComplementaryCuts() throws {
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 9, day: 6))
         for level in levels {

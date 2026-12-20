@@ -28,6 +28,12 @@ final class QuizTests: XCTestCase {
                         } else {
                             let reading = try XCTUnwrap(board.voice)
                             XCTAssertEqual(reading.spans.count, reading.sounds.count)
+                            if card.id == "COMPLETE_SENTENCE" {
+                                for (word, sound) in zip(reading.text.split(separator: " "), reading.ipa.split(separator: " ")) {
+                                    let phones = sound.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+                                    XCTAssertEqual(word.contains("___"), phones == "mmmmm")
+                                }
+                            }
                         }
                         if card.id == "CAPITALS" {
                             XCTAssertEqual(board.point.count, 2)
