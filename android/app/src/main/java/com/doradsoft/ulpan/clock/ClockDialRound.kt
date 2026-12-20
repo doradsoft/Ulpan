@@ -33,8 +33,8 @@ internal class ClockDialRound(
 ) : ShadowRound(positions.size, random, "clock-dial") {
     override val minimumHeight = 530.dp
     override val question = if (minutes)
-        Reading("ה|ני|חו את ה|ד|קות ב|מקו|מן", "ha|nˈi|χu ʔet ha|da|kˈot bim|ko|mˈan")
-    else Reading("ה|ני|חו את ה|ש|עות ב|מקו|מן", "ha|nˈi|χu ʔet ha|ʃa|ʔˈot bim|ko|mˈan")
+        Reading("ה|ני|חו את ה|ד|קות במ|קו|מן", "ha|nˈi|χu ʔet ha|da|kˈot bim|ko|mˈan")
+    else Reading("ה|ני|חו את ה|ש|עות במ|קו|מן", "ha|nˈi|χu ʔet ha|ʃa|ʔˈot bim|ko|mˈan")
     override val instruction = "גררו מספר או בחרו בו"
     override val selectedInstruction = "בחרו מקום על השעון"
     override val source = if (minutes) "מתחילים ב־00 למעלה וסופרים בקפיצות של חמש דקות"

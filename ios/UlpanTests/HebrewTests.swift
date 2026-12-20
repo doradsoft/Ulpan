@@ -2,6 +2,33 @@ import XCTest
 @testable import Ulpan
 
 final class HebrewTests: XCTestCase {
+    @MainActor func testIdenticalSpellingsUseTheCurrentLessonsPronunciation() throws {
+        let reader = BoardReader()
+        func open(_ id: String) throws {
+            let lesson = try XCTUnwrap(Catalog.shared.cards.first { $0.id == id })
+            _ = GameSession(lesson: lesson, level: .big, today: .today(), reader: reader)
+        }
+        for name in ["NIQQUD_NAMES", "NIQQUD_DRAW", "NIQQUD_WORDS"] {
+            try open(name)
+            XCTAssertEqual(reader.reading("פתח")?.ipa, "patˈaχ")
+            XCTAssertEqual(reader.reading("חטף פתח")?.ipa, "χatˈaf patˈaχ")
+            XCTAssertEqual(reader.reading("סגול")?.ipa, "seɡˈol")
+        }
+        try open("COLORS")
+        XCTAssertEqual(reader.reading("סגול")?.ipa, "saɡˈol")
+        try open("HIDDEN")
+        XCTAssertEqual(reader.reading("פתח")?.ipa, "pˈetaχ")
+        XCTAssertEqual(reader.reading("תורן")?.ipa, "tˈoʁen")
+        XCTAssertEqual(reader.reading("שכם")?.ipa, "ʃχˈem")
+        XCTAssertEqual(reader.reading("תפילה")?.ipa, "tefilˈa")
+        XCTAssertEqual(reader.reading("תפוחים")?.ipa, "tapuχˈim")
+        XCTAssertEqual(reader.reading("הרכיבו חצי מהעוגה")?.ipa, "haʁkˈivu χˈetsi mehaʔuɡˈa")
+        XCTAssertEqual(reader.reading("אחד עשר גביעי יוגורט")?.ipa, "ʔaχˈad ʔasˈaʁ ɡviʔˈej jˈoɡuʁt")
+        for prompt in ["הניחו את השעות במקומן", "הניחו את הדקות במקומן", "מיינו את החיות לתבת נח"] {
+            XCTAssertNotNil(reader.reading(prompt), prompt)
+        }
+    }
+
     func testIsraeliReadingsAndCalendarBoundaries() throws {
         let doubles = [(6, 25, ["VAYAKHEL", "PEKUDEI"]), (8, 1, ["TAZRIA", "METZORA"]),
                        (8, 8, ["ACHAREI_MOT", "KEDOSHIM"]), (8, 22, ["BEHAR", "BECHUKOTAI"]),
@@ -94,6 +121,18 @@ final class HebrewTests: XCTestCase {
         XCTAssertEqual(word.focus, 1)
         word.ink.removeLast()
         XCTAssertEqual(word.focus, 0)
+    }
+
+    func testNiqqudTracingRespectsTheLevelHintAndCompletion() {
+        let cases: [(Level, NiqqudDisplay)] = [(.little, .trace), (.big, .faint), (.teen, .blank)]
+        for (level, guide) in cases {
+            XCTAssertEqual(NiqqudDisplay.drawing(level, hint: false, solved: false), guide)
+            XCTAssertEqual(NiqqudDisplay.drawing(level, hint: true, solved: false), .hint)
+            XCTAssertEqual(NiqqudDisplay.drawing(level, hint: true, solved: true), .blank)
+            XCTAssertEqual(NiqqudDisplay.drawing(level, hint: false, solved: true), .blank)
+        }
+        XCTAssertEqual(Niqqud.holam.model, [[CGPoint(x: 32, y: 10)]])
+        XCTAssertEqual(Niqqud.shuruk.model, [[CGPoint(x: 41, y: 38)]])
     }
 
     func testNiqqudShapesAndPointedText() {

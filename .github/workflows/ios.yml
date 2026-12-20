@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      store_screenshots:
+        description: Capture App Store screenshots instead of uploading to TestFlight
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,19 +48,27 @@ jobs:
     steps:
       - *checkout
       - name: Select an available simulator
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REQUESTED: ${{ inputs.store_screenshots }}
         run: |
           xcodebuild -version
+          if [[ "$REQUESTED" == true ]] || { [[ -n "$BASE_SHA" ]] &&
+              ! git diff --quiet "$BASE_SHA" HEAD -- ios/store_screenshots.sh .github/workflows/ios.yml; }; then
+            echo "CAPTURE_STORE=true" >> "$GITHUB_ENV"
+          fi
           UDID="$(python3 - <<'PY'
           import json, os, subprocess
           devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          model = "Pro Max" if os.environ["FAMILY"] == "iPhone" else "13-inch"
           runtimes = [runtime for runtime in devices if ".iOS-" in runtime]
           for runtime in sorted(runtimes, key=lambda r: tuple(map(int, r.split("iOS-")[-1].split("-"))), reverse=True):
-              matches = [d for d in devices[runtime] if d["name"].startswith(os.environ["FAMILY"])]
+              matches = [d for d in devices[runtime] if d["name"].startswith(os.environ["FAMILY"]) and model in d["name"]]
               if matches:
                   print(matches[0]["udid"])
                   break
           else:
-              raise SystemExit(f'No available {os.environ["FAMILY"]} simulator')
+              raise SystemExit(f'No available {os.environ["FAMILY"]} {model} simulator')
           PY
           )"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
@@ -68,6 +81,7 @@ jobs:
           # Let Xcode boot the selected simulator concurrently with compilation.
           xcodebuild test -workspace ios/Ulpan.xcworkspace -scheme Ulpan \
             -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Ulpan.xcresult" \
             -parallel-testing-enabled NO -enableCodeCoverage YES \
             -only-testing:UlpanTests -only-testing:UlpanUITests
@@ -80,6 +94,18 @@ jobs:
             xcrun xcresulttool get test-results summary --path "$result"
             xcrun xccov view --report --only-targets "$result" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Capture native App Store screenshots
+        if: env.CAPTURE_STORE == 'true'
+        run: bash ios/store_screenshots.sh
+      - name: Keep screenshots for listing review
+        if: env.CAPTURE_STORE == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-store-${{ matrix.family }}
+          path: ${{ runner.temp }}/store/*.png
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
 
   archive:
     name: Verify unsigned iOS archive
@@ -105,7 +131,7 @@ jobs:
     needs: [spec, test]
     if: >-
       github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.store_screenshots))
     name: Upload to TestFlight
     environment: testflight
     concurrency:

@@ -1,6 +1,5 @@
 package com.doradsoft.ulpan.matching
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.doradsoft.ulpan.*
@@ -25,7 +24,7 @@ class VisualMatchingTest {
 
     @Test
     fun connectPaintToBothNamesAndObjectsAndReplay() {
-        ui.onRoot().performKeyInput { pressKey(Key.L) }
+        ui.libraryCard(Subcategory.VISUAL_PERCEPTION, Game.COLORS).performClick()
         val first = paints()
         repeat(4) { index ->
             val page = paints()
@@ -48,7 +47,7 @@ class VisualMatchingTest {
 
     @Test
     fun countTheDealtObjectsRestoreProgressAndRedrawOnReplay() {
-        ui.onRoot().performKeyInput { pressKey(Key.N) }
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.NUMBERS).performClick()
         val first = counts()
         repeat(2) { index ->
             val page = counts()

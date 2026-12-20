@@ -161,7 +161,7 @@ class GatesScreenTest {
 
     @Test
     fun numberAndLetterShortcutsSolveTheFirstBoard() {
-        ui.onRoot().performKeyInput { pressKey(Key.One) }
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         for (gate in board()) {
             val photoKey = photo(gate).shortcut("1234", listOf(Key.One, Key.Two, Key.Three, Key.Four))
             val nameKey = name(gate).shortcut("אבגד", listOf(Key.A, Key.B, Key.C, Key.D))

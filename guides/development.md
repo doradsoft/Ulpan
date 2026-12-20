@@ -65,7 +65,7 @@ Check both mouse modes, number keys, Enter and resizing. Google Play distributio
 
 ## Project layout
 
-[Ulpan.kt](../android/app/src/main/java/com/doradsoft/ulpan/Ulpan.kt) handles navigation. [Home.kt](../android/app/src/main/java/com/doradsoft/ulpan/Home.kt) displays the game rows and handles shortcuts. [Game.kt](../android/app/src/main/java/com/doradsoft/ulpan/Game.kt) defines the catalog, difficulty levels and calendar filters.
+[Ulpan.kt](../android/app/src/main/java/com/doradsoft/ulpan/Ulpan.kt) handles navigation. [Home.kt](../android/app/src/main/java/com/doradsoft/ulpan/Home.kt) displays the game rows and handles random play. [Game.kt](../android/app/src/main/java/com/doradsoft/ulpan/Game.kt) defines the catalog, difficulty levels and calendar filters.
 
 The matching engine works with different kinds of content.
 

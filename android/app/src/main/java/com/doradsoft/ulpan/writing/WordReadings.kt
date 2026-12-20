@@ -123,7 +123,7 @@ private val vocabulary = listOf(
     "ח|נו|כי|יה" to "χa|nu|ki|jˈa",
     "ח|נ|יות" to "χa|na|jˈot",
     "ח|סד" to "χˈe|sed",
-    "ח|צו|צרות" to "χa|tso|tsʁˈot",
+    "ח|צוצ|רות" to "χa|tsots|ʁˈot",
     "ח|רב" to "χˈe|ʁev",
     "חר|טו|מים" to "χaʁ|tu|mˈim",
     "חש|בון" to "χeʃ|bˈon",

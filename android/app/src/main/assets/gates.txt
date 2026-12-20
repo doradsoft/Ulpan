@@ -3,6 +3,11 @@ https://תנך.co.il/
 האיורים מובאים מתוך פרקים ב׳, ט׳, י״ג, כ״א, כ״ד, כ״ה, כ״ט, ל״ג, ל״ז, מ״א, מ״ה ומ״ט.
 במשחק ההבדלים משתנים פרטים באחד האיורים לצורך התרגול.
 
+התצלומים, מודל הקול וצלילי המשחק זמינים גם כקבצים נפרדים ללא הגנת העתקה, לפי הרישיון של כל יצירה. הרישיונות חלים גם על הקבצים המצורפים ליישומון.
+https://github.com/doradsoft/Ulpan/blob/main/guides/credits.md
+
+הגופנים אסיסטנט ופרנק ריהל ליברה מופצים ברישיון SIL Open Font License 1.1. נוסחי הרישיונות מופיעים בהמשך.
+
 הקריינות נוצרת במכשיר באמצעות מודל הקול נועה.
 Piper Hebrew – Noa (medium), thewh1teagle
 https://huggingface.co/thewh1teagle/piper-he-noa
@@ -20,6 +25,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 העיר העתיקה והר הבית במבט מדרום. התצלום הוקטן והומר לפורמט WebP. מסלול הסיור והסמנים נוספו באולפן. מיקומי השערים משוערים ונועדו להמחשה.
 Avraham Graicer
+התצלום והעיבוד הכולל את המסלול והסמנים זמינים ברישיון זהה.
 JERUSALEM THE OLD CITY & THE TEMPLE MOUNT.JPG
 https://commons.wikimedia.org/wiki/File:JERUSALEM_THE_OLD_CITY_%26_THE_TEMPLE_MOUNT.JPG
 CC BY-SA 4.0

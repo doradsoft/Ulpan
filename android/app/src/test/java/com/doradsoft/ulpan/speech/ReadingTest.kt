@@ -1,11 +1,43 @@
 package com.doradsoft.ulpan.speech
 
 import com.doradsoft.ulpan.gates.Gate
+import com.doradsoft.ulpan.colors.Paint
+import com.doradsoft.ulpan.moving.ShelfItem
+import com.doradsoft.ulpan.moving.ShelfKind
+import com.doradsoft.ulpan.niqqud.Mark
+import com.doradsoft.ulpan.refuge.RefugeCity
+import com.doradsoft.ulpan.temple.CourtGate
+import com.doradsoft.ulpan.writing.wordReading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ReadingTest {
+    @Test
+    fun speechDistinguishesTheMeaningOfTheSameSpelling() {
+        assertEquals("פתח", Mark.PATAH.label.text)
+        assertEquals("patˈaχ", Mark.PATAH.label.ipa)
+        assertEquals("χatˈaf patˈaχ", Mark.HATAF_PATAH.label.ipa)
+        assertEquals("pˈetaχ", CourtGate.NORTH_WEST.reading.ipa.substringBefore(' '))
+        assertEquals("seɡˈol", Mark.SEGOL.label.ipa)
+        assertEquals("saɡˈol", Paint.PURPLE.label.ipa)
+        assertEquals("ʃχˈem", RefugeCity.SHECHEM.city.ipa)
+        assertEquals(RefugeCity.SHECHEM.city.ipa, RefugeCity.SHECHEM.clue.ipa.substringBefore(' '))
+        assertEquals("ʔaχˈad ʔasˈaʁ ɡviʔˈej jˈoɡuʁt", ShelfItem(ShelfKind.YOGURTS, 11).reading.ipa)
+    }
+
+    @Test
+    fun stressAndHardOrSoftSoundsStayOutOfTheKeyboardAnswer() {
+        val examples = mapOf("תפוחים" to "tapuχˈim", "תפילה" to "tefilˈa", "אבן" to "ʔˈeven",
+            "שבת" to "ʃabˈat", "כוכבים" to "koχavˈim")
+        for ((word, ipa) in examples) {
+            val reading = wordReading(word)
+            assertEquals(word, reading.text)
+            assertEquals(ipa, reading.ipa)
+            assertEquals(word, reading.syllables.joinToString("") { word.substring(it) })
+        }
+    }
+
     @Test
     fun highlightsHebrewSyllablesInReadingOrderAndSkipsWordSpaces() {
         val expected = mapOf(

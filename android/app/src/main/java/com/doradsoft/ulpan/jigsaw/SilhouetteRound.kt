@@ -44,7 +44,7 @@ internal fun silhouetteRounds(
 internal class SilhouetteRound(
     val items: List<Cutout>, level: Difficulty, random: Random,
 ) : ShadowRound(items.size, random, "shadow") {
-    override val question = Reading("ל|מי ש|ייך ה|צל?", "le|mˈi ʃa|jˈaχ ha|tsˈel?")
+    override val question = Reading("ל|מי ש|ייך ה|צל?", "le|mˈi ʃa|jˈaχ ha|tsˈel")
     override val instruction = "גררו כל איור אל הצללית שלו"
     override val selectedInstruction = "לחצו על הצללית המתאימה"
     override val source = "אפשר גם ללחוץ על איור ואז על הצללית שלו"

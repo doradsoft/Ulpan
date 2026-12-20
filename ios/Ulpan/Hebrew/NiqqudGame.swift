@@ -35,10 +35,23 @@ struct NiqqudGame: View {
     }
 }
 
+enum NiqqudDisplay {
+    case card, blank, trace, faint, hint
+
+    static func drawing(_ level: Level, hint: Bool, solved: Bool) -> Self {
+        if solved { return .blank }
+        if hint { return .hint }
+        switch level {
+        case .little: return .trace
+        case .big: return .faint
+        default: return .blank
+        }
+    }
+}
+
 private struct SignPicture: View {
     let sign: Niqqud
-    var show = true
-    var paper = false
+    var display = NiqqudDisplay.card
     var strokes = [PenStroke]()
     var wrong = false
 
@@ -55,11 +68,28 @@ private struct SignPicture: View {
                 let frame = CGRect(x: 32, y: 21, width: 36, height: 34)
                 let carrier = Path(roundedRect: frame, cornerRadius: 7)
                 context.fill(carrier, with: .color(muted.opacity(0.12)))
-                context.stroke(carrier, with: .color(muted), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                if display == .card {
+                    context.stroke(carrier, with: .color(muted), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                } else {
+                    context.stroke(carrier, with: .color(muted.opacity(0.55)), lineWidth: 1.2)
+                }
             }
-            if show {
+            switch display {
+            case .blank: break
+            case .card, .hint:
+                let color = display == .hint ? Color(hex: "FFCA65") : .ink
                 for line in sign.model {
-                    context.drawPen(line, color: paper ? .orange.opacity(0.6) : .ink, width: line.count == 1 ? 9 : 8)
+                    context.drawPen(line, color: color, width: line.count == 1 ? 9 : 8)
+                }
+            case .trace, .faint:
+                let color = Color.tealGame.opacity(display == .trace ? 0.68 : 0.40)
+                for line in sign.model {
+                    if line.count == 1, let p = line.first {
+                        let rect = CGRect(x: p.x - 3.4, y: p.y - 3.4, width: 6.8, height: 6.8)
+                        context.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: 1.6)
+                    } else {
+                        context.drawPen(line, color: color, width: 2.4, dash: [3, 4.75])
+                    }
                 }
             }
             for line in strokes {
@@ -87,7 +117,8 @@ private struct DrawSign: View {
                     .padding(.horizontal, 18).padding(.vertical, 6)
                     .background(.orange.opacity(reader.highlight(for: sign.label) == nil ? 0.14 : 0.38), in: Capsule())
             }
-            SignPicture(sign: sign, show: s.hint && !s.solved, paper: true, strokes: ink + [live], wrong: wrong)
+            SignPicture(sign: sign, display: .drawing(s.level, hint: s.hint, solved: s.solved),
+                        strokes: ink + [live], wrong: wrong)
                 .aspectRatio(1, contentMode: .fit)
                 .background(.white, in: RoundedRectangle(cornerRadius: 20))
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(

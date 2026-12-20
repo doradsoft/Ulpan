@@ -13,7 +13,7 @@ struct Topic: Identifiable, Decodable, Hashable {
 }
 
 struct Lesson: Identifiable, Decodable, Hashable {
-    let id, title, subtitle, progress, shortcut: String
+    let id, title, subtitle, progress: String
     let levels: [Level]
     let topics, dates, portions: [String]
     let art, fill, edge, screen: String

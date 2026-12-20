@@ -1,12 +1,14 @@
 package com.doradsoft.ulpan.fractions
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.MainActivity
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.awaitApplause
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +26,7 @@ class BasketScreenTest {
 
     @Test
     fun toggleRetryRestoreAndCompleteFiveDeliveries() {
-        ui.onRoot().performKeyInput { pressKey(Key.Five) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.BASKET).performClick()
         repeat(5) { round ->
             val total = tagged("basket-fruit-").size
             val target = tagged("basket-target-").single().config[SemanticsProperties.TestTag]
@@ -61,7 +63,7 @@ class BasketScreenTest {
 
     @Test
     fun changingAgeResetsTheSelectionAndResizesTheBasket() {
-        ui.onRoot().performKeyInput { pressKey(Key.Five) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.BASKET).performClick()
         for ((level, range) in listOf("LITTLE" to 3..8, "TEEN" to 10..16)) {
             fruit(0).performClick().assertIsOn()
             ui.onNodeWithTag("difficulty-button").performClick()

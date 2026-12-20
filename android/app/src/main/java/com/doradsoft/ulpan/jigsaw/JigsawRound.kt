@@ -30,7 +30,7 @@ internal class JigsawRound(val scene: PictureScene, level: Difficulty, random: R
     PuzzleRound<JigsawLayout>("jigsaw") {
     override val source = scene.story
     override val caption: @Composable () -> Unit = { IllustrationCaption(scene) }
-    override val question = Reading("הר|כי|בו את ה|תמו|נה", "haʁ|ki|vˈu ʔˈet ha|tmu|nˈa")
+    override val question = Reading("הר|כי|בו את ה|תמו|נה", "haʁ|kˈi|vu ʔˈet ha|tmu|nˈa")
     override val boardWidth = 1280.dp
     val columns = 2 + level.ordinal
     val rows = maxOf(2, columns - 1)

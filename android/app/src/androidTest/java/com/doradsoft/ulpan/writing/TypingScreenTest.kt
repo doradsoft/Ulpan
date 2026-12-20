@@ -15,7 +15,9 @@ import com.doradsoft.ulpan.ChallengeRounds
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.MainActivity
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.awaitApplause
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,7 +33,7 @@ class TypingScreenTest {
 
     @Test
     fun retryAfterRecreationAndFinishWithImeKeyboardAndTouch() {
-        ui.onRoot().performKeyInput { pressKey(Key.Seven) }
+        ui.libraryCard(Subcategory.WRITING, Game.TYPING).performClick()
         val check = ui.onNodeWithTag("typing-check")
         val seen = mutableSetOf<String>()
         repeat(5) { index ->
@@ -90,7 +92,7 @@ class TypingScreenTest {
 
     @Test
     fun changingLevelClearsTheDraftAndTappingTheWordHighlightsASpokenLetter() {
-        ui.onRoot().performKeyInput { pressKey(Key.Seven) }
+        ui.libraryCard(Subcategory.WRITING, Game.TYPING).performClick()
         for ((level, lengths) in listOf("LITTLE" to 2..4, "TEEN" to 5..48)) {
             field().performTextInput("א")
             ui.onNodeWithTag("difficulty-button").performClick()

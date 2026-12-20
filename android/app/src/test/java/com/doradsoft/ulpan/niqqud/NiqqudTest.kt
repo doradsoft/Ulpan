@@ -27,6 +27,23 @@ class NiqqudTest {
     }
 
     @Test
+    fun traceGuidesReturnAfterTheHintAndDisappearAfterSuccess() {
+        for ((level, guide) in listOf(Difficulty.LITTLE to NiqqudGuide.TRACE,
+            Difficulty.BIG to NiqqudGuide.FAINT, Difficulty.TEEN to NiqqudGuide.NONE)) {
+            for (round in niqqudDrawingRounds(level, Random(12))) {
+                val drawing = round as NiqqudDrawing
+                assertEquals(guide, drawing.guide(solved = false))
+                drawing.hint.toggle()
+                assertEquals(NiqqudGuide.HINT, drawing.guide(solved = false))
+                assertEquals(NiqqudGuide.NONE, drawing.guide(solved = true))
+                drawing.hint.dismiss()
+                assertEquals(guide, drawing.guide(solved = false))
+                assertEquals(NiqqudGuide.NONE, drawing.guide(solved = true))
+            }
+        }
+    }
+
+    @Test
     fun allTwelveModelsScoreOnlyAsThemselvesInAnyStrokeOrderAndDirection() {
         for (expected in Mark.entries) {
             for (drawn in Mark.entries) {

@@ -61,11 +61,7 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
         update(it)
         choosing = false
     }
-    BoxWithConstraints(Modifier.fillMaxSize().gameKeys(Unit,
-        onNumber = { index -> Game.entries.getOrNull(index)?.takeIf { it in games }?.let(open) },
-        onLetter = { index -> games.firstOrNull { it.shortcut == ('A' + index).toString() }?.let(open) },
-        onFunction = { n -> games.firstOrNull { it.shortcut == "F$n" }?.let(open) },
-        onEnter = play, physicalLetters = true), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize().gameKeys(Unit, onEnter = play), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
         val tall = maxHeight >= 720.dp
@@ -300,10 +296,6 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
             BasicText(game.description, Modifier.height(if (large) 46.dp else 40.dp), maxLines = 2,
                 autoSize = TextAutoSize.StepBased(10.sp, if (large) 17.sp else 15.sp, .5.sp),
                 style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
-        }
-        Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(23.dp).background(Paper, CircleShape),
-            contentAlignment = Alignment.Center) {
-            Text(game.shortcut, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Teal)
         }
     }
 }

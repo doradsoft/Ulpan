@@ -1,13 +1,15 @@
 package com.doradsoft.ulpan.fractions
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.MainActivity
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.awaitApplause
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +34,7 @@ class SliceScreenTest {
 
     @Test
     fun dragToARealSectorAndRejectTheRimAndDuplicateDrop() {
-        ui.onRoot().performKeyInput { pressKey(Key.S) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.SLICES).performClick()
         val total = target().second
         val from = heap.fetchSemanticsNode().boundsInRoot.center
         val plate = mold.fetchSemanticsNode().boundsInRoot
@@ -52,7 +54,7 @@ class SliceScreenTest {
 
     @Test
     fun explicitCheckAllowsCorrectionAfterRotationAndApplaudsOnlyOnCompletion() {
-        ui.onRoot().performKeyInput { pressKey(Key.S) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.SLICES).performClick()
         repeat(5) { index ->
             val (needed, total) = target()
             count(0, total)

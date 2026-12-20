@@ -32,7 +32,7 @@ import com.doradsoft.ulpan.speech.readAlong
 
 internal val Point.offset get() = Offset(x, y)
 
-internal fun DrawScope.drawCarrier(mark: Mark) {
+internal fun DrawScope.drawCarrier(mark: Mark, paper: Boolean = false) {
     val muted = Color(0xFF7B9CA3)
     if (mark == Mark.SHURUK) {
         drawLine(muted, Offset(51f, 24f), Offset(60f, 24f), 7f, StrokeCap.Round)
@@ -42,8 +42,12 @@ internal fun DrawScope.drawCarrier(mark: Mark) {
         val box = Size(36f, 34f)
         val corner = CornerRadius(7f)
         drawRoundRect(Color(0xFFEDF5F9), origin, box, corner)
-        drawRoundRect(muted, origin, box, corner,
-            style = Outline(2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f))))
+        if (paper) {
+            drawRoundRect(muted.copy(alpha = .55f), origin, box, corner, style = Outline(1.2f))
+        } else {
+            drawRoundRect(muted, origin, box, corner,
+                style = Outline(2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f))))
+        }
     }
 }
 

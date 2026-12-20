@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "android/app/src/main/java/com/doradsoft/ulpan"
 SWIFT = ROOT / "ios/Ulpan"
 SPEC = ROOT / "spec.md"
-FIELDS = "id title subtitle progress shortcut levels topics dates portions art fill edge screen".split()
+FIELDS = "id title subtitle progress levels topics dates portions art fill edge screen".split()
 
 
 def read(file):
@@ -39,14 +39,13 @@ def levels(code):
 
 
 def android_rows(source):
-    badges = dict(re.findall(r'(\w+) -> "([A-Z0-9]+)"', source))
     cards = {k: [art, background, border] for k, art, background, border in re.findall(
         r'Game\.(\w+) -> Triple\(R.drawable.(\w+), Color\(0xFF(\w+)\), Color\(0xFF(\w+)\)\)', read(SRC / "Home.kt"))}
     shelves = read(SRC / "moving/ShelfGame.kt").split("enum class ShelfMode(")[1].split(") {")[1].split("}")[0]
     modes = {s.strip().split("(")[0].rstrip(","): levels(s) or "0123" for s in shelves.splitlines() if s.strip()}
     enum = source.split("enum class Game(")[1].split("private constructor")[0]
     entries = re.findall(r'^    (\w+)\("([^"]+)", "([^"]+)", (.+?)\)[,;](?=\s*(?:[A-Z_]+\("|\Z))', enum, re.M | re.S)
-    for i, (name, title, subtitle, args) in enumerate(entries):
+    for name, title, subtitle, args in entries:
         age = levels(args)
         if args.startswith("ShelfMode."):
             age = modes[args.split(".")[1].split(",")[0]]
@@ -66,7 +65,7 @@ def android_rows(source):
             portions = "@pictures"
         if "templeDates" in args or "jerusalemDates" in args:
             dates = "TEVET,THREE_WEEKS" + (",JERUSALEM_DAY" if "jerusalemDates" in args else "")
-        yield [name, title, subtitle, progress, badges.get(name, str(i + 1)), age, tags, dates, portions, *cards[name]]
+        yield [name, title, subtitle, progress, age, tags, dates, portions, *cards[name]]
 
 
 def check_diff(base):
@@ -108,8 +107,6 @@ def validate():
         for key in ["dates", "portions", "topics"]:
             card[key] = [] if card[key] == "-" else card[key].split(",")
         cards.append(card)
-    if len({c["shortcut"] for c in cards}) != len(cards):
-        raise SystemExit("Shortcuts must be unique")
     return {"topics": [dict(zip(["id", "category", "name"], row)) for row in groups], "cards": cards}
 
 

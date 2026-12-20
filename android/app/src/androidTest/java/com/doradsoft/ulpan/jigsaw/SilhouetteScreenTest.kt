@@ -1,10 +1,12 @@
 package com.doradsoft.ulpan.jigsaw
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.doradsoft.ulpan.Game
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.Ulpan
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Rule
 import org.junit.Test
 
@@ -16,7 +18,7 @@ class SilhouetteScreenTest {
     @Test fun placePicturesByDragOrTapRetryRestoreAndAdvance() {
         val restore = StateRestorationTester(ui)
         restore.setContent { Ulpan() }
-        ui.onRoot().performKeyInput { pressKey(Key.Z) }
+        ui.libraryCard(Subcategory.VISUAL_PERCEPTION, Game.ANIMAL_SILHOUETTES).performClick()
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText("חיות ובהמות")))
         ui.onNodeWithText("למי שייך הצל?").assertIsDisplayed()
         ui.onNodeWithTag("shadow-count").assertTextEquals("0 מתוך 6")

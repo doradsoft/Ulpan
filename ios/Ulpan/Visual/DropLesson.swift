@@ -46,7 +46,7 @@ struct SortingPage {
                     }
                 }
                 return Self(items: pieces.shuffled(), targets: ["טהורות · שביעיות", "טמאות · זוגות"].shuffled(),
-                            setting: nil, question: "מיינו את החיות לתיבת נח", instruction: "גררו כל חיה לקבוצה שלה",
+                            setting: nil, question: "מיינו את החיות לתבת נח", instruction: "גררו כל חיה לקבוצה שלה",
                             source: "שִׁבְעָה שִׁבְעָה ... שְׁנַיִם אִישׁ וְאִשְׁתּוֹ · בראשית ז׳, ב׳")
             }
         }

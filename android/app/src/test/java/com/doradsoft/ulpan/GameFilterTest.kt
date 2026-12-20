@@ -25,8 +25,8 @@ class GameFilterTest {
     @Test
     fun everySubcategoryBelongsToItsLabeledParent() {
         val hierarchy = mapOf(
-            Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.ALGEBRA,
-                Subcategory.GEOMETRY, Subcategory.FRACTIONS),
+            Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,
+                Subcategory.GEOMETRY, Subcategory.ALGEBRA),
             Category.DAILY_LIFE to setOf(Subcategory.TIME),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
@@ -117,13 +117,6 @@ class GameFilterTest {
     }
 
     @Test
-    fun eachCardHasADistinctSingleKeyShortcut() {
-        val shortcuts = Game.entries.map { it.shortcut }
-        assertEquals(Game.entries.size, shortcuts.distinct().size)
-        assertTrue(shortcuts.all { it.matches(Regex("[1-9A-Z]|F[1-6]")) })
-    }
-
-    @Test
     fun studyGamesCoverEveryReadingAndOccasionIncludingHandwritingForBeginners() {
         for (game in studyGames) {
             assertEquals(game.name, Parasha.entries.toSet(), game.parashot)
@@ -211,7 +204,7 @@ class GameFilterTest {
         assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK)), sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.GEOGRAPHY to listOf(Game.COMPASS)), sections[Category.SCIENCE])
         val math = sections.getValue(Category.MATH)
-        assertEquals(listOf(Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC),
+        assertEquals(listOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA),
             math.keys.toList())
         assertEquals(listOf(Game.SHELF_POWER), math[Subcategory.ALGEBRA])
         assertEquals(geometryGames, math[Subcategory.GEOMETRY])

@@ -1,7 +1,6 @@
 package com.doradsoft.ulpan.jigsaw
 
 import android.icu.util.HebrewCalendar
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -9,8 +8,10 @@ import com.doradsoft.ulpan.ChallengeRounds
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.HebrewDay
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.Ulpan
 import com.doradsoft.ulpan.awaitApplause
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -22,9 +23,9 @@ class JigsawScreenTest {
     private fun count(n: Int) = ui.onNodeWithTag("jigsaw-count").assertTextEquals("$n מתוך 4")
 
     @Test
-    fun shortcutOpensTheBoardAndChangingLevelResetsTheCut() {
+    fun cardOpensTheBoardAndChangingLevelResetsTheCut() {
         ui.setContent { Ulpan() }
-        ui.onRoot().performKeyInput { pressKey(Key.J) }
+        ui.libraryCard(Subcategory.PUZZLES, Game.JIGSAW).performClick()
         ui.onNodeWithTag("jigsaw-count").assertTextEquals("0 מתוך 12")
         part(3).performClick()
         place(3).performClick()

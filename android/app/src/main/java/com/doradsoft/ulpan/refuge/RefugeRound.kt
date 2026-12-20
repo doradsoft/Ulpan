@@ -20,8 +20,8 @@ internal enum class RefugeCity(
 ) {
     KEDESH(Reading("ק|דש", "kˈe|deʃ"), "הגליל",
         Reading("ק|דש ב|ג|ליל", "kˈe|deʃ ba|ɡa|lˈil"), true, 523, 196),
-    SHECHEM(Reading("ש|כם", "ʃˈe|χem"), "הר אפרים",
-        Reading("ש|כם ב|הר אפ|ר|ים", "ʃˈe|χem be|hˈaʁ ʔef|ʁˈa|jim"), true, 425, 621),
+    SHECHEM(Reading("שכם", "ʃχˈem"), "הר אפרים",
+        Reading("שכם ב|הר אפ|ר|ים", "ʃχˈem be|hˈaʁ ʔef|ʁˈa|jim"), true, 425, 621),
     HEBRON(Reading("חב|רון", "χev|ʁˈon"), "הר יהודה",
         Reading("חב|רון ב|הר י|הו|דה", "χev|ʁˈon be|hˈaʁ je|hu|dˈa"), true, 350, 932),
     GOLAN(Reading("גו|לן", "ɡo|lˈan"), "הבשן",
