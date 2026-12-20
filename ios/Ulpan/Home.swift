@@ -204,9 +204,12 @@ private struct Welcome: View {
                 Text("משחקים").font(.system(size: wide ? 32 : 26, weight: .heavy))
             }.foregroundStyle(.white).frame(width: wide ? 278 : 218)
                 .padding(.vertical, wide ? 15 : 9)
-                .background(available ? Color.tealGame : .gray, in: RoundedRectangle(cornerRadius: 19))
+                .background {
+                    RoundedRectangle(cornerRadius: 19)
+                        .fill(available ? Color.tealGame : .gray)
+                        .shadow(color: Color.ink, radius: 0, y: 4)
+                }
                 .contentShape(Rectangle())
-                .shadow(color: Color.ink, radius: 0, y: 4)
         }.disabled(!available).accessibilityIdentifier("play-random")
     }
 
@@ -341,9 +344,12 @@ private struct LibraryCard: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 10)
         .frame(width: width)
-        .background(Color(hex: game.fill), in: RoundedRectangle(cornerRadius: 18))
+        .background {
+            RoundedRectangle(cornerRadius: 18)
+                .fill(Color(hex: game.fill))
+                .shadow(color: outline, radius: 0, y: 3)
+        }
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
-        .shadow(color: outline, radius: 0, y: 3)
         .accessibilityElement(children: .combine)
     }
 }
