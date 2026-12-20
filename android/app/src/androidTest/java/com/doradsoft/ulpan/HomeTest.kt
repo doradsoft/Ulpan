@@ -53,8 +53,9 @@ class HomeTest {
             Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
+            Subcategory.DIGITAL_SYSTEMS,
             Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,
-            Subcategory.MATTER, Subcategory.ATOM, Subcategory.TAXONOMY,
+            Subcategory.MATTER, Subcategory.ATOM, Subcategory.TAXONOMY, Subcategory.LOW_VOLTAGE,
         )
         assertLibrary(*rows)
         val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
@@ -265,7 +266,8 @@ class HomeTest {
         apply()
         ui.onNodeWithTag("age-LITTLE").assertIsSelected()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY)
+        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA)
+        ui.libraryCard(Subcategory.ALGEBRA, Game.ARITHMETIC_SERIES).assertIsDisplayed()
         ui.onNodeWithTag("game-CLOCK").assertDoesNotExist()
         ui.libraryCard(Subcategory.GEOMETRY, Game.TRIANGLES).assertIsDisplayed()
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()

@@ -12,7 +12,8 @@ enum class Difficulty(val label: String) {
 
 enum class Category(val label: String) {
     MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים"),
-    GEOGRAPHY("גאוגרפיה"), BIOLOGY("ביולוגיה"), CHEMISTRY("כימיה"), TAXONOMY("טקסונומיה");
+    GEOGRAPHY("גאוגרפיה"), BIOLOGY("ביולוגיה"), CHEMISTRY("כימיה"), TAXONOMY("טקסונומיה"),
+    ELECTRONICS("אלקטרוניקה");
 
     val subcategories: Set<Subcategory> by lazy {
         Subcategory.entries.filterTo(linkedSetOf()) { it.category == this }
@@ -38,6 +39,7 @@ enum class Subcategory(val category: Category, val label: String) {
     PUZZLES(Category.LOGIC, "פאזלים"),
     MEMORY(Category.LOGIC, "זכרון"),
     QUANTITY(Category.LOGIC, "תפיסה כמותית"),
+    DIGITAL_SYSTEMS(Category.LOGIC, "מערכות ספרתיות"),
     PHYSICS(Category.SCIENCE, "פיזיקה"),
     DIRECTIONS(Category.GEOGRAPHY, "כיוונים"),
     GEOGRAPHY(Category.GEOGRAPHY, "ארץ ישראל"),
@@ -46,6 +48,7 @@ enum class Subcategory(val category: Category, val label: String) {
     MATTER(Category.CHEMISTRY, "חומר"),
     ATOM(Category.CHEMISTRY, "אטום"),
     TAXONOMY(Category.TAXONOMY, "מיון יצורים חיים"),
+    LOW_VOLTAGE(Category.ELECTRONICS, "מתח נמוך"),
 }
 
 // Use ICU month constants rather than counting months from Tishrei. Adar I
@@ -221,7 +224,15 @@ enum class Game(
     PHYLA("מערכות בעלי החיים", "מיינו בעלי חיים לפי המערכה", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.TAXONOMY)),
     CLASSES("מחלקות המיתרניים", "מיינו בעלי חוליות לפי המחלקה", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.TAXONOMY));
+        setOf(Subcategory.TAXONOMY)),
+    CIRCUIT("מעגל חשמלי", "חברו את החוטים והדליקו את הנורה", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LOW_VOLTAGE)),
+    LOGIC_GATES("שערים לוגיים", "שנו את הכניסות כדי להגיע לפלט המבוקש", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.DIGITAL_SYSTEMS)),
+    SYMBOL_SERIES("מה הסמל הבא?", "גלו את הדגם והשלימו את הסדרה", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION)),
+    ARITHMETIC_SERIES("סדרות חשבוניות", "גלו את ההפרש והשלימו את המספר החסר", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ALGEBRA));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)

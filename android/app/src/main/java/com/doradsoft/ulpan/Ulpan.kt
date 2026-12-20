@@ -37,7 +37,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.anatomy.anatomyRounds
+import com.doradsoft.ulpan.science.CircuitScreen
 import com.doradsoft.ulpan.science.ClassificationScreen
+import com.doradsoft.ulpan.science.LogicGatesScreen
+import com.doradsoft.ulpan.sequences.SeriesScreen
 import com.doradsoft.ulpan.science.PaintScreen
 import com.doradsoft.ulpan.science.ElementScreen
 import com.doradsoft.ulpan.science.TemperatureScreen
@@ -168,6 +171,9 @@ fun Ulpan() {
                     }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }
+                    Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
+                    Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }
+                    Game.SYMBOL_SERIES, Game.ARITHMETIC_SERIES -> key(level) { SeriesScreen(current, home, level) }
                     Game.MIX_COLORS -> key(level) { PaintScreen(home, level) }
                     Game.ELEMENTS -> key(level) { ElementScreen(home, level) }
                     Game.TEMPERATURE -> key(level) { TemperatureScreen(home, level) }

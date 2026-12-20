@@ -5,11 +5,11 @@
 
 [![iOS build and tests](https://github.com/doradsoft/Ulpan/actions/workflows/ios.yml/badge.svg?branch=main&event=push)](https://github.com/doradsoft/Ulpan/actions/workflows/ios.yml)
 
-**אולפן · Ulpan** brings together 56 offline learning games in Hebrew. The native apps run on Android, Google Play Games on PC, iPhone and iPad. Trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
+**אולפן · Ulpan** brings together 60 offline learning games in Hebrew. The native apps run on Android, Google Play Games on PC, iPhone and iPad. Trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
 
 [Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Google Play in Israel](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw)
 
-Version 0.12.1 contains 41 games. The next version adds [מוצאות האותיות](guides/games.md#מוצאות-האותיות), a Hebrew game for teens about where the letters are pronounced.
+Version 0.12.1 contains 41 games. The development version includes illustrated study units and new games on science, electronics, patterns and Hebrew pronunciation.
 
 Choose a subject and age group, or use **מעגל השנה** to find games for the Hebrew date and the weekly Torah portion in Israel. Tap a question to hear it again. Games and Hebrew narration work offline, with no ads or sign-in.
 

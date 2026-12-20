@@ -297,6 +297,10 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.KINGDOMS -> Triple(R.drawable.logo_kingdoms, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.PHYLA -> Triple(R.drawable.logo_phyla, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.CLASSES -> Triple(R.drawable.logo_classes, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+        Game.CIRCUIT -> Triple(R.drawable.logo_circuit, Color(0xFFFFF0C8), Color(0xFFD6A948))
+        Game.LOGIC_GATES -> Triple(R.drawable.logo_logic_gates, Color(0xFFE7E1FF), Color(0xFFAB98DE))
+        Game.SYMBOL_SERIES -> Triple(R.drawable.logo_symbol_series, Color(0xFFD8F1ED), Color(0xFF7DB8B0))
+        Game.ARITHMETIC_SERIES -> Triple(R.drawable.logo_arithmetic_series, Color(0xFFFFDFD2), Color(0xFFD49077))
         Game.ARTICULATION -> Triple(R.drawable.logo_articulation, Color(0xFFDDF3F1), Color(0xFF71B7B0))
         Game.COMPASS -> Triple(R.drawable.logo_compass, Color(0xFFD0EEE5), Color(0xFF72B2A3))
     }

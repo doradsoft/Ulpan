@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 56 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 60 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -21,12 +21,13 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | יום-יום | מדידת זמן |
 | עברית | קריאה, כתיבה, ניקוד, הגייה |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
-| לוגיקה | תפיסה חזותית, פאזלים, זכרון, תפיסה כמותית |
+| לוגיקה | תפיסה חזותית, פאזלים, זכרון, תפיסה כמותית, מערכות ספרתיות |
 | מדעים | פיזיקה |
 | גאוגרפיה | כיוונים, ארץ ישראל |
 | ביולוגיה | אנטומיה, פיזיולוגיה |
 | כימיה | חומר, אטום |
 | טקסונומיה | מיון יצורים חיים |
+| אלקטרוניקה | מתח נמוך |
 
 ## Difficulty
 
@@ -86,6 +87,10 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Animal phyla, metals and magnets | — | — | 1 per group plus an extra | 2 per group |
 | Melting and boiling | — | — | 3 substances | 5 substances |
 | Periodic table | — | — | 3 labelled vacancies | 5 blank vacancies |
+| Electrical circuit | — | battery and lamp | add a switch | two lamps in series |
+| Logic gates | — | — | single gate | two connected gates |
+| Symbol patterns | 2 symbols per cycle | 3 per cycle | 4 per cycle | 5 per cycle |
+| Arithmetic sequences | — | small positive steps | increasing and decreasing | signed terms |
 
 ## Calendar filter
 
@@ -337,6 +342,14 @@ In **אטום**, **הטבלה המחזורית** shows four different parts of t
 
 Sort examples by the rank named in the question. **על־ממלכות** uses the [three-domain model](https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology), including archaea such as [Methanococcus](https://pubchem.ncbi.nlm.nih.gov/taxonomy/2184). **ממלכות החיים** uses plants, animals and fungi. **מערכות בעלי החיים** covers arthropods, mollusks and chordates. **מחלקות המיתרניים** compares mammals, birds and amphibians within the [vertebrates](https://openstax.org/books/concepts-biology/pages/15-6-vertebrates). These are selected examples of each rank. **תיבת נח** is also available here and uses the Torah’s distinction between טהורה and טמאה.
 
+### מה הסמל הבא? and סדרות חשבוניות
+
+Choose **לוגיקה → תפיסה חזותית** for picture patterns. Follow the arrow and complete the repeating pattern. For numbers, open **חשבון → אלגברה**. Work out the constant difference between neighboring values and fill the gap.
+
+### שערים לוגיים
+
+Open **לוגיקה → מערכות ספרתיות**. Change the input switches to reach the requested output. Follow the wires to see the result of each change. Older players trace a pair of gates and match the intermediate value as well.
+
 ### Games with moving shelves
 
 Pick a card on the home screen. Each game has three phases with four requests per phase. The thought bubble shows what to find. Select **every** match. The counter advances once per correct item, and the round ends when you have found them all.
@@ -354,3 +367,9 @@ Pick a card on the home screen. Each game has three phases with four requests pe
 The counting and arithmetic games mix bananas, joined yogurt cups and partly filled egg cartons. For example, if the answer is six, find every group of six, whether it contains bananas, eggs or yogurt cups. Count only the eggs that remain. Check each group carefully. The same shelf can hold groups that differ by one item.
 
 Tap or click a group, or press the key on its badge. Each shelf carries items out of view and back again. Partly hidden groups fade out and cannot be selected while items are missing from view. Pause to line up whole groups, use either arrow to move one shelf, or tap the request to hear it again.
+
+### מעגל חשמלי
+
+In **אלקטרוניקה → מתח נמוך**, light the lamps on a simulated circuit board. Drag from one gold terminal to another or tap the two terminals in turn. Tap a connected terminal to remove its lead. Crossing leads stay separate. The hint shows a possible next connection.
+
+Little children start with a battery, one lamp and a fitted lead. Big children also operate a switch. Teens connect two lamps in series. Any order works if every component lies on a [single closed path](https://www.physicsclassroom.com/reviews/Electric-Circuits/Electric-Circuits-Review-Answers). Press the switch to close the path and see the lamps light up.

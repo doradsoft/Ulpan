@@ -8,6 +8,7 @@ final class StudyTests: XCTestCase {
         XCTAssertEqual(Set(units.keys), ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE"])
         XCTAssertTrue(Set(units.keys).isSubset(of: Set(Catalog.shared.cards.map(\.id))))
         XCTAssertEqual(units["SANCTITY"]?.passages.first?.source, "רמב״ם, הלכות בית הבחירה ז׳, י״ג")
+        XCTAssertEqual(units["SANCTITY"]?.passages.last?.source, "רמב״ם, הלכות בית הבחירה ז׳, י״ד")
         XCTAssertEqual(SacredLessons.shared.degrees.count, 10)
         let boundaries = try XCTUnwrap(units["CAMPS"]?.details)
         XCTAssertEqual(boundaries.count, SacredLessons.shared.camps.count)

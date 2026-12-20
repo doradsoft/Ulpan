@@ -38,7 +38,7 @@ class StudyScreenTest {
         ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
         ui.onNodeWithTag("sacred-piece-0").performClick()
         ui.onNodeWithTag("sacred-place-0").performClick()
-        open("רמב״ם, הלכות בית הבחירה ז׳, י״ג")
+        open("רמב״ם, הלכות בית הבחירה ז׳, י״ג", "רמב״ם, הלכות בית הבחירה ז׳, י״ד")
         degrees.forEach { label(it.text) }
         close()
         ui.onNodeWithTag("sacred-count").assertTextEquals("1 מתוך 3")

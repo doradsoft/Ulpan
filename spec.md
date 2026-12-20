@@ -19,7 +19,7 @@ This is the shared product specification for the native Android and iOS apps. Th
 - Apply age, topic and calendar filters together. Within one filter, any match qualifies. Selecting a different age replaces the previous one. הכל or an empty topic selection leaves that filter unrestricted. Calendar eligibility is date OR weekly portion. Hide empty rows and groups. A game may occur in several rows. Draw uniformly from unique eligible games for random play. Offer a clear-filters action when empty.
 - Use the topic table order for both the home rows and category picker. Under חשבון show פעולות חשבון, שברים, הנדסה and אלגברה in that order. Filtering retains the relative order of the visible topics.
 - Each subject has its own heading. Each populated topic owns a full-width horizontal carousel with two or more card slots. Calculate slots from usable width plus a gap divided by minimum card width plus gap, rounded down with a minimum of two. Use 156 and 10 logical units on narrow devices, 210 and 16 from 820 units wide. Cap card width at 270. Show only card art, a subject-specific title and activity subtitle.
-- Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. With nine games at 360 units, תפיסה חזותית is one line above eight buttons. At 320 units it is one line above two rows of four. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
+- Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. With ten games at 360 or 320 units, תפיסה חזותית sits on one line above nine buttons in one or two balanced rows. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
 - An open game has the home logo, title, progress, difficulty and sound. Add a hint only if the activity provides one. Expose disabled difficulty stops visually and to accessibility. Never allow them by tap or drag. Use a supported starting level within the home age selection. A new level deals an appropriate board unless a game below explicitly preserves progress. Preserve mute state across games within a session. Skip new speech preparation for a muted prompt.
 - Support touch, accessible taps and where applicable mouse, keyboard and drop gestures. Home cards have no shortcut badges. Pressing a letter, number or function key at home never opens a particular lesson. Keep keyboard controls inside games. Enter starts a random eligible game or advances a completed stage. Back or Escape returns home. A focused writing field owns its keyboard input.
 - Keep a session's random deal, date, position and correct placements stable across rotation and in-app hints. Returning home and reopening starts a new deal. Vary question subsets, distractors and layouts when the lesson allows it. Do not shuffle fixed geography, spelling order, clock geometry or Torah facts. No duplicate correct targets or accidentally ambiguous alternatives.
@@ -333,6 +333,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | PUZZLES | לוגיקה | פאזלים |
 | MEMORY | לוגיקה | זכרון |
 | QUANTITY | לוגיקה | תפיסה כמותית |
+| DIGITAL_SYSTEMS | לוגיקה | מערכות ספרתיות |
 | PHYSICS | מדעים | פיזיקה |
 | DIRECTIONS | גאוגרפיה | כיוונים |
 | GEOGRAPHY | גאוגרפיה | ארץ ישראל |
@@ -341,6 +342,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MATTER | כימיה | חומר |
 | ATOM | כימיה | אטום |
 | TAXONOMY | טקסונומיה | מיון יצורים חיים |
+| LOW_VOLTAGE | אלקטרוניקה | מתח נמוך |
 
 ### Lesson catalog
 
@@ -402,6 +404,10 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | KINGDOMS | ממלכות החיים | מי שייך לצמחים, לפטריות ולבעלי החיים? | סבב | 123 | TAXONOMY | - | - | logo_kingdoms | E1F2D4 | 8ABB7E | Science |
 | PHYLA | מערכות בעלי החיים | מיינו בעלי חיים לפי המערכה | סבב | 23 | TAXONOMY | - | - | logo_phyla | FFEDC1 | D8A751 | Science |
 | CLASSES | מחלקות המיתרניים | מיינו בעלי חוליות לפי המחלקה | סבב | 123 | TAXONOMY | - | - | logo_classes | DCEEFF | 86AEDD | Science |
+| CIRCUIT | מעגל חשמלי | חברו את החוטים והדליקו את הנורה | סבב | 123 | LOW_VOLTAGE | - | - | logo_circuit | FFF0C8 | D6A948 | Science |
+| LOGIC_GATES | שערים לוגיים | שנו את הכניסות כדי להגיע לפלט המבוקש | סבב | 23 | DIGITAL_SYSTEMS | - | - | logo_logic_gates | E7E1FF | AB98DE | Science |
+| SYMBOL_SERIES | מה הסמל הבא? | גלו את הדגם והשלימו את הסדרה | סבב | 0123 | VISUAL_PERCEPTION | - | - | logo_symbol_series | D8F1ED | 7DB8B0 | Math |
+| ARITHMETIC_SERIES | סדרות חשבוניות | גלו את ההפרש והשלימו את המספר החסר | סבב | 123 | ALGEBRA | - | - | logo_arithmetic_series | FFDFD2 | D49077 | Math |
 
 ## Native launch checks
 
@@ -409,8 +415,31 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 56 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 60 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
 Platform exception (iOS) Treat the landscape as decorative even where SwiftUI scales its image beyond the clipped frame. A single tap anywhere inside the enabled משחקים button must start a game. Verify on iPad and iPhone after changing the calendar and age filters. The game must expose the home and sound controls and preserve the selected age on return.
+
+## Logic gates · שערים לוגיים
+
+**LOGIC_GATES** uses an unmirrored, left-to-right circuit. Toggle a labeled input to change its bit. The wires and numbered lamps immediately show the new signals. A separate target by each lamp states the required bit. A lit lamp means 1. Allow exploration without penalizing intermediate states. Complete a board exactly when all displayed targets match. Tap a gate symbol to hear its Hebrew explanation. The timed hint marks one switch that shortens the route to a solution from the current state and clears on a move.
+
+* BIG shuffles six single-gate boards. NOT inverts one input. AND requires both inputs, OR at least one and XOR exactly one. NAND inverts AND and NOR inverts OR. Use the conventional symbols with a small output circle for negation.
+* TEEN shuffles five two-gate boards. Switches A and B feed the first gate. Its output and switch C feed the second. Match both the intermediate and the final target. Use every binary gate once in each position, with different gates on each board. Select solvable targets for which the third input matters and start at least two toggles from any solution.
+* Randomize switches and goals on replay, preserve the deal during rotation and never start solved. See [MIT's gate symbols and truth tables, p. 13](https://web.mit.edu/6.111/volume2/www/f2018/handouts/TheDigitalWorld.pdf#page=13).
+
+## Low-voltage circuits
+
+**CIRCUIT · מעגל חשמלי** is a simulation of an isolated battery, insulated leads and nonpolar lamps. Deal four shuffled boards. Little children connect the battery to one lamp, starting with one lead fitted on the first two boards. Big children add a switch. Teens also connect a second lamp in series. Vary the component positions and the battery orientation. Start the switch open and allow it to be toggled at any point before completion.
+
+Drag between two terminals or select both in turn. Joining a terminal to itself cancels selection. Each terminal holds one lead. Tapping an occupied terminal removes that lead. Reject a connection within a component or one that closes a partial loop. Accept every order and orientation that makes one complete path through all components. Crossed leads remain electrically separate. An open switch keeps all lamps dark. Light the lamps and finish the stage when the circuit is complete and the switch, if present, is closed.
+
+Provide named accessible terminals, a spoken Hebrew question, a connection counter and a hint highlighting one valid next connection or the switch. Preserve existing connections on a mistake or hint. Keep all examples on the simulated board. See [The Physics Classroom, Electric Circuits Review, question 14](https://www.physicsclassroom.com/reviews/Electric-Circuits/Electric-Circuits-Review-Answers).
+
+## Finding the next term
+
+Use a common sequence board for two independent cards. Deal five different rounds with shuffled choices. Read the Hebrew question on entry. Tapping a visible term reads it aloud. An arrow points along the sequence. Leave the last slot open until the player selects the answer by touch, mouse or number key. Show a retry on a miss, keep the puzzle intact and use the shared stage completion control on success. The hint teaches the rule without completing the board.
+
+* **SYMBOL_SERIES · מה הסמל הבא?** belongs to visual perception. Read each row from right to left and continue on the next row. Vary the six distinct shapes, repeating pattern and stopping point. Show at least two full repeats. Use periods 2, 3, 4 and 5 with 2, 3, 4 and 4 choices respectively from BABY through TEEN. A hint highlights earlier occurrences of the position to follow.
+* **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read four terms from left to right, followed by the blank. Use a constant nonzero difference. LITTLE adds 1–5 within 25 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers and crosses zero. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.

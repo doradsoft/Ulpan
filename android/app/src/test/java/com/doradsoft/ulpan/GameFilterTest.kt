@@ -19,7 +19,7 @@ class GameFilterTest {
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
     private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY)
     private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK,
-        Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS)
+        Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.SYMBOL_SERIES)
     private val places = listOf(Game.GATES, Game.TOUR, Game.REFUGE, Game.SANCTITY)
     private val anatomy = listOf(Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION)
     private val matter = listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)
@@ -36,12 +36,13 @@ class GameFilterTest {
                 Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
             Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
-                Subcategory.QUANTITY),
+                Subcategory.QUANTITY, Subcategory.DIGITAL_SYSTEMS),
             Category.SCIENCE to setOf(Subcategory.PHYSICS),
             Category.GEOGRAPHY to setOf(Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY),
             Category.BIOLOGY to setOf(Subcategory.ANATOMY, Subcategory.PHYSIOLOGY),
             Category.CHEMISTRY to setOf(Subcategory.MATTER, Subcategory.ATOM),
             Category.TAXONOMY to setOf(Subcategory.TAXONOMY),
+            Category.ELECTRONICS to setOf(Subcategory.LOW_VOLTAGE),
         )
         assertEquals(hierarchy.keys, Category.entries.toSet())
         assertEquals(hierarchy.values.flatten().toSet(), Subcategory.entries.toSet())
@@ -114,6 +115,10 @@ class GameFilterTest {
             Game.KINGDOMS to setOf(Subcategory.TAXONOMY),
             Game.PHYLA to setOf(Subcategory.TAXONOMY),
             Game.CLASSES to setOf(Subcategory.TAXONOMY),
+            Game.CIRCUIT to setOf(Subcategory.LOW_VOLTAGE),
+            Game.LOGIC_GATES to setOf(Subcategory.DIGITAL_SYSTEMS),
+            Game.SYMBOL_SERIES to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.ARITHMETIC_SERIES to setOf(Subcategory.ALGEBRA),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -183,19 +188,20 @@ class GameFilterTest {
     @Test
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
-            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER).sortedBy { it.ordinal },
+            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER + Game.ARITHMETIC_SERIES).sortedBy { it.ordinal },
             Category.DAILY_LIFE to listOf(Game.CLOCK),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
-            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS).sortedBy { it.ordinal },
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES).sortedBy { it.ordinal },
             Category.SCIENCE to emptyList(),
             Category.GEOGRAPHY to (places + Game.COMPASS).sortedBy { it.ordinal },
             Category.BIOLOGY to anatomy + Game.HORMONES,
             Category.CHEMISTRY to matter + Game.ELEMENTS,
             Category.TAXONOMY to taxonomy,
+            Category.ELECTRONICS to listOf(Game.CIRCUIT),
         )
         val byChild = mapOf(
-            Subcategory.ALGEBRA to listOf(Game.SHELF_POWER),
+            Subcategory.ALGEBRA to listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES),
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.TIME to listOf(Game.CLOCK),
             Subcategory.DIRECTIONS to listOf(Game.COMPASS),
@@ -220,6 +226,8 @@ class GameFilterTest {
             Subcategory.MATTER to matter,
             Subcategory.ATOM to listOf(Game.ELEMENTS),
             Subcategory.TAXONOMY to taxonomy,
+            Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES),
+            Subcategory.LOW_VOLTAGE to listOf(Game.CIRCUIT),
         )
         for ((parent, games) in byParent) {
             val filter = GameFilter(selected = true, subcategories = parent.subcategories)
@@ -248,7 +256,7 @@ class GameFilterTest {
         val math = sections.getValue(Category.MATH)
         assertEquals(listOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA),
             math.keys.toList())
-        assertEquals(listOf(Game.SHELF_POWER), math[Subcategory.ALGEBRA])
+        assertEquals(listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES), math[Subcategory.ALGEBRA])
         assertEquals(geometryGames, math[Subcategory.GEOMETRY])
         assertEquals(arithmeticGames, math[Subcategory.ARITHMETIC])
         assertEquals(fractionGames, math[Subcategory.FRACTIONS])
@@ -262,7 +270,8 @@ class GameFilterTest {
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames,
             Subcategory.PUZZLES to listOf(Game.JIGSAW),
-            Subcategory.MEMORY to listOf(Game.MEMORY), Subcategory.QUANTITY to listOf(Game.NUMBERS)),
+            Subcategory.MEMORY to listOf(Game.MEMORY), Subcategory.QUANTITY to listOf(Game.NUMBERS),
+            Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
             sections[Category.LOGIC])
         assertEquals(Game.entries, games)
     }
@@ -384,7 +393,7 @@ class GameFilterTest {
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
                 Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.TEMPERATURE,
-                Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA),
+                Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA, Game.LOGIC_GATES),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS),
