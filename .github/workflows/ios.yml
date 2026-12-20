@@ -14,6 +14,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
 jobs:
   spec:
     name: Cross-platform specification
@@ -36,12 +39,12 @@ jobs:
 
   test:
     name: Test on ${{ matrix.family }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        family: [iPhone, iPad]
+        family: [iPhone, iPhone Duo, iPad]
     env:
       FAMILY: ${{ matrix.family }}
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -60,15 +63,16 @@ jobs:
           UDID="$(python3 - <<'PY'
           import json, os, subprocess
           devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-          model = "Pro Max" if os.environ["FAMILY"] == "iPhone" else "13-inch"
-          runtimes = [runtime for runtime in devices if ".iOS-" in runtime]
-          for runtime in sorted(runtimes, key=lambda r: tuple(map(int, r.split("iOS-")[-1].split("-"))), reverse=True):
-              matches = [d for d in devices[runtime] if d["name"].startswith(os.environ["FAMILY"]) and model in d["name"]]
-              if matches:
-                  print(matches[0]["udid"])
-                  break
-          else:
-              raise SystemExit(f'No available {os.environ["FAMILY"]} {model} simulator')
+          family = os.environ["FAMILY"]
+          model = {"iPhone": "Pro Max", "iPhone Duo": "Duo", "iPad": "13-inch"}[family]
+          sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"], text=True).strip()
+          runtime = ".iOS-" + sdk.replace(".", "-")
+          matches = [d for key, group in devices.items() if key.endswith(runtime) or runtime + "-" in key
+                     for d in group if d["name"].startswith(family) and model in d["name"]]
+          if not matches:
+              available = {key: [d["name"] for d in group] for key, group in devices.items() if ".iOS" in key}
+              raise SystemExit(f"No available {family} simulator ({model}) for iOS {sdk}. Found {available}")
+          print(matches[0]["udid"])
           PY
           )"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
@@ -110,7 +114,7 @@ jobs:
   archive:
     name: Verify unsigned iOS archive
     if: github.event_name == 'pull_request'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 35
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -124,6 +128,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Ulpan.xcarchive" \
             CODE_SIGNING_ALLOWED=NO
           app="$RUNNER_TEMP/Ulpan.xcarchive/Products/Applications/Ulpan.app"
+          python3 ios/tools/verify_sdk.py "$app"
           test -s "$app/noa.onnx" && test -s "$app/catalog.json"
           du -sh "$app" | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -138,7 +143,7 @@ jobs:
     concurrency:
       group: testflight
       cancel-in-progress: false
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1

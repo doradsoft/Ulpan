@@ -37,7 +37,11 @@ capture ARTICULATION 7
 # Read the native PNG headers without re-encoding or changing the captures.
 python3 - "$out" "$FAMILY" <<'PY'
 import pathlib, struct, sys
-sizes = {"iPhone": {(1320, 2868), (1290, 2796)}, "iPad": {(2064, 2752), (2048, 2732)}}
+sizes = {
+    "iPhone": {(1320, 2868), (1290, 2796)},
+    "iPhone Duo": {(1398, 2034), (2034, 1398), (2007, 2853), (2853, 2007)},
+    "iPad": {(2064, 2752), (2048, 2732)},
+}
 for image in sorted(pathlib.Path(sys.argv[1]).glob("*.png")):
     with image.open("rb") as f:
         size = struct.unpack(">II", f.read(24)[16:24])

@@ -345,6 +345,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 
 ## Native launch checks
 
+Platform exception (iOS) Build device archives with the iOS 27 SDK or later for [App Store Connect](https://developer.apple.com/news/?id=k1mtkt1k). Verify the archived app still supports iOS 17.0. Exercise the same catalog on iPhone, iPhone Duo and iPad.
+
 Each of the 42 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
