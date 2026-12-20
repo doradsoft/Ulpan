@@ -47,6 +47,7 @@ xcodebuild archive -workspace ios/Ulpan.xcworkspace -scheme Ulpan -configuration
   -destination 'generic/platform=iOS' -archivePath "$archive" CURRENT_PROJECT_VERSION="$code"
 app="$archive/Products/Applications/Ulpan.app"
 codesign --verify --deep --strict "$app"
+python3 ios/tools/verify_sdk.py "$app"
 [[ "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" == "$bundle" ]]
 [[ "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" == "$code" ]]
 du -sh "$app"

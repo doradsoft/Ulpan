@@ -4,7 +4,7 @@ Ulpan supports iPhone and iPad on iOS 17 and later. Both apps implement [spec.md
 
 ## Build locally
 
-Use a Mac with Xcode, the iOS simulator, Git, CocoaPods, XcodeGen, Python 3.10 or later and Node 22 with npm. From the repository root run
+Use a Mac with Xcode 27.2, the iOS simulator, Git, CocoaPods, XcodeGen, Python 3.10 or later and Node 22 with npm. From the repository root run
 
 ```sh
 bash ios/setup.sh
@@ -26,8 +26,10 @@ The checker compares the lesson catalog to Android source and builds the Swift c
 
 ## CI and TestFlight
 
-The iOS workflow runs independently of the Android shards. The specification check runs on Linux. Two macOS jobs target an iPhone and an iPad, letting Xcode boot the simulators during compilation. A third macOS job validates an unsigned device archive on pull requests. All four checks can run concurrently.
+The iOS workflow runs independently of the Android shards. The specification check runs on Linux. GitHub’s [xcode-27 runner](https://github.blog/changelog/2026-10-15-xcode-27-runner-image-generally-available/) uses the same pinned Xcode for the iPhone, iPhone Duo and iPad tests, the unsigned pull request archive and the signed TestFlight archive. When updating `DEVELOPER_DIR`, check the [installed toolchains and simulator runtimes](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md).
 
-On main, successful iPhone, iPad and specification checks allow a signed upload to TestFlight. Internal testers can receive builds automatically. External distribution uses an invite-only group and a separate beta review in App Store Connect. The branch restriction on the GitHub environment `testflight` protects signing secrets. The build number is the main commit count along the first parent chain. Use a new commit for an already uploaded version. Apple processing and tester eligibility must be checked separately in App Store Connect. There is no public App Store submission or public binary artifact.
+[Apple requires SDK 27 or later from April 2027](https://developer.apple.com/news/?id=k1mtkt1k). Both archive paths run `python3 ios/tools/verify_sdk.py /path/to/Ulpan.app` to check the SDK recorded in the app and preserve the iOS 17.0 minimum. Use the manual screenshot run to prepare the [required iPhone Duo screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/). Review the images before adding them in App Store Connect.
+
+On main, successful simulator and specification checks allow a signed upload to TestFlight. Include `[skip distribution]` in the squash commit message to run checks without uploading. Internal testers can receive builds automatically. External distribution uses an invite-only group and a separate beta review in App Store Connect. The branch restriction on the GitHub environment `testflight` protects signing secrets. The build number is the main commit count along the first parent chain. Use a new commit for an already uploaded version. Apple processing and tester eligibility must be checked separately in App Store Connect. There is no public App Store submission or public binary artifact.
 
 For certificate renewal, generate a fresh App Store Connect provisioning profile named **Ulpan AppStore** for **com.doradsoft.ulpan** with the matching Apple Distribution certificate. Replace all three environment secrets together, `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD` and `IOS_PROVISIONING_PROFILE_BASE64`. Upload credentials use `APP_STORE_CONNECT_API_KEY_BASE64`, `APP_STORE_CONNECT_API_KEY_ID` and `APP_STORE_CONNECT_API_ISSUER_ID`. Keep private material outside the repository. Limit access to the deployment environment and review workflow changes carefully.
