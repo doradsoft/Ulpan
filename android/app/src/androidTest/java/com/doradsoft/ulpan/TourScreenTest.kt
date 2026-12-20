@@ -44,12 +44,13 @@ class TourScreenTest {
     fun changingLevelsKeepsTheRouteAndLimitsKeyboardPicksToTheVisibleOptions() {
         openTour()
         val first = arrive()
-        option(first).performClick()
+        // Change levels before starting the real-time countdown on this stop.
         ui.onNodeWithTag("difficulty-button").performClick()
         ui.onNodeWithTag("level-BABY").assertIsNotEnabled()
         ui.onNodeWithTag("level-LITTLE").performClick()
         assertEquals(first, gatesWithTag("stop-").single())
         assertEquals(2, gatesWithTag("option-").size)
+        option(first).performClick()
         ui.onNodeWithText("לשער הבא").performClick()
         ui.mainClock.advanceTimeBy(1_800)
         val second = gatesWithTag("stop-").single()
