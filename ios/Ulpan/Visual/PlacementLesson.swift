@@ -424,7 +424,10 @@ private struct PlacementPlay: View {
         .buttonStyle(.plain).accessibilityLabel(page.name(i))
         .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("placement"))
             .onChanged { value in
-                if drag == nil, let block = page.block { s.reader.read(block.elements[i].reading) }
+                if drag == nil {
+                    if let block = page.block { s.reader.read(block.elements[i].reading) }
+                    else if page.kind == .anatomy { s.say(page.name(i)) }
+                }
                 selection = i
                 drag = value.location
             }
