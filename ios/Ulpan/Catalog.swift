@@ -45,18 +45,19 @@ struct LibraryFilter: Equatable {
     var seasonal = false
     var selected = false
     var topics = Set<String>()
-    var ages = Set<Level>()
+    var age: Level? = nil
 
     func games(on day: HebrewDay) -> [Lesson] {
         Catalog.shared.cards.filter { card in
             (!seasonal || card.matches(day)) &&
             (!selected || topics.isEmpty || card.topics.contains(where: topics.contains)) &&
-            (ages.isEmpty || card.levels.contains(where: ages.contains))
+            (age.map(card.levels.contains) ?? true)
         }
     }
 
     func level(for game: Lesson, preferred: Level) -> Level {
-        game.levels.filter { ages.isEmpty || ages.contains($0) }.min {
+        if let age, game.levels.contains(age) { return age }
+        return game.levels.min {
             abs($0.rawValue - preferred.rawValue) < abs($1.rawValue - preferred.rawValue)
         } ?? game.levels[0]
     }

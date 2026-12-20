@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PlacementPage {
-    enum Kind { case puzzle, silhouette, compass, map }
+    enum Kind { case puzzle, silhouette, compass, map, anatomy, elements }
 
     struct Cut {
         let top, right, bottom, left: Int
@@ -17,17 +17,21 @@ struct PlacementPage {
     let north: Int
     let turns: [Int: Double]
     let scene: VisualLibrary.Scene?
+    let anatomy: AnatomyDiagram?
+    let block: Matter.Block?
     let cols, rows: Int
     let cuts: [Cut]
 
     init(_ kind: Kind, _ level: Level, _ ids: [Int], dial: [Int] = [], north: Int = 0,
-         scene: VisualLibrary.Scene? = nil) {
+         scene: VisualLibrary.Scene? = nil, anatomy: AnatomyDiagram? = nil, block: Matter.Block? = nil) {
         self.kind = kind
         self.level = level
         self.slots = ids
         self.dial = dial
         self.north = north
         self.scene = scene
+        self.anatomy = anatomy
+        self.block = block
         var shuffled = ids.shuffled()
         if shuffled == ids && (ids.count > 2 || kind == .puzzle) { shuffled.append(shuffled.removeFirst()) }
         tray = shuffled
@@ -52,7 +56,15 @@ struct PlacementPage {
 
     static func deal(_ id: String, level: Level, day: HebrewDay) -> [Self] {
         let library = VisualLibrary.shared
+        if let diagram = library.anatomy[id] {
+            return diagram.deal(level)
+        }
         switch id {
+        case "ELEMENTS":
+            return Matter.shared.blocks.shuffled().map { block in
+                let missing = block.elements.indices.shuffled().prefix(level == .big ? 3 : 5)
+                return Self(.elements, level, Array(missing), block: block)
+            }
         case "JIGSAW":
             let cols = level.rawValue + 2
             let count = cols * max(2, cols - 1)
@@ -95,6 +107,8 @@ struct PlacementPage {
         case .compass: "איפה כל כיוון במצפן?"
         case .map: "איפה נמצאות ערי המקלט?"
         case .silhouette: "למי שייך הצל?"
+        case .anatomy: "איפה כל חלק באיור?"
+        case .elements: "מקמו את היסודות בטבלה"
         }
     }
 
@@ -104,6 +118,8 @@ struct PlacementPage {
         case .compass: "החוד האדום מצביע לצפון · בראשית כ״ח, י״ד"
         case .map: "יהושע כ׳, ז׳–ח׳ · מכות ט׳ ע״ב · המיקומים במפה משוערים"
         case .silhouette: "אפשר גם ללחוץ על איור ואז על הצללית שלו"
+        case .anatomy: anatomy!.fact
+        case .elements: "הטורים הם קבוצות והשורות הן מחזורים · המספר בכרטיס הוא המספר האטומי"
         }
     }
 
@@ -113,6 +129,8 @@ struct PlacementPage {
         case .map: VisualLibrary.shared.cities[i].name
         case .compass: Self.directions[i]
         case .silhouette: VisualLibrary.shared.animals[i].name
+        case .anatomy: anatomy!.organs[i].name
+        case .elements: block!.elements[i].reading.text
         }
     }
 
@@ -125,6 +143,8 @@ struct PlacementPage {
             let region = level == .teen ? ["צפון", "מרכז", "דרום"][i % 3] : city.region
             return region + (city.west ? " ממערב לירדן" : " ממזרח לירדן")
         case .silhouette: return "צללית \(slots.firstIndex(of: i)! + 1)"
+        case .anatomy: return anatomy!.organs[i].position
+        case .elements: return "קבוצה \(block!.column(i)), מחזור \(block!.row(i))"
         }
     }
 }
@@ -134,6 +154,20 @@ struct PlacementFrames {
     let destinations, tray: [Int: CGRect]
 
     init(_ page: PlacementPage, size: CGSize) {
+        if let block = page.block {
+            let layout = block.layout(page, in: size)
+            field = layout.field
+            destinations = layout.destinations
+            tray = layout.tray
+            return
+        }
+        if let diagram = page.anatomy {
+            let layout = diagram.layout(page, in: size)
+            field = layout.field
+            destinations = layout.destinations
+            tray = layout.tray
+            return
+        }
         if let scene = page.scene {
             let layout = Self.puzzle(page, in: size, aspect: scene.ratio)
             field = layout.field
@@ -169,7 +203,7 @@ struct PlacementFrames {
         tray = pieces
         for (k, i) in (page.kind == .compass ? page.dial : page.slots).enumerated() {
             switch page.kind {
-            case .puzzle: break
+            case .puzzle, .anatomy, .elements: break
             case .compass:
                 let a = CGFloat(page.north + i) * .pi / 4
                 let x = fit.midX + sin(a) * w * 0.379, y = fit.midY - cos(a) * w * 0.39
@@ -252,6 +286,7 @@ struct PlacementLesson: View {
                 }
             }
         }
+        .onChange(of: caption != nil) { _, shown in s.showingDetail = shown }
         .sheet(item: $caption) { PaintingCaption(scene: $0) }
         .task(id: s.stage) {
             if pages.isEmpty { pages = PlacementPage.deal(s.id, level: s.level, day: s.today) }
@@ -315,6 +350,8 @@ private struct PlacementPlay: View {
             case .map: RefugeDrawing()
             case .compass: CompassDrawing(north: page.north)
             case .silhouette: Color.clear
+            case .anatomy: AnatomyBackground(diagram: page.anatomy!, missing: page.slots)
+            case .elements: ElementBackground(block: page.block!, missing: page.slots)
             }
         }.frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY)
     }
@@ -324,7 +361,14 @@ private struct PlacementPlay: View {
         let visible = !target || found.contains(i) || given || s.hint
         let highlight = s.hint && target && !found.contains(i) && (selection ?? page.tray.first { !found.contains($0) }) == i
         let border: Color = target && wrong == i ? .red : highlight || (!target && selection == i) ? .orange : .tealGame
-        if page.kind == .puzzle {
+        if let block = page.block {
+            ElementCard(element: block.elements[i], numbered: page.level == .big,
+                        display: .init(target: target, found: found.contains(i), wrong: wrong == i,
+                                       selected: selection == i, hint: s.hint))
+        } else if let diagram = page.anatomy {
+            AnatomyPiece(organ: diagram.organs[i], target: target, visible: visible,
+                         selected: selection == i, wrong: target && wrong == i)
+        } else if page.kind == .puzzle {
             PuzzleTile(page: page, i: i, visible: !target || found.contains(i), line: border,
                        bold: highlight || target && wrong == i, done: s.solved)
         } else {
@@ -367,7 +411,9 @@ private struct PlacementPlay: View {
         let location = moving ? drag! : CGPoint(x: box.midX, y: box.midY)
         return Button {
             selection = selection == i ? nil : i
-            if page.kind != .puzzle {
+            if let block = page.block {
+                s.reader.read(block.elements[i].reading)
+            } else if page.kind != .puzzle {
                 let clue = page.kind == .map && page.level == .little
                 s.say(clue ? VisualLibrary.shared.cities[i].clue : page.name(i))
             }
@@ -377,7 +423,14 @@ private struct PlacementPlay: View {
         }
         .buttonStyle(.plain).accessibilityLabel(page.name(i))
         .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("placement"))
-            .onChanged { value in selection = i; drag = value.location }
+            .onChanged { value in
+                if drag == nil {
+                    if let block = page.block { s.reader.read(block.elements[i].reading) }
+                    else if page.kind == .anatomy { s.say(page.name(i)) }
+                }
+                selection = i
+                drag = value.location
+            }
             .onEnded { value in
                 drag = nil
                 if let destination = frames.hit(value.location, for: i, on: page) { place(i, at: destination) }

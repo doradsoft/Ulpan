@@ -10,7 +10,7 @@ class GameFilterTest {
     private val seasonal = GameFilter(seasonal = true)
     private val gateGames = listOf(Game.GATES, Game.TOUR, Game.TEMPLE)
     private val fractionGames = listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES, Game.SLICES)
-    private val arithmeticGames = listOf(Game.ADDITION, Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_ADD,
+    private val arithmeticGames = listOf(Game.ADDITION, Game.SHELF_NUMBERS, Game.SHELF_ADD,
         Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY)
     private val geometryGames = listOf(Game.TRIANGLES, Game.ANGLES, Game.MARK_ANGLES, Game.SHELF_SHAPES)
     private val writingGames = listOf(Game.TYPING, Game.TRACE)
@@ -18,8 +18,12 @@ class GameFilterTest {
     private val studyGames = writingGames + Game.ADDITION
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
     private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY)
-    private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK, Game.NUMBERS,
-        Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES)
+    private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK,
+        Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.SYMBOL_SERIES)
+    private val places = listOf(Game.GATES, Game.TOUR, Game.REFUGE, Game.SANCTITY)
+    private val anatomy = listOf(Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION)
+    private val matter = listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)
+    private val taxonomy = listOf(Game.ARK, Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -31,9 +35,14 @@ class GameFilterTest {
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
                 Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
-            Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY),
-            Category.SCIENCE to setOf(Subcategory.BIOLOGY, Subcategory.CHEMISTRY, Subcategory.PHYSICS,
-                Subcategory.GEOGRAPHY),
+            Category.LOGIC to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
+                Subcategory.QUANTITY, Subcategory.DIGITAL_SYSTEMS),
+            Category.SCIENCE to setOf(Subcategory.PHYSICS),
+            Category.GEOGRAPHY to setOf(Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY),
+            Category.BIOLOGY to setOf(Subcategory.ANATOMY, Subcategory.PHYSIOLOGY),
+            Category.CHEMISTRY to setOf(Subcategory.MATTER, Subcategory.ATOM),
+            Category.TAXONOMY to setOf(Subcategory.TAXONOMY),
+            Category.ELECTRONICS to setOf(Subcategory.LOW_VOLTAGE),
         )
         assertEquals(hierarchy.keys, Category.entries.toSet())
         assertEquals(hierarchy.values.flatten().toSet(), Subcategory.entries.toSet())
@@ -50,7 +59,7 @@ class GameFilterTest {
     @Test
     fun catalogDerivesCategoriesFromTheAssignedSubcategories() {
         val assignments = mapOf(
-            Game.SANCTITY to setOf(Subcategory.MISHNA),
+            Game.SANCTITY to setOf(Subcategory.MISHNA, Subcategory.GEOGRAPHY),
             Game.CAMPS to setOf(Subcategory.HALACHA),
             Game.TRIBES to setOf(Subcategory.TANAKH),
             Game.NIQQUD_NAMES to setOf(Subcategory.NIQQUD),
@@ -58,12 +67,12 @@ class GameFilterTest {
             Game.NIQQUD_WORDS to setOf(Subcategory.NIQQUD),
             Game.ARTICULATION to setOf(Subcategory.ARTICULATION),
             Game.ROLES to setOf(Subcategory.HALACHA),
-            Game.REFUGE to setOf(Subcategory.TANAKH),
+            Game.REFUGE to setOf(Subcategory.TANAKH, Subcategory.GEOGRAPHY),
             Game.CLOCK to setOf(Subcategory.TIME),
-            Game.COMPASS to setOf(Subcategory.GEOGRAPHY),
+            Game.COMPASS to setOf(Subcategory.DIRECTIONS),
             Game.ANIMAL_SILHOUETTES to setOf(Subcategory.VISUAL_PERCEPTION),
-            Game.GATES to setOf(Subcategory.JERUSALEM, Subcategory.READING),
-            Game.TOUR to setOf(Subcategory.JERUSALEM),
+            Game.GATES to setOf(Subcategory.JERUSALEM, Subcategory.READING, Subcategory.GEOGRAPHY),
+            Game.TOUR to setOf(Subcategory.JERUSALEM, Subcategory.GEOGRAPHY),
             Game.TEMPLE to setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
             Game.FRACTIONS to setOf(Subcategory.FRACTIONS),
             Game.BASKET to setOf(Subcategory.FRACTIONS),
@@ -78,8 +87,8 @@ class GameFilterTest {
             Game.SLICES to setOf(Subcategory.FRACTIONS),
             Game.SIZE_COMPARE to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.PLATES to setOf(Subcategory.VISUAL_PERCEPTION),
-            Game.ARK to setOf(Subcategory.VISUAL_PERCEPTION),
-            Game.NUMBERS to setOf(Subcategory.ARITHMETIC, Subcategory.VISUAL_PERCEPTION),
+            Game.ARK to setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.TAXONOMY),
+            Game.NUMBERS to setOf(Subcategory.QUANTITY),
             Game.TRIANGLES to setOf(Subcategory.GEOMETRY),
             Game.ANGLES to setOf(Subcategory.GEOMETRY),
             Game.MARK_ANGLES to setOf(Subcategory.GEOMETRY),
@@ -92,6 +101,24 @@ class GameFilterTest {
             Game.SHELF_SUBTRACT to setOf(Subcategory.ARITHMETIC),
             Game.SHELF_MULTIPLY to setOf(Subcategory.ARITHMETIC),
             Game.SHELF_POWER to setOf(Subcategory.ALGEBRA),
+            Game.MIX_COLORS to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.CIRCULATION to setOf(Subcategory.ANATOMY),
+            Game.DIGESTION to setOf(Subcategory.ANATOMY),
+            Game.NERVES to setOf(Subcategory.ANATOMY),
+            Game.RESPIRATION to setOf(Subcategory.ANATOMY),
+            Game.HORMONES to setOf(Subcategory.PHYSIOLOGY),
+            Game.STATES to setOf(Subcategory.MATTER),
+            Game.TEMPERATURE to setOf(Subcategory.MATTER),
+            Game.MAGNETS to setOf(Subcategory.MATTER),
+            Game.ELEMENTS to setOf(Subcategory.ATOM),
+            Game.DOMAINS to setOf(Subcategory.TAXONOMY),
+            Game.KINGDOMS to setOf(Subcategory.TAXONOMY),
+            Game.PHYLA to setOf(Subcategory.TAXONOMY),
+            Game.CLASSES to setOf(Subcategory.TAXONOMY),
+            Game.CIRCUIT to setOf(Subcategory.LOW_VOLTAGE),
+            Game.LOGIC_GATES to setOf(Subcategory.DIGITAL_SYSTEMS),
+            Game.SYMBOL_SERIES to setOf(Subcategory.VISUAL_PERCEPTION),
+            Game.ARITHMETIC_SERIES to setOf(Subcategory.ALGEBRA),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -126,7 +153,7 @@ class GameFilterTest {
         }
         val writing = seasonal.copy(selected = true, subcategories = setOf(Subcategory.WRITING))
         assertEquals(writingGames, writing.games(tevetFast))
-        assertEquals(listOf(Game.TRACE), writing.copy(ages = setOf(Difficulty.BABY)).games(tevetFast))
+        assertEquals(listOf(Game.TRACE), writing.copy(age = Difficulty.BABY).games(tevetFast))
         assertEquals(writingGames, writing.copy(seasonal = false).games(tevetFast))
     }
 
@@ -161,18 +188,24 @@ class GameFilterTest {
     @Test
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
-            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER).sortedBy { it.ordinal },
+            Category.MATH to (fractionGames + arithmeticGames + geometryGames + Game.SHELF_POWER + Game.ARITHMETIC_SERIES).sortedBy { it.ordinal },
             Category.DAILY_LIFE to listOf(Game.CLOCK),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
-            Category.LOGIC to pictureGames + otherVisualGames,
-            Category.SCIENCE to listOf(Game.COMPASS),
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES).sortedBy { it.ordinal },
+            Category.SCIENCE to emptyList(),
+            Category.GEOGRAPHY to (places + Game.COMPASS).sortedBy { it.ordinal },
+            Category.BIOLOGY to anatomy + Game.HORMONES,
+            Category.CHEMISTRY to matter + Game.ELEMENTS,
+            Category.TAXONOMY to taxonomy,
+            Category.ELECTRONICS to listOf(Game.CIRCUIT),
         )
         val byChild = mapOf(
-            Subcategory.ALGEBRA to listOf(Game.SHELF_POWER),
+            Subcategory.ALGEBRA to listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES),
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.TIME to listOf(Game.CLOCK),
-            Subcategory.GEOGRAPHY to listOf(Game.COMPASS),
+            Subcategory.DIRECTIONS to listOf(Game.COMPASS),
+            Subcategory.GEOGRAPHY to places,
             Subcategory.HALACHA to listOf(Game.ROLES, Game.CAMPS),
             Subcategory.NIQQUD to points,
             Subcategory.ARTICULATION to listOf(Game.ARTICULATION),
@@ -187,6 +220,14 @@ class GameFilterTest {
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames,
             Subcategory.PUZZLES to listOf(Game.JIGSAW),
             Subcategory.MEMORY to listOf(Game.MEMORY),
+            Subcategory.QUANTITY to listOf(Game.NUMBERS),
+            Subcategory.ANATOMY to anatomy,
+            Subcategory.PHYSIOLOGY to listOf(Game.HORMONES),
+            Subcategory.MATTER to matter,
+            Subcategory.ATOM to listOf(Game.ELEMENTS),
+            Subcategory.TAXONOMY to taxonomy,
+            Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES),
+            Subcategory.LOW_VOLTAGE to listOf(Game.CIRCUIT),
         )
         for ((parent, games) in byParent) {
             val filter = GameFilter(selected = true, subcategories = parent.subcategories)
@@ -203,13 +244,19 @@ class GameFilterTest {
         val filter = GameFilter()
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
-        assertEquals(Category.entries, sections.keys.toList())
+        assertEquals(Category.entries - Category.SCIENCE, sections.keys.toList())
         assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK)), sections[Category.DAILY_LIFE])
-        assertEquals(mapOf(Subcategory.GEOGRAPHY to listOf(Game.COMPASS)), sections[Category.SCIENCE])
+        assertEquals(mapOf(Subcategory.DIRECTIONS to listOf(Game.COMPASS), Subcategory.GEOGRAPHY to places),
+            sections[Category.GEOGRAPHY])
+        assertEquals(mapOf(Subcategory.ANATOMY to anatomy, Subcategory.PHYSIOLOGY to listOf(Game.HORMONES)),
+            sections[Category.BIOLOGY])
+        assertEquals(mapOf(Subcategory.MATTER to matter, Subcategory.ATOM to listOf(Game.ELEMENTS)),
+            sections[Category.CHEMISTRY])
+        assertEquals(mapOf(Subcategory.TAXONOMY to taxonomy), sections[Category.TAXONOMY])
         val math = sections.getValue(Category.MATH)
         assertEquals(listOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA),
             math.keys.toList())
-        assertEquals(listOf(Game.SHELF_POWER), math[Subcategory.ALGEBRA])
+        assertEquals(listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES), math[Subcategory.ALGEBRA])
         assertEquals(geometryGames, math[Subcategory.GEOMETRY])
         assertEquals(arithmeticGames, math[Subcategory.ARITHMETIC])
         assertEquals(fractionGames, math[Subcategory.FRACTIONS])
@@ -223,7 +270,9 @@ class GameFilterTest {
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames,
             Subcategory.PUZZLES to listOf(Game.JIGSAW),
-            Subcategory.MEMORY to listOf(Game.MEMORY)), sections[Category.LOGIC])
+            Subcategory.MEMORY to listOf(Game.MEMORY), Subcategory.QUANTITY to listOf(Game.NUMBERS),
+            Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
+            sections[Category.LOGIC])
         assertEquals(Game.entries, games)
     }
 
@@ -238,7 +287,7 @@ class GameFilterTest {
     @Test
     fun sectionsHideUnselectedRowsAndRowsEmptiedByAgeOrSeason() {
         val filter = GameFilter(
-            selected = true, seasonal = true, ages = setOf(Difficulty.LITTLE),
+            selected = true, seasonal = true, age = Difficulty.LITTLE,
             subcategories = setOf(Subcategory.READING, Subcategory.MISHNA, Subcategory.FRACTIONS),
         )
         assertEquals(
@@ -320,7 +369,7 @@ class GameFilterTest {
         assertEquals(listOf(Game.GATES, Game.TOUR, Game.SCALES) + studyGames + Game.REFUGE, seasonal.games(shoftim))
         val math = seasonal.copy(selected = true, subcategories = Category.MATH.subcategories)
         assertEquals(listOf(Game.SCALES, Game.ADDITION), math.games(shoftim))
-        assertEquals(listOf(Game.ADDITION), math.copy(ages = setOf(Difficulty.BABY)).games(shoftim))
+        assertEquals(listOf(Game.ADDITION), math.copy(age = Difficulty.BABY).games(shoftim))
         assertEquals(listOf(Game.SCALES) + studyGames, seasonal.games(shoftim.copy(parashot = setOf(Parasha.KEDOSHIM))))
     }
 
@@ -340,14 +389,17 @@ class GameFilterTest {
     fun eachAgeOffersOnlyGamesThatSupportIt() {
         val supported = mapOf(
             Difficulty.BABY to (listOf(Game.GATES, Game.TRACE, Game.ADDITION, Game.BLESSINGS,
-                Game.SHELF_NUMBERS, Game.SHELF_SHAPES) + pictureGames + otherVisualGames).sortedBy { it.ordinal },
+                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES) + pictureGames + otherVisualGames)
+                .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
-                Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION),
-            Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION),
-            Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES),
+                Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.TEMPERATURE,
+                Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA, Game.LOGIC_GATES),
+            Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS),
+            Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
+                Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS),
         )
         for ((level, games) in supported) {
-            val filter = GameFilter(ages = setOf(level))
+            val filter = GameFilter(age = level)
             val matches = filter.games(tevetFast)
             assertEquals(level.name, games, matches)
             val rows = filter.sections(matches).values.flatMap { it.values }
@@ -359,39 +411,41 @@ class GameFilterTest {
     @Test
     fun toddlerMathSeparatesCountingFromShapesAndOmitsTheOtherShelfActivities() {
         val filter = GameFilter(selected = true, subcategories = Category.MATH.subcategories,
-            ages = setOf(Difficulty.BABY))
+            age = Difficulty.BABY)
         val games = filter.games(tevetFast)
-        assertEquals(listOf(Game.ADDITION, Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES), games)
+        assertEquals(listOf(Game.ADDITION, Game.SHELF_NUMBERS, Game.SHELF_SHAPES), games)
         assertEquals(mapOf(Category.MATH to mapOf(
             Subcategory.GEOMETRY to listOf(Game.SHELF_SHAPES),
-            Subcategory.ARITHMETIC to listOf(Game.ADDITION, Game.NUMBERS, Game.SHELF_NUMBERS),
+            Subcategory.ARITHMETIC to listOf(Game.ADDITION, Game.SHELF_NUMBERS),
         )), filter.sections(games))
     }
 
     @Test
     fun agesApplyIndependentlyOfCategoriesAndCombineWithTheCalendar() {
-        val teen = seasonal.copy(subcategories = Category.MATH.subcategories, ages = setOf(Difficulty.TEEN))
+        val teen = seasonal.copy(subcategories = Category.MATH.subcategories, age = Difficulty.TEEN)
         assertEquals(listOf(Game.TOUR, Game.TEMPLE) + studyGames + Game.SANCTITY, teen.games(tevetFast))
         assertEquals(listOf(Game.ADDITION), teen.copy(selected = true).games(tevetFast))
         assertTrue(teen.levelsFor(Game.COLORS).isEmpty())
-        val siblings = teen.copy(seasonal = false, ages = setOf(Difficulty.LITTLE, Difficulty.TEEN))
-        assertEquals(Game.entries, siblings.games(tevetFast))
-        assertEquals(setOf(Difficulty.LITTLE), siblings.levelsFor(Game.COLORS))
-        assertEquals(setOf(Difficulty.TEEN), siblings.levelsFor(Game.MARK_ANGLES))
+        val younger = teen.copy(seasonal = false, age = Difficulty.LITTLE)
+        assertEquals(setOf(Difficulty.LITTLE), younger.levelsFor(Game.COLORS))
+        assertTrue(younger.levelsFor(Game.MARK_ANGLES).isEmpty())
+        val allAges = younger.copy(age = null)
+        assertEquals(Game.entries, allAges.games(tevetFast))
+        assertEquals(Game.COLORS.levels, allAges.levelsFor(Game.COLORS))
+        assertEquals(Game.MARK_ANGLES.levels, allAges.levelsFor(Game.MARK_ANGLES))
     }
 
     @Test
-    fun overlappingSubcategoriesAndLevelsMatchOnceInCatalogOrder() {
+    fun overlappingSubcategoriesMatchOnceInCatalogOrderAtTheSelectedLevel() {
         val filter = GameFilter(
             selected = true,
-            subcategories = setOf(Subcategory.MISHNA, Subcategory.READING, Subcategory.JERUSALEM),
-            ages = setOf(Difficulty.TEEN, Difficulty.LITTLE),
+            subcategories = setOf(Subcategory.MISHNA, Subcategory.READING, Subcategory.JERUSALEM, Subcategory.GEOGRAPHY),
+            age = Difficulty.BIG,
         )
-        assertEquals(gateGames + Game.BLESSINGS + Game.SANCTITY, filter.games(tevetFast))
-        assertEquals(setOf(Difficulty.LITTLE), filter.levelsFor(Game.GATES))
-        assertEquals(setOf(Difficulty.LITTLE, Difficulty.TEEN), filter.levelsFor(Game.TOUR))
-        assertEquals(setOf(Difficulty.TEEN), filter.levelsFor(Game.TEMPLE))
-        assertEquals(setOf(Difficulty.LITTLE, Difficulty.TEEN), filter.levelsFor(Game.FRACTIONS))
+        val games = filter.games(tevetFast)
+        assertEquals(gateGames + Game.BLESSINGS + Game.REFUGE + Game.SANCTITY, games)
+        for (game in games) assertEquals(setOf(Difficulty.BIG), filter.levelsFor(game))
+        assertEquals(places, filter.sections(games)[Category.GEOGRAPHY]?.get(Subcategory.GEOGRAPHY))
     }
 
     @Test
@@ -401,13 +455,13 @@ class GameFilterTest {
             subcategories = setOf(Subcategory.FRACTIONS, Subcategory.MISHNA, Subcategory.READING),
         )
         assertEquals(listOf(Game.GATES, Game.TEMPLE) + fractionGames + Game.BLESSINGS + Game.SANCTITY, bySubcategory.games(tevetFast))
-        val younger = bySubcategory.copy(ages = setOf(Difficulty.BABY, Difficulty.LITTLE))
+        val younger = bySubcategory.copy(age = Difficulty.LITTLE)
         assertEquals(listOf(Game.GATES) + fractionGames + Game.BLESSINGS + Game.SANCTITY, younger.games(tevetFast))
         assertEquals(emptySet<Difficulty>(), younger.levelsFor(Game.TEMPLE))
         val combined = younger.copy(seasonal = true)
         assertEquals(listOf(Game.GATES, Game.SANCTITY), combined.games(tevetFast))
         val shavuot = HebrewDay(HebrewCalendar.SIVAN, 6)
         assertEquals(listOf(Game.FRACTIONS, Game.SLICES), combined.games(shavuot))
-        assertEquals(emptyList<Game>(), combined.copy(ages = setOf(Difficulty.BABY)).games(shavuot))
+        assertEquals(emptyList<Game>(), combined.copy(age = Difficulty.BABY).games(shavuot))
     }
 }

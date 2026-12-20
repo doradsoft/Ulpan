@@ -9,9 +9,11 @@ final class GameSession: ObservableObject {
     let roundID: UUID
     let reader: BoardReader
 
+    @Published private(set) var boardID = UUID()
     @Published var stage = 0
     @Published var solved = false
     @Published var hint = false
+    @Published var showingDetail = false
     @Published var question = ""
     @Published var progressOverride: Int?
     @Published private(set) var total = 1
@@ -47,6 +49,7 @@ final class GameSession: ObservableObject {
         dismissHint()
         retryTask?.cancel()
         retrying = false
+        boardID = UUID()
         solved = restoreSolved
         restoreSolved = false
         self.total = total
@@ -71,13 +74,17 @@ final class GameSession: ObservableObject {
     }
 
     func answer(_ correct: Bool) {
+        answer(correct, completionName: nil)
+    }
+
+    func answer(_ correct: Bool, completionName: String?) {
         guard !solved else { return }
         dismissHint()
         retryTask?.cancel()
         retrying = !correct
         if correct {
             solved = true
-            reader.applaud(last: next == nil)
+            reader.applaud(last: next == nil, after: completionName)
         } else {
             reader.retry()
             retryTask = Task { [weak self] in

@@ -136,26 +136,30 @@ struct Home: View {
                     .background(Color(hex: "DFF1E7"), in: Capsule())
                     .accessibilityIdentifier("edit-filters")
             }
-            HStack(spacing: 6) {
-                ForEach([Level.baby, .little, .big, .teen], id: \.self) { age in
-                    let checked = filter.ages.contains(age)
-                    Button {
-                        if checked { filter.ages.remove(age) } else { filter.ages.insert(age) }
-                    } label: {
-                        VStack(spacing: 3) {
-                            HStack(spacing: 5) {
-                                tick(checked)
-                                Image(systemName: age.symbol).font(.title2)
+            HStack(spacing: 4) {
+                ForEach([nil] + Level.allCases.map(Optional.some), id: \.self) { age in
+                    let checked = filter.age == age
+                    Button { filter.age = age } label: {
+                        VStack(spacing: 5) {
+                            HStack(spacing: 3) {
+                                Image(systemName: checked ? "largecircle.fill.circle" : "circle")
+                                    .foregroundStyle(Color.tealGame)
+                                if let age { Image(systemName: age.symbol) }
                             }
-                            Text(age.label).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                            .font(.title3).minimumScaleFactor(0.6).frame(height: 24)
+                            Text(age?.label ?? "הכל").font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.64)
                         }
                         .frame(maxWidth: .infinity, minHeight: 62)
                         .background(Color(hex: checked ? "DFF1E7" : "F6F0E3"), in: RoundedRectangle(cornerRadius: 15))
                     }.buttonStyle(.plain)
-                        .accessibilityLabel(age.label).accessibilityAddTraits(checked ? .isSelected : [])
-                        .accessibilityIdentifier("age-" + String(describing: age).uppercased())
+                        .accessibilityLabel(age?.label ?? "כל הגילים")
+                        .accessibilityAddTraits(checked ? .isSelected : [])
+                        .accessibilityIdentifier("age-" + (age.map { String(describing: $0).uppercased() } ?? "ALL"))
                 }
-            }.frame(maxWidth: 388)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("דרגת קושי")
+            .frame(maxWidth: 460)
         }
     }
 }
@@ -345,9 +349,9 @@ private struct LibraryCard: View {
         .padding(.horizontal, 8).padding(.vertical, 10)
         .frame(width: width)
         .background {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Color(hex: game.fill))
-                .shadow(color: outline, radius: 0, y: 3)
+            // A solid base under the card never duplicates the Hebrew glyphs.
+            RoundedRectangle(cornerRadius: 18).fill(outline).offset(y: 3)
+            RoundedRectangle(cornerRadius: 18).fill(Color(hex: game.fill))
         }
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
         .accessibilityElement(children: .combine)

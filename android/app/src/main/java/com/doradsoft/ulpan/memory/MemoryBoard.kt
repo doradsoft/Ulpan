@@ -1,12 +1,16 @@
 package com.doradsoft.ulpan.memory
 
-import android.graphics.BitmapFactory
+import android.content.res.Resources
+import android.graphics.BitmapRegionDecoder
+import android.graphics.Rect
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -22,7 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -66,9 +72,13 @@ internal class MemoryRound(
 ) : Challenge {
     private val count = players?.totals?.value?.size ?: 1
     override val question = Reading("מצ|או זו|גות של תמו|נות", "mits|ʔˈu zu|ɡˈot ʃel tmu|nˈot")
+    override val readings = game.deck.distinct().map { it.memorySubject.name }
+    override var completionReading: Reading? = null
+        private set
     override val source = if (count == 1) "הפכו שני קלפים בכל תור" else "מצאתם זוג? קיבלתם תור נוסף"
     override val boardWidth = 1140.dp
-    override val minimumHeight = if (count == 1) 420.dp else 470.dp
+    override val minimumHeight = (if (count == 1) 420.dp else 470.dp) +
+        (if (game.pairCount == 10) 100.dp else 0.dp)
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
@@ -88,12 +98,8 @@ internal class MemoryRound(
         enlarged?.let { scene -> PaintingDialog(scene) { enlarged = null } }
 
         val resources = LocalContext.current.resources
-        // Decode one thumbnail per pair. Only the enlarged painting needs the original resolution.
         val pictures = remember(game, resources) {
-            val options = BitmapFactory.Options().apply { inSampleSize = if (game.pairCount <= 4) 2 else 4 }
-            game.deck.distinct().associateWith {
-                BitmapFactory.decodeResource(resources, it.background, options).asImageBitmap()
-            }
+            game.deck.distinct().associateWith { it.memoryPicture(resources) }
         }
 
         fun flip(index: Int) {
@@ -105,10 +111,13 @@ internal class MemoryRound(
             val next = game.reduce(match, MemoryMove.Flip(turn, index))
             if (match === next || solved) return
             match = next
+            val name = game.deck[index].memorySubject.name
             if (next.cards.matched.size == game.deck.size) {
                 players?.totals?.value = next.turns.players
+                // Submit the last name and applause together so neither cancels the other.
+                completionReading = name
                 answer(true)
-            }
+            } else reader.read(name)
         }
 
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -134,7 +143,8 @@ internal class MemoryRound(
                             repeat(columns) { col ->
                                 val index = row * columns + col
                                 val scene = game.deck[index]
-                                MemoryCard(index, scene, pictures.getValue(scene), state,
+                                MemoryCard(index, scene.memorySubject.name.text, pictures.getValue(scene), state,
+                                    cardWidth > cardHeight * 1.35f, cardHeight >= 85.dp,
                                     Modifier.size(cardWidth, cardHeight)) { flip(index) }
                             }
                         }
@@ -146,9 +156,25 @@ internal class MemoryRound(
     }
 }
 
+// Decode only the named part of each painting once per pair, in physical pixels.
+@Suppress("DEPRECATION") // The two-argument overload is also available below API 31.
+private fun PictureScene.memoryPicture(resources: Resources): ImageBitmap {
+    val subject = memorySubject
+    return resources.openRawResource(background).use { stream ->
+        val decoder = checkNotNull(BitmapRegionDecoder.newInstance(stream, false))
+        try {
+            val bounds = Rect(subject.left * decoder.width / width, subject.top * decoder.height / height,
+                subject.right * decoder.width / width, subject.bottom * decoder.height / height)
+            checkNotNull(decoder.decodeRegion(bounds, null)).asImageBitmap()
+        } finally {
+            decoder.recycle()
+        }
+    }
+}
+
 @Composable
 private fun MemoryCard(
-    index: Int, scene: PictureScene, picture: ImageBitmap, state: MemoryState,
+    index: Int, name: String, picture: ImageBitmap, state: MemoryState, wide: Boolean, large: Boolean,
     modifier: Modifier, turn: () -> Unit,
 ) {
     val visible = state.revealed(index)
@@ -160,7 +186,7 @@ private fun MemoryCard(
         .clickable(enabled = enabled, role = Role.Button,
             onClickLabel = if (matched) "הגדלת האיור" else "הפיכת קלף", onClick = turn)
         .semantics {
-            contentDescription = if (visible) scene.story else "קלף ${index + 1}"
+            contentDescription = if (visible) name else "קלף ${index + 1}"
             stateDescription = when {
                 matched -> "נמצא זוג"
                 visible -> "גלוי"
@@ -171,18 +197,35 @@ private fun MemoryCard(
         Box(Modifier.fillMaxSize().graphicsLayer {
             rotationY = if (front) rotation - 180f else rotation
             cameraDistance = 12f * density
-        }.clip(shape), contentAlignment = Alignment.Center) {
+        }.clip(shape).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             if (front) {
-                Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                val face = Modifier.fillMaxSize().background(Color.White).padding(4.dp)
+                if (wide) {
+                    Row(face, verticalAlignment = Alignment.CenterVertically) {
+                        Image(picture, null, Modifier.weight(1.3f).fillMaxHeight(), contentScale = ContentScale.Fit)
+                        MemoryName(name, Modifier.weight(1f).padding(horizontal = 2.dp))
+                    }
+                } else {
+                    Column(face, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Image(picture, null, Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
+                        MemoryName(name, Modifier.fillMaxWidth().height(if (large) 23.dp else 17.dp))
+                    }
+                }
                 Box(Modifier.fillMaxSize().border(3.dp, if (matched) Teal else Color(0xFFE5A52D), shape))
-                if (matched) Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(24.dp)
+                if (matched && large) Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(19.dp)
                     .background(Teal, CircleShape).border(1.dp, Paper, CircleShape),
                     contentAlignment = Alignment.Center) {
-                    Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             } else CardBack()
         }
     }
+}
+
+@Composable
+private fun MemoryName(name: String, modifier: Modifier) {
+    BasicText(name, modifier, maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 18.sp, 0.5.sp),
+        style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
 }
 
 @Composable

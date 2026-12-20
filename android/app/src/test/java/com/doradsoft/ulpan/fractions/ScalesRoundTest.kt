@@ -44,6 +44,17 @@ class ScalesRoundTest {
     }
 
     @Test
+    fun replayChangesTheActualValuesRatherThanJustTheirOrder() {
+        for (level in Difficulty.entries.drop(1)) {
+            val hands = (1..50).map { seed ->
+                deal(level, seed).map { setOf(it.left.key, it.right.key) }.toSet()
+            }
+            assertTrue(hands.distinct().size > 10)
+            assertEquals(listOf(0, 6, 15, 45)[level.ordinal], hands.flatten().flatten().toSet().size)
+        }
+    }
+
+    @Test
     fun restoringASeedReproducesTheOrderAndSideOfEveryWeight() {
         fun order(seed: Int) = deal(Difficulty.BIG, seed).map { it.left.key to it.right.key }
         assertEquals(order(42), order(42))

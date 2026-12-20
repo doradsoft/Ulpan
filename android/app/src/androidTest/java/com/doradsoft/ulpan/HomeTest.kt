@@ -3,6 +3,7 @@ package com.doradsoft.ulpan
 import android.media.AudioAttributes
 import android.media.AudioManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
@@ -51,8 +52,10 @@ class HomeTest {
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
             Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
-            Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
-            Subcategory.GEOGRAPHY,
+            Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
+            Subcategory.DIGITAL_SYSTEMS,
+            Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,
+            Subcategory.MATTER, Subcategory.ATOM, Subcategory.TAXONOMY, Subcategory.LOW_VOLTAGE,
         )
         assertLibrary(*rows)
         val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
@@ -130,10 +133,11 @@ class HomeTest {
     fun returningHomeRestoresTheScrolledRowAndChosenPage() {
         ui.onNodeWithTag("carousel-JERUSALEM").performScrollTo()
         // On a phone the tour can lead the second page. On a wide PC all three games already fit.
-        val selector = hasContentDescription("הצגת ${Game.TOUR.title}")
+        val inRow = hasAnyAncestor(hasTestTag("carousel-JERUSALEM"))
+        val selector = inRow and hasContentDescription("הצגת ${Game.TOUR.title}")
         val paged = ui.onAllNodes(selector).fetchSemanticsNodes().isNotEmpty()
         if (paged) ui.onNode(selector).performClick().assertIsSelected()
-        val tour = ui.onNodeWithTag("game-TOUR").assertIsDisplayed()
+        val tour = ui.onNode(inRow and hasTestTag("game-TOUR")).assertIsDisplayed()
         val before = tour.getUnclippedBoundsInRoot()
         tour.performClick()
         ui.onNodeWithContentDescription("לאולפן").performClick()
@@ -185,10 +189,35 @@ class HomeTest {
     }
 
     @Test
+    fun levelFilterIsSingleChoiceAndAllRestoresTheFullCatalog() {
+        fun assertChoice(selected: String) {
+            for (name in listOf("ALL") + Difficulty.entries.map { it.name }) {
+                val button = ui.onNodeWithTag("age-$name").assert(
+                    SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+                if (selected == name) button.assertIsSelected() else button.assertIsNotSelected()
+            }
+        }
+        assertChoice("ALL")
+        tap("age-TEEN")
+        assertChoice("TEEN")
+        tap("age-TEEN")
+        assertChoice("TEEN")
+        ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
+        tap("age-BABY")
+        assertChoice("BABY")
+        ui.onNodeWithTag("carousel-PHYSIOLOGY").assertDoesNotExist()
+        ui.onNodeWithTag("carousel-READING").assertExists()
+        tap("age-ALL")
+        assertChoice("ALL")
+        ui.onNodeWithTag("carousel-PHYSIOLOGY").assertExists()
+        ui.onNodeWithTag("carousel-READING").assertExists()
+    }
+
+    @Test
     fun homeAgesControlRowsAndGameLevelsWithoutChoosingCategories() {
         tap("age-TEEN")
         ui.activityRule.scenario.recreate()
-        ui.onNodeWithTag("age-TEEN").assertIsOn()
+        ui.onNodeWithTag("age-TEEN").assertIsSelected()
         ui.onNodeWithTag("filter-selection").assertIsOff()
         ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
         ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed()
@@ -200,8 +229,8 @@ class HomeTest {
         ui.onNodeWithContentDescription("לאולפן").performClick()
 
         tap("age-LITTLE")
-        ui.onNodeWithTag("age-TEEN").assertIsOn()
-        ui.onNodeWithTag("age-LITTLE").assertIsOn()
+        ui.onNodeWithTag("age-TEEN").assertIsNotSelected()
+        ui.onNodeWithTag("age-LITTLE").assertIsSelected()
         ui.onNodeWithTag("carousel-READING").assertExists()
         ui.libraryCard(Subcategory.VISUAL_PERCEPTION, Game.COLORS).performClick()
         ui.onNodeWithText(Game.COLORS.title).assertExists()
@@ -235,9 +264,10 @@ class HomeTest {
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("category-MATH").assertIsOn()
         apply()
-        ui.onNodeWithTag("age-LITTLE").assertIsOn()
+        ui.onNodeWithTag("age-LITTLE").assertIsSelected()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY)
+        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA)
+        ui.libraryCard(Subcategory.ALGEBRA, Game.ARITHMETIC_SERIES).assertIsDisplayed()
         ui.onNodeWithTag("game-CLOCK").assertDoesNotExist()
         ui.libraryCard(Subcategory.GEOMETRY, Game.TRIANGLES).assertIsDisplayed()
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
@@ -253,12 +283,10 @@ class HomeTest {
         ui.onNodeWithText("סגירה").performClick()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onNodeWithTag("filter-selection").assertIsOn()
-        tap("age-LITTLE")
         tap("age-BABY")
         assertLibrary(Subcategory.ARITHMETIC, Subcategory.GEOMETRY)
         ui.libraryCard(Subcategory.GEOMETRY, Game.SHELF_SHAPES).assertIsDisplayed()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
-        ui.libraryCard(Subcategory.ARITHMETIC, Game.NUMBERS).assertIsDisplayed()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.SHELF_NUMBERS).performClick()
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.SHELF_NUMBERS.title)))
         ui.onNodeWithContentDescription("לאולפן").performClick()
@@ -272,7 +300,8 @@ class HomeTest {
         ui.onRoot().performKeyInput { pressKey(Key.Enter) }
         ui.onNodeWithText("להצגת כל המשחקים").performScrollTo().performClick()
         ui.onNodeWithTag("filter-selection").assertIsOff()
-        ui.onNodeWithTag("age-BABY").assertIsOff()
+        ui.onNodeWithTag("age-BABY").assertIsNotSelected()
+        ui.onNodeWithTag("age-ALL").assertIsSelected()
         ui.onNodeWithTag("play-random").assertIsEnabled()
     }
 

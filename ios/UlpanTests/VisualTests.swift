@@ -112,6 +112,22 @@ final class VisualTests: XCTestCase {
         }
     }
 
+    func testMemoryUsesOneNamedAndNarratedObjectPerPainting() throws {
+        XCTAssertEqual(Set(book.scenes.map(\.memory.name)).count, 15)
+        for scene in book.scenes {
+            let object = scene.memory
+            let clue = try XCTUnwrap(scene.details.first { $0.name == object.name })
+            XCTAssertLessThan(abs(clue.x - object.x), object.rx)
+            XCTAssertLessThan(abs(clue.y - object.y), object.ry)
+            XCTAssertLessThan(4 * object.rx * object.ry, scene.width * scene.height / 5)
+            let reading = try XCTUnwrap(Reading.lookup(object.name))
+            XCTAssertFalse(reading.ipa.isEmpty)
+            let image = try XCTUnwrap(scene.memoryImage())
+            XCTAssertGreaterThan(image.size.width, 0)
+            XCTAssertGreaterThan(image.size.height, 0)
+        }
+    }
+
     func testMemoryBoardIdentityTurnGuardsPairsAndTies() throws {
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 9, day: 6))
         let pages = LocalMemoryMatch.boards(.baby, today: day)

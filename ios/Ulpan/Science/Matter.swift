@@ -1,0 +1,108 @@
+import Foundation
+
+struct Matter: Decodable {
+    struct Chemical: Decodable {
+        let name, ipa, symbol: String
+        let melt, boil: Int
+        var reading: Reading { Reading(name, ipa) }
+    }
+
+    struct Pigment: Decodable, Hashable {
+        let name, ipa, hex: String
+        var reading: Reading { Reading(name, ipa) }
+    }
+
+    struct Element: Decodable {
+        let name, ipa, symbol: String
+        let number: Int
+        var reading: Reading { Reading(name, ipa) }
+    }
+
+    struct Block: Decodable {
+        let group, period, columns: Int
+        let elements: [Element]
+        var rows: Int { elements.count / columns }
+        func column(_ index: Int) -> Int { group + index % columns }
+        func row(_ index: Int) -> Int { period + index / columns }
+    }
+
+    static let shared: Matter = {
+        guard let url = Bundle.main.url(forResource: "matter", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode(Matter.self, from: data)
+        else { preconditionFailure("Missing or invalid matter.json") }
+        return decoded
+    }()
+
+    let materials: [Chemical]
+    let paints: [Pigment]
+    let recipes: [[String]]
+    let blocks: [Block]
+
+    func temperatureDeal(_ level: Level) -> [ThermalScale] {
+        let samples: [Chemical]
+        if level == .big {
+            let water = materials.first { $0.symbol == "H₂O" }!
+            let others = materials.filter { $0.symbol != water.symbol }.shuffled()
+            samples = ([water] + Array(others.prefix(2))).shuffled()
+        } else {
+            samples = Array(materials.shuffled().prefix(5))
+        }
+        return samples.map(ThermalScale.init)
+    }
+
+    func paintDeal(_ level: Level) -> [PaintExercise] {
+        let palette = Dictionary(uniqueKeysWithValues: paints.map { ($0.reading.text, $0) })
+        let width = level.rawValue + 2
+        var games: [PaintExercise] = []
+        for (i, recipe) in recipes.shuffled().prefix(width + 2).enumerated() {
+            let pigments = recipe.map { palette[$0]! }
+            let colors = pigments.prefix(2).shuffled() + [pigments[2]]
+            let hole = level == .big && !i.isMultiple(of: 2) ? Int.random(in: 0...1) : 2
+            let alternatives = paints.filter { !colors.contains($0) }.shuffled()
+            let answers = Array(alternatives.prefix(width - 1)) + [colors[hole]]
+            games.append(PaintExercise(colors: colors, hole: hole, options: answers.shuffled()))
+        }
+        return games
+    }
+}
+
+struct PaintExercise {
+    let colors: [Matter.Pigment]
+    let hole: Int
+    let options: [Matter.Pigment]
+    var target: Matter.Pigment { colors[hole] }
+    var prompt: String { hole == 2 ? "איזה צבע נקבל בערבוב?" : "איזה צבע חסר בתערובת?" }
+}
+
+struct ThermalScale {
+    let chemical: Matter.Chemical
+    let low, high: Int
+    var span: Int { high - low }
+
+    init(_ sample: Matter.Chemical) {
+        chemical = sample
+        let spread = sample.boil - sample.melt
+        let side = Int.random(in: 0...2)
+        func margin(_ end: Int) -> Int {
+            let ratio = side == end ? Double.random(in: 0.90..<1.05) : Double.random(in: 0.22..<0.34)
+            return Int((Double(spread) * ratio).rounded())
+        }
+        low = sample.melt - margin(0)
+        high = sample.boil + margin(1)
+    }
+
+    func target(_ upper: Bool) -> Int { upper ? chemical.boil : chemical.melt }
+    func start(_ upper: Bool) -> Int { upper ? high - span / 3 : low + span / 3 }
+    func position(_ value: Int) -> CGFloat { CGFloat(high - value) / CGFloat(span) }
+    func value(at position: CGFloat) -> Int {
+        Int((CGFloat(high) - min(1, max(0, position)) * CGFloat(span)).rounded())
+    }
+    func move(_ upper: Bool, to raw: Int, other: Int, snap: Bool) -> Int {
+        let gap = max(1, span / 8)
+        let answer = target(upper)
+        let close = Double(abs(answer - raw)) <= Double(span) * 0.018
+        let proposed = snap && close ? answer : raw
+        return upper ? min(high, max(other + gap, proposed)) : max(low, min(other - gap, proposed))
+    }
+}

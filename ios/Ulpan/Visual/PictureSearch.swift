@@ -142,6 +142,7 @@ struct PictureSearch: View {
                 }
             }
         }
+        .onChange(of: caption != nil) { _, shown in s.showingDetail = shown }
         .sheet(item: $caption) { PaintingCaption(scene: $0) }
         .task(id: s.stage) {
             let comparing = s.id == "DIFFERENCE"

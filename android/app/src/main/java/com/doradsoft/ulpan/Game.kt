@@ -11,7 +11,9 @@ enum class Difficulty(val label: String) {
 }
 
 enum class Category(val label: String) {
-    MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים");
+    MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), LOGIC("לוגיקה"), SCIENCE("מדעים"),
+    GEOGRAPHY("גאוגרפיה"), BIOLOGY("ביולוגיה"), CHEMISTRY("כימיה"), TAXONOMY("טקסונומיה"),
+    ELECTRONICS("אלקטרוניקה");
 
     val subcategories: Set<Subcategory> by lazy {
         Subcategory.entries.filterTo(linkedSetOf()) { it.category == this }
@@ -36,10 +38,17 @@ enum class Subcategory(val category: Category, val label: String) {
     VISUAL_PERCEPTION(Category.LOGIC, "תפיסה חזותית"),
     PUZZLES(Category.LOGIC, "פאזלים"),
     MEMORY(Category.LOGIC, "זכרון"),
-    BIOLOGY(Category.SCIENCE, "ביולוגיה"),
-    CHEMISTRY(Category.SCIENCE, "כימיה"),
+    QUANTITY(Category.LOGIC, "תפיסה כמותית"),
+    DIGITAL_SYSTEMS(Category.LOGIC, "מערכות ספרתיות"),
     PHYSICS(Category.SCIENCE, "פיזיקה"),
-    GEOGRAPHY(Category.SCIENCE, "גאוגרפיה"),
+    DIRECTIONS(Category.GEOGRAPHY, "כיוונים"),
+    GEOGRAPHY(Category.GEOGRAPHY, "ארץ ישראל"),
+    ANATOMY(Category.BIOLOGY, "אנטומיה"),
+    PHYSIOLOGY(Category.BIOLOGY, "פיזיולוגיה"),
+    MATTER(Category.CHEMISTRY, "חומר"),
+    ATOM(Category.CHEMISTRY, "אטום"),
+    TAXONOMY(Category.TAXONOMY, "מיון יצורים חיים"),
+    LOW_VOLTAGE(Category.ELECTRONICS, "מתח נמוך"),
 }
 
 // Use ICU month constants rather than counting months from Tishrei. Adar I
@@ -109,10 +118,10 @@ enum class Game(
 ) {
     GATES("שערי ירושלים", "חברו בקו כל שער לשמו", "לוח",
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
-        setOf(Subcategory.JERUSALEM, Subcategory.READING), jerusalemDates, setOf(Parasha.SHOFTIM)),
+        setOf(Subcategory.JERUSALEM, Subcategory.READING, Subcategory.GEOGRAPHY), jerusalemDates, setOf(Parasha.SHOFTIM)),
     TOUR("סיבוב שערים", "צאו לסיור סביב החומות וזהו את השערים", "שער",
         setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.JERUSALEM), jerusalemDates, setOf(Parasha.SHOFTIM)),
+        setOf(Subcategory.JERUSALEM, Subcategory.GEOGRAPHY), jerusalemDates, setOf(Parasha.SHOFTIM)),
     TEMPLE("שערי המקדש", "זהו את שערי העזרה לפי המשנה", "שער",
         setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.JERUSALEM, Subcategory.MISHNA),
@@ -144,9 +153,9 @@ enum class Game(
     PLATES("מאכלים וכלים", "התאימו לכל מאכל כלי לפי הגודל", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.VAYERA)),
     ARK("תיבת נח", "מיינו את בעלי החיים שבתיבה", "סבב", allLevels,
-        setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.NOACH, Parasha.SHEMINI, Parasha.REEH)),
+        setOf(Subcategory.VISUAL_PERCEPTION, Subcategory.TAXONOMY), parashot = setOf(Parasha.NOACH, Parasha.SHEMINI, Parasha.REEH)),
     NUMBERS("מספרים של מצווה", "חברו כל איור למספר המתאים", "לוח", allLevels,
-        setOf(Subcategory.ARITHMETIC, Subcategory.VISUAL_PERCEPTION), setOf(Occasion.HANUKKAH),
+        setOf(Subcategory.QUANTITY), setOf(Occasion.HANUKKAH),
         setOf(Parasha.SHLACH, Parasha.KI_TETZE, Parasha.TERUMAH, Parasha.BEHAALOTCHA)),
     TRIANGLES("משולשים", "התאימו לפי צלעות ולפי זוויות", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.GEOMETRY)),
@@ -168,14 +177,14 @@ enum class Game(
     ROLES("כהן, לוי וישראל", "מיינו מצוות ותפקידים לפי הקבוצות", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BAMIDBAR, Parasha.NASO, Parasha.BEHAALOTCHA, Parasha.KORACH)),
     REFUGE("ערי מקלט", "מקמו את הערים משני עברי הירדן", "מפה", allLevels - Difficulty.BABY,
-        setOf(Subcategory.TANAKH), parashot = setOf(Parasha.MASEI, Parasha.VAETCHANAN, Parasha.SHOFTIM)),
+        setOf(Subcategory.TANAKH, Subcategory.GEOGRAPHY), parashot = setOf(Parasha.MASEI, Parasha.VAETCHANAN, Parasha.SHOFTIM)),
     CLOCK("מה השעה?", "קראו את השעה וכוונו את המחוגים", "סבב", allLevels - Difficulty.BABY, setOf(Subcategory.TIME)),
     ANIMAL_SILHOUETTES("חיות ובהמות", "התאימו כל בעל חיים לצללית שלו", "לוח", allLevels - Difficulty.TEEN,
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
     COMPASS("רוחות השמים", "מקמו את הכיוונים על המצפן", "מצפן", allLevels - Difficulty.BABY,
-        setOf(Subcategory.GEOGRAPHY), parashot = setOf(Parasha.LECH_LECHA, Parasha.VAYETZEI)),
+        setOf(Subcategory.DIRECTIONS), parashot = setOf(Parasha.LECH_LECHA, Parasha.VAYETZEI)),
     SANCTITY("עשר קדושות", "גלו מה קדוש יותר בדרך אל הקודש", "שלב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.MISHNA), templeDates, setOf(Parasha.TERUMAH)),
+        setOf(Subcategory.MISHNA, Subcategory.GEOGRAPHY), templeDates, setOf(Parasha.TERUMAH)),
     CAMPS("שלושת המחנות", "הציבו את המחנות במדבר ובירושלים", "שלב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BAMIDBAR, Parasha.NASO)),
     TRIBES("דגלי השבטים", "סדרו את השבטים בחניה ובמסע", "שלב", allLevels - Difficulty.BABY,
@@ -187,7 +196,43 @@ enum class Game(
     NIQQUD_WORDS("מנקדים מילים", "השלימו את הניקוד מפסוקי בראשית", "קטע", allLevels - Difficulty.BABY,
         setOf(Subcategory.NIQQUD), parashot = setOf(Parasha.BERESHIT)),
     ARTICULATION("מוצאות האותיות", "גלו היכן הוגים כל קבוצת אותיות", "קבוצה", setOf(Difficulty.TEEN),
-        setOf(Subcategory.ARTICULATION));
+        setOf(Subcategory.ARTICULATION)),
+    MIX_COLORS("מערבבים צבעים", "איזה גוון נקבל משני הצבעים?", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.VISUAL_PERCEPTION)),
+    CIRCULATION("מערכת הדם", "הרכיבו את חלקי הלב", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ANATOMY)),
+    DIGESTION("מערכת העיכול", "הרכיבו את מסלול המזון בגוף", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ANATOMY)),
+    NERVES("מערכת העצבים", "מקמו את המוח ואת העצבים", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ANATOMY)),
+    RESPIRATION("מערכת הנשימה", "גלו את דרכו של האוויר לריאות", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ANATOMY)),
+    HORMONES("הורמונים ובלוטות", "התאימו כל הורמון לבלוטה שמפרישה אותו", "סבב", setOf(Difficulty.TEEN),
+        setOf(Subcategory.PHYSIOLOGY)),
+    STATES("מצבי צבירה", "מיינו חומרים בטמפרטורת החדר", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.MATTER)),
+    TEMPERATURE("התכה ורתיחה", "כוונו את גבולות מצבי הצבירה", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.MATTER)),
+    MAGNETS("מתכות ומגנטים", "אילו מתכות נמשכות בחוזקה למגנט?", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.MATTER)),
+    ELEMENTS("הטבלה המחזורית", "מקמו את היסודות במקומם בטבלה", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.ATOM)),
+    DOMAINS("על־ממלכות", "שייכו כל יצור לעל־ממלכה שלו", "סבב", setOf(Difficulty.TEEN),
+        setOf(Subcategory.TAXONOMY)),
+    KINGDOMS("ממלכות החיים", "מי שייך לצמחים, לפטריות ולבעלי החיים?", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TAXONOMY)),
+    PHYLA("מערכות בעלי החיים", "מיינו בעלי חיים לפי המערכה", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.TAXONOMY)),
+    CLASSES("מחלקות המיתרניים", "מיינו בעלי חוליות לפי המחלקה", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TAXONOMY)),
+    CIRCUIT("מעגל חשמלי", "חברו את החוטים והדליקו את הנורה", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LOW_VOLTAGE)),
+    LOGIC_GATES("שערים לוגיים", "שנו את הכניסות כדי להגיע לפלט המבוקש", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.DIGITAL_SYSTEMS)),
+    SYMBOL_SERIES("מה הסמל הבא?", "גלו את הדגם והשלימו את הסדרה", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION)),
+    ARITHMETIC_SERIES("סדרות חשבוניות", "גלו את ההפרש והשלימו את המספר החסר", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ALGEBRA));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -199,10 +244,10 @@ internal data class GameFilter(
     val seasonal: Boolean = false,
     val selected: Boolean = false, // Ages and calendar stay active when categories are off.
     val subcategories: Set<Subcategory> = emptySet(),
-    val ages: Set<Difficulty> = emptySet(),
+    val age: Difficulty? = null,
 ) : Serializable {
     fun levelsFor(game: Game): Set<Difficulty> =
-        if (ages.isEmpty()) game.levels else game.levels.intersect(ages)
+        if (age == null) game.levels else setOfNotNull(age.takeIf { it in game.levels })
 
     fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
         (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&

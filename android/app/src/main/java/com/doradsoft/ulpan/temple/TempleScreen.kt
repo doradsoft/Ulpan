@@ -6,7 +6,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -68,7 +67,7 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
     }
 
     if (photo) PhotoDialog { photo = false }
-    if (guide) StudyGuide { guide = false }
+    if (guide) StudyUnit(Game.TEMPLE) { guide = false }
     if (hint) CourtHintDialog(round) { hint = false }
 
     BoxWithConstraints(Modifier.fillMaxSize().gameKeys(step,
@@ -112,7 +111,7 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
                 Answers(round, reader, columns, Modifier.fillMaxWidth().height(answersHeight), ::pick)
                 Box(Modifier.height(62.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
-                        round.solved -> ActionButton(if (round.complete) "משחק נוסף" else "לשער הבא", next)
+                        round.solved -> AdvanceButton(if (round.complete) "משחק נוסף" else "לשער הבא", round.complete, step, onClick = next)
                         round.selection != null -> RetryMessage(reader.highlightFor(retry))
                         else -> Row(Modifier.fillMaxWidth().background(Color(0xFFECF5EB), RoundedCornerShape(15.dp))
                             .clickable(onClickLabel = "לימוד שערי העזרה") {
@@ -135,6 +134,7 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
             verticalArrangement = Arrangement.spacedBy(gap)) {
             GameHeader(Game.TEMPLE, round.index + 1, round.order.size, onHome,
                 round.completed.mapTo(mutableSetOf()) { round.order.indexOf(it) },
+                onStudy = { reader.stop(); guide = true },
                 onHint = { reader.stop(); hint = true }, hintVisible = hint) { jump(round.order[it]) }
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(panelGap),
@@ -206,27 +206,4 @@ private fun CourtHintDialog(round: TempleRound, close: () -> Unit) {
             CourtHintMap(round, Modifier.fillMaxWidth().weight(1f, fill = false).testTag("hint-map"))
         }
     }
-}
-
-@Composable
-private fun StudyGuide(close: () -> Unit) {
-    AlertDialog(onDismissRequest = close, containerColor = Paper,
-        title = { Text("שערי העזרה", fontFamily = Heading, fontWeight = FontWeight.Bold, color = Ink) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("חכמים מונים שבעה שערים בעזרה. אבא יוסי בן חנן מונה שלושה עשר. ששת הפתחים הנוספים מסומנים בסוגריים.",
-                    fontFamily = Body, fontSize = 17.sp, color = Ink)
-                byWall.forEach { (wall, gates) ->
-                    Text("${wall.title} · ${wall.direction}", Modifier.padding(top = 12.dp), fontFamily = Body,
-                        fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Teal)
-                    gates.forEach { gate ->
-                        Text(gate.label + (gate.alias?.let { " / ${it.text}" } ?: ""),
-                            fontFamily = Body, fontSize = 17.sp, color = Ink)
-                    }
-                }
-                Text("לשני השערים במערב אין שם במשנה. כאן הם מתוארים לפי מקומם.\nמידות א׳, ד׳–ה׳ וב׳, ו׳. שמות השערים בצפון לפי תפארת ישראל.",
-                    Modifier.padding(top = 14.dp), fontFamily = Body, color = Ink, fontSize = 16.sp)
-            }
-        },
-        confirmButton = { TextButton(onClick = close) { Text("סגירה", color = Teal) } })
 }

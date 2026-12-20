@@ -13,8 +13,15 @@ final class UlpanUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["calendar-summary"].waitForExistence(timeout: 5))
         calendar.tap()
         XCTAssertFalse(calendar.isSelected)
+        let all = app.buttons["age-ALL"]
+        let little = app.buttons["age-LITTLE"]
         let age = app.buttons["age-TEEN"]
+        XCTAssertTrue(all.isSelected)
+        little.tap()
+        XCTAssertTrue(little.isSelected)
+        XCTAssertFalse(all.isSelected)
         age.tap()
+        XCTAssertFalse(little.isSelected)
         XCTAssertTrue(age.isSelected)
         XCTAssertTrue(play.isEnabled)
         XCTAssertTrue(play.isHittable)
@@ -32,5 +39,8 @@ final class UlpanUITests: XCTestCase {
         home.tap()
         XCTAssertTrue(play.waitForExistence(timeout: 5))
         XCTAssertTrue(age.isSelected)
+        all.tap()
+        XCTAssertTrue(all.isSelected)
+        XCTAssertFalse(age.isSelected)
     }
 }

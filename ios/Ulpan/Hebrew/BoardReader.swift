@@ -78,11 +78,12 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play([Reading("נ|סו שוב", "na|sˈu ʃˈuv")], cue: "uh_oh")
     }
 
-    func applaud(last: Bool) {
-        play([], cue: "applause", brief: !last)
+    func applaud(last: Bool, after name: String? = nil) {
+        let words = name.map { [reading($0) ?? Reading($0, "")] } ?? []
+        play(words, after: "applause", brief: !last)
     }
 
-    private func play(_ readings: [Reading], cue: String? = nil, brief: Bool = false) {
+    private func play(_ readings: [Reading], cue: String? = nil, after: String? = nil, brief: Bool = false) {
         guard soundOn else { return }
         stop()
         playback = Task { [weak self] in
@@ -103,6 +104,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 guard !Task.isCancelled else { return }
                 active = nil
                 syllable = nil
+            }
+            if !Task.isCancelled, let after, let clip = SpeechClip.recording(after, brief: brief) {
+                await playPCM(clip)
             }
         }
     }

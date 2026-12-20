@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // The reducer knows nothing about transport or view lifetime. A move names its board and turn.
 struct LocalMemoryMatch {
@@ -76,6 +77,28 @@ struct LocalMemoryMatch {
     }
 }
 
+extension VisualLibrary.Scene {
+    // Keep one small image for a pair. Copying the region lets the full painting
+    // go out of memory until the player explicitly opens it.
+    func memoryImage() -> UIImage? {
+        guard let path = Bundle.main.path(forResource: image, ofType: "webp"),
+              let painting = UIImage(contentsOfFile: path)?.cgImage else { return nil }
+        let sx = CGFloat(painting.width) / width, sy = CGFloat(painting.height) / height
+        let left = floor((memory.x - memory.rx) * sx)
+        let top = floor((memory.y - memory.ry) * sy)
+        let rect = CGRect(x: left, y: top,
+                          width: floor((memory.x + memory.rx) * sx) - left,
+                          height: floor((memory.y + memory.ry) * sy) - top)
+        guard let crop = painting.cropping(to: rect),
+              let context = CGContext(data: nil, width: crop.width, height: crop.height,
+                                      bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(crop, in: CGRect(origin: .zero, size: rect.size))
+        guard let thumbnail = context.makeImage() else { return nil }
+        return UIImage(cgImage: thumbnail)
+    }
+}
+
 struct PaintingCaption: View {
     let scene: VisualLibrary.Scene
     @Environment(\.dismiss) private var dismiss
@@ -104,6 +127,7 @@ struct PictureMemory: View {
     @ObservedObject var s: GameSession
     @State private var decks: [[VisualLibrary.Scene]] = []
     @State private var match: LocalMemoryMatch?
+    @State private var pictures: [String: UIImage] = [:]
     @State private var opened: VisualLibrary.Scene?
     @State private var players = 1
     @State private var currentStage = -1
@@ -144,6 +168,7 @@ struct PictureMemory: View {
                 grid(game)
             }
         }
+        .onChange(of: opened != nil) { _, shown in s.showingDetail = shown }
         .sheet(item: $opened) { PaintingCaption(scene: $0) }
         .task(id: s.stage) {
             if decks.isEmpty, let last = MemoryRoster.stored, last.roundID == s.roundID {
@@ -163,8 +188,11 @@ struct PictureMemory: View {
         currentStage = stage
         let scores = reset ? Array(repeating: 0, count: players) : match!.scores
         match = LocalMemoryMatch(deck: decks[stage], scores: scores, stage: stage)
+        let subjects = Dictionary(decks[stage].map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        pictures = subjects.compactMapValues { $0.memoryImage() }
         s.begin(total: 3, question: "מצאו זוגות של תמונות",
                 source: players == 1 ? "הפכו שני קלפים בכל תור" : "מצאתם זוג? קיבלתם תור נוסף")
+        if s.reader.soundOn { s.reader.prepare(subjects.values.compactMap { s.reader.reading($0.memory.name) }) }
     }
 
     private func status(_ game: LocalMemoryMatch) -> String {
@@ -194,14 +222,30 @@ struct PictureMemory: View {
     private func card(_ game: LocalMemoryMatch, _ i: Int, width: CGFloat, height: CGFloat) -> some View {
         let scene = game.deck[i]
         let known = game.visible(i)
+        let name = scene.memory.name
         return Button {
             if game.matched.contains(i) { opened = scene }
-            else if match?.flip(game.request(i)) == true, match?.complete == true { s.answer(true) }
+            else if match?.flip(game.request(i)) == true {
+                if match?.complete == true { s.answer(true, completionName: name) }
+                else { s.say(name) }
+            }
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 10).fill(known ? Color.white : Color.tealGame)
-                if known { Art(scene.image).padding(3) }
-                else { Art("ulpan").frame(width: width * 0.65, height: height * 0.75) }
+                if known {
+                    let wide = width > height * 1.35
+                    let layout = wide ? AnyLayout(HStackLayout(spacing: 3)) : AnyLayout(VStackLayout(spacing: 1))
+                    layout {
+                        if let picture = pictures[scene.id] {
+                            Image(uiImage: picture).resizable().scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                        Text(name).font(.system(size: height < 85 ? 14 : 18, weight: .bold))
+                            .foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.65)
+                            .frame(width: wide ? width * 0.38 : nil)
+                            .layoutPriority(1)
+                    }.padding(4)
+                } else { Art("ulpan").frame(width: width * 0.65, height: height * 0.75) }
                 if game.matched.contains(i) {
                     RoundedRectangle(cornerRadius: 10).stroke(Color.tealGame, lineWidth: 3)
                 }
@@ -209,6 +253,6 @@ struct PictureMemory: View {
         }
         .buttonStyle(.plain)
         .disabled(game.second != nil || game.first == i)
-        .accessibilityLabel(known ? scene.alt : "קלף \(i + 1)")
+        .accessibilityLabel(known ? name : "קלף \(i + 1)")
     }
 }

@@ -5,13 +5,16 @@ struct SortingPage {
         let name, image, destination: String
         var size: Int?
         var role: VisualLibrary.Role?
+        var symbol: String?
     }
     let items: [Item]
     let targets: [String]
     let setting: VisualLibrary.Setting?
     let question, instruction, source: String
+    var symbols: [String: String] = [:]
 
     static func deal(_ game: String, _ level: Level) -> [Self] {
+        if !["PLATES", "ARK", "ROLES"].contains(game) { return Classification.load(game).deal(level) }
         let books = VisualLibrary.shared
         if game == "PLATES" {
             let count = [2, 3, 4, 4][level.rawValue]
@@ -92,7 +95,7 @@ struct DropLesson: View {
         }.task(id: s.stage) {
             if pages.isEmpty { pages = SortingPage.deal(s.id, s.level) }
             let page = pages[s.stage]
-            s.begin(total: pages.count, question: page.question, source: page.source)
+            s.begin(total: pages.count, question: page.question, source: page.source, hint: !page.symbols.isEmpty)
         }
     }
 }
@@ -141,6 +144,11 @@ private struct DropPlay: View {
     @State private var flight: Falling?
     @State private var position: CGPoint?
 
+    private var guide: Int? {
+        guard s.hint, flight == nil else { return nil }
+        return selection ?? page.items.indices.first { !placed.contains($0) }
+    }
+
     var body: some View {
         GeometryReader { g in
             let layout = DropLayout(page, g.size)
@@ -186,6 +194,7 @@ private struct DropPlay: View {
 
     private func release(_ i: Int, into target: Int, from point: CGPoint, layout: DropLayout) {
         guard flight == nil, !placed.contains(i) else { return }
+        s.dismissHint()
         let area = layout.goals[target]
         let start = CGPoint(x: point.x, y: min(point.y, area.midY - layout.height * 0.16))
         selection = i
@@ -206,7 +215,7 @@ private struct DropPlay: View {
             s.say(item.name)
         } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(active ? Color.yellow.opacity(0.24) : .white)
+                RoundedRectangle(cornerRadius: 12).fill(active || guide == i ? Color.yellow.opacity(0.24) : .white)
                 if completed {
                     VStack(spacing: 1) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.tealGame)
@@ -214,6 +223,12 @@ private struct DropPlay: View {
                             Text(role.source).font(.caption).minimumScaleFactor(0.6).lineLimit(2)
                         }
                     }
+                } else if let symbol = item.symbol {
+                    VStack(spacing: 2) {
+                        Text(symbol).font(.system(size: min(46, box.height * 0.43), weight: .bold))
+                            .minimumScaleFactor(0.18).lineLimit(1).foregroundStyle(Color.tealGame)
+                        Text(item.name).font(.headline).minimumScaleFactor(0.5).lineLimit(2)
+                    }.padding(3)
                 } else if let setting = page.setting {
                     TableDrawing(setting: setting, size: item.size!, vessel: false, food: true)
                 } else {
@@ -256,13 +271,14 @@ private struct DropPlay: View {
     private func lane(_ i: Int, _ layout: DropLayout) -> some View {
         let box = layout.goals[i], goal = page.targets[i]
         let occupants = placed.filter { page.items[$0].destination == goal }
-        let lit = flight?.target == i || drag.flatMap(layout.lane) == i
+        let lit = flight?.target == i || drag.flatMap(layout.lane) == i ||
+            guide.map { page.items[$0].destination == goal } == true
         let title = page.setting.map { "\($0.vessel) בגודל \((Int(goal) ?? 0) + 1) מתוך \(page.targets.count)" } ?? goal
         return Button {
             if let sel = selection {
                 let rect = layout.objects[sel]
                 release(sel, into: i, from: CGPoint(x: rect.midX, y: rect.midY), layout: layout)
-            }
+            } else if page.symbols[goal] != nil { s.say(goal) }
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 12).fill(lit ? Color.orange.opacity(0.3) : Color.tealGame.opacity(0.1))
@@ -276,7 +292,15 @@ private struct DropPlay: View {
                             .foregroundStyle(.white)
                             .background(goal.hasPrefix("טמאות") ? Color.indigo : .tealGame,
                                         in: RoundedRectangle(cornerRadius: 7))
-                        if s.id == "ARK" {
+                        if let icon = page.symbols[goal] {
+                            if occupants.isEmpty {
+                                Text(icon).font(.system(size: min(42, box.height * 0.4)))
+                            }
+                            ForEach(occupants, id: \.self) { index in
+                                Text("✓ " + page.items[index].name).font(.headline)
+                                    .minimumScaleFactor(0.5).lineLimit(2).foregroundStyle(Color.tealGame)
+                            }
+                        } else if s.id == "ARK" {
                             let copies = goal.hasPrefix("טהורות") ? 7 : 2
                             ForEach(0..<(page.items.count / 2), id: \.self) { row in
                                 if occupants.indices.contains(row) {

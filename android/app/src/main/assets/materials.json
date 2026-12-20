@@ -1,0 +1,36 @@
+{
+  "STATES": {
+    "question": "מה מצב הצבירה של כל חומר?",
+    "source": "חומרים טהורים בטמפרטורה של 20 מעלות צלזיוס ובלחץ של אטמוספרה אחת",
+    "groups": [
+      {"name":"מוצק","symbol":"🧱","items":[
+        {"name":"ברזל","symbol":"Fe"}, {"name":"זהב","symbol":"Au"},
+        {"name":"כסף","symbol":"Ag"}, {"name":"נחושת","symbol":"Cu"},
+        {"name":"מלח בישול","symbol":"NaCl"}, {"name":"אלומיניום","symbol":"Al"}
+      ]},
+      {"name":"נוזל","symbol":"💧","items":[
+        {"name":"מים","symbol":"H₂O"}, {"name":"כספית","symbol":"Hg"},
+        {"name":"אתנול","symbol":"C₂H₅OH"}, {"name":"ברום","symbol":"Br₂"}
+      ]},
+      {"name":"גז","symbol":"💨","items":[
+        {"name":"חמצן","symbol":"O₂"}, {"name":"חנקן","symbol":"N₂"},
+        {"name":"מימן","symbol":"H₂"}, {"name":"הליום","symbol":"He"},
+        {"name":"פחמן דו־חמצני","symbol":"CO₂"}, {"name":"ניאון","symbol":"Ne"}
+      ]}
+    ]
+  },
+  "MAGNETS": {
+    "question": "אילו מתכות נמשכות בחוזקה למגנט?",
+    "source": "מתכות טהורות ב־20 מעלות צלזיוס מול מגנט רגיל",
+    "groups": [
+      {"name":"משיכה חזקה","symbol":"🧲","items":[
+        {"name":"ברזל","symbol":"Fe"}, {"name":"ניקל","symbol":"Ni"}, {"name":"קובלט","symbol":"Co"}
+      ]},
+      {"name":"אין משיכה חזקה","symbol":"➖","items":[
+        {"name":"זהב","symbol":"Au"}, {"name":"נחושת","symbol":"Cu"},
+        {"name":"כסף","symbol":"Ag"}, {"name":"אלומיניום","symbol":"Al"},
+        {"name":"אבץ","symbol":"Zn"}, {"name":"בדיל","symbol":"Sn"}
+      ]}
+    ]
+  }
+}

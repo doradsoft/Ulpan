@@ -1,0 +1,76 @@
+package com.doradsoft.ulpan
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.doradsoft.ulpan.refuge.RefugeCity
+import com.doradsoft.ulpan.refuge.refugeRounds
+import com.doradsoft.ulpan.sanctity.campRounds
+import com.doradsoft.ulpan.sanctity.camps
+import com.doradsoft.ulpan.sanctity.degrees
+import com.doradsoft.ulpan.sanctity.sanctityRounds
+import com.doradsoft.ulpan.temple.CourtGate
+import com.doradsoft.ulpan.temple.TempleScreen
+import org.junit.Rule
+import org.junit.Test
+
+class StudyScreenTest {
+    @get:Rule val ui = createComposeRule()
+
+    private fun open(vararg citations: String) {
+        ui.onNodeWithTag("study").assert(hasAnyAncestor(hasTestTag("game-toolbar")))
+            .assertTextContains("לימוד").performClick()
+        ui.onNodeWithTag("study-unit").assertIsDisplayed()
+        for (citation in citations) {
+            ui.onNodeWithTag("study-source").assert(hasAnyDescendant(hasText(citation)))
+        }
+    }
+
+    private fun label(text: String) {
+        ui.onNode(hasText(text) and hasAnyAncestor(hasTestTag("study-diagram"))).assertExists()
+    }
+
+    private fun close() {
+        ui.onNodeWithTag("study-close").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("study-unit").assertDoesNotExist()
+    }
+
+    @Test fun allTenDegreesWithoutDisturbingTheThreePlaceBoard() {
+        ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
+        ui.onNodeWithTag("sacred-piece-0").performClick()
+        ui.onNodeWithTag("sacred-place-0").performClick()
+        open("רמב״ם, הלכות בית הבחירה ז׳, י״ג", "רמב״ם, הלכות בית הבחירה ז׳, י״ד")
+        degrees.forEach { label(it.text) }
+        close()
+        ui.onNodeWithTag("sacred-count").assertTextEquals("1 מתוך 3")
+        ui.onNodeWithTag("sacred-piece-0").assertDoesNotExist()
+    }
+
+    @Test fun allThreeCampsWithTheirDesertAndTempleBoundaries() {
+        ui.setContent { ChallengeRounds(Game.CAMPS, {}, Difficulty.LITTLE, ::campRounds) }
+        open("רמב״ם, הלכות בית הבחירה ז׳, י״א")
+        camps.forEach { label(it.text) }
+        ui.onNodeWithTag("study-diagram").assert(hasAnyDescendant(
+            hasText("מפתח חצר המשכן", substring = true) and hasText("מפתח העזרה", substring = true)))
+        close()
+    }
+
+    @Test fun bothBanksAndBothVersesFromTheFirstThreeCityStage() {
+        ui.setContent { ChallengeRounds(Game.REFUGE, {}, Difficulty.LITTLE, ::refugeRounds) }
+        open("יהושע כ׳, ז׳", "יהושע כ׳, ח׳")
+        RefugeCity.entries.forEach { label(it.city.text) }
+        close()
+        ui.onNodeWithTag("refuge-count").assertTextEquals("0 מתוך 3")
+    }
+
+    @Test fun bothMishnayotAllThirteenGatesAndAliasesWithoutChangingTheStep() {
+        ui.setContent { TempleScreen({}) }
+        ui.onNodeWithTag("step-8").performClick()
+        open("משנה מידות א׳, ד׳", "משנה מידות ב׳, ו׳")
+        CourtGate.entries.forEach { gate ->
+            label(gate.label)
+            gate.alias?.let { label(it.text) }
+        }
+        close()
+        ui.onNodeWithTag("step-8").assertIsSelected()
+    }
+}

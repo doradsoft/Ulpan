@@ -14,6 +14,23 @@ class MemoryGameTest {
     private val game = MemoryGame(listOf(EDEN, ARK, EDEN, ARK))
 
     @Test
+    fun eachPaintingHasOneDistinctSpokenObjectAndTheFrameContainsIt() {
+        val scenes = PictureScene.entries
+        val names = scenes.map { it.memorySubject.name }
+        assertEquals(15, names.map { it.text }.distinct().size)
+        for (scene in scenes) {
+            val crop = scene.memorySubject
+            val clue = scene.details.single { it.name === crop.name }
+            assertTrue(crop.name.ipa.isNotBlank())
+            assertTrue(crop.left >= 0 && crop.right <= scene.width)
+            assertTrue(crop.top >= 0 && crop.bottom <= scene.height)
+            assertTrue(clue.x in crop.left until crop.right && clue.y in crop.top until crop.bottom)
+            assertTrue((crop.right - crop.left) * (crop.bottom - crop.top) < scene.width * scene.height / 5)
+        }
+        assertEquals(names, MemoryRound(MemoryGame(scenes + scenes)).readings)
+    }
+
+    @Test
     fun aTurnNeedsTwoDifferentUnmatchedCardsAndAMismatchPausesPlay() {
         val initial = MemoryState()
         val first = game.flip(initial, 2)

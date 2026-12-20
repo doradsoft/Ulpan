@@ -19,7 +19,7 @@ class CompassScreenTest {
     @Test fun northUpInHebrewAllowsDragHintRetryAndRestoration() {
         val restore = StateRestorationTester(ui)
         restore.setContent { Ulpan() }
-        ui.libraryCard(Subcategory.GEOGRAPHY, Game.COMPASS).performClick()
+        ui.libraryCard(Subcategory.DIRECTIONS, Game.COMPASS).performClick()
         ui.onNodeWithText("רוחות השמים").assertIsDisplayed()
         ui.onNodeWithTag("question-replay").assertTextContains("איפה כל כיוון במצפן?")
         val east = place(1).assertContentDescriptionEquals("מימין").fetchSemanticsNode().boundsInRoot.center

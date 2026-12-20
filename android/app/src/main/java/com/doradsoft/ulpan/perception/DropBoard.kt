@@ -35,7 +35,7 @@ import com.doradsoft.ulpan.speech.Reading
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-/** The two games share picking, dragging, the fall, feedback and restoration. */
+/** Sorting games share picking, dragging, the fall, feedback and restoration. */
 internal abstract class DropRound<T : Any, D : Any>(
     pieces: List<T>, random: Random, destination: (T) -> D,
 ) : DropMatchingGame<T, D>(pieces, random, destination), Challenge {
@@ -43,6 +43,7 @@ internal abstract class DropRound<T : Any, D : Any>(
     abstract fun pieceName(item: T): String
     abstract fun targetName(target: D): String
     open fun reading(item: T): Reading? = null
+    open fun targetReading(target: D): Reading? = null
 
     @Composable abstract fun Piece(item: T)
     @Composable abstract fun Target(target: D, contents: List<T>, newest: T?)
@@ -102,8 +103,11 @@ private fun <T : Any, D : Any> DropBoard(
         val enabled = !solved && flight == null
         val hover = drag?.let { layout.lane(it.point) }
         val shape = RoundedCornerShape(18.dp)
+        val guide = if (game.hint?.visible == true && enabled)
+            state.first ?: game.pieces.indices.firstOrNull { it !in state.matched } else null
         fun release(piece: Int, target: Int, at: Offset) {
             if (!enabled || piece in state.matched) return
+            game.hint?.dismiss()
             reader.stop()
             val landing = layout.targets[target].center
             val start = Offset(at.x, minOf(at.y, landing.y - layout.height * .16f))
@@ -156,7 +160,7 @@ private fun <T : Any, D : Any> DropBoard(
                 Box(area(layout.pieces[index]).clip(shape)
                     .background(when {
                         placed -> Color(0xFFE1F3EB)
-                        active -> Color(0xFFFFEAC0)
+                        active || guide == index -> Color(0xFFFFEAC0)
                         else -> Color.White
                     }).border(if (active) 2.dp else 1.dp, if (active) Teal else Color(0xFFE7D2AE), shape)
                     .testTag("drop-piece-$index").semantics {
@@ -174,15 +178,17 @@ private fun <T : Any, D : Any> DropBoard(
                 Modifier.align(Alignment.Center).height(36.dp), Teal)
             for ((index, target) in game.targets.withIndex()) {
                 val occupants = game.contents(state, index)
-                val marked = hover == index || flight?.target == index
+                val marked = hover == index || flight?.target == index ||
+                    (guide != null && game.accepts(guide, index))
                 Box(area(layout.targets[index]).clip(shape)
                     .background(if (marked) Color(0xFFFFE6A6) else Color(0xFFE3F2EF))
                     .testTag("drop-target-$index").semantics {
                         contentDescription = game.targetName(target)
                         stateDescription = "הונחו ${occupants.size}"
-                    }.clickable(enabled = enabled && state.first != null, role = Role.Button) {
-                        val piece = state.first ?: return@clickable
-                        release(piece, index, layout.pieces[piece].center)
+                    }.clickable(enabled = enabled && (state.first != null || game.targetReading(target) != null), role = Role.Button) {
+                        val piece = state.first
+                        if (piece == null) game.targetReading(target)?.let { reader.read(it) }
+                        else release(piece, index, layout.pieces[piece].center)
                     }, contentAlignment = Alignment.Center) {
                     game.Target(target, occupants, newest)
                 }

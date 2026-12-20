@@ -51,16 +51,50 @@ def details():
     return tables
 
 
+def anatomy():
+    diagrams = {}
+    for key, body in cases("anatomy/AnatomyDiagram", "AnatomyDiagram"):
+        organs = []
+        for organ in body.split("Organ(")[1:]:
+            x, y, width, height = map(int, organ.split(",")[1:5])
+            name, _, position = words(organ)
+            # Even a shared edge can overlap after scaling with fractional pixels.
+            for other in organs:
+                if not (x + width < other["x"] or y + height < other["y"] or
+                        other["x"] + other["width"] < x or other["y"] + other["height"] < y):
+                    raise ValueError(f"Separate the cutouts of {name} and {other['name']}")
+            organs.append(dict(art=image(organ), name=name, position=position,
+                               x=x, y=y, width=width, height=height))
+        if len(organs) != 5:
+            raise ValueError(f"Expected five anatomy cutouts for {key}")
+        diagrams[key] = dict(base=image(body), fact=words(body)[0], organs=organs)
+    return diagrams
+
+
 def library():
     tables = details()
     scenes = []
-    for _, body in cases("pictures/PictureRound", "PictureScene"):
+    frames = {}
+    for key, name, x, y, rx, ry in re.findall(
+        r'PictureScene\.(\w+) -> frame\("([^"]+)", (\d+), (\d+), (\d+), (\d+)\)',
+        kotlin("memory/MemorySubject"),
+    ):
+        frames[key] = dict(name=name, x=int(x), y=int(y), rx=int(rx), ry=int(ry))
+    for scene, body in cases("pictures/PictureRound", "PictureScene"):
         key = re.search(r"\b(chapter\d+|\w+Details)\b", body)[1]
         captions = words(body)
         width, height = (800, 450) if key.startswith("chapter") else (750, 500)
+        frame = frames[scene]
+        detail, = [d for d in tables[key] if d["name"] == frame["name"]]
+        for axis, bound in (("x", width), ("y", height)):
+            center, radius = frame[axis], frame["r" + axis]
+            if not 0 <= center - radius < detail[axis] < center + radius <= bound:
+                raise ValueError(f"Check the memory frame of {scene}")
         scenes.append(dict(image=image(body), story=captions[0], caption=captions[1] if len(captions) > 1 else "",
-                           alt=captions[-1], details=tables[key], width=width, height=height,
+                           alt=captions[-1], details=tables[key], memory=frame, width=width, height=height,
                            dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body)))
+    if len({scene["memory"]["name"] for scene in scenes}) != len(scenes):
+        raise ValueError("Choose a unique spoken memory name for each painting")
 
     roles = []
     path = "perception/RolesRound"
@@ -99,9 +133,10 @@ def library():
         name, _, region, clue, _ = words(b)
         cities.append(dict(name=name, region=region, clue=clue, west=json.loads(west), x=int(x), y=int(y)))
     result = dict(scenes=scenes, animals=animals, roles=roles, settings=settings, foods=foods, tour=tour,
-                  temple=temple, cities=cities)
+                  temple=temple, cities=cities, anatomy=anatomy())
     counts = {k: len(v) for k, v in result.items()}
-    if counts != dict(scenes=15, animals=14, roles=15, settings=7, foods=17, tour=8, temple=13, cities=6):
+    if counts != dict(scenes=15, animals=14, roles=15, settings=7, foods=17,
+                      tour=8, temple=13, cities=6, anatomy=4):
         raise ValueError(f"Check the visual curriculum against spec.md, parsed {counts}")
     return result
 

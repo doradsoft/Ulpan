@@ -5,7 +5,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 42)
+        XCTAssertEqual(catalog.cards.count, 60)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -13,8 +13,27 @@ final class CatalogTests: XCTestCase {
             XCTAssertTrue(!card.levels.isEmpty && !card.topics.isEmpty)
             XCTAssertTrue(Set(card.topics).isSubset(of: ids))
             XCTAssertNotNil(Art.load(card.art), card.art)
-            XCTAssertTrue(["Visual", "Hebrew", "Math", "Sacred"].contains(card.screen))
+            XCTAssertTrue(["Visual", "Hebrew", "Math", "Sacred", "Science"].contains(card.screen))
         }
+    }
+
+    func testNewSubjectsRespectTopicAndSingleLevelSelection() {
+        let day = HebrewDay.today()
+        var filter = LibraryFilter(selected: true, topics: ["LOW_VOLTAGE", "DIGITAL_SYSTEMS"])
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["CIRCUIT", "LOGIC_GATES"])
+        filter.age = .little
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["CIRCUIT"])
+        filter.topics = ["ALGEBRA"]
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["ARITHMETIC_SERIES"])
+        filter.age = .baby
+        XCTAssertTrue(filter.games(on: day).isEmpty)
+        filter.topics = ["VISUAL_PERCEPTION"]
+        XCTAssertTrue(filter.games(on: day).contains { $0.id == "SYMBOL_SERIES" })
+        filter.age = nil
+        filter.topics = ["GEOGRAPHY", "JERUSALEM"]
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["GATES", "TOUR", "TEMPLE", "REFUGE", "SANCTITY"])
+        filter.topics = ["QUANTITY"]
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["NUMBERS"])
     }
 
     func testArticulationIsOnlyOfferedAtTeenLevel() throws {
@@ -22,25 +41,25 @@ final class CatalogTests: XCTestCase {
         let topic = try XCTUnwrap(Catalog.shared.topics.first { $0.id == "ARTICULATION" })
         XCTAssertEqual(topic.category, "עברית")
         XCTAssertEqual(topic.name, "הגייה")
-        var filter = LibraryFilter(seasonal: false, selected: true, topics: [topic.id], ages: [])
+        var filter = LibraryFilter(seasonal: false, selected: true, topics: [topic.id], age: nil)
         let card = try XCTUnwrap(filter.games(on: day).first)
         XCTAssertEqual(card.id, "ARTICULATION")
         XCTAssertEqual(card.levels, [.teen])
         XCTAssertEqual(filter.level(for: card, preferred: .little), .teen)
-        filter.ages = [.baby, .little, .big]
+        filter.age = .big
         XCTAssertTrue(filter.games(on: day).isEmpty)
-        filter.ages = [.big, .teen]
+        filter.age = .teen
         XCTAssertEqual(filter.games(on: day).map(\.id), ["ARTICULATION"])
         XCTAssertNotNil(Art.load("articulation_profile"))
     }
 
     func testFiltersIntersectAndCalendarIncludesStudyAndMultipleSpecialDates() throws {
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 3, day: 6))
-        var filter = LibraryFilter(seasonal: true, selected: true, topics: ["MISHNA"], ages: [.little])
+        var filter = LibraryFilter(seasonal: true, selected: true, topics: ["MISHNA"], age: .little)
         XCTAssertEqual(filter.games(on: day).map(\.id), ["SANCTITY"])
         filter.seasonal = false
         filter.selected = false
-        filter.ages = [.teen]
+        filter.age = .teen
         XCTAssertFalse(filter.games(on: day).contains { $0.id == "COLORS" })
         XCTAssertTrue(filter.games(on: day).allSatisfy { filter.level(for: $0, preferred: .baby) == .teen })
     }

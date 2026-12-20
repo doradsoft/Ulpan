@@ -80,6 +80,10 @@ final class MathTests: XCTestCase {
             let gifts = library.gifts(level)
             XCTAssertEqual(gifts.count, 5)
             for (n, part) in gifts { XCTAssertEqual(n * part.n % part.d, 0) }
+            let hands = (0..<24).map { _ in
+                Set(library.comparisons(level).map { [$0.0.key, $0.1.key].sorted().joined(separator: ":") })
+            }
+            XCTAssertGreaterThan(Set(hands).count, 5)
             let comparisons = library.comparisons(level)
             let signs = comparisons.map { $0.0.difference($0.1).signum() }.sorted()
             XCTAssertEqual(signs, [-1, -1, 0, 1, 1])

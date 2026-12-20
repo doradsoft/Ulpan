@@ -33,7 +33,14 @@ extension MathLibrary {
     }
 
     func comparisons(_ level: Level) -> [(CakePart, CakePart)] {
-        let deck = parts(level)
+        let limit = [0, 4, 6, 10][level.rawValue]
+        let deck = (fractions + weights).filter { $0.d <= limit }
+        func value(_ part: CakePart) -> Int { part.n * (2520 / part.d) }
+        let equivalents = Dictionary(grouping: deck, by: value).values
+            .filter { $0.count > 1 }.randomElement()!.sorted { $0.d < $1.d }
+        let simple = equivalents[0]
+        let expanded = equivalents.dropFirst().randomElement()!
+        var used = Set([simple, expanded])
         var pairs: [(CakePart, CakePart)] = []
         for a in deck {
             for b in deck where a.difference(b) > 0 {
@@ -41,13 +48,19 @@ extension MathLibrary {
                 pairs.append((a, b))
             }
         }
-        var four = pairs.shuffled().prefix(4).enumerated().map { i, pair in
-            i < 2 ? pair : (pair.1, pair.0)
+        var seen = Set<Int>()
+        var choices = pairs.shuffled().filter { seen.insert(value($0.0) * 2520 + value($0.1)).inserted }
+        var result = [Bool.random() ? (expanded, simple) : (simple, expanded)]
+        for i in 0..<4 {
+            func cost(_ k: Int) -> Int {
+                (used.contains(choices[k].0) ? 1 : 0) + (used.contains(choices[k].1) ? 1 : 0)
+            }
+            let index = choices.indices.min { cost($0) < cost($1) }!
+            let (a, b) = choices.remove(at: index)
+            used.formUnion([a, b])
+            result.append(i < 2 ? (a, b) : (b, a))
         }
-        let expanded = equal[[0..<0, 0..<1, 1..<4, 4..<7][level.rawValue]].randomElement()!
-        let reduced = fractions.first { expanded.difference($0) == 0 }!
-        four.append(Bool.random() ? (expanded, reduced) : (reduced, expanded))
-        return four.shuffled()
+        return result.shuffled()
     }
 
     func gifts(_ level: Level) -> [(Int, CakePart)] {
@@ -136,7 +149,7 @@ struct FractionGame: View {
             case "SCALES": rounds = library.comparisons(s.level).map { .scale($0.0, $0.1) }
             case "BASKET": rounds = library.gifts(s.level).map { .basket($0.0, $0.1) }
             default:
-                let deck = library.parts(s.level) + (s.level == .little ? [library.equal[0]] : [])
+                let deck = library.parts(s.level) + (s.level == .little ? [library.weights[0]] : [])
                 rounds = deck.shuffled().prefix(5).map(Exercise.slices)
             }
             start()
