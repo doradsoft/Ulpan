@@ -2,7 +2,6 @@ package com.doradsoft.ulpan.memory
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,7 +20,7 @@ class MemoryScreenTest {
     @Test
     fun playerPickerChangesTheRosterAndDifficultyKeepsIt() {
         ui.setContent { Ulpan() }
-        ui.onRoot().performKeyInput { pressKey(Key.M) }
+        ui.libraryCard(Subcategory.MEMORY, Game.MEMORY).performClick()
         val picker = ui.onNodeWithTag("memory-players")
         picker.assertTextContains("שחקן יחיד")
         player(1).assertDoesNotExist()
@@ -125,8 +124,7 @@ class MemoryScreenTest {
     @Test
     fun memoryIsInLogicAndResizesForEachAge() {
         ui.setContent { Ulpan() }
-        ui.libraryCard(Subcategory.MEMORY, Game.MEMORY).assertIsDisplayed()
-        ui.onRoot().performKeyInput { pressKey(Key.M) }
+        ui.libraryCard(Subcategory.MEMORY, Game.MEMORY).assertIsDisplayed().performClick()
         ui.onNodeWithText(Game.MEMORY.title).assertIsDisplayed()
         card(11).assertIsDisplayed()
         for ((age, count) in listOf(Difficulty.BABY to 4, Difficulty.LITTLE to 8, Difficulty.TEEN to 20)) {

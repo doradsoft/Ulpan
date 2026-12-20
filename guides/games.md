@@ -6,18 +6,18 @@ This guide covers all 41 games in Ulpan 0.12. For older editions, see the [30-ga
 
 ## Find a game
 
-Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. Each card shows its keyboard shortcut. Tap the question in a game to hear it again.
+Press **משחקים** or **Enter** on the home screen to play a random game from the current selection. Swipe the illustrated rows or use their dots to browse. Tap a card to open its game. Tap the question in a game to hear it again.
 
 * **מעגל השנה** shows games for the current Hebrew date or this week's Torah portion in Israel. The app uses the device's local calendar day and needs no location permission.
 * **פעוטות, קטנים, גדולים, נוער** on the home screen filter by supported difficulty. Select several ages for siblings or clear all four to see all ages. For example, choosing only נוער hides עולם הצבעים.
-* **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play, carousels and keyboard shortcuts.
+* **קטגוריות נבחרות** opens subject choices. **לשינוי** edits the selection. Games must match every enabled filter. Within a group, one matching topic or age is enough. Age and calendar filters stay active when categories are off. The same restrictions apply to random play and carousels.
 * Check a subject to include all of its subcategories. Tap its name to select individual topics. A dash in the checkbox means some topics are selected. Topics marked **ללא משחקים** have no games yet.
 * Each subject groups its subcategories into full-width rows. A phone fits two cards side by side. Larger screens fit more. A row scrolls automatically only when the games overflow. Returning home restores your place.
 * The [shared catalog](../spec.md#lesson-catalog) assigns subcategories, occasions, Torah portions and supported levels to each game. Games appear under every matching subcategory. Empty rows and subjects are hidden. Random play counts each game once, even when it appears in several rows.
 
 | Subject | Subcategories |
 | --- | --- |
-| חשבון | פעולות חשבון, אלגברה, הנדסה, שברים |
+| חשבון | פעולות חשבון, שברים, הנדסה, אלגברה |
 | יום-יום | מדידת זמן |
 | עברית | קריאה, כתיבה, ניקוד |
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
@@ -102,11 +102,11 @@ The [word and item bank](../android/app/src/main/java/com/doradsoft/ulpan/StudyT
 
 ## How to play
 
-On the home screen, press the shortcut shown next to a game title. A hardware keyboard can also use **F1** through **F6**.
+Choose a game by its picture and title. Inside a game you can also use the keys shown on the playing pieces.
 
-### 1 · שערי ירושלים
+### שערי ירושלים
 
-Choose **שערי ירושלים** or press **1** to match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names. The header counts boards, starting at **לוח 1 מתוך 2** on the default level. Replay changes the groups and shuffles the cards. Rotating the screen keeps the current board and lines.
+Choose **שערי ירושלים** to match photos of [the eight gates of Jerusalem’s Old City](https://meyda.education.gov.il/files/Pop/0files/magal_hashana/shaarey-jerusalem.pdf) to their names. The header counts boards, starting at **לוח 1 מתוך 2** on the default level. Replay changes the groups and shuffles the cards. Rotating the screen keeps the current board and lines.
 
 * Drag a line from a photo to its name or from a name to its photo.
 * You can also tap or click both cards, or press **1–4** for photos and **א–ד** for names (**A–D** with an English keyboard).
@@ -114,39 +114,39 @@ Choose **שערי ירושלים** or press **1** to match photos of [the eight 
 * Correct lines stay on the board. A wrong line fades. A short “uh-oh” sound plays, followed by **נסו שוב** below the board. Select another card at any time to interrupt the prompt.
 * Press **Enter** after completing a board to continue or play again. The house with the Ulpan logo returns to the main menu, as do **Escape** and Android Back.
 
-### 2 · סיבוב שערים
+### סיבוב שערים
 
-Choose **סיבוב שערים** or press **2** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and answer choices are randomized.
+Choose **סיבוב שערים** for a virtual circuit of the walls. A walking animation leads to a real photograph at each stop. Drag the correct name onto the gate, tap the name or press its number. Press **Enter** after a correct answer to continue. Replay changes the route. The starting gate, travel direction and answer choices are randomized.
 
 Tap a circle on the aerial map or a numbered step to visit a gate. The tip of the red marker shows where you are looking. It turns with the view as the gate photograph appears. The same photograph faces the same way on either circuit. A green line traces the sections walked. Zoom into the full photo with the camera button. Photo angles and gate positions are approximate, particularly at New Gate and Flowers Gate, which are partly obscured.
 
-### 3 · שערי המקדש
+### שערי המקדש
 
-Choose **שערי המקדש** or press **3** to identify the highlighted opening on a diagram of the Temple courtyard. The choices change with each question. Tap a gate on the plan to visit it. Tap the explanation below the answers to study the names by wall. The photo shows the modern Temple Mount from the south. The diagram illustrates the order in the Mishnah.
+Choose **שערי המקדש** to identify the highlighted opening on a diagram of the Temple courtyard. The choices change with each question. Tap a gate on the plan to visit it. Tap the explanation below the answers to study the names by wall. The photo shows the modern Temple Mount from the south. The diagram illustrates the order in the Mishnah.
 
 The seven gates counted by the Sages appear without parentheses. The six additional openings in Abba Yose ben Hanan’s count of thirteen appear in parentheses. Two northern gates have alternative names. The western openings have descriptive location labels because the Mishnah gives them no names. See [Middot 1:4](https://he.wikisource.org/wiki/משנה_מידות_א_ד), [1:5](https://he.wikisource.org/wiki/משנה_מידות_א_ה), [2:6 with Tiferet Yisrael](https://he.wikisource.org/wiki/משנה_מידות_ב_ו) and [Shekalim 6:3](https://he.wikisource.org/wiki/משנה_שקלים_ו_ג).
 
 In the tour and Temple game, tap **רמז** in the toolbar to see every gate’s name on the map or plan. On the aerial map, lines connect each label outside the image to its gate. Close the hint to return to the same question. A checkmark records each correct answer. Jumping to a step leaves the skipped questions open. **לשער הבא** returns to the next unanswered question, wrapping around if needed.
 
-### 4 · שברים
+### שברים
 
-Choose **שברים** or press **4**. Match the part of each cake that remains to the written fraction. Count the shaded slices for the numerator and all the equal slices for the denominator. The two boards use the same matching engine, keyboard shortcuts and speech controls as the gates game. Examples draw on [Genesis 18:6](https://he.wikisource.org/wiki/בראשית_יח_ו) and [Bava Metzia 1:1](https://he.wikisource.org/wiki/משנה_בבא_מציעא_א_א).
+Choose **שברים**. Match the part of each cake that remains to the written fraction. Count the shaded slices for the numerator and all the equal slices for the denominator. The two boards use the same matching engine, keyboard shortcuts and speech controls as the gates game. Examples draw on [Genesis 18:6](https://he.wikisource.org/wiki/בראשית_יח_ו) and [Bava Metzia 1:1](https://he.wikisource.org/wiki/משנה_בבא_מציעא_א_א).
 
-### 5 · סל הרימונים
+### סל הרימונים
 
-Choose **סל הרימונים** or press **5**. Tap the requested fraction of the pomegranates for משלוח מנות and press **בדיקה**. For instance, one third of six means two fruits. Tap again to remove a fruit from the selection. The game draws on [Deuteronomy 8:8](https://he.wikisource.org/wiki/דברים_ח_ח).
+Choose **סל הרימונים**. Tap the requested fraction of the pomegranates for משלוח מנות and press **בדיקה**. For instance, one third of six means two fruits. Tap again to remove a fruit from the selection. The game draws on [Deuteronomy 8:8](https://he.wikisource.org/wiki/דברים_ח_ח).
 
-### 6 · מאזני שברים
+### מאזני שברים
 
-Choose **מאזני שברים** or press **6**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
+Choose **מאזני שברים**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
 
 The basket and scales games each have five randomized challenges. Changing level deals a fresh set. The current question and selections survive rotation.
 
-### 7 · מילות השבוע
+### מילות השבוע
 
 Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. Each correct letter locks with a green check. A wrong letter stays marked in red until you press Backspace. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. On iPhone and iPad, use the system keyboard’s globe key. Available languages depend on the keyboard and its settings. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
 
-### 8 · אותיות ומילים
+### אותיות ומילים
 
 Choose **מילים** to handwrite five words from the current Torah portion or holiday. Tap the speaker to hear the word and its spelling, or touch a letter to hear its name. Write from right to left. The word above the page fills in with your own handwriting as you draw.
 
@@ -154,83 +154,83 @@ With **אותיות סמוכות** checked, the writing area shows the current l
 
 Use a finger, stylus or mouse. Follow the start dot and arrow. Tap **הדגמה** to see the next stroke. The game checks direction and shape and keeps accepted strokes during a retry. **ביטול קו** undoes the last stroke, even if it belongs to the previous letter. Each completed word or standalone letter earns applause.
 
-### F1 · עשר קדושות
+### עשר קדושות
 
 Place the names on three rings, moving from the outside in. The strip underneath shows the highlighted positions within all ten levels. Each round brings another part of the sequence into view. The boards cover the ten levels **within** ארץ ישראל following [Rambam, Beit HaBechirah 7:12–22](https://pnimi.org/corpus/rambam/הלכות%20בית%20הבחירה/7/1) and [Mishnah Kelim 1:6–9](https://he.wikisource.org/wiki/משנה_כלים_א).
 
-### F2 · שלושת המחנות
+### שלושת המחנות
 
 Place מחנה ישראל, מחנה לויה and מחנה שכינה around the Mishkan. Repeat in Jerusalem using the gates of the city, the entrance to the Temple Mount and the gate of the courtyard as boundaries. The diagrams teach relative order only. See [Rambam, Beit HaBechirah 7:11](https://pnimi.org/corpus/rambam/הלכות%20בית%20הבחירה/7/1) and the [description of the tent](https://mechon-mamre.org/i/t/t0226.htm).
 
-### F3 · דגלי השבטים
+### דגלי השבטים
 
 Place one tribe from each banner at a time. At rest, the four banners are led by יהודה in the east, ראובן in the south, אפרים in the west and דן in the north. During travel compare the square formation **כתיבה** with the column **כקורה**. The column shows the order of the tribal banners alone. No fixed position within a banner is required. Select or drag a name, then use the bulb for a temporary preview of every answer.
 
 See [Bamidbar 2](https://mechon-mamre.org/i/t/t0402.htm), [Bamidbar 10:14–28](https://mechon-mamre.org/i/t/t0410.htm), [Rashi on 10:25](https://he.wikisource.org/wiki/רש"י_על_במדבר_י_כה) and [Bamidbar Rabbah 2:7](https://he.wikisource.org/wiki/במדבר_רבה_ב_ז) for the colors and emblems.
 
-### F4 · שמות סימני הניקוד
+### שמות סימני הניקוד
 
 In **עברית → ניקוד**, connect the marks to their names on three boards. Tap either side to hear the name. The dashed box shows where the letter sits. Look above the box for חולם. The card for שורוק shows its dot beside a ו.
 
 The sets follow the [Hebrew Academy's table](https://hebrew-academy.org.il/wp-content/uploads/2024/11/meeting227.pdf#page=14). Start with פתח, קמץ, חיריק, צירי, סגול, חולם, add שווא, קיבוץ, שורוק for גדולים, and add חטף פתח, חטף סגול, חטף קמץ for נוער. In [compound signs](https://openscholar.huji.ac.il/sites/default/files/asherlaufer/files/htnvvt_bbryt_htbrnyt_vmshkn_lvpr_tshp.pdf#page=10) the שווא is on the right. Preserve the dot of שׁ or שׂ and any דגש when a vowel is missing. The word game uses this distinction in דֶּשֶׁא and עֵשֶׂב (בראשית א, יא).
 
-### F5 · כותבים ניקוד
+### כותבים ניקוד
 
-Listen to the name and draw the missing mark by hand. Tap once for each dot and drag for a line. Press **בדיקה** to check your drawing. The order of your strokes is up to you. **ביטול קו** undoes one mark and **ניקוי** clears the drawing. **רמז** shows the model for four seconds. A game asks for five different signs.
+Listen to the name and draw the missing mark by hand. At קטנים follow the dashed lines and tap the centers of the rings. These guides are lighter at גדולים and disappear at נוער. Tap once for each dot and drag for a line. Press **בדיקה** to check your drawing. The order of your strokes is up to you. **ביטול קו** undoes one mark and **ניקוי** clears the drawing. **רמז** shows the model for four seconds. A game asks for five different signs.
 
-### F6 · מנקדים מילים
+### מנקדים מילים
 
 Complete five words or short phrases from [בראשית א](https://mechon-mamre.org/i/t/t0101.htm). Listen to each example and drag a sign to a highlighted letter, or tap the sign and then the letter. Reuse a card as needed. Correct letters stay in place. The verse reference determines the exact spelling and pointing. Press **האזנה** to listen again or **רמז** to see the complete example for four seconds.
 
-### 9 · חיבור
+### חיבור
 
 Choose **פריטים** to count two groups of objects or **מספרים** for a numerical equation. Tap a group to reveal its value and tap again to see its objects. Tap an answer or use its number key. Changing the mode starts a new set of five exercises.
 
-### D · מראות התורה
+### מראות התורה
 
 Compare the original artwork with a version that changes a few small details, such as the color of a sail or a ribbon. Tap a difference on either side. Hold to magnify both pictures together. Tap **רמז** for a brief hint.
 
-### H · אוצרות הפרשה
+### אוצרות הפרשה
 
 Find each close-up in the original painting. Tap a clue to hear its name. Press and hold to magnify the painting. Replaying changes which details you look for.
 
-### J · סיפורי התורה
+### סיפורי התורה
 
 Drag the interlocking pieces from the tray onto the board or tap a piece and then its place. Tap **רמז** to see the painting and where the selected piece goes. Higher levels have more pieces and a fainter guide. Every replay shuffles the tray and varies the cuts.
 
 Spot the differences, hidden details and jigsaw draw three scenes per play from fifteen illustrations. Twelve come from [תנ״ך על הפרק](https://תנך.co.il/), one per Torah portion in Genesis. The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Rotation preserves your progress.
 
-Tap the caption under a Genesis illustration to read the full caption from תנ״ך על הפרק. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
+Tap the caption under a Genesis illustration to read its caption. The captions come from תנ״ך על הפרק, with Genesis 41:3 selected for the scene on the bank of the Nile. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
 
-### M · זוגות מהתורה
+### זוגות מהתורה
 
-Open **לוגיקה → זכרון** or press **M**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season. When several paintings fit, the two-pair boards rotate them and reserve one pair for another story.
+Open **לוגיקה → זכרון**. Turn over two cards to find matching paintings. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched picture to enlarge it and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season. When several paintings fit, the two-pair boards rotate them and reserve one pair for another story.
 
 Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Scores carry across the three boards, the starting player rotates and ties share the win. Only Memory supports group play. The [turn model](../android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
 
-### S · פרוסות של עוגה
+### פרוסות של עוגה
 
 Drag slices from the pile into the divided cake mold. The denominator tells you how many slots there are. Fill as many as the numerator, then press **בדיקה**. Tap a filled slot to return its slice or use the minus button to undo. You can also tap the pile to add the next slice or tap an empty slot to fill it.
 
-### L · עולם הצבעים
+### עולם הצבעים
 
 Find this under **לוגיקה → תפיסה חזותית**. Four shuffled boards alternate between matching a paint splash with its Hebrew name and matching it with the main color of an illustrated object. Tap either side to hear the word. Younger players start with pictures. A new game regroups the colors. Each group stays together for its two passes with names and objects. See [the artwork and prompts](../artwork.md#new-game-artwork).
 
-### C · גבוהים ונמוכים
+### גבוהים ונמוכים
 
 Choose the taller or shorter animal. The first two levels show the relative sizes. Older children judge the animals from equally sized cards. The comparison uses [rounded reference heights](../heights.md) and avoids close calls.
 
-### P · מאכלים וכלים
+### מאכלים וכלים
 
 Match the food to the vessel with the right amount of room inside. Tap the food to hear its name and choose a vessel, or drag and release above it. Every five-board session includes the bread and plate from the lesson on [בראשית י״ח ה׳](https://mechon-mamre.org/i/t/t0118.htm) and four other pairs in shuffled order. Look for apples and baskets, oranges and bowls, cakes and baking pans, cookies and tins, chocolate and boxes, and eggs and egg cups. The sizes change across boards and get closer together at higher levels.
 
-### B · תיבת נח
+### תיבת נח
 
 Sort each animal into the right group. A correct drop spreads the illustration into a group of seven or a pair, illustrating שִׁבְעָה שִׁבְעָה and שְׁנַיִם in [בראשית ז׳, ב׳](https://he.wikisource.org/wiki/בראשית_ז_ב).
 
 The ark draws from 14 animals. Each group cycles through all seven species before repeating any. Even on the hardest level, six of the eight animals change between consecutive boards. For the signs of a clean animal, see [דברים י״ד](https://mechon-mamre.org/i/t/t0514.htm). The water buffalo card refers to the [domestic ג׳מוס](https://www.zoharamar.org.il/category/behind-the-scences/).
 
-### K · כהן, לוי וישראל
+### כהן, לוי וישראל
 
 In **תורה → הלכה**, drag each card to the person it describes, or tap the card and then the group. Tap a card to hear the clue. A correct match reveals its source. The five boards draw on 15 clues.
 
@@ -239,29 +239,29 @@ In **תורה → הלכה**, drag each card to the person it describes, or tap 
 * For פדיון הבן, identify **האב**, the father obligated to redeem his firstborn son, whose mother in this case is a בת ישראל. For פטר חמור, identify **בעל האתון**, the owner who owes the redemption. See [Rambam, Bikkurim 11](https://he.wikisource.org/wiki/רמב%22ם_הלכות_ביכורים_ושאר_מתנות_כהונה_שבגבולין_יא) and [Mishnah Bekhorot 1:1](https://he.wikisource.org/wiki/משנה_בכורות_א_א).
 * The field represents [the original tribal allotment](https://he.wikisource.org/wiki/יהושע_יד_ד). The crown refers specifically to [David of the tribe of Yehudah](https://he.wikisource.org/wiki/דברי_הימים_א_כח_ד).
 
-### Y · ערי מקלט
+### ערי מקלט
 
 Open **תורה → תנ״ך**. Place each name on the map by dragging or tapping. North is up. The easiest level visits each bank of the Jordan, then mixes both banks for two more boards. Older players place all six cities at once. Tap the hint to see the names briefly.
 
 The map illustrates the regions in [יהושע כ׳ ז׳–ח׳](https://mechon-mamre.org/i/t/t0620.htm) and the three pairs in [מכות ט׳ ע״ב](https://he.wikisource.org/wiki/ביאור%3Aהל%22מ_מכות_ט_ב). Positions are approximate. The unpointed label ראמות represents רָאמֹת in [דברים ד׳ מ״ג](https://he.wikisource.org/wiki/מ%22ג_דברים_ד_מג).
 
-### W · מה השעה?
+### מה השעה?
 
 Open **יום-יום → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons and check your answer. Watch the short hand move between hours as the minutes advance.
 
 In rounds 3 and 9, fill the spaces on the clock face. On the hour dial, 12 goes at the top. On the minute dial, start at 00 at the top and count clockwise in fives. The youngest players practice hours twice. In rounds 6 and 12, place the two loose hands to show the requested time.
 
-### Q · רוחות השמים
+### רוחות השמים
 
 Open **מדעים → גאוגרפיה**. The red point of the needle shows north. Drag each direction onto the compass or tap the label and then its place. Use the hint for a brief view of the answers. In the last difficulty level, find north again at the start of every board. East is always one quarter turn clockwise from north.
 
 The four directions appear in the promise to Avram in [בראשית י״ג, י״ד](https://he.wikisource.org/wiki/בראשית_יג_יד) and to Yaakov in [בראשית כ״ח, י״ד](https://he.wikisource.org/wiki/מ%22ג_בראשית_כח_יד).
 
-### Z · חיות ובהמות
+### חיות ובהמות
 
 Open **לוגיקה → תפיסה חזותית**. When you hear **למי שייך הצל?**, drag each animal to its silhouette, or tap the animal and then its shadow. Five boards draw from 14 wild and domestic animals. Look closely at ears and horns when the silhouettes turn. The hint briefly shows the matching pictures.
 
-### N · מספרים של מצווה
+### מספרים של מצווה
 
 Connect each illustration to its number. Tap a picture to hear what to count. Every game draws a fresh selection from 33 illustrations. The first two levels count up to eight. The older levels reach twelve and the hardest includes one double-digit count per board. Each clue appears once per session at most. Two questions with equal answers always go on separate boards.
 
@@ -276,11 +276,11 @@ Connect each illustration to its number. Tap a picture to hear what to count. Ev
 | Curtains and showbread | [Ten inner curtains](https://mechon-mamre.org/i/t/t0226.htm#1) grouped five and five, [eleven goat-hair curtains](https://mechon-mamre.org/i/t/t0226.htm#7) grouped five and six. [Twelve showbread loaves](https://mechon-mamre.org/i/t/t0324.htm#5) in two stacks of six. |
 | Journeys | [Six wagons from the princes](https://mechon-mamre.org/i/t/t0407.htm#3), [two silver trumpets](https://mechon-mamre.org/i/t/t0410.htm#2), [twelve stones brought from the Jordan to Gilgal](https://mechon-mamre.org/i/t/t0604.htm#20), [seven shofars carried by the kohanim at Jericho](https://mechon-mamre.org/i/t/t0606.htm#4). |
 
-### T · משולשים, A · זוויות and V · זוויות בין ישרים
+### משולשים, זוויות and זוויות בין ישרים
 
 Under **חשבון → הנדסה**, classify triangles first by sides and then by largest angle. Match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help. New rounds vary proportions, orientations and angles. Measured angles use 30° steps from 30° through 150°.
 
-### F · ברכות הנהנין
+### ברכות הנהנין
 
 Open **תורה → משנה**. Match each food to the first blessing for that item eaten on its own. Tap a food to hear its name. Tap a blessing card to hear the distinguishing words. The first level gives a small matching picture. The second shows only produce and pictures of a tree and soil. Older players match written blessings, with all six המג״ע א״ש choices on each teen board.
 
@@ -294,13 +294,13 @@ Pick a card on the home screen. Each game has three phases with four requests pe
 
 | Row | Card | What to find |
 | --- | --- | --- |
-| תפיסה חזותית | **O** · פירות בצבעים | Both fruits of the requested color |
-| הנדסה | **G** · עוגיות בצורות | All cookies of the requested shape, even when turned |
-| פעולות חשבון | **R** · כמה על המדף? | All groups with the requested number of items |
-| פעולות חשבון | **I** · חיבור על המדף | The sum or a missing addend |
-| פעולות חשבון | **U** · חיסור על המדף | The difference |
-| פעולות חשבון | **X** · כפל על המדף | The product or a missing factor |
-| אלגברה | **E** · חזקות על המדף | The missing number in a power |
+| תפיסה חזותית | פירות בצבעים | Both fruits of the requested color |
+| הנדסה | עוגיות בצורות | All cookies of the requested shape, even when turned |
+| פעולות חשבון | כמה על המדף? | All groups with the requested number of items |
+| פעולות חשבון | חיבור על המדף | The sum or a missing addend |
+| פעולות חשבון | חיסור על המדף | The difference |
+| פעולות חשבון | כפל על המדף | The product or a missing factor |
+| אלגברה | חזקות על המדף | The missing number in a power |
 
 The counting and arithmetic games mix bananas, joined yogurt cups and partly filled egg cartons. For example, if the answer is six, find every group of six, whether it contains bananas, eggs or yogurt cups. Count only the eggs that remain. Check each group carefully. The same shelf can hold groups that differ by one item.
 

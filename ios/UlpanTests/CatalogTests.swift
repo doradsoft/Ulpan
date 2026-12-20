@@ -2,11 +2,13 @@ import XCTest
 @testable import Ulpan
 
 final class CatalogTests: XCTestCase {
-    func testEveryLessonHasItsOwnBadgeAndArtwork() throws {
+    func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
         XCTAssertEqual(catalog.cards.count, 41)
-        XCTAssertEqual(Set(catalog.cards.map(\.shortcut)).count, catalog.cards.count)
+        XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
+        XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
+                       ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
         for card in catalog.cards {
             XCTAssertTrue(!card.levels.isEmpty && !card.topics.isEmpty)
             XCTAssertTrue(Set(card.topics).isSubset(of: ids))

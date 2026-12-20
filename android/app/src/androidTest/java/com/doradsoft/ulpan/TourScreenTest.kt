@@ -110,7 +110,7 @@ class TourScreenTest {
 
     @Test
     fun finishingOnTheSeventhGateCountsAllEightWithoutChangingTheView() {
-        ui.onRoot().performKeyInput { pressKey(Key.Two) }
+        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()
         for (index in listOf(0, 1, 2, 3, 4, 5, 7, 6)) {
             ui.onNodeWithTag("step-$index").performClick()
             ui.onNodeWithText("שער ${index + 1} מתוך 8").assertExists()
@@ -183,7 +183,7 @@ class TourScreenTest {
 
     @Test
     fun retryVisitEveryGateReplayAndReturnHome() {
-        ui.onRoot().performKeyInput { pressKey(Key.Two) }
+        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()
         val seen = mutableSetOf<Gate>()
         for (i in Gate.entries.indices) {
             val gate = arrive()

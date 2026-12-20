@@ -19,7 +19,7 @@ private fun segol(x: Int) = listOf(dot(x - 10, 69), dot(x + 10, 69), dot(x, 85))
  * U+05BC represents shuruk only on the appropriate vav. Keep dagesh on all other letters.
  */
 internal enum class Mark(val code: Char, val label: Reading, val model: List<Stroke>) {
-    PATAH('ַ', Reading("פ|תח", "pˈa|taχ"), listOf(bar(33, 67, 73))),
+    PATAH('ַ', Reading("פ|תח", "pa|tˈaχ"), listOf(bar(33, 67, 73))),
     QAMATS('ָ', Reading("ק|מץ", "ka|mˈats"), listOf(bar(33, 67, 69), stem(50))),
     HIRIQ('ִ', Reading("חי|ריק", "χi|ʁˈik"), listOf(dot(50, 73))),
     TSERE('ֵ', Reading("צי|רי", "tse|ʁˈe"), listOf(dot(40, 73), dot(60, 73))),
@@ -28,7 +28,7 @@ internal enum class Mark(val code: Char, val label: Reading, val model: List<Str
     SHEVA('ְ', Reading("שווא", "ʃvˈa"), sheva(50)),
     QUBUTS('ֻ', Reading("קי|בוץ", "ki|bˈuts"), listOf(dot(36, 64), dot(50, 76), dot(64, 88))),
     SHURUK('ּ', Reading("שו|רוק", "ʃu|ʁˈuk"), listOf(dot(41, 38))),
-    HATAF_PATAH('ֲ', Reading("ח|טף פ|תח", "χa|tˈaf pˈa|taχ"), listOf(bar(22, 54, 73)) + sheva(70)),
+    HATAF_PATAH('ֲ', Reading("ח|טף פ|תח", "χa|tˈaf pa|tˈaχ"), listOf(bar(22, 54, 73)) + sheva(70)),
     HATAF_SEGOL('ֱ', Reading("ח|טף ס|גול", "χa|tˈaf se|ɡˈol"), segol(36) + sheva(70)),
     HATAF_QAMATS('ֳ', Reading("ח|טף ק|מץ", "χa|tˈaf ka|mˈats"),
         listOf(bar(22, 54, 69), stem(38)) + sheva(70)),

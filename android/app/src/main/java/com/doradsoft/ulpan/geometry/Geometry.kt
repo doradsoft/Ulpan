@@ -46,7 +46,7 @@ internal enum class Relation(
 ) {
     ALTERNATE(
         Reading("מת|חל|פות", "mit|χal|fˈot"),
-        Reading("בין ה|י|ש|רים, מ|צ|ד|דים שו|נים", "bˈen ha|je|ʃa|ʁˈim, mi|ts|da|dˈim ʃo|nˈim"),
+        Reading("בין ה|י|ש|רים, מ|צד|דים שו|נים", "bˈen ha|je|ʃa|ʁˈim, mi|tsda|dˈim ʃo|nˈim"),
         Reading("סמ|נו ז|ווית מת|ח|ל|פת עם ה|כתו|מה", "sam|nˈu za|vˈit mit|χa|lˈe|fet ʔim ha|ktu|mˈa"), 6),
     CORRESPONDING(
         Reading("מת|אי|מות", "mat|ʔi|mˈot"),
@@ -57,9 +57,9 @@ internal enum class Relation(
         Reading("זו מול זו ב|או|תו חי|תוך", "zˈo mˈul zˈo be|ʔo|tˈo χi|tˈuχ"),
         Reading("סמ|נו ז|ווית קוד|קו|דית ל|כתו|מה", "sam|nˈu za|vˈit kod|ko|dˈit la|ktu|mˈa"), 2),
     SAME_SIDE(
-        Reading("חד צ|ד|די|ות", "χˈad ts|da|di|jˈot"),
+        Reading("חד צד|די|ות", "χˈad tsda|di|jˈot"),
         Reading("בין ה|י|ש|רים, ב|או|תו צד", "bˈen ha|je|ʃa|ʁˈim, be|ʔo|tˈo tsˈad"),
-        Reading("סמ|נו ז|ווית חד צ|ד|דית עם ה|כתו|מה", "sam|nˈu za|vˈit χˈad ts|da|dˈit ʔim ha|ktu|mˈa"), 7);
+        Reading("סמ|נו ז|ווית חד צד|דית עם ה|כתו|מה", "sam|nˈu za|vˈit χˈad tsda|dˈit ʔim ha|ktu|mˈa"), 7);
 
     // Bit 2 changes crossings, bit 1 takes the opposite sector, and 3 reflects across a parallel.
     fun partner(reference: Int): Int = reference xor mask

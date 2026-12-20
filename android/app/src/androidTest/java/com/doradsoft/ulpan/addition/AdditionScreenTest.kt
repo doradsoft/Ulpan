@@ -4,10 +4,13 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.MainActivity
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.assertNoApplause
 import com.doradsoft.ulpan.awaitApplause
 import com.doradsoft.ulpan.awaitStageApplause
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -23,7 +26,7 @@ class AdditionScreenTest {
 
     @Test
     fun countItemsRevealTheNumbersRetryAfterRotationAndFinish() {
-        ui.onRoot().performKeyInput { pressKey(Key.Nine) }
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).performClick()
         repeat(5) { round ->
             ui.onNodeWithTag("addition-ITEMS").assertIsSelected()
             ui.onNodeWithTag("addition-result").assertTextEquals("?")
@@ -61,7 +64,7 @@ class AdditionScreenTest {
 
     @Test
     fun numericModeSupportsKeyboardAnswersAndStaysSelectedAcrossLevels() {
-        ui.onRoot().performKeyInput { pressKey(Key.Nine) }
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).performClick()
         ui.onNodeWithTag("addition-NUMBERS").performClick()
         for ((age, bounds) in listOf("BABY" to 2..5, "TEEN" to 200..999)) {
             ui.onNodeWithTag("difficulty-button").performClick()

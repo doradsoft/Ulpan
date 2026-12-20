@@ -19,10 +19,10 @@ enum class Category(val label: String) {
 }
 
 enum class Subcategory(val category: Category, val label: String) {
-    ALGEBRA(Category.MATH, "אלגברה"),
-    GEOMETRY(Category.MATH, "הנדסה"),
-    FRACTIONS(Category.MATH, "שברים"),
     ARITHMETIC(Category.MATH, "פעולות חשבון"),
+    FRACTIONS(Category.MATH, "שברים"),
+    GEOMETRY(Category.MATH, "הנדסה"),
+    ALGEBRA(Category.MATH, "אלגברה"),
     TIME(Category.DAILY_LIFE, "מדידת זמן"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
@@ -190,41 +190,6 @@ enum class Game(
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
-    val shortcut: String get() = when (this) {
-        DIFFERENCE -> "D"
-        HIDDEN -> "H"
-        SLICES -> "S"
-        JIGSAW -> "J"
-        MEMORY -> "M"
-        SIZE_COMPARE -> "C"
-        PLATES -> "P"
-        ARK -> "B"
-        NUMBERS -> "N"
-        TRIANGLES -> "T"
-        ANGLES -> "A"
-        MARK_ANGLES -> "V"
-        COLORS -> "L"
-        BLESSINGS -> "F"
-        SHELF_NUMBERS -> "R"
-        SHELF_COLORS -> "O"
-        SHELF_SHAPES -> "G"
-        SHELF_ADD -> "I"
-        SHELF_SUBTRACT -> "U"
-        SHELF_MULTIPLY -> "X"
-        SHELF_POWER -> "E"
-        ROLES -> "K"
-        REFUGE -> "Y"
-        CLOCK -> "W"
-        ANIMAL_SILHOUETTES -> "Z"
-        COMPASS -> "Q"
-        SANCTITY -> "F1"
-        CAMPS -> "F2"
-        TRIBES -> "F3"
-        NIQQUD_NAMES -> "F4"
-        NIQQUD_DRAW -> "F5"
-        NIQQUD_WORDS -> "F6"
-        else -> (ordinal + 1).toString()
-    }
 }
 
 internal data class GameFilter(

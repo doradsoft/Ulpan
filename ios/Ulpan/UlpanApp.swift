@@ -47,6 +47,22 @@ struct LibraryRoot: View {
         .onChange(of: phase) { _, value in
             if value != .active { reader.stop() }
         }
+        #if DEBUG && targetEnvironment(simulator)
+        .task {
+            guard let id = ProcessInfo.processInfo.environment["ULPAN_CAPTURE"] else { return }
+            if id != "HOME" {
+                guard let lesson = Catalog.shared.cards.first(where: { $0.id == id && $0.levels.contains(level) }) else { return }
+                let game = GameSession(lesson: lesson, level: level, today: .today(), reader: reader)
+                session = game
+                while game.question.isEmpty && !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+            }
+            guard !Task.isCancelled else { return }
+            let marker = FileManager.default.temporaryDirectory.appendingPathComponent("ulpan-ready")
+            try? id.write(to: marker, atomically: true, encoding: .utf8)
+        }
+        #endif
     }
 }
 

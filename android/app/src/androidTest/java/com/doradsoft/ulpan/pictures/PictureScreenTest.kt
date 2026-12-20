@@ -2,7 +2,6 @@ package com.doradsoft.ulpan.pictures
 
 import android.icu.util.HebrewCalendar
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -80,10 +79,10 @@ class PictureScreenTest {
     }
 
     @Test
-    fun keyboardShortcutsOpenEachPictureGame() {
+    fun visualPerceptionCardsOpenEachPictureGame() {
         ui.setContent { Ulpan() }
-        for ((key, game) in listOf(Key.D to Game.DIFFERENCE, Key.H to Game.HIDDEN)) {
-            ui.onRoot().performKeyInput { pressKey(key) }
+        for (game in listOf(Game.DIFFERENCE, Game.HIDDEN)) {
+            ui.libraryCard(Subcategory.VISUAL_PERCEPTION, game).performClick()
             ui.onNodeWithText(game.title).assertExists()
             ui.onNodeWithTag("picture-0").assertIsDisplayed()
             ui.onNodeWithContentDescription("לאולפן").performClick()

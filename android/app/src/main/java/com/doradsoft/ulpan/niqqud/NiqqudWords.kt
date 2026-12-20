@@ -124,7 +124,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                 Pressable(Modifier.height(48.dp), if (highlight == null) Color.White else honey, edge,
                     tag = "listen-word", onClick = { reader.read(example.reading) }) {
                     Text("האזנה  ·  ${filled.size} מתוך ${board.holes.size}",
-                        Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+                        Modifier.fillMaxHeight().wrapContentHeight().padding(horizontal = 18.dp),
                         fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, fontSize = 18.sp)
                 }
                 val letters = example.letters

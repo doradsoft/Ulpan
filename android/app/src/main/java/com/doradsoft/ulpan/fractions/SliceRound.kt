@@ -19,7 +19,7 @@ internal fun sliceRounds(difficulty: Difficulty, random: Random): List<SliceRoun
 internal class SliceRound(val part: Fraction) : Challenge {
     override val question = Reading(
         "הר|כי|בו ${part.spelling} מ|ה|עו|גה",
-        "haʁ|ki|vˈu ${part.pronunciation} me|ha|ʔu|ɡˈa",
+        "haʁ|kˈi|vu ${part.pronunciation} me|ha|ʔu|ɡˈa",
     )
     override val source = "לוּשִׁי וַעֲשִׂי עֻגוֹת\nבראשית י״ח, ו׳ · פרשת וירא"
 

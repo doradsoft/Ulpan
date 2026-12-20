@@ -58,20 +58,20 @@ internal fun triangleLessons(level: Difficulty, random: Random): List<Lesson> {
         Triangle(listOf(Offset(apex, -height), Offset(-50f, 0f), Offset(50f, 0f)), equal)
             .rotated(random.rotation(level))
     val sides = Lesson(
-        Reading("ח|ב|רו כל מ|שו|לש ל|פי ה|צ|ל|עות", "χa|be|ʁˈu kol me|ʃu|lˈaʃ le|fˈi ha|ts|la|ʔˈot"),
+        Reading("ח|ב|רו כל מ|שו|לש ל|פי ה|צל|עות", "χa|be|ʁˈu kol me|ʃu|lˈaʃ le|fˈi ha|tsla|ʔˈot"),
         "סימנים זהים מציינים צלעות שוות באורכן",
         listOf(
             GeometryCard("equilateral", triangle(0f, 50f * sqrt(3f), 3),
-                Reading("ש|ווה צ|ל|עות", "ʃa|vˈe ts|la|ʔˈot"),
-                Reading("ש|לוש צ|ל|עות ש|וות", "ʃa|lˈoʃ ts|la|ʔˈot ʃa|vˈot")),
+                Reading("ש|ווה צל|עות", "ʃa|vˈe tsla|ʔˈot"),
+                Reading("ש|לוש צל|עות ש|וות", "ʃa|lˈoʃ tsla|ʔˈot ʃa|vˈot")),
             GeometryCard("isosceles", triangle(0f, if (level == Difficulty.TEEN)
                 random.nextInt(61, 76).toFloat() else random.nextInt(34, 55).toFloat(), 2),
                 Reading("ש|ווה שו|ק|יים", "ʃa|vˈe ʃo|kˈa|jim"),
-                Reading("רק שתי צ|ל|עות ש|וות", "ʁˈak ʃtˈej ts|la|ʔˈot ʃa|vˈot"), "כאן רק שתיים שוות"),
+                Reading("רק שתי צל|עות ש|וות", "ʁˈak ʃtˈej tsla|ʔˈot ʃa|vˈot"), "כאן רק שתיים שוות"),
             GeometryCard("scalene", triangle(random.nextInt(14, 28) * (if (random.nextBoolean()) 1f else -1f),
                 random.nextInt(38, 57).toFloat(), 0),
-                Reading("שו|נה צ|ל|עות", "ʃo|nˈe ts|la|ʔˈot"),
-                Reading("כל ה|צ|ל|עות שו|נות", "kol ha|ts|la|ʔˈot ʃo|nˈot")),
+                Reading("שו|נה צל|עות", "ʃo|nˈe tsla|ʔˈot"),
+                Reading("כל ה|צל|עות שו|נות", "kol ha|tsla|ʔˈot ʃo|nˈot")),
         ),
     )
     val angles = Lesson(

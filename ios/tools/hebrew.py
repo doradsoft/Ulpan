@@ -52,12 +52,23 @@ def data():
     # which only have a concrete spelling after a board has been dealt.
     readings = {}
     phonemes = json.loads(Path("android/app/src/main/assets/noa.json").read_text(encoding="utf-8"))["phoneme_id_map"]
+    # A label may be a homograph of a regular word. Letters and vowel signs
+    # have dedicated entries, independent of the order of the source files.
+    special_names = {(s, ipa) for _, s, ipa in signs.values()}
+    special_names.update((letter["name"], letter["ipa"]) for letter in letters.values())
 
-    def add(spelling, ipa):
+    def add(spelling, ipa, *, label=False):
         if "$" not in spelling + ipa:
-            assert len(re.split(r"[ |]", spelling)) == len(re.split(r"[ |]", ipa)), spelling
+            assert [w.count("|") for w in spelling.split()] == [w.count("|") for w in ipa.split()], spelling
             assert set(ipa.replace("|", "")) <= phonemes.keys(), (spelling, ipa)
-            readings.setdefault(spelling.replace("|", ""), [spelling, ipa])
+            assert not ipa.endswith(("?", ".")), spelling  # Noa supplies sentence punctuation
+            for word in ipa.split():
+                assert all(re.search("[aeiou]", syllable) for syllable in word.split("|")), (spelling, word)
+                assert not re.search("ˈ(?![aeiou])", word), (spelling, word)
+                if "|" in word:
+                    assert word.count("ˈ") == 1, (spelling, word)
+            if label or (spelling, ipa) not in special_names:
+                readings.setdefault(spelling.replace("|", ""), [spelling, ipa])
 
     for spelling, ipa in re.findall(r'"([^"]+)" to "([^"]+)"', source("writing/WordReadings")):
         add(spelling, ipa)
@@ -86,6 +97,31 @@ def data():
         ):
             if set(ipa.replace("|", "")) <= phonemes.keys():
                 add(spelling, ipa)
+    for spelling, ipa in sorted(special_names):
+        add(spelling, ipa, label=True)
+
+    # Recreate composed prompts using the same stressed word parts as Kotlin.
+    for name in ("SliceRound", "Basket"):
+        template, spoken = re.search(
+            r'Reading\(\s*"([^"]+\$\{part.spelling\}[^"]+)",\s*"([^"]+\$\{part.pronunciation\}[^"]+)"',
+            source("fractions/" + name)
+        ).groups()
+        for part, sound in re.findall(r'Fraction\(\d+, \d+, "([^"]+)", "([^"]+)"',
+                                      source("fractions/Fractions") + source("fractions/" + name)):
+            add(template.replace("${part.spelling}", part), spoken.replace("${part.pronunciation}", sound))
+    shelf = source("moving/ShelfGame")
+    cups = re.findall(r'"([^"]+)" to "([^"]+)"', shelf.split("private val cupNumbers = listOf(")[1])
+    assert len(cups) == 11
+    for number, sound in cups:
+        add(number + " גבי|עי יו|גורט", sound + " ɡvi|ʔˈej jˈo|ɡuʁt")
+    numbers = source("addition/NumberReading")
+    parts = re.findall(r'"([^"]+)" to "([^"]+)"', numbers)
+    for number, sound in parts:
+        add(number, sound)
+    for number, sound in [("שתי", "ʃtˈej"), *parts[2:10], ("א|חת עש|רה", "ʔa|χˈat ʔes|ʁˈe"),
+                          ("שתים עש|רה", "ʃtˈejm ʔes|ʁˈe")]:
+        add(number + " ב|נ|נות", sound + " ba|na|nˈot")
+        add(number + " בי|צים", sound + " bej|tsˈim")
     return dict(portions=list(dict(portions)), occasions=list(dict(occasions)), labels=labels,
                 topics=topics, letters=letters, signs=signs, examples=examples, readings=readings)
 

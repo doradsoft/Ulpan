@@ -16,6 +16,7 @@ import zipfile
 ROOT = Path("ios/.build")
 VERSION = "1.30.0"
 REVISION = "f2c39fe2f838cf35ce7da92824f5a5e3ee6e88a7"
+NOTICES_SHA256 = "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
 NUGET = f"https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/{VERSION}/microsoft.ml.onnxruntime.{VERSION}.nupkg"
 SHA512 = "xTgo+P2WWI1BrKQb91+G8YR1s/SFH07xZuc42kdgS2I6GLGOAKnMVhFqCk7nmce6L6ajho8wAcqixYAiwfE79g=="
 SPEC_HASHES = {
@@ -38,6 +39,18 @@ def specification(name):
 
 def source_file(path):
     return download(f"https://raw.githubusercontent.com/microsoft/onnxruntime/{REVISION}/{path}")
+
+
+def install_notices(resources):
+    cache = ROOT / "onnxruntime-ThirdPartyNotices.txt"
+    data = cache.read_bytes() if cache.is_file() else b""
+    if hashlib.sha256(data).hexdigest() != NOTICES_SHA256:
+        data = source_file("ThirdPartyNotices.txt")
+        if hashlib.sha256(data).hexdigest() != NOTICES_SHA256:
+            raise ValueError(f"Unexpected ONNX Runtime {VERSION} third-party notices")
+        cache.write_bytes(data)
+    resources.mkdir(parents=True, exist_ok=True)
+    (resources / cache.name).write_bytes(data)
 
 
 def install_c(output):
@@ -80,6 +93,9 @@ def main():
             spec["source"] = {"git": "https://github.com/microsoft/onnxruntime.git", "commit": REVISION}
         (output / (name + ".podspec.json")).write_text(json.dumps(spec), encoding="utf-8")
         marker.touch()
+
+    # resources.py copies Android's notices on every run, even when both iOS pods are cached.
+    install_notices(Path("ios/Resources"))
 
 
 if __name__ == "__main__":

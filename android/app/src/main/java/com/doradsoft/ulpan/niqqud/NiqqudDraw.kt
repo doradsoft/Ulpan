@@ -15,6 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke as Outline
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -31,15 +35,43 @@ import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
 internal fun niqqudDrawingRounds(level: Difficulty, random: Random): List<Challenge> =
-    niqqudMarks(level).shuffled(random).take(5).map(::NiqqudDrawing)
+    niqqudMarks(level).shuffled(random).take(5).map { NiqqudDrawing(it, level) }
 
-internal class NiqqudDrawing(val mark: Mark) : Challenge {
+internal enum class NiqqudGuide { NONE, TRACE, FAINT, HINT }
+
+private fun DrawScope.drawGuide(mark: Mark, guide: NiqqudGuide) {
+    when (guide) {
+        NiqqudGuide.NONE -> return
+        NiqqudGuide.HINT -> drawInk(mark.model, Color(0xFFFFCA65), 8f)
+        NiqqudGuide.TRACE, NiqqudGuide.FAINT -> {
+            val color = Teal.copy(alpha = if (guide == NiqqudGuide.TRACE) .68f else .40f)
+            val dash = PathEffect.dashPathEffect(floatArrayOf(3f, 4.75f))
+            for (stroke in mark.model) {
+                if (stroke.size == 1) {
+                    drawCircle(color, 3.4f, stroke.first().offset, style = Outline(1.6f))
+                } else {
+                    drawLine(color, stroke.first().offset, stroke.last().offset, 2.4f, StrokeCap.Round, dash)
+                }
+            }
+        }
+    }
+}
+
+internal class NiqqudDrawing(val mark: Mark, private val level: Difficulty) : Challenge {
     override val question = Reading("ציי|רו את סי|מן ה|ני|קוד", "tsaj|ʁˈu et si|mˈan ha|ni|kˈud")
     override val readings = listOf(mark.label)
     override val autoReadings = readings
     override val hint = TimedHint(4000)
     override val source = "געו פעם אחת לנקודה, והחליקו כדי לצייר קו"
     override val minimumHeight = 478.dp
+
+    fun guide(solved: Boolean): NiqqudGuide = when {
+        solved -> NiqqudGuide.NONE
+        hint.visible -> NiqqudGuide.HINT
+        level == Difficulty.LITTLE -> NiqqudGuide.TRACE
+        level == Difficulty.BIG -> NiqqudGuide.FAINT
+        else -> NiqqudGuide.NONE
+    }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
@@ -51,7 +83,7 @@ internal class NiqqudDrawing(val mark: Mark) : Challenge {
             Pressable(Modifier.height(48.dp), Color(0xFFFFEDC9), Color(0xFFDFBB75),
                 onClick = { reader.read(mark.label) }) {
                 BasicText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
-                    Modifier.align(Alignment.Center).padding(horizontal = 22.dp), maxLines = 1,
+                    Modifier.fillMaxHeight().wrapContentHeight().padding(horizontal = 22.dp), maxLines = 1,
                     autoSize = TextAutoSize.StepBased(14.sp, 26.sp),
                     style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
             }
@@ -97,8 +129,8 @@ internal class NiqqudDrawing(val mark: Mark) : Challenge {
                         }
                     }) {
                     scale(size.width / 100f, pivot = Offset.Zero) {
-                        drawCarrier(mark)
-                        if (hint.visible && !solved) drawInk(mark.model, Color(0xFFFFCA65), 8f)
+                        drawCarrier(mark, paper = true)
+                        drawGuide(mark, guide(solved))
                         drawInk(ink, if (wrong) edge else Teal, 5f)
                         drawInk(listOf(live), Ink, 5f)
                     }
@@ -117,7 +149,8 @@ internal class NiqqudDrawing(val mark: Mark) : Challenge {
                     Pressable(Modifier.weight(1f).fillMaxHeight(),
                         if (!active) Color(0xFFECEDE8) else if (check) Teal else Color.White,
                         if (active) Teal else Color(0xFFBFCAC7), active, "niqqud-$tag", { act(action) }) {
-                        BasicText(label, Modifier.align(Alignment.Center).padding(horizontal = 6.dp), maxLines = 1,
+                        BasicText(label, Modifier.fillMaxSize().wrapContentSize().padding(horizontal = 6.dp),
+                            maxLines = 1,
                             autoSize = TextAutoSize.StepBased(11.sp, 20.sp),
                             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold,
                                 color = if (check && active) Color.White else Ink))

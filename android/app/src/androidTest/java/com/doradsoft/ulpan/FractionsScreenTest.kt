@@ -1,6 +1,5 @@
 package com.doradsoft.ulpan
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
@@ -23,7 +22,7 @@ class FractionsScreenTest {
 
     @Test
     fun matchBothBoardsWithRetryDragAndReplay() {
-        ui.onRoot().performKeyInput { pressKey(Key.Four) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).performClick()
         ui.onNodeWithTag("question-replay").assertTextEquals(fractionPrompts.instruction.text)
         val first = cakes(3)
         ui.onNodeWithTag("cake-${first[0]}").performClick()
@@ -60,7 +59,7 @@ class FractionsScreenTest {
 
     @Test
     fun levelControlsChangePairCountAndBothSidesReadTheFractionAloud() {
-        ui.onRoot().performKeyInput { pressKey(Key.Four) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).performClick()
         ui.onNodeWithTag("difficulty-button").performClick()
         ui.onNodeWithTag("level-BABY").assertIsNotEnabled()
         ui.onNodeWithTag("level-LITTLE").performClick()

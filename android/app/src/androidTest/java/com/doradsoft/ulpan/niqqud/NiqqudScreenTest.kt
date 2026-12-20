@@ -1,12 +1,15 @@
 package com.doradsoft.ulpan.niqqud
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.ChallengeRounds
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -14,16 +17,43 @@ class NiqqudScreenTest {
     @get:Rule val ui = createComposeRule()
 
     @Test
-    fun drawFreelyRetryUndoAndRestoreThePage() {
-        val restore = StateRestorationTester(ui)
-        restore.setContent {
-            ChallengeRounds(Game.NIQQUD_DRAW, {}, Difficulty.LITTLE) { _, _ ->
-                listOf(NiqqudDrawing(Mark.HIRIQ))
+    fun qamatsGuidesAreDashedWhereTheChildCanTraceBothStrokes() {
+        ui.setContent {
+            ChallengeRounds(Game.NIQQUD_DRAW, {}, Difficulty.LITTLE) { level, _ ->
+                listOf(NiqqudDrawing(Mark.QAMATS, level))
             }
         }
         val pad = ui.onNodeWithTag("niqqud-paper")
         val submit = ui.onNodeWithTag("niqqud-check")
-        submit.assertIsNotEnabled()
+        submit.assertIsNotEnabled().assertHeightIsAtLeast(47.dp)
+        val pixels = pad.captureToImage().toPixelMap()
+        val y = (pixels.height * .69f).toInt()
+        val bar = (pixels.width * 33 / 100..pixels.width * 67 / 100).map { x -> pixels[x, y].red < .8f }
+        assertTrue("Separate dashes along the bar", bar.zipWithNext().count { (a, b) -> a && !b } >= 3)
+        assertTrue("Stem below the bar", pixels[pixels.width / 2, (pixels.height * .78f).toInt()].red < .8f)
+        pad.performTouchInput {
+            swipe(Offset(width * .33f, height * .69f), Offset(width * .67f, height * .69f), 300)
+            swipe(Offset(width * .50f, height * .69f), Offset(width * .50f, height * .85f), 300)
+        }
+        submit.performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test
+    fun drawFreelyRetryUndoAndRestoreThePage() {
+        val restore = StateRestorationTester(ui)
+        restore.setContent {
+            ChallengeRounds(Game.NIQQUD_DRAW, {}, Difficulty.LITTLE) { level, _ ->
+                listOf(NiqqudDrawing(Mark.HIRIQ, level))
+            }
+        }
+        val pad = ui.onNodeWithTag("niqqud-paper")
+        val submit = ui.onNodeWithTag("niqqud-check")
+        submit.assertIsNotEnabled().assertHeightIsAtLeast(47.dp)
+        val pixels = pad.captureToImage().toPixelMap()
+        val y = (pixels.height * .73f).toInt()
+        assertTrue("Tap target center is hollow", pixels[pixels.width / 2, y].red > .95f)
+        assertTrue("Ring around the dot", pixels[(pixels.width * .534f).toInt(), y].red < .8f)
         pad.performTouchInput { click(Offset(.3f * width, .1f * height)) }
         submit.performClick()
         ui.onNodeWithText("נסו שוב").assertExists()

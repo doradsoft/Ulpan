@@ -43,6 +43,7 @@ private val vocabulary = listOf(
     "אש|כול" to "ʔeʃ|kˈol",
     "את|רוג" to "ʔet|ʁˈoɡ",
 
+    "א|תון" to "ʔa|tˈon",
     "ב|אר" to "be|ʔˈeʁ",
     "ב|גד" to "bˈe|ɡed",
     "ב|ג|דים" to "be|ɡa|dˈim",
@@ -123,8 +124,7 @@ private val vocabulary = listOf(
     "ח|נו|כי|יה" to "χa|nu|ki|jˈa",
     "ח|נ|יות" to "χa|na|jˈot",
     "ח|סד" to "χˈe|sed",
-    "ח|צו|צרות" to "χa|tso|tsʁˈot",
-    "ח|רב" to "χˈe|ʁev",
+    "ח|צוצ|רות" to "χa|tsots|ʁˈot",
     "חר|טו|מים" to "χaʁ|tu|mˈim",
     "חש|בון" to "χeʃ|bˈon",
 
@@ -143,7 +143,6 @@ private val vocabulary = listOf(
     "יום" to "jˈom",
     "יו|נים" to "jo|nˈim",
     "יו|סף" to "jo|sˈef",
-    "י|ין" to "jˈa|jin",
     "י|ל|דים" to "je|la|dˈim",
     "ים" to "jˈam",
     "י|צי|אה" to "je|tsi|ʔˈa",

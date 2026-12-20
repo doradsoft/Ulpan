@@ -78,10 +78,7 @@ struct Home: View {
         .foregroundStyle(Color.ink)
         .background(Color.paper.ignoresSafeArea())
         .background {
-            HomeKeyboard(active: active) { key in
-                if key == "Enter" { play() }
-                else if let game = games.first(where: { $0.shortcut == key }) { launch(game) }
-            }
+            HomeKeyboard(active: active, play: play)
         }
         .sheet(item: $sheet) { value in
             Group {
@@ -347,10 +344,6 @@ private struct LibraryCard: View {
         .background(Color(hex: game.fill), in: RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
         .shadow(color: outline, radius: 0, y: 3)
-        .overlay(alignment: .topTrailing) {
-            Text(game.shortcut).font(.footnote.bold()).foregroundStyle(Color.tealGame)
-                .frame(width: 26, height: 26).background(Color.paper, in: Circle()).padding(5)
-        }
         .accessibilityElement(children: .combine)
     }
 }
@@ -462,7 +455,14 @@ private struct LibraryInfo: View {
         let credits = sheet == .credits
         guard let url = Bundle.main.url(forResource: credits ? "gates" : "index", withExtension: credits ? "txt" : "html"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        if credits { return [("", text)] }
+        if credits {
+            let licenses = ["Assistant.txt", "FrankRuhlLibre.txt", "onnxruntime-LICENSE"]
+            return [("", text)] + licenses.compactMap { name -> (String, String)? in
+                guard let file = Bundle.main.url(forResource: name, withExtension: nil),
+                      let license = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+                return ((name as NSString).deletingPathExtension, license)
+            }
+        }
         let main = text.components(separatedBy: "<main>").last?.components(separatedBy: "</main>").first ?? ""
         return main.components(separatedBy: "<h2>").map { part in
             let pieces = part.components(separatedBy: "</h2>")
@@ -494,13 +494,12 @@ private struct LibraryInfo: View {
     }
 }
 
-// HID usage codes keep the same shortcuts when a Hebrew keyboard layout is active.
 private struct HomeKeyboard: UIViewRepresentable {
     let active: Bool
-    let pick: (String) -> Void
+    let play: () -> Void
 
     final class KeyView: UIView {
-        var choose: ((String) -> Void)?
+        var choose: (() -> Void)?
         override var canBecomeFirstResponder: Bool { choose != nil }
 
         override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
@@ -508,14 +507,8 @@ private struct HomeKeyboard: UIViewRepresentable {
                 super.pressesBegan(presses, with: event)
                 return
             }
-            switch code {
-            case 4...29: choose(String(UnicodeScalar(Int(code) - 4 + 65)!))
-            case 30...38: choose(String(code - 29))
-            case 40, 88: choose("Enter")
-            case 58...63: choose("F" + String(code - 57))
-            case 89...97: choose(String(code - 88))
-            default: super.pressesBegan(presses, with: event)
-            }
+            if code == 40 || code == 88 { choose() } // Return or numeric keypad Enter
+            else { super.pressesBegan(presses, with: event) }
         }
     }
 
@@ -526,7 +519,7 @@ private struct HomeKeyboard: UIViewRepresentable {
     }
 
     func updateUIView(_ view: KeyView, context: Context) {
-        view.choose = active ? pick : nil
+        view.choose = active ? play : nil
         if active && !view.isFirstResponder {
             DispatchQueue.main.async { if view.canBecomeFirstResponder { view.becomeFirstResponder() } }
         } else if !active && view.isFirstResponder {

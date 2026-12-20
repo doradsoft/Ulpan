@@ -1,10 +1,12 @@
 package com.doradsoft.ulpan.compass
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.doradsoft.ulpan.Game
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.Ulpan
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -17,7 +19,7 @@ class CompassScreenTest {
     @Test fun northUpInHebrewAllowsDragHintRetryAndRestoration() {
         val restore = StateRestorationTester(ui)
         restore.setContent { Ulpan() }
-        ui.onRoot().performKeyInput { pressKey(Key.Q) }
+        ui.libraryCard(Subcategory.GEOGRAPHY, Game.COMPASS).performClick()
         ui.onNodeWithText("רוחות השמים").assertIsDisplayed()
         ui.onNodeWithTag("question-replay").assertTextContains("איפה כל כיוון במצפן?")
         val east = place(1).assertContentDescriptionEquals("מימין").fetchSemanticsNode().boundsInRoot.center

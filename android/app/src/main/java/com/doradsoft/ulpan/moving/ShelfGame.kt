@@ -372,5 +372,5 @@ private val cupNumbers = listOf(
     "שני" to "ʃnˈej", "שלו|שה" to "ʃlo|ʃˈa", "אר|ב|עה" to "ʔaʁ|ba|ʔˈa",
     "ח|מי|שה" to "χa|mi|ʃˈa", "שי|שה" to "ʃi|ʃˈa", "שב|עה" to "ʃiv|ʔˈa",
     "שמו|נה" to "ʃmo|nˈa", "תש|עה" to "tiʃ|ʔˈa", "ע|ש|רה" to "ʔa|sa|ʁˈa",
-    "א|חד ע|שר" to "ʔe|χˈad ʔa|sˈaʁ", "שנים ע|שר" to "ʃnˈejm ʔa|sˈaʁ",
+    "א|חד ע|שר" to "ʔa|χˈad ʔa|sˈaʁ", "שנים ע|שר" to "ʃnˈejm ʔa|sˈaʁ",
 )

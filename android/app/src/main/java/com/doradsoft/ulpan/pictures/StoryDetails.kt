@@ -26,7 +26,7 @@ internal val chapter49 = listOf(
             378, 46, 396, 51, 401, 61, 338, 71)),
     detail(655, 190, 20, 32, "ד|גל", "dˈe|ɡel",
         tint(Hue.RED, 645, 175, 662, 176, 658, 216, 644, 211)),
-    detail(778, 117, 20, 23, "תו|רן", "to|ʁˈen", copyFrom(732, 116)),
+    detail(778, 117, 20, 23, "תו|רן", "tˈo|ʁen", copyFrom(732, 116)),
     detail(695, 277, 46, 44, "ד|קל", "dˈe|kel", scaleBy(.53f)),
     detail(200, 166, 50, 33, "ז|נב", "za|nˈav", scaleBy(.53f)),
     detail(200, 51, 56, 36, "הר", "hˈaʁ", mirror()),

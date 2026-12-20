@@ -1,12 +1,14 @@
 package com.doradsoft.ulpan.fractions
 
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.MainActivity
+import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.awaitApplause
+import com.doradsoft.ulpan.libraryCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,7 +29,7 @@ class ScalesScreenTest {
 
     @Test
     fun heavierPanDescendsEqualPansStayLevelAndReplayResetsTheBeam() {
-        ui.onRoot().performKeyInput { pressKey(Key.Six) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.SCALES).performClick()
         repeat(5) { index ->
             val leftTag = tag("left")
             val rightTag = tag("right")
@@ -66,7 +68,7 @@ class ScalesScreenTest {
 
     @Test
     fun bothPansReadAloudWithoutAnsweringTheQuestion() {
-        ui.onRoot().performKeyInput { pressKey(Key.Six) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.SCALES).performClick()
         for (side in listOf("left", "right")) {
             val pan = ui.onNodeWithTag(tag(side))
             pan.performClick()

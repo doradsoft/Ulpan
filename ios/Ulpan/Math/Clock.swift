@@ -51,8 +51,8 @@ struct ClockLesson {
         switch mode {
         case .read: return "מה השעה?"
         case .set: return "כוונו את השעון"
-        case .hours: return "השלימו את השעות בשעון"
-        case .minutes: return "השלימו את הדקות בשעון"
+        case .hours: return "הניחו את השעות במקומן"
+        case .minutes: return "הניחו את הדקות במקומן"
         case .hands: return "הניחו את המחוגים"
         }
     }

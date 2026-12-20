@@ -21,7 +21,21 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         system.delegate = self
     }
 
-    func reading(_ text: String) -> Reading? { Reading.lookup(text) }
+    // The same unpointed word can mean a sign, an object or a color.
+    // The lesson supplies its own readings before the general vocabulary.
+    private var vocabulary = [String: Reading]()
+
+    func useVocabulary(for lesson: Lesson) {
+        vocabulary.removeAll(keepingCapacity: true)
+        if lesson.topics.contains("NIQQUD") {
+            for sign in Niqqud.allCases {
+                let label = sign.label
+                vocabulary[label.text] = label
+            }
+        }
+    }
+
+    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) }
 
     func highlight(for reading: Reading) -> Range<String.Index>? {
         guard active == reading, let syllable, reading.spans.indices.contains(syllable) else { return nil }

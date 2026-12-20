@@ -173,7 +173,13 @@ private fun InfoDialog(page: InfoPage, close: () -> Unit) {
     val assets = LocalContext.current.assets
     val sections = remember(page) {
         val text = assets.open(page.asset).bufferedReader().use { it.readText() }
-        if (page == InfoPage.CREDITS) listOf("" to listOf(text))
+        if (page == InfoPage.CREDITS) buildList {
+            add("" to listOf(text))
+            for (name in listOf("Assistant.txt", "FrankRuhlLibre.txt", "onnxruntime-LICENSE")) {
+                val license = assets.open("licenses/$name").bufferedReader().use { it.readText() }
+                add(name.substringBefore('.') to listOf(license))
+            }
+        }
         else {
             // Keep the web page's headings navigable with TalkBack.
             text.substringAfter("<main>").substringBefore("</main>").split("<h2>").map { section ->
@@ -309,11 +315,10 @@ private fun KeyEvent.letterIndex(): Int {
 @Composable
 fun Modifier.gameKeys(
     key: Any,
-    onNumber: (Int) -> Unit,
+    onNumber: ((Int) -> Unit)? = null,
     onLetter: ((Int) -> Unit)? = null,
     onEnter: (() -> Unit)? = null,
     physicalLetters: Boolean = false,
-    onFunction: ((Int) -> Unit)? = null,
 ): Modifier {
     val focus = remember { FocusRequester() }
     var rootFocused by remember { mutableStateOf(false) }
@@ -324,12 +329,11 @@ fun Modifier.gameKeys(
             k.isCtrlPressed || k.isMetaPressed
         ) return@onPreviewKeyEvent false
         val action = when (k.keyCode) {
-            in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12 -> onFunction?.let { fn -> { fn(k.keyCode - KeyEvent.KEYCODE_F1 + 1) } }
-            in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_1) }
-            in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { -> onNumber(k.keyCode - KeyEvent.KEYCODE_NUMPAD_1) }
+            in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> onNumber?.let { select -> { select(k.keyCode - KeyEvent.KEYCODE_1) } }
+            in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> onNumber?.let { select -> { select(k.keyCode - KeyEvent.KEYCODE_NUMPAD_1) } }
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (rootFocused) onEnter else null
             else -> onLetter?.let { select ->
-                // Home badges refer to physical keys even with a Hebrew keyboard layout.
+                // Moving items use physical A–C keys even with a Hebrew keyboard layout.
                 val index = if (physicalLetters) k.keyCode - KeyEvent.KEYCODE_A else k.letterIndex()
                 if (index in 0..25) ({ select(index) }) else null
             }

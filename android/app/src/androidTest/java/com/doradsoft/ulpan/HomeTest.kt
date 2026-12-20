@@ -15,11 +15,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-// A game can appear in more than one row. Scroll the library before accessing its horizontal pager.
+// Scope both the page buttons and card to the row, since some games appear in several.
 internal fun SemanticsNodeInteractionsProvider.libraryCard(row: Subcategory, game: Game): SemanticsNodeInteraction {
     val tag = "carousel-${row.name}"
     onNodeWithTag(tag).performScrollTo()
-    return onNode(hasTestTag("game-${game.name}") and hasAnyAncestor(hasTestTag(tag)))
+    val inRow = hasAnyAncestor(hasTestTag(tag))
+    val card = onNode(inRow and hasTestTag("game-${game.name}"))
+    if (!card.isDisplayed()) {
+        val pages = onAllNodes(inRow and hasContentDescription("הצגת ", substring = true))
+        val buttons = pages.fetchSemanticsNodes()
+        // Each button is labeled by the first visible card. The last page also holds the trailing cards.
+        val start = buttons.indexOfFirst { "הצגת ${game.title}" in it.config[SemanticsProperties.ContentDescription] }
+        if (buttons.isNotEmpty()) pages[if (start >= 0) start else buttons.lastIndex].performClick()
+    }
+    return card.assertIsDisplayed()
 }
 
 class HomeTest {
@@ -39,7 +48,7 @@ class HomeTest {
     @Test
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
-            Subcategory.ALGEBRA, Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC,
+            Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
             Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
@@ -65,6 +74,28 @@ class HomeTest {
     }
 
     @Test
+    fun mathTopicsAppearInLearningOrderInThePicker() {
+        tap("filter-selection")
+        tap("expand-MATH")
+        val topics = listOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA)
+        val bounds = topics.map { topic ->
+            ui.onNodeWithTag("subcategory-${topic.name}").assertTextContains(topic.label).getUnclippedBoundsInRoot()
+        }
+        for ((above, below) in bounds.zipWithNext()) assertTrue(above.bottom <= below.top)
+    }
+
+    @Test
+    fun homeIgnoresFormerGameShortcutsAndEnterStillStartsPlay() {
+        for (key in listOf(Key.One, Key.L, Key.F5)) {
+            ui.onRoot().performKeyInput { pressKey(key) }
+            ui.onNodeWithTag("play-random").assertIsEnabled()
+            ui.onNodeWithTag("game-toolbar").assertDoesNotExist()
+        }
+        ui.onRoot().performKeyInput { pressKey(Key.Enter) }
+        ui.onNodeWithTag("game-toolbar").assertExists()
+    }
+
+    @Test
     fun cardsFitSideBySideAndOnlyScrollableRowsHavePageSelectors() {
         val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
         val typing = ui.libraryCard(Subcategory.WRITING, Game.TYPING).assertIsDisplayed().getUnclippedBoundsInRoot()
@@ -87,7 +118,7 @@ class HomeTest {
             }
             for (game in games.take(slots)) {
                 val card = ui.libraryCard(row, game).assertHasClickAction().assertIsDisplayed()
-                    .assertTextContains(game.title).assertTextContains(game.shortcut).getUnclippedBoundsInRoot()
+                    .assertTextEquals(game.title, game.description).getUnclippedBoundsInRoot()
                 assertEquals("$row $game width", width.value, (card.right - card.left).value, 1f)
                 assertTrue("$game fits on screen", card.left.value >= library.left.value - 1f &&
                     card.right.value <= library.right.value + 1f)
@@ -132,7 +163,7 @@ class HomeTest {
         tap("play-random")
         ui.onNode(hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or hasText(Game.SANCTITY.title)).assertExists()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onRoot().performKeyInput { pressKey(Key.F) }
+        ui.libraryCard(Subcategory.MISHNA, Game.BLESSINGS).performClick()
         ui.onNodeWithText(Game.BLESSINGS.title).assertIsDisplayed()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         tap("edit-filters")
@@ -143,17 +174,15 @@ class HomeTest {
     }
 
     @Test
-    fun homeAgesControlRowsAndShortcutsWithoutChoosingCategories() {
+    fun homeAgesControlRowsAndGameLevelsWithoutChoosingCategories() {
         tap("age-TEEN")
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("age-TEEN").assertIsOn()
         ui.onNodeWithTag("filter-selection").assertIsOff()
         ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
-        ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed().assertTextContains("E")
-        ui.onRoot().performKeyInput { pressKey(Key.L) }
-        ui.onRoot().performKeyInput { pressKey(Key.O) }
+        ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed()
         ui.onNodeWithTag("play-random").assertIsEnabled()
-        ui.onRoot().performKeyInput { pressKey(Key.Two) }
+        ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()
         tap("difficulty-button")
         ui.onNodeWithTag("level-TEEN").assertIsSelected()
         ui.onNodeWithText("סגירה").performClick()
@@ -163,7 +192,7 @@ class HomeTest {
         ui.onNodeWithTag("age-TEEN").assertIsOn()
         ui.onNodeWithTag("age-LITTLE").assertIsOn()
         ui.onNodeWithTag("carousel-READING").assertExists()
-        ui.onRoot().performKeyInput { pressKey(Key.L) }
+        ui.libraryCard(Subcategory.VISUAL_PERCEPTION, Game.COLORS).performClick()
         ui.onNodeWithText(Game.COLORS.title).assertExists()
         tap("difficulty-button")
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
@@ -197,16 +226,13 @@ class HomeTest {
         apply()
         ui.onNodeWithTag("age-LITTLE").assertIsOn()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
-        assertLibrary(Subcategory.GEOMETRY, Subcategory.FRACTIONS, Subcategory.ARITHMETIC)
+        assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY)
         ui.onNodeWithTag("game-CLOCK").assertDoesNotExist()
         ui.libraryCard(Subcategory.GEOMETRY, Game.TRIANGLES).assertIsDisplayed()
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
         ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
         ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).assertIsDisplayed()
-        ui.onRoot().performKeyInput { pressKey(Key.One) }
-        ui.onRoot().performKeyInput { pressKey(Key.V) }
-        ui.onRoot().performKeyInput { pressKey(Key.W) }
         tap("play-random")
         val mathTitle = math.map { hasText(it.title) }.reduce { a, b -> a or b }
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(mathTitle))
@@ -218,12 +244,11 @@ class HomeTest {
         ui.onNodeWithTag("filter-selection").assertIsOn()
         tap("age-LITTLE")
         tap("age-BABY")
-        assertLibrary(Subcategory.GEOMETRY, Subcategory.ARITHMETIC)
-        ui.onRoot().performKeyInput { pressKey(Key.Four) }
-        ui.libraryCard(Subcategory.GEOMETRY, Game.SHELF_SHAPES).assertIsDisplayed().assertTextContains("G")
+        assertLibrary(Subcategory.ARITHMETIC, Subcategory.GEOMETRY)
+        ui.libraryCard(Subcategory.GEOMETRY, Game.SHELF_SHAPES).assertIsDisplayed()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.NUMBERS).assertIsDisplayed()
-        ui.onRoot().performKeyInput { pressKey(Key.R) }
+        ui.libraryCard(Subcategory.ARITHMETIC, Game.SHELF_NUMBERS).performClick()
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.SHELF_NUMBERS.title)))
         ui.onNodeWithContentDescription("לאולפן").performClick()
         tap("edit-filters")
@@ -266,7 +291,7 @@ class HomeTest {
             it.audioAttributes.usage == AudioAttributes.USAGE_GAME &&
                 it.audioAttributes.contentType == AudioAttributes.CONTENT_TYPE_SPEECH
         }
-        ui.onRoot().performKeyInput { pressKey(Key.One) }
+        ui.libraryCard(Subcategory.READING, Game.GATES).performClick()
         ui.waitUntil(30_000) { speaking() }
         tap("sound-button")
         ui.waitUntil(3_000) { !speaking() }
@@ -279,7 +304,7 @@ class HomeTest {
         ui.onNodeWithTag("sound-button").assertIsOff()
         ui.onNodeWithText("לוח 1 מתוך 4").assertExists()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onRoot().performKeyInput { pressKey(Key.Four) }
+        ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).performClick()
         ui.onNodeWithTag("sound-button").assertIsOff()
         ui.onNodeWithTag("question-replay").assertIsNotEnabled()
         assertFalse(speaking())

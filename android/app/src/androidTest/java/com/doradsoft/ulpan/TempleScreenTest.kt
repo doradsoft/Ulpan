@@ -86,7 +86,7 @@ class TempleScreenTest {
 
     @Test
     fun tappingAnArchAndAStepPreservesTheFirstAnswer() {
-        ui.onRoot().performKeyInput { pressKey(Key.Three) }
+        ui.libraryCard(Subcategory.MISHNA, Game.TEMPLE).performClick()
         val first = gates("court-").single()
         answer(first).performClick()
         val other = CourtGate.entries.first { it != first }
@@ -101,7 +101,7 @@ class TempleScreenTest {
 
     @Test
     fun retrySolveAllThirteenGatesAndStartAnotherGame() {
-        ui.onRoot().performKeyInput { pressKey(Key.Three) }
+        ui.libraryCard(Subcategory.MISHNA, Game.TEMPLE).performClick()
         val seen = mutableSetOf<CourtGate>()
         repeat(13) { index ->
             if (index == 11) ui.onNodeWithTag("step-12").performClick()
