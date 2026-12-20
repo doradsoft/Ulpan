@@ -7,7 +7,7 @@ import com.doradsoft.ulpan.pictures.PictureScene
 import java.io.Serializable
 
 enum class Difficulty(val label: String, val ageRange: String, val ageDescription: String) {
-    BABY("פעוטות", "0–3½", "עד גיל שלוש וחצי"),
+    BABY("פעוטות", "1½–3½", "מגיל שנה וחצי עד גיל שלוש וחצי"),
     LITTLE("קטנים", "3½–6½", "מגיל שלוש וחצי עד גיל שש וחצי"),
     BIG("גדולים", "6½–10½", "מגיל שש וחצי עד גיל עשר וחצי"),
     TEEN("נוער", "10½+", "מגיל עשר וחצי ומעלה"),
