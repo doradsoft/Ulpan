@@ -231,6 +231,7 @@ jobs:
     if: >-
       !cancelled() && needs.build.result == 'success' &&
       github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip distribution]')) &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       vars.PLAY_WORKLOAD_IDENTITY_PROVIDER != ''
     runs-on: ubuntu-24.04

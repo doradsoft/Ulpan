@@ -283,6 +283,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.NIQQUD_NAMES -> Triple(R.drawable.logo_niqqud_names, Color(0xFFFFE1E7), Color(0xFFD6828C))
         Game.NIQQUD_DRAW -> Triple(R.drawable.logo_niqqud_draw, Color(0xFFDDF3F7), Color(0xFF77B4C4))
         Game.NIQQUD_WORDS -> Triple(R.drawable.logo_niqqud_words, Color(0xFFE7E1FF), Color(0xFFAB98DE))
+        Game.ARTICULATION -> Triple(R.drawable.logo_articulation, Color(0xFFDDF3F1), Color(0xFF71B7B0))
         Game.COMPASS -> Triple(R.drawable.logo_compass, Color(0xFFD0EEE5), Color(0xFF72B2A3))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {

@@ -49,7 +49,7 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
-            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD,
+            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY,
             Subcategory.GEOGRAPHY,
@@ -171,6 +171,17 @@ class HomeTest {
         ui.onNodeWithTag("subcategory-PHYSICS").performScrollTo().assertIsOff()
         ui.onNodeWithText("ביטול").performClick()
         ui.onNodeWithTag("game-TEMPLE").assertExists()
+    }
+
+    @Test
+    fun articulationIsOnlyOfferedToTeensAndOpensAtThatLevel() {
+        tap("age-BIG")
+        ui.onNodeWithTag("carousel-ARTICULATION").assertDoesNotExist()
+        tap("age-TEEN")
+        ui.libraryCard(Subcategory.ARTICULATION, Game.ARTICULATION).performClick()
+        tap("difficulty-button")
+        ui.onNodeWithTag("level-TEEN").assertIsSelected()
+        for (age in listOf("BABY", "LITTLE", "BIG")) ui.onNodeWithTag("level-$age").assertIsNotEnabled()
     }
 
     @Test

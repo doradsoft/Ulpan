@@ -27,6 +27,7 @@ enum class Subcategory(val category: Category, val label: String) {
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
     NIQQUD(Category.HEBREW, "ניקוד"),
+    ARTICULATION(Category.HEBREW, "הגייה"),
     PARASHA(Category.TORAH, "פרשת שבוע"),
     TANAKH(Category.TORAH, "תנ״ך"),
     MISHNA(Category.TORAH, "משנה"),
@@ -184,7 +185,9 @@ enum class Game(
     NIQQUD_DRAW("כותבים ניקוד", "ציירו את הסימן ששמעתם", "סימן", allLevels - Difficulty.BABY,
         setOf(Subcategory.NIQQUD)),
     NIQQUD_WORDS("מנקדים מילים", "השלימו את הניקוד מפסוקי בראשית", "קטע", allLevels - Difficulty.BABY,
-        setOf(Subcategory.NIQQUD), parashot = setOf(Parasha.BERESHIT));
+        setOf(Subcategory.NIQQUD), parashot = setOf(Parasha.BERESHIT)),
+    ARTICULATION("מוצאות האותיות", "גלו היכן הוגים כל קבוצת אותיות", "קבוצה", setOf(Difficulty.TEEN),
+        setOf(Subcategory.ARTICULATION));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)

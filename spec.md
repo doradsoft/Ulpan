@@ -242,6 +242,22 @@ From קטנים through נוער use three separate subjects. The sign sets are 
 * **NIQQUD_DRAW · כותבים ניקוד** asks for five distinct signs by spoken and written name. Draw the missing mark freely beside the supplied carrier. Center the name, listen and drawing controls over their full touch surfaces. On the writing board use a quiet solid outline for the letter placeholder. Show dashed paths along the exact target strokes and small hollow rings centered on the target dots at LITTLE and BIG, lighter at BIG. TEEN draws without guides. Use the same physical coordinates as scoring, including חולם above the left and שורוק beside ו. Paint guides behind the ink, replace them with the solid gold model during a hint, restore them after the hint, and hide them on success. Only the child's ink counts. Accept taps for dots and strokes in either direction. בדיקה checks position, shape, number and relative arrangement without requiring a particular stroke order. Reject extra marks and scribbles. Keep ink after a failed check, allow undo and clear until solved, and preserve ink through resize.
 * **NIQQUD_WORDS · מנקדים מילים** plays five different examples from [בראשית א](https://mechon-mamre.org/i/t/t0101.htm). Show the verse reference and pronounce the example on load and on request. Use single words at the first two levels and short phrases at the third. Hide 1, 2 or 3 vowel points among the eligible letters and offer 2, 3 or 4 distinct reusable mark cards by level. Preserve the verse's spelling, dagesh and shin or sin dots. Drag a card to a marked letter or tap the card and then the letter. Speak sign names on selection. Accept each correct placement immediately, including identical marks used several times. Lock correct letters, ignore drops outside open targets and retry a wrong placement without losing work. Reward the complete example only. Expose each open letter and its position without revealing the missing sign.
 
+## Articulation · עברית / הגייה
+
+**ARTICULATION · מוצאות האותיות** is available only at נוער. Use the traditional five places of articulation, from [ספר יצירה, נוסח הגר״א ב׳ ג׳](https://mikraot.com/read/HaGra%20on%20Sefer%20Yetzirah%20Gra%20Version%202%3A3). The mnemonic זשרס״ץ follows [רבנו בחיי בשם רבנו חננאל על שמות ד׳ י׳](https://he.wikisource.org/wiki/מ%22ג_שמות_ד_י#רבינו_בחיי_בן_אשר). The game scores group membership. The ordering of letters within a mnemonic varies across sources.
+
+| Pin | Letters | Answer | X | Y |
+| --- | --- | --- | --- | --- |
+| 1 | אהח״ע | גרון | .240 | .700 |
+| 2 | גיכ״ק | חיך | .495 | .320 |
+| 3 | דטלנ״ת | לשון | .535 | .660 |
+| 4 | זשרס״ץ | שיניים | .735 | .444 |
+| 5 | בומ״ף | פה (שפתיים) | .902 | .556 |
+
+Deal five stages in shuffled order, one per group. For each, ask ״מהיכן הוגים את האותיות?״ and show its mnemonic prominently. Read the question and spell the group with the names of its letters, saying the ordinary letter name for the final form at the end of a mnemonic. Replay the group on tap. Keep the written mnemonic intact. Fit the shared 4:3 side view (`articulation_profile.webp`) without cropping or mirroring. X and Y are fractions from the image's physical top left. The throat is at the left, the lips at the right. Center numbered answer pins on the anatomy, and offer the same five numbered names as touch targets, stacked beside the picture on wide screens or below it on phones. Support number keys 1–5. Give each target a spoken accessibility label. Highlight the matching pin and name together on hint and on success. A mistake keeps the question open with normal retry feedback. Show a short explanation connecting the letters to the body part on success. Use the standard round, sound, progress and replay controls. Retain the order through stage changes and redraw it on replay.
+
+Verify the five groups cover the 22 letters exactly once after normalizing final forms. Test teen-only filtering, correct and incorrect targets, hint, stage completion, and physical placement in RTL.
+
 ### Replay variety
 
 Redraw the lesson content on a fresh game and on משחק נוסף. Preserve the same draw across board changes and recreation. Retain board counts, controls, labels and scoring. These rules replace fixed lists of group memberships and example angles above.
@@ -266,6 +282,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | WRITING | עברית | כתיבה |
 | READING | עברית | קריאה |
 | NIQQUD | עברית | ניקוד |
+| ARTICULATION | עברית | הגייה |
 | PARASHA | תורה | פרשת שבוע |
 | TANAKH | תורה | תנ״ך |
 | MISHNA | תורה | משנה |
@@ -324,10 +341,11 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | NIQQUD_NAMES | שמות סימני הניקוד | חברו כל סימן לשמו | לוח | 123 | NIQQUD | - | - | logo_niqqud_names | FFE1E7 | D6828C | Hebrew |
 | NIQQUD_DRAW | כותבים ניקוד | ציירו את הסימן ששמעתם | סימן | 123 | NIQQUD | - | - | logo_niqqud_draw | DDF3F7 | 77B4C4 | Hebrew |
 | NIQQUD_WORDS | מנקדים מילים | השלימו את הניקוד מפסוקי בראשית | קטע | 123 | NIQQUD | - | BERESHIT | logo_niqqud_words | E7E1FF | AB98DE | Hebrew |
+| ARTICULATION | מוצאות האותיות | גלו היכן הוגים כל קבוצת אותיות | קבוצה | 3 | ARTICULATION | - | - | logo_articulation | DDF3F1 | 71B7B0 | Hebrew |
 
 ## Native launch checks
 
-Each of the 41 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 42 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1200" height="900">
+  <title>מוצאות האותיות</title>
+  <desc>חתך צד סכמטי. הגרון משמאל, החיך מעל הלשון, ובקדמת הפה השיניים והשפתיים.</desc>
+  <defs>
+    <linearGradient id="skin" x2=".95" y2=".5">
+      <stop stop-color="#f4b27e"/><stop offset=".64" stop-color="#ffdab0"/><stop offset="1" stop-color="#ffe9c9"/>
+    </linearGradient>
+    <linearGradient id="tissue" x2=".25" y2="1">
+      <stop stop-color="#ffbea1"/><stop offset=".65" stop-color="#ef927a"/><stop offset="1" stop-color="#dc7569"/>
+    </linearGradient>
+    <linearGradient id="airway" x1=".05" y1=".5" x2="1" y2=".65">
+      <stop stop-color="#462b4b"/><stop offset=".45" stop-color="#66304b"/><stop offset="1" stop-color="#aa4c54"/>
+    </linearGradient>
+    <linearGradient id="nasal" x2=".95" y2=".4">
+      <stop stop-color="#674365"/><stop offset=".55" stop-color="#9b556c"/><stop offset="1" stop-color="#bd686b"/>
+    </linearGradient>
+    <linearGradient id="palate" x2=".05" y2="1">
+      <stop stop-color="#ffb599"/><stop offset=".6" stop-color="#ff8977"/><stop offset="1" stop-color="#df5c5e"/>
+    </linearGradient>
+    <linearGradient id="tongue" x2=".2" y2="1">
+      <stop stop-color="#ffad92"/><stop offset=".19" stop-color="#ff8474"/><stop offset=".67" stop-color="#eb5860"/><stop offset="1" stop-color="#bb3d52"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".2" y2="1">
+      <stop stop-color="#ff8670"/><stop offset=".45" stop-color="#ee5358"/><stop offset="1" stop-color="#bf3c52"/>
+    </linearGradient>
+    <linearGradient id="enamel" x2="1" y2=".22">
+      <stop stop-color="#dedade"/><stop offset=".49" stop-color="#fff9e8"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#ffefd8"/>
+    </linearGradient>
+    <path id="outline" d="M139 28 H697 Q745 28 792 76 C832 117 883 126 930 139 C963 148 975 167 966 190 Q951 225 885 230 C850 232 837 240 838 260 Q840 284 879 302 C906 315 922 330 912 345 Q903 358 868 358 L820 356 L805 396 C835 397 870 400 904 387 Q955 367 950 414 Q945 451 892 461 C859 463 849 474 850 491 C853 516 875 540 859 568 C845 598 818 615 768 617 C685 620 604 596 529 630 C496 645 480 685 472 722 H139 Q61 722 61 644 V106 Q61 28 139 28 Z"/>
+    <clipPath id="profile"><use href="#outline"/></clipPath>
+  </defs>
+  <rect x="12" y="12" width="976" height="726" rx="103" fill="#e7f4f0"/>
+  <path d="M940 282 Q969 317 957 353 M915 520 Q910 602 832 638 M543 701 Q562 664 624 658" fill="none" stroke="#c2e5dc" stroke-width="12" stroke-linecap="round"/>
+  <use href="#outline" fill="#133c43" opacity=".14" transform="translate(0 8)"/>
+  <use href="#outline" fill="url(#skin)"/>
+  <g clip-path="url(#profile)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Posterior wall and the plane of the cut. -->
+    <path fill="url(#tissue)" d="M0 0 H612 Q757 52 777 148 L810 295 L780 355 L786 457 Q780 527 730 551 C667 583 577 556 506 592 Q458 620 425 742 H0 Z"/>
+    <path fill="#ce7066" d="M0 0 H182 C116 90 116 173 123 253 L145 715 L137 760 H0Z"/>
+    <path fill="#ffe1ae" d="M125 42 C83 160 111 328 120 480 L128 735 H74 L73 97 Q78 51 125 42Z"/>
+    <path d="M103 92 Q93 175 109 352 M112 411 L118 533" fill="none" stroke="#fff0c3" stroke-width="12"/>
+    <!-- The open throat continues behind the tongue. -->
+    <path fill="url(#airway)" stroke="#89384e" stroke-width="8" d="M194 746 C216 636 179 480 174 355 C171 250 181 163 250 123 Q308 79 439 90 L423 196 C356 220 307 226 301 280 Q297 313 322 318 C391 293 461 237 571 244 L751 297 L827 329 L881 341 L893 410 L820 530 L565 546 Q355 559 330 653 L326 750Z"/>
+    <path d="M201 407 C197 309 172 225 232 171" stroke="#8d4d68" stroke-width="15" fill="none" opacity=".62"/>
+    <path d="M221 600 Q239 672 222 739" stroke="#81506a" stroke-width="11" fill="none" opacity=".6"/>
+    <!-- A subdued nasal cavity above the hard palate. -->
+    <path fill="url(#nasal)" d="M186 241 C228 87 356 64 525 63 Q680 56 783 149 C806 164 841 170 868 181 L843 211 Q771 188 669 183 L385 191 Q255 206 186 279Z"/>
+    <path fill="#e6917c" d="M167 26 Q322 22 537 40 Q600 44 625 67 C551 59 490 69 417 81 Q299 109 242 140 Q180 190 175 301Z"/>
+    <path fill="#f2a78b" stroke="#ac5a61" stroke-width="6" d="M252 148 C286 99 375 61 529 54 Q584 50 610 76 Q612 93 568 88 C491 84 416 98 363 118 C304 142 280 161 252 148Z"/>
+    <path fill="#fba68c" stroke="#b76064" stroke-width="6" d="M308 177 C329 137 452 107 535 111 Q622 112 688 160 Q609 140 521 156 C401 179 374 200 308 177Z"/>
+    <path d="M350 163 Q416 135 501 132 M303 125 Q354 93 430 83" stroke="#ffceb0" stroke-width="9" fill="none"/>
+    <path d="M811 190 Q848 163 887 182 Q901 188 897 207 Q847 211 811 190Z" fill="#813f50"/>
+    <path d="M780 89 Q815 136 892 147 Q921 152 935 164" stroke="#fff2d7" stroke-width="10" fill="none"/>
+    <path d="M775 186 C771 240 807 243 865 216" stroke="#e4a072" stroke-width="7" fill="none"/>
+    <!-- The bony roof, soft palate and uvula. -->
+    <path fill="#ffdda9" d="M346 195 Q460 177 582 181 Q680 182 748 209 L776 278 L649 244 Q506 213 348 237Z"/>
+    <path fill="url(#palate)" stroke="#9f3c51" stroke-width="7" d="M294 320 Q314 235 393 214 C490 186 611 197 701 231 Q739 246 764 287 Q735 316 675 293 C553 247 444 270 392 293 Q355 307 348 335 C336 383 279 374 294 320Z"/>
+    <path fill="none" d="M320 320 Q341 254 417 240 M553 226 Q642 222 703 262" stroke="#ffb396" stroke-width="10"/>
+    <path d="M651 222 Q664 238 659 255 M630 214 Q642 231 636 244 M608 210 Q618 223 614 239" stroke="#d46360" stroke-width="6" fill="none"/>
+    <path d="M305 342 Q314 355 326 345" stroke="#ffb197" stroke-width="7" fill="none"/>
+    <!-- Lower jaw, gums and tongue. -->
+    <path d="M422 601 Q538 525 606 516 L758 486 Q773 529 735 561 Q694 585 565 587 Q459 603 409 687 Q408 643 422 601Z" fill="#ffdfae"/>
+    <path fill="#cc5460" stroke="#9d3d51" stroke-width="6" d="M680 471 Q705 454 762 456 Q804 465 816 445 L842 464 Q795 535 715 557 L662 536Z"/>
+    <path d="M360 663 Q327 625 314 571 C299 494 324 413 404 385 C500 351 578 426 672 411 Q710 409 712 434 Q717 468 656 485 C604 503 599 531 546 550 Q398 591 360 663Z" fill="url(#tongue)" stroke="#9e384e" stroke-width="8"/>
+    <path fill="#bc3e52" opacity=".59" d="M338 533 C390 497 497 533 563 503 Q630 484 680 456 Q657 478 613 501 C566 565 396 563 357 642Z"/>
+    <path fill="none" stroke="#ffbd9b" stroke-width="12" d="M349 455 Q403 372 513 408 C598 436 618 439 670 428"/>
+    <path fill="none" stroke="#ffe0b7" stroke-width="6" d="M386 421 Q415 399 459 404 M631 439 L660 434"/>
+    <path fill="none" stroke="#db525b" stroke-width="7" opacity=".65" d="M350 527 Q365 479 408 461 M359 554 Q403 502 451 488 M378 565 Q423 531 454 525"/>
+    <path fill="#e25861" d="M400 449a6 6 0 1 1 0 .1M426 433a5 5 0 1 1 0 .1M445 452a6 6 0 1 1 0 .1M467 437a4 4 0 1 1 0 .1M480 456a5 5 0 1 1 0 .1M621 454a5 5 0 1 1 0 .1M643 447a4 4 0 1 1 0 .1"/>
+    <!-- A single upper and lower incisor in profile. -->
+    <path fill="url(#enamel)" stroke="#7b555c" stroke-width="7" d="M676 281 Q706 245 757 261 Q778 270 781 299 L791 355 Q798 387 769 387 L719 387 Q691 386 686 358Z"/>
+    <path d="M764 308 L773 359" stroke="#fff" stroke-width="12" fill="none"/>
+    <path fill="url(#enamel)" stroke="#7b555c" stroke-width="7" d="M712 490 Q704 476 707 454 L714 417 Q717 401 734 401 L756 402 Q773 402 770 423 L766 462 Q763 495 747 503Z"/>
+    <path fill="#fff" d="M743 415 L757 415 L748 466 L740 464Z"/>
+    <path fill="#ef7a72" stroke="#b95059" stroke-width="6" d="M655 249 Q717 210 769 238 Q803 260 781 302 Q744 261 680 292Z"/>
+    <path fill="#ff8e7c" stroke="#bc535b" stroke-width="6" d="M685 499 Q713 467 748 477 Q770 484 785 468 Q766 518 705 526Z"/>
+    <!-- Upper and lower lips define the mouth opening. -->
+    <path fill="url(#lip)" stroke="#a8384c" stroke-width="7" d="M782 309 Q833 278 869 283 L933 317 L927 368 L842 361 Q790 365 782 309Z"/>
+    <path d="M823 308 Q856 305 882 320" stroke="#ffad95" stroke-width="10" fill="none"/>
+    <path fill="url(#lip)" stroke="#a8384c" stroke-width="7" d="M779 413 Q789 385 818 389 Q860 400 911 371 L975 381 L931 471 Q835 500 793 464 Q773 443 779 413Z"/>
+    <path d="M818 428 Q858 443 922 407" stroke="#ff9a80" stroke-width="11" fill="none"/>
+    <path d="M802 503 Q783 535 744 550" stroke="#f4af86" stroke-width="10" fill="none"/>
+    <path d="M820 539 Q818 571 771 583" stroke="#fff2d6" stroke-width="12" fill="none"/>
+  </g>
+  <use href="#outline" fill="none" stroke="#473645" stroke-width="8" stroke-linejoin="round"/>
+</svg>
