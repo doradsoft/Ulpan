@@ -15,9 +15,11 @@ internal sealed interface MemoryMove : Serializable {
 
 internal fun MemoryGame.start(players: List<Player>, boardIndex: Int): MemoryMatch {
     require(players.size in 1..4 && boardIndex >= 0)
-    // Rotate the opening player between boards while carrying forward all the points.
-    val starter = players[boardIndex % players.size]
-    return MemoryMatch(Turns(players.toList(), Turn(boardId, starter.id)))
+    val roster = if (boardIndex == 0) players.map { it.copy(score = 0) } else players.toList()
+    // maxBy keeps the first leader in cyclic order, so rotation only breaks ties.
+    val seat = boardIndex % roster.size
+    val starter = (roster.drop(seat) + roster.take(seat)).maxBy { it.score }
+    return MemoryMatch(Turns(roster, Turn(boardId, starter.id)))
 }
 
 /** The caller supplies an ordered move and the same deal on every device. No clocks or I/O here. */

@@ -26,6 +26,25 @@ internal class NoaInput(reading: Reading) {
     fun frameIndex(ipaOffset: Int) = 2 * (boundary.length + ipaOffset)
 }
 
+// Boost only the quiet hum at a blank. Fade the gain back to unity over 10 ms
+// at each edge so a transition cannot click or change the adjacent words.
+internal fun Reading.boostHums(pcm: ShortArray, spans: List<IntRange>) {
+    if ("___" !in text) return
+    val fade = sampleRate / 100
+    for (index in syllables.indices) {
+        if ("___" !in text.substring(syllables[index])) continue
+        val span = spans[index]
+        val peak = span.maxOfOrNull { abs(pcm[it].toInt()) } ?: continue
+        if (peak !in 1 until 29_500) continue
+        val gain = minOf(2.55, 29_500.0 / peak)
+        for (i in span) {
+            val edge = minOf(i - span.first, span.last - i, fade)
+            val scale = 1 + (gain - 1) * (edge.toDouble() / fade)
+            pcm[i] = (pcm[i] * scale).toInt().toShort()
+        }
+    }
+}
+
 /** One offline inference session. The model can be released once the board is ready. */
 class NoaVoice(private val assets: AssetManager) : Closeable {
     private val env = OrtEnvironment.getEnvironment()
@@ -78,6 +97,7 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
                     val end = ends[input.frameIndex(sounds.last + 1)].toInt() * hop
                     offset + start until offset + end
                 }
+                reading.boostHums(pcm, spans)
                 return SpeechClip(pcm, spans)
             }
         } finally {

@@ -23,7 +23,11 @@ struct LocalMemoryMatch {
         precondition(Dictionary(grouping: deck, by: \.id).values.allSatisfy { $0.count == 2 })
         self.deck = deck
         self.scores = scores
-        self.turn = stage % scores.count
+        self.turn = 0
+        if stage > 0 {
+            let leaders = winners
+            turn = leaders.first { $0 >= stage % scores.count } ?? leaders[0]
+        }
     }
 
     static func boards(_ level: Level, today: HebrewDay) -> [[VisualLibrary.Scene]] {
@@ -118,9 +122,32 @@ struct PaintingCaption: View {
     }
 }
 
-@MainActor
-private enum MemoryRoster {
-    static var stored: (roundID: UUID, players: Int)?
+struct LocalPlayers {
+    struct NameEdit {
+        let seat: Int
+        var text: String {
+            didSet {
+                let line = text.components(separatedBy: .newlines).joined(separator: " ")
+                text = String(line.drop(while: \.isWhitespace).prefix(12))
+            }
+        }
+    }
+
+    private var names = [""]
+    var count: Int { names.count }
+
+    mutating func resize(to count: Int) {
+        precondition((1...4).contains(count))
+        names = (0..<count).map { names.indices.contains($0) ? names[$0] : "" }
+    }
+
+    func name(_ seat: Int) -> String { names[seat].isEmpty ? "שחקן \(seat + 1)" : names[seat] }
+
+    func edit(_ seat: Int) -> NameEdit { NameEdit(seat: seat, text: names[seat]) }
+
+    mutating func save(_ edit: NameEdit) {
+        names[edit.seat] = edit.text.trimmingCharacters(in: .whitespaces)
+    }
 }
 
 struct PictureMemory: View {
@@ -129,51 +156,56 @@ struct PictureMemory: View {
     @State private var match: LocalMemoryMatch?
     @State private var pictures: [String: UIImage] = [:]
     @State private var opened: VisualLibrary.Scene?
-    @State private var players = 1
+    @State private var editingName = false
+    @State private var draft = LocalPlayers.NameEdit(seat: 0, text: "")
     @State private var currentStage = -1
+    private var players: Int { s.players.count }
 
     var body: some View {
         VStack(spacing: 5) {
             if let game = match {
-                HStack {
+                HStack(spacing: 4) {
                     Menu {
                         ForEach(1...4, id: \.self) { n in
                             Button(n == 1 ? "שחקן יחיד" : "\(n) שחקנים") {
                                 guard n != players else { return }
-                                players = n
-                                MemoryRoster.stored = (s.roundID, n)
+                                s.players.resize(to: n)
                                 s.jump(to: 0, solved: false)
                                 start(0, reset: true)
                             }
                         }
                     } label: {
                         Label("\(players)", systemImage: "person.2.fill")
+                            .frame(minWidth: 44, minHeight: 44)
                     }.accessibilityLabel("מספר שחקנים")
-                    Spacer()
                     if players > 1 {
                         ForEach(game.scores.indices, id: \.self) { i in
-                            Text("\(i + 1) · \(game.scores[i])")
-                                .padding(6)
-                                .background(i == game.turn ? Color.tealGame : Color.white, in: Capsule())
-                                .foregroundStyle(i == game.turn ? Color.white : Color.ink)
-                                .accessibilityLabel("שחקן \(i + 1), \(game.scores[i]) נקודות")
+                            playerButton(game, seat: i)
                         }
+                    } else {
+                        Spacer()
+                        Text("\(game.moves) מהלכים")
                     }
-                    Spacer()
-                    Text("\(game.moves) מהלכים")
-                }.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.55)
+                }.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.65)
                 if players > 1 {
-                    Text(status(game)).font(.headline).foregroundStyle(Color.ink)
+                    HStack {
+                        Text(status(game)).font(.headline)
+                        Spacer()
+                        Text("\(game.moves) מהלכים").font(.subheadline)
+                    }.lineLimit(1).minimumScaleFactor(0.65)
                 }
                 grid(game)
             }
         }
-        .onChange(of: opened != nil) { _, shown in s.showingDetail = shown }
+        .onChange(of: opened != nil || editingName) { _, shown in s.showingDetail = shown }
+        .alert("שם השחקן", isPresented: $editingName) {
+            TextField("שחקן \(draft.seat + 1)", text: $draft.text)
+                .autocorrectionDisabled()
+            Button("שמירה") { s.players.save(draft) }
+            Button("ביטול", role: .cancel) {}
+        }
         .sheet(item: $opened) { PaintingCaption(scene: $0) }
         .task(id: s.stage) {
-            if decks.isEmpty, let last = MemoryRoster.stored, last.roundID == s.roundID {
-                players = last.players
-            }
             if currentStage != s.stage { start(s.stage, reset: decks.isEmpty) }
         }
         .task(id: match?.revision) {
@@ -195,12 +227,35 @@ struct PictureMemory: View {
         if s.reader.soundOn { s.reader.prepare(subjects.values.compactMap { s.reader.reading($0.memory.name) }) }
     }
 
-    private func status(_ game: LocalMemoryMatch) -> String {
-        if game.complete && currentStage == 2 {
-            let names = game.winners.map { String($0 + 1) }.joined(separator: ", ")
-            return game.winners.count == 1 ? "המנצח הוא שחקן \(names)" : "תיקו בין שחקנים \(names)"
+    private func playerButton(_ game: LocalMemoryMatch, seat: Int) -> some View {
+        let active = game.complete ? game.winners.contains(seat) : game.turn == seat
+        let name = s.players.name(seat)
+        return Button {
+            draft = s.players.edit(seat)
+            editingName = true
+        } label: {
+            VStack(spacing: 1) {
+                Text(verbatim: name)
+                Text("\(game.scores[seat])").monospacedDigit()
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(active ? Color.tealGame : Color.white, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(active ? Color.white : Color.ink)
         }
-        return "תור שחקן \(game.turn + 1)"
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(name), \(game.scores[seat]) נקודות")
+        .accessibilityHint("שינוי שם השחקן")
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func status(_ game: LocalMemoryMatch) -> String {
+        guard game.complete else { return "תור \(s.players.name(game.turn))" }
+        let final = s.next == nil
+        let leaders = game.winners
+        guard leaders.count == 1 else { return final ? "תיקו!" : "שוויון בנקודות" }
+        let name = s.players.name(leaders[0])
+        return final ? "\(name) ניצח!" : "\(name) מוביל"
     }
 
     private func grid(_ game: LocalMemoryMatch) -> some View {

@@ -16,6 +16,11 @@ class MemoryScreenTest {
     @get:Rule val ui = createComposeRule()
     private fun card(i: Int) = ui.onNodeWithTag("memory-card-$i")
     private fun player(i: Int) = ui.onNodeWithTag("memory-player-$i")
+    private fun rename(i: Int, name: String, save: Boolean = true) {
+        player(i).performClick()
+        ui.onNodeWithTag("memory-name").performTextReplacement(name)
+        ui.onNodeWithText(if (save) "שמירה" else "ביטול").performClick()
+    }
 
     @Test
     fun playerPickerChangesTheRosterAndDifficultyKeepsIt() {
@@ -32,10 +37,18 @@ class MemoryScreenTest {
             player(1).assertIsSelected()
             player(count).assertIsDisplayed().assertIsNotSelected()
             player(count + 1).assertDoesNotExist()
+            if (count == 2) rename(1, "יוסף")
+            player(1).assertTextContains("יוסף")
         }
         ui.onNodeWithTag("difficulty-button").performClick()
         ui.onNodeWithTag("level-TEEN").performClick()
         player(4).assertIsDisplayed()
+        player(1).assertIsSelected().assertTextContains("יוסף")
+        ui.onNodeWithTag("memory-progress").assertTextContains("תור יוסף")
+        rename(1, "בנימין", save = false)
+        player(1).assertTextContains("יוסף")
+        rename(1, "")
+        player(1).assertTextContains("שחקן 1")
         card(19).assertIsDisplayed()
         picker.performClick()
         ui.onNodeWithTag("memory-players-1").performClick()
@@ -57,30 +70,39 @@ class MemoryScreenTest {
         }
         player(1).assertIsSelected()
         card(0).performClick()
+        rename(2, "דוד")
+        player(1).assertIsSelected()
+        card(0).assertIsNotEnabled()
         restore.emulateSavedInstanceStateRestore()
         card(1).performClick()
         player(2).assertIsSelected().assertTextContains("0")
+        ui.onNodeWithTag("memory-progress").assertTextContains("תור דוד")
         card(2).assertIsNotEnabled()
         restore.emulateSavedInstanceStateRestore()
         ui.mainClock.advanceTimeBy(1700)
         repeat(3) { i ->
-            val current = if (i == 2) 1 else 2
-            player(current).assertIsSelected()
+            player(2).assertIsSelected().assertTextContains("דוד")
             card(0).performClick()
             card(2).performClick()
             if (i == 0) restore.emulateSavedInstanceStateRestore()
-            player(current).assertIsSelected().assertTextContains(if (i == 1) "3" else "1")
+            player(2).assertIsSelected().assertTextContains((2 * i + 1).toString())
             card(1).performClick()
             card(3).performClick()
-            if (i < 2) ui.onNodeWithTag("next-round").performClick()
+            if (i < 2) {
+                ui.onNodeWithTag("memory-progress").assertTextContains("דוד מוביל")
+                ui.onNodeWithTag("next-round").performClick()
+            }
         }
         restore.emulateSavedInstanceStateRestore()
-        player(1).assertTextContains("2").assertIsNotSelected()
-        player(2).assertTextContains("4").assertIsSelected()
-        ui.onNodeWithTag("memory-progress").assertTextContains("שחקן 2 ניצח!")
+        player(1).assertTextContains("0").assertIsNotSelected()
+        player(2).assertTextContains("6").assertIsSelected()
+        ui.onNodeWithTag("memory-progress").assertTextContains("דוד ניצח!")
+        rename(2, "דן")
+        ui.onNodeWithTag("memory-progress").assertTextContains("דן ניצח!")
+        player(2).assertTextContains("6").assertIsSelected()
         ui.onNodeWithTag("replay-rounds").performClick()
         player(1).assertTextContains("0").assertIsSelected()
-        player(2).assertTextContains("0").assertIsNotSelected()
+        player(2).assertTextContains("0").assertTextContains("דן").assertIsNotSelected()
     }
 
     @Test

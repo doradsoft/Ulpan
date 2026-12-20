@@ -32,6 +32,8 @@ import com.doradsoft.ulpan.gates.findGate
 import com.doradsoft.ulpan.gates.matchGates
 import com.doradsoft.ulpan.gates.nameGate
 import com.doradsoft.ulpan.speech.retry
+import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.sampleRate
 import com.doradsoft.ulpan.speech.NoaVoice
 import com.doradsoft.ulpan.temple.CourtGate
 import com.doradsoft.ulpan.temple.courtQuestion
@@ -46,6 +48,25 @@ import java.nio.ByteOrder
 import kotlin.random.Random
 
 class NoaVoiceTest {
+    @Test fun pencilSentenceRendersTwoAudibleHumsWithSeparateHighlights() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val row = assets.open("quiz_complete_sentence.tsv").bufferedReader().useLines { lines ->
+            lines.first { "העיפרון" in it }.split('\t')
+        }
+        val reading = Reading(row[3], row[4])
+        val clip = NoaVoice(assets).use { it.synthesize(reading) }
+        val blanks = reading.syllables.indices.filter { "___" in reading.text.substring(reading.syllables[it]) }
+        assertEquals(2, blanks.size)
+        for (index in blanks) {
+            val span = clip.spans[index]
+            assertEquals(index, clip.syllableAt((span.first + span.last) / 2))
+            // Ignore silence when checking that the cue is more than a short click.
+            val audible = span.count { kotlin.math.abs(clip.pcm[it].toInt()) >= 1_000 }
+            assertTrue(audible >= sampleRate / 3)
+            assertTrue(span.all { clip.pcm[it].toInt() in -29_500..29_500 })
+        }
+    }
+
     @Test
     fun fridgeSpeaksEachKindOfRequestAndEachGroupOfFood() {
         val shelves = Difficulty.entries.flatMap { age ->

@@ -35,11 +35,9 @@ struct LibraryRoot: View {
                     s.leave()
                     session = nil
                 }, restart: { nextLevel in
-                    let age = nextLevel ?? s.level
                     s.leave()
-                    level = age
-                    session = GameSession(lesson: s.lesson, level: age, today: s.today, reader: reader,
-                                          roundID: nextLevel == nil ? UUID() : s.roundID)
+                    level = nextLevel ?? s.level
+                    session = s.restarted(at: nextLevel)
                 })
                 .id(ObjectIdentifier(s))
             }

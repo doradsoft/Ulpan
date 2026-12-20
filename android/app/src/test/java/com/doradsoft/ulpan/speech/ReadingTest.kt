@@ -10,10 +10,25 @@ import com.doradsoft.ulpan.refuge.RefugeCity
 import com.doradsoft.ulpan.temple.CourtGate
 import com.doradsoft.ulpan.writing.wordReading
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ReadingTest {
+    @Test fun boostOnlyHumsWithSmoothEdgesAndIndependentPeakLimits() {
+        val reading = Reading("חסר ___ ועוד ___.", "χasˈeʁ mmm veʔˈod mmm")
+        val pcm = ShortArray(2_000) { 2_000 }
+        pcm[1750] = -20_000
+        reading.boostHums(pcm, List(4) { it * 500 until (it + 1) * 500 })
+        assertTrue((0..500).all { pcm[it].toInt() == 2_000 })
+        assertTrue((999..1500).all { pcm[it].toInt() == 2_000 })
+        assertEquals(3_550, pcm[610].toInt())
+        assertEquals(5_100, pcm[720].toInt())
+        assertEquals(3_550, pcm[889].toInt())
+        assertEquals(-29_500, pcm[1750].toInt())
+        assertEquals(2_000, pcm[1999].toInt())
+    }
+
     @Test fun olderReadersSeeWholeWordsWhileYoungerReadersSeeSyllables() {
         val gate = Gate.JAFFA.reading
         assertEquals(listOf(0..2, 4..6), gate.words)
