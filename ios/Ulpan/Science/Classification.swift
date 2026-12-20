@@ -3,7 +3,8 @@ import Foundation
 /// The two native clients share the labelled specimens and the rules for each deal.
 struct Classification: Decodable {
     struct Card: Decodable {
-        let name, symbol: String
+        let name: String
+        let image, symbol: String?
     }
     struct Group: Decodable {
         let name, symbol: String
@@ -12,13 +13,19 @@ struct Classification: Decodable {
     let question, source: String
     let groups: [Group]
 
-    static func load(_ id: String) -> Self {
+    static func load(_ id: String, illustration: (String) -> Bool = { Art.load($0) != nil }) -> Self {
         let book = ["STATES", "MAGNETS"].contains(id) ? "materials" : "life"
         guard let url = Bundle.main.url(forResource: book, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let lessons = try? JSONDecoder().decode([String: Self].self, from: data),
               let lesson = lessons[id] else { preconditionFailure("Missing lesson \(id)") }
-        return lesson
+        if book == "materials" || id == "HORMONES" { return lesson }
+        let illustrated = lesson.groups.compactMap { group -> Group? in
+            let cards = group.items.filter { $0.image.map(illustration) == true }
+            guard cards.count >= 2 else { return nil }
+            return Group(name: group.name, symbol: group.symbol, items: cards)
+        }
+        return Self(question: lesson.question, source: lesson.source, groups: illustrated)
     }
 
     func deal(_ level: Level) -> [SortingPage] {
@@ -33,7 +40,8 @@ struct Classification: Decodable {
                 for _ in 0..<(extra ? 2 : 1) {
                     let card = deck[cursor[index] % deck.count]
                     cursor[index] += 1
-                    cards.append(.init(name: card.name, image: "", destination: order[index].name, symbol: card.symbol))
+                    cards.append(.init(name: card.name, image: card.image ?? "", destination: order[index].name,
+                                       symbol: card.image == nil ? card.symbol : nil))
                 }
             }
             return SortingPage(items: cards.shuffled(), targets: order.map(\.name).shuffled(),

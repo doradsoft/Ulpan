@@ -20,7 +20,8 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | חשבון | פעולות חשבון, שברים, הנדסה, אלגברה |
 | יום-יום | מדידת זמן |
 | עברית | קריאה, כתיבה, ניקוד, הגייה |
-| תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים, הרבנות |
+| תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
+| הסטוריה | היישוב היהודי המתחדש |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון, תפיסה כמותית, מערכות ספרתיות |
 | מדעים | פיזיקה |
 | גאוגרפיה | כיוונים, ארץ ישראל, העולם |
@@ -144,7 +145,7 @@ The [word and item bank](../android/app/src/main/java/com/doradsoft/ulpan/StudyT
 
 ## How to play
 
-Under **תורה / הרבנות**, arrange three appointments from earliest to latest. [ראשונים לציון](first-zion.md) covers the years before the Chief Rabbinate. [הרבנים הראשיים](chief-rabbis.md) uses pairs. The first name on each paired card is the Rishon LeZion. Tap **לימוד** to see the entire selection with the years when the terms began.
+Under **הסטוריה / היישוב היהודי המתחדש**, arrange three appointments from earliest to latest. [ראשונים לציון](first-zion.md) covers the years before the Chief Rabbinate. [הרבנים הראשיים](chief-rabbis.md) uses pairs. The first name on each paired card is the Rishon LeZion. Tap **לימוד** to see the entire selection with the years when the terms began.
 
 In **מערכת הדם**, explore circulation through the body, circulation through the lungs and a section of the heart. Each stage has a different diagram. See the [anatomy guide](anatomy.md).
 
@@ -371,7 +372,7 @@ In **אטום**, **הטבלה המחזורית** shows four different parts of t
 
 ### טקסונומיה
 
-Sort examples by the rank named in the question. **על־ממלכות** uses the [three-domain model](https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology), including archaea such as [Methanococcus](https://pubchem.ncbi.nlm.nih.gov/taxonomy/2184). **ממלכות החיים** uses plants, animals and fungi. **מערכות בעלי החיים** covers arthropods, mollusks and chordates. **מחלקות המיתרניים** compares mammals, birds and amphibians within the [vertebrates](https://openstax.org/books/concepts-biology/pages/15-6-vertebrates). These are selected examples of each rank. **תיבת נח** is also available here and uses the Torah’s distinction between טהורה and טמאה.
+Sort examples by the rank named in the question. Each organism has its own [illustration](organisms.md) above the Hebrew name. **על־ממלכות** uses the [three-domain model](https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology), including archaea such as [Methanococcus](https://pubchem.ncbi.nlm.nih.gov/taxonomy/2184). **ממלכות החיים** uses plants, animals and fungi. **מערכות בעלי החיים** covers arthropods, mollusks and chordates. **מחלקות המיתרניים** compares mammals, birds and amphibians within the [vertebrates](https://openstax.org/books/concepts-biology/pages/15-6-vertebrates). These are selected examples of each rank. **תיבת נח** is also available here and uses the Torah’s distinction between טהורה and טמאה.
 
 ### מה הסמל הבא? and סדרות חשבוניות
 

@@ -311,7 +311,7 @@ Redraw the lesson content on a fresh game and on משחק נוסף. Preserve the
 
 ## Classification games
 
-Use a common sorting board for hormones, materials, metals and four independent biological ranks. Reuse the drop board, showing a readable name and symbol on each card. Match by tap or drag. Deal three shuffled boards, rotating items within each group, with every offered destination represented and at least one strong magnetic metal on every metals board. Keep all decisions stable during rotation. A wrong answer leaves the card in play. A hint highlights a remaining card and its destination. Correctly sorted names stay visible inside each group. LITTLE starts with one card per group, BIG adds one extra rotating among groups and TEEN includes two per group.
+Use a common sorting board for hormones, materials, metals and four independent biological ranks. Reuse the drop board. The four biological ranks use a small offline illustration of each actual organism above its Hebrew name, including when dragged. Never substitute a Latin label, a generic symbol or a missing image for an organism. Exclude any specimen without usable artwork before dealing. Keep real hormone abbreviations and chemical symbols in their own lessons. Match by tap or drag. Deal three shuffled boards, rotating items within each group, with every offered destination represented and at least one strong magnetic metal on every metals board. Keep all decisions stable during rotation. A wrong answer leaves the card in play. A hint highlights a remaining card and its destination. Correctly sorted names stay visible inside each group. LITTLE starts with one card per group, BIG adds one extra rotating among groups and TEEN includes two per group.
 
 - Hormones use a specific secreting gland, avoiding ambiguous sources. Room-temperature sorting specifies 20 °C at one atmosphere. Magnetic attraction means strong ferromagnetism of a pure metal at room temperature.
 - Use the three-domain model. For kingdoms use examples from plants, animals and fungi. For phyla use arthropods, mollusks and chordates. Pick distinct classes within Chordata. Keep the Torah classification in תיבת נח distinct from these biological ranks.
@@ -332,7 +332,7 @@ Check feedback and advancing with both direct selection and keyboard input. Test
 
 ## Rabbinic appointments
 
-The two chronological placement games in תורה / הרבנות use the same SacredRound as עשר קדושות. Each card gets its own illustration. Draw three rounds of three appointments from the offline timelines without reusing an appointment during play. Place names from the earliest year at the top down to the latest. LITTLE shows the matching Hebrew years on the pieces. BIG mixes the timeline. TEEN uses closer groups. Reserve three labelled targets, keep the tray order shuffled and never score a correct pair as two placements. Tap to hear the names. The hint shows all three placements temporarily. The study book opens the full source list in chronological order, independently of the deal.
+The two chronological placement games in הסטוריה / היישוב היהודי המתחדש use the same SacredRound as עשר קדושות. Each card gets its own illustration. Draw three rounds of three appointments from the offline timelines without reusing an appointment during play. Place names from the earliest year at the top down to the latest. LITTLE shows the matching Hebrew years on the pieces. BIG mixes the timeline. TEEN uses closer groups. Reserve three labelled targets, keep the tray order shuffled and never score a correct pair as two placements. Tap to hear the names. The hint shows all three placements temporarily. The study book opens the full source list in chronological order, independently of the deal.
 
 * [ראשונים לציון](guides/first-zion.md) covers documented appointments before the Chief Rabbinate was founded. The selection omits uncertain successions. It does not imply that selected terms followed each other without a gap.
 * [הרבנים הראשיים](guides/chief-rabbis.md) uses the start of each joint tenure, listing the Rishon LeZion first and his Ashkenazi colleague second. The same person can serve with successive colleagues.
@@ -371,7 +371,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MISHNA | תורה | משנה |
 | HALACHA | תורה | הלכה |
 | JERUSALEM | תורה | ירושלים |
-| RABBINATE | תורה | הרבנות |
+| YISHUV | הסטוריה | היישוב היהודי המתחדש |
 | VISUAL_PERCEPTION | לוגיקה | תפיסה חזותית |
 | PUZZLES | לוגיקה | פאזלים |
 | MEMORY | לוגיקה | זכרון |
@@ -473,8 +473,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | DOT_PUZZLES | כמה חסר? | השלימו את הכמות בעזרת הנקודות | סבב | 012 | QUANTITY | - | - | logo_dot_puzzles | E5E3FF | A99BDC | Quiz |
 | CONTINENTS | יבשות ומדינות | גררו כל מדינה ליבשת שלה | סבב | 123 | WORLD | - | - | logo_continents | FFEDC1 | D8A751 | Continents |
 | CAPITALS | ערי בירה | התאימו בין מדינה לעיר הבירה שלה | סבב | 123 | WORLD | - | - | logo_capitals | D9ECFF | 89ABD1 | Quiz |
-| FIRST_ZION | ראשונים לציון | סדרו את המינויים שקדמו לייסוד הרבנות הראשית | שלב | 123 | RABBINATE | - | - | logo_first_zion | FFEDC1 | D8A751 | Sacred |
-| CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | RABBINATE | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
+| FIRST_ZION | ראשונים לציון | סדרו את המינויים שקדמו לייסוד הרבנות הראשית | שלב | 123 | YISHUV | - | - | logo_first_zion | FFEDC1 | D8A751 | Sacred |
+| CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | YISHUV | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
 
 ## Native launch checks
 

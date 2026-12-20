@@ -38,6 +38,35 @@ class ClassificationScreenTest {
     }
 
     @Test
+    fun everyOrganismHasAnIllustrationAndMissingArtIsSkippedBeforeDealing() {
+        val cards = listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES).flatMap {
+            val book = classification(assets, it)
+            assertEquals(3, book.groups.size)
+            book.groups.flatten()
+        }
+        assertEquals(49, cards.distinctBy { it.spoken.text }.size)
+        assertTrue(cards.all { it.image != null && it.symbol == null })
+        val picture = requireNotNull(cards.first().image)
+        val reduced = classification(assets, Game.DOMAINS) { if (it == "organism_amoeba") null else picture }
+        assertEquals(11, reduced.groups.flatten().size)
+        assertTrue(reduced.groups.flatten().none { it.spoken.text == "אמבה" })
+    }
+
+    @Test
+    fun everyDomainPieceShowsItsPictureAlongsideItsHebrewName() {
+        val rounds = classification(assets, Game.DOMAINS).deal(Difficulty.TEEN, Random(29))
+        ui.setContent {
+            CompositionLocalProvider(LocalGameOptions provides GameOptions(Difficulty.TEEN, {}, false, {})) {
+                ChallengeRounds(Game.DOMAINS, {}, Difficulty.TEEN) { _, _ -> rounds }
+            }
+        }
+        for (piece in rounds.first().pieces) {
+            ui.onNodeWithTag("specimen-" + piece.spoken.text, useUnmergedTree = true).assertIsDisplayed()
+            ui.onNodeWithText(piece.spoken.text, useUnmergedTree = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun sortEveryMetalAfterAMissAndAHint() {
         val lesson = classification(assets, Game.MAGNETS)
         val rounds = lesson.deal(Difficulty.BIG, Random(10))

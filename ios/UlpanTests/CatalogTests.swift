@@ -9,6 +9,12 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
+        let history = try XCTUnwrap(catalog.topics.first { $0.id == "YISHUV" })
+        XCTAssertEqual(history.category, "הסטוריה")
+        XCTAssertEqual(history.name, "היישוב היהודי המתחדש")
+        let selected = LibraryFilter(selected: true, topics: [history.id]).games(on: .today())
+        XCTAssertEqual(selected.map(\.id), ["FIRST_ZION", "CHIEF_RABBIS"])
+        XCTAssertTrue(selected.allSatisfy { $0.topics == [history.id] })
         for card in catalog.cards {
             XCTAssertTrue(!card.levels.isEmpty && !card.topics.isEmpty)
             XCTAssertTrue(Set(card.topics).isSubset(of: ids))

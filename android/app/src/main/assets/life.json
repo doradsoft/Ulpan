@@ -69,19 +69,19 @@
         "items": [
           {
             "name": "אי קולי",
-            "symbol": "E. coli"
+            "image": "organism_ecoli"
           },
           {
             "name": "לקטובצילוס",
-            "symbol": "Lactobacillus"
+            "image": "organism_lactobacillus"
           },
           {
             "name": "סלמונלה",
-            "symbol": "Salmonella"
+            "image": "organism_salmonella"
           },
           {
             "name": "בצילוס",
-            "symbol": "Bacillus"
+            "image": "organism_bacillus"
           }
         ]
       },
@@ -91,15 +91,15 @@
         "items": [
           {
             "name": "סולפולובוס",
-            "symbol": "Sulfolobus"
+            "image": "organism_sulfolobus"
           },
           {
             "name": "הלובקטריום",
-            "symbol": "Halobacterium"
+            "image": "organism_halobacterium"
           },
           {
             "name": "מתנוקוקוס",
-            "symbol": "Methanococcus"
+            "image": "organism_methanococcus"
           }
         ]
       },
@@ -109,23 +109,23 @@
         "items": [
           {
             "name": "סנדלית",
-            "symbol": "Paramecium"
+            "image": "organism_paramecium"
           },
           {
             "name": "אמבה",
-            "symbol": "Amoeba"
+            "image": "organism_amoeba"
           },
           {
             "name": "שמרי אפייה",
-            "symbol": "🍞"
+            "image": "organism_yeast"
           },
           {
             "name": "חמנית",
-            "symbol": "🌻"
+            "image": "organism_sunflower"
           },
           {
             "name": "דבורה",
-            "symbol": "🐝"
+            "image": "organism_bee"
           }
         ]
       }
@@ -141,27 +141,27 @@
         "items": [
           {
             "name": "חמנית",
-            "symbol": "🌻"
+            "image": "organism_sunflower"
           },
           {
             "name": "חיטה",
-            "symbol": "🌾"
+            "image": "organism_wheat"
           },
           {
             "name": "אורן",
-            "symbol": "🌲"
+            "image": "organism_pine"
           },
           {
             "name": "צבעוני",
-            "symbol": "🌷"
+            "image": "organism_tulip"
           },
           {
             "name": "דקל",
-            "symbol": "🌴"
+            "image": "organism_palm"
           },
           {
             "name": "צבר",
-            "symbol": "🌵"
+            "image": "organism_prickly_pear"
           }
         ]
       },
@@ -171,23 +171,23 @@
         "items": [
           {
             "name": "שמרי אפייה",
-            "symbol": "🍞"
+            "image": "organism_yeast"
           },
           {
             "name": "שמפיניון",
-            "symbol": "🍄"
+            "image": "organism_button_mushroom"
           },
           {
             "name": "עובש הלחם",
-            "symbol": "🥖"
+            "image": "organism_mold"
           },
           {
             "name": "אורנייה",
-            "symbol": "🍄"
+            "image": "organism_bolete"
           },
           {
             "name": "שיטאקה",
-            "symbol": "🍄"
+            "image": "organism_shiitake"
           }
         ]
       },
@@ -197,27 +197,27 @@
         "items": [
           {
             "name": "צפרדע",
-            "symbol": "🐸"
+            "image": "organism_frog"
           },
           {
             "name": "דבורה",
-            "symbol": "🐝"
+            "image": "organism_bee"
           },
           {
             "name": "לוויתן",
-            "symbol": "🐋"
+            "image": "organism_whale"
           },
           {
             "name": "פרפר",
-            "symbol": "🦋"
+            "image": "organism_butterfly"
           },
           {
             "name": "צב",
-            "symbol": "🐢"
+            "image": "organism_turtle"
           },
           {
             "name": "סוס",
-            "symbol": "🐎"
+            "image": "organism_horse"
           }
         ]
       }
@@ -233,27 +233,27 @@
         "items": [
           {
             "name": "עכביש",
-            "symbol": "🕷️"
+            "image": "organism_spider"
           },
           {
             "name": "סרטן",
-            "symbol": "🦀"
+            "image": "organism_crab"
           },
           {
             "name": "דבורה",
-            "symbol": "🐝"
+            "image": "organism_bee"
           },
           {
             "name": "נמלה",
-            "symbol": "🐜"
+            "image": "organism_ant"
           },
           {
             "name": "פרפר",
-            "symbol": "🦋"
+            "image": "organism_butterfly"
           },
           {
             "name": "עקרב",
-            "symbol": "🦂"
+            "image": "organism_scorpion"
           }
         ]
       },
@@ -263,19 +263,19 @@
         "items": [
           {
             "name": "חילזון",
-            "symbol": "🐌"
+            "image": "organism_snail"
           },
           {
             "name": "תמנון",
-            "symbol": "🐙"
+            "image": "organism_octopus"
           },
           {
             "name": "צדפה",
-            "symbol": "🦪"
+            "image": "organism_shellfish"
           },
           {
             "name": "דיונון",
-            "symbol": "🦑"
+            "image": "organism_squid"
           }
         ]
       },
@@ -285,27 +285,27 @@
         "items": [
           {
             "name": "כריש",
-            "symbol": "🦈"
+            "image": "organism_shark"
           },
           {
             "name": "לוויתן",
-            "symbol": "🐋"
+            "image": "organism_whale"
           },
           {
             "name": "צב",
-            "symbol": "🐢"
+            "image": "organism_turtle"
           },
           {
             "name": "ינשוף",
-            "symbol": "🦉"
+            "image": "organism_owl"
           },
           {
             "name": "סוס",
-            "symbol": "🐎"
+            "image": "organism_horse"
           },
           {
             "name": "דולפין",
-            "symbol": "🐬"
+            "image": "organism_dolphin"
           }
         ]
       }
@@ -321,27 +321,27 @@
         "items": [
           {
             "name": "לוויתן",
-            "symbol": "🐋"
+            "image": "organism_whale"
           },
           {
             "name": "עטלף",
-            "symbol": "🦇"
+            "image": "organism_bat"
           },
           {
             "name": "קוף",
-            "symbol": "🐒"
+            "image": "organism_monkey"
           },
           {
             "name": "סוס",
-            "symbol": "🐎"
+            "image": "organism_horse"
           },
           {
             "name": "דולפין",
-            "symbol": "🐬"
+            "image": "organism_dolphin"
           },
           {
             "name": "אריה",
-            "symbol": "🦁"
+            "image": "organism_lion"
           }
         ]
       },
@@ -351,27 +351,27 @@
         "items": [
           {
             "name": "פינגווין",
-            "symbol": "🐧"
+            "image": "organism_penguin"
           },
           {
             "name": "ינשוף",
-            "symbol": "🦉"
+            "image": "organism_owl"
           },
           {
             "name": "ברווז",
-            "symbol": "🦆"
+            "image": "organism_duck"
           },
           {
             "name": "תוכי",
-            "symbol": "🦜"
+            "image": "organism_parrot"
           },
           {
             "name": "תרנגול",
-            "symbol": "🐓"
+            "image": "organism_rooster"
           },
           {
             "name": "יונה",
-            "symbol": "🕊️"
+            "image": "organism_dove"
           }
         ]
       },
@@ -381,23 +381,23 @@
         "items": [
           {
             "name": "צפרדע",
-            "symbol": "🐸"
+            "image": "organism_frog"
           },
           {
             "name": "קרפדה",
-            "symbol": "🐸"
+            "image": "organism_toad"
           },
           {
             "name": "סלמנדרה",
-            "symbol": "💧"
+            "image": "organism_salamander"
           },
           {
             "name": "אילנית",
-            "symbol": "🐸"
+            "image": "organism_tree_frog"
           },
           {
             "name": "טריטון",
-            "symbol": "💧"
+            "image": "organism_newt"
           }
         ]
       }
