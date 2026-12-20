@@ -1,0 +1,122 @@
+package com.doradsoft.ulpan.problems
+
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.Game
+import com.doradsoft.ulpan.speech.Reading
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+import kotlin.math.abs
+import kotlin.random.Random
+
+class ProblemBookTest {
+    private val book = ProblemBook(File("src/main/assets/problem_lines.tsv").readText())
+    private fun Reading.numbers() = Regex("\\d+").findAll(text).map { it.value.toInt() }.toList()
+
+    @Test fun shuffledUniqueQuestionsChoicesAndPronunciationsSurviveRecreation() {
+        for (game in listOf(Game.WORD_PROBLEMS, Game.TRAVEL, Game.ELECTRIC_POWER)) for (level in game.levels) {
+            val openings = mutableSetOf<List<String>>()
+            val positions = mutableSetOf<Int>()
+            repeat(50) { seed ->
+                val boards = book.deal(game, level, Random(seed))
+                val restored = book.deal(game, level, Random(seed))
+                assertEquals(5, boards.size)
+                val stories = boards.map { p -> p.lines.map { it.text } }
+                assertEquals(5, stories.distinct().size)
+                assertEquals(stories, restored.map { p -> p.lines.map { it.text } })
+                assertEquals(boards.map { it.choices }, restored.map { it.choices })
+                openings += stories.first()
+                for (p in boards) {
+                    assertEquals(4, p.choices.distinct().size)
+                    assertNull(p.matches(4))
+                    assertNull(p.matches(-1))
+                    positions += p.choices.indices.single { p.matches(it) == true }
+                    for (line in p.lines) {
+                        assertFalse('@' in line.text || '@' in line.ipa)
+                        assertEquals(line.syllables.size, line.sounds.size)
+                        assertTrue('ˈ' in line.ipa)
+                    }
+                    if (game == Game.WORD_PROBLEMS) assertNull(p.table)
+                    else {
+                        assertEquals(2, p.table!!.rows.distinct().size)
+                        assertEquals(3, p.table.headers.distinct().size)
+                        assertTrue(p.table.headers.all { '\n' in it })
+                    }
+                }
+            }
+            assertTrue(openings.size > 30)
+            assertEquals(setOf(0, 1, 2, 3), positions)
+        }
+    }
+
+    @Test fun recountStoriesFromVisibleNumbersAndVerbs() {
+        for (level in Game.WORD_PROBLEMS.levels) for (seed in 0..60) {
+            for (p in book.deal(Game.WORD_PROBLEMS, level, Random(seed))) {
+                val n = p.lines.first().numbers()
+                var count = n.reduce(Int::times)
+                for (line in p.lines.drop(1).dropLast(1)) {
+                    val amount = line.numbers().single()
+                    when {
+                        line.text.startsWith("הוסיפו") -> count += amount
+                        line.text.startsWith("לקחו") -> count -= amount
+                        else -> {
+                            assertEquals(Difficulty.TEEN, level)
+                            assertEquals(0, count % amount)
+                            count /= amount
+                        }
+                    }
+                    assertTrue(count > 0)
+                }
+                assertEquals(count.toString(), p.answer)
+            }
+        }
+    }
+
+    @Test fun compareActualArrivalTimesAndNotOnlyDurations() {
+        var reversed = false
+        val positions = mutableSetOf<Boolean>()
+        val delayedRiders = mutableSetOf<String>()
+        for (level in Game.TRAVEL.levels) for (seed in 0..60) {
+            for (p in book.deal(Game.TRAVEL, level, Random(seed))) {
+                val names = p.table!!.rows
+                val firstDelayed = p.lines[0].text.startsWith(names[0])
+                val minutes = p.lines[0].numbers().singleOrNull() ?: 0
+                val delay = if (firstDelayed) -minutes else minutes
+                assertEquals(level == Difficulty.TEEN, delay != 0)
+                if (delay != 0) delayedRiders += if (firstDelayed) "first" else "second"
+                val (a, b) = p.lines.slice(1..2).map { line ->
+                    val (km, speed) = line.numbers()
+                    assertEquals(0, km * 60 % speed)
+                    km * 60 / speed
+                }
+                val gap = abs(a - b - delay)
+                assertTrue(gap > 0)
+                if (a > b && a < b + delay) reversed = true
+                if (level == Difficulty.BIG)
+                    positions += p.choices.any { it.substringAfter("· ").substringBefore(" ").toInt() < gap }
+                val name = names[if (a < b + delay) 0 else 1]
+                assertEquals("$name · $gap דק׳", p.answer)
+            }
+        }
+        assertTrue(reversed)
+        assertEquals(2, positions.size)
+        assertEquals(2, delayedRiders.size)
+    }
+
+    @Test fun solveTheTwoDevicesFromOnlyTheStatedUnits() {
+        for (level in Game.ELECTRIC_POWER.levels) for (seed in 0..60) {
+            for (p in book.deal(Game.ELECTRIC_POWER, level, Random(seed))) {
+                val (a, b) = p.lines.take(2).map { line ->
+                    val (x, y) = line.numbers()
+                    if ("ואט" in line.text) {
+                        assertEquals(0, x % y)
+                        x / y
+                    } else x * y
+                }
+                val expected = if ("הכולל" in p.lines.last().text) a + b else abs(a - b)
+                assertTrue(expected > 0)
+                assertEquals(expected.toString(), p.answer)
+            }
+        }
+    }
+}

@@ -1,0 +1,67 @@
+package com.doradsoft.ulpan.quiz
+
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.Game
+import java.io.File
+import kotlin.random.Random
+import org.junit.Assert.*
+import org.junit.Test
+
+class QuizTest {
+    private fun rows(game: Game) =
+        File("src/main/assets/quiz_" + game.name.lowercase() + ".tsv").readLines().map { it.split('\t') }
+
+    @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
+        for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
+            Game.DOT_PUZZLES, Game.CONTINENTS, Game.CAPITALS)) {
+            val source = rows(game)
+            for (level in game.levels) {
+                val starts = mutableSetOf<String>()
+                repeat(32) { seed ->
+                    val boards = quizDeal(source, level, Random(seed))
+                    assertEquals(5, boards.distinctBy { it.group }.size)
+                    assertEquals(5, boards.distinctBy { it.text }.size)
+                    starts += boards.first().text
+                    assertEquals(boards.map { it.text to it.choices },
+                        quizDeal(source, level, Random(seed)).map { it.text to it.choices })
+                    for (p in boards) {
+                        assertEquals(minOf(4, level.ordinal + 2), p.choices.toSet().size)
+                        assertEquals(1, p.choices.indices.count { p.matches(it) == true })
+                        assertNull(p.matches(-1))
+                        assertNull(p.matches(p.choices.size))
+                        assertTrue(p.clue.isNotBlank())
+                        assertFalse("___" in p.revealed())
+                        if (game == Game.DOT_PUZZLES) {
+                            val (total, known, side) = p.counters
+                            assertEquals(total, known + p.answer.toInt())
+                            assertTrue(side in 0..1 && total <= listOf(5, 9, 12)[level.ordinal])
+                        } else assertEquals(p.text.replace('\n', ' '), p.body!!.text)
+                    }
+                }
+                assertTrue(game.name, starts.size > 4)
+            }
+        }
+    }
+
+    @Test fun capitalsAndContinentsReverseWithNoSecondCorrectOption() {
+        val capitals = rows(Game.CAPITALS).filter { it[2] == "city" }.associate { it[3] to it[6] }
+        val regions = rows(Game.CONTINENTS).filter { it[2] == "where" }.associate { it[3] to it[6] }
+        assertEquals("ירושלים", capitals["ישראל"])
+        assertEquals("אסיה", regions["ישראל"])
+        assertEquals(6, regions.values.toSet().size)
+        assertEquals(capitals.keys, regions.keys)
+        for (row in rows(Game.CONTINENTS) + rows(Game.CAPITALS)) {
+            if (row[2] == "region" || row[2] == "country") {
+                val data = if (row[2] == "region") regions else capitals
+                assertEquals(row[3], data[row[6]])
+                assertTrue(row[7].split('|').none { data[it] == row[3] })
+            }
+            val stage = quizDeal(listOf(row), Difficulty.TEEN, Random(0)).single()
+            val (x, y) = stage.point
+            assertTrue(x in -180f..180f && y in -58f..86f)
+            val country = if (stage.key == "region" || stage.key == "country") stage.answer else stage.text
+            assertEquals(row[1], country)
+            assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
+        }
+    }
+}

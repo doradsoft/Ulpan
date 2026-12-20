@@ -27,21 +27,19 @@ import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.Ink
 import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.jigsaw.CutoutRound
 import com.doradsoft.ulpan.jigsaw.PuzzleLayout
-import com.doradsoft.ulpan.jigsaw.ShadowRound
 import com.doradsoft.ulpan.jigsaw.puzzleArea
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
 internal fun anatomyRounds(game: Game, level: Difficulty, random: Random): List<AnatomyRound> {
-    val diagram = AnatomyDiagram.valueOf(game.name)
     require(level in game.levels)
     val count = level.ordinal + 1
-    val deck = diagram.organs.shuffled(random)
-    // Taking consecutive groups from a five-part deck guarantees full coverage even at LITTLE.
-    return List(3) { stage ->
-        val missing = List(count) { i -> deck[(stage * count + i) % deck.size] }
-        AnatomyRound(diagram, missing, random)
+    val diagrams = AnatomyDiagram.entries.filter { it.name.substringBefore('_') == game.name }
+    require(diagrams.isNotEmpty())
+    return diagrams.shuffled(random).map { diagram ->
+        AnatomyRound(diagram, diagram.organs.shuffled(random).take(count), random)
     }
 }
 
@@ -49,7 +47,7 @@ internal class AnatomyRound(
     val diagram: AnatomyDiagram,
     val missing: List<Organ>,
     random: Random,
-) : ShadowRound(missing.size, random, "anatomy") {
+) : CutoutRound(missing.size, random, "anatomy") {
     override val question = Reading("אי|פה כל ח|לק ב|אי|ור?", "ʔˈej|fo kol χˈe|lek ba|ʔi|jˈuʁ")
     override val source = diagram.fact
     override val instruction = "גררו כל חלק לצללית שלו"
@@ -92,13 +90,19 @@ internal class AnatomyRound(
     }
 
     @Composable
-    override fun Piece(id: Int, selected: Boolean, modifier: Modifier) {
+    override fun CutoutArt(id: Int, modifier: Modifier) {
+        Image(painterResource(missing[id].art), null, modifier)
+    }
+
+    @Composable
+    override fun Card(id: Int, selected: Boolean, lifted: Boolean, modifier: Modifier) {
         val shape = RoundedCornerShape(16.dp)
         val background = if (selected) Color(0xFFFFE6A3) else Color.White
         Column(modifier.background(background, shape)
             .border(if (selected) 3.dp else 1.dp, if (selected) Teal else Color(0xFFB3CFCB), shape)
             .padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(missing[id].art), null, Modifier.fillMaxWidth().weight(1f))
+            val artwork = Modifier.fillMaxWidth().weight(1f)
+            if (lifted) Spacer(artwork) else CutoutArt(id, artwork)
             BasicText(pieceReading(id).text, Modifier.fillMaxWidth().heightIn(max = 42.dp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center),
                 maxLines = 2, autoSize = TextAutoSize.StepBased(10.sp, 19.sp, .5.sp))

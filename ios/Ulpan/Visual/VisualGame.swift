@@ -82,7 +82,7 @@ struct VisualLibrary: Decodable {
     let tour: [Gate]
     let temple: [Arch]
     let cities: [City]
-    let anatomy: [String: AnatomyDiagram]
+    let anatomy: [String: [AnatomyDiagram]]
 
     func paintings(_ day: HebrewDay) -> [Scene] {
         let order = scenes.shuffled()
@@ -112,13 +112,15 @@ struct VisualGame: View {
 
     @ViewBuilder var body: some View {
         switch s.id {
+        case "ODD_ONE", "MOTION_PATTERNS", "VISUAL_MATRIX", "SHAPE_ANALOGY",
+             "PATTERN_PATCH", "PAPER_FOLDING": PatternGame(s: s)
         case "GATES": gateLines
         case "BLESSINGS": BlessingLines(s: s)
         case "TOUR", "TEMPLE": GateVisit(s: s)
         case "DIFFERENCE", "HIDDEN": PictureSearch(s: s)
         case "MEMORY": PictureMemory(s: s)
         case "JIGSAW", "ANIMAL_SILHOUETTES", "REFUGE", "COMPASS",
-             "CIRCULATION", "DIGESTION", "NERVES", "RESPIRATION": PlacementLesson(s: s)
+             "CIRCULATION", "DIGESTION", "NERVES", "RESPIRATION", "SKELETON": PlacementLesson(s: s)
         case "SIZE_COMPARE": AnimalCompare(s: s)
         case "PLATES", "ROLES", "ARK": DropLesson(s: s)
         default: EmptyView()

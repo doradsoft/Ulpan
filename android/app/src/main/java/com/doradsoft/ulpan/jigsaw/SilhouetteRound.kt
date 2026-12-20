@@ -43,7 +43,7 @@ internal fun silhouetteRounds(
 
 internal class SilhouetteRound(
     val items: List<Cutout>, level: Difficulty, random: Random,
-) : ShadowRound(items.size, random, "shadow") {
+) : CutoutRound(items.size, random, "shadow") {
     override val question = Reading("ל|מי ש|ייך ה|צל?", "le|mˈi ʃa|jˈaχ ha|tsˈel")
     override val instruction = "גררו כל איור אל הצללית שלו"
     override val selectedInstruction = "לחצו על הצללית המתאימה"
@@ -78,11 +78,16 @@ internal class SilhouetteRound(
     }
 
     @Composable
-    override fun Piece(id: Int, selected: Boolean, modifier: Modifier) {
+    override fun CutoutArt(id: Int, modifier: Modifier) {
+        Image(painterResource(items[id].image), null, modifier.padding(9.dp))
+    }
+
+    @Composable
+    override fun Card(id: Int, selected: Boolean, lifted: Boolean, modifier: Modifier) {
         val shape = RoundedCornerShape(18.dp)
         Box(modifier.background(if (selected) Color(0xFFFFE4A1) else Color.White, shape)
             .border(if (selected) 3.dp else 1.dp, if (selected) Teal else Color(0xFFDDCBAA), shape)) {
-            Image(painterResource(items[id].image), null, Modifier.fillMaxSize().padding(9.dp))
+            if (!lifted) CutoutArt(id, Modifier.fillMaxSize())
         }
     }
 

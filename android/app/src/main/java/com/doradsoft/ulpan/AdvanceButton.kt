@@ -23,6 +23,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 
+internal const val AdvanceDelayMillis = 1800L
+
 /** Sharing a button keeps the countdown scoped to the visible, solved board. */
 @Composable
 internal fun AdvanceButton(
@@ -37,8 +39,8 @@ internal fun AdvanceButton(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val focused = LocalWindowInfo.current.isWindowFocused
     val duration = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
-        3000L, containsIcons = false, containsText = true, containsControls = true,
-    ) ?: 3000L
+        AdvanceDelayMillis, containsIcons = false, containsText = true, containsControls = true,
+    ) ?: AdvanceDelayMillis
     var elapsed by remember(stage, final) { mutableLongStateOf(0L) }
     var used by remember(stage, final) { mutableStateOf(false) }
     fun go() {

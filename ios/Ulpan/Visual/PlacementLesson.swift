@@ -21,6 +21,7 @@ struct PlacementPage {
     let block: Matter.Block?
     let cols, rows: Int
     let cuts: [Cut]
+    var hasCutouts: Bool { kind == .anatomy || kind == .silhouette }
 
     init(_ kind: Kind, _ level: Level, _ ids: [Int], dial: [Int] = [], north: Int = 0,
          scene: VisualLibrary.Scene? = nil, anatomy: AnatomyDiagram? = nil, block: Matter.Block? = nil) {
@@ -56,8 +57,8 @@ struct PlacementPage {
 
     static func deal(_ id: String, level: Level, day: HebrewDay) -> [Self] {
         let library = VisualLibrary.shared
-        if let diagram = library.anatomy[id] {
-            return diagram.deal(level)
+        if let diagrams = library.anatomy[id] {
+            return diagrams.shuffled().map { $0.deal(level) }
         }
         switch id {
         case "ELEMENTS":
@@ -260,6 +261,11 @@ struct PlacementFrames {
         return (field, places, pieces)
     }
 
+    func cutoutFrame(_ i: Int, at point: CGPoint) -> CGRect {
+        let target = destinations[i]!
+        return target.offsetBy(dx: point.x - target.midX, dy: point.y - target.midY)
+    }
+
     func hit(_ point: CGPoint, for i: Int, on page: PlacementPage) -> Int? {
         let exact = page.slots.first { destinations[$0]!.contains(point) }
         if page.kind != .puzzle, let exact { return exact }
@@ -324,6 +330,14 @@ private struct PlacementPlay: View {
                     ForEach(page.tray, id: \.self) { i in
                         if !found.contains(i) { piece(i, frames) }
                     }
+                    if page.hasCutouts, let drag, let i = selection {
+                        let preview = frames.cutoutFrame(i, at: drag)
+                        let art = page.anatomy?.organs[i].art ?? VisualLibrary.shared.animals[i].image
+                        Art(art).padding(page.kind == .silhouette ? 6 : 0)
+                            .frame(width: preview.width, height: preview.height)
+                            .position(x: preview.midX, y: preview.midY)
+                            .allowsHitTesting(false).accessibilityHidden(true).zIndex(3)
+                    }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                 .coordinateSpace(name: "placement")
@@ -356,7 +370,7 @@ private struct PlacementPlay: View {
         }.frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY)
     }
 
-    @ViewBuilder private func content(_ i: Int, target: Bool) -> some View {
+    @ViewBuilder private func content(_ i: Int, target: Bool, lifted: Bool = false) -> some View {
         let given = !page.slots.contains(i)
         let visible = !target || found.contains(i) || given || s.hint
         let highlight = s.hint && target && !found.contains(i) && (selection ?? page.tray.first { !found.contains($0) }) == i
@@ -367,7 +381,7 @@ private struct PlacementPlay: View {
                                        selected: selection == i, hint: s.hint))
         } else if let diagram = page.anatomy {
             AnatomyPiece(organ: diagram.organs[i], target: target, visible: visible,
-                         selected: selection == i, wrong: target && wrong == i)
+                         selected: selection == i, wrong: target && wrong == i, lifted: lifted)
         } else if page.kind == .puzzle {
             PuzzleTile(page: page, i: i, visible: !target || found.contains(i), line: border,
                        bold: highlight || target && wrong == i, done: s.solved)
@@ -379,6 +393,7 @@ private struct PlacementPlay: View {
                     Art(animal.image).padding(6).colorMultiply(visible ? .white : .black)
                         .scaleEffect(target && page.level == .big ? 0.73 : 1)
                         .rotationEffect(.degrees(target ? page.turns[i]! : 0))
+                        .opacity(lifted ? 0 : 1)
                 } else {
                     VStack(spacing: 1) {
                         Text(visible ? page.name(i) : "?" ).font(.headline)
@@ -408,7 +423,8 @@ private struct PlacementPlay: View {
     private func piece(_ i: Int, _ frames: PlacementFrames) -> some View {
         let box = frames.tray[i]!
         let moving = selection == i && drag != nil
-        let location = moving ? drag! : CGPoint(x: box.midX, y: box.midY)
+        let lifted = moving && page.hasCutouts
+        let location = moving && !lifted ? drag! : CGPoint(x: box.midX, y: box.midY)
         return Button {
             selection = selection == i ? nil : i
             if let block = page.block {
@@ -418,7 +434,7 @@ private struct PlacementPlay: View {
                 s.say(clue ? VisualLibrary.shared.cities[i].clue : page.name(i))
             }
         } label: {
-            content(i, target: false)
+            content(i, target: false, lifted: lifted)
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel(page.name(i))

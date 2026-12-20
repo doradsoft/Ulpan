@@ -7,6 +7,8 @@ struct MathGame: View {
         switch s.id {
         case "FRACTIONS", "NUMBERS", "COLORS", "ANGLES", "TRIANGLES": MathLines(s: s)
         case "SCALES", "BASKET", "SLICES": FractionGame(s: s)
+        case "NUMBER_FIGURES", "PICTURE_EQUATIONS", "HIDDEN_DIGIT", "INEQUALITIES": NumberLogicGame(s: s)
+        case "WORD_PROBLEMS", "TRAVEL", "ELECTRIC_POWER": ProblemsGame(s: s)
         case "SYMBOL_SERIES", "ARITHMETIC_SERIES": SeriesGame(s: s)
         case "ADDITION": AdditionGame(s: s)
         case "MARK_ANGLES": MarkAngles(s: s)

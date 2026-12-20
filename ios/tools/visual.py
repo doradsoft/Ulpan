@@ -67,7 +67,8 @@ def anatomy():
                                x=x, y=y, width=width, height=height))
         if len(organs) != 5:
             raise ValueError(f"Expected five anatomy cutouts for {key}")
-        diagrams[key] = dict(base=image(body), fact=words(body)[0], organs=organs)
+        lesson = key.split("_", 1)[0]
+        diagrams.setdefault(lesson, []).append(dict(base=image(body), fact=words(body)[0], organs=organs))
     return diagrams
 
 
@@ -136,7 +137,7 @@ def library():
                   temple=temple, cities=cities, anatomy=anatomy())
     counts = {k: len(v) for k, v in result.items()}
     if counts != dict(scenes=15, animals=14, roles=15, settings=7, foods=17,
-                      tour=8, temple=13, cities=6, anatomy=4):
+                      tour=8, temple=13, cities=6, anatomy=5):
         raise ValueError(f"Check the visual curriculum against spec.md, parsed {counts}")
     return result
 

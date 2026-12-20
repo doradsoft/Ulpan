@@ -1,0 +1,36 @@
+# Problems in context
+
+The Android and iOS boards each deal five stages from a fresh game seed or
+shuffle. Keep the same problem until the player answers it correctly. Each
+stage has four distinct, shuffled choices, one correct answer, a replayable
+spoken story and a hint that explains the procedure. Units and times refer
+to the particular question. Answers use whole numbers.
+
+* **בעיות מילוליות** varies the objects, quantities and operations. Little
+  combines addition and subtraction. Big counts equal packages before adding
+  or taking some away. Teen also divides all remaining items equally, with
+  no remainder. A session uses five different objects.
+* **דרך, מהירות וזמן** compares two cyclists riding at constant speeds on
+  separate routes. They start together for Big. Teen must also account for
+  a later departure. In each case compute riding minutes as 60 times
+  kilometres divided by kilometres per hour. Add the departure delay, then
+  compare arrival times. The player chooses both the earlier cyclist and
+  the time difference. No ties or fractional minutes.
+* **זרם, מתח והספק** compares two independent devices drawing steady direct
+  current. Big uses the voltage and current of each to find the total or
+  difference in power. Teen also solves for missing voltage or current and
+  compares values in the same units. The rule is P = VI, in watts, volts
+  and amperes respectively, per [OpenStax College Physics §20.4](https://openstax.org/books/college-physics/pages/20-4-electric-power-and-energy).
+
+The travel and electricity boards offer **טבלת עזר**. Show the story beside
+or above the table, with a row for each traveller or device and headings
+with units. The six editable numeric cells are scratch work. Accept an
+answer even with a blank or incorrect table. Preserve the notes on closing
+and reopening, on a wrong choice, and on rotation. Start each new stage
+with empty cells. Hardware digits typed in the table must never select an
+answer.
+
+Both platforms load the same Hebrew story templates and pronunciation from
+`problem_lines.tsv`. A row contains a key, a display spelling and Noa
+phonemes. Slots take either a word or a numeric value. Treat each numeral
+as one highlight, using the gender of its noun for the spoken form.

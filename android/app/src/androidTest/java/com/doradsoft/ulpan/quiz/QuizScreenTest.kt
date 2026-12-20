@@ -1,0 +1,32 @@
+package com.doradsoft.ulpan.quiz
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.doradsoft.ulpan.ChallengeRounds
+import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.Game
+import com.doradsoft.ulpan.speech.Reading
+import org.junit.Rule
+import org.junit.Test
+
+class QuizScreenTest {
+    @get:Rule val ui = createComposeRule()
+
+    @Test fun analogyKeepsTheQuestionUntilTheCorrectWordIsChosen() {
+        val text = "דוב ← פרווה\nנחש ← ?"
+        val voice = Reading("דוב ← פרווה נחש ← ?", "dˈov mul paʁvˈa naχˈaʃ mul mˈa")
+        val quiz = Quiz("cover", "word", text, voice, "מה מכסה את הגוף?", "קשקשים",
+            listOf("נוצות", "קשקשים", "קוצים"), "-")
+        ui.setContent {
+            ChallengeRounds(Game.WORD_RELATIONS, {}, Difficulty.LITTLE) { _, _ -> listOf(QuizRound(quiz)) }
+        }
+        ui.onNodeWithTag("hint").performClick()
+        ui.onNodeWithText(quiz.clue).assertExists()
+        ui.onNodeWithTag("quiz-choice-0").performScrollTo().performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithText(text).assertExists()
+        ui.onNodeWithTag("quiz-choice-1").performScrollTo().performClick()
+        ui.onNodeWithText("דוב ← פרווה\nנחש ← קשקשים").assertExists()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+}

@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
@@ -42,6 +43,12 @@ internal abstract class ShadowRound(
     @Composable abstract fun Shadow(id: Int, filled: Boolean, wrong: Boolean, hint: Boolean, modifier: Modifier)
 
     @Composable
+    open fun Dragged(drag: Drag, pocket: Rect, destination: Rect) {
+        val ghost = Rect(drag.at - Offset(pocket.width / 2f, pocket.height * .76f), pocket.size)
+        Piece(drag.id, true, puzzleArea(ghost).clearAndSetSemantics {})
+    }
+
+    @Composable
     final override fun Art(layout: PuzzleLayout, placed: Int, chosen: Int?, miss: Int?, drag: Drag?) {
         Background(puzzleArea(layout.board))
         for ((id, rect) in layout.places.withIndex()) {
@@ -54,8 +61,24 @@ internal abstract class ShadowRound(
         }
         if (drag != null) {
             val pocket = layout.pockets[tray.indexOf(drag.id)]
-            val ghost = Rect(drag.at - Offset(pocket.width / 2f, pocket.height * .76f), pocket.size)
-            Piece(drag.id, true, puzzleArea(ghost).clearAndSetSemantics {})
+            Dragged(drag, pocket, layout.places[drag.id])
         }
+    }
+}
+
+/** Keep the labeled card in the tray. Only the artwork moves, at the board's scale. */
+internal abstract class CutoutRound(count: Int, random: Random, tag: String) : ShadowRound(count, random, tag) {
+    @Composable abstract fun Card(id: Int, selected: Boolean, lifted: Boolean, modifier: Modifier)
+    @Composable abstract fun CutoutArt(id: Int, modifier: Modifier)
+
+    @Composable
+    final override fun Piece(id: Int, selected: Boolean, modifier: Modifier) =
+        Card(id, selected, false, modifier)
+
+    @Composable
+    final override fun Dragged(drag: Drag, pocket: Rect, destination: Rect) {
+        Card(drag.id, true, true, puzzleArea(pocket))
+        val preview = destination.translate(drag.at - destination.center)
+        CutoutArt(drag.id, puzzleArea(preview).clearAndSetSemantics { testTag = "$tag-cutout" })
     }
 }

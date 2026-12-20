@@ -1,0 +1,22 @@
+# Reading, early reasoning and world geography
+
+## What informed the activities
+
+The [Ministry of Education grade 2 sample](https://meyda.education.gov.il/files/gifted/sinun_b-c_example_heb.pdf) includes a passage, missing operands, stories and repeated digits. The [second stage overview](https://meyda.education.gov.il/files/gifted/test-shlav2-description.pdf) describes possible verbal, numerical and visual tasks. [Mamri's reading guide](https://mamri.co.il/mehunanim-bet/sugei-sheelot/havanat-hanikra) distinguishes finding a detail, making an inference and recognizing missing information. Its [comparison exercises](https://mamri.co.il/mehunanim-bet/sugei-sheelot/hashvaa-bli-lechashev) suggest looking at the shared part of two expressions.
+
+The primary examples in [Riverside's CogAT overview](https://riversideinsights.com/hubfs/CogAT/CogAT%20Overview%20Brochure.pdf) also suggest folding and unfolding paper and reasoning about collections of objects before reading fluently. These are international practice ideas. Ulpan makes no prediction about which items a child will see on an Israeli test. All exercises and drawings are original.
+
+## Play
+
+Both clients sample five different groups, then a problem within each and distractors without replacement. Shuffle all positions. Play the question automatically and repeat it on demand. The hint explains what to look for. Use two choices for toddlers, three for Little and four for Big and Teen. Keep the correct choice marked through feedback.
+
+* **יחסי מילים** asks for the missing word in a second relationship or, at higher levels, the whole analogous pair. Keep the direction of the relationship. One example is fur on a bear and scales on a snake.
+* **משלימים משפטים** offers ordered groups of words. Use the blanks in Hebrew reading order. Start with two, then mix in three. Reveal the filled sentence on success.
+* **המשך הסיפור** asks for a continuation consistent with the event. Look for cause, contrast or a necessary consequence.
+* **קוראים ומבינים** shows a short original passage and a question together. Choose one question per text in a deal. Progress from locating details to combining clues and identifying what a text leaves out.
+* **כמה חסר?** shows a whole and two parts in counters. Supply the missing collection. Vary which part is missing, the visible quantities and the total. Use totals up to 5, 9 and 12 at the first three levels respectively. Reveal the missing dots after a correct answer.
+* **יבשות ומדינות** and **ערי בירה** draw five countries. Start with country to continent or capital. Teen also reverses the direction. For a reverse continent question, all distractors belong to other continents. Treat North and South America separately and group Australia and the Pacific islands as Oceania. On easy boards or with a hint, show a point by the capital on a physical world map. Always reveal it on success.
+
+Country, capital and continent pairs were checked against the [GeoNames country index](https://www.geonames.org/countries/) and [world capitals reference](https://america.edu/geography/capitals/?classroom=1). The map uses the [Natural Earth 1:110m land polygons](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) under its [public domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The world is shown west to east, from 86° north to 58° south, with no political boundaries.
+
+Regenerate the shared offline tables with `python tools/quiz_bank.py`. Each row has levels, group, prompt key, displayed text, pronunciation, hint, correct choice, distractor pool and optional capital coordinates or counters. Run `node tools/quiz-art.mjs path/to/ne_110m_land.geojson` for the map and card art.

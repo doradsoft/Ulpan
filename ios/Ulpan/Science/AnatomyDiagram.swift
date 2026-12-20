@@ -15,13 +15,10 @@ struct AnatomyDiagram: Decodable {
     let base, fact: String
     let organs: [Organ]
 
-    func deal(_ level: Level) -> [PlacementPage] {
+    func deal(_ level: Level) -> PlacementPage {
         let count = level.rawValue + 1
-        let deck = organs.indices.shuffled()
-        return (0..<3).map { stage in
-            let missing = (0..<count).map { deck[(stage * count + $0) % deck.count] }
-            return PlacementPage(.anatomy, level, missing, anatomy: self)
-        }
+        let missing = Array(organs.indices.shuffled().prefix(count))
+        return PlacementPage(.anatomy, level, missing, anatomy: self)
     }
 
     func layout(_ page: PlacementPage, in size: CGSize)
@@ -75,7 +72,7 @@ struct AnatomyBackground: View {
 
 struct AnatomyPiece: View {
     let organ: AnatomyDiagram.Organ
-    let target, visible, selected, wrong: Bool
+    let target, visible, selected, wrong, lifted: Bool
 
     @ViewBuilder var body: some View {
         if target {
@@ -86,7 +83,7 @@ struct AnatomyPiece: View {
             }
         } else {
             VStack(spacing: 2) {
-                Art(organ.art)
+                Art(organ.art).opacity(lifted ? 0 : 1)
                 Text(organ.name).font(.headline).foregroundStyle(Color.ink)
                     .lineLimit(2).minimumScaleFactor(0.55).multilineTextAlignment(.center)
                     .layoutPriority(1)
