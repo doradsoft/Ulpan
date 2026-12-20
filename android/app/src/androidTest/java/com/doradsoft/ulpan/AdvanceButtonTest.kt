@@ -13,6 +13,7 @@ class AdvanceButtonTest {
 
     @Test
     fun immediateTapAndAutomaticAdvanceOnceEachThenReplayWaits() {
+        assertEquals(1800L, AdvanceDelayMillis)
         val stage = mutableIntStateOf(0)
         val callbacks = AtomicInteger()
         ui.setContent {

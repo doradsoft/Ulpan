@@ -26,7 +26,7 @@ This is the shared product specification for the native Android and iOS apps. Th
 - Read the question on stage load and allow replay. Reserve space for feedback below the playing area so enlarged syllables never shift the board. Reject a wrong answer without losing earned progress. A picture hint must show the corresponding crop and label for the detail being sought. On completion, lock the stage, show success and offer the next stage or another round after the final one. The progress label counts grouped stages and starts at one. Preserve completed markers when visiting tour stations out of order.
 
 - Keep dark lettering free of shadows. Depth on a library card belongs to its rounded shape only. White play text can stay over a dark raised button.
-- After completing any non-final board, a translucent fill grows from the right across the next button over three seconds. Advance once when full. Tapping or pressing Enter advances immediately and cancels the timer. Pause when the app loses focus or a modal covers play. Never replay a finished game automatically. Abandoning a board cancels its timer.
+- After completing any non-final board, a translucent fill grows from the right across the next button over 1.8 seconds by default. Respect extended accessibility timeouts. Advance once when full. Tapping or pressing Enter advances immediately and cancels the timer. Pause when the app loses focus or a modal covers play. Never replay a finished game automatically. Abandoning a board cancels its timer.
 
 ## Places, sanctity and the journey
 
@@ -260,12 +260,15 @@ Drag or tap a piece then its destination. Preserve selection and placements on r
 
 ### Anatomy · אנטומיה
 
-Use four separate physical-orientation illustrated puzzles. The surrounding structures and the supplied parts stay in place. A piece is a cutout of the actual structure, with no jigsaw tabs. Select a labeled cutout to hear its name, then tap its outline or drag to it. An error colors only the attempted outline. The 4.2-second hint temporarily restores the full diagram. Preserve placements and the deal through rotation. Three shuffled boards hide 2 / 3 / 4 of five structures at LITTLE / BIG / TEEN. Include each structure at least once per session, leave at least one in place and vary the missing set each round. Align the tray below or alongside the drawing without mirroring left and right. Each diagram is schematic.
+Use five separate physical-orientation illustrated puzzles. The surrounding structures and the supplied parts stay in place. A piece is a cutout of the actual structure, with no jigsaw tabs. Select a labeled cutout to hear its name, then tap its outline or drag to it. Only the cutout follows the finger or mouse. Its frame, label and tile background stay in the tray. An error colors only the attempted outline. The 4.2-second hint temporarily restores the full diagram. Preserve placements and the deal through rotation. Hide 2 / 3 / 4 of five structures at LITTLE / BIG / TEEN. Leave at least one in place. Each board in a session must have a different diagram. Sample the missing set independently on replay. See the [anatomy guide](guides/anatomy.md) for the illustrated boards. Align the tray below or alongside the drawing without mirroring left and right. Each diagram is schematic.
 
-* **CIRCULATION** shows the heart in frontal section. Complete the four chambers and aortic arch. Blue indicates blood with less oxygen and red indicates oxygen-rich blood. See [NHLBI on blood flow](https://www.nhlbi.nih.gov/health/heart/blood-flow).
+* **CIRCULATION** includes four distinct views. Connect the heart, liver and kidneys via the systemic circulation, including major vessels and capillaries. Distinguish parallel organ blood supply from a sequential route. Then trace the pulmonary circulation, and complete the four chambers and aortic arch in the heart section. Blue indicates blood with less oxygen and red indicates oxygen-rich blood. See [NHLBI on blood flow](https://www.nhlbi.nih.gov/health/heart/blood-flow).
 * **DIGESTION** places the mouth, esophagus, liver, stomach and small intestine with the colon surrounding the small intestine. See [NIDDK on digestion](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works).
 * **NERVES** shows the cerebrum, cerebellum, spinal cord and the nerves to the arms in a posterior view. See [NICHD on the central and peripheral systems](https://www.nichd.nih.gov/health/topics/neuro/conditioninfo/parts) and [NINDS on brain structures](https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain).
 * **RESPIRATION** places the nasal cavity, trachea, right and left lungs and diaphragm. The right lung has three lobes, the left two. See [NHLBI on the respiratory system](https://www.nhlbi.nih.gov/health/lungs/respiratory-system).
+
+* Include close-ups of the digestive and nervous systems. For **RESPIRATION**, trace the branches through the bronchi and bronchioles, then explore the air sacs with the surrounding capillaries. Use the [respiratory illustrations](guides/respiration.md). Keep these diagrams at organ and tissue scale.
+* **SKELETON** covers the whole skeleton, upper limb and lower limb on three distinct [cutout boards](guides/skeleton.md).
 
 ## Hebrew vowel points · עברית / ניקוד
 
@@ -307,6 +310,17 @@ Use a common sorting board for hormones, materials, metals and four independent 
 - Use the three-domain model. For kingdoms use examples from plants, animals and fungi. For phyla use arthropods, mollusks and chordates. Pick distinct classes within Chordata. Keep the Torah classification in תיבת נח distinct from these biological ranks.
 - מספרים של מצווה belongs to תפיסה כמותית. Geography has כיוונים and ארץ ישראל. List both Jerusalem gate activities, the refuge cities and the ten degrees of sanctity in the latter while retaining their original topics. Do not double-weight cross-listed lessons in random play.
 
+## Reasoning, early reading and the world
+
+The following guides are part of the native contract. Both clients draw five distinct problems each play, shuffle the choices, keep a problem after mistakes and allow the player to replay the spoken prompt. Sample new underlying values, rules or scenarios, not just answer positions. Interactive boards work without network access.
+
+* [Visual reasoning](guides/patterns.md) covers the exception, motion, matrices, analogies, missing patches and folded paper.
+* [Number logic](guides/number-logic.md) covers numerical figures, simultaneous pictures, hidden digits and inequalities.
+* [Story problems](guides/word-problems.md) includes editable scratch tables independent of scoring in travel and electricity.
+* [Early learning and world geography](guides/reasoning.md) covers four Hebrew reading cards, visual quantities, countries and capitals, with a source map for the practice formats.
+
+Check feedback and advancing with both direct selection and keyboard input. Test uniqueness, variety, level boundaries, one correct answer, chart orientation and narration. The Hebrew reading activities are year-round. PHYSICS and LOW_VOLTAGE share a single ELECTRIC_POWER entry in random play.
+
 ## Native catalog
 
 These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.
@@ -337,6 +351,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | PHYSICS | מדעים | פיזיקה |
 | DIRECTIONS | גאוגרפיה | כיוונים |
 | GEOGRAPHY | גאוגרפיה | ארץ ישראל |
+| WORLD | גאוגרפיה | העולם |
 | ANATOMY | ביולוגיה | אנטומיה |
 | PHYSIOLOGY | ביולוגיה | פיזיולוגיה |
 | MATTER | כימיה | חומר |
@@ -391,10 +406,11 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | NIQQUD_WORDS | מנקדים מילים | השלימו את הניקוד מפסוקי בראשית | קטע | 123 | NIQQUD | - | BERESHIT | logo_niqqud_words | E7E1FF | AB98DE | Hebrew |
 | ARTICULATION | מוצאות האותיות | גלו היכן הוגים כל קבוצת אותיות | קבוצה | 3 | ARTICULATION | - | - | logo_articulation | DDF3F1 | 71B7B0 | Hebrew |
 | MIX_COLORS | מערבבים צבעים | איזה גוון נקבל משני הצבעים? | סבב | 012 | VISUAL_PERCEPTION | - | - | logo_mix_colors | FFE1E7 | DA8594 | Science |
-| CIRCULATION | מערכת הדם | הרכיבו את חלקי הלב | לוח | 123 | ANATOMY | - | - | logo_circulation | FFE1E7 | DB8394 | Visual |
+| CIRCULATION | מערכת הדם | גלו את מסלול הדם בלב, בריאות ובגוף | לוח | 123 | ANATOMY | - | - | logo_circulation | FFE1E7 | DB8394 | Visual |
 | DIGESTION | מערכת העיכול | הרכיבו את מסלול המזון בגוף | לוח | 123 | ANATOMY | - | - | logo_digestion | FFE2D5 | DA9379 | Visual |
 | NERVES | מערכת העצבים | מקמו את המוח ואת העצבים | לוח | 123 | ANATOMY | - | - | logo_nerves | E7E1FF | AB98DE | Visual |
 | RESPIRATION | מערכת הנשימה | גלו את דרכו של האוויר לריאות | לוח | 123 | ANATOMY | - | - | logo_respiration | DCEEFF | 86AEDD | Visual |
+| SKELETON | מערכת השלד | הרכיבו את עצמות הגוף והגפיים | לוח | 123 | ANATOMY | - | - | logo_skeleton | DDEAFF | 96ACD3 | Visual |
 | HORMONES | הורמונים ובלוטות | התאימו כל הורמון לבלוטה שמפרישה אותו | סבב | 3 | PHYSIOLOGY | - | - | logo_hormones | E7E1FF | AB98DE | Science |
 | STATES | מצבי צבירה | מיינו חומרים בטמפרטורת החדר | סבב | 123 | MATTER | - | - | logo_states | DCEEFF | 86AEDD | Science |
 | TEMPERATURE | התכה ורתיחה | כוונו את גבולות מצבי הצבירה | סבב | 23 | MATTER | - | - | logo_temperature | FFE2D5 | DA9379 | Science |
@@ -408,6 +424,26 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | LOGIC_GATES | שערים לוגיים | שנו את הכניסות כדי להגיע לפלט המבוקש | סבב | 23 | DIGITAL_SYSTEMS | - | - | logo_logic_gates | E7E1FF | AB98DE | Science |
 | SYMBOL_SERIES | מה הסמל הבא? | גלו את הדגם והשלימו את הסדרה | סבב | 0123 | VISUAL_PERCEPTION | - | - | logo_symbol_series | D8F1ED | 7DB8B0 | Math |
 | ARITHMETIC_SERIES | סדרות חשבוניות | גלו את ההפרש והשלימו את המספר החסר | סבב | 123 | ALGEBRA | - | - | logo_arithmetic_series | FFDFD2 | D49077 | Math |
+| ODD_ONE | מה יוצא דופן? | מצאו מי שונה משאר הקבוצה | סבב | 123 | VISUAL_PERCEPTION | - | - | logo_odd_one | FFE4DB | D59278 | Visual |
+| MOTION_PATTERNS | צורות בתנועה | עקבו אחרי השינוי ובחרו מה יבוא אחריו | סבב | 123 | VISUAL_PERCEPTION | - | - | logo_motion_patterns | DAF1E7 | 85BBA5 | Visual |
+| VISUAL_MATRIX | לוחות של צורות | גלו את החוק בשורות ובטורים | סבב | 23 | VISUAL_PERCEPTION | - | - | logo_visual_matrix | E5E3FF | A99BDC | Visual |
+| SHAPE_ANALOGY | יחסים בין צורות | גלו מה השתנה וחזרו על הפעולה | סבב | 23 | VISUAL_PERCEPTION | - | - | logo_shape_analogy | FFEDC1 | D8A751 | Visual |
+| PATTERN_PATCH | החלק החסר | המשיכו את הדגם בתוך החלון | סבב | 123 | VISUAL_PERCEPTION | - | - | logo_pattern_patch | D9ECFF | 89ABD1 | Visual |
+| PAPER_FOLDING | קיפולי נייר | היכן יהיו החורים כשנפתח את הדף? | סבב | 123 | VISUAL_PERCEPTION | - | - | logo_paper_folding | FFE4DB | D59278 | Visual |
+| NUMBER_FIGURES | חוקיות במספרים | גלו איזה מספר חסר בציור | סבב | 123 | QUANTITY | - | - | logo_number_figures | DAF1E7 | 85BBA5 | Math |
+| PICTURE_EQUATIONS | חשבון בציורים | מצאו את הערך של כל ציור | סבב | 123 | ALGEBRA | - | - | logo_picture_equations | E5E3FF | A99BDC | Math |
+| HIDDEN_DIGIT | הספרה המסתתרת | גלו איזו ספרה מסתתרת מאחורי הסמל | סבב | 123 | ALGEBRA | - | - | logo_hidden_digit | FFEDC1 | D8A751 | Math |
+| INEQUALITIES | אי־שוויונים | השוו בין ביטויים ומצאו את הנעלם | סבב | 123 | ALGEBRA | - | - | logo_inequalities | D9ECFF | 89ABD1 | Math |
+| WORD_PROBLEMS | בעיות מילוליות | גלו איך לפתור את הסיפור בחשבון | סבב | 123 | ARITHMETIC | - | - | logo_word_problems | FFE4DB | D59278 | Math |
+| TRAVEL | דרך, מהירות וזמן | מי יגיע קודם ובכמה זמן? | סבב | 23 | PHYSICS | - | - | logo_travel | DAF1E7 | 85BBA5 | Math |
+| ELECTRIC_POWER | זרם, מתח והספק | חשבו והשוו בין מכשירי חשמל | סבב | 23 | PHYSICS,LOW_VOLTAGE | - | - | logo_electric_power | E5E3FF | A99BDC | Math |
+| WORD_RELATIONS | יחסי מילים | מצאו זוג מילים עם קשר דומה | סבב | 123 | READING | - | - | logo_word_relations | FFEDC1 | D8A751 | Quiz |
+| COMPLETE_SENTENCE | משלימים משפטים | אילו מילים מתאימות לרווחים? | סבב | 123 | READING | - | - | logo_complete_sentence | D9ECFF | 89ABD1 | Quiz |
+| NEXT_SENTENCE | המשך הסיפור | בחרו את ההמשך המתאים | סבב | 123 | READING | - | - | logo_next_sentence | FFE4DB | D59278 | Quiz |
+| PASSAGES | קוראים ומבינים | מצאו בקטע רמזים לתשובה | סבב | 123 | READING | - | - | logo_passages | DAF1E7 | 85BBA5 | Quiz |
+| DOT_PUZZLES | כמה חסר? | השלימו את הכמות בעזרת הנקודות | סבב | 012 | QUANTITY | - | - | logo_dot_puzzles | E5E3FF | A99BDC | Quiz |
+| CONTINENTS | יבשות ומדינות | גלו היכן נמצאת כל מדינה | סבב | 123 | WORLD | - | - | logo_continents | FFEDC1 | D8A751 | Quiz |
+| CAPITALS | ערי בירה | התאימו בין מדינה לעיר הבירה שלה | סבב | 123 | WORLD | - | - | logo_capitals | D9ECFF | 89ABD1 | Quiz |
 
 ## Native launch checks
 
@@ -415,7 +451,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 60 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 81 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

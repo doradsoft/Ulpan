@@ -1,0 +1,121 @@
+import XCTest
+@testable import Ulpan
+
+final class NumberLogicPuzzleTests: XCTestCase {
+    func testRandomBoardsAndScoring() {
+        for id in ["NUMBER_FIGURES", "PICTURE_EQUATIONS", "HIDDEN_DIGIT", "INEQUALITIES"] {
+            for level in [Level.little, .big, .teen] {
+                var deals = Set<String>()
+                for _ in 0..<30 {
+                    let deal = NumberLogicPuzzle.deal(id, level)
+                    XCTAssertEqual(deal.count, 5)
+                    deals.insert(String(describing: deal.map { $0.diagram?.rows.description ?? $0.lines.description }))
+                    for p in deal {
+                        XCTAssertNotNil(Reading.lookup(p.prompt.rawValue))
+                        XCTAssertEqual(Set(p.choices).count, p.choices.count)
+                        XCTAssertEqual(p.choices.indices.filter { p.matches($0) == true }.count, 1)
+                        XCTAssertNil(p.matches(-1))
+                        XCTAssertNil(p.matches(p.choices.count))
+                        XCTAssertFalse(p.clue.isEmpty)
+                        if let d = p.diagram {
+                            XCTAssertEqual(String(d.rows[d.missingRow][d.missing]), p.answer)
+                            check(d, level)
+                        } else {
+                            check(p, level)
+                        }
+                    }
+                    if id == "NUMBER_FIGURES" {
+                        XCTAssertEqual(Set(deal.compactMap { $0.diagram?.figure }), Set(NumberFigure.allCases))
+                    } else if id == "HIDDEN_DIGIT" {
+                        XCTAssertEqual(Set(deal.map(\.answer)).count, 5)
+                    } else if id == "PICTURE_EQUATIONS" {
+                        XCTAssertEqual(deal.filter { !$0.lines.last!.hasSuffix("?") }.count, 2)
+                    } else if level == .little {
+                        let signs = deal.filter { $0.prompt == .sign }
+                        XCTAssertEqual(Set(signs.map(\.answer)), Set(["<", ">", "="]))
+                        for p in signs {
+                            let terms = p.lines[0].split(separator: " ")
+                            XCTAssertEqual(terms.first, terms.last)
+                        }
+                    }
+                }
+                XCTAssertGreaterThan(deals.count, 15)
+            }
+        }
+    }
+
+    private func check(_ d: NumberDiagram, _ level: Level) {
+        let rows = d.rows
+        switch d.figure {
+        case .steps, .machine:
+            let k = (rows[1][1] - rows[0][1]) / (rows[1][0] - rows[0][0])
+            let offset = rows[0][1] - k * rows[0][0]
+            XCTAssertGreaterThan(k, 0)
+            for row in rows { XCTAssertEqual(row[1], k * row[0] + offset) }
+        case .houses:
+            for row in rows { XCTAssertEqual(row.last!, row.dropLast().reduce(0, +)) }
+        case .pairs, .triangles:
+            let offsets = rows.map { row -> Int in
+                let product = level == .little ? row[0] + row[1] : row[0] * row[1]
+                return product - row[2]
+            }
+            XCTAssertEqual(Set(offsets).count, 1)
+            XCTAssertTrue((0...4).contains(offsets[0]))
+            if d.figure == .pairs || level != .teen { XCTAssertEqual(offsets[0], 0) }
+        }
+    }
+
+    private func check(_ puzzle: NumberLogicPuzzle, _ level: Level) {
+        let candidates: [String]
+        switch puzzle.prompt {
+        case .digit: candidates = (0...9).map { String($0) }
+        case .integer: candidates = (-5...20).map { String($0) }
+        default: candidates = puzzle.choices
+        }
+        var lines = puzzle.lines
+        if lines.count > 1 {
+            let pairs = puzzle.clue.components(separatedBy: "     ")
+            XCTAssertEqual(pairs.count, lines.count - 1)
+            for pair in pairs {
+                let items = pair.components(separatedBy: " = ")
+                lines = lines.map { $0.replacingOccurrences(of: items[0], with: items[1]) }
+            }
+        }
+        if puzzle.prompt == .digit && level == .little {
+            let completed = puzzle.completed(lines[0])
+            XCTAssertFalse(completed.contains("×"))
+            let numbers = completed.split(separator: " ").compactMap { Int($0) }
+            XCTAssertTrue(numbers.allSatisfy { (0...100).contains($0) })
+        }
+        let valid = candidates.filter { value in
+            lines.allSatisfy { line in
+                let equation = line.replacingOccurrences(of: puzzle.blank, with: value)
+                if equation.split(separator: " ").contains(where: { $0.count > 1 && $0.first == "0" }) {
+                    return false
+                }
+                let sides = equation.components(separatedBy: CharacterSet(charactersIn: "<=>")).map(evaluate)
+                if equation.contains("=") { return sides[0] == sides[1] }
+                if equation.contains(">") { return sides[0] > sides[1] }
+                return zip(sides, sides.dropFirst()).allSatisfy { $0 < $1 }
+            }
+        }
+        XCTAssertEqual(valid, [puzzle.answer], lines.description)
+    }
+
+    private func evaluate(_ text: String) -> Int {
+        for op in ["+", "−", "×", "÷"] {
+            guard let i = text.firstIndex(of: Character(op)) else { continue }
+            let a = evaluate(String(text[..<i]))
+            let b = evaluate(String(text[text.index(after: i)...]))
+            switch op {
+            case "+": return a + b
+            case "−": return a - b
+            case "×": return a * b
+            default:
+                XCTAssertEqual(a % b, 0)
+                return a / b
+            }
+        }
+        return Int(text.trimmingCharacters(in: .whitespaces))!
+    }
+}

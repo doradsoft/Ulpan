@@ -53,8 +53,8 @@ class HomeTest {
             Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
-            Subcategory.DIGITAL_SYSTEMS,
-            Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,
+            Subcategory.DIGITAL_SYSTEMS, Subcategory.PHYSICS,
+            Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.WORLD, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,
             Subcategory.MATTER, Subcategory.ATOM, Subcategory.TAXONOMY, Subcategory.LOW_VOLTAGE,
         )
         assertLibrary(*rows)
@@ -202,7 +202,8 @@ class HomeTest {
         assertChoice("TEEN")
         tap("age-TEEN")
         assertChoice("TEEN")
-        ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
+        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.onNodeWithTag("game-GATES").assertDoesNotExist()
         tap("age-BABY")
         assertChoice("BABY")
         ui.onNodeWithTag("carousel-PHYSIOLOGY").assertDoesNotExist()
@@ -219,7 +220,8 @@ class HomeTest {
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("age-TEEN").assertIsSelected()
         ui.onNodeWithTag("filter-selection").assertIsOff()
-        ui.onNodeWithTag("carousel-READING").assertDoesNotExist()
+        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.onNodeWithTag("game-GATES").assertDoesNotExist()
         ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed()
         ui.onNodeWithTag("play-random").assertIsEnabled()
         ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()

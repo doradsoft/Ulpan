@@ -10,7 +10,7 @@ const output = android + 'res/drawable-nodpi/'
 const source = readFileSync(android + 'java/com/doradsoft/ulpan/anatomy/AnatomyDiagram.kt', 'utf8')
 const crops = new Map([...source.matchAll(/Organ\(R\.drawable\.anatomy_(\w+), (\d+), (\d+), (\d+), (\d+),/g)]
     .map(([, id, ...rect]) => [id, rect.map(Number)]))
-if (crops.size !== 20) throw Error('Check the anatomy cut list in AnatomyDiagram.kt')
+if (crops.size !== 70) throw Error('Check the anatomy cut list in AnatomyDiagram.kt')
 
 const palette = {
     tissue: ['#ffecde', '#ffcfa9', '#db997c'],
@@ -210,7 +210,7 @@ async function system(id, background, parts, coverArt, coverRect) {
         const box = crops.get(name)
         await render('anatomy_' + name, paths, box, box[2] * 3, box[3] * 3)
     }
-    await render('logo_' + id, coverArt, coverRect, 384, 384)
+    if (coverArt) await render('logo_' + id, coverArt, coverRect, 384, 384)
 }
 
 await system('circulation', heartWall, heart, heartWall + Object.values(heart).join(''), [-65, 0, 610, 610])
@@ -223,6 +223,156 @@ await system('nerves', nerveBase, nerves, nerve('M240 156Q236 229 252 236', 26) 
 await system('respiration', face + chest, lungs,
     mirror(bronchus('M240 340L240 358L185 403', 25)) + lungs.trachea + lungs.right_lung +
     lungs.left_lung + lungs.diaphragm, [24, 151, 432, 432])
+
+// Each inset has its own landmarks. Paired arterial and venous routes meet only in capillary beds.
+const group = (transform, art) => '<g transform="' + transform + '">' + art + '</g>'
+const arrow = (x, y, angle = 0) => group('translate(' + x + ' ' + y + ')rotate(' + angle + ')',
+    path('M0 -14L12 9L0 4L-12 9Z', '#fffdeb', '#25515c', 2.4))
+const heartSection = path('M-78 -38C-64 -87 -15 -69 0 -59C67 -88 99 -40 83 18Q75 81 44 85C7 79 -96 42 -78 -38Z', 'heart', '#8c3347', 5) +
+    path('M-68 -27Q-67 -67 -14 -50L-12 -11Q-78 15 -68 -27Z', 'blue', '#294b81', 3) +
+    path('M9 -54Q77 -66 69 -9L14 -9Z', 'red', '#9f3544', 3) +
+    path('M-53 10L-11 0Q-14 38 11 52Q-40 37 -53 10Z', 'blue', '#294b81', 3) +
+    path('M11 3L68 0Q67 43 45 66Q11 51 11 3Z', 'red', '#9f3544', 3)
+const blueNet = '#3766aa', redNet = '#cf3148', exchange = '#835f9b'
+// Frontal overview of the large circuit, drawn with the heart enlarged.
+const bodyOutline = silhouette('M203 132C161 114 153 24 239 15C322 14 333 105 275 132L276 148Q379 149 398 209L451 340Q474 409 426 390L347 268L377 407L372 561Q390 611 275 593L238 431L208 593Q111 614 111 566L106 391L131 269L58 390Q20 414 22 355L86 201Q100 154 203 148Z')
+const upperBed = path('M187 106C143 25 293 4 306 74Q316 120 265 118H208Z', '#ffe9d3', '#e2b39b', 3) +
+    repeat(5, i => {
+        const y = 48 + i * 13
+        return line('M186 ' + y + 'q9 -9 20 0t20 0t20 0t20 0t22 0', exchange, 5)
+    }) +
+    repeat(4, i => line('M' + (209 + i*18) + ' 51q10 8 0 17t0 17t0 14', exchange, 4)) +
+    line('M185 50Q177 75 200 117', blueNet, 11) +
+    line('M288 50Q301 77 280 118', redNet, 11)
+const hand = line('M37 339Q25 365 46 371Q57 361 60 340M35 360L56 351M44 348L39 361', exchange, 6) +
+    vein('M37 344L93 201Q111 170 142 174', 11) +
+    artery('M59 343L112 219Q123 193 150 194', 11)
+const foot = line('M135 535Q120 575 147 576Q175 579 171 525M128 551L171 562M132 566L166 545', exchange, 6)
+const systemicBackground = bodyOutline + mirror(hand + foot) +
+    vein('M200 98L200 165M329 175L200 171', 14) +
+    artery('M280 104L280 175M149 194L275 162L346 195', 14) +
+    vein('M135 551L135 418Q140 397 172 351M345 551L345 416Q335 360 172 352', 14) +
+    artery('M324 309Q325 366 269 403M172 517V538M308 517V538', 17) +
+    group('translate(241 255)scale(.75)', heartSection)
+const systemic = {
+    head_capillaries: upperBed,
+    superior_cava: vein('M199 149L199 214M132 173H214', 21) + arrow(199, 196, 180),
+    inferior_cava: vein('M172 363L172 294Q171 252 212 247M172 350L209 350', 22) + arrow(172, 310),
+    aorta: artery('M272 273L272 193C272 155 325 163 325 195L325 313M271 181L280 148', 21) +
+        arrow(325, 263, 180),
+    leg_arteries: artery('M269 397Q227 416 171 433L171 521M267 398Q306 414 307 439V521', 18) +
+        arrow(171, 473, 180) + arrow(307, 473, 180)
+}
+await system('systemic', systemicBackground, systemic)
+
+// Pulmonary arteries carry oxygen-poor blood. In these capillaries the flow changes from blue to red.
+const lungOutline = path('M180 55C169 -19 49 41 23 190Q-5 340 142 323C198 310 191 251 180 182Z',
+    '#ffd1cb', '#b55d63', 5) + line('M39 165Q64 66 131 50', '#fff1dd', 10)
+const pulmonaryBed = repeat(5, i => {
+    const x = 61 + i * 20
+    return line('M' + x + ' 120q18 14 0 29t0 29t0 29t0 29', exchange, 6)
+}) +
+    repeat(4, i => line('M56 ' + (137+i*23) + 'q14 -13 30 0t30 0t30 0', exchange, 4)) +
+    line('M153 117Q115 72 61 118M150 117Q110 138 76 116M102 127Q97 98 106 97', blueNet, 10) +
+    line('M145 232Q87 262 61 234M142 232Q105 200 75 232M104 217V245', redNet, 10)
+const pulmonaryWall = path('M85 438C121 375 176 389 227 403Q374 358 377 473Q390 582 300 599Q110 592 85 438Z',
+    'heart', '#913b51', 6) +
+    path('M176 467Q111 475 100 436Q124 398 160 410Z', 'blue', '#365781', 4) +
+    path('M257 519Q309 528 355 499Q357 565 307 578Q271 563 257 519Z', 'red', '#a73547', 4) +
+    line('M241 419L242 555', '#963145', 6)
+const pulmonaryBackground = mirror(lungOutline) + flip(pulmonaryBed) +
+    mirror(vein('M194 116H144', 18) + artery('M130 236C124 335 133 361 190 361', 15) +
+        artery('M86 250Q83 386 183 385', 14)) +
+    pulmonaryWall +
+    vein('M178 505Q215 452 212 398Q206 321 240 301', 25) +
+    artery('M263 412L263 461M279 410L279 453M297 408L297 454M314 410L314 452', 15) +
+    arrow(209, 417) + arrow(123, 306, 180) + arrow(357, 306, 180)
+const pulmonary = {
+    lung_capillaries: pulmonaryBed,
+    pulmonary_arteries: vein('M240 312V159Q240 115 292 115M240 159Q240 115 187 115', 25) +
+        arrow(240, 227) + arrow(200, 115, -90) + arrow(280, 115, 90),
+    pulmonary_veins: artery('M170 361Q263 357 279 413M177 385Q241 383 263 417', 17) +
+        artery('M300 361Q298 367 297 414M314 385Q318 383 314 415', 17) +
+        arrow(245, 375, 115) + arrow(302, 386, 191),
+    pulmonary_ventricle: path('M116 474Q149 488 220 467L226 554Q155 547 116 474Z', 'blue', '#294b81', 5) +
+        line('M149 498L175 518', '#abecff', 5),
+    pulmonary_atrium: path('M258 447C288 427 344 438 350 480Q337 512 260 501Z', 'red', '#a4304d', 5) +
+        line('M275 456Q313 446 329 470', '#ffc8ab', 6)
+}
+await system('pulmonary', pulmonaryBackground, pulmonary)
+
+// Parallel branches from the abdominal aorta and return to the inferior vena cava.
+// Portal circulation and unrelated branches are omitted from this schematic.
+const organOutline = silhouette('M170 24L38 81Q16 91 15 154L17 528Q10 599 79 598H402Q466 597 465 528L465 162Q465 91 437 80L309 24Z') +
+    mirror(repeat(4, i => line('M32 ' + (119 + 26*i) + 'q53 -28 112 -12', '#dceef1', 9)))
+const kidney = path('M146 444Q145 416 110 415C40 410 23 539 71 563C102 581 148 570 143 531Q141 517 116 511Q87 496 123 466Q143 453 146 444Z',
+    'liver', '#843241', 5) + line('M57 493Q57 445 103 429', '#ffba9f', 9) +
+    line('M130 531Q101 524 96 485', '#9f4440', 4)
+const abdominalBackground = organOutline +
+    artery('M274 196V429M267 324Q207 309 155 331M274 433L105 478M276 427L379 448', 19) +
+    vein('M213 176V475M156 281Q206 287 212 268M111 501L212 474M212 474L371 471', 20) +
+    artery('M273 389L273 436', 22) +
+    arrow(173, 461, -105) + arrow(325, 437, 100) +
+    arrow(212, 356) + arrow(248, 473, -90) + arrow(184, 480, 75)
+const abdominalFlow = {
+    flow_heart: group('translate(240 119)scale(1.09)', heartSection) +
+        artery('M278 162C252 93 301 55 328 83Q361 121 275 183V202', 21) +
+        vein('M194 95L194 157Q215 161 214 203', 20),
+    flow_liver: path('M32 349Q22 263 59 244Q105 217 173 257L168 332Q84 332 55 368Q33 388 32 349Z',
+        'liver', '#843549', 5) + line('M45 291Q51 246 105 250', '#ffb28f', 9) +
+        line('M130 247Q106 297 126 331', '#873343', 5),
+    abdominal_aorta: artery('M274 238V386M274 323L258 321', 24) + arrow(274, 278, 180),
+    right_kidney: kidney,
+    left_kidney: group('translate(477 -25)scale(-1 1)', kidney)
+}
+await system('abdominal_flow', abdominalBackground, abdominalFlow)
+
+// The pancreas is brought into view just below the stomach. Ducts lead into the duodenum.
+const digestiveInset = organOutline +
+    coral('M316 41V155M301 315Q284 347 184 349M186 491Q282 461 328 495C399 551 256 514 224 560', 35) +
+    line('M208 160Q199 241 209 275L211 366L136 398M162 269L211 280', '#568638', 11) +
+    line('M147 408L234 408', '#cd8727', 10) +
+    arrow(316, 83, 180) + arrow(255, 339, -100)
+const digestiveParts = {
+    detail_liver: path('M44 179Q38 95 119 80Q188 68 257 108L249 156Q190 199 134 191Q104 185 71 213Q41 232 44 179Z',
+        'liver', '#823341', 5) + line('M61 154Q66 87 165 92', '#ffb08f', 9) +
+        line('M186 91Q161 152 187 185', '#843743', 6),
+    gallbladder: line('M178 270L156 271', '#4a8136', 13) +
+        path('M167 249C142 231 99 303 131 308Q162 322 167 249Z', 'moss', '#45733b', 4),
+    detail_stomach: path('M294 118L333 118V157C384 95 444 150 441 221Q433 316 324 298L308 331L277 310C341 243 283 241 294 118Z',
+        'organ', '#953747', 6) + line('M355 162C412 136 447 230 387 262', '#ffd3bf', 10) +
+        repeat(3, i => line('M' + (321+i*20) + ' 179q38 45 -4 94', '#c7515c', 5)),
+    pancreas: path('M207 385Q230 355 260 371Q282 345 307 365Q334 348 370 358Q410 338 420 364Q423 392 383 395Q361 419 327 411Q308 431 273 421Q213 467 206 422Z',
+        'gold', '#a55a26', 5) + repeat(4, i => line('M' + (242+i*40) + ' 377l10 14l-6 20', '#db8a32', 4)) +
+        line('M207 409Q319 385 402 371', '#ae671f', 6),
+    duodenum: coral('M172 360C93 353 79 471 142 488L174 493', 41) +
+        line('M143 396L114 404L147 409', '#b98538', 8) +
+        repeat(4, i => line('M93 ' + (406 + i*13) + 'l12 3', '#bd4956', 3))
+}
+await system('duodenal_area', digestiveInset, digestiveParts)
+
+// Lateral view. The face looks left. Fine sulci are schematic landmarks.
+const profile = silhouette('M46 313Q21 229 69 147C174 -22 417 39 458 227Q488 328 419 429Q380 494 427 575L195 581L179 516Q104 548 78 505L72 461L52 450L61 415L38 407Q12 400 38 353Z') +
+    line('M55 332Q84 341 101 328M58 313Q80 301 112 313M57 425L118 429M213 414Q249 378 253 423Q249 466 220 469', '#649aa0', 7) +
+    path('M246 359L306 355Q275 452 350 546L296 562Q263 497 246 359Z', 'cord', '#b37b32', 4) +
+    path('M49 263C37 144 155 98 243 108Q392 102 445 262Q469 340 400 372Q339 390 220 389Q129 388 113 299Q70 311 49 263Z', '#eed7c8', '#b07768', 4) +
+    line('M228 111Q194 120 212 166T190 238M111 289Q162 269 179 268T230 256Q261 266 295 264M333 362Q322 325 347 283T372 158', '#bd8f7b', 4) +
+    line('M324 151Q358 191 331 223M235 276Q258 289 289 277T338 253M139 294Q195 264 210 281M359 343Q345 354 365 369', '#cd9881', 5)
+const cortex = (d, fill, folds) => path(d, fill, '#8c4b4c', 5) +
+    line(folds, '#934847', 5) + group('translate(0 -6)', line(folds, '#fff6e3', 2))
+const brainLobes = {
+    frontal_lobe: cortex('M56 244Q49 217 69 200Q65 178 98 161Q127 128 169 138Q204 132 198 180L175 253Q126 259 94 276Q59 279 56 244Z',
+        'organ', 'M89 266Q75 237 112 220Q142 218 146 179Q156 156 187 164M95 166Q105 196 136 195M69 203Q76 221 98 218M180 198Q152 211 157 241'),
+    parietal_lobe: cortex('M245 125Q286 121 295 142Q336 140 331 183Q334 213 307 254L216 234Q204 205 228 166Q217 130 245 125Z',
+        'gold', 'M240 211Q244 181 271 183Q304 185 291 152M281 236Q269 206 316 196M248 132L259 168'),
+    occipital_lobe: cortex('M369 216Q406 215 430 250Q459 285 438 312Q436 337 405 349Q359 350 348 327Q376 274 369 216Z',
+        'violet', 'M389 237Q425 251 400 280Q395 300 438 295M418 327Q388 302 369 328'),
+    temporal_lobe: cortex('M135 331Q145 300 184 300Q234 283 313 307Q332 343 290 363Q257 385 210 369Q156 376 135 331Z',
+        'teal', 'M151 322Q163 341 185 319L231 313Q260 324 303 322M185 357Q223 335 249 347L284 340'),
+    detail_cerebellum: path('M273 425C275 394 394 382 417 414Q435 441 394 459Q309 495 273 425Z', 'brain', '#a54653', 5) +
+        repeat(5, i => line('M' + (286 + i*6) + ' ' + (415+i*9) + 'q52 -20 ' + (120-8*i) + ' -1', '#ab5263', 4))
+}
+await system('brain', profile, brainLobes)
 
 // Related biology cards use independent illustrations, each with a recognizable central subject.
 function cover(id, image) {

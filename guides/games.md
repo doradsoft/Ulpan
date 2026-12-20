@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 60 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+This guide covers all 81 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -23,7 +23,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 | תורה | פרשת שבוע, תנ״ך, משנה, הלכה, ירושלים |
 | לוגיקה | תפיסה חזותית, פאזלים, זכרון, תפיסה כמותית, מערכות ספרתיות |
 | מדעים | פיזיקה |
-| גאוגרפיה | כיוונים, ארץ ישראל |
+| גאוגרפיה | כיוונים, ארץ ישראל, העולם |
 | ביולוגיה | אנטומיה, פיזיולוגיה |
 | כימיה | חומר, אטום |
 | טקסונומיה | מיון יצורים חיים |
@@ -33,7 +33,7 @@ Press **משחקים** or **Enter** on the home screen to play a random game fro
 
 Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
 
-A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name. The next button fills over three seconds. Tap it to move on immediately. The final board waits for you to start another game.
+A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name. The next button fills over 1.8 seconds by default. Tap it to move on immediately. The final board waits for you to start another game.
 
 In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and **שערי המקדש**, tap **לימוד** beside the hint to open the [source with the labelled diagram or map](../spec.md#shared-experience). Read at your own pace. Closing the book returns you to the same board. The geography row also includes both Jerusalem gate activities, the refuge cities and the sanctity diagram.
 
@@ -81,7 +81,7 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Angles | — | names and corners | degrees and pairs | more measures and rotations |
 | Mark angles | — | — | parallel lines | rotated lines |
 | Mixing paints | 2 choices | 3 choices | 4 choices, including missing inputs | — |
-| Anatomy, each of four systems | — | 2 cutouts | 3 cutouts | 4 cutouts |
+| Anatomy, each of five systems | — | 2 cutouts | 3 cutouts | 4 cutouts |
 | Hormones and glands, domains | — | — | — | 2 examples per group |
 | Kingdoms, chordate classes, states of matter | — | 1 per group | 1 per group plus an extra | 2 per group |
 | Animal phyla, metals and magnets | — | — | 1 per group plus an extra | 2 per group |
@@ -91,6 +91,16 @@ In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and
 | Logic gates | — | — | single gate | two connected gates |
 | Symbol patterns | 2 symbols per cycle | 3 per cycle | 4 per cycle | 5 per cycle |
 | Arithmetic sequences | — | small positive steps | increasing and decreasing | signed terms |
+| Visual exceptions, motion and missing patches | — | simple pictures | multiple features | compound patterns |
+| Paper folding | — | one fold | two folds | three folds |
+| Matrices and shape analogies | — | — | simple rules | combined features |
+| Number figures, pictures and hidden digits | — | addition and subtraction | products and quotients | several operations |
+| Inequalities | — | compare sides | bounds | signed variables |
+| Arithmetic stories | — | add and subtract | equal groups | exact division |
+| Travel and electric power | — | — | direct comparison | delayed starts or missing values |
+| Word relationships, sentence completion, stories and passages | — | three choices | four choices | more complex connections |
+| Missing quantities | small totals | addition | missing terms | — |
+| Countries and capitals | — | map and three choices | four choices | reverse questions |
 
 ## Calendar filter
 
@@ -121,6 +131,13 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 The [word and item bank](../android/app/src/main/java/com/doradsoft/ulpan/StudyTopic.kt) includes the six occasions above plus Sukkot (11–21 Tishri), Simchat Torah (22 Tishri), Hanukkah (eight days from 25 Kislev) and Pesach (9–21 Nisan). The Sukkot and Pesach windows include preparation days. Words use everyday Hebrew spelling. Each topic identifies a source for its counting item.
 
 ## How to play
+
+In **מערכת הדם**, explore circulation through the body, circulation through the lungs and a section of the heart. Each stage has a different diagram. See the [anatomy guide](anatomy.md).
+
+* [Visual reasoning](patterns.md) includes the view after folded paper is opened. Trace the crease backwards and mirror each hole.
+* [Number puzzles](number-logic.md) use a consistent value for each symbol. Read mathematical expressions from left to right.
+* [Story problems](word-problems.md) let you fill a scratch table in travel and electrical power. Notes are optional. Only the selected answer is scored.
+* [Reading, quantities and geography](reasoning.md) include short passages, picture quantities and a map of the world.
 
 Choose a game by its picture and title. Inside a game you can also use the keys shown on the playing pieces.
 
@@ -328,7 +345,7 @@ In **לוגיקה → תפיסה חזותית**, tap a paint to hear its name. C
 
 ### ביולוגיה
 
-In **אנטומיה**, choose **מערכת הדם**, **מערכת העיכול**, **מערכת העצבים** or **מערכת הנשימה**. Drag each organ or structure into its outline, or tap the cutout and its location. The hint briefly shows the [complete diagram](../spec.md#anatomy--אנטומיה). The parts already in place help you orient each piece.
+In **אנטומיה**, choose **מערכת הדם**, **מערכת העיכול**, **מערכת העצבים**, **מערכת הנשימה** or [**מערכת השלד**](skeleton.md). Drag each organ or structure into its outline, or tap the cutout and its location. The hint briefly shows the [complete diagram](../spec.md#anatomy--אנטומיה). The parts already in place help you orient each piece.
 
 In **פיזיולוגיה**, **הורמונים ובלוטות** asks which gland secretes each hormone. Tap a card to hear the name, then tap a group or drag the card to it. Tap a group with no card selected to hear its name. The same controls work in the other sorting games below. See [Cleveland Clinic on hormones and glands](https://my.clevelandclinic.org/health/articles/22464-hormones) and [NCBI on pancreatic polypeptide](https://www.ncbi.nlm.nih.gov/mesh/68010191).
 

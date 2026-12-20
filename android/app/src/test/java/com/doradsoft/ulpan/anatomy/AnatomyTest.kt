@@ -9,42 +9,55 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AnatomyTest {
-    @Test fun dealsCoverEveryStructureAndKeepContextOnTheBoard() {
+    private val stageCounts = mapOf(
+        Game.CIRCULATION to 4, Game.DIGESTION to 2, Game.NERVES to 2,
+        Game.RESPIRATION to 3, Game.SKELETON to 3,
+    )
+
+    @Test fun eachStageHasADifferentIllustrationAndKeepsContextOnTheBoard() {
         val games = Game.entries.filter { Subcategory.ANATOMY in it.subcategories }
-        assertEquals(AnatomyDiagram.entries.map { it.name }.toSet(), games.map { it.name }.toSet())
+        assertEquals(stageCounts.keys, games.toSet())
+        assertEquals(stageCounts.values.sum(), AnatomyDiagram.entries.map { it.base }.distinct().size)
         for (game in games) {
-            val all = AnatomyDiagram.valueOf(game.name).organs
-            assertEquals(5, all.map { it.name.text }.toSet().size)
-            assertEquals(5, all.map { it.position }.toSet().size)
+            val diagrams = AnatomyDiagram.entries.filter { it.name.substringBefore('_') == game.name }
+            assertEquals(stageCounts.getValue(game), diagrams.size)
+            for (diagram in diagrams) {
+                assertEquals(5, diagram.organs.map { it.name.text }.toSet().size)
+                assertEquals(5, diagram.organs.map { it.position }.toSet().size)
+            }
             assertThrows(IllegalArgumentException::class.java) {
                 anatomyRounds(game, Difficulty.BABY, Random(0))
             }
             for (level in game.levels) {
-                val starts = mutableSetOf<Set<Organ>>()
-                for (seed in 0..20) {
+                val starts = mutableSetOf<AnatomyDiagram>()
+                val dealt = mutableSetOf<Organ>()
+                for (seed in 0..40) {
                     val rounds = anatomyRounds(game, level, Random(seed))
-                    assertEquals(3, rounds.size)
-                    assertEquals(3, rounds.map { it.missing.toSet() }.toSet().size)
-                    assertEquals(all.toSet(), rounds.flatMap { it.missing }.toSet())
+                    assertEquals(diagrams.size, rounds.size)
+                    assertEquals(diagrams.toSet(), rounds.map { it.diagram }.toSet())
+                    dealt += rounds.flatMap { it.missing }
                     assertEquals(rounds.map { it.missing to it.tray },
                         anatomyRounds(game, level, Random(seed)).map { it.missing to it.tray })
-                    starts += rounds.first().missing.toSet()
+                    starts += rounds.first().diagram
                     for (round in rounds) {
                         assertEquals(level.ordinal + 1, round.count)
-                        assertTrue(round.count < all.size)
+                        assertTrue(round.count < round.diagram.organs.size)
+                        assertTrue(round.diagram.organs.containsAll(round.missing))
                         assertEquals(round.missing.indices.toSet(), round.tray.toSet())
                         assertEquals(round.missing.map { it.name }.toSet(), round.readings.toSet())
                     }
                 }
-                assertTrue(starts.size > 2)
+                assertEquals(diagrams.toSet(), starts)
+                assertEquals(diagrams.flatMap { it.organs }.toSet(), dealt)
             }
         }
     }
 
     @Test fun everyCutFitsOneUnmirroredTargetInPortraitAndLandscape() {
         val sizes = listOf(280 to 350, 344 to 540, 650 to 230, 1140 to 750, 750 to 1000)
-        for (diagram in AnatomyDiagram.entries) for (level in Game.valueOf(diagram.name).levels) {
-            for (round in anatomyRounds(Game.valueOf(diagram.name), level, Random(12))) {
+        for (game in stageCounts.keys) for (level in game.levels) {
+            for (round in anatomyRounds(game, level, Random(12))) {
+                val diagram = round.diagram
                 for ((width, height) in sizes) {
                     val layout = round.layout(width.toFloat(), height.toFloat(), 1f)
                     val screen = Rect(0f, 0f, width.toFloat(), height.toFloat())
@@ -66,7 +79,8 @@ class AnatomyTest {
     }
 
     @Test fun anatomicalRightAndLeftUseTheDepictedPersonsPerspective() {
-        val front = listOf(AnatomyDiagram.CIRCULATION, AnatomyDiagram.RESPIRATION)
+        val front = listOf(AnatomyDiagram.CIRCULATION, AnatomyDiagram.CIRCULATION_ORGANS,
+            AnatomyDiagram.CIRCULATION_PULMONARY, AnatomyDiagram.RESPIRATION)
         for (diagram in front) {
             for (organ in diagram.organs) {
                 if ("ימני" in organ.name.text) assertTrue(organ.x + organ.width <= 240)
@@ -76,5 +90,15 @@ class AnatomyTest {
         val back = AnatomyDiagram.NERVES.organs
         assertTrue(back.single { "ימין" in it.name.text }.x > 240)
         assertTrue(back.single { "שמאל" in it.name.text }.x < 240)
+    }
+
+    @Test fun bloodCirculationCoversBothCircuitsAndAbdominalOrgans() {
+        fun names(diagram: AnatomyDiagram) = diagram.organs.map { it.name.text }.toSet()
+        assertEquals(setOf("נימי הראש", "הווריד הנבוב העליון", "אבי העורקים",
+            "הווריד הנבוב התחתון", "עורקי הרגליים"), names(AnatomyDiagram.CIRCULATION_SYSTEMIC))
+        assertEquals(setOf("נימי הריאה", "עורקי הריאה", "ורידי הריאה", "חדר ימני", "עלייה שמאלית"),
+            names(AnatomyDiagram.CIRCULATION_PULMONARY))
+        assertEquals(setOf("לב", "כבד", "אבי העורקים הבטני", "כליה ימנית", "כליה שמאלית"),
+            names(AnatomyDiagram.CIRCULATION_ORGANS))
     }
 }

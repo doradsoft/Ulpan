@@ -2,6 +2,7 @@ import SwiftUI
 
 /// SwiftUI cancels the task on leaving the board or opening a modal.
 struct AdvanceButton: View {
+    static let defaultDelay = Duration.milliseconds(1800)
     let final: Bool
     let active: Bool
     let advance: () -> Void
@@ -16,7 +17,7 @@ struct AdvanceButton: View {
     }
 
     var body: some View {
-        let duration: Duration = .seconds(voiceOver ? 9 : 3)
+        let duration: Duration = voiceOver ? .seconds(9) : Self.defaultDelay
         Tile(final ? "משחק נוסף" : "לשלב הבא", selected: true, action: go)
             .overlay {
                 GeometryReader { g in
