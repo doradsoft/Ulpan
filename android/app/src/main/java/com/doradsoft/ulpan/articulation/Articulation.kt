@@ -1,6 +1,7 @@
 package com.doradsoft.ulpan.articulation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Difficulty
@@ -42,7 +43,7 @@ internal class ArticulationRound(val target: Place) : Challenge {
     override val readings = autoReadings
     override val source = "על פי ספר יצירה, פרק ב׳"
     override val hint = TimedHint(4000)
-    override val minimumHeight = 568.dp
+    override fun minimumHeightFor(width: Dp) = if (width >= 564.dp) 368.dp else 568.dp
     override val boardWidth = 1240.dp
 
     override fun onNumber(index: Int): Boolean? = Place.entries.getOrNull(index)?.let { it == target }

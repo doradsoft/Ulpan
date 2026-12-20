@@ -38,24 +38,38 @@ internal fun ArticulationBoard(
 ) {
     val marked = target.takeIf { solved || hint }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val gap = if (maxHeight < 500.dp) 10.dp else 16.dp
-        val title = if (maxHeight < 500.dp) 52.dp else 64.dp
         val wide = maxWidth >= 540.dp && maxWidth >= maxHeight
-        val choices = if (wide) (maxWidth * .30f).coerceIn(208.dp, 320.dp) else maxWidth
-        val answersHeight = if (wide) minOf(maxHeight, 428.dp)
-            else (maxHeight * .34f).coerceIn(164.dp, 224.dp)
-        val room = maxHeight - title - gap - if (wide) 0.dp else answersHeight + gap
-        val width = minOf(room * (4f / 3f), if (wide) maxWidth - choices - gap else maxWidth).coerceAtLeast(0.dp)
-
-        val scene = @Composable {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
-                Mnemonic(target, solved, reader, Modifier.width(minOf(width, 410.dp)).height(title))
-                Profile(width, marked, solved, pick)
-            }
+        val compact = wide && maxHeight < 304.dp
+        val gap = when {
+            compact -> 4.dp
+            maxHeight < 500.dp -> 10.dp
+            else -> 16.dp
         }
-        val answers = @Composable {
-            Column(Modifier.width(choices).height(answersHeight), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (places in Place.entries.chunked(if (wide) 1 else 2)) {
+        val title = when {
+            compact -> 44.dp
+            maxHeight < 500.dp -> 52.dp
+            else -> 64.dp
+        }
+        val choices = when {
+            compact -> minOf(maxWidth * .52f, 410.dp)
+            wide -> (maxWidth * .30f).coerceIn(208.dp, 320.dp)
+            else -> maxWidth
+        }
+        val answersHeight = when {
+            compact -> maxHeight - title - gap
+            wide -> minOf(maxHeight, 428.dp)
+            else -> (maxHeight * .34f).coerceIn(164.dp, 224.dp)
+        }
+        val room = when {
+            compact -> maxHeight
+            wide -> maxHeight - title - gap
+            else -> maxHeight - title - answersHeight - gap * 2
+        }
+        val width = minOf(room * (4f / 3f), if (wide) maxWidth - choices - gap else maxWidth).coerceAtLeast(0.dp)
+        val nameRows = @Composable {
+            Column(Modifier.width(choices).height(answersHeight),
+                verticalArrangement = Arrangement.spacedBy(if (compact) gap else 10.dp)) {
+                for (places in Place.entries.chunked(if (wide && !compact) 1 else 2)) {
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (place in places) {
                             Answer(place, place == marked, solved, Modifier.weight(1f).fillMaxHeight(), pick)
@@ -64,17 +78,20 @@ internal fun ArticulationBoard(
                 }
             }
         }
-        if (wide) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                scene()
-                answers()
-            }
-        } else {
+        val stack = @Composable {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
-                scene()
-                answers()
+                Mnemonic(target, solved, reader, Modifier.width(if (compact) choices else minOf(width, 410.dp)).height(title))
+                if (!compact) Profile(width, marked, solved, pick)
+                if (!wide || compact) nameRows()
             }
         }
+        if (wide) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                if (compact) Profile(width, marked, solved, pick)
+                stack()
+                if (!compact) nameRows()
+            }
+        } else stack()
     }
 }
 
@@ -109,7 +126,7 @@ private fun Modifier.answerLabel(place: Place, marked: Boolean, solved: Boolean)
 
 @Composable
 private fun Profile(width: Dp, marked: Place?, solved: Boolean, pick: (Place) -> Unit) {
-    // Keep the photo and all touch targets in the same physical coordinate system.
+    // Keep the illustration and all touch targets in the same physical coordinate system.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(Modifier.width(width).aspectRatio(4f / 3f).testTag("articulation-profile")) {
             Image(painterResource(R.drawable.articulation_profile), null,

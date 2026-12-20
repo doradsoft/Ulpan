@@ -54,12 +54,22 @@ struct ArticulationGame: View {
     var body: some View {
         GeometryReader { geo in
             let wide = geo.size.width >= 540 && geo.size.width >= geo.size.height
-            let height = max(geo.size.height, wide ? 240 : 388)
+            let height = max(geo.size.height, wide ? 188 : 388)
             ScrollView {
-                if wide {
+                if wide && height < 304 {
+                    HStack(spacing: 8) {
+                        profile
+                        VStack(spacing: 4) {
+                            mnemonic(compact: true)
+                            answerRows(gap: 4)
+                        }
+                        .frame(width: min(410, geo.size.width * 0.52))
+                    }
+                    .frame(height: height)
+                } else if wide {
                     HStack(spacing: 12) {
                         profileWithGroup(compact: height < 350)
-                        VStack(spacing: height < 300 ? 4 : 8) {
+                        VStack(spacing: 8) {
                             ForEach(places) { answer($0, pin: false) }
                         }
                         .frame(width: min(320, max(208, geo.size.width * 0.30)))
@@ -68,17 +78,9 @@ struct ArticulationGame: View {
                 } else {
                     VStack(spacing: 8) {
                         profileWithGroup(compact: height < 450)
-                        VStack(spacing: 6) {
-                            ForEach(0..<2) { row in
-                                HStack(spacing: 6) {
-                                    answer(places[2 * row], pin: false)
-                                    answer(places[2 * row + 1], pin: false)
-                                }
-                            }
-                            answer(places[4], pin: false)
-                        }
-                        .frame(maxWidth: 600)
-                        .frame(height: min(190, height * 0.39))
+                        answerRows(gap: 6)
+                            .frame(maxWidth: 600)
+                            .frame(height: min(190, height * 0.39))
                     }
                     .frame(height: height)
                 }
@@ -91,24 +93,40 @@ struct ArticulationGame: View {
     private func profileWithGroup(compact: Bool) -> some View {
         VStack(spacing: compact ? 4 : 8) {
             mnemonic(compact: compact)
-            GeometryReader { geo in
-                let rect = ArticulationGroup.profile(in: geo.size)
-                let bounds = CGRect(origin: .zero, size: rect.size)
-                ZStack(alignment: .topLeading) {
-                    Art("articulation_profile")
-                        .frame(width: rect.width, height: rect.height)
-                    ForEach(places) { group in
-                        answer(group, pin: true, diameter: min(40, max(24, rect.width * 0.08)))
-                            .position(group.pin(in: bounds))
-                    }
-                }
-                .frame(width: rect.width, height: rect.height)
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("articulation-profile")
-                .position(x: rect.midX, y: rect.midY)
-            }
-            .environment(\.layoutDirection, .leftToRight)
+            profile
         }
+    }
+
+    private func answerRows(gap: CGFloat) -> some View {
+        VStack(spacing: gap) {
+            ForEach(0..<2) { row in
+                HStack(spacing: 6) {
+                    answer(places[2 * row], pin: false)
+                    answer(places[2 * row + 1], pin: false)
+                }
+            }
+            answer(places[4], pin: false)
+        }
+    }
+
+    private var profile: some View {
+        GeometryReader { geo in
+            let rect = ArticulationGroup.profile(in: geo.size)
+            let bounds = CGRect(origin: .zero, size: rect.size)
+            ZStack(alignment: .topLeading) {
+                Art("articulation_profile")
+                    .frame(width: rect.width, height: rect.height)
+                ForEach(places) { group in
+                    answer(group, pin: true, diameter: min(40, max(24, rect.width * 0.08)))
+                        .position(group.pin(in: bounds))
+                }
+            }
+            .frame(width: rect.width, height: rect.height)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("articulation-profile")
+            .position(x: rect.midX, y: rect.midY)
+        }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func mnemonic(compact: Bool) -> some View {

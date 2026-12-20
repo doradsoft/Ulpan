@@ -1,6 +1,11 @@
 package com.doradsoft.ulpan.articulation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.*
@@ -56,6 +61,27 @@ class ArticulationScreenTest {
         node("pin-5").assert(hasStateDescription("נכון")).assertIsNotEnabled()
         node("mnemonic").assertTextEquals("אותיות בומ״ף יוצאות מן השפתיים")
         ui.onNodeWithTag("replay-rounds").assertIsEnabled()
+    }
+
+    @Test
+    fun shortLandscapeShowsTheWholeProfileAndAllFiveChoicesTogether() {
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalGameOptions provides GameOptions(teen, {}, false, {})) {
+                Box(Modifier.requiredSize(600.dp, 368.dp).testTag("articulation-window")) {
+                    ChallengeRounds(Game.ARTICULATION, {}, teen) { _, _ -> listOf(ArticulationRound(Place.THROAT)) }
+                }
+            }
+        }
+        val window = node("window").getUnclippedBoundsInRoot()
+        val profile = node("profile").getUnclippedBoundsInRoot()
+        assertTrue(profile.bottom - profile.top >= 180.dp)
+        assertTrue(profile.bottom <= window.bottom)
+        for (item in listOf("mnemonic") + Place.entries.map { "name-${it.number}" }) {
+            val bounds = node(item).getUnclippedBoundsInRoot()
+            assertTrue(bounds.top >= window.top && bounds.bottom <= window.bottom)
+            assertTrue(bounds.right <= profile.left)
+        }
     }
 
     @Test
