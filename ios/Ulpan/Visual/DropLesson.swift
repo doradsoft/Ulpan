@@ -210,6 +210,16 @@ private struct DropPlay: View {
         let center = active ? position ?? drag ?? origin : origin
         let completed = placed.contains(i)
         let suffix = page.setting == nil ? "" : " בגודל \((Int(item.destination) ?? 0) + 1) מתוך \(page.items.count)"
+        let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("table"))
+            .onChanged { value in
+                guard !completed, flight == nil else { return }
+                selection = i
+                drag = value.location
+            }
+            .onEnded { value in
+                drag = nil
+                if let target = layout.lane(value.location) { release(i, into: target, from: value.location, layout: layout) }
+            }
         return Button {
             selection = active ? nil : i
             s.say(item.name)
@@ -246,18 +256,8 @@ private struct DropPlay: View {
             .environment(\.layoutDirection, .rightToLeft)
             .frame(width: box.width, height: box.height)
         }
-        .buttonStyle(.plain).disabled(completed)
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: page.setting == nil ? { s.reader.preview(item.name) } : nil)).disabled(completed)
         .accessibilityLabel(item.name + suffix + (completed ? " הושלם " + (item.role?.source ?? "") : ""))
-        .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("table"))
-            .onChanged { value in
-                guard !completed, flight == nil else { return }
-                selection = i
-                drag = value.location
-            }
-            .onEnded { value in
-                drag = nil
-                if let target = layout.lane(value.location) { release(i, into: target, from: value.location, layout: layout) }
-            })
         .position(center).zIndex(active ? 1 : 0)
     }
 
@@ -329,7 +329,8 @@ private struct DropPlay: View {
                 }
             }.frame(width: box.width, height: box.height)
         }
-        .buttonStyle(.plain).accessibilityLabel(title).accessibilityValue("הונחו \(occupants.count)")
+        .buttonStyle(AnswerStyle(preview: page.setting == nil ? { s.reader.preview(goal) } : nil))
+        .accessibilityLabel(title).accessibilityValue("הונחו \(occupants.count)")
         .position(x: box.midX, y: box.midY)
     }
 }

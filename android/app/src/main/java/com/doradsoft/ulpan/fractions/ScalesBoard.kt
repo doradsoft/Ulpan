@@ -71,7 +71,9 @@ internal fun ScalesBoard(
                             else -> Color(0xFFC7B697)
                         }
                         Pressable(Modifier.weight(1f).fillMaxHeight(), fill, edge, enabled = !solved,
-                            tag = "compare-${option.name}", onClick = {
+                            tag = "compare-${option.name}",
+                            onPreview = { reader.preview(option.label) },
+                            onClick = {
                                 choice = option
                                 answer(option == round.correct)
                             }) {

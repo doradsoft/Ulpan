@@ -3,15 +3,18 @@ package com.doradsoft.ulpan
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.gates.Gate
 import com.doradsoft.ulpan.gates.JerusalemGatesGame
@@ -27,6 +30,66 @@ import org.junit.Test
 
 class GateViewTest {
     @get:Rule val ui = createComposeRule()
+
+    @Test
+    fun holdingANamePreviewsOnlyThatEndpointWhileThePhotoStaysAnonymous() {
+        val game = JerusalemGatesGame()
+        val board = MatchState(seed = 1, first = 0)
+        val gate = game.first(board).first()
+        val name = Endpoint(false, game.second(board).indexOf(gate))
+        val heard = mutableListOf<Endpoint>()
+        val updates = mutableListOf<MatchState>()
+        ui.setContent {
+            game.Board(board, Modifier.size(300.dp, 320.dp),
+                preview = { heard += it }, update = { next, _ -> updates += next })
+        }
+        val read = SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)
+        val photo = ui.onNodeWithTag("photo-${gate.name}").assert(!read)
+        val label = ui.onNodeWithTag("name-${gate.name}").assert(read)
+        photo.performTouchInput { longClick() }
+        label.performTouchInput { longClick() }
+        ui.runOnIdle {
+            assertEquals(listOf(name), heard)
+            assertTrue(updates.isEmpty())
+        }
+        label.performSemanticsAction(SemanticsActions.OnLongClick)
+        ui.runOnIdle {
+            assertEquals(listOf(name, name), heard)
+            assertTrue(updates.isEmpty())
+        }
+        label.performTouchInput { click() }
+        ui.runOnIdle { assertEquals(setOf(0), updates.single().matched) }
+    }
+
+    @Test
+    fun onlyMovementBeforeTheHoldStartsADrag() {
+        val game = JerusalemGatesGame()
+        val board = MatchState(seed = 1)
+        val gate = game.first(board).first()
+        val updates = mutableListOf<MatchState>()
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                game.Board(board, Modifier.size(300.dp, 320.dp), update = { next, _ -> updates += next })
+            }
+        }
+        val start = ui.onNodeWithTag("name-${gate.name}").fetchSemanticsNode().boundsInRoot.center
+        val end = ui.onNodeWithTag("photo-${gate.name}").fetchSemanticsNode().boundsInRoot.center
+        ui.onRoot().performTouchInput {
+            down(start)
+            advanceEventTime(2_000)
+            moveTo(end)
+            up()
+        }
+        ui.runOnIdle { assertTrue(updates.isEmpty()) }
+        ui.onRoot().performTouchInput {
+            down(start)
+            moveTo((start + end) / 2f)
+            advanceEventTime(2_000)
+            moveTo(end)
+            up()
+        }
+        ui.runOnIdle { assertEquals(setOf(0), updates.single().matched) }
+    }
 
     @Test
     fun matchingReadAlongStaysBelowThePhotoOnACompactBoard() {

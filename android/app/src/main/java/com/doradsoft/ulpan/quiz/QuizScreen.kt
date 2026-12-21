@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
 import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.readAlong
@@ -113,6 +114,7 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
                             val fill = if (right) Color(0xFFCCF1DF) else if (wrong) Color(0xFFFFD7CD) else Color.White
                             Pressable(Modifier.weight(1f).fillMaxHeight(), fill, if (wrong) Color(0xFFB52F1E) else Teal,
                                 enabled = !solved, tag = "quiz-choice-$index",
+                                onPreview = if (quiz.counters.isNotEmpty()) ConsumeAnswerHold else ({ reader.preview(value) }),
                                 onClick = { onNumber(index)?.let(answer) }) {
                                 val content = Modifier.fillMaxSize().padding(start = 22.dp, end = 7.dp, top = 5.dp, bottom = 5.dp)
                                 if (quiz.counters.isNotEmpty()) Dots(value.toInt(), Teal, content)

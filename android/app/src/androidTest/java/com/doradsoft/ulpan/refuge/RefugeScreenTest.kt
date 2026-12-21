@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.refuge
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -46,9 +47,15 @@ class RefugeScreenTest {
         restore.emulateSavedInstanceStateRestore()
         progress("1 מתוך 6")
         part(1).assertIsSelected()
+        val preview = SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)
+        place(1).assert(!preview).performTouchInput { longClick() }
+        progress("1 מתוך 6")
         ui.onNodeWithTag("hint").performClick()
         ui.onAllNodesWithText("שכם").assertCountEquals(2)
-        place(1).performClick()
+        place(1).assert(preview).performTouchInput { longClick() }
+        progress("1 מתוך 6")
+        ui.mainClock.advanceTimeBy(5_000)
+        place(1).assert(!preview).performClick()
         progress("2 מתוך 6")
         for (i in 2..5) {
             part(i).performClick()

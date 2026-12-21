@@ -52,6 +52,8 @@ internal class ElementRound(
     override val instruction = "גררו יסוד או בחרו בו"
     override val selectedInstruction = "בחרו את המשבצת המתאימה"
     override fun pieceReading(id: Int) = block.elements[missing[id]].name
+    override fun placeLabel(id: Int) = block.elements[missing[id]].number.toString().takeIf { level == Difficulty.BIG }
+    override fun hintLabel(id: Int) = pieceReading(id)
     override fun placeName(id: Int) =
         "קבוצה ${block.column(missing[id])}, מחזור ${block.row(missing[id])}"
 

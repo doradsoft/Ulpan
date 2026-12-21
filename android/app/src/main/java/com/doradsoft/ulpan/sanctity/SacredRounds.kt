@@ -82,6 +82,8 @@ internal class SacredRound(
     override val selectedInstruction = "בחרו מקום בתרשים"
     override val minimumHeight = 520.dp
     override fun pieceReading(id: Int) = labels[id]
+    override fun placeLabel(id: Int) = placeName(id)
+    override fun hintLabel(id: Int) = pieceReading(id)
     override fun placeName(id: Int) = when (formation) {
         Formation.INDIVIDUAL, Formation.JOINT -> appointments[id].date
         Formation.RANKS -> "דרגה ${start + id + 1}"

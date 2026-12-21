@@ -12,8 +12,7 @@ import org.junit.Test
 class GeometryTest {
     private val levels = listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)
 
-    private fun Triangle.markedDegrees(): Int {
-        assertTrue(markAngle)
+    private fun Triangle.apexDegrees(): Int {
         val (apex, b, c) = vertices
         val x = b - apex
         val y = c - apex
@@ -28,6 +27,7 @@ class GeometryTest {
             assertEquals(listOf("שווה צלעות", "שווה שוקיים", "שונה צלעות"), sides.cards.map { it.label.text })
             for (card in sides.cards) {
                 val shape = card.diagram as Triangle
+                assertEquals(AngleMark.NONE, shape.angleMark)
                 val (a, b, c) = shape.vertices
                 val lengths = listOf(a - b, a - c, b - c).map { it.getDistance().roundToInt() }
                 val expected = when (lengths.distinct().size) {
@@ -43,8 +43,28 @@ class GeometryTest {
                 val triangle = card.diagram as Triangle
                 val (a, b, c) = triangle.vertices
                 assertTrue((b - c).getDistance() > maxOf((a - b).getDistance(), (a - c).getDistance()))
-                val adjective = listOf("חד", "ישר", "קהה")[triangle.markedDegrees().compareTo(90) + 1]
+                val adjective = listOf("חד", "ישר", "קהה")[triangle.apexDegrees().compareTo(90) + 1]
                 assertEquals("$adjective זווית", card.label.text)
+            }
+        }
+    }
+
+    @Test
+    fun trianglePromptAndCornerCuesDependOnLevel() {
+        for (level in levels) {
+            val board = triangleLessons(level, Random(21))[1]
+            val extra = level == Difficulty.LITTLE
+            assertEquals("חברו את המשולש לסוג שלו" + if (extra) " לפי הזווית המסומנת" else "", board.instruction.text)
+            assertEquals("χabeʁˈu ʔet hameʃulˈaʃ lasˈuɡ ʃelˈo" + if (extra) " lefˈi hazavˈit hamesumˈenet" else "",
+                board.instruction.ipa)
+            for (card in board.cards) {
+                val shape = card.diagram as Triangle
+                val expected = when {
+                    level != Difficulty.TEEN -> AngleMark.HIGHLIGHT
+                    shape.apexDegrees() == 90 -> AngleMark.RIGHT_SQUARE
+                    else -> AngleMark.NONE
+                }
+                assertEquals(expected, shape.angleMark)
             }
         }
     }
@@ -53,6 +73,7 @@ class GeometryTest {
     fun angleBoardsMatchTheMarkedCornerThenUseDegreesAndPairsForOlderChildren() {
         for (level in levels) {
             val lessons = angleLessons(level, Random(70))
+            assertEquals("חברו לפי הזווית המסומנת", lessons[1].instruction.text)
             val game = GeometryGame(lessons)
             assertEquals(if (level == Difficulty.LITTLE) 2 else 4, game.pages)
             for ((page, lesson) in lessons.withIndex()) {
@@ -61,7 +82,10 @@ class GeometryTest {
                 assertEquals(lesson.cards.toSet(), game.second(state).toSet())
                 assertEquals(lesson.cards.size, lesson.cards.distinctBy { it.label.text }.size)
                 for (card in lesson.cards) when (val diagram = card.diagram) {
-                    is Triangle -> assertAngle(diagram.markedDegrees(), card)
+                    is Triangle -> {
+                        assertEquals(AngleMark.HIGHLIGHT, diagram.angleMark)
+                        assertAngle(diagram.apexDegrees(), card)
+                    }
                     is RayAngle -> if (diagram.graduated) {
                         assertEquals("${diagram.degrees}°", card.label.text)
                         assertEquals(0, diagram.degrees % 30)
@@ -94,7 +118,7 @@ class GeometryTest {
             val measures = mutableSetOf<Int>()
             repeat(60) { seed ->
                 val shape = triangleLessons(level, Random(seed))[1].cards.first().diagram as Triangle
-                triangles += shape.markedDegrees()
+                triangles += shape.apexDegrees()
                 val lessons = angleLessons(level, Random(seed))
                 rays += (lessons.first().cards.first().diagram as RayAngle).degrees
                 if (level != Difficulty.LITTLE) measures += lessons[2].cards.map { (it.diagram as RayAngle).degrees }

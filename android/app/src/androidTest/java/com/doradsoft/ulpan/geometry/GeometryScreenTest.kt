@@ -69,6 +69,8 @@ class GeometryScreenTest {
             val answer = ui.onNodeWithTag("angle-sector-${round.target}")
             when (index) {
                 0 -> {
+                    answer.performTouchInput { longClick() }
+                    ui.onNodeWithTag("next-round").assertDoesNotExist()
                     ui.onNodeWithTag("angle-sector-${round.target xor 1}").performTouchInput { click() }
                     ui.onNodeWithText("נסו שוב").assertExists()
                     ui.onNodeWithTag("hint").performClick().assert(hasStateDescription("רמז מוצג"))

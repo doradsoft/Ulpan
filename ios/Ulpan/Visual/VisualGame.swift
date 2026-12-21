@@ -145,7 +145,7 @@ struct VisualGame: View {
 extension VisualLibrary.Gate {
     @MainActor func nameFace(level: Level, reader: BoardReader) -> LineFace {
         guard level == .baby else { return LineFace(name) }
-        return LineFace(name) {
+        return LineFace(name, labelled: true) {
             GeometryReader { geo in
                 let size = geo.size
                 let label = LineReading(reader: reader, text: name, size: 19, lines: 1)
@@ -230,7 +230,7 @@ private struct BlessingLines: View {
         let tree = food.group == "TREE"
         let picture = tree ? "food_tree" : "food_soil"
         let baby = s.level == .baby
-        let face = LineFace(food.name) {
+        let face = LineFace(food.name, labelled: !visual) {
             VStack(spacing: 2) {
                 Art(food.image).overlay(alignment: .bottomLeading) {
                     if baby {
@@ -308,7 +308,7 @@ private struct AnimalCompare: View {
                         .background(s.solved && win ? Color.green.opacity(0.2) :
                                     miss == item.name ? Color.red.opacity(0.2) : Color.white,
                                     in: RoundedRectangle(cornerRadius: 15))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(AnswerStyle { s.reader.preview(item.name) })
                 }
             }
         }

@@ -116,13 +116,13 @@ private struct MathLines: View {
         case "NUMBERS":
             return library.countingBoards(s.level).map { board in
                 let pairs = board.map { item in
-                    let image = LineFace(item.label) {
+                    let image = LineFace(item.label, labelled: true) {
                         VStack(spacing: 1) {
                             CountPicture(item: item)
                             LineReading(reader: s.reader, text: item.label, size: 17, lines: 2)
                         }
                     }
-                    let number = LineFace(mathNumber(item.amount)) {
+                    let number = LineFace(spokenNumber(item.amount)) {
                         if s.level == .baby {
                             CountableNumber(value: item.amount, color: .tealGame).padding(.trailing, 8)
                         } else {
@@ -253,9 +253,11 @@ private struct AdditionGame: View {
                                     .background(selected ? Color.tealGame : .white, in: RoundedRectangle(cornerRadius: 14))
                                     .overlay(RoundedRectangle(cornerRadius: 14)
                                         .stroke(selected ? Color.ink : Color(hex: "DFCEB3")))
-                            }.buttonStyle(.plain).accessibilityLabel(mathNumber(n))
+                            }
+                            .buttonStyle(AnswerStyle { s.reader.preview(String(n)) })
+                            .accessibilityLabel(mathNumber(n))
                         } else {
-                            Tile("\(n)", selected: selected) { check(i) }
+                            Tile("\(n)", selected: selected, preview: { s.reader.preview(String(n)) }) { check(i) }
                         }
                     }
                 }

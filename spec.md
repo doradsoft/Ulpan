@@ -81,6 +81,8 @@ Follow [the calendar rules](https://eclipse.gsfc.nasa.gov/SEhelp/calendars.html)
 
 ## Recitation and feedback
 
+* In every game where a single tap on a displayed answer submits it immediately, a long press reads that choice aloud. Speak only its visible content, including numbers and symbols with their intended meaning. Keep ordinary taps, keyboard selection and intentional drags working. A hold and its release never select, submit, penalize, score, advance or reveal the solution, even with sound off. Honor the session sound toggle, interruption and board lifetime. Expose the preview to accessibility services. Do not identify concealed cards or supply an answer for an unlabeled picture.
+
 Reserve the maximum highlighted text bounds before playback, including multiline questions, stories, choices and their hints. A change in speech position must leave neighbouring controls, formulas and answer rows fixed. At BIG and TEEN, group active syllables by the whole spoken word. At BABY and LITTLE, keep the aligned syllable spans. A spelling exercise or tapping an individual letter can still point at that letter. Validate both word boundaries and layout before, during and after speech.
 
 Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use.
@@ -157,8 +159,8 @@ Lesson references include בראשית י״ח ו׳ for cakes, משנה בבא מ
 
 Draw diagrams with uniform scaling, explicit right-angle squares and accurate equality marks. LITTLE diagrams are upright, BIG rotates up to 30° either way and TEEN permits full rotation.
 
-- **משולשים** has two three-pair boards from LITTLE. First classify by sides as שווה צלעות, שווה שוקיים with כאן רק שתיים שוות, and שונה צלעות. Then classify by largest angle as חד זווית, ישר זווית or קהה זווית using 72°, 90° and 126° (106° at TEEN).
-- **זוויות** starts at LITTLE. Match חדה, ישרה and קהה to rays, then to the orange marked corner of a triangle. Use 45°, 90° and 126° (76°, 90° and 106° at TEEN). BIG and TEEN add a measured-angle board with 30° intervals for 60°, 90°, 120° and also 30° at TEEN, then a four-pair board of angle relationships.
+- **משולשים** has two three-pair boards from LITTLE. First classify by sides as שווה צלעות, שווה שוקיים with כאן רק שתיים שוות, and שונה צלעות. Then classify by angles as חד זווית, ישר זווית or קהה זווית using 68–77°, 90° and 112–136° (74–83°, 90° and 98–109° at TEEN). On this second board show and read חברו את המשולש לסוג שלו לפי הזווית המסומנת at LITTLE and חברו את המשולש לסוג שלו at BIG and TEEN. Keep the orange corner cue through BIG. At TEEN omit it, retaining the geometric right-angle square as a thin unfilled outline. Keep the dedicated זוויות game unchanged.
+- **זוויות** starts at LITTLE. Match חדה, ישרה and קהה to rays, then to the orange marked corner of a triangle. Use 36–66°, 90° and 112–136° (74–83°, 90° and 98–109° at TEEN). BIG and TEEN add a measured-angle board with three or four distinct angles respectively, drawn from 30°, 60°, 90°, 120° and 150°, then a four-pair board of angle relationships.
 - **זוויות בין ישרים** at BIG and TEEN asks players to mark one of the four relationships per shuffled round. Tap a sector or use keys 1–8. Ignore the orange reference. Indicate a mistake in red for 850 ms and show a requested hint for 2.2 s.
 
 For both relationship activities draw two parallel lines and a transversal at 62°, 72°, 108° or 118°. TEEN rotates the diagram by ±16°, ±74° or ±90°. Index sectors 0–3 then 4–7 clockwise from each parallel's positive direction. Pick interior reference 0, 1, 6 or 7. The partner index equals the reference XOR 6 for מתחלפות, 4 for מתאימות, 2 for קודקודיות and 7 for חד צדדיות.

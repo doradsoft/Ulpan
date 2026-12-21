@@ -1,0 +1,57 @@
+import XCTest
+@testable import Ulpan
+
+final class SpokenChoiceTests: XCTestCase {
+    private func checkReading(_ value: Reading, _ text: String) {
+        XCTAssertEqual(value.text, text)
+        XCTAssertFalse(value.ipa.isEmpty, text)
+        XCTAssertEqual(value.spans.count, value.sounds.count, text)
+    }
+
+    func testEveryFiveMinuteTimeHasSynchronizedHebrew() {
+        for minute in stride(from: 0, to: 720, by: 5) {
+            let time = ClockTime(minute)
+            let h = mathNumber(time.hour), next = mathNumber(time.hour % 12 + 1)
+            let expected: String
+            switch time.minute {
+            case 0: expected = "\(h) בדיוק"
+            case 15: expected = "\(h) ורבע"
+            case 30: expected = "\(h) וחצי"
+            case 45: expected = "רבע ל\(next)"
+            case 31...59: expected = "\(mathNumber(60 - time.minute)) דקות ל\(next)"
+            default: expected = "\(h) ו\(mathNumber(time.minute)) דקות"
+            }
+            checkReading(time.reading, expected)
+        }
+    }
+
+    @MainActor func testPrintedLabelsHaveOfflineReadingsAndPicturesStaySilent() throws {
+        let math = MathLibrary.shared
+        for part in math.fractions + math.weights {
+            checkReading(try XCTUnwrap(answerReading(part.label)), part.label)
+        }
+        for n in [30, 60, 90, 120, 150] {
+            checkReading(GeometryLesson.degrees(n), "\(mathNumber(n)) מעלות")
+        }
+        let reader = BoardReader()
+        for level in [Level.little, .big, .teen] {
+            for lesson in math.cakeBoards(level) {
+                for pair in lesson.pairs {
+                    XCTAssertNil(pair.first.preview(using: reader))
+                    XCTAssertNotNil(pair.second.preview(using: reader))
+                }
+            }
+        }
+    }
+
+    @MainActor func testTourAndClassificationAnswersHaveOfflineReadings() {
+        let library = VisualLibrary.shared
+        let labels = library.tour.map(\.name) + library.temple.map(\.name) + library.cities.map(\.region)
+        for label in labels { XCTAssertNotNil(answerReading(label), label) }
+        for id in ["ARK", "ROLES", "STATES", "MAGNETS", "HORMONES"] {
+            for label in Set(SortingPage.deal(id, .big).flatMap(\.targets)) {
+                XCTAssertNotNil(answerReading(label), label)
+            }
+        }
+    }
+}

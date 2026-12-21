@@ -141,6 +141,7 @@ internal fun <T> MatchingScreen(
                     if (endpoint == reader.active && !reader.preparing && !reader.failed)
                         reader.highlight ?: IntRange.EMPTY else null
                 },
+                preview = { reader.read(it) },
                 update = { next, tapped -> submit(next, tapped) },
             )
             // Keep the board anchored while the active syllable grows below it.

@@ -173,7 +173,7 @@ private struct ShelfBoard: View {
                         .padding(4).background(Color.paper, in: Circle())
                 }.contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerStyle())
         .accessibilityLabel(item.spoken)
         .accessibilityValue(done ? "נמצא" : "")
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in

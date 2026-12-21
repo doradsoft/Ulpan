@@ -18,21 +18,28 @@ internal fun Offset.heading() = (atan2(y, x) * 180 / PI).toFloat()
 
 internal sealed interface Diagram
 
+internal enum class AngleMark { NONE, HIGHLIGHT, RIGHT_SQUARE }
+
 /** The first vertex is the apex. With two equal sides, both meet there. */
 internal class Triangle(
     val vertices: List<Offset>,
     val equalSides: Int = 0,
-    val markAngle: Boolean = false,
+    val angleMark: AngleMark = AngleMark.NONE,
 ) : Diagram {
     fun rotated(turn: Float) = Triangle(vertices.map { point ->
         direction(turn) * point.x + direction(turn + 90f) * point.y
-    }, equalSides, markAngle)
+    }, equalSides, angleMark)
 
     companion object {
-        fun withAngle(degrees: Int, length: Float, turn: Float): Triangle {
+        fun withAngle(degrees: Int, length: Float, turn: Float, highlight: Boolean = true): Triangle {
             val start = 90f - degrees / 2f + turn
+            val mark = when {
+                highlight -> AngleMark.HIGHLIGHT
+                degrees == 90 -> AngleMark.RIGHT_SQUARE
+                else -> AngleMark.NONE
+            }
             return Triangle(listOf(Offset.Zero, direction(start) * 100f,
-                direction(start + degrees) * length), markAngle = true)
+                direction(start + degrees) * length), angleMark = mark)
         }
     }
 }

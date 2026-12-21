@@ -5,10 +5,13 @@ struct LineFace {
     let reading: String
     let content: AnyView
     let plain: Bool
+    let labelled: Bool
+    private(set) var voice: Reading?
 
     init(_ reading: String, image: String? = nil, text: String? = nil) {
         self.reading = reading
         plain = image == nil && text == nil
+        labelled = image == nil
         if let image {
             content = AnyView(Art(image))
         } else {
@@ -16,8 +19,25 @@ struct LineFace {
         }
     }
 
-    init<V: View>(_ reading: String, @ViewBuilder content: () -> V) {
+    init(_ voice: Reading, text: String) {
+        self.init(voice.text, text: text)
+        self.voice = voice
+    }
+
+    init<V: View>(_ voice: Reading, @ViewBuilder content: () -> V) {
+        self.init(voice.text, labelled: true, content: content)
+        self.voice = voice
+    }
+
+    func preview(using reader: BoardReader) -> (() -> Void)? {
+        guard labelled else { return nil }
+        if let voice { return { reader.preview(voice) } }
+        return { reader.preview(reading) }
+    }
+
+    init<V: View>(_ reading: String, labelled: Bool = false, @ViewBuilder content: () -> V) {
         self.reading = reading
+        self.labelled = labelled
         plain = false
         self.content = AnyView(content())
     }
@@ -175,28 +195,7 @@ private struct LinePage: View {
                 }
             }
             .frame(width: size.width, height: size.height)
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { value in
-                guard !s.solved, let start = layout.hit(value.startLocation),
-                      !round.matched.contains(round.pair(start)) else { return }
-                if drag == nil {
-                    previous = round.selected
-                    round.selected = start
-                    miss = nil
-                }
-                drag = value.location
-            }.onEnded { value in
-                let moving = drag != nil
-                drag = nil
-                guard !s.solved, let start = layout.hit(value.startLocation) else { return }
-                if moving { round.selected = previous }
-                guard let end = layout.hit(value.location) else { return }
-                if start == end { select(start) }
-                else if moving && start.first != end.first && !round.matched.contains(round.pair(end)) {
-                    round.selected = start
-                    select(end)
-                }
-            })
+            .coordinateSpace(name: "lines")
         }
         .environment(\.layoutDirection, .leftToRight)
         .onAppear {
@@ -209,6 +208,29 @@ private struct LinePage: View {
             do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
             withAnimation(.easeOut(duration: 0.65)) { opacity = 0 }
         }
+    }
+
+    private func drawLine(from start: Endpoint, _ layout: LineLayout) -> AnyGesture<DragGesture.Value> {
+        AnyGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("lines"))
+            .onChanged { value in
+                guard !s.solved, !round.matched.contains(round.pair(start)) else { return }
+                if drag == nil {
+                    previous = round.selected
+                    round.selected = start
+                    miss = nil
+                }
+                drag = value.location
+            }.onEnded { value in
+                guard drag != nil else { return }
+                drag = nil
+                round.selected = previous
+                guard !s.solved, let end = layout.hit(value.location) else { return }
+                if start == end { select(start) }
+                else if start.first != end.first && !round.matched.contains(round.pair(end)) {
+                    round.selected = start
+                    select(end)
+                }
+            })
     }
 
     private func stroke(_ a: CGPoint, _ b: CGPoint, _ color: Color) -> some View {
@@ -226,7 +248,7 @@ private struct LinePage: View {
         let tint = done ? colors[i % colors.count] : (active ? Color.orange : Color.brown.opacity(0.35))
         let rect = layout.card(point)
         let key = point.first ? "\(point.slot + 1)" : String(Array("אבגדהוזחטיכלמנסעפצקרשת")[point.slot])
-        return Group {
+        let label = Group {
             if face.plain { LineReading(reader: s.reader, text: face.reading, size: min(27, rect.height * 0.34)) }
             else { face.content }
         }
@@ -242,12 +264,14 @@ private struct LinePage: View {
                 Text(done ? "✓" : key).font(.caption.bold()).foregroundStyle(Color.ink)
                     .frame(width: 20, height: 20).background(Color.paper, in: Circle()).padding(3)
             }
-            .position(x: rect.midX, y: rect.midY)
-            .accessibilityElement(children: .ignore)
+            .frame(width: rect.width + 8, height: layout.step)
+        return Button { select(point) } label: { label }
+            .buttonStyle(AnswerStyle(drag: drawLine(from: point, layout),
+                                     preview: face.preview(using: s.reader)))
             .accessibilityLabel(face.reading)
             .accessibilityValue(done ? "נכון" : active ? "נבחר" : "")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { select(point) }
+            .accessibilityIdentifier("match-\(point.first ? "first" : "second")-\(point.slot)")
+            .position(x: rect.midX, y: rect.midY)
     }
 
     private func select(_ point: Endpoint) {

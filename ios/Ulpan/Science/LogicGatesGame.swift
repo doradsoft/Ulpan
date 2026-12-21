@@ -131,7 +131,7 @@ private struct LogicBoard: View {
                 .background(on ? Color.tealGame : violet, in: Capsule())
                 .overlay(Capsule().stroke(marked ? gold : Color.ink, lineWidth: marked ? 4 : 1))
         }
-        .buttonStyle(.plain).disabled(s.solved)
+        .buttonStyle(AnswerStyle { s.reader.preview("\(label) \(bit(on))") }).disabled(s.solved)
         .accessibilityLabel("מתג \(label)").accessibilityValue(bit(on) + (marked ? ", רמז" : ""))
         .accessibilityIdentifier("logic-switch-\(i)")
         .position(l.inputs[i])

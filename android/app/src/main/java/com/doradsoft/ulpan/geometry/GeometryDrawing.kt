@@ -26,7 +26,9 @@ private fun DrawScope.fit(points: List<Offset>): List<Offset> {
     return points.map { center + (it - (low + high) / 2f) * scale }
 }
 
-private fun DrawScope.wedge(angle: Sector, radius: Float, fill: Color = amber, edge: Color = copper) {
+private fun DrawScope.wedge(
+    angle: Sector, radius: Float, fill: Color = amber, edge: Color = copper, outlineOnly: Boolean = false,
+) {
     val point = angle.center
     val frame = point - Offset(radius, radius)
     val bounds = Size(radius * 2, radius * 2)
@@ -38,8 +40,8 @@ private fun DrawScope.wedge(angle: Sector, radius: Float, fill: Color = amber, e
             for (corner in listOf(point + a, point + a + b, point + b)) lineTo(corner.x, corner.y)
             close()
         }
-        drawPath(square, fill)
-        drawPath(square, edge, style = Stroke(radius * .13f))
+        if (!outlineOnly) drawPath(square, fill)
+        drawPath(square, edge, style = Stroke(radius * if (outlineOnly) .07f else .13f))
     } else {
         drawArc(fill, angle.start, angle.sweep, true, frame, bounds)
         drawArc(edge, angle.start, angle.sweep, false, frame, bounds, style = Stroke(radius * .11f))
@@ -55,12 +57,14 @@ private fun DrawScope.drawTriangle(triangle: Triangle) {
     }
     val pen = size.minDimension * .032f
     drawPath(outline, Brush.verticalGradient(listOf(Color(0xFFDDF6F4), Color(0xFF9CD9CE))))
-    if (triangle.markAngle) {
+    if (triangle.angleMark != AngleMark.NONE) {
         val first = points[1] - points[0]
         val last = points[2] - points[0]
         val sweep = (last.heading() - first.heading() + 360f) % 360f
         val radius = minOf(first.getDistance(), last.getDistance()) * .32f
-        wedge(Sector(points[0], first.heading(), sweep), radius)
+        val square = triangle.angleMark == AngleMark.RIGHT_SQUARE
+        wedge(Sector(points[0], first.heading(), sweep), radius,
+            edge = if (square) Teal else copper, outlineOnly = square)
     }
     drawPath(outline, Teal, style = Stroke(pen, join = StrokeJoin.Round))
     val (a, b, c) = points

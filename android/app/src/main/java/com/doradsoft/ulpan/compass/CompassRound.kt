@@ -66,6 +66,7 @@ internal class CompassRound(
     override fun layout(width: Float, height: Float, dp: Float) =
         dialLayout(width, height, dp, missing.map(::position), dial.size)
     override fun pieceReading(id: Int) = missing[id].spoken
+    override fun hintLabel(id: Int) = pieceReading(id)
     override fun placeName(id: Int) = positions[position(missing[id]) * step]
 
     @Composable

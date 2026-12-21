@@ -407,6 +407,25 @@ private struct PlacementPlay: View {
         }
     }
 
+    /// The accessibility location can include extra clues. Read just the printed part of the slot.
+    private func targetPreview(_ i: Int) -> (() -> Void)? {
+        let visible = found.contains(i) || !page.slots.contains(i) || s.hint
+        switch page.kind {
+        case .map:
+            if visible { return { s.reader.preview(page.name(i)) } }
+            if page.level != .teen { return { s.reader.preview(VisualLibrary.shared.cities[i].region) } }
+        case .compass:
+            if visible { return { s.reader.preview(page.name(i)) } }
+        case .elements:
+            guard let element = page.block?.elements[i], wrong != i else { return nil }
+            if visible { return { s.reader.preview(element.reading) } }
+            if page.level == .big { return { s.reader.preview(String(element.number)) } }
+        case .puzzle, .silhouette, .anatomy:
+            break
+        }
+        return nil
+    }
+
     private func target(_ i: Int, _ box: CGRect) -> some View {
         Button {
             guard let selection else { return }
@@ -415,9 +434,15 @@ private struct PlacementPlay: View {
             content(i, target: true)
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerStyle(preview: targetPreview(i)))
         .accessibilityLabel(found.contains(i) || !page.slots.contains(i) ? page.name(i) : page.placeName(i))
         .position(x: box.midX, y: box.midY)
+    }
+
+    private func piecePreview(_ i: Int) -> (() -> Void)? {
+        if let block = page.block { return { s.reader.preview(block.elements[i].reading) } }
+        if page.kind == .puzzle || page.kind == .silhouette { return nil }
+        return { s.reader.preview(page.name(i)) }
     }
 
     private func piece(_ i: Int, _ frames: PlacementFrames) -> some View {
@@ -425,6 +450,19 @@ private struct PlacementPlay: View {
         let moving = selection == i && drag != nil
         let lifted = moving && page.hasCutouts
         let location = moving && !lifted ? drag! : CGPoint(x: box.midX, y: box.midY)
+        let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("placement"))
+            .onChanged { value in
+                if drag == nil {
+                    if let block = page.block { s.reader.read(block.elements[i].reading) }
+                    else if page.kind == .anatomy { s.say(page.name(i)) }
+                }
+                selection = i
+                drag = value.location
+            }
+            .onEnded { value in
+                drag = nil
+                if let destination = frames.hit(value.location, for: i, on: page) { place(i, at: destination) }
+            }
         return Button {
             selection = selection == i ? nil : i
             if let block = page.block {
@@ -437,20 +475,7 @@ private struct PlacementPlay: View {
             content(i, target: false, lifted: lifted)
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).accessibilityLabel(page.name(i))
-        .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("placement"))
-            .onChanged { value in
-                if drag == nil {
-                    if let block = page.block { s.reader.read(block.elements[i].reading) }
-                    else if page.kind == .anatomy { s.say(page.name(i)) }
-                }
-                selection = i
-                drag = value.location
-            }
-            .onEnded { value in
-                drag = nil
-                if let destination = frames.hit(value.location, for: i, on: page) { place(i, at: destination) }
-            })
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: piecePreview(i))).accessibilityLabel(page.name(i))
         .position(location).zIndex(moving ? 2 : 1)
     }
 

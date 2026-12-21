@@ -27,6 +27,11 @@ struct GeometryLesson {
     static let triangles = ["חד זווית", "ישר זווית", "קהה זווית"]
     static let clues = ["פחות מתשעים מעלות", "תשעים מעלות", "יותר מתשעים מעלות"]
 
+    static func degrees(_ value: Int) -> Reading {
+        let n = spokenNumber(value)
+        return Reading("\(n.spelling) מ|ע|לות", "\(n.pronunciation) ma|ʔa|lˈot")
+    }
+
     static func deal(triangles: Bool, level: Level) -> [MathLesson] {
         if triangles { return [sides(level), angles(level, mode: .largest)] }
         var pages = [angles(level, mode: .ray), angles(level, mode: .corner)]
@@ -35,7 +40,7 @@ struct GeometryLesson {
         let measured = measures.map { d in
             LinePair(id: "degrees-\(d)", first: LineFace("ספרו את המרווחים") {
                 Diagram(angle: CGFloat(d), graduated: true)
-            }, second: LineFace("\(mathNumber(d)) מעלות", text: "\(d)°"))
+            }, second: LineFace(degrees(d), text: "\(d)°"))
         }
         pages.append(page("חברו כל זווית למספר המעלות", "כל מרווח בין שני סימנים על הקשת הוא 30°", measured))
         let pairs = (0..<4).map { i in
@@ -67,7 +72,7 @@ struct GeometryLesson {
         let labels = ["שלוש צלעות שוות", "רק שתי צלעות שוות", "כל הצלעות שונות"]
         let pairs = tips.indices.map { i in
             let art = Diagram(angle: 0, turn: turn(level), corner: tips[i], ticks: [3, 2, 0][i])
-            let name = LineFace(names[i]) {
+            let name = LineFace(names[i], labelled: true) {
                 VStack(spacing: 2) {
                     Text(names[i]).lineLimit(1).minimumScaleFactor(0.46)
                     if i == 1 {
@@ -81,19 +86,32 @@ struct GeometryLesson {
         return page("חברו כל משולש לפי הצלעות", "סימנים זהים מציינים צלעות שוות באורכן", pairs)
     }
 
-    private enum LessonKind { case largest, ray, corner }
+    enum AngleMark { case none, highlight, rightSquare }
+
+    enum LessonKind {
+        case largest, ray, corner
+
+        func mark(_ level: Level, degrees: Int) -> AngleMark {
+            guard self == .largest && level == .teen else { return .highlight }
+            return degrees == 90 ? .rightSquare : .none
+        }
+    }
+
     private static func angles(_ level: Level, mode: LessonKind) -> MathLesson {
         let acute = level == .teen ? 74...83 : mode == .largest ? 68...77 : 36...66
         let obtuse = level == .teen ? 98...109 : 112...136
         let degree = [Int.random(in: acute), 90, Int.random(in: obtuse)]
         let pairs = degree.indices.map { i in
             let length: CGFloat = mode == .largest ? 89 : mode == .corner ? 72 : 0
-            let art = Diagram(angle: CGFloat(degree[i]), turn: turn(level), length: length)
+            let art = Diagram(angle: CGFloat(degree[i]), turn: turn(level), length: length,
+                              mark: mode.mark(level, degrees: degree[i]))
             let name = mode == .largest ? triangles[i] : labels[i]
             return LinePair(id: "angle-\(i)", first: LineFace(clues[i]) { art }, second: LineFace(name))
         }
         switch mode {
-        case .largest: return page("חברו לפי הזווית הגדולה ביותר", "במשולש חד זווית כל שלוש הזוויות קטנות מ־90°", pairs)
+        case .largest:
+            let question = level == .little ? "חברו את המשולש לסוג שלו לפי הזווית המסומנת" : "חברו את המשולש לסוג שלו"
+            return page(question, "במשולש חד זווית כל שלוש הזוויות קטנות מ־90°", pairs)
         case .ray: return page("חברו כל זווית לשמה", "זווית ישרה היא בת 90°", pairs)
         case .corner: return page("חברו לפי הזווית המסומנת", "התבוננו רק בזווית הכתומה שבמשולש", pairs)
         }
@@ -107,6 +125,7 @@ private struct Diagram: View {
     var corner: CGPoint?
     var ticks = 0
     var graduated = false
+    var mark: GeometryLesson.AngleMark = .highlight
 
     var body: some View {
         Canvas { ctx, size in
@@ -144,10 +163,14 @@ private struct Diagram: View {
                 }
                 ctx.stroke(ruler, with: .color(.brown), lineWidth: 2.5)
             }
-            if corner == nil {
-                let mark = wedge(a, from: start, degrees: angle, radius: triangle ? 24 : 34)
-                ctx.fill(mark, with: .color(.orange))
-                ctx.stroke(mark, with: .color(.brown), lineWidth: 2)
+            if corner == nil && mark != .none {
+                let path = wedge(a, from: start, degrees: angle, radius: triangle ? 24 : 34)
+                if mark == .rightSquare {
+                    ctx.stroke(path, with: .color(.tealGame), lineWidth: 1.5)
+                } else {
+                    ctx.fill(path, with: .color(.orange))
+                    ctx.stroke(path, with: .color(.brown), lineWidth: 2)
+                }
             }
             ctx.stroke(outline, with: .color(.tealGame), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             for (p, q) in [(a, b), (a, c), (b, c)].prefix(ticks) {
@@ -239,15 +262,21 @@ struct MarkAngles: View {
                 let crossing = rounds[s.stage]
                 let unit = min(geo.size.width, geo.size.height) / 320
                 let tint = s.solved ? Color.mint : s.hint ? Color.yellow : Color.clear
+                let angleAt: (CGPoint) -> Int? = { p in
+                    crossing.hit(CGPoint(x: (p.x - geo.size.width / 2) / unit, y: (p.y - geo.size.height / 2) / unit))
+                }
                 CrossingArt(crossing: crossing, target: tint, miss: miss, numbered: true)
                     .contentShape(Rectangle())
-                    .onTapGesture { p in
-                        let point = CGPoint(x: (p.x - geo.size.width / 2) / unit, y: (p.y - geo.size.height / 2) / unit)
-                        if let i = crossing.hit(point) { choose(i) }
-                    }
+                    .modifier(AnswerSurface(preview: { point in
+                        if let i = angleAt(point) { s.reader.preview(spokenNumber(i + 1)) }
+                    }, answer: { point in
+                        if let i = angleAt(point) { choose(i) }
+                    }))
                     .accessibilityRepresentation {
                         ForEach(0..<8, id: \.self) { i in
-                            Button("זווית \(i + 1)") { choose(i) }.disabled(i == crossing.reference)
+                            Button("זווית \(i + 1)") { choose(i) }
+                                .modifier(PreviewAction { s.reader.preview(spokenNumber(i + 1)) })
+                                .disabled(i == crossing.reference)
                         }
                     }
             }

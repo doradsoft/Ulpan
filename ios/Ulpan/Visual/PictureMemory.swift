@@ -306,7 +306,7 @@ struct PictureMemory: View {
                 }
             }.frame(width: width, height: height)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerStyle(preview: known ? { s.reader.preview(name) } : nil))
         .disabled(game.second != nil || game.first == i)
         .accessibilityLabel(known ? name : "קלף \(i + 1)")
     }

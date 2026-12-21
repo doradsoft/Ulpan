@@ -173,14 +173,7 @@ private struct ContinentBoard: View {
     private func country(_ card: CountryCard, _ slot: Int, _ layout: ContinentLayout) -> some View {
         let box = layout.cards[slot]
         let selected = round.selection == slot
-        return Button { select(slot, toggle: true) } label: {
-            cardFace(card, slot, box, selected: selected)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(card.name)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("continents-card-\(slot)")
-        .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("continents"))
+        let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("continents"))
             .updating($dragging) { value, state, _ in state = value.location }
             .onChanged { _ in
                 if round.selection != slot { select(slot) }
@@ -189,7 +182,14 @@ private struct ContinentBoard: View {
                 guard round.slots[slot] == card, let destination = layout.hit(value.location) else { return }
                 if round.selection != slot { select(slot) }
                 drop(destination)
-            })
+            }
+        return Button { select(slot, toggle: true) } label: {
+            cardFace(card, slot, box, selected: selected)
+        }
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(card.name) }))
+        .accessibilityLabel(card.name)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("continents-card-\(slot)")
         .opacity(selected && dragging != nil ? 0.55 : 1)
         .position(x: box.midX, y: box.midY)
     }
@@ -226,7 +226,7 @@ private struct ContinentBoard: View {
             .contentShape(shape)
             .environment(\.layoutDirection, .rightToLeft)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerStyle { s.reader.preview(name) })
         .accessibilityLabel(name)
         .accessibilityValue(guide == index ? "היבשת המתאימה" : here.last.map { "\(here.count) · \($0.name)" } ?? "")
         .accessibilityIdentifier("continents-target-\(index)")

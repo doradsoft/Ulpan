@@ -2,7 +2,6 @@ package com.doradsoft.ulpan
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -23,13 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
+import com.doradsoft.ulpan.speech.answerClick
 
 val Ink = Color(0xFF133F39)
 val Teal = Color(0xFF126558)
@@ -54,6 +53,7 @@ fun Pressable(
     enabled: Boolean = true,
     tag: String? = null,
     onClick: () -> Unit,
+    onPreview: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val input = remember { MutableInteractionSource() }
@@ -69,13 +69,7 @@ fun Pressable(
                 .then(if (tag != null) Modifier.testTag(tag) else Modifier)
                 .clip(shape).background(fill)
                 .border(if (highlighted) 2.dp else 1.dp, edge, shape)
-                .clickable(
-                    enabled = enabled,
-                    interactionSource = input,
-                    indication = null,
-                    role = Role.Button,
-                    onClick = onClick,
-                ),
+                .answerClick(enabled, interactionSource = input, onPreview = onPreview, onClick = onClick),
             content = content,
         )
     }

@@ -296,7 +296,7 @@ private fun Choice(
     BoxWithConstraints(modifier.padding(2.dp).testTag("shelf-choice-$index")
         .clip(shape).background(if (outlined) Color(0x75FFFFFF) else accent.copy(alpha = accent.alpha * .12f))
         .border(if (outlined) 1.dp else 2.dp, if (outlined) Color(0x6657908A) else accent, shape)
-        .clickable(input, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+        .answerClick(enabled, interactionSource = input, onPreview = ConsumeAnswerHold, onClick = onClick)
         .semantics {
             contentDescription = label
             if (correct || wrong) stateDescription = if (correct) "נכון" else "נסו שוב"

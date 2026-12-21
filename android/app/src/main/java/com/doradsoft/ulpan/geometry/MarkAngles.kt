@@ -60,6 +60,9 @@ internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Ch
                 miss = null
             }
         }
+        fun listen(index: Int) {
+            if (index != lines.reference) reader.preview((index + 1).toString())
+        }
         fun pick(index: Int) {
             if (!solved) onNumber(index)?.let(answer)
         }
@@ -68,10 +71,13 @@ internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Ch
             val unit = side / GRID
             val shape = RoundedCornerShape(24.dp)
             Box(Modifier.size(side).background(Color.White, shape).border(1.dp, Color(0xFFE0CEAB), shape)
-                .testTag("angle-board").pointerInput(lines, solved) {
-                    if (!solved) detectTapGestures { tap ->
-                        lines.hit((tap - Offset(size.width / 2f, size.height / 2f)) * (GRID / size.width))?.let(::pick)
-                    }
+                .testTag("angle-board").pointerInput(lines, solved, reader) {
+                    fun sector(tap: Offset) =
+                        lines.hit((tap - Offset(size.width / 2f, size.height / 2f)) * (GRID / size.width))
+                    if (!solved) detectTapGestures(
+                        onLongPress = { tap -> sector(tap)?.let(::listen) },
+                        onTap = { tap -> sector(tap)?.let(::pick) },
+                    )
                 }, contentAlignment = AbsoluteAlignment.TopLeft) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawCrossings(lines, target.takeIf { solved || hint.visible }, interactive = true, correct = solved)
@@ -108,6 +114,7 @@ internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Ch
                             if (!reference && !solved) {
                                 role = Role.Button
                                 onClick(label = "סימון זווית") { pick(index); true }
+                                onLongClick(label = "הקראת האפשרות") { listen(index); true }
                             }
                         }, contentAlignment = Alignment.Center) {
                         BasicText(label, maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 26.sp),

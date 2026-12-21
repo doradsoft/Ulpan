@@ -37,6 +37,8 @@ class LogicGatesScreenTest {
         lamp(0).assertContentDescriptionEquals("פלט AND · 1 · יעד 1")
         lamp(1).assertContentDescriptionEquals("פלט XOR · 1 · יעד 0")
         ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        input(2).performTouchInput { longClick() }.assertIsOff()
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
         input(2).performClick()
         lamp(1).assertContentDescriptionEquals("פלט XOR · 0 · יעד 0")
         input(0).assertIsNotEnabled()

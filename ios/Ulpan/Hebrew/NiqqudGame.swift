@@ -250,7 +250,10 @@ private struct PointingBoard: View {
                     }
                     .onChange(of: geo.frame(in: .named(area)), initial: true) { _, frame in frames[index] = frame }
             }
-        }.buttonStyle(.plain)
+        }.buttonStyle(AnswerStyle {
+            let letter = String(text.unicodeScalars.first!)
+            if let item = HebrewLessons.shared.letters[letter] { reader.preview(item.reading) }
+        })
             .accessibilityLabel("אות \(String(text.unicodeScalars.first!)), מקום \(index + 1)")
             .accessibilityValue(value)
     }
@@ -258,7 +261,7 @@ private struct PointingBoard: View {
 
     private func card(_ sign: Niqqud) -> some View {
         let chosen = self.chosen == sign
-        return VStack(spacing: 1) {
+        let label = VStack(spacing: 1) {
             SignPicture(sign: sign)
             Text(sign.label.text)
                 .font(.headline).foregroundStyle(Color.ink)
@@ -269,8 +272,7 @@ private struct PointingBoard: View {
         .background(chosen ? Color.orange.opacity(0.24) : Color.white, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(chosen ? Color.orange : Color.tealGame.opacity(0.4)))
         .contentShape(Rectangle())
-        .onTapGesture { select(sign) }
-        .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named(area))
+        let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named(area))
             .onChanged { event in
                 if dragging == nil { select(sign) }
                 dragging = sign
@@ -279,9 +281,10 @@ private struct PointingBoard: View {
             .onEnded { event in
                 if let i = frames.first(where: { $0.value.contains(event.location) })?.key { place(sign, on: i) }
                 dragging = nil
-            })
-        .accessibilityElement(children: .ignore).accessibilityLabel(sign.label.text)
-        .accessibilityAddTraits(.isButton).accessibilityAction { select(sign) }
+            }
+        return Button { select(sign) } label: { label }
+            .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { reader.preview(sign.label) }))
+            .accessibilityLabel(sign.label.text)
     }
 
     private func select(_ sign: Niqqud) {

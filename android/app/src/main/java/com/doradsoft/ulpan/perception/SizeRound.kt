@@ -70,7 +70,9 @@ internal class SizeRound(val animals: List<Animal>, val scaled: Boolean, val tal
                     Pressable(Modifier.weight(1f).fillMaxHeight(),
                         if (correct) Color(0xFFD9F4E2) else if (incorrect) Color(0xFFFFEADF) else Color.White,
                         if (correct) Teal else if (incorrect) Color(0xFFD36C42) else Color(0xFFE1C793),
-                        enabled = !solved || reader.soundOn, tag = "size-${animal.name}", onClick = {
+                        enabled = !solved || reader.soundOn, tag = "size-${animal.name}",
+                        onPreview = { reader.read(animal.nameReading) },
+                        onClick = {
                             if (solved) reader.read(animal.nameReading) else {
                                 wrong = animal.takeUnless { it == winner }
                                 answer(animal == winner)

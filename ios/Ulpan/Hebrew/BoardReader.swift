@@ -78,6 +78,13 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         read(reading(text) ?? Reading(text, ""))
     }
 
+    func preview(_ reading: Reading) { read(reading) }
+
+    func preview(_ text: String) {
+        guard soundOn, !text.isEmpty else { return }
+        read(vocabulary[text] ?? answerReading(text) ?? Reading(text, ""))
+    }
+
     func read(_ reading: Reading, followedBy: [Reading] = []) {
         play([reading] + followedBy)
     }

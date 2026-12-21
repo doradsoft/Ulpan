@@ -2,7 +2,6 @@ package com.doradsoft.ulpan.niqqud
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
@@ -34,7 +33,10 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.ReadAlongText
+import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.answerDragCancelled
 import com.doradsoft.ulpan.speech.readAlong
+import com.doradsoft.ulpan.writing.letterName
 import kotlin.random.Random
 
 internal fun niqqudWordRounds(level: Difficulty, random: Random): List<Challenge> =
@@ -100,7 +102,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                         while (true) {
                             val move = awaitPointerEvent(PointerEventPass.Initial).changes
                                 .firstOrNull { it.id == down.id } ?: break
-                            if (move.isConsumed) break
+                            if (answerDragCancelled(down, move, dragging != null)) break
                             if (dragging == null && (move.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                                 select(mark)
                                 dragging = mark
@@ -158,7 +160,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                             Box(Modifier.size(width, width * 1.4f).onGloballyPositioned { positions.letters[i] = it.boundsInRoot() }
                                 .testTag("letter-$i").padding(horizontal = 1.dp)
                                 .background(fill, shape).border(if (open) 2.dp else 1.dp, outline, shape)
-                                .clickable(role = Role.Button) {
+                                .answerClick(onPreview = { reader.preview(letterName(shown.first())) }) {
                                     val mark = chosen
                                     if (open && mark != null) place(i, mark) else reader.read(example.reading)
                                 }.semantics {
@@ -185,7 +187,8 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                             positions.cards[mark] = it.boundsInRoot()
                         }.semantics { selected = active },
                             if (active) honey else Color.White, if (active) amber else edge,
-                            tag = "mark-${mark.name}", onClick = { select(mark) }) {
+                            tag = "mark-${mark.name}", onPreview = { reader.read(mark.label) },
+                            onClick = { select(mark) }) {
                             Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 MarkPicture(mark, Modifier.weight(1f).fillMaxWidth(), active)
                                 ReadAlongText(readAlong(mark.label.text, reader.highlightFor(mark.label)),

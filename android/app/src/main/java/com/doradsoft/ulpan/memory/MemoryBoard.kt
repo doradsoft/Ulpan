@@ -39,6 +39,8 @@ import com.doradsoft.ulpan.multiplayer.Player
 import com.doradsoft.ulpan.pictures.IllustrationCaption
 import com.doradsoft.ulpan.pictures.PictureScene
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
+import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 import kotlinx.coroutines.delay
@@ -147,7 +149,8 @@ internal class MemoryRound(
                                 val scene = game.deck[index]
                                 MemoryCard(index, scene.memorySubject.name.text, pictures.getValue(scene), state,
                                     cardWidth > cardHeight * 1.35f, cardHeight >= 85.dp,
-                                    Modifier.size(cardWidth, cardHeight)) { flip(index) }
+                                    Modifier.size(cardWidth, cardHeight),
+                                    preview = { reader.read(scene.memorySubject.name) }) { flip(index) }
                             }
                         }
                     }
@@ -177,7 +180,7 @@ private fun PictureScene.memoryPicture(resources: Resources): ImageBitmap {
 @Composable
 private fun MemoryCard(
     index: Int, name: String, picture: ImageBitmap, state: MemoryState, wide: Boolean, large: Boolean,
-    modifier: Modifier, turn: () -> Unit,
+    modifier: Modifier, preview: () -> Unit, turn: () -> Unit,
 ) {
     val visible = state.revealed(index)
     val matched = index in state.matched
@@ -185,7 +188,7 @@ private fun MemoryCard(
     val rotation by animateFloatAsState(if (visible) 180f else 0f, tween(260), label = "card turn")
     val shape = RoundedCornerShape(12.dp)
     Box(modifier.testTag("memory-card-$index").clip(shape)
-        .clickable(enabled = enabled, role = Role.Button,
+        .answerClick(enabled = enabled, onPreview = if (visible) preview else ConsumeAnswerHold,
             onClickLabel = if (matched) "הגדלת האיור" else "הפיכת קלף", onClick = turn)
         .semantics {
             contentDescription = if (visible) name else "קלף ${index + 1}"

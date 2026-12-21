@@ -56,6 +56,8 @@ internal class RefugeRound(
     override val source = "יהושע כ׳, ז׳–ח׳ · מכות ט׳ ע״ב\nהמיקומים במפה משוערים"
 
     override fun pieceReading(id: Int) = cities[id].let { if (level == Difficulty.LITTLE) it.clue else it.city }
+    override fun placeLabel(id: Int) = cities[id].region.takeUnless { level == Difficulty.TEEN }
+    override fun hintLabel(id: Int) = cities[id].city
     override fun placeName(id: Int): String {
         val city = cities[id]
         val side = if (city.west) "ממערב לירדן" else "ממזרח לירדן"

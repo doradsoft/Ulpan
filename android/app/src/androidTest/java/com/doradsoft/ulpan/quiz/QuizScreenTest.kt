@@ -37,12 +37,19 @@ class QuizScreenTest {
         ui.setContent {
             ChallengeRounds(Game.WORD_RELATIONS, {}, Difficulty.LITTLE) { _, _ -> listOf(QuizRound(quiz)) }
         }
+        // Previewing a distractor or the solution must leave the full question in play.
+        for (index in quiz.choices.indices) {
+            ui.onNodeWithTag("quiz-choice-$index").performScrollTo().performTouchInput { longClick() }
+            ui.onNodeWithText("נסו שוב").assertDoesNotExist()
+            ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+            ui.onNodeWithText(text).assertExists()
+        }
         ui.onNodeWithTag("hint").performClick()
         ui.onNodeWithText(quiz.clue).assertExists()
-        ui.onNodeWithTag("quiz-choice-0").performScrollTo().performClick()
+        ui.onNodeWithTag("quiz-choice-0").performScrollTo().performTouchInput { click() }
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithText(text).assertExists()
-        ui.onNodeWithTag("quiz-choice-1").performScrollTo().performClick()
+        ui.onNodeWithTag("quiz-choice-1").performScrollTo().performTouchInput { click() }
         ui.onNodeWithText("דוב ← פרווה\nנחש ← קשקשים").assertExists()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }

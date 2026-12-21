@@ -116,6 +116,22 @@ def data():
         add(spelling, ipa, label=True)
 
     assets = SRC.parents[3] / "assets"
+    # Keep option labels separate from the vocabulary of complete prompts.
+    # A symbol can expand to several words, or represent a different reading.
+    answers = {}
+    for row in (assets / "quiz_readings.tsv").read_text(encoding="utf8").splitlines():
+        text, ipa = row.split("\t")
+        answers[text] = [text, ipa]
+    for row in (assets / "answer_labels.tsv").read_text(encoding="utf8").splitlines():
+        label, spelling, ipa = row.split("\t")
+        answers[label] = [spelling, ipa]
+    for row in (assets / "problem_lines.tsv").read_text(encoding="utf8").splitlines():
+        key, spelling, ipa = row.split("\t")
+        if key in {"david", "uri", "yosef", "yaakov", "meir", "yoel"}:
+            answers[spelling.replace("|", "")] = [spelling, ipa]
+    for spelling, ipa in answers.values():
+        assert len(spelling.split()) == len(ipa.split()), spelling
+        assert set(ipa.replace("|", "")) <= phonemes.keys(), (spelling, ipa)
     for row in (assets / "quiz_capitals.tsv").read_text(encoding="utf8").splitlines():
         key, name, sound = row.split("\t")[2:5]
         if key == "city":
@@ -158,7 +174,7 @@ def data():
             add(" ".join(names[::2]), " ".join(names[1::2]))
     return dict(portions=list(dict(portions)), occasions=list(dict(occasions)), labels=labels,
                 topics=topics, letters=letters, signs=signs, examples=examples, readings=readings,
-                articulation=articulation)
+                articulation=articulation, answers=answers)
 
 
 if __name__ == "__main__":

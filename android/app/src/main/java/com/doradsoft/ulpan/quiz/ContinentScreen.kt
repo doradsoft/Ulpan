@@ -2,7 +2,6 @@ package com.doradsoft.ulpan.quiz
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
@@ -143,7 +142,7 @@ internal class ContinentRound(private val board: ContinentBoard) : Challenge {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial).changes
                                 .firstOrNull { it.id == down.id } ?: break
-                            if (event.isConsumed) break
+                            if (answerDragCancelled(down, event, drag != null)) break
                             if (drag != null || (event.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                                 if (drag == null && saved?.value?.progress?.first != slots[slot]) {
                                     hint.dismiss()
@@ -183,7 +182,7 @@ internal class ContinentRound(private val board: ContinentBoard) : Challenge {
                         .testTag("country-$slot").semantics {
                             contentDescription = card.name.text
                             selected = active
-                        }.clickable(role = Role.Button) { onNumber(slot, reader) })
+                        }.answerClick(onPreview = { reader.read(card.name) }) { onNumber(slot, reader) })
                 }
                 Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -213,7 +212,7 @@ internal class ContinentRound(private val board: ContinentBoard) : Challenge {
                         .testTag("continent-$i").semantics {
                             contentDescription = region.text
                             stateDescription = if (guided) "היבשת המתאימה" else "הונחו ${contents.size}"
-                        }.clickable(enabled = !solved, role = Role.Button) { place(i) }) {
+                        }.answerClick(enabled = !solved, onPreview = { reader.read(region) }) { place(i) }) {
                         Shortcut(matchingLetters[i].toString())
                         Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

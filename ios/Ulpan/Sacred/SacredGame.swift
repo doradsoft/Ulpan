@@ -233,26 +233,28 @@ private struct SacredBoard: View {
             else if let selected { place(selected, i) }
             else { s.say(round.place(i)) }
         } label: { plate(i, rect, target: true) }
-            .buttonStyle(.plain)
+            .buttonStyle(AnswerStyle {
+                s.reader.preview(placed.contains(i) || s.hint ? round.names[i] : round.place(i))
+            })
             .position(x: rect.midX, y: rect.midY)
     }
 
     private func card(_ i: Int, _ rect: CGRect, _ frames: SacredFrames) -> some View {
         let moving = selected == i && dragging != nil
         let position = moving ? dragging! : CGPoint(x: rect.midX, y: rect.midY)
+        let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("sacred-board"))
+            .onChanged { value in
+                selected = i
+                dragging = value.location
+            }.onEnded { value in
+                dragging = nil
+                if let destination = frames.hit(value.location, piece: i) { place(i, destination) }
+            }
         return Button {
             selected = selected == i ? nil : i
             s.say(round.names[i])
         } label: { plate(i, rect, target: false) }
-            .buttonStyle(.plain)
-            .highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named("sacred-board"))
-                .onChanged { value in
-                    selected = i
-                    dragging = value.location
-                }.onEnded { value in
-                    dragging = nil
-                    if let destination = frames.hit(value.location, piece: i) { place(i, destination) }
-                })
+            .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(round.names[i]) }))
             .position(position).zIndex(moving ? 2 : 1)
     }
 

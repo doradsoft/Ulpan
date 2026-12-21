@@ -82,6 +82,7 @@ struct GameScreen: View {
                 toolbar
                 prompt.frame(height: compact ? 28 : 40)
                 board.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("board-" + s.id)
                 footer.frame(height: compact ? 44 : 60)
             }
@@ -227,6 +228,7 @@ struct GameScreen: View {
         } else if s.retrying {
             SpokenPrompt(text: "נסו שוב", reader: reader).font(.title2.bold())
                 .foregroundStyle(Color(hex: "A23D18")).accessibilityAddTraits(.isStaticText)
+                .accessibilityIdentifier("retry")
         } else {
             VStack(spacing: 0) {
                 if reader.failed { Text("הקריינות אינה זמינה").foregroundStyle(.secondary) }

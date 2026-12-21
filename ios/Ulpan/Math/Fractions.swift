@@ -22,7 +22,7 @@ extension MathLibrary {
             let pairs = batch.map { part in
                 LinePair(id: part.key,
                          first: LineFace(part.label) { Cake(d: part.d, filled: Set(0..<part.n)) },
-                         second: LineFace(part.label) { FractionText(part: part) })
+                         second: LineFace(part.label, labelled: true) { FractionText(part: part) })
             }
             let prompts = LinePrompts("חברו בקו כל עוגה לשבר המתאים", chooseFirst: "בחרו את העוגה המתאימה",
                                       chooseSecond: "איזה חלק מהעוגה נשאר?", tip: tip,
@@ -198,7 +198,8 @@ struct FractionGame: View {
             }
             HStack {
                 ForEach(0..<3, id: \.self) { i in
-                    Tile(["השמאלי", "שווים", "הימני"][i], selected: s.solved && i == 1 - Int(direction)) {
+                    let title = ["השמאלי", "שווים", "הימני"][i]
+                    Tile(title, selected: s.solved && i == 1 - Int(direction), preview: { s.reader.preview(title) }) {
                         chooseSide(i, a, b)
                     }
                 }
