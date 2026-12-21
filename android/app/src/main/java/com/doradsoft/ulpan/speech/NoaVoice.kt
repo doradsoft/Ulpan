@@ -47,6 +47,9 @@ internal fun Reading.boostHums(pcm: ShortArray, spans: List<IntRange>) {
     }
 }
 
+internal val isArm32: Boolean
+    get() = !Process.is64Bit() && Build.SUPPORTED_32_BIT_ABIS.firstOrNull() == "armeabi-v7a"
+
 /** One offline inference session. The model can be released once the board is ready. */
 class NoaVoice(private val assets: AssetManager) : Closeable {
     private val env = OrtEnvironment.getEnvironment()
@@ -61,7 +64,7 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
                 options.setInterOpNumThreads(1)
                 // ONNX Runtime 1.23.2 faults with SIGBUS in this pass on ARMv7.
                 // Keep constant folding enabled to unpack Noa's weights at load time.
-                if (!Process.is64Bit() && Build.SUPPORTED_32_BIT_ABIS.firstOrNull() == "armeabi-v7a") {
+                if (isArm32) {
                     options.addConfigEntry("optimization.disable_specified_optimizers", "CommonSubexpressionElimination")
                 }
                 env.createSession(model, options)

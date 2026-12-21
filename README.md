@@ -9,7 +9,7 @@
 
 [Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Google Play in Israel](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw)
 
-Version 0.12.1 contains 41 games. The development version includes illustrated study units and new games on science, electronics, patterns and Hebrew pronunciation.
+Android 0.13.0 adds illustrated study units and games on science, electronics, patterns and Hebrew pronunciation. Common spoken instructions start faster on 32-bit ARM tablets.
 
 Choose a subject and age group, or use **מעגל השנה** to find games for the Hebrew date and the weekly Torah portion in Israel. Tap a question to hear it again. Games and Hebrew narration work offline, with no ads or sign-in.
 

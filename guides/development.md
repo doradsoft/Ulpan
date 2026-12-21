@@ -14,6 +14,12 @@ To run lint and build the app, instrumentation APK and release bundle together, 
 
 To merge without uploading a new build while a release is under review, include `[skip distribution]` in the squash commit message on main. The Android and iOS checks still run. This skips only that push’s Google Play internal and TestFlight uploads. Manual runs and subsequent pushes keep their usual behavior.
 
+## Offline speech on 32-bit ARM
+
+The T10 takes about 18 seconds to open Noa and another five to synthesize a question. For 32-bit ARM processes, Ulpan loads common prompts from [noa-prompts.zip](../android/app/src/main/noa-prompts.zip) before joining the live voice queue. Matching uses the exact IPA and punctuation. The app applies each reading's syllable boundaries to the saved phoneme timings. Missing or unreadable recordings fall back to Noa. Other architectures continue to synthesize directly.
+
+After changing the model, pronunciation or prompt selection, regenerate the archive with `uv run tools/prepare_prompts.py` from the repository root. This step needs FFmpeg with libvorbis. Gradle unpacks the checked-in archive for Android builds. Run `RecordedPromptsTest` and verify both fractions and shelf counting on an armeabi-v7a device, including the spoken target, replay, highlighting and mute. Compare tap to first speech with a fast 64-bit device.
+
 ## Run tests
 
 Run these commands from the repository root. Replace the example device IDs with entries from `adb devices`.
