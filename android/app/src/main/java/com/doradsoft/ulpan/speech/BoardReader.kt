@@ -20,7 +20,7 @@ private val synthesis = Dispatchers.Default.limitedParallelism(1)
 
 class BoardReader<K : Any>(
     private val readings: Map<K, Reading>,
-    prompts: List<Reading>,
+    private val prompts: List<Reading>,
     private val scope: CoroutineScope,
     private val assets: AssetManager,
     private val soundEnabled: State<Boolean>,
@@ -40,23 +40,18 @@ class BoardReader<K : Any>(
     var failed by mutableStateOf(false)
         private set
 
-    internal suspend fun prepare() = withContext(synthesis) {
+    internal suspend fun prepare() {
         try {
-            NoaVoice(assets).use { voice ->
-                val pending = clips.keys.toMutableSet()
-                while (pending.isNotEmpty()) {
+            // A previous board can still be inside a native call. Its inference
+            // queue must not hold up the new board's prerecorded instructions.
+            if (isArm32) withContext(Dispatchers.IO) {
+                val recordings = RecordedPrompts(assets)
+                for (reading in prompts.distinct().sortedBy { it.cue != null }) {
                     ensureActive()
-                    val reading = requested?.takeIf { it in pending } ?: pending.first()
-                    val clip = try {
-                        voice.synthesize(reading)
-                    } catch (e: Exception) {
-                        Log.e("Ulpan", "Could not generate a reading", e)
-                        null
-                    }
-                    clips.getValue(reading).complete(clip)
-                    pending.remove(reading)
+                    recordings.load(reading)?.let { clips.getValue(reading).complete(it) }
                 }
             }
+            synthesizeRemaining()
         } catch (e: CancellationException) {
             throw e
         } catch (e: LinkageError) {
@@ -65,6 +60,25 @@ class BoardReader<K : Any>(
             Log.e("Ulpan", "Could not prepare Hebrew voice", e)
         } finally {
             clips.values.forEach { it.complete(null) }
+        }
+    }
+
+    private suspend fun synthesizeRemaining() = withContext(synthesis) {
+        val pending = clips.keys.filterTo(linkedSetOf()) { !clips.getValue(it).isCompleted }
+        if (pending.isEmpty()) return@withContext
+        NoaVoice(assets).use { voice ->
+            while (pending.isNotEmpty()) {
+                ensureActive()
+                val reading = requested?.takeIf { it in pending } ?: pending.first()
+                val clip = try {
+                    voice.synthesize(reading)
+                } catch (e: Exception) {
+                    Log.e("Ulpan", "Could not generate a reading", e)
+                    null
+                }
+                clips.getValue(reading).complete(clip)
+                pending.remove(reading)
+            }
         }
     }
 

@@ -13,6 +13,13 @@ plugins {
 val impact = providers.gradleProperty("ulpanImpact").orNull == "true"
 val jacocoVersion = "0.8.14"
 
+val promptAssets = layout.buildDirectory.dir("generated/noaPrompts").get().asFile
+val unpackPrompts by tasks.registering(Sync::class) {
+    from(zipTree("src/main/noa-prompts.zip"))
+    into(promptAssets)
+}
+tasks.named("preBuild") { dependsOn(unpackPrompts) }
+
 android {
     namespace = "com.doradsoft.ulpan"
     compileSdk = 36
@@ -23,7 +30,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
-        versionName = "0.12.1"
+        versionName = "0.13.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -36,6 +43,7 @@ android {
     }
     // Package the same privacy policy served by GitHub Pages for offline reading.
     sourceSets.getByName("main").assets.srcDir("../../docs")
+    sourceSets.getByName("main").assets.srcDir(promptAssets)
     androidResources { noCompress += "onnx" }
     // Keep sideloads small, too. Play selects the device ABI from the app bundle.
     packaging { jniLibs.useLegacyPackaging = true }
