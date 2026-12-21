@@ -83,7 +83,7 @@ Follow [the calendar rules](https://eclipse.gsfc.nasa.gov/SEhelp/calendars.html)
 
 Reserve the maximum highlighted text bounds before playback, including multiline questions, stories, choices and their hints. A change in speech position must leave neighbouring controls, formulas and answer rows fixed. At BIG and TEEN, group active syllables by the whole spoken word. At BABY and LITTLE, keep the aligned syllable spans. A spelling exercise or tapping an individual letter can still point at that letter. Validate both word boundaries and layout before, during and after speech.
 
-Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use.
+Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use. On 32-bit ARM Android, opening successive boards must preserve offline Hebrew speech and syllable timing.
 
 * Sound starts enabled. One session-wide toolbar toggle silences voice, error cue and clapping together. Keep visual feedback and controls usable when muted. Stop playback and clear highlights on mute, navigation, pause or replacement. Preserve prepared readings across a sound toggle. Audio failures leave play available, displaying ההקראה אינה זמינה where feedback permits.
 * Read each new playable question once when foregrounded, followed by any lesson readings. Rotation, redisplay of the same prompt and revisiting solved boards must not restart it. Never interrupt an active player request with automatic speech. Tapping a question or speaker explicitly replays it. A new requested reading interrupts earlier playback.
