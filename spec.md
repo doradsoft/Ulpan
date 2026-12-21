@@ -83,7 +83,7 @@ Follow [the calendar rules](https://eclipse.gsfc.nasa.gov/SEhelp/calendars.html)
 
 Reserve the maximum highlighted text bounds before playback, including multiline questions, stories, choices and their hints. A change in speech position must leave neighbouring controls, formulas and answer rows fixed. At BIG and TEEN, group active syllables by the whole spoken word. At BABY and LITTLE, keep the aligned syllable spans. A spelling exercise or tapping an individual letter can still point at that letter. Validate both word boundaries and layout before, during and after speech.
 
-Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use. On 32-bit ARM Android, opening successive boards must preserve offline Hebrew speech and syllable timing.
+Both platforms bundle `noa.onnx`, `noa.json`, `applause.pcm`, `uh_oh.pcm` and the associated licenses from [assets](android/app/src/main/assets) for offline use.
 
 * Sound starts enabled. One session-wide toolbar toggle silences voice, error cue and clapping together. Keep visual feedback and controls usable when muted. Stop playback and clear highlights on mute, navigation, pause or replacement. Preserve prepared readings across a sound toggle. Audio failures leave play available, displaying ההקראה אינה זמינה where feedback permits.
 * Read each new playable question once when foregrounded, followed by any lesson readings. Rotation, redisplay of the same prompt and revisiting solved boards must not restart it. Never interrupt an active player request with automatic speech. Tapping a question or speaker explicitly replays it. A new requested reading interrupts earlier playback.
@@ -479,6 +479,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | YISHUV | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
 
 ## Native launch checks
+
+Platform exception (Android) ONNX Runtime 1.23.2 can crash while loading Noa on 32-bit ARM. Skip common subexpression elimination on that architecture. On an armeabi-v7a device, open two games in succession with sound enabled and verify that both speak offline with timed highlighting.
 
 Platform exception (iOS) Swift reads both the displayed range and the VoiceOver description from the catalog generated from this table. Android mirrors the entries in Game.kt. Verify that פעוטות starts at 18 months on both the home filter and the in-game selector, with 1½ on the left and 3½ on the right.
 
