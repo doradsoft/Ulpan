@@ -151,7 +151,7 @@ private struct CircuitPlay: View {
                 .frame(width: layout.artWidth, height: layout.artHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).accessibilityLabel(label)
+        .buttonStyle(AnswerStyle { s.reader.preview(label) }).accessibilityLabel(label)
         .accessibilityIdentifier(part == .lever ? "circuit-switch" : "circuit-part-\(i)")
         .position(at)
     }
@@ -161,17 +161,16 @@ private struct CircuitPlay: View {
         return Button { tap(i) } label: {
             Color.clear.frame(width: layout.pad, height: layout.pad).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("circuit-pin-\(i)")
-        .accessibilityLabel(board.name(i)).accessibilityValue(used ? "מחובר" : "פנוי")
-        .accessibilityAddTraits(chosen == i ? .isSelected : [])
-        .highPriorityGesture(DragGesture(minimumDistance: 6, coordinateSpace: .named("circuit"))
+        .buttonStyle(AnswerStyle(drag: AnyGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("circuit"))
             .updating($drag) { value, movement, _ in if !used { movement = value } }
             .onEnded { value in
                 guard !used else { return }
                 chosen = nil
                 if let b = layout.hit(value.location), b != i { update(board.connect(state, i, b)) }
-            })
+            })))
+        .accessibilityIdentifier("circuit-pin-\(i)")
+        .accessibilityLabel(board.name(i)).accessibilityValue(used ? "מחובר" : "פנוי")
+        .accessibilityAddTraits(chosen == i ? .isSelected : [])
         .position(layout.pins[i])
     }
 }

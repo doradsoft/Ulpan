@@ -180,6 +180,7 @@ internal class ClockRound(
         Pressable(Modifier.weight(1f).fillMaxHeight(), fill,
             if (correct) Teal else if (wrong == i) MinuteColor else Color(0xFFE1C793),
             enabled = !solved || reader.soundOn, tag = "clock-choice-$i",
+            onPreview = { reader.read(readings[i]) },
             onClick = {
                 if (solved) reader.read(readings[i]) else onNumber(i)?.let(answer)
             }) {

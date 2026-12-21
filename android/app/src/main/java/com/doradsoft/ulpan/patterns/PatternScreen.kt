@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
 import com.doradsoft.ulpan.speech.Reading
 import kotlinx.coroutines.delay
 
@@ -157,7 +158,8 @@ internal class PatternRound(private val game: Game, private val puzzle: PatternP
             else -> Color.White
         }
         Pressable(modifier, fill, if (miss == index) Color(0xFFB52F1E) else Teal,
-            enabled = !solved, tag = "pattern-choice-$index", onClick = { onNumber(index)?.let(answer) }) {
+            enabled = !solved, tag = "pattern-choice-$index",
+            onPreview = ConsumeAnswerHold, onClick = { onNumber(index)?.let(answer) }) {
             Tile(puzzle.choices[index], pages, Modifier.align(Alignment.Center)
                 .padding(start = 5.dp, top = 19.dp, end = 5.dp, bottom = 5.dp)
                 .sizeIn(maxWidth = cap, maxHeight = cap).fillMaxSize())

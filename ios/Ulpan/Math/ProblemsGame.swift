@@ -119,7 +119,7 @@ private struct ProblemBoard: View {
                     }
                 }
         }
-        .buttonStyle(.plain).disabled(s.solved)
+        .buttonStyle(AnswerStyle { s.reader.preview(problem.choices[index]) }).disabled(s.solved)
         .accessibilityLabel(problem.choices[index])
         .accessibilityIdentifier("problem-choice-\(index)")
     }

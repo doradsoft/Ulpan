@@ -59,7 +59,7 @@ internal fun AdditionBoard(
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
             ModePicker(round.mode, changeMode)
             Equation(round, solved, reader, Modifier.fillMaxWidth().weight(1f))
-            Choices(round, solved, answer, Modifier.widthIn(max = 580.dp).fillMaxWidth()
+            Choices(round, solved, reader, answer, Modifier.widthIn(max = 580.dp).fillMaxWidth()
                 .height((height * .22f).coerceIn(50.dp, 84.dp)))
         }
     }
@@ -181,7 +181,9 @@ private fun Items(count: Int, larger: Int, topic: StudyTopic) {
 }
 
 @Composable
-private fun Choices(round: AdditionRound, solved: Boolean, answer: (Boolean) -> Unit, modifier: Modifier) {
+private fun Choices(
+    round: AdditionRound, solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit, modifier: Modifier,
+) {
     var attempted by rememberSaveable { mutableIntStateOf(-1) }
     BoxWithConstraints(modifier) {
         val shortcuts = maxWidth >= 480.dp
@@ -200,7 +202,8 @@ private fun Choices(round: AdditionRound, solved: Boolean, answer: (Boolean) -> 
                     else -> Color(0xFFCDBE9F)
                 }
                 Pressable(Modifier.weight(1f).fillMaxHeight(), fill, edge, enabled = !solved,
-                    tag = "addition-choice-$index", onClick = {
+                    tag = "addition-choice-$index", onPreview = { reader.preview(numberReading(value)) },
+                    onClick = {
                         attempted = index
                         answer(value == round.sum)
                     }) {

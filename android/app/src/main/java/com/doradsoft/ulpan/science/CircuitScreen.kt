@@ -34,6 +34,9 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.jigsaw.puzzleArea
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
+import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.answerDragCancelled
 import com.doradsoft.ulpan.speech.Reading
 
 @Composable
@@ -122,7 +125,7 @@ internal class CircuitRound(private val board: Circuit) : Challenge {
                             while (true) {
                                 val event = awaitPointerEvent(PointerEventPass.Initial).changes
                                     .firstOrNull { it.id == down.id } ?: break
-                                if (event.isConsumed) break
+                                if (answerDragCancelled(down, event, finger != null)) break
                                 if (finger != null || (event.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                                     chosen = pin
                                     event.consume()
@@ -199,7 +202,9 @@ internal class CircuitRound(private val board: Circuit) : Challenge {
                             if (part == CircuitPart.SWITCH) brass else Color.White)
                         val id = if (part == CircuitPart.SWITCH) "circuit-switch" else "circuit-part-$i"
                         Image(painterResource(asset), label, puzzleArea(layout.box(at, layout.artWidth, layout.artHeight))
-                            .testTag(id).clickable(enabled = !solved, role = Role.Button) {
+                            .testTag(id).answerClick(enabled = !solved, onPreview = {
+                                if (part == CircuitPart.SWITCH) reader.preview(label) else reader.read(part.nameReading)
+                            }) {
                                 if (part == CircuitPart.SWITCH) update(state.copy(closed = !state.closed))
                                 else reader.read(part.nameReading)
                             }.scale(if (part == CircuitPart.CELL && !board.positiveLeft) -1f else 1f, 1f))
@@ -210,7 +215,7 @@ internal class CircuitRound(private val board: Circuit) : Challenge {
                                 contentDescription = board.name(i)
                                 selected = chosen == i
                                 stateDescription = if (state.at(i) == null) "פנוי" else "מחובר"
-                            }.clickable(enabled = !solved, role = Role.Button) { tap(i) })
+                            }.answerClick(enabled = !solved, onPreview = ConsumeAnswerHold) { tap(i) })
                     }
                 }
             }

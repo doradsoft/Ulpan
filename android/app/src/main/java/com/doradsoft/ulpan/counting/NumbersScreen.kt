@@ -52,6 +52,7 @@ internal class NumbersGame private constructor(
             MatchingPrompts(instruction, chooseSecond, chooseFirst, solved, complete, next, listOf(tip))
         }
     }
+    override fun firstLabelled(item: CountItem) = true
     override fun firstTag(item: CountItem) = "count-${item.name}"
     override fun secondTag(item: CountItem) = "number-${item.amount}"
 

@@ -19,7 +19,7 @@ struct PaintGame: View {
                                 .overlay(RoundedRectangle(cornerRadius: 18)
                                     .stroke(lit ? Color.tealGame : Color(hex: "D7BD99"), lineWidth: lit ? 3 : 1))
                         }
-                        .buttonStyle(.plain).disabled(s.solved)
+                        .buttonStyle(AnswerStyle { s.reader.preview(color.reading) }).disabled(s.solved)
                         .accessibilityIdentifier("mix-choice-\(index)")
                     }
                 }

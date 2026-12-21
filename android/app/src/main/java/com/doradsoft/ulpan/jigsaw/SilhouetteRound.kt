@@ -51,6 +51,7 @@ internal class SilhouetteRound(
     override val boardWidth = 1120.dp
     override val minimumHeight = 460.dp
     override fun pieceReading(id: Int) = items[id].name
+    override fun pieceLabel(id: Int) = null
     override fun placeName(id: Int) = "צללית ${id + 1}"
     val turns = List(count) {
         if (level == Difficulty.BIG) listOf(-40f, -25f, 25f, 40f).random(random) else 0f

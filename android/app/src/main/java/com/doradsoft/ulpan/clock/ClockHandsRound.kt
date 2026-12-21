@@ -70,6 +70,7 @@ internal class ClockHandsRound(val target: ClockTime, random: Random) : PuzzleRo
     override val source = "המחוג הקצר מראה שעות והארוך מראה דקות"
     override val minimumHeight = 550.dp
     override fun pieceReading(id: Int) = readings[id]
+    override fun placeLabel(id: Int) = dialLabel(marks[id], false)
     override fun placeName(id: Int) = "המספר ${dialLabel(marks[id], false)}"
     override fun layout(width: Float, height: Float, dp: Float) = ClockHandLayout(target, marks, width, height, dp)
 

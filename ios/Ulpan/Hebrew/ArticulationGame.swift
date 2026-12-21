@@ -193,7 +193,7 @@ struct ArticulationGame: View {
                     .stroke(marked ? Color.ink : Color(hex: "87BFB5"), lineWidth: marked ? 2 : 1))
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerStyle { s.reader.preview(group.name) })
         .accessibilityLabel("\(group.id), \(group.name)")
         .accessibilityValue(marked ? (s.solved ? "נכון" : "רמז") : "")
         .accessibilityAddTraits(marked ? .isSelected : [])

@@ -2,7 +2,6 @@ package com.doradsoft.ulpan.science
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -20,6 +19,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +31,7 @@ import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.ReadAlongText
+import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.readAlong
 
 @Composable
@@ -57,7 +58,7 @@ internal class LogicRound(val puzzle: LogicExercise) : Challenge {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 CircuitBoard(puzzle, bits, marked, solved, Modifier.fillMaxWidth().weight(1f),
-                    speak = { reader.read(it.rule) }) { input ->
+                    speak = { reader.read(it.rule) }, preview = { reader.preview(it) }) { input ->
                     hint.dismiss()
                     bits = bits xor (1 shl input)
                     if (puzzle.solved(bits)) answer(true)
@@ -95,7 +96,7 @@ private fun BitLabel(value: String, modifier: Modifier, ink: Color, max: Int = 1
 @Composable
 private fun CircuitBoard(
     puzzle: LogicExercise, bits: Int, marked: Int?, solved: Boolean, modifier: Modifier,
-    speak: (LogicGate) -> Unit, change: (Int) -> Unit,
+    speak: (LogicGate) -> Unit, preview: (String) -> Unit, change: (Int) -> Unit,
 ) {
     val circuit = puzzle.circuit
     val lit = circuit.lamps(bits)
@@ -151,8 +152,10 @@ private fun CircuitBoard(
             Row(at(p, buttonWidth, buttonHeight).testTag("logic-switch-$i")
                 .background(if (on) Teal else Violet, CircleShape)
                 .border(if (marked == i) 4.dp else 1.dp, if (marked == i) Gold else Ink, CircleShape)
-                .toggleable(on, enabled = !solved, role = Role.Switch) { change(i) }
+                .answerClick(enabled = !solved, role = Role.Switch,
+                    onPreview = { preview("$label ${bit(on)}") }) { change(i) }
                 .semantics {
+                    toggleableState = ToggleableState(on)
                     contentDescription = "מתג $label"
                     stateDescription = bit(on) + if (marked == i) ", רמז" else ""
                 }.padding(4.dp),

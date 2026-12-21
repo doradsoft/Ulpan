@@ -3,7 +3,6 @@ package com.doradsoft.ulpan.articulation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
@@ -72,7 +71,7 @@ internal fun ArticulationBoard(
                 for (places in Place.entries.chunked(if (wide && !compact) 1 else 2)) {
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (place in places) {
-                            Answer(place, place == marked, solved, Modifier.weight(1f).fillMaxHeight(), pick)
+                            Answer(place, place == marked, solved, Modifier.weight(1f).fillMaxHeight(), reader, pick)
                         }
                     }
                 }
@@ -81,13 +80,13 @@ internal fun ArticulationBoard(
         val stack = @Composable {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
                 Mnemonic(target, solved, reader, Modifier.width(if (compact) choices else minOf(width, 410.dp)).height(title))
-                if (!compact) Profile(width, marked, solved, pick)
+                if (!compact) Profile(width, marked, solved, reader, pick)
                 if (!wide || compact) nameRows()
             }
         }
         if (wide) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
-                if (compact) Profile(width, marked, solved, pick)
+                if (compact) Profile(width, marked, solved, reader, pick)
                 stack()
                 if (!compact) nameRows()
             }
@@ -125,7 +124,7 @@ private fun Modifier.answerLabel(place: Place, marked: Boolean, solved: Boolean)
 }
 
 @Composable
-private fun Profile(width: Dp, marked: Place?, solved: Boolean, pick: (Place) -> Unit) {
+private fun Profile(width: Dp, marked: Place?, solved: Boolean, reader: BoardReader<Reading>, pick: (Place) -> Unit) {
     // Keep the illustration and all touch targets in the same physical coordinate system.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(Modifier.width(width).aspectRatio(4f / 3f).testTag("articulation-profile")) {
@@ -137,7 +136,7 @@ private fun Profile(width: Dp, marked: Place?, solved: Boolean, pick: (Place) ->
                 val lit = place == marked
                 Box(Modifier.absoluteOffset(width * place.x - touch / 2, width * .75f * place.y - touch / 2)
                     .size(touch).testTag("articulation-pin-${place.number}").answerLabel(place, lit, solved)
-                    .clickable(enabled = !solved, role = Role.Button) { pick(place) },
+                    .answerClick(enabled = !solved, onPreview = { reader.preview(place.label) }) { pick(place) },
                     contentAlignment = Alignment.Center) {
                     val circle = Modifier.size(disc).border(2.dp, if (lit) Ink else Color.White, CircleShape)
                     NumberDisc(place, if (!lit) Teal else if (solved) Color.White else gold, circle)
@@ -148,11 +147,14 @@ private fun Profile(width: Dp, marked: Place?, solved: Boolean, pick: (Place) ->
 }
 
 @Composable
-private fun Answer(place: Place, marked: Boolean, solved: Boolean, modifier: Modifier, pick: (Place) -> Unit) {
+private fun Answer(
+    place: Place, marked: Boolean, solved: Boolean, modifier: Modifier, reader: BoardReader<Reading>, pick: (Place) -> Unit,
+) {
     val correct = marked && solved
     Pressable(modifier,
         if (correct) Teal else if (marked) gold else Color.White, if (marked) Ink else outline,
-        !solved, "articulation-name-${place.number}", { pick(place) }) {
+        !solved, "articulation-name-${place.number}", onClick = { pick(place) },
+        onPreview = { reader.preview(place.label) }) {
         Row(Modifier.fillMaxSize().answerLabel(place, marked, solved).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             NumberDisc(place, if (correct) Color.White else Teal, Modifier.size(32.dp))

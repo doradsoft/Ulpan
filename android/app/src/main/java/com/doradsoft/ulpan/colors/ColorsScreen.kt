@@ -82,6 +82,8 @@ internal class ColorsGame private constructor(boards: List<List<ColorPair>>) : L
     val opening = boards.first().toSet()
     val questions = boards.map { colorPrompts(it.first().picture) }
     override val secondCardHeight = .89f
+    override fun firstLabelled(item: ColorPair) = !item.picture
+    override fun secondLabelled(item: ColorPair) = false
     override fun firstTag(item: ColorPair) = "color-clue-${item.paint.name}"
     override fun secondTag(item: ColorPair) = "splash-${item.paint.name}"
 

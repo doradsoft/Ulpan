@@ -98,6 +98,8 @@ internal class BlessingsGame private constructor(private val level: Difficulty, 
     constructor(level: Difficulty, seed: Int) : this(level, foodBoards(level, seed))
     val foods = boards.flatten().toSet()
     override val secondCardHeight = .89f
+    override fun firstLabelled(item: Food) = level >= Difficulty.BIG
+    override fun secondLabelled(item: Food) = level >= Difficulty.BIG
     override fun firstTag(item: Food) = "food-${item.name}"
     override fun secondTag(item: Food) = "blessing-${item.blessing.name}"
 

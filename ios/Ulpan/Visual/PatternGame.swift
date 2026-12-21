@@ -153,7 +153,7 @@ private struct PatternBoard: View {
                     .frame(width: 18, height: 18).background(Color.paper, in: Circle()).padding(2)
             }
         }
-        .buttonStyle(.plain).disabled(s.solved)
+        .buttonStyle(AnswerStyle()).disabled(s.solved)
         .accessibilityLabel("אפשרות \(index + 1)")
         .accessibilityIdentifier("pattern-choice-\(index)")
     }

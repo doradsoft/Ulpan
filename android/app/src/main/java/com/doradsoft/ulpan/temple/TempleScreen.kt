@@ -167,7 +167,9 @@ private fun Answers(
                     val fill = if (!chosen) Color.White else if (round.solved) Color(0xFFCEF0DE) else Color(0xFFFFE6D8)
                     Pressable(Modifier.weight(1f).fillMaxHeight().semantics { selected = chosen },
                         fill, edge, enabled = !round.solved || chosen,
-                        tag = "answer-${gate.name}", onClick = { pick(gate) }) {
+                        tag = "answer-${gate.name}",
+                        onPreview = { reader.read(gate, gate.alias) },
+                        onClick = { pick(gate) }) {
                         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Text(if (chosen && round.solved) "✓" else (slot + 1).toString(),

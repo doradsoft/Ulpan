@@ -43,6 +43,7 @@ internal class ClockDialRound(
     private val labels = positions.map { dialLabel(it, minutes) }
     private val spoken = labels.map { if (it == "00") Reading("א|פס", "ʔˈe|fes") else numberReading(it.toInt()) }
     override fun pieceReading(id: Int) = spoken[id]
+    override fun hintLabel(id: Int) = pieceReading(id)
     override fun placeName(id: Int) = "בכיוון השעה ${dialLabel(positions[id], false)}"
     override fun layout(width: Float, height: Float, dp: Float) = dialLayout(width, height, dp, positions, 12)
 

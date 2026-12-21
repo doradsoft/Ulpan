@@ -144,7 +144,7 @@ private struct NumberLogicBoard: View {
                     .background(Color.paper, in: Circle()).padding(3)
             }
         }
-        .buttonStyle(.plain).disabled(s.solved)
+        .buttonStyle(AnswerStyle { s.reader.preview(value) }).disabled(s.solved)
         .accessibilityLabel(value)
         .accessibilityIdentifier("number-logic-choice-\(index)")
     }

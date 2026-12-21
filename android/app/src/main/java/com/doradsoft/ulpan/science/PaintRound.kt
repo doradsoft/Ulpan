@@ -68,7 +68,9 @@ internal class PaintRound(private val mix: PaintExercise) : Challenge {
                     Pressable(Modifier.weight(1f).fillMaxHeight(),
                         if (lit) Color(0xFFC1EFDA) else Color.White,
                         if (lit) Teal else Color(0xFFD7BD99), enabled = !solved,
-                        tag = "mix-choice-$index", onClick = { answer(color == mix.target) }) {
+                        tag = "mix-choice-$index",
+                        onPreview = { reader.read(color.label) },
+                        onClick = { answer(color == mix.target) }) {
                         Swatch(color, reader, Modifier.fillMaxSize().padding(5.dp))
                     }
                 }

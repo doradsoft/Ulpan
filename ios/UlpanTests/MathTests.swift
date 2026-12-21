@@ -96,6 +96,31 @@ final class MathTests: XCTestCase {
         }
     }
 
+    @MainActor func testTrianglePromptsAndCornerMarksByLevel() throws {
+        for level in levels.dropFirst() {
+            let board = GeometryLesson.deal(triangles: true, level: level)[1]
+            let suffix = level == .little ? " לפי הזווית המסומנת" : ""
+            XCTAssertEqual(board.prompts.instruction, "חברו את המשולש לסוג שלו" + suffix)
+            let spoken = try XCTUnwrap(Reading.lookup(board.prompts.instruction))
+            let extra = level == .little ? " lefˈi hazavˈit hamesumˈenet" : ""
+            XCTAssertEqual(spoken.ipa, "χabeʁˈu ʔet hameʃulˈaʃ lasˈuɡ ʃelˈo" + extra)
+            XCTAssertEqual(spoken.spans.count, spoken.sounds.count)
+
+            let corner = GeometryLesson.deal(triangles: false, level: level)[1]
+            XCTAssertEqual(corner.prompts.instruction, "חברו לפי הזווית המסומנת")
+            for degrees in [72, 90, 106] {
+                let cue = GeometryLesson.LessonKind.largest.mark(level, degrees: degrees)
+                if level == .teen {
+                    XCTAssertEqual(cue, degrees == 90 ? .rightSquare : .none)
+                } else {
+                    XCTAssertEqual(cue, .highlight)
+                }
+                XCTAssertEqual(GeometryLesson.LessonKind.corner.mark(level, degrees: degrees), .highlight)
+                XCTAssertEqual(GeometryLesson.LessonKind.ray.mark(level, degrees: degrees), .highlight)
+            }
+        }
+    }
+
     func testRotatedCrossingsAndAnswerMapping() {
         let expected = [0: [6, 4, 2, 7], 1: [7, 5, 3, 6], 6: [0, 2, 4, 1], 7: [1, 3, 5, 0]]
         for level in [Level.big, .teen] {

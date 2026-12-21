@@ -43,6 +43,8 @@ Use the age labels as a starting point. The next group begins at the boundary, a
 
 Tap the age icon in any game to change difficulty. Tap a stop or drag the slider. Grey levels are unavailable. Matching deals a fresh round when the number of pairs changes. Tours retain completed stops. The sound button mutes narration, the mistake cue and applause across games for the current session.
 
+Press and hold a written answer to hear it. Lift your finger when you are done listening. You can listen to several choices before tapping one to answer. A hold leaves the score, turn and selection unchanged, even when sound is muted. Picture-only choices and face-down cards keep their contents hidden.
+
 A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name. The next button fills over 1.8 seconds by default. Tap it to move on immediately. The final board waits for you to start another game.
 
 In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and **שערי המקדש**, tap **לימוד** beside the hint to open the [source with the labelled diagram or map](../spec.md#shared-experience). Read at your own pace. Closing the book returns you to the same board. The geography row also includes both Jerusalem gate activities, the refuge cities and the sanctity diagram.
@@ -344,7 +346,9 @@ Open **לוגיקה → תפיסה כמותית**. Connect each illustration to 
 
 ### משולשים, זוויות and זוויות בין ישרים
 
-Under **חשבון → הנדסה**, classify triangles first by sides and then by largest angle. Match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help. New rounds vary proportions, orientations and angles. Measured angles use 30° steps from 30° through 150°.
+Under **חשבון → הנדסה**, classify triangles first by sides and then as acute, right or obtuse. At Little the prompt directs players to the orange corner. At Big the shorter prompt leaves the cue in place. At Teen only the standard right-angle square remains.
+
+In **זוויות**, match angles to names, highlighted triangle corners, degrees or pair relationships. In the last game, mark the requested angle directly on a diagram of two parallel lines and a transversal. Practice corresponding, vertical, alternate interior and same-side interior angles. Use the hint for help. New rounds vary proportions, orientations and angles. Measured angles use 30° steps from 30° through 150°.
 
 ### ברכות הנהנין
 

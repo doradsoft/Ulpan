@@ -91,7 +91,7 @@ def term(raw):
     return raw.replace('_', " ").split('/')
 
 
-def world():
+def world(previews):
     nations = []
     for region, rows in regions.items():
         for line in rows.strip().splitlines():
@@ -100,6 +100,7 @@ def world():
     countries, cities, _, _ = zip(*nations)
     for column in [countries, cities]:
         assert len(column) == len(set(name for name, _ in column))
+        previews.update(column)
     for country, city, region, point in nations:
         name, capital, place = country[0], city[0], region[0]
         stem = 'world_' + point.split(',')[2]
@@ -125,18 +126,20 @@ pairs = [
 ]
 
 
-def relations():
+def relations(previews):
     families = []
     for clue, words in pairs:
         entries = [term(w) for w in words.split()]
         families.append((clue, list(zip(entries[::2], entries[1::2]))))
     for clue, group in families:
         for a, b in group:
+            pair = a[0] + ' ← ' + b[0]
+            sound = a[1] + ' mul ' + b[1]
+            previews[pair] = sound
+            previews[b[0]] = b[1]
             for c, d in group:
                 if a == c:
                     continue
-                pair = a[0] + ' ← ' + b[0]
-                sound = a[1] + ' mul ' + b[1]
                 add('word_relations', '123', clue, 'word', pair + '\n' + c[0] + ' ← ?', sound + ' ' + c[1] + ' mul mA',
                     clue, d[0], [v[0] for _, v in group if v not in (b, d)])
                 add('word_relations', '23', clue, 'pair', pair, sound, clue, c[0] + ' ← ' + d[0],
@@ -268,13 +271,107 @@ def counters():
                         str(answer), others, 'dots')
 
 
+# Answer vocabulary in first-use order, including distractors. Reuse a reading
+# for a word only within these exercises. Hebrew spelling alone is ambiguous.
+completion_words = """
+ירד/yarAd מטרייה/mitriyA נעצר/ne'ecAr תנור/tanUr
+ריקה/rekA מילא/milE מלאה/mele'A רוקן/rokEn שבר/SavAr
+חשוך/xaSUx האור/ha'Or מואר/mu'Ar הברז/habErez
+חמה/xamA שתתקרר/SetitkarEr קרה/karA שתתחמם/SetitxamEm קטנה/ktanA
+נעולה/ne'ulA המפתח/hamaftEax פתוחה/ptuxA הכרית/hakarIt
+נשבר/niSbAr במחדד/bamexadEd במחק/bamaxAk נעלם/ne'elAm
+לשמוע/liSmO'a הגברנו/higbArnu כיבינו/kibInu לצייר/lecayEr
+ארוכה/arukA לחסוך/laxsOx לבזבז/levazbEz חסומה/xasumA קצרה/kcarA להכפיל/lehaxpIl
+מיהר/mihEr החמיץ/hexmIc הספיק/hispIk לתפוס/litpOs איחר/ixEr
+מעניין/me'anyEn הפסקתי/hifsAkti התחלתי/hitxAlti משעמם/meSa'amEm ארוך/arOx הצלחתי/hiclAxti
+רצו/racU חסרו/xasrU ביקשו/bikSU נשארו/niS'arU דחו/daxU סירבו/servU הספיקו/hispIku
+תלול/talUl בזהירות/bizehirUt בשלום/beSalOm בירידה/bayeridA למטה/lemAta מישורי/miSorI
+שכחה/SaxexA רעבה/re'evA כיבדה/kibdA אכלה/axlA שבעה/sav'A מנעה/man'A
+נסגרה/nisgerA לדחות/lidxOt למחרת/lemoxorAt להקדים/lehakdIm אתמול/etmOl נפתחה/niftexA לבטל/levatEl
+קטנים/ktanIm האמיתי/ha'amitI השתנה/hiStanA גדולים/gdolIm נשאר/niS'Ar גבוהים/gvohIm החדש/haxadAS
+"""
+
+story_words = """
+היא/hI חצתה/xactA את/et הקו/hakAv לפני/lifnEy כולם/kulAm כל/kol הרצים/haracIm הקדימו/hikdImu
+אותה/otA לא/lO השתתפה/hiStatfA בריצה/baricA סיימה/siyemA במקום/bimkOm האחרון/ha'axarOn
+חזרנו/xazArnu רטובים/retuvIm הביתה/habAyta הגשם/hagESem פסק/pasAk שיצאנו/SeyacAnu
+נשארנו/niS'Arnu יבשים/yeveSIm מתחת/mitAxat לגג/lagAg היום/hayOm היה/hayA יבש/yavES
+גם/gAm משה/moSE קיבל/kibEl זוג/zUg תמרים/tmarIm אף/af ילד/yEled תמר/tamAr רק/rAk אחד/exAd שלושה/SloSA
+הדלקנו/hidlAknu פנס/panAs כדי/kedEy לראות/lir'Ot אור/Or נכנס/nixnAs מבעד/mibA'ad לחלון/laxalOn
+פתחנו/patAxnu החלון/haxalOn הגדול/hagadOl דולק/dolEk ברצף/berEcef
+חיפשנו/xipAsnu מקום/makOm לעמוד/la'amOd בו/bO הכיסאות/hakis'Ot היו/hayU ריקים/rekIm
+ישבנו/yaSAvnu על/al הפנויים/hapnuyIm איש/IS ישב/yaSAv באולם/ba'ulAm
+אצלו/eclO ספר/sEfer מושאל/muS'Al הוא/hU שמר/SamAr החזיר/hexzIr חלק/xElek מהם/mehEm
+לבסוף/levasOf הצליחה/hiclIxa לנגן/lenagEn במדויק/bimduyAk מעולם/me'olAm ניגנה/nignA
+בסוף/basOf טעתה/ta'atA בכל/bexOl צליל/clIl התאמנה/hit'amnA פעם/pA'am אחת/axAt
+פספסנו/pisfAsnu תחילת/txilAt השיעור/haSi'Ur בכיתה/bakitA מתחילתו/mitxilatO
+הגענו/higAnu התקיים/hitkayEm שיעור/Si'Ur כלל/klAl
+הם/hEm החליטו/hexlItu לנסות/lenasOt יחד/yAxad פתר/patAr בעצמו/be'acmO לבד/levAd לכולם/lekulAm קל/kAl לפתור/liftOr
+ההבדלה/hahavdalA קדמה/kadmA ליציאה/layeci'A היציאה/hayeci'A להבדלה/lahavdalA אבא/Aba יצא/yacA מהבית/mehabAyit הבדיל/hivdIl
+מצאנו/macAnu בביקור/babikUr הייתה/haytA תמיד/tamId נכנסנו/nixnAsnu וקנינו/vekanInu
+יוסף/yosEf הביא/hevI אישור/iSUr בלי/blI בחוץ/baxUc
+לפחות/lefaxOt עדיין/adAyin עבד/avAd סיימו/siyemU המשימה/hamesimA הילדים/hayeladIm ויתר/vitEr ויתרו/vitrU מיד/miyAd
+דן/dAn אינו/eynO הבמה/habamA עומד/omEd לבוש/lavUS בלבן/belavAn לובשים/lovSIm כחול/kaxOl
+"""
+
+passage_words = """
+השכן/haSaxEn הגנן/haganAn המוכר/hamoxEr הנהג/hanahAg
+באיזו/be'Eyzo שעה/Sa'A אפה/afA יוסי/yOsi מי/mI החלות/haxalOt למי/lemI נתן/natAn חלה/xalA מה/mA בבית/babAyit
+לסלט/lasalAt למיץ/lamIc למרק/lamarAk לקישוט/lekiSUt
+המלפפונים/hamelafefonIm הירוקים/hayerukIm העגבניות/ha'agvaniyOt הסלט/hasalAt המוכן/hamuxAn הירקות/hayerakOt האדומים/ha'adumIm
+לספרייה/lasifriyA לכיתה/lakitA לחנות/laxanUt לבית/labAyit
+קרא/karA בספר/basEfer שני/SnEy פרקים/prakIm קנה/kanA התחיל/hitxIl חדש/xadAS
+לעץ/la'Ec הגג/hagAg ליד/leyAd הים/hayAm בתוך/betOx הבית/habAyit
+לשבת/laSEvet בצל/bacEl לשחות/lisxOt לתקן/letakEn לחפש/lexapEs שמש/SEmeS
+השער/haSA'ar הבאר/habe'Er הספסל/hasafsAl
+ביום/beyOm ראשון/riSOn שלישי/SliSI שישי/SiSI
+שלט/SElet שעון/Sa'On סולם/sulAm
+להודיע/lehodI'a שינוי/SinUy במועד/bemo'Ed הפתיחה/haptixA למכור/limkOr ספרים/sfarIm
+לגייס/legayEs עובדים/ovdIm לבקש/levakES בחזרה/baxazarA
+בערב/ba'Erev בלילה/balAyla בבוקר/babOker בצהריים/bacohorAyim
+קערה/ke'arA יותר/yotEr מים/mAyim כמה/kAma קערות/ke'arOt היכן/heyxAn הניחו/henIxu הקערות/hake'arOt שמו/sAmu בקערות/bake'arOt
+הבצק/habacEk המרק/hamarAk המיץ/hamIc
+השולחן/haSulxAn הערוך/ha'arUx האפויות/ha'afuyOt הלחם/halExem הפרוס/haparUs הקצוץ/hakacUc
+בכיס/bakIs הכביש/hakvIS
+לארנק/la'arnAk לספסל/lasafsAl הספר/hasEfer לאלי/le'Eli
+של/Sel שירה/SIra אחותה/axotA המורה/hamorA
+אביה/avIha צריך/carIx להביאו/lehavi'O הכריך/hakarIx הטיול/hatiyUl מתבטל/mitbatEl לה/lA
+"""
+
+
+def answer_readings(previews):
+    vocabulary = (completion_words + story_words + passage_words).split()
+    words = dict(term(w) for w in vocabulary)
+    assert len(words) == len(vocabulary)
+    # The standalone word לבית and the construct form in לבית הספר differ.
+    # Likewise שני in שני פרקים is a quantity, while ביום שני names the day.
+    previews.update({'לבית הספר': 'levEyt hasEfer', 'ביום שני': 'beyOm SenI'})
+    choices = set()
+    for game, rows in banks.items():
+        if game in ('continents', 'dot_puzzles'):
+            continue
+        for row in rows:
+            right, distractors = row.split('\t')[6:8]
+            choices.update([right, *distractors.split('|')])
+    for text in sorted(choices):
+        if text not in previews:
+            previews[text] = ' '.join(words[token.rstrip(',')] + (',' if token.endswith(',') else '')
+                                      for token in text.split())
+        pronunciation = ipa(previews[text])
+        assert text == text.strip() and len(text.split()) == len(pronunciation.split()), text
+        banks['readings'].append(text + '\t' + pronunciation)
+    assert choices == previews.keys(), previews.keys() - choices
+
+
 def main():
-    world()
-    relations()
+    previews = {}
+    world(previews)
+    relations(previews)
     blanks()
     endings()
     reading()
     counters()
+    answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')
         data = ('\n'.join(rows) + '\n').encode('utf-8')

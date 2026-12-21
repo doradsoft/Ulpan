@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
 import com.doradsoft.ulpan.speech.Reading
 import kotlinx.coroutines.delay
 
@@ -109,6 +110,7 @@ internal class SeriesRound(private val puzzle: SeriesPuzzle) : Challenge {
                         Pressable(Modifier.weight(1f).fillMaxHeight(), fill,
                             if (miss == i) Color(0xFFB52F1E) else Teal,
                             enabled = !solved, tag = "series-choice-$i",
+                            onPreview = if (puzzle.symbols) ConsumeAnswerHold else ({ reader.preview(puzzle.reading(value)) }),
                             onClick = { onNumber(i)?.let(answer) }) {
                             Piece(puzzle.symbols, value, Modifier.fillMaxSize().padding(7.dp))
                             Text(if (right) "✓" else if (miss == i) "×" else "${i + 1}",

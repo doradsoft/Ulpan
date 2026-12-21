@@ -25,7 +25,12 @@ class SacredScreenTest {
 
     @Test fun rankMistakeHintAndProgress() {
         ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
-        ui.onNodeWithTag("sacred-piece-0").performClick()
+        val card = ui.onNodeWithTag("sacred-piece-0")
+        card.performScrollTo().performTouchInput { longClick() }
+        card.assertIsNotSelected().performClick()
+        ui.onNodeWithTag("sacred-place-0").performScrollTo().performTouchInput { longClick() }
+        card.assertIsSelected()
+        ui.onNodeWithTag("sacred-count").assertTextEquals("0 מתוך 3")
         ui.onNodeWithTag("sacred-place-1").performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("hint").performClick()

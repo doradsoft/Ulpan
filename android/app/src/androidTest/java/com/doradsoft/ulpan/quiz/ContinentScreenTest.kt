@@ -44,11 +44,17 @@ class ContinentScreenTest {
         }
 
         ui.onNodeWithText("גררו כל מדינה ליבשת שלה").assertExists()
+        // Sound is off. Holding must still suppress selection and scoring.
+        card(0).performScrollTo().performTouchInput { longClick() }
+        card(0).assertIsNotSelected()
         ui.onNodeWithTag("hint").performClick()
         card(0).assertIsSelected()
         target(region(0)).assert(hasStateDescription("היבשת המתאימה"))
         ui.mainClock.advanceTimeBy(4500)
         target(region(0)).assert(hasStateDescription("הונחו 0"))
+        target(region(0)).performScrollTo().performTouchInput { longClick() }
+        card(0).assertIsSelected()
+        verify(board.initial)
         target((region(0) + 1) % board.targets.size).performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
         card(0).assertIsSelected()

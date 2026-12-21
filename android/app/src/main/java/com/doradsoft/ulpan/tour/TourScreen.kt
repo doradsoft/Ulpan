@@ -162,6 +162,7 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
                                         if (position != null) cursor = position
                                     }, { if (target.contains(it)) pickOnDrop(gate) }),
                                 fill, edge, enabled = enabled, tag = "option-${gate.name}",
+                                onPreview = { reader.read(gate) },
                                 onClick = { pick(gate) },
                             ) {
                                 Row(Modifier.fillMaxSize().padding(horizontal = 8.dp),
@@ -275,7 +276,7 @@ private fun Modifier.dragAnswer(
             while (true) {
                 val pointer = awaitPointerEvent(PointerEventPass.Initial).changes
                     .firstOrNull { it.id == press.id } ?: break
-                if (pointer.isConsumed) break
+                if (answerDragCancelled(press, pointer, moved)) break
                 if ((pointer.position - press.position).getDistance() > viewConfiguration.touchSlop) moved = true
                 if (moved) {
                     pointer.consume()

@@ -75,11 +75,15 @@ internal fun triangleLessons(level: Difficulty, random: Random): List<Lesson> {
         ),
     )
     val angles = Lesson(
-        Reading("ח|ב|רו ל|פי ה|ז|ווית ה|ג|דו|לה ב|יו|תר", "χa|be|ʁˈu le|fˈi ha|za|vˈit ha|ɡe|do|lˈa be|jo|tˈeʁ"),
+        if (level == Difficulty.LITTLE)
+            Reading("ח|ב|רו את ה|מ|שו|לש ל|סוג ש|לו ל|פי ה|ז|ווית ה|מ|סו|מ|נת",
+                "χa|be|ʁˈu ʔet ha|me|ʃu|lˈaʃ la|sˈuɡ ʃe|lˈo le|fˈi ha|za|vˈit ha|me|su|mˈe|net")
+        else Reading("ח|ב|רו את ה|מ|שו|לש ל|סוג ש|לו", "χa|be|ʁˈu ʔet ha|me|ʃu|lˈaʃ la|sˈuɡ ʃe|lˈo"),
         "במשולש חד זווית כל שלוש הזוויות קטנות מ־90°",
         AngleKind.entries.map { kind ->
             GeometryCard("triangle-${kind.name}",
-                Triangle.withAngle(kind.degrees(level, random, largest = true), 89f, random.rotation(level)),
+                Triangle.withAngle(kind.degrees(level, random, largest = true), 89f, random.rotation(level),
+                    highlight = level != Difficulty.TEEN),
                 kind.triangle, kind.clue)
         },
     )

@@ -40,21 +40,27 @@ struct Art: View {
 struct Tile: View {
     let title: String
     let selected: Bool
+    let preview: (() -> Void)?
     let action: () -> Void
-    init(_ title: String, selected: Bool = false, action: @escaping () -> Void) {
+    init(_ title: String, selected: Bool = false, preview: (() -> Void)? = nil, action: @escaping () -> Void) {
+        self.preview = preview
         self.title = title
         self.selected = selected
         self.action = action
     }
 
     var body: some View {
-        Button(action: action) {
+        let button = Button(action: action) {
             Text(title).font(.headline).multilineTextAlignment(.center).minimumScaleFactor(0.65)
                 .lineLimit(2).padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 43)
                 .foregroundStyle(selected ? Color.white : .ink)
                 .background(selected ? Color.tealGame : .white, in: RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? Color.ink : Color(hex: "DFCEB3")))
         }
-        .buttonStyle(.plain)
+        if let preview {
+            button.buttonStyle(AnswerStyle(preview: preview))
+        } else {
+            button.buttonStyle(.plain)
+        }
     }
 }

@@ -295,8 +295,9 @@ struct GateVisit: View {
                     .background(good ? Color.mint.opacity(0.35) : wrong == gate ? .red.opacity(0.22) : .white,
                                 in: RoundedRectangle(cornerRadius: 10))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(good ? Color.tealGame : .brown.opacity(0.4)))
-                }.buttonStyle(.plain)
-                    .highPriorityGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("visit"))
+                }
+                .buttonStyle(AnswerStyle(
+                    drag: AnyGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("visit"))
                         .onChanged { value in
                             guard !model.temple, !model.currentSolved else { return }
                             dragging = gate
@@ -305,7 +306,9 @@ struct GateVisit: View {
                         .onEnded { value in
                             if dragging == gate && picture.contains(value.location) { choose(gate) }
                             dragging = nil
-                        })
+                        }),
+                    preview: { s.reader.preview(label) }
+                ))
             }
         }
     }

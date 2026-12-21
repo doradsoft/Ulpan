@@ -113,6 +113,7 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
                         }
                         Pressable(Modifier.weight(1f), background, if (miss == i) Color(0xFFB52F1E) else Teal,
                             enabled = !solved, tag = "problem-choice-$i",
+                            onPreview = { reader.preview(problem.choices[i]) },
                             onClick = { onNumber(i)?.let(answer) }) {
                             Box(Modifier.fillMaxWidth().height(if (start == null) 57.dp else 92.dp),
                                 contentAlignment = Alignment.Center) {

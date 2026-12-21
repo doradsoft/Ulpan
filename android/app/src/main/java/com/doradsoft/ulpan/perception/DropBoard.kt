@@ -5,7 +5,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
@@ -31,6 +30,9 @@ import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Teal
 import com.doradsoft.ulpan.matching.DropMatchingGame
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
+import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.answerDragCancelled
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -40,6 +42,7 @@ internal abstract class DropRound<T : Any, D : Any>(
     pieces: List<T>, random: Random, destination: (T) -> D,
 ) : DropMatchingGame<T, D>(pieces, random, destination), Challenge {
     abstract val instruction: String
+    open val labelled = true
     abstract fun pieceName(item: T): String
     abstract fun targetName(target: D): String
     open fun reading(item: T): Reading? = null
@@ -139,7 +142,7 @@ private fun <T : Any, D : Any> DropBoard(
                     while (true) {
                         val change = awaitPointerEvent(PointerEventPass.Initial).changes
                             .firstOrNull { it.id == down.id } ?: break
-                        if (change.isConsumed) break
+                        if (answerDragCancelled(down, change, drag != null)) break
                         if (drag != null || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                             change.consume()
                             drag = Drag(piece, change.position)
@@ -154,6 +157,7 @@ private fun <T : Any, D : Any> DropBoard(
             }
         }, contentAlignment = AbsoluteAlignment.TopLeft) {
             for ((index, item) in game.pieces.withIndex()) {
+                val reading = game.reading(item)
                 val placed = index in state.matched
                 val moving = drag?.piece == index || flight?.piece == index
                 val active = (drag?.piece ?: state.first) == index
@@ -167,9 +171,11 @@ private fun <T : Any, D : Any> DropBoard(
                         contentDescription = game.pieceName(item)
                         selected = active
                         if (placed) stateDescription = "הושלם"
-                    }.clickable(enabled = enabled && !placed, role = Role.Button) {
+                    }.answerClick(enabled = enabled && !placed,
+                        onPreview = if (game.labelled && reading != null) ({ reader.read(reading) }) else ConsumeAnswerHold,
+                    ) {
                         state = if (active) state.copy(first = null) else game.pickFirst(state, index)
-                        game.reading(item)?.let { reader.read(it) }
+                        reading?.let { reader.read(it) }
                     }, contentAlignment = Alignment.Center) {
                     if (placed) BoardText("✓", color = Teal) else if (!moving) game.Piece(item)
                 }
@@ -177,6 +183,7 @@ private fun <T : Any, D : Any> DropBoard(
             BoardText(if (solved) "✓" else game.instruction,
                 Modifier.align(Alignment.Center).height(36.dp), Teal)
             for ((index, target) in game.targets.withIndex()) {
+                val reading = game.targetReading(target)
                 val occupants = game.contents(state, index)
                 val marked = hover == index || flight?.target == index ||
                     (guide != null && game.accepts(guide, index))
@@ -185,9 +192,15 @@ private fun <T : Any, D : Any> DropBoard(
                     .testTag("drop-target-$index").semantics {
                         contentDescription = game.targetName(target)
                         stateDescription = "הונחו ${occupants.size}"
-                    }.clickable(enabled = enabled && (state.first != null || game.targetReading(target) != null), role = Role.Button) {
+                    }.answerClick(enabled = enabled && (state.first != null || reading != null),
+                        onPreview = when {
+                            reading != null -> ({ reader.read(reading) })
+                            game.labelled -> ({ reader.preview(game.targetName(target)) })
+                            else -> ConsumeAnswerHold
+                        },
+                    ) {
                         val piece = state.first
-                        if (piece == null) game.targetReading(target)?.let { reader.read(it) }
+                        if (piece == null) reading?.let { reader.read(it) }
                         else release(piece, index, layout.pieces[piece].center)
                     }, contentAlignment = Alignment.Center) {
                     game.Target(target, occupants, newest)

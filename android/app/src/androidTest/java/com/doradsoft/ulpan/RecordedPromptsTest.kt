@@ -3,6 +3,7 @@ package com.doradsoft.ulpan
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.fractions.fractionPrompts
+import com.doradsoft.ulpan.geometry.triangleLessons
 import com.doradsoft.ulpan.moving.ShelfMode
 import com.doradsoft.ulpan.moving.shelfGames
 import com.doradsoft.ulpan.speech.Reading
@@ -21,7 +22,8 @@ class RecordedPromptsTest {
     @Test fun openingInstructionsAndShelfTargetsHaveAudibleTimedClips() = runBlocking {
         val counting = shelfGames(Difficulty.BIG, Random(3), ShelfMode.NUMBER).first()
         val targets = (1..12).map { Reading(it.toString(), numberReading(it).ipa.replace(' ', ',')) }
-        for (reading in listOf(fractionPrompts.instruction, counting.question, counting.prompt) + targets) {
+        val triangles = listOf(Difficulty.LITTLE, Difficulty.TEEN).map { triangleLessons(it, Random(3))[1].instruction }
+        for (reading in listOf(fractionPrompts.instruction, counting.question, counting.prompt) + targets + triangles) {
             val clip = checkNotNull(recordings.load(reading)) { reading.text }
             assertEquals(reading.syllables.size, clip.spans.size)
             assertTrue(clip.pcm.any { it > 1000 })

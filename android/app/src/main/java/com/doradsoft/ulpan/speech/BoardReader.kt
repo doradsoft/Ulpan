@@ -29,6 +29,11 @@ class BoardReader<K : Any>(
     internal val soundOn get() = soundEnabled.value
     // A photo and its matching name share one utterance for this board only.
     private val clips = (prompts + readings.values).distinct().associateWith { CompletableDeferred<SpeechClip?>() }
+    private val answers = AnswerReadings { assets.open(it).bufferedReader().use { file -> file.readText() } }
+    // Only accessed on the serial synthesis dispatcher. New answers can use the
+    // board's open session between inferences, without loading two copies of Noa.
+    private var warming: NoaVoice? = null
+    private val previewClips = mutableMapOf<String, SpeechClip>()
     private var playback: Job? = null
     private var requested by mutableStateOf<Reading?>(null)
     var active by mutableStateOf<K?>(null)
@@ -67,18 +72,59 @@ class BoardReader<K : Any>(
         val pending = clips.keys.filterTo(linkedSetOf()) { !clips.getValue(it).isCompleted }
         if (pending.isEmpty()) return@withContext
         NoaVoice(assets).use { voice ->
-            while (pending.isNotEmpty()) {
-                ensureActive()
-                val reading = requested?.takeIf { it in pending } ?: pending.first()
-                val clip = try {
-                    voice.synthesize(reading)
-                } catch (e: Exception) {
-                    Log.e("Ulpan", "Could not generate a reading", e)
-                    null
+            warming = voice
+            try {
+                while (pending.isNotEmpty()) {
+                    ensureActive()
+                    val reading = requested?.takeIf { it in pending } ?: pending.first()
+                    val clip = try {
+                        voice.synthesize(reading)
+                    } catch (e: Exception) {
+                        Log.e("Ulpan", "Could not generate a reading", e)
+                        null
+                    }
+                    clips.getValue(reading).complete(clip)
+                    pending.remove(reading)
+                    if (requested?.let { it !in clips } == true) yield()
                 }
-                clips.getValue(reading).complete(clip)
-                pending.remove(reading)
+            } finally {
+                warming = null
             }
+        }
+    }
+
+    internal fun preview(reading: Reading) = playSequence(null, listOf(reading), null)
+
+    internal fun preview(text: String) {
+        if (!soundOn) return
+        clips.keys.firstOrNull { it.text == text }?.let { return preview(it) }
+        stop()
+        playback = scope.launch {
+            preparing = true
+            val reading = withContext(Dispatchers.IO) { answers.resolve(text) }
+            if (reading == null) {
+                failed = true
+                preparing = false
+                return@launch
+            }
+            speak(reading)
+            requested = null
+        }
+    }
+
+    private suspend fun previewClip(reading: Reading): SpeechClip? = withContext(synthesis) {
+        try {
+            previewClips.getOrPut(reading.ipa) {
+                warming?.synthesize(reading) ?: NoaVoice(assets).use { it.synthesize(reading) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: LinkageError) {
+            Log.e("Ulpan", "Could not load speech runtime", e)
+            null
+        } catch (e: Exception) {
+            Log.e("Ulpan", "Could not read choice", e)
+            null
         }
     }
 
@@ -126,7 +172,8 @@ class BoardReader<K : Any>(
     private suspend fun speak(reading: Reading) {
         requested = reading
         preparing = true
-        val clip = clips.getValue(reading).await()
+        val prepared = clips[reading]
+        val clip = if (prepared != null) prepared.await() else previewClip(reading)
         preparing = false
         failed = clip == null
         if (clip == null) return

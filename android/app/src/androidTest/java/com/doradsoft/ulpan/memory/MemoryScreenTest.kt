@@ -29,6 +29,7 @@ class MemoryScreenTest {
         val picker = ui.onNodeWithTag("memory-players")
         picker.assertTextContains("שחקן יחיד")
         player(1).assertDoesNotExist()
+        card(0).performTouchInput { longClick() }.assert(hasStateDescription("הפוך"))
         for (count in 2..4) {
             card(0).performClick()
             picker.performClick()

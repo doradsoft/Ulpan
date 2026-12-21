@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
+import com.doradsoft.ulpan.speech.answerDragCancelled
 
 private val colors = listOf(Teal, Color(0xFF465BB0), Color(0xFFAC541D), Color(0xFF8D4382))
 private val miss = Color(0xFFB53121)
@@ -58,6 +60,9 @@ abstract class LineMatchingGame<T> : MatchingGame<T> {
     protected open val secondCardHeight = 0.69f
     @Composable protected abstract fun First(item: T, slot: Int, matched: Boolean, highlight: IntRange?)
     @Composable protected abstract fun Second(item: T, highlight: IntRange?)
+    // Some fronts are unlabelled photographs. Saying their names would solve the match.
+    protected open fun firstLabelled(item: T) = false
+    protected open fun secondLabelled(item: T) = true
     protected open fun firstTag(item: T): String? = null
     protected open fun secondTag(item: T): String? = null
 
@@ -67,6 +72,7 @@ abstract class LineMatchingGame<T> : MatchingGame<T> {
         modifier: Modifier,
         replayable: Boolean = false,
         highlight: (Endpoint) -> IntRange? = { null },
+        preview: (Endpoint) -> Unit = {},
         update: (next: MatchState, tapped: Endpoint?) -> Unit,
     ) {
         val left = second(state)
@@ -110,7 +116,7 @@ abstract class LineMatchingGame<T> : MatchingGame<T> {
                         while (true) {
                             val change = awaitPointerEvent(PointerEventPass.Initial).changes
                                 .firstOrNull { it.id == down.id } ?: break
-                            if (change.isConsumed) break
+                            if (answerDragCancelled(down, change, drag != null)) break
                             if (drag == null && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                                 drag = start
                             }
@@ -145,11 +151,13 @@ abstract class LineMatchingGame<T> : MatchingGame<T> {
                             val b = Endpoint(false, index)
                             Cell(card.fillMaxHeight(0.89f), color(a),
                                 index in pairs, replayable, (index + 1).toString(), firstTag(right[index]),
+                                if (firstLabelled(right[index])) ({ preview(a) }) else ConsumeAnswerHold,
                                 { update(pickFirst(state, index), a) }) {
                                 First(right[index], index, index in pairs, highlight(a))
                             }
                             Cell(card.fillMaxHeight(secondCardHeight), color(b),
                                 index in pairs.values, replayable, matchingLetters[index].toString(), secondTag(left[index]),
+                                if (secondLabelled(left[index])) ({ preview(b) }) else ConsumeAnswerHold,
                                 { update(pickSecond(state, index), b) }) {
                                 Second(left[index], highlight(b))
                             }
@@ -190,9 +198,10 @@ abstract class LineMatchingGame<T> : MatchingGame<T> {
     @Composable
     private fun Cell(
         modifier: Modifier, shade: Color, done: Boolean, replayable: Boolean, badge: String, tag: String?,
-        onPick: () -> Unit, content: @Composable () -> Unit,
+        onPreview: () -> Unit, onPick: () -> Unit, content: @Composable () -> Unit,
     ) {
-        Pressable(modifier, Color.White, shade, enabled = !done || replayable, tag = tag, onClick = onPick) {
+        Pressable(modifier, Color.White, shade, enabled = !done || replayable, tag = tag,
+            onPreview = onPreview, onClick = onPick) {
             Box(
                 Modifier.fillMaxSize().background(shade).padding(if (shade == idle) 1.dp else 4.dp)
                     .background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(15.dp))

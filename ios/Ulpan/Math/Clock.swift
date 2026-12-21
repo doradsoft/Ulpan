@@ -8,16 +8,22 @@ struct ClockTime: Hashable {
     var digital: String { String(format: "%d:%02d", hour, minute) }
     var hourAngle: CGFloat { CGFloat(minutes) / 2 }
     var minuteAngle: CGFloat { CGFloat(minute) * 6 }
-    var spoken: String {
-        let h = mathNumber(hour)
-        let next = mathNumber(hour % 12 + 1)
+    var reading: Reading {
+        let h = spokenNumber(hour)
         switch minute {
-        case 0: return "\(h) בדיוק"
-        case 15: return "\(h) ורבע"
-        case 30: return "\(h) וחצי"
-        case 45: return "רבע ל\(next)"
-        case 31...59: return "\(mathNumber(60 - minute)) דקות ל\(next)"
-        default: return "\(h) ו\(mathNumber(minute)) דקות"
+        case 0: return Reading("\(h.spelling) ב|די|וק", "\(h.pronunciation) be|di|jˈuk")
+        case 15: return Reading("\(h.spelling) ו|ר|בע", "\(h.pronunciation) va|ʁˈe|va")
+        case 30: return Reading("\(h.spelling) ו|ח|צי", "\(h.pronunciation) va|χˈe|tsi")
+        case 31...59:
+            let next = spokenNumber(hour % 12 + 1)
+            let m = spokenNumber(60 - minute)
+            let before = minute == 45 ? Reading("ר|בע", "ʁˈe|va")
+                : Reading("\(m.spelling) ד|קות", "\(m.pronunciation) da|kˈot")
+            let prefix = [1, 7, 11].contains(hour) ? "li" : "le"
+            return Reading("\(before.spelling) ל|\(next.spelling)", "\(before.pronunciation) \(prefix)|\(next.pronunciation)")
+        default:
+            let m = spokenNumber(minute)
+            return Reading("\(h.spelling) ו|\(m.spelling) ד|קות", "\(h.pronunciation) ve|\(m.pronunciation) da|kˈot")
         }
     }
 
@@ -147,11 +153,7 @@ private struct ClockBoard: View {
             let side = max(50, min(460, wide ? width * 0.54 : width, wide ? height : height * 0.61))
             let center = CGPoint(x: wide ? side / 2 : width / 2, y: wide ? height / 2 : side / 2)
             ZStack(alignment: .topLeading) {
-                dial(side: side)
-                    .frame(width: side, height: side)
-                    .contentShape(Circle())
-                    .gesture(dialGesture(side))
-                    .position(center)
+                interactiveDial(side).position(center)
                 controls(center: center, side: side)
                     .frame(width: max(1, wide ? width - side - 12 : width),
                            height: max(1, wide ? height : height - side - 8))
@@ -166,13 +168,34 @@ private struct ClockBoard: View {
         .environment(\.layoutDirection, .leftToRight)
         .onAppear {
             time = lesson.start
-            let spoken = lesson.target.spoken
-            let narration = setting || hands ? [Reading.lookup(spoken) ?? Reading(spoken, "")] : []
+            let narration = setting || hands ? [lesson.target.reading] : []
             s.onEnter = nil
             s.onNumber = nil
             s.begin(total: 12, question: lesson.request, source: lesson.tip, hint: true, narration: narration)
             if setting { s.onEnter = { if !s.solved { s.answer(time == lesson.target) } } }
             if lesson.mode == .read { s.onNumber = { check($0) } }
+        }
+    }
+
+    private func visibleNumber(_ mark: Int) -> Bool {
+        hands || !lesson.pieces.contains(mark) || placed.contains(mark)
+    }
+
+    private func readMark(_ mark: Int) {
+        if visibleNumber(mark) || s.hint { s.reader.preview(lesson.label(mark)) }
+    }
+
+    @ViewBuilder private func interactiveDial(_ side: CGFloat) -> some View {
+        let face = dial(side: side).frame(width: side, height: side).contentShape(Circle())
+        if setting {
+            face.gesture(dialGesture(side))
+        } else {
+            let center = CGPoint(x: side / 2, y: side / 2)
+            face.modifier(AnswerSurface(allowSlide: true, preview: { point in
+                if let hit = sector(point, center: center, side: side) { readMark(hit.mark) }
+            }, answer: { point in
+                place(point, center: center, side: side)
+            }))
         }
     }
 
@@ -190,7 +213,7 @@ private struct ClockBoard: View {
                 }
             }
             ForEach(0..<12, id: \.self) { i in
-                let visible = hands || !lesson.pieces.contains(i) || placed.contains(i)
+                let visible = visibleNumber(i)
                 let p = mathPolar(c, CGFloat(i * 30) - 90, r * 0.755)
                 Text(visible || s.hint ? lesson.label(i) : "·")
                     .font(.system(size: r * 0.16, weight: .bold, design: .rounded))
@@ -201,6 +224,7 @@ private struct ClockBoard: View {
                     .position(p)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { place(p, center: c, side: side) }
+                    .modifier(PreviewAction(preview: visible || s.hint ? { readMark(i) } : nil))
             }
             Canvas { ctx, _ in
                 func draw(_ t: ClockTime, _ short: Bool, _ hint: Bool) {
@@ -245,16 +269,13 @@ private struct ClockBoard: View {
             rotated += ClockTime.delta(a, angle)
             angle = a
             time = initial.turn(rotated, short: hand == true, step: lesson.step)
-        }.onEnded { drag in
-            hand = nil
-            if !setting { place(drag.location, center: center, side: side) }
-        }
+        }.onEnded { _ in hand = nil }
     }
 
     @ViewBuilder private func controls(center: CGPoint, side: CGFloat) -> some View {
         VStack(spacing: 6) {
             if hands || setting {
-                Button { s.say(lesson.target.spoken) } label: {
+                Button { s.reader.read(lesson.target.reading) } label: {
                     Label(lesson.target.digital, systemImage: "speaker.wave.2.fill").font(.title2.bold())
                         .foregroundStyle(Color.ink).monospacedDigit()
                 }
@@ -263,7 +284,8 @@ private struct ClockBoard: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
                     ForEach(lesson.choices.indices, id: \.self) { i in
                         let value = lesson.choices[i]
-                        Tile(value.digital, selected: s.solved && value == lesson.target) { check(i) }
+                        Tile(value.digital, selected: s.solved && value == lesson.target,
+                             preview: { s.reader.preview(value.reading) }) { check(i) }
                     }
                 }
             } else if setting {
@@ -276,30 +298,38 @@ private struct ClockBoard: View {
                 let n = hands ? 2 : min(4, lesson.pieces.count)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: n), spacing: 5) {
                     ForEach(lesson.pieces, id: \.self) { i in
-                        pieceLabel(i).frame(maxWidth: .infinity, minHeight: 34)
-                            .background(selected == i ? Color.mint.opacity(0.35) : .white,
-                                        in: RoundedRectangle(cornerRadius: 11))
-                            .opacity(placed.contains(i) ? 0.2 : 1)
-                            .contentShape(Rectangle())
-                            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("dial"))
-                                .onChanged { d in
-                                    guard !s.solved && !placed.contains(i) else { return }
-                                    if selected != i {
-                                        selected = i
-                                        s.say(hands ? (i == 0 ? "המחוג הקצר" : "המחוג הארוך") : lesson.label(i))
-                                    }
-                                    moving = d.location
-                                }.onEnded { d in
-                                    defer { moving = nil }
-                                    guard selected == i else { return }
-                                    place(d.location, center: center, side: side)
-                                })
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { if !placed.contains(i) { selected = i } }
+                        piece(i, center: center, side: side)
                     }
                 }
             }
         }
+    }
+
+    private func piece(_ i: Int, center: CGPoint, side: CGFloat) -> some View {
+        let title = hands ? (i == 0 ? "המחוג הקצר" : "המחוג הארוך") : lesson.label(i)
+        let select = {
+            if selected != i {
+                selected = i
+                s.reader.preview(title)
+            }
+        }
+        let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("dial"))
+            .onChanged { d in
+                select()
+                moving = d.location
+            }.onEnded { d in
+                moving = nil
+                guard selected == i else { return }
+                place(d.location, center: center, side: side)
+            }
+        return Button(action: select) {
+            pieceLabel(i).frame(maxWidth: .infinity, minHeight: 34)
+                .background(selected == i ? Color.mint.opacity(0.35) : .white,
+                            in: RoundedRectangle(cornerRadius: 11))
+                .opacity(placed.contains(i) ? 0.2 : 1)
+        }
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(title) }))
+        .disabled(placed.contains(i) || s.solved)
     }
 
     @ViewBuilder private func pieceLabel(_ i: Int) -> some View {
@@ -325,14 +355,19 @@ private struct ClockBoard: View {
         s.answer(lesson.choices[index] == lesson.target)
     }
 
-    private func place(_ p: CGPoint, center: CGPoint, side: CGFloat) {
-        guard let selected, !s.solved else { return }
+    private func sector(_ p: CGPoint, center: CGPoint, side: CGFloat) -> (mark: Int, angle: CGFloat, radius: CGFloat)? {
         let dx = p.x - center.x, dy = p.y - center.y
         let radius = hypot(dx, dy) * 2 / side
-        guard (0.18...1.04).contains(radius) else { return }
+        guard (0.18...1.04).contains(radius) else { return nil }
         let a = (atan2(dy, dx) * 180 / .pi + 450).truncatingRemainder(dividingBy: 360)
-        let mark = Int((a / 30).rounded()) % 12
-        let correct = hands ? lesson.target.acceptsHand(selected == 0, at: a, radius: radius) : mark == selected
+        return (Int((a / 30).rounded()) % 12, a, radius)
+    }
+
+    private func place(_ p: CGPoint, center: CGPoint, side: CGFloat) {
+        guard let selected, !s.solved, let hit = sector(p, center: center, side: side) else { return }
+        let correct = hands
+            ? lesson.target.acceptsHand(selected == 0, at: hit.angle, radius: hit.radius)
+            : hit.mark == selected
         s.hint = false
         if correct {
             placed.insert(selected)

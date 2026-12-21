@@ -112,6 +112,7 @@ private class NumberLogicRound(private val puzzle: NumberLogicPuzzle) : Challeng
                     val fill = if (correct) Mint else if (wrong) Color(0xFFFFD7CD) else Color.White
                     Pressable(Modifier.weight(1f).fillMaxHeight(), fill, if (wrong) Color(0xFFB52F1E) else Teal,
                         enabled = !solved, tag = "number-logic-choice-$index",
+                        onPreview = { reader.preview(value) },
                         onClick = { onNumber(index)?.let(answer) }) {
                         Box(Modifier.fillMaxSize().padding(top = 12.dp, start = 4.dp, end = 4.dp),
                             contentAlignment = Alignment.Center) { Expression(value, 34) }

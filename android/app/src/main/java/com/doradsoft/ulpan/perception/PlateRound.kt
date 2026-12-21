@@ -50,6 +50,7 @@ internal fun plateRounds(level: Difficulty, random: Random): List<PlateRound> {
 
 internal class PlateRound(val setting: TableSetting, private val sizes: List<Int>, random: Random) :
     DropRound<Int, Int>(sizes, random, { it }) {
+    override val labelled = false
     override val minimumHeight = 440.dp
     override val question = setting.question
     override val readings = listOf(setting.food)

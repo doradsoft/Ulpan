@@ -167,7 +167,7 @@ private struct QuizBoard: View {
                     .background(Color.paper, in: Circle()).padding(3)
             }
         }
-        .buttonStyle(.plain).disabled(s.solved)
+        .buttonStyle(AnswerStyle(preview: Int(value) == nil ? { s.reader.preview(value) } : nil)).disabled(s.solved)
         .accessibilityLabel(value).accessibilityIdentifier("quiz-choice-\(i)")
     }
 }

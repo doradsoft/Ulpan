@@ -1,7 +1,6 @@
 package com.doradsoft.ulpan.jigsaw
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
@@ -29,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.ConsumeAnswerHold
+import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.answerDragCancelled
 import com.doradsoft.ulpan.speech.Reading
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -52,6 +54,10 @@ internal abstract class PuzzleRound<L : PuzzleGeometry>(
     open val instruction = "גררו חלק או בחרו בו"
     open val selectedInstruction = "בחרו מקום לחלק"
     open fun pieceReading(id: Int): Reading? = null
+    open fun pieceLabel(id: Int): Reading? = pieceReading(id)
+    // The accessibility description may include information hidden from sighted players.
+    open fun placeLabel(id: Int): String? = null
+    open fun hintLabel(id: Int): Reading? = null
     abstract fun placeName(id: Int): String
     abstract fun layout(width: Float, height: Float, dp: Float): L
     @Composable abstract fun Art(layout: L, placed: Int, chosen: Int?, miss: Int?, drag: Drag?)
@@ -97,7 +103,7 @@ private fun <L : PuzzleGeometry> PuzzleBoard(
         if (id != null) round.pieceReading(id)?.let { reader.read(it) }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        PuzzleStage(round, placed, chosen, miss, Modifier.weight(1f).fillMaxWidth(), ::select, ::place)
+        PuzzleStage(round, placed, chosen, miss, Modifier.weight(1f).fillMaxWidth(), reader, ::select, ::place)
         Row(Modifier.widthIn(max = 620.dp).fillMaxWidth().height(48.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -119,7 +125,7 @@ private fun <L : PuzzleGeometry> PuzzleBoard(
 @Composable
 private fun <L : PuzzleGeometry> PuzzleStage(
     round: PuzzleRound<L>, placed: Int, chosen: Int?, miss: Int?,
-    modifier: Modifier, select: (Int?) -> Unit, place: (Int, Int) -> Unit,
+    modifier: Modifier, reader: BoardReader<Reading>, select: (Int?) -> Unit, place: (Int, Int) -> Unit,
 ) {
     BoxWithConstraints(modifier.padding(3.dp)) {
         if (constraints.maxWidth == 0 || constraints.maxHeight == 0) return@BoxWithConstraints
@@ -138,7 +144,7 @@ private fun <L : PuzzleGeometry> PuzzleStage(
                     while (true) {
                         val change = awaitPointerEvent(PointerEventPass.Initial).changes
                             .firstOrNull { it.id == down.id } ?: break
-                        if (change.isConsumed) break
+                        if (answerDragCancelled(down, change, drag != null)) break
                         // Leave stationary presses to the same clickable controls as keyboard users.
                         if (drag != null || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                             if (drag == null) select(id)
@@ -156,17 +162,30 @@ private fun <L : PuzzleGeometry> PuzzleStage(
             round.Art(layout, placed, chosen, miss, drag)
             for ((index, id) in round.tray.withIndex()) {
                 if (placed.hasPiece(id)) continue
+                val label = round.pieceLabel(id)
                 Box(puzzleArea(layout.pockets[index]).testTag("${round.tag}-piece-$id")
                     .semantics {
                         contentDescription = round.pieceReading(id)?.text ?: "חלק ${index + 1}"
                         selected = chosen == id
-                    }.clickable(role = Role.Button) { select(if (chosen == id) null else id) })
+                    }.answerClick(onPreview = if (label == null) ConsumeAnswerHold else ({ reader.read(label) })) {
+                        select(if (chosen == id) null else id)
+                    })
             }
             for ((spot, rect) in layout.places.withIndex()) {
                 if (placed.hasPiece(spot)) continue
+                val label = round.placeLabel(spot)
+                val hint = if (round.hint.visible) round.hintLabel(spot) else null
                 Box(puzzleArea(rect).testTag("${round.tag}-place-$spot").semantics {
                     contentDescription = round.placeName(spot)
-                }.clickable(enabled = chosen != null, role = Role.Button, onClickLabel = "הנחת החלק") {
+                }.answerClick(enabled = chosen != null, onClickLabel = "הנחת החלק",
+                    onPreview = when {
+                        miss == spot -> ConsumeAnswerHold
+                        // A hint may expire while the child is holding the card.
+                        hint != null -> ({ if (round.hint.visible) reader.preview(hint) })
+                        label != null -> ({ reader.preview(label) })
+                        else -> ConsumeAnswerHold
+                    },
+                ) {
                     if (chosen != null) place(chosen, spot)
                 })
             }

@@ -119,7 +119,7 @@ private struct SeriesBoard: View {
                     .background(Color.paper, in: Circle()).padding(3)
             }
         }
-        .buttonStyle(.plain).disabled(s.solved)
+        .buttonStyle(AnswerStyle(preview: puzzle.symbols ? nil : { s.reader.preview(puzzle.reading(value)) })).disabled(s.solved)
         .accessibilityLabel(puzzle.reading(value).text)
         .accessibilityIdentifier("series-choice-\(index)")
     }

@@ -31,20 +31,7 @@ struct SeriesPuzzle: Equatable {
 
     func reading(_ value: Int) -> Reading {
         if symbols { return Reading.lookup(Self.pieces[value].1)! }
-        if value == 0 { return Reading("א|פס", "ʔˈe|fes") }
-        if value < 0 {
-            let positive = reading(-value)
-            return Reading("מי|נוס \(positive.spelling)", "mˈi|nus \(positive.pronunciation)")
-        }
-        // Use the same standalone numerals as addition, including construct forms for 12 and 13.
-        if value < 10 || value.isMultiple(of: 10) { return Reading.lookup(mathNumber(value))! }
-        let ones = value % 10
-        if value < 20 {
-            let first = ones == 2 ? Reading("שתים", "ʃtˈejm") : ones == 3 ? Reading("שלוש", "ʃlˈoʃ") : reading(ones)
-            return Reading("\(first.spelling) עש|רה", "\(first.pronunciation) ʔes|ʁˈe")
-        }
-        let first = reading(value - ones), last = reading(ones)
-        return Reading("\(first.spelling) ו|\(last.spelling)", "\(first.pronunciation) ve|\(last.pronunciation)")
+        return spokenNumber(value)
     }
 
     static func deal(_ id: String, _ level: Level) -> [Self] {
