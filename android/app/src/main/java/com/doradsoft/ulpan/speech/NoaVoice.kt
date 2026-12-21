@@ -1,6 +1,8 @@
 package com.doradsoft.ulpan.speech
 
 import android.content.res.AssetManager
+import android.os.Build
+import android.os.Process
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -57,6 +59,11 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
             OrtSession.SessionOptions().use { options ->
                 options.setIntraOpNumThreads(2)
                 options.setInterOpNumThreads(1)
+                // ONNX Runtime 1.23.2 faults with SIGBUS in this pass on ARMv7.
+                // Keep constant folding enabled to unpack Noa's weights at load time.
+                if (!Process.is64Bit() && Build.SUPPORTED_32_BIT_ABIS.firstOrNull() == "armeabi-v7a") {
+                    options.addConfigEntry("optimization.disable_specified_optimizers", "CommonSubexpressionElimination")
+                }
                 env.createSession(model, options)
             }
         }

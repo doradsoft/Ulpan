@@ -480,6 +480,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 
 ## Native launch checks
 
+Platform exception (Android) ONNX Runtime 1.23.2 can crash while loading Noa on 32-bit ARM. Skip common subexpression elimination on that architecture. On an armeabi-v7a device, open two games in succession with sound enabled and verify that both speak offline with timed highlighting.
+
 Platform exception (iOS) Swift reads both the displayed range and the VoiceOver description from the catalog generated from this table. Android mirrors the entries in Game.kt. Verify that פעוטות starts at 18 months on both the home filter and the in-game selector, with 1½ on the left and 3½ on the right.
 
 Platform exception (iOS) Build device archives with the iOS 27 SDK or later for [App Store Connect](https://developer.apple.com/news/?id=k1mtkt1k). Verify the archived app still supports iOS 17.0. Exercise the same catalog on iPhone, iPhone Duo and iPad.

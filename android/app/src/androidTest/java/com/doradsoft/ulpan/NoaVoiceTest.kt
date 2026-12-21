@@ -48,6 +48,16 @@ import java.nio.ByteOrder
 import kotlin.random.Random
 
 class NoaVoiceTest {
+    @Test fun successiveBoardsLoadTheVoiceAndProduceTimedSpeech() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        for (reading in listOf(numberReading(1), numberReading(2))) {
+            val clip = NoaVoice(assets).use { it.synthesize(reading) }
+            assertTrue(clip.pcm.any { it > 100 })
+            assertEquals(reading.syllables.size, clip.spans.size)
+            assertTrue(clip.spans.all { !it.isEmpty() && it.first >= 0 && it.last < clip.pcm.size })
+        }
+    }
+
     @Test fun pencilSentenceRendersTwoAudibleHumsWithSeparateHighlights() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val row = assets.open("quiz_complete_sentence.tsv").bufferedReader().useLines { lines ->
