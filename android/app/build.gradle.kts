@@ -125,6 +125,7 @@ if (impact) {
         variant.artifacts.forScope(ScopedArtifacts.Scope.PROJECT).use(mapping)
             .toGet(ScopedArtifact.CLASSES, ImpactMap::jars, ImpactMap::dirs)
     }
+    val agentFiles = files(agent)
     val tests = providers.gradleProperty("impactTests")
     tasks.register<JavaExec>("impactLines") {
         val unit = tasks.named<Test>("testDebugUnitTest").get()
@@ -135,14 +136,26 @@ if (impact) {
     }
     tasks.register<JavaExec>("impactTest") {
         val unit = tasks.named<Test>("testDebugUnitTest").get()
-        dependsOn(mapping, unit.testClassesDirs)
+        val testClasses = unit.testClassesDirs
+        dependsOn(mapping, testClasses)
         classpath = unit.classpath
         mainClass.set("com.doradsoft.ulpan.impact.ImpactRunner")
         enableAssertions = true
         args(impactDir.get().asFile, tests.orNull ?: "--all")
-        doFirst {
-            jvmArgs("-javaagent:${agent.singleFile}=output=none,includes=com.doradsoft.ulpan.*")
-            args(unit.testClassesDirs.files)
-        }
+        jvmArgumentProviders.add(JacocoAgentArgs(agentFiles))
+        argumentProviders.add(TestDirsArgs(testClasses))
     }
+}
+
+class JacocoAgentArgs(@get:Classpath val agentJars: FileCollection) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> =
+        listOf("-javaagent:${agentJars.singleFile.absolutePath}=output=none,includes=com.doradsoft.ulpan.*")
+}
+
+class TestDirsArgs(
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val dirs: FileCollection,
+) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = dirs.files.map { it.absolutePath }
 }
