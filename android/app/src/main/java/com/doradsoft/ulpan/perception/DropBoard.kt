@@ -184,6 +184,11 @@ private fun <T : Any, D : Any> DropBoard(
                 Modifier.align(Alignment.Center).height(36.dp), Teal)
             for ((index, target) in game.targets.withIndex()) {
                 val reading = game.targetReading(target)
+                val speakTarget: (() -> Unit)? = when {
+                    reading != null -> ({ reader.read(reading) })
+                    game.labelled -> ({ reader.preview(game.targetName(target)) })
+                    else -> null
+                }
                 val occupants = game.contents(state, index)
                 val marked = hover == index || flight?.target == index ||
                     (guide != null && game.accepts(guide, index))
@@ -192,15 +197,11 @@ private fun <T : Any, D : Any> DropBoard(
                     .testTag("drop-target-$index").semantics {
                         contentDescription = game.targetName(target)
                         stateDescription = "הונחו ${occupants.size}"
-                    }.answerClick(enabled = enabled && (state.first != null || reading != null),
-                        onPreview = when {
-                            reading != null -> ({ reader.read(reading) })
-                            game.labelled -> ({ reader.preview(game.targetName(target)) })
-                            else -> ConsumeAnswerHold
-                        },
+                    }.answerClick(enabled = enabled && (state.first != null || speakTarget != null),
+                        onPreview = speakTarget ?: ConsumeAnswerHold,
                     ) {
                         val piece = state.first
-                        if (piece == null) reading?.let { reader.read(it) }
+                        if (piece == null) speakTarget?.invoke()
                         else release(piece, index, layout.pieces[piece].center)
                     }, contentAlignment = Alignment.Center) {
                     game.Target(target, occupants, newest)

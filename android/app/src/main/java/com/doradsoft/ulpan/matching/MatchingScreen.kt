@@ -87,7 +87,9 @@ internal fun <T> MatchingScreen(
             MatchState(seed = seed)
         })
     }
-    val activePrompts = pagePrompts?.invoke(state.page) ?: prompts
+    val activePrompts = remember(game, state.page, prompts) {
+        pagePrompts?.invoke(state.page) ?: prompts
+    }
     val scroll = rememberScrollState()
     val solved = game.solved(state)
     val final = state.page == game.pages - 1

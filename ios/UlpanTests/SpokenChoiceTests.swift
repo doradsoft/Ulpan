@@ -53,5 +53,18 @@ final class SpokenChoiceTests: XCTestCase {
                 XCTAssertNotNil(answerReading(label), label)
             }
         }
+        let reader = BoardReader()
+        for level in Level.allCases {
+            for food in library.foods {
+                let pair = food.blessingPair(level: level)
+                XCTAssertNotNil(pair.first.preview(using: reader), "\(level)-\(food.name)")
+                XCTAssertNotNil(pair.second.preview(using: reader), "\(level)-\(food.blessing)")
+                XCTAssertNotNil(Reading.lookup(food.name), food.name)
+                XCTAssertNotNil(Reading.lookup(food.blessing), food.blessing)
+            }
+        }
+        for rank in 1...10 {
+            XCTAssertNotNil(answerReading("דרגה \(rank)"))
+        }
     }
 }

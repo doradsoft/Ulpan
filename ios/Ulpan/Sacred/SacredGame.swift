@@ -258,7 +258,7 @@ private struct SacredBoard: View {
         Button {
             if placed.contains(i) { s.say(round.names[i]) }
             else if let selected { place(selected, i) }
-            else { s.say(round.place(i)) }
+            else { s.reader.preview(round.place(i)) }
         } label: { plate(i, rect, target: true) }
             .buttonStyle(AnswerStyle {
                 s.reader.preview(placed.contains(i) || s.hint ? round.names[i] : round.place(i))
