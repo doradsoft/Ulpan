@@ -17,8 +17,10 @@ struct Home: View {
     @State private var today = HebrewDay.today()
     @State private var filter = LibraryFilter()
     @State private var sheet: LibrarySheet?
+    @State private var activeSeries: GameSeries?
+    @State private var played = Set<String>()
 
-    private var active: Bool { enabled && phase == .active && sheet == nil }
+    private var active: Bool { enabled && phase == .active && sheet == nil && activeSeries == nil }
     private var games: [Lesson] { filter.games(on: today) }
 
     private func launch(_ game: Lesson) {
@@ -27,6 +29,7 @@ struct Home: View {
         guard enabled && sheet == nil else { return }
         let choice = filter.level(for: game, preferred: level)
         level = choice
+        played.insert(game.id)
         open(game, choice, today)
     }
 
@@ -45,35 +48,50 @@ struct Home: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            let wide = geo.size.width >= 820
-            let width = geo.size.width - (wide ? 56 : 28)
-            let choices = games
-            ScrollView {
-                LazyVStack(spacing: 8) {
-                    Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty, play: play)
-                    filters
-                    if filter.seasonal {
-                        Text(today.label).font(.headline).foregroundStyle(Color.tealGame)
-                            .multilineTextAlignment(.center).accessibilityIdentifier("calendar-summary")
+        let choices = games
+        let activeSeriesGames: [Lesson] = {
+            guard let series = activeSeries else { return [] }
+            let byId = Dictionary(uniqueKeysWithValues: choices.map { ($0.id, $0) })
+            return series.games.compactMap { byId[$0] }
+        }()
+        let showingSeries = activeSeries != nil && activeSeriesGames.count >= 2
+        ZStack {
+            GeometryReader { geo in
+                let wide = geo.size.width >= 820
+                let width = geo.size.width - (wide ? 56 : 28)
+                ScrollView {
+                    LazyVStack(spacing: 8) {
+                        Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty, play: play)
+                        filters
+                        if filter.seasonal {
+                            Text(today.label).font(.headline).foregroundStyle(Color.tealGame)
+                                .multilineTextAlignment(.center).accessibilityIdentifier("calendar-summary")
+                        }
+                        if choices.isEmpty {
+                            Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
+                            Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
+                                .frame(maxWidth: 290, minHeight: 48)
+                        } else {
+                            sections(choices, width: width, wide: wide)
+                        }
+                        HStack(spacing: 24) {
+                            Button("מקורות וקריינות") { sheet = .credits }
+                            Button("מדיניות פרטיות") { sheet = .privacy }
+                        }.foregroundStyle(Color.tealGame).font(.body.bold()).padding(.vertical)
                     }
-                    if choices.isEmpty {
-                        Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
-                        Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
-                            .frame(maxWidth: 290, minHeight: 48)
-                    } else {
-                        sections(choices, width: width, wide: wide)
-                    }
-                    HStack(spacing: 24) {
-                        Button("מקורות וקריינות") { sheet = .credits }
-                        Button("מדיניות פרטיות") { sheet = .privacy }
-                    }.foregroundStyle(Color.tealGame).font(.body.bold()).padding(.vertical)
+                    .frame(width: max(1, width))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
                 }
-                .frame(width: max(1, width))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .accessibilityIdentifier("library")
             }
-            .accessibilityIdentifier("library")
+            .opacity(showingSeries ? 0 : 1)
+            .disabled(showingSeries)
+            .accessibilityHidden(showingSeries)
+
+            if showingSeries, let series = activeSeries {
+                SeriesView(series: series, games: activeSeriesGames, played: played, close: { activeSeries = nil }, launch: launch)
+            }
         }
         .foregroundStyle(Color.ink)
         .background(Color.paper.ignoresSafeArea())
@@ -113,8 +131,10 @@ struct Home: View {
                 }.padding(.top, 12)
                 ForEach(topics) { topic in
                     let cards = available.filter { $0.topics.contains(topic.id) }
-                    LibraryRow(topic: topic, cards: cards, width: width, wide: wide, active: active, launch: launch)
-                        .id(topic.id + cards.map(\.id).joined(separator: ","))
+                    let items = filter.rowItems(for: cards)
+                    LibraryRow(topic: topic, items: items, played: played, width: width, wide: wide,
+                               active: active, launch: launch, openSeries: { activeSeries = $0 })
+                        .id(topic.id + items.map(\.id).joined(separator: ","))
                 }
             }
         }
@@ -242,10 +262,12 @@ private struct Welcome: View {
 
 private struct LibraryRow: View {
     let topic: Topic
-    let cards: [Lesson]
+    let items: [LibraryRowItem]
+    let played: Set<String>
     let width: CGFloat
     let wide, active: Bool
     let launch: (Lesson) -> Void
+    let openSeries: (GameSeries) -> Void
     @State private var page: Int? = 0
     @State private var hovering = false
     @GestureState private var dragging = false
@@ -256,7 +278,7 @@ private struct LibraryRow: View {
     private var gap: CGFloat { wide ? 16 : 10 }
     private var slots: Int { max(2, Int((width + gap) / ((wide ? 210 : 156) + gap))) }
     private var cardWidth: CGFloat { max(1, min(270, (width + gap) / CGFloat(slots) - gap)) }
-    private var last: Int { max(0, cards.count - slots) }
+    private var last: Int { max(0, items.count - slots) }
     private var index: Int { min(last, page ?? 0) }
     private var idle: Bool { active && last > 0 && !dragging && !hovering && !focused && !reduceMotion && !voiceOver }
 
@@ -281,13 +303,22 @@ private struct LibraryRow: View {
                 }
             } else { title }
             ScrollView(.horizontal) {
-                HStack(spacing: gap) {
-                    ForEach(cards.indices, id: \.self) { i in
-                        let card = cards[i]
-                        Button { launch(card) } label: { LibraryCard(game: card, width: cardWidth) }
+                HStack(alignment: .bottom, spacing: gap) {
+                    ForEach(items.indices, id: \.self) { i in
+                        switch items[i] {
+                        case .single(let card):
+                            Button { launch(card) } label: { LibraryCard(game: card, width: cardWidth) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("game-" + card.id)
+                                .id(i)
+                        case .series(let series, let matching):
+                            Button { openSeries(series) } label: {
+                                SeriesCard(series: series, games: matching, played: played, width: cardWidth)
+                            }
                             .buttonStyle(.plain)
-                            .accessibilityIdentifier("game-" + card.id)
+                            .accessibilityIdentifier("series-" + series.id)
                             .id(i)
+                        }
                     }
                 }.scrollTargetLayout().padding(.bottom, 5)
             }
@@ -355,6 +386,169 @@ private struct LibraryCard: View {
         }
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct SeriesCard: View {
+    let series: GameSeries
+    let games: [Lesson]
+    let played: Set<String>
+    let width: CGFloat
+
+    var body: some View {
+        let size = min(width * 0.48, 102)
+        let large = width >= 200
+        let outline = Color(hex: series.edge)
+        let fill = Color(hex: series.fill)
+        let done = games.filter { played.contains($0.id) }.count
+        let badge = done > 0 ? "סדרה · \(done)/\(games.count)" : "סדרה · \(games.count) משחקים"
+        ZStack(alignment: .top) {
+            RoundedRectangle(cornerRadius: 14)
+                .fill(outline.opacity(0.22))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(outline.opacity(0.65)))
+                .frame(width: max(1, width - 32), height: 26)
+            RoundedRectangle(cornerRadius: 16)
+                .fill(fill)
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(outline.opacity(0.85)))
+                .frame(width: max(1, width - 16), height: 26)
+                .padding(.top, 4)
+            VStack(spacing: 3) {
+                ZStack(alignment: .topTrailing) {
+                    Art(series.art).frame(width: size, height: size).padding(.top, 8)
+                        .frame(maxWidth: .infinity)
+                    Text(badge)
+                        .font(.system(size: large ? 12 : 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Color.tealGame, in: Capsule())
+                        .lineLimit(1)
+                }
+                Text(series.title).font(.system(size: large ? 23 : 20, weight: .heavy))
+                    .lineLimit(1).minimumScaleFactor(0.58).frame(height: large ? 31 : 27)
+                Text(series.subtitle).font(.system(size: large ? 16 : 14))
+                    .lineLimit(2).minimumScaleFactor(0.63).multilineTextAlignment(.center)
+                    .frame(height: large ? 42 : 36)
+            }
+            .padding(.horizontal, 8).padding(.vertical, 8)
+            .frame(width: width)
+            .background {
+                RoundedRectangle(cornerRadius: 18).fill(outline).offset(y: 3)
+                RoundedRectangle(cornerRadius: 18).fill(fill)
+            }
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
+            .padding(.top, 8)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(series.title), סדרה של \(games.count) משחקים")
+    }
+}
+
+private struct SeriesView: View {
+    let series: GameSeries
+    let games: [Lesson]
+    let played: Set<String>
+    let close: () -> Void
+    let launch: (Lesson) -> Void
+
+    var body: some View {
+        let done = games.filter { played.contains($0.id) }.count
+        let nextGame = games.first { !played.contains($0.id) } ?? games[0]
+        let nextLabel = done == 0
+            ? "התחילו בסדרה: \(nextGame.title)"
+            : done < games.count
+                ? "המשיכו למשחק הבא: \(nextGame.title)"
+                : "שחקו שוב: \(nextGame.title)"
+        GeometryReader { geo in
+            let wide = geo.size.width >= 820
+            let margin: CGFloat = wide ? 28 : 14
+            let gap: CGFloat = wide ? 16 : 10
+            let usable = min(1080, max(1, geo.size.width - margin * 2))
+            let columns = max(2, Int((usable + gap) / ((wide ? 220 : 160) + gap)))
+            let cardWidth = max(1, min(270, (usable + gap) / CGFloat(columns) - gap))
+            ScrollView {
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        Button(action: close) {
+                            Art("ulpan").frame(width: 48, height: 44)
+                                .overlay(alignment: .bottomLeading) {
+                                    Image(systemName: "house.fill").font(.caption.bold()).foregroundStyle(.white)
+                                        .padding(4).background(Color.tealGame, in: Circle())
+                                }
+                        }
+                        .accessibilityLabel("לאולפן").accessibilityIdentifier("home")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(series.title)
+                                .font(.custom("FrankRuhlLibre-Regular", size: wide ? 34 : 26).weight(.heavy))
+                                .accessibilityAddTraits(.isHeader)
+                            Text(series.subtitle).font(.system(size: wide ? 18 : 15))
+                        }
+                        Spacer()
+                        Art(series.art).frame(width: wide ? 64 : 48, height: wide ? 64 : 48)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(games.count) משחקים פתוחים בסדרה · שיחקתם \(done) מתוך \(games.count)")
+                            .font(.system(size: wide ? 17 : 15, weight: .bold))
+                            .accessibilityIdentifier("series-progress")
+                        HStack(spacing: 6) {
+                            ForEach(games) { game in
+                                let visited = played.contains(game.id)
+                                let isNext = game.id == nextGame.id
+                                Capsule()
+                                    .fill(visited || isNext ? Color.tealGame : Color(hex: "CCB993"))
+                                    .frame(width: isNext ? 24 : 12, height: 10)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(hex: series.fill), in: RoundedRectangle(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color(hex: series.edge), lineWidth: 1.5))
+
+                    Tile(nextLabel, selected: true) { launch(nextGame) }
+                        .frame(maxWidth: 420, minHeight: 48)
+                        .accessibilityIdentifier("series-next")
+
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(cardWidth), spacing: gap), count: columns), spacing: gap) {
+                        ForEach(Array(games.enumerated()), id: \.element.id) { index, game in
+                            let visited = played.contains(game.id)
+                            let isNext = game.id == nextGame.id && done > 0 && done < games.count
+                            Button { launch(game) } label: {
+                                ZStack(alignment: .topLeading) {
+                                    LibraryCard(game: game, width: cardWidth)
+                                    HStack(spacing: 4) {
+                                        Text(visited ? "✓" : "\(index + 1)")
+                                            .font(.system(size: 13, weight: .heavy))
+                                            .foregroundStyle(visited ? .white : Color.tealGame)
+                                            .frame(width: 26, height: 26)
+                                            .background(visited ? Color.tealGame : Color.paper, in: Circle())
+                                            .overlay(Circle().strokeBorder(Color.tealGame, lineWidth: 1.5))
+                                        if isNext {
+                                            Text("הבא")
+                                                .font(.system(size: 12, weight: .bold))
+                                                .foregroundStyle(Color.ink)
+                                                .padding(.horizontal, 7).padding(.vertical, 2)
+                                                .background(Color(hex: "FFD77C"), in: Capsule())
+                                        }
+                                    }
+                                    .padding(8)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("game-" + game.id)
+                        }
+                    }
+                }
+                .frame(maxWidth: 1080)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, margin).padding(.vertical, 10)
+            }
+            .background(Color.paper.ignoresSafeArea())
+            .accessibilityIdentifier("series-view")
+        }
+        .onKeyPress(.escape) {
+            close()
+            return .handled
+        }
     }
 }
 

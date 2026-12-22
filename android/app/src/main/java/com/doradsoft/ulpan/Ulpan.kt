@@ -99,27 +99,55 @@ internal val LocalGameOptions = compositionLocalOf { GameOptions(Difficulty.BIG,
 @Composable
 fun Ulpan() {
     var game by rememberSaveable { mutableStateOf<Game?>(null) }
+    var activeSeries by rememberSaveable { mutableStateOf<GameSeries?>(null) }
+    var playedNames by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val played = remember(playedNames) {
+        playedNames.mapNotNull { runCatching { Game.valueOf(it) }.getOrNull() }.toSet()
+    }
     var filter by rememberSaveable { mutableStateOf(GameFilter()) }
     var level by rememberSaveable { mutableStateOf(Difficulty.BIG) }
     var soundOn by rememberSaveable { mutableStateOf(true) }
     val homeState = rememberSaveableStateHolder()
     val home = { game = null }
-    BackHandler(enabled = game != null, onBack = home)
+    val leaveSeries = { activeSeries = null }
+    val launchGame: (Game) -> Unit = { chosen ->
+        val supported = filter.levelsFor(chosen)
+        level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
+        if (chosen.name !in playedNames) playedNames = playedNames + chosen.name
+        game = chosen
+    }
+    BackHandler(enabled = game != null || activeSeries != null) {
+        if (game != null) home() else leaveSeries()
+    }
     Box(
         Modifier.fillMaxSize().background(Paper).safeDrawingPadding().onPreviewKeyEvent {
-            if (it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ESCAPE && game != null) {
-                home()
+            if (it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ESCAPE && (game != null || activeSeries != null)) {
+                if (game != null) home() else leaveSeries()
                 true
             } else false
         },
     ) {
         val current = game
+        val series = activeSeries
         if (current == null) {
-            homeState.SaveableStateProvider("home") {
-                Home(filter, { filter = it }) { chosen ->
-                    val supported = filter.levelsFor(chosen)
-                    level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
-                    game = chosen
+            if (series == null) {
+                homeState.SaveableStateProvider("home") {
+                    Home(
+                        filter = filter,
+                        update = { filter = it },
+                        played = played,
+                        openSeries = { activeSeries = it },
+                        open = launchGame,
+                    )
+                }
+            } else {
+                val today = rememberSaveable { HebrewDay.today() }
+                val eligible = remember(filter, today) { filter.games(today).toSet() }
+                val seriesGames = remember(series, eligible) { series.games.filter { it in eligible } }
+                if (seriesGames.size >= 2) {
+                    SeriesScreen(series, seriesGames, played, onBack = leaveSeries, open = launchGame)
+                } else {
+                    SideEffect { activeSeries = null }
                 }
             }
         } else {

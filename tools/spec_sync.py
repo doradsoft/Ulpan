@@ -10,6 +10,7 @@ SRC = ROOT / "android/app/src/main/java/com/doradsoft/ulpan"
 SWIFT = ROOT / "ios/Ulpan"
 SPEC = ROOT / "spec.md"
 FIELDS = "id title subtitle progress levels topics dates portions art fill edge screen".split()
+SERIES_FIELDS = "id title subtitle art fill edge games".split()
 
 
 def read(file):
@@ -68,6 +69,17 @@ def android_rows(source):
         yield [name, title, subtitle, progress, age, tags, dates, portions, *cards[name]]
 
 
+def android_series(source):
+    styles = {k: [art, background, border] for k, art, background, border in re.findall(
+        r'GameSeries\.(\w+) -> Triple\(R\.drawable\.(\w+), Color\(0xFF(\w+)\), Color\(0xFF(\w+)\)\)',
+        read(SRC / "Home.kt"))}
+    enum = source.split("enum class GameSeries(")[1].split("\n}")[0]
+    entries = re.findall(r'^    (\w+)\("([^"]+)", "([^"]+)", listOf\(([^)]+)\)\)[,;]', enum, re.M | re.S)
+    for name, title, subtitle, games_raw in entries:
+        games = ",".join(re.findall(r"Game\.(\w+)", games_raw))
+        yield [name, title, subtitle, *styles[name], games]
+
+
 def check_diff(base):
     changed = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD"], cwd=ROOT, text=True).splitlines()
     android = any(p.startswith("android/app/src/main/") and p.endswith(".kt") for p in changed)
@@ -112,7 +124,29 @@ def validate():
         for key in ["dates", "portions", "topics"]:
             card[key] = [] if card[key] == "-" else card[key].split(",")
         cards.append(card)
+    card_ids = {card["id"] for card in cards}
+    spec_series = section(spec, "Series")
+    actual_series = list(android_series(kotlin))
+    if len(spec_series) != len(actual_series):
+        raise SystemExit(f"Series mismatch: {len(spec_series)} specified, {len(actual_series)} Android")
+    seen_in_series = set()
+    series_list = []
+    for row, values in zip(spec_series, actual_series):
+        if len(row) != len(SERIES_FIELDS) or row != values:
+            raise SystemExit(f"Different series: {row} vs Android {values}")
+        entry = dict(zip(SERIES_FIELDS, row))
+        entry["games"] = entry["games"].split(",")
+        if len(entry["games"]) < 2:
+            raise SystemExit(f"Series {entry['id']} must contain at least 2 games")
+        for gid in entry["games"]:
+            if gid not in card_ids:
+                raise SystemExit(f"Unknown game {gid} in series {entry['id']}")
+            if gid in seen_in_series:
+                raise SystemExit(f"Duplicate game {gid} across series")
+            seen_in_series.add(gid)
+        series_list.append(entry)
     return {"topics": [dict(zip(["id", "category", "name"], row)) for row in groups], "cards": cards,
+            "series": series_list,
             "ages": [dict(zip(["label", "range", "description"], row[1:])) for row in ages]}
 
 

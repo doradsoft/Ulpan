@@ -300,6 +300,64 @@ enum class Game(
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
 
     val categories: Set<Category> = subcategories.map { it.category }.toSet()
+    val series: GameSeries? get() = gameSeriesByGame[this]
+}
+
+enum class GameSeries(
+    val title: String,
+    val subtitle: String,
+    val games: List<Game>,
+) {
+    SHELF_MATH("חשבון על המדף", "מכמויות ומספרים ועד חיבור, חיסור וכפל", listOf(Game.SHELF_NUMBERS, Game.SHELF_ADD, Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY)),
+    FRACTIONS_JOURNEY("עולם השברים", "היכרות, פרוסות, סל רימונים והשוואה", listOf(Game.FRACTIONS, Game.SLICES, Game.BASKET, Game.SCALES)),
+    ANGLES_SERIES("עולם הזוויות", "זיהוי זוויות, מעלות וזוויות בין ישרים", listOf(Game.ANGLES, Game.MARK_ANGLES)),
+    NIQQUD_SERIES("מסלול הניקוד", "שמות הסימנים, כתיבה וניקוד מילים", listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)),
+    READING_PATH("הבנת הנקרא", "מיחסי מילים והשלמת משפטים ועד קטעי קריאה", listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES)),
+    TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
+    COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),
+    LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
+    BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
+    MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
+    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES));
+}
+
+private val gameSeriesByGame: Map<Game, GameSeries> by lazy {
+    buildMap {
+        for (series in GameSeries.entries) {
+            for (game in series.games) put(game, series)
+        }
+    }
+}
+
+internal sealed class LibraryItem {
+    abstract val label: String
+    data class Single(val game: Game) : LibraryItem() {
+        override val label get() = game.title
+    }
+    data class SeriesGroup(val series: GameSeries, val games: List<Game>) : LibraryItem() {
+        override val label get() = series.title
+    }
+}
+
+/** Collapse a row's eligible games into Series (2+), standalone Single (1), or omit (0). */
+internal fun groupRowItems(games: List<Game>): List<LibraryItem> {
+    val allowed = games.toSet()
+    val seen = mutableSetOf<GameSeries>()
+    return buildList {
+        for (game in games) {
+            val series = game.series
+            if (series == null) {
+                add(LibraryItem.Single(game))
+            } else if (seen.add(series)) {
+                val matching = series.games.filter { it in allowed }
+                when (matching.size) {
+                    0 -> Unit
+                    1 -> add(LibraryItem.Single(matching.single()))
+                    else -> add(LibraryItem.SeriesGroup(series, matching))
+                }
+            }
+        }
+    }
 }
 
 internal data class GameFilter(
@@ -325,4 +383,10 @@ internal data class GameFilter(
                 .associateWith { row -> games.filter { row in it.subcategories } }
                 .filterValues { it.isNotEmpty() }
         }.filterValues { it.isNotEmpty() }
+
+    /** Apply Series grouping to every populated row (0 -> omitted, 1 -> single card, 2+ -> series). */
+    fun rowItems(games: List<Game>): Map<Category, Map<Subcategory, List<LibraryItem>>> =
+        sections(games).mapValues { (_, rows) ->
+            rows.mapValues { (_, items) -> groupRowItems(items) }
+        }
 }

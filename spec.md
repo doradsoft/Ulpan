@@ -19,7 +19,8 @@ This is the shared product specification for the native Android and iOS apps. Th
 - Apply age, topic and calendar filters together. Within one filter, any match qualifies. Selecting a different age replaces the previous one. הכל or an empty topic selection leaves that filter unrestricted. Calendar eligibility is date OR weekly portion. Hide empty rows and groups. A game may occur in several rows. Draw uniformly from unique eligible games for random play. Offer a clear-filters action when empty.
 - Use the topic table order for both the home rows and category picker. Under חשבון show פעולות חשבון, שברים, הנדסה and אלגברה in that order. Filtering retains the relative order of the visible topics.
 - Each subject has its own heading. Each populated topic owns a full-width horizontal carousel with two or more card slots. Calculate slots from usable width plus a gap divided by minimum card width plus gap, rounded down with a minimum of two. Use 156 and 10 logical units on narrow devices, 210 and 16 from 820 units wide. Cap card width at 270. Show only card art, a subject-specific title and activity subtitle.
-- Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. With ten games at 360 or 320 units, תפיסה חזותית sits on one line above nine buttons in one or two balanced rows. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
+- Group related lessons defined in the Series table into an ordered Series card in their Home carousel row with a stacked-card silhouette and a visible game-count badge. Apply all three filter states per row after age, calendar and category filtering: if 0 games in a series match, omit it; if exactly 1 game matches, render that game as a regular single card rather than a series; if 2 or more games match, render one Series card opening a dedicated Series view with only the matching games in recommended order. Keep every game in a series unlocked, mark games played during the session, offer a quick action to open the next unplayed game, and return smoothly between a series game, its Series view and Home while preserving Home scroll and page state. Random play still draws uniformly from unique eligible games.
+- Show one page button per distinct starting card only when cards overflow. Keep their 40-unit tap targets. When the title and buttons do not fit together, wrap the buttons below the complete heading and balance extra lines. Selecting the last button shows the last cards. Advance by one every 8.5 seconds while active and idle, respecting accessibility timeouts. Pause on drag, focus or hover. Restore the chosen page and vertical scroll on return.
 - The four difficulty bands are suggested ages, not an age gate. The home radio filter and in-game controller show פעוטות (1½ to under 3½), קטנים (3½ to under 6½), גדולים (6½ to under 10½), נוער (10½ and above). A boundary belongs to the older band. Never request a birth date. Keep the unrestricted הכל option on Home. A game only advertises a level with a playable variation for that group. Disable unsupported stops and exclude those games from filtered play and the carousels.
 - At BABY prefer immediate visual and spoken matching with very few options, without requiring reading, written arithmetic or general knowledge. At LITTLE support pre-readers with spoken or illustrated prompts, simple quantities and a single operation in a story. At BIG allow multi-step problems and short independent reading. At TEEN allow abstraction, closer distinctions and complex computation. Keep age ranges consistent between both clients.
 - For BABY show a matching thumbnail on the name side in GATES, and countable dots with the numerals on the answer side of ADDITION and NUMBERS. Keep spoken labels. Begin handwriting and classifying animals in the ark at LITTLE. Multi-clause reading comprehension and text-only sentence completion begin at BIG.
@@ -477,6 +478,22 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | CAPITALS | ערי בירה | התאימו בין מדינה לעיר הבירה שלה | סבב | 123 | WORLD | - | - | logo_capitals | D9ECFF | 89ABD1 | Quiz |
 | FIRST_ZION | ראשונים לציון | סדרו את המינויים שקדמו לייסוד הרבנות הראשית | שלב | 123 | YISHUV | - | - | logo_first_zion | FFEDC1 | D8A751 | Sacred |
 | CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | YISHUV | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
+
+### Series
+
+| id | title | subtitle | art | fill | edge | games |
+| --- | --- | --- | --- | --- | --- | --- |
+| SHELF_MATH | חשבון על המדף | מכמויות ומספרים ועד חיבור, חיסור וכפל | logo_shelf_add | FFEDC1 | D8A751 | SHELF_NUMBERS,SHELF_ADD,SHELF_SUBTRACT,SHELF_MULTIPLY |
+| FRACTIONS_JOURNEY | עולם השברים | היכרות, פרוסות, סל רימונים והשוואה | logo_fractions | FFE2D5 | DA9379 | FRACTIONS,SLICES,BASKET,SCALES |
+| ANGLES_SERIES | עולם הזוויות | זיהוי זוויות, מעלות וזוויות בין ישרים | logo_angles | FFE2D5 | DA9379 | ANGLES,MARK_ANGLES |
+| NIQQUD_SERIES | מסלול הניקוד | שמות הסימנים, כתיבה וניקוד מילים | logo_niqqud_names | FFE1E7 | D6828C | NIQQUD_NAMES,NIQQUD_DRAW,NIQQUD_WORDS |
+| READING_PATH | הבנת הנקרא | מיחסי מילים והשלמת משפטים ועד קטעי קריאה | logo_passages | DAF1E7 | 85BBA5 | WORD_RELATIONS,COMPLETE_SENTENCE,NEXT_SENTENCE,PASSAGES |
+| TORAH_SCENES | תמונות מהתורה | מציאת הבדלים ופרטים חבויים באיורים | logo_difference | E1F2D4 | 8ABB7E | DIFFERENCE,HIDDEN |
+| COLORS_SERIES | צבעים וגוונים | זיהוי צבעים, מיון פירות וערבוב גוונים | logo_palette | FFE2D5 | DA9379 | COLORS,SHELF_COLORS,MIX_COLORS |
+| LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות וקיפולי נייר | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING |
+| BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
+| MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
+| LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
 
 ## Native launch checks
 

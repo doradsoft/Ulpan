@@ -17,19 +17,47 @@ import org.junit.Rule
 import org.junit.Test
 
 // Scope both the page buttons and card to the row, since some games appear in several.
+// If the game is grouped inside a Series on Home, open that Series and return its card.
 internal fun SemanticsNodeInteractionsProvider.libraryCard(row: Subcategory, game: Game): SemanticsNodeInteraction {
+    if (onAllNodes(hasTestTag("series-view")).fetchSemanticsNodes().isNotEmpty()) {
+        val inSeries = onAllNodes(hasTestTag("game-${game.name}"))
+        if (inSeries.fetchSemanticsNodes().isNotEmpty()) {
+            return onNodeWithTag("game-${game.name}").performScrollTo().assertIsDisplayed()
+        }
+        onNodeWithContentDescription("לאולפן").performClick()
+    }
     val tag = "carousel-${row.name}"
     onNodeWithTag(tag).performScrollTo()
     val inRow = hasAnyAncestor(hasTestTag(tag))
-    val card = onNode(inRow and hasTestTag("game-${game.name}"))
-    if (!card.isDisplayed()) {
+    fun reveal(itemTag: String, itemLabel: String): SemanticsNodeInteraction {
+        val card = onNode(inRow and hasTestTag(itemTag))
+        if (!card.isDisplayed()) {
+            val pages = onAllNodes(inRow and hasContentDescription("הצגת ", substring = true))
+            val buttons = pages.fetchSemanticsNodes()
+            // Each button is labeled by the first visible card. The last page also holds the trailing cards.
+            val start = buttons.indexOfFirst { "הצגת $itemLabel" in it.config[SemanticsProperties.ContentDescription] }
+            if (buttons.isNotEmpty()) pages[if (start >= 0) start else buttons.lastIndex].performClick()
+        }
+        return card.assertIsDisplayed()
+    }
+    val series = game.series
+    if (series != null && onAllNodes(inRow and hasTestTag("series-${series.name}")).fetchSemanticsNodes().isNotEmpty()) {
+        reveal("series-${series.name}", series.title).performClick()
+        return onNodeWithTag("game-${game.name}").performScrollTo().assertIsDisplayed()
+    }
+    if (series != null) {
         val pages = onAllNodes(inRow and hasContentDescription("הצגת ", substring = true))
         val buttons = pages.fetchSemanticsNodes()
-        // Each button is labeled by the first visible card. The last page also holds the trailing cards.
-        val start = buttons.indexOfFirst { "הצגת ${game.title}" in it.config[SemanticsProperties.ContentDescription] }
-        if (buttons.isNotEmpty()) pages[if (start >= 0) start else buttons.lastIndex].performClick()
+        val seriesPage = buttons.indexOfFirst { "הצגת ${series.title}" in it.config[SemanticsProperties.ContentDescription] }
+        if (seriesPage >= 0 || onAllNodes(inRow and hasTestTag("game-${game.name}")).fetchSemanticsNodes().isEmpty()) {
+            if (buttons.isNotEmpty()) pages[if (seriesPage >= 0) seriesPage else buttons.lastIndex].performClick()
+            if (onAllNodes(inRow and hasTestTag("series-${series.name}")).fetchSemanticsNodes().isNotEmpty()) {
+                onNode(inRow and hasTestTag("series-${series.name}")).assertIsDisplayed().performClick()
+                return onNodeWithTag("game-${game.name}").performScrollTo().assertIsDisplayed()
+            }
+        }
     }
-    return card.assertIsDisplayed()
+    return reveal("game-${game.name}", game.title)
 }
 
 class HomeTest {
@@ -114,17 +142,26 @@ class HomeTest {
         for (row in Subcategory.entries) {
             val games = Game.entries.filter { row in it.subcategories }
             if (games.isEmpty()) continue
+            val items = groupRowItems(games)
             val inRow = hasAnyAncestor(hasTestTag("carousel-${row.name}"))
-            val positions = if (games.size > slots) games.size - slots + 1 else 0
+            val positions = if (items.size > slots) items.size - slots + 1 else 0
             ui.onAllNodes(inRow and hasContentDescription("הצגת ", substring = true)).assertCountEquals(positions)
-            for (game in games.take(positions)) {
-                ui.onNode(inRow and hasContentDescription("הצגת ${game.title}")).assertHasClickAction()
+            for (item in items.take(positions)) {
+                ui.onNode(inRow and hasContentDescription("הצגת ${item.label}")).assertHasClickAction()
             }
-            for (game in games.take(slots)) {
-                val card = ui.libraryCard(row, game).assertHasClickAction().assertIsDisplayed()
-                    .assertTextEquals(game.title, game.description).getUnclippedBoundsInRoot()
-                assertEquals("$row $game width", width.value, (card.right - card.left).value, 1f)
-                assertTrue("$game fits on screen", card.left.value >= library.left.value - 1f &&
+            ui.onNodeWithTag("carousel-${row.name}").performScrollTo()
+            for (item in items.take(slots)) {
+                val tag = when (item) {
+                    is LibraryItem.Single -> "game-${item.game.name}"
+                    is LibraryItem.SeriesGroup -> "series-${item.series.name}"
+                }
+                val cardNode = ui.onNode(inRow and hasTestTag(tag)).assertHasClickAction().assertIsDisplayed()
+                if (item is LibraryItem.Single) {
+                    cardNode.assertTextEquals(item.game.title, item.game.description)
+                }
+                val card = cardNode.getUnclippedBoundsInRoot()
+                assertEquals("$row $tag width", width.value, (card.right - card.left).value, 1f)
+                assertTrue("$tag fits on screen", card.left.value >= library.left.value - 1f &&
                     card.right.value <= library.right.value + 1f)
             }
         }
@@ -290,7 +327,8 @@ class HomeTest {
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
         ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
-        ui.libraryCard(Subcategory.FRACTIONS, Game.FRACTIONS).assertIsDisplayed()
+        ui.onNodeWithTag("carousel-FRACTIONS").performScrollTo()
+        ui.onNodeWithTag("series-FRACTIONS_JOURNEY").assertIsDisplayed()
         tap("play-random")
         val mathTitle = math.map { hasText(it.title) }.reduce { a, b -> a or b }
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(mathTitle))
@@ -368,5 +406,41 @@ class HomeTest {
         tap("sound-button")
         ui.onNodeWithTag("question-replay").assertIsEnabled().performClick()
         ui.waitUntil(30_000) { speaking() }
+    }
+
+    @Test
+    fun seriesFilterStatesAndNavigationPreserveHomeAndProgress() {
+        // 2+ matches: ANGLES_SERIES appears as a Series card.
+        ui.onNodeWithTag("carousel-GEOMETRY").performScrollTo()
+        ui.onNodeWithTag("series-ANGLES_SERIES").assertIsDisplayed()
+        ui.onNodeWithTag("game-ANGLES").assertDoesNotExist()
+
+        // Exactly 1 match at LITTLE: ANGLES_SERIES collapses to standalone ANGLES card.
+        tap("age-LITTLE")
+        ui.onNodeWithTag("carousel-GEOMETRY").performScrollTo()
+        ui.onNodeWithTag("series-ANGLES_SERIES").assertDoesNotExist()
+        ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
+
+        // 0 matches at BABY: ANGLES_SERIES and both its games are hidden.
+        tap("age-BABY")
+        ui.onNodeWithTag("series-ANGLES_SERIES").assertDoesNotExist()
+        ui.onNodeWithTag("game-ANGLES").assertDoesNotExist()
+        ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
+
+        // Open Series on ALL, play a game, verify progress and return smoothly to Series then Home.
+        tap("age-ALL")
+        ui.onNodeWithTag("carousel-GEOMETRY").performScrollTo()
+        ui.onNodeWithTag("series-ANGLES_SERIES").performClick()
+        ui.onNodeWithTag("series-view").assertIsDisplayed()
+        ui.onNodeWithTag("series-progress").assertTextContains("0 מתוך 2", substring = true)
+        ui.onNodeWithTag("game-ANGLES").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.ANGLES.title)))
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        ui.onNodeWithTag("series-view").assertIsDisplayed()
+        ui.onNodeWithTag("series-progress").assertTextContains("1 מתוך 2", substring = true)
+        ui.onNodeWithTag("series-next").assertTextContains(Game.MARK_ANGLES.title, substring = true)
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        ui.onNodeWithTag("library").assertIsDisplayed()
+        ui.onNodeWithTag("series-ANGLES_SERIES").assertIsDisplayed()
     }
 }
