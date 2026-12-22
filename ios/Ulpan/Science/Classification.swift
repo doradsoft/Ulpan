@@ -35,24 +35,27 @@ struct Classification: Decodable {
         var prevNames = Set<String>()
         func draw(_ count: Int, groupIndex: Int) -> [Card] {
             let pool = order[groupIndex].items
+            let need = min(count, pool.count)
             var picked: [Card] = []
-            var deferred: [Card] = []
-            while picked.count < count {
-                if queues[groupIndex].isEmpty {
-                    let used = Set(picked.map(\.name))
-                    let fresh = pool.filter { !prevNames.contains($0.name) && !used.contains($0.name) }.shuffled()
-                    let rest = pool.filter { prevNames.contains($0.name) && !used.contains($0.name) }.shuffled()
-                    queues[groupIndex].append(contentsOf: fresh + rest)
-                }
-                let next = queues[groupIndex].removeFirst()
-                if picked.contains(where: { $0.name == next.name }) { continue }
-                if prevNames.contains(next.name) && queues[groupIndex].count + deferred.count >= count - picked.count {
-                    deferred.append(next)
-                } else {
-                    picked.append(next)
+            func take(_ candidates: [Card]) {
+                for item in candidates {
+                    if picked.count == need { break }
+                    if !picked.contains(where: { $0.name == item.name }) { picked.append(item) }
                 }
             }
-            queues[groupIndex].insert(contentsOf: deferred, at: 0)
+            take(queues[groupIndex].filter { !prevNames.contains($0.name) })
+            let firstNames = Set(picked.map(\.name))
+            queues[groupIndex].removeAll { firstNames.contains($0.name) }
+            if picked.count < need {
+                let chosen = { Set(picked.map(\.name)) }
+                take(pool.filter { !prevNames.contains($0.name) && !chosen().contains($0.name) }.shuffled())
+                take(queues[groupIndex].filter { !chosen().contains($0.name) })
+                take(pool.filter { !chosen().contains($0.name) }.shuffled())
+                let finalNames = chosen()
+                queues[groupIndex].removeAll { finalNames.contains($0.name) }
+                let queuedNames = Set(queues[groupIndex].map(\.name))
+                queues[groupIndex].append(contentsOf: pool.filter { !finalNames.contains($0.name) && !queuedNames.contains($0.name) }.shuffled())
+            }
             return picked
         }
         let extraGroup = (0..<order.count).shuffled()

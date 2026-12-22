@@ -42,14 +42,29 @@ internal class Classification(
         // Reshuffle each group independently on wraparound and vary per-group quotas on TEEN
         // so players cannot deduce the final card by counting bucket sizes.
         val shuffledGroups = groups.shuffled(random)
-        val streams = shuffledGroups.map { group ->
-            val items = mutableListOf<Specimen>()
-            while (items.size < 12) {
-                var next = group.shuffled(random)
-                if (items.isNotEmpty() && next.first() == items.last()) next = next.reversed()
-                items.addAll(next)
+        val queues = shuffledGroups.map { it.shuffled(random).toMutableList() }
+        var prev = emptySet<Specimen>()
+        fun draw(count: Int, groupIndex: Int): List<Specimen> {
+            val pool = shuffledGroups[groupIndex]
+            val need = minOf(count, pool.size)
+            val queue = queues[groupIndex]
+            val picked = mutableListOf<Specimen>()
+            fun take(candidates: List<Specimen>) {
+                for (item in candidates) {
+                    if (picked.size == need) break
+                    if (item !in picked) picked += item
+                }
             }
-            items.iterator()
+            take(queue.filter { it !in prev })
+            queue.removeAll(picked)
+            if (picked.size < need) {
+                take(pool.filter { it !in prev && it !in picked }.shuffled(random))
+                take(queue.filter { it !in picked })
+                take(pool.filter { it !in picked }.shuffled(random))
+                queue.removeAll(picked)
+                queue.addAll(pool.filter { it !in picked && it !in queue }.shuffled(random))
+            }
+            return picked
         }
         val extraOrder = (0 until shuffledGroups.size).shuffled(random)
         return List(3) { page ->
@@ -67,15 +82,8 @@ internal class Classification(
                     split.shuffled(random)
                 }
             }
-            val cards = streams.flatMapIndexed { index, stream ->
-                val need = minOf(counts[index], shuffledGroups[index].size)
-                val picked = mutableListOf<Specimen>()
-                while (picked.size < need) {
-                    val candidate = stream.next()
-                    if (candidate !in picked) picked += candidate
-                }
-                picked
-            }
+            val cards = shuffledGroups.indices.flatMap { index -> draw(counts[index], index) }
+            prev = cards.toSet()
             ClassificationRound(question, source, cards, random)
         }
     }
