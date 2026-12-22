@@ -11,7 +11,7 @@ bash ios/setup.sh
 open ios/Ulpan.xcworkspace
 ```
 
-Select the Ulpan scheme, pick an iPhone or iPad simulator and run the app or its tests. The first setup requires internet access for build dependencies. It copies the shared illustrations, fonts, voice, applause, privacy policy and notices, rasterizes the Android vectors and writes a catalog and lesson data to the ignored Resources directory. Run setup again after changing source material. The installed game works offline.
+Select the Ulpan scheme, pick an iPhone or iPad simulator and run the app or its tests. The first setup requires internet access for build dependencies. It copies the shared illustrations, fonts, voice, applause, privacy policy & legal disclaimers (`docs/index.html`) and notices, rasterizes the Android vectors and writes a catalog and lesson data to the ignored Resources directory. Link the hosted [privacy policy and terms of use](https://doradsoft.github.io/Ulpan/) in App Store Connect as well. Run setup again after changing source material. The installed game works offline.
 
 Microsoft's ONNX runtime comes from a pinned NuGet archive and Objective-C bindings from the corresponding release commit. The build checks the archive and podspec hashes. Update these together in `ios/tools/onnx.py` when changing versions.
 

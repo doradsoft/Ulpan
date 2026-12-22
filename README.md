@@ -13,7 +13,9 @@ Android 0.13.0 adds illustrated study units and games on science, electronics, p
 
 Choose a subject and age group, or use **מעגל השנה** to find games for the Hebrew date and the weekly Torah portion in Israel. Tap a question to hear it again. Games and Hebrew narration work offline, with no ads or sign-in.
 
-[Game guide](guides/games.md) · [Privacy policy in Hebrew](https://doradsoft.github.io/Ulpan/) · [Credits and audio sources](guides/credits.md)
+[Game guide](guides/games.md) · [Privacy policy & terms in Hebrew](https://doradsoft.github.io/Ulpan/) · [Credits and audio sources](guides/credits.md)
+
+> Ulpan is intended for general educational enrichment only and does not provide legal, financial, consumer, medical, safety or binding halachic advice. See [the Hebrew privacy policy and terms of use](https://doradsoft.github.io/Ulpan/) for full disclaimers.
 
 ## Build and test
 

@@ -12,7 +12,7 @@ This is the shared product specification for the native Android and iOS apps. Th
 
 ## Shared experience
 
-- Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy. A player can open מקורות וקריינות or מדיניות פרטיות from home, read scrollable selectable text and close the dialog.
+- Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy and terms of use (including educational-purpose and non-advisory disclaimers for halacha, health, road safety, emergency, finance/consumer topics and local Israeli regulations). A player can open מקורות וקריינות or מדיניות פרטיות ותנאי שימוש from home, read scrollable selectable text and close the dialog.
 - Credits include the font and runtime licenses and a source for unrestricted copies of the licensed assets. Preserve attribution and share-alike terms on adapted maps. Bundle runtime notices for the version actually used on each platform.
 - Use warm paper, deep teal text, pastel cards, high contrast success and retry states, the אולפן mark, Frank Ruhl Libre headings and Assistant body. Honor safe areas and right-to-left reading order. Keep numbers, fractions, clock dials, geographic directions, photos and plans in physical orientation.
 - Start at home. Show the landscape, logo and large משחקים action. Below it, show מעגל השנה, קטגוריות נבחרות and a single-choice radio group with הכל (unrestricted) and פעוטות, קטנים, גדולים and נוער. The category dialog supports expandable topics, tri-state parent selection, counts, unavailable topics and cancellation. לשינוי edits an active selection.

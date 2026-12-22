@@ -238,7 +238,7 @@ fun Ulpan() {
 
 private enum class InfoPage(val title: String, val asset: String) {
     CREDITS("מקורות וקריינות", "gates.txt"),
-    PRIVACY("מדיניות פרטיות", "index.html"),
+    PRIVACY("מדיניות פרטיות ותנאי שימוש", "index.html"),
 }
 
 @Composable

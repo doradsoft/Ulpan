@@ -2,7 +2,7 @@
 
 Every push to `main`, including documentation changes, starts the [Android workflow](../.github/workflows/android.yml). When deployment is enabled and the build passes, the workflow signs one app bundle for all supported architectures and submits it to the internal testing track for `com.doradsoft.ulpan`. It leaves the tester list and production track unchanged.
 
-The [Hebrew privacy policy](https://doradsoft.github.io/Ulpan/) is also available offline from **מדיניות פרטיות** on the main menu. The website and app use [the same source](../docs/index.html).
+The [Hebrew privacy policy and terms of use](https://doradsoft.github.io/Ulpan/) (including educational-only and regulated-domain disclaimers) are also available offline from **מדיניות פרטיות ותנאי שימוש** on the main menu. The website, store listing link and app use [the same source](../docs/index.html).
 
 ## Versions and retries
 

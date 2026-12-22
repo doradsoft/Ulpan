@@ -175,4 +175,13 @@ final class CatalogTests: XCTestCase {
             XCTFail("Expected FRACTIONS_JOURNEY on Shavuot")
         }
     }
+
+    func testBundledPolicyIncludesEducationalDisclaimers() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "index", withExtension: "html"))
+        let html = try String(contentsOf: url, encoding: .utf8)
+        for heading in ["מטרה חינוכית והסתייגות אחריות", "בטיחות, חירום ובריאות", "כלכלה, צרכנות ותקנות בישראל"] {
+            XCTAssertTrue(html.contains("<h2>\(heading)</h2>"), "Missing disclaimer section: \(heading)")
+        }
+        XCTAssertTrue(html.contains("אינם מהווים ייעוץ"))
+    }
 }
