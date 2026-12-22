@@ -101,16 +101,23 @@ struct VisualLibrary: Decodable {
         let groups = Dictionary(grouping: foods, by: \.group).mapValues {
             $0.preferMatching(today) { $0.matches($1) }
         }
-        let extras = ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"].preferMatching(today) { key, day in
-            groups[key]?.first?.matches(day) == true
+        let bigExtras: [[String]]
+        if level == .big {
+            let extras = ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"].preferMatching(today) { key, day in
+                groups[key]?.first?.matches(day) == true
+            }
+            let pairA = Array(extras.prefix(2)), pairB = Array(extras.suffix(2))
+            let hasMatch = today.map { day in pairA.contains { groups[$0]?.first?.matches(day) == true } } ?? false
+            bigExtras = hasMatch ? [pairA] + [pairB, pairA, pairB].shuffled() : [pairA, pairB, pairA, pairB].shuffled()
+        } else {
+            bigExtras = []
         }
-        let pairA = Array(extras.prefix(2)), pairB = Array(extras.suffix(2))
         var seenCount = [String: Int]()
-        let boards = (0..<4).map { i -> [Food] in
+        return (0..<4).map { i -> [Food] in
             var keys = ["TREE", "GROUND"]
             switch level {
             case .baby, .little: break
-            case .big: keys += i.isMultiple(of: 2) ? pairA : pairB
+            case .big: keys += bigExtras[i]
             case .teen: keys += ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"]
             }
             return keys.map { key in
@@ -120,11 +127,6 @@ struct VisualLibrary: Decodable {
                 return choices[position % choices.count]
             }
         }
-        if level == .big {
-            let hasMatch = today.map { day in pairA.contains { groups[$0]?.first?.matches(day) == true } } ?? false
-            return hasMatch ? [boards[0]] + Array(boards.dropFirst().shuffled()) : boards.shuffled()
-        }
-        return boards
     }
 }
 
