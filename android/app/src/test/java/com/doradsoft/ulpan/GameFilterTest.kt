@@ -30,7 +30,7 @@ class GameFilterTest {
     private val places = listOf(Game.GATES, Game.TOUR, Game.REFUGE, Game.SANCTITY)
     private val anatomy = listOf(Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION, Game.SKELETON)
     private val matter = listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)
-    private val taxonomy = listOf(Game.ARK, Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)
+    private val taxonomy = listOf(Game.ARK, Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES, Game.ANIMAL_DIET, Game.ANIMAL_HOMES)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -150,6 +150,9 @@ class GameFilterTest {
             Game.CAPITALS to setOf(Subcategory.WORLD),
             Game.FIRST_ZION to setOf(Subcategory.YISHUV),
             Game.CHIEF_RABBIS to setOf(Subcategory.YISHUV),
+            Game.CREATION to setOf(Subcategory.TANAKH),
+            Game.ANIMAL_DIET to setOf(Subcategory.TAXONOMY),
+            Game.ANIMAL_HOMES to setOf(Subcategory.TAXONOMY),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -222,7 +225,7 @@ class GameFilterTest {
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
             Category.DAILY_LIFE to listOf(Game.CLOCK),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
-            Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
+            Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES, Game.CREATION),
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
@@ -242,7 +245,7 @@ class GameFilterTest {
             Subcategory.HALACHA to listOf(Game.ROLES, Game.CAMPS),
             Subcategory.NIQQUD to points,
             Subcategory.ARTICULATION to listOf(Game.ARTICULATION),
-            Subcategory.TANAKH to listOf(Game.REFUGE, Game.TRIBES),
+            Subcategory.TANAKH to listOf(Game.REFUGE, Game.TRIBES, Game.CREATION),
             Subcategory.GEOMETRY to geometryGames,
             Subcategory.FRACTIONS to fractionGames,
             Subcategory.READING to listOf(Game.GATES) + reading,
@@ -432,7 +435,7 @@ class GameFilterTest {
     fun eachAgeOffersOnlyGamesThatSupportIt() {
         val supported = mapOf(
             Difficulty.BABY to (listOf(Game.GATES, Game.ADDITION, Game.BLESSINGS,
-                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES) + pictureGames +
+                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES, Game.CREATION, Game.ANIMAL_HOMES) + pictureGames +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
@@ -443,7 +446,7 @@ class GameFilterTest {
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
-                Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES),
+                Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.ANIMAL_HOMES),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(age = level)
@@ -565,6 +568,7 @@ class GameFilterTest {
             listOf(
                 LibraryItem.Single(Game.ARK),
                 LibraryItem.SeriesGroup(GameSeries.LIVING_TAXONOMY, listOf(Game.KINGDOMS, Game.CLASSES)),
+                LibraryItem.SeriesGroup(GameSeries.ANIMAL_WORLD, listOf(Game.ANIMAL_HOMES, Game.ANIMAL_DIET)),
             ),
             littleTaxonomy,
         )
@@ -574,6 +578,7 @@ class GameFilterTest {
             listOf(
                 LibraryItem.Single(Game.ARK),
                 LibraryItem.SeriesGroup(GameSeries.LIVING_TAXONOMY, listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
+                LibraryItem.Single(Game.ANIMAL_DIET),
             ),
             teenTaxonomy,
         )

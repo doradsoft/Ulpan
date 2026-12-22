@@ -52,6 +52,9 @@ private struct QuizBoard: View {
         case "read": "חזרו אל הקטע וחפשו רמזים"
         case "pair", "word": "קראו את הזוג מימין לשמאל"
         case "next": "חפשו המשך שמתאים לכל הפרטים"
+        case "creation": "חשבו על סדר ששת ימי הבריאה והשבת"
+        case "animal_diet": "בדקו אם בעל החיים אוכל צמחים, בשר או גם וגם"
+        case "animal_homes": "התאימו לכל בעל חיים את הבית או בית הגידול שלו"
         default: "הסיכה מסמנת את מיקום עיר הבירה"
         }
     }
@@ -104,6 +107,11 @@ private struct QuizBoard: View {
 
     @ViewBuilder private var stimulus: some View {
         if let voice = quiz.voice {
+            if let stem = quiz.art {
+                Art(stem).aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: 160)
+                    .padding(.vertical, 2)
+            }
             Button { reader.read(voice) } label: {
                 let size: CGFloat = quiz.text.count < 30 ? 36 : 25
                 // In the voice text a space replaces the single newline between clauses.
@@ -113,7 +121,8 @@ private struct QuizBoard: View {
                            color: Color(hex: "AC471D"))
                     .font(.system(size: size, weight: .bold))
                     .minimumScaleFactor(0.4).lineLimit(8).multilineTextAlignment(.center)
-                    .foregroundStyle(Color.ink).frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? .infinity : 46)
+                    .foregroundStyle(Color.ink)
+                    .frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? (quiz.art == nil ? .infinity : 96) : 46)
             }.buttonStyle(.plain).disabled(s.solved)
             if let stem = quiz.mapArt {
                 Art(globe ? "world_land" : stem).aspectRatio(2.5, contentMode: .fit)

@@ -13,7 +13,7 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.CREATION, Game.ANIMAL_DIET, Game.ANIMAL_HOMES)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -36,6 +36,10 @@ class QuizTest {
                             assertEquals(total, known + p.answer.toInt())
                             assertTrue(side in 0..1 && total <= listOf(5, 9, 12)[level.ordinal])
                         } else assertEquals(p.text.replace('\n', ' '), p.body!!.text)
+                        p.art?.let { stem ->
+                            assertTrue(stem, quizArtId(stem) != 0)
+                            assertTrue(stem, File("src/main/res/drawable-nodpi/$stem.webp").isFile)
+                        }
                     }
                 }
                 assertTrue(game.name, starts.size > 4)
@@ -81,5 +85,22 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
+    }
+
+    @Test fun creationAndAnimalBanksPreserveTorahAndScienceAccuracy() {
+        val creation = rows(Game.CREATION).associate { it[1] to it[6] }
+        assertEquals("יום רביעי", creation["g_light_vs_sun"])
+        assertEquals("נבראו בראשון ונתלו ברקיע ברביעי", creation["t_luminaries"])
+        assertEquals("בערב שבת בין השמשות", creation["t_avot_ten"])
+
+        val diet = rows(Game.ANIMAL_DIET).associate { it[1] to it[6] }
+        assertEquals("אוכל צמחים", diet["l_cow"])
+        assertEquals("אוכל בשר", diet["l_lion"])
+        assertEquals("אוכל כול", diet["l_bear"])
+
+        val homes = rows(Game.ANIMAL_HOMES).associate { it[1] to it[6] }
+        assertEquals("רפת", homes["g_cattle"])
+        assertEquals("דיר", homes["g_flock"])
+        assertEquals("שובך", homes["g_pigeons"])
     }
 }

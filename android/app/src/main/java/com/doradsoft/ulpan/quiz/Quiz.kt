@@ -19,11 +19,15 @@ internal data class Quiz(
         "next" -> Reading("מה ה|המ|שך ה|מת|אים?", "mˈa ha|hem|ʃˈeχ ha|mat|ʔˈim")
         "read" -> Reading("ע|נו ל|פי ה|ק|טע", "ʔa|nˈu le|fˈi ha|kˈe|ta")
         "count" -> Reading("כ|מה נ|קו|דות ח|ס|רות?", "kˈa|ma ne|ku|dˈot χa|se|ʁˈot")
+        "creation" -> Reading("ע|נו על מ|ע|שה ב|רא|שית", "ʔa|nˈu ʔˈal ma|ʔa|sˈe be|ʁe|ʃˈit")
+        "animal_diet" -> Reading("מה או|כל ב|על ה|ח|יים?", "mˈa ʔo|χˈel bˈa|ʔal ha|χa|jˈim")
+        "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()
     val point = if (',' in extra) extra.split(',').take(2).map(String::toFloat) else emptyList()
     val mapArt = if (point.isEmpty()) null else "world_" + extra.substringAfterLast(',')
+    val art = extra.removePrefix("art:").takeIf { extra.startsWith("art:") }
 
     fun revealed(): String = when (key) {
         "fill" -> answer.split(", ").fold(text) { t, w -> t.replaceFirst("___", w) }

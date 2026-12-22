@@ -342,6 +342,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.CAPITALS -> Triple(R.drawable.logo_capitals, Color(0xFFD9ECFF), Color(0xFF89ABD1))
         Game.ARTICULATION -> Triple(R.drawable.logo_articulation, Color(0xFFDDF3F1), Color(0xFF71B7B0))
         Game.COMPASS -> Triple(R.drawable.logo_compass, Color(0xFFD0EEE5), Color(0xFF72B2A3))
+        Game.CREATION -> Triple(R.drawable.logo_creation, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.ANIMAL_DIET -> Triple(R.drawable.logo_animal_diet, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.ANIMAL_HOMES -> Triple(R.drawable.logo_animal_homes, Color(0xFFFFE7D1), Color(0xFFD89452))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
@@ -370,6 +373,7 @@ private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = whe
     GameSeries.BODY_SYSTEMS -> Triple(R.drawable.logo_skeleton, Color(0xFFDDEAFF), Color(0xFF96ACD3))
     GameSeries.MATTER_SERIES -> Triple(R.drawable.logo_states, Color(0xFFDCEEFF), Color(0xFF86AEDD))
     GameSeries.LIVING_TAXONOMY -> Triple(R.drawable.logo_kingdoms, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+    GameSeries.ANIMAL_WORLD -> Triple(R.drawable.logo_animal_homes, Color(0xFFFFE7D1), Color(0xFFD89452))
 }
 
 @Composable

@@ -478,6 +478,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | CAPITALS | ערי בירה | התאימו בין מדינה לעיר הבירה שלה | סבב | 123 | WORLD | - | - | logo_capitals | D9ECFF | 89ABD1 | Quiz |
 | FIRST_ZION | ראשונים לציון | סדרו את המינויים שקדמו לייסוד הרבנות הראשית | שלב | 123 | YISHUV | - | - | logo_first_zion | FFEDC1 | D8A751 | Sacred |
 | CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | YISHUV | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
+| CREATION | מעשה בראשית | מה ברא ה׳ בכל יום מימי הבריאה? | סבב | 0123 | TANAKH | - | BERESHIT | logo_creation | DFEBFF | 8CAAD9 | Quiz |
+| ANIMAL_DIET | תזונת בעלי חיים | אוכלי צמחים, אוכלי בשר ואוכלי כול | סבב | 123 | TAXONOMY | - | - | logo_animal_diet | E1F2D4 | 8ABB7E | Quiz |
+| ANIMAL_HOMES | החיה וביתה | מחזירים כל בעל חיים אל ביתו ובית גידולו | סבב | 012 | TAXONOMY | - | - | logo_animal_homes | FFE7D1 | D89452 | Quiz |
 
 ### Series
 
@@ -494,6 +497,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
+| ANIMAL_WORLD | עולם בעלי החיים | בתי החיות, בתי גידול ותזונה בטבע | logo_animal_homes | FFE7D1 | D89452 | ANIMAL_HOMES,ANIMAL_DIET |
 
 ## Native launch checks
 
@@ -507,7 +511,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 83 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 86 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

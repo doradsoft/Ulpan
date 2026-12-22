@@ -6,7 +6,7 @@ final class QuizTests: XCTestCase {
         XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1800))
         XCTAssertNotNil(Art.load("world_land"))
         let cards = Catalog.shared.cards.filter { $0.screen == "Quiz" }
-        XCTAssertEqual(cards.count, 6)
+        XCTAssertEqual(cards.count, 9)
         for card in cards {
             for level in card.levels {
                 var problems = Set<String>()
@@ -34,6 +34,9 @@ final class QuizTests: XCTestCase {
                                     XCTAssertEqual(word.contains("___"), phones == String(repeating: "m", count: 26))
                                 }
                             }
+                        }
+                        if let art = board.art {
+                            XCTAssertNotNil(Art.load(art), art)
                         }
                         if card.id == "CAPITALS" {
                             XCTAssertEqual(board.point.count, 2)

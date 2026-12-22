@@ -25,7 +25,8 @@ def ipa(words):
 
 
 def add(game, levels, group, question, text, sound, clue, answer, others, extra='-'):
-    assert len(set(others)) == len(others) and answer not in others and len(others) >= 3, (text, answer)
+    need = max(min(3, int(ch) + 1) for ch in levels)
+    assert len(set(others)) == len(others) and answer not in others and len(others) >= need, (text, answer)
     if sound:
         assert len(text.split()) == len(sound.split()), (text, sound)
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
@@ -429,6 +430,360 @@ def answer_readings(previews):
     assert choices == previews.keys(), previews.keys() - choices
 
 
+def nature_and_creation(previews):
+    choice_ipa = {
+        # CREATION (#56)
+        'יום ראשון': 'yOm riSOn',
+        'יום שני': 'yOm SenI',
+        'יום שלישי': 'yOm SliSI',
+        'יום רביעי': 'yOm revi' + "'" + 'I',
+        'יום חמישי': 'yOm xamiSI',
+        'יום שישי': 'yOm SiSI',
+        'יום השבת': 'yOm haSabAt',
+        'אור והבדלה בין יום ללילה': 'Or vehavdalA bEyn yOm lelAyla',
+        'רקיע בין מים למים': 'rakI' + "'" + 'a bEyn mAyim lemAyim',
+        'יבשה, ימים וצמחים': 'yabaSA, yamIm ucemaxIm',
+        'שמש, ירח וכוכבים': 'SEmeS, yarE' + "'" + 'ax vexoxavIm',
+        'דגים ועופות': 'dagIm ve' + "'" + 'ofOt',
+        'בהמות, חיות ואדם': 'behemOt, xayOt ve' + "'" + 'adAm',
+        'מנוחה וקידוש השבת': 'menuxA vekidUS haSabAt',
+        'כי מלאכת המים לא נגמרה עד שלישי': 'kI melExet hamAyim lO nigmerA Ad SliSI',
+        'כי עדיין לא נבראו בעלי חיים': 'kI adAyin lO nivre' + "'" + 'U ba' + "'" + 'alEy xayIm',
+        'כי היום השני היה קצר יותר': 'kI hayOm haSenI hayA kacAr yotEr',
+        'כי השמש עדיין לא שקעה': 'kI haSEmeS adAyin lO Sak' + "'" + 'A',
+        'נבראו בראשון ונתלו ברקיע ברביעי': 'nivre' + "'" + 'U bariSOn venitlU barakI' + "'" + 'a barevi' + "'" + 'I',
+        'נבראו רק בשבת בבוקר': 'nivre' + "'" + 'U rAk beSabAt babOker',
+        'נבראו ביום חמישי עם העופות': 'nivre' + "'" + 'U beyOm xamiSI Im ha' + "'" + 'ofOt',
+        'נבראו לפני בריאת האור': 'nivre' + "'" + 'U lifnEy bri' + "'" + 'At ha' + "'" + 'Or',
+        'מנוחה': 'menuxA',
+        'עוד יבשה': 'Od yabaSA',
+        'עוד כוכבים': 'Od koxavIm',
+        'עוד עצים': 'Od ecIm',
+        'בערב שבת בין השמשות': 'be' + "'" + 'Erev SabAt bEyn haSmaSOt',
+        'בבוקר יום ראשון': 'babOker yOm riSOn',
+        'בצהרי יום רביעי': 'becohorEy yOm revi' + "'" + 'I',
+        'במוצאי שבת': 'bemoca' + "'" + 'Ey SabAt',
+        'פעמיים כי טוב': 'pa' + "'" + 'amAyim kI tOv',
+        'טוב מאוד': 'tOv me' + "'" + 'Od',
+        'לא נאמר בו כי טוב': 'lO ne' + "'" + 'emAr bO kI tOv',
+        'ויברך ויקדש אותו': 'vayvarEx vaykadES otO',
+        'עשרה דברים': 'asarA dvarIm',
+        'שלושה דברים': 'SloSA dvarIm',
+        'שני דברים': 'SnEy dvarIm',
+        'דבר אחד בלבד': 'davAr exAd bilvAd',
+        # ANIMAL_DIET (#44)
+        'אוכל צמחים': 'oxEl cemaxIm',
+        'אוכל בשר': 'oxEl basAr',
+        'אוכל כול': 'oxEl kOl',
+        'אוכלי צמחים': 'oxlEy cemaxIm',
+        'אוכלי בשר': 'oxlEy basAr',
+        'אוכלי כול': 'oxlEy kOl',
+        'עשב, עלים וזרעים': 'Esev, alIm uzra' + "'" + 'Im',
+        'בשר של בעלי חיים': 'basAr Sel ba' + "'" + 'alEy xayIm',
+        'גם צמחים וגם בעלי חיים': 'gAm cemaxIm vegAm ba' + "'" + 'alEy xayIm',
+        'אבנים וחול בלבד': 'avanIm vexOl bilvAd',
+        'שיניים טוחנות שטוחות ורחבות': 'SinAyim toxanOt StuxOt urxavOt',
+        'ניבים חדים ומעוקלים לקריעת בשר': 'nivIm xadIm ume' + "'" + 'ukalIm likri' + "'" + 'At basAr',
+        'מערכת עיכול ארוכה לפירוק תאית': 'ma' + "'" + 'arExet ikUl arukA leferUk ta' + "'" + 'It',
+        'מקור מאונקל וחד לקריעת טרף': 'makOr me' + "'" + 'unkAl vexAd likri' + "'" + 'At tEref',
+        'מקור חרוטי וקצר לפיצוח זרעים': 'makOr xarutI vekacAr leficU' + "'" + 'ax zra' + "'" + 'Im',
+        'צרכן ראשוני': 'carxAn riSonI',
+        'טורף על': 'torEf Al',
+        'מפרק שאריות בקרקע': 'mefarEk Se' + "'" + 'eriyOt bakarkA',
+        'יצרן מזון באור השמש': 'yacrAn mazOn be' + "'" + 'Or haSEmeS',
+        'אוכל נבלות המנקה את הטבע': 'oxEl nevelOt hamenakE Et hatEva',
+        'מאביק פרחים עיקרי': 'ma' + "'" + 'avIk praxIm ikarI',
+        'צמח ירוק': 'cEmax yarOk',
+        'מערכת עיכול קצרה במיוחד': 'ma' + "'" + 'arExet ikUl kcarA bimyuxAd',
+        'ללא שיניים כלל': 'lelO SinAyim klAl',
+        'רק שיניים חותכות': 'rAk SinAyim xotxOt',
+        # ANIMAL_HOMES (#100)
+        'קן': 'kEn',
+        'כוורת': 'kavEret',
+        'מלונה': 'melunA',
+        'שריון': 'SiryOn',
+        'ים': 'yAm',
+        'קורים': 'kurIm',
+        'רפת': 'rEfet',
+        'לול': 'lUl',
+        'דיר': 'dIr',
+        'אורווה': 'urvA',
+        'שובך': 'SovAx',
+        'מחילה': 'mexilA',
+        'מאורה': 'me' + "'" + 'urA',
+        'קונכייה': 'konxiyA',
+        'קן נמלים': 'kEn nemalIm',
+        'סכר ענפים בנהר': 'sExer anafIm banahAr',
+        'תל טרמיטים': 'tEl termItim',
+        'מערה': 'me' + "'" + 'arA',
+        'קן על מצוק גבוה': 'kEn al macOk gavO' + "'" + 'a',
+        'קונכייה ריקה': 'konxiyA rekA',
+        'מדבר הנגב': 'midbAr hanEgev',
+        'חורש ים תיכוני': 'xOreS yAm tixonI',
+        'נחל וביצה': 'nAxal uvicA',
+        'שונית אילת': 'SunIt eylAt',
+    }
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. CREATION (#56) — בראשית א'–ב' ג', רש"י וחז"ל
+    cr_baby = [
+        ('b_light', 'באיזה יום ברא השם את האור?', 'be' + "'" + 'Eyze yOm barA haSEm Et ha' + "'" + 'Or?', 'בראשית א׳ ג׳: ויאמר אלהים יהי אור — ביום ראשון.',
+         'יום ראשון', ['יום השבת'], '-'),
+        ('b_trees', 'באיזה יום נבראו העצים והצמחים?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U ha' + "'" + 'ecIm vehacemaxIm?', 'בראשית א׳ י״א–י״ג: דשא, עשב ועצי פרי — ביום שלישי.',
+         'יום שלישי', ['יום חמישי'], 'art:food_tree'),
+        ('b_sun', 'באיזה יום נקבעו השמש והירח בשמים?', 'be' + "'" + 'Eyze yOm nikbe' + "'" + 'U haSEmeS vehayarE' + "'" + 'ax baSamAyim?', 'בראשית א׳ ט״ז–י״ט: המאורות והכוכבים — ביום רביעי.',
+         'יום רביעי', ['יום ראשון'], '-'),
+        ('b_fish', 'באיזה יום נבראו הדגים והציפורים?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U hadagIm vehaciporIm?', 'בראשית א׳ כ׳–כ״ג: דגי הים ועוף השמים — ביום חמישי.',
+         'יום חמישי', ['יום שלישי'], '-'),
+        ('b_cow', 'באיזה יום נבראו הפרה והכבשה?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U haparA vehakivsA?', 'בראשית א׳ כ״ד–ל״א: בהמות, חיות והאדם — ביום שישי.',
+         'יום שישי', ['יום רביעי'], 'art:animal_cow'),
+        ('b_lion', 'באיזה יום נברא האריה?', 'be' + "'" + 'Eyze yOm nivrA ha' + "'" + 'aryE?', 'בראשית א׳ כ״ד: חיות הארץ נבראו ביום שישי.',
+         'יום שישי', ['יום שני'], 'art:animal_lion'),
+        ('b_shabbat', 'איזה יום הוא יום המנוחה?', 'Eyze yOm hU yOm hamenuxA?', 'בראשית ב׳ ב׳–ג׳: השם שבת מכל מלאכתו ביום השביעי — שבת.',
+         'יום השבת', ['יום ראשון'], '-'),
+        ('b_day1_what', 'מה ברא השם ביום ראשון?', 'mA barA haSEm beyOm riSOn?', 'ביום ראשון נברא האור (בראשית א׳ ג׳–ה׳).',
+         'אור והבדלה בין יום ללילה', ['דגים ועופות'], '-'),
+        ('b_day5_what', 'מה ברא השם ביום חמישי?', 'mA barA haSEm beyOm xamiSI?', 'ביום חמישי נבראו הדגים והעופות (בראשית א׳ כ׳–כ״ג).',
+         'דגים ועופות', ['שמש, ירח וכוכבים'], '-'),
+        ('b_day6_what', 'מה ברא השם ביום שישי?', 'mA barA haSEm beyOm SiSI?', 'ביום שישי נבראו הבהמות, החיות והאדם (בראשית א׳ כ״ד–ל״א).',
+         'בהמות, חיות ואדם', ['רקיע בין מים למים'], 'art:animal_sheep'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in cr_baby:
+        register(ans, others)
+        add('creation', '0', grp, 'creation', text, sound, clue, ans, others, extra)
+
+    cr_little = [
+        ('l_day1', 'מה נברא ביום ראשון?', 'mA nivrA beyOm riSOn?', 'בראשית א׳ ג׳–ה׳: האור וההבדלה בין אור לחושך.',
+         'אור והבדלה בין יום ללילה', ['שמש, ירח וכוכבים', 'יבשה, ימים וצמחים'], '-'),
+        ('l_day2', 'מה נברא ביום שני?', 'mA nivrA beyOm SenI?', 'בראשית א׳ ו׳–ח׳: הרקיע המבדיל בין מים עליונים לתחתונים.',
+         'רקיע בין מים למים', ['דגים ועופות', 'בהמות, חיות ואדם'], '-'),
+        ('l_day3', 'מה נברא ביום שלישי?', 'mA nivrA beyOm SliSI?', 'בראשית א׳ ט׳–י״ג: היקוות המים, היבשה והצמחים.',
+         'יבשה, ימים וצמחים', ['רקיע בין מים למים', 'שמש, ירח וכוכבים'], 'art:food_tree'),
+        ('l_day4', 'מה נתלה ברקיע ביום רביעי?', 'mA nitlA barakI' + "'" + 'a beyOm revi' + "'" + 'I?', 'בראשית א׳ י״ד–י״ט: השמש, הירח והכוכבים.',
+         'שמש, ירח וכוכבים', ['אור והבדלה בין יום ללילה', 'דגים ועופות'], '-'),
+        ('l_day5', 'מה נברא ביום חמישי?', 'mA nivrA beyOm xamiSI?', 'בראשית א׳ כ׳–כ״ג: דגים, יצורי הים ועופות.',
+         'דגים ועופות', ['בהמות, חיות ואדם', 'יבשה, ימים וצמחים'], '-'),
+        ('l_day6', 'מה נברא ביום שישי?', 'mA nivrA beyOm SiSI?', 'בראשית א׳ כ״ד–ל״א: בהמות, חיות ורמשי הארץ והאדם.',
+         'בהמות, חיות ואדם', ['דגים ועופות', 'מנוחה וקידוש השבת'], 'art:animal_cow'),
+        ('l_day7', 'מה מיוחד ביום השבת?', 'mA meyuxAd beyOm haSabAt?', 'בראשית ב׳ א׳–ג׳: השם שבת מכל מלאכתו, בירך וקידש את השבת.',
+         'מנוחה וקידוש השבת', ['אור והבדלה בין יום ללילה', 'רקיע בין מים למים'], '-'),
+        ('l_when_sky', 'באיזה יום נברא הרקיע?', 'be' + "'" + 'Eyze yOm nivrA harakI' + "'" + 'a?', 'הרקיע נברא ביום שני (בראשית א׳ ו׳–ח׳).',
+         'יום שני', ['יום ראשון', 'יום שלישי'], '-'),
+        ('l_when_land', 'באיזה יום נראתה היבשה וצמחו העצים?', 'be' + "'" + 'Eyze yOm nir' + "'" + 'atA hayabaSA vecamxU ha' + "'" + 'ecIm?', 'היבשה והצמחים נבראו ביום שלישי (בראשית א׳ ט׳–י״ג).',
+         'יום שלישי', ['יום שני', 'יום רביעי'], 'art:food_tree'),
+        ('l_when_stars', 'באיזה יום נתלו השמש, הירח והכוכבים?', 'be' + "'" + 'Eyze yOm nitlU haSEmeS, hayarE' + "'" + 'ax vehakoxavIm?', 'המאורות נתלו ברקיע ביום רביעי (בראשית א׳ י״ד–י״ט).',
+         'יום רביעי', ['יום ראשון', 'יום חמישי'], '-'),
+        ('l_when_birds', 'באיזה יום נבראו הדגים והעופות?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U hadagIm veha' + "'" + 'ofOt?', 'דגים ועופות נבראו ביום חמישי (בראשית א׳ כ׳–כ״ג).',
+         'יום חמישי', ['יום שישי', 'יום שלישי'], '-'),
+        ('l_when_adam', 'באיזה יום נברא האדם הראשון?', 'be' + "'" + 'Eyze yOm nivrA ha' + "'" + 'adAm hariSOn?', 'האדם ובעלי החיים היבשתיים נבראו ביום שישי (בראשית א׳ כ״ז).',
+         'יום שישי', ['יום חמישי', 'יום השבת'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in cr_little:
+        register(ans, others)
+        add('creation', '1', grp, 'creation', text, sound, clue, ans, others, extra)
+
+    cr_big = [
+        ('g_light_vs_sun', 'האור נברא ביום ראשון, ובאיזה יום נתלו השמש והירח?', 'ha' + "'" + 'Or nivrA beyOm riSOn, uve' + "'" + 'Eyze yOm nitlU haSEmeS vehayarE' + "'" + 'ax?', 'האור ביום ראשון (א׳ ג׳), והמאורות ברקיע ביום רביעי (א׳ י״ד–י״ט).',
+         'יום רביעי', ['יום ראשון', 'יום שני', 'יום שלישי'], '-'),
+        ('g_sky_vs_land', 'הרקיע נברא ביום שני, ובאיזה יום נראתה היבשה והצמחים?', 'harakI' + "'" + 'a nivrA beyOm SenI, uve' + "'" + 'Eyze yOm nir' + "'" + 'atA hayabaSA vehacemaxIm?', 'יום שני לרקיע, ויום שלישי להיקוות המים, היבשה והצמחים (א׳ ט׳–י״ג).',
+         'יום שלישי', ['יום שני', 'יום רביעי', 'יום חמישי'], 'art:food_tree'),
+        ('g_fish_vs_land', 'דגים ועופות נבראו ביום חמישי, ובאיזה יום נבראו בהמות וחיות הארץ?', 'dagIm ve' + "'" + 'ofOt nivre' + "'" + 'U beyOm xamiSI, uve' + "'" + 'Eyze yOm nivre' + "'" + 'U behemOt vexayOt ha' + "'" + 'Arec?', 'חיות היבשה, הבהמות והאדם נבראו ביום שישי (בראשית א׳ כ״ד–ל״א).',
+         'יום שישי', ['יום חמישי', 'יום רביעי', 'יום שלישי'], 'art:animal_gazelle'),
+        ('g_twice_good', 'באיזה יום נאמר בתורה פעמיים כי טוב?', 'be' + "'" + 'Eyze yOm ne' + "'" + 'emAr batorA pa' + "'" + 'amAyim kI tOv?', 'בראשית א׳ י׳ וי״ב, ורש״י שם: בשלישי פעמיים כי טוב — על גמר המים ועל הצמחים.',
+         'יום שלישי', ['יום שני', 'יום רביעי', 'יום שישי'], '-'),
+        ('g_no_good', 'באיזה יום מששת ימי הבריאה לא נאמר בו כי טוב?', 'be' + "'" + 'Eyze yOm miSESet yemEy habri' + "'" + 'A lO ne' + "'" + 'emAr bO kI tOv?', 'רש״י בראשית א׳ ז׳: ביום שני לא נאמר כי טוב כי מלאכת המים לא נגמרה עד שלישי.',
+         'יום שני', ['יום ראשון', 'יום שלישי', 'יום חמישי'], '-'),
+        ('g_very_good', 'איזה ביטוי מיוחד נאמר בסוף יום שישי על כל הבריאה?', 'Eyze bitUy meyuxAd ne' + "'" + 'emAr besOf yOm SiSI al kOl habri' + "'" + 'A?', 'בראשית א׳ ל״א: וירא אלהים את כל אשר עשה והנה טוב מאוד.',
+         'טוב מאוד', ['פעמיים כי טוב', 'לא נאמר בו כי טוב', 'ויברך ויקדש אותו'], '-'),
+        ('g_shabbat_lack', 'מה היה חסר לעולם עד שבאה שבת לפי רש״י?', 'mA hayA xasEr la' + "'" + 'olAm Ad SebA' + "'" + 'a SabAt lefI rASi?', 'רש״י בראשית ב׳ ב׳ (מבראשית רבה י׳ ט׳): באת שבת — באת מנוחה.',
+         'מנוחה', ['עוד יבשה', 'עוד כוכבים', 'עוד עצים'], '-'),
+        ('g_why_day2', 'מדוע לא נאמר כי טוב ביום שני לפי רש״י?', 'madU' + "'" + 'a lO ne' + "'" + 'emAr kI tOv beyOm SenI lefI rASi?', 'רש״י א׳ ז׳ ובראשית רבה ד׳ ו׳: מלאכת המים החלה בשני והסתיימה רק בשלישי.',
+         'כי מלאכת המים לא נגמרה עד שלישי', ['כי עדיין לא נבראו בעלי חיים', 'כי היום השני היה קצר יותר', 'כי השמש עדיין לא שקעה'], '-'),
+        ('g_verse_trees', 'תדשא הארץ דשא עשב מזריע זרע ועץ פרי, לאיזה יום שייך הפסוק?', 'tadSE ha' + "'" + 'Arec dESe Esev mazrI' + "'" + 'a zEra ve' + "'" + 'Ec prI, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ י״א–י״ג: צמיחת העשב ועצי הפרי ביום שלישי.',
+         'יום שלישי', ['יום שני', 'יום רביעי', 'יום שישי'], 'art:food_tree'),
+        ('g_verse_sea', 'ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ, לאיזה יום שייך הפסוק?', 'yiSrecU hamAyim SErec nEfeS xayA ve' + "'" + 'Of ye' + "'" + 'ofEf al ha' + "'" + 'Arec, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ כ׳–כ״ג: שרצי המים והעופות ביום חמישי.',
+         'יום חמישי', ['יום שלישי', 'יום רביעי', 'יום שישי'], '-'),
+        ('g_shabbat_verse', 'מה נאמר על היום השביעי בפרשת בראשית?', 'mA ne' + "'" + 'emAr al hayOm haSvi' + "'" + 'I befarSAt berESit?', 'בראשית ב׳ ג׳: ויברך אלהים את יום השביעי ויקדש אותו.',
+         'ויברך ויקדש אותו', ['פעמיים כי טוב', 'טוב מאוד', 'לא נאמר בו כי טוב'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in cr_big:
+        register(ans, others)
+        add('creation', '2', grp, 'creation', text, sound, clue, ans, others, extra)
+
+    cr_teen = [
+        ('t_luminaries', 'כיצד מיישבים רש״י וחז״ל במסכת חגיגה בין בריאת האור ביום ראשון למאורות ברביעי?', 'keycAd meyaSvIm rASi vexazAl bemasExet xagigA bEyn bri' + "'" + 'At ha' + "'" + 'Or beyOm riSOn lame' + "'" + 'orOt barevi' + "'" + 'I?', 'רש״י בראשית א׳ י״ד וחגיגה י״ב ע״א: המאורות נבראו ביום ראשון ונתלו ברקיע ביום רביעי.',
+         'נבראו בראשון ונתלו ברקיע ברביעי', ['נבראו רק בשבת בבוקר', 'נבראו ביום חמישי עם העופות', 'נבראו לפני בריאת האור'], '-'),
+        ('t_avot_ten', 'מתי נבראו עשרת הדברים המיוחדים במשנה אבות?', 'matAy nivre' + "'" + 'U asEret hadvarIm hameyuxadIm bamiSnA avOt?', 'משנה אבות ה׳ ו׳: עשרה דברים נבראו בערב שבת בין השמשות.',
+         'בערב שבת בין השמשות', ['בבוקר יום ראשון', 'בצהרי יום רביעי', 'במוצאי שבת'], '-'),
+        ('t_chagigah_ten', 'כמה דברים נבראו ביום ראשון על פי הגמרא במסכת חגיגה?', 'kAma dvarIm nivre' + "'" + 'U beyOm riSOn al pI hagmarA bemasExet xagigA?', 'חגיגה י״ב ע״א: עשרה דברים נבראו ביום ראשון (שמים וארץ, תוהו ובוהו, אור וחושך, רוח ומים, מידת יום ומידת לילה).',
+         'עשרה דברים', ['שלושה דברים', 'שני דברים', 'דבר אחד בלבד'], '-'),
+        ('t_day2_rashi', 'מדוע על פי בראשית רבה ורש״י לא נאמר כי טוב ביום שני?', 'madU' + "'" + 'a al pI berESit rabA verASi lO ne' + "'" + 'emAr kI tOv beyOm SenI?', 'בראשית רבה ד׳ ו׳, רש״י א׳ ז׳: מלאכת המים לא הסתיימה ביום שני אלא ביום שלישי.',
+         'כי מלאכת המים לא נגמרה עד שלישי', ['כי עדיין לא נבראו בעלי חיים', 'כי היום השני היה קצר יותר', 'כי השמש עדיין לא שקעה'], '-'),
+        ('t_shabbat_rashi', 'מה חסר לעולם ביום השביעי ונוצר עם כניסת השבת לפי רש״י?', 'mA xasEr la' + "'" + 'olAm beyOm haSvi' + "'" + 'I venocAr Im knisAt haSabAt lefI rASi?', 'רש״י בראשית ב׳ ב׳, בראשית רבה י׳ ט׳: מה היה העולם חסר? מנוחה; באת שבת — באת מנוחה.',
+         'מנוחה', ['עוד יבשה', 'עוד כוכבים', 'עוד עצים'], '-'),
+        ('t_day3_double', 'מה מייחד את יום שלישי בסיומת הפסוקים?', 'mA meyaxEd Et yOm SliSI besiyOmet hapsukIm?', 'ביום שלישי נאמר פעמיים כי טוב — על גמר המים ועל הצמחים (בראשית א׳ י׳, י״ב).',
+         'פעמיים כי טוב', ['טוב מאוד', 'לא נאמר בו כי טוב', 'ויברך ויקדש אותו'], '-'),
+        ('t_verse_adam', 'נעשה אדם בצלמנו כדמותנו, לאיזה יום שייך הפסוק?', 'na' + "'" + 'asE adAm becalmEnu kidmutEnu, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ כ״ו–ל״א: בריאת האדם ביום השישי.',
+         'יום שישי', ['יום חמישי', 'יום רביעי', 'יום השבת'], '-'),
+        ('t_verse_rakia', 'יהי רקיע בתוך המים ויהי מבדיל בין מים למים, לאיזה יום שייך הפסוק?', 'yehI rakI' + "'" + 'a betOx hamAyim viyhI mavdIl bEyn mAyim lemAyim, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ ו׳–ח׳: בריאת הרקיע ביום שני.',
+         'יום שני', ['יום ראשון', 'יום שלישי', 'יום רביעי'], '-'),
+        ('t_verse_light', 'ויבדל אלהים בין האור ובין החושך, לאיזה יום שייך הפסוק?', 'vayavdEl elohIm bEyn ha' + "'" + 'Or uvEyn haxOSex, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ ד׳–ה׳: ההבדלה בין אור לחושך ביום ראשון.',
+         'יום ראשון', ['יום שני', 'יום רביעי', 'יום שלישי'], '-'),
+        ('t_day6_ending', 'כיצד נחתמת כל מלאכת ששת הימים בסוף יום שישי?', 'keycAd nextEmet kOl melExet SESet hayamIm besOf yOm SiSI?', 'בראשית א׳ ל״א: וירא אלהים את כל אשר עשה והנה טוב מאוד.',
+         'טוב מאוד', ['פעמיים כי טוב', 'לא נאמר בו כי טוב', 'ויברך ויקדש אותו'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in cr_teen:
+        register(ans, others)
+        add('creation', '3', grp, 'creation', text, sound, clue, ans, others, extra)
+
+    # 2. ANIMAL_DIET (#44) — אוכלי צמחים, אוכלי בשר ואוכלי כול
+    ad_little = [
+        ('l_cow', 'פרה', 'parA', 'פרה אוכלת עשב, חציר ועלים — היא אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_cow'),
+        ('l_sheep', 'כבשה', 'kivsA', 'כבשה רועה עשב וצמחים — היא אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_sheep'),
+        ('l_elephant', 'פיל', 'pIl', 'פיל אוכל עלים, ענפים, עשבים ופירות — אוכל צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_elephant'),
+        ('l_zebra', 'זברה', 'zEbra', 'זברה ניזונה מעשבים וצמחי סוואנה — אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_zebra'),
+        ('l_camel', 'גמל', 'gamAl', 'גמל אוכל שיחי מדבר, קוצים ועלים — אוכל צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_camel'),
+        ('l_rabbit', 'ארנבת', 'arnEvet', 'ארנבת אוכלת עשבים, שורשים ועלים — אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_rabbit'),
+        ('l_lion', 'אריה', 'aryE', 'אריה צד בעלי חיים וניזון מבשר — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], 'art:animal_lion'),
+        ('l_leopard', 'נמר', 'namEr', 'נמר הוא טורף מובהק הניזון מבשר בלבד — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], '-'),
+        ('l_shark', 'כריש לבן', 'karIS lavAn', 'כריש לבן טורף דגים ויונקים ימיים — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], '-'),
+        ('l_owl', 'ינשוף', 'yanSUf', 'ינשוף הוא עוף דורס הצד עכברים ובעלי חיים קטנים — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], '-'),
+        ('l_bear', 'דוב חום', 'dOv xUm', 'דוב חום אוכל פירות יער ושורשים וגם דגים ובשר — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], '-'),
+        ('l_boar', 'חזיר בר', 'xazIr bAr', 'חזיר בר אוכל שורשים, בלוטים ופירות וגם חרקים ובעלי חיים קטנים — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], 'art:animal_pig'),
+        ('l_crow', 'עורב אפור', 'orEv afOr', 'עורב אוכל זרעים ופירות וגם חרקים ושרידי בשר — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], '-'),
+        ('l_hedgehog', 'קיפוד מצוי', 'kipOd macUy', 'קיפוד אוכל חרקים ושבלולים וגם פירות וצמחים — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ad_little:
+        register(ans, others)
+        add('animal_diet', '1', grp, 'animal_diet', text, sound, clue, ans, others, extra)
+
+    ad_big = [
+        ('g_herb_food', 'מה כולל התפריט הרגיל של אוכלי צמחים בטבע?', 'mA kolEl hatafrIt haragIl Sel oxlEy cemaxIm batEva?', 'אוכלי צמחים (הרביבורים) ניזונים מעשב, עלים, פירות וזרעים.',
+         'עשב, עלים וזרעים', ['בשר של בעלי חיים', 'גם צמחים וגם בעלי חיים', 'אבנים וחול בלבד'], 'art:animal_deer'),
+        ('g_carn_food', 'מה כולל התפריט הרגיל של אוכלי בשר בטבע?', 'mA kolEl hatafrIt haragIl Sel oxlEy basAr batEva?', 'אוכלי בשר (קרניבורים) צדים או מוצאים בשר של בעלי חיים.',
+         'בשר של בעלי חיים', ['עשב, עלים וזרעים', 'גם צמחים וגם בעלי חיים', 'אבנים וחול בלבד'], 'art:animal_lion'),
+        ('g_omni_food', 'מה כולל התפריט הרגיל של אוכלי כול בטבע?', 'mA kolEl hatafrIt haragIl Sel oxlEy kOl batEva?', 'אוכלי כול (אומניבורים) ניזונים ממקורות צמחיים וממקורות מן החי.',
+         'גם צמחים וגם בעלי חיים', ['עשב, עלים וזרעים', 'בשר של בעלי חיים', 'אבנים וחול בלבד'], 'art:animal_pig'),
+        ('g_ibex', 'יעל נובי החי במדבר יהודה ובנגב, מה תזונתו?', 'ya' + "'" + 'El nUbi haxAy bemidbAr yehudA uvanEgev, mA tzunatO?', 'היעל ניזון מעלי שיחים ועשבי מדבר — הוא אוכל צמחים.',
+         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_ibex'),
+        ('g_gazelle', 'צבי ארץ ישראלי, מה תזונתו הרגילה בטבע?', 'cvI Erec yisre' + "'" + 'elI, mA tzunatO haragilA batEva?', 'הצבי אוכל עשבים, עלים וניצנים — הוא אוכל צמחים.',
+         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_gazelle'),
+        ('g_falcon', 'בז מצוי הצד מכרסמים וחרקים, לאיזו קבוצה הוא שייך?', 'bAz macUy hacAd maxresamIm vaxarakIm, le' + "'" + 'Eyzo kvucA hU SayAx?', 'הבז הוא עוף דורס הניזון מטרף מן החי — אוכל בשר.',
+         'אוכל בשר', ['אוכל צמחים', 'אוכל כול', 'אבנים וחול בלבד'], '-'),
+        ('g_jackal', 'תן זהוב האוכל פירות, מכרסמים וחרקים, לאיזו קבוצה הוא שייך?', 'tAn zahOv ha' + "'" + 'oxEl perOt, maxresamIm vaxarakIm, le' + "'" + 'Eyzo kvucA hU SayAx?', 'התן הזהוב ניזון מפירות וצמחים וגם מטרף וחרקים — אוכל כול.',
+         'אוכל כול', ['אוכל צמחים', 'אוכל בשר', 'אבנים וחול בלבד'], '-'),
+        ('g_crocodile', 'תנין הצד דגים ובעלי חיים ליד הנחל, לאיזו קבוצה הוא שייך?', 'tanIn hacAd dagIm uva' + "'" + 'alEy xayIm leyAd hanAxal, le' + "'" + 'Eyzo kvucA hU SayAx?', 'התנין הוא טורף מובהק הניזון מבשר בלבד.',
+         'אוכל בשר', ['אוכל צמחים', 'אוכל כול', 'אבנים וחול בלבד'], '-'),
+        ('g_goat', 'עז הרים הרועה עשב וענפים, מה תזונתה?', 'Ez harIm haro' + "'" + 'A Esev va' + "'" + 'anafIm, mA tzunatA?', 'עז היא מעלת גרה ואוכלת צמחים בלבד.',
+         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_goat'),
+        ('g_donkey', 'חמור האוכל קש, עשב ושיחים, מה תזונתו?', 'xamOr ha' + "'" + 'oxEl kAS, Esev veSixIm, mA tzunatO?', 'חמור ניזון מצמחים בלבד — אוכל צמחים.',
+         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_donkey'),
+        ('g_buffalo', 'תאו מים הרועה צמחי ביצה ועשב, מה תזונתו?', 'te' + "'" + 'O mAyim haro' + "'" + 'E cimxEy bicA ve' + "'" + 'Esev, mA tzunatO?', 'תאו מים הוא אוכל צמחים.',
+         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_buffalo'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ad_big:
+        register(ans, others)
+        add('animal_diet', '2', grp, 'animal_diet', text, sound, clue, ans, others, extra)
+
+    ad_teen = [
+        ('t_herb_teeth', 'איזו התאמה בשיניים מאפיינת יונקים אוכלי צמחים כמו פרה וסוס?', 'Eyzo hat' + "'" + 'amA baSinAyim me' + "'" + 'afyEnet yonkIm oxlEy cemaxIm kmO parA vesUs?', 'שיניים טוחנות רחבות ושטוחות מאפשרות שחיקה ממושכת של סיבי צמחים.',
+         'שיניים טוחנות שטוחות ורחבות', ['ניבים חדים ומעוקלים לקריעת בשר', 'ללא שיניים כלל', 'רק שיניים חותכות'], 'art:animal_cow'),
+        ('t_carn_teeth', 'איזו התאמה בשיניים מאפיינת יונקים טורפים כמו אריה ונמר?', 'Eyzo hat' + "'" + 'amA baSinAyim me' + "'" + 'afyEnet yonkIm torfIm kmO aryE venamEr?', 'ניבים חדים ומעוקלים מותאמים לתפיסת טרף ולקריעת בשר.',
+         'ניבים חדים ומעוקלים לקריעת בשר', ['שיניים טוחנות שטוחות ורחבות', 'ללא שיניים כלל', 'רק שיניים חותכות'], 'art:animal_lion'),
+        ('t_herb_gut', 'מדוע מערכת העיכול של אוכלי צמחים ארוכה יחסית לזו של אוכלי בשר?', 'madU' + "'" + 'a ma' + "'" + 'arExet ha' + "'" + 'ikUl Sel oxlEy cemaxIm arukA yaxasIt lezO Sel oxlEy basAr?', 'פירוק תאית (צלולוז) מדפנות תאי הצמח דורש זמן עיכול ממושך ותסיסה חיידקית.',
+         'מערכת עיכול ארוכה לפירוק תאית', ['מערכת עיכול קצרה במיוחד', 'ניבים חדים ומעוקלים לקריעת בשר', 'מקור מאונקל וחד לקריעת טרף'], 'art:animal_elephant'),
+        ('t_raptor_beak', 'איזה מבנה מקור אופייני לעופות דורסים אוכלי בשר כמו נץ ועיט?', 'Eyze mivnE makOr ofyanI le' + "'" + 'ofOt dorsIm oxlEy basAr kmO nEc ve' + "'" + 'Ayit?', 'לעופות דורסים מקור מאונקל וחד המתאים לקריעת בשר.',
+         'מקור מאונקל וחד לקריעת טרף', ['מקור חרוטי וקצר לפיצוח זרעים', 'שיניים טוחנות שטוחות ורחבות', 'מערכת עיכול ארוכה לפירוק תאית'], '-'),
+        ('t_seed_beak', 'איזה מבנה מקור אופייני לציפורי שיר אוכלות זרעים כמו דרור וחוחית?', 'Eyze mivnE makOr ofyanI leciporEy SIr oxlOt zra' + "'" + 'Im kmO drOr vexoxIt?', 'מקור חרוטי, קצר וחזק מותאם לפיצוח קליפות של זרעים וגרעינים.',
+         'מקור חרוטי וקצר לפיצוח זרעים', ['מקור מאונקל וחד לקריעת טרף', 'ניבים חדים ומעוקלים לקריעת בשר', 'ללא שיניים כלל'], '-'),
+        ('t_primary_consumer', 'מהו התפקיד האקולוגי של צבי וזברה בשרשרת המזון?', 'mAhu hatafkId ha' + "'" + 'ekologI Sel cvI vezEbra beSarSEret hamazOn?', 'אוכלי צמחים ניזונים ישירות מהיצרנים (הצמחים) ולכן הם צרכנים ראשוניים.',
+         'צרכן ראשוני', ['טורף על', 'מפרק שאריות בקרקע', 'יצרן מזון באור השמש'], 'art:animal_zebra'),
+        ('t_apex', 'מהו התפקיד האקולוגי של אריה בוגר בסוואנה בשרשרת המזון?', 'mAhu hatafkId ha' + "'" + 'ekologI Sel aryE bogEr basavAna beSarSEret hamazOn?', 'אריה בוגר נמצא בראש שרשרת המזון — הוא טורף על.',
+         'טורף על', ['צרכן ראשוני', 'מפרק שאריות בקרקע', 'יצרן מזון באור השמש'], 'art:animal_lion'),
+        ('t_vulture', 'מהו תפקידו האקולוגי החשוב של הנשר המקראי בטבע?', 'mAhu tafkidO ha' + "'" + 'ekologI haxaSUv Sel hanESer hamikra' + "'" + 'I batEva?', 'הנשר הוא אוכל נבלות המסלק פגרים ומונע התפשטות מחלות בטבע.',
+         'אוכל נבלות המנקה את הטבע', ['מאביק פרחים עיקרי', 'צמח ירוק', 'צרכן ראשוני'], '-'),
+        ('t_omni_group', 'לאיזו קבוצת תזונה שייכים בעלי חיים בעלי שילוב של חותכות, ניבים וטוחנות כמו דוב חום?', 'le' + "'" + 'Eyzo kvucAt tzunA SayaxIm ba' + "'" + 'alEy xayIm ba' + "'" + 'alEy SilUv Sel xotxOt, nivIm vetoxanOt kmO dOv xUm?', 'שיניים מעורבות מאפשרות לאוכלי כול לאכול גם צמחים וגם מזון מן החי.',
+         'אוכלי כול', ['אוכלי צמחים', 'אוכלי בשר', 'יצרן מזון באור השמש'], '-'),
+        ('t_ruminant_group', 'מעלי גרה כמו פרה, צבי ואייל שייכים תמיד לאיזו קבוצת תזונה?', 'ma' + "'" + 'alEy gerA kmO parA, cvI ve' + "'" + 'ayAl SayaxIm tamId le' + "'" + 'Eyzo kvucAt tzunA?', 'העלאת גרה היא מנגנון ייחודי לעיכול יעיל של צמחים — כולם אוכלי צמחים.',
+         'אוכלי צמחים', ['אוכלי בשר', 'אוכלי כול', 'טורף על'], 'art:animal_deer'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ad_teen:
+        register(ans, others)
+        add('animal_diet', '3', grp, 'animal_diet', text, sound, clue, ans, others, extra)
+
+    # 3. ANIMAL_HOMES (#100) — החיה וביתה (012)
+    ah_baby = [
+        ('b_bird', 'ציפור', 'cipOr', 'הציפור בונה קן על ענף העץ.', 'קן', ['מלונה'], '-'),
+        ('b_bee', 'דבורה', 'dvorA', 'הדבורה גרה בכוורת ומכינה בה דבש.', 'כוורת', ['קן'], '-'),
+        ('b_dog', 'כלב', 'kElev', 'הכלב נח במלונה שבחצר.', 'מלונה', ['כוורת'], '-'),
+        ('b_turtle', 'צב', 'cAv', 'הצב נושא את ביתו על הגב — השריון.', 'שריון', ['קורים'], '-'),
+        ('b_fish', 'דג', 'dAg', 'הדג שוחה וחי במים ובים.', 'ים', ['מלונה'], '-'),
+        ('b_spider', 'עכביש', 'akavIS', 'העכביש טווה רשת קורים.', 'קורים', ['שריון'], '-'),
+        ('b_cow', 'פרה', 'parA', 'הפרה גרה ברפת.', 'רפת', ['קן'], 'art:animal_cow'),
+        ('b_hen', 'תרנגולת', 'tarnegOlet', 'התרנגולת גרה בלול.', 'לול', ['ים'], '-'),
+        ('b_sheep', 'כבשה', 'kivsA', 'הכבשה גרה בדיר הצאן.', 'דיר', ['כוורת'], 'art:animal_sheep'),
+        ('b_lion', 'אריה', 'aryE', 'האריה נח במאורה.', 'מאורה', ['לול'], 'art:animal_lion'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ah_baby:
+        register(ans, others)
+        add('animal_homes', '0', grp, 'animal_homes', text, sound, clue, ans, others, extra)
+
+    ah_little = [
+        ('l_hen', 'תרנגולת', 'tarnegOlet', 'ביתם של התרנגולות והעופות במשק נקרא לול.', 'לול', ['רפת', 'אורווה'], '-'),
+        ('l_sheep', 'כבשה ועז', 'kivsA ve' + "'" + 'Ez', 'ביתם של הצאן (כבשים ועיזים) נקרא דיר.', 'דיר', ['לול', 'שובך'], 'art:animal_sheep'),
+        ('l_donkey', 'סוס וחמור', 'sUs vexamOr', 'ביתם של הסוסים והחמורים נקרא אורווה.', 'אורווה', ['רפת', 'דיר'], 'art:animal_donkey'),
+        ('l_pigeon', 'יונה', 'yonA', 'ביתן של היונים נקרא שובך.', 'שובך', ['לול', 'מלונה'], '-'),
+        ('l_rabbit', 'ארנבת', 'arnEvet', 'הארנבת חופרת לעצמה מחילה באדמה.', 'מחילה', ['כוורת', 'שובך'], 'art:animal_rabbit'),
+        ('l_lion', 'אריה ושועל', 'aryE veSu' + "'" + 'Al', 'האריה והשועל חיים במאורה.', 'מאורה', ['לול', 'דיר'], 'art:animal_lion'),
+        ('l_snail', 'חילזון', 'xilazOn', 'החילזון מתכנס בתוך הקונכייה שלו.', 'קונכייה', ['קן', 'מחילה'], '-'),
+        ('l_turtle', 'צב יבשה', 'cAv yabaSA', 'הצב מתגונן בתוך השריון הקשה שלו.', 'שריון', ['קורים', 'כוורת'], '-'),
+        ('l_ant', 'נמלה', 'nemalA', 'הנמלים בונות יחד קן נמלים מתחת לאדמה.', 'קן נמלים', ['שובך', 'אורווה'], '-'),
+        ('l_bee', 'דבורה', 'dvorA', 'הדבורים חיות יחד בכוורת.', 'כוורת', ['מלונה', 'מאורה'], '-'),
+        ('l_cow', 'פרה ועגל', 'parA ve' + "'" + 'Egel', 'ביתו של הבקר (פרות ועגלים) נקרא רפת.', 'רפת', ['דיר', 'אורווה'], 'art:animal_cow'),
+        ('l_dog', 'כלב שמירה', 'kElev SmirA', 'ביתו של הכלב בחצר נקרא מלונה.', 'מלונה', ['שובך', 'קונכייה'], '-'),
+        ('l_spider', 'עכביש', 'akavIS', 'העכביש טווה רשת של קורים.', 'קורים', ['קן נמלים', 'מחילה'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ah_little:
+        register(ans, others)
+        add('animal_homes', '1', grp, 'animal_homes', text, sound, clue, ans, others, extra)
+
+    ah_big = [
+        ('g_cattle', 'מה שמו המדויק בעברית של בית הפרות והבקר?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt haparOt vehabakAr?', 'רפת היא לבקר (פרות), דיר לצאן, ואורווה לסוסים.',
+         'רפת', ['דיר', 'אורווה', 'שובך'], 'art:animal_cow'),
+        ('g_flock', 'מה שמו המדויק בעברית של בית הכבשים והעיזים?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt hakvasIm veha' + "'" + 'izIm?', 'דיר הוא ביתם של הכבשים והעיזים (הצאן).',
+         'דיר', ['רפת', 'אורווה', 'לול'], 'art:animal_goat'),
+        ('g_horses', 'מה שמו המדויק בעברית של בית הסוסים?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt hasusIm?', 'אורווה היא בית הסוסים והחמורים.',
+         'אורווה', ['רפת', 'דיר', 'שובך'], 'art:animal_donkey'),
+        ('g_pigeons', 'מה שמו המדויק בעברית של בית היונים?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt hayonIm?', 'שובך הוא ביתן של היונים (לול הוא לתרנגולות).',
+         'שובך', ['לול', 'דיר', 'מלונה'], '-'),
+        ('g_beaver', 'איזה בית ייחודי בונה הבונה בנהרות?', 'Eyze bAyit yixudI bonE habonE binharOt?', 'הבונה כורת ענפים ובונה סכר בנהר היוצר בריכה מוגנת.',
+         'סכר ענפים בנהר', ['תל טרמיטים', 'קן על מצוק גבוה', 'קונכייה ריקה'], '-'),
+        ('g_termite', 'איזה מבנה אדמה גבוה בונים הטרמיטים?', 'Eyze mivnE adamA gavO' + "'" + 'a bonIm hatermItim?', 'הטרמיטים בונים תל טרמיטים מאוורר מאדמה ורוק.',
+         'תל טרמיטים', ['סכר ענפים בנהר', 'מערה', 'קונכייה ריקה'], '-'),
+        ('g_bat', 'היכן ישנים עטלפים רבים בשעות היום?', 'heyxAn yeSenIm atalefIm rabIm biS' + "'" + 'Ot hayOm?', 'עטלפים נחים הפוכים בתקרת מערה חשוכה בשעות היום.',
+         'מערה', ['שובך', 'קן על מצוק גבוה', 'נחל וביצה'], '-'),
+        ('g_vulture', 'היכן מקנן הנשר המקראי בארץ ישראל?', 'heyxAn mekanEn hanESer hamikra' + "'" + 'I be' + "'" + 'Erec yisra' + "'" + 'El?', 'הנשר בונה קן על מדפי סלע במצוק גבוה (כגון בנחלי הגולן והנגב).',
+         'קן על מצוק גבוה', ['סכר ענפים בנהר', 'מחילה', 'לול'], '-'),
+        ('g_hermit', 'היכן מוצא סרטן הנזיר מחסה לגופו הרך?', 'heyxAn mocE sartAn hanazIr maxasE legufO harAx?', 'סרטן הנזיר נכנס לתוך קונכייה ריקה של חילזון ימי ומחליף אותה כשהוא גדל.',
+         'קונכייה ריקה', ['תל טרמיטים', 'מערה', 'כוורת'], '-'),
+        ('g_negev', 'מהו בית הגידול הטבעי של היעל הנובי והגמל בישראל?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel haya' + "'" + 'El hanUbi vehagamAl beyisra' + "'" + 'El?', 'היעל והגמל מותאמים לאקלים היבש של מדבר הנגב ומדבר יהודה.',
+         'מדבר הנגב', ['חורש ים תיכוני', 'נחל וביצה', 'שונית אילת'], 'art:animal_ibex'),
+        ('g_mediterranean', 'מהו בית הגידול הטבעי של הצבי הארץ ישראלי והיחמור?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel hacvI ha' + "'" + 'Erec yisre' + "'" + 'elI vehayaxmUr?', 'הצבי והיחמור חיים בחורש הים תיכוני ובגבעות הגליל והכרמל.',
+         'חורש ים תיכוני', ['מדבר הנגב', 'נחל וביצה', 'שונית אילת'], 'art:animal_deer'),
+        ('g_wetland', 'מהו בית הגידול הטבעי של הצפרדע והחסידה בישראל?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel hacfardE' + "'" + 'a vehaxasidA beyisra' + "'" + 'El?', 'צפרדעים וחסידות זקוקות למקורות מים מתוקים — נחל וביצה (כגון עמק החולה).',
+         'נחל וביצה', ['מדבר הנגב', 'שונית אילת', 'חורש ים תיכוני'], '-'),
+        ('g_reef', 'מהו בית הגידול הטבעי של דג השושנון ואלמוגים בישראל?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel dAg haSoSanOn ve' + "'" + 'almogIm beyisra' + "'" + 'El?', 'דג השושנון חי בין זרועות שושנת הים בשונית האלמוגים שבאילת.',
+         'שונית אילת', ['מדבר הנגב', 'נחל וביצה', 'חורש ים תיכוני'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ah_big:
+        register(ans, others)
+        add('animal_homes', '2', grp, 'animal_homes', text, sound, clue, ans, others, extra)
+
+
 def main():
     previews = {}
     world(previews)
@@ -437,6 +792,7 @@ def main():
     endings()
     reading()
     counters()
+    nature_and_creation(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

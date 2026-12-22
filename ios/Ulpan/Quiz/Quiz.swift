@@ -8,6 +8,7 @@ struct Quiz {
     let counters: [Int]
     let point: [CGFloat]
     let mapArt: String?
+    let art: String?
 
     var question: String {
         switch key {
@@ -19,6 +20,9 @@ struct Quiz {
         case "next": "מה ההמשך המתאים?"
         case "read": "ענו לפי הקטע"
         case "count": "כמה נקודות חסרות?"
+        case "creation": "ענו על מעשה בראשית"
+        case "animal_diet": "מה אוכל בעל החיים?"
+        case "animal_homes": "היכן גר בעל החיים?"
         default: preconditionFailure(key)
         }
     }
@@ -55,9 +59,10 @@ struct Quiz {
             let counters = row[8] == "dots" ? text.components(separatedBy: " ").compactMap(Int.init) : []
             let coords = row[8].components(separatedBy: ",")
             let mapArt = coords.count == 3 ? "world_" + coords[2] : nil
+            let art = row[8].hasPrefix("art:") ? String(row[8].dropFirst(4)) : nil
             let point = coords.prefix(2).compactMap { Double($0).map { CGFloat($0) } }
             result.append(Quiz(group: row[1], key: row[2], text: text, voice: voice, clue: row[5], answer: row[6],
-                               choices: (Array(wrong) + [row[6]]).shuffled(), counters: counters, point: point, mapArt: mapArt))
+                               choices: (Array(wrong) + [row[6]]).shuffled(), counters: counters, point: point, mapArt: mapArt, art: art))
             if result.count == 5 { break }
         }
         return result

@@ -67,6 +67,9 @@ internal class QuizRound(
         "read" -> "חזרו אל הקטע וחפשו רמזים"
         "pair", "word" -> "קראו את הזוג מימין לשמאל"
         "next" -> "חפשו המשך שמתאים לכל הפרטים"
+        "creation" -> "חשבו על סדר ששת ימי הבריאה והשבת"
+        "animal_diet" -> "בדקו אם בעל החיים אוכל צמחים, בשר או גם וגם"
+        "animal_homes" -> "התאימו לכל בעל חיים את הבית או בית הגידול שלו"
         else -> "הסיכה מסמנת את מיקום עיר הבירה"
     }
     override val minimumHeight = 510.dp
@@ -100,9 +103,13 @@ internal class QuizRound(
                 else {
                     val voice = requireNotNull(quiz.body)
                     val map = quiz.point.isNotEmpty()
+                    val artId = quiz.art?.let(::quizArtId)
                     val body = if (solved) quiz.revealed() else quiz.text
                     val current = if (solved) null else reader.highlightFor(voice)
-                    ReadAlongText(readAlong(body, current), Modifier.fillMaxWidth().weight(if (map) .4f else 1f)
+                    if (artId != null) {
+                        Image(painterResource(artId), null, Modifier.weight(1.1f).padding(4.dp))
+                    }
+                    ReadAlongText(readAlong(body, current), Modifier.fillMaxWidth().weight(if (map) .4f else if (artId != null) .75f else 1f)
                         .clickable(enabled = !solved) { reader.read(voice) }.wrapContentHeight(),
                         style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center), maxLines = 8,
@@ -143,6 +150,25 @@ internal class QuizRound(
             }
         }
     }
+}
+
+internal fun quizArtId(stem: String): Int = when (stem) {
+    "food_tree" -> R.drawable.food_tree
+    "animal_buffalo" -> R.drawable.animal_buffalo
+    "animal_camel" -> R.drawable.animal_camel
+    "animal_cow" -> R.drawable.animal_cow
+    "animal_deer" -> R.drawable.animal_deer
+    "animal_donkey" -> R.drawable.animal_donkey
+    "animal_elephant" -> R.drawable.animal_elephant
+    "animal_gazelle" -> R.drawable.animal_gazelle
+    "animal_goat" -> R.drawable.animal_goat
+    "animal_ibex" -> R.drawable.animal_ibex
+    "animal_lion" -> R.drawable.animal_lion
+    "animal_pig" -> R.drawable.animal_pig
+    "animal_rabbit" -> R.drawable.animal_rabbit
+    "animal_sheep" -> R.drawable.animal_sheep
+    "animal_zebra" -> R.drawable.animal_zebra
+    else -> error("Unknown quiz art: $stem")
 }
 
 @Composable

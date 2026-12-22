@@ -294,7 +294,13 @@ enum class Game(
     FIRST_ZION("ראשונים לציון", "סדרו את המינויים שקדמו לייסוד הרבנות הראשית", "שלב", allLevels - Difficulty.BABY,
         setOf(Subcategory.YISHUV)),
     CHIEF_RABBIS("הרבנים הראשיים", "סדרו את הזוגות לפי תחילת הכהונה המשותפת", "שלב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.YISHUV));
+        setOf(Subcategory.YISHUV)),
+    CREATION("מעשה בראשית", "מה ברא ה׳ בכל יום מימי הבריאה?", "סבב", allLevels,
+        setOf(Subcategory.TANAKH), parashot = setOf(Parasha.BERESHIT)),
+    ANIMAL_DIET("תזונת בעלי חיים", "אוכלי צמחים, אוכלי בשר ואוכלי כול", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TAXONOMY)),
+    ANIMAL_HOMES("החיה וביתה", "מחזירים כל בעל חיים אל ביתו ובית גידולו", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.TAXONOMY));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -318,7 +324,8 @@ enum class GameSeries(
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
     MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
-    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES));
+    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
+    ANIMAL_WORLD("עולם בעלי החיים", "בתי החיות, בתי גידול ותזונה בטבע", listOf(Game.ANIMAL_HOMES, Game.ANIMAL_DIET));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {
