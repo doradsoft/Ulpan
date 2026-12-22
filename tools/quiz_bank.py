@@ -429,6 +429,163 @@ def answer_readings(previews):
     assert choices == previews.keys(), previews.keys() - choices
 
 
+def opposites(previews):
+    levels_data = [
+        ('0', [
+            ('גדול/gadOl', 'קטן/katAn', 'חפץ גדול מול חפץ קטן'),
+            ('יום/yOm', 'לילה/lAyla', 'אור היום מול חושך הלילה'),
+            ('פתוח/patUax', 'סגור/sagUr', 'דלת פתוחה מול דלת סגורה'),
+            ('מלא/malE', 'ריק/rEk', 'כוס מלאה מול כוס ריקה'),
+            ('חם/xAm', 'קר/kAr', 'מרק חם מול שלג קר'),
+            ('שמח/samEax', 'עצוב/acUv', 'פנים שמחות מול פנים עצובות'),
+            ('למעלה/lemAla', 'למטה/lemAta', 'כיוון מעלה מול כיוון מטה'),
+            ('אור/Or', 'חושך/xOSex', 'כשמדליקים אור החושך נעלם'),
+        ]),
+        ('1', [
+            ('ארוך/arOx', 'קצר/kacAr', 'חבל ארוך מול חבל קצר'),
+            ('כבד/kavEd', 'קל/kAl', 'אבן כבדה מול נוצה קלה'),
+            ('מהיר/mahIr', 'איטי/itI', 'ארנב מהיר מול צב איטי'),
+            ('רטוב/ratUv', 'יבש/yavES', 'מגבת רטובה מול מגבת יבשה'),
+            ('חדש/xadAS', 'ישן/yaSAn', 'ספר חדש מול ספר ישן'),
+            ('חזק/xazAk', 'חלש/xalAS', 'רוח חזקה מול רוח חלשה'),
+            ('נקי/nakI', 'מלוכלך/meluxlAx', 'חולצה נקייה מול חולצה מלוכלכת'),
+            ('קרוב/karOv', 'רחוק/raxOk', 'מקום קרוב מול מקום רחוק'),
+        ]),
+        ('2', [
+            ("נדיב/nadIv", "קמצן/kamcAn", 'מי שנותן בשמחה מול מי ששומר לעצמו'),
+            ("עניו/anAv", "גאוותן/ga'avtAn", 'ענווה מול גאווה'),
+            ("חרוץ/xarUc", "עצלן/aclAn", 'מי שעובד בהתמדה מול מי שמתעצל'),
+            ("גלוי/galUy", "נסתר/nistAr", 'דבר שנראה לעין מול דבר חבוי'),
+            ("זמני/zmanI", "קבוע/kavUa", 'דבר לזמן קצר מול דבר שנשאר תמיד'),
+            ("מוקדם/mukdAm", "מאוחר/me'uxAr", 'להגיע לפני הזמן מול אחרי הזמן'),
+            ("אמיץ/amIc", "פחדן/paxdAn", 'אומץ לב מול פחד'),
+            ("עשיר/aSIr", "עני/anI", 'שפע גדול מול מחסור'),
+        ]),
+        ('3', [
+            ("מופשט/mufSAt", "מוחשי/muxaSI", 'רעיון במחשבה מול דבר שאפשר לגעת בו'),
+            ("יזום/yazUm", "אקראי/akra'I", 'פעולה מתוכננת מול דבר שקרה במקרה'),
+            ("קבוע/kavUa", "ארעי/ara'I", 'דבר יציב מול דבר זמני וחולף'),
+            ("מתון/matUn", "קיצוני/kiconI", 'דרך אמצע מאוזנת מול קצה קיצוני'),
+            ("הכרחי/hexrexI", "מיותר/meyutAr", 'דבר שאי אפשר בלעדיו מול דבר שאין בו צורך'),
+            ("גלוי/galUy", "סמוי/samUy", 'דבר גלוי לעין מול דבר סמוי ונסתר'),
+            ("רווח/ravAx", "נדיר/nadIr", 'דבר שכיח ונפוץ מול דבר שכמעט לא נמצא'),
+            ("חדשני/xadSanI", "שמרני/SamranI", 'גישה שמחדשת מול גישה שמשמרת את הקיים'),
+        ]),
+    ]
+    for lvl, entries in levels_data:
+        parsed = [(term(a), term(b), clue) for a, b, clue in entries]
+        all_words = [w for pair in parsed for w in (pair[0], pair[1])]
+        for w, sound in all_words:
+            previews[w] = sound
+        for idx, ((a, sa), (b, sb), clue) in enumerate(parsed):
+            pool = [w for w, _ in all_words if w not in (a, b)]
+            add('opposites', lvl, f'opp_{lvl}_{idx}', 'opposite', a, sa, clue, b, list(dict.fromkeys(pool)))
+            add('opposites', lvl, f'opp_{lvl}_{idx}', 'opposite', b, sb, clue, a, list(dict.fromkeys(pool)))
+
+
+def synonyms(previews):
+    levels_data = [
+        ('1', [
+            ("גדול/gadOl", "ענק/anAk", 'שתי מילים שמתארות גודל רב'),
+            ("קטן/katAn", "זעיר/za'Ir", 'שתי מילים שמתארות גודל קטן מאוד'),
+            ("יפה/yafE", "נאה/na'E", 'שתי מילים שמתארות מראה יפה'),
+            ("שמח/samEax", "עליז/alIz", 'שתי מילים שמתארות שמחה'),
+            ("מהר/mahEr", "בזריזות/bizrizUt", 'שתי מילים שמתארות פעולה מהירה'),
+            ("אהב/ahAv", "חיבב/xibEv", 'שתי מילים שמתארות אהבה וחיבה'),
+            ("ביקש/bikES", "דרש/darAS", 'שתי מילים שמתארות פנייה ובקשה'),
+            ("סיפר/sipEr", "הגיד/higId", 'שתי מילים שמתארות אמירה וסיפור'),
+        ]),
+        ('2', [
+            ("ירח/yarEax", "לבנה/levanA", 'כך נקרא הירח גם במקורות'),
+            ("שמש/SEmeS", "חמה/xamA", 'שם מקראי וחז״לי לשמש'),
+            ("בית/bAyit", "מעון/ma'On", 'מקום מגורים ומשכן'),
+            ("דרך/dErex", "נתיב/natIv", 'שביל ומסלול הליכה'),
+            ("שקט/SEket", "דממה/dmamA", 'שלווה ללא רעש'),
+            ("מתנה/matanA", "תשורה/tSurA", 'שי הניתן לאדם'),
+            ("גשם/gESem", "מטר/matAr", 'מי גשמים היורדים מן השמים'),
+            ("מלך/mElex", "שליט/SalIt", 'מי שמולך ומושל במדינה'),
+        ]),
+        ('3', [
+            ("להתחיל/lehatxIl", "להחל/lehaxEl", 'פועל במשלב גבוה לפתיחת פעולה'),
+            ("להסכים/lehaskIm", "להיאות/lehe'Ot", 'פועל במשלב גבוה להבעת הסכמה'),
+            ("כמעט/kim'At", "כפסע/kefEsa", 'ביטוי ספרותי למרחק זעיר מדבר'),
+            ("להסתכל/lehistakEl", "להתבונן/lehitbonEn", 'הבטה מעמיקה ותשומת לב'),
+            ("להסתיר/lehastIr", "להצפין/lehacpIn", 'החבאה ושמירה במקום נסתר'),
+            ("להפסיק/lehafsIk", "לחדול/laxdOl", 'פועל מקראי להפסקת פעולה'),
+            ("להגדיל/lehagdIl", "להעצים/leha'acIm", 'חיזוק והגדלה של עוצמה'),
+            ("לדבר/ledabEr", "לשוחח/lesoxEax", 'ניהול שיחה ודיבור'),
+        ]),
+    ]
+    for lvl, entries in levels_data:
+        parsed = [(term(a), term(b), clue) for a, b, clue in entries]
+        all_words = [w for pair in parsed for w in (pair[0], pair[1])]
+        for w, sound in all_words:
+            previews[w] = sound
+        for idx, ((a, sa), (b, sb), clue) in enumerate(parsed):
+            pool = [w for w, _ in all_words if w not in (a, b)]
+            add('synonyms', lvl, f'syn_{lvl}_{idx}', 'synonym', a, sa, clue, b, list(dict.fromkeys(pool)))
+            add('synonyms', lvl, f'syn_{lvl}_{idx}', 'synonym', b, sb, clue, a, list(dict.fromkeys(pool)))
+
+
+def plurals(previews):
+    # Academy of the Hebrew Language standard singular, dual and plural forms.
+    levels_data = [
+        ('0', [
+            ("תפוח/tapUax", 'רבים', "תפוחים/tapuxIm", ["תפוחות/tapuxOt", "תפוחיים/tapuxAyim", "תפוח/tapUax"], 'זכר רגיל מקבל סיומת ־ים'),
+            ("כדור/kadUr", 'רבים', "כדורים/kadurIm", ["כדורות/kadurOt", "כדוריים/kadurAyim", "כדור/kadUr"], 'זכר רגיל מקבל סיומת ־ים'),
+            ("בננה/banAna", 'רבים', "בננות/bananOt", ["בננים/bananIm", "בננתיים/bananatAyim", "בננה/banAna"], 'נקבה רגילה מקבלת סיומת ־ות'),
+            ("ציפור/cipOr", 'רבים', "ציפורים/ciporIm", ["ציפורות/ciporOt", "ציפוריים/ciporAyim", "ציפור/cipOr"], 'אומרים ציפור אחת וציפורים רבות'),
+            ("פרח/pErax", 'רבים', "פרחים/praxIm", ["פרחות/praxOt", "פרחיים/praxAyim", "פרח/pErax"], 'זכר רגיל מקבל סיומת ־ים'),
+            ("כוכב/koxAv", 'רבים', "כוכבים/koxavIm", ["כוכבות/koxavOt", "כוכביים/koxavAyim", "כוכב/koxAv"], 'זכר רגיל מקבל סיומת ־ים'),
+            ("דג/dAg", 'רבים', "דגים/dagIm", ["דגות/dagOt", "דגיים/dagAyim", "דג/dAg"], 'זכר רגיל מקבל סיומת ־ים'),
+            ("עץ/Ec", 'רבים', "עצים/ecIm", ["עצות/ecOt", "עציים/ecAyim", "עץ/Ec"], 'זכר רגיל מקבל סיומת ־ים'),
+        ]),
+        ('1', [
+            ("ספר/sEfer", 'רבים', "ספרים/sfarIm", ["ספרות/sfarOt", "ספריים/sfarAyim", "ספר/sEfer"], 'ספר אחד והרבה ספרים'),
+            ("מחברת/maxbEret", 'רבים', "מחברות/maxbarOt", ["מחברים/maxbarIm", "מחברתיים/maxbartAyim", "מחברת/maxbEret"], 'נקבה מקבלת סיומת ־ות'),
+            ("מכונית/mexonIt", 'רבים', "מכוניות/mexoniyOt", ["מכונים/mexonIm", "מכוניתיים/mexonitAyim", "מכונית/mexonIt"], 'שם המסתיים ב־ית מקבל ־יות'),
+            ("בלון/balOn", 'רבים', "בלונים/balonIm", ["בלונות/balonOt", "בלוניים/balonAyim", "בלון/balOn"], 'בלון אחד והרבה בלונים'),
+            ("יד/yAd", 'זוגי', "ידיים/yadAyim", ["ידים/yadIm", "ידות/yadOt", "יד/yAd"], 'איברי גוף בזוג מקבלים סיומת זוגי ־יים'),
+            ("עין/Ayin", 'זוגי', "עיניים/enAyim", ["עינים/enIm", "עינות/enOt", "עין/Ayin"], 'איברי גוף בזוג מקבלים סיומת זוגי ־יים'),
+            ("אוזן/Ozen", 'זוגי', "אוזניים/oznAyim", ["אוזנים/oznIm", "אוזנות/oznOt", "אוזן/Ozen"], 'איברי גוף בזוג מקבלים סיומת זוגי ־יים'),
+            ("נעל/nA'al", 'זוגי', "נעליים/na'alAyim", ["נעלות/na'alOt", "נעלים/na'alIm", "נעל/nA'al"], 'זוג נעליים מקבל סיומת זוגי ־יים'),
+            ("רגל/rEgel", 'זוגי', "רגליים/raglAyim", ["רגלים/raglIm", "רגלות/raglOt", "רגל/rEgel"], 'איברי גוף בזוג מקבלים סיומת זוגי ־יים'),
+        ]),
+        ('2', [
+            ("שולחן/SulxAn", 'רבים', "שולחנות/SulxanOt", ["שולחנים/SulxanIm", "שולחניים/SulxanAyim", "שולחן/SulxAn"], 'שולחן הוא זכר אך צורת הרבים שלו מסתיימת ב־ות'),
+            ("חלון/xalOn", 'רבים', "חלונות/xalonOt", ["חלונים/xalonIm", "חלוניים/xalonAyim", "חלון/xalOn"], 'חלון הוא זכר אך ברבים אומרים חלונות'),
+            ("כיסא/kisE", 'רבים', "כיסאות/kis'Ot", ["כיסאים/kis'Im", "כיסאיים/kis'Ayim", "כיסא/kisE"], 'כיסא הוא זכר וברבים כיסאות'),
+            ("ארון/arOn", 'רבים', "ארונות/aronOt", ["ארונים/aronIm", "ארוניים/aronAyim", "ארון/arOn"], 'ארון הוא זכר וברבים ארונות'),
+            ("רחוב/rexOv", 'רבים', "רחובות/rexovOt", ["רחובים/rexovIm", "רחוביים/rexovAyim", "רחוב/rexOv"], 'רחוב הוא זכר וברבים רחובות'),
+            ("אבן/Even", 'רבים', "אבנים/avanIm", ["אבנות/avanOt", "אבניים/avanAyim", "אבן/Even"], 'אבן היא נקבה אך ברבים אומרים אבנים'),
+            ("מילה/milA", 'רבים', "מילים/milIm", ["מילות/milOt", "מיליים/milAyim", "מילה/milA"], 'מילה היא נקבה וברבים אומרים מילים'),
+            ("נמלה/nemalA", 'רבים', "נמלים/nemalIm", ["נמלות/nemalOt", "נמליים/nemalAyim", "נמלה/nemalA"], 'נמלה היא נקבה וברבים אומרים נמלים'),
+            ("דבורה/dvorA", 'רבים', "דבורים/dvorIm", ["דבורות/dvorOt", "דבוריים/dvorAyim", "דבורה/dvorA"], 'דבורה היא נקבה וברבים אומרים דבורים'),
+            ("יום/yOm", 'זוגי', "יומיים/yomAyim", ["ימים/yamIm", "יומות/yomOt", "יום/yOm"], 'שני ימים בצורת הזוגי הם יומיים'),
+            ("שבוע/SavUa", 'זוגי', "שבועיים/Svu'Ayim", ["שבועות/Savu'Ot", "שבועים/Svu'Im", "שבוע/SavUa"], 'שני שבועות בצורת הזוגי הם שבועיים'),
+            ("שנה/SanA", 'זוגי', "שנתיים/SnatAyim", ["שנים/SanIm", "שנות/SanOt", "שנה/SanA"], 'שתי שנים בצורת הזוגי הן שנתיים'),
+            ("איש/IS", 'רבים', "אנשים/anaSIm", ["אישים/iSIm", "אישות/iSOt", "איש/IS"], 'צורת הרבים המקובלת של איש היא אנשים'),
+            ("בית/bAyit", 'רבים', "בתים/batIm", ["ביתים/baytIm", "ביתות/baytOt", "בית/bAyit"], 'צורת הרבים של בית היא בתים'),
+            ("עיר/Ir", 'רבים', "ערים/arIm", ["עירות/irOt", "עירים/irIm", "עיר/Ir"], 'עיר היא נקבה וצורת הרבים שלה היא ערים'),
+            ("אחות/axOt", 'רבים', "אחיות/axayOt", ["אחותות/axotOt", "אחים/axIm", "אחות/axOt"], 'צורת הרבים של אחות היא אחיות'),
+        ]),
+    ]
+    kind_ipa = {'רבים': 'rabIm', 'זוגי': 'zugI'}
+    for lvl, entries in levels_data:
+        for idx, (singular_raw, kind, answer_raw, wrong_raws, clue) in enumerate(entries):
+            s_word, s_sound = term(singular_raw)
+            a_word, a_sound = term(answer_raw)
+            previews[a_word] = a_sound
+            wrongs = []
+            for wr in wrong_raws:
+                w_word, w_sound = term(wr)
+                previews[w_word] = w_sound
+                wrongs.append(w_word)
+            prompt_text = f'{kind}: {s_word}'
+            prompt_sound = f'{kind_ipa[kind]} {s_sound}'
+            add('plurals', lvl, f'plu_{lvl}_{idx}', 'plural', prompt_text, prompt_sound, clue, a_word, wrongs)
+
+
 def main():
     previews = {}
     world(previews)
@@ -437,6 +594,9 @@ def main():
     endings()
     reading()
     counters()
+    opposites(previews)
+    synonyms(previews)
+    plurals(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')
