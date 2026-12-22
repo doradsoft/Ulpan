@@ -44,7 +44,13 @@ import kotlinx.coroutines.launch
 import java.util.Date
 
 @Composable
-internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game) -> Unit) {
+internal fun Home(
+    filter: GameFilter,
+    update: (GameFilter) -> Unit,
+    open: (Game) -> Unit,
+    played: Set<Game> = emptySet(),
+    openSeries: (GameSeries) -> Unit = {},
+) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val today by produceState(HebrewDay.today(), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -96,11 +102,11 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
                     Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter()) } }
                 }
             } else {
-                val sections = remember(filter, games) { filter.sections(games) }
+                val sections = remember(filter, games) { filter.rowItems(games) }
                 sections.forEach { (subject, rows) ->
                     SubjectHeading(subject, wide)
                     rows.forEach { (topic, items) ->
-                        key(topic, items) { GameCarousel(topic, items, wide, open) }
+                        key(topic, items) { GameCarousel(topic, items, wide, played, open, openSeries) }
                     }
                 }
             }
@@ -177,18 +183,25 @@ private fun SubjectHeading(subject: Category, wide: Boolean) {
 }
 
 @Composable
-private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, open: (Game) -> Unit) =
+private fun GameCarousel(
+    topic: Subcategory,
+    items: List<LibraryItem>,
+    wide: Boolean,
+    played: Set<Game>,
+    open: (Game) -> Unit,
+    openSeries: (GameSeries) -> Unit,
+) =
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // Allocate slots from the viewport, independent of how many games survive the filters.
+        // Allocate slots from the viewport, independent of how many items survive the filters.
         val gap = if (wide) 16.dp else 10.dp
         val slots = ((maxWidth + gap) / ((if (wide) 210.dp else 156.dp) + gap)).toInt().coerceAtLeast(2)
         val cardWidth = ((maxWidth + gap) / slots - gap).coerceAtMost(270.dp)
-        val lastStart = (games.size - slots).coerceAtLeast(0)
+        val lastStart = (items.size - slots).coerceAtLeast(0)
         // Balance wrapped rows of page buttons on especially narrow phones.
         val buttonSize = 40.dp
         val buttonsThatFit = (maxWidth / buttonSize).toInt().coerceAtLeast(1)
         val buttonRows = lastStart / buttonsThatFit + 1
-        val pager = rememberPagerState { games.size }
+        val pager = rememberPagerState { items.size }
         val scope = rememberCoroutineScope()
         val dragging by pager.interactionSource.collectIsDraggedAsState()
         val interaction = remember { MutableInteractionSource() }
@@ -225,7 +238,7 @@ private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, o
                             .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
                             .semantics {
                                 selected = current
-                                contentDescription = "הצגת ${games[index].title}"
+                                contentDescription = "הצגת ${items[index].label}"
                             }, contentAlignment = Alignment.Center) {
                             Box(Modifier.size(if (current) 23.dp else 11.dp, 11.dp)
                                 .background(if (current) Teal else Color(0xFFCCB993), CircleShape))
@@ -235,7 +248,10 @@ private fun GameCarousel(topic: Subcategory, games: List<Game>, wide: Boolean, o
             }
             HorizontalPager(state = pager, pageSize = PageSize.Fixed(cardWidth), pageSpacing = gap,
                 modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp)) { index ->
-                GameCard(games[index], cardWidth, open)
+                when (val item = items[index]) {
+                    is LibraryItem.Single -> GameCard(item.game, cardWidth, open)
+                    is LibraryItem.SeriesGroup -> SeriesCard(item.series, item.games, played, cardWidth, openSeries)
+                }
             }
         }
     }
@@ -338,6 +354,191 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
             BasicText(game.description, Modifier.height(if (large) 46.dp else 40.dp), maxLines = 2,
                 autoSize = TextAutoSize.StepBased(10.sp, if (large) 17.sp else 15.sp, .5.sp),
                 style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
+        }
+    }
+}
+
+private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = when (series) {
+    GameSeries.SHELF_MATH -> Triple(R.drawable.logo_shelf_add, Color(0xFFFFEDC1), Color(0xFFD8A751))
+    GameSeries.FRACTIONS_JOURNEY -> Triple(R.drawable.logo_fractions, Color(0xFFFFE2D5), Color(0xFFDA9379))
+    GameSeries.ANGLES_SERIES -> Triple(R.drawable.logo_angles, Color(0xFFFFE2D5), Color(0xFFDA9379))
+    GameSeries.NIQQUD_SERIES -> Triple(R.drawable.logo_niqqud_names, Color(0xFFFFE1E7), Color(0xFFD6828C))
+    GameSeries.READING_PATH -> Triple(R.drawable.logo_passages, Color(0xFFDAF1E7), Color(0xFF85BBA5))
+    GameSeries.TORAH_SCENES -> Triple(R.drawable.logo_difference, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+    GameSeries.COLORS_SERIES -> Triple(R.drawable.logo_palette, Color(0xFFFFE2D5), Color(0xFFDA9379))
+    GameSeries.LOGIC_SHAPES -> Triple(R.drawable.logo_visual_matrix, Color(0xFFE5E3FF), Color(0xFFA99BDC))
+    GameSeries.BODY_SYSTEMS -> Triple(R.drawable.logo_skeleton, Color(0xFFDDEAFF), Color(0xFF96ACD3))
+    GameSeries.MATTER_SERIES -> Triple(R.drawable.logo_states, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+    GameSeries.LIVING_TAXONOMY -> Triple(R.drawable.logo_kingdoms, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+}
+
+@Composable
+private fun SeriesCard(
+    series: GameSeries,
+    games: List<Game>,
+    played: Set<Game>,
+    width: Dp,
+    open: (GameSeries) -> Unit,
+) {
+    val (image, fill, edge) = seriesCardStyle(series)
+    val done = games.count { it in played }
+    val badge = if (done > 0) "סדרה · $done/${games.size}" else "סדרה · ${games.size} משחקים"
+    val large = width >= 200.dp
+    // Stacked-card silhouette peeks cleanly behind the front rounded card.
+    Box(Modifier.fillMaxWidth()) {
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(26.dp)
+                .background(edge.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+                .border(1.dp, edge.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
+        )
+        Box(
+            Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp).height(26.dp)
+                .background(fill, RoundedCornerShape(16.dp))
+                .border(1.dp, edge.copy(alpha = 0.85f), RoundedCornerShape(16.dp)),
+        )
+        Pressable(
+            Modifier.fillMaxWidth().padding(top = 8.dp).semantics {
+                contentDescription = "${series.title}, סדרה של ${games.size} משחקים"
+            },
+            fill, edge, tag = "series-${series.name}", onClick = { open(series) },
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Image(painterResource(image), null, Modifier.padding(top = 8.dp).size((width * .48f).coerceAtMost(102.dp)))
+                    Text(
+                        badge,
+                        Modifier.align(Alignment.TopEnd)
+                            .background(Teal, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
+                        fontSize = if (large) 12.sp else 11.sp, maxLines = 1,
+                    )
+                }
+                BasicText(series.title, Modifier.height(if (large) 31.dp else 27.dp), maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(12.sp, if (large) 23.sp else 20.sp, .5.sp),
+                    style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
+                BasicText(series.subtitle, Modifier.height(if (large) 42.dp else 36.dp), maxLines = 2,
+                    autoSize = TextAutoSize.StepBased(10.sp, if (large) 16.sp else 14.sp, .5.sp),
+                    style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SeriesScreen(
+    series: GameSeries,
+    games: List<Game>,
+    played: Set<Game>,
+    onBack: () -> Unit,
+    open: (Game) -> Unit,
+) {
+    val (image, fill, edge) = seriesCardStyle(series)
+    val done = games.count { it in played }
+    val nextGame = games.firstOrNull { it !in played } ?: games.first()
+    val nextLabel = when {
+        done == 0 -> "התחילו בסדרה: ${nextGame.title}"
+        done < games.size -> "המשיכו למשחק הבא: ${nextGame.title}"
+        else -> "שחקו שוב: ${nextGame.title}"
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("series-view")) {
+        val wide = maxWidth >= 820.dp
+        val margin = if (wide) 28.dp else 14.dp
+        val gap = if (wide) 16.dp else 10.dp
+        val usable = (maxWidth - margin * 2).coerceAtMost(1080.dp)
+        val columns = ((usable + gap) / ((if (wide) 220.dp else 160.dp) + gap)).toInt().coerceAtLeast(2)
+        val cardWidth = ((usable + gap) / columns - gap).coerceAtMost(270.dp)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = margin, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(Modifier.widthIn(max = 1080.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeButton(onBack)
+                Column(Modifier.weight(1f)) {
+                    Text(series.title, Modifier.semantics { heading() }, color = Ink, fontFamily = Heading,
+                        fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 34.sp else 26.sp)
+                    Text(series.subtitle, color = Ink, fontFamily = Body, fontSize = if (wide) 18.sp else 15.sp)
+                }
+                Image(painterResource(image), null, Modifier.size(if (wide) 64.dp else 48.dp))
+            }
+            Row(
+                Modifier.widthIn(max = 1080.dp).fillMaxWidth()
+                    .background(fill, RoundedCornerShape(18.dp))
+                    .border(1.5.dp, edge, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "${games.size} משחקים פתוחים בסדרה · שיחקתם $done מתוך ${games.size}",
+                        Modifier.testTag("series-progress"),
+                        color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
+                        fontSize = if (wide) 17.sp else 15.sp,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (game in games) {
+                            val visited = game in played
+                            val isNext = game == nextGame
+                            Box(
+                                Modifier.size(if (isNext) 24.dp else 12.dp, 10.dp)
+                                    .background(if (visited || isNext) Teal else Color(0xFFCCB993), CircleShape),
+                            )
+                        }
+                    }
+                }
+            }
+            Box(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
+                Pressable(Modifier.fillMaxWidth(), Teal, Ink, tag = "series-next", onClick = { open(nextGame) }) {
+                    Text(
+                        nextLabel, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        color = Color.White, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
+                        fontSize = if (wide) 20.sp else 17.sp, textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            FlowRow(
+                Modifier.widthIn(max = 1080.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                games.forEachIndexed { index, game ->
+                    val visited = game in played
+                    val isNext = game == nextGame && done > 0 && done < games.size
+                    Box(Modifier.width(cardWidth)) {
+                        GameCard(game, cardWidth, open)
+                        Row(
+                            Modifier.align(Alignment.TopStart).padding(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier.size(26.dp).background(if (visited) Teal else Paper, CircleShape)
+                                    .border(1.5.dp, Teal, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    if (visited) "✓" else "${index + 1}",
+                                    color = if (visited) Color.White else Teal,
+                                    fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                                )
+                            }
+                            if (isNext) {
+                                Text(
+                                    "הבא",
+                                    Modifier.background(Color(0xFFFFD77C), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 7.dp, vertical = 2.dp),
+                                    color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

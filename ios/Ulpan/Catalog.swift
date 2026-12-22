@@ -31,6 +31,30 @@ struct Lesson: Identifiable, Decodable, Hashable {
     }
 }
 
+struct GameSeries: Identifiable, Decodable, Hashable {
+    let id, title, subtitle, art, fill, edge: String
+    let games: [String]
+}
+
+enum LibraryRowItem: Identifiable, Hashable {
+    case single(Lesson)
+    case series(GameSeries, [Lesson])
+
+    var id: String {
+        switch self {
+        case .single(let lesson): return "game-" + lesson.id
+        case .series(let series, _): return "series-" + series.id
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .single(let lesson): return lesson.title
+        case .series(let series, _): return series.title
+        }
+    }
+}
+
 struct Catalog: Decodable {
     struct Age: Decodable {
         let label, range, description: String
@@ -38,6 +62,11 @@ struct Catalog: Decodable {
     let ages: [Age]
     let topics: [Topic]
     let cards: [Lesson]
+    let series: [GameSeries]
+
+    func series(for gameId: String) -> GameSeries? {
+        series.first { $0.games.contains(gameId) }
+    }
 
     static let shared: Catalog = {
         guard let url = Bundle.main.url(forResource: "catalog", withExtension: "json"),
@@ -60,6 +89,28 @@ struct LibraryFilter: Equatable {
             (!selected || topics.isEmpty || card.topics.contains(where: topics.contains)) &&
             (age.map(card.levels.contains) ?? true)
         }
+    }
+
+    /// Collapse a row's eligible games into Series (2+), standalone Single (1), or omit (0).
+    func rowItems(for rowGames: [Lesson]) -> [LibraryRowItem] {
+        let byId = Dictionary(uniqueKeysWithValues: rowGames.map { ($0.id, $0) })
+        var seen = Set<String>()
+        var result = [LibraryRowItem]()
+        for lesson in rowGames {
+            guard let series = Catalog.shared.series(for: lesson.id) else {
+                result.append(.single(lesson))
+                continue
+            }
+            if seen.insert(series.id).inserted {
+                let matching = series.games.compactMap { byId[$0] }
+                switch matching.count {
+                case 0: break
+                case 1: result.append(.single(matching[0]))
+                default: result.append(.series(series, matching))
+                }
+            }
+        }
+        return result
     }
 
     func level(for game: Lesson, preferred: Level) -> Level {

@@ -45,16 +45,16 @@ class CarouselHeaderTest {
         // RTL line coordinates are relative to the available width, even for a wrap-content title.
         assertTrue(title.getLineRight(0) - title.getLineLeft(0) <= title.size.width + 1f)
 
-        val pages = Game.entries.filter { topic in it.subcategories }.dropLast(1) // two cards per page
+        val pages = groupRowItems(Game.entries.filter { topic in it.subcategories }).dropLast(1) // two cards per page
         val bottom = heading.getUnclippedBoundsInRoot().bottom
-        val buttonRows = pages.map { game ->
-            val button = ui.onNodeWithContentDescription("הצגת ${game.title}").assertHasClickAction()
+        val buttonRows = pages.map { item ->
+            val button = ui.onNodeWithContentDescription("הצגת ${item.label}").assertHasClickAction()
             val bounds = button.getUnclippedBoundsInRoot()
             assertTrue(bounds.top >= bottom && bounds.right - bounds.left >= 39.dp)
             bounds.top
         }.groupingBy { it }.eachCount().values
         assertTrue(buttonRows.max() - buttonRows.min() <= 1)
-        ui.onNodeWithContentDescription("הצגת ${pages.last().title}")
+        ui.onNodeWithContentDescription("הצגת ${pages.last().label}")
             .performScrollTo().performClick().assertIsSelected()
     }
 }

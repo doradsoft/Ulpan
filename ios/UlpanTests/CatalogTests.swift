@@ -124,4 +124,55 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(picked.count, 4)
         DealHistory.clear()
     }
+
+    func testSeriesFilterStatesCoverZeroOneAndMultipleMatches() throws {
+        let catalog = Catalog.shared
+        XCTAssertEqual(catalog.series.count, 11)
+        var seen = Set<String>()
+        for series in catalog.series {
+            XCTAssertFalse(series.title.isEmpty, series.id)
+            XCTAssertFalse(series.subtitle.isEmpty, series.id)
+            XCTAssertGreaterThanOrEqual(series.games.count, 2, series.id)
+            XCTAssertNotNil(Art.load(series.art), series.art)
+            for id in series.games {
+                XCTAssertTrue(seen.insert(id).inserted, "Duplicate game \(id)")
+            }
+        }
+        let tevet = try XCTUnwrap(HebrewDay(year: 5786, month: 3, day: 10))
+
+        // 0 matching games: series omitted.
+        let baby = LibraryFilter(age: .baby)
+        let babyGeo = baby.rowItems(for: baby.games(on: tevet).filter { $0.topics.contains("GEOMETRY") })
+        XCTAssertEqual(babyGeo.map(\.id), ["game-SHELF_SHAPES"])
+
+        // Exactly 1 matching game: rendered as a single card.
+        let babyArith = baby.rowItems(for: baby.games(on: tevet).filter { $0.topics.contains("ARITHMETIC") })
+        XCTAssertEqual(babyArith.map(\.id), ["game-ADDITION", "game-SHELF_NUMBERS"])
+        let little = LibraryFilter(age: .little)
+        let littleGeo = little.rowItems(for: little.games(on: tevet).filter { $0.topics.contains("GEOMETRY") })
+        XCTAssertEqual(littleGeo.map(\.id), ["game-TRIANGLES", "game-ANGLES", "game-SHELF_SHAPES"])
+        let purim = try XCTUnwrap(HebrewDay(year: 5786, month: 6, day: 14))
+        let seasonal = LibraryFilter(seasonal: true)
+        let purimFractions = seasonal.rowItems(for: seasonal.games(on: purim).filter { $0.topics.contains("FRACTIONS") })
+        XCTAssertEqual(purimFractions.map(\.id), ["game-BASKET"])
+
+        // 2 or more matching games: rendered as a Series with matching games in recommended order.
+        let big = LibraryFilter(age: .big)
+        let bigGeo = big.rowItems(for: big.games(on: tevet).filter { $0.topics.contains("GEOMETRY") })
+        XCTAssertEqual(bigGeo.map(\.id), ["game-TRIANGLES", "series-ANGLES_SERIES", "game-SHELF_SHAPES"])
+        if case .series(let s, let matching) = bigGeo[1] {
+            XCTAssertEqual(s.id, "ANGLES_SERIES")
+            XCTAssertEqual(matching.map(\.id), ["ANGLES", "MARK_ANGLES"])
+        } else {
+            XCTFail("Expected ANGLES_SERIES")
+        }
+        let shavuot = try XCTUnwrap(HebrewDay(year: 5786, month: 9, day: 6))
+        let shavuotFractions = seasonal.rowItems(for: seasonal.games(on: shavuot).filter { $0.topics.contains("FRACTIONS") })
+        if case .series(let s, let matching) = shavuotFractions.first {
+            XCTAssertEqual(s.id, "FRACTIONS_JOURNEY")
+            XCTAssertEqual(matching.map(\.id), ["FRACTIONS", "SLICES"])
+        } else {
+            XCTFail("Expected FRACTIONS_JOURNEY on Shavuot")
+        }
+    }
 }

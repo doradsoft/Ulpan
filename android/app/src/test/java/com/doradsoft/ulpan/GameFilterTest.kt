@@ -511,4 +511,71 @@ class GameFilterTest {
         assertEquals(listOf(Game.FRACTIONS, Game.SLICES), combined.games(shavuot))
         assertEquals(emptyList<Game>(), combined.copy(age = Difficulty.BABY).games(shavuot))
     }
+
+    @Test
+    fun seriesFilterStatesCoverZeroOneAndMultipleMatches() {
+        val seen = mutableSetOf<Game>()
+        for (series in GameSeries.entries) {
+            assertTrue(series.name, series.title.isNotBlank() && series.subtitle.isNotBlank())
+            assertTrue(series.name, series.games.size >= 2)
+            for (game in series.games) assertTrue("Duplicate $game", seen.add(game))
+        }
+
+        // 0 matching games: series is omitted entirely.
+        val babyFilter = GameFilter(age = Difficulty.BABY)
+        val babyGeometry = babyFilter.rowItems(babyFilter.games(tevetFast))[Category.MATH]?.get(Subcategory.GEOMETRY).orEmpty()
+        assertEquals(listOf(LibraryItem.Single(Game.SHELF_SHAPES)), babyGeometry)
+        val tevetFractions = seasonal.rowItems(seasonal.games(tevetFast))[Category.MATH]?.get(Subcategory.FRACTIONS)
+        assertEquals(null, tevetFractions)
+
+        // Exactly 1 matching game: rendered as a single standalone card, not a series.
+        val babyArithmetic = babyFilter.rowItems(babyFilter.games(tevetFast))[Category.MATH]?.get(Subcategory.ARITHMETIC)
+        assertEquals(listOf(LibraryItem.Single(Game.ADDITION), LibraryItem.Single(Game.SHELF_NUMBERS)), babyArithmetic)
+        val littleFilter = GameFilter(age = Difficulty.LITTLE)
+        val littleGeometry = littleFilter.rowItems(littleFilter.games(tevetFast))[Category.MATH]?.get(Subcategory.GEOMETRY)
+        assertEquals(
+            listOf(LibraryItem.Single(Game.TRIANGLES), LibraryItem.Single(Game.ANGLES), LibraryItem.Single(Game.SHELF_SHAPES)),
+            littleGeometry,
+        )
+        val littleReading = littleFilter.rowItems(littleFilter.games(tevetFast))[Category.HEBREW]?.get(Subcategory.READING)
+        assertEquals(listOf(LibraryItem.Single(Game.GATES), LibraryItem.Single(Game.WORD_RELATIONS)), littleReading)
+        val purim = HebrewDay(HebrewCalendar.ADAR, 14)
+        val purimFractions = seasonal.rowItems(seasonal.games(purim))[Category.MATH]?.get(Subcategory.FRACTIONS)
+        assertEquals(listOf(LibraryItem.Single(Game.BASKET)), purimFractions)
+
+        // 2 or more matching games: rendered as a Series with only matching games in recommended order.
+        val bigFilter = GameFilter(age = Difficulty.BIG)
+        val bigGeometry = bigFilter.rowItems(bigFilter.games(tevetFast))[Category.MATH]?.get(Subcategory.GEOMETRY)
+        assertEquals(
+            listOf(
+                LibraryItem.Single(Game.TRIANGLES),
+                LibraryItem.SeriesGroup(GameSeries.ANGLES_SERIES, listOf(Game.ANGLES, Game.MARK_ANGLES)),
+                LibraryItem.Single(Game.SHELF_SHAPES),
+            ),
+            bigGeometry,
+        )
+        val shavuot = HebrewDay(HebrewCalendar.SIVAN, 6)
+        val shavuotFractions = seasonal.rowItems(seasonal.games(shavuot))[Category.MATH]?.get(Subcategory.FRACTIONS)
+        assertEquals(
+            listOf(LibraryItem.SeriesGroup(GameSeries.FRACTIONS_JOURNEY, listOf(Game.FRACTIONS, Game.SLICES))),
+            shavuotFractions,
+        )
+        val littleTaxonomy = littleFilter.rowItems(littleFilter.games(tevetFast))[Category.TAXONOMY]?.get(Subcategory.TAXONOMY)
+        assertEquals(
+            listOf(
+                LibraryItem.Single(Game.ARK),
+                LibraryItem.SeriesGroup(GameSeries.LIVING_TAXONOMY, listOf(Game.KINGDOMS, Game.CLASSES)),
+            ),
+            littleTaxonomy,
+        )
+        val teenFilter = GameFilter(age = Difficulty.TEEN)
+        val teenTaxonomy = teenFilter.rowItems(teenFilter.games(tevetFast))[Category.TAXONOMY]?.get(Subcategory.TAXONOMY)
+        assertEquals(
+            listOf(
+                LibraryItem.Single(Game.ARK),
+                LibraryItem.SeriesGroup(GameSeries.LIVING_TAXONOMY, listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
+            ),
+            teenTaxonomy,
+        )
+    }
 }
