@@ -1,10 +1,16 @@
 import Foundation
 
+struct CountableObject: Decodable, Hashable {
+    let symbol: String
+    let item: String
+}
+
 struct StudyTopic: Decodable {
     let source: String
     let words: [String]
     let item: String
     let symbol: String
+    let items: [CountableObject]
 }
 
 struct TraceLetter: Decodable {

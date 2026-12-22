@@ -56,10 +56,12 @@ struct Matter: Decodable {
         precondition(level == .little || level == .big)
         let width = level == .little ? 2 : 4
         var games: [PaintExercise] = []
-        for (i, recipe) in recipes.shuffled().prefix(width + 2).enumerated() {
+        let chosenRecipes = Array(recipes.shuffled().prefix(width + 2))
+        let hiddenInputs = level == .big ? Set((0..<chosenRecipes.count).shuffled().prefix(chosenRecipes.count / 2)) : Set<Int>()
+        for (i, recipe) in chosenRecipes.enumerated() {
             let pigments = recipe.map { palette[$0]! }
             let colors = pigments.prefix(2).shuffled() + [pigments[2]]
-            let hole = level == .big && !i.isMultiple(of: 2) ? Int.random(in: 0...1) : 2
+            let hole = hiddenInputs.contains(i) ? Int.random(in: 0...1) : 2
             let alternatives = paints.filter { !colors.contains($0) }.shuffled()
             let answers = Array(alternatives.prefix(width - 1)) + [colors[hole]]
             games.append(PaintExercise(colors: colors, hole: hole, options: answers.shuffled()))
@@ -79,6 +81,7 @@ struct PaintExercise {
 struct ThermalScale {
     let chemical: Matter.Chemical
     let low, high: Int
+    let startLow, startHigh: Int
     var span: Int { high - low }
 
     init(_ sample: Matter.Chemical) {
@@ -89,12 +92,34 @@ struct ThermalScale {
             let ratio = side == end ? Double.random(in: 0.90..<1.05) : Double.random(in: 0.22..<0.34)
             return Int((Double(spread) * ratio).rounded())
         }
-        low = sample.melt - margin(0)
-        high = sample.boil + margin(1)
+        let lo = sample.melt - margin(0)
+        let hi = sample.boil + margin(1)
+        low = lo
+        high = hi
+        let s = hi - lo
+        let gap = max(1, s / 8)
+        let minHigh = sample.melt + gap
+        let maxLow = sample.boil - gap
+        let tol = max(1, Int((Double(s) * 0.03).rounded()))
+        var chosenLow = min(maxLow, lo + s / 3)
+        var chosenHigh = max(minHigh, hi - s / 3)
+        if chosenLow == sample.melt { chosenLow = max(lo, chosenLow - tol) }
+        if chosenHigh == sample.boil { chosenHigh = min(hi, chosenHigh + tol) }
+        for _ in 0..<40 {
+            let a = lo + Int((Double(s) * Double.random(in: 0.14..<0.42)).rounded())
+            let b = hi - Int((Double(s) * Double.random(in: 0.14..<0.42)).rounded())
+            if a <= maxLow && b >= minHigh && b - a >= gap && abs(a - sample.melt) > tol && abs(b - sample.boil) > tol {
+                chosenLow = a
+                chosenHigh = b
+                break
+            }
+        }
+        startLow = chosenLow
+        startHigh = chosenHigh
     }
 
     func target(_ upper: Bool) -> Int { upper ? chemical.boil : chemical.melt }
-    func start(_ upper: Bool) -> Int { upper ? high - span / 3 : low + span / 3 }
+    func start(_ upper: Bool) -> Int { upper ? startHigh : startLow }
     func position(_ value: Int) -> CGFloat { CGFloat(high - value) / CGFloat(span) }
     func value(at position: CGFloat) -> Int {
         Int((CGFloat(high) - min(1, max(0, position)) * CGFloat(span)).rounded())

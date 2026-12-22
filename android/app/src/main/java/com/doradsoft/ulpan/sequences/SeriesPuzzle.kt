@@ -17,13 +17,18 @@ internal enum class SeriesSymbol(val image: Int, val nameReading: Reading) {
     DIAMOND(R.drawable.series_diamond, Reading("מ|עו|ין", "me|ʔu|jˈan")),
 }
 
-// The final term is the hidden one. A positive period denotes a repeating symbol pattern.
-internal data class SeriesPuzzle(val terms: List<Int>, val choices: List<Int>, val period: Int = 0) {
+// A positive period denotes a repeating symbol pattern.
+internal data class SeriesPuzzle(
+    val terms: List<Int>,
+    val choices: List<Int>,
+    val period: Int = 0,
+    val hole: Int = terms.lastIndex,
+) {
     val symbols get() = period > 0
-    val answer get() = terms.last()
+    val answer get() = terms[hole]
     val difference get() = terms[1] - terms[0]
     fun matches(index: Int) = choices.getOrNull(index)?.let { it == answer }
-    fun clueAt(index: Int) = symbols && index < terms.lastIndex && (terms.lastIndex - index) % period == 0
+    fun clueAt(index: Int) = symbols && index != hole && abs(hole - index) % period == 0
     fun reading(value: Int): Reading {
         if (symbols) return SeriesSymbol.entries[value].nameReading
         if (value == 0) return Reading("א|פס", "ʔˈe|fes")
@@ -50,12 +55,12 @@ internal fun seriesDeal(game: Game, level: Difficulty, random: Random): List<Ser
 }
 
 private fun symbols(level: Difficulty, random: Random): List<SeriesPuzzle> {
-    // Each pattern has its stated minimal period, including those with adjacent equal pieces.
+    // Each pattern has its stated minimal period, avoiding cyclic duplicates within a level.
     val motifs = when (level) {
         Difficulty.BABY -> listOf("01")
-        Difficulty.LITTLE -> listOf("001", "011", "010", "012")
-        Difficulty.BIG -> listOf("0011", "0102", "0120", "0112", "0123")
-        Difficulty.TEEN -> listOf("00102", "01021", "01210", "01203", "01123", "01231")
+        Difficulty.LITTLE -> listOf("001", "011", "012", "021")
+        Difficulty.BIG -> listOf("0011", "0102", "0120", "0112", "0123", "0012", "0122", "0213")
+        Difficulty.TEEN -> listOf("00102", "01021", "01210", "01203", "01123", "01231", "01234", "00123", "02103")
     }.shuffled(random)
     val pool = SeriesSymbol.entries.indices.toList()
     val choiceCount = minOf(4, level.ordinal + 2)
@@ -64,7 +69,10 @@ private fun symbols(level: Difficulty, random: Random): List<SeriesPuzzle> {
         val pattern = motifs[stage % motifs.size].map { palette[it.digitToInt()] }
         val count = 2 * pattern.size + random.nextInt(pattern.size)
         val terms = List(count + 1) { pattern[it % pattern.size] }
-        SeriesPuzzle(terms, palette.take(choiceCount).shuffled(random), pattern.size)
+        val used = pattern.distinct()
+        val extra = (palette - used.toSet()).shuffled(random)
+        val distractors = ((used - terms.last()).shuffled(random) + extra).take(choiceCount - 1)
+        SeriesPuzzle(terms, (distractors + terms.last()).shuffled(random), pattern.size)
     }
 }
 
@@ -84,8 +92,14 @@ private fun arithmetic(level: Difficulty, random: Random): List<SeriesPuzzle> {
         steps.mapIndexed { index, magnitude ->
             val step = signs[index] * magnitude
             val first = if (teen) {
-                // An interior term lies close to zero. Both signs occur, in either direction.
-                random.nextInt(1 - magnitude, magnitude) - step * random.nextInt(1, 4)
+                // Mix zero-crossing sequences with occasional all-negative sequences.
+                if (index == 0 && random.nextBoolean()) {
+                    val span = 4 * magnitude
+                    if (step > 0) random.nextInt(-95, -span - 1)
+                    else random.nextInt(-95 + span, -1)
+                } else {
+                    random.nextInt(1 - magnitude, magnitude) - step * random.nextInt(1, 4)
+                }
             } else {
                 random.nextInt(1, 90 - 4 * magnitude + 1) + if (step < 0) 4 * magnitude else 0
             }
@@ -93,18 +107,22 @@ private fun arithmetic(level: Difficulty, random: Random): List<SeriesPuzzle> {
         }
     }
     return starts.map { (first, step) ->
-        val terms = List(5) { first + it * step }
-        val answer = terms.last()
+        val length = if (level == Difficulty.LITTLE) 5 else if (random.nextInt(3) == 0) 6 else 5
         val range = when (level) {
             Difficulty.LITTLE -> 1..10
             Difficulty.BIG -> 1..99
             else -> -99..99
         }
-        val wrong = listOf(-1, 1, -2, 2, -3, 3, step, -2 * step).map { answer + it }
+        val fitLength = if (first + (length - 1) * step in range) length else 5
+        val terms = List(fitLength) { first + it * step }
+        val hole = if (level == Difficulty.LITTLE || random.nextBoolean()) terms.lastIndex
+            else random.nextInt(1, terms.lastIndex)
+        val answer = terms[hole]
+        val wrong = listOf(-1, 1, -2, 2, -3, 3, step, -step, 2 * step, -2 * step).map { answer + it }
             .distinct().filter { it in range && it !in terms }.shuffled(random)
         val count = if (level == Difficulty.LITTLE) 3 else 4
         // A series ending at an edge can leave just one nearby unused option.
         val extra = (range.toList() - terms.toSet() - wrong.toSet()).shuffled(random)
-        SeriesPuzzle(terms, ((wrong + extra).take(count - 1) + answer).shuffled(random))
+        SeriesPuzzle(terms, ((wrong + extra).take(count - 1) + answer).shuffled(random), hole = hole)
     }
 }

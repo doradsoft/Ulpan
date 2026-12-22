@@ -35,21 +35,39 @@ internal fun MarkAnglesScreen(onHome: () -> Unit, difficulty: Difficulty) {
 }
 
 internal fun markAngleRounds(level: Difficulty, random: Random) =
-    Relation.entries.shuffled(random).map { MarkAngleRound(Crossings.deal(level, random), it) }
+    Relation.entries.shuffled(random).map { relation ->
+        MarkAngleRound(
+            Crossings.deal(level, random, relation),
+            relation,
+            badges = (1..8).shuffled(random),
+        )
+    }
 
-internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Challenge {
+internal class MarkAngleRound(
+    val lines: Crossings,
+    val relation: Relation,
+    val badges: List<Int> = (1..8).toList(),
+) : Challenge {
     val target = relation.partner(lines.reference)
     override val question = relation.question
     override val source = relation.clue.text
     override val hint = TimedHint(2200)
     override val minimumHeight = 475.dp
+    override val varietyKey get() = "${relation.name}:${lines.reference}:${lines.turn}:${lines.slant}"
     private var miss by mutableStateOf<Int?>(null)
 
-    override fun onNumber(index: Int): Boolean? {
-        if (index !in lines.sectors.indices || index == lines.reference) return null
+    fun pickSector(sector: Int): Boolean? {
+        if (sector !in lines.sectors.indices || sector == lines.reference) return null
         hint.dismiss()
-        miss = index.takeUnless { it == target }
-        return index == target
+        miss = sector.takeUnless { it == target }
+        return sector == target
+    }
+
+    override fun onNumber(index: Int): Boolean? {
+        val number = index + 1
+        val sector = badges.indexOf(number)
+        if (sector !in lines.sectors.indices) return null
+        return pickSector(sector)
     }
 
     @Composable
@@ -61,10 +79,10 @@ internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Ch
             }
         }
         fun listen(index: Int) {
-            if (index != lines.reference) reader.preview((index + 1).toString())
+            if (index != lines.reference) reader.preview(badges[index].toString())
         }
         fun pick(index: Int) {
-            if (!solved) onNumber(index)?.let(answer)
+            if (!solved) pickSector(index)?.let(answer)
         }
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val side = minOf(maxWidth, maxHeight, 550.dp)
@@ -99,7 +117,7 @@ internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Ch
                     val label = when {
                         right -> "✓"
                         wrong -> "×"
-                        else -> (index + 1).toString()
+                        else -> badges[index].toString()
                     }
                     Box(Modifier.absoluteOffset(
                         x = side / 2 + unit * position.x - diameter / 2,
@@ -107,7 +125,7 @@ internal class MarkAngleRound(val lines: Crossings, val relation: Relation) : Ch
                     ).size(diameter).background(fill, CircleShape)
                         .border(1.5.dp, if (reference || right || wrong) Color.White else Teal, CircleShape)
                         .testTag("angle-sector-$index").semantics(mergeDescendants = true) {
-                            contentDescription = if (reference) "הזווית הכתומה" else "זווית ${index + 1}"
+                            contentDescription = if (reference) "הזווית הכתומה" else "זווית ${badges[index]}"
                             if (lit) stateDescription = "רמז"
                             if (right) stateDescription = "נכון"
                             if (wrong) stateDescription = "נסו שוב"

@@ -31,10 +31,7 @@ def lessons():
     deck = fractions("Fractions")
     weights = fractions("ScalesRound")
     assert len(deck) == 18 and len(weights) == 27
-    options = [dict(total=int(num), choices=re.findall(r'"([\d-]+)"', keys))
-               for num, keys in re.findall(r'deal\((\d+), (".*?")\)', source("fractions/Basket"))]
-    assert len(options) == 15 and all(option["choices"] for option in options)
-    return dict(counts=numbers, colors=paints, fractions=deck, weights=weights, baskets=options)
+    return dict(counts=numbers, colors=paints, fractions=deck, weights=weights)
 
 
 if __name__ == "__main__":

@@ -41,8 +41,13 @@ final class MatterTests: XCTestCase {
         for level in [Level.little, .big] {
             let deal = library.paintDeal(level)
             XCTAssertEqual(Set(deal.map { $0.colors[2] }).count, level == .little ? 4 : 6)
-            for (index, mix) in deal.enumerated() {
-                XCTAssertEqual(mix.hole == 2, level != .big || index.isMultiple(of: 2))
+            if level == .big {
+                XCTAssertEqual(deal.filter { $0.hole == 2 }.count, 3)
+                XCTAssertEqual(deal.filter { $0.hole < 2 }.count, 3)
+            } else {
+                XCTAssertTrue(deal.allSatisfy { $0.hole == 2 })
+            }
+            for mix in deal {
                 XCTAssertEqual(Set(mix.options).count, level == .little ? 2 : 4)
                 XCTAssertEqual(mix.options.filter { mix.colors.contains($0) }, [mix.target])
                 XCTAssertEqual(mix.colors.filter { $0 != mix.target }.count, 2)
@@ -61,7 +66,8 @@ final class MatterTests: XCTestCase {
         let sizes = [CGSize(width: 320, height: 400), CGSize(width: 820, height: 270)]
         for level in [Level.big, .teen] {
             let pages = PlacementPage.deal("ELEMENTS", level: level, day: day)
-            XCTAssertEqual(Set(pages.compactMap { $0.block?.group }), [1, 8, 13, 16])
+            XCTAssertEqual(pages.count, 4)
+            XCTAssertEqual(Set(pages.compactMap { $0.block.map { "\($0.group)-\($0.period)" } }).count, 4)
             for page in pages {
                 let block = try XCTUnwrap(page.block)
                 XCTAssertNotNil(Reading.lookup(page.question))

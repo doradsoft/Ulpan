@@ -30,23 +30,71 @@ struct SortingPage {
                 }
                 let source = setting.id == "BREAD" ? "וְאֶקְחָה פַת לֶחֶם · בראשית י״ח, ה׳" :
                     "השוו את גודל המאכל למקום הפנוי בתוך הכלי"
-                return Self(items: pieces.shuffled(), targets: pieces.map(\.destination).shuffled(),
+                let items = pieces.shuffled()
+                var targets = items.map(\.destination).shuffled()
+                while items.count > 2 && targets == items.map(\.destination) {
+                    targets = items.map(\.destination).shuffled()
+                }
+                return Self(items: items, targets: targets,
                             setting: setting, question: "התאימו כל \(setting.food) ל\(setting.vessel) לפי הגודל",
                             instruction: "גררו מאכל ושחררו מעל הכלי", source: source)
             }
         }
         if game == "ARK" {
             let n = level.rawValue + 1
-            let clean = books.animals.filter(\.clean).shuffled()
-            let unclean = books.animals.filter { !$0.clean }.shuffled()
-            return (0..<5).map { board in
-                var pieces: [Item] = []
-                for group in [clean, unclean] {
-                    for i in 0..<n {
-                        let animal = group[(n * board + i) % group.count]
-                        pieces.append(Item(name: animal.name, image: animal.image,
-                                           destination: animal.clean ? "טהורות · שביעיות" : "טמאות · זוגות"))
+            let cleanPool = books.animals.filter(\.clean)
+            let uncleanPool = books.animals.filter { !$0.clean }
+            var cleanQueue = cleanPool.shuffled()
+            var uncleanQueue = uncleanPool.shuffled()
+            var prevNames = Set<String>()
+            var seenBoards = Set<Set<String>>()
+            func draw(_ count: Int, from queue: inout [VisualLibrary.Animal], pool: [VisualLibrary.Animal]) -> [VisualLibrary.Animal] {
+                var picked: [VisualLibrary.Animal] = []
+                func take(_ candidates: [VisualLibrary.Animal]) {
+                    for item in candidates {
+                        if picked.count == count { break }
+                        if !picked.contains(where: { $0.name == item.name }) { picked.append(item) }
                     }
+                }
+                take(queue.filter { !prevNames.contains($0.name) })
+                let takenFirst = Set(picked.map(\.name))
+                queue.removeAll { takenFirst.contains($0.name) }
+                if picked.count < count {
+                    let chosenNames = { Set(picked.map(\.name)) }
+                    take(pool.filter { !prevNames.contains($0.name) && !chosenNames().contains($0.name) }.shuffled())
+                    take(queue.filter { !chosenNames().contains($0.name) })
+                    take(pool.filter { !chosenNames().contains($0.name) }.shuffled())
+                    let finalNames = chosenNames()
+                    queue.removeAll { finalNames.contains($0.name) }
+                    let queuedNames = Set(queue.map(\.name))
+                    queue.append(contentsOf: pool.filter { !finalNames.contains($0.name) && !queuedNames.contains($0.name) }.shuffled())
+                }
+                return picked
+            }
+            return (0..<5).map { _ in
+                let (cCount, uCount): (Int, Int)
+                switch level {
+                case .big:
+                    let splits = [(3, 3), (4, 2), (2, 4)]
+                    (cCount, uCount) = splits.randomElement()!
+                case .teen:
+                    let splits = [(4, 4), (5, 3), (3, 5)]
+                    (cCount, uCount) = splits.randomElement()!
+                default:
+                    (cCount, uCount) = (n, n)
+                }
+                var clean = draw(cCount, from: &cleanQueue, pool: cleanPool)
+                let unclean = draw(uCount, from: &uncleanQueue, pool: uncleanPool)
+                if seenBoards.contains(Set((clean + unclean).map(\.name))) {
+                    let cleanNames = Set(clean.map(\.name))
+                    if let swap = cleanPool.first(where: { !cleanNames.contains($0.name) }) { clean[0] = swap }
+                }
+                let chosen = clean + unclean
+                prevNames = Set(chosen.map(\.name))
+                seenBoards.insert(prevNames)
+                let pieces = chosen.map { animal in
+                    Item(name: animal.name, image: animal.image,
+                         destination: animal.clean ? "טהורות · שביעיות" : "טמאות · זוגות")
                 }
                 return Self(items: pieces.shuffled(), targets: ["טהורות · שביעיות", "טמאות · זוגות"].shuffled(),
                             setting: nil, question: "מיינו את החיות לתבת נח", instruction: "גררו כל חיה לקבוצה שלה",
@@ -55,7 +103,11 @@ struct SortingPage {
         }
         let groups = ["KOHEN", "LEVI", "YISRAEL"].shuffled()
         let names = ["KOHEN": "כהן", "LEVI": "לוי", "YISRAEL": "ישראל"]
-        let decks = Dictionary(grouping: books.roles, by: \.group).mapValues { $0.shuffled() }
+        let decks: [String: [VisualLibrary.Role]] = Dictionary(grouping: books.roles, by: \.group).mapValues { pool in
+            let first = pool.shuffled()
+            let second = [first[0]] + [first[1], first[2]].shuffled() + [first[3], first[4]].shuffled()
+            return first + second
+        }
         var indices: [String: Int] = [:]
         return (0..<5).map { board in
             var pieces: [Item] = []
@@ -93,7 +145,12 @@ struct DropLesson: View {
                 DropPlay(s: s, page: pages[s.stage]).id(s.stage)
             }
         }.task(id: s.stage) {
-            if pages.isEmpty { pages = SortingPage.deal(s.id, s.level) }
+            if pages.isEmpty {
+                pages = DealHistory.dealFresh(key: "DROP:\(s.id):\(s.level.rawValue)",
+                                              signature: { $0[0].items.map(\.name).sorted().joined(separator: ",") }) {
+                    SortingPage.deal(s.id, s.level)
+                }
+            }
             let page = pages[s.stage]
             s.begin(total: pages.count, question: page.question, source: page.source, hint: !page.symbols.isEmpty)
         }
@@ -302,7 +359,8 @@ private struct DropPlay: View {
                             }
                         } else if s.id == "ARK" {
                             let copies = goal.hasPrefix("טהורות") ? 7 : 2
-                            ForEach(0..<(page.items.count / 2), id: \.self) { row in
+                            let capacity = max(occupants.count, page.items.count / 2)
+                            ForEach(0..<capacity, id: \.self) { row in
                                 if occupants.indices.contains(row) {
                                     let animal = page.items[occupants[row]]
                                     MultipliedAnimals(image: animal.image, count: copies)

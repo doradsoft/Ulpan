@@ -60,13 +60,20 @@ internal fun AppointmentScreen(game: Game, home: () -> Unit, level: Difficulty) 
 }
 
 internal fun appointmentRounds(roster: List<Appointment>, level: Difficulty, random: Random): List<SacredRound> {
-    // For older players pick nine from a closer interval. Random omissions keep the triples variable.
-    val window = if (level == Difficulty.TEEN) {
-        val start = random.nextInt(roster.size - 9)
-        roster.subList(start, start + 10)
+    // For older players pick nine from a closer interval; allow wider jitter when the roster is short.
+    val window = if (level == Difficulty.TEEN && roster.size > 11) {
+        val span = minOf(roster.size, 11)
+        val start = random.nextInt(roster.size - span + 1)
+        roster.subList(start, start + span)
     } else roster
     val sample = window.shuffled(random).take(9)
-    val rows = if (level == Difficulty.TEEN) sample.sortedBy { it.year } else sample
+    val rows = if (level == Difficulty.TEEN) {
+        val sorted = sample.sortedBy { it.year }.toMutableList()
+        // Mildly vary triple boundaries while keeping every triple closely spaced in time.
+        if (random.nextBoolean()) sorted[2] = sorted[3].also { sorted[3] = sorted[2] }
+        if (random.nextBoolean()) sorted[5] = sorted[6].also { sorted[6] = sorted[5] }
+        sorted
+    } else sample
     return rows.chunked(3).shuffled(random).map { row ->
         val terms = row.sortedBy { it.year }
         val formation = if (terms.first().names.size == 1) Formation.INDIVIDUAL else Formation.JOINT

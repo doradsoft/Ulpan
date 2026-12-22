@@ -22,6 +22,10 @@ struct Circuit: Hashable {
     let parts: [CircuitPart]
     let positiveLeft: Bool
     var start = Wiring()
+    var vertical = false
+    var flipLayout = false
+    var flipSwitch = false
+    var wireColors = [0, 1, 2, 3]
     var terminals: Range<Int> { 0..<(parts.count * 2) }
     var hasSwitch: Bool { parts.contains(.lever) }
     var question: String {
@@ -36,9 +40,10 @@ struct Circuit: Hashable {
 
     func name(_ pin: Int) -> String {
         let part = parts[pin / 2]
-        let side = pin.isMultiple(of: 2) ? "שמאל" : "ימין"
+        let first = pin.isMultiple(of: 2)
+        let side = vertical ? (first ? "למעלה" : "למטה") : (first ? "שמאל" : "ימין")
         switch part {
-        case .cell: return pin.isMultiple(of: 2) == positiveLeft ? "סוללה, פלוס" : "סוללה, מינוס"
+        case .cell: return first == positiveLeft ? "סוללה, פלוס" : "סוללה, מינוס"
         case .lever: return "מתג, \(side)"
         case .bulb:
             let ordinal = parts.prefix(pin / 2 + 1).filter { $0 == .bulb }.count
@@ -68,24 +73,38 @@ struct Circuit: Hashable {
     static func deal(_ level: Level) -> [Circuit] {
         let count = level.rawValue + 1
         precondition((2...4).contains(count))
-        var options: [Circuit] = []
+        var layouts: [[CircuitPart]] = []
         for cell in 0..<count {
             let switches = count == 2 ? [-1] : (0..<count).filter { $0 != cell }
             for lever in switches {
                 var parts = Array(repeating: CircuitPart.bulb, count: count)
                 parts[cell] = .cell
                 if lever >= 0 { parts[lever] = .lever }
-                options.append(Circuit(parts: parts, positiveLeft: true))
-                options.append(Circuit(parts: parts, positiveLeft: false))
+                layouts.append(parts)
             }
         }
-        var deal = Array(options.shuffled().prefix(4))
+        let polarities = [true, true, false, false].shuffled()
+        let orientations = [false, false, true, true].shuffled()
+        let picked: [([CircuitPart], Bool)]
         if count == 2 {
-            for i in 0..<2 {
-                let pin = Int.random(in: 0...1)
-                deal[i].start.leads = [CircuitLead(a: pin, b: pin + 2)]
-            }
+            picked = [(layouts[0], true), (layouts[0], false), (layouts[1], true), (layouts[1], false)].shuffled()
+        } else {
+            picked = Array(zip(layouts.shuffled().prefix(4), polarities))
         }
-        return deal
+        let leads = [(0, 2), (1, 3), (0, 3), (1, 2)].shuffled()
+        return (0..<4).map { i in
+            var circuit = Circuit(
+                parts: picked[i].0,
+                positiveLeft: picked[i].1,
+                vertical: orientations[i],
+                flipLayout: Bool.random(),
+                flipSwitch: Bool.random(),
+                wireColors: Array((0..<6).shuffled().prefix(4))
+            )
+            if count == 2 && i < 2 {
+                circuit.start.leads = [CircuitLead(a: leads[i].0, b: leads[i].1)]
+            }
+            return circuit
+        }
     }
 }

@@ -13,7 +13,12 @@ struct ProblemsGame: View {
         }
         .frame(maxWidth: 680, maxHeight: .infinity)
         .task {
-            if rounds.isEmpty { rounds = ProblemBook.deal(s.id, s.level) }
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "PROBLEMS:\(s.id):\(s.level.rawValue)",
+                                               signature: { $0[0].lines.map(\.text).joined(separator: "|") }) {
+                    ProblemBook.deal(s.id, s.level)
+                }
+            }
         }
     }
 }

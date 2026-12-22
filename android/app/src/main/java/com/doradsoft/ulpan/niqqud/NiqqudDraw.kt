@@ -65,6 +65,7 @@ internal class NiqqudDrawing(val mark: Mark, private val level: Difficulty) : Ch
     override val hint = TimedHint(4000)
     override val source = "געו פעם אחת לנקודה, והחליקו כדי לצייר קו"
     override val minimumHeight = 478.dp
+    override val varietyKey get() = mark.name
 
     fun guide(solved: Boolean): NiqqudGuide = when {
         solved -> NiqqudGuide.NONE

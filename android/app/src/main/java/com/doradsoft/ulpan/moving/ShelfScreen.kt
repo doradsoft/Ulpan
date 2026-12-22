@@ -250,10 +250,11 @@ internal fun <T> MovingShelves(
                     repeat(perRow) { item ->
                         val index = lane * perRow + item
                         // Range [-1, perRow - 1). Count from the right, like the Hebrew labels.
-                        val position = remember(phase, shift, perRow, lane, item) {
+                        val position = remember(phase, shift, perRow, lane, item, game) {
                             {
                                 val distance = phase.value * perRow + shift.value
-                                val turn = if (lane == 0) distance else -distance
+                                val forward = (lane == 0) != ((game as? ShelfGame)?.flipLanes == true)
+                                val turn = if (forward) distance else -distance
                                 (item + turn + 1f).mod(perRow.toFloat()) - 1f
                             }
                         }

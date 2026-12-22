@@ -30,7 +30,7 @@ final class NumberLogicPuzzleTests: XCTestCase {
                     } else if id == "HIDDEN_DIGIT" {
                         XCTAssertEqual(Set(deal.map(\.answer)).count, 5)
                     } else if id == "PICTURE_EQUATIONS" {
-                        XCTAssertEqual(deal.filter { !$0.lines.last!.hasSuffix("?") }.count, 2)
+                        XCTAssertTrue((1...2).contains(deal.filter { !$0.lines.last!.hasSuffix("?") }.count))
                     } else if level == .little {
                         XCTAssertEqual(deal.map(\.answer).sorted(), ["<", "<", "=", ">", ">"])
                         var pairs = Set<[Int]>()
@@ -68,8 +68,8 @@ final class NumberLogicPuzzleTests: XCTestCase {
                 return product - row[2]
             }
             XCTAssertEqual(Set(offsets).count, 1)
-            XCTAssertTrue((0...4).contains(offsets[0]))
-            if d.figure == .pairs || level != .teen { XCTAssertEqual(offsets[0], 0) }
+            XCTAssertTrue((-4...4).contains(offsets[0]))
+            if level != .teen { XCTAssertEqual(offsets[0], 0) }
         }
     }
 
@@ -77,7 +77,7 @@ final class NumberLogicPuzzleTests: XCTestCase {
         let candidates: [String]
         switch puzzle.prompt {
         case .digit: candidates = (0...9).map { String($0) }
-        case .integer: candidates = (-5...20).map { String($0) }
+        case .integer: candidates = (-10...20).map { String($0) }
         default: candidates = puzzle.choices
         }
         var lines = puzzle.lines
@@ -97,7 +97,7 @@ final class NumberLogicPuzzleTests: XCTestCase {
                 }
                 let sides = equation.components(separatedBy: CharacterSet(charactersIn: "<=>")).map(evaluate)
                 if equation.contains("=") { return sides[0] == sides[1] }
-                if equation.contains(">") { return sides[0] > sides[1] }
+                if equation.contains(">") { return zip(sides, sides.dropFirst()).allSatisfy { $0 > $1 } }
                 return zip(sides, sides.dropFirst()).allSatisfy { $0 < $1 }
             }
         }

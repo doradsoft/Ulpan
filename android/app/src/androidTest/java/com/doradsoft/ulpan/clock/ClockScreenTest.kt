@@ -24,7 +24,7 @@ class ClockScreenTest {
 
     @Test
     fun matchByKeyThenDragBothHandsRetryAndRestoreTheClock() {
-        val read = clockRounds(Difficulty.BIG, Random(8)).first()
+        val read = clockRounds(Difficulty.BIG, Random(8)).first { it.choices.isNotEmpty() }
         val set = ClockRound(ClockTime(195), 15, ClockTime(0), emptyList())
         val restore = StateRestorationTester(ui)
         restore.setContent {

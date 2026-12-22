@@ -38,7 +38,7 @@ class NumberLogicPuzzleTest {
                         assertEquals(NumberFigure.entries.toSet(), deal.map { it.diagram!!.figure }.toSet())
                     }
                     if (game == Game.HIDDEN_DIGIT) assertEquals(5, deal.map { it.answer }.distinct().size)
-                    if (game == Game.PICTURE_EQUATIONS) assertEquals(2, deal.count { !it.lines.last().endsWith("?") })
+                    if (game == Game.PICTURE_EQUATIONS) assertTrue(deal.count { !it.lines.last().endsWith("?") } in 1..2)
                     if (game == Game.INEQUALITIES && level == Difficulty.LITTLE) {
                         assertEquals(listOf("<", "<", "=", ">", ">"), deal.map { it.answer }.sorted())
                         assertEquals(5, deal.map { it.quantities!!.toList().sorted() }.distinct().size)
@@ -72,8 +72,8 @@ class NumberLogicPuzzleTest {
             NumberFigure.PAIRS, NumberFigure.TRIANGLES -> {
                 val offsets = rows.map { (a, b, result) -> a * b - result }
                 assertEquals(1, offsets.distinct().size)
-                assertTrue(offsets.first() in 0..4)
-                if (d.figure == NumberFigure.PAIRS || level != Difficulty.TEEN) assertEquals(0, offsets.first())
+                assertTrue(offsets.first() in -4..4)
+                if (level != Difficulty.TEEN) assertEquals(0, offsets.first())
             }
         }
     }
@@ -81,7 +81,7 @@ class NumberLogicPuzzleTest {
     private fun assertPuzzle(p: NumberLogicPuzzle) {
         val candidates = when (p.prompt) {
             NumberPrompt.DIGIT -> (0..9).map(Int::toString)
-            NumberPrompt.INTEGER -> (-5..20).map(Int::toString)
+            NumberPrompt.INTEGER -> (-10..20).map(Int::toString)
             else -> p.choices
         }
         val values = if (p.lines.size == 1) emptyList() else Regex("""(\S+) = (\d+)""").findAll(p.clue)
@@ -96,7 +96,7 @@ class NumberLogicPuzzleTest {
                 val sides = expression.split('=', '<', '>').map(::evaluate)
                 when {
                     expression.contains('=') -> sides[0] == sides[1]
-                    expression.contains('>') -> sides[0] > sides[1]
+                    expression.contains('>') -> sides.zipWithNext().all { (a, b) -> a > b }
                     else -> sides.zipWithNext().all { (a, b) -> a < b }
                 }
             }

@@ -15,7 +15,7 @@ internal data class PatternPuzzle(
     val answer get() = cells[hole]
     val odd get() = columns == 0
     val rows get() = if (odd) 0 else cells.size / columns
-    val layout get() = if (odd) (choices + answer).sorted() else cells
+    val layout get() = if (odd) (choices + answer).sorted() else cells + hole
 
     fun matches(index: Int) = choices.getOrNull(index)?.let { it == answer }
 }

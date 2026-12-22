@@ -29,6 +29,7 @@ internal data class Edges(val top: Int, val right: Int, val bottom: Int, val lef
 internal class JigsawRound(val scene: PictureScene, level: Difficulty, random: Random) :
     PuzzleRound<JigsawLayout>("jigsaw") {
     override val source = scene.story
+    override val varietyKey get() = "${scene.name}:${tray.joinToString(",")}"
     override val caption: @Composable () -> Unit = { IllustrationCaption(scene) }
     override val question = Reading("הר|כי|בו את ה|תמו|נה", "haʁ|kˈi|vu ʔˈet ha|tmu|nˈa")
     override val boardWidth = 1280.dp

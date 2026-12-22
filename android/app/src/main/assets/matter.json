@@ -5,7 +5,13 @@
     {"name":"ברום","ipa":"bʁˈom","symbol":"Br₂","melt":-7,"boil":59},
     {"name":"כס|פית","ipa":"kas|pˈit","symbol":"Hg","melt":-39,"boil":357},
     {"name":"חמ|צן","ipa":"χam|tsˈan","symbol":"O₂","melt":-219,"boil":-183},
-    {"name":"חנ|קן","ipa":"χan|kˈan","symbol":"N₂","melt":-210,"boil":-196}
+    {"name":"חנ|קן","ipa":"χan|kˈan","symbol":"N₂","melt":-210,"boil":-196},
+    {"name":"א|צ|טון","ipa":"ʔa|tse|tˈon","symbol":"C₃H₆O","melt":-95,"boil":56},
+    {"name":"עו|פ|רת","ipa":"ʔo|fˈe|ʁet","symbol":"Pb","melt":327,"boil":1749},
+    {"name":"א|לו|מי|ני|ום","ipa":"ʔa|lu|mˈi|ni|um","symbol":"Al","melt":660,"boil":2470},
+    {"name":"ז|הב","ipa":"za|hˈav","symbol":"Au","melt":1064,"boil":2856},
+    {"name":"נ|חו|שת","ipa":"ne|χˈo|ʃet","symbol":"Cu","melt":1085,"boil":2562},
+    {"name":"בר|זל","ipa":"baʁ|zˈel","symbol":"Fe","melt":1538,"boil":2862}
   ],
   "paints": [
     {"name":"כ|חול","ipa":"ka|χˈol","hex":"115DCE"},
@@ -19,7 +25,11 @@
     {"name":"ו|רוד","ipa":"va|ʁˈod","hex":"FA66AE"},
     {"name":"א|פור","ipa":"ʔa|fˈoʁ","hex":"89929D"},
     {"name":"חום","ipa":"χˈum","hex":"8B4924"},
-    {"name":"תכ|לת","ipa":"tχˈe|let","hex":"71C6FA"}
+    {"name":"תכ|לת","ipa":"tχˈe|let","hex":"71C6FA"},
+    {"name":"טור|קיז","ipa":"tuʁ|kˈiz","hex":"16B8A6"},
+    {"name":"א|פר|סק","ipa":"ʔa|faʁ|sˈek","hex":"FFB58A"},
+    {"name":"לי|לך","ipa":"li|lˈaχ","hex":"C79CE8"},
+    {"name":"בור|דו","ipa":"boʁ|dˈo","hex":"7A1828"}
   ],
   "recipes": [
     ["כחול","צהוב","ירוק"],
@@ -28,7 +38,11 @@
     ["אדום","לבן","ורוד"],
     ["כחול","לבן","תכלת"],
     ["שחור","לבן","אפור"],
-    ["אדום","ירוק","חום"]
+    ["אדום","ירוק","חום"],
+    ["כחול","ירוק","טורקיז"],
+    ["כתום","לבן","אפרסק"],
+    ["סגול","לבן","לילך"],
+    ["אדום","שחור","בורדו"]
   ],
   "blocks": [
     {"group":1,"period":2,"columns":2,"elements":[
@@ -72,6 +86,48 @@
       {"name":"רו|די|ום","ipa":"ʁˈo|di|um","symbol":"Rh","number":45},
       {"name":"פ|ל|די|ום","ipa":"pa|lˈa|di|um","symbol":"Pd","number":46},
       {"name":"כ|סף","ipa":"kˈe|sef","symbol":"Ag","number":47}
+    ]},
+    {"group":14,"period":2,"columns":3,"elements":[
+      {"name":"פח|מן","ipa":"paχ|mˈan","symbol":"C","number":6},
+      {"name":"חנ|קן","ipa":"χan|kˈan","symbol":"N","number":7},
+      {"name":"חמ|צן","ipa":"χam|tsˈan","symbol":"O","number":8},
+      {"name":"צו|רן","ipa":"tsu|ʁˈan","symbol":"Si","number":14},
+      {"name":"זר|חן","ipa":"zaʁ|χˈan","symbol":"P","number":15},
+      {"name":"גופ|רית","ipa":"ɡof|ʁˈit","symbol":"S","number":16},
+      {"name":"גר|מ|ני|ום","ipa":"ɡeʁ|mˈa|ni|um","symbol":"Ge","number":32},
+      {"name":"אר|סן","ipa":"ʔaʁ|sˈen","symbol":"As","number":33},
+      {"name":"ס|ל|ני|ום","ipa":"se|lˈe|ni|um","symbol":"Se","number":34}
+    ]},
+    {"group":17,"period":2,"columns":2,"elements":[
+      {"name":"פלו|אור","ipa":"flˈu|oʁ","symbol":"F","number":9},
+      {"name":"ני|און","ipa":"nˈe|on","symbol":"Ne","number":10},
+      {"name":"כלור","ipa":"klˈoʁ","symbol":"Cl","number":17},
+      {"name":"אר|גון","ipa":"ʔaʁ|ɡˈon","symbol":"Ar","number":18},
+      {"name":"ברום","ipa":"bʁˈom","symbol":"Br","number":35},
+      {"name":"קריפ|טון","ipa":"kʁˈip|ton","symbol":"Kr","number":36},
+      {"name":"יוד","ipa":"jˈod","symbol":"I","number":53},
+      {"name":"קס|נון","ipa":"kse|nˈon","symbol":"Xe","number":54}
+    ]},
+    {"group":1,"period":3,"columns":2,"elements":[
+      {"name":"נת|רן","ipa":"nat|ʁˈan","symbol":"Na","number":11},
+      {"name":"מג|נ|זי|ום","ipa":"maɡ|nˈe|zi|um","symbol":"Mg","number":12},
+      {"name":"אש|ל|גן","ipa":"ʔaʃ|la|ɡˈan","symbol":"K","number":19},
+      {"name":"סי|דן","ipa":"si|dˈan","symbol":"Ca","number":20},
+      {"name":"רו|בי|די|ום","ipa":"ʁu|bˈi|di|um","symbol":"Rb","number":37},
+      {"name":"סטרונ|צי|ום","ipa":"stʁˈon|tsi|um","symbol":"Sr","number":38},
+      {"name":"צ|זי|ום","ipa":"tsˈe|zi|um","symbol":"Cs","number":55},
+      {"name":"ב|רי|ום","ipa":"bˈa|ʁi|um","symbol":"Ba","number":56}
+    ]},
+    {"group":10,"period":4,"columns":3,"elements":[
+      {"name":"ני|קל","ipa":"nˈi|kel","symbol":"Ni","number":28},
+      {"name":"נ|חו|שת","ipa":"ne|χˈo|ʃet","symbol":"Cu","number":29},
+      {"name":"א|בץ","ipa":"ʔa|vˈats","symbol":"Zn","number":30},
+      {"name":"פ|ל|די|ום","ipa":"pa|lˈa|di|um","symbol":"Pd","number":46},
+      {"name":"כ|סף","ipa":"kˈe|sef","symbol":"Ag","number":47},
+      {"name":"קד|מי|ום","ipa":"kad|mˈi|um","symbol":"Cd","number":48},
+      {"name":"פל|טי|נה","ipa":"pla|tˈi|na","symbol":"Pt","number":78},
+      {"name":"ז|הב","ipa":"za|hˈav","symbol":"Au","number":79},
+      {"name":"כס|פית","ipa":"kas|pˈit","symbol":"Hg","number":80}
     ]}
   ]
 }

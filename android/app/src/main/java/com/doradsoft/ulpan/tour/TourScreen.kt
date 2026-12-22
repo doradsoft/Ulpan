@@ -50,7 +50,11 @@ internal val tourQuestion = Reading("אי|זה ש|ער ל|פ|ני|נו?", "ˈe|z
 
 @Composable
 fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
-    var tour by rememberSaveable { mutableStateOf(Tour(difficulty = difficulty)) }
+    var tour by rememberSaveable {
+        mutableStateOf(DealHistory.dealFresh("TOUR", signature = { it.route.joinToString(",") }) {
+            Tour(seed = it, difficulty = difficulty)
+        }.second)
+    }
     val reader = rememberBoardReader(remember { Gate.entries.associateWith { it.reading } }, listOf(tourQuestion, retry))
     var arrived by rememberSaveable { mutableStateOf(false) }
     val journey = remember(tour.seed, tour.index) {

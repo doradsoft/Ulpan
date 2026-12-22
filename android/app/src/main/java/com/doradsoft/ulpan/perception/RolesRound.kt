@@ -88,8 +88,12 @@ internal fun rolesRounds(level: Difficulty, random: Random): List<RolesRound> {
     // A role has five clues and a board needs at most two. Cycling the shuffled
     // deck covers all five before any repeat, without overlaps on adjacent boards.
     val decks = RoleGroup.entries.associateWith { group ->
-        val first = RoleClue.entries.filter { it.group == group }.shuffled(random)
-        (first + first).iterator()
+        val pool = RoleClue.entries.filter { it.group == group }
+        val first = pool.shuffled(random)
+        // Shuffle within second-pass pairs while keeping adjacent boards disjoint and all 5 boards distinct.
+        val second = listOf(first[0]) + listOf(first[1], first[2]).shuffled(random) +
+            listOf(first[3], first[4]).shuffled(random)
+        (first + second).iterator()
     }
     val extraOrder = RoleGroup.entries.shuffled(random)
     return List(5) { index ->

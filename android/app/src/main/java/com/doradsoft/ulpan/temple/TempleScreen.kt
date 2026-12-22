@@ -31,7 +31,11 @@ private val cards = CourtGate.entries.associateWith { it.reading }
 
 @Composable
 internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
-    var round by rememberSaveable { mutableStateOf(TempleRound(difficulty = difficulty)) }
+    var round by rememberSaveable {
+        mutableStateOf(DealHistory.dealFresh("TEMPLE", signature = { it.order.first().name + "|" + it.order.joinToString(",") }) {
+            TempleRound(seed = it, difficulty = difficulty)
+        }.second)
+    }
     var photo by rememberSaveable { mutableStateOf(false) }
     var guide by rememberSaveable { mutableStateOf(false) }
     var hint by rememberSaveable { mutableStateOf(false) }

@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum ShelfObject: Equatable {
-    case food(String, Int)
+    case food(String, Int, Int = 0)
     case fruit(Int, Bool)
-    case biscuit(Int, Int)
+    case biscuit(Int, Int, Int = 0)
 
     static let colors = [0, 2, 3, 4, 5, 7]
     static let fruitArt = ["fruit_strawberry", "fruit_banana", "fruit_pear", "fruit_plum", "fruit_apricot", "fruit_guava"]
@@ -14,7 +14,7 @@ enum ShelfObject: Equatable {
 
     var spoken: String {
         switch self {
-        case let .food(pack, n):
+        case let .food(pack, n, _):
             if pack == "shelf_yogurt" { return n == 1 ? "גביע יוגורט אחד" : "\(Self.masculine[n]) גביעי יוגורט" }
             if n == 1 { return pack == "shelf_egg" ? "ביצה אחת" : "בננה אחת" }
             let number = n == 2 ? "שתי" : mathNumber(n)
@@ -22,13 +22,13 @@ enum ShelfObject: Equatable {
         case let .fruit(i, second):
             if second { return Self.otherNames[i] }
             return i == 5 ? "אשכולית" : MathLibrary.shared.colors[Self.colors[i]].item
-        case let .biscuit(i, _): return Self.shapes[i]
+        case let .biscuit(i, _, _): return Self.shapes[i]
         }
     }
 
     var value: Int {
         switch self {
-        case let .food(_, n), let .fruit(n, _), let .biscuit(n, _): return n
+        case let .food(_, n, _), let .fruit(n, _), let .biscuit(n, _, _): return n
         }
     }
 }
@@ -38,8 +38,9 @@ struct ShelfCalculation {
     let speech: String
     let answer: Int
     var mistakes: [Int] = []
+    var missing: Bool = false
 
-    static func phase(_ id: String, level: Level) -> [Self] {
+    static func phase(_ id: String, level: Level, seen: inout Set<String>) -> [Self] {
         let teen = level == .teen
         let values: [Int]
         switch (id, level) {
@@ -49,47 +50,74 @@ struct ShelfCalculation {
         case ("SHELF_SUBTRACT", _): values = Array(2...10)
         case ("SHELF_MULTIPLY", .teen): values = Array(5...12)
         case ("SHELF_MULTIPLY", _): values = [4, 6, 8, 9, 10, 12]
-        case ("SHELF_POWER", _): values = Array(3...12)
+        case ("SHELF_POWER", _): values = Array(2...12)
         default: return []
         }
-        let draws = values.shuffled().prefix(4)
-        let cubes = draws.filter { $0 <= 9 }.prefix(2)
+        let draws = Array(values.shuffled().prefix(4))
+        let cubes = Set(draws.filter { $0 <= 9 }.prefix(2))
         return draws.map { value in
-            let known = Int.random(in: 2...7) * 10 + Int.random(in: min(9, 10 - value % 10)...9)
-            switch id {
-            case "SHELF_ADD":
-                if teen {
-                    return Self(prompt: "\(known) + ? = \(known + value)",
-                                speech: "\(mathNumber(known)) ועוד כמה שווה \(mathNumber(known + value))",
-                                answer: value, mistakes: [value + 10, value - 10])
-                }
-                let minimum = level == .little ? 1 : 2
-                let a = Int.random(in: minimum...(value - minimum)), b = value - a
-                return Self(prompt: "\(a) + \(b)", speech: "\(mathNumber(a)) ועוד \(mathNumber(b))",
-                            answer: value, mistakes: [abs(a - b)])
-            case "SHELF_SUBTRACT":
-                let b = teen ? known : Int.random(in: 2...(14 - value))
-                let a = b + value
-                return Self(prompt: "\(a) − \(b)", speech: "\(mathNumber(a)) פחות \(mathNumber(b))",
-                            answer: value, mistakes: [a + b, abs(a % 10 - b % 10)])
-            case "SHELF_MULTIPLY":
-                if teen {
-                    let a = (4...12).filter { $0 != value }.randomElement()!
-                    return Self(prompt: "\(a) × ? = \(a * value)",
-                                speech: "\(mathNumber(a)) כפול כמה שווה \(mathNumber(a * value))",
-                                answer: value, mistakes: [a])
-                }
-                let factor = (2..<value).filter { value % $0 == 0 }.randomElement()!
-                let b = value / factor
-                return Self(prompt: "\(factor) × \(b)", speech: "\(mathNumber(factor)) כפול \(mathNumber(b))",
-                            answer: value, mistakes: [factor + b, value - factor, value - b])
-            default:
-                let cube = cubes.contains(value)
-                let result = value * value * (cube ? value : 1)
-                return Self(prompt: (cube ? "?³" : "?²") + " = \(result)",
-                            speech: "כמה בחזקת \(cube ? "שלוש" : "שתיים") שווה \(mathNumber(result))",
-                            answer: value, mistakes: [result / (cube ? 3 : 2), cube ? 3 : 2])
+            for attempt in 0..<12 {
+                let candidate = build(id, level: level, value: value, cube: cubes.contains(value))
+                if attempt == 11 || seen.insert(candidate.prompt).inserted { return candidate }
             }
+            return build(id, level: level, value: value, cube: cubes.contains(value))
+        }
+    }
+
+    private static func build(_ id: String, level: Level, value: Int, cube: Bool) -> Self {
+        let teen = level == .teen
+        let known = Int.random(in: 2...7) * 10 + Int.random(in: min(9, 10 - value % 10)...9)
+        switch id {
+        case "SHELF_ADD":
+            if teen {
+                let sum = known + value
+                if Bool.random() {
+                    return Self(prompt: "? + \(known) = \(sum)",
+                                speech: "כמה ועוד \(mathNumber(known)) שווה \(mathNumber(sum))",
+                                answer: value, mistakes: [value + 10, value - 10], missing: true)
+                }
+                return Self(prompt: "\(known) + ? = \(sum)",
+                            speech: "\(mathNumber(known)) ועוד כמה שווה \(mathNumber(sum))",
+                            answer: value, mistakes: [value + 10, value - 10], missing: true)
+            }
+            let minimum = level == .little ? 1 : 2
+            let a = Int.random(in: minimum...(value - minimum)), b = value - a
+            return Self(prompt: "\(a) + \(b)", speech: "\(mathNumber(a)) ועוד \(mathNumber(b))",
+                        answer: value, mistakes: [abs(a - b)])
+        case "SHELF_SUBTRACT":
+            if teen && Bool.random() {
+                let a = known + value
+                return Self(prompt: "\(a) − ? = \(known)",
+                            speech: "\(mathNumber(a)) פחות כמה שווה \(mathNumber(known))",
+                            answer: value, mistakes: [value + 10, abs(a % 10 - known % 10)], missing: true)
+            }
+            let b = teen ? known : Int.random(in: 2...(14 - value))
+            let a = b + value
+            return Self(prompt: "\(a) − \(b)", speech: "\(mathNumber(a)) פחות \(mathNumber(b))",
+                        answer: value, mistakes: [a + b, abs(a % 10 - b % 10)])
+        case "SHELF_MULTIPLY":
+            if teen {
+                let a = (4...12).filter { $0 != value }.randomElement()!
+                let product = a * value
+                if Bool.random() {
+                    return Self(prompt: "? × \(a) = \(product)",
+                                speech: "כמה כפול \(mathNumber(a)) שווה \(mathNumber(product))",
+                                answer: value, mistakes: [a], missing: true)
+                }
+                return Self(prompt: "\(a) × ? = \(product)",
+                            speech: "\(mathNumber(a)) כפול כמה שווה \(mathNumber(product))",
+                            answer: value, mistakes: [a], missing: true)
+            }
+            let factors = (2..<value).filter { value % $0 == 0 }
+            let factor = factors.randomElement()!
+            let b = value / factor
+            return Self(prompt: "\(factor) × \(b)", speech: "\(mathNumber(factor)) כפול \(mathNumber(b))",
+                        answer: value, mistakes: [factor + b, value - factor, value - b])
+        default:
+            let result = value * value * (cube ? value : 1)
+            return Self(prompt: (cube ? "?³" : "?²") + " = \(result)",
+                        speech: "כמה בחזקת \(cube ? "שלוש" : "שתיים") שווה \(mathNumber(result))",
+                        answer: value, mistakes: [result / (cube ? 3 : 2), cube ? 3 : 2], missing: true)
         }
     }
 }
@@ -98,22 +126,38 @@ struct ShelfLesson {
     let question, prompt, speech: String
     let objects: [ShelfObject]
     let targets: Set<Int>
+    let flipLanes: Bool
     var correct: ShelfObject { objects[targets.min()!] }
 
     static func deal(_ id: String, level: Level) -> [Self] {
         let index = level.rawValue
         let sizes = [[8, 8, 10], [8, 10, 12], [10, 10, 12], [10, 12, 12]][index]
-        let options: [Int]
+        let baseOptions: [Int]
         switch id {
-        case "SHELF_SHAPES": options = [0...4, 0...6, 0...9, 5...9][index].shuffled()
-        case "SHELF_COLORS": options = (0..<6).shuffled()
-        default: options = [1...5, 3...8, 4...12, 7...12][index].shuffled()
+        case "SHELF_SHAPES": baseOptions = Array([0...4, 0...6, 0...9, 5...9][index])
+        case "SHELF_COLORS": baseOptions = Array(0..<6)
+        default: baseOptions = Array([1...5, 3...8, 4...12, 7...12][index])
         }
+        var bag = baseOptions.shuffled()
+        func drawPhase() -> [Int] {
+            var phase: [Int] = []
+            while phase.count < 4 {
+                if bag.isEmpty { bag = baseOptions.shuffled() }
+                if let idx = bag.firstIndex(where: { !phase.contains($0) }) {
+                    phase.append(bag.remove(at: idx))
+                } else {
+                    bag = baseOptions.filter { !phase.contains($0) }.shuffled()
+                }
+            }
+            return phase
+        }
+        var seenPrompts = Set<String>()
         var rounds: [Self] = []
         for phase in 0..<3 {
-            let exercises = ShelfCalculation.phase(id, level: level)
+            let exercises = ShelfCalculation.phase(id, level: level, seen: &seenPrompts)
+            let phaseAnswers = drawPhase()
             var four = (0..<4).shuffled().map { n -> Self in
-                let answer = options[(phase * 4 + n) % options.count]
+                let answer = phaseAnswers[n]
                 let task = exercises.isEmpty ? nil : exercises[n]
                 return make(id, level: level, amount: sizes[phase], win: phase + 2,
                             answer: task?.answer ?? answer, exercise: task)
@@ -152,13 +196,13 @@ struct ShelfLesson {
             let wrong = Array(pool.filter { seen.insert($0).inserted }.prefix((count + 1) / 2))
             let limit = [7, 20, 55, 179][level.rawValue]
             var turns = (-limit...limit).shuffled()
-            matches = (0..<win).map { _ in .biscuit(answer, turns.removeLast()) }
-            let cookies = (0..<count).map { ShelfObject.biscuit(wrong[$0 % wrong.count], turns.removeLast()) }
+            matches = (0..<win).map { _ in .biscuit(answer, turns.removeLast(), Int.random(in: 0..<3)) }
+            let cookies = (0..<count).map { ShelfObject.biscuit(wrong[$0 % wrong.count], turns.removeLast(), Int.random(in: 0..<3)) }
             let fruit = (0..<6).shuffled().prefix(2).map { ShelfObject.fruit($0, Bool.random()) }
             others = (cookies + fruit).shuffled()
         default:
             if exercise == nil { question = "מצאו את כל הקבוצות המתאימות" }
-            else if level == .teen && id != "SHELF_SUBTRACT" { question = "מהו המספר החסר? מצאו את כל ההתאמות" }
+            else if exercise?.missing == true { question = "מהו המספר החסר? מצאו את כל ההתאמות" }
             else { question = "פתרו ומצאו את כל ההתאמות" }
             prompt = exercise?.prompt ?? String(answer)
             let limit = [5, 9, 12, 12][level.rawValue]
@@ -166,7 +210,7 @@ struct ShelfLesson {
                 (n == 12 ? ["shelf_banana", "shelf_yogurt"] : ["shelf_egg", "shelf_banana", "shelf_yogurt"]).shuffled()
             }
             let containers = packs(answer)
-            matches = (0..<win).map { .food(containers[$0 % containers.count], answer) }
+            matches = (0..<win).map { .food(containers[$0 % containers.count], answer, Int.random(in: 0..<6)) }
             let pool = (1...limit).filter { $0 != answer }.shuffled().sorted { abs($0 - answer) < abs($1 - answer) }
             let mistakes = exercise?.mistakes.filter { pool.contains($0) && abs($0 - answer) > 1 } ?? []
             var seen: Set<Int> = []
@@ -174,10 +218,11 @@ struct ShelfLesson {
             let order = [answer - 1, answer + 1] + Array(mistakes.prefix(1)) + pool
             let wrong = Array(order.filter { pool.contains($0) && seen.insert($0).inserted }.prefix(max(3, (count + 1) / 2)))
             var distractors: [ShelfObject] = []
+            var usedPairs = Set<String>()
             for i in 0..<count {
                 let value = wrong[i % wrong.count]
-                let pack = packs(value).first { !distractors.contains(.food($0, value)) }!
-                distractors.append(.food(pack, value))
+                let pack = packs(value).first { usedPairs.insert("\($0):\(value)").inserted } ?? packs(value)[0]
+                distractors.append(.food(pack, value, Int.random(in: 0..<6)))
             }
             others = distractors.shuffled()
         }
@@ -188,6 +233,7 @@ struct ShelfLesson {
         let objects = a + b
         let targets = Set(objects.indices.filter { matches.contains(objects[$0]) })
         let words = exercise?.speech ?? (id == "SHELF_NUMBERS" ? mathNumber(answer) : prompt)
-        return Self(question: question, prompt: prompt, speech: words, objects: objects, targets: targets)
+        return Self(question: question, prompt: prompt, speech: words, objects: objects, targets: targets,
+                    flipLanes: Bool.random())
     }
 }

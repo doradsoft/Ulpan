@@ -34,10 +34,27 @@ internal fun silhouetteRounds(
         Difficulty.TEEN -> error("Unsupported level")
     }
     require(pictures.distinctBy { it.image }.size == pictures.size && pictures.size >= count)
-    val deck = pictures.shuffled(random)
-    return List(5) { board ->
-        val set = List(count) { i -> deck[(board * count + i) % deck.size] }
-        SilhouetteRound(set.shuffled(random), level, random)
+    val queue = pictures.shuffled(random).toMutableList()
+    var prev = emptySet<Cutout>()
+    return List(5) {
+        val chosen = mutableListOf<Cutout>()
+        fun take(candidates: List<Cutout>) {
+            for (item in candidates) {
+                if (chosen.size == count) break
+                if (item !in chosen) chosen += item
+            }
+        }
+        take(queue.filter { it !in prev })
+        queue.removeAll(chosen)
+        if (chosen.size < count) {
+            take(pictures.filter { it !in prev && it !in chosen }.shuffled(random))
+            take(queue.filter { it !in chosen })
+            take(pictures.filter { it !in chosen }.shuffled(random))
+            queue.removeAll(chosen)
+            queue.addAll(pictures.filter { it !in chosen && it !in queue }.shuffled(random))
+        }
+        prev = chosen.toSet()
+        SilhouetteRound(chosen.shuffled(random), level, random)
     }
 }
 
@@ -54,7 +71,9 @@ internal class SilhouetteRound(
     override fun pieceLabel(id: Int) = null
     override fun placeName(id: Int) = "צללית ${id + 1}"
     val turns = List(count) {
-        if (level == Difficulty.BIG) listOf(-40f, -25f, 25f, 40f).random(random) else 0f
+        if (level == Difficulty.BIG) {
+            listOf(-150f, -120f, -60f, -40f, -25f, 25f, 40f, 60f, 120f, 150f, 180f).random(random)
+        } else 0f
     }
 
     override fun layout(width: Float, height: Float, dp: Float): PuzzleLayout {

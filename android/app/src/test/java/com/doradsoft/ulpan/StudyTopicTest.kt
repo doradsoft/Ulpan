@@ -8,15 +8,20 @@ import org.junit.Test
 class StudyTopicTest {
     private fun verify(topic: StudyTopic) {
         val source = topic.source
-        assertEquals(source, 10, topic.words.distinct().size)
-        assertEquals(source, 5, topic.words.count { it.length <= 4 })
-        assertEquals(source, 5, topic.words.count { it.length >= 5 })
+        assertEquals(source, 14, topic.words.distinct().size)
+        assertEquals(source, 7, topic.words.count { it.length <= 4 })
+        assertEquals(source, 7, topic.words.count { it.length >= 5 })
         for (word in topic.words) {
             assertTrue("$source / $word", word.matches(Regex("[א-ת]{2,}")))
         }
-        assertTrue(source, topic.item.matches(Regex("[א-ת]+( [א-ת]+)*")))
-        // Each picture must be one countable object, optionally requesting emoji presentation.
-        assertTrue(source, topic.symbol.matches(Regex("\\p{So}\uFE0F?")))
+        assertEquals(source, 5, topic.items.size)
+        assertEquals(source, 5, topic.items.map { it.symbol }.distinct().size)
+        assertEquals(source, 5, topic.items.map { it.item }.distinct().size)
+        for (obj in topic.items) {
+            assertTrue("$source / ${obj.item}", obj.item.matches(Regex("[א-ת]+( [א-ת]+)*")))
+            // Each picture must be one countable object, optionally requesting emoji presentation.
+            assertTrue("$source / ${obj.symbol}", obj.symbol.matches(Regex("\\p{So}\uFE0F?")))
+        }
     }
 
     @Test

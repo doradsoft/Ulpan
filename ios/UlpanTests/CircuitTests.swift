@@ -6,11 +6,14 @@ final class CircuitTests: XCTestCase {
         for level in [Level.little, .big, .teen] {
             let boards = Circuit.deal(level)
             XCTAssertEqual(Set(boards).count, 4)
+            XCTAssertEqual(boards.filter(\.positiveLeft).count, 2)
+            XCTAssertEqual(boards.filter(\.vertical).count, 2)
             for (i, board) in boards.enumerated() {
                 XCTAssertEqual(board.parts.filter { $0 == .cell }.count, 1)
                 XCTAssertEqual(board.parts.filter { $0 == .bulb }.count, level == .teen ? 2 : 1)
                 XCTAssertEqual(board.hasSwitch, level != .little)
                 XCTAssertEqual(!board.start.leads.isEmpty, level == .little && i < 2)
+                XCTAssertEqual(Set(board.wireColors).count, 4)
                 XCTAssertFalse(board.lit(board.start))
                 XCTAssertEqual(Set(board.terminals.map(board.name)).count, board.terminals.count)
                 XCTAssertNotNil(Reading.lookup(board.question))

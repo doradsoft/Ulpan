@@ -25,12 +25,17 @@ struct Appointment {
 
     static func deal(_ id: String, _ level: Level) -> [SacredRound] {
         var pool = roster(id)
-        if level == .teen {
-            let start = Int.random(in: 0...(pool.count - 10))
-            pool = Array(pool[start..<(start + 10)])
+        if level == .teen && pool.count > 11 {
+            let span = min(pool.count, 11)
+            let start = Int.random(in: 0...(pool.count - span))
+            pool = Array(pool[start..<(start + span)])
         }
         var sample = Array(pool.shuffled().prefix(9))
-        if level == .teen { sample.sort { $0.year < $1.year } }
+        if level == .teen {
+            sample.sort { $0.year < $1.year }
+            if Bool.random() { sample.swapAt(2, 3) }
+            if Bool.random() { sample.swapAt(5, 6) }
+        }
         let formation = id == "FIRST_ZION" ? "INDIVIDUAL" : "JOINT"
         return stride(from: 0, to: sample.count, by: 3).map { start in
             let terms = sample[start..<(start + 3)].sorted { $0.year < $1.year }

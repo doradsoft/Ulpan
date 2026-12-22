@@ -59,6 +59,7 @@ class PatternPuzzleTest {
             val lines = File(path).readLines()
             val families = lines.filter { it.startsWith('@') }
                 .map { it.split('|') }.filter { level.ordinal.toString() in it[1] }.map { it[0] }.toSet()
+            if (game == Game.ODD_ONE) assertTrue("$level should have >=5 families", families.size >= 5)
             val deck = PatternDeck(lines.asSequence(), level)
             repeat(24) { seed ->
                 val first = deck.deal(Random(seed)).take(families.size)

@@ -27,14 +27,39 @@ internal class Continents(lines: List<String>) {
             else -> error("Unsupported level for continents")
         }
         val decks = countries.groupBy { it.region }.values.shuffled(random).map { ArrayDeque(it.shuffled(random)) }
-        return List(3) { stage ->
-            // Rotate continents so even the shortest game includes every region.
-            val chosen = List(n) { decks[(stage * n + it) % decks.size] }
+        // Build the continent subsets for all three stages first so we know exact future demand per deck.
+        val stageIndices = when (level) {
+            Difficulty.LITTLE -> {
+                val first = listOf(0, 1, 2)
+                val second = listOf(3, 4, 5)
+                val third = (first.shuffled(random).take(2) + second.shuffled(random).take(1)).let {
+                    if (random.nextBoolean()) it else second.shuffled(random).take(2) + first.shuffled(random).take(1)
+                }
+                listOf(first, second, third).shuffled(random)
+            }
+            else -> List(3) { stage -> List(n) { (stage * n + it) % decks.size } }.shuffled(random)
+        }
+        return stageIndices.mapIndexed { stage, indices ->
+            val chosen = indices.map(decks::get)
             val cards = chosen.map { it.removeFirst() }
-            // Teen uses every continent every time. Reserve one country per future round.
-            val extra = if (level == Difficulty.TEEN) {
-                chosen.filter { it.size > 2 - stage }.shuffled(random).take(4)
-            } else chosen
+            val futureUse = IntArray(decks.size) { d ->
+                stageIndices.drop(stage + 1).count { d in it }
+            }
+            val extra = when (level) {
+                Difficulty.TEEN -> chosen.filterIndexed { idx, deck ->
+                    deck.size > futureUse[indices[idx]]
+                }.shuffled(random).take(4)
+                Difficulty.BIG -> if (random.nextBoolean()) {
+                    // Asymmetric (3,2,2,1) distribution when spare countries allow it.
+                    val spare = indices.filter { decks[it].size >= 2 + futureUse[it] * 2 }
+                    if (spare.isNotEmpty()) {
+                        val boost = spare.random(random)
+                        val drop = indices.filter { it != boost }.random(random)
+                        (indices.filter { it != drop } + boost).map(decks::get)
+                    } else chosen
+                } else chosen
+                else -> chosen
+            }
             ContinentBoard(cards + extra.map { it.removeFirst() }, random)
         }
     }

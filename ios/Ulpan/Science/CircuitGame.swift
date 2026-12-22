@@ -12,7 +12,14 @@ struct CircuitGame: View {
         }
         .frame(maxWidth: 820, maxHeight: .infinity)
         .task(id: s.stage) {
-            if boards.isEmpty { boards = Circuit.deal(s.level) }
+            if boards.isEmpty {
+                boards = DealHistory.dealFresh(key: "CIRCUIT:\(s.level.rawValue)", signature: { deal in
+                    let b = deal[0]
+                    return "\(b.parts.map(\.rawValue).joined(separator: ",")):\(b.positiveLeft):\(b.vertical):\(b.flipLayout)"
+                }) {
+                    Circuit.deal(s.level)
+                }
+            }
             s.begin(total: boards.count, question: boards[s.stage].question,
                     source: "הדמיה במתח נמוך · הנורה מאירה כשיש מסלול סגור", hint: true)
         }
@@ -22,30 +29,70 @@ struct CircuitGame: View {
 private let night = Color(hex: "113345")
 private let brass = Color(hex: "FFD171")
 private let suggestion = Color(hex: "96FBB4")
-private let insulation = [Color(hex: "FF706B"), Color(hex: "72D8FF"), Color(hex: "CC9CFF"), brass]
+private let insulation = [
+    Color(hex: "FF706B"), Color(hex: "72D8FF"), Color(hex: "CC9CFF"),
+    brass, Color(hex: "7CE69B"), Color(hex: "FFA45B")
+]
 
 private struct CircuitLayout {
     let width, height, pad, half: CGFloat
+    let vertical: Bool
     let centers, pins: [CGPoint]
-    var artWidth: CGFloat { 2 * half - pad }
-    var artHeight: CGFloat { height * 0.283 }
-    var unit: CGFloat { min(artWidth / 192, artHeight / 150) }
+    var artWidth: CGFloat { vertical ? width * 0.25 : 2 * half - pad }
+    var artHeight: CGFloat { vertical ? 2 * half - pad : height * 0.283 }
+    var unit: CGFloat {
+        vertical ? min(artHeight / 192, artWidth / 150) : min(artWidth / 192, artHeight / 150)
+    }
 
-    init(size: CGSize, count: Int) {
+    init(size: CGSize, board: Circuit) {
+        let count = board.parts.count
         let w = size.width, h = size.height
-        let radius = w * (count == 2 ? 0.28 : 0.16)
+        let vert = board.vertical
+        let flip = board.flipLayout
+        vertical = vert
         width = w
         height = h
-        half = radius
         pad = min(60, w * 0.16, h * 0.26)
-        let points = (0..<count).map { i in
-            let top = count == 4 ? i < 2 : i == 0
-            let x: CGFloat = count == 2 || (count == 3 && top) ? 0.5 : (count - i).isMultiple(of: 2) ? 0.25 : 0.75
-            return CGPoint(x: x * w, y: h * (top ? 0.29 : 0.71))
+        let radius = vert
+            ? h * (count == 2 ? 0.27 : 0.175)
+            : w * (count == 2 ? 0.28 : 0.16)
+        half = radius
+        let points: [CGPoint] = (0..<count).map { i in
+            if vert {
+                if count == 2 {
+                    let x: CGFloat = (i == 0) != flip ? 0.27 : 0.73
+                    return CGPoint(x: x * w, y: 0.50 * h)
+                }
+                if count == 3 {
+                    let solo = i == 0
+                    let x: CGFloat = solo ? (flip ? 0.74 : 0.26) : (flip ? 0.28 : 0.72)
+                    let y: CGFloat = solo ? 0.50 : (i == 1 ? 0.28 : 0.72)
+                    return CGPoint(x: x * w, y: y * h)
+                }
+                let leftCol = (i < 2) != flip
+                let topRow = i % 2 == 0
+                return CGPoint(x: (leftCol ? 0.27 : 0.73) * w, y: (topRow ? 0.28 : 0.72) * h)
+            } else {
+                if count == 2 {
+                    return CGPoint(x: 0.5 * w, y: h * ((i == 0) != flip ? 0.29 : 0.71))
+                }
+                if count == 3 {
+                    let solo = i == 0
+                    let top = solo != flip
+                    let x: CGFloat = solo ? 0.5 : (i == 1 ? 0.25 : 0.75)
+                    return CGPoint(x: x * w, y: h * (top ? 0.29 : 0.71))
+                }
+                let top = i < 2
+                let leftCol = ((count - i).isMultiple(of: 2)) != flip
+                return CGPoint(x: (leftCol ? 0.25 : 0.75) * w, y: h * (top ? 0.29 : 0.71))
+            }
         }
         centers = points
         pins = points.flatMap { p in
-            [CGPoint(x: p.x - radius, y: p.y), CGPoint(x: p.x + radius, y: p.y)]
+            if vert {
+                return [CGPoint(x: p.x, y: p.y - radius), CGPoint(x: p.x, y: p.y + radius)]
+            }
+            return [CGPoint(x: p.x - radius, y: p.y), CGPoint(x: p.x + radius, y: p.y)]
         }
     }
 
@@ -97,7 +144,7 @@ private struct CircuitPlay: View {
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { proxy in
-                let layout = CircuitLayout(size: proxy.size, count: board.parts.count)
+                let layout = CircuitLayout(size: proxy.size, board: board)
                 let dragging = drag.flatMap { layout.hit($0.startLocation) }
                 let active = dragging ?? chosen
                 let hint = s.hint ? board.suggest(state, selected: active) : nil
@@ -135,11 +182,16 @@ private struct CircuitPlay: View {
         case .bulb: s.solved ? "circuit_lit" : "circuit_lamp"
         case .lever: state.closed ? "circuit_closed" : "circuit_open"
         }
+        let labelX = layout.vertical
+            ? (at.x < layout.width / 2 ? at.x - layout.artWidth * 0.62 : at.x + layout.artWidth * 0.62)
+            : at.x
+        let labelY = layout.vertical ? at.y : layout.height * (at.y < layout.height / 2 ? 0.087 : 0.913)
         Text(label).font(.headline).foregroundStyle(part == .lever ? brass : Color.white)
             .minimumScaleFactor(0.5).lineLimit(1)
-            .frame(width: layout.width * 0.42, height: layout.height * 0.13)
-            .position(x: at.x, y: layout.height * (at.y < layout.height / 2 ? 0.087 : 0.913))
+            .frame(width: layout.vertical ? layout.width * 0.20 : layout.width * 0.42, height: layout.height * 0.13)
+            .position(x: min(max(labelX, layout.width * 0.11), layout.width * 0.89), y: labelY)
             .accessibilityHidden(true)
+        let mirrorX: CGFloat = (part == .cell && !board.positiveLeft) || (part == .lever && board.flipSwitch) ? -1 : 1
         Button {
             if part == .lever {
                 var next = state
@@ -147,7 +199,11 @@ private struct CircuitPlay: View {
                 update(next)
             } else { s.say(part.rawValue) }
         } label: {
-            Art(asset).scaleEffect(x: part == .cell && !board.positiveLeft ? -1 : 1, y: 1)
+            Art(asset)
+                .scaleEffect(x: mirrorX, y: 1)
+                .frame(width: layout.vertical ? layout.artHeight : layout.artWidth,
+                       height: layout.vertical ? layout.artWidth : layout.artHeight)
+                .rotationEffect(.degrees(layout.vertical ? 90 : 0))
                 .frame(width: layout.artWidth, height: layout.artHeight)
                 .contentShape(Rectangle())
         }
@@ -191,10 +247,15 @@ private struct CircuitSurface: View {
                 context.fill(Path(ellipseIn: rect), with: .color(color))
             }
             func wire(_ from: CGPoint, _ to: CGPoint, _ color: Color, dashed: Bool = false) {
-                let y = size.height / 2
                 var path = Path()
                 path.move(to: from)
-                path.addCurve(to: to, control1: CGPoint(x: from.x, y: y), control2: CGPoint(x: to.x, y: y))
+                if layout.vertical {
+                    let x = size.width / 2
+                    path.addCurve(to: to, control1: CGPoint(x: x, y: from.y), control2: CGPoint(x: x, y: to.y))
+                } else {
+                    let y = size.height / 2
+                    path.addCurve(to: to, control1: CGPoint(x: from.x, y: y), control2: CGPoint(x: to.x, y: y))
+                }
                 let pattern: [CGFloat] = dashed ? [12, 17] : []
                 context.stroke(path, with: .color(night), style: StrokeStyle(lineWidth: 11, lineCap: .round, dash: pattern))
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 7, lineCap: .round, dash: pattern))
@@ -207,28 +268,42 @@ private struct CircuitSurface: View {
             for (i, center) in layout.centers.enumerated() {
                 let part = board.parts[i]
                 if (board.lit(state) && part == .bulb) || (switchHint && part == .lever) {
-                    let radius = min(layout.half * 1.35, size.height * 0.27)
+                    let radius = min(layout.half * 1.35, min(size.width, size.height) * 0.27)
                     let gradient = Gradient(colors: [brass, .clear])
                     context.fill(Path(CGRect(origin: .zero, size: size)), with:
                         .radialGradient(gradient, center: center, startRadius: 0, endRadius: radius))
                 }
                 for index in [i * 2, i * 2 + 1] {
-                    let dx = index.isMultiple(of: 2) ? -layout.unit : layout.unit
+                    let sign: CGFloat = index.isMultiple(of: 2) ? -1 : 1
                     var path = Path()
                     path.move(to: layout.pins[index])
-                    if part == .bulb {
-                        let y = center.y + 46 * layout.unit
-                        path.addLine(to: CGPoint(x: center.x + 66 * dx, y: y))
-                        path.addLine(to: CGPoint(x: center.x + 21 * dx, y: y))
+                    if layout.vertical {
+                        let dy = sign * layout.unit
+                        if part == .bulb {
+                            let x = center.x - 46 * layout.unit
+                            path.addLine(to: CGPoint(x: x, y: center.y + 66 * dy))
+                            path.addLine(to: CGPoint(x: x, y: center.y + 21 * dy))
+                        } else {
+                            let offset: CGFloat = part == .cell ? 72 : 52
+                            path.addLine(to: CGPoint(x: center.x, y: center.y + offset * dy))
+                        }
                     } else {
-                        let offset: CGFloat = part == .cell ? 72 : 52
-                        path.addLine(to: CGPoint(x: center.x + offset * dx, y: center.y))
+                        let dx = sign * layout.unit
+                        if part == .bulb {
+                            let y = center.y + 46 * layout.unit
+                            path.addLine(to: CGPoint(x: center.x + 66 * dx, y: y))
+                            path.addLine(to: CGPoint(x: center.x + 21 * dx, y: y))
+                        } else {
+                            let offset: CGFloat = part == .cell ? 72 : 52
+                            path.addLine(to: CGPoint(x: center.x + offset * dx, y: center.y))
+                        }
                     }
                     context.stroke(path, with: .color(brass), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
                 }
             }
             for (i, link) in state.leads.enumerated() {
-                wire(layout.pins[link.a], layout.pins[link.b], insulation[i])
+                let color = insulation[board.wireColors[i % board.wireColors.count] % insulation.count]
+                wire(layout.pins[link.a], layout.pins[link.b], color)
             }
             if let hint { wire(layout.pins[hint.a], layout.pins[hint.b], suggestion, dashed: true) }
             if let finger, let chosen { wire(layout.pins[chosen], finger, .white) }
@@ -241,7 +316,8 @@ private struct CircuitSurface: View {
                 disc(pin, r, brass)
                 disc(pin, r * 0.66, night)
                 if let index = state.leads.firstIndex(where: { $0.other(i) != nil }) {
-                    disc(pin, r * 0.52, insulation[index])
+                    let color = insulation[board.wireColors[index % board.wireColors.count] % insulation.count]
+                    disc(pin, r * 0.52, color)
                 }
                 disc(CGPoint(x: pin.x - r * 0.3, y: pin.y - r * 0.74), r * 0.11, .white)
             }

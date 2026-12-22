@@ -87,6 +87,13 @@ private fun ModePicker(current: AdditionMode, select: (AdditionMode) -> Unit) {
 private val numeral = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
     textAlign = TextAlign.Center)
 
+private val operandPalettes = listOf(
+    (Color(0xFFFFEDC1) to Color(0xFFE8C379)) to (Color(0xFFDFEBFF) to Color(0xFFA8C7E9)),
+    (Color(0xFFE4F4E7) to Color(0xFF9EC9A8)) to (Color(0xFFFFE6D6) to Color(0xFFE5B398)),
+    (Color(0xFFEEE8FF) to Color(0xFFBEB0E5)) to (Color(0xFFFFF1C9) to Color(0xFFE5CA7B)),
+    (Color(0xFFE0F4F4) to Color(0xFF9AC9C9)) to (Color(0xFFFFE5EE) to Color(0xFFE2AEBF)),
+)
+
 @Composable
 private fun Equation(round: AdditionRound, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
     // Keep the equation visually left-to-right inside the Hebrew game.
@@ -94,14 +101,14 @@ private fun Equation(round: AdditionRound, solved: Boolean, reader: BoardReader<
         BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
             val signWidth = (maxWidth * .10f).coerceAtMost(76.dp)
             val shape = RoundedCornerShape(20.dp)
-            val illustrated = round.topic != null
+            val illustrated = round.counted != null
             val height = if (illustrated) maxHeight else minOf(maxHeight, maxWidth * .32f)
+            val palette = operandPalettes[round.paletteIndex % operandPalettes.size]
             Row(Modifier.fillMaxWidth().height(height), verticalAlignment = Alignment.CenterVertically) {
                 for (index in 0..1) {
                     val count = if (index == 0) round.left else round.right
-                    val fill = if (index == 0) Color(0xFFFFEDC1) else Color(0xFFDFEBFF)
-                    val edge = if (index == 0) Color(0xFFE8C379) else Color(0xFFA8C7E9)
-                    Operand(count, maxOf(round.left, round.right), round.topic, solved, reader,
+                    val (fill, edge) = if (index == 0) palette.first else palette.second
+                    Operand(count, maxOf(round.left, round.right), round.counted, solved, reader,
                         round.readings[index], Modifier.weight(1f).fillMaxHeight().clip(shape)
                             .background(fill).border(1.dp, edge, shape).testTag("addend-$index"))
                     BasicText(if (index == 0) "+" else "=", Modifier.width(signWidth),
@@ -122,24 +129,24 @@ private fun Equation(round: AdditionRound, solved: Boolean, reader: BoardReader<
 
 @Composable
 private fun Operand(
-    count: Int, larger: Int, topic: StudyTopic?, solved: Boolean, reader: BoardReader<Reading>,
+    count: Int, larger: Int, counted: CountableObject?, solved: Boolean, reader: BoardReader<Reading>,
     reading: Reading, modifier: Modifier,
 ) {
     var revealed by rememberSaveable { mutableStateOf(false) }
-    val showNumber = topic == null || solved || revealed
+    val showNumber = counted == null || solved || revealed
     val active = reader.active === reading && !reader.failed
     val action = when {
-        topic == null || solved -> "הקראת המספר"
+        counted == null || solved -> "הקראת המספר"
         revealed -> "חזרה לפריטים"
         else -> "הצגת המספר"
     }
-    Box(modifier.clickable(enabled = reader.soundOn || (topic != null && !solved),
+    Box(modifier.clickable(enabled = reader.soundOn || (counted != null && !solved),
         role = Role.Button, onClickLabel = action) {
-        if (topic != null && !solved) revealed = !revealed
-        if (topic == null || solved || revealed) reader.read(reading)
+        if (counted != null && !solved) revealed = !revealed
+        if (counted == null || solved || revealed) reader.read(reading)
     }.padding(5.dp), contentAlignment = Alignment.Center) {
         if (!showNumber) {
-            Items(count, larger, topic)
+            Items(count, larger, counted)
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
@@ -156,10 +163,10 @@ private fun Operand(
 }
 
 @Composable
-private fun Items(count: Int, larger: Int, topic: StudyTopic) {
+private fun Items(count: Int, larger: Int, counted: CountableObject) {
     // Fit the larger group first, so each object has the same size on both sides.
     BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics {
-        contentDescription = "${topic.item}, $count"
+        contentDescription = "${counted.item}, $count"
     }, contentAlignment = Alignment.Center) {
         fun rows(n: Int, columns: Int) = (n + columns - 1) / columns
         fun cell(columns: Int) = minOf(maxWidth / columns, maxHeight / rows(larger, columns), 96.dp)
@@ -171,7 +178,7 @@ private fun Items(count: Int, larger: Int, topic: StudyTopic) {
                 Row {
                     repeat(minOf(columns, count - row * columns)) {
                         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-                            Text(topic.symbol, fontSize = font, lineHeight = font, maxLines = 1)
+                            Text(counted.symbol, fontSize = font, lineHeight = font, maxLines = 1)
                         }
                     }
                 }

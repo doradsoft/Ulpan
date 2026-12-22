@@ -60,9 +60,13 @@ internal class Matter(val samples: List<Chemical>, val paints: List<Pigment>,
     fun paintDeal(level: Difficulty, random: Random): List<PaintExercise> {
         require(level in Game.MIX_COLORS.levels)
         val width = if (level == Difficulty.LITTLE) 2 else 4
-        return recipes.shuffled(random).take(width + 2).mapIndexed { index, mix ->
+        val count = width + 2
+        val hideInput = if (level == Difficulty.BIG) {
+            List(count) { it < count / 2 }.shuffled(random)
+        } else List(count) { false }
+        return recipes.shuffled(random).take(count).mapIndexed { index, mix ->
             val colors = mix.take(2).shuffled(random) + mix[2]
-            val hole = if (level == Difficulty.BIG && index % 2 == 1) random.nextInt(2) else 2
+            val hole = if (hideInput[index]) random.nextInt(2) else 2
             val options = (paints - colors.toSet()).shuffled(random).take(width - 1) + colors[hole]
             PaintExercise(colors, hole, options.shuffled(random))
         }
@@ -83,9 +87,33 @@ internal class ThermalScale(val chemical: Chemical, random: Random) {
     val high = chemical.boil + margin(1, random)
     private val span = high - low
     private val gap = maxOf(1, span / 8)
+    private val upperStart: Int
+    private val lowerStart: Int
+    init {
+        val minHigh = chemical.melt + gap
+        val maxLow = chemical.boil - gap
+        val tol = maxOf(1, (span * .03).roundToInt())
+        var chosenLow = minOf(maxLow, low + span / 3)
+        var chosenHigh = maxOf(minHigh, high - span / 3)
+        if (chosenLow == chemical.melt) chosenLow = maxOf(low, chosenLow - tol)
+        if (chosenHigh == chemical.boil) chosenHigh = minOf(high, chosenHigh + tol)
+        for (attempt in 0 until 40) {
+            val a = low + (span * random.nextDouble(.14, .42)).roundToInt()
+            val b = high - (span * random.nextDouble(.14, .42)).roundToInt()
+            if (a <= maxLow && b >= minHigh && b - a >= gap &&
+                abs(a - chemical.melt) > tol && abs(b - chemical.boil) > tol
+            ) {
+                chosenLow = a
+                chosenHigh = b
+                break
+            }
+        }
+        lowerStart = chosenLow
+        upperStart = chosenHigh
+    }
     fun target(upper: Boolean) = if (upper) chemical.boil else chemical.melt
     fun position(degrees: Int): Float = (high - degrees).toFloat() / span
-    fun start(upper: Boolean) = if (upper) high - span / 3 else low + span / 3
+    fun start(upper: Boolean) = if (upper) upperStart else lowerStart
     fun valueAt(fraction: Float) = (high - fraction.coerceIn(0f, 1f) * span).roundToInt()
 
     fun move(upper: Boolean, requested: Int, other: Int, snap: Boolean): Int {
@@ -123,6 +151,6 @@ internal fun PaintScreen(home: () -> Unit, level: Difficulty) {
 internal fun ElementScreen(home: () -> Unit, level: Difficulty) {
     val library = rememberMatter()
     ChallengeRounds(Game.ELEMENTS, home, level) { difficulty, random ->
-        library.blocks.shuffled(random).map { ElementRound(it, difficulty, random) }
+        library.blocks.shuffled(random).take(4).map { ElementRound(it, difficulty, random) }
     }
 }

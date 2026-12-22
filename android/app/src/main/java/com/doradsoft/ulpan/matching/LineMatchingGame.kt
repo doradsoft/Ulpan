@@ -92,11 +92,12 @@ abstract class LineMatchingGame<T> : MatchingGame<T> {
             val fraction = if (maxWidth >= 650.dp) 0.31f else 0.37f
             val geometry = BoardGeometry(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), left.size, fraction)
 
+            val colorShift = ((state.seed xor state.page) and 0x7FFFFFFF) % colors.size
             fun color(point: Endpoint): Color {
                 val start = if (point.first) point.slot else right.indexOf(left[point.slot])
                 val selected = if (point.first) state.first else state.second
                 return when {
-                    start in state.matched -> colors[start % colors.size]
+                    start in state.matched -> colors[(start + colorShift) % colors.size]
                     drag == point -> pending
                     selected != point.slot -> idle
                     state.mismatch -> miss

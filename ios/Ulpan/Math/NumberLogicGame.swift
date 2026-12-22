@@ -12,7 +12,12 @@ struct NumberLogicGame: View {
         }
         .frame(maxWidth: 720, maxHeight: .infinity)
         .task {
-            if puzzles.isEmpty { puzzles = NumberLogicPuzzle.deal(s.id, s.level) }
+            if puzzles.isEmpty {
+                puzzles = DealHistory.dealFresh(key: "NUMLOGIC:\(s.id):\(s.level.rawValue)",
+                                                signature: { "\($0[0].diagram?.figure.hashValue ?? 0):\($0[0].lines.joined(separator: "|"))" }) {
+                    NumberLogicPuzzle.deal(s.id, s.level)
+                }
+            }
         }
     }
 }

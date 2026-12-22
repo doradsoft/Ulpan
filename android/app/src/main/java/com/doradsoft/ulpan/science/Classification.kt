@@ -39,15 +39,51 @@ internal class Classification(
     private val question: Reading, private val source: String, val groups: List<List<Specimen>>,
 ) {
     fun deal(level: Difficulty, random: Random): List<ClassificationRound> {
-        // A rotating deck per destination guarantees a positive and a negative example
-        // even on short metal boards. Never take two copies of a card on the same board.
-        val decks = groups.shuffled(random).map { it.shuffled(random) }
-        val cursor = IntArray(decks.size)
-        return List(3) { page ->
-            val cards = decks.flatMapIndexed { index, deck ->
-                val extra = level == Difficulty.TEEN || (level == Difficulty.BIG && page % decks.size == index)
-                List(if (extra) 2 else 1) { deck[cursor[index]++ % deck.size] }
+        // Reshuffle each group independently on wraparound and vary per-group quotas on TEEN
+        // so players cannot deduce the final card by counting bucket sizes.
+        val shuffledGroups = groups.shuffled(random)
+        val queues = shuffledGroups.map { it.shuffled(random).toMutableList() }
+        var prev = emptySet<Specimen>()
+        fun draw(count: Int, groupIndex: Int): List<Specimen> {
+            val pool = shuffledGroups[groupIndex]
+            val need = minOf(count, pool.size)
+            val queue = queues[groupIndex]
+            val picked = mutableListOf<Specimen>()
+            fun take(candidates: List<Specimen>) {
+                for (item in candidates) {
+                    if (picked.size == need) break
+                    if (item !in picked) picked += item
+                }
             }
+            take(queue.filter { it !in prev })
+            queue.removeAll(picked)
+            if (picked.size < need) {
+                take(pool.filter { it !in prev && it !in picked }.shuffled(random))
+                take(queue.filter { it !in picked })
+                take(pool.filter { it !in picked }.shuffled(random))
+                queue.removeAll(picked)
+                queue.addAll(pool.filter { it !in picked && it !in queue }.shuffled(random))
+            }
+            return picked
+        }
+        val extraOrder = (0 until shuffledGroups.size).shuffled(random)
+        return List(3) { page ->
+            val counts = when {
+                level == Difficulty.LITTLE -> List(shuffledGroups.size) { 1 }
+                level == Difficulty.BIG -> List(shuffledGroups.size) { index ->
+                    if (index == extraOrder[page % extraOrder.size]) 2 else 1
+                }
+                shuffledGroups.size == 3 -> {
+                    val split = if (random.nextBoolean()) listOf(3, 2, 1) else listOf(2, 2, 2)
+                    split.shuffled(random)
+                }
+                else -> {
+                    val split = if (random.nextBoolean()) listOf(3, 1) else listOf(2, 2)
+                    split.shuffled(random)
+                }
+            }
+            val cards = shuffledGroups.indices.flatMap { index -> draw(counts[index], index) }
+            prev = cards.toSet()
             ClassificationRound(question, source, cards, random)
         }
     }

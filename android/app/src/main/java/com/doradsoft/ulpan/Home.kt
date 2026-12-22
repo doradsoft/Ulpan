@@ -55,7 +55,7 @@ internal fun Home(filter: GameFilter, update: (GameFilter) -> Unit, open: (Game)
         }
     }
     val games = remember(filter, today) { filter.games(today) }
-    val play: () -> Unit = { games.randomOrNull()?.let(open) }
+    val play: () -> Unit = { DealHistory.pickGame(games)?.let(open) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     if (choosing) FilterDialog(filter, today, close = { choosing = false }) {
         update(it)

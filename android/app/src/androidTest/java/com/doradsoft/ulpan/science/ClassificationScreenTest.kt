@@ -30,7 +30,7 @@ class ClassificationScreenTest {
                     assertEquals(page.total, names.size)
                     hands.add(names)
                     if (game == Game.MAGNETS)
-                        assertEquals(2, names.intersect(setOf("ברזל", "ניקל", "קובלט")).size)
+                        assertTrue(names.intersect(setOf("ברזל", "ניקל", "קובלט")).size in 1..3)
                 }
             }
             assertTrue(hands.size > 5)

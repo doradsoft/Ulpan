@@ -63,6 +63,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
     override val hint = TimedHint(4000)
     override val source = "בראשית א, ${example.verse} · אפשר גם לגעת בסימן ואז באות"
     override val minimumHeight = 456.dp
+    override val varietyKey get() = "${example.reading.text}:${board.holes.keys.sorted()}"
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {

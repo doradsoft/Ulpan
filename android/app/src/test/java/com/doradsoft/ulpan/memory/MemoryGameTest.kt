@@ -14,18 +14,21 @@ class MemoryGameTest {
     private val game = MemoryGame(listOf(EDEN, ARK, EDEN, ARK))
 
     @Test
-    fun eachPaintingHasOneDistinctSpokenObjectAndTheFrameContainsIt() {
+    fun eachPaintingHasDistinctSpokenObjectsAndEachFrameContainsItsClue() {
         val scenes = PictureScene.entries
         val names = scenes.map { it.memorySubject.name }
         assertEquals(15, names.map { it.text }.distinct().size)
         for (scene in scenes) {
-            val crop = scene.memorySubject
-            val clue = scene.details.single { it.name === crop.name }
-            assertTrue(crop.name.ipa.isNotBlank())
-            assertTrue(crop.left >= 0 && crop.right <= scene.width)
-            assertTrue(crop.top >= 0 && crop.bottom <= scene.height)
-            assertTrue(clue.x in crop.left until crop.right && clue.y in crop.top until crop.bottom)
-            assertTrue((crop.right - crop.left) * (crop.bottom - crop.top) < scene.width * scene.height / 5)
+            val subjects = scene.memorySubjects()
+            assertTrue(scene.name, subjects.size >= 2)
+            for (crop in subjects) {
+                val clue = scene.details.single { it.name === crop.name }
+                assertTrue(crop.name.ipa.isNotBlank())
+                assertTrue(crop.left >= 0 && crop.right <= scene.width)
+                assertTrue(crop.top >= 0 && crop.bottom <= scene.height)
+                assertTrue(clue.x in crop.left until crop.right && clue.y in crop.top until crop.bottom)
+                assertTrue((crop.right - crop.left) * (crop.bottom - crop.top) < scene.width * scene.height / 5)
+            }
         }
         assertEquals(names, MemoryRound(MemoryGame(scenes + scenes)).readings)
     }
@@ -84,23 +87,26 @@ class MemoryGameTest {
     }
 
     @Test
-    fun noachAndShavuotRotateFeaturedScenesAndLeaveRoomForOtherStoriesOnBabyBoards() {
+    fun noachAndShavuotFeatureSeasonalSceneFirstAndRotateFreshPaintingsAcrossBoards() {
         for (today in listOf(HebrewDay(HebrewCalendar.HESHVAN, 3, setOf(Parasha.NOACH)),
                             HebrewDay(HebrewCalendar.SIVAN, 6))) {
             val sets = dealMemoryGames(Difficulty.BABY, Random(12), today).map { it.deck.toSet() }
             assertEquals(3, sets.distinct().size)
-            assertEquals(2, sets.flatten().filter { it.matches(today) }.distinct().size)
-            assertEquals(3, sets.flatten().filterNot { it.matches(today) }.distinct().size)
-            for (images in sets) assertEquals(1, images.count { it.matches(today) })
+            assertEquals(6, sets.flatten().distinct().size)
+            assertEquals(1, sets.first().count { it.matches(today) })
         }
     }
 
     @Test
-    fun bothThePortionAndOccasionGetPriorityWhileOtherPicturesRotate() {
+    fun bothThePortionAndOccasionGetPriorityOnOpeningBoardWhileLaterBoardsRotateFreshly() {
         val day = HebrewDay(HebrewCalendar.TISHRI, 16, setOf(Parasha.BERESHIT))
         val boards = dealMemoryGames(Difficulty.LITTLE, Random(21), day)
         val preferred = setOf(HARVEST, EDEN)
-        assertTrue(boards.all { it.deck.containsAll(preferred) })
-        assertEquals(6, (boards.flatMap { it.deck }.toSet() - preferred).size)
+        assertTrue(boards.first().deck.containsAll(preferred))
+        assertEquals(12, boards.flatMap { it.deck }.distinct().size)
+        val openingSubjects = (0..25).map { seed ->
+            dealMemoryGames(Difficulty.LITTLE, Random(seed), day).first().subjectOf(EDEN).name.text
+        }.toSet()
+        assertTrue(openingSubjects.size >= 2)
     }
 }

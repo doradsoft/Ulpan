@@ -19,17 +19,18 @@ def data():
     lessons = source("StudyTopic")
     topics = {}
 
-    def topic(key, label, symbol, item, words):
-        row = dict(source=label, symbol=symbol, item=item, words=words.split())
+    def topic(key, label, items_raw, words):
+        items = [dict(symbol=s, item=i) for s, i in (entry.split(":", 1) for entry in items_raw.split(","))]
+        row = dict(source=label, symbol=items[0]["symbol"], item=items[0]["item"], items=items, words=words.split())
         topics[key] = row
 
-    for key, symbol, item, words in re.findall(r'(\w+) -> portion\("([^"]+)", "([^"]+)", "([^"]+)"\)', lessons):
-        topic(key, "פרשת " + labels[key], symbol, item, words)
+    for key, items_raw, words in re.findall(r'(\w+) -> portion\("([^"]+)",\s*"([^"]+)"\)', lessons):
+        topic(key, "פרשת " + labels[key], items_raw, words)
     for key, block in re.findall(r"Occasion\.([A-Z_]+) -> (.*?)(?=\n    Occasion\.|\n\})", lessons, re.S):
-        for label, symbol, item, words in re.findall(r'topic\((label|"[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)"\)', block):
+        for label, items_raw, words in re.findall(r'topic\((label|"[^"]+"), "([^"]+)",\s*"([^"]+)"\)', block):
             name = labels[key] if label == "label" else label.strip('"')
-            topic("TESHUVA" if name == "עשרת ימי תשובה" else key, name, symbol, item, words)
-    topic("FALLBACK", *re.search(r'add\(topic\("([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"\)', lessons).groups())
+            topic("TESHUVA" if name == "עשרת ימי תשובה" else key, name, items_raw, words)
+    topic("FALLBACK", *re.search(r'add\(topic\("([^"]+)", "([^"]+)",\s*"([^"]+)"\)\)', lessons).groups())
     assert set(topics) == set(labels) | {"TESHUVA", "FALLBACK"}
 
     letters = {}
@@ -127,7 +128,7 @@ def data():
         answers[label] = [spelling, ipa]
     for row in (assets / "problem_lines.tsv").read_text(encoding="utf8").splitlines():
         key, spelling, ipa = row.split("\t")
-        if key in {"david", "uri", "yosef", "yaakov", "meir", "yoel"}:
+        if key in {"david", "uri", "yosef", "yaakov", "meir", "yoel", "noam", "amit", "itai", "alon"}:
             answers[spelling.replace("|", "")] = [spelling, ipa]
     for spelling, ipa in answers.values():
         assert len(spelling.split()) == len(ipa.split()), spelling
@@ -151,7 +152,7 @@ def data():
             source("fractions/" + name)
         ).groups()
         for part, sound in re.findall(r'Fraction\(\d+, \d+, "([^"]+)", "([^"]+)"',
-                                      source("fractions/Fractions") + source("fractions/" + name)):
+                                      source("fractions/Fractions") + source("fractions/ScalesRound") + source("fractions/" + name)):
             add(template.replace("${part.spelling}", part), spoken.replace("${part.pronunciation}", sound))
     shelf = source("moving/ShelfGame")
     cups = re.findall(r'"([^"]+)" to "([^"]+)"', shelf.split("private val cupNumbers = listOf(")[1])

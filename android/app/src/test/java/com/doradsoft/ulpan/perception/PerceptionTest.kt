@@ -60,15 +60,18 @@ class PerceptionTest {
             for (round in arkRounds(level, Random(47))) {
                 assertEquals(ArkGroup.entries.toSet(), round.targets.toSet())
                 val state = checkDrops(round)
-                for ((slot, group) in round.targets.withIndex()) {
+                val counts = round.targets.indices.map { slot ->
                     val animals = round.contents(state, slot)
-                    assertEquals(level.ordinal + 1, animals.size)
                     for (animal in animals) {
                         val clean = animal in setOf(Animal.COW, Animal.GOAT, Animal.SHEEP, Animal.DEER,
                             Animal.GAZELLE, Animal.IBEX, Animal.BUFFALO)
-                        assertEquals(if (clean) 7 else 2, group.copies)
+                        assertEquals(if (clean) 7 else 2, round.targets[slot].copies)
                     }
+                    animals.size
                 }
+                assertEquals(2 * (level.ordinal + 1), counts.sum())
+                if (level <= Difficulty.LITTLE) assertTrue(counts.all { it == level.ordinal + 1 })
+                else assertTrue(counts.all { it in level.ordinal..(level.ordinal + 2) })
             }
         }
     }
@@ -110,14 +113,25 @@ class PerceptionTest {
 
     @Test
     fun arkDealsDifferentSpeciesOnEveryBoardEvenAtTheHardestLevel() {
-        for (level in Difficulty.entries) for (seed in 0..30) {
-            val sets = arkRounds(level, Random(seed)).map { it.pieces.toSet() }
-            assertEquals(5, sets.distinct().size)
-            assertEquals(sets, arkRounds(level, Random(seed)).map { it.pieces.toSet() })
-            assertEquals(minOf(Animal.entries.size, 10 * (level.ordinal + 1)), sets.flatten().distinct().size)
-            for ((previous, next) in sets.zipWithNext()) {
-                assertEquals(if (level == Difficulty.TEEN) 2 else 0, previous.intersect(next).size)
+        for (level in Difficulty.entries) {
+            var sawAsymmetric = false
+            for (seed in 0..30) {
+                val boards = arkRounds(level, Random(seed))
+                val sets = boards.map { it.pieces.toSet() }
+                assertEquals(5, sets.distinct().size)
+                assertEquals(sets, arkRounds(level, Random(seed)).map { it.pieces.toSet() })
+                assertTrue(sets.flatten().distinct().size >= minOf(Animal.entries.size, 8 * (level.ordinal + 1)))
+                for (board in boards) {
+                    val pure = board.pieces.count { board.accepts(board.pieces.indexOf(it),
+                        board.targets.indexOf(ArkGroup.CLEAN)) }
+                    if (pure != level.ordinal + 1) sawAsymmetric = true
+                }
+                val maxOverlap = if (level == Difficulty.TEEN) 4 else if (level == Difficulty.BIG) 2 else 0
+                for ((previous, next) in sets.zipWithNext()) {
+                    assertTrue(previous.intersect(next).size <= maxOverlap)
+                }
             }
+            if (level >= Difficulty.BIG) assertTrue(sawAsymmetric)
         }
     }
 

@@ -21,7 +21,13 @@ internal data class Wiring(val leads: List<Lead> = emptyList(), val closed: Bool
 }
 
 internal data class Circuit(
-    val parts: List<CircuitPart>, val positiveLeft: Boolean, val start: Wiring = Wiring(),
+    val parts: List<CircuitPart>,
+    val positiveLeft: Boolean,
+    val start: Wiring = Wiring(),
+    val vertical: Boolean = false,
+    val flipLayout: Boolean = false,
+    val flipSwitch: Boolean = false,
+    val wireColors: List<Int> = listOf(0, 1, 2, 3),
 ) {
     val terminals = 0 until parts.size * 2
     val hasSwitch = CircuitPart.SWITCH in parts
@@ -35,7 +41,10 @@ internal data class Circuit(
 
     fun name(pin: Int): String {
         val part = parts[pin / 2]
-        val side = if (pin % 2 == 0) "שמאל" else "ימין"
+        val side = when {
+            vertical -> if (pin % 2 == 0) "למעלה" else "למטה"
+            else -> if (pin % 2 == 0) "שמאל" else "ימין"
+        }
         val label = part.nameReading.text
         return when (part) {
             CircuitPart.CELL -> if ((pin % 2 == 0) == positiveLeft) "סוללה, פלוס" else "סוללה, מינוס"
@@ -68,25 +77,40 @@ internal data class Circuit(
         fun deal(level: Difficulty, random: Random): List<Circuit> {
             val count = level.ordinal + 1
             require(count in 2..4)
-            val options = buildList {
+            val partOrders = buildList {
                 for (cell in 0 until count) {
                     val switches = if (count == 2) listOf(-1) else (0 until count).filter { it != cell }
                     for (switch in switches) {
-                        val parts = List(count) { when (it) {
+                        add(List(count) { when (it) {
                             cell -> CircuitPart.CELL
                             switch -> CircuitPart.SWITCH
                             else -> CircuitPart.BULB
-                        } }
-                        add(Circuit(parts, false))
-                        add(Circuit(parts, true))
+                        } })
                     }
                 }
             }
-            return options.shuffled(random).take(4).mapIndexed { index, board ->
-                if (count == 2 && index < 2) {
+            // Guarantee balanced battery polarity (2 each) and mix 0°/180° horizontal with 90°/270° vertical boards.
+            val polarities = listOf(true, true, false, false).shuffled(random)
+            val orientations = if (count == 2) listOf(false, false, true, true).shuffled(random)
+                else listOf(false, false, true, true).shuffled(random)
+            val pickedParts = if (count == 2) {
+                // Four distinct (parts, polarity) combinations for 2-part boards.
+                listOf(partOrders[0] to true, partOrders[0] to false, partOrders[1] to true, partOrders[1] to false)
+                    .shuffled(random)
+            } else {
+                partOrders.shuffled(random).take(4).zip(polarities)
+            }
+            return pickedParts.mapIndexed { index, (parts, positiveLeft) ->
+                val vertical = orientations[index]
+                val flipLayout = random.nextBoolean()
+                val flipSwitch = random.nextBoolean()
+                val colors = (0 until 6).shuffled(random).take(4)
+                val start = if (count == 2 && index < 2) {
                     val pin = random.nextInt(2)
-                    board.copy(start = Wiring(listOf(Lead(pin, pin + 2))))
-                } else board
+                    val target = if (random.nextBoolean()) pin + 2 else (pin xor 1) + 2
+                    Wiring(listOf(Lead(pin, target)))
+                } else Wiring()
+                Circuit(parts, positiveLeft, start, vertical, flipLayout, flipSwitch, colors)
             }
         }
     }

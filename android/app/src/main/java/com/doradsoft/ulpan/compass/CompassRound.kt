@@ -43,8 +43,12 @@ internal fun compassRounds(level: Difficulty, random: Random): List<CompassRound
             listOf(board(main, pairs[0]), board(main, pairs[1]),
                 board(main, main - main.random(random)), board(main, main))
         }
-        Difficulty.BIG -> listOf(board(main, main), board(all, all - main.toSet()),
-            board(all, all - main.shuffled(random).take(2).toSet()), board(all, all))
+        Difficulty.BIG -> listOf(
+            board(main, main),
+            board(all, all - main.toSet()),
+            board(all, all - all.shuffled(random).take(2).toSet()),
+            board(all, all, listOf(0, 2, 4, 6).random(random)),
+        )
         Difficulty.TEEN -> (1..7).shuffled(random).take(4).map { board(all, all, it) }
         Difficulty.BABY -> error("Compass lessons start at LITTLE")
     }

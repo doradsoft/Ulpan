@@ -40,7 +40,8 @@ struct PlacementPage {
         cols = columns
         rows = max(2, columns - 1)
         turns = Dictionary(uniqueKeysWithValues: ids.map {
-            ($0, kind == .silhouette && level == .big ? [-40.0, -25.0, 25.0, 40.0].randomElement()! : 0)
+            ($0, kind == .silhouette && level == .big
+                ? [-150.0, -120.0, -60.0, -40.0, -25.0, 25.0, 40.0, 60.0, 120.0, 150.0, 180.0].randomElement()! : 0)
         })
         var borders: [Cut] = []
         if kind == .puzzle {
@@ -62,7 +63,7 @@ struct PlacementPage {
         }
         switch id {
         case "ELEMENTS":
-            return Matter.shared.blocks.shuffled().map { block in
+            return Matter.shared.blocks.shuffled().prefix(4).map { block in
                 let missing = block.elements.indices.shuffled().prefix(level == .big ? 3 : 5)
                 return Self(.elements, level, Array(missing), block: block)
             }
@@ -85,19 +86,41 @@ struct PlacementPage {
                 return phases.map { Self(.compass, level, $0, dial: main) }
             }
             if level == .big {
-                let given = main.shuffled().prefix(2)
+                let given = all.shuffled().prefix(2)
+                let finalTurn = [0, 2, 4, 6].randomElement()!
                 return [Self(.compass, level, main, dial: main),
                         Self(.compass, level, [1, 3, 5, 7], dial: all),
                         Self(.compass, level, all.filter { !given.contains($0) }, dial: all),
-                        Self(.compass, level, all, dial: all)]
+                        Self(.compass, level, all, dial: all, north: finalTurn)]
             }
             return (1...7).shuffled().prefix(4).map { Self(.compass, level, all, dial: all, north: $0) }
         default:
             let n = (level.rawValue + 1) * 2
-            let animals = library.animals.indices.shuffled()
-            return (0..<5).map { page in
-                let selection = (0..<n).map { animals[(page * n + $0) % animals.count] }
-                return Self(.silhouette, level, selection.shuffled())
+            let allIds = Array(library.animals.indices)
+            var queue = allIds.shuffled()
+            var prev = Set<Int>()
+            return (0..<5).map { _ in
+                var chosen: [Int] = []
+                func take(_ candidates: [Int]) {
+                    for item in candidates {
+                        if chosen.count == n { break }
+                        if !chosen.contains(item) { chosen.append(item) }
+                    }
+                }
+                take(queue.filter { !prev.contains($0) })
+                let takenFirst = Set(chosen)
+                queue.removeAll { takenFirst.contains($0) }
+                if chosen.count < n {
+                    take(allIds.filter { !prev.contains($0) && !chosen.contains($0) }.shuffled())
+                    take(queue.filter { !chosen.contains($0) })
+                    take(allIds.filter { !chosen.contains($0) }.shuffled())
+                    let finalSet = Set(chosen)
+                    queue.removeAll { finalSet.contains($0) }
+                    let queuedSet = Set(queue)
+                    queue.append(contentsOf: allIds.filter { !finalSet.contains($0) && !queuedSet.contains($0) }.shuffled())
+                }
+                prev = Set(chosen)
+                return Self(.silhouette, level, chosen.shuffled())
             }
         }
     }
@@ -295,7 +318,14 @@ struct PlacementLesson: View {
         .onChange(of: caption != nil) { _, shown in s.showingDetail = shown }
         .sheet(item: $caption) { PaintingCaption(scene: $0) }
         .task(id: s.stage) {
-            if pages.isEmpty { pages = PlacementPage.deal(s.id, level: s.level, day: s.today) }
+            if pages.isEmpty {
+                pages = DealHistory.dealFresh(key: "PLACE:\(s.id):\(s.level.rawValue)", signature: { deal in
+                    let p = deal[0]
+                    return "\(p.scene?.id ?? p.anatomy?.base ?? ""):\(p.slots.map(String.init).joined(separator: ",")):\(p.north)"
+                }) {
+                    PlacementPage.deal(s.id, level: s.level, day: s.today)
+                }
+            }
             let page = pages[s.stage]
             s.begin(total: pages.count, question: page.question, source: page.source, hint: true,
                     narration: page.kind == .compass ? [Reading("ה|חוד ה|א|דום מצ|בי|ע ל|צ|פון",

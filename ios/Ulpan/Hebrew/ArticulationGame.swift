@@ -32,9 +32,9 @@ struct ArticulationGroup: Decodable, Identifiable, Equatable {
         CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
     }
 
-    @MainActor func begin(_ session: GameSession) {
+    @MainActor func begin(_ session: GameSession, reading: Reading? = nil) {
         session.begin(total: Self.all.count, question: Self.question,
-                      source: "על פי ספר יצירה, פרק ב׳", hint: true, narration: [spelling])
+                      source: "על פי ספר יצירה, פרק ב׳", hint: true, narration: [reading ?? spelling])
         let stage = session.stage
         session.onNumber = { [weak session] index in
             guard let session, session.stage == stage, !session.solved, Self.all.indices.contains(index) else { return }
@@ -43,13 +43,49 @@ struct ArticulationGroup: Decodable, Identifiable, Equatable {
     }
 }
 
+struct ArticulationRound {
+    let target: ArticulationGroup
+    let promptText: String
+    let promptReading: Reading
+    let promptSpoken: String
+    let buttonOrder: [ArticulationGroup]
+
+    static func deal() -> [Self] {
+        ArticulationGroup.all.shuffled().map { target in
+            let buttons = ArticulationGroup.all.shuffled()
+            let pick = Int.random(in: 0..<10)
+            if pick < 4 {
+                return Self(target: target, promptText: target.mnemonic, promptReading: target.spelling,
+                            promptSpoken: target.spokenLetters, buttonOrder: buttons)
+            }
+            let models = HebrewLessons.shared.letters
+            let chars = Array(target.letters)
+            if pick < 7 {
+                let ch = String(chars.randomElement()!)
+                let name = models[ch]!.reading
+                return Self(target: target, promptText: ch, promptReading: Reading(ch, name.ipa),
+                            promptSpoken: name.text, buttonOrder: buttons)
+            }
+            let count = Bool.random() ? 2 : 3
+            let subset = Array(chars.shuffled().prefix(count))
+            let names = subset.map { models[String($0)]!.reading }
+            let text = subset.map(String.init).joined(separator: " ")
+            let spelling = Reading(text, names.map { $0.ipa.replacingOccurrences(of: " ", with: ",") }.joined(separator: " "))
+            return Self(target: target, promptText: text, promptReading: spelling,
+                        promptSpoken: names.map(\.text).joined(separator: ", "), buttonOrder: buttons)
+        }
+    }
+}
+
 struct ArticulationGame: View {
     @ObservedObject var s: GameSession
     @ObservedObject var reader: BoardReader
-    @State private var order = ArticulationGroup.all.shuffled()
+    @State private var rounds: [ArticulationRound] = []
 
-    private var target: ArticulationGroup { order[s.stage] }
+    private var round: ArticulationRound? { rounds.indices.contains(s.stage) ? rounds[s.stage] : nil }
+    private var target: ArticulationGroup { round?.target ?? ArticulationGroup.all[0] }
     private var places: [ArticulationGroup] { ArticulationGroup.all }
+    private var buttons: [ArticulationGroup] { round?.buttonOrder ?? ArticulationGroup.all }
 
     var body: some View {
         GeometryReader { geo in
@@ -70,7 +106,7 @@ struct ArticulationGame: View {
                     HStack(spacing: 12) {
                         profileWithGroup(compact: height < 350)
                         VStack(spacing: 8) {
-                            ForEach(places) { answer($0, pin: false) }
+                            ForEach(buttons) { answer($0, pin: false) }
                         }
                         .frame(width: min(320, max(208, geo.size.width * 0.30)))
                     }
@@ -87,7 +123,15 @@ struct ArticulationGame: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .onChange(of: s.stage, initial: true) { _, _ in target.begin(s) }
+        .onChange(of: s.stage, initial: true) { _, _ in
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "ARTICULATION",
+                                               signature: { "\($0[0].target.id):\($0[0].promptText)" }) {
+                    ArticulationRound.deal()
+                }
+            }
+            if let current = round { current.target.begin(s, reading: current.promptReading) }
+        }
     }
 
     private func profileWithGroup(compact: Bool) -> some View {
@@ -101,11 +145,11 @@ struct ArticulationGame: View {
         VStack(spacing: gap) {
             ForEach(0..<2) { row in
                 HStack(spacing: 6) {
-                    answer(places[2 * row], pin: false)
-                    answer(places[2 * row + 1], pin: false)
+                    answer(buttons[2 * row], pin: false)
+                    answer(buttons[2 * row + 1], pin: false)
                 }
             }
-            answer(places[4], pin: false)
+            answer(buttons[4], pin: false)
         }
     }
 
@@ -130,7 +174,8 @@ struct ArticulationGame: View {
     }
 
     private func mnemonic(compact: Bool) -> some View {
-        let spelling = target.spelling
+        let spelling = s.solved ? target.spelling : (round?.promptReading ?? target.spelling)
+        let spoken = s.solved ? target.spokenLetters : (round?.promptSpoken ?? target.spokenLetters)
         let size: CGFloat = s.solved ? 21 : compact ? 27 : 35
         var text = AttributedString(spelling.text)
         if let active = reader.highlight(for: spelling),
@@ -159,7 +204,7 @@ struct ArticulationGame: View {
         .disabled(!reader.soundOn)
         .accessibilityLabel(s.solved
             ? target.explanation.replacingOccurrences(of: target.mnemonic, with: target.spokenLetters)
-            : target.spokenLetters)
+            : spoken)
         .accessibilityIdentifier("articulation-mnemonic")
     }
 

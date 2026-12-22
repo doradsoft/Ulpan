@@ -3,16 +3,27 @@ import SwiftUI
 struct QuizGame: View {
     @ObservedObject var s: GameSession
     @State private var quizzes = [Quiz]()
+    @State private var patterns = [Int]()
+    @State private var globes = [Bool]()
 
     var body: some View {
         VStack {
             if quizzes.indices.contains(s.stage) {
-                QuizBoard(s: s, reader: s.reader, quiz: quizzes[s.stage]).id(s.stage)
+                QuizBoard(s: s, reader: s.reader, quiz: quizzes[s.stage],
+                          dotPattern: patterns.indices.contains(s.stage) ? patterns[s.stage] : 0,
+                          startGlobe: globes.indices.contains(s.stage) ? globes[s.stage] : false).id(s.stage)
             }
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
         .task {
-            if quizzes.isEmpty { quizzes = Quiz.deal(s.id, s.level) }
+            if quizzes.isEmpty {
+                quizzes = DealHistory.dealFresh(key: "QUIZ:\(s.id):\(s.level.rawValue)",
+                                                signature: { "\($0[0].group):\($0[0].key):\($0[0].text.prefix(24))" }) {
+                    Quiz.deal(s.id, s.level)
+                }
+                patterns = quizzes.map { _ in Int.random(in: 0..<4) }
+                globes = quizzes.map { s.level == .teen && !$0.point.isEmpty && Bool.random() }
+            }
         }
     }
 }
@@ -21,9 +32,18 @@ private struct QuizBoard: View {
     @ObservedObject var s: GameSession
     @ObservedObject var reader: BoardReader
     let quiz: Quiz
+    let dotPattern: Int
     @State private var miss: Int?
     @State private var attempt = 0
-    @State private var globe = false
+    @State private var globe: Bool
+
+    init(s: GameSession, reader: BoardReader, quiz: Quiz, dotPattern: Int, startGlobe: Bool) {
+        self.s = s
+        self.reader = reader
+        self.quiz = quiz
+        self.dotPattern = dotPattern
+        _globe = State(initialValue: startGlobe)
+    }
 
     private var tip: String {
         switch quiz.key {
@@ -119,7 +139,7 @@ private struct QuizBoard: View {
             }
         } else {
             let total = quiz.counters[0], known = quiz.counters[1], missing = quiz.counters[2]
-            CounterDots(count: total, boundary: s.hint ? known : total)
+            CounterDots(count: total, boundary: s.hint ? known : total, pattern: dotPattern)
             HStack {
                 ForEach(0..<2, id: \.self) { i in
                     ZStack {
@@ -128,7 +148,7 @@ private struct QuizBoard: View {
                             Text("?").font(.title.bold()).foregroundStyle(Color.ink)
                         } else {
                             CounterDots(count: i == missing ? total - known : known,
-                                        boundary: i == missing ? 0 : known).padding(6)
+                                        boundary: i == missing ? 0 : known, pattern: dotPattern).padding(6)
                         }
                     }
                     if i == 0 { Text("+").font(.title.bold()).foregroundStyle(Color.tealGame) }
@@ -152,7 +172,7 @@ private struct QuizBoard: View {
                 shape.stroke(edge)
                 Group {
                     if let count = Int(value) {
-                        CounterDots(count: count, boundary: count)
+                        CounterDots(count: count, boundary: count, pattern: dotPattern)
                     } else {
                         Text(value).font(.system(size: 24, weight: .bold))
                             .lineLimit(4).minimumScaleFactor(0.4)
@@ -174,14 +194,43 @@ private struct QuizBoard: View {
 
 private struct CounterDots: View {
     let count, boundary: Int
+    var pattern: Int = 0
+
+    private static func coordinates(count: Int, pattern: Int) -> [(CGFloat, CGFloat)] {
+        if pattern == 1 && (1...6).contains(count) {
+            switch count {
+            case 1: return [(0, 0)]
+            case 2: return [(-0.6, -0.45), (0.6, 0.45)]
+            case 3: return [(-0.75, -0.55), (0, 0), (0.75, 0.55)]
+            case 4: return [(-0.55, -0.55), (0.55, -0.55), (-0.55, 0.55), (0.55, 0.55)]
+            case 5: return [(-0.65, -0.65), (0.65, -0.65), (0, 0), (-0.65, 0.65), (0.65, 0.65)]
+            default: return [(-0.65, -0.65), (0, -0.65), (0.65, -0.65), (-0.65, 0.65), (0, 0.65), (0.65, 0.65)]
+            }
+        }
+        let columns: Int = switch pattern {
+        case 1: min(3, count)
+        case 2: min(5, count)
+        case 3: count <= 3 ? count : min(4, (count + 1) / 2)
+        default: min(4, count)
+        }
+        let rows = (count + columns - 1) / columns
+        return (0..<count).map { i in
+            let row = i / columns
+            let rowCount = row == rows - 1 ? count - row * columns : columns
+            let offset = CGFloat(pattern == 3 ? rowCount - 1 : columns - 1) / 2
+            return (CGFloat(i % columns) - offset, CGFloat(row) - CGFloat(rows - 1) / 2)
+        }
+    }
+
     var body: some View {
         Canvas { context, size in
-            let columns = min(4, count)
-            let rows = (count + columns - 1) / columns
-            let step = min(size.width / CGFloat(columns), size.height / CGFloat(rows), 46)
-            for i in 0..<count {
-                let x = size.width / 2 + (CGFloat(i % columns) - CGFloat(columns - 1) / 2) * step
-                let y = size.height / 2 + (CGFloat(i / columns) - CGFloat(rows - 1) / 2) * step
+            let coords = Self.coordinates(count: count, pattern: pattern)
+            let spanX = (coords.map(\.0).max()! - coords.map(\.0).min()!) + 1
+            let spanY = (coords.map(\.1).max()! - coords.map(\.1).min()!) + 1
+            let step = min(size.width / spanX, size.height / spanY, 46)
+            for (i, pt) in coords.enumerated() {
+                let x = size.width / 2 + pt.0 * step
+                let y = size.height / 2 + pt.1 * step
                 let r = step * 0.39
                 context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)),
                              with: .color(i < boundary ? .tealGame : Color(hex: "DA6926")))

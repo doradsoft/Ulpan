@@ -12,7 +12,12 @@ struct ContinentsGame: View {
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
         .task {
-            if rounds.isEmpty { rounds = ContinentRound.deal(s.level) }
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "CONTINENTS:\(s.level.rawValue)",
+                                               signature: { $0[0].deck.prefix(3).map(\.name).joined(separator: ",") }) {
+                    ContinentRound.deal(s.level)
+                }
+            }
         }
     }
 }

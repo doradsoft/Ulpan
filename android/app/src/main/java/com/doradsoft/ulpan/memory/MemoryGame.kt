@@ -18,9 +18,14 @@ internal data class MemoryState(
     fun conceal() = if (second == null) this else copy(first = null, second = null)
 }
 
-internal class MemoryGame(deck: List<PictureScene>, val boardId: Long = 0L) {
+internal class MemoryGame(
+    deck: List<PictureScene>,
+    val boardId: Long = 0L,
+    val subjects: Map<PictureScene, MemorySubject> = deck.distinct().associateWith { it.memorySubject },
+) {
     val deck = deck.toList()
     val pairCount = deck.size / 2
+    fun subjectOf(scene: PictureScene): MemorySubject = subjects[scene] ?: scene.memorySubject
 
     init {
         require(deck.isNotEmpty() && deck.groupingBy { it }.eachCount().values.all { it == 2 }) {
@@ -47,13 +52,24 @@ internal fun dealMemoryGames(level: Difficulty, random: Random, today: HebrewDay
         Difficulty.TEEN -> 10
     }
     val scenes = PictureScene.entries.shuffled(random).toMutableList()
-    return List(3) {
-        // Stable sorting keeps unused pictures first within each priority group.
-        // Even on two-pair boards in Noach or Shavuot, leave room for a new painting.
-        val featured = scenes.filter { it.matches(today) }.take(pairs - 1)
-        val chosen = featured + scenes.filterNot { it.matches(today) }.take(pairs - featured.size)
+    val usedNames = mutableSetOf<String>()
+    return List(3) { boardIndex ->
+        // Prioritize today's seasonal/parasha paintings on the opening board, then rotate unseen paintings.
+        val featured = if (boardIndex == 0) scenes.filter { it.matches(today) }.take(pairs - 1)
+            else emptyList()
+        val chosen = featured + scenes.filterNot { it in featured }.take(pairs - featured.size)
         scenes.removeAll(chosen)
         scenes.addAll(chosen)
-        MemoryGame((chosen + chosen).shuffled(random), boardId = random.nextLong())
+        val boardNames = mutableSetOf<String>()
+        val pickedSubjects = chosen.associateWith { scene ->
+            val candidates = scene.memorySubjects().shuffled(random)
+            val pick = candidates.firstOrNull { it.name.text !in boardNames && it.name.text !in usedNames }
+                ?: candidates.firstOrNull { it.name.text !in boardNames }
+                ?: scene.memorySubject
+            boardNames += pick.name.text
+            usedNames += pick.name.text
+            pick
+        }
+        MemoryGame((chosen + chosen).shuffled(random), boardId = random.nextLong(), subjects = pickedSubjects)
     }
 }

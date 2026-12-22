@@ -27,7 +27,12 @@ struct PaintGame: View {
         }
         .frame(maxWidth: 760, maxHeight: .infinity).padding(.vertical, 6)
         .task(id: s.stage) {
-            if rounds.isEmpty { rounds = Matter.shared.paintDeal(s.level) }
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "PAINT:\(s.level.rawValue)",
+                                               signature: { "\($0[0].colors.map(\.hex).joined(separator: ","))/\($0[0].hole)" }) {
+                    Matter.shared.paintDeal(s.level)
+                }
+            }
             let mix = rounds[s.stage]
             s.begin(total: rounds.count, question: mix.prompt,
                     source: "מערבבים צבעי ציור · הגוון תלוי בסוג הצבעים ובכמויות",

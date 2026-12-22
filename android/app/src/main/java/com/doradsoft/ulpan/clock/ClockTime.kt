@@ -82,18 +82,44 @@ internal fun clockRounds(level: Difficulty, random: Random): List<ClockRound> {
             val quarters = listOf(0, 15, 30, 45)
             quarters.shuffled(random).zip(quarters.shuffled(random)).flatMap { listOf(it.first, it.second) }
         }
-        else -> listOf(5, 10, 20, 25, 35, 40, 50, 55).shuffled(random)
+        else -> {
+            // Mix non-quarter five-minute marks with 1–2 quarter/o'clock marks so all 5-minute marks stay practiced.
+            val nonQuarters = listOf(5, 10, 20, 25, 35, 40, 50, 55).shuffled(random)
+            val quarters = listOf(0, 15, 30, 45).shuffled(random)
+            val qCount = random.nextInt(0, 3)
+            (nonQuarters.take(8 - qCount) + quarters.take(qCount)).shuffled(random)
+        }
     }
     return minutes.mapIndexed { i, minute ->
         val target = ClockTime(hours[i] * 60 + minute)
         if (i % 2 == 0) {
-            // Include a nearby hour and similar-looking minute positions.
-            val hour = if (random.nextBoolean()) 60 else -60
-            val offsets = when (step) {
-                60 -> listOf(0, hour, listOf(-180, -120, 120, 180).random(random))
-                else -> listOf(0, hour, step, -step)
+            val choices = when (step) {
+                60 -> {
+                    val hour = if (random.nextBoolean()) 60 else -60
+                    listOf(0, hour, listOf(-180, -120, 120, 180).random(random)).map(target::shift)
+                }
+                else -> {
+                    // Vary distractor patterns so the target is not always the middle minute of three same-hour choices.
+                    val nearHour = if (minute >= 35) 60 else if (minute <= 25 && minute > 0) -60
+                        else if (random.nextBoolean()) 60 else -60
+                    val mirrored = ClockTime((target.minutes - minute + (60 - minute) % 60).mod(720))
+                    val swappedMinute = ((target.hour % 12) * 5 / step * step) % 60
+                    val swappedHour = (minute / 5) % 12
+                    val swapped = ClockTime(swappedHour * 60 + swappedMinute)
+                    val candidateSets = listOf(
+                        listOf(target.shift(nearHour), target.shift(step), target.shift(-step)),
+                        listOf(target.shift(nearHour), target.shift(step), target.shift(2 * step)),
+                        listOf(target.shift(nearHour), target.shift(-step), target.shift(-2 * step)),
+                        listOf(target.shift(nearHour), mirrored, target.shift(if (random.nextBoolean()) step else -step)),
+                        listOf(target.shift(nearHour), swapped, target.shift(if (random.nextBoolean()) step else -step)),
+                        listOf(target.shift(60), target.shift(-60), target.shift(if (random.nextBoolean()) step else -step)),
+                    )
+                    val distractors = candidateSets.shuffled(random)
+                        .first { set -> (set + target).distinct().size == 4 }
+                    distractors + target
+                }
             }
-            ClockRound(target, step, target, offsets.map(target::shift).shuffled(random))
+            ClockRound(target, step, target, choices.shuffled(random))
         } else {
             val startHour = (hours[i] + random.nextInt(1, 12)) % 12
             val startMinute = if (step == 60) 0 else ((0 until 60 step step) - minute).random(random)

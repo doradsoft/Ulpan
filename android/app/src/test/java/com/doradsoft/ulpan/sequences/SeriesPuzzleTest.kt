@@ -25,7 +25,7 @@ class SeriesPuzzleTest {
                     assertNull(p.matches(p.choices.size))
                     val answerIndex = p.choices.indices.single { p.matches(it) == true }
                     placements.add(answerIndex)
-                    assertEquals(p.terms.last(), p.choices[answerIndex])
+                    assertEquals(p.terms[p.hole], p.choices[answerIndex])
                     (p.choices + p.terms).forEach { n ->
                         val name = p.reading(n)
                         assertTrue(name.text.isNotEmpty() && name.ipa.contains('ˈ'))
@@ -64,26 +64,37 @@ class SeriesPuzzleTest {
     }
 
     @Test fun numberSeriesUseASingleNonzeroStepAndCorrectRangeForEachLevel() {
-        for (level in Game.ARITHMETIC_SERIES.levels) repeat(100) { seed ->
-            val boards = seriesDeal(Game.ARITHMETIC_SERIES, level, Random(seed))
-            if (level == Difficulty.LITTLE) {
-                assertEquals(setOf(1, 2), boards.map { it.difference }.toSet())
-                assertEquals(5, boards.map { it.answer }.distinct().size)
-            } else {
-                assertEquals(5, boards.map { abs(it.difference) }.distinct().size)
-                assertTrue(boards.count { it.difference < 0 } in 2..3)
-            }
-            for (p in boards) {
-                assertEquals(5, p.terms.size)
-                val step = p.terms.zipWithNext { x, y -> y - x }.distinct().single()
-                assertNotEquals(0, step)
-                assertTrue(p.choices.none { it in p.terms.dropLast(1) })
-                when (level) {
-                    Difficulty.LITTLE -> assertTrue(step in 1..2 && (p.terms + p.choices).all { it in 1..10 })
-                    Difficulty.BIG -> assertTrue(abs(step) in 2..10 && p.terms.all { it in 1..90 })
-                    Difficulty.TEEN -> assertTrue(abs(step) in 4..18 && p.terms.min() < 0 && p.terms.max() > 0)
-                    Difficulty.BABY -> fail("Arithmetic series start at LITTLE")
+        for (level in Game.ARITHMETIC_SERIES.levels) {
+            var sawInteriorHole = false
+            var sawSixTerms = false
+            repeat(100) { seed ->
+                val boards = seriesDeal(Game.ARITHMETIC_SERIES, level, Random(seed))
+                if (level == Difficulty.LITTLE) {
+                    assertEquals(setOf(1, 2), boards.map { it.difference }.toSet())
+                    assertEquals(5, boards.map { it.answer }.distinct().size)
+                } else {
+                    assertEquals(5, boards.map { abs(it.difference) }.distinct().size)
+                    assertTrue(boards.count { it.difference < 0 } in 2..3)
                 }
+                for (p in boards) {
+                    assertTrue(p.terms.size in if (level == Difficulty.LITTLE) 5..5 else 5..6)
+                    if (p.terms.size == 6) sawSixTerms = true
+                    if (p.hole < p.terms.lastIndex) sawInteriorHole = true
+                    val step = p.terms.zipWithNext { x, y -> y - x }.distinct().single()
+                    assertNotEquals(0, step)
+                    val shown = p.terms.filterIndexed { i, _ -> i != p.hole }
+                    assertTrue(p.choices.none { it in shown })
+                    when (level) {
+                        Difficulty.LITTLE -> assertTrue(step in 1..2 && (p.terms + p.choices).all { it in 1..10 })
+                        Difficulty.BIG -> assertTrue(abs(step) in 2..10 && p.terms.all { it in 1..99 })
+                        Difficulty.TEEN -> assertTrue(abs(step) in 4..18 && p.terms.all { it in -99..99 } && p.terms.min() < 0)
+                        Difficulty.BABY -> fail("Arithmetic series start at LITTLE")
+                    }
+                }
+            }
+            if (level >= Difficulty.BIG) {
+                assertTrue(sawInteriorHole)
+                assertTrue(sawSixTerms)
             }
         }
     }

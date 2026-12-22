@@ -31,15 +31,22 @@ internal class Triangle(
     }, equalSides, angleMark)
 
     companion object {
-        fun withAngle(degrees: Int, length: Float, turn: Float, highlight: Boolean = true): Triangle {
+        fun withAngle(
+            degrees: Int,
+            length: Float,
+            turn: Float,
+            highlight: Boolean = true,
+            mirror: Boolean = false,
+        ): Triangle {
             val start = 90f - degrees / 2f + turn
             val mark = when {
                 highlight -> AngleMark.HIGHLIGHT
                 degrees == 90 -> AngleMark.RIGHT_SQUARE
                 else -> AngleMark.NONE
             }
-            return Triangle(listOf(Offset.Zero, direction(start) * 100f,
-                direction(start + degrees) * length), angleMark = mark)
+            val first = direction(start) * if (mirror) length else 100f
+            val second = direction(start + degrees) * if (mirror) 100f else length
+            return Triangle(listOf(Offset.Zero, first, second), angleMark = mark)
         }
     }
 }
@@ -99,11 +106,18 @@ internal class Crossings(val reference: Int, val turn: Float, val slant: Float) 
     fun hit(point: Offset): Int? = sectors.indices.firstOrNull { sectors[it].contains(point) }
 
     companion object {
-        fun deal(level: Difficulty, random: Random): Crossings {
-            val turn = if (level == Difficulty.TEEN)
-                listOf(-90f, -74f, -16f, 16f, 74f, 90f).random(random) else 0f
+        fun deal(level: Difficulty, random: Random, relation: Relation? = null): Crossings {
+            val turn = when (level) {
+                Difficulty.TEEN -> listOf(-90f, -74f, -16f, 16f, 74f, 90f).random(random)
+                Difficulty.BIG -> listOf(0f, 0f, -16f, 16f, 90f).random(random)
+                else -> 0f
+            }
             val slant = listOf(62f, 72f, 108f, 118f).random(random)
-            return Crossings(listOf(0, 1, 6, 7).random(random), turn, slant)
+            val refs = when (relation) {
+                Relation.CORRESPONDING, Relation.VERTICAL -> (0..7).toList()
+                else -> listOf(0, 1, 6, 7)
+            }
+            return Crossings(refs.random(random), turn, slant)
         }
     }
 }

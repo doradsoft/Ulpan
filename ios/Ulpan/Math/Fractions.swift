@@ -12,17 +12,29 @@ extension MathLibrary {
         Array(fractions[[0..<0, 0..<4, 4..<10, 10..<18][level.rawValue]])
     }
 
+    private func levelFractionPool(_ level: Level) -> [CakePart] {
+        let range: ClosedRange<Int> = level == .little ? 2...4 : level == .big ? 3...6 : 4...10
+        let all = (fractions + weights).filter { range.contains($0.d) }.shuffled()
+        var byValue = Set<Int>()
+        return all.filter { byValue.insert($0.n * (2520 / $0.d)).inserted }
+    }
+
     @MainActor
     func cakeBoards(_ level: Level) -> [MathLesson] {
-        let deck = parts(level).shuffled()
+        let count = [0, 4, 6, 8][level.rawValue]
+        let deck = Array(levelFractionPool(level).prefix(count))
         let tips = ["לוּשִׁי וַעֲשִׂי עֻגוֹת · בראשית י״ח, ו׳",
                     "זֶה נוֹטֵל שְׁלֹשָׁה חֲלָקִים, וְזֶה נוֹטֵל רְבִיעַ · משנה בבא מציעא א׳, א׳"]
         return tips.enumerated().map { i, tip in
             let batch = deck.dropFirst(i * deck.count / 2).prefix(deck.count / 2)
             let pairs = batch.map { part in
-                LinePair(id: part.key,
-                         first: LineFace(part.label) { Cake(d: part.d, filled: Set(0..<part.n)) },
-                         second: LineFace(part.label, labelled: true) { FractionText(part: part) })
+                let start = Double(Int.random(in: 0..<12) * 30 - 90)
+                let flavor = Int.random(in: 0..<4)
+                let scatter = level.rawValue >= 2 && part.n >= 2 && part.d - part.n >= 2 && Int.random(in: 0..<3) == 0
+                let slots = scatter ? Set((0..<part.d).shuffled().prefix(part.n)) : Set(0..<part.n)
+                return LinePair(id: part.key,
+                                first: LineFace(part.label) { Cake(d: part.d, filled: slots, startAngle: start, flavor: flavor) },
+                                second: LineFace(part.label, labelled: true) { FractionText(part: part) })
             }
             let prompts = LinePrompts("חברו בקו כל עוגה לשבר המתאים", chooseFirst: "בחרו את העוגה המתאימה",
                                       chooseSecond: "איזה חלק מהעוגה נשאר?", tip: tip,
@@ -36,11 +48,18 @@ extension MathLibrary {
         let limit = [0, 4, 6, 10][level.rawValue]
         let deck = (fractions + weights).filter { $0.d <= limit }
         func value(_ part: CakePart) -> Int { part.n * (2520 / part.d) }
-        let equivalents = Dictionary(grouping: deck, by: value).values
-            .filter { $0.count > 1 }.randomElement()!.sorted { $0.d < $1.d }
-        let simple = equivalents[0]
-        let expanded = equivalents.dropFirst().randomElement()!
-        var used = Set([simple, expanded])
+        let equalGroups = Dictionary(grouping: deck, by: value).values
+            .filter { $0.count > 1 }.shuffled()
+        let equalCount = level == .little ? 1 : (Bool.random() ? 1 : 2)
+        var used = Set<CakePart>()
+        var result: [(CakePart, CakePart)] = []
+        for group in equalGroups.prefix(equalCount) {
+            let sorted = group.sorted { $0.d < $1.d }
+            let simple = sorted[0]
+            let expanded = sorted.dropFirst().randomElement()!
+            used.formUnion([simple, expanded])
+            result.append(Bool.random() ? (expanded, simple) : (simple, expanded))
+        }
         var pairs: [(CakePart, CakePart)] = []
         for a in deck {
             for b in deck where a.difference(b) > 0 {
@@ -50,24 +69,56 @@ extension MathLibrary {
         }
         var seen = Set<Int>()
         var choices = pairs.shuffled().filter { seen.insert(value($0.0) * 2520 + value($0.1)).inserted }
-        var result = [Bool.random() ? (expanded, simple) : (simple, expanded)]
-        for i in 0..<4 {
+        let remaining = 5 - result.count
+        let leftWins = level == .little ? 2 : Int.random(in: 1...(remaining - 1))
+        for i in 0..<remaining {
             func cost(_ k: Int) -> Int {
                 (used.contains(choices[k].0) ? 1 : 0) + (used.contains(choices[k].1) ? 1 : 0)
             }
             let index = choices.indices.min { cost($0) < cost($1) }!
             let (a, b) = choices.remove(at: index)
             used.formUnion([a, b])
-            result.append(i < 2 ? (a, b) : (b, a))
+            result.append(i < leftWins ? (a, b) : (b, a))
         }
         return result.shuffled()
     }
 
     func gifts(_ level: Level) -> [(Int, CakePart)] {
-        baskets.dropFirst((level.rawValue - 1) * 5).prefix(5).map { option in
-            let key = option.choices.randomElement()!
-            return (option.total, fractions.first { $0.key == key }!)
-        }.shuffled()
+        let vocabulary = Dictionary((fractions + weights).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        let (totals, allowed): (ClosedRange<Int>, [String]) = switch level {
+        case .little: (3...8, ["1-2", "1-3", "1-4", "3-4"])
+        case .big: (6...12, ["1-3", "2-3", "1-4", "3-4", "1-5", "2-5", "4-5", "1-6", "5-6"])
+        default: (10...16, ["2-3", "3-4", "2-5", "3-5", "4-5", "5-6", "3-7", "5-7", "3-8", "5-8", "7-8"])
+        }
+        var candidates: [(Int, CakePart)] = []
+        for total in totals {
+            for key in allowed {
+                if let part = vocabulary[key], total.isMultiple(of: part.d) {
+                    candidates.append((total, part))
+                }
+            }
+        }
+        candidates.shuffle()
+        var chosen: [(Int, CakePart)] = []
+        let maxSameFraction = level == .little ? 2 : 1
+        for pair in candidates {
+            if chosen.count == 5 { break }
+            if chosen.filter({ $0.1.key == pair.1.key }).count >= maxSameFraction { continue }
+            if level != .little && chosen.filter({ $0.0 == pair.0 }).count >= 2 { continue }
+            chosen.append(pair)
+        }
+        for pair in candidates {
+            if chosen.count == 5 { break }
+            if !chosen.contains(where: { $0.0 == pair.0 && $0.1 == pair.1 }) { chosen.append(pair) }
+        }
+        return chosen.shuffled()
+    }
+
+    func sliceParts(_ level: Level) -> [CakePart] {
+        if level == .little {
+            return Array((parts(level) + [weights[0]]).shuffled().prefix(5))
+        }
+        return Array(levelFractionPool(level).prefix(5))
     }
 }
 
@@ -84,38 +135,48 @@ private struct FractionText: View {
 }
 
 private struct Cake: View {
+    static let flavors: [(fill: Color, berry: Color)] = [
+        (Color(hex: "8B5A2B"), Color(hex: "D93829")),
+        (Color(hex: "E2B778"), Color(hex: "B82850")),
+        (Color(hex: "E5C95B"), Color(hex: "3D64A8")),
+        (Color(hex: "7EA868"), Color(hex: "C94A2A")),
+    ]
     let d: Int
     let filled: Set<Int>
     var preview: Int?
+    var startAngle: Double = -90
+    var flavor: Int = 0
 
-    static func slot(_ p: CGPoint, size: CGSize, d: Int) -> Int? {
+    static func slot(_ p: CGPoint, size: CGSize, d: Int, startAngle: Double = -90) -> Int? {
         let x = p.x - size.width / 2, y = p.y - size.height / 2
         guard hypot(x, y) < min(size.width, size.height) / 2 else { return nil }
-        let angle = (atan2(y, x) + 2.5 * .pi).truncatingRemainder(dividingBy: 2 * .pi)
+        let raw = atan2(y, x) - CGFloat(startAngle * .pi / 180)
+        let angle = (raw.truncatingRemainder(dividingBy: 2 * .pi) + 2 * .pi).truncatingRemainder(dividingBy: 2 * .pi)
         return Int(angle / (2 * .pi) * CGFloat(d)) % d
     }
 
     var body: some View {
+        let palette = Self.flavors[abs(flavor) % Self.flavors.count]
         Canvas { ctx, size in
             let r = min(size.width, size.height) * 0.47
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
             let angle = 360.0 / Double(d)
             for i in 0..<d {
                 var path = Path()
-                let a = -90 + Double(i) * angle
+                let a = startAngle + Double(i) * angle
                 path.move(to: c)
                 path.addArc(center: c, radius: r, startAngle: .degrees(a), endAngle: .degrees(a + angle), clockwise: false)
                 path.closeSubpath()
-                let base = preview == i ? Color.mint.opacity(0.35) : Color.brown.opacity(0.09)
-                ctx.fill(path, with: .color(filled.contains(i) ? .brown : base))
-                ctx.stroke(path, with: .color(filled.contains(i) ? .white : .brown.opacity(0.55)),
+                let base = preview == i ? Color.mint.opacity(0.35) : palette.fill.opacity(0.10)
+                ctx.fill(path, with: .color(filled.contains(i) ? palette.fill : base))
+                ctx.stroke(path, with: .color(filled.contains(i) ? .white : palette.fill.opacity(0.55)),
                            style: StrokeStyle(lineWidth: 1.5, dash: filled.contains(i) ? [] : [4, 3]))
                 if filled.contains(i) {
                     let theta = CGFloat((a + angle / 2) * .pi / 180)
                     let cherry = CGPoint(x: c.x + cos(theta) * r * 0.68, y: c.y + sin(theta) * r * 0.68)
                     let dot = CGRect(x: cherry.x - r * 0.11, y: cherry.y - r * 0.11, width: r * 0.22, height: r * 0.22)
                     ctx.fill(Path(ellipseIn: dot), with: .color(.white))
-                    ctx.fill(Path(ellipseIn: dot.insetBy(dx: r * 0.035, dy: r * 0.035)), with: .color(.red))
+                    ctx.fill(Path(ellipseIn: dot.insetBy(dx: r * 0.035, dy: r * 0.035)), with: .color(palette.berry))
                 }
             }
         }
@@ -130,27 +191,41 @@ struct FractionGame: View {
     @State private var drag: CGPoint?
 
     private enum Exercise {
-        case scale(CakePart, CakePart), basket(Int, CakePart), slices(CakePart)
+        case scale(CakePart, CakePart, Int)
+        case basket(Int, CakePart, Int)
+        case slices(CakePart, Double, Int)
+        var signature: String {
+            switch self {
+            case let .scale(a, b, _): "\(a.key)=\(b.key)"
+            case let .basket(n, p, _): "\(n):\(p.key)"
+            case let .slices(p, _, _): p.key
+            }
+        }
     }
 
     var body: some View {
         ZStack {
             if rounds.indices.contains(s.stage) {
                 switch rounds[s.stage] {
-                case let .scale(a, b): scale(a, b)
-                case let .basket(n, part): basket(n, part)
-                case let .slices(part): slices(part)
+                case let .scale(a, b, flavor): scale(a, b, flavor: flavor)
+                case let .basket(n, part, seed): basket(n, part, artSeed: seed)
+                case let .slices(part, startAngle, flavor): slices(part, startAngle: startAngle, flavor: flavor)
                 }
             }
         }.onAppear {
             if !rounds.isEmpty { return }
             let library = MathLibrary.shared
-            switch s.id {
-            case "SCALES": rounds = library.comparisons(s.level).map { .scale($0.0, $0.1) }
-            case "BASKET": rounds = library.gifts(s.level).map { .basket($0.0, $0.1) }
-            default:
-                let deck = library.parts(s.level) + (s.level == .little ? [library.weights[0]] : [])
-                rounds = deck.shuffled().prefix(5).map(Exercise.slices)
+            rounds = DealHistory.dealFresh(key: "FRAC:\(s.id):\(s.level.rawValue)", signature: { $0.first?.signature ?? "" }) {
+                switch s.id {
+                case "SCALES":
+                    return library.comparisons(s.level).map { .scale($0.0, $0.1, Int.random(in: 0..<4)) }
+                case "BASKET":
+                    return library.gifts(s.level).map { .basket($0.0, $0.1, Int.random(in: 0..<10000)) }
+                default:
+                    return library.sliceParts(s.level).map {
+                        .slices($0, Double(Int.random(in: 0..<12) * 30 - 90), Int.random(in: 0..<4))
+                    }
+                }
             }
             start()
         }.onChange(of: s.stage) { _, _ in start() }
@@ -161,13 +236,13 @@ struct FractionGame: View {
         drag = nil
         preview = nil
         switch rounds[s.stage] {
-        case let .scale(a, b):
+        case let .scale(a, b, _):
             s.begin(total: 5, question: "איזה שבר גדול יותר?", source: "מֹאזְנֵי צֶדֶק אַבְנֵי צֶדֶק · ויקרא י״ט, ל״ו")
             s.onNumber = { if (0...2).contains($0) { chooseSide($0, a, b) } }
-        case let .basket(total, part):
+        case let .basket(total, part, _):
             s.begin(total: 5, question: "בחרו \(part.label) מהרימונים", source: "אֶרֶץ חִטָּה וּשְׂעֹרָה וְגֶפֶן וּתְאֵנָה וְרִמּוֹן · דברים ח׳, ח׳")
             s.onEnter = { confirm(part, total: total) }
-        case let .slices(part):
+        case let .slices(part, _, _):
             s.begin(total: 5, question: "הרכיבו \(part.label) מהעוגה", source: "לוּשִׁי וַעֲשִׂי עֻגוֹת · בראשית י״ח, ו׳")
             s.onEnter = { confirm(part, total: part.d) }
         }
@@ -177,7 +252,7 @@ struct FractionGame: View {
         if !s.solved { s.answer(i == 1 - a.difference(b).signum()) }
     }
 
-    private func scale(_ a: CakePart, _ b: CakePart) -> some View {
+    private func scale(_ a: CakePart, _ b: CakePart, flavor: Int) -> some View {
         let direction = s.solved ? CGFloat(a.difference(b).signum()) : 0
         return VStack(spacing: 8) {
             GeometryReader { geo in
@@ -191,8 +266,8 @@ struct FractionGame: View {
                     Image(systemName: "triangle.fill").font(.title).foregroundStyle(Color.tealGame)
                         .position(x: w / 2, y: h * 0.88)
                     HStack(spacing: w * 0.28) {
-                        pan(a).offset(y: shift)
-                        pan(b).offset(y: -shift)
+                        pan(a, flavor: flavor).offset(y: shift)
+                        pan(b, flavor: (flavor + 1) % Cake.flavors.count).offset(y: -shift)
                     }.frame(width: w, height: h * 0.64).position(x: w / 2, y: h * 0.5)
                 }.animation(.spring, value: s.solved)
             }
@@ -207,11 +282,11 @@ struct FractionGame: View {
         }.environment(\.layoutDirection, .leftToRight)
     }
 
-    private func pan(_ part: CakePart) -> some View {
+    private func pan(_ part: CakePart, flavor: Int) -> some View {
         Button { s.say(part.label) } label: {
             VStack(spacing: 3) {
                 FractionText(part: part)
-                Cake(d: part.d, filled: Set(0..<part.n))
+                Cake(d: part.d, filled: Set(0..<part.n), flavor: flavor)
                 Capsule().fill(Color.orange).frame(height: 7)
             }
         }.buttonStyle(.plain)
@@ -240,15 +315,20 @@ struct FractionGame: View {
         }
     }
 
-    private func basket(_ total: Int, _ part: CakePart) -> some View {
+    private func basket(_ total: Int, _ part: CakePart, artSeed: Int) -> some View {
         VStack {
             GeometryReader { g in
                 let cols = Int(ceil(sqrt(Double(total))))
                 let rows = (total + cols - 1) / cols
                 let span = min(g.size.width / CGFloat(cols), g.size.height / CGFloat(rows))
                 ForEach(0..<total, id: \.self) { i in
+                    let h = abs(artSeed &* 31 &+ i &* 17)
+                    let tilt = Double(h % 29) - 14.0
+                    let mirror: CGFloat = (h / 29).isMultiple(of: 2) ? 1 : -1
                     Button { toggle(i) } label: {
                         Art("color_red").padding(6)
+                            .scaleEffect(x: mirror, y: 1)
+                            .rotationEffect(.degrees(tilt))
                             .background(chosen.contains(i) ? Color.mint.opacity(0.35) : Color.white, in: Circle())
                             .overlay(Circle().stroke(chosen.contains(i) ? Color.tealGame : .clear, lineWidth: 3))
                     }.buttonStyle(.plain)
@@ -262,18 +342,18 @@ struct FractionGame: View {
         }
     }
 
-    private func slices(_ part: CakePart) -> some View {
+    private func slices(_ part: CakePart, startAngle: Double, flavor: Int) -> some View {
         VStack {
             GeometryReader { geo in
                 let size = geo.size
                 let tray = min(88, size.width * 0.24)
                 let board = CGSize(width: size.width - tray, height: size.height)
                 ZStack(alignment: .leading) {
-                    Cake(d: part.d, filled: Set(chosen), preview: preview)
+                    Cake(d: part.d, filled: Set(chosen), preview: preview, startAngle: startAngle, flavor: flavor)
                         .frame(width: board.width, height: board.height)
                         .contentShape(Rectangle())
                         .onTapGesture { p in
-                            if let i = Cake.slot(p, size: board, d: part.d) { toggle(i) }
+                            if let i = Cake.slot(p, size: board, d: part.d, startAngle: startAngle) { toggle(i) }
                         }
                     VStack {
                         ZStack {
@@ -288,7 +368,7 @@ struct FractionGame: View {
                     .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("cake")).onChanged { value in
                         guard !s.solved && chosen.count < part.d else { return }
                         drag = value.location
-                        let i = Cake.slot(value.location, size: board, d: part.d)
+                        let i = Cake.slot(value.location, size: board, d: part.d, startAngle: startAngle)
                         preview = i.flatMap { chosen.contains($0) ? nil : $0 }
                     }.onEnded { value in
                         defer { preview = nil; drag = nil }

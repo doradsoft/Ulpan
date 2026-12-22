@@ -31,7 +31,7 @@ struct Home: View {
     }
 
     private func play() {
-        if let game = games.randomElement() { launch(game) }
+        if let game = DealHistory.pickGame(games) { launch(game) }
     }
 
     private var summary: String {

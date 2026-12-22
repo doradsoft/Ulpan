@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Teal
@@ -65,9 +64,12 @@ private val leaf = Path().apply {
 }
 
 @Composable
-internal fun BasketFruit(index: Int, chosen: Boolean, modifier: Modifier) {
+internal fun BasketFruit(index: Int, chosen: Boolean, seed: Int = 0, modifier: Modifier) {
     Canvas(modifier) {
         val scale = size.minDimension / 100f
+        val hash = ((seed * 31) xor (index * 1103515245 + 12345)) and 0x7FFFFFFF
+        val tilt = (hash % 23 - 11).toFloat()
+        val mirror = if ((hash / 23) % 2 == 0) 1f else -1f
         withTransform({
             translate(center.x, center.y)
             scale(scale, scale, Offset.Zero)
@@ -77,7 +79,10 @@ internal fun BasketFruit(index: Int, chosen: Boolean, modifier: Modifier) {
                 drawCircle(Teal, 46f, Offset.Zero, style = Stroke(4f))
             }
             drawOval(Color(0x353B1617), Offset(-29f, 25f), Size(62f, 16f))
-            rotate((index % 3 - 1) * 7f, Offset.Zero) {
+            withTransform({
+                rotate(tilt, Offset.Zero)
+                scale(mirror, 1f, Offset.Zero)
+            }) {
                 drawPath(leaf, Color(0xFF458248))
                 drawLine(Color(0xFFC9DB76), Offset(9f, -23f), Offset(24f, -30f), 1.7f, StrokeCap.Round)
                 drawPath(crown, Color(0xFFE13C3C))

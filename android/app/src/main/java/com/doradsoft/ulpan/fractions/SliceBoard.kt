@@ -36,11 +36,17 @@ import com.doradsoft.ulpan.*
 import kotlin.math.roundToInt
 
 @Composable
-internal fun SliceBoard(part: Fraction, solved: Boolean, answer: (Boolean) -> Unit) {
+internal fun SliceBoard(
+    part: Fraction,
+    solved: Boolean,
+    answer: (Boolean) -> Unit,
+    baseAngle: Float = -90f,
+    flavor: Int = 0,
+) {
     var cake by rememberSaveable(part.key) { mutableStateOf(SliceCake(part.denominator)) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val stage = @Composable { modifier: Modifier ->
-            SliceStage(cake, solved, modifier) { cake = it }
+            SliceStage(cake, solved, baseAngle, flavor, modifier) { cake = it }
         }
         val status = @Composable { modifier: Modifier ->
             Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -102,10 +108,17 @@ internal fun SliceBoard(part: Fraction, solved: Boolean, answer: (Boolean) -> Un
 }
 
 @Composable
-private fun SliceStage(cake: SliceCake, solved: Boolean, modifier: Modifier, update: (SliceCake) -> Unit) {
+private fun SliceStage(
+    cake: SliceCake,
+    solved: Boolean,
+    baseAngle: Float,
+    flavor: Int,
+    modifier: Modifier,
+    update: (SliceCake) -> Unit,
+) {
     BoxWithConstraints(modifier, contentAlignment = AbsoluteAlignment.TopLeft) {
-        val layout = remember(constraints, cake.total) {
-            SliceLayout(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), cake.total)
+        val layout = remember(constraints, cake.total, baseAngle) {
+            SliceLayout(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat(), cake.total, baseAngle)
         }
         var drag by remember(layout, solved) { mutableStateOf<Offset?>(null) }
         val preview = drag?.let(layout::slotAt)?.takeUnless { it in cake.filled }
@@ -146,7 +159,7 @@ private fun SliceStage(cake: SliceCake, solved: Boolean, modifier: Modifier, upd
             Canvas(area(layout.plate).testTag("slice-mold").semantics {
                 contentDescription = "תבנית מחולקת ל־${cake.total} חלקים שווים"
                 stateDescription = "${cake.filled.size} מתוך ${cake.total}"
-            }) { drawMold(layout, cake, preview) }
+            }) { drawMold(layout, cake, preview, flavor) }
 
             val shape = RoundedCornerShape(20.dp)
             Column(area(layout.heap).testTag("slice-heap").clip(shape)
@@ -154,7 +167,7 @@ private fun SliceStage(cake: SliceCake, solved: Boolean, modifier: Modifier, upd
                 .clickable(enabled = !solved && cake.remaining > 0, role = Role.Button,
                     onClickLabel = "הוספת פרוסה לתבנית") { update(cake.addNext()) }
                 .padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Canvas(Modifier.weight(1f).fillMaxWidth()) { drawHeap(available, layout.sweep) }
+                Canvas(Modifier.weight(1f).fillMaxWidth()) { drawHeap(available, layout.sweep, flavor) }
                 BasicText(when {
                     solved -> "כל הכבוד!"
                     available == 0 -> "הערמה ריקה"
@@ -164,7 +177,7 @@ private fun SliceStage(cake: SliceCake, solved: Boolean, modifier: Modifier, upd
             }
             drag?.takeIf { preview == null }?.let { position ->
                 Canvas(Modifier.fillMaxSize().testTag("moving-slice")) {
-                    drawLooseSlice(position, layout.scale, layout.sweep)
+                    drawLooseSlice(position, layout.scale, layout.sweep, flavor)
                 }
             }
         }

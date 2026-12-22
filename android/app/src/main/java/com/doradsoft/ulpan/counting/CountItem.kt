@@ -62,13 +62,20 @@ internal fun countingBoards(level: Difficulty, random: Random): List<List<CountI
         Difficulty.BIG, Difficulty.TEEN -> 4
     }
     val pool = CountItem.entries.filter { level >= Difficulty.BIG || it.amount <= 8 }.toMutableList()
-    return List(pages) {
+    return List(pages) { page ->
         val board = mutableListOf<CountItem>()
         if (level == Difficulty.TEEN) board += pool.filter { it.amount >= 10 }.random(random)
-        val allowed = pool.filter { level != Difficulty.TEEN || it.amount < 10 }
-        // Shuffle before filtering so all illustrations for an amount have the same chance.
-        board += allowed.shuffled(random).distinctBy { it.amount }.take(width - board.size)
+        if (level == Difficulty.BIG && page == 0) {
+            pool.filter { it.amount >= 6 }.randomOrNull(random)?.let { board += it }
+        }
+        val usedAmounts = board.mapTo(mutableSetOf()) { it.amount }
+        val byAmount = pool.filter {
+            it.amount !in usedAmounts && (level != Difficulty.TEEN || it.amount < 10)
+        }.groupBy { it.amount }
+        // Sample distinct amounts uniformly first so amounts with more illustrations aren't over-represented.
+        val chosenAmounts = byAmount.keys.shuffled(random).take(width - board.size)
+        board += chosenAmounts.map { byAmount.getValue(it).random(random) }
         pool.removeAll(board)
-        board
+        board.shuffled(random)
     }
 }

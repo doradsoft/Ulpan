@@ -57,9 +57,16 @@ class AdditionRoundTest {
         val topics = rounds.map { requireNotNull(it.topic) }
         assertTrue(topics.any { "חנוכה" in it.source })
         assertTrue(topics.any { "מקץ" in it.source })
+        assertEquals(5, rounds.map { requireNotNull(it.counted).symbol }.distinct().size)
         for ((round, topic) in rounds.zip(topics)) {
-            assertTrue(topic.item in round.source && topic.symbol.isNotBlank())
+            val counted = requireNotNull(round.counted)
+            assertTrue(counted in topic.items)
+            assertTrue(counted.item in round.source && counted.symbol.isNotBlank())
         }
+        // Even on a single-parasha week, all five rounds use five distinct Torah-sourced objects.
+        val vayechi = HebrewDay(HebrewCalendar.TEVET, 12, setOf(Parasha.VAYECHI))
+        val singleRounds = additionRounds(Difficulty.BIG, Random(3), vayechi)
+        assertEquals(5, singleRounds.map { requireNotNull(it.counted).symbol }.distinct().size)
     }
 
     @Test

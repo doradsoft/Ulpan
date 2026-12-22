@@ -36,10 +36,10 @@ internal fun ShelfItem(item: ShelfItem, modifier: Modifier) {
             }
             Image(painterResource(fruit), null, modifier)
         }
-        ShelfKind.COOKIE -> Canvas(modifier) { biscuit(checkNotNull(item.shape), item.rotation) }
+        ShelfKind.COOKIE -> Canvas(modifier) { biscuit(checkNotNull(item.shape), item.rotation, item.variant) }
         ShelfKind.EGGS -> {
             val egg = ImageBitmap.imageResource(R.drawable.shelf_egg)
-            Canvas(modifier) { carton(egg, item.count) }
+            Canvas(modifier) { carton(egg, item.count, item.variant) }
         }
         ShelfKind.YOGURTS, ShelfKind.BANANAS -> {
             val bananas = item.kind == ShelfKind.BANANAS
@@ -83,8 +83,17 @@ private fun DrawScope.bunch(image: ImageBitmap, count: Int, bananas: Boolean) {
     }
 }
 
-private fun DrawScope.carton(egg: ImageBitmap, count: Int) {
-    // Identical cartons keep the remaining eggs as the only clue.
+private val cartonOrders = listOf(
+    listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+    listOf(5, 4, 3, 2, 1, 0, 11, 10, 9, 8, 7, 6),
+    listOf(6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5),
+    listOf(0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11),
+    listOf(5, 11, 4, 10, 3, 9, 2, 8, 1, 7, 0, 6),
+    listOf(0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5),
+)
+
+private fun DrawScope.carton(egg: ImageBitmap, count: Int, variant: Int = 0) {
+    // Identical cartons keep the remaining eggs as the only clue while varying occupied cup patterns.
     val columns = 6
     val unit = min(size.width / (columns + .32f), size.height / 2.52f)
     val w = (columns + .26f) * unit
@@ -95,16 +104,24 @@ private fun DrawScope.carton(egg: ImageBitmap, count: Int) {
     drawRoundRect(Color(0xFF7D6049), Offset(left, top + unit * .10f), Size(w, h), radius)
     drawRoundRect(Color(0xFFE4CA9F), Offset(left, top), Size(w, h), radius)
     drawRoundRect(Color(0xFFFFEEC2), Offset(left, top), Size(w, h), radius, style = Stroke(unit * .048f))
+    val filled = cartonOrders[variant.mod(cartonOrders.size)].take(count).toSet()
     repeat(columns * 2) { i ->
         val x = center.x + (i % columns - (columns - 1) / 2f) * unit
         val y = top + (i / columns + .6f) * unit
         drawOval(Color(0xFFFCE8BA), Offset(x - unit * .445f, y - unit * .35f), Size(.89f * unit, .85f * unit))
         drawOval(Color(0xFF997859), Offset(x - unit * .432f, y - unit * .41f), Size(.864f * unit, .838f * unit))
-        if (i < count) foodUnit(egg, x, y - .13f * unit, 1.025f * unit)
+        if (i in filled) foodUnit(egg, x, y - .13f * unit, 1.025f * unit)
     }
 }
 
-private fun DrawScope.biscuit(shape: ShelfShape, angle: Float) {
+private val cookiePalettes = listOf(
+    Triple(Color(0xFF894514), Color(0xFFB7601A), listOf(Color(0xFFFFE7A5), Color(0xFFF2A346), Color(0xFFC76A1B))),
+    Triple(Color(0xFF5D2D16), Color(0xFF854423), listOf(Color(0xFFD99A6C), Color(0xFFA96235), Color(0xFF773D1A))),
+    Triple(Color(0xFF9E6A2C), Color(0xFFC68A3E), listOf(Color(0xFFFFF4C9), Color(0xFFF7CB76), Color(0xFFD89A3F))),
+)
+
+private fun DrawScope.biscuit(shape: ShelfShape, angle: Float, variant: Int = 0) {
+    val (shadow, rim, fill) = cookiePalettes[variant.mod(cookiePalettes.size)]
     val outline = Path().apply {
         when (shape) {
             ShelfShape.CIRCLE -> addOval(Rect(-46f, -46f, 46f, 46f))
@@ -152,10 +169,9 @@ private fun DrawScope.biscuit(shape: ShelfShape, angle: Float) {
         scale(scale, scale, Offset.Zero)
         translate(-bounds.center.x, -bounds.center.y - 2f)
     }) {
-        translate(0f, 4f) { drawPath(outline, Color(0xFF894514), style = Stroke(4f, join = StrokeJoin.Round)) }
-        drawPath(outline, Color(0xFFB7601A), style = Stroke(5f, join = StrokeJoin.Round))
-        drawPath(outline, Brush.radialGradient(listOf(Color(0xFFFFE7A5), Color(0xFFF2A346), Color(0xFFC76A1B)),
-            Offset(-4f, -8f), 63f))
+        translate(0f, 4f) { drawPath(outline, shadow, style = Stroke(4f, join = StrokeJoin.Round)) }
+        drawPath(outline, rim, style = Stroke(5f, join = StrokeJoin.Round))
+        drawPath(outline, Brush.radialGradient(fill, Offset(-4f, -8f), 63f))
         scale(.84f, .84f, Offset.Zero) {
             drawPath(outline, Color(0xFFFFF6D6), style = Stroke(4f, join = StrokeJoin.Round))
         }

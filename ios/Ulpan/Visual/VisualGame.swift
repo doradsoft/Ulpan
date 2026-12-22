@@ -91,19 +91,24 @@ struct VisualLibrary: Decodable {
 
     func blessingBoards(_ level: Level) -> [[Food]] {
         let groups = Dictionary(grouping: foods, by: \.group).mapValues { $0.shuffled() }
-        return (0..<4).map { i in
+        let extras = ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"].shuffled()
+        let pairA = Array(extras.prefix(2)), pairB = Array(extras.suffix(2))
+        var seenCount = [String: Int]()
+        let boards = (0..<4).map { i -> [Food] in
             var keys = ["TREE", "GROUND"]
             switch level {
             case .baby, .little: break
-            case .big: keys += i.isMultiple(of: 2) ? ["HAMOTZI", "SHEHAKOL"] : ["MEZONOT", "GEFEN"]
+            case .big: keys += i.isMultiple(of: 2) ? pairA : pairB
             case .teen: keys += ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"]
             }
             return keys.map { key in
                 let choices = groups[key]!
-                let position = level == .big && key == "SHEHAKOL" ? i / 2 : i
+                let position = seenCount[key, default: 0]
+                seenCount[key] = position + 1
                 return choices[position % choices.count]
             }
         }
+        return level == .big ? boards.shuffled() : boards
     }
 }
 
@@ -273,8 +278,24 @@ struct AnimalComparison {
                 } else { groups.append([a, b]) }
             }
         }
-        return groups.shuffled().prefix(5).map {
-            Self(animals: $0.shuffled(), tall: level == .baby || Bool.random(), scaled: scaled)
+        var pool = groups.shuffled()
+        var usage = [String: Int]()
+        var picked: [[VisualLibrary.Animal]] = []
+        for _ in 0..<5 {
+            guard let best = pool.indices.min(by: { a, b in
+                let ca = pool[a].reduce(0) { $0 + usage[$1.name, default: 0] }
+                let cb = pool[b].reduce(0) { $0 + usage[$1.name, default: 0] }
+                return ca < cb
+            }) else { break }
+            let group = pool.remove(at: best)
+            for animal in group { usage[animal.name, default: 0] += 1 }
+            picked.append(group)
+        }
+        let directions: [Bool] = level == .baby
+            ? Array(repeating: true, count: 5)
+            : ([true, true, false, false, Bool.random()]).shuffled()
+        return zip(picked, directions).map { group, tall in
+            Self(animals: group.shuffled(), tall: tall, scaled: scaled)
         }
     }
 }
@@ -313,7 +334,12 @@ private struct AnimalCompare: View {
             }
         }
         .task(id: s.stage) {
-            if boards.isEmpty { boards = AnimalComparison.deal(s.level) }
+            if boards.isEmpty {
+                boards = DealHistory.dealFresh(key: "COMPARE:\(s.level.rawValue)",
+                                               signature: { "\($0[0].tall):\($0[0].animals.map(\.name).sorted().joined(separator: ","))" }) {
+                    AnimalComparison.deal(s.level)
+                }
+            }
             let board = boards[s.stage]
             miss = nil
             s.begin(total: boards.count, question: board.question,

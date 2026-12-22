@@ -78,7 +78,7 @@ class GeometryScreenTest {
                 }
                 1 -> {
                     val digits = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight)
-                    ui.onRoot().performKeyInput { pressKey(digits[round.target]) }
+                    ui.onRoot().performKeyInput { pressKey(digits[round.badges[round.target] - 1]) }
                 }
                 2 -> answer.performClick()
                 else -> {

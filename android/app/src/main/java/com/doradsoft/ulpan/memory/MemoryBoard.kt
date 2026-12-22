@@ -73,7 +73,10 @@ internal class MemoryRound(
 ) : Challenge {
     private val count = players?.totals?.value?.size ?: 1
     override val question = Reading("מצ|או זו|גות של תמו|נות", "mits|ʔˈu zu|ɡˈot ʃel tmu|nˈot")
-    override val readings = game.deck.distinct().map { it.memorySubject.name }
+    override val readings = game.deck.distinct().map { game.subjectOf(it).name }
+    override val varietyKey get() = game.deck.distinct().joinToString(",") {
+        "${it.name}:${game.subjectOf(it).name.text}"
+    }
     override var completionReading: Reading? = null
         private set
     override val source = if (count == 1) "הפכו שני קלפים בכל תור" else "מצאתם זוג? קיבלתם תור נוסף"
@@ -100,7 +103,7 @@ internal class MemoryRound(
 
         val resources = LocalContext.current.resources
         val pictures = remember(game, resources) {
-            game.deck.distinct().associateWith { it.memoryPicture(resources) }
+            game.deck.distinct().associateWith { it.memoryPicture(resources, game.subjectOf(it)) }
         }
 
         fun flip(index: Int) {
@@ -112,7 +115,7 @@ internal class MemoryRound(
             val next = game.reduce(match, MemoryMove.Flip(turn, index))
             if (match === next || solved) return
             match = next
-            val name = game.deck[index].memorySubject.name
+            val name = game.subjectOf(game.deck[index]).name
             if (next.cards.matched.size == game.deck.size) {
                 players?.totals?.value = next.turns.players
                 // Submit the last name and applause together so neither cancels the other.
@@ -147,10 +150,11 @@ internal class MemoryRound(
                             repeat(columns) { col ->
                                 val index = row * columns + col
                                 val scene = game.deck[index]
-                                MemoryCard(index, scene.memorySubject.name.text, pictures.getValue(scene), state,
+                                val subject = game.subjectOf(scene)
+                                MemoryCard(index, subject.name.text, pictures.getValue(scene), state,
                                     cardWidth > cardHeight * 1.35f, cardHeight >= 85.dp,
                                     Modifier.size(cardWidth, cardHeight),
-                                    preview = { reader.read(scene.memorySubject.name) }) { flip(index) }
+                                    preview = { reader.read(subject.name) }) { flip(index) }
                             }
                         }
                     }
@@ -163,8 +167,7 @@ internal class MemoryRound(
 
 // Decode only the named part of each painting once per pair, in physical pixels.
 @Suppress("DEPRECATION") // The two-argument overload is also available below API 31.
-private fun PictureScene.memoryPicture(resources: Resources): ImageBitmap {
-    val subject = memorySubject
+private fun PictureScene.memoryPicture(resources: Resources, subject: MemorySubject = memorySubject): ImageBitmap {
     return resources.openRawResource(background).use { stream ->
         val decoder = checkNotNull(BitmapRegionDecoder.newInstance(stream, false))
         try {

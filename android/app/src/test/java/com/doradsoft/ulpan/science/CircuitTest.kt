@@ -13,11 +13,14 @@ class CircuitTest {
             assertTrue(decks.distinct().size > 5)
             for (deal in decks) {
                 assertEquals(4, deal.distinct().size)
+                assertEquals(2, deal.count { it.positiveLeft })
+                assertEquals(2, deal.count { it.vertical })
                 for ((i, board) in deal.withIndex()) {
                     assertEquals(1, board.parts.count { it == CircuitPart.CELL })
                     assertEquals(if (level == Difficulty.TEEN) 2 else 1, board.parts.count { it == CircuitPart.BULB })
                     assertEquals(level != Difficulty.LITTLE, board.hasSwitch)
                     assertEquals(level == Difficulty.LITTLE && i < 2, board.start.leads.isNotEmpty())
+                    assertEquals(4, board.wireColors.distinct().size)
                     assertFalse(board.lit(board.start))
                     assertEquals(board.terminals.count(), board.terminals.map(board::name).distinct().size)
                 }

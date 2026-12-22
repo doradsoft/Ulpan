@@ -11,7 +11,7 @@ struct PatternPuzzle: Equatable {
     var odd: Bool { columns == 0 }
     var rows: Int { odd ? 0 : cells.count / columns }
     var answer: Int { cells[hole] }
-    var layout: [Int] { odd ? (choices + [answer]).sorted() : cells }
+    var layout: [Int] { odd ? (choices + [answer]).sorted() : cells + [hole] }
 
     func matches(_ index: Int) -> Bool? {
         choices.indices.contains(index) ? choices[index] == answer : nil

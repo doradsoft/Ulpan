@@ -20,13 +20,16 @@ internal class AdditionRound(
     val topic: StudyTopic?,
     val showDots: Boolean,
     private val changeMode: (AdditionMode) -> Unit,
+    val counted: CountableObject? = topic?.items?.first(),
+    val paletteIndex: Int = 0,
 ) : Challenge {
     val sum = left + right
     val mode = if (topic == null) AdditionMode.NUMBERS else AdditionMode.ITEMS
     override val readings = listOf(numberReading(left), numberReading(right))
     override val question = if (topic == null) sumQuestion else countQuestion
-    override val source = if (topic == null) "לחצו על מספר כדי לשמוע אותו"
-        else "${topic.item} · ${topic.source}\nלחצו על קבוצה כדי לגלות כמה יש בה"
+    override val source = if (topic == null || counted == null) "לחצו על מספר כדי לשמוע אותו"
+        else "${counted.item} · ${topic.source}\nלחצו על קבוצה כדי לגלות כמה יש בה"
+    override val varietyKey get() = "$left+$right/${counted?.symbol ?: mode.name}"
 
     override fun onNumber(index: Int): Boolean? = choices.getOrNull(index)?.let { it == sum }
 
@@ -64,6 +67,29 @@ internal fun additionRounds(
             left to sum - left
         }
     }
+    val objects: List<Pair<StudyTopic, CountableObject>> = if (items) {
+        val queues = topics.map { topic -> ArrayDeque(topic.items.shuffled(random).map { topic to it }) }
+        val picked = mutableListOf<Pair<StudyTopic, CountableObject>>()
+        val seenSymbols = mutableSetOf<String>()
+        while (picked.size < pairs.size && queues.any { it.isNotEmpty() }) {
+            for (queue in queues) {
+                while (queue.isNotEmpty()) {
+                    val candidate = queue.removeFirst()
+                    if (seenSymbols.add(candidate.second.symbol)) {
+                        picked += candidate
+                        break
+                    }
+                }
+                if (picked.size == pairs.size) break
+            }
+        }
+        while (picked.size < pairs.size) {
+            val topic = topics[picked.size % topics.size]
+            picked += topic to topic.items[picked.size % topic.items.size]
+        }
+        picked
+    } else emptyList()
+    val palettes = (0 until 4).shuffled(random)
     val distractors = when (difficulty) {
         Difficulty.BABY -> 1
         Difficulty.LITTLE -> 2
@@ -71,11 +97,12 @@ internal fun additionRounds(
     }
     return pairs.mapIndexed { index, (a, b) ->
         val sum = a + b
-        // Include missed carries among the plausible mistakes for multi-digit sums.
-        val steps = if (totals.last <= 30) listOf(1, 2, 3) else listOf(1, 2, 10, 20, 100)
+        // Include missed carries and off-by-one tens among the plausible mistakes for multi-digit sums.
+        val steps = if (totals.last <= 30) listOf(1, 2, 3) else listOf(1, 2, 9, 10, 11, 20, 30, 100)
         val wrong = steps.flatMap { listOf(sum - it, sum + it) }
-            .filter { it in 1..totals.last }.shuffled(random).take(distractors)
-        val topic = if (items) topics[index % topics.size] else null
-        AdditionRound(a, b, (wrong + sum).shuffled(random), topic, difficulty == Difficulty.BABY, changeMode)
+            .distinct().filter { it in 1..totals.last }.shuffled(random).take(distractors)
+        val (topic, counted) = if (items) objects[index] else null to null
+        AdditionRound(a, b, (wrong + sum).shuffled(random), topic, difficulty == Difficulty.BABY, changeMode,
+            counted, palettes[index % palettes.size])
     }
 }
