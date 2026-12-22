@@ -30,18 +30,18 @@ class SacredScreenTest {
         card.assertIsNotSelected().performClick()
         ui.onNodeWithTag("sacred-place-0").performScrollTo().performTouchInput { longClick() }
         card.assertIsSelected()
-        ui.onNodeWithTag("sacred-count").assertTextEquals("0 מתוך 3")
+        ui.onNodeWithTag("sacred-count").assertTextEquals("0 מתוך 10")
         ui.onNodeWithTag("sacred-place-1").performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("hint").performClick()
         ui.onAllNodesWithText("עיירות מוקפות חומה").assertCountEquals(2)
         ui.onNodeWithTag("sacred-place-0").performClick()
         ui.onNodeWithTag("sacred-piece-0").assertDoesNotExist()
-        for (i in 1..2) {
+        for (i in 1..9) {
             ui.onNodeWithTag("sacred-piece-$i").performClick()
             ui.onNodeWithTag("sacred-place-$i").performClick()
         }
         ui.onNodeWithTag("next-round").performClick()
-        ui.onNodeWithTag("sacred-count").assertTextEquals("0 מתוך 3")
+        ui.onNodeWithTag("sanctity-map-progress").assertTextEquals("תחנה 1 מתוך 4 · מן החוץ (1) אל הקודש פנימה (10)")
     }
 }
