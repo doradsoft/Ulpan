@@ -2,14 +2,17 @@ package com.doradsoft.ulpan
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.doradsoft.ulpan.blessings.BlessingsScreen
 import com.doradsoft.ulpan.refuge.RefugeCity
 import com.doradsoft.ulpan.refuge.refugeRounds
 import com.doradsoft.ulpan.sanctity.campRounds
 import com.doradsoft.ulpan.sanctity.camps
 import com.doradsoft.ulpan.sanctity.degrees
 import com.doradsoft.ulpan.sanctity.sanctityRounds
+import com.doradsoft.ulpan.sanctity.tribeRounds
 import com.doradsoft.ulpan.temple.CourtGate
 import com.doradsoft.ulpan.temple.TempleScreen
+import com.doradsoft.ulpan.tour.TourScreen
 import org.junit.Rule
 import org.junit.Test
 
@@ -72,5 +75,32 @@ class StudyScreenTest {
         }
         close()
         ui.onNodeWithTag("step-8").assertIsSelected()
+    }
+
+    @Test fun matchingScreenOpensCardStudyUnitWithoutLosingBoard() {
+        ui.setContent { BlessingsScreen({}, Difficulty.LITTLE) }
+        open("משנה ברכות ו׳, א׳–ג׳")
+        label("המוציא לחם מן הארץ")
+        label("בורא מיני מזונות")
+        close()
+        ui.onNodeWithTag("study").assertIsDisplayed()
+    }
+
+    @Test fun tourScreenOpensCardStudyUnitWithoutChangingTheStep() {
+        ui.setContent { TourScreen({}, Difficulty.BIG) }
+        ui.onNodeWithTag("step-4").performClick()
+        open("תהלים מ״ח, י״ג")
+        label("בצד מערב")
+        close()
+        ui.onNodeWithTag("step-4").assertIsSelected()
+    }
+
+    @Test fun challengeScreenOpensCardStudyUnit() {
+        ui.setContent { ChallengeRounds(Game.TRIBES, {}, Difficulty.BIG, ::tribeRounds) }
+        open("במדבר ב׳, ב׳")
+        label("דגל מחנה יהודה")
+        label("דגל מחנה ראובן")
+        close()
+        ui.onNodeWithTag("study").assertIsDisplayed()
     }
 }

@@ -94,6 +94,8 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
         tour = next
     }
     var detail by rememberSaveable { mutableStateOf<MapDetail?>(null) }
+    var studying by rememberSaveable { mutableStateOf(false) }
+    if (studying) StudyUnit(Game.TOUR) { studying = false }
     fun jump(target: Gate) {
         val current = target == tour.gate
         reader.stop()
@@ -106,7 +108,7 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
     }
     detail?.let { MapDialog(tour, progress, it, onGate = ::jump, onChange = { detail = it }) }
     AutoReadQuestion(reader, tourQuestion, key = tour.seed to tour.index,
-        ready = arrived && tour.selection == null && detail == null && dragging == null)
+        ready = !studying && arrived && tour.selection == null && detail == null && dragging == null)
     BoxWithConstraints(
         Modifier.fillMaxSize().onGloballyPositioned { root = it.positionInRoot() }
             .gameKeys(journey, { tour.options.getOrNull(it)?.let(::pick) }, onEnter = if (tour.solved) advance else null),
@@ -195,6 +197,10 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
                     detail = MapDetail.HINT
                 },
                 hintVisible = detail == MapDetail.HINT,
+                onStudy = {
+                    reader.stop()
+                    studying = true
+                },
                 onStep = { jump(tour.route[it]) })
             if (wide) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(panelGap),

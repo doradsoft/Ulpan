@@ -113,8 +113,10 @@ internal fun <T> MatchingScreen(
     }
     val reader = rememberBoardReader(cards,
         listOf(activePrompts.instruction, retry, activePrompts.chooseSecond, activePrompts.chooseFirst))
+    var studying by rememberSaveable { mutableStateOf(false) }
+    if (studying) StudyUnit(title) { studying = false }
     AutoReadQuestion(reader, activePrompts.instruction, key = state.seed to state.page,
-        ready = state.matched.isEmpty() && state.first == null && state.second == null)
+        ready = !studying && state.matched.isEmpty() && state.first == null && state.second == null)
     fun submit(next: MatchState, tapped: Endpoint?) {
         if (tapped != null && tapped !in cards) return
         // Let the tapped card finish speaking before asking for its partner.
@@ -147,7 +149,8 @@ internal fun <T> MatchingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            GameHeader(title, state.page + 1, game.pages, onHome)
+            GameHeader(title, state.page + 1, game.pages, onHome,
+                onStudy = if (title.hasStudyUnit) ({ reader.stop(); studying = true }) else null)
             Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
                 val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 if (solved) {

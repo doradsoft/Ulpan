@@ -5,8 +5,30 @@ import XCTest
 final class StudyTests: XCTestCase {
     func testSourcesCoverTheCompleteDiagrams() throws {
         let units = StudyText.units
-        XCTAssertEqual(Set(units.keys), ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE", "FIRST_ZION", "CHIEF_RABBIS"])
+        XCTAssertEqual(units.count, 48)
+        let custom: Set<String> = ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE", "FIRST_ZION", "CHIEF_RABBIS"]
+        XCTAssertTrue(custom.isSubset(of: Set(units.keys)))
         XCTAssertTrue(Set(units.keys).isSubset(of: Set(Catalog.shared.cards.map(\.id))))
+        for (id, unit) in units {
+            XCTAssertFalse(unit.title.isEmpty, id)
+            XCTAssertFalse(unit.explanation.isEmpty, id)
+            XCTAssertFalse(unit.diagram.isEmpty, id)
+            XCTAssertFalse(unit.caption.isEmpty, id)
+            let sources = unit.passages.map(\.source)
+            XCTAssertEqual(Set(sources).count, sources.count, "Duplicate passage source in \(id)")
+            for passage in unit.passages {
+                XCTAssertFalse(passage.source.isEmpty, id)
+                XCTAssertFalse(passage.text.isEmpty, id)
+            }
+            if !custom.contains(id) {
+                let cards = try XCTUnwrap(unit.cards, "Missing study cards for \(id)")
+                XCTAssertFalse(cards.isEmpty, id)
+                for card in cards {
+                    XCTAssertFalse(card.title.isEmpty, id)
+                    XCTAssertFalse(card.detail.isEmpty, id)
+                }
+            }
+        }
         XCTAssertEqual(units["SANCTITY"]?.passages.first?.source, "רמב״ם, הלכות בית הבחירה ז׳, י״ג")
         XCTAssertEqual(units["SANCTITY"]?.passages.last?.source, "רמב״ם, הלכות בית הבחירה ז׳, י״ד")
         XCTAssertEqual(SacredLessons.shared.degrees.count, 10)
