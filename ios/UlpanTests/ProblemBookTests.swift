@@ -76,25 +76,69 @@ final class ProblemBookTests: XCTestCase {
     }
 
     func testStoriesCanBeSolvedInOrderWithNoRemainder() {
+        var sawWeight = 0
+        var sawDeposit = 0
         for level in [Level.little, .big, .teen] {
             for _ in 0..<30 {
-                for p in ProblemBook.deal("WORD_PROBLEMS", level) {
-                    var result = numbers(p.lines[0]).reduce(1, *)
-                    for row in p.lines.dropFirst().dropLast() {
-                        let n = numbers(row)[0]
-                        if row.text.hasPrefix("הוסיפו") { result += n }
-                        else if row.text.hasPrefix("לקחו") { result -= n }
-                        else {
-                            XCTAssertEqual(level, .teen)
-                            XCTAssertEqual(result % n, 0)
-                            result /= n
+                let deal = ProblemBook.deal("WORD_PROBLEMS", level)
+                if level != .little {
+                    XCTAssertEqual(deal.filter { $0.source.contains("ברוטו") }.count, 1)
+                    XCTAssertEqual(deal.filter { $0.source.contains("חוק הפיקדון") }.count, 1)
+                }
+                for p in deal {
+                    let joined = p.lines.map(\.text).joined(separator: " ")
+                    if p.source.contains("ברוטו") {
+                        sawWeight += 1
+                        let all = p.lines.flatMap { numbers($0) }
+                        let expected: Int
+                        if joined.contains("ארגזים זהים") && joined.contains("המשקל ברוטו הכולל") {
+                            expected = all[0] * (all[1] + all[2])
+                        } else if joined.contains("ארגזים זהים") && joined.contains("משקל הנטו הכולל") {
+                            expected = all[0] * (all[1] - all[2])
+                        } else if joined.contains("ק״ג ברוטו") {
+                            expected = all[0] * 1000 - all[1]
+                        } else if joined.contains("המשקל ברוטו") {
+                            expected = all[0] + all[1]
+                        } else {
+                            expected = all[0] - all[1]
                         }
-                        XCTAssertGreaterThan(result, 0)
+                        XCTAssertGreaterThan(expected, 0)
+                        XCTAssertEqual(p.answer, String(expected))
+                    } else if p.source.contains("חוק הפיקדון") {
+                        sawDeposit += 1
+                        let first = numbers(p.lines[0])[0]
+                        let expected: Int
+                        if joined.contains("כמה בקבוקים החזרנו") {
+                            expected = first * 100 / 30
+                        } else if joined.contains("כמה שקלים נקבל") {
+                            let glass = numbers(p.lines[1])[0]
+                            expected = (first * 30 + glass * 120) / 100
+                        } else {
+                            let totalShekels = numbers(p.lines[1]).last!
+                            expected = (totalShekels * 100 - first * 30) / 120
+                        }
+                        XCTAssertGreaterThan(expected, 0)
+                        XCTAssertEqual(p.answer, String(expected))
+                    } else {
+                        var result = numbers(p.lines[0]).reduce(1, *)
+                        for row in p.lines.dropFirst().dropLast() {
+                            let n = numbers(row)[0]
+                            if row.text.hasPrefix("הוסיפו") { result += n }
+                            else if row.text.hasPrefix("לקחו") { result -= n }
+                            else {
+                                XCTAssertEqual(level, .teen)
+                                XCTAssertEqual(result % n, 0)
+                                result /= n
+                            }
+                            XCTAssertGreaterThan(result, 0)
+                        }
+                        XCTAssertEqual(p.answer, String(result))
                     }
-                    XCTAssertEqual(p.answer, String(result))
                 }
             }
         }
+        XCTAssertGreaterThanOrEqual(sawWeight, 60)
+        XCTAssertGreaterThanOrEqual(sawDeposit, 60)
     }
 
     func testCyclistAndLeadAccountForBothDepartures() {
