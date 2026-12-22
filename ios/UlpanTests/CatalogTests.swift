@@ -175,4 +175,18 @@ final class CatalogTests: XCTestCase {
             XCTFail("Expected FRACTIONS_JOURNEY on Shavuot")
         }
     }
+
+    func testLanguagesCategoryTopicsAndSelectionModel() {
+        let topics = Catalog.shared.topics.filter { $0.category == "לימוד שפות" }
+        XCTAssertEqual(topics.map(\.name), ["קריאה", "כתיבה", "אוצר מילים", "דקדוק"])
+        let initial = LanguageSelection()
+        XCTAssertEqual(initial.nativeLabel, "עברית")
+        XCTAssertEqual(initial.activeLanguages, ["עברית", "אנגלית"])
+        let three = initial.withSecondary(.french)
+        XCTAssertEqual(three.activeLanguages, ["עברית", "אנגלית", "צרפתית"])
+        let dedup = three.withPrimary(.french)
+        XCTAssertNil(dedup.secondary)
+        XCTAssertEqual(dedup.activeLanguages, ["עברית", "צרפתית"])
+        XCTAssertNil(dedup.withSecondary(.french).secondary)
+    }
 }

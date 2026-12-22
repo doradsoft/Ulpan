@@ -16,7 +16,7 @@ enum class Difficulty(val label: String, val ageRange: String, val ageDescriptio
 enum class Category(val label: String) {
     MATH("חשבון"), DAILY_LIFE("יום-יום"), HEBREW("עברית"), TORAH("תורה"), HISTORY("הסטוריה"), LOGIC("לוגיקה"), SCIENCE("מדעים"),
     GEOGRAPHY("גאוגרפיה"), BIOLOGY("ביולוגיה"), CHEMISTRY("כימיה"), TAXONOMY("טקסונומיה"),
-    ELECTRONICS("אלקטרוניקה");
+    ELECTRONICS("אלקטרוניקה"), LANGUAGES("לימוד שפות");
 
     val subcategories: Set<Subcategory> by lazy {
         Subcategory.entries.filterTo(linkedSetOf()) { it.category == this }
@@ -54,6 +54,35 @@ enum class Subcategory(val category: Category, val label: String) {
     ATOM(Category.CHEMISTRY, "אטום"),
     TAXONOMY(Category.TAXONOMY, "מיון יצורים חיים"),
     LOW_VOLTAGE(Category.ELECTRONICS, "מתח נמוך"),
+    LANG_READING(Category.LANGUAGES, "קריאה"),
+    LANG_WRITING(Category.LANGUAGES, "כתיבה"),
+    LANG_VOCABULARY(Category.LANGUAGES, "אוצר מילים"),
+    LANG_GRAMMAR(Category.LANGUAGES, "דקדוק"),
+}
+
+/** Languages offered under Category.LANGUAGES (native language is always Hebrew). */
+enum class StudyLanguage(val label: String) {
+    ENGLISH("אנגלית"),
+    ARABIC("ערבית"),
+    FRENCH("צרפתית"),
+    SPANISH("ספרדית"),
+    RUSSIAN("רוסית"),
+    GERMAN("גרמנית"),
+    YIDDISH("יידיש"),
+}
+
+internal data class LanguageSelection(
+    val primary: StudyLanguage = StudyLanguage.ENGLISH,
+    val secondary: StudyLanguage? = null,
+) : Serializable {
+    val nativeLabel: String get() = "עברית"
+    val activeLanguages: List<String> get() = listOfNotNull(nativeLabel, primary.label, secondary?.label)
+
+    fun withPrimary(language: StudyLanguage): LanguageSelection =
+        copy(primary = language, secondary = secondary?.takeIf { it != language })
+
+    fun withSecondary(language: StudyLanguage?): LanguageSelection =
+        copy(secondary = language?.takeIf { it != primary })
 }
 
 // Use ICU month constants rather than counting months from Tishrei. Adar I
@@ -365,6 +394,7 @@ internal data class GameFilter(
     val selected: Boolean = false, // Ages and calendar stay active when categories are off.
     val subcategories: Set<Subcategory> = emptySet(),
     val age: Difficulty? = null,
+    val languages: LanguageSelection = LanguageSelection(),
 ) : Serializable {
     fun levelsFor(game: Game): Set<Difficulty> =
         if (age == null) game.levels else setOfNotNull(age.takeIf { it in game.levels })

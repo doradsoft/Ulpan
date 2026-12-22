@@ -67,11 +67,26 @@ struct Home: View {
                             Text(today.label).font(.headline).foregroundStyle(Color.tealGame)
                                 .multilineTextAlignment(.center).accessibilityIdentifier("calendar-summary")
                         }
-                        if choices.isEmpty {
+                        let languageTopics = topicsOf("לימוד שפות")
+                        let languagesSelected = filter.selected && languageTopics.contains { filter.topics.contains($0.id) }
+                        if languagesSelected {
+                            HStack(spacing: 14) {
+                                Text("לימוד שפות")
+                                    .font(.custom("FrankRuhlLibre-Regular", size: wide ? 32 : 27).weight(.heavy))
+                                    .foregroundStyle(Color.tealGame).accessibilityAddTraits(.isHeader)
+                                Capsule().fill(Color(hex: "E6D5B8")).frame(height: 2)
+                            }.padding(.top, 12)
+                            LanguagePickerView(selection: filter.languages) { filter.languages = $0 }
+                                .frame(maxWidth: 760)
+                            let picked = languageTopics.filter { filter.topics.contains($0.id) }.map(\.name).joined(separator: " · ")
+                            Text("תתי־קטגוריות: \(picked) · משחקי השפות יתווספו בהמשך")
+                                .font(.body).multilineTextAlignment(.center)
+                        }
+                        if choices.isEmpty && !languagesSelected {
                             Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
                             Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
                                 .frame(maxWidth: 290, minHeight: 48)
-                        } else {
+                        } else if !choices.isEmpty {
                             sections(choices, width: width, wide: wide)
                         }
                         HStack(spacing: 24) {
@@ -634,6 +649,10 @@ private struct TopicEditor: View {
                 }
             }
             if open {
+                if category == "לימוד שפות" {
+                    LanguagePickerView(selection: draft.languages) { draft.languages = $0 }
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                }
                 ForEach(topics) { topic in
                     let selected = draft.topics.contains(topic.id)
                     HStack {
@@ -648,6 +667,70 @@ private struct TopicEditor: View {
                 }
             }
         }.background(Color(hex: open ? "E6F4ED" : "F6F0E3"), in: RoundedRectangle(cornerRadius: 15))
+    }
+}
+
+private struct LanguagePickerView: View {
+    let selection: LanguageSelection
+    let update: (LanguageSelection) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text("שפת אם:").font(.subheadline.bold())
+                Text(selection.nativeLabel)
+                    .font(.subheadline.weight(.heavy)).foregroundStyle(Color.tealGame)
+                    .padding(.horizontal, 12).padding(.vertical, 4)
+                    .background(Color(hex: "DFF1E7"), in: Capsule())
+                    .accessibilityIdentifier("lang-native")
+            }
+            Text("שפה ללימוד:").font(.subheadline.bold())
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(StudyLanguage.allCases) { lang in
+                        chip(lang.label, selected: selection.primary == lang, id: "lang-primary-\(lang.rawValue)") {
+                            update(selection.withPrimary(lang))
+                        }
+                    }
+                }
+            }
+            Text("שפת לימוד משנית (אופציונלית):").font(.subheadline.bold())
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    chip("ללא", selected: selection.secondary == nil, id: "lang-secondary-NONE") {
+                        update(selection.withSecondary(nil))
+                    }
+                    ForEach(StudyLanguage.allCases.filter { $0 != selection.primary }) { lang in
+                        chip(lang.label, selected: selection.secondary == lang, id: "lang-secondary-\(lang.rawValue)") {
+                            update(selection.withSecondary(lang))
+                        }
+                    }
+                }
+            }
+            Text("שפות פעילות: \(selection.activeLanguages.joined(separator: " · "))")
+                .font(.footnote.bold()).foregroundStyle(Color.tealGame)
+                .accessibilityIdentifier("lang-summary")
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.tealGame.opacity(0.35), lineWidth: 1.5))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("lang-picker")
+    }
+
+    private func chip(_ label: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.subheadline.bold())
+                .foregroundStyle(selected ? .white : Color.ink)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(selected ? Color.tealGame : Color(hex: "F6F0E3"), in: Capsule())
+                .overlay(Capsule().strokeBorder(selected ? Color.tealGame : Color(hex: "CCB993")))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(id)
     }
 }
 

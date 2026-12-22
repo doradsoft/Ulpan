@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
+import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.jigsaw.PuzzleLayout
 import com.doradsoft.ulpan.jigsaw.ShadowRound
@@ -56,23 +57,11 @@ internal enum class Formation(val title: String, val citation: String, val promp
         Reading("מה ס|דר ה|ד|ג|לים?", "ma sˈe|deʁ ha|de|ɡa|lˈim")),
 }
 
-internal fun sanctityRounds(level: Difficulty, random: Random): List<SacredRound> {
-    if (level == Difficulty.LITTLE) {
-        val starts = listOf(0, random.nextInt(1, 4), 4, 7)
-        return starts.map { SacredRound(Formation.RANKS, degrees.subList(it, it + 3), level, random, it) }
-    }
-    // Cover all ten sanctity levels across four ascending triples, mixing adjacent and wider spans.
-    val shuffled = degrees.indices.shuffled(random)
-    val triples = listOf(
-        shuffled.subList(0, 3).sorted(),
-        shuffled.subList(3, 6).sorted(),
-        shuffled.subList(6, 9).sorted(),
-        (listOf(shuffled[9]) + shuffled.subList(0, 9).shuffled(random).take(2)).sorted(),
-    ).shuffled(random)
-    return triples.map { ranks ->
-        SacredRound(Formation.RANKS, ranks.map(degrees::get), level, random, ranks.first(), ranks = ranks)
-    }
-}
+internal fun sanctityRounds(level: Difficulty, random: Random): List<Challenge> = listOf(
+    SacredRound(Formation.RANKS, degrees, level, random, 0),
+    SanctityMapRound(level, random),
+    SanctityTourRound(level, random),
+)
 
 internal fun campRounds(level: Difficulty, random: Random): List<SacredRound> {
     val formations = listOf(Formation.DESERT, Formation.CITY).let {
@@ -128,6 +117,7 @@ internal class SacredRound(
 
     override fun layout(width: Float, height: Float, dp: Float): PuzzleLayout {
         if (appointments.isNotEmpty()) return timelineLayout(width, height, dp)
+        if (count == 10) return tenRingsLayout(width, height, dp)
         val side = width >= height * 1.3f
         val gap = minOf(9 * dp, width / 48, height / 48)
         val columns = if (side) 1 else if (count == 4) 2 else 3
@@ -146,6 +136,52 @@ internal class SacredRound(
             val hw = board.width * if (count == 3) .244f else if (formation == Formation.COLUMN) .31f else .167f
             val hh = board.height * if (formation == Formation.COLUMN) .105f else .132f
             Rect(board.width * x - hw, board.height * y - hh, board.width * x + hw, board.height * y + hh)
+        }
+        return PuzzleLayout(board, pockets, targets)
+    }
+
+    /** Unified 10-ring layout: non-overlapping concentric rings + 2x5 target grid + 10-piece tray. */
+    private fun tenRingsLayout(width: Float, height: Float, dp: Float): PuzzleLayout {
+        val side = width >= height * 1.15f
+        val gap = minOf(6f * dp, width / 64f, height / 64f).coerceAtLeast(2f)
+        val board: Rect
+        val pockets: List<Rect>
+        if (side) {
+            val trayW = minOf(width * 0.34f, 300f * dp)
+            val pw = (trayW - gap) / 2f
+            val ph = minOf(62f * dp, (height - gap * 4f) / 5f)
+            val trayTop = (height - (ph * 5f + gap * 4f)) / 2f
+            board = Rect(0f, 0f, width - trayW - gap, height)
+            pockets = labels.indices.map { i ->
+                val x = width - pw - (i % 2) * (pw + gap)
+                val y = trayTop + (i / 2) * (ph + gap)
+                Rect(x, y, x + pw, y + ph)
+            }
+        } else {
+            val cols = 5
+            val rows = 2
+            val pw = (width - gap * (cols - 1)) / cols
+            val ph = minOf(60f * dp, (height * 0.34f - gap) / rows)
+            val used = rows * ph + (rows + 1) * gap
+            board = Rect(0f, 0f, width, height - used)
+            pockets = labels.indices.map { i ->
+                val x = width - pw - (i % cols) * (pw + gap)
+                val y = board.bottom + gap + (i / cols) * (ph + gap)
+                Rect(x, y, x + pw, y + ph)
+            }
+        }
+        val ringFraction = if (side) 0.38f else 0.35f
+        val slotsLeft = board.width * ringFraction + gap
+        val slotsW = board.width - slotsLeft - gap
+        val sw = (slotsW - gap) / 2f
+        val sh = minOf(62f * dp, (board.height - gap * 6f) / 5f)
+        val slotsTop = (board.height - (sh * 5f + gap * 4f)) / 2f
+        val targets = labels.indices.map { i ->
+            val colFromLeft = 1 - i / 5 // 0..4 on right column, 5..9 on left column (RTL order)
+            val row = i % 5
+            val x = slotsLeft + colFromLeft * (sw + gap)
+            val y = slotsTop + row * (sh + gap)
+            Rect(x, y, x + sw, y + sh)
         }
         return PuzzleLayout(board, pockets, targets)
     }

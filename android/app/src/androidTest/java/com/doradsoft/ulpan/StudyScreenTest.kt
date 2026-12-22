@@ -44,7 +44,7 @@ class StudyScreenTest {
         open("רמב״ם, הלכות בית הבחירה ז׳, י״ג", "רמב״ם, הלכות בית הבחירה ז׳, י״ד")
         degrees.forEach { label(it.text) }
         close()
-        ui.onNodeWithTag("sacred-count").assertTextEquals("1 מתוך 3")
+        ui.onNodeWithTag("sacred-count").assertTextEquals("1 מתוך 10")
         ui.onNodeWithTag("sacred-piece-0").assertDoesNotExist()
     }
 

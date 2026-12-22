@@ -12,18 +12,44 @@ class SacredRoundsTest {
         val city = campRounds(Difficulty.LITTLE, Random(4)).single { it.formation == Formation.CITY }
         assertEquals(listOf("מחנה ישראל", "מחנה לויה", "מחנה שכינה"), city.labels.map { it.text })
         assertEquals("משער העזרה פנימה", city.placeName(2))
-        var sawNonContiguous = false
-        repeat(30) { seed ->
-            val boards = sanctityRounds(Difficulty.BIG, Random(seed))
-            assertEquals(degrees.toSet(), boards.flatMap { it.labels }.toSet())
-            for (board in boards) {
-                assertEquals(3, board.ranks.distinct().size)
-                assertEquals(board.ranks.sorted(), board.ranks)
-                assertEquals(board.ranks.map(degrees::get), board.labels)
-                if (board.ranks.last() - board.ranks.first() > 2) sawNonContiguous = true
+        for (level in listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)) {
+            val expectedSteps = when (level) {
+                Difficulty.LITTLE -> 4
+                Difficulty.BIG -> 5
+                else -> 6
+            }
+            repeat(20) { seed ->
+                val stages = sanctityRounds(level, Random(seed))
+                assertEquals(3, stages.size)
+                val rings = stages[0] as SacredRound
+                assertEquals(Formation.RANKS, rings.formation)
+                assertEquals(degrees, rings.labels)
+                assertEquals((0..9).toList(), rings.ranks)
+                assertEquals(level == Difficulty.LITTLE, rings.clue(0).isNotEmpty())
+
+                val map = stages[1] as SanctityMapRound
+                assertEquals(expectedSteps, map.stations.size)
+                assertEquals(expectedSteps, map.stations.distinct().size)
+                assertTrue(map.stations.any { it in 0..2 } && map.stations.any { it in 3..6 } && map.stations.any { it in 7..9 })
+                for ((i, station) in map.stations.withIndex()) {
+                    val opts = map.optionsByStation[i]
+                    assertEquals(4, opts.distinct().size)
+                    assertTrue(station in opts)
+                }
+
+                val tour = stages[2] as SanctityTourRound
+                assertEquals(expectedSteps, tour.steps.size)
+                if (level == Difficulty.LITTLE) assertTrue(tour.steps.all { it.inward })
+                else assertTrue(tour.steps.any { it.inward } && tour.steps.any { !it.inward })
+                for ((i, step) in tour.steps.withIndex()) {
+                    assertTrue(step.from in degrees.indices && step.answer in degrees.indices)
+                    val opts = tour.optionsByStep[i]
+                    assertEquals(4, opts.distinct().size)
+                    assertTrue(step.answer in opts)
+                    assertFalse(step.from in opts)
+                }
             }
         }
-        assertTrue(sawNonContiguous)
     }
 
     @Test fun fourBannersAndTwoDistinctViewsOfTravel() {
@@ -49,7 +75,9 @@ class SacredRoundsTest {
     @Test fun targetsStayDistinctOnNarrowAndWideBoards() {
         val rng = Random(31)
         val level = Difficulty.LITTLE
-        for (board in campRounds(level, rng) + tribeRounds(level, rng) + sanctityRounds(level, rng)) {
+        val boards = campRounds(level, rng) + tribeRounds(level, rng) +
+            listOf(sanctityRounds(level, rng).first() as SacredRound)
+        for (board in boards) {
             for ((w, h) in listOf(290f to 270f, 800f to 280f, 620f to 700f)) {
                 val layout = board.layout(w, h, 1f)
                 val areas = layout.places + layout.pockets

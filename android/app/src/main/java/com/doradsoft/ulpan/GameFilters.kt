@@ -114,9 +114,9 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Text("בלי סימון יוצגו כל הקטגוריות", color = Ink, fontSize = 16.sp, fontFamily = Body)
                 val eligible = filter.copy(selected = false).games(today)
-                CategoryTree(draft.subcategories, eligible) {
-                    draft = draft.copy(subcategories = it)
-                }
+                CategoryTree(draft.subcategories, draft.languages, eligible,
+                    select = { draft = draft.copy(subcategories = it) },
+                    updateLanguages = { draft = draft.copy(languages = it) })
             }
             val count = draft.games(today).size
             Text(when (count) {
@@ -131,7 +131,13 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
 }
 
 @Composable
-private fun CategoryTree(selected: Set<Subcategory>, eligible: List<Game>, select: (Set<Subcategory>) -> Unit) {
+private fun CategoryTree(
+    selected: Set<Subcategory>,
+    languages: LanguageSelection,
+    eligible: List<Game>,
+    select: (Set<Subcategory>) -> Unit,
+    updateLanguages: (LanguageSelection) -> Unit,
+) {
     var expanded by rememberSaveable { mutableStateOf<Category?>(null) }
     for (category in Category.entries) {
         val children = category.subcategories
@@ -176,6 +182,9 @@ private fun CategoryTree(selected: Set<Subcategory>, eligible: List<Game>, selec
                 }
             }
             if (open) {
+                if (category == Category.LANGUAGES) {
+                    LanguagePicker(languages, updateLanguages, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                }
                 for (child in children) {
                     Row(Modifier.padding(start = 42.dp, end = 14.dp).fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -189,5 +198,78 @@ private fun CategoryTree(selected: Set<Subcategory>, eligible: List<Game>, selec
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun LanguagePicker(
+    selection: LanguageSelection,
+    update: (LanguageSelection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier.fillMaxWidth().testTag("lang-picker")
+            .background(Color.White, shape)
+            .border(1.5.dp, Teal.copy(alpha = 0.35f), shape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("שפת אם:", fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink)
+            Text(
+                selection.nativeLabel,
+                Modifier.testTag("lang-native")
+                    .background(Color(0xFFDFF1E7), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = Teal,
+            )
+        }
+        Text("שפה ללימוד:", fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (lang in StudyLanguage.entries) {
+                val chosen = selection.primary == lang
+                LanguageChip(lang.label, chosen, "lang-primary-${lang.name}") {
+                    update(selection.withPrimary(lang))
+                }
+            }
+        }
+        Text("שפת לימוד משנית (אופציונלית):", fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ink)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LanguageChip("ללא", selection.secondary == null, "lang-secondary-NONE") {
+                update(selection.withSecondary(null))
+            }
+            for (lang in StudyLanguage.entries) {
+                if (lang == selection.primary) continue
+                val chosen = selection.secondary == lang
+                LanguageChip(lang.label, chosen, "lang-secondary-${lang.name}") {
+                    update(selection.withSecondary(lang))
+                }
+            }
+        }
+        Text(
+            "שפות פעילות: ${selection.activeLanguages.joinToString(" · ")}",
+            Modifier.testTag("lang-summary"),
+            fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Teal,
+        )
+    }
+}
+
+@Composable
+private fun LanguageChip(label: String, chosen: Boolean, tag: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(999.dp)
+    Box(
+        Modifier.heightIn(min = 36.dp).clip(shape).testTag(tag)
+            .background(if (chosen) Teal else Color(0xFFF6F0E3))
+            .border(1.dp, if (chosen) Teal else Color(0xFFCCB993), shape)
+            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = if (chosen) Color.White else Ink,
+            fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+        )
     }
 }

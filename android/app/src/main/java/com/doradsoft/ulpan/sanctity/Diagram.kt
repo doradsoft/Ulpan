@@ -28,6 +28,10 @@ private val sea = Color(0xFF77C5B2)
 private val sand = Color(0xFFF6D893)
 private val coral = Color(0xFFDF795A)
 private val bands = listOf(sea, sand, coral)
+internal val tenBandColors = listOf(
+    0xFFFFEDC1, 0xFFFFD997, 0xFFFFBC86, 0xFFF8D9B4, 0xFFE5EDB6,
+    0xFFC2E7B2, 0xFF9ADCC8, 0xFF76C4B0, 0xFF16786B, 0xFF0D514B,
+).map { Color(it) }
 
 @Composable
 internal fun Diagram(round: SacredRound, modifier: Modifier) {
@@ -52,7 +56,27 @@ internal fun Diagram(round: SacredRound, modifier: Modifier) {
                 close()
             }, Teal)
         }
-        if (round.count == 3) {
+        if (round.count == 10) {
+            val side = w >= h * 1.05f
+            val center = at(if (side) .19f else .175f, .5f)
+            val maxR = minOf(center.x - .02f * w, .45f * h)
+            tenBandColors.forEachIndexed { i, color ->
+                val r = maxR * (1f - i * 0.088f)
+                drawCircle(color, r, center)
+                drawCircle(Paper, r, center, style = Stroke(.006f * u))
+            }
+            for (i in 0 until 10) {
+                val r = maxR * (1f - i * 0.088f) - maxR * 0.044f
+                val angle = Math.toRadians((-65.0 + i * 14.5))
+                val from = Offset(center.x + (kotlin.math.cos(angle) * r).toFloat(),
+                    center.y + (kotlin.math.sin(angle) * r).toFloat())
+                val toX = if (side) .37f * w else .345f * w
+                val toY = (.10f + (i % 5) * .20f) * h
+                drawLine(Ink.copy(alpha = 0.45f), from, Offset(toX, toY), .005f * u)
+                drawCircle(Ink, .014f * u, from)
+                drawCircle(tenBandColors[i], .008f * u, from)
+            }
+        } else if (round.count == 3) {
             val center = at(.237f, .5f)
             val radius = minOf(.225f * w, .40f * h)
             if (round.formation == Formation.RANKS) {

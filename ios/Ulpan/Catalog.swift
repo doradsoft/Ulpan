@@ -77,11 +77,51 @@ struct Catalog: Decodable {
     }()
 }
 
+enum StudyLanguage: String, CaseIterable, Identifiable, Hashable {
+    case english = "ENGLISH"
+    case arabic = "ARABIC"
+    case french = "FRENCH"
+    case spanish = "SPANISH"
+    case russian = "RUSSIAN"
+    case german = "GERMAN"
+    case yiddish = "YIDDISH"
+
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .english: return "אנגלית"
+        case .arabic: return "ערבית"
+        case .french: return "צרפתית"
+        case .spanish: return "ספרדית"
+        case .russian: return "רוסית"
+        case .german: return "גרמנית"
+        case .yiddish: return "יידיש"
+        }
+    }
+}
+
+struct LanguageSelection: Equatable {
+    var primary: StudyLanguage = .english
+    var secondary: StudyLanguage? = nil
+
+    var nativeLabel: String { "עברית" }
+    var activeLanguages: [String] { [nativeLabel, primary.label] + (secondary.map { [$0.label] } ?? []) }
+
+    func withPrimary(_ language: StudyLanguage) -> Self {
+        Self(primary: language, secondary: secondary == language ? nil : secondary)
+    }
+
+    func withSecondary(_ language: StudyLanguage?) -> Self {
+        Self(primary: primary, secondary: language == primary ? nil : language)
+    }
+}
+
 struct LibraryFilter: Equatable {
     var seasonal = false
     var selected = false
     var topics = Set<String>()
     var age: Level? = nil
+    var languages = LanguageSelection()
 
     func games(on day: HebrewDay) -> [Lesson] {
         Catalog.shared.cards.filter { card in
