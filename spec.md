@@ -478,6 +478,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | CAPITALS | ערי בירה | התאימו בין מדינה לעיר הבירה שלה | סבב | 123 | WORLD | - | - | logo_capitals | D9ECFF | 89ABD1 | Quiz |
 | FIRST_ZION | ראשונים לציון | סדרו את המינויים שקדמו לייסוד הרבנות הראשית | שלב | 123 | YISHUV | - | - | logo_first_zion | FFEDC1 | D8A751 | Sacred |
 | CHIEF_RABBIS | הרבנים הראשיים | סדרו את הזוגות לפי תחילת הכהונה המשותפת | שלב | 123 | YISHUV | - | - | logo_chief_rabbis | D9ECFF | 89ABD1 | Sacred |
+| AFTER_BLESSING | ברכה אחרונה | מה מברכים אחרי שאוכלים ושותים? | סבב | 123 | MISHNA | - | EIKEV | logo_after_blessing | FFE7D1 | D89452 | Quiz |
+| KOSHER_KITCHEN | המטבח הכשר | מפרידים בין בשר, חלב ופרווה ושומרים על הכלים | סבב | 0123 | HALACHA | - | MISHPATIM,KI_TISA,REEH | logo_kosher_kitchen | E1F2D4 | 8ABB7E | Quiz |
+| KOSHER_SIGNS | סימני כשרות | בודקים פרסות, קשקשים וסימני כשרות בבעלי חיים | סבב | 123 | TANAKH,HALACHA | - | SHEMINI,REEH | logo_kosher_signs | DCEEFF | 86AEDD | Quiz |
 
 ### Series
 
@@ -489,6 +492,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | NIQQUD_SERIES | מסלול הניקוד | שמות הסימנים, כתיבה וניקוד מילים | logo_niqqud_names | FFE1E7 | D6828C | NIQQUD_NAMES,NIQQUD_DRAW,NIQQUD_WORDS |
 | READING_PATH | הבנת הנקרא | מיחסי מילים והשלמת משפטים ועד קטעי קריאה | logo_passages | DAF1E7 | 85BBA5 | WORD_RELATIONS,COMPLETE_SENTENCE,NEXT_SENTENCE,PASSAGES |
 | TORAH_SCENES | תמונות מהתורה | מציאת הבדלים ופרטים חבויים באיורים | logo_difference | E1F2D4 | 8ABB7E | DIFFERENCE,HIDDEN |
+| BLESSINGS_SERIES | ברכות הנהנין ואחרונה | מברכים לפני ואחרי האכילה והשתייה | logo_after_blessing | FFE7D1 | D89452 | BLESSINGS,AFTER_BLESSING |
+| KASHRUT_SERIES | כשרות והמטבח הכשר | סימני כשרות בבעלי חיים והפרדת בשר וחלב | logo_kosher_kitchen | E1F2D4 | 8ABB7E | KOSHER_SIGNS,KOSHER_KITCHEN |
 | COLORS_SERIES | צבעים וגוונים | זיהוי צבעים, מיון פירות וערבוב גוונים | logo_palette | FFE2D5 | DA9379 | COLORS,SHELF_COLORS,MIX_COLORS |
 | LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות וקיפולי נייר | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING |
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
@@ -507,7 +512,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 83 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 86 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

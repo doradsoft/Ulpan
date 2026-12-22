@@ -294,7 +294,13 @@ enum class Game(
     FIRST_ZION("ראשונים לציון", "סדרו את המינויים שקדמו לייסוד הרבנות הראשית", "שלב", allLevels - Difficulty.BABY,
         setOf(Subcategory.YISHUV)),
     CHIEF_RABBIS("הרבנים הראשיים", "סדרו את הזוגות לפי תחילת הכהונה המשותפת", "שלב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.YISHUV));
+        setOf(Subcategory.YISHUV)),
+    AFTER_BLESSING("ברכה אחרונה", "מה מברכים אחרי שאוכלים ושותים?", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.MISHNA), parashot = setOf(Parasha.EIKEV)),
+    KOSHER_KITCHEN("המטבח הכשר", "מפרידים בין בשר, חלב ופרווה ושומרים על הכלים", "סבב", allLevels,
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.MISHPATIM, Parasha.KI_TISA, Parasha.REEH)),
+    KOSHER_SIGNS("סימני כשרות", "בודקים פרסות, קשקשים וסימני כשרות בבעלי חיים", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TANAKH, Subcategory.HALACHA), parashot = setOf(Parasha.SHEMINI, Parasha.REEH));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -314,6 +320,8 @@ enum class GameSeries(
     NIQQUD_SERIES("מסלול הניקוד", "שמות הסימנים, כתיבה וניקוד מילים", listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)),
     READING_PATH("הבנת הנקרא", "מיחסי מילים והשלמת משפטים ועד קטעי קריאה", listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES)),
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
+    BLESSINGS_SERIES("ברכות הנהנין ואחרונה", "מברכים לפני ואחרי האכילה והשתייה", listOf(Game.BLESSINGS, Game.AFTER_BLESSING)),
+    KASHRUT_SERIES("כשרות והמטבח הכשר", "סימני כשרות בבעלי חיים והפרדת בשר וחלב", listOf(Game.KOSHER_SIGNS, Game.KOSHER_KITCHEN)),
     COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),

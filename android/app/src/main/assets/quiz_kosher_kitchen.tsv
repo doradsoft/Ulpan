@@ -1,0 +1,43 @@
+0	baby_milk	kosher_kitchen	כוס חלב	kˈos χalˈav	חלב שייך לחלק החלבי במטבח (יו״ד פ״ז).	חלבי	בשרי	art:food_milk
+0	baby_yogurt	kosher_kitchen	גביע יוגורט	ɡavˈiʔa jˈoɡuʁt	יוגורט עשוי מחלב ולכן הוא חלבי (יו״ד פ״ז).	חלבי	בשרי	art:shelf_yogurt
+0	baby_white_cheese	kosher_kitchen	גבינה לבנה	ɡvinˈa levanˈa	גבינה לבנה עשויה מחלב ולכן היא חלבית.	חלבי	בשרי	-
+0	baby_yellow_cheese	kosher_kitchen	גבינה צהובה	ɡvinˈa tsehubˈa	גבינה צהובה היא מאכל חלבי.	חלבי	בשרי	-
+0	baby_butter	kosher_kitchen	חמאה	χemʔˈa	חמאה עשויה משמנת חלב ולכן היא חלבית.	חלבי	בשרי	-
+0	baby_chicken	kosher_kitchen	עוף צלוי	ˈof tsalˈuj	עוף שייך לחלק הבשרי במטבח (יו״ד פ״ז ג׳).	בשרי	חלבי	-
+0	baby_schnitzel	kosher_kitchen	שניצל עוף	ʃnˈitsel ˈof	שניצל עוף הוא מאכל בשרי.	בשרי	חלבי	-
+0	baby_meatball	kosher_kitchen	קציצת בשר	ktsitsˈat basˈaʁ	קציצת בשר היא מאכל בשרי.	בשרי	חלבי	-
+0	baby_soup	kosher_kitchen	מרק עוף	maʁˈak ˈof	מרק שבושל עם עוף הוא בשרי.	בשרי	חלבי	-
+0	baby_beef	kosher_kitchen	תבשיל בקר	tavʃˈil bakˈaʁ	בשר בקר הוא מאכל בשרי.	בשרי	חלבי	-
+1	lit_apple	kosher_kitchen	תפוח ירוק	tapˈuaχ jaʁˈok	פירות הם פרווה ואינם בשריים ואינם חלביים.	פרווה	בשרי|חלבי	art:color_green
+1	lit_cucumber	kosher_kitchen	מלפפון טרי	melafefˈon taʁˈi	ירקות טריים הם פרווה.	פרווה	בשרי|חלבי	art:food_cucumber
+1	lit_tomato	kosher_kitchen	עגבנייה אדומה	aɡvanijˈa adumˈa	ירקות הם פרווה ומותרים עם בשר או עם חלב.	פרווה	בשרי|חלבי	art:food_tomato
+1	lit_egg	kosher_kitchen	ביצה קשה	bejtsˈa kaʃˈa	ביצה של תרנגולת היא פרווה (יו״ד פ״ז ה׳).	פרווה	בשרי|חלבי	art:food_egg
+1	lit_bread	kosher_kitchen	לחם רגיל	lˈeχem ʁaɡˈil	לחם רגיל מקמח ומים הוא פרווה (יו״ד צ״ז א׳).	פרווה	בשרי|חלבי	art:food_bread
+1	lit_banana	kosher_kitchen	בננה צהובה	banˈana tsehubˈa	פירות טבעיים הם פרווה.	פרווה	בשרי|חלבי	art:fruit_banana
+1	lit_water	kosher_kitchen	כוס מים	kˈos mˈajim	מים הם פרווה.	פרווה	בשרי|חלבי	art:color_blue
+1	lit_fish	kosher_kitchen	דג אמנון אפוי	dˈaɡ amnˈon afˈuj	דג הוא פרווה (יו״ד פ״ז ג׳).	פרווה	בשרי|חלבי	-
+1	lit_milk	kosher_kitchen	כוס חלב	kˈos χalˈav	חלב הוא מאכל חלבי ואסור לערבבו עם בשר.	חלבי	בשרי|פרווה	art:food_milk
+1	lit_yogurt	kosher_kitchen	גביע יוגורט	ɡavˈiʔa jˈoɡuʁt	יוגורט עשוי מחלב ולכן הוא חלבי.	חלבי	בשרי|פרווה	art:shelf_yogurt
+1	lit_chicken	kosher_kitchen	שניצל עוף	ʃnˈitsel ˈof	עוף הוא בשרי ואינו מתערבב עם חלב.	בשרי	חלבי|פרווה	-
+1	lit_meatball	kosher_kitchen	קציצת בקר	ktsitsˈat bakˈaʁ	בשר בקר הוא בשרי.	בשרי	חלבי|פרווה	-
+1	lit_combo_bad	kosher_kitchen	עוף צלוי יחד עם גבינה צהובה בצלחת אחת	ˈof tsalˈuj jˈaχad ˈim ɡvinˈa tsehubˈa betsalˈaχat aχˈat	מפרידים בין בשר ועוף לבין מאכלי חלב (שו״ע יו״ד פ״ז).	אסור לערבב בשר וחלב	מותר לאכול יחד|מותר בצלחת בשרית או חלבית	-
+2	big_meat_spoon	kosher_kitchen	באיזו כף בוחשים סיר חם של מרק עוף?	beʔˈejzo kˈaf boχaʃˈim sˈiʁ χˈam ʃel maʁˈak ˈof?	משתמשים בכלי בשרי לסיר בשרי כדי שלא לערבב טעמים (יו״ד צ״ג).	כף בשרית	כף חלבית|כף לפסח בלבד|כף חד פעמית בלבד	-
+2	big_dairy_plate	kosher_kitchen	באיזו צלחת מגישים פיצה חמה עם גבינה?	beʔˈejzo tsalˈaχat maɡiʃˈim pˈitsa χamˈa ˈim ɡvinˈa?	מאכל חלבי חם מגישים בצלחת חלבית.	צלחת חלבית	צלחת בשרית|צלחת של בשר וגבינה|קערת בשר חמה	-
+2	big_pareve_plate	kosher_kitchen	היכן מותר להגיש סלט ירקות פרווה?	hejχˈan mutˈaʁ lehaɡˈiʃ salˈat jeʁakˈot pˈaʁve?	מאכל פרווה מותר לצרף לארוחה בשרית או לארוחה חלבית.	מותר בצלחת בשרית או חלבית	אסור לערבב בשר וחלב|צלחת חלבית|צלחת בשרית	art:food_tomato
+2	big_wait_meat	kosher_kitchen	כמה זמן ממתינים אחרי בשר או עוף לפני חלב לפי מנהג רוב ישראל?	kˈama zmˈan mamtinˈim aχaʁˈej basˈaʁ ˈo ˈof lifnˈej χalˈav lefˈi minhˈaɡ ʁˈov jisʁaʔˈel?	שו״ע יו״ד פ״ט א׳: שש שעות לפי מנהג רוב ישראל (וקיימים גם מנהגים של 3 שעות ושעה).	שש שעות לפי מנהג רוב ישראל	חמש דקות בלבד|יממה שלמה|אין צורך להמתין כלל	-
+2	big_wait_milk	kosher_kitchen	אחרי שתיית חלב רגיל, מתי מותר לאכול בשר?	aχaʁˈej ʃtijˈat χalˈav ʁaɡˈil, matˈaj mutˈaʁ leʔeχˈol basˈaʁ?	אחרי חלב רגיל שאינו גבינה קשה די בקינוח והדחת הפה (שו״ע יו״ד פ״ט ב׳).	אחרי קינוח והדחת הפה	אחרי עשרים וארבע שעות|אסור לאכול בשר באותו יום|רק למחרת בבוקר	art:food_milk
+2	big_hard_cheese	kosher_kitchen	מה דין אכילת בשר אחרי גבינה קשה מיושנת לפי הרמ״א?	mˈa dˈin aχilˈat basˈaʁ aχaʁˈej ɡvinˈa kaʃˈa mejuʃˈenet lefˈi haʁamˈa?	הרמ״א (יו״ד פ״ט ב׳) ורבים מהפוסקים מחמירים להמתין אחרי גבינה קשה מיושנת כמו אחרי בשר.	ממתינים כמו אחרי בשר	אוכלים מיד בלי קינוח|היא נחשבת פרווה|אסור לאכול אותה כלל	-
+2	big_chezkat	kosher_kitchen	מה פירוש הסימון בחזקת חלבי על אריזת מזון?	mˈa peʁˈuʃ hasimˈun beχezkˈat χalavˈi al aʁizˈat mazˈon?	בחזקת חלבי: מוצר פרווה שיוצר בכלים חלביים נקיים; אין לאוכלו יחד עם בשר.	פרווה שיוצר בקו חלבי נקי	מכיל בשר וחלב יחד|מכיל חלב ממש|מותר לאוכלו יחד עם בשר	-
+2	big_label_pareve	kosher_kitchen	איזו תווית מתאימה לריבת תותים ללא חלב וללא בשר?	ˈejzo tavˈit matʔimˈa leʁibˈat tutˈim lelˈo χalˈav ulelˈo basˈaʁ?	מוצר שאינו מכיל חלב או בשר ויוצר בקו פרווה מסומן כשר פרווה.	כשר פרווה	כשר חלבי|כשר בשרי|בחזקת חלבי	art:fruit_strawberry
+2	big_label_dairy	kosher_kitchen	איזו תווית מתאימה לשוקולד המכיל אבקת חלב?	ˈejzo tavˈit matʔimˈa leʃokolˈad hameχˈil avkˈat χalˈav?	אבקת חלב הופכת את המוצר לחלבי ממש.	כשר חלבי	כשר פרווה|כשר בשרי|בחזקת חלבי	-
+2	big_label_meat	kosher_kitchen	איזו תווית מתאימה לאבקת מרק עם תמצית עוף?	ˈejzo tavˈit matʔimˈa leʔavkˈat maʁˈak ˈim tamtsˈit ˈof?	תמצית עוף הופכת את המוצר לבשרי.	כשר בשרי	כשר פרווה|כשר חלבי|בחזקת חלבי	-
+3	teen_nat_sa	kosher_kitchen	תבשיל פרווה בושל בסיר בשרי נקי בן יומו, מה דינו לפי השולחן ערוך?	tavʃˈil pˈaʁve buʃˈal besˈiʁ besaʁˈi nakˈi bˈen jomˈo, mˈa dinˈo lefˈi haʃulχˈan aʁˈuχ?	שו״ע יו״ד צ״ה א׳: נ״ט בר נ״ט דהיתרא מותר לאוכלו אפילו עם חלב.	מותר לאוכלו עם חלב	אין אוכלים לכתחילה עם חלב|התבשיל אסור בהנאה|הסיר נפסל לעולם	-
+3	teen_nat_rema	kosher_kitchen	תבשיל פרווה בושל בסיר בשרי נקי בן יומו, מה דינו לכתחילה לפי הרמ״א?	tavʃˈil pˈaʁve buʃˈal besˈiʁ besaʁˈi nakˈi bˈen jomˈo, mˈa dinˈo leχatχilˈa lefˈi haʁamˈa?	רמ״א יו״ד צ״ה ב׳: לכתחילה אין אוכלים אותו עם חלב, ובדיעבד אם התערב מותר.	אין אוכלים לכתחילה עם חלב	מותר לאוכלו עם חלב|התבשיל אסור בהנאה|הסיר נפסל לעולם	-
+3	teen_hagalah	kosher_kitchen	כיצד מכשירים סיר מתכת שבישלו בו מאכל בנוזל?	kejtsˈad maχʃiʁˈim sˈiʁ matˈeχet ʃebiʃlˈu bˈo maʔaχˈal benozˈel?	כבולעו כך פולטו: כלי שבלע בבישול בנוזל מוכשר בהגעלה במים רותחים (או״ח תנ״א).	הגעלה במים רותחים	ליבון באש|אין לו תקנה בהגעלה|שטיפה במים קרים בלבד	-
+3	teen_libun	kosher_kitchen	כיצד מכשירים רשת צלייה או שיפוד מתכת שצלו בהם ישירות על האש?	kejtsˈad maχʃiʁˈim ʁˈeʃet tslijˈa ˈo ʃipˈud matˈeχet ʃetsalˈu bahˈem jeʃiʁˈot al haʔˈeʃ?	כלי שבלע ישירות על האש ללא נוזל דורש ליבון באש (או״ח תנ״א ד׳).	ליבון באש	הגעלה במים רותחים|אין לו תקנה בהגעלה|שטיפה במים קרים בלבד	-
+3	teen_earthenware	kosher_kitchen	מה דין הכשרת כלי חרס שבלע בשר וחלב בבישול?	mˈa dˈin haχʃaʁˈat klˈi χˈeʁes ʃebalˈa basˈaʁ veχalˈav beviʃˈul?	ויקרא ו׳ כ״א, יו״ד קכ״א ה׳: לכלי חרס אין תקנה בהגעלה כי הבליעה אינה יוצאת ממנו.	אין לו תקנה בהגעלה	הגעלה במים רותחים|שטיפה במים קרים בלבד|מותר לכתחילה	-
+3	teen_rule	kosher_kitchen	מהו הכלל היסודי בהכשרת כלים בהלכה?	mˈahu haklˈal hajesodˈi behaχʃaʁˈat kelˈim bahalaχˈa?	פסחים ל׳ ע״ב, או״ח תנ״א: כבולעו כך פולטו — דרך ההכשרה כדרך השימוש.	כבולעו כך פולטו	נותן טעם לפגם|בטל בשישים|אכילה בלבד	-
+3	teen_not_ben_yomo	kosher_kitchen	כלי בשרי נקי שלא בישלו בו עשרים וארבע שעות, כיצד נקרא הטעם הבלוע בו?	klˈi besaʁˈi nakˈi ʃelˈo biʃlˈu bˈo esʁˈim veʔaʁbˈa ʃaʔˈot, kejtsˈad nikʁˈa hatˈaʔam habalˈuʔa bˈo?	יו״ד ק״ג ה׳: כלי שאינו בן יומו טעמו פגום ונקרא נותן טעם לפגם.	נותן טעם לפגם	כבולעו כך פולטו|איסור מדאורייתא|בטל בשניים	-
+3	teen_poultry_dairy	kosher_kitchen	מהו תוקף האיסור לאכול עוף בחלב?	mˈahu tˈokef haʔisˈuʁ leʔeχˈol ˈof beχalˈav?	חולין קי״ג ע״א, שו״ע יו״ד פ״ז ג׳: עוף בחלב אסור מדרבנן, לעומת בשר בהמה טהורה בחלב שאסור מדאורייתא.	איסור מדרבנן	איסור מדאורייתא|מותר לכתחילה|אין לו תקנה בהגעלה	-
+3	teen_behema_dairy	kosher_kitchen	אילו שלושה איסורים חלים מדאורייתא בבשר בהמה טהורה שנתבשל בחלב?	ˈejlu ʃloʃˈa isuʁˈim χalˈim mideʔoʁˈajta bivasˈaʁ behemˈa tehoʁˈa ʃenitbaʃˈel beχalˈav?	שו״ע יו״ד פ״ז א׳: שלוש פעמים נאמר לא תבשל גדי בחלב אמו — לאכילה, לבישול ולהנאה.	אכילה, בישול והנאה	אכילה בלבד|בישול בלבד|הנאה בלבד	-
+3	teen_shishim	kosher_kitchen	טיפת חלב שנפלה בשוגג לסיר מרק בשרי גדול, באיזה יחס היא בטלה בדרך כלל?	tipˈat χalˈav ʃenaflˈa beʃoɡˈeɡ lesˈiʁ maʁˈak besaʁˈi ɡadˈol, beʔˈejze jˈaχas hˈi betelˈa bedˈeʁeχ klˈal?	שו״ע יו״ד צ״ח א׳: תערובת מין בשאינו מינו בטלה בשישים (ובמקרים מעשיים שואלים רב).	בטל בשישים	בטל בשניים|בטל בעשרה|אינו בטל לעולם	-

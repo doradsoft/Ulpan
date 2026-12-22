@@ -25,7 +25,8 @@ def ipa(words):
 
 
 def add(game, levels, group, question, text, sound, clue, answer, others, extra='-'):
-    assert len(set(others)) == len(others) and answer not in others and len(others) >= 3, (text, answer)
+    need = max(min(3, int(ch) + 1) for ch in levels)
+    assert len(set(others)) == len(others) and answer not in others and len(others) >= need, (text, answer)
     if sound:
         assert len(text.split()) == len(sound.split()), (text, sound)
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
@@ -429,6 +430,418 @@ def answer_readings(previews):
     assert choices == previews.keys(), previews.keys() - choices
 
 
+def halacha_banks(previews):
+    # Choice readings used across AFTER_BLESSING, KOSHER_KITCHEN and KOSHER_SIGNS.
+    choice_ipa = {
+        # AFTER_BLESSING (#74)
+        'ברכת המזון': 'birkAt hamazOn',
+        'מעין שלוש': 'me' + "'" + 'Eyn SalOS',
+        'בורא נפשות': 'borE nefaSOt',
+        'על המחיה': 'al hamixyA',
+        'על הגפן': 'al hagEfen',
+        'על העץ': "al ha'Ec",
+        'לא מברכים ברכה אחרונה': 'lO mevarxIm braxA axaronA',
+        'כזית': 'kezAyit',
+        'רביעית': 'revi' + "'" + 'It',
+        'כביצה': 'kebeycA',
+        'שיעור לוג': 'Si' + "'" + 'Ur lOg',
+        'כדי אכילת פרס': 'kedEy axilAt prAs',
+        'כדי שתיית רביעית': 'kedEy StiyAt revi' + "'" + 'It',
+        'על העץ ובורא נפשות': "al ha'Ec uvorE nefaSOt",
+        'על המחיה ועל הגפן': 'al hamixyA ve' + "'" + 'al hagEfen',
+        'עשר דקות קבועות': 'Eser dakOt kvu' + "'" + 'Ot',
+        'שעה שלמה': 'Sa' + "'" + 'A SlemA',
+        # KOSHER_KITCHEN (#76)
+        'בשרי': 'besarI',
+        'חלבי': 'xalavI',
+        'פרווה': 'pArve',
+        'כף בשרית': 'kAf besarIt',
+        'כף חלבית': 'kAf xalavIt',
+        'כף לפסח בלבד': 'kAf lepEsax bilvAd',
+        'כף חד פעמית בלבד': 'kAf xAd pe' + "'" + 'amIt bilvAd',
+        'צלחת חלבית': 'calAxat xalavIt',
+        'צלחת בשרית': 'calAxat besarIt',
+        'צלחת של בשר וגבינה': 'calAxat Sel basAr ugvinA',
+        'קערת בשר חמה': 'ke' + "'" + 'arAt basAr xamA',
+        'מותר לאכול יחד': 'mutAr le' + "'" + 'exOl yAxad',
+        'אסור לערבב בשר וחלב': 'asUr le' + "'" + 'arbEv basAr vexalAv',
+        'מותר בצלחת בשרית או חלבית': 'mutAr becalAxat besarIt O xalavIt',
+        'שש שעות לפי מנהג רוב ישראל': 'SES Sa' + "'" + 'Ot lefI minhAg rOv yisra' + "'" + 'El',
+        'חמש דקות בלבד': 'xamES dakOt bilvAd',
+        'יממה שלמה': 'yemamA SlemA',
+        'אין צורך להמתין כלל': 'Eyn cOrex lehamtIn klAl',
+        'אחרי קינוח והדחת הפה': 'axarEy kinUax vahadaxAt hapE',
+        'אחרי עשרים וארבע שעות': 'axarEy esrIm ve' + "'" + 'arbA Sa' + "'" + 'Ot',
+        'אסור לאכול בשר באותו יום': 'asUr le' + "'" + 'exOl basAr be' + "'" + 'otO yOm',
+        'רק למחרת בבוקר': 'rAk lamoxorAt babOker',
+        'ממתינים כמו אחרי בשר': 'mamtinIm kmO axarEy basAr',
+        'אוכלים מיד בלי קינוח': 'oxlIm miyAd blI kinUax',
+        'היא נחשבת פרווה': 'hI nexSEvet pArve',
+        'אסור לאכול אותה כלל': 'asUr le' + "'" + 'exOl otA klAl',
+        'פרווה שיוצר בקו חלבי נקי': 'pArve SeyucAr bekAv xalavI nakI',
+        'מכיל בשר וחלב יחד': 'mexIl basAr vexalAv yAxad',
+        'מכיל חלב ממש': 'mexIl xalAv mamAS',
+        'מותר לאוכלו יחד עם בשר': 'mutAr le' + "'" + 'oxlO yAxad Im basAr',
+        'כשר פרווה': 'kaSEr pArve',
+        'כשר חלבי': 'kaSEr xalavI',
+        'כשר בשרי': 'kaSEr besarI',
+        'בחזקת חלבי': 'bexezkAt xalavI',
+        'מותר לאוכלו עם חלב': 'mutAr le' + "'" + 'oxlO Im xalAv',
+        'אין אוכלים לכתחילה עם חלב': 'Eyn oxlIm lexatxilA Im xalAv',
+        'התבשיל אסור בהנאה': 'hatavSIl asUr behana' + "'" + 'A',
+        'הסיר נפסל לעולם': 'hasIr nifsAl le' + "'" + 'olAm',
+        'הגעלה במים רותחים': 'hag' + "'" + 'alA bemAyim rotxIm',
+        'ליבון באש': 'libUn ba' + "'" + 'ES',
+        'אין לו תקנה בהגעלה': 'Eyn lO takanA behag' + "'" + 'alA',
+        'שטיפה במים קרים בלבד': 'StifA bemAyim karIm bilvAd',
+        'כבולעו כך פולטו': 'kevol' + "'" + 'O kAx poltO',
+        'נותן טעם לפגם': 'notEn tA' + "'" + 'am lifgAm',
+        'איסור מדרבנן': 'isUr miderabanAn',
+        'איסור מדאורייתא': 'isUr mide' + "'" + 'orAyta',
+        'מותר לכתחילה': 'mutAr lexatxilA',
+        'בטל בשישים': 'batEl beSiSIm',
+        'בטל בשניים': 'batEl biSnAyim',
+        'בטל בעשרה': 'batEl be' + "'" + 'asarA',
+        'אינו בטל לעולם': 'eynO batEl le' + "'" + 'olAm',
+        'אכילה, בישול והנאה': 'axilA, biSUl vahana' + "'" + 'A',
+        'אכילה בלבד': 'axilA bilvAd',
+        'בישול בלבד': 'biSUl bilvAd',
+        'הנאה בלבד': 'hana' + "'" + 'A bilvAd',
+        # KOSHER_SIGNS (#86)
+        'כשר': 'kaSEr',
+        'לא כשר': 'lO kaSEr',
+        'טמא מפורש בתורה': 'tamE meforAS batorA',
+        'כשר במסורת': 'kaSEr bamasOret',
+        'מפריסת פרסה ומעלת גרה': 'mafrisAt parsA uma' + "'" + 'alAt gerA',
+        'סנפיר וקשקשת': 'snapIr vekaskEset',
+        'קרניים וזנב ארוך': 'karnAyim vezanAv arOx',
+        'כנפיים ומקור חד': 'knafAyim umakOr xAd',
+        'רגליים ארוכות ופרווה': 'raglAyim arukOt uparvA',
+        'מפריס פרסה ואינו מעלה גרה': 'mafrIs parsA ve' + "'" + 'eynO ma' + "'" + 'alE gerA',
+        'מעלה גרה ואינו מפריס פרסה': 'ma' + "'" + 'alE gerA ve' + "'" + 'eynO mafrIs parsA',
+        'יש לו שני סימני כשרות': 'yES lO SnEy simanEy kaSrUt',
+        'אין לו אף סימן כשרות': 'Eyn lO Af simAn kaSrUt',
+        'כל שיש לו קשקשת יש לו סנפיר': 'kOl SeyES lO kaskEset yES lO snapIr',
+        'כל שיש לו סנפיר יש לו קשקשת': 'kOl SeyES lO snapIr yES lO kaskEset',
+        'די בסנפיר בלבד ללא קשקשת': 'dAy besnapIr bilvAd lelO kaskEset',
+        'כל יצורי הים כשרים': 'kOl yecurEy hayAm kSerIm',
+        'אוכלים עוף רק לפי מסורת': 'oxlIm Of rAk lefI masOret',
+        'די בסימן אחד בלבד בעוף': 'dAy besimAn exAd bilvAd ba' + "'" + 'Of',
+        'כל העופות כשרים מן התורה': 'kOl ha' + "'" + 'ofOt kSerIm min hatorA',
+        'אין עופות כשרים כלל': 'Eyn ofOt kSerIm klAl',
+        'אינו דורס, אצבע יתרה, זפק וקורקבן נקלף': 'eynO dorEs, ecbA yeterA, zEfek vekorkevAn niklAf',
+        'מקור ארוך ונוצות לבנות': 'makOr arOx venocOt levanOt',
+        'יכולת שחייה וצלילה': 'yexOlet sxiyA veclilA',
+        'שירה נעימה בבוקר': 'SirA ne' + "'" + 'imA babOker',
+        'אינו מיוצר מגוף הדבורה אלא מצוף': 'eynO meyucAr migUf hadvorA Ela micUf',
+        'כי הדבורה היא בעל חיים טהור': 'kI hadvorA hI bA' + "'" + 'al xayIm tahOr',
+        'כי הוא מבושל בשמש': 'kI hU mevuSAl baSEmeS',
+        'כי אין לו טעם מתוק': 'kI Eyn lO tA' + "'" + 'am matOk',
+        'היוצא מן הטמא טמא': 'hayocE min hatamE tamE',
+        'היוצא מן הטהור טהור': 'hayocE min hatahor tahOr',
+        'קצה אחד חד ואחד עגול': 'kacE exAd xAd ve' + "'" + 'exAd agOl',
+        'שני קצוות חדים מאוד': 'SnEy kcAvot xadIm me' + "'" + 'Od',
+        'שני קצוות עגולים שווים': 'SnEy kcAvot agulIm SavIm',
+        'קליפה ירוקה ועבה': 'klipA yerukA ve' + "'" + 'avA',
+        'חלבון מבחוץ וחלמון מבפנים': 'xelbOn mibaxUc vexelmOn mibifnIm',
+        'חלמון מבחוץ וחלבון מבפנים': 'xelmOn mibaxUc vexelbOn mibifnIm',
+        'שני חלמונים בכל ביצה': 'SnEy xelmonIm bexOl beycA',
+        'בלי חלבון כלל': 'blI xelbOn klAl',
+        'שנקלפים בלי לקרוע את העור': 'SeniklafIm blI likrO' + "'" + 'a Et ha' + "'" + 'Or',
+        'שצבעם כסוף ומבריק': 'Seciv' + "'" + 'Am kasUf umavrIk',
+        'שגודלם גדול ממטבע': 'SegodlAm gadOl mimatbE' + "'" + 'a',
+        'שגדלים רק על הזנב': 'SegdelIm rAk al hazanAv',
+        'כי הטמאים מועטים ונוח למנותם': 'kI hatme' + "'" + 'Im mu' + "'" + 'atIm venOax limnotAm',
+        'כי התורה לא הזכירה עופות': 'kI hatorA lO hizkIra ofOt',
+        'כי כל העופות טמאים': 'kI kOl ha' + "'" + 'ofOt tme' + "'" + 'Im',
+        'כי אין סימנים לעופות כלל': 'kI Eyn simanIm la' + "'" + 'ofOt klAl',
+    }
+    # Fix typo in tahOr stress above before using.
+    choice_ipa['היוצא מן הטהור טהור'] = 'hayocE min hatahOr tahOr'
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. AFTER_BLESSING (#74) — שו"ע או"ח קפ"ד, ר"ב, ר"ח, ר"י
+    ab_little = [
+        ('bread', 'פרוסת לחם כזית', 'prusAt lExem kezAyit', 'על לחם בכמות כזית מברכים ברכת המזון (דברים ח׳ י׳, או״ח קפ״ד).',
+         'ברכת המזון', ['מעין שלוש', 'בורא נפשות'], 'art:food_bread'),
+        ('challah', 'פרוסת חלה כזית', 'prusAt xalA kezAyit', 'חלה היא פת גמורה וברכתה האחרונה ברכת המזון (או״ח קפ״ד).',
+         'ברכת המזון', ['מעין שלוש', 'בורא נפשות'], 'art:food_bread'),
+        ('pita', 'חצי פיתה כזית', 'xacI pIta kezAyit', 'על פיתה בכמות כזית מברכים ברכת המזון (או״ח קפ״ד).',
+         'ברכת המזון', ['מעין שלוש', 'בורא נפשות'], '-'),
+        ('cake', 'פרוסת עוגת חיטה כזית', 'prusAt ugAt xitA kezAyit', 'על מאפה מחמשת מיני דגן מברכים מעין שלוש (או״ח ר״ח).',
+         'מעין שלוש', ['ברכת המזון', 'בורא נפשות'], '-'),
+        ('pasta', 'קערית אטריות חיטה כזית', 'ke' + "'" + 'arIt itriyOt xitA kezAyit', 'אטריות מחיטה הן ממיני דגן וברכתן האחרונה מעין שלוש (או״ח ר״ח).',
+         'מעין שלוש', ['ברכת המזון', 'בורא נפשות'], 'art:food_noodles'),
+        ('grape_juice', 'כוס מיץ ענבים רביעית', 'kOs mIc anavIm revi' + "'" + 'It', 'על יין ומיץ ענבים בכמות רביעית מברכים מעין שלוש (או״ח ר״ח).',
+         'מעין שלוש', ['ברכת המזון', 'בורא נפשות'], 'art:food_juice'),
+        ('grapes', 'אשכול ענבים כזית', 'eSkOl anavIm kezAyit', 'ענבים הם משבעת המינים וברכתם האחרונה מעין שלוש (או״ח ר״ח).',
+         'מעין שלוש', ['ברכת המזון', 'בורא נפשות'], 'art:color_purple'),
+        ('pomegranate', 'גרעיני רימון כזית', 'gar' + "'" + 'inEy rimOn kezAyit', 'רימון הוא מפירות שבעת המינים וברכתו האחרונה מעין שלוש (או״ח ר״ח).',
+         'מעין שלוש', ['ברכת המזון', 'בורא נפשות'], 'art:color_red'),
+        ('dates', 'שני תמרים כזית', 'SnEy tmarIm kezAyit', 'תמרים הם מפירות שבעת המינים וברכתם האחרונה מעין שלוש (או״ח ר״ח).',
+         'מעין שלוש', ['ברכת המזון', 'בורא נפשות'], '-'),
+        ('apple', 'תפוח עץ כזית', 'tapUax Ec kezAyit', 'תפוח אינו משבעת המינים ולכן מברכים אחריו בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['ברכת המזון', 'מעין שלוש'], 'art:color_green'),
+        ('banana', 'בננה שלמה כזית', 'banAna SlemA kezAyit', 'אחרי בננה מברכים בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['ברכת המזון', 'מעין שלוש'], 'art:fruit_banana'),
+        ('cucumber', 'מלפפון טרי כזית', 'melafefOn tarI kezAyit', 'אחרי ירקות בכמות כזית מברכים בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['ברכת המזון', 'מעין שלוש'], 'art:food_cucumber'),
+        ('water', 'כוס מים קרים רביעית', 'kOs mAyim karIm revi' + "'" + 'It', 'אחרי שתיית רביעית מים מברכים בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['ברכת המזון', 'מעין שלוש'], 'art:color_blue'),
+        ('milk', 'כוס חלב קר רביעית', 'kOs xalAv kAr revi' + "'" + 'It', 'אחרי שתיית רביעית חלב מברכים בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['ברכת המזון', 'מעין שלוש'], 'art:food_milk'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ab_little:
+        register(ans, others)
+        add('after_blessing', '1', grp, 'after_blessing', text, sound, clue, ans, others, extra)
+
+    ab_big = [
+        ('big_cake', 'כזית עוגת חיטה בפני עצמה', 'kezAyit ugAt xitA bifnEy acmA', 'על חמשת מיני דגן מברכים מעין שלוש בנוסח על המחיה (או״ח ר״ח).',
+         'על המחיה', ['על הגפן', 'על העץ', 'בורא נפשות'], '-'),
+        ('big_pasta', 'כזית אטריות חיטה בפני עצמן', 'kezAyit itriyOt xitA bifnEy acmAn', 'אטריות מבושלות מחיטה: מעין שלוש בנוסח על המחיה (או״ח ר״ח).',
+         'על המחיה', ['על הגפן', 'על העץ', 'בורא נפשות'], 'art:food_noodles'),
+        ('big_wine', 'רביעית מיץ ענבים ברצף', 'revi' + "'" + 'It mIc anavIm berEcef', 'על יין ומיץ ענבים מברכים מעין שלוש בנוסח על הגפן (או״ח ר״ח).',
+         'על הגפן', ['על המחיה', 'על העץ', 'בורא נפשות'], 'art:food_juice'),
+        ('big_grapes', 'כזית ענבים בפני עצמם', 'kezAyit anavIm bifnEy acmAm', 'ענבים הם מפירות שבעת המינים: על העץ (או״ח ר״ח י׳).',
+         'על העץ', ['על הגפן', 'על המחיה', 'בורא נפשות'], 'art:color_purple'),
+        ('big_pomegranate', 'כזית רימון בפני עצמו', 'kezAyit rimOn bifnEy acmO', 'רימון הוא מחמשת פירות שבעת המינים: על העץ (או״ח ר״ח י׳).',
+         'על העץ', ['על המחיה', 'על הגפן', 'בורא נפשות'], 'art:color_red'),
+        ('big_fig', 'כזית תאנה בפני עצמה', 'kezAyit te' + "'" + 'enA bifnEy acmA', 'תאנה היא מפירות שבעת המינים וברכתה האחרונה על העץ (או״ח ר״ח י׳).',
+         'על העץ', ['על המחיה', 'על הגפן', 'בורא נפשות'], '-'),
+        ('big_olive', 'כזית זיתים בפני עצמם', 'kezAyit zeytIm bifnEy acmAm', 'זית הוא מפירות שבעת המינים וברכתו האחרונה על העץ (או״ח ר״ח י׳).',
+         'על העץ', ['על המחיה', 'על הגפן', 'בורא נפשות'], '-'),
+        ('big_apple', 'כזית תפוח עץ בפני עצמו', 'kezAyit tapUax Ec bifnEy acmO', 'תפוח גדל על העץ אך אינו משבעת המינים ולכן ברכתו בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['על העץ', 'על המחיה', 'לא מברכים ברכה אחרונה'], 'art:color_green'),
+        ('big_pear', 'כזית אגס בפני עצמו', 'kezAyit agAs bifnEy acmO', 'אגס אינו משבעת המינים ולכן מברכים אחריו בורא נפשות (או״ח ר״ז).',
+         'בורא נפשות', ['על העץ', 'על המחיה', 'לא מברכים ברכה אחרונה'], 'art:fruit_pear'),
+        ('big_bread', 'כזית לחם בפני עצמו', 'kezAyit lExem bifnEy acmO', 'על אכילת כזית לחם מברכים ברכת המזון (או״ח קפ״ד).',
+         'ברכת המזון', ['על המחיה', 'בורא נפשות', 'לא מברכים ברכה אחרונה'], 'art:food_bread'),
+        ('big_solid_shiur', 'מהו השיעור המחייב ברכה אחרונה במאכל מוצק?', 'mAhu haSi' + "'" + 'Ur hamexayEv braxA axaronA bema' + "'" + 'axAl mucAk?', 'במאכלים מוצקים השיעור לברכה אחרונה הוא כזית (שו״ע או״ח ר״י א׳).',
+         'כזית', ['רביעית', 'כביצה', 'שיעור לוג'], '-'),
+        ('big_drink_shiur', 'מהו השיעור המחייב ברכה אחרונה במשקה?', 'mAhu haSi' + "'" + 'Ur hamexayEv braxA axaronA bemaSkE?', 'במשקאות השיעור לברכה אחרונה הוא רביעית (שו״ע או״ח ר״י א׳).',
+         'רביעית', ['כזית', 'כביצה', 'שיעור לוג'], 'art:color_blue'),
+        ('big_less_solid', 'אכל פחות מכזית עוגה בפני עצמה', 'axAl paxOt mikezAyit ugA bifnEy acmA', 'פחות מכזית מאכל אינו מחייב ברכה אחרונה (שו״ע או״ח ר״י א׳).',
+         'לא מברכים ברכה אחרונה', ['על המחיה', 'בורא נפשות', 'ברכת המזון'], '-'),
+        ('big_less_drink', 'שתה פחות מרביעית מים קרים', 'SatA paxOt mirevi' + "'" + 'It mAyim karIm', 'פחות מרביעית משקה אינו מחייב ברכה אחרונה (שו״ע או״ח ר״י א׳).',
+         'לא מברכים ברכה אחרונה', ['בורא נפשות', 'על הגפן', 'על המחיה'], 'art:color_blue'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ab_big:
+        register(ans, others)
+        add('after_blessing', '2', grp, 'after_blessing', text, sound, clue, ans, others, extra)
+
+    ab_teen = [
+        ('teen_rice', 'אכל כזית אורז מבושל בפני עצמו', 'axAl kezAyit Orez mevuSAl bifnEy acmO', 'יוצא דופן מוסכם (שו״ע או״ח ר״ח ז׳): על אורז מברכים מזונות ולבסוף בורא נפשות.',
+         'בורא נפשות', ['על המחיה', 'ברכת המזון', 'לא מברכים ברכה אחרונה'], '-'),
+        ('teen_meal_apple', 'אכל כזית לחם ובתוך הסעודה אכל תפוח', 'axAl kezAyit lExem uvetOx hase' + "'" + 'udA axAl tapUax', 'ברכת המזון פוטרת את כל המאכלים והמשקאות שבתוך סעודת הלחם (או״ח קע״ז א׳).',
+         'ברכת המזון', ['על העץ ובורא נפשות', 'בורא נפשות', 'על המחיה'], 'art:food_bread'),
+        ('teen_date_apple', 'אכל כזית תמר וכזית תפוח שלא בסעודת לחם', 'axAl kezAyit tamAr uxezAyit tapUax SelO bise' + "'" + 'udAt lExem', 'תמר טעון על העץ ותפוח טעון בורא נפשות, ואין אחת פוטרת את חברתה (או״ח ר״ח י״ג).',
+         'על העץ ובורא נפשות', ['על העץ', 'בורא נפשות', 'ברכת המזון'], 'art:color_green'),
+        ('teen_cake_wine', 'אכל כזית עוגת חיטה ושתה רביעית יין ברצף', 'axAl kezAyit ugAt xitA veSatA revi' + "'" + 'It yAyin berEcef', 'משלבים בברכת מעין שלוש אחת את על המחיה ועל הגפן (שו״ע או״ח ר״ח י״ג).',
+         'על המחיה ועל הגפן', ['ברכת המזון', 'בורא נפשות', 'על העץ ובורא נפשות'], 'art:food_juice'),
+        ('teen_slow_solid', 'אכל כזית תפוח באיטיות במשך שעה שלמה', 'axAl kezAyit tapUax be' + "'" + 'itiyUt bemESex Sa' + "'" + 'A SlemA', 'כאשר אכילת הכזית נמשכת מעבר לזמן כדי אכילת פרס, לא מברכים ברכה אחרונה (או״ח ר״י א׳).',
+         'לא מברכים ברכה אחרונה', ['בורא נפשות', 'על העץ', 'על המחיה'], 'art:color_green'),
+        ('teen_slow_drink', 'שתה רביעית מים קרים בהפסקות ארוכות מאוד', 'SatA revi' + "'" + 'It mAyim karIm behafsakOt arukOt me' + "'" + 'Od', 'שתייה מעבר לזמן כדי שתיית רביעית אינה מחייבת ברכה אחרונה (או״ח ר״י א׳).',
+         'לא מברכים ברכה אחרונה', ['בורא נפשות', 'על הגפן', 'ברכת המזון'], 'art:color_blue'),
+        ('teen_solid_time', 'מהו זמן השיעור לאכילת כזית לברכה אחרונה?', 'mAhu zmAn haSi' + "'" + 'Ur la' + "'" + 'axilAt kezAyit livraxA axaronA?', 'זמן אכילת כזית לברכה אחרונה נקרא כדי אכילת פרס (שו״ע או״ח ר״י א׳).',
+         'כדי אכילת פרס', ['כדי שתיית רביעית', 'עשר דקות קבועות', 'שעה שלמה'], '-'),
+        ('teen_drink_time', 'מהו זמן השיעור לשתיית רביעית לברכה אחרונה?', 'mAhu zmAn haSi' + "'" + 'Ur liStiyAt revi' + "'" + 'It livraxA axaronA?', 'זמן שתיית רביעית לברכה אחרונה נקרא כדי שתיית רביעית (שו״ע או״ח ר״י א׳).',
+         'כדי שתיית רביעית', ['כדי אכילת פרס', 'עשר דקות קבועות', 'שעה שלמה'], '-'),
+        ('teen_olive_fig', 'אכל כזית זיתים וכזית תאנים בפני עצמם', 'axAl kezAyit zeytIm uxezAyit te' + "'" + 'enIm bifnEy acmAm', 'שניהם מפירות שבעת המינים ולכן ברכה אחת של על העץ פוטרת את שניהם (או״ח ר״ח י׳).',
+         'על העץ', ['על העץ ובורא נפשות', 'בורא נפשות', 'על המחיה'], '-'),
+        ('teen_cold_water', 'שתה רביעית מים קרים ברצף מחוץ לסעודה', 'SatA revi' + "'" + 'It mAyim karIm berEcef mixUc lase' + "'" + 'udA', 'רביעית מים קרים הנשתית ברצף מחייבת בורא נפשות (או״ח ר״ז, ר״י).',
+         'בורא נפשות', ['לא מברכים ברכה אחרונה', 'על הגפן', 'על המחיה'], 'art:color_blue'),
+        ('teen_matza', 'אכל כזית מצה בפני עצמה', 'axAl kezAyit macA bifnEy acmA', 'מצה היא פת גמורה ממיני דגן וברכתה האחרונה ברכת המזון (או״ח קס״ח).',
+         'ברכת המזון', ['על המחיה', 'בורא נפשות', 'לא מברכים ברכה אחרונה'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ab_teen:
+        register(ans, others)
+        add('after_blessing', '3', grp, 'after_blessing', text, sound, clue, ans, others, extra)
+
+    # 2. KOSHER_KITCHEN (#76) — שו"ע יו"ד פ"ז–צ"ז, רמ"א ופוסקים
+    kk_baby = [
+        ('baby_milk', 'כוס חלב', 'kOs xalAv', 'חלב שייך לחלק החלבי במטבח (יו״ד פ״ז).', 'חלבי', ['בשרי'], 'art:food_milk'),
+        ('baby_yogurt', 'גביע יוגורט', 'gavI' + "'" + 'a yOgurt', 'יוגורט עשוי מחלב ולכן הוא חלבי (יו״ד פ״ז).', 'חלבי', ['בשרי'], 'art:shelf_yogurt'),
+        ('baby_white_cheese', 'גבינה לבנה', 'gvinA levanA', 'גבינה לבנה עשויה מחלב ולכן היא חלבית.', 'חלבי', ['בשרי'], '-'),
+        ('baby_yellow_cheese', 'גבינה צהובה', 'gvinA cehubA', 'גבינה צהובה היא מאכל חלבי.', 'חלבי', ['בשרי'], '-'),
+        ('baby_butter', 'חמאה', 'xem' + "'" + 'A', 'חמאה עשויה משמנת חלב ולכן היא חלבית.', 'חלבי', ['בשרי'], '-'),
+        ('baby_chicken', 'עוף צלוי', 'Of calUy', 'עוף שייך לחלק הבשרי במטבח (יו״ד פ״ז ג׳).', 'בשרי', ['חלבי'], '-'),
+        ('baby_schnitzel', 'שניצל עוף', 'SnIcel Of', 'שניצל עוף הוא מאכל בשרי.', 'בשרי', ['חלבי'], '-'),
+        ('baby_meatball', 'קציצת בשר', 'kcicAt basAr', 'קציצת בשר היא מאכל בשרי.', 'בשרי', ['חלבי'], '-'),
+        ('baby_soup', 'מרק עוף', 'marAk Of', 'מרק שבושל עם עוף הוא בשרי.', 'בשרי', ['חלבי'], '-'),
+        ('baby_beef', 'תבשיל בקר', 'tavSIl bakAr', 'בשר בקר הוא מאכל בשרי.', 'בשרי', ['חלבי'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in kk_baby:
+        register(ans, others)
+        add('kosher_kitchen', '0', grp, 'kosher_kitchen', text, sound, clue, ans, others, extra)
+
+    kk_little = [
+        ('lit_apple', 'תפוח ירוק', 'tapUax yarOk', 'פירות הם פרווה ואינם בשריים ואינם חלביים.', 'פרווה', ['בשרי', 'חלבי'], 'art:color_green'),
+        ('lit_cucumber', 'מלפפון טרי', 'melafefOn tarI', 'ירקות טריים הם פרווה.', 'פרווה', ['בשרי', 'חלבי'], 'art:food_cucumber'),
+        ('lit_tomato', 'עגבנייה אדומה', 'agvaniyA adumA', 'ירקות הם פרווה ומותרים עם בשר או עם חלב.', 'פרווה', ['בשרי', 'חלבי'], 'art:food_tomato'),
+        ('lit_egg', 'ביצה קשה', 'beycA kaSA', 'ביצה של תרנגולת היא פרווה (יו״ד פ״ז ה׳).', 'פרווה', ['בשרי', 'חלבי'], 'art:food_egg'),
+        ('lit_bread', 'לחם רגיל', 'lExem ragIl', 'לחם רגיל מקמח ומים הוא פרווה (יו״ד צ״ז א׳).', 'פרווה', ['בשרי', 'חלבי'], 'art:food_bread'),
+        ('lit_banana', 'בננה צהובה', 'banAna cehubA', 'פירות טבעיים הם פרווה.', 'פרווה', ['בשרי', 'חלבי'], 'art:fruit_banana'),
+        ('lit_water', 'כוס מים', 'kOs mAyim', 'מים הם פרווה.', 'פרווה', ['בשרי', 'חלבי'], 'art:color_blue'),
+        ('lit_fish', 'דג אמנון אפוי', 'dAg amnOn afUy', 'דג הוא פרווה (יו״ד פ״ז ג׳).', 'פרווה', ['בשרי', 'חלבי'], '-'),
+        ('lit_milk', 'כוס חלב', 'kOs xalAv', 'חלב הוא מאכל חלבי ואסור לערבבו עם בשר.', 'חלבי', ['בשרי', 'פרווה'], 'art:food_milk'),
+        ('lit_yogurt', 'גביע יוגורט', 'gavI' + "'" + 'a yOgurt', 'יוגורט עשוי מחלב ולכן הוא חלבי.', 'חלבי', ['בשרי', 'פרווה'], 'art:shelf_yogurt'),
+        ('lit_chicken', 'שניצל עוף', 'SnIcel Of', 'עוף הוא בשרי ואינו מתערבב עם חלב.', 'בשרי', ['חלבי', 'פרווה'], '-'),
+        ('lit_meatball', 'קציצת בקר', 'kcicAt bakAr', 'בשר בקר הוא בשרי.', 'בשרי', ['חלבי', 'פרווה'], '-'),
+        ('lit_combo_bad', 'עוף צלוי יחד עם גבינה צהובה בצלחת אחת', 'Of calUy yAxad Im gvinA cehubA becalAxat axAt', 'מפרידים בין בשר ועוף לבין מאכלי חלב (שו״ע יו״ד פ״ז).',
+         'אסור לערבב בשר וחלב', ['מותר לאכול יחד', 'מותר בצלחת בשרית או חלבית'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in kk_little:
+        register(ans, others)
+        add('kosher_kitchen', '1', grp, 'kosher_kitchen', text, sound, clue, ans, others, extra)
+
+    kk_big = [
+        ('big_meat_spoon', 'באיזו כף בוחשים סיר חם של מרק עוף?', 'be' + "'" + 'Eyzo kAf boxaSIm sIr xAm Sel marAk Of?', 'משתמשים בכלי בשרי לסיר בשרי כדי שלא לערבב טעמים (יו״ד צ״ג).',
+         'כף בשרית', ['כף חלבית', 'כף לפסח בלבד', 'כף חד פעמית בלבד'], '-'),
+        ('big_dairy_plate', 'באיזו צלחת מגישים פיצה חמה עם גבינה?', 'be' + "'" + 'Eyzo calAxat magiSIm pIca xamA Im gvinA?', 'מאכל חלבי חם מגישים בצלחת חלבית.',
+         'צלחת חלבית', ['צלחת בשרית', 'צלחת של בשר וגבינה', 'קערת בשר חמה'], '-'),
+        ('big_pareve_plate', 'היכן מותר להגיש סלט ירקות פרווה?', 'heyxAn mutAr lehagIS salAt yerakOt pArve?', 'מאכל פרווה מותר לצרף לארוחה בשרית או לארוחה חלבית.',
+         'מותר בצלחת בשרית או חלבית', ['אסור לערבב בשר וחלב', 'צלחת חלבית', 'צלחת בשרית'], 'art:food_tomato'),
+        ('big_wait_meat', 'כמה זמן ממתינים אחרי בשר או עוף לפני חלב לפי מנהג רוב ישראל?', 'kAma zmAn mamtinIm axarEy basAr O Of lifnEy xalAv lefI minhAg rOv yisra' + "'" + 'El?', 'שו״ע יו״ד פ״ט א׳: שש שעות לפי מנהג רוב ישראל (וקיימים גם מנהגים של 3 שעות ושעה).',
+         'שש שעות לפי מנהג רוב ישראל', ['חמש דקות בלבד', 'יממה שלמה', 'אין צורך להמתין כלל'], '-'),
+        ('big_wait_milk', 'אחרי שתיית חלב רגיל, מתי מותר לאכול בשר?', 'axarEy StiyAt xalAv ragIl, matAy mutAr le' + "'" + 'exOl basAr?', 'אחרי חלב רגיל שאינו גבינה קשה די בקינוח והדחת הפה (שו״ע יו״ד פ״ט ב׳).',
+         'אחרי קינוח והדחת הפה', ['אחרי עשרים וארבע שעות', 'אסור לאכול בשר באותו יום', 'רק למחרת בבוקר'], 'art:food_milk'),
+        ('big_hard_cheese', 'מה דין אכילת בשר אחרי גבינה קשה מיושנת לפי הרמ״א?', 'mA dIn axilAt basAr axarEy gvinA kaSA meyuSEnet lefI haramA?', 'הרמ״א (יו״ד פ״ט ב׳) ורבים מהפוסקים מחמירים להמתין אחרי גבינה קשה מיושנת כמו אחרי בשר.',
+         'ממתינים כמו אחרי בשר', ['אוכלים מיד בלי קינוח', 'היא נחשבת פרווה', 'אסור לאכול אותה כלל'], '-'),
+        ('big_chezkat', 'מה פירוש הסימון בחזקת חלבי על אריזת מזון?', 'mA perUS hasimUn bexezkAt xalavI al arizAt mazOn?', 'בחזקת חלבי: מוצר פרווה שיוצר בכלים חלביים נקיים; אין לאוכלו יחד עם בשר.',
+         'פרווה שיוצר בקו חלבי נקי', ['מכיל בשר וחלב יחד', 'מכיל חלב ממש', 'מותר לאוכלו יחד עם בשר'], '-'),
+        ('big_label_pareve', 'איזו תווית מתאימה לריבת תותים ללא חלב וללא בשר?', 'Eyzo tavIt mat' + "'" + 'imA leribAt tutIm lelO xalAv ulelO basAr?', 'מוצר שאינו מכיל חלב או בשר ויוצר בקו פרווה מסומן כשר פרווה.',
+         'כשר פרווה', ['כשר חלבי', 'כשר בשרי', 'בחזקת חלבי'], 'art:fruit_strawberry'),
+        ('big_label_dairy', 'איזו תווית מתאימה לשוקולד המכיל אבקת חלב?', 'Eyzo tavIt mat' + "'" + 'imA leSokolAd hamexIl avkAt xalAv?', 'אבקת חלב הופכת את המוצר לחלבי ממש.',
+         'כשר חלבי', ['כשר פרווה', 'כשר בשרי', 'בחזקת חלבי'], '-'),
+        ('big_label_meat', 'איזו תווית מתאימה לאבקת מרק עם תמצית עוף?', 'Eyzo tavIt mat' + "'" + 'imA le' + "'" + 'avkAt marAk Im tamcIt Of?', 'תמצית עוף הופכת את המוצר לבשרי.',
+         'כשר בשרי', ['כשר פרווה', 'כשר חלבי', 'בחזקת חלבי'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in kk_big:
+        register(ans, others)
+        add('kosher_kitchen', '2', grp, 'kosher_kitchen', text, sound, clue, ans, others, extra)
+
+    kk_teen = [
+        ('teen_nat_sa', 'תבשיל פרווה בושל בסיר בשרי נקי בן יומו, מה דינו לפי השולחן ערוך?', 'tavSIl pArve buSAl besIr besarI nakI bEn yomO, mA dinO lefI haSulxAn arUx?', 'שו״ע יו״ד צ״ה א׳: נ״ט בר נ״ט דהיתרא מותר לאוכלו אפילו עם חלב.',
+         'מותר לאוכלו עם חלב', ['אין אוכלים לכתחילה עם חלב', 'התבשיל אסור בהנאה', 'הסיר נפסל לעולם'], '-'),
+        ('teen_nat_rema', 'תבשיל פרווה בושל בסיר בשרי נקי בן יומו, מה דינו לכתחילה לפי הרמ״א?', 'tavSIl pArve buSAl besIr besarI nakI bEn yomO, mA dinO lexatxilA lefI haramA?', 'רמ״א יו״ד צ״ה ב׳: לכתחילה אין אוכלים אותו עם חלב, ובדיעבד אם התערב מותר.',
+         'אין אוכלים לכתחילה עם חלב', ['מותר לאוכלו עם חלב', 'התבשיל אסור בהנאה', 'הסיר נפסל לעולם'], '-'),
+        ('teen_hagalah', 'כיצד מכשירים סיר מתכת שבישלו בו מאכל בנוזל?', 'keycAd maxSirIm sIr matExet SebiSlU bO ma' + "'" + 'axAl benozEl?', 'כבולעו כך פולטו: כלי שבלע בבישול בנוזל מוכשר בהגעלה במים רותחים (או״ח תנ״א).',
+         'הגעלה במים רותחים', ['ליבון באש', 'אין לו תקנה בהגעלה', 'שטיפה במים קרים בלבד'], '-'),
+        ('teen_libun', 'כיצד מכשירים רשת צלייה או שיפוד מתכת שצלו בהם ישירות על האש?', 'keycAd maxSirIm rESet cliyA O SipUd matExet SecalU bahEm yeSirOt al ha' + "'" + 'ES?', 'כלי שבלע ישירות על האש ללא נוזל דורש ליבון באש (או״ח תנ״א ד׳).',
+         'ליבון באש', ['הגעלה במים רותחים', 'אין לו תקנה בהגעלה', 'שטיפה במים קרים בלבד'], '-'),
+        ('teen_earthenware', 'מה דין הכשרת כלי חרס שבלע בשר וחלב בבישול?', 'mA dIn haxSarAt klI xEres SebalA basAr vexalAv beviSUl?', 'ויקרא ו׳ כ״א, יו״ד קכ״א ה׳: לכלי חרס אין תקנה בהגעלה כי הבליעה אינה יוצאת ממנו.',
+         'אין לו תקנה בהגעלה', ['הגעלה במים רותחים', 'שטיפה במים קרים בלבד', 'מותר לכתחילה'], '-'),
+        ('teen_rule', 'מהו הכלל היסודי בהכשרת כלים בהלכה?', 'mAhu haklAl hayesodI behaxSarAt kelIm bahalaxA?', 'פסחים ל׳ ע״ב, או״ח תנ״א: כבולעו כך פולטו — דרך ההכשרה כדרך השימוש.',
+         'כבולעו כך פולטו', ['נותן טעם לפגם', 'בטל בשישים', 'אכילה בלבד'], '-'),
+        ('teen_not_ben_yomo', 'כלי בשרי נקי שלא בישלו בו עשרים וארבע שעות, כיצד נקרא הטעם הבלוע בו?', 'klI besarI nakI SelO biSlU bO esrIm ve' + "'" + 'arbA Sa' + "'" + 'Ot, keycAd nikrA hatA' + "'" + 'am habalU' + "'" + 'a bO?', 'יו״ד ק״ג ה׳: כלי שאינו בן יומו טעמו פגום ונקרא נותן טעם לפגם.',
+         'נותן טעם לפגם', ['כבולעו כך פולטו', 'איסור מדאורייתא', 'בטל בשניים'], '-'),
+        ('teen_poultry_dairy', 'מהו תוקף האיסור לאכול עוף בחלב?', 'mAhu tOkef ha' + "'" + 'isUr le' + "'" + 'exOl Of bexalAv?', 'חולין קי״ג ע״א, שו״ע יו״ד פ״ז ג׳: עוף בחלב אסור מדרבנן, לעומת בשר בהמה טהורה בחלב שאסור מדאורייתא.',
+         'איסור מדרבנן', ['איסור מדאורייתא', 'מותר לכתחילה', 'אין לו תקנה בהגעלה'], '-'),
+        ('teen_behema_dairy', 'אילו שלושה איסורים חלים מדאורייתא בבשר בהמה טהורה שנתבשל בחלב?', 'Eylu SloSA isurIm xalIm mide' + "'" + 'orAyta bivasAr behemA tehorA SenitbaSEl bexalAv?', 'שו״ע יו״ד פ״ז א׳: שלוש פעמים נאמר לא תבשל גדי בחלב אמו — לאכילה, לבישול ולהנאה.',
+         'אכילה, בישול והנאה', ['אכילה בלבד', 'בישול בלבד', 'הנאה בלבד'], '-'),
+        ('teen_shishim', 'טיפת חלב שנפלה בשוגג לסיר מרק בשרי גדול, באיזה יחס היא בטלה בדרך כלל?', 'tipAt xalAv SenaflA beSogEg lesIr marAk besarI gadOl, be' + "'" + 'Eyze yAxas hI betelA bedErex klAl?', 'שו״ע יו״ד צ״ח א׳: תערובת מין בשאינו מינו בטלה בשישים (ובמקרים מעשיים שואלים רב).',
+         'בטל בשישים', ['בטל בשניים', 'בטל בעשרה', 'אינו בטל לעולם'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in kk_teen:
+        register(ans, others)
+        add('kosher_kitchen', '3', grp, 'kosher_kitchen', text, sound, clue, ans, others, extra)
+
+    # 3. KOSHER_SIGNS (#86) — ויקרא י"א, דברים י"ד, חולין ג' ו', נידה ו' ט', בכורות ז' ע"ב, יו"ד ע"ט–פ"ו
+    ks_little = [
+        ('lit_animal_rule', 'מהם שני סימני הכשרות בבהמות ובחיות?', 'mahEm SnEy simanEy hakaSrUt bivhemOt uvexayOt?', 'ויקרא י״א ג׳: מפריסת פרסה (ושוסעת שסע) ומעלת גרה.',
+         'מפריסת פרסה ומעלת גרה', ['סנפיר וקשקשת', 'קרניים וזנב ארוך'], 'art:animal_cow'),
+        ('lit_fish_rule', 'מהם שני סימני הכשרות בדגים?', 'mahEm SnEy simanEy hakaSrUt badagIm?', 'ויקרא י״א ט׳: כל אשר לו סנפיר וקשקשת במים.',
+         'סנפיר וקשקשת', ['מפריסת פרסה ומעלת גרה', 'כנפיים ומקור חד'], '-'),
+        ('lit_cow', 'פרה, מפריסת פרסה ומעלת גרה', 'parA, mafrisAt parsA uma' + "'" + 'alAt gerA', 'פרה היא בהמה טהורה בעלת שני הסימנים (דברים י״ד ד׳).',
+         'כשר', ['לא כשר', 'טמא מפורש בתורה'], 'art:animal_cow'),
+        ('lit_sheep', 'כבשה, מפריסת פרסה ומעלת גרה', 'kivsA, mafrisAt parsA uma' + "'" + 'alAt gerA', 'כבשה היא בהמה כשרה בעלת שני הסימנים (דברים י״ד ד׳).',
+         'כשר', ['לא כשר', 'טמא מפורש בתורה'], 'art:animal_sheep'),
+        ('lit_goat', 'עז, מפריסת פרסה ומעלת גרה', 'Ez, mafrisAt parsA uma' + "'" + 'alAt gerA', 'עז היא בהמה כשרה בעלת שני הסימנים (דברים י״ד ד׳).',
+         'כשר', ['לא כשר', 'טמא מפורש בתורה'], 'art:animal_goat'),
+        ('lit_gazelle', 'צבי, מפריס פרסה ומעלה גרה', 'cvI, mafrIs parsA uma' + "'" + 'alE gerA', 'צבי הוא מחיות הבר הכשרות המפורשות בתורה (דברים י״ד ה׳).',
+         'כשר', ['לא כשר', 'טמא מפורש בתורה'], 'art:animal_gazelle'),
+        ('lit_lion', 'אריה, אין לו פרסה שסועה ואינו מעלה גרה', 'aryE, Eyn lO parsA Sesu' + "'" + 'A ve' + "'" + 'eynO ma' + "'" + 'alE gerA', 'אריה הוא חיית טרף ללא סימני כשרות.',
+         'לא כשר', ['כשר', 'כשר במסורת'], 'art:animal_lion'),
+        ('lit_elephant', 'פיל, אינו מפריס פרסה ואינו מעלה גרה', 'pIl, eynO mafrIs parsA ve' + "'" + 'eynO ma' + "'" + 'alE gerA', 'לפיל אין שני סימני הכשרות של בהמה טהורה.',
+         'לא כשר', ['כשר', 'כשר במסורת'], 'art:animal_elephant'),
+        ('lit_zebra', 'זברה, פרסתה אינה שסועה ואינה מעלת גרה', 'zEbra, parsatA eynA Sesu' + "'" + 'A ve' + "'" + 'eynA ma' + "'" + 'alAt gerA', 'הזברה היא ממשפחת הסוסים ואינה כשרה.',
+         'לא כשר', ['כשר', 'כשר במסורת'], 'art:animal_zebra'),
+        ('lit_donkey', 'חמור, פרסתו אינה שסועה ואינו מעלה גרה', 'xamOr, parsatO eynA Sesu' + "'" + 'A ve' + "'" + 'eynO ma' + "'" + 'alE gerA', 'חמור אינו מפריס פרסה שסועה ואינו מעלה גרה.',
+         'לא כשר', ['כשר', 'כשר במסורת'], 'art:animal_donkey'),
+        ('lit_carp', 'דג קרפיון, בעל סנפיר וקשקשת', 'dAg karpiyOn, bA' + "'" + 'al snapIr vekaskEset', 'דג קרפיון הוא דג כשר בעל סנפיר וקשקשת (ויקרא י״א ט׳).',
+         'כשר', ['לא כשר', 'טמא מפורש בתורה'], '-'),
+        ('lit_salmon', 'דג סלמון, בעל סנפיר וקשקשת', 'dAg salmOn, bA' + "'" + 'al snapIr vekaskEset', 'לסלמון יש סנפיר וקשקשים כשרים (ויקרא י״א ט׳).',
+         'כשר', ['לא כשר', 'טמא מפורש בתורה'], '-'),
+        ('lit_shark', 'כריש, ללא קשקשים כשרים', 'karIS, lelO kaskaSIm kSerIm', 'לכריש אין קשקשת כשרה ולכן אינו כשר (יו״ד פ״ג).',
+         'לא כשר', ['כשר', 'כשר במסורת'], '-'),
+        ('lit_octopus', 'תמנון, ללא סנפיר וללא קשקשת', 'tamnUn, lelO snapIr ulelO kaskEset', 'לתמנון אין סנפיר ואין קשקשת ולכן הוא אסור באכילה.',
+         'לא כשר', ['כשר', 'כשר במסורת'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ks_little:
+        register(ans, others)
+        add('kosher_signs', '1', grp, 'kosher_signs', text, sound, clue, ans, others, extra)
+
+    ks_big = [
+        ('big_pig', 'מה סימן הכשרות היחיד שיש לחזיר?', 'mA simAn hakaSrUt hayaxId SeyES laxazIr?', 'ויקרא י״א ז׳: החזיר מפריס פרסה ושוסע שסע, והוא גרה לא יגר — טמא הוא.',
+         'מפריס פרסה ואינו מעלה גרה', ['מעלה גרה ואינו מפריס פרסה', 'יש לו שני סימני כשרות', 'אין לו אף סימן כשרות'], 'art:animal_pig'),
+        ('big_camel', 'מה סימן הכשרות היחיד שיש לגמל?', 'mA simAn hakaSrUt hayaxId SeyES lagamAl?', 'ויקרא י״א ד׳: הגמל מעלה גרה ופרסה איננו מפריס — טמא הוא.',
+         'מעלה גרה ואינו מפריס פרסה', ['מפריס פרסה ואינו מעלה גרה', 'יש לו שני סימני כשרות', 'אין לו אף סימן כשרות'], 'art:animal_camel'),
+        ('big_hare', 'מה סימן הכשרות היחיד שיש לארנבת לפי התורה?', 'mA simAn hakaSrUt hayaxId SeyES la' + "'" + 'arnEvet lefI hatorA?', 'ויקרא י״א ו׳: הארנבת מעלת גרה היא ופרסה לא הפריסה — טמאה היא.',
+         'מעלה גרה ואינו מפריס פרסה', ['מפריס פרסה ואינו מעלה גרה', 'יש לו שני סימני כשרות', 'אין לו אף סימן כשרות'], 'art:animal_rabbit'),
+        ('big_hyrax', 'מה סימן הכשרות היחיד שיש לשפן לפי התורה?', 'mA simAn hakaSrUt hayaxId SeyES laSafAn lefI hatorA?', 'ויקרא י״א ה׳: השפן מעלה גרה הוא ופרסה לא יפריס — טמא הוא.',
+         'מעלה גרה ואינו מפריס פרסה', ['מפריס פרסה ואינו מעלה גרה', 'יש לו שני סימני כשרות', 'אין לו אף סימן כשרות'], '-'),
+        ('big_deer', 'אייל, מה סימני הכשרות שלו?', 'ayAl, mA simanEy hakaSrUt SelO?', 'דברים י״ד ה׳: אייל וצבי ויחמור — יש להם שני סימני כשרות.',
+         'יש לו שני סימני כשרות', ['מפריס פרסה ואינו מעלה גרה', 'מעלה גרה ואינו מפריס פרסה', 'אין לו אף סימן כשרות'], 'art:animal_deer'),
+        ('big_ibex', 'יעל, מה סימני הכשרות שלו?', 'ya' + "'" + 'El, mA simanEy hakaSrUt SelO?', 'יעל הוא חיה כשרה בעלת פרסה שסועה והעלאת גרה (דברים י״ד ה׳).',
+         'יש לו שני סימני כשרות', ['מפריס פרסה ואינו מעלה גרה', 'מעלה גרה ואינו מפריס פרסה', 'אין לו אף סימן כשרות'], 'art:animal_ibex'),
+        ('big_niddah_rule', 'מהו כלל חז״ל במשנה נידה על סימני הדגים?', 'mAhu klAl xazAl bamiSnA nidA al simanEy hadagIm?', 'משנה נידה ו׳ ט׳: כל שיש לו קשקשת — בידוע שיש לו סנפיר (ואין להפך).',
+         'כל שיש לו קשקשת יש לו סנפיר', ['כל שיש לו סנפיר יש לו קשקשת', 'די בסנפיר בלבד ללא קשקשת', 'כל יצורי הים כשרים'], '-'),
+        ('big_chicken_bird', 'תרנגול ויונה, מה דינם בכשרות העופות?', 'tarnegOl veyonA, mA dinAm bexaSrUt ha' + "'" + 'ofOt?', 'תרנגול ויונה הם עופות כשרים הידועים במסורת מדור לדור (יו״ד פ״ב).',
+         'כשר במסורת', ['טמא מפורש בתורה', 'אין לו אף סימן כשרות', 'לא כשר'], '-'),
+        ('big_eagle', 'נשר ועורב, מה דינם בכשרות העופות?', 'nESer ve' + "'" + 'orEv, mA dinAm bexaSrUt ha' + "'" + 'ofOt?', 'ויקרא י״א י״ג–ט״ו: הנשר והעורב מנויים במפורש בין העופות הטמאים.',
+         'טמא מפורש בתורה', ['כשר במסורת', 'יש לו שני סימני כשרות', 'כשר'], '-'),
+        ('big_owl', 'ינשוף וחסידה, מה דינם בכשרות העופות?', 'yanSUf vexasidA, mA dinAm bexaSrUt ha' + "'" + 'ofOt?', 'ויקרא י״א י״ז–י״ט: הינשוף והחסידה הם עופות טמאים המפורשים בתורה.',
+         'טמא מפורש בתורה', ['כשר במסורת', 'יש לו שני סימני כשרות', 'כשר'], '-'),
+        ('big_goose', 'אווז, מה דינו בכשרות העופות?', 'avAz, mA dinO bexaSrUt ha' + "'" + 'ofOt?', 'אווז הוא עוף טהור שנאכל במסורת ישראל (יו״ד פ״ב).',
+         'כשר במסורת', ['טמא מפורש בתורה', 'לא כשר', 'אין לו אף סימן כשרות'], '-'),
+        ('big_donkey_none', 'חמור, מה מצב סימני הכשרות שלו?', 'xamOr, mA macAv simanEy hakaSrUt SelO?', 'לחמור אין פרסה שסועה ואינו מעלה גרה — אין לו אף סימן כשרות.',
+         'אין לו אף סימן כשרות', ['מפריס פרסה ואינו מעלה גרה', 'מעלה גרה ואינו מפריס פרסה', 'יש לו שני סימני כשרות'], 'art:animal_donkey'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ks_big:
+        register(ans, others)
+        add('kosher_signs', '2', grp, 'kosher_signs', text, sound, clue, ans, others, extra)
+
+    ks_teen = [
+        ('teen_bird_signs', 'מהם ארבעת סימני עוף טהור במשנה חולין?', 'mahEm arba' + "'" + 'At simanEy Of tahOr bamiSnA xulIn?', 'משנה חולין ג׳ ו׳, שו״ע יו״ד פ״ב ב׳: אינו דורס, אצבע יתרה, זפק וקורקבן נקלף.',
+         'אינו דורס, אצבע יתרה, זפק וקורקבן נקלף', ['מקור ארוך ונוצות לבנות', 'יכולת שחייה וצלילה', 'שירה נעימה בבוקר'], '-'),
+        ('teen_bird_mesorah', 'כיצד נוהגים למעשה באכילת עופות לפי הרמ״א?', 'keycAd nohagIm lema' + "'" + 'asE ba' + "'" + 'axilAt ofOt lefI haramA?', 'רמ״א יו״ד פ״ב ב׳: אין אוכלים שום עוף אלא במסורת, כי איננו בקיאים בזיהוי הדורס.',
+         'אוכלים עוף רק לפי מסורת', ['די בסימן אחד בלבד בעוף', 'כל העופות כשרים מן התורה', 'אין עופות כשרים כלל'], '-'),
+        ('teen_honey', 'מדוע דבש דבורים כשר אף שהדבורה טמאה?', 'madU' + "'" + 'a dvAS dvorIm kaSEr Af SehadvorA tme' + "'" + 'A?', 'בכורות ז׳ ע״ב, שו״ע יו״ד פ״א ח׳: הדבורה מכניסה צוף פרחים ואינה ממצא מגופה.',
+         'אינו מיוצר מגוף הדבורה אלא מצוף', ['כי הדבורה היא בעל חיים טהור', 'כי הוא מבושל בשמש', 'כי אין לו טעם מתוק'], '-'),
+        ('teen_camel_milk', 'מדוע חלב גמל אסור באכילה על פי חז״ל?', 'madU' + "'" + 'a xalAv gamAl asUr ba' + "'" + 'axilA al pI xazAl?', 'בכורות ה׳ ע״ב, שו״ע יו״ד פ״א א׳: כל היוצא מן הטמא — טמא.',
+         'היוצא מן הטמא טמא', ['היוצא מן הטהור טהור', 'אינו מיוצר מגוף הדבורה אלא מצוף', 'אוכלים עוף רק לפי מסורת'], 'art:animal_camel'),
+        ('teen_cow_milk', 'על איזה כלל מבוססת כשרות חלב פרה ועז?', 'al Eyze klAl mevusEset kaSrUt xalAv parA ve' + "'" + 'Ez?', 'בכורות ה׳ ע״ב, יו״ד פ״א א׳: היוצא מן הטהור — טהור.',
+         'היוצא מן הטהור טהור', ['היוצא מן הטמא טמא', 'אינו מיוצר מגוף הדבורה אלא מצוף', 'כל שיש לו קשקשת יש לו סנפיר'], 'art:animal_cow'),
+        ('teen_egg_shape', 'מהו סימן הצורה החיצוני של ביצת עוף טהור?', 'mAhu simAn hacurA haxiconI Sel beycAt Of tahOr?', 'חולין ס״ד ע״א, שו״ע יו״ד פ״ו א׳: לביצת עוף טהור קצה אחד חד ואחד עגול (כד).',
+         'קצה אחד חד ואחד עגול', ['שני קצוות חדים מאוד', 'שני קצוות עגולים שווים', 'קליפה ירוקה ועבה'], 'art:food_egg'),
+        ('teen_egg_inside', 'מהו הסימן הפנימי של ביצת עוף טהור?', 'mAhu hasimAn hapnimI Sel beycAt Of tahOr?', 'חולין ס״ד ע״א, שו״ע יו״ד פ״ו א׳: החלבון מבחוץ והחלמון מבפנים.',
+         'חלבון מבחוץ וחלמון מבפנים', ['חלמון מבחוץ וחלבון מבפנים', 'שני חלמונים בכל ביצה', 'בלי חלבון כלל'], 'art:food_egg'),
+        ('teen_scales_peel', 'איזה תנאי נדרש בקשקשי הדג כדי שייחשבו קשקשת כשרה?', 'Eyze tnAy nidrAS bekaskasEy hadAg kedEy SeyexaSvU kaskEset kSerA?', 'שו״ע יו״ד פ״ג א׳: קשקשים הנקלפים ביד או בכלי בלי לקרוע את עור הדג.',
+         'שנקלפים בלי לקרוע את העור', ['שצבעם כסוף ומבריק', 'שגודלם גדול ממטבע', 'שגדלים רק על הזנב'], '-'),
+        ('teen_why_impure_birds', 'מדוע מנתה התורה את העופות הטמאים ולא את העופות הטהורים?', 'madU' + "'" + 'a mantA hatorA Et ha' + "'" + 'ofOt hatme' + "'" + 'Im velO Et ha' + "'" + 'ofOt hatehorIm?', 'חולין ס״ג ע״ב: העופות הטמאים הם עשרים וארבעה מינים בלבד, ולכן קיצרה התורה ומנתה אותם.',
+         'כי הטמאים מועטים ונוח למנותם', ['כי התורה לא הזכירה עופות', 'כי כל העופות טמאים', 'כי אין סימנים לעופות כלל'], '-'),
+        ('teen_fish_rule_again', 'דג שנמצאה בו חתיכה עם קשקשים כשרים בלבד, מה ניתן להסיק על פי המשנה?', 'dAg Senimce' + "'" + 'A bO xatixA Im kaskaSIm kSerIm bilvAd, mA nitAn lehasIk al pI hamiSnA?', 'משנה נידה ו׳ ט׳, יו״ד פ״ג ג׳: כל שיש לו קשקשת — בידוע שיש לו סנפיר.',
+         'כל שיש לו קשקשת יש לו סנפיר', ['כל שיש לו סנפיר יש לו קשקשת', 'די בסנפיר בלבד ללא קשקשת', 'כל יצורי הים כשרים'], '-'),
+    ]
+    for grp, text, sound, clue, ans, others, extra in ks_teen:
+        register(ans, others)
+        add('kosher_signs', '3', grp, 'kosher_signs', text, sound, clue, ans, others, extra)
+
+
 def main():
     previews = {}
     world(previews)
@@ -437,6 +850,7 @@ def main():
     endings()
     reading()
     counters()
+    halacha_banks(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

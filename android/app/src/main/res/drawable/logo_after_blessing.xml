@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Warm table plate -->
+    <path
+        android:fillColor="#FFF5E6"
+        android:pathData="M10,64 C10,56 86,56 86,64 C86,74 10,74 10,64 Z" />
+    <path
+        android:fillColor="#E2B986"
+        android:pathData="M12,66 C12,60 84,60 84,66 C84,76 12,76 12,66 Z" />
+    <path
+        android:fillColor="#FFF8EE"
+        android:pathData="M18,65 C18,61 78,61 78,65 C78,71 18,71 18,65 Z" />
+    <!-- Challah / Bread loaf on the right -->
+    <path
+        android:fillColor="#C97B2E"
+        android:pathData="M42,58 C42,46 50,38 62,38 C74,38 82,46 82,58 C82,63 76,65 62,65 C48,65 42,63 42,58 Z" />
+    <path
+        android:fillColor="#E39D49"
+        android:pathData="M46,56 C46,47 53,41 62,41 C71,41 78,47 78,56 C78,60 73,62 62,62 C51,62 46,60 46,56 Z" />
+    <path
+        android:fillColor="#B2651F"
+        android:pathData="M53,43 L58,43 L55,58 L50,58 Z M63,41 L68,41 L65,58 L60,58 Z M72,44 L76,46 L73,58 L69,58 Z" />
+    <!-- Kiddush / Wine goblet on the left -->
+    <path
+        android:fillColor="#7B2D5F"
+        android:pathData="M19,24 L37,24 L35,41 C34,47 22,47 21,41 Z" />
+    <path
+        android:fillColor="#A2437D"
+        android:pathData="M21,26 L35,26 L34,35 L22,35 Z" />
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M17,22 L39,22 L39,25 L17,25 Z M26,45 L30,45 L30,60 L26,60 Z M20,59 L36,59 L38,63 L18,63 Z" />
+    <!-- Pomegranate accent -->
+    <path
+        android:fillColor="#C83E3B"
+        android:pathData="M42,27 C42,21 52,21 52,27 C52,33 42,33 42,27 Z" />
+    <path
+        android:fillColor="#9B2A28"
+        android:pathData="M44,21 L45,17 L47,20 L49,17 L50,21 Z" />
+</vector>

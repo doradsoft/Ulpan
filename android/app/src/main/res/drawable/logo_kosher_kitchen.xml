@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Red Meat Pot (Right) -->
+    <path
+        android:fillColor="#C9473A"
+        android:pathData="M52,32 L82,32 L80,54 C79,57 55,57 54,54 Z" />
+    <path
+        android:fillColor="#9E3127"
+        android:pathData="M49,28 L85,28 L85,33 L49,33 Z M62,23 L72,23 L72,28 L62,28 Z" />
+    <path
+        android:fillColor="#E57368"
+        android:pathData="M56,37 L78,37 L77,42 L57,42 Z" />
+    <!-- Blue Dairy Pitcher / Cup (Left) -->
+    <path
+        android:fillColor="#3A7CA5"
+        android:pathData="M16,30 L40,30 L38,54 C37,57 19,57 18,54 Z" />
+    <path
+        android:fillColor="#265B7C"
+        android:pathData="M14,27 L42,27 L42,31 L14,31 Z M39,35 L45,35 C47,35 47,48 45,48 L39,48 L39,44 L43,44 L43,39 L39,39 Z" />
+    <path
+        android:fillColor="#D9EEFA"
+        android:pathData="M20,34 L36,34 L35,44 L21,44 Z" />
+    <!-- Divider line -->
+    <path
+        android:fillColor="#7B938D"
+        android:pathData="M47,20 L49,20 L49,56 L47,56 Z" />
+    <!-- Green Pareve Bowl & Leaf (Bottom Center) -->
+    <path
+        android:fillColor="#4B8F56"
+        android:pathData="M28,66 L68,66 C66,78 58,82 48,82 C38,82 30,78 28,66 Z" />
+    <path
+        android:fillColor="#72B57D"
+        android:pathData="M34,68 L62,68 C60,74 54,77 48,77 C42,77 36,74 34,68 Z" />
+    <path
+        android:fillColor="#3A7A44"
+        android:pathData="M48,66 C48,58 55,54 61,56 C59,62 54,66 48,66 Z M48,66 C48,58 41,54 35,56 C37,62 42,66 48,66 Z" />
+</vector>

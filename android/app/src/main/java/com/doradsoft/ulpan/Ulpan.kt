@@ -222,7 +222,8 @@ fun Ulpan() {
                         key(level) { ProblemsScreen(current, home, level) }
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-                    Game.DOT_PUZZLES, Game.CAPITALS -> key(level) { QuizScreen(current, home, level) }
+                    Game.DOT_PUZZLES, Game.CAPITALS, Game.AFTER_BLESSING, Game.KOSHER_KITCHEN,
+                    Game.KOSHER_SIGNS -> key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }
                     Game.SYMBOL_SERIES, Game.ARITHMETIC_SERIES -> key(level) { SeriesScreen(current, home, level) }
