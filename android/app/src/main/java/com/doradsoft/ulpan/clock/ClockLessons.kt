@@ -22,7 +22,7 @@ internal fun clockLessons(level: Difficulty, random: Random): List<Challenge> {
         // Keep the two destinations distinct, even as the short hand approaches the next hour.
         val hour = spareHours.first { (minute / 5 - it).mod(12) >= 2 }
         spareHours.remove(hour)
-        return ClockHandsRound(ClockTime(hour * 60 + minute), random)
+        return ClockHandsRound(ClockTime(hour * 60 + minute), random, hideNumerals = level == Difficulty.TEEN)
     }
 
     val checkpoints: List<Challenge> = listOf(
