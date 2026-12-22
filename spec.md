@@ -182,7 +182,7 @@ Put at least one correct object on each shelf. Find all 2/3/4 targets by phase, 
 
 ### יום-יום · מדידת זמן
 
-**מה השעה?** cycles four times through reading, setting and building an analog clock (shuffling the four groups and read/set order within groups on BIG and TEEN). Use distinct hours for read and set. LITTLE uses whole hours. BIG uses all four quarters once per mode. TEEN mixes five-minute marks with up to two quarter/o'clock times. Read the Hebrew time naturally including half past, quarter to and remaining minutes. Hints for reading and setting last 4.2 s.
+**מה השעה?** cycles four times through reading, setting and building an analog clock (shuffling the four groups and read/set order within groups on BIG and TEEN). Use distinct hours for read and set. LITTLE uses whole hours. BIG uses all four quarters once per mode. TEEN mixes five-minute marks with up to two quarter/o'clock times and hides the 1–12 hour numerals on the reading, setting and hand-placement clock faces, keeping the 60 tick marks with emphasized hour and quarter ticks (temporarily restoring numerals during a hint). Read the Hebrew time naturally including half past, quarter to and remaining minutes. Hints for reading and setting last 4.2 s.
 
 - Read by choosing one of three times at LITTLE or four at higher levels. Vary hour and minute distractor patterns so the target is not consistently the middle minute option.
 - Set from a different initial time by dragging hands or using hour and minute step controls. Carry through twelve in both directions and verify the result modulo 720 minutes. Clockwise from twelve, the short green hand moves 0.5° per elapsed minute and the long orange hand 6° per minute.

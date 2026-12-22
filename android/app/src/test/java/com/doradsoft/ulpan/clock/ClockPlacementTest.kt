@@ -50,6 +50,7 @@ class ClockPlacementTest {
                 assertEquals(10, (hands.map { it.target } + clockCards.map { it.target }).distinctBy { it.hour }.size)
                 for (round in hands) {
                     times += round.target
+                    assertEquals(level == Difficulty.TEEN, round.hideNumerals)
                     assertEquals(0, round.target.minute % clockCards.first().step)
                     assertEquals(level == Difficulty.LITTLE, round.target.minute == 0)
                     assertEquals(round.target.reading().text, round.autoReadings.single().text)
@@ -62,6 +63,10 @@ class ClockPlacementTest {
             assertTrue(dials.size > 10)
             assertTrue(times.size > 5)
         }
+        assertTrue(showClockNumerals(60, false))
+        assertTrue(showClockNumerals(15, false))
+        assertFalse(showClockNumerals(5, false))
+        assertTrue(showClockNumerals(5, true))
     }
 
     @Test

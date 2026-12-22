@@ -65,11 +65,22 @@ struct ClockLesson {
 
     var tip: String {
         switch mode {
-        case .read: return step == 60 ? "בשעה עגולה המחוג הארוך מצביע על 12" : "בין כל שני מספרים סמוכים יש חמש דקות"
+        case .read:
+            if step == 60 { return "בשעה עגולה המחוג הארוך מצביע על 12" }
+            return step == 5 ? "בין כל שתי שנתות עבות יש חמש דקות" : "בין כל שני מספרים סמוכים יש חמש דקות"
         case .set: return step == 60 ? "הזיזו את המחוג הקצר לשעה המבוקשת" : "גררו את המחוגים או כוונו בעזרת הכפתורים"
         case .hours: return "השעה 12 למעלה, והשעות מתקדמות בכיוון השעון"
         case .minutes: return "הדקות מתחילות למעלה ומתקדמות בחמישיות"
         case .hands: return "המחוג הקצר מראה שעות והארוך מראה דקות"
+        }
+    }
+
+    func showsNumeral(_ mark: Int, hint: Bool = false, placed: Set<Int> = []) -> Bool {
+        switch mode {
+        case .read, .set, .hands:
+            return step > 5 || hint
+        case .hours, .minutes:
+            return !pieces.contains(mark) || placed.contains(mark) || hint
         }
     }
 
@@ -204,11 +215,11 @@ private struct ClockBoard: View {
     }
 
     private func visibleNumber(_ mark: Int) -> Bool {
-        hands || !lesson.pieces.contains(mark) || placed.contains(mark)
+        lesson.showsNumeral(mark, hint: false, placed: placed)
     }
 
     private func readMark(_ mark: Int) {
-        if visibleNumber(mark) || s.hint { s.reader.preview(lesson.label(mark)) }
+        if lesson.showsNumeral(mark, hint: s.hint, placed: placed) { s.reader.preview(lesson.label(mark)) }
     }
 
     @ViewBuilder private func interactiveDial(_ side: CGFloat) -> some View {
@@ -229,28 +240,35 @@ private struct ClockBoard: View {
         let r = side / 2, c = CGPoint(x: side / 2, y: side / 2)
         return ZStack {
             Circle().fill(.white).overlay(Circle().stroke(Color.tealGame, lineWidth: 4))
+            let numeralFree = lesson.step == 5 && !s.hint && (setting || lesson.mode == .read || hands)
             Canvas { ctx, _ in
                 for i in 0..<60 {
                     let a = CGFloat(i * 6) - 90
                     let major = i % 5 == 0
+                    let quarter = i % 15 == 0
+                    let inner: CGFloat = (quarter && numeralFree) ? 0.83 : (major ? 0.88 : 0.925)
+                    let width: CGFloat = (quarter && numeralFree) ? 3.5 : (major ? 2.5 : 1)
                     var tick = Path()
-                    tick.addLines([mathPolar(c, a, r * (major ? 0.88 : 0.925)), mathPolar(c, a, r * 0.96)])
-                    ctx.stroke(tick, with: .color(major ? .ink : .brown.opacity(0.65)), lineWidth: major ? 2.5 : 1)
+                    tick.addLines([mathPolar(c, a, r * inner), mathPolar(c, a, r * 0.96)])
+                    ctx.stroke(tick, with: .color(major ? .ink : .brown.opacity(0.65)), lineWidth: width)
                 }
             }
+            let blankSlots = lesson.mode == .hours || lesson.mode == .minutes
             ForEach(0..<12, id: \.self) { i in
                 let visible = visibleNumber(i)
+                let shown = lesson.showsNumeral(i, hint: s.hint, placed: placed)
                 let p = mathPolar(c, CGFloat(i * 30) - 90, r * 0.755)
-                Text(visible || s.hint ? lesson.label(i) : "·")
+                Text(shown ? lesson.label(i) : (blankSlots ? "·" : ""))
                     .font(.system(size: r * 0.16, weight: .bold, design: .rounded))
                     .foregroundStyle(visible ? (lesson.mode == .minutes ? Color.orange : Color.ink) : Color.tealGame)
-                    .opacity(visible || !s.hint ? 1 : 0.6)
+                    .opacity(visible || !s.hint ? 1 : 0.65)
                     .frame(width: r * 0.33, height: r * 0.33)
-                    .background(visible ? Color.clear : Color.teal.opacity(0.14), in: Circle())
+                    .background((blankSlots && !visible) ? Color.teal.opacity(0.14) : Color.clear, in: Circle())
                     .position(p)
+                    .accessibilityLabel(shown ? lesson.label(i) : (hands ? "שנתה \(i == 0 ? 12 : i)" : "מקום פנוי"))
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { place(p, center: c, side: side) }
-                    .modifier(PreviewAction(preview: visible || s.hint ? { readMark(i) } : nil))
+                    .modifier(PreviewAction(preview: shown ? { readMark(i) } : nil))
             }
             Canvas { ctx, _ in
                 func draw(_ t: ClockTime, _ short: Bool, _ hint: Bool) {

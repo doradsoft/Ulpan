@@ -51,7 +51,9 @@ internal class ClockHandLayout(
     }
 }
 
-internal class ClockHandsRound(val target: ClockTime, random: Random) : PuzzleRound<ClockHandLayout>("clock-hand") {
+internal class ClockHandsRound(
+    val target: ClockTime, random: Random, val hideNumerals: Boolean = false,
+) : PuzzleRound<ClockHandLayout>("clock-hand") {
     private val hour = target.hour % 12
     private val minute = target.minute / 5
     init { require(hour != minute) }
@@ -66,7 +68,7 @@ internal class ClockHandsRound(val target: ClockTime, random: Random) : PuzzleRo
         Reading("ה|מ|חוג ה|א|רוך", "ha|me|χˈuɡ ha|ʔa|ʁˈoχ"),
     )
     override val instruction = "גררו מחוג או בחרו בו"
-    override val selectedInstruction = "בחרו מספר על השעון"
+    override val selectedInstruction = if (hideNumerals) "בחרו מיקום על השעון" else "בחרו מספר על השעון"
     override val source = "המחוג הקצר מראה שעות והארוך מראה דקות"
     override val minimumHeight = 550.dp
     override fun pieceReading(id: Int) = readings[id]
@@ -94,7 +96,8 @@ internal class ClockHandsRound(val target: ClockTime, random: Random) : PuzzleRo
     @Composable
     override fun Art(layout: ClockHandLayout, placed: Int, chosen: Int?, miss: Int?, drag: Drag?) {
         val board = puzzleArea(layout.board)
-        ClockBoard(board) { position ->
+        val hidden = if (hideNumerals && !hint.visible) (0..11).toList() else emptyList()
+        ClockBoard(board, missing = hidden) { position ->
             val id = marks.indexOf(position)
             when {
                 id == miss -> Color(0xFFBC2918)

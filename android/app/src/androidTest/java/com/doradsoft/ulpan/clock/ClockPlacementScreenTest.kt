@@ -82,4 +82,26 @@ class ClockPlacementScreenTest {
         node("hands").assert(hasStateDescription("3:45"))
         ui.onNodeWithTag("replay-rounds").assertIsEnabled()
     }
+
+    @Test
+    fun teenHandsHideDialNumeralsUntilHintAndStillAcceptPlacements() {
+        val round = ClockHandsRound(ClockTime(225), Random(3), hideNumerals = true)
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalGameOptions provides GameOptions(Difficulty.TEEN, {}, false, {})) {
+                ChallengeRounds(Game.CLOCK, {}, Difficulty.TEEN) { _, _ -> listOf(round) }
+            }
+        }
+        ui.onNodeWithText("12").assertDoesNotExist()
+        ui.onNodeWithText("3").assertDoesNotExist()
+        ui.onNodeWithTag("hint").performClick()
+        ui.onNodeWithText("12").assertExists()
+        ui.onNodeWithText("3").assertExists()
+        node("hand-piece-0").performClick()
+        node("hand-place-0").performClick()
+        node("hand-piece-1").performClick()
+        node("hand-place-1").performClick()
+        node("hands").assert(hasStateDescription("3:45"))
+        ui.onNodeWithTag("replay-rounds").assertIsEnabled()
+    }
 }
