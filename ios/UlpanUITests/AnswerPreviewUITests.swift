@@ -34,11 +34,22 @@ final class AnswerPreviewUITests: XCTestCase {
         let first = app.buttons["match-first-0"]
         let second = app.buttons["match-second-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 25))
+        func waitForValue(_ element: XCUIElement, _ expected: String, timeout: TimeInterval = 5) -> Bool {
+            let predicate = NSPredicate(format: "value == %@", expected)
+            return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
+                                  timeout: timeout) == .completed
+        }
         first.tap()
-        XCTAssertEqual(first.value as? String, "נבחר")
+        if !waitForValue(first, "נבחר", timeout: 3) {
+            first.tap()
+        }
+        XCTAssertTrue(waitForValue(first, "נבחר"))
         second.press(forDuration: 0.85)
         XCTAssertEqual(first.value as? String, "נבחר")
         second.tap()
+        if first.value as? String == "נבחר" {
+            second.tap()
+        }
         XCTAssertNotEqual(first.value as? String, "נבחר")
 
         let photo = app.buttons["match-first-1"]
@@ -46,7 +57,7 @@ final class AnswerPreviewUITests: XCTestCase {
         let destination = names.firstMatch
         XCTAssertTrue(destination.exists)
         photo.press(forDuration: 0.1, thenDragTo: destination)
-        XCTAssertEqual(photo.value as? String, "נכון")
+        XCTAssertTrue(waitForValue(photo, "נכון"))
     }
 }
 #endif

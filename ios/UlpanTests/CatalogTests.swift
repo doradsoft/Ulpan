@@ -107,11 +107,11 @@ final class CatalogTests: XCTestCase {
     @MainActor func testDealHistoryAvoidsImmediateRepeatsAndRotatesRandomGames() {
         DealHistory.clear()
         var counter = 0
-        let first = DealHistory.dealFresh(key: "TEST_DEAL", attempts: 6, signature: { "\($0)" }) {
+        let first: Int = DealHistory.dealFresh(key: "TEST_DEAL", attempts: 6, signature: { "\($0)" }) {
             counter += 1
             return counter
         }
-        let second = DealHistory.dealFresh(key: "TEST_DEAL", attempts: 6, signature: { "\($0)" }) {
+        let second: Int = DealHistory.dealFresh(key: "TEST_DEAL", attempts: 6, signature: { "\($0)" }) {
             counter += 1
             return counter
         }
