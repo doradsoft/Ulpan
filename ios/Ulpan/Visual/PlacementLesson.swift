@@ -321,7 +321,7 @@ struct PlacementLesson: View {
             if pages.isEmpty {
                 pages = DealHistory.dealFresh(key: "PLACE:\(s.id):\(s.level.rawValue)", signature: { deal in
                     let p = deal[0]
-                    return "\(p.scene?.id ?? p.anatomy?.id ?? ""):\(p.slots.map(String.init).joined(separator: ",")):\(p.north)"
+                    return "\(p.scene?.id ?? p.anatomy?.base ?? ""):\(p.slots.map(String.init).joined(separator: ",")):\(p.north)"
                 }) {
                     PlacementPage.deal(s.id, level: s.level, day: s.today)
                 }

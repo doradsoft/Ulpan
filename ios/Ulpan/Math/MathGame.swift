@@ -306,9 +306,10 @@ private struct AdditionGame: View {
 
     private func reset() {
         let topics = studyTopics(s.today)
-        let deal = DealHistory.dealFresh(key: "ADDITION:\(s.level.rawValue):\(items)", signature: { pair in
-            "\(pair.0[0].left)+\(pair.0[0].right)/\(pair.1.first?.object.symbol ?? "")"
-        }) {
+        let deal: ([AdditionExercise], [(source: String, object: CountableObject)]) = DealHistory.dealFresh(
+            key: "ADDITION:\(s.level.rawValue):\(items)",
+            signature: { "\($0.0[0].left)+\($0.0[0].right)/\($0.1.first?.object.symbol ?? "")" }
+        ) {
             let ex = AdditionExercise.deal(s.level, items: items)
             let obs = items ? dealObjects(topics, count: ex.count) : []
             return (ex, obs)
