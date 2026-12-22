@@ -13,15 +13,16 @@ struct SortingPage {
     let question, instruction, source: String
     var symbols: [String: String] = [:]
 
-    static func deal(_ game: String, _ level: Level) -> [Self] {
+    static func deal(_ game: String, _ level: Level, today: HebrewDay? = nil) -> [Self] {
         if !["PLATES", "ARK", "ROLES"].contains(game) { return Classification.load(game).deal(level) }
         let books = VisualLibrary.shared
         if game == "PLATES" {
             let count = [2, 3, 4, 4][level.rawValue]
             let sizes = [43...52, 44...52, 43...49, 56...62][level.rawValue].shuffled()
             let bread = books.settings.first { $0.id == "BREAD" }!
-            let extras = books.settings.filter { $0.id != "BREAD" }.shuffled().prefix(4)
-            return ([bread] + extras).shuffled().enumerated().map { n, setting in
+            let extras = books.settings.filter { $0.id != "BREAD" }
+                .preferMatching(today) { $0.matches($1) }.prefix(4)
+            return ([bread] + extras).preferMatching(today) { $0.matches($1) }.enumerated().map { n, setting in
                 let start = sizes[n]
                 let pieces = (0..<count).map { i in
                     let step = (Double(i) * Double(100 - start) / Double(count - 1)).rounded()
@@ -44,8 +45,8 @@ struct SortingPage {
             let n = level.rawValue + 1
             let cleanPool = books.animals.filter(\.clean)
             let uncleanPool = books.animals.filter { !$0.clean }
-            var cleanQueue = cleanPool.shuffled()
-            var uncleanQueue = uncleanPool.shuffled()
+            var cleanQueue = cleanPool.preferMatching(today) { $0.matches($1) }
+            var uncleanQueue = uncleanPool.preferMatching(today) { $0.matches($1) }
             var prevNames = Set<String>()
             var seenBoards = Set<Set<String>>()
             func draw(_ count: Int, from queue: inout [VisualLibrary.Animal], pool: [VisualLibrary.Animal]) -> [VisualLibrary.Animal] {
@@ -104,7 +105,7 @@ struct SortingPage {
         let groups = ["KOHEN", "LEVI", "YISRAEL"].shuffled()
         let names = ["KOHEN": "כהן", "LEVI": "לוי", "YISRAEL": "ישראל"]
         let decks: [String: [VisualLibrary.Role]] = Dictionary(grouping: books.roles, by: \.group).mapValues { pool in
-            let first = pool.shuffled()
+            let first = pool.preferMatching(today) { $0.matches($1) }
             let second = [first[0]] + [first[1], first[2]].shuffled() + [first[3], first[4]].shuffled()
             return first + second
         }
@@ -148,7 +149,7 @@ struct DropLesson: View {
             if pages.isEmpty {
                 pages = DealHistory.dealFresh(key: "DROP:\(s.id):\(s.level.rawValue)",
                                               signature: { $0[0].items.map(\.name).sorted().joined(separator: ",") }) {
-                    SortingPage.deal(s.id, s.level)
+                    SortingPage.deal(s.id, s.level, today: s.today)
                 }
             }
             let page = pages[s.stage]

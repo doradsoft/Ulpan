@@ -25,22 +25,37 @@ import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.readAlong
 import kotlin.random.Random
 
-internal enum class Paint(val ink: Color, val drawable: Int, val label: Reading, val subject: Reading) {
-    RED(Color(0xFFE52233), R.drawable.color_red, Reading("א|דום", "ʔa|dˈom"), Reading("רי|מון", "ʁi|mˈon")),
-    BLUE(Color(0xFF115DCE), R.drawable.color_blue, Reading("כ|חול", "ka|χˈol"), Reading("כד", "kˈad")),
+internal enum class Paint(
+    val ink: Color,
+    val drawable: Int,
+    val label: Reading,
+    val subject: Reading,
+    val dates: Set<Occasion> = emptySet(),
+    val parashot: Set<Parasha> = emptySet(),
+) {
+    RED(Color(0xFFE52233), R.drawable.color_red, Reading("א|דום", "ʔa|dˈom"), Reading("רי|מון", "ʁi|mˈon"),
+        dates = setOf(Occasion.HIGH_HOLIDAYS, Occasion.SHAVUOT),
+        parashot = setOf(Parasha.SHLACH, Parasha.EIKEV, Parasha.KI_TAVO)),
+    BLUE(Color(0xFF115DCE), R.drawable.color_blue, Reading("כ|חול", "ka|χˈol"), Reading("כד", "kˈad"),
+        dates = setOf(Occasion.HANUKKAH), parashot = setOf(Parasha.CHAYEI_SARA)),
     YELLOW(Color(0xFFFFD200), R.drawable.color_yellow, Reading("צ|הוב", "tsa|hˈov"), Reading("לי|מון", "li|mˈon")),
-    GREEN(Color(0xFF65AB16), R.drawable.color_green, Reading("י|רוק", "ja|ʁˈok"), Reading("ת|פו|ח", "ta|pˈu|aχ")),
-    PURPLE(Color(0xFF8229A6), R.drawable.color_purple, Reading("ס|גול", "sa|ɡˈol"), Reading("ע|נ|בים", "ʔa|na|vˈim")),
+    GREEN(Color(0xFF65AB16), R.drawable.color_green, Reading("י|רוק", "ja|ʁˈok"), Reading("ת|פו|ח", "ta|pˈu|aχ"),
+        dates = setOf(Occasion.HIGH_HOLIDAYS)),
+    PURPLE(Color(0xFF8229A6), R.drawable.color_purple, Reading("ס|גול", "sa|ɡˈol"), Reading("ע|נ|בים", "ʔa|na|vˈim"),
+        dates = setOf(Occasion.SHAVUOT, Occasion.SUKKOT),
+        parashot = setOf(Parasha.NOACH, Parasha.SHLACH, Parasha.EIKEV, Parasha.KI_TAVO)),
     ORANGE(Color(0xFFFF7900), R.drawable.color_orange, Reading("כ|תום", "ka|tˈom"), Reading("ת|פוז", "ta|pˈuz")),
     WHITE(Color.White, R.drawable.color_white, Reading("ל|בן", "la|vˈan"), Reading("נו|צה", "no|tsˈa")),
-    PINK(Color(0xFFFA66AE), R.drawable.color_pink, Reading("ו|רוד", "va|ʁˈod"), Reading("ו|רד", "vˈe|ʁed")),
+    PINK(Color(0xFFFA66AE), R.drawable.color_pink, Reading("ו|רוד", "va|ʁˈod"), Reading("ו|רד", "vˈe|ʁed"));
+
+    fun matches(today: HebrewDay) = dates.any { today in it } || parashot.any { it in today.parashot }
 }
 
 internal data class ColorPair(val paint: Paint, val picture: Boolean) {
     val clue = if (picture) paint.subject else paint.label
 }
 
-internal fun colorBoards(level: Difficulty, random: Random): List<List<ColorPair>> {
+internal fun colorBoards(level: Difficulty, random: Random, today: HebrewDay? = null): List<List<ColorPair>> {
     val colors = Paint.entries.take(when (level) {
         Difficulty.BABY -> 4
         Difficulty.LITTLE -> 6
@@ -48,7 +63,7 @@ internal fun colorBoards(level: Difficulty, random: Random): List<List<ColorPair
         Difficulty.TEEN -> error("Colors is for the first three levels")
     })
     val count = colors.size / 2
-    return colors.shuffled(random).chunked(count).flatMap { group ->
+    return colors.preferMatching(today, random, Paint::matches).chunked(count).flatMap { group ->
         // Revisit the same colors with a different cue. Beginning readers can listen to the name.
         val objectsFirst = level <= Difficulty.LITTLE
         listOf(objectsFirst, !objectsFirst).map { pictures ->
@@ -70,8 +85,8 @@ private fun colorPrompts(pictures: Boolean) = MatchingPrompts(
 )
 
 @Composable
-internal fun ColorsScreen(onHome: () -> Unit, difficulty: Difficulty) {
-    DealtMatchingScreen(Game.COLORS, onHome, deal = { ColorsGame(difficulty, it) },
+internal fun ColorsScreen(onHome: () -> Unit, difficulty: Difficulty, today: HebrewDay? = null) {
+    DealtMatchingScreen(Game.COLORS, onHome, deal = { ColorsGame(difficulty, it, today) },
         pagePrompts = { game, page -> game.questions[page] },
         firstReading = { it.clue }, reading = { it.paint.label },
         changed = { old, new -> old.opening != new.opening })
@@ -81,7 +96,8 @@ internal class ColorsGame private constructor(
     boards: List<List<ColorPair>>,
     private val splashSeed: Int,
 ) : LineMatchingGame<ColorPair>(boards) {
-    constructor(level: Difficulty, random: Random = Random.Default) : this(colorBoards(level, random), random.nextInt())
+    constructor(level: Difficulty, random: Random = Random.Default, today: HebrewDay? = null) :
+        this(colorBoards(level, random, today), random.nextInt())
     val opening = boards.first().toSet()
     val questions = boards.map { colorPrompts(it.first().picture) }
     override val secondCardHeight = .89f

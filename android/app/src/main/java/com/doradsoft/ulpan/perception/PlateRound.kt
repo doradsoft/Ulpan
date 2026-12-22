@@ -10,32 +10,48 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.HebrewDay
+import com.doradsoft.ulpan.Occasion
+import com.doradsoft.ulpan.Parasha
 import com.doradsoft.ulpan.R
+import com.doradsoft.ulpan.preferMatching
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
 internal enum class TableSetting(
-    spelling: String, sounds: String, vesselName: String, vesselSounds: String, val image: Int? = null,
+    spelling: String,
+    sounds: String,
+    vesselName: String,
+    vesselSounds: String,
+    val image: Int? = null,
+    val dates: Set<Occasion> = emptySet(),
+    val parashot: Set<Parasha> = emptySet(),
 ) {
-    BREAD("ל|חם", "lˈe|χem", "צ|ל|חת", "tsa|lˈa|χat"),
-    APPLE("ת|פו|ח", "ta|pˈu|aχ", "סל", "sˈal", R.drawable.color_green),
+    BREAD("ל|חם", "lˈe|χem", "צ|ל|חת", "tsa|lˈa|χat",
+        parashot = setOf(Parasha.VAYERA, Parasha.BESHALACH)),
+    APPLE("ת|פו|ח", "ta|pˈu|aχ", "סל", "sˈal", R.drawable.color_green,
+        dates = setOf(Occasion.HIGH_HOLIDAYS)),
     ORANGE("ת|פוז", "ta|pˈuz", "ק|ע|רה", "ke|ʔa|ʁˈa", R.drawable.color_orange),
-    CAKE("עו|גה", "ʔu|ɡˈa", "תב|נית", "tav|nˈit"),
+    CAKE("עו|גה", "ʔu|ɡˈa", "תב|נית", "tav|nˈit",
+        parashot = setOf(Parasha.VAYERA)),
     COOKIE("עו|גי|יה", "ʔu|ɡi|jˈa", "קופ|סת פח", "kuf|sˈat pˈaχ"),
     CHOCOLATE("טב|לת שו|קו|לד", "tav|lˈat ʃo|ko|lˈad", "קופ|סה", "kuf|sˈa"),
-    EGG("בי|צה", "bej|tsˈa", "ג|בי|ע", "ɡa|vˈi|a", R.drawable.shelf_egg);
+    EGG("בי|צה", "bej|tsˈa", "ג|בי|ע", "ɡa|vˈi|a", R.drawable.shelf_egg,
+        dates = setOf(Occasion.PESACH, Occasion.THREE_WEEKS));
 
     val food = Reading(spelling, sounds)
     val vessel = vesselName.replace("|", "")
     val question = Reading("הת|אי|מו כל $spelling ל|$vesselName ל|פי ה|גו|דל",
         "hat|ʔˈi|mu kol $sounds la|$vesselSounds le|fˈi ha|ɡˈo|del")
+    fun matches(today: HebrewDay) = dates.any { today in it } || parashot.any { it in today.parashot }
 }
 
-internal fun plateRounds(level: Difficulty, random: Random): List<PlateRound> {
-    // Keep the connection to Vayera, but vary the other foods and when the bread appears.
-    val extras = (TableSetting.entries - TableSetting.BREAD).shuffled(random).take(4)
-    val settings = (extras + TableSetting.BREAD).shuffled(random)
+internal fun plateRounds(level: Difficulty, random: Random, today: HebrewDay? = null): List<PlateRound> {
+    // Keep the connection to Vayera, but vary the other foods and prioritize seasonal matches first.
+    val extras = (TableSetting.entries - TableSetting.BREAD)
+        .preferMatching(today, random, TableSetting::matches).take(4)
+    val settings = (extras + TableSetting.BREAD).preferMatching(today, random, TableSetting::matches)
     val (count, smallest) = when (level) {
         Difficulty.BABY -> 2 to 43..52
         Difficulty.LITTLE -> 3 to 44..52

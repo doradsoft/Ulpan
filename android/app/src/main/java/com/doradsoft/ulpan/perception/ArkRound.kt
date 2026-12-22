@@ -21,7 +21,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.HebrewDay
 import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.preferMatching
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
@@ -30,12 +32,12 @@ internal enum class ArkGroup(val label: String, val copies: Int) {
     UNCLEAN("טמאות · זוגות", 2),
 }
 
-internal fun arkRounds(level: Difficulty, random: Random): List<ArkRound> {
+internal fun arkRounds(level: Difficulty, random: Random, today: HebrewDay? = null): List<ArkRound> {
     val totalPerBoard = 2 * (level.ordinal + 1)
     val cleanPool = Animal.entries.filter { it.clean }
     val uncleanPool = Animal.entries.filterNot { it.clean }
-    val cleanQueue = cleanPool.shuffled(random).toMutableList()
-    val uncleanQueue = uncleanPool.shuffled(random).toMutableList()
+    val cleanQueue = cleanPool.preferMatching(today, random, Animal::matches).toMutableList()
+    val uncleanQueue = uncleanPool.preferMatching(today, random, Animal::matches).toMutableList()
     var prev = emptySet<Animal>()
     val seenBoards = mutableSetOf<Set<Animal>>()
     fun draw(count: Int, queue: MutableList<Animal>, pool: List<Animal>): List<Animal> {

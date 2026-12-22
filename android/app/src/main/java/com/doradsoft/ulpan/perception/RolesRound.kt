@@ -22,9 +22,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.Body
 import com.doradsoft.ulpan.Difficulty
+import com.doradsoft.ulpan.HebrewDay
 import com.doradsoft.ulpan.Ink
+import com.doradsoft.ulpan.Occasion
+import com.doradsoft.ulpan.Parasha
 import com.doradsoft.ulpan.R
 import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.preferMatching
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.ReadAlongText
@@ -43,53 +47,76 @@ private const val templeSource = "דה״א כ״ג, ה׳"
 // Each clue describes one person's task in its named setting. In particular, the father
 // and the donkey owner owe the redemption, while the recipient is a different person.
 internal enum class RoleClue(
-    val group: RoleGroup, val picture: Int, val source: String, val spoken: Reading,
-    val aliyah: Int? = null, val emphasis: String? = null,
+    val group: RoleGroup,
+    val picture: Int,
+    val source: String,
+    val spoken: Reading,
+    val aliyah: Int? = null,
+    val emphasis: String? = null,
+    val dates: Set<Occasion> = emptySet(),
+    val parashot: Set<Parasha> = emptySet(),
 ) {
     FIRST(RoleGroup.KOHEN, R.drawable.role_scroll, aliyahSource,
         Reading("ע|לי|יה רא|שו|נה ל|תו|רה", "ʔa|li|jˈa ʁi|ʃo|nˈa la|to|ʁˈa"), aliyah = 1),
     BLESSING(RoleGroup.KOHEN, R.drawable.role_blessing, "במדבר ו׳, כ״ג",
-        Reading("מ|ב|רך ב|נ|שי|את כ|פי|ים", "me|va|ʁˈeχ bi|ne|si|ʔˈat ka|pˈa|jim")),
+        Reading("מ|ב|רך ב|נ|שי|את כ|פי|ים", "me|va|ʁˈeχ bi|ne|si|ʔˈat ka|pˈa|jim"),
+        dates = setOf(Occasion.PESACH, Occasion.SHAVUOT, Occasion.SUKKOT, Occasion.HIGH_HOLIDAYS),
+        parashot = setOf(Parasha.NASO)),
     ALTAR(RoleGroup.KOHEN, R.drawable.role_altar, "ויקרא א׳, ח׳",
-        Reading("עו|רך נ|ת|חים על ה|מז|בח", "ʔo|ʁˈeχ ne|ta|χˈim ʔal ha|miz|bˈeaχ")),
+        Reading("עו|רך נ|ת|חים על ה|מז|בח", "ʔo|ʁˈeχ ne|ta|χˈim ʔal ha|miz|bˈeaχ"),
+        parashot = setOf(Parasha.VAYIKRA, Parasha.TZAV, Parasha.SHEMINI)),
     INCENSE(RoleGroup.KOHEN, R.drawable.role_incense, "במדבר י״ז, ה׳",
-        Reading("מק|טיר ק|טו|רת ב|הי|כל", "mak|tˈiʁ ke|tˈo|ʁet ba|hej|χˈal")),
+        Reading("מק|טיר ק|טו|רת ב|הי|כל", "mak|tˈiʁ ke|tˈo|ʁet ba|hej|χˈal"),
+        dates = setOf(Occasion.HIGH_HOLIDAYS),
+        parashot = setOf(Parasha.TETZAVEH, Parasha.KI_TISA, Parasha.ACHAREI_MOT, Parasha.KORACH)),
     TRUMPETS(RoleGroup.KOHEN, R.drawable.role_trumpets, "במדבר י׳, ח׳–י׳",
-        Reading("תו|ק|ע ב|ח|צו|צרות על ה|קור|בן", "to|kˈe|a ba|χa|tso|tsʁˈot ʔal ha|koʁ|bˈan")),
+        Reading("תו|ק|ע ב|ח|צו|צרות על ה|קור|בן", "to|kˈe|a ba|χa|tso|tsʁˈot ʔal ha|koʁ|bˈan"),
+        parashot = setOf(Parasha.BEHAALOTCHA)),
 
     SECOND(RoleGroup.LEVI, R.drawable.role_scroll, aliyahSource,
         Reading("ע|לי|יה שני|יה ל|תו|רה", "ʔa|li|jˈa ʃni|jˈa la|to|ʁˈa"), aliyah = 2),
     SONG(RoleGroup.LEVI, R.drawable.role_song, templeSource,
-        Reading("שר על ה|קור|בן ב|מק|דש", "ʃˈaʁ ʔal ha|koʁ|bˈan ba|mik|dˈaʃ")),
+        Reading("שר על ה|קור|בן ב|מק|דש", "ʃˈaʁ ʔal ha|koʁ|bˈan ba|mik|dˈaʃ"),
+        dates = setOf(Occasion.SUKKOT, Occasion.PESACH, Occasion.SHAVUOT, Occasion.THREE_WEEKS)),
     CARRIER(RoleGroup.LEVI, R.drawable.role_ark, "במדבר ד׳, ט״ו",
-        Reading("נו|שא את ה|א|רון ב|מד|בר", "no|sˈe ʔet ha|ʔa|ʁˈon ba|mid|bˈaʁ")),
+        Reading("נו|שא את ה|א|רון ב|מד|בר", "no|sˈe ʔet ha|ʔa|ʁˈon ba|mid|bˈaʁ"),
+        parashot = setOf(Parasha.BAMIDBAR, Parasha.NASO)),
     GATES(RoleGroup.LEVI, R.drawable.role_gates, templeSource,
-        Reading("שו|ער ב|שע|רי ה|מק|דש", "ʃo|ʔˈeʁ be|ʃa|ʔaʁˈej ha|mik|dˈaʃ")),
+        Reading("שו|ער ב|שע|רי ה|מק|דש", "ʃo|ʔˈeʁ be|ʃa|ʔaʁˈej ha|mik|dˈaʃ"),
+        dates = setOf(Occasion.THREE_WEEKS, Occasion.TEVET, Occasion.JERUSALEM_DAY)),
     TITHE(RoleGroup.LEVI, R.drawable.role_tithe, "במדבר י״ח, כ״א",
         Reading("מ|ק|בל מ|ע|שר על ע|בו|דת או|הל מו|עד",
-            "me|ka|bˈel ma|ʔa|sˈeʁ ʔal ʔa|vo|dˈat ʔˈo|hel mo|ʔˈed")),
+            "me|ka|bˈel ma|ʔa|sˈeʁ ʔal ʔa|vo|dˈat ʔˈo|hel mo|ʔˈed"),
+        parashot = setOf(Parasha.KORACH, Parasha.REEH)),
 
     THIRD(RoleGroup.YISRAEL, R.drawable.role_scroll, aliyahSource,
         Reading("ע|לי|יה ש|לי|שית ל|תו|רה", "ʔa|li|jˈa ʃe|li|ʃˈit la|to|ʁˈa"), aliyah = 3),
     FIELD(RoleGroup.YISRAEL, R.drawable.role_field, "יהושע י״ד, ד׳",
-        Reading("קי|בל ח|לק ב|נ|ח|לת שב|טו", "ki|bˈel χˈe|lek be|na|χa|lˈat ʃiv|tˈo")),
+        Reading("קי|בל ח|לק ב|נ|ח|לת שב|טו", "ki|bˈel χˈe|lek be|na|χa|lˈat ʃiv|tˈo"),
+        parashot = setOf(Parasha.PINCHAS, Parasha.MASEI)),
     KING(RoleGroup.YISRAEL, R.drawable.role_king, "דה״א כ״ח, ד׳",
-        Reading("ד|וד ה|מ|לך מ|ש|בט י|הו|דה", "da|vˈid ha|mˈe|leχ mi|ʃˈe|vet je|hu|dˈa")),
+        Reading("ד|וד ה|מ|לך מ|ש|בט י|הו|דה", "da|vˈid ha|mˈe|leχ mi|ʃˈe|vet je|hu|dˈa"),
+        dates = setOf(Occasion.SHAVUOT, Occasion.JERUSALEM_DAY),
+        parashot = setOf(Parasha.VAYECHI)),
     FATHER(RoleGroup.YISRAEL, R.drawable.role_father, "רמב״ם, ביכורים י״א",
         Reading("ה|אב ש|ח|ייב לפ|דות את בנו ה|ב|כור",
-            "ha|ʔˈav ʃe|χa|jˈav lif|dˈot ʔet bnˈo ha|be|χˈoʁ"), emphasis = "האב"),
+            "ha|ʔˈav ʃe|χa|jˈav lif|dˈot ʔet bnˈo ha|be|χˈoʁ"), emphasis = "האב",
+        parashot = setOf(Parasha.BO, Parasha.KORACH)),
     OWNER(RoleGroup.YISRAEL, R.drawable.animal_donkey, "בכורות א׳, א׳",
         Reading("ב|על ה|א|תון ש|ח|ייב לפ|דות פ|טר ח|מור",
-            "bˈa|ʔal ha|ʔa|tˈon ʃe|χa|jˈav lif|dˈot pˈe|teʁ χa|mˈoʁ"), emphasis = "בעל האתון"),
+            "bˈa|ʔal ha|ʔa|tˈon ʃe|χa|jˈav lif|dˈot pˈe|teʁ χa|mˈoʁ"), emphasis = "בעל האתון",
+        parashot = setOf(Parasha.BO, Parasha.KI_TISA));
+
+    fun matches(today: HebrewDay) = dates.any { today in it } || parashot.any { it in today.parashot }
 }
 
-internal fun rolesRounds(level: Difficulty, random: Random): List<RolesRound> {
+internal fun rolesRounds(level: Difficulty, random: Random, today: HebrewDay? = null): List<RolesRound> {
     require(level != Difficulty.BABY)
     // A role has five clues and a board needs at most two. Cycling the shuffled
     // deck covers all five before any repeat, without overlaps on adjacent boards.
     val decks = RoleGroup.entries.associateWith { group ->
         val pool = RoleClue.entries.filter { it.group == group }
-        val first = pool.shuffled(random)
+        val first = pool.preferMatching(today, random, RoleClue::matches)
         // Shuffle within second-pass pairs while keeping adjacent boards disjoint and all 5 boards distinct.
         val second = listOf(first[0]) + listOf(first[1], first[2]).shuffled(random) +
             listOf(first[3], first[4]).shuffled(random)

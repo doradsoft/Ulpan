@@ -61,6 +61,17 @@ final class MathTests: XCTestCase {
             XCTAssertEqual(Set(groups.flatMap { $0 }).count, 4 + level.rawValue * 2)
             XCTAssertEqual(Set(groups[0].map(\.image)).count, level.rawValue + 2)
         }
+        let hanukkah = HebrewDay(year: 5786, month: 2, day: 25)!
+        for level in levels {
+            for _ in 0..<10 {
+                let first = library.countingBoards(level, today: hanukkah)[0]
+                XCTAssertTrue(first.contains { $0.matches(hanukkah) })
+                XCTAssertEqual(first.count, Set(first.map(\.amount)).count)
+            }
+        }
+        for _ in 0..<10 {
+            XCTAssertTrue(library.colorGroups(.baby, today: hanukkah)[0].contains { $0.id == "BLUE" })
+        }
     }
 
     func testArithmeticAndExactFractionScoring() {

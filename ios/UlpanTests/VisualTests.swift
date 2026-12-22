@@ -294,5 +294,23 @@ final class VisualTests: XCTestCase {
                 }
             }
         }
+        let highHolidays = HebrewDay(year: 5786, month: 0, day: 1)!
+        let pesach = HebrewDay(year: 5786, month: 7, day: 15)!
+        for _ in 0..<10 {
+            let blessings = book.blessingBoards(.big, today: highHolidays)
+            XCTAssertTrue(blessings[0].contains { $0.matches(highHolidays) })
+            let ark = SortingPage.deal("ARK", .little, today: pesach)
+            let arkNames = Set(ark[0].items.map(\.name))
+            XCTAssertTrue(arkNames.contains("כבש") && arkNames.contains("עז"))
+            let heights = AnimalComparison.deal(.big, today: pesach)
+            XCTAssertTrue(heights[0].animals.contains { $0.matches(pesach) })
+            let plates = SortingPage.deal("PLATES", .big, today: pesach)
+            XCTAssertEqual(plates[0].setting?.id, "EGG")
+            XCTAssertTrue(plates.contains { $0.setting?.id == "BREAD" })
+            let masks = PlacementPage.deal("ANIMAL_SILHOUETTES", level: .baby, day: pesach)
+            XCTAssertTrue(masks[0].slots.contains { book.animals[$0].matches(pesach) })
+            let roles = SortingPage.deal("ROLES", .little, today: pesach)
+            XCTAssertTrue(roles[0].items.contains { $0.role?.matches(pesach) == true })
+        }
     }
 }
