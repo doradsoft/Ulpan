@@ -46,10 +46,21 @@ import com.doradsoft.ulpan.sanctity.degrees
 import com.doradsoft.ulpan.temple.CourtHintMap
 import org.json.JSONObject
 
-internal val Game.hasStudyUnit get() = when (this) {
-    Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS -> true
-    else -> false
-}
+internal val studyUnitGames = setOf(
+    Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS,
+    Game.TRIBES, Game.BLESSINGS, Game.ROLES, Game.ARK, Game.GATES, Game.TOUR,
+    Game.ARTICULATION, Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS,
+    Game.FRACTIONS, Game.SCALES, Game.BASKET, Game.SLICES,
+    Game.ANGLES, Game.MARK_ANGLES, Game.TRIANGLES, Game.CLOCK,
+    Game.ARITHMETIC_SERIES, Game.INEQUALITIES, Game.TRAVEL, Game.ELECTRIC_POWER,
+    Game.CIRCUIT, Game.LOGIC_GATES, Game.TEMPERATURE, Game.STATES, Game.MAGNETS,
+    Game.ELEMENTS, Game.MIX_COLORS, Game.HORMONES,
+    Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES,
+    Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION, Game.SKELETON,
+    Game.COMPASS, Game.CONTINENTS, Game.CAPITALS,
+)
+
+internal val Game.hasStudyUnit get() = this in studyUnitGames
 
 @Composable
 internal fun StudyButton(open: () -> Unit) {
@@ -152,10 +163,34 @@ private fun Illustration(game: Game, unit: JSONObject, modifier: Modifier) {
             Game.TEMPLE -> CourtHintMap(round = null, modifier = Modifier.fillMaxWidth())
             Game.SANCTITY -> Regions(degrees.map { it.text }, emptyList())
             Game.CAMPS -> Regions(camps.map { it.text }, List(camps.size) { unit.getJSONArray("details").getString(it) })
-            else -> error("Unsupported study unit: $game")
+            else -> StudyCards(unit.getJSONArray("cards"))
         }
         Text(unit.getString("caption"), color = Ink, fontFamily = Body, fontSize = 16.sp,
             textAlign = TextAlign.Center, lineHeight = 22.sp)
+    }
+}
+
+@Composable
+private fun StudyCards(cards: org.json.JSONArray) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(cards.length()) { index ->
+            val card = cards.getJSONObject(index)
+            val subtitle = card.optString("subtitle")
+            Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(card.getString("title"), Modifier.weight(1f), color = Teal, fontFamily = Body,
+                        fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    if (subtitle.isNotEmpty()) {
+                        Text(subtitle, Modifier.background(Color(0xFFD8F3ED), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 8.dp, vertical = 2.dp), color = Ink, fontFamily = Body,
+                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Text(card.getString("detail"), color = Ink, fontFamily = Body, fontSize = 16.sp, lineHeight = 22.sp)
+            }
+        }
     }
 }
 

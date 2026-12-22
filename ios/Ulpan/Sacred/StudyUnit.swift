@@ -5,9 +5,16 @@ struct StudyText: Decodable {
         let source, text: String
     }
 
+    struct Card: Decodable {
+        let title: String
+        let subtitle: String?
+        let detail: String
+    }
+
     let title, explanation, diagram, caption: String
     let passages: [Passage]
     let details: [String]?
+    let cards: [Card]?
 
     static let units: [String: StudyText] = {
         guard let url = Bundle.main.url(forResource: "study", withExtension: "json"),
@@ -87,11 +94,43 @@ struct StudyPage: View {
             case "TEMPLE":
                 StudyCourt()
             default:
-                EmptyView()
+                if let cards = text.cards {
+                    StudyCards(cards: cards)
+                }
             }
             Text(text.caption).font(.callout)
         }
         .multilineTextAlignment(.center)
+    }
+}
+
+private struct StudyCards: View {
+    let cards: [StudyText.Card]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .center, spacing: 8) {
+                        Text(card.title).font(.headline).foregroundStyle(Color.tealGame)
+                        Spacer(minLength: 4)
+                        if let subtitle = card.subtitle, !subtitle.isEmpty {
+                            Text(subtitle).font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.ink)
+                                .padding(.horizontal, 8).padding(.vertical, 2)
+                                .background(Color(hex: "D8F3ED"), in: RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    Text(card.detail).font(.body).foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading)
+                        .lineSpacing(3)
+                }
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
