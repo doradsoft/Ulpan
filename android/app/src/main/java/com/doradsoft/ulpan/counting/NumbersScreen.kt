@@ -32,8 +32,8 @@ internal val countingPrompts = MatchingPrompts(
 )
 
 @Composable
-internal fun NumbersScreen(onHome: () -> Unit, difficulty: Difficulty) {
-    DealtMatchingScreen(Game.NUMBERS, onHome, deal = { NumbersGame(difficulty, it) },
+internal fun NumbersScreen(onHome: () -> Unit, difficulty: Difficulty, today: HebrewDay? = null) {
+    DealtMatchingScreen(Game.NUMBERS, onHome, deal = { NumbersGame(difficulty, it, today) },
         pagePrompts = { game, page -> game.prompts[page] },
         firstReading = { it.clue }, reading = { it.spokenNumber },
         changed = { old, new -> old.opening != new.opening && old.selection != new.selection })
@@ -42,7 +42,8 @@ internal fun NumbersScreen(onHome: () -> Unit, difficulty: Difficulty) {
 internal class NumbersGame private constructor(
     boards: List<List<CountItem>>, private val showDots: Boolean,
 ) : LineMatchingGame<CountItem>(boards) {
-    constructor(level: Difficulty, random: Random) : this(countingBoards(level, random), level == Difficulty.BABY)
+    constructor(level: Difficulty, random: Random, today: HebrewDay? = null) :
+        this(countingBoards(level, random, today), level == Difficulty.BABY)
     override val secondCardHeight = if (showDots) .89f else super.secondCardHeight
     val opening = boards.first().toSet()
     val selection = boards.flatten().toSet()

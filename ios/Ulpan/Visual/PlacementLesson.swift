@@ -97,7 +97,7 @@ struct PlacementPage {
         default:
             let n = (level.rawValue + 1) * 2
             let allIds = Array(library.animals.indices)
-            var queue = allIds.shuffled()
+            var queue = allIds.preferMatching(day) { library.animals[$0].matches($1) }
             var prev = Set<Int>()
             return (0..<5).map { _ in
                 var chosen: [Int] = []

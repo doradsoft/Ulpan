@@ -31,26 +31,34 @@ struct MathLibrary: Decodable {
     struct Count: Decodable, Hashable {
         let id, label, source: String
         let amount: Int
+        let dates, portions: [String]
+        func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
     struct Paint: Decodable, Hashable {
         let id, label, image, item: String
         let rgb: Int
+        let dates, portions: [String]
         var ink: Color {
             Color(red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
         }
+        func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
     let counts: [Count]
     let colors: [Paint]
     let fractions, weights: [CakePart]
 
-    func countingBoards(_ level: Level) -> [[Count]] {
+    func countingBoards(_ level: Level, today: HebrewDay? = nil) -> [[Count]] {
         let width = [2, 3, 4, 4][level.rawValue]
         var pool = counts.filter { level.rawValue >= 2 || $0.amount <= 8 }
         return (0..<[4, 2, 2, 3][level.rawValue]).map { page in
             var board: [Count] = []
             var used = Set<Int>()
             func pick(where predicate: (Count) -> Bool) -> Count? {
-                let byAmount = Dictionary(grouping: pool.filter { !used.contains($0.amount) && predicate($0) }, by: \.amount)
+                let eligible = pool.filter { !used.contains($0.amount) && predicate($0) }
+                guard !eligible.isEmpty else { return nil }
+                let preferred = today.map { day in eligible.filter { $0.matches(day) } } ?? []
+                let source = preferred.isEmpty ? eligible : preferred
+                let byAmount = Dictionary(grouping: source, by: \.amount)
                 guard let amount = byAmount.keys.randomElement(), let item = byAmount[amount]?.randomElement() else {
                     return nil
                 }
@@ -68,9 +76,9 @@ struct MathLibrary: Decodable {
         }
     }
 
-    func colorGroups(_ level: Level) -> [[Paint]] {
+    func colorGroups(_ level: Level, today: HebrewDay? = nil) -> [[Paint]] {
         let width = level.rawValue + 2
-        let pool = colors.prefix(width * 2).shuffled()
+        let pool = colors.prefix(width * 2).preferMatching(today) { $0.matches($1) }
         return [Array(pool.prefix(width)), Array(pool.suffix(width))]
     }
 }
@@ -112,7 +120,7 @@ private struct MathLines: View {
         let library = MathLibrary.shared
         switch s.id {
         case "NUMBERS":
-            return library.countingBoards(s.level).map { board in
+            return library.countingBoards(s.level, today: s.today).map { board in
                 let pairs = board.map { item in
                     let image = LineFace(item.label, labelled: true) {
                         VStack(spacing: 1) {
@@ -135,7 +143,7 @@ private struct MathLines: View {
                 return MathLesson(pairs: pairs, prompts: prompt)
             }
         case "COLORS":
-            return library.colorGroups(s.level).flatMap { group in
+            return library.colorGroups(s.level, today: s.today).flatMap { group in
                 [s.level != .big, s.level == .big].map { pictures in
                     let pairs = group.map { paint in
                         let angle = Double.random(in: 0..<360)

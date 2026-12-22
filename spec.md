@@ -57,6 +57,8 @@ Both apps read the same offline passages in `study.json` and draw from the game'
 
 Use the local civil date, converted to the Hebrew calendar offline. Recheck when Home resumes and every 30 seconds while visible. Freeze the date on game entry through replay and changes of difficulty. With מעגל השנה enabled, a game qualifies if any of its occasions or either of the upcoming Israeli portions matches. Intersect that result with active subject and age choices.
 
+Within games that draw randomly from pools containing items tied to an occasion or to the upcoming Israeli weekly portion (in addition to writing/addition topics and Torah paintings: NUMBERS, COLORS, BLESSINGS, ANIMAL_SILHOUETTES, ARK, SIZE_COMPARE, ROLES and PLATES), prefer matching items first in shuffled order while preserving all difficulty constraints, distinctness and balance rules, and backfill any remaining slots randomly from the regular pool.
+
 | Occasion | Inclusive dates |
 | --- | --- |
 | סוכות | 11–21 Tishri |

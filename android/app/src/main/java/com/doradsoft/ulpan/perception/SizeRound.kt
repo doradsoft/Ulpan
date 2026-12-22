@@ -24,7 +24,7 @@ private val shorter = Reading("אי|זו ח|יה נ|מו|כה יו|תר?", "ˈej
 private val tallestQuestion = Reading("אי|זו ח|יה ה|כי גבו|הה?", "ˈej|zo χa|jˈa ha|χˈi ɡvo|hˈa")
 private val shortestQuestion = Reading("אי|זו ח|יה ה|כי נ|מו|כה?", "ˈej|zo χa|jˈa ha|χˈi ne|mu|χˈa")
 
-internal fun sizeRounds(level: Difficulty, random: Random): List<SizeRound> {
+internal fun sizeRounds(level: Difficulty, random: Random, today: HebrewDay? = null): List<SizeRound> {
     val animals = Animal.entries.filter { it.shoulderCm != null }.sortedBy { it.shoulderCm }
     val scale = level <= Difficulty.LITTLE
     fun separated(a: Animal, b: Animal): Boolean {
@@ -44,13 +44,15 @@ internal fun sizeRounds(level: Difficulty, random: Random): List<SizeRound> {
     val counts = mutableMapOf<Animal, Int>()
     repeat(5) {
         val next = shuffled.filterNot { it in chosen }
-            .minBy { set -> set.sumOf { counts[it] ?: 0 } }
+            .minWith(compareBy<List<Animal>> { set -> set.sumOf { counts[it] ?: 0 } }
+                .thenByDescending { set -> if (today == null) 0 else set.count { it.matches(today) } })
         chosen += next
         next.forEach { counts[it] = (counts[it] ?: 0) + 1 }
     }
+    val ordered = chosen.preferMatching(today, random) { set, day -> set.any { it.matches(day) } }
     val directions = if (level == Difficulty.BABY) List(5) { true }
         else listOf(true, true, false, false, random.nextBoolean()).shuffled(random)
-    return chosen.shuffled(random).mapIndexed { i, set ->
+    return ordered.mapIndexed { i, set ->
         SizeRound(set.shuffled(random), scale, directions[i])
     }
 }

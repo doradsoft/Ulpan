@@ -106,17 +106,22 @@ def library():
         emphasis = re.search(r'emphasis = "([^"]+)"', body)
         roles.append(dict(image=image(body), group=re.search(r"RoleGroup\.(\w+)", body)[1],
                           name=words(body.split("Reading(")[1])[0], source=sources.get(source, source.strip('"')),
-                          ordinal=int(ordinal[1]) if ordinal else None, emphasis=emphasis[1] if emphasis else None))
+                          ordinal=int(ordinal[1]) if ordinal else None, emphasis=emphasis[1] if emphasis else None,
+                          dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body)))
     animals = []
     for _, body in cases("perception/Animal", "Animal"):
-        clean, cm = body.rsplit(", ", 2)[1:]
-        animals.append(dict(image=image(body), name=words(body)[0], clean=json.loads(clean), cm=json.loads(cm)))
-    settings = [dict(id=key, food=words(body)[0], vessel=words(body)[2], image=image(body) if "R.drawable" in body else None)
+        clean, cm = re.search(r",\s*(true|false),\s*(\d+|null)\b", body).groups()
+        animals.append(dict(image=image(body), name=words(body)[0], clean=json.loads(clean), cm=json.loads(cm),
+                            dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body)))
+    settings = [dict(id=key, food=words(body)[0], vessel=words(body)[2], image=image(body) if "R.drawable" in body else None,
+                     dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body))
                 for key, body in cases("perception/PlateRound", "TableSetting")]
     blessings = "blessings/BlessingsScreen"
     labels = {k: words(b)[0] for k, b in cases(blessings, "Blessing")}
-    foods = [dict(image=image(b), name=words(b)[0], group=b.split("Blessing.")[-1],
-                  blessing=labels[b.split("Blessing.")[-1]]) for _, b in cases(blessings, "Food")]
+    foods = [dict(image=image(b), name=words(b)[0], group=re.search(r"Blessing\.(\w+)", b)[1],
+                  blessing=labels[re.search(r"Blessing\.(\w+)", b)[1]],
+                  dates=re.findall(r"Occasion\.(\w+)", b), portions=re.findall(r"Parasha\.(\w+)", b))
+             for _, b in cases(blessings, "Food")]
 
     gates = dict((k, words(b)[0]) for k, b in cases("gates/Gate", "Gate"))
     angles = dict(re.findall(r"Gate\.(\w+) -> (-?\d+)f", kotlin("tour/GateView")))

@@ -35,21 +35,29 @@ struct VisualLibrary: Decodable {
         let name, image: String
         let clean: Bool
         let cm: Int?
+        let dates, portions: [String]
+        func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
 
     struct Role: Decodable {
         let name, group, image, source: String
         let ordinal: Int?
         let emphasis: String?
+        let dates, portions: [String]
+        func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
 
     struct Setting: Decodable {
         let id, food, vessel: String
         let image: String?
+        let dates, portions: [String]
+        func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
 
     struct Food: Decodable {
         let image, name, blessing, group: String
+        let dates, portions: [String]
+        func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
 
     struct Gate: Decodable {
@@ -89,9 +97,13 @@ struct VisualLibrary: Decodable {
         return Array((order.filter { $0.matches(day) } + order.filter { !$0.matches(day) }).prefix(3))
     }
 
-    func blessingBoards(_ level: Level) -> [[Food]] {
-        let groups = Dictionary(grouping: foods, by: \.group).mapValues { $0.shuffled() }
-        let extras = ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"].shuffled()
+    func blessingBoards(_ level: Level, today: HebrewDay? = nil) -> [[Food]] {
+        let groups = Dictionary(grouping: foods, by: \.group).mapValues {
+            $0.preferMatching(today) { $0.matches($1) }
+        }
+        let extras = ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"].preferMatching(today) { key, day in
+            groups[key]?.first?.matches(day) == true
+        }
         let pairA = Array(extras.prefix(2)), pairB = Array(extras.suffix(2))
         var seenCount = [String: Int]()
         let boards = (0..<4).map { i -> [Food] in
@@ -108,7 +120,11 @@ struct VisualLibrary: Decodable {
                 return choices[position % choices.count]
             }
         }
-        return level == .big ? boards.shuffled() : boards
+        if level == .big {
+            let hasMatch = today.map { day in pairA.contains { groups[$0]?.first?.matches(day) == true } } ?? false
+            return hasMatch ? [boards[0]] + Array(boards.dropFirst().shuffled()) : boards.shuffled()
+        }
+        return boards
     }
 }
 
@@ -218,7 +234,7 @@ private struct BlessingLines: View {
         var fresh: [[VisualLibrary.Food]]
         var produce: Set<String>
         repeat {
-            fresh = VisualLibrary.shared.blessingBoards(s.level)
+            fresh = VisualLibrary.shared.blessingBoards(s.level, today: s.today)
             produce = []
             for board in fresh {
                 for food in board where food.group == "TREE" || food.group == "GROUND" {
@@ -269,7 +285,7 @@ struct AnimalComparison {
         return tall ? "איזו חיה הכי גבוהה?" : "איזו חיה הכי נמוכה?"
     }
 
-    static func deal(_ level: Level) -> [Self] {
+    static func deal(_ level: Level, today: HebrewDay? = nil) -> [Self] {
         let scaled = level == .baby || level == .little
         let stock = VisualLibrary.shared.animals.filter { $0.cm != nil }
         func apart(_ a: VisualLibrary.Animal, _ b: VisualLibrary.Animal) -> Bool {
@@ -291,16 +307,21 @@ struct AnimalComparison {
             guard let best = pool.indices.min(by: { a, b in
                 let ca = pool[a].reduce(0) { $0 + usage[$1.name, default: 0] }
                 let cb = pool[b].reduce(0) { $0 + usage[$1.name, default: 0] }
-                return ca < cb
+                if ca != cb { return ca < cb }
+                guard let today else { return false }
+                let ma = pool[a].filter { $0.matches(today) }.count
+                let mb = pool[b].filter { $0.matches(today) }.count
+                return ma > mb
             }) else { break }
             let group = pool.remove(at: best)
             for animal in group { usage[animal.name, default: 0] += 1 }
             picked.append(group)
         }
+        let ordered = picked.preferMatching(today) { group, day in group.contains { $0.matches(day) } }
         let directions: [Bool] = level == .baby
             ? Array(repeating: true, count: 5)
             : ([true, true, false, false, Bool.random()]).shuffled()
-        return zip(picked, directions).map { group, tall in
+        return zip(ordered, directions).map { group, tall in
             Self(animals: group.shuffled(), tall: tall, scaled: scaled)
         }
     }
@@ -343,7 +364,7 @@ private struct AnimalCompare: View {
             if boards.isEmpty {
                 boards = DealHistory.dealFresh(key: "COMPARE:\(s.level.rawValue)",
                                                signature: { "\($0[0].tall):\($0[0].animals.map(\.name).sorted().joined(separator: ","))" }) {
-                    AnimalComparison.deal(s.level)
+                    AnimalComparison.deal(s.level, today: s.today)
                 }
             }
             let board = boards[s.stage]

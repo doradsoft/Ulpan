@@ -22,7 +22,7 @@ import com.doradsoft.ulpan.Teal
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
-internal data class Cutout(val image: Int, val name: Reading)
+internal data class Cutout(val image: Int, val name: Reading, val preferred: Boolean = false)
 
 internal fun silhouetteRounds(
     pictures: List<Cutout>, level: Difficulty, random: Random,
@@ -34,7 +34,8 @@ internal fun silhouetteRounds(
         Difficulty.TEEN -> error("Unsupported level")
     }
     require(pictures.distinctBy { it.image }.size == pictures.size && pictures.size >= count)
-    val queue = pictures.shuffled(random).toMutableList()
+    val (preferred, regular) = pictures.shuffled(random).partition { it.preferred }
+    val queue = (preferred + regular).toMutableList()
     var prev = emptySet<Cutout>()
     return List(5) {
         val chosen = mutableListOf<Cutout>()

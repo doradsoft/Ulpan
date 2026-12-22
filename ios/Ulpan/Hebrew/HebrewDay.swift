@@ -164,3 +164,17 @@ func studyTopics(_ today: HebrewDay) -> [StudyTopic] {
         return lessons.topics[repentance ? "TESHUVA" : key]
     }
 }
+
+extension HebrewDay {
+    func matches(dates: [String], portions: [String]) -> Bool {
+        dates.contains(where: occasions.contains) || portions.contains(where: parashot.contains)
+    }
+}
+
+extension Collection {
+    func preferMatching(_ day: HebrewDay?, where matches: (Element, HebrewDay) -> Bool) -> [Element] {
+        let mixed = shuffled()
+        guard let day else { return mixed }
+        return mixed.filter { matches($0, day) } + mixed.filter { !matches($0, day) }
+    }
+}

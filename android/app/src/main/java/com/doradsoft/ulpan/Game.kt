@@ -102,6 +102,17 @@ enum class Occasion(val label: String, private val matches: (HebrewDay) -> Boole
     operator fun contains(date: HebrewDay) = matches(date)
 }
 
+internal fun <T> Iterable<T>.preferMatching(
+    today: HebrewDay?,
+    random: kotlin.random.Random,
+    matches: (T, HebrewDay) -> Boolean,
+): List<T> {
+    val mixed = shuffled(random)
+    if (today == null) return mixed
+    val (preferred, regular) = mixed.partition { matches(it, today) }
+    return preferred + regular
+}
+
 private val templeDates = setOf(Occasion.TEVET, Occasion.THREE_WEEKS)
 private val jerusalemDates = templeDates + Occasion.JERUSALEM_DAY
 private val fractionLevels = setOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)

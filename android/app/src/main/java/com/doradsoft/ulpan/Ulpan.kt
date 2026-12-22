@@ -142,19 +142,27 @@ fun Ulpan() {
                         ChallengeRounds(current, home, level) { age, rng -> jigsawRounds(age, rng, today) }
                     }
                     Game.MEMORY -> MemoryScreen(home, level, today)
-                    Game.SIZE_COMPARE -> key(level) { ChallengeRounds(current, home, level, ::sizeRounds) }
-                    Game.PLATES -> key(level) { ChallengeRounds(current, home, level, ::plateRounds) }
-                    Game.ARK -> key(level) { ChallengeRounds(current, home, level, ::arkRounds) }
-                    Game.ROLES -> key(level) { ChallengeRounds(current, home, level, ::rolesRounds) }
+                    Game.SIZE_COMPARE -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> sizeRounds(age, rng, today) }
+                    }
+                    Game.PLATES -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> plateRounds(age, rng, today) }
+                    }
+                    Game.ARK -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> arkRounds(age, rng, today) }
+                    }
+                    Game.ROLES -> key(level) {
+                        ChallengeRounds(current, home, level) { age, rng -> rolesRounds(age, rng, today) }
+                    }
                     Game.REFUGE -> key(level) { ChallengeRounds(current, home, level, ::refugeRounds) }
                     Game.CLOCK -> key(level) { ChallengeRounds(current, home, level, ::clockLessons) }
                     Game.COMPASS -> key(level) { ChallengeRounds(current, home, level, ::compassRounds) }
                     Game.ANIMAL_SILHOUETTES -> key(level) {
-                        ChallengeRounds(current, home, level, ::animalSilhouetteRounds)
+                        ChallengeRounds(current, home, level) { age, rng -> animalSilhouetteRounds(age, rng, today) }
                     }
-                    Game.NUMBERS -> key(level) { NumbersScreen(home, level) }
-                    Game.COLORS -> key(level) { ColorsScreen(home, level) }
-                    Game.BLESSINGS -> key(level) { BlessingsScreen(home, level) }
+                    Game.NUMBERS -> key(level) { NumbersScreen(home, level, today) }
+                    Game.COLORS -> key(level) { ColorsScreen(home, level, today) }
+                    Game.BLESSINGS -> key(level) { BlessingsScreen(home, level, today) }
                     Game.SHELF_NUMBERS, Game.SHELF_COLORS, Game.SHELF_SHAPES, Game.SHELF_ADD,
                     Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY, Game.SHELF_POWER ->
                         key(level) { ShelfScreen(current, home, level) }

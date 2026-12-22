@@ -30,34 +30,59 @@ internal enum class Blessing(val words: Reading, val picture: Int? = null, val d
     SHEHAKOL(Reading("ש|ה|כל נה|יה ב|דב|רו", "ʃe|ha|kˈol nih|jˈa bi|dva|ʁˈo")),
 }
 
-internal enum class Food(val image: Int, val label: Reading, val blessing: Blessing) {
-    APPLE(R.drawable.color_green, Reading("ת|פו|ח", "ta|pˈu|aχ"), Blessing.TREE),
-    GRAPES(R.drawable.color_purple, Reading("ע|נ|בים", "ʔa|na|vˈim"), Blessing.TREE),
-    POMEGRANATE(R.drawable.color_red, Reading("רי|מון", "ʁi|mˈon"), Blessing.TREE),
+internal enum class Food(
+    val image: Int,
+    val label: Reading,
+    val blessing: Blessing,
+    val dates: Set<Occasion> = emptySet(),
+    val parashot: Set<Parasha> = emptySet(),
+) {
+    APPLE(R.drawable.color_green, Reading("ת|פו|ח", "ta|pˈu|aχ"), Blessing.TREE,
+        dates = setOf(Occasion.HIGH_HOLIDAYS)),
+    GRAPES(R.drawable.color_purple, Reading("ע|נ|בים", "ʔa|na|vˈim"), Blessing.TREE,
+        dates = setOf(Occasion.SHAVUOT, Occasion.SUKKOT),
+        parashot = setOf(Parasha.NOACH, Parasha.SHLACH, Parasha.EIKEV, Parasha.KI_TAVO)),
+    POMEGRANATE(R.drawable.color_red, Reading("רי|מון", "ʁi|mˈon"), Blessing.TREE,
+        dates = setOf(Occasion.HIGH_HOLIDAYS, Occasion.SHAVUOT),
+        parashot = setOf(Parasha.SHLACH, Parasha.EIKEV, Parasha.KI_TAVO)),
     ORANGE(R.drawable.color_orange, Reading("ת|פוז", "ta|pˈuz"), Blessing.TREE),
     PEAR(R.drawable.fruit_pear, Reading("א|גס", "ʔa|ɡˈas"), Blessing.TREE),
     PLUM(R.drawable.fruit_plum, Reading("ש|זיף", "ʃe|zˈif"), Blessing.TREE),
     APRICOT(R.drawable.fruit_apricot, Reading("מש|מש", "miʃ|mˈeʃ"), Blessing.TREE),
-    CUCUMBER(R.drawable.food_cucumber, Reading("מ|ל|פ|פון", "me|la|fe|fˈon"), Blessing.GROUND),
+    CUCUMBER(R.drawable.food_cucumber, Reading("מ|ל|פ|פון", "me|la|fe|fˈon"), Blessing.GROUND,
+        parashot = setOf(Parasha.BEHAALOTCHA)),
     TOMATO(R.drawable.food_tomato, Reading("ע|גב|ניי|ה", "ʔa|ɡva|ni|jˈa"), Blessing.GROUND),
-    WATERMELON(R.drawable.food_watermelon, Reading("א|ב|טי|ח", "ʔa|va|tˈi|aχ"), Blessing.GROUND),
+    WATERMELON(R.drawable.food_watermelon, Reading("א|ב|טי|ח", "ʔa|va|tˈi|aχ"), Blessing.GROUND,
+        parashot = setOf(Parasha.BEHAALOTCHA)),
     PEPPER(R.drawable.food_pepper, Reading("פל|פל", "pil|pˈel"), Blessing.GROUND),
     STRAWBERRY(R.drawable.fruit_strawberry, Reading("תות ש|דה", "tˈut sa|dˈe"), Blessing.GROUND),
-    BREAD(R.drawable.food_bread, Reading("ל|חם חי|טה", "lˈe|χem χi|tˈa"), Blessing.HAMOTZI),
-    NOODLES(R.drawable.food_noodles, Reading("א|ט|רי|ות חי|טה", "ʔi|ta|ʁi|jˈot χi|tˈa"), Blessing.MEZONOT),
-    JUICE(R.drawable.food_juice, Reading("מיץ ע|נ|בים ט|הור", "mˈits ʔa|na|vˈim ta|hˈoʁ"), Blessing.GEFEN),
-    MILK(R.drawable.food_milk, Reading("ח|לב", "χa|lˈav"), Blessing.SHEHAKOL),
-    EGG(R.drawable.food_egg, Reading("בי|צה ק|שה", "bej|tsˈa ka|ʃˈa"), Blessing.SHEHAKOL),
+    BREAD(R.drawable.food_bread, Reading("ל|חם חי|טה", "lˈe|χem χi|tˈa"), Blessing.HAMOTZI,
+        dates = setOf(Occasion.SHAVUOT), parashot = setOf(Parasha.VAYERA, Parasha.BESHALACH, Parasha.EIKEV)),
+    NOODLES(R.drawable.food_noodles, Reading("א|ט|רי|ות חי|טה", "ʔi|ta|ʁi|jˈot χi|tˈa"), Blessing.MEZONOT,
+        parashot = setOf(Parasha.EIKEV)),
+    JUICE(R.drawable.food_juice, Reading("מיץ ע|נ|בים ט|הור", "mˈits ʔa|na|vˈim ta|hˈoʁ"), Blessing.GEFEN,
+        dates = setOf(Occasion.PESACH, Occasion.ADAR, Occasion.SUKKOT),
+        parashot = setOf(Parasha.NOACH, Parasha.SHLACH, Parasha.EIKEV)),
+    MILK(R.drawable.food_milk, Reading("ח|לב", "χa|lˈav"), Blessing.SHEHAKOL,
+        dates = setOf(Occasion.SHAVUOT), parashot = setOf(Parasha.VAYERA, Parasha.SHLACH, Parasha.EIKEV)),
+    EGG(R.drawable.food_egg, Reading("בי|צה ק|שה", "bej|tsˈa ka|ʃˈa"), Blessing.SHEHAKOL,
+        dates = setOf(Occasion.PESACH, Occasion.THREE_WEEKS));
+
+    fun matches(today: HebrewDay) = dates.any { today in it } || parashot.any { it in today.parashot }
 }
 
-internal fun foodBoards(level: Difficulty, seed: Int): List<List<Food>> {
+internal fun foodBoards(level: Difficulty, seed: Int, today: HebrewDay? = null): List<List<Food>> {
     val random = Random(seed)
-    val decks = Food.entries.groupBy { it.blessing }.mapValues { it.value.shuffled(random) }
+    val decks = Food.entries.groupBy { it.blessing }.mapValues { (_, items) ->
+        items.preferMatching(today, random, Food::matches)
+    }
     val bigExtras = if (level == Difficulty.BIG) {
-        val extras = listOf(Blessing.HAMOTZI, Blessing.MEZONOT, Blessing.GEFEN, Blessing.SHEHAKOL).shuffled(random)
+        val extras = listOf(Blessing.HAMOTZI, Blessing.MEZONOT, Blessing.GEFEN, Blessing.SHEHAKOL)
+            .preferMatching(today, random) { blessing, day -> decks.getValue(blessing).first().matches(day) }
         val a = extras.take(2)
         val b = extras.drop(2)
-        listOf(a, b, a, b).shuffled(random)
+        val hasMatch = today != null && a.any { decks.getValue(it).first().matches(today) }
+        if (hasMatch) listOf(a) + listOf(b, a, b).shuffled(random) else listOf(a, b, a, b).shuffled(random)
     } else emptyList()
     val cursors = Blessing.entries.associateWith { 0 }.toMutableMap()
     return List(4) { page ->
@@ -92,9 +117,9 @@ internal fun blessingPrompts(level: Difficulty) = MatchingPrompts(
 )
 
 @Composable
-internal fun BlessingsScreen(onHome: () -> Unit, difficulty: Difficulty) {
+internal fun BlessingsScreen(onHome: () -> Unit, difficulty: Difficulty, today: HebrewDay? = null) {
     DealtMatchingScreen(Game.BLESSINGS, onHome,
-        deal = { BlessingsGame(difficulty, it.nextInt()) },
+        deal = { BlessingsGame(difficulty, it.nextInt(), today) },
         pagePrompts = { game, _ -> game.prompts },
         firstReading = { it.label }, reading = { it.blessing.words },
         changed = { old, next -> old.foods != next.foods })
@@ -102,7 +127,7 @@ internal fun BlessingsScreen(onHome: () -> Unit, difficulty: Difficulty) {
 
 internal class BlessingsGame private constructor(private val level: Difficulty, boards: List<List<Food>>) :
     LineMatchingGame<Food>(boards) {
-    constructor(level: Difficulty, seed: Int) : this(level, foodBoards(level, seed))
+    constructor(level: Difficulty, seed: Int, today: HebrewDay? = null) : this(level, foodBoards(level, seed, today))
     val foods = boards.flatten().toSet()
     val prompts = blessingPrompts(level)
     override val secondCardHeight = .89f
