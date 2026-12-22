@@ -84,20 +84,34 @@ extension MathLibrary {
     }
 
     func gifts(_ level: Level) -> [(Int, CakePart)] {
-        let (totals, denoms): (ClosedRange<Int>, ClosedRange<Int>) = switch level {
-        case .little: (3...8, 2...4)
-        case .big: (6...12, 3...6)
-        default: (10...16, 4...10)
+        let vocabulary = Dictionary((fractions + weights).map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        let (totals, allowed): (ClosedRange<Int>, [String]) = switch level {
+        case .little: (3...8, ["1-2", "1-3", "1-4", "3-4"])
+        case .big: (6...12, ["1-3", "2-3", "1-4", "3-4", "1-5", "2-5", "4-5", "1-6", "5-6"])
+        default: (10...16, ["2-3", "3-4", "2-5", "3-5", "4-5", "5-6", "3-7", "5-7", "3-8", "5-8", "7-8"])
         }
-        let validParts = fractions.filter { denoms.contains($0.d) }
-        var candidates: [(Int, [CakePart])] = []
+        var candidates: [(Int, CakePart)] = []
         for total in totals {
-            let fitting = validParts.filter { total.isMultiple(of: $0.d) && $0.n * total / $0.d < total }
-            if !fitting.isEmpty { candidates.append((total, fitting)) }
+            for key in allowed {
+                if let part = vocabulary[key], total.isMultiple(of: part.d) {
+                    candidates.append((total, part))
+                }
+            }
         }
-        return candidates.shuffled().prefix(5).map { total, fitting in
-            (total, fitting.randomElement()!)
+        candidates.shuffle()
+        var chosen: [(Int, CakePart)] = []
+        let maxSameFraction = level == .little ? 2 : 1
+        for pair in candidates {
+            if chosen.count == 5 { break }
+            if chosen.filter({ $0.1.key == pair.1.key }).count >= maxSameFraction { continue }
+            if level != .little && chosen.filter({ $0.0 == pair.0 }).count >= 2 { continue }
+            chosen.append(pair)
         }
+        for pair in candidates {
+            if chosen.count == 5 { break }
+            if !chosen.contains(where: { $0.0 == pair.0 && $0.1 == pair.1 }) { chosen.append(pair) }
+        }
+        return chosen.shuffled()
     }
 
     func sliceParts(_ level: Level) -> [CakePart] {

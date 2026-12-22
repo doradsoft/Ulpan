@@ -138,23 +138,26 @@ struct ShelfLesson {
         case "SHELF_COLORS": baseOptions = Array(0..<6)
         default: baseOptions = Array([1...5, 3...8, 4...12, 7...12][index])
         }
-        var deck = baseOptions.shuffled()
-        var cursor = 0
-        func nextOption() -> Int {
-            if cursor >= deck.count {
-                deck = baseOptions.shuffled()
-                cursor = 0
+        var bag = baseOptions.shuffled()
+        func drawPhase() -> [Int] {
+            var phase: [Int] = []
+            while phase.count < 4 {
+                if bag.isEmpty { bag = baseOptions.shuffled() }
+                if let idx = bag.firstIndex(where: { !phase.contains($0) }) {
+                    phase.append(bag.remove(at: idx))
+                } else {
+                    bag = baseOptions.filter { !phase.contains($0) }.shuffled()
+                }
             }
-            let val = deck[cursor]
-            cursor += 1
-            return val
+            return phase
         }
         var seenPrompts = Set<String>()
         var rounds: [Self] = []
         for phase in 0..<3 {
             let exercises = ShelfCalculation.phase(id, level: level, seen: &seenPrompts)
+            let phaseAnswers = drawPhase()
             var four = (0..<4).shuffled().map { n -> Self in
-                let answer = nextOption()
+                let answer = phaseAnswers[n]
                 let task = exercises.isEmpty ? nil : exercises[n]
                 return make(id, level: level, amount: sizes[phase], win: phase + 2,
                             answer: task?.answer ?? answer, exercise: task)

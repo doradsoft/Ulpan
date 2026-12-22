@@ -90,10 +90,26 @@ internal class ThermalScale(val chemical: Chemical, random: Random) {
     private val upperStart: Int
     private val lowerStart: Int
     init {
-        val rawUpper = high - (span * random.nextDouble(.24, .38)).roundToInt()
-        val rawLower = low + (span * random.nextDouble(.24, .38)).roundToInt()
-        upperStart = if (rawUpper == chemical.boil) (rawUpper - maxOf(1, span / 20)).coerceIn(low + gap, high) else rawUpper
-        lowerStart = if (rawLower == chemical.melt) (rawLower + maxOf(1, span / 20)).coerceIn(low, upperStart - gap) else rawLower
+        val minHigh = chemical.melt + gap
+        val maxLow = chemical.boil - gap
+        val tol = maxOf(1, (span * .03).roundToInt())
+        var chosenLow = minOf(maxLow, low + span / 3)
+        var chosenHigh = maxOf(minHigh, high - span / 3)
+        if (chosenLow == chemical.melt) chosenLow = maxOf(low, chosenLow - tol)
+        if (chosenHigh == chemical.boil) chosenHigh = minOf(high, chosenHigh + tol)
+        for (attempt in 0 until 40) {
+            val a = low + (span * random.nextDouble(.14, .42)).roundToInt()
+            val b = high - (span * random.nextDouble(.14, .42)).roundToInt()
+            if (a <= maxLow && b >= minHigh && b - a >= gap &&
+                abs(a - chemical.melt) > tol && abs(b - chemical.boil) > tol
+            ) {
+                chosenLow = a
+                chosenHigh = b
+                break
+            }
+        }
+        lowerStart = chosenLow
+        upperStart = chosenHigh
     }
     fun target(upper: Boolean) = if (upper) chemical.boil else chemical.melt
     fun position(degrees: Int): Float = (high - degrees).toFloat() / span

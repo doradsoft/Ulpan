@@ -98,13 +98,17 @@ struct ThermalScale {
         high = hi
         let s = hi - lo
         let gap = max(1, s / 8)
+        let minHigh = sample.melt + gap
+        let maxLow = sample.boil - gap
         let tol = max(1, Int((Double(s) * 0.03).rounded()))
-        var chosenLow = lo + s / 3
-        var chosenHigh = hi - s / 3
-        for _ in 0..<24 {
-            let a = lo + Int((Double(s) * Double.random(in: 0.14..<0.45)).rounded())
-            let b = hi - Int((Double(s) * Double.random(in: 0.14..<0.45)).rounded())
-            if b - a >= gap && abs(a - sample.melt) > tol && abs(b - sample.boil) > tol {
+        var chosenLow = min(maxLow, lo + s / 3)
+        var chosenHigh = max(minHigh, hi - s / 3)
+        if chosenLow == sample.melt { chosenLow = max(lo, chosenLow - tol) }
+        if chosenHigh == sample.boil { chosenHigh = min(hi, chosenHigh + tol) }
+        for _ in 0..<40 {
+            let a = lo + Int((Double(s) * Double.random(in: 0.14..<0.42)).rounded())
+            let b = hi - Int((Double(s) * Double.random(in: 0.14..<0.42)).rounded())
+            if a <= maxLow && b >= minHigh && b - a >= gap && abs(a - sample.melt) > tol && abs(b - sample.boil) > tol {
                 chosenLow = a
                 chosenHigh = b
                 break
