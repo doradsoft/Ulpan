@@ -175,18 +175,20 @@ private fun <L : PuzzleGeometry> PuzzleStage(
                 if (placed.hasPiece(spot)) continue
                 val label = round.placeLabel(spot)
                 val hint = if (round.hint.visible) round.hintLabel(spot) else null
+                val speakPlace: (() -> Unit)? = when {
+                    miss == spot -> null
+                    // A hint may expire while the child is holding the card.
+                    hint != null -> ({ if (round.hint.visible) reader.preview(hint) })
+                    label != null -> ({ reader.preview(label) })
+                    else -> null
+                }
                 Box(puzzleArea(rect).testTag("${round.tag}-place-$spot").semantics {
                     contentDescription = round.placeName(spot)
-                }.answerClick(enabled = chosen != null, onClickLabel = "הנחת החלק",
-                    onPreview = when {
-                        miss == spot -> ConsumeAnswerHold
-                        // A hint may expire while the child is holding the card.
-                        hint != null -> ({ if (round.hint.visible) reader.preview(hint) })
-                        label != null -> ({ reader.preview(label) })
-                        else -> ConsumeAnswerHold
-                    },
+                }.answerClick(enabled = chosen != null || speakPlace != null,
+                    onClickLabel = if (chosen != null) "הנחת החלק" else "הקראת המקום",
+                    onPreview = speakPlace ?: ConsumeAnswerHold,
                 ) {
-                    if (chosen != null) place(chosen, spot)
+                    if (chosen != null) place(chosen, spot) else speakPlace?.invoke()
                 })
             }
         }

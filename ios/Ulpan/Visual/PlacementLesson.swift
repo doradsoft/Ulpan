@@ -458,8 +458,8 @@ private struct PlacementPlay: View {
 
     private func target(_ i: Int, _ box: CGRect) -> some View {
         Button {
-            guard let selection else { return }
-            place(selection, at: i)
+            if let selection { place(selection, at: i) }
+            else { targetPreview(i)?() }
         } label: {
             content(i, target: true)
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())

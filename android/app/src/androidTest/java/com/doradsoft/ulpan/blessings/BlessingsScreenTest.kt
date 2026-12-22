@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.blessings
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
@@ -79,5 +80,22 @@ class BlessingsScreenTest {
             answer.assertTextContains("✓")
         }
         ui.onNodeWithText("ללוח הבא").assertIsEnabled()
+    }
+
+    @Test
+    fun bothSidesExposeHoldPreviewAtLittleAndDoNotSubmitOnHold() {
+        open(Difficulty.LITTLE)
+        val preview = SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)
+        val foods = cards("food-", 2)
+        val firstFood = foods.first()
+        val wrongBlessing = if (blessing(firstFood) == "TREE") "GROUND" else "TREE"
+        val foodNode = ui.onNodeWithTag("food-$firstFood").assert(preview)
+        val wrongNode = ui.onNodeWithTag("blessing-$wrongBlessing").assert(preview)
+        foodNode.performTouchInput { click() }
+        foodNode.assertIsSelected()
+        wrongNode.performTouchInput { longClick() }
+        foodNode.assertIsSelected()
+        ui.onNodeWithText("נסו שוב").assertDoesNotExist()
+        ui.onNodeWithText("✓").assertDoesNotExist()
     }
 }

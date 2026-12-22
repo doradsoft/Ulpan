@@ -335,7 +335,7 @@ private struct DropPlay: View {
             if let sel = selection {
                 let rect = layout.objects[sel]
                 release(sel, into: i, from: CGPoint(x: rect.midX, y: rect.midY), layout: layout)
-            } else if page.symbols[goal] != nil { s.say(goal) }
+            } else if page.setting == nil { s.reader.preview(goal) }
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 12).fill(lit ? Color.orange.opacity(0.3) : Color.tealGame.opacity(0.1))

@@ -95,7 +95,7 @@ internal fun blessingPrompts(level: Difficulty) = MatchingPrompts(
 internal fun BlessingsScreen(onHome: () -> Unit, difficulty: Difficulty) {
     DealtMatchingScreen(Game.BLESSINGS, onHome,
         deal = { BlessingsGame(difficulty, it.nextInt()) },
-        pagePrompts = { _, _ -> blessingPrompts(difficulty) },
+        pagePrompts = { game, _ -> game.prompts },
         firstReading = { it.label }, reading = { it.blessing.words },
         changed = { old, next -> old.foods != next.foods })
 }
@@ -104,9 +104,10 @@ internal class BlessingsGame private constructor(private val level: Difficulty, 
     LineMatchingGame<Food>(boards) {
     constructor(level: Difficulty, seed: Int) : this(level, foodBoards(level, seed))
     val foods = boards.flatten().toSet()
+    val prompts = blessingPrompts(level)
     override val secondCardHeight = .89f
-    override fun firstLabelled(item: Food) = level >= Difficulty.BIG
-    override fun secondLabelled(item: Food) = level >= Difficulty.BIG
+    override fun firstLabelled(item: Food) = true
+    override fun secondLabelled(item: Food) = true
     override fun firstTag(item: Food) = "food-${item.name}"
     override fun secondTag(item: Food) = "blessing-${item.blessing.name}"
 

@@ -70,5 +70,9 @@ class BlessingsTest {
             assertFalse(food.label.text.contains("אדמה"))
         }
         assertTrue((1..30).map { foodBoards(Difficulty.LITTLE, it).first() }.distinct().size > 2)
+        for (level in Difficulty.entries) {
+            val game = BlessingsGame(level, 1)
+            assertSame(game.prompts, game.prompts)
+        }
     }
 }

@@ -231,13 +231,19 @@ private struct BlessingLines: View {
     }
 
     private func pair(_ food: VisualLibrary.Food) -> LinePair {
-        let visual = s.level == .baby || s.level == .little
-        let tree = food.group == "TREE"
+        food.blessingPair(level: s.level)
+    }
+}
+
+extension VisualLibrary.Food {
+    @MainActor func blessingPair(level: Level) -> LinePair {
+        let visual = level == .baby || level == .little
+        let tree = group == "TREE"
         let picture = tree ? "food_tree" : "food_soil"
-        let baby = s.level == .baby
-        let face = LineFace(food.name, labelled: !visual) {
+        let baby = level == .baby
+        let face = LineFace(name, labelled: true) {
             VStack(spacing: 2) {
-                Art(food.image).overlay(alignment: .bottomLeading) {
+                Art(image).overlay(alignment: .bottomLeading) {
                     if baby {
                         GeometryReader { g in
                             Art(picture).frame(width: g.size.width * 0.32, height: g.size.height * 0.32)
@@ -245,11 +251,11 @@ private struct BlessingLines: View {
                         }
                     }
                 }
-                if !visual { Text(food.name).lineLimit(1).minimumScaleFactor(0.6) }
+                if !visual { Text(name).lineLimit(1).minimumScaleFactor(0.6) }
             }
         }
-        let partner = visual ? LineFace(food.blessing) { Art(picture) } : LineFace(food.blessing)
-        return LinePair(id: food.image, first: face, second: partner)
+        let partner = visual ? LineFace(blessing, labelled: true) { Art(picture) } : LineFace(blessing)
+        return LinePair(id: image, first: face, second: partner)
     }
 }
 
