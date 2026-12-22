@@ -58,7 +58,14 @@ internal data class TempleRound(
             Difficulty.TEEN -> 6
             else -> error("Temple starts at BIG")
         }
-        val other = (order - gate).shuffled(random).take(count - 1)
+        val sameWall = (order - gate).filter { it.wall == gate.wall }.shuffled(random)
+        val otherWalls = (order - gate).filter { it.wall != gate.wall }.shuffled(random)
+        // On TEEN, prioritize same-wall distractors so players must know gate positions along each wall.
+        val other = if (difficulty == Difficulty.TEEN) {
+            (sameWall.take(minOf(3, sameWall.size)) + otherWalls).take(count - 1)
+        } else {
+            (order - gate).shuffled(random).take(count - 1)
+        }
         (other + gate).shuffled(random)
     }
     val solved get() = gate in completed

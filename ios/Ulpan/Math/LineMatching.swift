@@ -114,28 +114,33 @@ struct MatchingRound {
 struct LineMatchingBoard: View {
     @ObservedObject var s: GameSession
     @State private var boards: [Page] = []
-    @SceneStorage("matching.previousLayout") private var previousLayout = ""
-    private let groups: [[LinePair]]
+    private let groups: [[LinePair]]?
+    private let deck: [LinePair]?
+    private let boardSize: Int
     private let prompts: [LinePrompts]
 
     private struct Page {
         let pairs: [LinePair]
         let order: [Int]
         let prompt: LinePrompts
+        let colorOffset: Int
     }
 
     init(s: GameSession, pages: [[LinePair]], prompts: [LinePrompts]) {
         self.s = s
         self.groups = pages
+        self.deck = nil
+        self.boardSize = pages.first?.count ?? 1
         self.prompts = prompts
     }
 
     init(s: GameSession, deck: [LinePair], boardSize: Int, prompt: LinePrompts) {
-        let shuffled = deck.shuffled()
-        let pages = stride(from: 0, to: deck.count, by: boardSize).map {
-            Array(shuffled.dropFirst($0).prefix(boardSize))
-        }
-        self.init(s: s, pages: pages, prompts: Array(repeating: prompt, count: pages.count))
+        self.s = s
+        self.groups = nil
+        self.deck = deck
+        self.boardSize = boardSize
+        let count = max(1, (deck.count + boardSize - 1) / boardSize)
+        self.prompts = Array(repeating: prompt, count: count)
     }
 
     var body: some View {
@@ -143,19 +148,34 @@ struct LineMatchingBoard: View {
             if boards.indices.contains(s.stage) {
                 let board = boards[s.stage]
                 LinePage(s: s, pairs: board.pairs, prompt: board.prompt, total: boards.count,
-                         round: MatchingRound(order: board.order)).id(s.stage)
+                         colorOffset: board.colorOffset, round: MatchingRound(order: board.order)).id(s.stage)
             }
         }
         .onAppear {
             guard boards.isEmpty else { return }
-            let last = previousLayout.split(separator: ",").compactMap { Int($0) }
-            var previous = last
-            boards = groups.enumerated().map { index, group in
+            let key = "\(s.id):\(s.level.rawValue)"
+            let resolvedGroups: [[LinePair]]
+            if let deck {
+                resolvedGroups = DealHistory.dealFresh(key: "LINE:\(key)", signature: { pages in
+                    (pages.first?.map(\.id).sorted().joined(separator: ",") ?? "")
+                }) {
+                    let shuffled = deck.shuffled()
+                    return stride(from: 0, to: deck.count, by: boardSize).map {
+                        Array(shuffled.dropFirst($0).prefix(boardSize))
+                    }
+                }
+            } else {
+                resolvedGroups = groups ?? []
+            }
+            var previous = DealHistory.previousLayout(for: key)
+            boards = resolvedGroups.enumerated().map { index, group in
                 precondition(!group.isEmpty && Set(group.map(\.id)).count == group.count)
                 previous = MatchingRound.permutation(group.count, previous: previous)
-                return Page(pairs: group.shuffled(), order: previous, prompt: prompts[index])
+                let colorOffset = Int.random(in: 0..<6)
+                return Page(pairs: group.shuffled(), order: previous,
+                            prompt: prompts[min(index, prompts.count - 1)], colorOffset: colorOffset)
             }
-            previousLayout = previous.map(String.init).joined(separator: ",")
+            DealHistory.recordLayout(previous, for: key)
         }
     }
 }
@@ -166,6 +186,7 @@ private struct LinePage: View {
     let pairs: [LinePair]
     let prompt: LinePrompts
     let total: Int
+    let colorOffset: Int
     @State var round: MatchingRound
     @State private var drag: CGPoint?
     @State private var miss: (Endpoint, Endpoint)?
@@ -183,7 +204,7 @@ private struct LinePage: View {
                 ForEach(Array(round.matched), id: \.self) { i in
                     stroke(layout.anchor(Endpoint(first: true, slot: i)),
                            layout.anchor(Endpoint(first: false, slot: round.order.firstIndex(of: i)!)),
-                           colors[i % colors.count])
+                           colors[(i + colorOffset) % colors.count])
                 }
                 if let miss {
                     stroke(layout.anchor(miss.0), layout.anchor(miss.1), .red).opacity(opacity)
@@ -245,7 +266,7 @@ private struct LinePage: View {
         let face = point.first ? pairs[i].first : pairs[i].second
         let done = round.matched.contains(i)
         let active = round.selected == point
-        let tint = done ? colors[i % colors.count] : (active ? Color.orange : Color.brown.opacity(0.35))
+        let tint = done ? colors[(i + colorOffset) % colors.count] : (active ? Color.orange : Color.brown.opacity(0.35))
         let rect = layout.card(point)
         let key = point.first ? "\(point.slot + 1)" : String(Array("אבגדהוזחטיכלמנסעפצקרשת")[point.slot])
         let label = Group {

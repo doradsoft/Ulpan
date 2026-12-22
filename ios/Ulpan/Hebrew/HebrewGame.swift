@@ -118,7 +118,12 @@ private struct TypingGame: View {
                     .id(s.stage)
             }
         }.onAppear {
-            if words.isEmpty { words = WritingWord.deal(level: s.level, today: s.today) }
+            if words.isEmpty {
+                words = DealHistory.dealFresh(key: "TYPING:\(s.level.rawValue)",
+                                              signature: { $0.map(\.word).joined(separator: ",") }) {
+                    WritingWord.deal(level: s.level, today: s.today)
+                }
+            }
         }
     }
 }

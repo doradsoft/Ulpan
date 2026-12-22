@@ -86,35 +86,54 @@ struct ClockLesson {
         switch step {
         case 60: mins = Array(repeating: 0, count: 8)
         case 15: mins = zip(quarters.shuffled(), quarters.shuffled()).flatMap { [$0.0, $0.1] }
-        default: mins = [5, 10, 20, 25, 35, 40, 50, 55].shuffled()
+        default:
+            let nonQuarter = [5, 10, 20, 25, 35, 40, 50, 55].shuffled()
+            let mixedQuarters = Int.random(in: 0...2)
+            mins = (Array(nonQuarter.prefix(8 - mixedQuarters)) + Array(quarters.shuffled().prefix(mixedQuarters))).shuffled()
         }
         var spare = Array(hours.suffix(4))
         let handMinutes = step == 60 ? [0, 0] : stride(from: step, to: 60, by: step).shuffled()
-        var result: [Self] = []
-        for i in 0..<8 {
-            let time = ClockTime(hours[i] * 60 + mins[i])
-            if i % 2 == 0 {
-                let nearby = Bool.random() ? 60 : -60
-                let changes = step == 60 ? [0, nearby, [-180, -120, 120, 180].randomElement()!] : [0, nearby, step, -step]
-                result.append(Self(mode: .read, step: step, target: time, start: time,
-                                   choices: changes.shuffled().map(time.shift)))
-                continue
-            }
-            let startHour = (hours[i] + Int.random(in: 1...11)) % 12
-            let startMinute = stride(from: 0, to: 60, by: step).filter { $0 != mins[i] }.randomElement() ?? 0
-            result.append(Self(mode: .set, step: step, target: time, start: ClockTime(startHour * 60 + startMinute)))
-            if i == 1 || i == 5 {
-                let pieces = i == 1 ? Array(marks.prefix(blanks)) : Array(marks.suffix(blanks))
-                result.append(Self(mode: i == 1 || step == 60 ? .hours : .minutes, step: step,
-                                   target: time, start: time, pieces: pieces.shuffled()))
+        func readDistractors(_ time: ClockTime) -> [ClockTime] {
+            let nearby = Bool.random() ? 60 : -60
+            let changes: [Int]
+            if step == 60 {
+                changes = [0, nearby, [-180, -120, 120, 180].randomElement()!]
             } else {
-                let minute = handMinutes[i / 4]
+                let patterns = [
+                    [0, nearby, step, -step],
+                    [0, nearby, step, 2 * step],
+                    [0, nearby, -step, -2 * step],
+                    [0, nearby, nearby + (Bool.random() ? step : -step), Bool.random() ? step : -step],
+                    [0, 60, -60, Bool.random() ? step : -step],
+                ]
+                changes = patterns.randomElement()!
+            }
+            return changes.shuffled().map(time.shift)
+        }
+        var groups: [[Self]] = []
+        for g in 0..<4 {
+            let t0 = ClockTime(hours[2 * g] * 60 + mins[2 * g])
+            let t1 = ClockTime(hours[2 * g + 1] * 60 + mins[2 * g + 1])
+            let readLesson = Self(mode: .read, step: step, target: t0, start: t0, choices: readDistractors(t0))
+            let startHour = (hours[2 * g + 1] + Int.random(in: 1...11)) % 12
+            let startMinute = stride(from: 0, to: 60, by: step).filter { $0 != mins[2 * g + 1] }.randomElement() ?? 0
+            let setLesson = Self(mode: .set, step: step, target: t1, start: ClockTime(startHour * 60 + startMinute))
+            let checkpoint: Self
+            if g == 0 || g == 2 {
+                let pieces = g == 0 ? Array(marks.prefix(blanks)) : Array(marks.suffix(blanks))
+                checkpoint = Self(mode: g == 0 || step == 60 ? .hours : .minutes, step: step,
+                                  target: t1, start: t1, pieces: pieces.shuffled())
+            } else {
+                let minute = handMinutes[g / 2]
                 let index = spare.firstIndex { (minute / 5 - $0 + 12) % 12 >= 2 }!
                 let target = ClockTime(spare.remove(at: index) * 60 + minute)
-                result.append(Self(mode: .hands, step: step, target: target, start: target, pieces: [0, 1].shuffled()))
+                checkpoint = Self(mode: .hands, step: step, target: target, start: target, pieces: [0, 1].shuffled())
             }
+            let pair = (level.rawValue >= 2 && Bool.random()) ? [setLesson, readLesson] : [readLesson, setLesson]
+            groups.append(pair + [checkpoint])
         }
-        return result
+        if level.rawValue >= 2 { groups.shuffle() }
+        return groups.flatMap { $0 }
     }
 }
 
@@ -127,7 +146,14 @@ struct ClockGame: View {
             if lessons.indices.contains(s.stage) {
                 ClockBoard(s: s, lesson: lessons[s.stage]).id(s.stage)
             }
-        }.onAppear { if lessons.isEmpty { lessons = ClockLesson.deal(s.level) } }
+        }.onAppear {
+            if lessons.isEmpty {
+                lessons = DealHistory.dealFresh(key: "CLOCK:\(s.level.rawValue)",
+                                                signature: { "\($0[0].mode):\($0[0].target.minutes)" }) {
+                    ClockLesson.deal(s.level)
+                }
+            }
+        }
     }
 }
 

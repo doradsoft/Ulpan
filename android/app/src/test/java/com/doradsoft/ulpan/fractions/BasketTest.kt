@@ -35,8 +35,8 @@ class BasketTest {
     fun aThirdOfSixIsTwoAndTheSameSeedRestoresTheDeck() {
         fun order(seed: Int) = draw(Difficulty.BIG, seed).map { it.total to it.part.key }
         assertEquals(order(73), order(73))
-        assertTrue((0..20).map(::order).distinct().size > 1)
-        val third = draw(Difficulty.BIG, 73).single { it.total == 6 && it.part.key == "1-3" }
+        assertTrue((0..20).map(::order).distinct().size > 5)
+        val third = BasketChallenge(6, fractionsFor(Difficulty.LITTLE).first { it.key == "1-3" })
         assertTrue(third.correct(2))
     }
 

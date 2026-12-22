@@ -38,18 +38,42 @@ struct ContinentRound {
         let targetCount = level == .little ? 3 : level == .big ? 4 : 6
         var pools = Dictionary(grouping: CountryCard.all.shuffled(), by: \.region)
         let order = pools.keys.shuffled()
-        // A rotating subset draws at most four cards per continent at Little and Big.
-        // Teen includes all six in every stage. Reserve one per stage before dealing extras.
-        var rounds = (0..<3).map { stage in
-            (0..<targetCount).map { order[(stage * targetCount + $0) % order.count] }
+        var rounds: [[String]]
+        if level == .little {
+            let first = Array(order[0..<3])
+            let second = Array(order[3..<6])
+            let third = Bool.random()
+                ? Array(first.shuffled().prefix(2)) + Array(second.shuffled().prefix(1))
+                : Array(second.shuffled().prefix(2)) + Array(first.shuffled().prefix(1))
+            rounds = [first, second, third].shuffled()
+        } else {
+            rounds = (0..<3).map { stage in
+                (0..<targetCount).map { order[(stage * targetCount + $0) % order.count] }
+            }.shuffled()
         }
         var decks = rounds.map { keys in
             keys.map { key in pools[key]!.removeLast() }
         }
         for stage in rounds.indices {
-            let available = rounds[stage].shuffled().sorted { pools[$0]!.count > pools[$1]!.count }
-            for key in available.prefix(total - targetCount) {
-                decks[stage].append(pools[key]!.removeLast())
+            let futureUse: (String) -> Int = { key in
+                rounds[(stage + 1)...].filter { $0.contains(key) }.count
+            }
+            if level == .teen {
+                let available = rounds[stage].filter { pools[$0]!.count > futureUse($0) }.shuffled()
+                for key in available.prefix(total - targetCount) {
+                    decks[stage].append(pools[key]!.removeLast())
+                }
+            } else if level == .big && Bool.random() {
+                let spare = rounds[stage].filter { pools[$0]!.count >= 2 + futureUse($0) * 2 }
+                if let boost = spare.randomElement() {
+                    let drop = rounds[stage].filter { $0 != boost }.randomElement()!
+                    let extras = rounds[stage].filter { $0 != drop } + [boost]
+                    for key in extras { decks[stage].append(pools[key]!.removeLast()) }
+                } else {
+                    for key in rounds[stage] { decks[stage].append(pools[key]!.removeLast()) }
+                }
+            } else {
+                for key in rounds[stage] { decks[stage].append(pools[key]!.removeLast()) }
             }
             rounds[stage].shuffle()
         }

@@ -8,11 +8,21 @@ struct SeriesPuzzle: Equatable {
     let terms: [Int]
     let choices: [Int]
     let period: Int
+    let hole: Int
+
+    init(terms: [Int], choices: [Int], period: Int, hole: Int? = nil) {
+        self.terms = terms
+        self.choices = choices
+        self.period = period
+        self.hole = hole ?? (terms.count - 1)
+    }
 
     var symbols: Bool { period > 0 }
-    var answer: Int { terms.last! }
+    var answer: Int { terms[hole] }
     var difference: Int { terms[1] - terms[0] }
-    var question: String { symbols ? "איזה סמל ממשיך את הדגם?" : "מה המספר הבא?" }
+    var question: String {
+        symbols ? "איזה סמל ממשיך את הדגם?" : "מה המספר הבא?"
+    }
     var tip: String {
         symbols ? "חפשו דגם שחוזר על עצמו" : "בכל צעד מוסיפים או מחסרים את אותו מספר"
     }
@@ -22,7 +32,7 @@ struct SeriesPuzzle: Equatable {
     }
 
     func clue(at index: Int) -> Bool {
-        symbols && index < terms.count - 1 && (terms.count - 1 - index).isMultiple(of: period)
+        symbols && index != hole && abs(hole - index).isMultiple(of: period)
     }
 
     func matches(_ index: Int) -> Bool? {
@@ -37,9 +47,10 @@ struct SeriesPuzzle: Equatable {
     static func deal(_ id: String, _ level: Level) -> [Self] {
         if id == "SYMBOL_SERIES" {
             let motifs = [
-                ["01"], ["001", "011", "010", "012"],
-                ["0011", "0102", "0120", "0112", "0123"],
-                ["00102", "01021", "01210", "01203", "01123", "01231"]
+                ["01"],
+                ["001", "011", "010", "012", "021"],
+                ["0011", "0102", "0120", "0112", "0123", "0012", "0122", "0212"],
+                ["00102", "01021", "01210", "01203", "01123", "01231", "00121", "01230", "02102"]
             ][level.rawValue].shuffled()
             let pool = Array(pieces.indices)
             let choiceCount = min(4, level.rawValue + 2)
@@ -48,43 +59,58 @@ struct SeriesPuzzle: Equatable {
                 let pattern = motifs[stage % motifs.count].map { palette[$0.wholeNumberValue!] }
                 let count = 2 * pattern.count + Int.random(in: pattern.indices)
                 let terms = (0...count).map { pattern[$0 % pattern.count] }
-                return Self(terms: terms, choices: palette.prefix(choiceCount).shuffled(), period: pattern.count)
+                let hole = terms.count - 1
+                let answer = terms[hole]
+                let used = Array(Set(pattern).filter { $0 != answer }).shuffled()
+                let unused = palette.filter { $0 != answer && !used.contains($0) }.shuffled()
+                let choices = ([answer] + (used + unused).prefix(choiceCount - 1)).shuffled()
+                return Self(terms: terms, choices: choices, period: pattern.count, hole: hole)
             }
         }
         precondition(id == "ARITHMETIC_SERIES" && level != .baby)
-        let starts: [(Int, Int)]
+        let starts: [(Int, Int, Int)]
         if level == .little {
-            // Any five of these totals include 9 or 10, allowing a step of two.
             let totals = (5...10).shuffled().prefix(5)
             let byTwos = totals.filter { $0 >= 9 }.randomElement()!
             starts = totals.map { end in
                 let step = end == byTwos || end >= 9 && Bool.random() ? 2 : 1
-                return (end - 4 * step, step)
+                return (end - 4 * step, step, 5)
             }
         } else {
             let steps = (level == .big ? 2...10 : 4...18).shuffled()
             let signs = [1, 1, -1, -1, Bool.random() ? 1 : -1].shuffled()
             starts = steps.prefix(5).enumerated().map { index, magnitude in
                 let step = signs[index] * magnitude
+                let length = Bool.random() ? 5 : 6
                 let first: Int
                 if level == .teen {
-                    first = Int.random(in: (1 - magnitude)..<magnitude) - step * Int.random(in: 1...3)
+                    if Int.random(in: 0..<4) == 0 {
+                        let span = (length - 1) * magnitude
+                        let start = -Int.random(in: 1...max(2, 95 - span))
+                        first = step > 0 ? start - span : start
+                    } else {
+                        first = Int.random(in: (1 - magnitude)..<magnitude) - step * Int.random(in: 1...(length - 2))
+                    }
                 } else {
-                    first = Int.random(in: 1...(90 - 4 * magnitude)) + (step < 0 ? 4 * magnitude : 0)
+                    let span = (length - 1) * magnitude
+                    let maxStart = max(1, 95 - span)
+                    first = Int.random(in: 1...maxStart) + (step < 0 ? span : 0)
                 }
-                return (first, step)
+                return (first, step, length)
             }
         }
-        return starts.map { first, step in
-            let terms = (0...4).map { first + $0 * step }
-            let answer = terms[4]
+        return starts.map { first, step, length in
+            let terms = (0..<length).map { first + $0 * step }
+            let hole = (level.rawValue >= 2 && Int.random(in: 0..<10) < 4)
+                ? Int.random(in: 1...(length - 2)) : length - 1
+            let answer = terms[hole]
             let range = level == .little ? 1...10 : level == .big ? 1...99 : -99...99
-            let near = Set([-1, 1, -2, 2, -3, 3, step, -2 * step].map { answer + $0 })
+            let near = Set([-1, 1, -2, 2, -3, 3, step, -step, -2 * step].map { answer + $0 })
             let wrong = near.filter { range.contains($0) && !terms.contains($0) }.shuffled()
             let extra = range.filter { !terms.contains($0) && !near.contains($0) }.shuffled()
             let count = level == .little ? 3 : 4
             let options = [answer] + (wrong + extra).prefix(count - 1)
-            return Self(terms: terms, choices: options.shuffled(), period: 0)
+            return Self(terms: terms, choices: options.shuffled(), period: 0, hole: hole)
         }
     }
 }

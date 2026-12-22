@@ -13,7 +13,12 @@ struct TemperatureGame: View {
         .frame(maxWidth: 580, maxHeight: .infinity)
         .environment(\.layoutDirection, .leftToRight)
         .task(id: s.stage) {
-            if rounds.isEmpty { rounds = Matter.shared.temperatureDeal(s.level) }
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "TEMP:\(s.level.rawValue)",
+                                               signature: { $0[0].chemical.symbol }) {
+                    Matter.shared.temperatureDeal(s.level)
+                }
+            }
             s.begin(total: rounds.count, question: "כוונו את נקודות ההתכה והרתיחה",
                     source: "מעלות צלזיוס בקירוב · לחץ של אטמוספרה אחת",
                     hint: true, narration: [rounds[s.stage].chemical.reading])
@@ -97,8 +102,8 @@ private struct ThermalBoard: View {
             guard let movement, side(movement.startLocation) == upper, !locked(upper) else { return stored(upper) }
             return scale.move(upper, to: scale.value(at: y(movement.location)), other: current(!upper), snap: false)
         }
-        let top = shown(true).map(scale.position) ?? (1.0 / 3)
-        let bottom = shown(false).map(scale.position) ?? (2.0 / 3)
+        let top = scale.position(shown(true) ?? scale.start(true))
+        let bottom = scale.position(shown(false) ?? scale.start(false))
         return ZStack {
             PhaseColumn(top: top, bottom: bottom)
                 .frame(width: third, height: track).position(x: size.width / 2, y: size.height / 2)

@@ -25,8 +25,18 @@ struct GateRoute {
 
     mutating func deal(_ level: Level) {
         let n = level.rawValue * 2
+        let arches = VisualLibrary.shared.temple
         choices = order.map { answer in
-            let distractors = order.filter { $0 != answer }.shuffled().prefix(n - 1)
+            let others = order.filter { $0 != answer }
+            let distractors: [Int]
+            if temple && level == .teen {
+                let wall = arches[answer].wall
+                let sameWall = others.filter { arches[$0].wall == wall }.shuffled()
+                let otherWall = others.filter { arches[$0].wall != wall }.shuffled()
+                distractors = Array((sameWall + otherWall).prefix(n - 1))
+            } else {
+                distractors = Array(others.shuffled().prefix(n - 1))
+            }
             return ([answer] + distractors).shuffled()
         }
     }
@@ -68,7 +78,7 @@ struct GateRoute {
 // Keep only the current game in memory when the shell rebuilds for a difficulty change.
 @MainActor
 private enum VisitCache {
-    static var current: (id: UUID, route: GateRoute)?
+    static var current: [String: (id: UUID, route: GateRoute)] = [:]
 }
 
 struct GateVisit: View {
@@ -158,14 +168,28 @@ struct GateVisit: View {
 
     private func restore() {
         guard route == nil else { return }
-        let saved = VisitCache.current
+        let saved = VisitCache.current[s.id]
         var model = GateRoute(temple: s.id == "TEMPLE", level: s.level)
         if let saved, saved.id == s.roundID {
             model = saved.route
             model.deal(s.level)
             s.jump(to: model.step, solved: model.currentSolved)
-        } else if let saved, saved.route.temple == model.temple {
-            while model.order == saved.route.order { model = GateRoute(temple: model.temple, level: s.level) }
+        } else {
+            let lastGate = saved?.route.order.last
+            model = DealHistory.dealFresh(key: "VISIT:\(s.id)", attempts: 16, signature: { candidate in
+                candidate.order.map(String.init).joined(separator: ",")
+            }) {
+                var candidate = GateRoute(temple: s.id == "TEMPLE", level: s.level)
+                if let saved {
+                    var tries = 0
+                    while tries < 16 && (candidate.order == saved.route.order ||
+                        (candidate.temple && candidate.order.first == lastGate)) {
+                        candidate = GateRoute(temple: candidate.temple, level: s.level)
+                        tries += 1
+                    }
+                }
+                return candidate
+            }
         }
         begin(model, walking: false)
     }
@@ -186,7 +210,7 @@ struct GateVisit: View {
 
     private func persist(_ model: GateRoute) {
         route = model
-        VisitCache.current = (s.roundID, model)
+        VisitCache.current[s.id] = (s.roundID, model)
         s.progressOverride = model.complete ? model.order.count : nil
         let next = model.next
         s.nextStage = { next }

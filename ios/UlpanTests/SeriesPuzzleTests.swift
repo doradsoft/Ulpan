@@ -45,23 +45,24 @@ final class SeriesPuzzleTests: XCTestCase {
                 }
                 for p in puzzles {
                     check(p, level)
-                    XCTAssertEqual(p.terms.count, 5)
+                    XCTAssertTrue((level == .little ? 5...5 : 5...6).contains(p.terms.count))
                     XCTAssertNotEqual(p.difference, 0)
                     for (x, y) in zip(p.terms, p.terms.dropFirst()) {
                         XCTAssertEqual(y - x, p.difference)
                     }
-                    XCTAssertTrue(Set(p.choices).isDisjoint(with: p.terms.dropLast()))
+                    let shown = p.terms.enumerated().filter { $0.offset != p.hole }.map(\.element)
+                    XCTAssertTrue(Set(p.choices).isDisjoint(with: shown))
                     switch level {
                     case .little:
                         XCTAssertTrue((1...2).contains(p.difference))
                         XCTAssertTrue((p.terms + p.choices).allSatisfy { (1...10).contains($0) })
                     case .big:
                         XCTAssertTrue((2...10).contains(abs(p.difference)))
-                        XCTAssertTrue(p.terms.allSatisfy { (1...90).contains($0) })
+                        XCTAssertTrue(p.terms.allSatisfy { (1...99).contains($0) })
                     case .teen:
                         XCTAssertTrue((4...18).contains(abs(p.difference)))
+                        XCTAssertTrue(p.terms.allSatisfy { (-99...99).contains($0) })
                         XCTAssertTrue(p.terms.contains { $0 < 0 })
-                        XCTAssertTrue(p.terms.contains { $0 > 0 })
                     case .baby:
                         XCTFail("Arithmetic series start at LITTLE")
                     }
@@ -75,6 +76,7 @@ final class SeriesPuzzleTests: XCTestCase {
         XCTAssertEqual(p.choices.count, min(4, level.rawValue + 2))
         XCTAssertEqual(Set(p.choices).count, p.choices.count)
         XCTAssertEqual(p.choices.indices.filter { p.matches($0) == true }.count, 1)
+        XCTAssertEqual(p.answer, p.terms[p.hole])
         XCTAssertNil(p.matches(-1))
         XCTAssertNil(p.matches(p.choices.count))
         for value in p.terms + p.choices {

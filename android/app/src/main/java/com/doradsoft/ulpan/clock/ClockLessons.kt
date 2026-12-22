@@ -25,14 +25,18 @@ internal fun clockLessons(level: Difficulty, random: Random): List<Challenge> {
         return ClockHandsRound(ClockTime(hour * 60 + minute), random)
     }
 
+    val checkpoints: List<Challenge> = listOf(
+        ClockDialRound(marks.take(blanks), minutes = false, random),
+        hands(minutes[0]),
+        ClockDialRound(marks.takeLast(blanks), minutes = step != 60, random),
+        hands(minutes[1]),
+    ).let { if (level == Difficulty.LITTLE) it else it.shuffled(random) }
+
     return buildList {
-        addAll(pairs[0])
-        add(ClockDialRound(marks.take(blanks), minutes = false, random))
-        addAll(pairs[1])
-        add(hands(minutes[0]))
-        addAll(pairs[2])
-        add(ClockDialRound(marks.takeLast(blanks), minutes = step != 60, random))
-        addAll(pairs[3])
-        add(hands(minutes[1]))
+        for (i in 0..3) {
+            val pair = if (level == Difficulty.LITTLE) pairs[i] else pairs[i].shuffled(random)
+            addAll(pair)
+            add(checkpoints[i])
+        }
     }
 }

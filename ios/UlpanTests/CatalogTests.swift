@@ -103,4 +103,25 @@ final class CatalogTests: XCTestCase {
         XCTAssertNil(s.next)
         s.leave()
     }
+
+    @MainActor func testDealHistoryAvoidsImmediateRepeatsAndRotatesRandomGames() {
+        DealHistory.clear()
+        var counter = 0
+        let first = DealHistory.dealFresh(key: "TEST_DEAL", attempts: 6, signature: { "\($0)" }) {
+            counter += 1
+            return counter
+        }
+        let second = DealHistory.dealFresh(key: "TEST_DEAL", attempts: 6, signature: { "\($0)" }) {
+            counter += 1
+            return counter
+        }
+        XCTAssertNotEqual(first, second)
+        let cards = Array(Catalog.shared.cards.prefix(4))
+        var picked = Set<String>()
+        for _ in 0..<4 {
+            if let card = DealHistory.pickGame(cards) { picked.insert(card.id) }
+        }
+        XCTAssertEqual(picked.count, 4)
+        DealHistory.clear()
+    }
 }

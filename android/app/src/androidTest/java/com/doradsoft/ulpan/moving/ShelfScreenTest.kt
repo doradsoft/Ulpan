@@ -136,7 +136,8 @@ class ShelfScreenTest {
 
     @Test
     fun pausedShelvesWrapIndependentlyRejectHiddenKeysAndRememberFoundItems() {
-        val game = shelfGames(Difficulty.TEEN, Random(93), ShelfMode.POWER).last().arrange(0, 5, 6, 11)
+        val game = shelfGames(Difficulty.TEEN, Random(93), ShelfMode.POWER).last()
+            .arrange(0, 5, 6, 11).copy(flipLanes = false)
         val restore = StateRestorationTester(ui)
         ui.mainClock.autoAdvance = false
         restore.setContent {

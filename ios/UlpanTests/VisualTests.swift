@@ -112,9 +112,10 @@ final class VisualTests: XCTestCase {
         }
     }
 
-    func testMemoryUsesOneNamedAndNarratedObjectPerPainting() throws {
+    func testMemoryUsesDistinctNamedAndNarratedObjectsPerPainting() throws {
         XCTAssertEqual(Set(book.scenes.map(\.memory.name)).count, 15)
         for scene in book.scenes {
+            XCTAssertGreaterThanOrEqual(scene.memorySubjects().count, 2, scene.id)
             let object = scene.memory
             let clue = try XCTUnwrap(scene.details.first { $0.name == object.name })
             XCTAssertLessThan(abs(clue.x - object.x), object.rx)
@@ -131,9 +132,11 @@ final class VisualTests: XCTestCase {
     func testMemoryBoardIdentityTurnGuardsPairsAndTies() throws {
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 9, day: 6))
         let pages = LocalMemoryMatch.boards(.baby, today: day)
-        XCTAssertEqual(Set(pages.map { Set($0.map(\.id)) }).count, 3)
-        XCTAssertTrue(pages.allSatisfy { $0.filter { $0.matches(day) }.count == 2 })
-        let a = book.scenes[0], b = book.scenes[1]
+        XCTAssertEqual(Set(pages.map { Set($0.map(\.scene.id)) }).count, 3)
+        XCTAssertEqual(pages[0].filter { $0.scene.matches(day) }.count, 2)
+        XCTAssertEqual(Set(pages.flatMap { $0.map(\.scene.id) }).count, 6)
+        let a = MemorySubject(scene: book.scenes[0], crop: book.scenes[0].memory)
+        let b = MemorySubject(scene: book.scenes[1], crop: book.scenes[1].memory)
         var game = LocalMemoryMatch(deck: [a, b, a, b], scores: [0, 2], stage: 0)
         let old = game.request(0)
         XCTAssertTrue(game.flip(old))
@@ -162,7 +165,8 @@ final class VisualTests: XCTestCase {
     }
 
     func testMemoryLeaderStartsNextBoardAndRotationBreaksOnlyHighScoreTies() {
-        let deck = [book.scenes[0], book.scenes[0]]
+        let subject = MemorySubject(scene: book.scenes[0], crop: book.scenes[0].memory)
+        let deck = [subject, subject]
         var game = LocalMemoryMatch(deck: deck, scores: [0, 0, 0], stage: 0)
         XCTAssertEqual(game.turn, 0)
         XCTAssertTrue(game.flip(game.request(0)))
@@ -262,8 +266,14 @@ final class VisualTests: XCTestCase {
             let groups = SortingPage.deal("ARK", level)
             XCTAssertEqual(Set(groups.map { Set($0.items.map(\.image)) }).count, 5)
             for page in groups {
+                XCTAssertEqual(page.items.count, 2 * (level.rawValue + 1))
                 for goal in page.targets {
-                    XCTAssertEqual(page.items.filter { $0.destination == goal }.count, level.rawValue + 1)
+                    let count = page.items.filter { $0.destination == goal }.count
+                    if level.rawValue <= 1 {
+                        XCTAssertEqual(count, level.rawValue + 1)
+                    } else {
+                        XCTAssertTrue((level.rawValue...(level.rawValue + 2)).contains(count))
+                    }
                 }
             }
             let heights = AnimalComparison.deal(level)

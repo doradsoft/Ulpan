@@ -12,7 +12,12 @@ struct SeriesGame: View {
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
         .task {
-            if puzzles.isEmpty { puzzles = SeriesPuzzle.deal(s.id, s.level) }
+            if puzzles.isEmpty {
+                puzzles = DealHistory.dealFresh(key: "SERIES:\(s.id):\(s.level.rawValue)",
+                                                signature: { "\($0[0].terms):\($0[0].hole)" }) {
+                    SeriesPuzzle.deal(s.id, s.level)
+                }
+            }
         }
     }
 }
@@ -46,7 +51,8 @@ private struct SeriesBoard: View {
                     }
                     .environment(\.layoutDirection, puzzle.symbols ? .rightToLeft : .leftToRight)
                 }
-                Text(s.hint || s.solved ? puzzle.rule : "בחרו את ההמשך")
+                Text(s.hint || s.solved ? puzzle.rule
+                    : puzzle.hole == puzzle.terms.count - 1 ? "בחרו את ההמשך" : "בחרו את המספר החסר")
                     .lineLimit(1).minimumScaleFactor(0.65).font(.headline)
                     .foregroundStyle(Color.tealGame).frame(height: 24)
                 HStack(spacing: 8) {
@@ -78,11 +84,11 @@ private struct SeriesBoard: View {
     private func term(_ index: Int) -> some View {
         let value = puzzle.terms[index]
         let name = puzzle.reading(value)
-        let last = index == puzzle.terms.count - 1
-        let blank = last && !s.solved
+        let target = index == puzzle.hole
+        let blank = target && !s.solved
         let lit = s.hint && puzzle.clue(at: index)
         let selected = !blank && reader.highlight(for: name) != nil
-        let fill = selected || last && s.solved ? Color(hex: "CCF1DF") :
+        let fill = selected || target && s.solved ? Color(hex: "CCF1DF") :
             lit ? Color(hex: "FFD169") : blank ? Color(hex: "FFEDC1") : .white
         let shape = RoundedRectangle(cornerRadius: 12)
         return Button { reader.read(name) } label: {

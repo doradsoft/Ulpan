@@ -57,8 +57,9 @@ internal fun Diagram(round: SacredRound, modifier: Modifier) {
             val radius = minOf(.225f * w, .40f * h)
             if (round.formation == Formation.RANKS) {
                 repeat(10) { i ->
-                    val active = i in round.start..round.start + 2
-                    val shade = if (active) bands[i - round.start] else Paper
+                    val slot = round.ranks.indexOf(i)
+                    val active = slot >= 0
+                    val shade = if (active) bands[slot] else Paper
                     drawRect(shade, at(.023f + .096f * i, .932f), Size(.084f * w, h * .045f))
                     drawCircle(if (active) Ink else sea.copy(alpha = .4f),
                         .008f * u, at(.065f + .096f * i, .954f))
@@ -82,9 +83,10 @@ internal fun Diagram(round: SacredRound, modifier: Modifier) {
             val line = round.formation == Formation.COLUMN
             if (line) drawLine(Teal, at(.15f, .12f), at(.15f, .872f), .014f * u)
             else {
+                val diamond = listOf(.5f to .16f, .817f to .5f, .5f to .84f, .183f to .5f)
                 val path = Path().apply {
-                    moveTo(.5f * w, .16f * h)
-                    for (i in 0..2) round.target(i).let { lineTo(it.first * w, it.second * h) }
+                    moveTo(diamond[0].first * w, diamond[0].second * h)
+                    for (vertex in diamond.drop(1)) lineTo(vertex.first * w, vertex.second * h)
                     close()
                 }
                 drawPath(path, sea.copy(alpha = .43f))
@@ -93,8 +95,9 @@ internal fun Diagram(round: SacredRound, modifier: Modifier) {
             }
             repeat(4) { i ->
                 val spot = round.target(i)
+                val slot = (i + round.compassTurn) % 4
                 val c = if (line) at(.15f, spot.second) else
-                    at(spot.first + (if (i == 3 || i == 1) -.24f else 0f), spot.second - (if (i % 2 == 0) .23f else 0f))
+                    at(spot.first + (if (slot == 3 || slot == 1) -.24f else 0f), spot.second - (if (slot % 2 == 0) .23f else 0f))
                 val r = u * .066f
                 drawLine(Ink, c - Offset(0f, r), c + Offset(0f, r), u * .012f)
                 // Bamidbar Rabbah 2:7, in banner order. Judah, Reuven, Ephraim, Dan.

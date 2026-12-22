@@ -39,14 +39,42 @@ internal class Classification(
     private val question: Reading, private val source: String, val groups: List<List<Specimen>>,
 ) {
     fun deal(level: Difficulty, random: Random): List<ClassificationRound> {
-        // A rotating deck per destination guarantees a positive and a negative example
-        // even on short metal boards. Never take two copies of a card on the same board.
-        val decks = groups.shuffled(random).map { it.shuffled(random) }
-        val cursor = IntArray(decks.size)
+        // Reshuffle each group independently on wraparound and vary per-group quotas on TEEN
+        // so players cannot deduce the final card by counting bucket sizes.
+        val shuffledGroups = groups.shuffled(random)
+        val streams = shuffledGroups.map { group ->
+            val items = mutableListOf<Specimen>()
+            while (items.size < 12) {
+                var next = group.shuffled(random)
+                if (items.isNotEmpty() && next.first() == items.last()) next = next.reversed()
+                items.addAll(next)
+            }
+            items.iterator()
+        }
+        val extraOrder = (0 until shuffledGroups.size).shuffled(random)
         return List(3) { page ->
-            val cards = decks.flatMapIndexed { index, deck ->
-                val extra = level == Difficulty.TEEN || (level == Difficulty.BIG && page % decks.size == index)
-                List(if (extra) 2 else 1) { deck[cursor[index]++ % deck.size] }
+            val counts = when {
+                level == Difficulty.LITTLE -> List(shuffledGroups.size) { 1 }
+                level == Difficulty.BIG -> List(shuffledGroups.size) { index ->
+                    if (index == extraOrder[page % extraOrder.size]) 2 else 1
+                }
+                shuffledGroups.size == 3 -> {
+                    val split = if (random.nextBoolean()) listOf(3, 2, 1) else listOf(2, 2, 2)
+                    split.shuffled(random)
+                }
+                else -> {
+                    val split = if (random.nextBoolean()) listOf(3, 1) else listOf(2, 2)
+                    split.shuffled(random)
+                }
+            }
+            val cards = streams.flatMapIndexed { index, stream ->
+                val need = minOf(counts[index], shuffledGroups[index].size)
+                val picked = mutableListOf<Specimen>()
+                while (picked.size < need) {
+                    val candidate = stream.next()
+                    if (candidate !in picked) picked += candidate
+                }
+                picked
             }
             ClassificationRound(question, source, cards, random)
         }

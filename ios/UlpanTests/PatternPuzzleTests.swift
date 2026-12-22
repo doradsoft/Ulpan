@@ -28,6 +28,7 @@ final class PatternPuzzleTests: XCTestCase {
                     XCTAssertEqual(deal, deck.deal(using: &repeatRandom))
                     XCTAssertEqual(deal.count, 5)
                     XCTAssertEqual(Set(deal.map(\.layout)).count, 5)
+                    if id == "ODD_ONE" { XCTAssertEqual(Set(deal.map(\.family)).count, 5) }
                     starts.insert(deal[0].layout)
                     for p in deal {
                         XCTAssertEqual(p.choices.count, count)

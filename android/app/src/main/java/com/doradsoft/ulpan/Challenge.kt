@@ -31,6 +31,7 @@ internal interface Challenge {
     val completionReading: Reading? get() = null
     val autoReadings: List<Reading> get() = emptyList()
     val source: String
+    val varietyKey: String get() = "${question.text}|$source|${readings.joinToString(",") { it.text }}"
     val caption: (@Composable () -> Unit)? get() = null
     val hint: TimedHint? get() = null
     val acceptsText: Boolean get() = false
@@ -52,7 +53,15 @@ internal fun ChallengeRounds(
     game: Game, onHome: () -> Unit, difficulty: Difficulty,
     deal: (Difficulty, Random) -> List<Challenge>,
 ) {
-    var seed by rememberSaveable { mutableIntStateOf(Random.nextInt()) }
+    val historyKey = "${game.name}:${difficulty.name}"
+    fun nextSeed(): Int = DealHistory.dealFresh(
+        key = historyKey,
+        signature = { rounds ->
+            rounds.firstOrNull()?.varietyKey.orEmpty() + "#" + rounds.joinToString(";") { it.varietyKey }
+        },
+        build = { candidate -> deal(difficulty, Random(candidate)) },
+    ).first
+    var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     val rounds = remember(game, difficulty, seed) { deal(difficulty, Random(seed)) }
     key(seed, index) {
@@ -100,7 +109,7 @@ internal fun ChallengeRounds(
         fun advance() {
             if (!solved || index != boardIndex || seed != boardSeed) return
             if (last) {
-                seed = Random.nextInt()
+                seed = nextSeed()
                 index = 0
             } else index++
         }

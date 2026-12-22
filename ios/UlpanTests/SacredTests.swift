@@ -12,14 +12,18 @@ final class SacredTests: XCTestCase {
             XCTAssertEqual(ranks.count, 4)
             XCTAssertEqual(Set(ranks.flatMap(\.names)), Set(lessons.degrees))
             for r in ranks {
-                XCTAssertEqual(r.names, Array(lessons.degrees[r.start..<(r.start + 3)]))
+                XCTAssertEqual(r.ranks.count, 3)
+                XCTAssertEqual(r.ranks, r.ranks.sorted())
+                XCTAssertEqual(r.names, r.ranks.map { lessons.degrees[$0] })
                 XCTAssertEqual(r.clue(0).isEmpty, level != .little)
             }
             let camps = lessons.deal("CAMPS", level)
-            XCTAssertEqual(camps.map(\.formation), ["DESERT", "CITY"])
-            XCTAssertEqual(camps[1].names, ["מחנה ישראל", "מחנה לויה", "מחנה שכינה"])
-            XCTAssertEqual(camps[0].place(2), "מחצר המשכן פנימה")
-            XCTAssertEqual(camps[1].place(2), "משער העזרה פנימה")
+            XCTAssertEqual(Set(camps.map(\.formation)), ["DESERT", "CITY"])
+            let desert = camps.first { $0.formation == "DESERT" }!
+            let city = camps.first { $0.formation == "CITY" }!
+            XCTAssertEqual(city.names, ["מחנה ישראל", "מחנה לויה", "מחנה שכינה"])
+            XCTAssertEqual(desert.place(2), "מחצר המשכן פנימה")
+            XCTAssertEqual(city.place(2), "משער העזרה פנימה")
         }
     }
 
@@ -30,19 +34,21 @@ final class SacredTests: XCTestCase {
             let rounds = lessons.deal("TRIBES", level)
             let n = level.rawValue
             XCTAssertEqual(rounds.count, 3 * n)
-            for (i, formation) in ["REST", "BOX", "COLUMN"].enumerated() {
-                let group = rounds.dropFirst(i * n).prefix(n)
-                XCTAssertTrue(group.allSatisfy { $0.formation == formation })
+            for formation in ["REST", "BOX", "COLUMN"] {
+                let group = rounds.filter { $0.formation == formation }
+                XCTAssertEqual(group.count, n)
                 for j in 0...3 {
                     let labels = Set(group.map { $0.names[j] })
                     XCTAssertEqual(labels.count, n)
                     XCTAssertTrue(labels.isSubset(of: Set(lessons.banners[j])))
                 }
             }
-            XCTAssertEqual(rounds[n].place(0), "מזרח")
-            XCTAssertEqual(rounds[2 * n].place(3), "רביעי")
-            XCTAssertTrue(rounds[n].text.title.contains("כתיבה"))
-            XCTAssertTrue(rounds[2 * n].text.title.contains("כקורה"))
+            let box = rounds.first { $0.formation == "BOX" }!
+            let column = rounds.first { $0.formation == "COLUMN" }!
+            XCTAssertEqual(box.place(0), "מזרח")
+            XCTAssertEqual(column.place(3), "רביעי")
+            XCTAssertTrue(box.text.title.contains("כתיבה"))
+            XCTAssertTrue(column.text.title.contains("כקורה"))
         }
     }
 

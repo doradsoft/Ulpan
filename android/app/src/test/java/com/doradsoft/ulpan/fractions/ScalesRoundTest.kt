@@ -18,9 +18,15 @@ class ScalesRoundTest {
             val rounds = deal(level, seed)
             assertEquals(5, rounds.size)
             assertEquals(5, rounds.map { setOf(it.left.key, it.right.key) }.distinct().size)
-            assertEquals(2, rounds.count { it.correct == ScalesChoice.LEFT })
-            assertEquals(2, rounds.count { it.correct == ScalesChoice.RIGHT })
-            assertEquals(1, rounds.count { it.correct == ScalesChoice.EQUAL })
+            if (level == Difficulty.LITTLE) {
+                assertEquals(2, rounds.count { it.correct == ScalesChoice.LEFT })
+                assertEquals(2, rounds.count { it.correct == ScalesChoice.RIGHT })
+                assertEquals(1, rounds.count { it.correct == ScalesChoice.EQUAL })
+            } else {
+                assertTrue(rounds.count { it.correct == ScalesChoice.LEFT } in 1..3)
+                assertTrue(rounds.count { it.correct == ScalesChoice.RIGHT } in 1..3)
+                assertTrue(rounds.count { it.correct == ScalesChoice.EQUAL } in 1..2)
+            }
             for (round in rounds) {
                 val a = round.left
                 val b = round.right

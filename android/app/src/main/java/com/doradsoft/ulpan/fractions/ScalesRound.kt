@@ -34,7 +34,7 @@ internal class ScalesRound(val left: Fraction, val right: Fraction) : Challenge 
 private fun difference(a: Fraction, b: Fraction) = a.numerator * b.denominator - b.numerator * a.denominator
 
 // Additional written forms for the scale, shared with Swift through ios/tools/math.py.
-private val extraWeights = listOf(
+internal val extraWeights = listOf(
     Fraction(2, 4, "שני ר|ב|עים", "ʃnˈej ʁe|va|ʔˈim"),
     Fraction(2, 6, "שתי שי|שי|ות", "ʃtˈej ʃi|ʃi|jˈot"),
     Fraction(3, 6, "ש|לוש שי|שי|ות", "ʃa|lˈoʃ, ʃi|ʃi|jˈot"),
@@ -71,10 +71,16 @@ internal fun scalesRounds(difficulty: Difficulty, random: Random): List<Challeng
         .filter { it.denominator <= limit }
     // Every denominator divides 2520. Group by exact value before sampling representations.
     val values = deck.groupBy { it.numerator * (2520 / it.denominator) }
-    val equivalents = values.values.filter { it.size > 1 }.random(random).sortedBy { it.denominator }
-    val simple = equivalents.first()
-    val expanded = equivalents.drop(1).random(random)
-    val used = mutableSetOf(simple, expanded)
+    val equivalentsByValue = values.values.filter { it.size > 1 }.shuffled(random)
+    val equalCount = if (difficulty == Difficulty.LITTLE || equivalentsByValue.size < 2) 1
+        else if (random.nextInt(3) == 0) 2 else 1
+    val equalRounds = equivalentsByValue.take(equalCount).map { group ->
+        val sorted = group.sortedBy { it.denominator }
+        val simple = sorted.first()
+        val expanded = sorted.drop(1).random(random)
+        if (random.nextBoolean()) simple to expanded else expanded to simple
+    }
+    val used = equalRounds.flatMap { listOf(it.first, it.second) }.toMutableSet()
     val candidates = buildList {
         for (a in deck) for (b in deck) {
             val delta = difference(a, b)
@@ -86,14 +92,20 @@ internal fun scalesRounds(difficulty: Difficulty, random: Random): List<Challeng
     }.shuffled(random).distinctBy { (a, b) ->
         a.numerator * (2520 / a.denominator) to b.numerator * (2520 / b.denominator)
     }.toMutableList()
-    val rounds = MutableList(4) { i ->
+    val unequalCount = 5 - equalRounds.size
+    val leftWins = when {
+        difficulty == Difficulty.LITTLE -> 2
+        unequalCount == 3 -> if (random.nextBoolean()) 2 else 1
+        else -> listOf(1, 2, 2, 3).random(random)
+    }
+    val rounds = MutableList(unequalCount) { i ->
         val pair = candidates.minBy { (a, b) -> listOf(a, b).count { it in used } }
         candidates.remove(pair)
         val (a, b) = pair
         used.add(a)
         used.add(b)
-        if (i < 2) ScalesRound(a, b) else ScalesRound(b, a)
+        if (i < leftWins) ScalesRound(a, b) else ScalesRound(b, a)
     }
-    rounds += if (random.nextBoolean()) ScalesRound(simple, expanded) else ScalesRound(expanded, simple)
+    rounds += equalRounds.map { (a, b) -> ScalesRound(a, b) }
     return rounds.shuffled(random)
 }

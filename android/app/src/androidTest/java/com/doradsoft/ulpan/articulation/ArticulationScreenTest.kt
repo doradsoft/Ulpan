@@ -87,23 +87,25 @@ class ArticulationScreenTest {
     @Test
     fun mutedSessionKeepsItsDealThroughRestoreAndAcceptsNamesAndNumberKeys() {
         val restore = StateRestorationTester(ui)
-        val deals = mutableListOf<List<Place>>()
+        val deals = mutableListOf<List<ArticulationRound>>()
         restore.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalGameOptions provides GameOptions(teen, {}, false, {})) {
                 ChallengeRounds(Game.ARTICULATION, {}, teen) { level, random ->
-                    articulationRounds(level, random).also { rounds -> deals += rounds.map { it.target } }
+                    articulationRounds(level, random).also { deals += it }
                 }
             }
         }
-        val order = ui.runOnIdle { deals.single() }
+        val rounds = ui.runOnIdle { deals.single() }
+        val order = rounds.map { it.target }
         val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five)
-        for ((index, place) in order.withIndex()) {
+        for ((index, round) in rounds.withIndex()) {
+            val place = round.target
             if (index == 2) {
                 restore.emulateSavedInstanceStateRestore()
-                ui.runOnIdle { assertEquals(order, deals.last()) }
+                ui.runOnIdle { assertEquals(order, deals.last().map { it.target }) }
             }
-            node("mnemonic").assertIsNotEnabled().assertTextEquals(place.mnemonic)
+            node("mnemonic").assertIsNotEnabled().assertTextEquals(round.promptText)
             if (index == 0) {
                 node("name-${order.last().number}").performClick()
                 ui.onNodeWithText("נסו שוב").assertExists()

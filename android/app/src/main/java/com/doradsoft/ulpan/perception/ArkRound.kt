@@ -31,14 +31,49 @@ internal enum class ArkGroup(val label: String, val copies: Int) {
 }
 
 internal fun arkRounds(level: Difficulty, random: Random): List<ArkRound> {
-    val perGroup = level.ordinal + 1
-    val groups = Animal.entries.groupBy { it.clean }.values.map { it.shuffled(random) }
-    return List(5) { board ->
-        // Deal from each shuffled group without replacement until every species has appeared.
-        // Seven species per group keeps all five sets distinct even with four slots.
-        val animals = groups.flatMap { group ->
-            List(perGroup) { i -> group[(board * perGroup + i) % group.size] }
+    val totalPerBoard = 2 * (level.ordinal + 1)
+    val cleanPool = Animal.entries.filter { it.clean }
+    val uncleanPool = Animal.entries.filterNot { it.clean }
+    val cleanQueue = cleanPool.shuffled(random).toMutableList()
+    val uncleanQueue = uncleanPool.shuffled(random).toMutableList()
+    var prev = emptySet<Animal>()
+    val seenBoards = mutableSetOf<Set<Animal>>()
+    fun draw(count: Int, queue: MutableList<Animal>, pool: List<Animal>): List<Animal> {
+        val picked = mutableListOf<Animal>()
+        fun take(candidates: List<Animal>) {
+            for (item in candidates) {
+                if (picked.size == count) break
+                if (item !in picked) picked += item
+            }
         }
+        take(queue.filter { it !in prev })
+        queue.removeAll(picked)
+        if (picked.size < count) {
+            take(pool.filter { it !in prev && it !in picked }.shuffled(random))
+            take(queue.filter { it !in picked })
+            take(pool.filter { it !in picked }.shuffled(random))
+            queue.removeAll(picked)
+            queue.addAll(pool.filter { it !in picked && it !in queue }.shuffled(random))
+        }
+        return picked
+    }
+    return List(5) {
+        val cleanCount = if (level <= Difficulty.LITTLE) {
+            totalPerBoard / 2
+        } else {
+            // Mix balanced and asymmetric splits on BIG/TEEN so empty-slot counting cannot reveal the last animal.
+            val half = totalPerBoard / 2
+            listOf(half, half, half - 1, half + 1).random(random).coerceIn(1, totalPerBoard - 1)
+        }
+        val clean = draw(cleanCount, cleanQueue, cleanPool).toMutableList()
+        val unclean = draw(totalPerBoard - cleanCount, uncleanQueue, uncleanPool).toMutableList()
+        if ((clean + unclean).toSet() in seenBoards) {
+            val swap = cleanPool.firstOrNull { it !in clean }
+            if (swap != null) clean[0] = swap
+        }
+        val animals = clean + unclean
+        prev = animals.toSet()
+        seenBoards += prev
         ArkRound(animals, random)
     }
 }
@@ -69,7 +104,8 @@ internal class ArkRound(animals: List<Animal>, random: Random) :
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             BoardText(target.label, Modifier.height(36.dp)
                 .background(if (target == ArkGroup.CLEAN) Teal else Color(0xFF405788)), Color.White)
-            repeat(total / 2) { row ->
+            val slots = maxOf(contents.size, total / 2)
+            repeat(slots) { row ->
                 val animal = contents.getOrNull(row)
                 ArkRow(animal, target.copies, animal == newest, Modifier.fillMaxWidth().weight(1f))
             }

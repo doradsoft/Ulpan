@@ -67,9 +67,18 @@ internal fun logicDeal(level: Difficulty, random: Random): List<LogicExercise> {
     require(level == Difficulty.BIG || level == Difficulty.TEEN)
     val cascade = level == Difficulty.TEEN
     val gates = LogicGate.entries.filter { !cascade || it != LogicGate.NOT }.shuffled(random)
-    val shift = random.nextInt(1, gates.size)
+    val seconds = if (cascade) {
+        // Sample a uniform derangement (not only a constant cyclic shift) so every valid pair combination can appear.
+        var candidate: List<LogicGate>
+        do {
+            candidate = gates.shuffled(random)
+        } while (gates.indices.any { gates[it] == candidate[it] })
+        candidate
+    } else emptyList()
     return gates.mapIndexed { index, first ->
-        val second = if (cascade) gates[(index + shift) % gates.size] else null
-        LogicCircuit(first, second).exercises().random(random)
+        val second = if (cascade) seconds[index] else null
+        // Sample target uniformly first so asymmetric truth tables (AND/OR/NAND/NOR) don't skew 75/25.
+        val byTarget = LogicCircuit(first, second).exercises().groupBy { it.target }
+        byTarget.values.random(random).random(random)
     }
 }

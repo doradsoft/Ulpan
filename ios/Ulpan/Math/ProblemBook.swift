@@ -71,14 +71,18 @@ enum ProblemBook {
                 return littleStory(item, add, result)
             }
         case "TRAVEL":
-            let riders = ["david", "uri", "yosef", "yaakov", "meir", "yoel"].shuffled()
-            return (0..<5).map { travel(riders[$0], riders[$0 + 1], level == .teen) }
+            let riders = ["david", "uri", "yosef", "yaakov", "meir", "yoel", "noam", "amit", "itai", "alon"].shuffled()
+            return (0..<5).map { travel(riders[2 * $0], riders[2 * $0 + 1], level == .teen) }
         case "ELECTRIC_POWER":
-            let devices = ["motor", "fan", "screen", "speaker", "lamp", "fridge"].shuffled()
-            let order = (level == .teen
-                ? ["currentGap", "voltageGap", "currentGap", "voltageGap", "powerGap"]
-                : ["total", "powerGap", "total", "powerGap", "total"]).shuffled()
-            return (0..<5).map { electric(devices[$0], devices[$0 + 1], order[$0]) }
+            let devices = ["motor", "fan", "screen", "speaker", "lamp", "fridge", "oven", "heater", "pump", "mixer"].shuffled()
+            let order: [String]
+            if level == .teen {
+                let extra = ["currentGap", "voltageGap", "powerGap"].randomElement()!
+                order = (["currentGap", "voltageGap", "powerGap", "currentGap", extra]).shuffled()
+            } else {
+                order = (["total", "powerGap", "total", "powerGap", Bool.random() ? "total" : "powerGap"]).shuffled()
+            }
+            return (0..<5).map { electric(devices[2 * $0], devices[2 * $0 + 1], order[$0]) }
         default:
             preconditionFailure("Unknown word problem game")
         }
@@ -126,7 +130,7 @@ enum ProblemBook {
     }
 
     private static func travel(_ a: String, _ b: String, _ delayStart: Bool) -> StoryProblem {
-        let speeds = [10, 12, 15, 20, 30].shuffled()
+        let speeds = (delayStart ? [6, 10, 12, 15, 20, 30, 60] : [10, 12, 15, 20, 30]).shuffled()
         let delay = delayStart ? Int.random(in: 3...9) * (Bool.random() ? 1 : -1) : 0
         let km = Int.random(in: 3...12)
         let timeA = km * 60 / speeds[0]
@@ -187,8 +191,13 @@ enum ProblemBook {
             result = p1 + p2
             clue = "הכפילו מתח בזרם לכל מכשיר וחברו את ההספקים"
         }
-        let choices = target == "currentGap" || target == "voltageGap" ? options(result)
-            : options(result, Bool.random() ? p1 : p2, result + i1)
+        let choices: [String]
+        switch target {
+        case "currentGap": choices = options(result, i1 + i2, i1, i2)
+        case "voltageGap": choices = options(result, v1 + v2, v1, v2)
+        case "powerGap": choices = options(result, p1 + p2, Bool.random() ? p1 : p2, result + i1)
+        default: choices = options(result, abs(p1 - p2), Bool.random() ? p1 : p2, result + i1)
+        }
         let table = ScratchTable(rows: [word(a).text, word(b).text], headers: ["מתח\nוולט", "זרם\nאמפר", "הספק\nואט"])
         return StoryProblem(lines: [device(a, v1, i1), device(b, v2, i2), line(target)],
                             choices: choices, answer: String(result), hint: clue,

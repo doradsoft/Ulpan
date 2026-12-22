@@ -21,10 +21,12 @@ class CompassRoundTest {
             assertEquals(listOf(4, 4, 6, 8), big.map { it.count })
             assertEquals(main, big.first().missing.toSet())
             assertEquals(Direction.entries.toSet() - main, big[1].missing.toSet())
-            assertTrue((little + big).all { it.north == 0 })
+            assertTrue(little.all { it.north == 0 })
+            assertTrue(big.take(3).all { it.north == 0 })
+            assertTrue(big[3].north in listOf(0, 2, 4, 6))
             val teen = compassRounds(Difficulty.TEEN, Random(seed))
             assertEquals(4, teen.map { it.north }.distinct().size)
-            assertTrue(teen.all { it.north != 0 && it.count == 8 })
+            assertTrue(teen.all { it.count == 8 } && teen.count { it.north != 0 } >= 3)
         }
     }
 

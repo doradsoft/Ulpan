@@ -28,31 +28,39 @@ import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
 private val vocabulary by lazy {
-    listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN).flatMap(::fractionsFor).associateBy { it.key }
+    (listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN).flatMap(::fractionsFor) + extraWeights)
+        .associateBy { it.key }
 }
 
 internal fun basketRounds(difficulty: Difficulty, random: Random): List<Challenge> {
-    fun deal(total: Int, vararg choices: String) =
-        BasketChallenge(total, vocabulary.getValue(choices.random(random)))
-
-    return when (difficulty) {
+    val (totals, allowed) = when (difficulty) {
         Difficulty.BABY -> error("Basket starts at LITTLE")
-        Difficulty.LITTLE -> listOf(
-            deal(3, "1-3"), deal(4, "1-2"), deal(4, "1-4", "3-4"),
-            deal(6, "1-2"), deal(8, "1-4", "1-2"),
-        )
-        Difficulty.BIG -> listOf(
-            deal(6, "1-3"), deal(6, "2-3"), deal(8, "1-4", "3-4"),
-            deal(10, "2-5", "4-5"), deal(12, "1-3", "1-4"),
-        )
-        Difficulty.TEEN -> listOf(
-            deal(10, "3-5", "4-5"), deal(12, "2-3", "3-4"), deal(12, "5-6"),
-            deal(15, "2-5", "3-5"), deal(16, "3-8", "7-8"),
-        )
+        Difficulty.LITTLE -> (3..8) to listOf("1-2", "1-3", "1-4", "3-4")
+        Difficulty.BIG -> (6..12) to listOf("1-3", "2-3", "1-4", "3-4", "1-5", "2-5", "4-5", "1-6", "5-6")
+        Difficulty.TEEN -> (10..16) to listOf("2-3", "3-4", "2-5", "3-5", "4-5", "5-6", "3-7", "5-7", "3-8", "5-8", "7-8")
+    }
+    val candidates = buildList {
+        for (total in totals) for (key in allowed) {
+            val part = vocabulary.getValue(key)
+            if (total % part.denominator == 0) add(total to part)
+        }
     }.shuffled(random)
+    val chosen = mutableListOf<Pair<Int, Fraction>>()
+    val maxSameFraction = if (difficulty == Difficulty.LITTLE) 2 else 1
+    for (pair in candidates) {
+        if (chosen.size == 5) break
+        if (chosen.count { it.second.key == pair.second.key } >= maxSameFraction) continue
+        if (difficulty != Difficulty.LITTLE && chosen.count { it.first == pair.first } >= 2) continue
+        chosen += pair
+    }
+    for (pair in candidates) {
+        if (chosen.size == 5) break
+        if (pair !in chosen) chosen += pair
+    }
+    return chosen.shuffled(random).map { (total, part) -> BasketChallenge(total, part, random.nextInt()) }
 }
 
-internal class BasketChallenge(val total: Int, val part: Fraction) : Challenge {
+internal class BasketChallenge(val total: Int, val part: Fraction, val artSeed: Int = 0) : Challenge {
     init {
         require(part.numerator in 1 until part.denominator && total in 1..16 && total % part.denominator == 0)
     }
@@ -62,6 +70,7 @@ internal class BasketChallenge(val total: Int, val part: Fraction) : Challenge {
         "ba|χa|ʁˈu ${part.pronunciation} me|ha|ʁi|mo|nˈim",
     )
     override val source = "אֶרֶץ חִטָּה וּשְׂעֹרָה וְגֶפֶן וּתְאֵנָה וְרִמּוֹן\nדברים ח׳, ח׳ (פרשת עקב)"
+    override val varietyKey get() = "$total:${part.key}"
 
     fun correct(count: Int) = count * part.denominator == total * part.numerator
 
@@ -71,7 +80,7 @@ internal class BasketChallenge(val total: Int, val part: Fraction) : Challenge {
         var selection by rememberSaveable(total, part.key) { mutableIntStateOf(0) }
         val count = selection.countOneBits()
         val fruits = @Composable { modifier: Modifier ->
-            BasketGrid(total, selection, !solved, modifier) { index ->
+            BasketGrid(total, selection, !solved, artSeed, modifier) { index ->
                 if (!solved) selection = selection xor (1 shl index)
             }
         }
@@ -128,7 +137,14 @@ internal class BasketChallenge(val total: Int, val part: Fraction) : Challenge {
 }
 
 @Composable
-private fun BasketGrid(total: Int, selection: Int, enabled: Boolean, modifier: Modifier, toggle: (Int) -> Unit) {
+private fun BasketGrid(
+    total: Int,
+    selection: Int,
+    enabled: Boolean,
+    artSeed: Int,
+    modifier: Modifier,
+    toggle: (Int) -> Unit,
+) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val rim = 10.dp
         fun rows(columns: Int) = (total + columns - 1) / columns
@@ -144,7 +160,7 @@ private fun BasketGrid(total: Int, selection: Int, enabled: Boolean, modifier: M
                     val first = row * columns
                     for (index in first until minOf(total, first + columns)) {
                         val chosen = (selection and (1 shl index)) != 0
-                        BasketFruit(index, chosen, Modifier.size(cell).clip(CircleShape)
+                        BasketFruit(index, chosen, artSeed, Modifier.size(cell).clip(CircleShape)
                             .testTag("basket-fruit-$index")
                             .semantics { contentDescription = "רימון ${index + 1} מתוך $total" }
                             .toggleable(chosen, enabled = enabled, role = Role.Checkbox) { toggle(index) })

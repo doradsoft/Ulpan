@@ -71,14 +71,27 @@ class ShelfGameTest {
     }
 
     private fun calculate(game: ShelfGame, level: Difficulty): Int {
-        val (mode, left, right, missing) = checkNotNull(game.expression)
+        val (mode, left, right, missing, missingFirst) = checkNotNull(game.expression)
         assertEquals(game.mode, mode)
-        assertEquals(level == Difficulty.TEEN && mode != SUBTRACT, missing)
+        if (level == Difficulty.TEEN) {
+            if (mode != SUBTRACT) assertTrue(missing)
+        } else {
+            assertFalse(missing)
+        }
         assertFalse(game.question.text.any { it.isDigit() })
         val (prompt, answer) = when (mode) {
-            ADD -> if (missing) "$left + ? = ${left + right}" to right else "$left + $right" to (left + right)
-            SUBTRACT -> "$left − $right" to (left - right)
-            MULTIPLY -> if (missing) "$left × ? = ${left * right}" to right else "$left × $right" to (left * right)
+            ADD -> when {
+                missing && missingFirst -> "? + $right = ${left + right}" to left
+                missing -> "$left + ? = ${left + right}" to right
+                else -> "$left + $right" to (left + right)
+            }
+            SUBTRACT -> if (missing) "$left − ? = ${left - right}" to right
+                else "$left − $right" to (left - right)
+            MULTIPLY -> when {
+                missing && missingFirst -> "? × $right = ${left * right}" to left
+                missing -> "$left × ? = ${left * right}" to right
+                else -> "$left × $right" to (left * right)
+            }
             POWER -> "?${if (right == 2) '²' else '³'} = ${left.toDouble().pow(right).toInt()}" to left
             else -> error("Expected arithmetic")
         }
@@ -90,10 +103,20 @@ class ShelfGameTest {
         }
         assertEquals(spans, game.prompt.syllables.size)
         if (level == Difficulty.TEEN) when (mode) {
-            ADD -> assertTrue(left >= 20 && left % 10 + right % 10 >= 10)
-            SUBTRACT -> assertTrue(right >= 20 && left % 10 < right % 10)
-            MULTIPLY -> assertTrue(left >= 4 && right >= 5)
-            POWER -> assertTrue(left in 3..12 && left.toDouble().pow(right) <= 999)
+            ADD -> {
+                val known = if (missingFirst) right else left
+                assertTrue(known >= 20 && left % 10 + right % 10 >= 10)
+            }
+            SUBTRACT -> {
+                val known = if (missing) left - right else right
+                assertTrue(known >= 20 && left % 10 < right % 10)
+            }
+            MULTIPLY -> {
+                val known = if (missingFirst) right else left
+                val ans = if (missingFirst) left else right
+                assertTrue(known >= 4 && ans >= 5)
+            }
+            POWER -> assertTrue(left in 2..12 && left.toDouble().pow(right) <= 999)
             else -> error("Expected arithmetic")
         }
         return answer

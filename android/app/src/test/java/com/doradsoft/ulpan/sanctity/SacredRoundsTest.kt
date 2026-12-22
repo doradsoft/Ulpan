@@ -9,14 +9,21 @@ class SacredRoundsTest {
     @Test fun degreesAndBoundaries() {
         assertEquals(listOf("עיירות מוקפות חומה", "ירושלים", "הר הבית", "החיל", "עזרת נשים", "עזרת ישראל",
             "עזרת כהנים", "בין האולם ולמזבח", "ההיכל", "קודש הקודשים"), degrees.map { it.text })
-        val city = campRounds(Difficulty.LITTLE, Random(4)).last()
+        val city = campRounds(Difficulty.LITTLE, Random(4)).single { it.formation == Formation.CITY }
         assertEquals(listOf("מחנה ישראל", "מחנה לויה", "מחנה שכינה"), city.labels.map { it.text })
         assertEquals("משער העזרה פנימה", city.placeName(2))
+        var sawNonContiguous = false
         repeat(30) { seed ->
             val boards = sanctityRounds(Difficulty.BIG, Random(seed))
             assertEquals(degrees.toSet(), boards.flatMap { it.labels }.toSet())
-            for (board in boards) assertEquals(degrees.subList(board.start, board.start + 3), board.labels)
+            for (board in boards) {
+                assertEquals(3, board.ranks.distinct().size)
+                assertEquals(board.ranks.sorted(), board.ranks)
+                assertEquals(board.ranks.map(degrees::get), board.labels)
+                if (board.ranks.last() - board.ranks.first() > 2) sawNonContiguous = true
+            }
         }
+        assertTrue(sawNonContiguous)
     }
 
     @Test fun fourBannersAndTwoDistinctViewsOfTravel() {
@@ -27,10 +34,16 @@ class SacredRoundsTest {
         rounds.chunked(3).forEach { group ->
             for (i in 0..3) assertEquals(banners[i].toSet(), group.map { it.labels[i] }.toSet())
         }
-        assertEquals("מזרח", rounds[3].placeName(0))
-        assertEquals("רביעי", rounds.last().placeName(3))
-        assertTrue(rounds[3].target(0).first > rounds[3].target(2).first)
-        assertTrue(rounds[6].target(1).second < rounds[6].target(2).second)
+        val box = rounds.first { it.formation == Formation.BOX }
+        val column = rounds.first { it.formation == Formation.COLUMN }
+        assertEquals("מזרח", box.placeName(0))
+        assertEquals("רביעי", column.placeName(3))
+        assertEquals(1f, box.target(0).first + box.target(2).first, 0.01f)
+        assertEquals(1f, box.target(1).second + box.target(3).second, 0.01f)
+        assertTrue(column.target(1).second < column.target(2).second)
+        val turns = (0..40).flatMap { tribeRounds(Difficulty.TEEN, Random(it)) }
+            .filter { it.formation != Formation.COLUMN }.map { it.compassTurn }.toSet()
+        assertEquals(setOf(0, 1, 2, 3), turns)
     }
 
     @Test fun targetsStayDistinctOnNarrowAndWideBoards() {

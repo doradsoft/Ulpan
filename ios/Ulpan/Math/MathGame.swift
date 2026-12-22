@@ -39,28 +39,32 @@ struct MathLibrary: Decodable {
             Color(red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
         }
     }
-    struct Basket: Decodable {
-        let total: Int
-        let choices: [String]
-    }
     let counts: [Count]
     let colors: [Paint]
     let fractions, weights: [CakePart]
-    let baskets: [Basket]
 
     func countingBoards(_ level: Level) -> [[Count]] {
         let width = [2, 3, 4, 4][level.rawValue]
         var pool = counts.filter { level.rawValue >= 2 || $0.amount <= 8 }
-        return (0..<[4, 2, 2, 3][level.rawValue]).map { _ in
+        return (0..<[4, 2, 2, 3][level.rawValue]).map { page in
             var board: [Count] = []
-            if level == .teen { board.append(pool.filter { $0.amount >= 10 }.randomElement()!) }
             var used = Set<Int>()
-            for item in pool.shuffled() where level != .teen || item.amount < 10 {
-                if used.insert(item.amount).inserted { board.append(item) }
-                if board.count == width { break }
+            func pick(where predicate: (Count) -> Bool) -> Count? {
+                let byAmount = Dictionary(grouping: pool.filter { !used.contains($0.amount) && predicate($0) }, by: \.amount)
+                guard let amount = byAmount.keys.randomElement(), let item = byAmount[amount]?.randomElement() else {
+                    return nil
+                }
+                used.insert(amount)
+                return item
+            }
+            if level == .teen, let big = pick(where: { $0.amount >= 10 }) { board.append(big) }
+            else if level == .big && page == 0, let six = pick(where: { $0.amount >= 6 }) { board.append(six) }
+            while board.count < width {
+                guard let item = pick(where: { level != .teen || $0.amount < 10 }) ?? pick(where: { _ in true }) else { break }
+                board.append(item)
             }
             pool.removeAll { board.contains($0) }
-            return board
+            return board.shuffled()
         }
     }
 
@@ -79,8 +83,6 @@ struct MathLesson {
 private struct MathLines: View {
     @ObservedObject var s: GameSession
     @State private var lessons: [MathLesson] = []
-    @SceneStorage("math.opening") private var opening = ""
-    @SceneStorage("math.previousCounts") private var selection = ""
 
     var body: some View {
         ZStack {
@@ -93,21 +95,17 @@ private struct MathLines: View {
     }
 
     private func start() {
-        if s.id == "ANGLES" || s.id == "TRIANGLES" {
-            lessons = deal()
-            return
+        lessons = DealHistory.dealFresh(key: "MATH:\(s.id):\(s.level.rawValue)", attempts: 24, signature: { next in
+            let first = next[0].pairs.map(\.id).sorted().joined(separator: ",")
+            let last = next.last?.pairs.map(\.id).sorted().joined(separator: ",") ?? ""
+            if s.id == "NUMBERS" {
+                let all = next.flatMap(\.pairs).map(\.id).sorted().joined(separator: ",")
+                return "\(first)|\(all)"
+            }
+            return "\(first)|\(last)"
+        }) {
+            deal()
         }
-        var next: [MathLesson]
-        var first: String
-        var all: String
-        repeat {
-            next = deal()
-            first = next[0].pairs.map(\.id).sorted().joined(separator: ",")
-            all = next.flatMap(\.pairs).map(\.id).sorted().joined(separator: ",")
-        } while first == opening || (s.id == "NUMBERS" && all == selection)
-        opening = first
-        if s.id == "NUMBERS" { selection = all }
-        lessons = next
     }
 
     private func deal() -> [MathLesson] {
@@ -140,9 +138,11 @@ private struct MathLines: View {
             return library.colorGroups(s.level).flatMap { group in
                 [s.level != .big, s.level == .big].map { pictures in
                     let pairs = group.map { paint in
-                        LinePair(id: paint.id,
-                                 first: pictures ? LineFace(paint.item, image: paint.image) : LineFace(paint.label),
-                                 second: LineFace(paint.label) { PaintSplash(ink: paint.ink) })
+                        let angle = Double.random(in: 0..<360)
+                        let flip = Bool.random()
+                        return LinePair(id: paint.id,
+                                        first: pictures ? LineFace(paint.item, image: paint.image) : LineFace(paint.label),
+                                        second: LineFace(paint.label) { PaintSplash(ink: paint.ink, rotation: angle, flipX: flip) })
                     }
                     let prompt = LinePrompts(pictures ? "חברו כל חפץ לצבע שלו" : "חברו כל שם לצבע המתאים",
                                              chooseFirst: pictures ? "בחרו את החפץ" : "בחרו את שם הצבע",
@@ -159,6 +159,8 @@ private struct MathLines: View {
 
 struct PaintSplash: View {
     let ink: Color
+    var rotation: Double = 0
+    var flipX: Bool = false
     var body: some View {
         Canvas { context, size in
             let r = min(size.width, size.height) * 0.39
@@ -175,6 +177,8 @@ struct PaintSplash: View {
             context.fill(Path(ellipseIn: CGRect(x: c.x - r / 2, y: c.y - r / 2, width: r * 0.32,
                                                height: r * 0.2)), with: .color(.white.opacity(0.55)))
         }
+        .scaleEffect(x: flipX ? -1 : 1, y: 1)
+        .rotationEffect(.degrees(rotation))
     }
 }
 
@@ -194,6 +198,7 @@ func mathNumber(_ number: Int) -> String {
 struct AdditionExercise {
     let left, right: Int
     let choices: [Int]
+    let paletteIndex: Int
     var sum: Int { left + right }
 
     static func deal(_ level: Level, items: Bool) -> [Self] {
@@ -212,21 +217,30 @@ struct AdditionExercise {
                 return (a, total - a)
             }
         }
-        return pairs.map { a, b in
-            let offsets = totals.upperBound <= 30 ? [1, 2, 3] : [1, 2, 10, 20, 100]
+        let palettes = (0..<4).shuffled()
+        return pairs.enumerated().map { index, pair in
+            let (a, b) = pair
+            let offsets = totals.upperBound <= 30 ? [1, 2, 3] : [1, 2, 9, 10, 11, 20, 30, 100]
+            var seen = Set([a + b])
             let options = offsets.flatMap { [a + b - $0, a + b + $0] }
-                .filter { (1...totals.upperBound).contains($0) }.shuffled()
+                .filter { (1...totals.upperBound).contains($0) && seen.insert($0).inserted }.shuffled()
             let choices = [a + b] + Array(options.prefix(min(3, level.rawValue + 1)))
-            return Self(left: a, right: b, choices: choices.shuffled())
+            return Self(left: a, right: b, choices: choices.shuffled(), paletteIndex: palettes[index % palettes.count])
         }
     }
 }
 
 private struct AdditionGame: View {
+    static let palettes: [(left: Color, right: Color)] = [
+        (Color(hex: "FFEDC1"), Color(hex: "DFEBFF")),
+        (Color(hex: "E4F4E7"), Color(hex: "FFE6D6")),
+        (Color(hex: "EEE8FF"), Color(hex: "FFF1C9")),
+        (Color(hex: "E0F4F4"), Color(hex: "FFE5EE")),
+    ]
     @ObservedObject var s: GameSession
     @SceneStorage("math.addition.items") private var items = true
     @State private var exercises: [AdditionExercise] = []
-    @State private var topics: [StudyTopic] = []
+    @State private var objects: [(source: String, object: CountableObject)] = []
     @State private var shown: Set<Int> = []
 
     var body: some View {
@@ -238,9 +252,9 @@ private struct AdditionGame: View {
             if exercises.indices.contains(s.stage) {
                 let e = exercises[s.stage]
                 HStack(spacing: 5) {
-                    operand(e.left, 0)
+                    operand(e.left, 0, paletteIndex: e.paletteIndex)
                     Text("+").font(.largeTitle.bold())
-                    operand(e.right, 1)
+                    operand(e.right, 1, paletteIndex: e.paletteIndex)
                 }.environment(\.layoutDirection, .leftToRight)
                 HStack {
                     ForEach(e.choices.indices, id: \.self) { i in
@@ -268,16 +282,51 @@ private struct AdditionGame: View {
         .onChange(of: s.stage) { _, _ in start() }
     }
 
+    private func dealObjects(_ topics: [StudyTopic], count: Int) -> [(source: String, object: CountableObject)] {
+        var queues = topics.map { topic in topic.items.shuffled().map { (topic.source, $0) } }
+        var picked: [(source: String, object: CountableObject)] = []
+        var seenSymbols = Set<String>()
+        while picked.count < count && queues.contains(where: { !$0.isEmpty }) {
+            for i in queues.indices {
+                while !queues[i].isEmpty {
+                    let candidate = queues[i].removeFirst()
+                    if seenSymbols.insert(candidate.1.symbol).inserted {
+                        picked.append(candidate)
+                        break
+                    }
+                }
+                if picked.count == count { break }
+            }
+        }
+        while picked.count < count, let topic = topics.first {
+            picked.append((topic.source, topic.items[picked.count % topic.items.count]))
+        }
+        return picked
+    }
+
     private func reset() {
-        exercises = AdditionExercise.deal(s.level, items: items)
-        topics = studyTopics(s.today)
+        let topics = studyTopics(s.today)
+        let deal = DealHistory.dealFresh(key: "ADDITION:\(s.level.rawValue):\(items)", signature: { pair in
+            "\(pair.0[0].left)+\(pair.0[0].right)/\(pair.1.first?.object.symbol ?? "")"
+        }) {
+            let ex = AdditionExercise.deal(s.level, items: items)
+            let obs = items ? dealObjects(topics, count: ex.count) : []
+            return (ex, obs)
+        }
+        exercises = deal.0
+        objects = deal.1
         if s.stage == 0 { start() } else { s.stage = 0 }
     }
 
     private func start() {
         shown = []
-        let topic = topics[s.stage % topics.count]
-        let tip = items ? "\(topic.item) · \(topic.source)\nלחצו על קבוצה כדי לגלות כמה יש בה" : "לחצו על מספר כדי לשמוע אותו"
+        let tip: String
+        if items && objects.indices.contains(s.stage) {
+            let entry = objects[s.stage]
+            tip = "\(entry.object.item) · \(entry.source)\nלחצו על קבוצה כדי לגלות כמה יש בה"
+        } else {
+            tip = "לחצו על מספר כדי לשמוע אותו"
+        }
         s.begin(total: exercises.count, question: items ? "כמה יש ביחד?" : "מה הסכום?", source: tip)
         s.onNumber = { check($0) }
     }
@@ -288,8 +337,10 @@ private struct AdditionGame: View {
         s.answer(e.choices[i] == e.sum)
     }
 
-    private func operand(_ n: Int, _ index: Int) -> some View {
-        Button {
+    private func operand(_ n: Int, _ index: Int, paletteIndex: Int) -> some View {
+        let palette = Self.palettes[paletteIndex % Self.palettes.count]
+        let fill = index == 0 ? palette.left : palette.right
+        return Button {
             if shown.contains(index) { shown.remove(index) } else { shown.insert(index) }
             s.say(mathNumber(n))
         } label: {
@@ -298,12 +349,12 @@ private struct AdditionGame: View {
                 let rows = (n + columns - 1) / columns
                 let cell = min(g.size.width / CGFloat(columns), (g.size.height - 34) / CGFloat(rows), 70)
                 VStack(spacing: 0) {
-                    if items && !topics.isEmpty {
-                        let topic = topics[s.stage % topics.count]
+                    if items && objects.indices.contains(s.stage) {
+                        let symbol = objects[s.stage].object.symbol
                         ForEach(0..<rows, id: \.self) { row in
                             HStack(spacing: 0) {
                                 ForEach(0..<min(columns, n - row * columns), id: \.self) { _ in
-                                    Text(topic.symbol).font(.system(size: max(8, cell * 0.76)))
+                                    Text(symbol).font(.system(size: max(8, cell * 0.76)))
                                         .frame(width: max(8, cell), height: max(8, cell))
                                 }
                             }
@@ -314,7 +365,7 @@ private struct AdditionGame: View {
                             .foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.45)
                     }
                 }.frame(width: g.size.width, height: g.size.height)
-            }.background(Color.white, in: RoundedRectangle(cornerRadius: 18))
+            }.background(fill, in: RoundedRectangle(cornerRadius: 18))
         }.buttonStyle(.plain).accessibilityLabel(mathNumber(n))
     }
 }

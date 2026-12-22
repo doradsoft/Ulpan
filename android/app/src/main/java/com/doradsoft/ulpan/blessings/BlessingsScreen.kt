@@ -53,16 +53,23 @@ internal enum class Food(val image: Int, val label: Reading, val blessing: Bless
 internal fun foodBoards(level: Difficulty, seed: Int): List<List<Food>> {
     val random = Random(seed)
     val decks = Food.entries.groupBy { it.blessing }.mapValues { it.value.shuffled(random) }
+    val bigExtras = if (level == Difficulty.BIG) {
+        val extras = listOf(Blessing.HAMOTZI, Blessing.MEZONOT, Blessing.GEFEN, Blessing.SHEHAKOL).shuffled(random)
+        val a = extras.take(2)
+        val b = extras.drop(2)
+        listOf(a, b, a, b).shuffled(random)
+    } else emptyList()
+    val cursors = Blessing.entries.associateWith { 0 }.toMutableMap()
     return List(4) { page ->
         val extra = when (level) {
             Difficulty.BABY, Difficulty.LITTLE -> emptyList()
-            Difficulty.BIG -> if (page % 2 == 0) listOf(Blessing.HAMOTZI, Blessing.SHEHAKOL)
-                else listOf(Blessing.MEZONOT, Blessing.GEFEN)
+            Difficulty.BIG -> bigExtras[page]
             Difficulty.TEEN -> listOf(Blessing.HAMOTZI, Blessing.MEZONOT, Blessing.GEFEN, Blessing.SHEHAKOL)
         }
         (listOf(Blessing.TREE, Blessing.GROUND) + extra).map { blessing ->
             val choices = decks.getValue(blessing)
-            val index = if (level == Difficulty.BIG && blessing == Blessing.SHEHAKOL) page / 2 else page
+            val index = cursors.getValue(blessing)
+            cursors[blessing] = index + 1
             choices[index % choices.size]
         }
     }

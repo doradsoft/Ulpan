@@ -30,20 +30,59 @@ struct Classification: Decodable {
 
     func deal(_ level: Level) -> [SortingPage] {
         let order = groups.shuffled()
-        let decks = order.map { $0.items.shuffled() }
+        var queues = order.map { $0.items.shuffled() }
         let symbols = Dictionary(uniqueKeysWithValues: order.map { ($0.name, $0.symbol) })
-        var cursor = [Int](repeating: 0, count: order.count)
+        var prevNames = Set<String>()
+        func draw(_ count: Int, groupIndex: Int) -> [Card] {
+            let pool = order[groupIndex].items
+            var picked: [Card] = []
+            var deferred: [Card] = []
+            while picked.count < count {
+                if queues[groupIndex].isEmpty {
+                    let used = Set(picked.map(\.name))
+                    let fresh = pool.filter { !prevNames.contains($0.name) && !used.contains($0.name) }.shuffled()
+                    let rest = pool.filter { prevNames.contains($0.name) && !used.contains($0.name) }.shuffled()
+                    queues[groupIndex].append(contentsOf: fresh + rest)
+                }
+                let next = queues[groupIndex].removeFirst()
+                if picked.contains(where: { $0.name == next.name }) { continue }
+                if prevNames.contains(next.name) && queues[groupIndex].count + deferred.count >= count - picked.count {
+                    deferred.append(next)
+                } else {
+                    picked.append(next)
+                }
+            }
+            queues[groupIndex].insert(contentsOf: deferred, at: 0)
+            return picked
+        }
+        let extraGroup = (0..<order.count).shuffled()
         return (0..<3).map { board in
+            let quotas: [Int]
+            switch level {
+            case .teen:
+                if order.count == 3 && Bool.random() && order.allSatisfy({ $0.items.count >= 3 }) {
+                    quotas = [3, 2, 1].shuffled()
+                } else if order.count == 2 && Bool.random() && order.allSatisfy({ $0.items.count >= 3 }) {
+                    quotas = [3, 1].shuffled()
+                } else {
+                    quotas = Array(repeating: 2, count: order.count)
+                }
+            case .big:
+                let boosted = extraGroup[board % extraGroup.count]
+                quotas = (0..<order.count).map { $0 == boosted ? 2 : 1 }
+            default:
+                quotas = Array(repeating: 1, count: order.count)
+            }
             var cards: [SortingPage.Item] = []
-            for (index, deck) in decks.enumerated() {
-                let extra = level == .teen || (level == .big && board % order.count == index)
-                for _ in 0..<(extra ? 2 : 1) {
-                    let card = deck[cursor[index] % deck.count]
-                    cursor[index] += 1
+            var boardNames = Set<String>()
+            for index in order.indices {
+                for card in draw(quotas[index], groupIndex: index) {
+                    boardNames.insert(card.name)
                     cards.append(.init(name: card.name, image: card.image ?? "", destination: order[index].name,
                                        symbol: card.image == nil ? card.symbol : nil))
                 }
             }
+            prevNames = boardNames
             return SortingPage(items: cards.shuffled(), targets: order.map(\.name).shuffled(),
                                setting: nil, question: question, instruction: "גררו כל כרטיס לקבוצה שלו",
                                source: source, symbols: symbols)

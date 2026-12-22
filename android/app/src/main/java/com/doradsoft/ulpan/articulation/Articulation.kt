@@ -34,15 +34,41 @@ internal enum class Place(val mnemonic: String, val label: String, val x: Float,
 
 internal fun articulationRounds(level: Difficulty, random: Random): List<ArticulationRound> {
     require(level == Difficulty.TEEN)
-    return Place.entries.shuffled(random).map(::ArticulationRound)
+    return Place.entries.shuffled(random).map { target ->
+        val buttons = Place.entries.shuffled(random)
+        when (random.nextInt(10)) {
+            in 0..3 -> ArticulationRound(target, buttonOrder = buttons)
+            in 4..6 -> {
+                val letter = target.letters[random.nextInt(target.letters.length)]
+                val name = letterName(letter)
+                val text = letter.toString()
+                ArticulationRound(target, text, Reading(text, name.ipa), name.text, buttons)
+            }
+            else -> {
+                val count = if (random.nextBoolean()) 2 else 3
+                val picked = target.letters.toList().shuffled(random).take(count)
+                val names = picked.map(::letterName)
+                val text = picked.joinToString(" ")
+                val spelling = Reading(text, names.joinToString(" ") { it.ipa.replace(' ', ',') })
+                ArticulationRound(target, text, spelling, names.joinToString(", ") { it.text }, buttons)
+            }
+        }
+    }
 }
 
-internal class ArticulationRound(val target: Place) : Challenge {
+internal class ArticulationRound(
+    val target: Place,
+    val promptText: String = target.mnemonic,
+    val promptReading: Reading = target.spelling,
+    val promptSpoken: String = target.spokenLetters,
+    val buttonOrder: List<Place> = Place.entries,
+) : Challenge {
     override val question = Reading("מ|הי|כן הו|גים את ה|או|תי|ות?", "me|he|χˈan ho|ɡˈim ʔet ha|ʔo|ti|jˈot")
-    override val autoReadings = listOf(target.spelling)
-    override val readings = autoReadings
+    override val autoReadings = listOf(promptReading)
+    override val readings = if (promptReading === target.spelling) autoReadings else listOf(promptReading, target.spelling)
     override val source = "על פי ספר יצירה, פרק ב׳"
     override val hint = TimedHint(4000)
+    override val varietyKey get() = "${target.name}:$promptText"
     override fun minimumHeightFor(width: Dp) = if (width >= 564.dp) 368.dp else 568.dp
     override val boardWidth = 1240.dp
 
@@ -50,6 +76,6 @@ internal class ArticulationRound(val target: Place) : Challenge {
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        ArticulationBoard(target, solved, hint.visible, reader) { answer(it == target) }
+        ArticulationBoard(this, solved, hint.visible, reader) { answer(it == target) }
     }
 }

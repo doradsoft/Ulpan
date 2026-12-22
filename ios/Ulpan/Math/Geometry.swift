@@ -65,7 +65,10 @@ struct GeometryLesson {
 
     private static func sides(_ level: Level) -> MathLesson {
         let equal = 50 * CGFloat(3).squareRoot()
-        let iso = CGFloat.random(in: level == .teen ? 61...75 : 34...54)
+        let tall = Bool.random()
+        let iso: CGFloat = level == .teen
+            ? (tall ? .random(in: 102...120) : .random(in: 61...75))
+            : (tall ? .random(in: 112...134) : .random(in: 34...54))
         let offset = CGFloat.random(in: 14...27) * (Bool.random() ? -1 : 1)
         let tips = [CGPoint(x: 0, y: -equal), CGPoint(x: 0, y: -iso), CGPoint(x: offset, y: -.random(in: 38...56))]
         let names = ["שווה צלעות", "שווה שוקיים", "שונה צלעות"]
@@ -102,8 +105,9 @@ struct GeometryLesson {
         let obtuse = level == .teen ? 98...109 : 112...136
         let degree = [Int.random(in: acute), 90, Int.random(in: obtuse)]
         let pairs = degree.indices.map { i in
-            let length: CGFloat = mode == .largest ? 89 : mode == .corner ? 72 : 0
+            let length: CGFloat = mode == .largest ? .random(in: 72...98) : mode == .corner ? .random(in: 60...86) : 0
             let art = Diagram(angle: CGFloat(degree[i]), turn: turn(level), length: length,
+                              mirror: mode != .ray && Bool.random(),
                               mark: mode.mark(level, degrees: degree[i]))
             let name = mode == .largest ? triangles[i] : labels[i]
             return LinePair(id: "angle-\(i)", first: LineFace(clues[i]) { art }, second: LineFace(name))
@@ -122,6 +126,7 @@ private struct Diagram: View {
     let angle: CGFloat
     var turn: CGFloat = 0
     var length: CGFloat = 0
+    var mirror: Bool = false
     var corner: CGPoint?
     var ticks = 0
     var graduated = false
@@ -136,7 +141,10 @@ private struct Diagram: View {
                 let rotation = CGAffineTransform(rotationAngle: turn * .pi / 180)
                 points = [corner, CGPoint(x: -50, y: 0), CGPoint(x: 50, y: 0)].map { $0.applying(rotation) }
             } else {
-                points = [.zero, mathPolar(.zero, start, 100), mathPolar(.zero, start + angle, length > 0 ? length : 100)]
+                let secondLength = length > 0 ? length : 100
+                let raw = [.zero, mathPolar(.zero, start, mirror ? secondLength : 100),
+                           mathPolar(.zero, start + angle, mirror ? 100 : secondLength)]
+                points = raw
             }
             let ruler = graduated ? [CGPoint(x: 107, y: 0), CGPoint(x: -107, y: -107)] : []
             let all = points + ruler
@@ -191,13 +199,18 @@ struct Crossings {
                             "סמנו זווית קודקודית לכתומה", "סמנו זווית חד צדדית עם הכתומה"]
     let reference, relation: Int
     let turn, slant: CGFloat
+    let badges: [Int]
     var answer: Int { reference ^ [6, 4, 2, 7][relation] }
 
     init(_ level: Level, relation: Int) {
-        reference = [0, 1, 6, 7].randomElement()!
+        let refs = (relation == 1 || relation == 2) ? Array(0..<8) : [0, 1, 6, 7]
+        reference = refs.randomElement()!
         self.relation = relation
-        turn = level == .teen ? CGFloat([-90, -74, -16, 16, 74, 90].randomElement()!) : 0
+        turn = level == .teen
+            ? CGFloat([-90, -74, -16, 16, 74, 90].randomElement()!)
+            : level == .big ? CGFloat([-22, -14, 0, 14, 22].randomElement()!) : 0
         slant = CGFloat([62, 72, 108, 118].randomElement()!)
+        badges = (1...8).shuffled()
     }
 
     func center(_ i: Int) -> CGPoint {
@@ -234,7 +247,7 @@ private struct CrossingArt: View {
                 ctx.fill(sector, with: .color(color))
                 if numbered {
                     let p = crossing.badge(i)
-                    ctx.draw(Text("\(i + 1)").font(.system(size: 19, weight: .bold)).foregroundColor(.ink), at: p)
+                    ctx.draw(Text("\(crossing.badges[i])").font(.system(size: 19, weight: .bold)).foregroundColor(.ink), at: p)
                 }
             }
             var lines = Path()
@@ -268,21 +281,26 @@ struct MarkAngles: View {
                 CrossingArt(crossing: crossing, target: tint, miss: miss, numbered: true)
                     .contentShape(Rectangle())
                     .modifier(AnswerSurface(preview: { point in
-                        if let i = angleAt(point) { s.reader.preview(spokenNumber(i + 1)) }
+                        if let i = angleAt(point) { s.reader.preview(spokenNumber(crossing.badges[i])) }
                     }, answer: { point in
                         if let i = angleAt(point) { choose(i) }
                     }))
                     .accessibilityRepresentation {
                         ForEach(0..<8, id: \.self) { i in
-                            Button("זווית \(i + 1)") { choose(i) }
-                                .modifier(PreviewAction { s.reader.preview(spokenNumber(i + 1)) })
+                            Button("זווית \(crossing.badges[i])") { choose(i) }
+                                .modifier(PreviewAction { s.reader.preview(spokenNumber(crossing.badges[i])) })
                                 .disabled(i == crossing.reference)
                         }
                     }
             }
         }.environment(\.layoutDirection, .leftToRight)
             .onAppear {
-                if rounds.isEmpty { rounds = (0..<4).shuffled().map { Crossings(s.level, relation: $0) } }
+                if rounds.isEmpty {
+                    rounds = DealHistory.dealFresh(key: "MARK_ANGLES:\(s.level.rawValue)",
+                                                   signature: { "\($0[0].relation):\($0[0].reference)" }) {
+                        (0..<4).shuffled().map { Crossings(s.level, relation: $0) }
+                    }
+                }
                 start()
             }
             .onChange(of: s.stage) { _, _ in start() }
@@ -302,7 +320,9 @@ struct MarkAngles: View {
         miss = nil
         let i = rounds[s.stage].relation
         s.begin(total: rounds.count, question: Crossings.questions[i], source: Crossings.clues[i], hint: true)
-        s.onNumber = { choose($0) }
+        s.onNumber = { key in
+            if let sector = rounds[s.stage].badges.firstIndex(of: key + 1) { choose(sector) }
+        }
     }
 
     private func choose(_ i: Int) {

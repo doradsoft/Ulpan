@@ -147,8 +147,12 @@ struct PictureSearch: View {
         .task(id: s.stage) {
             let comparing = s.id == "DIFFERENCE"
             if boards.isEmpty {
-                boards = VisualLibrary.shared.paintings(s.today).map {
-                    SearchPage(scene: $0, level: s.level, comparing: comparing)
+                boards = DealHistory.dealFresh(key: "SEARCH:\(s.id):\(s.level.rawValue)", signature: { deal in
+                    "\(deal[0].scene.id):\(deal[0].targets.map(\.name).sorted().joined(separator: ","))"
+                }) {
+                    VisualLibrary.shared.paintings(s.today).map {
+                        SearchPage(scene: $0, level: s.level, comparing: comparing)
+                    }
                 }
             }
             let board = boards[s.stage]

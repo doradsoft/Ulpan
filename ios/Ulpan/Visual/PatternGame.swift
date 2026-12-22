@@ -17,7 +17,10 @@ struct PatternGame: View {
             if puzzles.isEmpty {
                 let deck = PatternDeck(s.id, s.level)
                 question = deck.question
-                puzzles = deck.deal()
+                puzzles = DealHistory.dealFresh(key: "PATTERN:\(s.id):\(s.level.rawValue)",
+                                                signature: { "\($0[0].family):\($0[0].layout)" }) {
+                    deck.deal()
+                }
             }
         }
     }

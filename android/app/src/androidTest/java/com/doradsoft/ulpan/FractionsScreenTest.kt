@@ -4,9 +4,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.doradsoft.ulpan.fractions.extraWeights
 import com.doradsoft.ulpan.fractions.fractionPrompts
 import com.doradsoft.ulpan.fractions.fractionsFor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -52,7 +54,9 @@ class FractionsScreenTest {
             }
             ui.onNodeWithText(button).performClick()
         }
-        assertEquals(fractionsFor(Difficulty.BIG).map { it.key }.toSet(), seen)
+        assertEquals(6, seen.size)
+        val validKeys = (fractionsFor(Difficulty.BIG) + extraWeights).map { it.key }.toSet()
+        assertTrue(seen.all { it in validKeys })
         ui.onNodeWithText("לוח 1 מתוך 2").assertExists()
         ui.onNodeWithText("✓").assertDoesNotExist()
     }

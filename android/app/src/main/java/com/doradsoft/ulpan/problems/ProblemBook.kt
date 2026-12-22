@@ -70,16 +70,21 @@ internal class ProblemBook(tsv: String) {
             }
         }
         Game.TRAVEL -> {
-            val riders = listOf("david", "uri", "yosef", "yaakov", "meir", "yoel").shuffled(random)
-            riders.zipWithNext().map { (a, b) -> travel(a, b, level == Difficulty.TEEN, random) }
+            val riders = listOf("david", "uri", "yosef", "yaakov", "meir", "yoel", "noam", "amit", "itai", "alon")
+                .shuffled(random)
+            riders.chunked(2).map { (a, b) -> travel(a, b, level == Difficulty.TEEN, random) }
         }
         Game.ELECTRIC_POWER -> {
-            val devices = listOf("motor", "fan", "screen", "speaker", "lamp", "fridge").shuffled(random)
-            val targets = if (level == Difficulty.TEEN)
-                listOf("currentGap", "voltageGap", "currentGap", "voltageGap", "powerGap")
-            else listOf("total", "powerGap", "total", "powerGap", "total")
+            val devices = listOf("motor", "fan", "screen", "speaker", "lamp", "fridge", "oven", "heater", "pump", "mixer")
+                .shuffled(random)
+            val targets = if (level == Difficulty.TEEN) {
+                val pool = listOf("currentGap", "voltageGap", "powerGap", "total")
+                listOf("currentGap", "voltageGap", "powerGap") + List(2) { pool.random(random) }
+            } else {
+                listOf("total", "powerGap", "total", "powerGap", if (random.nextBoolean()) "total" else "powerGap")
+            }
             val order = targets.shuffled(random)
-            devices.zipWithNext().mapIndexed { i, (a, b) -> electric(a, b, order[i], random) }
+            devices.chunked(2).mapIndexed { i, (a, b) -> electric(a, b, order[i], random) }
         }
         else -> error("Unknown word problem game")
     }
@@ -124,7 +129,7 @@ internal class ProblemBook(tsv: String) {
 
     private fun travel(a: String, b: String, delayStart: Boolean, random: Random): Problem {
         // Each offered speed divides 60, so the trip always takes a whole number of minutes.
-        val speeds = listOf(10, 12, 15, 20, 30).shuffled(random)
+        val speeds = (if (delayStart) listOf(6, 10, 12, 15, 20, 30, 60) else listOf(10, 12, 15, 20, 30)).shuffled(random)
         // Signed delay of rider B relative to rider A.
         val delay = if (!delayStart) 0 else (3..9).random(random) * if (random.nextBoolean()) 1 else -1
         val km = (3..12).random(random)
@@ -174,8 +179,12 @@ internal class ProblemBook(tsv: String) {
             "powerGap" -> abs(p1 - p2) to "הכפילו מתח בזרם לכל מכשיר וחשבו את ההפרש"
             else -> (p1 + p2) to "הכפילו מתח בזרם לכל מכשיר וחברו את ההספקים"
         }
-        val choices = if (target == "currentGap" || target == "voltageGap")
-            options(result, random) else options(result, random, if (random.nextBoolean()) p1 else p2, result + i1)
+        val choices = when (target) {
+            "currentGap" -> options(result, random, i1 + i2, maxOf(i1, i2))
+            "voltageGap" -> options(result, random, v1 + v2, maxOf(v1, v2))
+            "powerGap" -> options(result, random, p1 + p2, if (random.nextBoolean()) p1 else p2)
+            else -> options(result, random, abs(p1 - p2), if (random.nextBoolean()) p1 else p2, result + i1)
+        }
         return Problem(listOf(device(a, v1, i1), device(b, v2, i2), line(target)),
             choices, result.toString(), clue, "שני המכשירים פועלים בזרם ישר קבוע",
             ScratchTable(listOf(a, b).map { phrases.getValue(it).text },

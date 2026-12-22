@@ -44,12 +44,23 @@ internal fun QuizScreen(game: Game, home: () -> Unit, level: Difficulty) {
         assets.open("quiz_" + game.name.lowercase() + ".tsv").bufferedReader()
             .useLines { lines -> lines.map { it.split('\t') }.toList() }
     }
-    ChallengeRounds(game, home, level) { difficulty, random -> quizDeal(rows, difficulty, random).map(::QuizRound) }
+    ChallengeRounds(game, home, level) { difficulty, random ->
+        quizDeal(rows, difficulty, random).map { quiz ->
+            val startGlobe = difficulty == Difficulty.TEEN && quiz.point.isNotEmpty() && random.nextBoolean()
+            val dotPattern = random.nextInt(4)
+            QuizRound(quiz, startGlobe, dotPattern)
+        }
+    }
 }
 
-internal class QuizRound(private val quiz: Quiz) : Challenge {
+internal class QuizRound(
+    private val quiz: Quiz,
+    private val startGlobe: Boolean = false,
+    private val dotPattern: Int = 0,
+) : Challenge {
     override val question = quiz.question
     override val hint = TimedHint(5800)
+    override val varietyKey get() = "${quiz.group}:${quiz.key}:${quiz.text.take(24)}"
     override val source = when (quiz.key) {
         "fill" -> "השלימו את המילים לפי סדר הקריאה"
         "count" -> "שתי הקבוצות יחד שוות לכמות למעלה"
@@ -85,7 +96,7 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
             Column(Modifier.fillMaxWidth().weight(1.18f).background(Color.White, panel)
                 .border(1.dp, Color(0xFFB5D3CF), panel).padding(9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                if (quiz.counters.isNotEmpty()) Parts(quiz.counters, solved, hint.visible)
+                if (quiz.counters.isNotEmpty()) Parts(quiz.counters, solved, hint.visible, dotPattern)
                 else {
                     val voice = requireNotNull(quiz.body)
                     val map = quiz.point.isNotEmpty()
@@ -96,7 +107,7 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
                         style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center), maxLines = 8,
                         autoSize = TextAutoSize.StepBased(11.sp, if (body.length < 30) 36.sp else 25.sp))
-                    if (map) CapitalMap(quiz, Modifier.weight(1.4f))
+                    if (map) CapitalMap(quiz, startGlobe, Modifier.weight(1.4f))
                 }
             }
             if (hint.visible || solved) {
@@ -117,7 +128,7 @@ internal class QuizRound(private val quiz: Quiz) : Challenge {
                                 onPreview = if (quiz.counters.isNotEmpty()) ConsumeAnswerHold else ({ reader.preview(value) }),
                                 onClick = { onNumber(index)?.let(answer) }) {
                                 val content = Modifier.fillMaxSize().padding(start = 22.dp, end = 7.dp, top = 5.dp, bottom = 5.dp)
-                                if (quiz.counters.isNotEmpty()) Dots(value.toInt(), Teal, content)
+                                if (quiz.counters.isNotEmpty()) Dots(value.toInt(), Teal, content, pattern = dotPattern)
                                 else BasicText(value, content.wrapContentHeight(), maxLines = 4,
                                     style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
                                         textAlign = TextAlign.Center), autoSize = TextAutoSize.StepBased(10.sp, 24.sp))
@@ -144,8 +155,8 @@ internal fun RegionMap(stem: String, description: String, modifier: Modifier = M
 }
 
 @Composable
-private fun CapitalMap(quiz: Quiz, modifier: Modifier) {
-    var globe by remember(quiz) { mutableStateOf(false) }
+private fun CapitalMap(quiz: Quiz, startGlobe: Boolean, modifier: Modifier) {
+    var globe by remember(quiz, startGlobe) { mutableStateOf(startGlobe) }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         val panel = Modifier.weight(1f).fillMaxWidth().wrapContentSize().aspectRatio(2.5f)
         if (globe) Box(panel.testTag("world-view")) {
@@ -165,10 +176,10 @@ private fun CapitalMap(quiz: Quiz, modifier: Modifier) {
 }
 
 @Composable
-private fun Parts(values: List<Int>, solved: Boolean, hint: Boolean) {
+private fun Parts(values: List<Int>, solved: Boolean, hint: Boolean, pattern: Int) {
     val (total, known, missing) = values
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Dots(total, Teal, Modifier.fillMaxWidth().weight(1f), if (hint) known else total)
+        Dots(total, Teal, Modifier.fillMaxWidth().weight(1f), if (hint) known else total, pattern)
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             repeat(2) { index ->
                 val tile = Modifier.weight(1f).fillMaxHeight().background(
@@ -176,7 +187,7 @@ private fun Parts(values: List<Int>, solved: Boolean, hint: Boolean) {
                 if (index == missing && !solved) Box(tile, contentAlignment = Alignment.Center) {
                     Text("?", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
                 } else Dots(if (index == missing) total - known else known,
-                    if (index == missing) Orange else Teal, tile.padding(6.dp))
+                    if (index == missing) Orange else Teal, tile.padding(6.dp), pattern = pattern)
                 if (index == 0) Text(" + ", fontSize = 24.sp, color = Teal)
             }
         }
@@ -185,15 +196,42 @@ private fun Parts(values: List<Int>, solved: Boolean, hint: Boolean) {
 
 private val Orange = Color(0xFFDA6926)
 
+private fun dotCoordinates(count: Int, pattern: Int): List<Pair<Float, Float>> {
+    if (pattern == 1 && count in 1..6) {
+        return when (count) {
+            1 -> listOf(0f to 0f)
+            2 -> listOf(-.6f to -.45f, .6f to .45f)
+            3 -> listOf(-.75f to -.55f, 0f to 0f, .75f to .55f)
+            4 -> listOf(-.55f to -.55f, .55f to -.55f, -.55f to .55f, .55f to .55f)
+            5 -> listOf(-.65f to -.65f, .65f to -.65f, 0f to 0f, -.65f to .65f, .65f to .65f)
+            else -> listOf(-.65f to -.65f, 0f to -.65f, .65f to -.65f, -.65f to .65f, 0f to .65f, .65f to .65f)
+        }
+    }
+    val columns = when (pattern) {
+        1 -> minOf(3, count)
+        2 -> minOf(5, count)
+        3 -> if (count <= 3) count else minOf(4, (count + 1) / 2)
+        else -> minOf(4, count)
+    }
+    val rows = (count + columns - 1) / columns
+    return List(count) { i ->
+        val row = i / columns
+        val rowCount = if (row == rows - 1) count - row * columns else columns
+        val offset = if (pattern == 3) (rowCount - 1) / 2f else (columns - 1) / 2f
+        (i % columns - offset) to (row - (rows - 1) / 2f)
+    }
+}
+
 @Composable
-private fun Dots(count: Int, color: Color, modifier: Modifier, boundary: Int = count) {
+private fun Dots(count: Int, color: Color, modifier: Modifier, boundary: Int = count, pattern: Int = 0) {
     Canvas(modifier.semantics { contentDescription = count.toString() }) {
-        val columns = minOf(4, count)
-        val rows = (count + columns - 1) / columns
-        val step = minOf(size.width / columns, size.height / rows, 46.dp.toPx())
-        repeat(count) { i ->
-            val x = center.x + (i % columns - (columns - 1) / 2f) * step
-            val y = center.y + (i / columns - (rows - 1) / 2f) * step
+        val coords = dotCoordinates(count, pattern)
+        val spanX = (coords.maxOf { it.first } - coords.minOf { it.first }) + 1f
+        val spanY = (coords.maxOf { it.second } - coords.minOf { it.second }) + 1f
+        val step = minOf(size.width / spanX, size.height / spanY, 46.dp.toPx())
+        coords.forEachIndexed { i, (gx, gy) ->
+            val x = center.x + gx * step
+            val y = center.y + gy * step
             drawCircle(if (i < boundary) color else Orange, step * .39f, Offset(x, y))
             drawCircle(Color.White.copy(alpha = .45f), step * .10f, Offset(x - step * .12f, y - step * .13f))
         }

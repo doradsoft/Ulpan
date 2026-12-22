@@ -33,3 +33,16 @@ internal val PictureScene.memorySubject: MemorySubject get() = when (this) {
     PictureScene.CAMP -> frame("דקל", 697, 69, 53, 67)
     PictureScene.HARVEST -> frame("גלגל", 111, 274, 39, 39)
 }
+
+/** Curated plus detail-derived crops per painting so replays draw fresh memory cards. */
+internal fun PictureScene.memorySubjects(): List<MemorySubject> {
+    val primary = memorySubject
+    val extras = details.filter { it.name.text != primary.name.text }.map { d ->
+        val rx = maxOf(d.rx, 40).coerceAtMost(width / 5)
+        val ry = maxOf(d.ry, 36).coerceAtMost(height / 4)
+        val left = (d.x - rx).coerceIn(0, width - rx * 2)
+        val top = (d.y - ry).coerceIn(0, height - ry * 2)
+        MemorySubject(d.name, left, top, (left + rx * 2).coerceAtMost(width), (top + ry * 2).coerceAtMost(height))
+    }
+    return listOf(primary) + extras
+}

@@ -1,5 +1,73 @@
 import SwiftUI
 
+/// Keeps recent deal signatures per game/level so relaunches and replays stay fresh.
+@MainActor
+enum DealHistory {
+    private static let maxRecent = 3
+    private static var recent: [String: [String]] = [:]
+    private static var layouts: [String: [Int]] = [:]
+    private static var recentGames: [String] = []
+
+    static func dealFresh<T>(
+        key: String,
+        attempts: Int = 12,
+        signature: (T) -> String,
+        build: () -> T
+    ) -> T {
+        var history = recent[key] ?? []
+        var best = build()
+        var bestSig = signature(best)
+        if !history.contains(bestSig) {
+            record(key, &history, bestSig)
+            return best
+        }
+        var bestAge = history.firstIndex(of: bestSig) ?? Int.max
+        for _ in 1..<max(1, attempts) {
+            let candidate = build()
+            let sig = signature(candidate)
+            if !history.contains(sig) {
+                record(key, &history, sig)
+                return candidate
+            }
+            let age = history.firstIndex(of: sig) ?? Int.max
+            if age < bestAge {
+                bestAge = age
+                best = candidate
+                bestSig = sig
+            }
+        }
+        record(key, &history, bestSig)
+        return best
+    }
+
+    static func previousLayout(for key: String) -> [Int] { layouts[key] ?? [] }
+    static func recordLayout(_ layout: [Int], for key: String) { layouts[key] = layout }
+
+    static func pickGame(_ games: [Lesson]) -> Lesson? {
+        guard !games.isEmpty else { return nil }
+        let fresh = games.filter { !recentGames.contains($0.id) }
+        guard let chosen = (fresh.isEmpty ? games : fresh).randomElement() else { return nil }
+        recentGames.removeAll { $0 == chosen.id }
+        recentGames.append(chosen.id)
+        let cap = min(max(1, games.count - 1), 6)
+        if recentGames.count > cap { recentGames.removeFirst(recentGames.count - cap) }
+        return chosen
+    }
+
+    static func clear() {
+        recent.removeAll()
+        layouts.removeAll()
+        recentGames.removeAll()
+    }
+
+    private static func record(_ key: String, _ history: inout [String], _ sig: String) {
+        history.removeAll { $0 == sig }
+        history.append(sig)
+        if history.count > maxRecent { history.removeFirst(history.count - maxRecent) }
+        recent[key] = history
+    }
+}
+
 @MainActor
 final class GameSession: ObservableObject {
     let lesson: Lesson

@@ -33,7 +33,12 @@ struct LogicGatesGame: View {
         }
         .frame(maxWidth: 940)
         .task(id: s.stage) {
-            if rounds.isEmpty { rounds = LogicExercise.deal(s.level) }
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "LOGIC:\(s.level.rawValue)",
+                                               signature: { "\($0[0].circuit.first.rawValue):\($0[0].circuit.second?.rawValue ?? ""):\($0[0].target)" }) {
+                    LogicExercise.deal(s.level)
+                }
+            }
             let puzzle = rounds[s.stage]
             bits = puzzle.start
             s.begin(total: rounds.count, question: puzzle.prompt, source: "לחצו על המתגים · נורה דולקת מסמנת 1", hint: true)

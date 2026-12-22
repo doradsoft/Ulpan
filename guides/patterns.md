@@ -10,11 +10,11 @@ sequences. TEEN handles eighth and three-eighth turns in both rotation tasks.
 
 | Card | What the player infers |
 | --- | --- |
-| ODD_ONE | A picture outside a named group, an intersection or side-count exception, or a broken symmetry among compound figures. |
-| MOTION_PATTERNS | The next spot on a winding path, rotation of a pointer or an open frame, a growing flower or a changing size. |
+| ODD_ONE | A picture outside a named group (animals or foods), intersections, side count, fill style, dot count, open vs closed contour, dashed vs solid stroke, rosette symmetry, chirality or nested-shape match across 10 rule families (no family repeats within a 5-stage deal). |
+| MOTION_PATTERNS | The next spot on a winding path (2×3 or 3×2), orbital marker motion, rotation of a pointer or an open frame, a growing flower or a changing size across multiple shapes. |
 | VISUAL_MATRIX | Signed counts or sides above and inside a box, superimposed grids, cancellation of repeated strokes, paired star and line growth, or a row and column permutation of shape and color. |
-| SHAPE_ANALOGY | Apply the example's turn, partial overlap or corner cutouts to another figure. |
-| PATTERN_PATCH | Restore a square cut from a continuous pattern by matching its border on all sides. |
+| SHAPE_ANALOGY | Apply the example's turn, partial overlap, corner cutouts, fill inversion, reflection or inner-mark transform to another figure across 6 families. |
+| PATTERN_PATCH | Restore a square cut from one of 6 continuous tilings across 4 color palettes by matching its border on all sides. |
 | PAPER_FOLDING | Follow one, two or three pictured folds and a hole punch. Reflect the hole across the creases in reverse order to find the unfolded sheet. |
 
 Read ordered examples from right to left and rows from top to bottom. A

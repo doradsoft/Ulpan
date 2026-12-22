@@ -78,10 +78,15 @@ struct LogicExercise {
         precondition(level == .big || level == .teen)
         let cascade = level == .teen
         let gates = LogicGate.allCases.filter { !cascade || $0 != .NOT }.shuffled()
-        let shift = Int.random(in: 1..<gates.count)
+        var partners = gates
+        if cascade {
+            repeat { partners.shuffle() } while zip(gates, partners).contains { $0 == $1 }
+        }
         return gates.enumerated().map { i, first in
-            let second = cascade ? gates[(i + shift) % gates.count] : nil
-            return LogicCircuit(first: first, second: second).exercises().randomElement()!
+            let second = cascade ? partners[i] : nil
+            let byTarget = Dictionary(grouping: LogicCircuit(first: first, second: second).exercises(), by: \.target)
+            let chosenTarget = byTarget.keys.randomElement()!
+            return byTarget[chosenTarget]!.randomElement()!
         }
     }
 }

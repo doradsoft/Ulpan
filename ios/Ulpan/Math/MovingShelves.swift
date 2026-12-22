@@ -11,7 +11,14 @@ struct MovingShelves: View {
                 ShelfBoard(s: s, lesson: lessons[s.stage], paused: $paused).id(s.stage)
             }
         }
-        .onAppear { if lessons.isEmpty { lessons = ShelfLesson.deal(s.id, level: s.level) } }
+        .onAppear {
+            if lessons.isEmpty {
+                lessons = DealHistory.dealFresh(key: "SHELF:\(s.id):\(s.level.rawValue)",
+                                                signature: { $0.prefix(2).map(\.prompt).joined(separator: "|") }) {
+                    ShelfLesson.deal(s.id, level: s.level)
+                }
+            }
+        }
     }
 }
 
@@ -66,8 +73,8 @@ private struct ShelfBoard: View {
                         case let .fruit(i, _):
                             PaintSplash(ink: MathLibrary.shared.colors[ShelfObject.colors[i]].ink)
                                 .frame(maxWidth: 52, maxHeight: 52)
-                        case let .biscuit(i, _):
-                            Biscuit(kind: i, rotation: 0).frame(maxWidth: 52, maxHeight: 52)
+                        case let .biscuit(i, _, variant):
+                            Biscuit(kind: i, rotation: 0, variant: variant).frame(maxWidth: 52, maxHeight: 52)
                         default: EmptyView()
                         }
                     }
@@ -97,7 +104,8 @@ private struct ShelfBoard: View {
     private func position(_ row: Int, now: Date) -> CGFloat {
         if paused || holding || s.solved { return offsets[row] }
         let seconds = CGFloat(now.timeIntervalSince(origin))
-        return offsets[row] + seconds / (row == 0 ? -2.6 : 3)
+        let sign: CGFloat = (row == 0) != lesson.flipLanes ? -1 : 1
+        return offsets[row] + sign * seconds / (row == 0 ? 2.6 : 3)
     }
 
     private func slot(_ index: Int, now: Date) -> CGFloat {
@@ -208,22 +216,32 @@ private struct ShelfDrawing: View {
         case let .fruit(i, second):
             let first = i == 5 ? "food_pink" : MathLibrary.shared.colors[ShelfObject.colors[i]].image
             Art(second ? ShelfObject.fruitArt[i] : first)
-        case let .biscuit(kind, angle): Biscuit(kind: kind, rotation: angle)
-        case let .food(pack, amount):
-            if pack == "shelf_egg" { carton(amount) }
+        case let .biscuit(kind, angle, variant): Biscuit(kind: kind, rotation: angle, variant: variant)
+        case let .food(pack, amount, variant):
+            if pack == "shelf_egg" { carton(amount, variant: variant) }
             else { bunch(pack, amount) }
         }
     }
 
-    private func carton(_ count: Int) -> some View {
-        GeometryReader { g in
+    private static let cartonOrders: [[Int]] = [
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        [5, 4, 3, 2, 1, 0, 11, 10, 9, 8, 7, 6],
+        [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5],
+        [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11],
+        [5, 11, 4, 10, 3, 9, 2, 8, 1, 7, 0, 6],
+        [2, 3, 8, 9, 1, 4, 7, 10, 0, 5, 6, 11],
+    ]
+
+    private func carton(_ count: Int, variant: Int) -> some View {
+        let filled = Set(Self.cartonOrders[abs(variant) % Self.cartonOrders.count].prefix(count))
+        return GeometryReader { g in
             let unit = min(g.size.width / 6.3, g.size.height / 2.52)
             ZStack {
                 RoundedRectangle(cornerRadius: unit * 0.22).fill(Color(red: 0.91, green: 0.78, blue: 0.62))
                 ForEach(0..<12, id: \.self) { i in
                     ZStack {
                         Circle().fill(Color.brown).frame(width: unit * 0.88, height: unit * 0.88)
-                        if i < count { Art("shelf_egg").frame(width: unit, height: unit).offset(y: -unit * 0.08) }
+                        if filled.contains(i) { Art("shelf_egg").frame(width: unit, height: unit).offset(y: -unit * 0.08) }
                     }
                     .position(x: (CGFloat(i % 6) + 0.63) * unit, y: (CGFloat(i / 6) + 0.6) * unit)
                 }
@@ -259,9 +277,16 @@ private struct ShelfDrawing: View {
 }
 
 private struct Biscuit: View {
+    static let palettes: [(edge: Color, light: Color, dark: Color, chip: Color)] = [
+        (.brown, .yellow.opacity(0.42), .orange, .brown),
+        (Color(hex: "5E3824"), Color(hex: "B37A4C"), Color(hex: "7D4C2D"), Color(hex: "3D2214")),
+        (Color(hex: "9D6B3B"), Color(hex: "FBE3A1"), Color(hex: "DEAE62"), Color(hex: "7A4E27")),
+    ]
     let kind, rotation: Int
+    var variant: Int = 0
 
     var body: some View {
+        let palette = Self.palettes[abs(variant) % Self.palettes.count]
         Canvas { ctx, size in
             let angle = CGFloat(rotation) * .pi / 180
             let p = path.applying(CGAffineTransform(rotationAngle: angle))
@@ -270,13 +295,13 @@ private struct Biscuit: View {
             ctx.translateBy(x: size.width / 2, y: size.height / 2)
             ctx.scaleBy(x: unit, y: unit)
             ctx.translateBy(x: -box.midX, y: -box.midY)
-            ctx.stroke(p, with: .color(.brown), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
-            ctx.fill(p, with: .radialGradient(Gradient(colors: [.yellow.opacity(0.42), .orange]),
+            ctx.stroke(p, with: .color(palette.edge), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
+            ctx.fill(p, with: .radialGradient(Gradient(colors: [palette.light, palette.dark]),
                                               center: .zero, startRadius: 0, endRadius: 65))
             ctx.clip(to: p)
             for i in 0..<8 {
                 let spot = mathPolar(.zero, CGFloat(i * 45), i % 2 == 0 ? 24 : 13)
-                ctx.fill(Path(ellipseIn: CGRect(x: spot.x, y: spot.y, width: 5, height: 5)), with: .color(.brown))
+                ctx.fill(Path(ellipseIn: CGRect(x: spot.x, y: spot.y, width: 5, height: 5)), with: .color(palette.chip))
             }
         }
     }

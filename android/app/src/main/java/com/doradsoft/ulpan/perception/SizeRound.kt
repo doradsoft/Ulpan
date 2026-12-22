@@ -39,8 +39,19 @@ internal fun sizeRounds(level: Difficulty, random: Random): List<SizeRound> {
             } else add(listOf(a, b))
         }
     }
-    return sets.shuffled(random).take(5).map {
-        SizeRound(it.shuffled(random), scale, level == Difficulty.BABY || random.nextBoolean())
+    val shuffled = sets.shuffled(random)
+    val chosen = mutableListOf<List<Animal>>()
+    val counts = mutableMapOf<Animal, Int>()
+    repeat(5) {
+        val next = shuffled.filterNot { it in chosen }
+            .minBy { set -> set.sumOf { counts[it] ?: 0 } }
+        chosen += next
+        next.forEach { counts[it] = (counts[it] ?: 0) + 1 }
+    }
+    val directions = if (level == Difficulty.BABY) List(5) { true }
+        else listOf(true, true, false, false, random.nextBoolean()).shuffled(random)
+    return chosen.shuffled(random).mapIndexed { i, set ->
+        SizeRound(set.shuffled(random), scale, directions[i])
     }
 }
 

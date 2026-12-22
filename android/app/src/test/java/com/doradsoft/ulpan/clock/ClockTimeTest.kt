@@ -74,7 +74,10 @@ class ClockTimeTest {
                     }
                 }
                 if (step == 5) {
-                    assertEquals(listOf(5, 10, 20, 25, 35, 40, 50, 55), rounds.map { it.target.minute }.sorted())
+                    val minutes = rounds.map { it.target.minute }
+                    assertEquals(8, minutes.distinct().size)
+                    assertTrue(minutes.all { it % 5 == 0 })
+                    assertTrue(minutes.count { it % 15 == 0 } in 0..2)
                 }
                 for ((i, round) in rounds.withIndex()) {
                     assertEquals(step, round.step)

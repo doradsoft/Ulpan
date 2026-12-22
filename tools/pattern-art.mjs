@@ -101,34 +101,146 @@ async function save(id) {
 }
 
 // Odd one out. State the dimension being compared to disambiguate real-world objects.
+// Rich family set (7-10 families per level) ensures 5-round sessions never repeat a family or sub-type.
 const animals = ['camel', 'cow', 'elephant', 'lion', 'deer', 'donkey', 'goat', 'rabbit', 'zebra'].map(a => 'animal_' + a)
 const fruits = ['apricot', 'banana', 'pear', 'plum', 'strawberry'].map(f => 'fruit_' + f)
-family('pictures', '12', 0, 'השוו בין בעלי חיים לפירות', 'שלושה שייכים לאותה קבוצה')
+const foods = ['bread', 'noodles', 'milk', 'egg', 'juice'].map(f => 'food_' + f)
+const veggies = ['cucumber', 'tomato', 'pepper', 'watermelon'].map(f => 'food_' + f)
+family('pictures_af', '12', 0, 'השוו בין בעלי חיים לפירות', 'שלושה שייכים לאותה קבוצה')
 for (const [group, exception] of [[animals, fruits], [fruits, animals]]) {
-  for (const item of exception) for (let i = 0; i < 5; i++) odd(item, sample(group, 3))
+  for (const item of exception) for (let i = 0; i < 4; i++) odd(item, sample(group, 3))
+}
+family('pictures_food', '12', 0, 'השוו בין בעלי חיים למאכלים', 'שלושה שייכים לאותה קבוצה')
+for (const [group, exception] of [[animals, foods], [foods, animals], [animals, veggies]]) {
+  for (const item of exception) for (let i = 0; i < 3; i++) odd(item, sample(group, 3))
 }
 family('crossings', '123', 0, 'השוו בין זוגות הקווים', 'בדקו אם שני הקווים נחתכים')
-const lines = (cross, i) => turn(
-  path('M20 55H80', 'none', teal, 6) + path(cross ? 'M39 20L60 80' : 'M39 20L74 34', 'none', ink, 6), i * 22.5)
+const linePalettes = [[teal, ink], [blue, red], [gold, ink], ['#2c7d4b', '#8d4382']]
+const lines = (cross, i, c) => turn(
+  path('M20 55H80', 'none', linePalettes[c][0], 6) +
+  path(cross ? 'M39 20L60 80' : 'M39 20L74 34', 'none', linePalettes[c][1], 6), i * 22.5)
 for (let i = 0; i < 32; i++) {
   const cross = Boolean(i % 2)
-  odd(lines(cross, i % 16), sample(range(16), 3).map(d => lines(!cross, d)))
+  const c = i % linePalettes.length
+  odd(lines(cross, i % 16, c), sample(range(16), 3).map(d => lines(!cross, d, c)))
 }
 family('edges', '123', 0, 'השוו בין המצולעים', 'ספרו צלעות גם כאשר הצורה מוטה')
-const figure = (n, i) => turn(path(polygon(radial(n, 40, 50, 50, 0, 34)), '#d9f5ee'), 9 * i)
+const edgeFills = ['#d9f5ee', '#ffe8c2', '#dfe9ff', '#fce1e8']
+const figure = (n, i, c) => turn(path(polygon(radial(n, 40, 50, 50, 0, 34)), edgeFills[c]), 15 * i)
 for (const [n, m] of [[3, 4], [4, 3], [4, 5], [5, 4], [5, 6], [6, 5]]) {
-  for (let j = 0; j < 6; j++) odd(figure(n, j), sample(range(6), 3).map(i => figure(m, i)))
+  for (let j = 0; j < 6; j++) {
+    const c = (n + m + j) % edgeFills.length
+    odd(figure(n, j, c), sample(range(8), 3).map(i => figure(m, i, c)))
+  }
+}
+family('fill_style', '123', 0, 'השוו בין מילוי הצורות', 'שלוש צורות מלאות ואחת ריקה, או להפך')
+const fillColors = [teal, blue, red, gold]
+const fillShape = (n, filled, c, deg) => {
+  const d = n === 0 ? 'M50 14A36 36 0 1 0 50.01 14Z' : polygon(radial(n, 38, 50, 50, 0, n === 10 ? 19 : 38))
+  return turn(path(d, filled ? fillColors[c] : 'none', ink, 4.5), deg)
+}
+for (let i = 0; i < 24; i++) {
+  const filled = Boolean(i % 2), c = i % fillColors.length
+  const shapes = sample([0, 3, 4, 5, 6, 10], 4)
+  odd(fillShape(shapes[0], filled, c, pick([0, 20, 45])),
+    shapes.slice(1).map(s => fillShape(s, !filled, c, pick([0, 20, 45]))))
+}
+family('dot_count', '123', 0, 'ספרו את הנקודות בכל כרטיס', 'בשלושה כרטיסים יש אותה כמות נקודות')
+const dotPos = {
+  2: [[34, 50], [66, 50]],
+  3: [[50, 28], [30, 66], [70, 66]],
+  4: [[30, 32], [68, 30], [34, 68], [70, 66]],
+  5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
+}
+const dotFrames = [
+  path('M14 14H86V86H14Z', '#faf8f2', ink, 3),
+  `<circle cx="50" cy="50" r="40" fill="#faf8f2" stroke="${ink}" stroke-width="3"/>`,
+  path(polygon(radial(6, 42)), '#faf8f2', ink, 3),
+  path('M50 10L90 50L50 90L10 50Z', '#faf8f2', ink, 3),
+]
+const dotTile = (n, frame, deg, c) =>
+  dotFrames[frame] + turn(dotPos[n].map(([x, y]) => dot(x, y, 7.5, fillColors[c])).join(''), deg)
+for (const [a, b] of [[2, 3], [3, 2], [3, 4], [4, 3], [4, 5], [5, 4]]) {
+  for (let j = 0; j < 4; j++) {
+    const c = (a + b + j) % fillColors.length
+    const frames = sample([0, 1, 2, 3], 4)
+    odd(dotTile(a, frames[0], j * 20, c), frames.slice(1).map((f, idx) => dotTile(b, f, idx * 25, c)))
+  }
+}
+family('closure', '123', 0, 'בדקו אם הצורה סגורה או פתוחה', 'בשלוש צורות המסגרת סגורה ובאחת יש פתח, או להפך')
+const closedOpen = (open, kind, deg, c) => {
+  const col = fillColors[c]
+  const closed = [
+    path('M50 15A35 35 0 1 0 50.01 15Z', 'none', col, 6),
+    path('M20 20H80V80H20Z', 'none', col, 6),
+    path('M50 16L84 78H16Z', 'none', col, 6),
+    path(polygon(radial(6, 36)), 'none', col, 6),
+  ][kind]
+  const broken = [
+    path('M76 26A35 35 0 1 0 84 58', 'none', col, 6),
+    path('M20 42V20H80V80H20V64', 'none', col, 6),
+    path('M32 48L50 16L84 78H16', 'none', col, 6),
+    path('M50 14L81 32V68L50 86L19 68', 'none', col, 6),
+  ][kind]
+  return turn(open ? broken : closed, deg)
+}
+for (let i = 0; i < 24; i++) {
+  const open = Boolean(i % 2), c = i % fillColors.length
+  const kinds = sample([0, 1, 2, 3], 4)
+  odd(closedOpen(open, kinds[0], pick([0, 45, 90, 135]), c),
+    kinds.slice(1).map((k, idx) => closedOpen(!open, k, idx * 45, c)))
+}
+family('stroke_style', '123', 0, 'השוו בין סוג הקו של הצורות', 'שלוש צורות בקו רציף ואחת בקו מקווקו, או להפך')
+const strokeTile = (dashed, kind, deg, c) => {
+  const d = [
+    'M50 16A34 34 0 1 0 50.01 16Z',
+    'M20 20H80V80H20Z',
+    'M50 16L84 78H16Z',
+    polygon(radial(5, 36)),
+  ][kind]
+  const body = path(d, 'none', fillColors[c], 5.5)
+  return turn(dashed ? `<g stroke-dasharray="9 9">${body}</g>` : body, deg)
+}
+for (let i = 0; i < 24; i++) {
+  const dashed = Boolean(i % 2), c = i % fillColors.length
+  const kinds = sample([0, 1, 2, 3], 4)
+  odd(strokeTile(dashed, kinds[0], pick([0, 30, 60]), c),
+    kinds.slice(1).map((k, idx) => strokeTile(!dashed, k, idx * 30, c)))
 }
 family('rosette', '23', 0, 'השוו את הקישוטים סביב הפרחים', 'בדקו אם ארבע הזוויות פונות לאותו כיוון ביחס למרכז')
-function rosette(phase, winding, flaw) {
+const petalFills = ['#b9deff', '#ffd1dc', '#c9f2e1', '#ffe8a8']
+function rosette(phase, winding, flaw, c = 0) {
   return turn(range(4).map(i => turn(
-    path('M50 50 Q28 8 50 8 Q72 8 50 50', '#b9deff', ink, 3) +
+    path('M50 50 Q28 8 50 8 Q72 8 50 50', petalFills[c], ink, 3) +
     turn(path('M13 35V15H33', 'none', teal), i === flaw ? 180 : winding, 23, 25), i * 90)).join('')
     + dot(50, 50, 6, gold), phase)
 }
 for (const i of range(36)) {
-  odd(rosette(pick([0, 15, 30, 45]), 0, i % 4),
-    sample([0, 15, 30, 45], 3).map(angle => rosette(angle, pick([0, 180]))))
+  const c = i % petalFills.length
+  odd(rosette(pick([0, 15, 30, 45]), 0, i % 4, c),
+    sample([0, 15, 30, 45], 3).map(angle => rosette(angle, pick([0, 180]), undefined, c)))
+}
+family('chirality', '23', 0, 'סובבו את הצורה בראש ובדקו מי הפוכה', 'שלוש צורות זהות בסיבוב ואחת משתקפת כמראה')
+const flagGlyph = (flip, deg, c) => {
+  const base = path('M32 78V22H68V42H48V78Z', fillColors[c], ink, 3.5) + dot(58, 32, 4.5, '#fff')
+  return turn(flip ? `<g transform="translate(100 0) scale(-1 1)">${base}</g>` : base, deg)
+}
+for (let i = 0; i < 24; i++) {
+  const flip = Boolean(i % 2), c = i % fillColors.length
+  const degs = sample([0, 45, 90, 135, 180, 225, 270, 315], 4)
+  odd(flagGlyph(flip, degs[0], c), degs.slice(1).map(d => flagGlyph(!flip, d, c)))
+}
+family('nested_match', '23', 0, 'השוו בין הצורה החיצונית לפנימית', 'בשלושה כרטיסים הצורה הפנימית תואמת לחיצונית')
+const nestedPair = (outer, inner, c) => {
+  const make = (n, r, fill) => n === 0
+    ? `<circle cx="50" cy="50" r="${r}" fill="${fill}" stroke="${ink}" stroke-width="3.5"/>`
+    : path(polygon(radial(n, r, 50, 50, n === 4 ? 45 : 0)), fill, ink, 3.5)
+  return make(outer, 40, petalFills[c]) + make(inner, 18, fillColors[c])
+}
+for (let i = 0; i < 24; i++) {
+  const c = i % fillColors.length
+  const kinds = sample([0, 3, 4, 6], 4)
+  odd(nestedPair(kinds[0], kinds[1], c), kinds.slice(1).map(k => nestedPair(k, k, c)))
 }
 await save('odd_one')
 
@@ -150,18 +262,33 @@ for (const [kind, drawing] of [
   }
 }
 family('dots', '23', 5, 'הנקודה עוברת בכל המשבצות בלי לחזור', 'בקצה השורה הנקודה עוברת לשורה הבאה ומחליפה כיוון')
-const field = path('M50 5V95 M14 35H86 M14 65H86', 'none', ink, 3)
+const fieldV = path('M50 5V95 M14 35H86 M14 65H86', 'none', ink, 3)
+const fieldH = path('M5 50H95 M35 14V86 M65 14V86', 'none', ink, 3)
 for (let i = 0; i < 4; i++) {
-  const dots = id => field + dot(32 + (id % 2) * 36, 20 + Math.floor(id / 2) * 30, 10, red)
+  const dotsV = id => fieldV + dot(32 + (id % 2) * 36, 20 + Math.floor(id / 2) * 30, 10, red)
+  const dotsH = id => fieldH + dot(20 + Math.floor(id / 2) * 30, 32 + (id % 2) * 36, 10, blue)
   const move = n => i & 1 ? n ^ 1 : n
   const route = [0, 1, 3, 2, 4, 5].map(move)
   if (i & 2) route.reverse()
-  for (const start of [0, 1]) sequence(route.slice(start, start + 5), dots, range(6))
+  for (const start of [0, 1]) {
+    sequence(route.slice(start, start + 5), dotsV, range(6))
+    sequence(route.slice(start, start + 5), dotsH, range(6))
+  }
+}
+family('orbit', '123', 4, 'עקבו אחרי הנקודה סביב הצורה', 'הנקודה מתקדמת פינה אחת בכל צעד')
+for (const [n, col] of [[4, red], [6, teal], [5, blue]]) {
+  const verts = radial(n, 34, 50, 50, n === 4 ? 45 : 0)
+  const base = path(polygon(verts), '#f5f9fa', ink, 3.5)
+  const orb = k => base + dot(verts[k % n][0], verts[k % n][1], 9, col)
+  for (const start of range(n)) for (const dir of [1, -1]) {
+    const seq = range(4).map(i => (start + dir * i + n * 4) % n)
+    sequence(seq, orb, range(n))
+  }
 }
 family('petals', '123', 4, 'המשיכו את שינוי הפרח מימין לשמאל', 'ספרו את עלי הכותרת והשוו בין שני פרחים סמוכים')
-for (const phase of [0, 90, 180, 270]) {
+for (const [phase, pFill, pStroke] of [[0, '#ffb5bc', red], [90, '#b9deff', blue], [180, '#c6f2e2', teal], [270, '#ffe39b', '#c67c10']]) {
   const flower = n => range(n).map(i => turn(
-    path('M50 53 Q30 8 50 7 Q70 8 50 53', '#ffb5bc', red, 3), phase + i * 45)).join('') + dot(50, 50, 10, gold)
+    path('M50 53 Q30 8 50 7 Q70 8 50 53', pFill, pStroke, 3), phase + i * 45)).join('') + dot(50, 50, 10, gold)
   for (const count of [1, 2, 3, 4, 5]) for (const direction of [1, -1]) {
     const terms = range(4).map(i => i + count)
     sequence(direction === 1 ? terms : terms.reverse(), flower, range(8).map(n => n + 1))
@@ -172,6 +299,8 @@ for (const piece of [
   path('M50 89C-36 30 19 -8 50 25C81 -8 136 30 50 89Z', '#fa6f7c', red),
   path(polygon(radial(10, 44, 50, 50, 0, 22)), gold),
   path(polygon(radial(6, 42)), '#7bd7bf'),
+  path(polygon(radial(4, 44, 50, 50, 0)), '#8fc4ff', blue),
+  path(polygon(radial(5, 43)), '#d9b5ff', '#6a3fa0'),
 ]) {
   const scale = n => `<g transform="translate(50 50) scale(${.32 + .13 * n}) translate(-50 -50)">${piece}</g>`
   for (const start of [0, 1, 2]) {
@@ -312,6 +441,54 @@ for (const a of [3,4,5,6]) for (const b of [3,4,5,6]) if (a !== b) {
     problem(series(a).concat(series(b)), 5, [3,4,5].map(s => corners(b, phase, s)))
   }
 }
+// Additional analogy families: fill/outline toggle, mirror reflection, and inner-dot scale.
+const analogyShapes = [
+  (fill, col) => `<circle cx="50" cy="50" r="34" fill="${fill ? col : 'none'}" stroke="${ink}" stroke-width="4.5"/>`,
+  (fill, col) => path(polygon(radial(3, 38, 50, 56)), fill ? col : 'none', ink, 4.5),
+  (fill, col) => path('M18 18H82V82H18Z', fill ? col : 'none', ink, 4.5),
+  (fill, col) => path(polygon(radial(5, 38)), fill ? col : 'none', ink, 4.5),
+  (fill, col) => path(polygon(radial(6, 38)), fill ? col : 'none', ink, 4.5),
+]
+family('invert_fill', '23', 2, 'בדקו איך השתנה מילוי הצורה', 'החליפו בין צורה מלאה לריקה ושמרו על הצורה')
+for (let i = 0; i < 24; i++) {
+  const [s1, s2, d1, d2] = sample(range(analogyShapes.length), 4)
+  const col = fillColors[i % fillColors.length]
+  const col2 = fillColors[(i + 1) % fillColors.length]
+  const startFilled = Boolean(i % 2)
+  problem(
+    [analogyShapes[s1](startFilled, col), analogyShapes[s1](!startFilled, col),
+     analogyShapes[s2](startFilled, col), analogyShapes[s2](!startFilled, col)],
+    3,
+    [analogyShapes[s2](startFilled, col), analogyShapes[d1](!startFilled, col),
+     analogyShapes[s2](!startFilled, col2), analogyShapes[d2](!startFilled, col)]
+  )
+}
+family('mirror_analogy', '23', 2, 'בדקו איזה שיקוף בוצע בשורה הראשונה', 'הפכו את הצורה התחתונה באותו כיוון כמו את העליונה')
+const asym = [
+  path('M28 78V22H68V42H46V78Z', teal, ink, 3.5),
+  path('M24 22H74V40L48 56V78H24Z', gold, ink, 3.5),
+  path('M26 76V26L74 44L46 58V76Z', blue, ink, 3.5),
+  path('M28 24H60L76 46L52 76H28V52H48Z', red, ink, 3.5),
+]
+const xform = (g, mode) => mode === 0 ? g
+  : mode === 1 ? `<g transform="translate(100 0) scale(-1 1)">${g}</g>`
+  : mode === 2 ? `<g transform="translate(0 100) scale(1 -1)">${g}</g>`
+  : `<g transform="translate(100 100) scale(-1 -1)">${g}</g>`
+for (const a of range(4)) for (const b of range(4)) if (a !== b) {
+  for (const mode of [1, 2]) {
+    problem([xform(asym[a], 0), xform(asym[a], mode), xform(asym[b], 0), xform(asym[b], mode)], 3,
+      [0, 3 - mode, 3].map(m => xform(asym[b], m)))
+  }
+}
+family('inner_mark', '23', 2, 'בדקו מה נוסף או הוסר בתוך הצורה', 'בצעו את אותו שינוי בצורה התחתונה')
+const ringed = (s, hasDot, col) => analogyShapes[s](false, col) + (hasDot ? dot(50, 50, 12, col) : '')
+for (let i = 0; i < 24; i++) {
+  const [s1, s2, d1, d2] = sample(range(analogyShapes.length), 4)
+  const col = fillColors[i % fillColors.length], alt = fillColors[(i + 2) % fillColors.length]
+  const addDot = Boolean(i % 2)
+  problem([ringed(s1, !addDot, col), ringed(s1, addDot, col), ringed(s2, !addDot, col), ringed(s2, addDot, col)], 3,
+    [ringed(s2, !addDot, col), ringed(s2, addDot, alt), ringed(d1, addDot, col), ringed(d2, addDot, col)])
+}
 await save('shape_analogy')
 
 // Continuous artwork. Every alternative is cut at the same coordinates.
@@ -320,6 +497,7 @@ const stripes = [
   ['#123958', '#76bdde', '#265c7e', '#c9eff5'],
   ['#205344', '#ffcb57', '#168e85', '#fcf8df'],
   ['#652c53', '#ffaaa0', '#9b4969', '#fff1ca'],
+  ['#2d4a22', '#a8df8e', '#4d8b31', '#f3fde8'],
 ]
 function patch(kind, colors, gap, i, shift) {
   const x = (i % 3) * 100, y = Math.floor(i / 3) * 100
@@ -330,17 +508,19 @@ function patch(kind, colors, gap, i, shift) {
       'l203 330',
       'c129 86-129 172 0 320',
       'l-96 90 68 63-100 105 69 71',
+      'l65 65-65 65 65 65-65 65 65 65',
+      'c-105 90 105 180 0 320',
     ][kind]
     return path(`M${start} -5 ${curve}`, 'none', colors[(n + shift + 40) % 4], gap * 1.04)
   }
   return `<g transform="translate(${-x} ${-y})" stroke-linecap="butt">${range(44).map(d => stripe(d - 18)).join('')}</g>`
 }
-for (const [kind, name] of ['chevron', 'slant', 'waves', 'elbows'].entries()) {
+for (const [kind, name] of ['chevron', 'slant', 'waves', 'elbows', 'zigzag', 'ribbons'].entries()) {
   for (const [levels, gap] of [['12', 43], ['23', 24]]) {
     family(name, levels, 3, 'בחרו את החלק שמשלים את התמונה', 'עקבו אחרי הצבעים בשוליים של הפתח מכל הצדדים')
     for (const colors of stripes) {
       const cells = range(9).map(i => patch(kind, colors, gap, i, 0))
-      for (const hole of gap > 30 ? [4] : [1,3,4,5,7]) {
+      for (const hole of gap > 30 ? [1, 4, 7] : [1, 3, 4, 5, 7]) {
         problem(cells, hole, [1,2,3].map(shift => patch(kind, colors, gap, hole, shift)))
       }
     }

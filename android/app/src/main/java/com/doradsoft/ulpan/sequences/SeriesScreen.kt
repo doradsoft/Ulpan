@@ -94,7 +94,8 @@ internal class SeriesRound(private val puzzle: SeriesPuzzle) : Challenge {
                         }
                     }
                 }
-                BasicText(if (hint.visible || solved) puzzle.rule else "בחרו את ההמשך",
+                BasicText(if (hint.visible || solved) puzzle.rule
+                    else if (puzzle.hole == puzzle.terms.lastIndex) "בחרו את ההמשך" else "בחרו את המספר החסר",
                     Modifier.fillMaxWidth().height(24.dp), maxLines = 1,
                     autoSize = TextAutoSize.StepBased(10.sp, 19.sp),
                     style = TextStyle(color = Teal, fontFamily = Body,
@@ -129,12 +130,12 @@ internal class SeriesRound(private val puzzle: SeriesPuzzle) : Challenge {
     private fun Term(i: Int, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
         val value = puzzle.terms[i]
         val name = names.getValue(value)
-        val blank = i == puzzle.terms.lastIndex && !solved
+        val blank = i == puzzle.hole && !solved
         val lit = hint.visible && puzzle.clueAt(i)
         val selected = reader.active === name && !blank
         val shape = RoundedCornerShape(12.dp)
         val fill = when {
-            selected || solved && i == puzzle.terms.lastIndex -> Color(0xFFCCF1DF)
+            selected || solved && i == puzzle.hole -> Color(0xFFCCF1DF)
             lit -> Color(0xFFFFD169)
             blank -> Color(0xFFFFEDC1)
             else -> Color.White

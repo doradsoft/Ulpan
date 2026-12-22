@@ -132,31 +132,40 @@ class GeometryTest {
     @Test
     fun everyInteriorReferenceHasFourDifferentAnswersAndOneHitTargetPerSector() {
         // Alternate, corresponding, vertically opposite, same-side interior.
-        val answers = mapOf(0 to listOf(6, 4, 2, 7), 1 to listOf(7, 5, 3, 6),
-            6 to listOf(0, 2, 4, 1), 7 to listOf(1, 3, 5, 0))
+        val interior = setOf(0, 1, 6, 7)
         for (level in listOf(Difficulty.BIG, Difficulty.TEEN)) {
             val seen = mutableSetOf<Int>()
+            val badgeOrders = mutableSetOf<List<Int>>()
             repeat(30) { seed ->
                 val rounds = markAngleRounds(level, Random(seed))
                 assertEquals(Relation.entries.toSet(), rounds.map { it.relation }.toSet())
                 for (round in rounds) {
                     val lines = round.lines
                     seen += lines.reference
-                    assertEquals(answers.getValue(lines.reference)[round.relation.ordinal], round.target)
+                    badgeOrders += round.badges
+                    assertEquals((1..8).toSet(), round.badges.toSet())
+                    if (round.relation != Relation.CORRESPONDING && round.relation != Relation.VERTICAL) {
+                        assertTrue(lines.reference in interior)
+                    }
+                    assertEquals(round.relation.partner(lines.reference), round.target)
                     assertNull(lines.hit(Offset.Zero))
                     lines.sectors.forEachIndexed { index, sector ->
                         assertEquals(index, lines.hit(sector.badge))
                         assertNull(lines.hit(sector.center))
                     }
                     assertNull(round.onNumber(8))
-                    assertNull(round.onNumber(lines.reference))
+                    val refKey = round.badges[lines.reference] - 1
+                    val targetKey = round.badges[round.target] - 1
+                    val wrongKey = round.badges[round.target xor 1] - 1
+                    assertNull(round.onNumber(refKey))
                     round.hint.toggle()
-                    assertEquals(false, round.onNumber(round.target xor 1))
+                    assertEquals(false, round.onNumber(wrongKey))
                     assertFalse(round.hint.visible)
-                    assertEquals(true, round.onNumber(round.target))
+                    assertEquals(true, round.onNumber(targetKey))
                 }
             }
-            assertEquals(answers.keys, seen)
+            assertEquals((0..7).toSet(), seen)
+            assertTrue(badgeOrders.size > 10)
         }
     }
 }

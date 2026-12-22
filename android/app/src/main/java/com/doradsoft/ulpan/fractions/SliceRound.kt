@@ -10,22 +10,33 @@ import kotlin.random.Random
 
 internal fun sliceRounds(difficulty: Difficulty, random: Random): List<SliceRound> {
     val deck = fractionsFor(difficulty)
-    val choices = if (difficulty == Difficulty.LITTLE) {
-        deck + Fraction(2, 4, "שני ר|ב|עים", "ʃnˈej ʁe|va|ʔˈim")
-    } else deck
-    return choices.shuffled(random).take(5).map(::SliceRound)
+    val choices = when (difficulty) {
+        Difficulty.LITTLE -> deck + Fraction(2, 4, "שני ר|ב|עים", "ʃnˈej ʁe|va|ʔˈim")
+        Difficulty.BIG -> deck + extraWeights.filter { it.denominator in 5..6 }
+        Difficulty.TEEN -> deck + extraWeights.filter { it.denominator in 7..10 }
+        Difficulty.BABY -> error("Fractions starts at LITTLE")
+    }
+    return choices.shuffled(random).take(5).map { part ->
+        val angle = if (difficulty == Difficulty.LITTLE) -90f else -90f + random.nextInt(12) * 30f
+        SliceRound(part, baseAngle = angle, flavor = random.nextInt(cakeFlavors.size))
+    }
 }
 
-internal class SliceRound(val part: Fraction) : Challenge {
+internal class SliceRound(
+    val part: Fraction,
+    val baseAngle: Float = -90f,
+    val flavor: Int = 0,
+) : Challenge {
     override val question = Reading(
         "הר|כי|בו ${part.spelling} מ|ה|עו|גה",
         "haʁ|kˈi|vu ${part.pronunciation} me|ha|ʔu|ɡˈa",
     )
     override val source = "לוּשִׁי וַעֲשִׂי עֻגוֹת\nבראשית י״ח, ו׳ · פרשת וירא"
+    override val varietyKey get() = "${part.key}|$baseAngle|$flavor"
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        SliceBoard(part, solved, answer)
+        SliceBoard(part, solved, answer, baseAngle, flavor)
     }
 }
 

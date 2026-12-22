@@ -22,16 +22,30 @@ struct SacredLessons: Decodable {
         case "FIRST_ZION", "CHIEF_RABBIS":
             return Appointment.deal(id, level)
         case "SANCTITY":
-            var starts = [0, Int.random(in: 1...3), 4, 7]
-            if level != .little { starts.shuffle() }
-            return starts.map { SacredRound("RANKS", Array(degrees[$0..<($0 + 3)]), level, start: $0) }
+            if level == .little {
+                let starts = [0, Int.random(in: 1...3), 4, 7]
+                return starts.map { SacredRound("RANKS", Array(degrees[$0..<($0 + 3)]), level, start: $0) }
+            }
+            let shuffled = Array(degrees.indices.shuffled())
+            let triples = [
+                Array(shuffled[0..<3]).sorted(),
+                Array(shuffled[3..<6]).sorted(),
+                Array(shuffled[6..<9]).sorted(),
+                ([shuffled[9]] + Array(shuffled[0..<9].shuffled().prefix(2))).sorted(),
+            ].shuffled()
+            return triples.map { ranks in
+                SacredRound("RANKS", ranks.map { degrees[$0] }, level, start: ranks[0], ranks: ranks)
+            }
         case "CAMPS":
-            return ["DESERT", "CITY"].map { SacredRound($0, camps, level) }
+            let formations = level == .little ? ["DESERT", "CITY"] : ["DESERT", "CITY"].shuffled()
+            return formations.map { SacredRound($0, camps, level) }
         default:
-            return ["REST", "BOX", "COLUMN"].flatMap { formation -> [SacredRound] in
+            let formations = level == .little ? ["REST", "BOX", "COLUMN"] : ["REST", "BOX", "COLUMN"].shuffled()
+            return formations.flatMap { formation -> [SacredRound] in
                 let groups = banners.map { $0.shuffled() }
                 return (0..<level.rawValue).map { wave in
-                    SacredRound(formation, groups.map { $0[wave] }, level)
+                    let turn = (level == .little || formation == "COLUMN") ? 0 : Int.random(in: 0..<4)
+                    return SacredRound(formation, groups.map { $0[wave] }, level, compassTurn: turn)
                 }
             }
         }
@@ -43,26 +57,32 @@ struct SacredRound {
     let names: [String]
     let level: Level
     let start: Int
+    let ranks: [Int]
+    let compassTurn: Int
     let tray: [Int]
     let appointments: [Appointment]
     var text: SacredLessons.Texts { SacredLessons.shared.formations[formation]! }
     var column: Bool { formation == "COLUMN" }
     var bands: Bool { names.count == 3 }
 
-    init(_ formation: String, _ names: [String], _ level: Level, start: Int = 0, appointments: [Appointment] = []) {
+    init(_ formation: String, _ names: [String], _ level: Level, start: Int = 0,
+         appointments: [Appointment] = [], ranks: [Int]? = nil, compassTurn: Int = 0) {
         self.appointments = appointments
         self.formation = formation
         self.names = names
         self.level = level
         self.start = start
-        let order = names.indices.shuffled()
-        tray = !appointments.isEmpty && order == Array(names.indices) ? Array(order.reversed()) : order
+        self.ranks = ranks ?? names.indices.map { start + $0 }
+        self.compassTurn = compassTurn
+        var order = names.indices.shuffled()
+        while names.count > 2 && order == Array(names.indices) { order = names.indices.shuffled() }
+        tray = order
     }
 
     func place(_ i: Int) -> String {
         if !appointments.isEmpty { return appointments[i].date }
         switch formation {
-        case "RANKS": return "דרגה \(start + i + 1)"
+        case "RANKS": return "דרגה \(ranks[i] + 1)"
         case "DESERT": return ["דגלי השבטים", "סביב המשכן", "מחצר המשכן פנימה"][i]
         case "CITY": return ["משערי העיר עד הר הבית", "מהר הבית עד שער העזרה", "משער העזרה פנימה"][i]
         case "COLUMN": return ["ראשון", "שני", "שלישי", "רביעי"][i]
@@ -81,7 +101,7 @@ struct SacredRound {
         if bands { return CGPoint(x: 0.737, y: 0.20 + CGFloat(i) * 0.30) }
         if column { return CGPoint(x: 0.56, y: 0.143 + CGFloat(i) * 0.238) }
         return [CGPoint(x: 0.817, y: 0.5), CGPoint(x: 0.5, y: 0.84),
-                CGPoint(x: 0.183, y: 0.5), CGPoint(x: 0.5, y: 0.16)][i]
+                CGPoint(x: 0.183, y: 0.5), CGPoint(x: 0.5, y: 0.16)][(i + compassTurn) % 4]
     }
 }
 
@@ -143,7 +163,14 @@ struct SacredGame: View {
                 SacredBoard(s: s, round: pages[s.stage]).id(s.stage)
             }
         }.task(id: s.stage) {
-            if pages.isEmpty { pages = SacredLessons.shared.deal(s.id, s.level) }
+            if pages.isEmpty {
+                pages = DealHistory.dealFresh(key: "SACRED:\(s.id):\(s.level.rawValue)", signature: { deal in
+                    let p = deal[0]
+                    return "\(p.formation):\(p.ranks):\(p.names.joined(separator: ",")):\(p.compassTurn)"
+                }) {
+                    SacredLessons.shared.deal(s.id, s.level)
+                }
+            }
             let text = pages[s.stage].text
             s.begin(total: pages.count, question: text.question, source: text.title + "\n" + text.source, hint: true)
         }
@@ -308,12 +335,12 @@ private struct SacredDiagram: View {
                 let r = min(0.225 * w, 0.40 * h)
                 if round.formation == "RANKS" {
                     for i in 0..<10 {
-                        let offset = i - round.start
-                        let color = bands.indices.contains(offset) ? bands[offset] : Color.paper
+                        let slot = round.ranks.firstIndex(of: i)
+                        let color = slot.map { bands[$0] } ?? Color.paper
                         let point = at(0.023 + CGFloat(i) * 0.096, 0.932)
                         let rect = CGRect(origin: point, size: CGSize(width: w * 0.084, height: h * 0.045))
                         ctx.fill(Path(rect), with: .color(color))
-                        circle(CGPoint(x: rect.midX, y: rect.midY), u * 0.008, .ink)
+                        circle(CGPoint(x: rect.midX, y: rect.midY), u * 0.008, slot != nil ? .ink : bands[0].opacity(0.4))
                     }
                 }
                 for i in 0..<3 {
@@ -335,7 +362,7 @@ private struct SacredDiagram: View {
                 if round.column { line(at(0.15, 0.12), at(0.15, 0.872), .tealGame, 0.014) }
                 else {
                     var p = Path()
-                    p.addLines((0...3).map { at(round.target($0).x, round.target($0).y) })
+                    p.addLines([at(0.5, 0.16), at(0.817, 0.5), at(0.5, 0.84), at(0.183, 0.5)])
                     p.closeSubpath()
                     ctx.fill(p, with: .color(bands[0].opacity(0.43)))
                     ctx.stroke(p, with: .color(.tealGame), lineWidth: 0.009 * u)
@@ -343,8 +370,9 @@ private struct SacredDiagram: View {
                 }
                 for i in 0...3 {
                     let target = round.target(i)
-                    let x = target.x - (i % 2 == 1 ? 0.24 : 0)
-                    let y = target.y - (i % 2 == 0 ? 0.23 : 0)
+                    let slot = (i + round.compassTurn) % 4
+                    let x = target.x - (slot % 2 == 1 ? 0.24 : 0)
+                    let y = target.y - (slot % 2 == 0 ? 0.23 : 0)
                     let c = round.column ? at(0.15, target.y) : at(x, y)
                     let r = u * 0.066
                     let start = CGPoint(x: c.x, y: c.y - r)

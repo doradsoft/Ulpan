@@ -152,6 +152,21 @@ struct PointedWord {
         return String(letters[i].unicodeScalars.filter { $0 != sign.code })
     }
 
+    private static let confusable: [Niqqud: [Niqqud]] = [
+        .patah: [.qamats, .hatafPatah],
+        .qamats: [.patah, .hatafQamats],
+        .hiriq: [.tsere, .segol, .sheva],
+        .tsere: [.segol, .hiriq, .sheva],
+        .segol: [.tsere, .hatafSegol, .qubuts],
+        .holam: [.shuruk, .hiriq],
+        .sheva: [.tsere, .hatafPatah, .hatafSegol, .hatafQamats],
+        .qubuts: [.segol, .shuruk],
+        .shuruk: [.holam, .qubuts],
+        .hatafPatah: [.patah, .hatafQamats, .sheva],
+        .hatafSegol: [.segol, .hatafPatah, .sheva],
+        .hatafQamats: [.qamats, .hatafPatah, .sheva],
+    ]
+
     static func deal(_ level: Level) -> [PointedWord] {
         let pool = Niqqud.pool(level)
         let count = level.rawValue
@@ -166,7 +181,8 @@ struct PointedWord {
             }
             guard holes.count == count else { continue }
             var cards = Array(Set(holes.values))
-            for sign in pool.shuffled() where !cards.contains(sign) {
+            let near = holes.values.flatMap { confusable[$0] ?? [] }.filter { pool.contains($0) }.shuffled()
+            for sign in near + pool.shuffled() where !cards.contains(sign) {
                 cards.append(sign)
                 if cards.count == count + 1 { break }
             }

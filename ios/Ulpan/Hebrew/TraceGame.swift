@@ -65,8 +65,8 @@ struct TraceGame: View {
     @ObservedObject var s: GameSession
     @State private var notebooks = [[TraceLesson]]()
     @State private var pages = [0, 0]
-    @State private var mode = 0
-    @State private var neighbors = true
+    @SceneStorage("hebrew.trace.mode") private var mode = 0
+    @SceneStorage("hebrew.trace.neighbors") private var neighbors = true
 
     var body: some View {
         VStack(spacing: 6) {

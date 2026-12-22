@@ -52,7 +52,14 @@ internal fun <T, G : LineMatchingGame<T>> DealtMatchingScreen(
     reading: (T) -> Reading,
     changed: (G, G) -> Boolean,
 ) {
-    var seed by rememberSaveable { mutableIntStateOf(Random.nextInt()) }
+    val historyKey = "MATCH:${title.name}"
+    fun openingSignature(candidate: G): String =
+        candidate.first(MatchState(seed = 0, page = 0)).map { firstReading(it).text }.sorted().joinToString(",")
+    var seed by rememberSaveable {
+        mutableIntStateOf(DealHistory.dealFresh(historyKey, attempts = 24, signature = ::openingSignature) {
+            deal(Random(it))
+        }.first)
+    }
     val game = remember(seed) { deal(Random(seed)) }
     MatchingScreen(game, title, onHome, pagePrompts(game, 0), firstReading,
         pagePrompts = { pagePrompts(game, it) },
@@ -72,14 +79,29 @@ internal fun <T> MatchingScreen(
     onReplay: (() -> Unit)? = null,
     reading: (T) -> Reading,
 ) {
-    var state by rememberSaveable { mutableStateOf(MatchState()) }
+    var state by rememberSaveable {
+        mutableStateOf(if (onReplay != null) MatchState() else {
+            val seed = DealHistory.dealFresh("MATCH_STATE:${title.name}", attempts = 16, signature = { candidate ->
+                game.first(candidate).map { (firstReading ?: reading)(it).text }.joinToString(",")
+            }) { MatchState(seed = it) }.first
+            MatchState(seed = seed)
+        })
+    }
     val activePrompts = pagePrompts?.invoke(state.page) ?: prompts
     val scroll = rememberScrollState()
     val solved = game.solved(state)
     val final = state.page == game.pages - 1
     val advance = {
-        if (solved && final) onReplay?.invoke()
-        state = game.advance(state)
+        if (solved && final) {
+            if (onReplay != null) {
+                onReplay()
+                state = MatchState()
+            } else {
+                state = game.advance(state)
+            }
+        } else {
+            state = game.advance(state)
+        }
     }
     val cards = remember(game, state.seed, state.page) {
         buildMap {

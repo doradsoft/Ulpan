@@ -57,27 +57,52 @@ internal enum class Formation(val title: String, val citation: String, val promp
 }
 
 internal fun sanctityRounds(level: Difficulty, random: Random): List<SacredRound> {
-    val starts = listOf(0, random.nextInt(1, 4), 4, 7)
-    return (if (level == Difficulty.LITTLE) starts else starts.shuffled(random)).map {
-        SacredRound(Formation.RANKS, degrees.subList(it, it + 3), level, random, it)
+    if (level == Difficulty.LITTLE) {
+        val starts = listOf(0, random.nextInt(1, 4), 4, 7)
+        return starts.map { SacredRound(Formation.RANKS, degrees.subList(it, it + 3), level, random, it) }
+    }
+    // Cover all ten sanctity levels across four ascending triples, mixing adjacent and wider spans.
+    val shuffled = degrees.indices.shuffled(random)
+    val triples = listOf(
+        shuffled.subList(0, 3).sorted(),
+        shuffled.subList(3, 6).sorted(),
+        shuffled.subList(6, 9).sorted(),
+        (listOf(shuffled[9]) + shuffled.subList(0, 9).shuffled(random).take(2)).sorted(),
+    ).shuffled(random)
+    return triples.map { ranks ->
+        SacredRound(Formation.RANKS, ranks.map(degrees::get), level, random, ranks.first(), ranks = ranks)
     }
 }
 
-internal fun campRounds(level: Difficulty, random: Random) =
-    listOf(Formation.DESERT, Formation.CITY).map { SacredRound(it, camps, level, random) }
-
-internal fun tribeRounds(level: Difficulty, random: Random) =
-    listOf(Formation.REST, Formation.BOX, Formation.COLUMN).flatMap { formation ->
-        val groups = banners.map { it.shuffled(random) }
-        List(level.ordinal) { wave -> SacredRound(formation, groups.map { it[wave] }, level, random) }
+internal fun campRounds(level: Difficulty, random: Random): List<SacredRound> {
+    val formations = listOf(Formation.DESERT, Formation.CITY).let {
+        if (level == Difficulty.LITTLE) it else it.shuffled(random)
     }
+    return formations.map { SacredRound(it, camps, level, random) }
+}
+
+internal fun tribeRounds(level: Difficulty, random: Random): List<SacredRound> {
+    val formations = listOf(Formation.REST, Formation.BOX, Formation.COLUMN).let {
+        if (level == Difficulty.LITTLE) it else it.shuffled(random)
+    }
+    return formations.flatMap { formation ->
+        val groups = banners.map { it.shuffled(random) }
+        List(level.ordinal) { wave ->
+            val turn = if (level == Difficulty.LITTLE || formation == Formation.COLUMN) 0 else random.nextInt(4)
+            SacredRound(formation, groups.map { it[wave] }, level, random, compassTurn = turn)
+        }
+    }
+}
 
 internal class SacredRound(
     val formation: Formation, val labels: List<Reading>, val level: Difficulty, random: Random, val start: Int = 0,
     val appointments: List<Appointment> = emptyList(),
+    val ranks: List<Int> = List(labels.size) { start + it },
+    val compassTurn: Int = 0,
 ) : ShadowRound(labels.size, random, "sacred") {
     override val question = formation.prompt
     override val source = formation.title + "\n" + formation.citation
+    override val varietyKey get() = "${formation.name}:${ranks.joinToString(",")}:${labels.joinToString(",") { it.text }}:$compassTurn"
     override val instruction = if (appointments.isEmpty()) "בחרו שם והניחו במקום המתאים" else "התאימו כל כרטיס לשנה שלו"
     override val selectedInstruction = "בחרו מקום בתרשים"
     override val minimumHeight = 520.dp
@@ -86,7 +111,7 @@ internal class SacredRound(
     override fun hintLabel(id: Int) = pieceReading(id)
     override fun placeName(id: Int) = when (formation) {
         Formation.INDIVIDUAL, Formation.JOINT -> appointments[id].date
-        Formation.RANKS -> "דרגה ${start + id + 1}"
+        Formation.RANKS -> "דרגה ${ranks[id] + 1}"
         Formation.DESERT -> listOf("דגלי השבטים", "סביב המשכן", "מחצר המשכן פנימה")[id]
         Formation.CITY -> listOf("משערי העיר עד הר הבית", "מהר הבית עד שער העזרה", "משער העזרה פנימה")[id]
         Formation.COLUMN -> listOf("ראשון", "שני", "שלישי", "רביעי")[id]
@@ -128,7 +153,7 @@ internal class SacredRound(
     fun target(i: Int) = when {
         count == 3 -> .737f to (.20f + i * .30f)
         formation == Formation.COLUMN -> .56f to (.143f + i * .238f)
-        else -> listOf(.817f to .5f, .5f to .84f, .183f to .5f, .5f to .16f)[i]
+        else -> listOf(.817f to .5f, .5f to .84f, .183f to .5f, .5f to .16f)[(i + compassTurn) % 4]
     }
 
     @Composable override fun Background(modifier: Modifier) {

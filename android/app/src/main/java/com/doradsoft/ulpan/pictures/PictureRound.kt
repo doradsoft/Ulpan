@@ -114,6 +114,7 @@ internal class PictureRound(
     override val question = if (comparing) compare else seek
     override val boardWidth = if (comparing) 1400.dp else 1040.dp
     override val readings = if (comparing) emptyList() else targets.map { it.name }
+    override val varietyKey get() = "${scene.name}:${alteredSide}:${targets.map { it.name.text }.sorted().joinToString(",")}"
 
     fun hit(x: Float, y: Float, touchRadius: Float): Int? {
         val slop = (touchRadius * scene.width).coerceIn(10f, 45f)

@@ -85,8 +85,14 @@ final class MathTests: XCTestCase {
             }
             XCTAssertGreaterThan(Set(hands).count, 5)
             let comparisons = library.comparisons(level)
-            let signs = comparisons.map { $0.0.difference($0.1).signum() }.sorted()
-            XCTAssertEqual(signs, [-1, -1, 0, 1, 1])
+            let signs = comparisons.map { $0.0.difference($0.1).signum() }
+            XCTAssertEqual(signs.count, 5)
+            XCTAssertTrue(signs.contains(-1) && signs.contains(1))
+            if level == .little {
+                XCTAssertEqual(signs.sorted(), [-1, -1, 0, 1, 1])
+            } else {
+                XCTAssertTrue((1...2).contains(signs.filter { $0 == 0 }.count))
+            }
             if level == .teen {
                 for (a, b) in comparisons where a.difference(b) != 0 {
                     XCTAssertNotEqual(a.d, b.d)
@@ -122,12 +128,12 @@ final class MathTests: XCTestCase {
     }
 
     func testRotatedCrossingsAndAnswerMapping() {
-        let expected = [0: [6, 4, 2, 7], 1: [7, 5, 3, 6], 6: [0, 2, 4, 1], 7: [1, 3, 5, 0]]
+        let masks = [6, 4, 2, 7]
         for level in [Level.big, .teen] {
             for relation in 0..<4 {
                 for _ in 0..<12 {
                     let lines = Crossings(level, relation: relation)
-                    XCTAssertEqual(lines.answer, expected[lines.reference]![relation])
+                    XCTAssertEqual(lines.answer, lines.reference ^ masks[relation])
                     for i in 0..<8 {
                         XCTAssertEqual(lines.hit(lines.badge(i)), i)
                         XCTAssertNil(lines.hit(lines.center(i)))
@@ -148,7 +154,12 @@ final class MathTests: XCTestCase {
             XCTAssertEqual(rounds.count, 12)
             let pairs = rounds.filter { $0.mode == .read || $0.mode == .set }
             XCTAssertEqual(Set(pairs.map { $0.target.hour }).count, 8)
-            if level == .teen { XCTAssertEqual(Set(pairs.map { $0.target.minute }), Set([5, 10, 20, 25, 35, 40, 50, 55])) }
+            if level == .teen {
+                let mins = Set(pairs.map { $0.target.minute })
+                XCTAssertEqual(mins.count, 8)
+                XCTAssertTrue(mins.allSatisfy { $0.isMultiple(of: 5) })
+                XCTAssertGreaterThanOrEqual(mins.filter { !$0.isMultiple(of: 15) }.count, 6)
+            }
             for round in rounds {
                 switch round.mode {
                 case .read:

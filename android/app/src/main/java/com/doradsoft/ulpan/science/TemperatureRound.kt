@@ -70,7 +70,7 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
                     var moving by remember { mutableStateOf<Boolean?>(null) }
                     var preview by remember { mutableStateOf<Int?>(null) }
                     fun shown(upper: Boolean) = if (moving == upper) preview else value(upper)
-                    fun fraction(upper: Boolean) = shown(upper)?.let(scale::position) ?: if (upper) 1f/3 else 2f/3
+                    fun fraction(upper: Boolean) = scale.position(shown(upper) ?: scale.start(upper))
                     val track = (maxHeight - 68.dp).coerceAtLeast(1.dp)
                     val w = maxWidth / 3
                     val yTop = fraction(true)

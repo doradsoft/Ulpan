@@ -77,8 +77,11 @@ internal fun ColorsScreen(onHome: () -> Unit, difficulty: Difficulty) {
         changed = { old, new -> old.opening != new.opening })
 }
 
-internal class ColorsGame private constructor(boards: List<List<ColorPair>>) : LineMatchingGame<ColorPair>(boards) {
-    constructor(level: Difficulty, random: Random = Random.Default) : this(colorBoards(level, random))
+internal class ColorsGame private constructor(
+    boards: List<List<ColorPair>>,
+    private val splashSeed: Int,
+) : LineMatchingGame<ColorPair>(boards) {
+    constructor(level: Difficulty, random: Random = Random.Default) : this(colorBoards(level, random), random.nextInt())
     val opening = boards.first().toSet()
     val questions = boards.map { colorPrompts(it.first().picture) }
     override val secondCardHeight = .89f
@@ -102,12 +105,17 @@ internal class ColorsGame private constructor(boards: List<List<ColorPair>>) : L
     @Composable
     override fun Second(item: ColorPair, highlight: IntRange?) {
         val paint = item.paint
+        val hash = ((splashSeed * 31) xor (paint.ordinal * 2654435761L).toInt()) and 0x7FFFFFFF
+        val angle = (hash % 360).toFloat()
+        val flip = if ((hash / 360) % 2 == 0) 1f else -1f
         Canvas(Modifier.fillMaxSize().padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
             .semantics { contentDescription = "כתם ${paint.label.text}" }) {
             val unit = minOf(size.width / 110f, size.height / 92f)
             withTransform({
-                translate(center.x - unit * 55, center.y - unit * 46)
-                scale(unit, unit, Offset.Zero)
+                translate(center.x, center.y)
+                rotate(angle, Offset.Zero)
+                scale(unit * flip, unit, Offset.Zero)
+                translate(-55f, -46f)
             }) {
                 val splash = Path().apply {
                     moveTo(30f, 20f)

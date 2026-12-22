@@ -33,8 +33,9 @@ private val outline = Color(0xFF94BEB7)
 
 @Composable
 internal fun ArticulationBoard(
-    target: Place, solved: Boolean, hint: Boolean, reader: BoardReader<Reading>, pick: (Place) -> Unit,
+    round: ArticulationRound, solved: Boolean, hint: Boolean, reader: BoardReader<Reading>, pick: (Place) -> Unit,
 ) {
+    val target = round.target
     val marked = target.takeIf { solved || hint }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 540.dp && maxWidth >= maxHeight
@@ -68,7 +69,7 @@ internal fun ArticulationBoard(
         val nameRows = @Composable {
             Column(Modifier.width(choices).height(answersHeight),
                 verticalArrangement = Arrangement.spacedBy(if (compact) gap else 10.dp)) {
-                for (places in Place.entries.chunked(if (wide && !compact) 1 else 2)) {
+                for (places in round.buttonOrder.chunked(if (wide && !compact) 1 else 2)) {
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (place in places) {
                             Answer(place, place == marked, solved, Modifier.weight(1f).fillMaxHeight(), reader, pick)
@@ -79,7 +80,7 @@ internal fun ArticulationBoard(
         }
         val stack = @Composable {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
-                Mnemonic(target, solved, reader, Modifier.width(if (compact) choices else minOf(width, 410.dp)).height(title))
+                Mnemonic(round, solved, reader, Modifier.width(if (compact) choices else minOf(width, 410.dp)).height(title))
                 if (!compact) Profile(width, marked, solved, reader, pick)
                 if (!wide || compact) nameRows()
             }
@@ -95,16 +96,20 @@ internal fun ArticulationBoard(
 }
 
 @Composable
-private fun Mnemonic(place: Place, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
-    val label = if (solved) place.explanation else place.mnemonic
-    val active = reader.letterHighlightFor(place.spelling)?.let {
-        val i = label.indexOf(place.mnemonic) + it.first
+private fun Mnemonic(round: ArticulationRound, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
+    val place = round.target
+    val shown = if (solved) place.mnemonic else round.promptText
+    val reading = if (solved) place.spelling else round.promptReading
+    val spoken = if (solved) place.spokenLetters else round.promptSpoken
+    val label = if (solved) place.explanation else round.promptText
+    val active = reader.letterHighlightFor(reading)?.let {
+        val i = label.indexOf(shown) + it.first
         i..i
     }
     Pressable(modifier, Color(0xFFFFEDC1), Color(0xFFDFBB75), reader.soundOn,
-        "articulation-mnemonic", { reader.read(place.spelling) }) {
+        "articulation-mnemonic", { reader.read(reading) }) {
         Row(Modifier.fillMaxSize().semantics {
-            contentDescription = label.replace(place.mnemonic, place.spokenLetters)
+            contentDescription = label.replace(shown, spoken)
         }.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
             if (reader.soundOn) SpeakerIcon()

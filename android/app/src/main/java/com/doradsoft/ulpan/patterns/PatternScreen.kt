@@ -54,6 +54,7 @@ internal class PatternRound(private val game: Game, private val puzzle: PatternP
     private val continuous = game == Game.PATTERN_PATCH
     override val source = if (continuous || puzzle.odd) "בחרו אחת מהאפשרויות"
         else "קראו כל שורה מימין לשמאל"
+    override val varietyKey get() = "${puzzle.family}:${puzzle.answer}:${puzzle.hole}"
     override val hint = TimedHint(4200)
     override val minimumHeight = 480.dp
     private var miss by mutableStateOf<Int?>(null)

@@ -14,17 +14,22 @@ class ClockPlacementTest {
             val times = mutableSetOf<ClockTime>()
             repeat(48) { seed ->
                 val rounds = clockLessons(level, Random(seed))
-                val originals = clockRounds(level, Random(seed))
                 assertEquals(12, rounds.size)
                 val pairs = rounds.chunked(3)
-                assertEquals(originals.map { it.target }, pairs.flatMap { group ->
-                    assertFalse((group[0] as ClockRound).setting)
-                    assertTrue((group[1] as ClockRound).setting)
-                    group.take(2).map { (it as ClockRound).target }
-                })
-                val hours = pairs[0].last() as ClockDialRound
-                val other = pairs[2].last() as ClockDialRound
-                assertFalse(hours.minutes)
+                val clockCards = pairs.flatMap { group ->
+                    val two = group.take(2).map { it as ClockRound }
+                    assertEquals(setOf(false, true), two.map { it.setting }.toSet())
+                    if (level == Difficulty.LITTLE) {
+                        assertFalse(two[0].setting)
+                        assertTrue(two[1].setting)
+                    }
+                    two
+                }
+                assertEquals(8, clockCards.distinctBy { it.target.hour }.size)
+                val dialRounds = pairs.mapNotNull { it.last() as? ClockDialRound }
+                assertEquals(2, dialRounds.size)
+                val hours = dialRounds.first { !it.minutes }
+                val other = dialRounds.first { it !== hours }
                 assertEquals(level != Difficulty.LITTLE, other.minutes)
                 if (blanks < 12) assertTrue(hours.positions.intersect(other.positions).isEmpty())
                 for (round in listOf(hours, other)) {
@@ -40,11 +45,12 @@ class ClockPlacementTest {
                         assertEquals(id, layout.dropAt(slot.center, id))
                     }
                 }
-                val hands = listOf(pairs[1].last(), pairs[3].last()).map { it as ClockHandsRound }
-                assertEquals(10, (hands.map { it.target } + originals.map { it.target }).distinctBy { it.hour }.size)
+                val hands = pairs.mapNotNull { it.last() as? ClockHandsRound }
+                assertEquals(2, hands.size)
+                assertEquals(10, (hands.map { it.target } + clockCards.map { it.target }).distinctBy { it.hour }.size)
                 for (round in hands) {
                     times += round.target
-                    assertEquals(0, round.target.minute % originals.first().step)
+                    assertEquals(0, round.target.minute % clockCards.first().step)
                     assertEquals(level == Difficulty.LITTLE, round.target.minute == 0)
                     assertEquals(round.target.reading().text, round.autoReadings.single().text)
                     assertEquals(listOf(0, 1), round.tray.sorted())

@@ -54,8 +54,7 @@ class TypingTest {
         assertEquals(words(8), words(8))
         val deals = (0..20).map(::words)
         assertTrue(deals.distinct().size > 1)
-        assertEquals(setOf("ים", "יום", "אור", "עץ", "אדם", "שמיים", "כוכבים", "מאורות", "תנינים", "בראשית"),
-            deals.flatten().toSet())
+        assertEquals(studyTopics(day).single().words.toSet(), deals.flatten().toSet())
     }
 
     @Test

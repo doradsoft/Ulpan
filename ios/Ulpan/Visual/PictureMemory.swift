@@ -1,6 +1,12 @@
 import SwiftUI
 import UIKit
 
+struct MemorySubject: Identifiable {
+    let scene: VisualLibrary.Scene
+    let crop: VisualLibrary.Detail
+    var id: String { "\(scene.id):\(crop.name)" }
+}
+
 // The reducer knows nothing about transport or view lifetime. A move names its board and turn.
 struct LocalMemoryMatch {
     struct Move {
@@ -9,7 +15,7 @@ struct LocalMemoryMatch {
     }
 
     let id = UUID()
-    let deck: [VisualLibrary.Scene]
+    let deck: [MemorySubject]
     var scores: [Int]
     private(set) var turn: Int
     private(set) var revision = 0
@@ -18,7 +24,7 @@ struct LocalMemoryMatch {
     private(set) var second: Int?
     private(set) var matched = Set<Int>()
 
-    init(deck: [VisualLibrary.Scene], scores: [Int], stage: Int) {
+    init(deck: [MemorySubject], scores: [Int], stage: Int) {
         precondition(!deck.isEmpty && (1...4).contains(scores.count))
         precondition(Dictionary(grouping: deck, by: \.id).values.allSatisfy { $0.count == 2 })
         self.deck = deck
@@ -30,16 +36,24 @@ struct LocalMemoryMatch {
         }
     }
 
-    static func boards(_ level: Level, today: HebrewDay) -> [[VisualLibrary.Scene]] {
+    static func boards(_ level: Level, today: HebrewDay) -> [[MemorySubject]] {
         let pairs = [2, 4, 6, 10][level.rawValue]
         var stock = VisualLibrary.shared.scenes.shuffled()
-        return (0..<3).map { _ in
-            let featured = stock.filter { $0.matches(today) }.prefix(pairs - 1)
-            let rotated = stock.filter { !$0.matches(today) }.prefix(pairs - featured.count)
-            let chosen = Array(featured) + Array(rotated)
-            let ids = Set(chosen.map(\.id))
+        var usedCrops = Set<String>()
+        func subject(for scene: VisualLibrary.Scene) -> MemorySubject {
+            let candidates = scene.memorySubjects().shuffled()
+            let picked = candidates.first { !usedCrops.contains("\(scene.id):\($0.name)") } ?? candidates[0]
+            let sub = MemorySubject(scene: scene, crop: picked)
+            usedCrops.insert(sub.id)
+            return sub
+        }
+        return (0..<3).map { board in
+            let featured = board == 0 ? Array(stock.filter { $0.matches(today) }.prefix(pairs - 1)) : []
+            let rotated = Array(stock.filter { s in !featured.contains(where: { $0.id == s.id }) }.prefix(pairs - featured.count))
+            let chosen = (featured + rotated).map(subject)
+            let ids = Set(chosen.map(\.scene.id))
             stock.removeAll { ids.contains($0.id) }
-            stock += chosen
+            stock += chosen.map(\.scene).shuffled()
             return (chosen + chosen).shuffled()
         }
     }
@@ -82,22 +96,38 @@ struct LocalMemoryMatch {
 }
 
 extension VisualLibrary.Scene {
+    func memorySubjects() -> [VisualLibrary.Detail] {
+        var result = [memory]
+        var names = Set([memory.name])
+        for detail in details {
+            let rx = max(detail.rx, width * 0.12)
+            let ry = max(detail.ry, height * 0.14)
+            guard detail.x - rx >= 0, detail.x + rx <= width,
+                  detail.y - ry >= 0, detail.y + ry <= height,
+                  names.insert(detail.name).inserted else { continue }
+            result.append(VisualLibrary.Detail(x: detail.x, y: detail.y, rx: rx, ry: ry,
+                                               name: detail.name, edit: detail.edit, hue: detail.hue, args: detail.args))
+        }
+        return result
+    }
+
     // Keep one small image for a pair. Copying the region lets the full painting
     // go out of memory until the player explicitly opens it.
-    func memoryImage() -> UIImage? {
+    func memoryImage(crop: VisualLibrary.Detail? = nil) -> UIImage? {
+        let box = crop ?? memory
         guard let path = Bundle.main.path(forResource: image, ofType: "webp"),
               let painting = UIImage(contentsOfFile: path)?.cgImage else { return nil }
         let sx = CGFloat(painting.width) / width, sy = CGFloat(painting.height) / height
-        let left = floor((memory.x - memory.rx) * sx)
-        let top = floor((memory.y - memory.ry) * sy)
-        let rect = CGRect(x: left, y: top,
-                          width: floor((memory.x + memory.rx) * sx) - left,
-                          height: floor((memory.y + memory.ry) * sy) - top)
-        guard let crop = painting.cropping(to: rect),
-              let context = CGContext(data: nil, width: crop.width, height: crop.height,
+        let left = max(0, floor((box.x - box.rx) * sx))
+        let top = max(0, floor((box.y - box.ry) * sy))
+        let right = min(CGFloat(painting.width), floor((box.x + box.rx) * sx))
+        let bottom = min(CGFloat(painting.height), floor((box.y + box.ry) * sy))
+        let rect = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        guard let cropped = painting.cropping(to: rect),
+              let context = CGContext(data: nil, width: cropped.width, height: cropped.height,
                                       bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        context.draw(crop, in: CGRect(origin: .zero, size: rect.size))
+        context.draw(cropped, in: CGRect(origin: .zero, size: rect.size))
         guard let thumbnail = context.makeImage() else { return nil }
         return UIImage(cgImage: thumbnail)
     }
@@ -152,7 +182,7 @@ struct LocalPlayers {
 
 struct PictureMemory: View {
     @ObservedObject var s: GameSession
-    @State private var decks: [[VisualLibrary.Scene]] = []
+    @State private var decks: [[MemorySubject]] = []
     @State private var match: LocalMemoryMatch?
     @State private var pictures: [String: UIImage] = [:]
     @State private var opened: VisualLibrary.Scene?
@@ -216,15 +246,20 @@ struct PictureMemory: View {
     }
 
     private func start(_ stage: Int, reset: Bool) {
-        if reset { decks = LocalMemoryMatch.boards(s.level, today: s.today) }
+        if reset {
+            decks = DealHistory.dealFresh(key: "MEMORY:\(s.level.rawValue)",
+                                          signature: { $0[0].map(\.id).sorted().joined(separator: ",") }) {
+                LocalMemoryMatch.boards(s.level, today: s.today)
+            }
+        }
         currentStage = stage
         let scores = reset ? Array(repeating: 0, count: players) : match!.scores
         match = LocalMemoryMatch(deck: decks[stage], scores: scores, stage: stage)
         let subjects = Dictionary(decks[stage].map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        pictures = subjects.compactMapValues { $0.memoryImage() }
+        pictures = subjects.compactMapValues { $0.scene.memoryImage(crop: $0.crop) }
         s.begin(total: 3, question: "מצאו זוגות של תמונות",
                 source: players == 1 ? "הפכו שני קלפים בכל תור" : "מצאתם זוג? קיבלתם תור נוסף")
-        if s.reader.soundOn { s.reader.prepare(subjects.values.compactMap { s.reader.reading($0.memory.name) }) }
+        if s.reader.soundOn { s.reader.prepare(subjects.values.compactMap { s.reader.reading($0.crop.name) }) }
     }
 
     private func playerButton(_ game: LocalMemoryMatch, seat: Int) -> some View {
@@ -275,11 +310,11 @@ struct PictureMemory: View {
     }
 
     private func card(_ game: LocalMemoryMatch, _ i: Int, width: CGFloat, height: CGFloat) -> some View {
-        let scene = game.deck[i]
+        let subject = game.deck[i]
         let known = game.visible(i)
-        let name = scene.memory.name
+        let name = subject.crop.name
         return Button {
-            if game.matched.contains(i) { opened = scene }
+            if game.matched.contains(i) { opened = subject.scene }
             else if match?.flip(game.request(i)) == true {
                 if match?.complete == true { s.answer(true, completionName: name) }
                 else { s.say(name) }
@@ -291,7 +326,7 @@ struct PictureMemory: View {
                     let wide = width > height * 1.35
                     let layout = wide ? AnyLayout(HStackLayout(spacing: 3)) : AnyLayout(VStackLayout(spacing: 1))
                     layout {
-                        if let picture = pictures[scene.id] {
+                        if let picture = pictures[subject.id] {
                             Image(uiImage: picture).resizable().scaledToFit()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }

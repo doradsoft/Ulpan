@@ -32,11 +32,14 @@ import com.doradsoft.ulpan.speech.readAlong
 
 internal val Point.offset get() = Offset(x, y)
 
-internal fun DrawScope.drawCarrier(mark: Mark, paper: Boolean = false) {
+internal fun DrawScope.drawCarrier(mark: Mark, paper: Boolean = false, vavCarrier: Boolean = false) {
     val muted = Color(0xFF7B9CA3)
     if (mark == Mark.SHURUK) {
         drawLine(muted, Offset(51f, 24f), Offset(60f, 24f), 7f, StrokeCap.Round)
         drawLine(muted, Offset(60f, 24f), Offset(60f, 53f), 7f, StrokeCap.Round)
+    } else if (vavCarrier) {
+        drawLine(muted, Offset(44f, 24f), Offset(53f, 24f), 7f, StrokeCap.Round)
+        drawLine(muted, Offset(53f, 24f), Offset(53f, 53f), 7f, StrokeCap.Round)
     } else {
         val origin = Offset(32f, 21f)
         val box = Size(36f, 34f)
@@ -61,14 +64,14 @@ internal fun DrawScope.drawInk(strokes: List<Stroke>, color: Color, width: Float
 }
 
 @Composable
-internal fun MarkPicture(mark: Mark, modifier: Modifier = Modifier, active: Boolean = false) {
+internal fun MarkPicture(mark: Mark, modifier: Modifier = Modifier, active: Boolean = false, vavCarrier: Boolean = false) {
     Canvas(modifier.semantics { contentDescription = mark.label.text }) {
         val unit = minOf(size.width, size.height) / 100f
         withTransform({
             translate(center.x - 50 * unit, center.y - 50 * unit)
             scale(unit, unit, Offset.Zero)
         }) {
-            drawCarrier(mark)
+            drawCarrier(mark, vavCarrier = vavCarrier)
             drawInk(mark.model, if (active) Color(0xFFAD5107) else Ink, 8f)
         }
     }
@@ -84,14 +87,19 @@ private val prompts = MatchingPrompts(
     sources = listOf("געו בסימן כדי לשמוע את שמו"),
 )
 
-internal class NiqqudNames(level: Difficulty) : LineMatchingGame<Mark>(niqqudMarks(level), niqqudMarks(level).size / 3) {
+private val vavCompatible = setOf(Mark.PATAH, Mark.QAMATS, Mark.HIRIQ, Mark.SHEVA)
+
+internal class NiqqudNames(private val level: Difficulty) : LineMatchingGame<Mark>(niqqudMarks(level), niqqudMarks(level).size / 3) {
     override val secondCardHeight = .89f
     override fun firstTag(item: Mark) = "sign-${item.name}"
     override fun secondTag(item: Mark) = "name-${item.name}"
 
     @Composable
     override fun First(item: Mark, slot: Int, matched: Boolean, highlight: IntRange?) {
-        MarkPicture(item, Modifier.fillMaxSize().padding(5.dp), highlight != null)
+        // On higher levels, occasionally place compatible below-letter marks on a vav carrier
+        // so the vav shape alone does not give away shuruk.
+        val vav = level >= Difficulty.BIG && item in vavCompatible && ((item.ordinal + slot) % 2 == 0)
+        MarkPicture(item, Modifier.fillMaxSize().padding(5.dp), highlight != null, vavCarrier = vav)
     }
 
     @Composable

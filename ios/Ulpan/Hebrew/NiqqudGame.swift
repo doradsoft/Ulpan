@@ -5,10 +5,13 @@ struct NiqqudGame: View {
     @State private var signs = [Niqqud]()
     @State private var words = [PointedWord]()
 
+    private static let vavCompatible: Set<Niqqud> = [.patah, .qamats, .hiriq, .sheva]
+
     private var names: some View {
-        let deck = Niqqud.pool(s.level).map { sign in
-            LinePair(id: sign.rawValue, first: LineFace(sign.label.text) {
-                SignPicture(sign: sign)
+        let deck = Niqqud.pool(s.level).enumerated().map { index, sign in
+            let vav = s.level.rawValue >= 2 && Self.vavCompatible.contains(sign) && index.isMultiple(of: 2)
+            return LinePair(id: sign.rawValue, first: LineFace(sign.label.text) {
+                SignPicture(sign: sign, vavCarrier: vav)
             }, second: LineFace(sign.label.text))
         }
         let prompt = LinePrompts("חברו כל סימן לשמו", chooseFirst: "מצאו את הסימן",
@@ -29,8 +32,17 @@ struct NiqqudGame: View {
                 PointingBoard(s: s, reader: s.reader, board: words[s.stage]).id(s.stage)
             }
         }.onAppear {
-            if s.id == "NIQQUD_DRAW", signs.isEmpty { signs = Array(Niqqud.pool(s.level).shuffled().prefix(5)) }
-            if s.id == "NIQQUD_WORDS", words.isEmpty { words = PointedWord.deal(s.level) }
+            if s.id == "NIQQUD_DRAW", signs.isEmpty {
+                signs = DealHistory.dealFresh(key: "NIQQUD_DRAW:\(s.level.rawValue)", signature: { $0[0].rawValue }) {
+                    Array(Niqqud.pool(s.level).shuffled().prefix(5))
+                }
+            }
+            if s.id == "NIQQUD_WORDS", words.isEmpty {
+                words = DealHistory.dealFresh(key: "NIQQUD_WORDS:\(s.level.rawValue)",
+                                              signature: { $0[0].reading.text }) {
+                    PointedWord.deal(s.level)
+                }
+            }
         }
     }
 }
@@ -54,6 +66,7 @@ private struct SignPicture: View {
     var display = NiqqudDisplay.card
     var strokes = [PenStroke]()
     var wrong = false
+    var vavCarrier = false
 
     var body: some View {
         Canvas { context, size in
@@ -63,6 +76,9 @@ private struct SignPicture: View {
             let muted = Color(red: 0.48, green: 0.61, blue: 0.64)
             if sign == .shuruk {
                 context.drawPen([CGPoint(x: 51, y: 24), CGPoint(x: 60, y: 24), CGPoint(x: 60, y: 53)],
+                                color: muted, width: 7)
+            } else if vavCarrier {
+                context.drawPen([CGPoint(x: 44, y: 24), CGPoint(x: 53, y: 24), CGPoint(x: 53, y: 53)],
                                 color: muted, width: 7)
             } else {
                 let frame = CGRect(x: 32, y: 21, width: 36, height: 34)

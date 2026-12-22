@@ -69,7 +69,11 @@ internal data class ShelfItem(
 private fun digitSound(n: Int) = numberReading(n).ipa.replace(' ', ',')
 
 internal data class ShelfExpression(
-    val mode: ShelfMode, val left: Int, val right: Int, val missingOperand: Boolean,
+    val mode: ShelfMode,
+    val left: Int,
+    val right: Int,
+    val missingOperand: Boolean,
+    val missingFirst: Boolean = false,
 ) {
     init {
         if (mode == ShelfMode.POWER) require(missingOperand && right in 2..3)
@@ -87,6 +91,7 @@ internal data class ShelfExpression(
     val answer = when {
         !missingOperand -> value
         mode == ShelfMode.POWER -> left
+        missingFirst -> left
         else -> right
     }
     val reading = when (mode) {
@@ -98,14 +103,19 @@ internal data class ShelfExpression(
         else -> error("Expected a calculation")
     }
 
-    private fun binary(symbol: String, sound: String) = if (missingOperand)
-        Reading("$left $symbol ? = $value", "${digitSound(left)} $sound kˈama ʃavˈe ${digitSound(value)}")
-    else Reading("$left $symbol $right", "${digitSound(left)} $sound ${digitSound(right)}")
+    private fun binary(symbol: String, sound: String) = when {
+        missingOperand && missingFirst ->
+            Reading("? $symbol $right = $value", "kˈama $sound ${digitSound(right)} ʃavˈe ${digitSound(value)}")
+        missingOperand ->
+            Reading("$left $symbol ? = $value", "${digitSound(left)} $sound kˈama ʃavˈe ${digitSound(value)}")
+        else -> Reading("$left $symbol $right", "${digitSound(left)} $sound ${digitSound(right)}")
+    }
 
     fun commonMistakes(): List<Int> = when (mode) {
         ShelfMode.ADD -> if (missingOperand) listOf(answer + 10, answer - 10) else listOf(abs(left - right))
         ShelfMode.SUBTRACT -> listOf(left + right, abs(left % 10 - right % 10))
-        ShelfMode.MULTIPLY -> if (missingOperand) listOf(left) else listOf(left + right, value - left, value - right)
+        ShelfMode.MULTIPLY -> if (missingOperand) listOf(if (missingFirst) right else left)
+            else listOf(left + right, value - left, value - right)
         ShelfMode.POWER -> listOf(value / right, right)
         else -> emptyList()
     }
@@ -128,6 +138,7 @@ internal data class ShelfGame(
     override val choices: List<ShelfItem>,
     override val targets: Set<Int>,
     val expression: ShelfExpression? = null,
+    val flipLanes: Boolean = false,
 ) : MovingChallenge<ShelfItem> {
     init {
         require(phase in 0 until SHELF_PHASES && step in 0 until SHELF_STEPS)
@@ -158,44 +169,79 @@ internal data class ShelfGame(
     }
 }
 
-private fun calculations(mode: ShelfMode, level: Difficulty, random: Random): List<ShelfExpression> {
+private fun calculations(
+    mode: ShelfMode,
+    level: Difficulty,
+    random: Random,
+    seen: MutableSet<String>,
+): List<ShelfExpression> {
     fun sample(range: IntRange) = range.shuffled(random).take(SHELF_STEPS)
-    val pairs = when (mode) {
+    val candidates = when (mode) {
         ShelfMode.ADD, ShelfMode.SUBTRACT -> if (level == Difficulty.TEEN) {
             // Always cross a tens boundary. The same facts work in either direction.
-            (3..12).filterNot { it == 10 }.shuffled(random).take(SHELF_STEPS).map { amount ->
+            (3..12).filterNot { it == 10 }.shuffled(random).map { amount ->
                 val known = (2..7).random(random) * 10 + (10 - amount % 10..9).random(random)
-                if (mode == ShelfMode.ADD) known to amount else (known + amount) to known
+                if (mode == ShelfMode.ADD) {
+                    val flip = random.nextBoolean()
+                    ShelfExpression(mode, if (flip) amount else known, if (flip) known else amount, true, flip)
+                } else {
+                    val miss = random.nextBoolean()
+                    if (miss) ShelfExpression(mode, known + amount, amount, true, false)
+                    else ShelfExpression(mode, known + amount, known, false, false)
+                }
             }
         } else if (mode == ShelfMode.ADD) {
             val minimum = if (level == Difficulty.LITTLE) 1 else 2
-            sample(if (level == Difficulty.LITTLE) 3..8 else 6..12).map { sum ->
+            (if (level == Difficulty.LITTLE) 3..8 else 6..12).shuffled(random).map { sum ->
                 val left = (minimum..sum - minimum).random(random)
-                left to (sum - left)
+                ShelfExpression(mode, left, sum - left, false)
             }
         } else {
-            sample(2..10).map { difference ->
+            (2..10).shuffled(random).map { difference ->
                 val right = (2..14 - difference).random(random)
-                (difference + right) to right
+                ShelfExpression(mode, difference + right, right, false)
             }
         }
         ShelfMode.MULTIPLY -> if (level == Difficulty.TEEN) {
-            sample(5..12).map { factor -> ((4..12) - factor).random(random) to factor }
+            (5..12).shuffled(random).map { factor ->
+                val other = ((4..12) - factor).random(random)
+                val flip = random.nextBoolean()
+                ShelfExpression(mode, if (flip) factor else other, if (flip) other else factor, true, flip)
+            }
         } else {
-            val dozen = if (random.nextBoolean()) 3 to 4 else 2 to 6
-            listOf(2 to 2, 2 to 3, 2 to 4, 3 to 3, 2 to 5, dozen).shuffled(random).take(SHELF_STEPS)
-                .map { (a, b) -> if (random.nextBoolean()) a to b else b to a }
+            listOf(2 to 2, 2 to 3, 2 to 4, 3 to 3, 2 to 5, 3 to 4, 2 to 6).shuffled(random).map { (a, b) ->
+                val (l, r) = if (random.nextBoolean()) a to b else b to a
+                ShelfExpression(mode, l, r, false)
+            }
         }
         ShelfMode.POWER -> {
             // Every set has squares and cubes. Keep the spoken power within numberReading's range.
-            val bases = sample(3..12)
-            val cubes = bases.filter { it <= 9 }.take(2)
-            bases.map { it to if (it in cubes) 3 else 2 }
+            val fresh = (2..12).flatMap { base ->
+                buildList {
+                    add(ShelfExpression(mode, base, 2, true))
+                    if (base <= 9) add(ShelfExpression(mode, base, 3, true))
+                }
+            }.shuffled(random)
+            val unused = fresh.filter { it.reading.text !in seen } + fresh
+            val picked = mutableListOf<ShelfExpression>()
+            val usedBases = mutableSetOf<Int>()
+            for (exp in unused) {
+                if (picked.size == SHELF_STEPS) break
+                if (exp.left in usedBases) continue
+                if (picked.size == SHELF_STEPS - 1 && picked.none { it.right == 3 } && exp.right != 3) continue
+                if (picked.size == SHELF_STEPS - 1 && picked.none { it.right == 2 } && exp.right != 2) continue
+                usedBases += exp.left
+                picked += exp
+            }
+            picked
         }
         else -> error("Expected a calculation")
     }
-    val missing = level == Difficulty.TEEN && mode != ShelfMode.SUBTRACT
-    return pairs.map { (left, right) -> ShelfExpression(mode, left, right, missing) }
+    val chosen = (candidates.filter { it.reading.text !in seen } + candidates)
+        .distinctBy { it.reading.text }
+        .take(SHELF_STEPS)
+    seen += chosen.map { it.reading.text }
+    return chosen
 }
 
 private class ShelfContents(val matches: List<ShelfItem>, val others: List<ShelfItem>) {
@@ -214,7 +260,7 @@ private class ShelfContents(val matches: List<ShelfItem>, val others: List<Shelf
                 else -> item.count == example.count
             }
         }
-        return ShelfGame(mode, phase, step, choices, targets, expression)
+        return ShelfGame(mode, phase, step, choices, targets, expression, flipLanes = random.nextBoolean())
     }
 }
 
@@ -264,7 +310,12 @@ private fun shapeOptions(
         Difficulty.TEEN -> 179
     }
     val angles = (-turn..turn).shuffled(random).iterator()
-    fun cookie(shape: ShelfShape) = ShelfItem(ShelfKind.COOKIE, shape = shape, rotation = angles.next().toFloat())
+    fun cookie(shape: ShelfShape) = ShelfItem(
+        ShelfKind.COOKIE,
+        shape = shape,
+        rotation = angles.next().toFloat(),
+        variant = random.nextInt(3),
+    )
     val matches = List(wins) { cookie(answer) }
     val otherCookies = List(missCount) { cookie(wrong[it % wrong.size]) }
     val fruit = fruitNames.keys.shuffled(random).take(2).map {
@@ -283,7 +334,10 @@ private fun quantities(
     }
     fun packs(count: Int) = containers.filterNot { count == 12 && it == ShelfKind.EGGS }.shuffled(random)
     val kinds = packs(answer)
-    val matches = List(wins) { ShelfItem(kinds[it % kinds.size], answer) }
+    fun itemFor(kind: ShelfKind, count: Int) = ShelfItem(
+        kind, count, variant = if (kind == ShelfKind.EGGS) random.nextInt(6) else 0,
+    )
+    val matches = List(wins) { itemFor(kinds[it % kinds.size], answer) }
     val pool = (1..limit).filterNot { it == answer }.shuffled(random)
     val missCount = size - matches.size
     val slip = expression?.commonMistakes()?.firstOrNull { it in pool && abs(it - answer) > 1 }
@@ -295,7 +349,7 @@ private fun quantities(
         val count = amounts[i % amounts.size]
         val kind = packs(count).filterNot { kind -> others.any { it.kind == kind && it.count == count } }
             .minBy { kind -> others.count { it.kind == kind } }
-        others += ShelfItem(kind, count)
+        others += itemFor(kind, count)
     }
     return ShelfContents(matches, others.shuffled(random))
 }
@@ -310,7 +364,25 @@ private fun shelfSize(level: Difficulty, phase: Int) = when (level) {
 /** A phase has four different prompts. The seed restores all positions, rotations and variants. */
 internal fun shelfGames(level: Difficulty, random: Random, mode: ShelfMode): List<ShelfGame> = buildList {
     require(level in mode.levels)
-    val colors = fruitNames.keys.shuffled(random)
+    fun <T> deck(source: Collection<T>): List<T> = buildList {
+        val list = source.toList()
+        var bag = list.shuffled(random).toMutableList()
+        repeat(SHELF_PHASES) {
+            val phase = mutableListOf<T>()
+            while (phase.size < SHELF_STEPS) {
+                if (bag.isEmpty()) bag = list.shuffled(random).toMutableList()
+                val next = bag.firstOrNull { it !in phase }
+                if (next != null) {
+                    bag.remove(next)
+                    phase += next
+                } else {
+                    bag = list.filterNot { it in phase }.shuffled(random).toMutableList()
+                }
+            }
+            addAll(phase)
+        }
+    }
+    val colors = deck(fruitNames.keys)
     val shapes = when (level) {
         Difficulty.BABY -> firstShapes
         Difficulty.LITTLE -> firstShapes + listOf(OVAL, RECTANGLE)
@@ -318,26 +390,28 @@ internal fun shelfGames(level: Difficulty, random: Random, mode: ShelfMode): Lis
         Difficulty.TEEN -> advancedShapes
     }
     val numbers = when (level) {
-        Difficulty.BABY -> 1..5
-        Difficulty.LITTLE -> 3..8
-        Difficulty.BIG -> 4..12
-        Difficulty.TEEN -> 7..12
+        Difficulty.BABY -> (1..5).toList()
+        Difficulty.LITTLE -> (3..8).toList()
+        Difficulty.BIG -> (4..12).toList()
+        Difficulty.TEEN -> (7..12).toList()
     }
-    val shapeDeck = shapes.shuffled(random)
-    val numberDeck = numbers.shuffled(random)
+    val shapeDeck = deck(shapes)
+    val numberDeck = deck(numbers)
+    val seenExpressions = mutableSetOf<String>()
     repeat(SHELF_PHASES) { phase ->
         val size = shelfSize(level, phase)
         val wins = phase + 2
-        val expressions = if (mode.arithmetic) calculations(mode, level, random) else emptyList()
-        val order = (0 until SHELF_STEPS).shuffled(random)
+        val expressions = if (mode.arithmetic) calculations(mode, level, random, seenExpressions) else emptyList()
+        val phaseColors = colors.subList(phase * SHELF_STEPS, (phase + 1) * SHELF_STEPS)
+        val phaseShapes = shapeDeck.subList(phase * SHELF_STEPS, (phase + 1) * SHELF_STEPS)
+        val phaseNumbers = numberDeck.subList(phase * SHELF_STEPS, (phase + 1) * SHELF_STEPS)
         val prompts = List(SHELF_STEPS) { step ->
-            val index = phase * SHELF_STEPS + order[step]
             when (mode) {
-                ShelfMode.COLOR -> colorOptions(colors[index % colors.size], size, random)
-                ShelfMode.GEOMETRY -> shapeOptions(shapeDeck[index % shapeDeck.size], level, size, wins, random)
+                ShelfMode.COLOR -> colorOptions(phaseColors[step], size, random)
+                ShelfMode.GEOMETRY -> shapeOptions(phaseShapes[step], level, size, wins, random)
                 else -> {
                     val expression = expressions.getOrNull(step)
-                    val value = expression?.answer ?: numberDeck[index % numberDeck.size]
+                    val value = expression?.answer ?: phaseNumbers[step]
                     quantities(value, expression, size, wins, level, random)
                 }
             }
