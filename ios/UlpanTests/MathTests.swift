@@ -190,9 +190,9 @@ final class MathTests: XCTestCase {
                         if step > 0 { XCTAssertNotEqual(round.prompt, rounds[step - 1].prompt) }
                         let values = round.targets.map { round.objects[$0].value }
                         XCTAssertEqual(Set(values).count, 1)
-                        if case let .biscuit(shape, _) = round.correct, shape == 6 || shape == 7 {
+                        if case let .biscuit(shape, _, _) = round.correct, shape == 6 || shape == 7 {
                             for object in round.objects {
-                                if case let .biscuit(other, _) = object { XCTAssertNotEqual(other, 2) }
+                                if case let .biscuit(other, _, _) = object { XCTAssertNotEqual(other, 2) }
                             }
                         }
                     }
