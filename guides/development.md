@@ -61,7 +61,7 @@ Open `android/app/build/impact/report/README.md` for the per-file totals and unc
 
 ## Google Play Games on PC
 
-The same Android build supports x86-64 and ARM, adjusts to the window size and uses no required touch hardware. With the [PC developer emulator](https://developer.android.com/games/playgames/pg-emulator) running, use the debug build from the Android project directory.
+The same Android build supports x86-64 and ARM, adjusts to the window size and uses no required touch hardware. With the [PC developer emulator](https://developer.android.com/games/playgames/pg-emulator) running, use the debug build from the Android project directory. Pass `-PdevAbi=x86_64` to package only the x86-64 APK during local iteration.
 
 ```sh
 adb connect localhost:6520

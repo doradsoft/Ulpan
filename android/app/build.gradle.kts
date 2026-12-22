@@ -47,12 +47,18 @@ android {
     androidResources { noCompress += "onnx" }
     // Keep sideloads small, too. Play selects the device ABI from the app bundle.
     packaging { jniLibs.useLegacyPackaging = true }
+    val devAbi = providers.gradleProperty("devAbi").orNull
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-            isUniversalApk = true
+            if (devAbi != null) {
+                include(devAbi)
+                isUniversalApk = false
+            } else {
+                include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+                isUniversalApk = true
+            }
         }
     }
 }
