@@ -13,7 +13,7 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
