@@ -22,7 +22,8 @@ class QuizTest {
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
-            Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)) {
+            Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
+            Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -247,5 +248,25 @@ class QuizTest {
         assertEquals("שלוש מאות ושמונים שקלים לפי שער המכירה", answerFor(Game.CURRENCY, "t_buy_fx_counter", Difficulty.TEEN))
         assertEquals("שלוש מאות ותשעים שקלים לפי שער הקנייה", answerFor(Game.CURRENCY, "t_sell_fx_counter", Difficulty.TEEN))
         assertEquals("השקל התחזק והמוצר נעשה זול יותר בשקלים", answerFor(Game.CURRENCY, "t_strong_shekel", Difficulty.TEEN))
+    }
+
+    @Test fun clocksAndDurationBanksVerifyTimeFormatsAndElapsedMath() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            assertTrue(stage.choices.all { it.toIntOrNull() == null })
+            return stage.answer
+        }
+        assertEquals("ארבע וחצי אחר הצהריים", answerFor(Game.DIGITAL_CLOCK, "t_1630", Difficulty.TEEN))
+        assertEquals("שתים עשרה ורבע בלילה", answerFor(Game.DIGITAL_CLOCK, "t_0015", Difficulty.TEEN))
+        assertEquals("19:00", answerFor(Game.DIGITAL_CLOCK, "t_to_1900", Difficulty.TEEN))
+        assertEquals("04:45", answerFor(Game.DIGITAL_DURATION, "g_candles_back", Difficulty.BIG))
+        assertEquals("00:15", answerFor(Game.DIGITAL_DURATION, "t_midnight_cross", Difficulty.TEEN))
+        assertEquals("16:10", answerFor(Game.DIGITAL_DURATION, "t_two_steps_1510", Difficulty.TEEN))
+        assertEquals("עשרים וחמש דקות", answerFor(Game.DIGITAL_DURATION, "t_bus_wait_1620", Difficulty.TEEN))
+        assertEquals("רבע עיגול, חמש עשרה דקות", answerFor(Game.ANALOG_DURATION, "g_quarter_slice", Difficulty.BIG))
+        assertEquals("השעה ארבע ורבע", answerFor(Game.ANALOG_DURATION, "t_235_plus_1h40", Difficulty.TEEN))
+        assertEquals("השעה שתיים וחמישים", answerFor(Game.ANALOG_DURATION, "t_back_415_1h25", Difficulty.TEEN))
     }
 }

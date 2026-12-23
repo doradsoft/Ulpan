@@ -50,6 +50,9 @@ struct Quiz {
         case "shekels": "כמה משלמים או מחזירים?"
         case "shopping": "מה הבחירה הצרכנית הנבונה?"
         case "currency": "איזו המרה או תשובה נכונה?"
+        case "digital_clock": "מה השעה בשעון הדיגיטלי?"
+        case "digital_duration": "מתי מתחילים, מסיימים או כמה זמן עבר?"
+        case "analog_duration": "מה מראים מחוגי השעון?"
         default: preconditionFailure(key)
         }
     }

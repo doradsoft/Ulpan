@@ -314,14 +314,17 @@ class HomeTest {
         apply()
         assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS)
         ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
-        ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
+        ui.onNodeWithTag("carousel-TIME").performScrollTo()
+        ui.onNodeWithTag("series-ANALOG_CLOCK_SERIES").assertIsDisplayed()
+        ui.libraryCard(Subcategory.TIME, Game.DIGITAL_CLOCK).assertIsDisplayed()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.onNodeWithTag("carousel-SAFETY").performScrollTo()
         ui.onNodeWithTag("series-DAILY_SAFETY").assertIsDisplayed()
         ui.onNodeWithTag("carousel-ECONOMICS").performScrollTo()
         ui.onNodeWithTag("series-ECONOMY_SERIES").assertIsDisplayed()
         tap("play-random")
         val dailyTitle = listOf(
-            Game.CLOCK, Game.WEEKDAYS,
+            Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
             Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
             Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
         ).map { hasText(it.title) }.reduce { a, b -> a or b }

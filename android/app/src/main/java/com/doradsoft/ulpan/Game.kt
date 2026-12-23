@@ -385,7 +385,13 @@ enum class Game(
     SMART_SHOPPING("צרכנות נבונה", "משווים מחירים, מבצעים ותקציב כמו מקצוענים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.ECONOMICS)),
     CURRENCY("מט״ח", "מזהים מטבעות, קוראים שער חליפין וממירים סכומים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.ECONOMICS));
+        setOf(Subcategory.ECONOMICS)),
+    DIGITAL_CLOCK("שעון דיגיטלי", "קוראים ומכוונים שעון ספרתי של 12 ו־24 שעות", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TIME)),
+    DIGITAL_DURATION("משך זמן · דיגיטלי", "מחשבים מתי מתחילים, מתי מסיימים וכמה זמן עבר", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TIME)),
+    ANALOG_DURATION("משך זמן · מחוגים", "רואים על השעון כמה זמן עבר ומתי מסיימים", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TIME));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -420,7 +426,9 @@ enum class GameSeries(
     MITZVOT_LIFE("מצוות ודרך ארץ", "תרומות ומעשרות, הדלקת חנוכייה ובין אדם לחברו", listOf(Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)),
     HEBREW_GRAMMAR("לשון וצלילי העברית", "צליל פותח וסוגר, זכר ונקבה, שם המספר ושורשים", listOf(Game.PHONEMES, Game.GENDER_NUMBERS, Game.WORD_ROOTS)),
     SKY_AND_WEATHER("שמים ומזג אוויר", "מזג אוויר ומדחום ומופעי הירח לאורך החודש", listOf(Game.WEATHER, Game.MOON_PHASES)),
-    ECONOMY_SERIES("כלכלה וצרכנות", "שקלים ואגורות, צרכנות נבונה ומטבע חוץ", listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY));
+    ECONOMY_SERIES("כלכלה וצרכנות", "שקלים ואגורות, צרכנות נבונה ומטבע חוץ", listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)),
+    ANALOG_CLOCK_SERIES("שעון מחוגים", "קריאת השעה, כיוון מחוגים וחישוב משך זמן", listOf(Game.CLOCK, Game.ANALOG_DURATION)),
+    DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

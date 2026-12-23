@@ -1,0 +1,43 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Desk clock top buttons -->
+    <path
+        android:fillColor="#2D6A7B"
+        android:pathData="M24,20 L38,20 L38,26 L24,26 Z M58,20 L72,20 L72,26 L58,26 Z" />
+    <!-- Clock outer casing -->
+    <path
+        android:fillColor="#1E4B59"
+        android:pathData="M10,25 L86,25 L86,74 L10,74 Z" />
+    <!-- Clock feet -->
+    <path
+        android:fillColor="#153540"
+        android:pathData="M18,74 L30,74 L28,80 L16,80 Z M66,74 L78,74 L80,80 L68,80 Z" />
+    <!-- Digital screen bezel -->
+    <path
+        android:fillColor="#0F252D"
+        android:pathData="M16,32 L80,32 L80,67 L16,67 Z" />
+    <!-- Hours "14" in bright amber 7-segment style -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M24,39 L28,39 L28,60 L24,60 Z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M33,39 L37,39 L37,49 L41,49 L41,39 L45,39 L45,60 L41,60 L41,52 L33,52 Z" />
+    <!-- Blinking colon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,43 L52,43 L52,47 L48,47 Z M48,53 L52,53 L52,57 L48,57 Z" />
+    <!-- Minutes "30" in bright cyan 7-segment style -->
+    <path
+        android:fillColor="#48CAE4"
+        android:pathData="M55,39 L65,39 L65,60 L55,60 L55,56 L61,56 L61,51 L56,51 L56,48 L61,48 L61,43 L55,43 Z" />
+    <path
+        android:fillColor="#48CAE4"
+        android:pathData="M68,39 L77,39 L77,60 L68,60 Z" />
+    <path
+        android:fillColor="#0F252D"
+        android:pathData="M71,43 L74,43 L74,56 L71,56 Z" />
+</vector>
