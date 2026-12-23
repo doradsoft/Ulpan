@@ -64,6 +64,7 @@ import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.perception.animalSilhouetteRounds
 import com.doradsoft.ulpan.clock.clockLessons
+import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.compass.compassRounds
 import com.doradsoft.ulpan.refuge.refugeRounds
 import com.doradsoft.ulpan.perception.rolesRounds
@@ -232,6 +233,7 @@ fun Ulpan() {
                     Game.CHECKERS -> key(level) { ChallengeRounds(current, home, level, ::checkersRounds) }
                     Game.PEG_SOLITAIRE -> key(level) { ChallengeRounds(current, home, level, ::pegSolitaireRounds) }
                     Game.SUDOKU -> key(level) { ChallengeRounds(current, home, level, ::sudokuRounds) }
+                    Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }
                     Game.ODD_ONE, Game.MOTION_PATTERNS, Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY,

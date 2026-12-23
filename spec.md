@@ -538,6 +538,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | CHECKERS | דמקה | קופצים באלכסון, מבצעים הכאות כפולות ומכתירים מלכה | לוח | 123 | PUZZLES | - | - | logo_checkers | FFE2D5 | DA9379 | Visual |
 | PEG_SOLITAIRE | מחשבת | קופצים מעל גולות עד שתישאר גולה אחת בלבד | לוח | 123 | PUZZLES | - | - | logo_peg_solitaire | E1F2D4 | 8ABB7E | Visual |
 | SUDOKU | סודוקו | משלימים את לוח המספרים בלי חזרות בשורה, בטור ובריבוע | לוח | 123 | PUZZLES | - | - | logo_sudoku | DFEBFF | 8CAAD9 | Visual |
+| HEBREW_CALENDAR | לוח השנה | מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי | סבב | 123 | TIME | - | - | logo_calendar | FFEDC1 | D8A751 | Visual |
 
 ### Series
 
@@ -584,7 +585,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 135 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 136 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
@@ -626,3 +627,5 @@ Use a common sequence board for two independent cards. Deal five different round
   - **CHECKERS · דמקה**: 8×8 checkers board dealing five rounds of single captures (`LITTLE`), double captures (`BIG`), and triple/king multi-captures (`TEEN`), automatically crowning pieces reaching the far rank.
   - **PEG_SOLITAIRE · מחשבת**: classic 33-hole 7×7 board generating three reverse-jump guaranteed-solvable puzzles (4, 7, and 10 pegs by level) with undo, reset and timed jump hints.
   - **SUDOKU · סודוקו**: procedurally permuted 4×4 (`LITTLE`), 6×6 (`BIG`) and 9×9 (`TEEN`) boards with bold sub-box dividers, fixed clues, digit keypad and hint guidance.
+- **FlipBook · רכיב דפדוף משותף** (`FlipBook.kt` in Jetpack Compose and `FlipBook.swift` in SwiftUI) provides a reusable 3D page-turning book/calendar component with full Hebrew RTL right-spine flipping, live horizontal drag scrubbing, dynamic mid-flip crease shadow, accessible previous/next controls (`flip-prev`, `flip-next`) and a single-page locked mode (`canFlip = false`).
+- **HEBREW_CALENDAR · לוח השנה** (`LITTLE` through `TEEN`, under `TIME`) renders an offline astronomical Hebrew calendar powered by `FlipBook`, highlighting Shabbat, 1-day and 2-day Rosh Chodesh, Jewish festivals and accurate Gregorian parallels (`1 Tishri 5786 = 23 Sep 2025`, `1 Tishri 5787 = 12 Sep 2026`). At `LITTLE` (`canFlip = false`) players select weekday columns, first/last weekdays and dates on a single month; at `BIG` (`canFlip = true`) players flip across months, jump forward in days/weeks and compare Gregorian dates; at `TEEN` players cross month boundaries (29-day Iyar to Sivan), identify 30-day full-month two-day Rosh Chodesh and navigate leap year `תשפ״ז` (`אדר א׳` and `אדר ב׳`, Purim in `אדר ב׳`).

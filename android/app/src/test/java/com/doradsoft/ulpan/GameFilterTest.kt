@@ -37,7 +37,7 @@ class GameFilterTest {
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
     private val measurements = listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)
     private val emotions = listOf(Game.EMOTIONS)
-    private val timeGames = listOf(Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION)
+    private val timeGames = listOf(Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION, Game.HEBREW_CALENDAR)
     private val halachaGames = listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
         Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
         Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)
@@ -216,6 +216,7 @@ class GameFilterTest {
             Game.CHECKERS to setOf(Subcategory.PUZZLES),
             Game.PEG_SOLITAIRE to setOf(Subcategory.PUZZLES),
             Game.SUDOKU to setOf(Subcategory.PUZZLES),
+            Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {

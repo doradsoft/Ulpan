@@ -431,7 +431,9 @@ enum class Game(
     PEG_SOLITAIRE("מחשבת", "קופצים מעל גולות עד שתישאר גולה אחת בלבד", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
     SUDOKU("סודוקו", "משלימים את לוח המספרים בלי חזרות בשורה, בטור ובריבוע", "לוח", allLevels - Difficulty.BABY,
-        setOf(Subcategory.PUZZLES));
+        setOf(Subcategory.PUZZLES)),
+    HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.TIME));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)

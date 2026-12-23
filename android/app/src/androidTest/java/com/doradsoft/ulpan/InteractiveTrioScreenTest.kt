@@ -4,6 +4,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.checkersRounds
 import com.doradsoft.ulpan.patterns.chessRounds
@@ -150,6 +151,24 @@ class InteractiveTrioScreenTest {
             ui.onNodeWithTag("peg-${jump.from.col}-${jump.from.row}").performClick()
             ui.onNodeWithTag("peg-${jump.to.col}-${jump.to.row}").performClick()
         }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun hebrewCalendarFlipsPagesWithFlipBookAndMarksTargetDate() {
+        val round = hebrewCalendarRounds(Difficulty.BIG, Random(24))
+            .first { it.task.targets.single().monthIndex != it.task.startPage }
+        val target = round.task.targets.single()
+        ui.setContent {
+            ChallengeRounds(Game.HEBREW_CALENDAR, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("flip-book").assertIsDisplayed()
+        val steps = target.monthIndex - round.task.startPage
+        val btn = if (steps > 0) "flip-next" else "flip-prev"
+        repeat(kotlin.math.abs(steps)) {
+            ui.onNodeWithTag(btn).performClick()
+            ui.waitForIdle()
+        }
+        ui.onNodeWithTag("cal-day-${target.monthIndex}-${target.day}").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 }

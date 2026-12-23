@@ -410,6 +410,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.CHECKERS -> Triple(R.drawable.logo_checkers, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.PEG_SOLITAIRE -> Triple(R.drawable.logo_peg_solitaire, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.SUDOKU -> Triple(R.drawable.logo_sudoku, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
