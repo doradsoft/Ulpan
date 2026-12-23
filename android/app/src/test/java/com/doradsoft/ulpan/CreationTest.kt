@@ -24,6 +24,7 @@ class CreationTest {
                     assertTrue(round.targets.isNotEmpty() && round.targets.all { it.day == round.day && it in round.tray })
                     assertTrue((round.tray - round.targets.toSet()).none { it.day == round.day || it in world })
                     assertTrue(round.tray.size > round.targets.size)
+                    assertEquals("Every day offers the same number of choices", rounds[0].tray.size, round.tray.size)
                     world = world + round.targets
                 }
                 assertTrue("Plants need land", Creation.LAND in rounds[2].targets)

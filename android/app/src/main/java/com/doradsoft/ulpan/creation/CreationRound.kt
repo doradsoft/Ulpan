@@ -106,7 +106,7 @@ internal fun creationRounds(level: Difficulty, random: Random): List<Challenge> 
         val targets = (anchor + (own - anchor.toSet()).shuffled(random)).take(most)
         val near = lookalikes.getValue(day)
         val others = Creation.entries.filter { it.day != day && it !in world }.shuffled(random)
-        val decoys = if (level == Difficulty.BIG) others.sortedByDescending { it in near }.take(1) + others.filter { it !in near }
+        val decoys = if (level == Difficulty.BIG) others.partition { it in near }.let { (like, far) -> like.take(1) + far + like.drop(1) }
             else others.filter { it !in near }
         CreationRound(day, world, targets, (targets + decoys.take(choices - targets.size)).shuffled(random),
             stamps = level == Difficulty.BIG).also { world = world + targets }

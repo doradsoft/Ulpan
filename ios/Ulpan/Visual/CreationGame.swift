@@ -126,8 +126,8 @@ struct CreationDay {
             let targets = Array((anchor + own.filter { !anchor.contains($0) }.shuffled()).prefix(most))
             let near = Creation.lookalikes[day]!
             let others = Creation.allCases.filter { $0.day != day && !world.contains($0) }.shuffled()
-            let far = others.filter { !near.contains($0) }
-            let decoys = big ? others.filter { near.contains($0) }.prefix(1) + far : far
+            let far = others.filter { !near.contains($0) }, like = others.filter { near.contains($0) }
+            let decoys = big ? like.prefix(1) + far + like.dropFirst() : far
             let tray = (targets + decoys.prefix(choices - targets.count)).shuffled()
             days.append(CreationDay(day: day, world: world, targets: targets, tray: tray, stamps: big))
             world += targets
