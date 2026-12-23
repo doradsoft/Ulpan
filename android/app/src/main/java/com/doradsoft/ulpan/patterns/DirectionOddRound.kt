@@ -1,158 +1,248 @@
 package com.doradsoft.ulpan.patterns
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
-import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.random.Random
 
-/** Every picture has one clear front. [upright] ones only face left or right, so a car never drives on its roof. */
-internal enum class DirectionIcon(val label: String, val upright: Boolean = false) {
-    ROCKET("טיל"),
-    AIRPLANE("מטוס"),
-    ARROW("חץ"),
-    PENCIL("עיפרון"),
-    KEY("מפתח"),
-    FISH("דג", true),
-    BOAT("סירה", true),
-    CAR("מכונית", true),
+internal enum class Scene(val colors: List<Color>) {
+    SKY(listOf(Color(0xFF6CB9E8), Color(0xFFD3EEFA))),
+    MEADOW(listOf(Color(0xFFBFE6F5), Color(0xFFA9D68B))),
+    SEA(listOf(Color(0xFF5CC0D0), Color(0xFF1B7391))),
 }
 
-/** One line of the worksheet. Headings are clockwise degrees from facing right. */
-internal data class DirectionRow(
-    val icon: DirectionIcon,
-    val color: Color,
-    val headings: List<Int>,
-    val oddIndex: Int,
-)
+/** The animals are the ones children already sort in the classification games. Their pictures face left. */
+internal enum class Flyer(val label: String, val picture: String, val scene: Scene) {
+    DOVE("יונה", "organism_dove", Scene.SKY),
+    BEE("דבורה", "organism_bee", Scene.MEADOW),
+    DOLPHIN("דולפין", "organism_dolphin", Scene.SEA),
+    SHARK("כריש", "organism_shark", Scene.SEA),
+    WHALE("לווייתן", "organism_whale", Scene.SEA),
+}
 
-private val iconColors = listOf(
-    Color(0xFF2B7A78),
-    Color(0xFFD95D39),
-    Color(0xFF3E6CB8),
-    Color(0xFF8E54B5),
-    Color(0xFF3B8C4F),
-    Color(0xFFC27B1A),
-)
+/** The flock faces [heading]. The stray is turned from it by [turn]. Degrees run clockwise from facing right. */
+internal data class FlockWave(val heading: Int, val stray: Int, val turn: Int)
 
-/** Rows on a sheet, pictures in a row, base headings and the turns that make one picture odd. */
-internal class DirectionPlan(val rows: Int, val columns: Int, val step: Int, val turns: List<Int>, val upright: Boolean)
+/**
+ * [columns] lists the animals in each line of the formation. From BIG the player steers the stray back
+ * instead of having it turn by itself.
+ */
+internal class FlockPlan(
+    val columns: List<Int>, val waves: Int, val step: Int, val turns: List<Int>, val steering: Boolean,
+) {
+    val size = columns.sum()
+}
 
-internal fun directionPlan(level: Difficulty) = when (level) {
-    Difficulty.BABY -> DirectionPlan(rows = 3, columns = 3, step = 90, turns = listOf(180), upright = true)
-    Difficulty.LITTLE -> DirectionPlan(rows = 3, columns = 4, step = 45, turns = listOf(90, 180, 270), upright = true)
-    Difficulty.BIG -> DirectionPlan(rows = 4, columns = 5, step = 45, turns = listOf(45, 315), upright = false)
-    Difficulty.TEEN -> DirectionPlan(rows = 5, columns = 6, step = 15, turns = listOf(30, 330), upright = false)
+internal const val STEER_STEP = 15
+
+internal fun flockPlan(level: Difficulty) = when (level) {
+    Difficulty.BABY -> FlockPlan(listOf(2, 1), waves = 1, step = 180, turns = listOf(180), steering = false)
+    Difficulty.LITTLE -> FlockPlan(listOf(3, 2), waves = 2, step = 45, turns = listOf(-90, 90, 180), steering = false)
+    Difficulty.BIG -> FlockPlan(listOf(3, 2, 3), waves = 2, step = 45, turns = listOf(-45, 45), steering = true)
+    Difficulty.TEEN -> FlockPlan(listOf(4, 3, 4), waves = 3, step = 15, turns = listOf(-30, 30), steering = true)
 }
 
 internal fun directionOddRounds(level: Difficulty, random: Random): List<DirectionOddRound> {
-    val plan = directionPlan(level)
-    return List(3) {
-        val colors = iconColors.shuffled(random)
-        val icons = DirectionIcon.entries.filter { plan.upright || !it.upright }.shuffled(random).take(plan.rows)
-        DirectionOddRound(icons.mapIndexed { row, icon ->
-            val base = if (icon.upright) random.nextInt(2) * 180 else random.nextInt(360 / plan.step) * plan.step
-            val turn = if (icon.upright) 180 else plan.turns.random(random)
-            val odd = random.nextInt(plan.columns)
-            DirectionRow(icon, colors[row], List(plan.columns) { if (it == odd) (base + turn) % 360 else base }, odd)
+    val plan = flockPlan(level)
+    return Flyer.entries.shuffled(random).take(4).map { flyer ->
+        var previous: FlockWave? = null
+        DirectionOddRound(flyer, plan, List(plan.waves) {
+            var wave: FlockWave
+            do {
+                wave = FlockWave(random.nextInt(360 / plan.step) * plan.step, random.nextInt(plan.size), plan.turns.random(random))
+            } while (wave.stray == previous?.stray || wave.heading == previous?.heading)
+            wave.also { previous = it }
         })
     }
 }
 
-internal class DirectionOddRound(val rows: List<DirectionRow>) : Challenge {
+internal class DirectionOddRound(val flyer: Flyer, val plan: FlockPlan, val waves: List<FlockWave>) : Challenge {
     override val question = Reading("אי|זה פריט פו|נה ל|כי|וון שו|נה?", "ʔˈej|ze pʁˈit po|nˈe le|χi|vˈun ʃo|nˈe")
-    override val source = "הקיפו בעיגול פריט אחד בכל שורה"
-    override val varietyKey get() = rows.joinToString("|") { "${it.icon}:${it.headings}" }
+    override val source = "מישהו טעה בדרך! מצאו אותו והחזירו אותו לכיוון"
+    override val varietyKey get() = "$flyer:$waves"
     override val hint = TimedHint(4200)
-    override val minimumHeight = (210 + rows.size * 72).dp
+    override val minimumHeight = 470.dp
 
-    private var found by mutableStateOf(setOf<Int>())
-    private var miss by mutableStateOf<Pair<Int, Int>?>(null)
+    private var waveIndex by mutableIntStateOf(0)
+    private var offset by mutableIntStateOf(waves.first().turn)
+    private var done by mutableStateOf(false)
+    private var miss by mutableStateOf<Int?>(null)
     private var attempt by mutableIntStateOf(0)
 
-    override val progressValue get() = found.size
+    /** The stray has been found and is waiting for the player to turn it. */
+    internal var steering by mutableStateOf(false)
+        private set
 
-    /** The first line still to be marked. Number keys and the hint work on this line. */
-    internal val activeRow get() = rows.indices.firstOrNull { it !in found }
+    override val progressValue get() = waveIndex
+    internal val wave get() = waves[waveIndex]
 
-    /** Returns true once every line is marked, false for a wrong picture and null for partial progress. */
-    internal fun mark(row: Int, index: Int): Boolean? {
-        if (row !in rows.indices || row in found || index !in rows[row].headings.indices) return null
+    /** Every maneuver adds a full spin, so watching the turn doesn't give the next stray away. */
+    internal fun angle(index: Int) = waveIndex * 360 + wave.heading + if (index == wave.stray) offset else 0
+
+    /** Returns false for an animal that already faces the right way and true once the flock can take off. */
+    internal fun pick(index: Int): Boolean? {
+        if (done || steering || index !in 0 until plan.size) return null
         hint.dismiss()
-        attempt++
-        if (index != rows[row].oddIndex) {
-            miss = row to index
+        if (index != wave.stray) {
+            miss = index
+            attempt++
             return false
         }
         miss = null
-        found = found + row
-        return if (found.size == rows.size) true else null
+        if (plan.steering) {
+            steering = true
+            return null
+        }
+        offset = 0
+        return rejoin()
     }
 
-    override fun onNumber(index: Int): Boolean? = activeRow?.let { mark(it, index) }
+    internal fun steer(steps: Int): Boolean? {
+        if (!steering) return null
+        offset += steps * STEER_STEP
+        return rejoin()
+    }
+
+    /** Follow a finger without rejoining until it lets go. */
+    private fun aim(degrees: Float) {
+        val now = wave.heading + offset
+        val delta = ((degrees - now) % 360 + 540) % 360 - 180
+        offset += (delta / STEER_STEP).roundToInt() * STEER_STEP
+    }
+
+    private fun rejoin(): Boolean? {
+        if (offset % 360 != 0) return null
+        steering = false
+        if (waveIndex == waves.lastIndex) {
+            done = true
+            return true
+        }
+        waveIndex++
+        offset = wave.turn
+        return null
+    }
+
+    override fun onNumber(index: Int): Boolean? = pick(index)
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        val assets = LocalContext.current.assets
+        val picture = remember(flyer) { checkNotNull(assets.illustration(flyer.picture)) }
+        val drift by rememberInfiniteTransition(label = "drift").animateFloat(0f, 2 * PI.toFloat(),
+            infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "drift")
+        // The rescued flock leaves the scene and comes back around from the other side.
+        val lap = remember { Animatable(0f) }
+        LaunchedEffect(done) { if (done) lap.animateTo(1f, tween(2400, delayMillis = 350, easing = LinearEasing)) }
+        val shake = remember { Animatable(0f) }
         LaunchedEffect(attempt) {
-            if (miss != null) {
-                delay(850)
-                miss = null
+            if (attempt > 0) {
+                shake.snapTo(1f)
+                shake.animateTo(0f, tween(600))
             }
         }
-        val sheet = RoundedCornerShape(20.dp)
-        BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-            val columns = rows.first().headings.size
-            val lineHeight = minOf(maxHeight / rows.size, 132.dp)
-            val width = minOf(maxWidth, lineHeight * 1.35f * columns)
-            Column(
-                Modifier.width(width).background(Color.White, sheet).border(1.5.dp, Color(0xFFB5D3CF), sheet),
-            ) {
-                rows.forEachIndexed { r, row ->
-                    val done = solved || r in found
-                    val active = !solved && r == activeRow
-                    if (r > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(Color(0xFFD6E4E1)))
-                    Row(Modifier.fillMaxWidth().height(lineHeight - 1.dp).testTag("direction-row-$r")) {
-                        for (i in row.headings.indices) {
-                            Picture(
-                                row, i, circled = done && i == row.oddIndex, crossed = miss == r to i,
-                                heading = hint.visible && active,
-                                Modifier.weight(1f).fillMaxHeight()
-                                    .testTag("direction-item-$r-$i")
-                                    .clickable(enabled = !done) { mark(r, i)?.let(answer) }
-                                    .semantics {
-                                        contentDescription = "${row.icon.label}, שורה ${r + 1}, פריט ${i + 1}"
-                                        selected = done && i == row.oddIndex
-                                    },
-                            )
+        BoxWithConstraints(
+            Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(flyer.scene.colors)).testTag("flock-scene"),
+            contentAlignment = AbsoluteAlignment.TopLeft,
+        ) {
+            Canvas(Modifier.fillMaxSize()) { drawScene(flyer.scene, drift) }
+            val bar = if (plan.steering) 64.dp else 0.dp
+            val rowHeight = (maxHeight - bar) / plan.columns.size
+            val cell = minOf(maxWidth / plan.columns.max(), rowHeight, 170.dp)
+            // Reading order: the first animal is at the top right.
+            val centers = plan.columns.flatMapIndexed { r, count ->
+                val gap = minOf(maxWidth / plan.columns.max(), cell * 1.5f)
+                List(count) { c -> maxWidth / 2 + gap * ((count - 1) / 2f - c) to rowHeight * (r + 0.5f) }
+            }
+            for (i in 0 until plan.size) {
+                val turned by animateFloatAsState(if (solved && !done) wave.heading.toFloat() else angle(i).toFloat(),
+                    tween(if (steering) 140 else 750), label = "heading")
+                val (x, y) = centers[i]
+                Canvas(
+                    Modifier.absoluteOffset(x - cell / 2, y - cell / 2).size(cell).testTag("flock-$i")
+                        .clickable(remember { MutableInteractionSource() }, null, enabled = !solved && !steering) {
+                            pick(i)?.let(answer)
                         }
+                        .semantics { contentDescription = "${flyer.label} ${i + 1}" },
+                ) {
+                    val radians = turned / 180f * PI.toFloat()
+                    val way = Offset(cos(radians), sin(radians))
+                    val span = this@BoxWithConstraints.constraints.let { maxOf(it.maxWidth, it.maxHeight) } * 1.25f
+                    val t = lap.value
+                    val flown = if (t < 0.5f) FastOutLinearInEasing.transform(t * 2) else LinearOutSlowInEasing.transform(t * 2 - 1) - 1
+                    val bob = sin(drift + i * 1.9f) * 3.dp.toPx()
+                    withTransform({ translate(center.x + way.x * flown * span, center.y + way.y * flown * span + bob) }) {
+                        val moving = t > 0f && t < 1f
+                        if (moving || hint.visible && !solved && !steering) drawTrail(turned, size.width, moving)
+                        val wiggle = if (miss == i) sin(shake.value * 22f) * 14f * shake.value else 0f
+                        drawFlyer(picture, turned + wiggle, size.width * 0.8f)
+                        if (steering && i == wave.stray) drawDial(turned, size.width * 0.48f,
+                            wave.heading.toFloat().takeIf { hint.visible })
                     }
+                }
+            }
+            if (steering) {
+                val (x, y) = centers[wave.stray]
+                Box(Modifier.fillMaxSize().testTag("flock-dial").pointerInput(waveIndex) {
+                    detectDragGestures(onDragEnd = { rejoin()?.let(answer) }) { change, _ ->
+                        change.consume()
+                        aim(atan2(change.position.y - y.toPx(), change.position.x - x.toPx()) * 180f / PI.toFloat())
+                    }
+                })
+                Row(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SteerButton("↻", "סיבוב עם כיוון השעון", "steer-right") { steer(1)?.let(answer) }
+                    Text("סובבו עד שיפנה כמו כולם",
+                        Modifier.background(Paper, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    SteerButton("↺", "סיבוב נגד כיוון השעון", "steer-left") { steer(-1)?.let(answer) }
                 }
             }
         }
@@ -160,253 +250,83 @@ internal class DirectionOddRound(val rows: List<DirectionRow>) : Challenge {
 }
 
 @Composable
-private fun Picture(
-    row: DirectionRow, index: Int, circled: Boolean, crossed: Boolean, heading: Boolean, modifier: Modifier,
-) {
-    val sweep by animateFloatAsState(if (circled) 1f else 0f, tween(420), label = "circle")
-    Canvas(modifier) {
-        val room = minOf(size.width, size.height)
-        val angle = row.headings[index].toFloat()
-        withTransform({
-            translate(center.x, center.y)
-            // Turn an upright picture around instead of rolling it onto its back.
-            if (row.icon.upright && angle == 180f) scale(-1f, 1f, Offset.Zero) else rotate(angle, Offset.Zero)
-        }) {
-            drawDirectionIcon(row.icon, row.color, room * 0.66f)
-            if (heading) drawHeadingCue(room * 0.46f)
-        }
-        val pen = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round)
-        if (sweep > 0f) {
-            // A pencil loop which overshoots its start, like a circle drawn on paper
-            val loop = Size(room * 0.94f, room * 0.9f)
-            rotate(-14f) {
-                drawArc(MarkColor, -70f, 382f * sweep, false,
-                    Offset(center.x - loop.width / 2, center.y - loop.height / 2), loop, style = pen)
+private fun SteerButton(symbol: String, label: String, tag: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(52.dp).clip(CircleShape).background(Paper).clickable(onClick = onClick).testTag(tag)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Text(symbol, color = Teal, fontSize = 30.sp, fontWeight = FontWeight.Bold) }
+}
+
+/** Fixed pseudo-random spots, so the scenery stays put between frames. */
+private fun spot(i: Int, salt: Int) = abs(sin(i * 12.9898f + salt * 78.233f) * 43758.547f) % 1f
+
+private fun DrawScope.drawScene(scene: Scene, drift: Float) {
+    val unit = size.minDimension
+    when (scene) {
+        Scene.SKY -> for (i in 0 until 7) {
+            val at = Offset(size.width * spot(i, 4) + sin(drift + i) * unit * 0.015f, size.height * spot(i, 5))
+            val puff = unit * (0.045f + 0.035f * spot(i, 6))
+            for ((dx, dy, r) in listOf(Triple(-1.1f, 0.2f, 0.75f), Triple(0f, -0.2f, 1f), Triple(1.1f, 0.2f, 0.8f))) {
+                drawCircle(Color.White, puff * r, at + Offset(dx * puff, dy * puff), 0.75f)
             }
         }
-        if (crossed) {
-            val arm = room * 0.3f
-            for (side in listOf(-1f, 1f)) {
-                drawLine(MissColor, center + Offset(-arm, -arm * side), center + Offset(arm, arm * side),
-                    pen.width, StrokeCap.Round)
+        Scene.SEA -> {
+            for (i in 0 until 18) {
+                val rise = (spot(i, 7) + 1f - drift / (2 * PI.toFloat())) % 1f
+                drawCircle(Color.White, unit * (0.006f + 0.012f * spot(i, 8)), Offset(size.width * spot(i, 9), size.height * rise),
+                    0.4f, Stroke(1.5.dp.toPx()))
             }
+            for (i in 0 until 9) {
+                val x = size.width * (i + 0.5f) / 9
+                val tall = unit * (0.1f + 0.1f * spot(i, 10))
+                val sway = sin(drift + i) * unit * 0.02f
+                val weed = Path().apply {
+                    moveTo(x, size.height)
+                    quadraticTo(x - sway, size.height - tall / 2, x + sway, size.height - tall)
+                }
+                drawPath(weed, Color(0xFF2E8B6B), style = Stroke(unit * 0.018f, cap = StrokeCap.Round))
+            }
+        }
+        Scene.MEADOW -> for (i in 0 until 12) {
+            val at = Offset(size.width * spot(i, 11), size.height * (0.72f + 0.25f * spot(i, 12)))
+            val petal = unit * 0.014f
+            for (p in 0 until 5) {
+                val a = p * 2 * PI.toFloat() / 5
+                drawCircle(listOf(Color(0xFFF27BA5), Color.White, Color(0xFFB07CE0))[i % 3], petal, at + Offset(cos(a), sin(a)) * petal * 1.3f)
+            }
+            drawCircle(Color(0xFFFFD166), petal * 0.8f, at)
         }
     }
 }
 
-private val MarkColor = Color(0xFF1E9E6A)
-private val MissColor = Color(0xFFB52F1E)
-
-/** An arrow along the picture's own heading. */
-private fun DrawScope.drawHeadingCue(reach: Float) {
-    val amber = Color(0xFFD99A1E)
-    val width = 3.dp.toPx()
-    val head = reach * 0.3f
-    drawLine(amber, Offset(-reach, 0f), Offset(reach, 0f), width, StrokeCap.Round)
-    drawLine(amber, Offset(reach - head, -head), Offset(reach, 0f), width, StrokeCap.Round)
-    drawLine(amber, Offset(reach - head, head), Offset(reach, 0f), width, StrokeCap.Round)
+/** Speed lines behind an animal. They show where it is heading. */
+private fun DrawScope.drawTrail(degrees: Float, cell: Float, moving: Boolean) {
+    withTransform({ rotate(degrees, Offset.Zero) }) {
+        for ((i, y) in listOf(-0.16f, 0f, 0.16f).withIndex()) {
+            val end = if (moving) 1.1f else if (i == 1) 0.56f else 0.48f
+            drawLine(Color.White, Offset(-cell * 0.36f, cell * y), Offset(-cell * end, cell * y), cell * 0.035f, StrokeCap.Round, alpha = 0.85f)
+        }
+    }
 }
 
-/** Draws each icon centered at (0, 0) pointing to +X (right) inside [-s/2, s/2]. */
-private fun DrawScope.drawDirectionIcon(icon: DirectionIcon, color: Color, s: Float) {
-    val r = s / 2f
-    val outline = Color(0xFF1E2D2F)
-    val accent = Color(0xFFFFD166)
-    val stroke = Stroke(width = s * 0.038f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-    when (icon) {
-        DirectionIcon.ROCKET -> {
-            // Fins
-            val topFin = Path().apply {
-                moveTo(-r * 0.65f, -r * 0.28f)
-                lineTo(-r * 0.88f, -r * 0.62f)
-                lineTo(-r * 0.25f, -r * 0.32f)
-                close()
-            }
-            val botFin = Path().apply {
-                moveTo(-r * 0.65f, r * 0.28f)
-                lineTo(-r * 0.88f, r * 0.62f)
-                lineTo(-r * 0.25f, r * 0.32f)
-                close()
-            }
-            drawPath(topFin, accent)
-            drawPath(botFin, accent)
-            // Flame
-            val flame = Path().apply {
-                moveTo(-r * 0.68f, -r * 0.18f)
-                lineTo(-r * 0.98f, 0f)
-                lineTo(-r * 0.68f, r * 0.18f)
-                close()
-            }
-            drawPath(flame, Color(0xFFE76F51))
-            // Body pointing right
-            val body = Path().apply {
-                moveTo(-r * 0.68f, -r * 0.30f)
-                lineTo(r * 0.30f, -r * 0.30f)
-                quadraticTo(r * 0.72f, -r * 0.22f, r * 0.96f, 0f)
-                quadraticTo(r * 0.72f, r * 0.22f, r * 0.30f, r * 0.30f)
-                lineTo(-r * 0.68f, r * 0.30f)
-                close()
-            }
-            drawPath(body, color)
-            drawPath(body, outline, style = stroke)
-            drawCircle(Color.White, r * 0.16f, Offset(r * 0.18f, 0f))
-            drawCircle(outline, r * 0.16f, Offset(r * 0.18f, 0f), style = stroke)
-        }
-        DirectionIcon.AIRPLANE -> {
-            val plane = Path().apply {
-                moveTo(r * 0.92f, 0f)
-                lineTo(r * 0.35f, -r * 0.15f)
-                lineTo(-r * 0.08f, -r * 0.82f)
-                lineTo(-r * 0.30f, -r * 0.82f)
-                lineTo(-r * 0.12f, -r * 0.15f)
-                lineTo(-r * 0.62f, -r * 0.12f)
-                lineTo(-r * 0.84f, -r * 0.42f)
-                lineTo(-r * 0.95f, -r * 0.42f)
-                lineTo(-r * 0.82f, 0f)
-                lineTo(-r * 0.95f, r * 0.42f)
-                lineTo(-r * 0.84f, r * 0.42f)
-                lineTo(-r * 0.62f, r * 0.12f)
-                lineTo(-r * 0.12f, r * 0.15f)
-                lineTo(-r * 0.30f, r * 0.82f)
-                lineTo(-r * 0.08f, r * 0.82f)
-                lineTo(r * 0.35f, r * 0.15f)
-                close()
-            }
-            drawPath(plane, color)
-            drawPath(plane, outline, style = stroke)
-        }
-        DirectionIcon.FISH -> {
-            // Tail
-            val tail = Path().apply {
-                moveTo(-r * 0.42f, 0f)
-                lineTo(-r * 0.92f, -r * 0.48f)
-                lineTo(-r * 0.78f, 0f)
-                lineTo(-r * 0.92f, r * 0.48f)
-                close()
-            }
-            drawPath(tail, accent)
-            drawPath(tail, outline, style = stroke)
-            // Dorsal fin (asymmetric top!)
-            val dorsal = Path().apply {
-                moveTo(-r * 0.18f, -r * 0.35f)
-                lineTo(r * 0.15f, -r * 0.72f)
-                lineTo(r * 0.30f, -r * 0.34f)
-                close()
-            }
-            drawPath(dorsal, accent)
-            drawPath(dorsal, outline, style = stroke)
-            // Body
-            drawOval(color, Offset(-r * 0.52f, -r * 0.42f), Size(r * 1.44f, r * 0.84f))
-            drawOval(outline, Offset(-r * 0.52f, -r * 0.42f), Size(r * 1.44f, r * 0.84f), style = stroke)
-            // Eye on right-top
-            drawCircle(Color.White, r * 0.12f, Offset(r * 0.48f, -r * 0.10f))
-            drawCircle(outline, r * 0.06f, Offset(r * 0.51f, -r * 0.10f))
-        }
-        DirectionIcon.ARROW -> {
-            val arrow = Path().apply {
-                moveTo(-r * 0.88f, -r * 0.24f)
-                lineTo(r * 0.12f, -r * 0.24f)
-                lineTo(r * 0.12f, -r * 0.62f)
-                lineTo(r * 0.92f, 0f)
-                lineTo(r * 0.12f, r * 0.62f)
-                lineTo(r * 0.12f, r * 0.24f)
-                lineTo(-r * 0.88f, r * 0.24f)
-                close()
-            }
-            drawPath(arrow, color)
-            drawPath(arrow, outline, style = stroke)
-        }
-        DirectionIcon.BOAT -> {
-            // Mast & asymmetric sail pointing right
-            drawLine(outline, Offset(-r * 0.08f, r * 0.18f), Offset(-r * 0.08f, -r * 0.78f), strokeWidth = s * 0.05f, cap = StrokeCap.Round)
-            val sail = Path().apply {
-                moveTo(-r * 0.04f, -r * 0.74f)
-                lineTo(r * 0.70f, r * 0.08f)
-                lineTo(-r * 0.04f, r * 0.08f)
-                close()
-            }
-            drawPath(sail, accent)
-            drawPath(sail, outline, style = stroke)
-            // Hull
-            val hull = Path().apply {
-                moveTo(-r * 0.84f, r * 0.18f)
-                lineTo(r * 0.86f, r * 0.18f)
-                lineTo(r * 0.58f, r * 0.64f)
-                lineTo(-r * 0.64f, r * 0.64f)
-                close()
-            }
-            drawPath(hull, color)
-            drawPath(hull, outline, style = stroke)
-        }
-        DirectionIcon.CAR -> {
-            // Cabin (asymmetric: hood on right)
-            val cabin = Path().apply {
-                moveTo(-r * 0.64f, 0f)
-                lineTo(-r * 0.44f, -r * 0.46f)
-                lineTo(r * 0.18f, -r * 0.46f)
-                lineTo(r * 0.44f, 0f)
-                close()
-            }
-            drawPath(cabin, color)
-            drawPath(cabin, outline, style = stroke)
-            // Lower body
-            drawRoundRect(color, Offset(-r * 0.86f, -r * 0.04f), Size(r * 1.72f, r * 0.46f), CornerRadius(r * 0.16f, r * 0.16f))
-            drawRoundRect(outline, Offset(-r * 0.86f, -r * 0.04f), Size(r * 1.72f, r * 0.46f), CornerRadius(r * 0.16f, r * 0.16f), style = stroke)
-            // Headlight on right
-            drawCircle(accent, r * 0.11f, Offset(r * 0.76f, r * 0.14f))
-            // Wheels
-            drawCircle(outline, r * 0.22f, Offset(-r * 0.46f, r * 0.44f))
-            drawCircle(Color.White, r * 0.09f, Offset(-r * 0.46f, r * 0.44f))
-            drawCircle(outline, r * 0.22f, Offset(r * 0.46f, r * 0.44f))
-            drawCircle(Color.White, r * 0.09f, Offset(r * 0.46f, r * 0.44f))
-        }
-        DirectionIcon.PENCIL -> {
-            // Eraser on left
-            drawRoundRect(Color(0xFFF28482), Offset(-r * 0.88f, -r * 0.24f), Size(r * 0.28f, r * 0.48f), CornerRadius(r * 0.08f, r * 0.08f))
-            // Shaft
-            drawRect(color, Offset(-r * 0.62f, -r * 0.24f), Size(r * 1.06f, r * 0.48f))
-            drawRect(outline, Offset(-r * 0.62f, -r * 0.24f), Size(r * 1.06f, r * 0.48f), style = stroke)
-            // Tip pointing right
-            val tip = Path().apply {
-                moveTo(r * 0.44f, -r * 0.24f)
-                lineTo(r * 0.94f, 0f)
-                lineTo(r * 0.44f, r * 0.24f)
-                close()
-            }
-            drawPath(tip, Color(0xFFF6D5A7))
-            drawPath(tip, outline, style = stroke)
-            val lead = Path().apply {
-                moveTo(r * 0.72f, -r * 0.10f)
-                lineTo(r * 0.94f, 0f)
-                lineTo(r * 0.72f, r * 0.10f)
-                close()
-            }
-            drawPath(lead, outline)
-        }
-        DirectionIcon.KEY -> {
-            // Bow on left
-            drawCircle(color, r * 0.36f, Offset(-r * 0.50f, 0f))
-            drawCircle(outline, r * 0.36f, Offset(-r * 0.50f, 0f), style = stroke)
-            drawCircle(Color.White, r * 0.14f, Offset(-r * 0.50f, 0f))
-            drawCircle(outline, r * 0.14f, Offset(-r * 0.50f, 0f), style = stroke)
-            // Shaft & asymmetric teeth pointing down-right
-            val shaft = Path().apply {
-                moveTo(-r * 0.14f, -r * 0.11f)
-                lineTo(r * 0.88f, -r * 0.11f)
-                lineTo(r * 0.88f, r * 0.11f)
-                lineTo(r * 0.72f, r * 0.11f)
-                lineTo(r * 0.72f, r * 0.42f)
-                lineTo(r * 0.52f, r * 0.42f)
-                lineTo(r * 0.52f, r * 0.11f)
-                lineTo(r * 0.34f, r * 0.11f)
-                lineTo(r * 0.34f, r * 0.34f)
-                lineTo(r * 0.16f, r * 0.34f)
-                lineTo(r * 0.16f, r * 0.11f)
-                lineTo(-r * 0.14f, r * 0.11f)
-                close()
-            }
-            drawPath(shaft, color)
-            drawPath(shaft, outline, style = stroke)
-        }
+/** A steering ring with its handle at the animal's head. The hint marks where the flock is heading. */
+private fun DrawScope.drawDial(degrees: Float, radius: Float, goal: Float?) {
+    fun rim(angle: Float) = Offset(cos(angle / 180f * PI.toFloat()), sin(angle / 180f * PI.toFloat())) * radius
+    drawCircle(Paper, radius, Offset.Zero, style = Stroke(3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx()))))
+    if (goal != null) drawCircle(Color(0xFF39C27F), 9.dp.toPx(), rim(goal))
+    drawCircle(Paper, 8.dp.toPx(), rim(degrees))
+    drawCircle(Color(0xFFE4572E), 5.5.dp.toPx(), rim(degrees))
+}
+
+/** Draws an animal centered at (0, 0). It rolls upright when it heads to the left. */
+private fun DrawScope.drawFlyer(picture: ImageBitmap, degrees: Float, width: Float) {
+    withTransform({
+        rotate(degrees, Offset.Zero)
+        scale(-1f, if (cos(degrees / 180f * PI.toFloat()) < -0.001f) -1f else 1f, Offset.Zero)
+    }) {
+        val height = width * picture.height / picture.width
+        drawImage(picture, dstOffset = IntOffset((-width / 2).roundToInt(), (-height / 2).roundToInt()),
+            dstSize = IntSize(width.roundToInt(), height.roundToInt()), filterQuality = FilterQuality.High)
     }
 }

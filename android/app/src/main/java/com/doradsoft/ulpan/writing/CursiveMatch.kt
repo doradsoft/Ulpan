@@ -96,7 +96,7 @@ private val cursivePrompts = MatchingPrompts(
     solved = "כל הכבוד! חיברתם את כל האותיות בלוח",
     complete = "יישר כוח! סיימתם את כל לוחות הדפוס וכתב היד",
     next = "ללוח הבא",
-    sources = listOf("האותיות מימין בדפוס ומימין לשמאל מותאמות לאותיות בכתב יד"),
+    sources = listOf("לכל אות בדפוס יש בת זוג בכתב יד"),
 )
 
 internal class CursiveMatchGame(level: Difficulty) : LineMatchingGame<CursiveLetter>(

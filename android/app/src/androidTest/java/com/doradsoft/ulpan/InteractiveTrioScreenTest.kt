@@ -8,6 +8,7 @@ import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.patterns.MazeDir
+import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.checkersRounds
 import com.doradsoft.ulpan.patterns.chessRounds
 import com.doradsoft.ulpan.patterns.directionOddRounds
@@ -25,6 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.random.Random
 
 class InteractiveTrioScreenTest {
@@ -45,20 +47,21 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun directionOddMarksOnePictureInEveryRow() {
-        val round = directionOddRounds(Difficulty.LITTLE, Random(4)).first()
+    @Test fun directionOddFindsTheStrayAndSteersItBack() {
+        val round = directionOddRounds(Difficulty.BIG, Random(4)).first()
         ui.setContent {
-            ChallengeRounds(Game.DIRECTION_ODD, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+            ChallengeRounds(Game.DIRECTION_ODD, {}, Difficulty.BIG) { _, _ -> listOf(round) }
         }
         ui.onNodeWithTag("question-replay").assertTextEquals("איזה פריט פונה לכיוון שונה?")
         ui.onNodeWithTag("hint").performClick()
-        val wrong = (round.rows[0].oddIndex + 1) % round.rows[0].headings.size
-        ui.onNodeWithTag("direction-item-0-$wrong").performScrollTo().performClick()
+        ui.onNodeWithTag("flock-${(round.wave.stray + 1) % round.plan.size}").performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
-        // Rows can be marked in any order.
-        for (row in round.rows.indices.reversed()) {
+        for (wave in round.waves) {
             ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
-            ui.onNodeWithTag("direction-item-$row-${round.rows[row].oddIndex}").performScrollTo().performClick()
+            ui.onNodeWithTag("flock-${wave.stray}").performClick()
+            val button = if (wave.turn > 0) "steer-left" else "steer-right"
+            repeat(abs(wave.turn) / STEER_STEP) { ui.onNodeWithTag(button).performClick() }
+            ui.onNodeWithTag("flock-dial").assertDoesNotExist()
         }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }

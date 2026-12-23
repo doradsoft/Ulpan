@@ -17,25 +17,43 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertNil(FacePart.hitPart(x: 5, y: 5, target: .nose))
     }
 
-    func testDirectionOddDealsUniqueOddPoseAndSpokenQuestion() {
+    func testDirectionOddFlocksHaveOneStrayAndFlyOnceItIsBack() {
         XCTAssertNotNil(Reading.lookup("איזה פריט פונה לכיוון שונה?"))
+        for flyer in Flyer.allCases { XCTAssertNotNil(Art.load(flyer.picture), flyer.picture) }
         for level in Level.allCases {
-            let plan = DirectionPlan.plan(for: level)
-            let sheets = DirectionSheet.deal(level: level)
-            XCTAssertEqual(sheets.count, 3)
-            for sheet in sheets {
-                XCTAssertEqual(sheet.rows.count, plan.rows)
-                XCTAssertEqual(Set(sheet.rows.map(\.icon)).count, plan.rows)
-                for row in sheet.rows {
-                    XCTAssertEqual(row.headings.count, plan.columns)
-                    let odd = row.headings[row.oddIndex]
-                    let others = row.headings.enumerated().filter { $0.offset != row.oddIndex }.map(\.element)
-                    XCTAssertEqual(Set(others).count, 1)
-                    XCTAssertFalse(others.contains(odd))
-                    if row.icon.upright { XCTAssertTrue(row.headings.allSatisfy { $0 == 0 || $0 == 180 }) }
+            let plan = FlockPlan.plan(for: level)
+            let missions = FlockMission.deal(level: level)
+            XCTAssertEqual(Set(missions.map(\.flyer)).count, 4)
+            for var mission in missions {
+                XCTAssertEqual(mission.waves.count, plan.waves)
+                for index in 0..<plan.waves {
+                    XCTAssertEqual(mission.index, index)
+                    let stray = mission.wave.stray
+                    let others = Set((0..<plan.size).filter { $0 != stray }.map { mission.angle($0) % 360 })
+                    XCTAssertEqual(others.count, 1)
+                    XCTAssertFalse(others.contains((mission.angle(stray) + 360) % 360))
+                    XCTAssertEqual(mission.pick((stray + 1) % plan.size), false)
+                    let last = index == plan.waves - 1
+                    if plan.steering {
+                        let turn = mission.wave.turn
+                        XCTAssertNil(mission.pick(stray))
+                        XCTAssertTrue(mission.steering)
+                        for _ in 1..<(abs(turn) / FlockPlan.steerStep) { XCTAssertNil(mission.steer(-turn.signum())) }
+                        XCTAssertEqual(mission.steer(-turn.signum()), last ? true : nil)
+                    } else {
+                        XCTAssertEqual(mission.pick(stray), last ? true : nil)
+                    }
                 }
+                XCTAssertTrue(mission.done)
             }
         }
+        var drag = FlockMission.deal(level: .teen)[0]
+        XCTAssertNil(drag.pick(drag.wave.stray))
+        drag.aim(Double(drag.wave.heading) + 4)
+        XCTAssertEqual(drag.offset % 360, 0)
+        XCTAssertTrue(drag.steering, "The animal rejoins when the finger lets go")
+        XCTAssertNil(drag.rejoin())
+        XCTAssertEqual(drag.index, 1)
     }
 
     func testCipherDealsConsistentBijectionAndWordSpaces() {
