@@ -7,17 +7,10 @@ struct CursiveLetter {
 
     static let all = "אבגדהוזחטיכלמנסעפצקרשתךםןףץ".map { CursiveLetter(letter: $0) }
 
-    static func pool(for level: Level) -> [CursiveLetter] {
-        let letters: String
-        switch level {
-        case .baby: letters = "אבגהלמסש"
-        case .little: letters = "אבגהוחלמסעפש"
-        // The two shortest strokes, ו and י, wait for the full alphabet.
-        case .big: letters = "אבגדהזחטכלמנסעפצקרשת"
-        case .teen: return all
-        }
-        return all.filter { letters.contains($0.letter) }
-    }
+    /// Letters a young child meets first. The final forms and the two shortest strokes, ו and י, stay out.
+    static let pool = all.filter { "אבגדהזחטכלמנסעפצקרשת".contains($0.letter) }
+
+    static func deal() -> [CursiveLetter] { Array(pool.shuffled().prefix(12)) }
 
     /// The font's own outline, with its origin on the baseline and y pointing up.
     var outline: CGPath? {
@@ -72,10 +65,11 @@ private struct CursiveGlyphView: View {
 
 struct CursiveMatchGame: View {
     @ObservedObject var s: GameSession
+    @State private var letters = CursiveLetter.deal()
 
     var body: some View {
         let models = HebrewLessons.shared.letters
-        let deck = CursiveLetter.pool(for: s.level).map { item -> LinePair in
+        let deck = letters.map { item -> LinePair in
             let voice = models[String(item.letter)]?.reading ?? Reading(String(item.letter), "")
             return LinePair(
                 id: String(item.letter),
@@ -98,6 +92,6 @@ struct CursiveMatchGame: View {
             solved: "כל הכבוד! חיברתם את כל האותיות בלוח",
             complete: "יישר כוח! סיימתם את כל לוחות הדפוס וכתב היד"
         )
-        return LineMatchingBoard(s: s, deck: deck, boardSize: s.level == .little ? 3 : 4, prompt: prompt)
+        return LineMatchingBoard(s: s, deck: deck, boardSize: 3, prompt: prompt)
     }
 }

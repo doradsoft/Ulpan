@@ -5,7 +5,8 @@ import com.doradsoft.ulpan.anatomy.faceHitPart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.directionOddRounds
-import com.doradsoft.ulpan.patterns.flockPlan
+import com.doradsoft.ulpan.patterns.flockPlans
+import com.doradsoft.ulpan.patterns.rollHeading
 import com.doradsoft.ulpan.writing.cipherRounds
 import org.junit.Assert.*
 import org.junit.Test
@@ -44,12 +45,14 @@ class InteractiveTrioTest {
 
     @Test
     fun directionOddFlocksHaveOneStrayAndFlyOnceItIsBack() {
-        for (level in Difficulty.entries) {
-            val plan = flockPlan(level)
+        // Spotting a direction is a beginner's skill, so the game stops at LITTLE (#124).
+        assertEquals(setOf(Difficulty.BABY, Difficulty.LITTLE), Game.DIRECTION_ODD.levels)
+        for (level in Game.DIRECTION_ODD.levels) {
             for (seed in 0 until 20) {
                 val rounds = directionOddRounds(level, Random(seed))
                 assertEquals(4, rounds.map { it.flyer }.toSet().size)
                 for (round in rounds) {
+                    val plan = round.plan
                     assertEquals(plan.waves, round.waves.size)
                     for (index in 0 until plan.waves) {
                         assertEquals(index, round.progressValue)
@@ -72,10 +75,19 @@ class InteractiveTrioTest {
                 }
             }
         }
-        // Older players search larger flocks for a smaller difference.
-        val plans = Difficulty.entries.map(::flockPlan)
+        // Later missions and the higher level search larger flocks for a smaller difference.
+        val plans = Game.DIRECTION_ODD.levels.flatMap(::flockPlans)
+        assertEquals(List(6) { false } + listOf(true, true), plans.map { it.steering })
         assertEquals(plans, plans.sortedBy { it.size })
         assertEquals(plans, plans.sortedByDescending { plan -> plan.turns.minOf { it.absoluteValue } })
+    }
+
+    @Test
+    fun aSlightlyStrayAnimalRollsWithItsFlock() {
+        assertEquals(90f, rollHeading(135f, 90f))
+        assertEquals(720f, rollHeading(675f, 720f))
+        assertEquals(350f, rollHeading(35f, 350f))
+        assertEquals("A sharp turn stays upright", 180f, rollHeading(180f, 90f))
     }
 
     @Test

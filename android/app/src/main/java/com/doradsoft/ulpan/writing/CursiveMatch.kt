@@ -40,16 +40,10 @@ internal data class CursiveLetter(val letter: Char) {
 
 internal val cursiveLetters = "אבגדהוזחטיכלמנסעפצקרשתךםןףץ".map(::CursiveLetter)
 
-internal fun cursivePool(level: Difficulty): List<CursiveLetter> {
-    val letters = when (level) {
-        Difficulty.BABY -> "אבגהלמסש"
-        Difficulty.LITTLE -> "אבגהוחלמסעפש"
-        // The two shortest strokes, ו and י, wait for the full alphabet.
-        Difficulty.BIG -> "אבגדהזחטכלמנסעפצקרשת"
-        Difficulty.TEEN -> return cursiveLetters
-    }
-    return cursiveLetters.filter { it.letter in letters }
-}
+/** Letters a young child meets first. The final forms and the two shortest strokes, ו and י, stay out. */
+internal val cursivePool = cursiveLetters.filter { it.letter in "אבגדהזחטכלמנסעפצקרשת" }
+
+internal const val CURSIVE_DECK = 12
 
 /**
  * Card geometry in font units (1000 per em, y pointing down from the baseline). Every letter shares one
@@ -99,9 +93,9 @@ private val cursivePrompts = MatchingPrompts(
     sources = listOf("לכל אות בדפוס יש בת זוג בכתב יד"),
 )
 
-internal class CursiveMatchGame(level: Difficulty) : LineMatchingGame<CursiveLetter>(
-    cursivePool(level),
-    boardSize = if (level == Difficulty.LITTLE) 3 else 4,
+internal class CursiveMatchGame : LineMatchingGame<CursiveLetter>(
+    cursivePool.shuffled().take(CURSIVE_DECK),
+    boardSize = 3,
 ) {
     override val secondCardHeight = .89f
     override fun firstTag(item: CursiveLetter) = "print-${item.letter}"
@@ -142,7 +136,7 @@ internal class CursiveMatchGame(level: Difficulty) : LineMatchingGame<CursiveLet
 }
 
 @Composable
-internal fun CursiveMatchScreen(onHome: () -> Unit, difficulty: Difficulty) {
-    val game = remember(difficulty) { CursiveMatchGame(difficulty) }
+internal fun CursiveMatchScreen(onHome: () -> Unit) {
+    val game = remember { CursiveMatchGame() }
     MatchingScreen(game, Game.CURSIVE_MATCH, onHome, cursivePrompts) { it.reading }
 }

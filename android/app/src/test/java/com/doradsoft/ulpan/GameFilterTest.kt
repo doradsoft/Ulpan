@@ -528,10 +528,12 @@ class GameFilterTest {
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
                 Game.SMART_SHOPPING, Game.CURRENCY),
-            Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS),
+            Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
+                Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.PLURALS,
-                Game.ANIMAL_HOMES, Game.PHONEMES, Game.WEEKDAYS, Game.EMOTIONS, Game.RHYMES, Game.FACE_PARTS),
+                Game.ANIMAL_HOMES, Game.PHONEMES, Game.WEEKDAYS, Game.EMOTIONS, Game.RHYMES, Game.FACE_PARTS,
+                Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(age = level)
@@ -578,7 +580,7 @@ class GameFilterTest {
             age = Difficulty.BIG,
         )
         val games = filter.games(tevetFast)
-        assertEquals((gateGames + Game.BLESSINGS + Game.REFUGE + Game.SANCTITY + Game.AFTER_BLESSING + reading).sortedBy { it.ordinal }, games)
+        assertEquals((gateGames + Game.BLESSINGS + Game.REFUGE + Game.SANCTITY + Game.AFTER_BLESSING + reading - Game.CURSIVE_MATCH).sortedBy { it.ordinal }, games)
         for (game in games) assertEquals(setOf(Difficulty.BIG), filter.levelsFor(game))
         assertEquals(places, filter.sections(games)[Category.GEOGRAPHY]?.get(Subcategory.GEOGRAPHY))
     }

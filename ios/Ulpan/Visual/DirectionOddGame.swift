@@ -42,7 +42,7 @@ struct FlockWave: Equatable {
     let heading, stray, turn: Int
 }
 
-/// `columns` lists the animals in each line of the formation. From BIG the player steers the stray back
+/// `columns` lists the animals in each line of the formation. With `steering` the player turns the stray back
 /// instead of having it turn by itself.
 struct FlockPlan {
     static let steerStep = 15
@@ -52,13 +52,15 @@ struct FlockPlan {
     let steering: Bool
     var size: Int { columns.reduce(0, +) }
 
-    static func plan(for level: Level) -> FlockPlan {
-        switch level {
-        case .baby: FlockPlan(columns: [2, 1], waves: 1, step: 180, turns: [180], steering: false)
-        case .little: FlockPlan(columns: [3, 2], waves: 2, step: 45, turns: [-90, 90, 180], steering: false)
-        case .big: FlockPlan(columns: [3, 2, 3], waves: 2, step: 45, turns: [-45, 45], steering: true)
-        case .teen: FlockPlan(columns: [4, 3, 4], waves: 3, step: 15, turns: [-30, 30], steering: true)
+    /// The four missions of a game, in order. LITTLE starts by spotting the stray and ends by steering it back.
+    static func plans(for level: Level) -> [FlockPlan] {
+        if level == .baby {
+            let pair = FlockPlan(columns: [2, 1], waves: 1, step: 180, turns: [180], steering: false)
+            return [pair, pair, pair, pair]
         }
+        let spot = FlockPlan(columns: [3, 2], waves: 2, step: 45, turns: [-90, 90, 180], steering: false)
+        let steer = FlockPlan(columns: [3, 2, 3], waves: 2, step: 45, turns: [-45, 45], steering: true)
+        return [spot, spot, steer, steer]
     }
 }
 
@@ -83,7 +85,9 @@ struct FlockMission {
     var signature: String { "\(flyer.rawValue):\(waves)" }
 
     /// Every maneuver adds a full spin, so watching the turn doesn't give the next stray away.
-    func angle(_ i: Int) -> Int { index * 360 + wave.heading + (i == wave.stray ? offset : 0) }
+    func angle(_ i: Int) -> Int { flockAngle + (i == wave.stray ? offset : 0) }
+
+    var flockAngle: Int { index * 360 + wave.heading }
 
     /// Returns false for an animal that already faces the right way and true once the flock can take off.
     mutating func pick(_ i: Int) -> Bool? {
@@ -124,8 +128,7 @@ struct FlockMission {
     }
 
     static func deal(level: Level) -> [FlockMission] {
-        let plan = FlockPlan.plan(for: level)
-        return Flyer.allCases.shuffled().prefix(4).map { flyer in
+        zip(Flyer.allCases.shuffled(), FlockPlan.plans(for: level)).map { flyer, plan in
             var waves = [FlockWave]()
             while waves.count < plan.waves {
                 let wave = FlockWave(heading: Int.random(in: 0..<(360 / plan.step)) * plan.step,
@@ -202,7 +205,7 @@ private struct FlockBoard: View {
         .environment(\.layoutDirection, .leftToRight)
         .padding(.vertical, 4)
         .onAppear {
-            s.begin(total: total, question: "איזה פריט פונה לכיוון שונה?",
+            s.begin(total: total, question: "מי פונה לכיוון שונה?",
                     source: "מישהו טעה בדרך! מצאו אותו והחזירו אותו לכיוון", hint: true)
             s.onNumber = { pick($0) }
         }
@@ -243,7 +246,8 @@ private struct FlockBoard: View {
         withAnimation(.easeInOut(duration: next.steering ? 0.14 : 0.75)) { mission = next }
         if result == true {
             // The rescued flock leaves the scene and comes back around from the other side.
-            withAnimation(.linear(duration: 2.4).delay(0.35)) { lap = 1 }
+            // The whole lap has to fit in the pause before the next round, `AdvanceButton.defaultDelay`.
+            withAnimation(.linear(duration: 1.5).delay(0.15)) { lap = 1 }
             s.answer(true)
         }
     }
@@ -251,7 +255,7 @@ private struct FlockBoard: View {
     private func animal(_ i: Int, cell: CGFloat, span: CGFloat) -> some View {
         let steering = mission.steering && i == mission.wave.stray
         return Button { pick(i) } label: {
-            FlyerView(flyer: mission.flyer, angle: Double(mission.angle(i)), shake: miss == i ? shake : 0, lap: lap,
+            FlyerView(flyer: mission.flyer, angle: Double(mission.angle(i)), flock: Double(mission.flockAngle), shake: miss == i ? shake : 0, lap: lap,
                       span: span, trail: s.hint && !s.solved && !mission.steering, dial: steering,
                       goal: steering && s.hint ? Double(mission.wave.heading) : nil)
                 .frame(width: cell, height: cell)
@@ -287,18 +291,26 @@ private struct FlockBoard: View {
 /// Animates the heading itself, so an animal can roll upright halfway through a turn.
 private struct FlyerView: View, Animatable {
     let flyer: Flyer
-    var angle, shake, lap: Double
+    var angle, flock, shake, lap: Double
     let span: CGFloat
     let trail, dial: Bool
     let goal: Double?
 
-    var animatableData: AnimatablePair<Double, AnimatablePair<Double, Double>> {
-        get { AnimatablePair(angle, AnimatablePair(shake, lap)) }
+    var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<Double, Double>> {
+        get { AnimatablePair(AnimatablePair(angle, flock), AnimatablePair(shake, lap)) }
         set {
-            angle = newValue.first
+            angle = newValue.first.first
+            flock = newValue.first.second
             shake = newValue.second.first
             lap = newValue.second.second
         }
+    }
+
+    /// One that is only slightly off course rolls with its flock, otherwise a stray near the vertical
+    /// would stand out by its flipped belly and not by its direction.
+    private var roll: Double {
+        let gap = ((angle - flock).truncatingRemainder(dividingBy: 360) + 540).truncatingRemainder(dividingBy: 360) - 180
+        return abs(gap) < 80 ? flock : angle
     }
 
     private func rim(_ degrees: Double, _ radius: CGFloat) -> CGPoint {
@@ -332,7 +344,7 @@ private struct FlyerView: View, Animatable {
             var body = ctx
             body.rotate(by: .degrees(angle + sin(shake * 22) * 14 * shake))
             // The pictures face left. An animal rolls upright when it heads that way.
-            body.scaleBy(x: -1, y: cos(angle * .pi / 180) < -0.001 ? -1 : 1)
+            body.scaleBy(x: -1, y: cos(roll * .pi / 180) < -0.001 ? -1 : 1)
             if let picture = Art.load(flyer.picture) {
                 let width = cell * 0.8, height = width * picture.size.height / picture.size.width
                 body.draw(Image(uiImage: picture), in: CGRect(x: -width / 2, y: -height / 2, width: width, height: height))

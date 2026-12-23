@@ -226,7 +226,7 @@ fun Ulpan() {
                     Game.FACE_PARTS -> key(level) { ChallengeRounds(current, home, level, ::facePartRounds) }
                     Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
                     Game.CIPHER -> key(level) { ChallengeRounds(current, home, level, ::cipherRounds) }
-                    Game.CURSIVE_MATCH -> key(level) { CursiveMatchScreen(home, level) }
+                    Game.CURSIVE_MATCH -> key(level) { CursiveMatchScreen(home) }
                     Game.MAZE -> key(level) { ChallengeRounds(current, home, level, ::mazeRounds) }
                     Game.GYRO_MAZE -> key(level) { ChallengeRounds(current, home, level, ::gyroMazeRounds) }
                     Game.CHESS -> key(level) { ChallengeRounds(current, home, level, ::chessRounds) }

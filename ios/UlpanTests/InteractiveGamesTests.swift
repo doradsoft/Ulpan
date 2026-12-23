@@ -18,13 +18,14 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testDirectionOddFlocksHaveOneStrayAndFlyOnceItIsBack() {
-        XCTAssertNotNil(Reading.lookup("איזה פריט פונה לכיוון שונה?"))
+        XCTAssertNotNil(Reading.lookup("מי פונה לכיוון שונה?"))
         for flyer in Flyer.allCases { XCTAssertNotNil(Art.load(flyer.picture), flyer.picture) }
-        for level in Level.allCases {
-            let plan = FlockPlan.plan(for: level)
+        for level in [Level.baby, .little] {
             let missions = FlockMission.deal(level: level)
             XCTAssertEqual(Set(missions.map(\.flyer)).count, 4)
+            XCTAssertEqual(missions.map(\.plan.steering), [false, false, level == .little, level == .little])
             for var mission in missions {
+                let plan = mission.plan
                 XCTAssertEqual(mission.waves.count, plan.waves)
                 for index in 0..<plan.waves {
                     XCTAssertEqual(mission.index, index)
@@ -47,7 +48,7 @@ final class InteractiveGamesTests: XCTestCase {
                 XCTAssertTrue(mission.done)
             }
         }
-        var drag = FlockMission.deal(level: .teen)[0]
+        var drag = FlockMission.deal(level: .little)[3]
         XCTAssertNil(drag.pick(drag.wave.stray))
         drag.aim(Double(drag.wave.heading) + 4)
         XCTAssertEqual(drag.offset % 360, 0)
@@ -76,11 +77,8 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertNotNil(Reading.lookup("חברו כל אות בדפוס לכתב יד"))
         XCTAssertNotNil(Reading.lookup("מצאו את הדרך אל היציאה"))
         XCTAssertNotNil(Reading.lookup("הטו את המבוך וגלגלו את הכדור ליעד"))
-        for level in [Level.little, .big, .teen] {
-            let pool = CursiveLetter.pool(for: level)
-            XCTAssertEqual(pool.count, Set(pool.map(\.letter)).count)
-        }
-        XCTAssertEqual(CursiveLetter.pool(for: .teen).count, 27)
+        XCTAssertEqual(CursiveLetter.pool.count, 20)
+        XCTAssertEqual(Set(CursiveLetter.deal().map(\.letter)).count, 12)
         var outlines: Set<CGPath> = []
         for item in CursiveLetter.all {
             guard let outline = item.outline else {

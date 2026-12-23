@@ -48,11 +48,11 @@ class InteractiveTrioScreenTest {
     }
 
     @Test fun directionOddFindsTheStrayAndSteersItBack() {
-        val round = directionOddRounds(Difficulty.BIG, Random(4)).first()
+        val round = directionOddRounds(Difficulty.LITTLE, Random(4)).last()
         ui.setContent {
-            ChallengeRounds(Game.DIRECTION_ODD, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+            ChallengeRounds(Game.DIRECTION_ODD, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
         }
-        ui.onNodeWithTag("question-replay").assertTextEquals("איזה פריט פונה לכיוון שונה?")
+        ui.onNodeWithTag("question-replay").assertTextEquals("מי פונה לכיוון שונה?")
         ui.onNodeWithTag("hint").performClick()
         ui.onNodeWithTag("flock-${(round.wave.stray + 1) % round.plan.size}").performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
@@ -127,9 +127,9 @@ class InteractiveTrioScreenTest {
     }
 
     @Test fun cursiveMatchOpensPrintAndCursiveColumns() {
-        ui.setContent { CursiveMatchScreen({}, Difficulty.LITTLE) }
+        ui.setContent { CursiveMatchScreen({}) }
         ui.onNodeWithTag("question-replay").assertTextEquals("חברו כל אות בדפוס לכתב יד")
-        val onBoard = cursivePool(Difficulty.LITTLE).filter {
+        val onBoard = cursivePool.filter {
             ui.onAllNodesWithTag("print-${it.letter}").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(3, onBoard.size)
