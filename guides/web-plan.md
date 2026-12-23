@@ -1,6 +1,6 @@
 # Ulpan Web Platform Plan (3rd Platform)
 
-> **Status:** Living architectural & implementation plan on branch `third_platform_planning_website` (baseline commit `a8ebf39`, 113 lessons).
+> **Status:** Complete architectural & implementation plan — ready for owner review on branch `third_platform_planning_website` (baseline commit `a8ebf39`, 113 lessons).
 > **Scope:** Adding a full-parity **Website / PWA** alongside native Android (Kotlin/Compose) and iOS (SwiftUI), engineered across **mobile, foldable, tablet, and desktop** form factors.
 
 ---
@@ -557,11 +557,64 @@ flowchart LR
 
 ---
 
-## Upcoming Plan Sections (In Progress)
+## 8. Risk Register, Owner Decisions & Execution Checklist
 
-- [x] **Section 1–3:** Foundation, Inventory & Architecture Decision
-- [x] **Section 4:** Responsive & Multi-Form-Factor UX Architecture (Mobile, Foldable, Tablet, Desktop)
-- [x] **Section 5:** Offline Hebrew Speech (`noa.onnx`), Web Audio & Asset Delivery Strategy
-- [x] **Section 6:** Shared Data Pipeline, 113-Game Rollout Roadmap & 3-Platform Spec Parity
-- [x] **Section 7:** Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
-- [ ] **Section 8:** Risk Register, Owner Decisions & Execution Checklist
+### 8.1 Technical Risk Register & Mitigations
+
+| ID | Risk | Impact | Likelihood | Concrete Mitigation |
+| --- | --- | --- | --- | --- |
+| **R1** | **iOS Safari WASM RAM pressure** when unpacking int8 `noa.onnx` (~70–90 MB peak linear memory) | Tab reload / speech fallback on older iPhones | Medium | Validate on real iPhone in Wave 0 spike; strictly 1 Worker + 1 `InferenceSession`; transfer `Float32Array` zero-copy; call `session.release()` on Home/idle; graceful `ההקראה אינה זמינה` fallback |
+| **R2** | **Safari/WebKit lacks native Ogg Vorbis decoding** in `AudioContext.decodeAudioData()` | Broken Tier-0 fast prompts on iOS/macOS | High (if unaddressed) | Transcode web Tier-0 prompts to individual **M4A (AAC-LC) or MP3** files at build time instead of reusing Android's `.ogg` zip |
+| **R3** | **iOS Safari 7-day cache eviction** for unvisited non-installed sites | Re-download of `noa.onnx` after a week of inactivity | Medium | Keep Home shell ~600 KB + Tier-0 prompts instant; request `navigator.storage.persist?.()`; provide clear Add-to-Home-Screen PWA instructions for frequent offline users |
+| **R4** | **Missing `COOP`/`COEP` headers** on static hosts like plain GitHub Pages | `SharedArrayBuffer` unavailable (no multi-threaded WASM) | High on GH Pages | Auto-detect `self.crossOriginIsolated`; run multi-threaded WASM SIMD on Cloudflare Pages and automatically fall back to single-threaded WASM SIMD (`numThreads = 1`) elsewhere |
+| **R5** | **Hebrew IME composition bugs in `TYPING`** across Gboard, Samsung Keyboard, iOS Safari | Broken prefix-locking or double-typed Hebrew letters | Medium | Isolate prefix-lock reducer with full `compositionstart`/`update`/`end` & `beforeinput` handling; test on physical Android, iOS, Windows, and macOS Hebrew keyboards before Wave 4 sign-off |
+| **R6** | **Foldable Viewport Segments browser fragmentation** | Dual-segment CSS ignored on some foldable browsers | Medium | Treat single-pane Container Query layouts (including ultra-narrow `280 px` cover & near-square `717–840 px` inner views) as universal baseline; layer `@media (horizontal/vertical-viewport-segments: 2)` cleanly as progressive enhancement |
+| **R7** | **3-platform feature drift** (Android + iOS + Web diverging over time) | Inconsistent Torah sources, scoring, or missing games | Medium | Unify `tools/shared_export/` immediately in Wave 0; export deterministic golden test vectors; enforce 3-platform checks in `tools/spec_sync.py` once Wave 4 completes |
+| **R8** | **Breaking store privacy policy URL** (`https://doradsoft.github.io/Ulpan/`) | Google Play / App Store compliance issue | Low (with guardrail) | Keep `docs/index.html` intact at root unless Play Console & App Store Connect privacy URLs are updated in coordination |
+
+### 8.2 Owner Decisions Needed Before Starting Wave 0
+
+1. **D1 — Hosting & Domain:**
+   - **Recommended:** Deploy the web app on **Cloudflare Pages** (custom domain or `*.pages.dev`) for native `COOP`/`COEP` multi-threaded WASM, strict CSP headers, Brotli compression, Tel Aviv edge PoP, and per-PR preview links — leaving `https://doradsoft.github.io/Ulpan/` untouched for app-store privacy links.
+   - **Alternative:** Deploy on **GitHub Pages** at `/Ulpan/play/` (zero external hosting accounts; single-threaded WASM SIMD).
+2. **D2 — Public Launch Strategy:**
+   - **Option 1 (Staging until 113/113):** Keep preview deployments private/unlisted through Waves 0–3 and launch publicly only when Wave 4 reaches full 113-game parity with Android and iOS.
+   - **Option 2 (Early Preview at Wave 1):** Publish early once Wave 1 delivers 46 full-parity games (including all 36 quizzes, 8 line-matching games, and 2 sequence games), expanding wave-by-wave.
+3. **D3 — Stack Confirmation:**
+   - Confirm **Option A** (Web-native TypeScript + React 19 + Vite + CSS Container Queries/Viewport Segments + Canvas/SVG + `onnxruntime-web` + unified `tools/shared_export/`).
+4. **D4 — Offline Pre-Cache Behavior:**
+   - Confirm lazy background caching of `noa.onnx` on first unmuted game entry + opt-in "שמירה למשחק אופליין" button for caching the full ~45 MB media+voice pack on Wi-Fi.
+
+### 8.3 Concrete Execution Checklist
+
+#### Phase 0 — Shared Pipeline & Web Spike (`Wave 0`)
+- [ ] Refactor `ios/tools/{visual,math,hebrew,sacred}.py` into `tools/shared_export/` and verify `ios/setup.sh` produces byte-identical output.
+- [ ] Add `tools/export_vectors.py` for Hebrew calendar (`ParashaTest`), `TYPING`, `TRACE`, `MARK_ANGLES`, and `FRACTIONS` golden parity vectors.
+- [ ] Scaffold `web/` (Vite + React 19 + TypeScript strict + Vitest + Playwright + `.github/workflows/web.yml`).
+- [ ] Implement `web/scripts/prepare.mjs` (shared JSON export, `logo_*.xml` → SVG, TTF → WOFF2, PWA manifest icons, Safari-safe Tier-0 prompts).
+- [ ] Build & benchmark `noa.worker.ts` (`onnxruntime-web`) + `WebBoardReader` + `AudioContext` 60 fps syllable highlighting on physical iPhone Safari, Android Chrome, foldable emulator, and desktop.
+- [ ] Implement responsive App Shell (`mobile`, `foldable cover/inner/dual-segment`, `tablet`, `desktop`), `HebrewDay` calendar, Home (`22` Series, `36` Topics, Filters, `לימוד שפות` selector, carousels), `StudyUnit` (`48` units), `InfoDialog` (Credits & Privacy), `AdvanceButton`, and `useSpokenControl`.
+
+#### Phase 1 — Core Reusable Engines (`Wave 1`: 46 / 113 games)
+- [ ] Implement **Quiz** engine (`36` games, including `COMPLETE_SENTENCE` hum boost and `CAPITALS` regional/world map toggle).
+- [ ] Implement **Line Matching** engine (`8` games: `GATES`, `BLESSINGS`, `FRACTIONS`, `NUMBERS`, `COLORS`, `TRIANGLES`, `ANGLES`, `NIQQUD_NAMES`) with ResizeObserver anchors & foldable Book-mode hinge bridging.
+- [ ] Implement **Sequence** engine (`2` games: `SYMBOL_SERIES`, `ARITHMETIC_SERIES`).
+- [ ] Run Playwright multi-form-factor + `@axe-core` + zero-layout-shift highlight suite across all 46 games.
+
+#### Phase 2 — Sorting, Reasoning, Logic & Stories (`Wave 2`: 71 / 113 games)
+- [ ] Implement **Drop & Classification** engine (`10` games: `PLATES`, `ARK`, `ROLES`, `HORMONES`, `STATES`, `MAGNETS`, `DOMAINS`, `KINGDOMS`, `PHYLA`, `CLASSES`).
+- [ ] Implement **Visual Patterns** (`6`), **Number Logic** (`4`), **Story Problems** (`3` w/ editable scratch tables), and **Size Compare / Mix Colors** (`2`).
+- [ ] Verify Torah/rabbinic artwork details (including `ברכת כהנים` at actual display sizes across mobile/desktop) and scoring regression tests.
+
+#### Phase 3 — Spatial Placement, Maps, Paintings, Multiplayer & Sacred (`Wave 3`: 92 / 113 games)
+- [ ] Implement **Placement & Anatomy Cutouts** (`9` games: `REFUGE`, `ANIMAL_SILHOUETTES`, `COMPASS`, `ELEMENTS`, 5 Anatomy boards).
+- [ ] Implement **Paintings Suite** (`4` games: `DIFFERENCE` Canvas edits + 2.25× zoom, `HIDDEN`, `JIGSAW`, `MEMORY` 1–4 local multiplayer).
+- [ ] Implement **Continents** (`1`), **Tours** (`2`: `TOUR`, `TEMPLE`), and **Sacred & Timelines** (`5`: unified 3-stage `SANCTITY`, `CAMPS`, `TRIBES`, `FIRST_ZION`, `CHIEF_RABBIS`).
+
+#### Phase 4 — Precision Canvas, Simulations, Hebrew Writing & Full Parity (`Wave 4`: 113 / 113 games)
+- [ ] Implement **Moving Shelves** (`7` games) with 60 fps lanes and 2/3-column responsive threshold (`510 px`).
+- [ ] Implement **Fractions Bespoke & Addition** (`4`: `SLICES`, `BASKET`, `SCALES`, `ADDITION`), **Clock** (`1`), and **Mark Angles** (`1`).
+- [ ] Implement **Science Simulations** (`3`: `TEMPERATURE`, `CIRCUIT`, `LOGIC_GATES`).
+- [ ] Implement **Hebrew Writing, Niqqud & Articulation** (`5`: `TYPING`, `TRACE`, `NIQQUD_DRAW`, `NIQQUD_WORDS`, `ARTICULATION`) and test stylus + mobile Hebrew IMEs on physical devices.
+- [ ] Enable PWA Service Worker, optional full offline cache download, and updated [`docs/index.html`](../docs/index.html) browser-storage notice.
+- [ ] Promote Web to a mandatory 3rd platform in [`tools/spec_sync.py`](../tools/spec_sync.py), update [`AGENTS.md`](../AGENTS.md) & [`README.md`](../README.md), add `guides/web.md`, and pass the full 113-game multi-form-factor CI launch suite.
