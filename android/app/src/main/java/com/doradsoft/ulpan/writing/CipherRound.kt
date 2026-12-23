@@ -330,8 +330,6 @@ internal class CodeRound(val saying: CipherSaying, val animals: List<Int>, val g
         private set
     private var done by mutableStateOf(false)
 
-    override val progressValue get() = guesses.size
-
     internal fun select(slot: Int) {
         val letter = saying.letters[slot]
         if (!done && letter !in given) selected = letter
