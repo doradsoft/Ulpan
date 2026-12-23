@@ -28,13 +28,24 @@ enum ProblemBook {
         return result
     }()
 
-    private static func word(_ slot: String) -> Reading {
-        if let phrase = phrases[slot] { return phrase }
-        // Compound masculine numeral. The digits occupy one highlighted slot.
-        let n = Int(slot.dropFirst())!
+    private static func maleNumber(_ n: Int) -> Reading {
+        if let phrase = phrases["m\(n)"] { return phrase }
+        if n >= 100 {
+            let h = phrases["m\(n / 100 * 100)"]!
+            let rem = n % 100
+            if rem == 0 { return h }
+            return Reading(String(n), h.ipa + ",ve" + maleNumber(rem).ipa)
+        }
         let tens = phrases["m\(n / 10 * 10)"]!
         let ones = phrases["m\(n % 10)"]!
         return Reading(String(n), tens.ipa + ",ve" + ones.ipa)
+    }
+
+    private static func mSlot(_ n: Int) -> String { n == 2 ? "mc2" : "m\(n)" }
+
+    private static func word(_ slot: String) -> Reading {
+        if let phrase = phrases[slot] { return phrase }
+        return maleNumber(Int(slot.dropFirst())!)
     }
 
     private static func line(_ key: String, _ slots: String...) -> Reading {
@@ -64,12 +75,15 @@ enum ProblemBook {
             let items = ["cookies", "stickers", "marbles", "sweets", "bananas", "rolls", "notebooks", "cards"]
             let operations = [true, false, true, false, Bool.random()].shuffled()
             var remaining = Array(1...10)
-            return zip(items.shuffled(), operations).map { item, add in
-                guard level == .little else { return story(item, add, level) }
-                let result = remaining.filter { add ? $0 > 1 : $0 < 10 }.randomElement()!
-                remaining.removeAll { $0 == result }
-                return littleStory(item, add, result)
+            if level == .little {
+                return zip(items.shuffled(), operations).map { item, add in
+                    let result = remaining.filter { add ? $0 > 1 : $0 < 10 }.randomElement()!
+                    remaining.removeAll { $0 == result }
+                    return littleStory(item, add, result)
+                }
             }
+            let stories = zip(items.shuffled().prefix(3), operations.prefix(3)).map { story($0, $1, level) }
+            return (stories + [weightStory(level), depositStory(level)]).shuffled()
         case "TRAVEL":
             let riders = ["david", "uri", "yosef", "yaakov", "meir", "yoel", "noam", "amit", "itai", "alon"].shuffled()
             return (0..<5).map { travel(riders[2 * $0], riders[2 * $0 + 1], level == .teen) }
@@ -127,6 +141,125 @@ enum ProblemBook {
         let result = net / groups
         return StoryProblem(lines: rows, choices: options(result, total / groups, (2 * total - net) / groups),
                             answer: String(result), hint: clue, source: "קראו את הסיפור ובחרו את התשובה", table: nil)
+    }
+
+    /// Gross, net and tare weight problems (#63) in grams and kilograms.
+    private static func weightStory(_ level: Level) -> StoryProblem {
+        let gramContainers = [
+            ("bowl_flour", "bowl_empty", "flour"),
+            ("jar_jam", "jar_empty", "jam"),
+            ("jar_honey", "jar_empty", "honey"),
+        ]
+        let kgContainers = [("crate_empty", "oranges"), ("basket_empty", "apples")]
+        if level == .big {
+            switch Int.random(in: 0..<3) {
+            case 0:
+                let (full, empty, content) = gramContainers.randomElement()!
+                let tare = [150, 200, 250, 300].randomElement()!
+                let net = [350, 400, 450, 500, 550, 600, 650].randomElement()!
+                let gross = net + tare
+                return StoryProblem(
+                    lines: [line("g_gross_f", full, "m\(gross)"), line("g_tare_f", empty, "m\(tare)"), line("g_ask_net", content)],
+                    choices: options(net, gross + tare, net + 50, net - 50, tare),
+                    answer: String(net), hint: "נטו שווה ברוטו פחות טרה", source: "ברוטו = נטו + טרה", table: nil
+                )
+            case 1:
+                let (empty, fruit) = kgContainers.randomElement()!
+                let tare = Int.random(in: 2...5)
+                let net = Int.random(in: 8...22)
+                let gross = net + tare
+                return StoryProblem(
+                    lines: [line("kg_tare_m", empty, mSlot(tare)), line("kg_add_net", mSlot(net), fruit), line("kg_ask_gross")],
+                    choices: options(gross, net - tare, gross + tare, net),
+                    answer: String(gross), hint: "ברוטו שווה נטו ועוד טרה", source: "ברוטו = נטו + טרה", table: nil
+                )
+            default:
+                let (full, empty, content) = gramContainers.randomElement()!
+                let tare = [150, 200, 250, 300, 350].randomElement()!
+                let net = [350, 400, 450, 500, 550, 600].randomElement()!
+                let gross = net + tare
+                return StoryProblem(
+                    lines: [line("g_gross_f", full, "m\(gross)"), line("g_net_f", content, "m\(net)"), line("g_ask_tare", empty)],
+                    choices: options(tare, gross + net, tare + 50, tare - 50, net),
+                    answer: String(tare), hint: "טרה שווה ברוטו פחות נטו", source: "ברוטו = נטו + טרה", table: nil
+                )
+            }
+        }
+        switch Int.random(in: 0..<3) {
+        case 0:
+            let boxes = Int.random(in: 3...6)
+            let tare = Int.random(in: 2...4)
+            let net = Int.random(in: 5...12)
+            let totalGross = boxes * (net + tare)
+            return StoryProblem(
+                lines: [
+                    line("kg_multi_boxes", mSlot(boxes)),
+                    line("kg_each_tare_net", mSlot(tare), mSlot(net)),
+                    line("kg_ask_total_gross"),
+                ],
+                choices: options(totalGross, boxes * net, boxes * net + tare, boxes * (net - tare)),
+                answer: String(totalGross), hint: "חברו טרה ונטו לארגז אחד והכפילו במספר הארגזים",
+                source: "ברוטו = נטו + טרה", table: nil
+            )
+        case 1:
+            let boxes = Int.random(in: 3...6)
+            let tare = Int.random(in: 2...4)
+            let net = Int.random(in: 6...12)
+            let grossEach = net + tare
+            let totalNet = boxes * net
+            return StoryProblem(
+                lines: [
+                    line("kg_multi_boxes", mSlot(boxes)),
+                    line("kg_each_gross_tare", mSlot(grossEach), mSlot(tare)),
+                    line("kg_ask_total_net"),
+                ],
+                choices: options(totalNet, boxes * grossEach, boxes * grossEach - tare, boxes * (grossEach + tare)),
+                answer: String(totalNet), hint: "החסירו את הטרה מהברוטו לכל ארגז והכפילו במספר הארגזים",
+                source: "ברוטו = נטו + טרה", table: nil
+            )
+        default:
+            let (full, empty, content) = gramContainers.randomElement()!
+            let kg = [1, 2].randomElement()!
+            let tare = [200, 250, 300, 350, 400, 450].randomElement()!
+            let net = kg * 1000 - tare
+            return StoryProblem(
+                lines: [line("kg_to_g_gross", full, mSlot(kg)), line("g_tare_f", empty, "m\(tare)"), line("g_ask_net", content)],
+                choices: options(net, kg * 1000 + tare, net + 100, net - 100),
+                answer: String(net), hint: "המירו קילוגרם לגרם (1,000 גרם לק״ג) והחסירו את הטרה",
+                source: "1 ק״ג = 1,000 גרם · נטו = ברוטו − טרה", table: nil
+            )
+        }
+    }
+
+    /// Israeli bottle deposit problems (#65): 30 agorot regular, 1.20 ILS reusable glass.
+    private static func depositStory(_ level: Level) -> StoryProblem {
+        let pairs = [(2, 2), (4, 4), (6, 1), (6, 6), (8, 3), (10, 5), (12, 2), (14, 4), (16, 1), (20, 5)]
+        if level == .big && Bool.random() {
+            let shekels = [3, 6, 9, 12, 15].randomElement()!
+            let bottles = shekels * 100 / 30
+            return StoryProblem(
+                lines: [line("dep_count_a", mSlot(shekels)), line("dep_ask_bottles")],
+                choices: options(bottles, shekels * 3, bottles + 10, max(2, bottles - 10)),
+                answer: String(bottles), hint: "המירו שקלים לאגורות וחלקו ב־30 אגורות לבקבוק",
+                source: "חוק הפיקדון: 30 אג׳ לבקבוק או פחית רגילים", table: nil
+            )
+        }
+        let (regular, glass) = pairs.randomElement()!
+        let totalShekels = (regular * 30 + glass * 120) / 100
+        if level == .teen && Bool.random() {
+            return StoryProblem(
+                lines: [line("dep_rev_a", mSlot(regular)), line("dep_rev_b", mSlot(totalShekels)), line("dep_ask_glass")],
+                choices: options(glass, glass + 1, glass + 2, max(1, glass - 1)),
+                answer: String(glass), hint: "החסירו את פיקדון הבקבוקים הרגילים מהסכום וחלקו ב־1.20 ₪",
+                source: "חוק הפיקדון: 30 אג׳ לרגיל · 1.20 ₪ לזכוכית רב־פעמי", table: nil
+            )
+        }
+        return StoryProblem(
+            lines: [line("dep_mix_a", mSlot(regular)), line("dep_mix_b", mSlot(glass)), line("dep_ask_shekels")],
+            choices: options(totalShekels, totalShekels + 3, max(1, totalShekels - 3), regular + glass),
+            answer: String(totalShekels), hint: "הכפילו כל סוג בסכום הפיקדון שלו וחברו לשקלים",
+            source: "חוק הפיקדון: 30 אג׳ לרגיל · 1.20 ₪ לזכוכית רב־פעמי", table: nil
+        )
     }
 
     private static func travel(_ a: String, _ b: String, _ delayStart: Bool) -> StoryProblem {

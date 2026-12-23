@@ -300,7 +300,13 @@ enum class Game(
     KOSHER_KITCHEN("המטבח הכשר", "מפרידים בין בשר, חלב ופרווה ושומרים על הכלים", "סבב", allLevels,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.MISHPATIM, Parasha.KI_TISA, Parasha.REEH)),
     KOSHER_SIGNS("סימני כשרות", "בודקים פרסות, קשקשים וסימני כשרות בבעלי חיים", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.TANAKH, Subcategory.HALACHA), parashot = setOf(Parasha.SHEMINI, Parasha.REEH));
+        setOf(Subcategory.TANAKH, Subcategory.HALACHA), parashot = setOf(Parasha.SHEMINI, Parasha.REEH)),
+    OPPOSITES("הפכים", "מוצאים את ההפך של כל מילה", "סבב", allLevels,
+        setOf(Subcategory.READING)),
+    SYNONYMS("מילים נרדפות", "מוצאים מילים שונות בעלות משמעות דומה", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.READING)),
+    PLURALS("יחיד, זוגי ורבים", "הופכים מילים מיחיד לזוגי ולרבים", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.READING));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -319,6 +325,7 @@ enum class GameSeries(
     ANGLES_SERIES("עולם הזוויות", "זיהוי זוויות, מעלות וזוויות בין ישרים", listOf(Game.ANGLES, Game.MARK_ANGLES)),
     NIQQUD_SERIES("מסלול הניקוד", "שמות הסימנים, כתיבה וניקוד מילים", listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)),
     READING_PATH("הבנת הנקרא", "מיחסי מילים והשלמת משפטים ועד קטעי קריאה", listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES)),
+    VOCABULARY_SERIES("אוצר מילים ולשון", "הפכים, מילים נרדפות ויחיד, זוגי ורבים", listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
     BLESSINGS_SERIES("ברכות הנהנין ואחרונה", "מברכים לפני ואחרי האכילה והשתייה", listOf(Game.BLESSINGS, Game.AFTER_BLESSING)),
     KASHRUT_SERIES("כשרות והמטבח הכשר", "סימני כשרות בבעלי חיים והפרדת בשר וחלב", listOf(Game.KOSHER_SIGNS, Game.KOSHER_KITCHEN)),

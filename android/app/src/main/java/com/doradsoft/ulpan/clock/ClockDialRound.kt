@@ -108,8 +108,13 @@ internal fun ClockBoard(
             }
         }
         for (position in 0..11) {
-            if (position in missing) continue
             val emphasis = accent(position)
+            if (position in missing) {
+                if (emphasis != null) {
+                    DialChip("", puzzleArea(dialSlot(board, position, 12)), Color.Transparent, emphasis, emphasis, true)
+                }
+                continue
+            }
             val ink = if (minutes) MinuteColor else HourColor
             DialChip(dialLabel(position, minutes), puzzleArea(dialSlot(board, position, 12)),
                 Color.White, emphasis ?: ink, emphasis ?: ink, emphasis != null)

@@ -22,6 +22,9 @@ internal data class Quiz(
         "after_blessing" -> Reading("מה ה|בר|כה ה|א|ח|רו|נה?", "mˈa ha|bʁa|χˈa ha|ʔa|χa|ʁo|nˈa")
         "kosher_kitchen" -> Reading("מה ה|דין ב|מט|בח ה|כ|שר?", "mˈa ha|dˈin ba|mit|bˈaχ ha|ka|ʃˈeʁ")
         "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
+        "opposite" -> Reading("מה ה|ה|פך?", "mˈa ha|hˈe|feχ")
+        "synonym" -> Reading("אי|זו מי|לה נר|ד|פת?", "ʔˈej|zo mi|lˈa niʁ|dˈe|fet")
+        "plural" -> Reading("מה צו|רת ה|רי|בוי או ה|זו|גי?", "mˈa tsu|ʁˈat ha|ʁi|bˈuj ʔo ha|zu|ɡˈi")
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()
@@ -32,6 +35,8 @@ internal data class Quiz(
     fun revealed(): String = when (key) {
         "fill" -> answer.split(", ").fold(text) { t, w -> t.replaceFirst("___", w) }
         "word" -> text.replace("?", answer)
+        "opposite", "synonym" -> "$text ↔ $answer"
+        "plural" -> "$text ← $answer"
         else -> text
     }
 

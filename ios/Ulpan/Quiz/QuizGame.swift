@@ -55,6 +55,9 @@ private struct QuizBoard: View {
         case "after_blessing": "בדקו את סוג המאכל, השיעור והזמן"
         case "kosher_kitchen": "שמרו על הפרדה בין בשרי, חלבי ופרווה"
         case "kosher_signs": "בדקו את סימני הכשרות והמקור בהלכה"
+        case "opposite": "מצאו מילה בעלת משמעות הפוכה"
+        case "synonym": "בחרו מילה אחרת שמשמעותה דומה"
+        case "plural": "בדקו אם המילה מקבלת סיומת ־ים, ־ות, ־יים או צורה מיוחדת"
         default: "הסיכה מסמנת את מיקום עיר הבירה"
         }
     }

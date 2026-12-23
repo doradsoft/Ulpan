@@ -87,26 +87,70 @@ class ProblemBookTest {
     }
 
     @Test fun recountStoriesFromVisibleNumbersAndVerbs() {
+        var sawGrossNetTare = 0
+        var sawDeposit = 0
         for (level in Game.WORD_PROBLEMS.levels) for (seed in 0..60) {
-            for (p in book.deal(Game.WORD_PROBLEMS, level, Random(seed))) {
-                val n = p.lines.first().numbers()
-                var count = n.reduce(Int::times)
-                for (line in p.lines.drop(1).dropLast(1)) {
-                    val amount = line.numbers().single()
-                    when {
-                        line.text.startsWith("הוסיפו") -> count += amount
-                        line.text.startsWith("לקחו") -> count -= amount
-                        else -> {
-                            assertEquals(Difficulty.TEEN, level)
-                            assertEquals(0, count % amount)
-                            count /= amount
+            val deal = book.deal(Game.WORD_PROBLEMS, level, Random(seed))
+            if (level != Difficulty.LITTLE) {
+                assertEquals(1, deal.count { "ברוטו" in it.source })
+                assertEquals(1, deal.count { "חוק הפיקדון" in it.source })
+            }
+            for (p in deal) {
+                val joined = p.lines.joinToString(" ") { it.text }
+                when {
+                    "ברוטו" in p.source -> {
+                        sawGrossNetTare++
+                        val all = p.lines.flatMap { it.numbers() }
+                        val expected = when {
+                            "ארגזים זהים" in joined && "המשקל ברוטו הכולל" in joined -> all[0] * (all[1] + all[2])
+                            "ארגזים זהים" in joined && "משקל הנטו הכולל" in joined -> all[0] * (all[1] - all[2])
+                            "ק״ג ברוטו" in joined -> all[0] * 1000 - all[1]
+                            "המשקל ברוטו" in joined -> all[0] + all[1]
+                            else -> all[0] - all[1]
                         }
+                        assertTrue(expected > 0)
+                        assertEquals(expected.toString(), p.answer)
                     }
-                    assertTrue(count > 0)
+                    "חוק הפיקדון" in p.source -> {
+                        sawDeposit++
+                        val first = p.lines[0].numbers().first()
+                        val expected = when {
+                            "כמה בקבוקים החזרנו" in joined -> first * 100 / 30
+                            "כמה שקלים נקבל" in joined -> {
+                                val glass = p.lines[1].numbers().first()
+                                (first * 30 + glass * 120) / 100
+                            }
+                            else -> {
+                                val totalShekels = p.lines[1].numbers().last()
+                                (totalShekels * 100 - first * 30) / 120
+                            }
+                        }
+                        assertTrue(expected > 0)
+                        assertEquals(expected.toString(), p.answer)
+                    }
+                    else -> {
+                        val n = p.lines.first().numbers()
+                        var count = n.reduce(Int::times)
+                        for (line in p.lines.drop(1).dropLast(1)) {
+                            val amount = line.numbers().single()
+                            when {
+                                line.text.startsWith("הוסיפו") -> count += amount
+                                line.text.startsWith("לקחו") -> count -= amount
+                                else -> {
+                                    assertEquals(Difficulty.TEEN, level)
+                                    assertEquals(0, count % amount)
+                                    count /= amount
+                                }
+                            }
+                            assertTrue(count > 0)
+                        }
+                        assertEquals(count.toString(), p.answer)
+                    }
                 }
-                assertEquals(count.toString(), p.answer)
             }
         }
+        assertTrue(sawGrossNetTare >= 100)
+        assertTrue(sawDeposit >= 100)
     }
 
     @Test fun compareActualArrivalTimesAndNotOnlyDurations() {

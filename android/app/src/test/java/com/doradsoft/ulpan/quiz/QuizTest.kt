@@ -13,7 +13,8 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
+            Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -88,19 +89,22 @@ class QuizTest {
     }
 
     @Test fun halachaAndKashrutBanksPreserveHalachicDistinctions() {
-        val afterBlessing = rows(Game.AFTER_BLESSING).associate { it[1] to it[6] }
-        assertEquals("בורא נפשות", afterBlessing["teen_rice"])
-        assertEquals("לא מברכים ברכה אחרונה", afterBlessing["big_less_solid"])
-        assertEquals("על העץ ובורא נפשות", afterBlessing["teen_date_apple"])
+        fun checkAnswer(game: Game, id: String, expected: String) {
+            val row = rows(game).single { it[1] == id }
+            val stage = quizDeal(listOf(row), Difficulty.entries[row[0].toInt()], Random(0)).single()
+            assertEquals("$game/$id", expected, stage.answer)
+            assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
+        }
+        checkAnswer(Game.AFTER_BLESSING, "teen_rice", "בורא נפשות")
+        checkAnswer(Game.AFTER_BLESSING, "big_less_solid", "לא מברכים ברכה אחרונה")
+        checkAnswer(Game.AFTER_BLESSING, "teen_date_apple", "על העץ ובורא נפשות")
 
-        val kitchen = rows(Game.KOSHER_KITCHEN).associate { it[1] to it[6] }
-        assertEquals("מותר לאוכלו עם חלב", kitchen["teen_nat_sa"])
-        assertEquals("אין אוכלים לכתחילה עם חלב", kitchen["teen_nat_rema"])
-        assertEquals("אין לו תקנה בהגעלה", kitchen["teen_earthenware"])
+        checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_sa", "מותר לאוכלו עם חלב")
+        checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_rema", "אין אוכלים לכתחילה עם חלב")
+        checkAnswer(Game.KOSHER_KITCHEN, "teen_earthenware", "אין לו תקנה בהגעלה")
 
-        val signs = rows(Game.KOSHER_SIGNS).associate { it[1] to it[6] }
-        assertEquals("מפריס פרסה ואינו מעלה גרה", signs["big_pig"])
-        assertEquals("מעלה גרה ואינו מפריס פרסה", signs["big_camel"])
-        assertEquals("אינו מיוצר מגוף הדבורה אלא מצוף", signs["teen_honey"])
+        checkAnswer(Game.KOSHER_SIGNS, "big_pig", "מפריס פרסה ואינו מעלה גרה")
+        checkAnswer(Game.KOSHER_SIGNS, "big_camel", "מעלה גרה ואינו מפריס פרסה")
+        checkAnswer(Game.KOSHER_SIGNS, "teen_honey", "אינו מיוצר מגוף הדבורה אלא מצוף")
     }
 }

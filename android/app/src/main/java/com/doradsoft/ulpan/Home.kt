@@ -345,6 +345,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.AFTER_BLESSING -> Triple(R.drawable.logo_after_blessing, Color(0xFFFFE7D1), Color(0xFFD89452))
         Game.KOSHER_KITCHEN -> Triple(R.drawable.logo_kosher_kitchen, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.KOSHER_SIGNS -> Triple(R.drawable.logo_kosher_signs, Color(0xFFDCEEFF), Color(0xFF86AEDD))
+        Game.OPPOSITES -> Triple(R.drawable.logo_opposites, Color(0xFFFFE7D1), Color(0xFFD89452))
+        Game.SYNONYMS -> Triple(R.drawable.logo_synonyms, Color(0xFFD9F2EA), Color(0xFF6FB3A0))
+        Game.PLURALS -> Triple(R.drawable.logo_plurals, Color(0xFFECE5FF), Color(0xFF9E8BD6))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
@@ -367,6 +370,7 @@ private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = whe
     GameSeries.ANGLES_SERIES -> Triple(R.drawable.logo_angles, Color(0xFFFFE2D5), Color(0xFFDA9379))
     GameSeries.NIQQUD_SERIES -> Triple(R.drawable.logo_niqqud_names, Color(0xFFFFE1E7), Color(0xFFD6828C))
     GameSeries.READING_PATH -> Triple(R.drawable.logo_passages, Color(0xFFDAF1E7), Color(0xFF85BBA5))
+    GameSeries.VOCABULARY_SERIES -> Triple(R.drawable.logo_synonyms, Color(0xFFD9F2EA), Color(0xFF6FB3A0))
     GameSeries.TORAH_SCENES -> Triple(R.drawable.logo_difference, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
     GameSeries.BLESSINGS_SERIES -> Triple(R.drawable.logo_after_blessing, Color(0xFFFFE7D1), Color(0xFFD89452))
     GameSeries.KASHRUT_SERIES -> Triple(R.drawable.logo_kosher_kitchen, Color(0xFFE1F2D4), Color(0xFF8ABB7E))

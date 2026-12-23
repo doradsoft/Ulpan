@@ -38,16 +38,25 @@ internal class ProblemBook(tsv: String) {
         key to Phrase(spelling, ipa)
     }
 
+    private fun maleNumber(n: Int): Phrase {
+        phrases["m$n"]?.let { return it }
+        if (n >= 100) {
+            val h = phrases.getValue("m" + n / 100 * 100)
+            val rem = n % 100
+            if (rem == 0) return h
+            return Phrase(n.toString(), h.pronunciation + ",ve" + maleNumber(rem).pronunciation)
+        }
+        val tens = phrases.getValue("m" + n / 10 * 10)
+        val ones = phrases.getValue("m" + n % 10)
+        return Phrase(n.toString(), tens.pronunciation + ",ve" + ones.pronunciation)
+    }
+
+    private fun mSlot(n: Int) = if (n == 2) "mc2" else "m$n"
+
     private fun line(key: String, vararg slots: String): Reading {
         var (spelling, ipa) = phrases.getValue(key)
         for (slot in slots) {
-            val word = phrases[slot] ?: run {
-                // Male numbers over 20 may combine tens and units. Highlight the numeral as a whole.
-                val n = slot.removePrefix("m").toInt()
-                val tens = phrases.getValue("m" + n / 10 * 10)
-                val ones = phrases.getValue("m" + n % 10)
-                Phrase(n.toString(), tens.pronunciation + ",ve" + ones.pronunciation)
-            }
+            val word = phrases[slot] ?: maleNumber(slot.removePrefix("m").toInt())
             spelling = spelling.replaceFirst("@", word.spelling)
             ipa = ipa.replaceFirst("@", word.pronunciation)
         }
@@ -59,14 +68,18 @@ internal class ProblemBook(tsv: String) {
             val objects = listOf("cookies", "stickers", "marbles", "sweets", "bananas", "rolls", "notebooks", "cards")
             val operations = listOf(true, false, true, false, random.nextBoolean()).shuffled(random)
             val remaining = (1..10).toMutableList()
-            objects.shuffled(random).take(5).mapIndexed { index, item ->
-                val add = operations[index]
-                if (level == Difficulty.LITTLE) {
+            if (level == Difficulty.LITTLE) {
+                objects.shuffled(random).take(5).mapIndexed { index, item ->
+                    val add = operations[index]
                     // A positive addition cannot end at one, nor a subtraction at ten.
                     val result = remaining.filter { if (add) it > 1 else it < 10 }.random(random)
                     remaining.remove(result)
                     littleStory(item, add, result, random)
-                } else story(item, add, level, random)
+                }
+            } else {
+                val chosen = objects.shuffled(random).take(3)
+                val stories = chosen.mapIndexed { index, item -> story(item, operations[index], level, random) }
+                (stories + listOf(weightStory(level, random), depositStory(level, random))).shuffled(random)
             }
         }
         Game.TRAVEL -> {
@@ -125,6 +138,130 @@ internal class ProblemBook(tsv: String) {
         val result = net / groups
         return Problem(rows, options(result, random, total / groups, (2 * total - net) / groups),
             result.toString(), clue, "קראו את הסיפור ובחרו את התשובה")
+    }
+
+    /** Gross, net and tare weight problems (#63) in grams and kilograms. */
+    private fun weightStory(level: Difficulty, random: Random): Problem {
+        val gramContainers = listOf(
+            Triple("bowl_flour", "bowl_empty", "flour"),
+            Triple("jar_jam", "jar_empty", "jam"),
+            Triple("jar_honey", "jar_empty", "honey"),
+        )
+        val kgContainers = listOf("crate_empty" to "oranges", "basket_empty" to "apples")
+        if (level == Difficulty.BIG) {
+            return when (random.nextInt(3)) {
+                0 -> {
+                    val (full, empty, content) = gramContainers.random(random)
+                    val tare = listOf(150, 200, 250, 300).random(random)
+                    val net = listOf(350, 400, 450, 500, 550, 600, 650).random(random)
+                    val gross = net + tare
+                    Problem(
+                        listOf(line("g_gross_f", full, "m$gross"), line("g_tare_f", empty, "m$tare"), line("g_ask_net", content)),
+                        options(net, random, gross + tare, net + 50, net - 50, tare),
+                        net.toString(), "נטו שווה ברוטו פחות טרה", "ברוטו = נטו + טרה",
+                    )
+                }
+                1 -> {
+                    val (empty, fruit) = kgContainers.random(random)
+                    val tare = (2..5).random(random)
+                    val net = (8..22).random(random)
+                    val gross = net + tare
+                    Problem(
+                        listOf(line("kg_tare_m", empty, mSlot(tare)), line("kg_add_net", mSlot(net), fruit), line("kg_ask_gross")),
+                        options(gross, random, net - tare, gross + tare, net),
+                        gross.toString(), "ברוטו שווה נטו ועוד טרה", "ברוטו = נטו + טרה",
+                    )
+                }
+                else -> {
+                    val (full, empty, content) = gramContainers.random(random)
+                    val tare = listOf(150, 200, 250, 300, 350).random(random)
+                    val net = listOf(350, 400, 450, 500, 550, 600).random(random)
+                    val gross = net + tare
+                    Problem(
+                        listOf(line("g_gross_f", full, "m$gross"), line("g_net_f", content, "m$net"), line("g_ask_tare", empty)),
+                        options(tare, random, gross + net, tare + 50, tare - 50, net),
+                        tare.toString(), "טרה שווה ברוטו פחות נטו", "ברוטו = נטו + טרה",
+                    )
+                }
+            }
+        }
+        return when (random.nextInt(3)) {
+            0 -> {
+                val boxes = (3..6).random(random)
+                val tare = (2..4).random(random)
+                val net = (5..12).random(random)
+                val totalGross = boxes * (net + tare)
+                Problem(
+                    listOf(
+                        line("kg_multi_boxes", mSlot(boxes)),
+                        line("kg_each_tare_net", mSlot(tare), mSlot(net)),
+                        line("kg_ask_total_gross"),
+                    ),
+                    options(totalGross, random, boxes * net, boxes * net + tare, boxes * (net - tare)),
+                    totalGross.toString(), "חברו טרה ונטו לארגז אחד והכפילו במספר הארגזים", "ברוטו = נטו + טרה",
+                )
+            }
+            1 -> {
+                val boxes = (3..6).random(random)
+                val tare = (2..4).random(random)
+                val net = (6..12).random(random)
+                val grossEach = net + tare
+                val totalNet = boxes * net
+                Problem(
+                    listOf(
+                        line("kg_multi_boxes", mSlot(boxes)),
+                        line("kg_each_gross_tare", mSlot(grossEach), mSlot(tare)),
+                        line("kg_ask_total_net"),
+                    ),
+                    options(totalNet, random, boxes * grossEach, boxes * grossEach - tare, boxes * (grossEach + tare)),
+                    totalNet.toString(), "החסירו את הטרה מהברוטו לכל ארגז והכפילו במספר הארגזים", "ברוטו = נטו + טרה",
+                )
+            }
+            else -> {
+                val (full, empty, content) = gramContainers.random(random)
+                val kg = listOf(1, 2).random(random)
+                val tare = listOf(200, 250, 300, 350, 400, 450).random(random)
+                val net = kg * 1000 - tare
+                Problem(
+                    listOf(line("kg_to_g_gross", full, mSlot(kg)), line("g_tare_f", empty, "m$tare"), line("g_ask_net", content)),
+                    options(net, random, kg * 1000 + tare, net + 100, net - 100),
+                    net.toString(), "המירו קילוגרם לגרם (1,000 גרם לק״ג) והחסירו את הטרה", "1 ק״ג = 1,000 גרם · נטו = ברוטו − טרה",
+                )
+            }
+        }
+    }
+
+    /** Israeli bottle deposit problems (#65): 30 agorot regular, 1.20 ILS reusable glass. */
+    private fun depositStory(level: Difficulty, random: Random): Problem {
+        val pairs = listOf(
+            2 to 2, 4 to 4, 6 to 1, 6 to 6, 8 to 3, 10 to 5, 12 to 2, 14 to 4, 16 to 1, 20 to 5,
+        )
+        if (level == Difficulty.BIG && random.nextBoolean()) {
+            val shekels = listOf(3, 6, 9, 12, 15).random(random)
+            val bottles = shekels * 100 / 30
+            return Problem(
+                listOf(line("dep_count_a", mSlot(shekels)), line("dep_ask_bottles")),
+                options(bottles, random, shekels * 3, bottles + 10, maxOf(2, bottles - 10)),
+                bottles.toString(), "המירו שקלים לאגורות וחלקו ב־30 אגורות לבקבוק", "חוק הפיקדון: 30 אג׳ לבקבוק או פחית רגילים",
+            )
+        }
+        val (regular, glass) = pairs.random(random)
+        val totalShekels = (regular * 30 + glass * 120) / 100
+        return if (level == Difficulty.TEEN && random.nextBoolean()) {
+            Problem(
+                listOf(line("dep_rev_a", mSlot(regular)), line("dep_rev_b", mSlot(totalShekels)), line("dep_ask_glass")),
+                options(glass, random, glass + 1, glass + 2, maxOf(1, glass - 1)),
+                glass.toString(), "החסירו את פיקדון הבקבוקים הרגילים מהסכום וחלקו ב־1.20 ₪",
+                "חוק הפיקדון: 30 אג׳ לרגיל · 1.20 ₪ לזכוכית רב־פעמי",
+            )
+        } else {
+            Problem(
+                listOf(line("dep_mix_a", mSlot(regular)), line("dep_mix_b", mSlot(glass)), line("dep_ask_shekels")),
+                options(totalShekels, random, totalShekels + 3, maxOf(1, totalShekels - 3), regular + glass),
+                totalShekels.toString(), "הכפילו כל סוג בסכום הפיקדון שלו וחברו לשקלים",
+                "חוק הפיקדון: 30 אג׳ לרגיל · 1.20 ₪ לזכוכית רב־פעמי",
+            )
+        }
     }
 
     private fun travel(a: String, b: String, delayStart: Boolean, random: Random): Problem {

@@ -23,12 +23,17 @@ struct Quiz {
         case "after_blessing": "מה הברכה האחרונה?"
         case "kosher_kitchen": "מה הדין במטבח הכשר?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
+        case "opposite": "מה ההפך?"
+        case "synonym": "איזו מילה נרדפת?"
+        case "plural": "מה צורת הריבוי או הזוגי?"
         default: preconditionFailure(key)
         }
     }
 
     var revealed: String {
         if key == "word" { return text.replacingOccurrences(of: "?", with: answer) }
+        if key == "opposite" || key == "synonym" { return "\(text) ↔ \(answer)" }
+        if key == "plural" { return "\(text) ← \(answer)" }
         guard key == "fill" else { return text }
         return answer.components(separatedBy: ", ").reduce(text) { line, word in
             guard let range = line.range(of: "___") else { return line }

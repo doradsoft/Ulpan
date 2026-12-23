@@ -176,9 +176,17 @@ final class MathTests: XCTestCase {
                 case .read:
                     XCTAssertTrue(round.choices.contains(round.target))
                     XCTAssertEqual(Set(round.choices).count, level == .little ? 3 : 4)
-                case .set: XCTAssertNotEqual(round.target, round.start)
+                    XCTAssertEqual(round.showsNumeral(0, hint: false), level != .teen)
+                    XCTAssertTrue(round.showsNumeral(0, hint: true))
+                case .set:
+                    XCTAssertNotEqual(round.target, round.start)
+                    XCTAssertEqual(round.showsNumeral(0, hint: false), level != .teen)
+                    XCTAssertTrue(round.showsNumeral(0, hint: true))
                 case .hours, .minutes: XCTAssertEqual(Set(round.pieces).count, [0, 3, 6, 12][level.rawValue])
-                case .hands: XCTAssertNotEqual(round.target.minute / 5, round.target.hour % 12)
+                case .hands:
+                    XCTAssertNotEqual(round.target.minute / 5, round.target.hour % 12)
+                    XCTAssertEqual(round.showsNumeral(0, hint: false), level != .teen)
+                    XCTAssertTrue(round.showsNumeral(0, hint: true))
                 }
             }
         }

@@ -199,15 +199,21 @@ class HomeTest {
         ui.onNodeWithTag("subcategory-MISHNA").assertIsOn()
         apply()
         ui.onNodeWithTag("game-TEMPLE").assertExists()
-        ui.onNodeWithTag("game-BLESSINGS").assertExists()
+        ui.onNodeWithTag("series-BLESSINGS_SERIES").assertExists()
         ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
-        ui.onNode(hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or hasText(Game.SANCTITY.title)).assertExists()
+        ui.onNode(
+            hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or
+                hasText(Game.SANCTITY.title) or hasText(Game.AFTER_BLESSING.title)
+        ).assertExists()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.libraryCard(Subcategory.MISHNA, Game.BLESSINGS).performClick()
         ui.onNodeWithText(Game.BLESSINGS.title).assertIsDisplayed()
         ui.onNodeWithContentDescription("לאולפן").performClick()
+        if (ui.onAllNodes(hasTestTag("series-view")).fetchSemanticsNodes().isNotEmpty()) {
+            ui.onNodeWithContentDescription("לאולפן").performClick()
+        }
         tap("edit-filters")
         ui.onNodeWithTag("expand-SCIENCE").performScrollTo().performClick()
         ui.onNodeWithTag("subcategory-PHYSICS").performScrollTo().assertIsOff()

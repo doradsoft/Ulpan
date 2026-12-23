@@ -74,10 +74,10 @@ struct Home: View {
                         } else {
                             sections(choices, width: width, wide: wide)
                         }
-                        HStack(spacing: 24) {
+                        HStack(spacing: 16) {
                             Button("מקורות וקריינות") { sheet = .credits }
-                            Button("מדיניות פרטיות") { sheet = .privacy }
-                        }.foregroundStyle(Color.tealGame).font(.body.bold()).padding(.vertical)
+                            Button("מדיניות פרטיות ותנאי שימוש") { sheet = .privacy }
+                        }.foregroundStyle(Color.tealGame).font(.body.bold()).multilineTextAlignment(.center).padding(.vertical)
                     }
                     .frame(width: max(1, width))
                     .frame(maxWidth: .infinity)
@@ -555,7 +555,7 @@ private struct SeriesView: View {
 private enum LibrarySheet: String, Identifiable {
     case filters = "קטגוריות נבחרות"
     case credits = "מקורות וקריינות"
-    case privacy = "מדיניות פרטיות"
+    case privacy = "מדיניות פרטיות ותנאי שימוש"
     var id: String { rawValue }
 }
 
