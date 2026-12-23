@@ -443,4 +443,20 @@ class HomeTest {
         ui.onNodeWithTag("library").assertIsDisplayed()
         ui.onNodeWithTag("series-ANGLES_SERIES").assertIsDisplayed()
     }
+
+    @Test
+    fun languagesCategoryShowsHardcodedHebrewAndPrimarySecondaryPickers() {
+        tap("filter-selection")
+        tap("expand-LANGUAGES")
+        ui.onNodeWithTag("lang-picker").assertExists()
+        ui.onNodeWithTag("lang-native").assertTextEquals("עברית")
+        tap("lang-primary-FRENCH")
+        tap("lang-secondary-SPANISH")
+        ui.onNodeWithTag("lang-summary").assertTextContains("עברית · צרפתית · ספרדית", substring = true)
+        tap("category-LANGUAGES")
+        apply()
+        ui.onNodeWithTag("subject-LANGUAGES").assertTextEquals("לימוד שפות")
+        ui.onNodeWithTag("lang-picker").assertExists()
+        ui.onNodeWithTag("lang-summary").assertTextContains("עברית · צרפתית · ספרדית", substring = true)
+    }
 }

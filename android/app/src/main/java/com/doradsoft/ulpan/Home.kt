@@ -95,13 +95,29 @@ internal fun Home(
                     Modifier.testTag("calendar-summary"), textAlign = TextAlign.Center,
                     fontFamily = Body, fontSize = 17.sp, color = Teal, fontWeight = FontWeight.Bold)
             }
-            if (games.isEmpty()) {
+            val languagesSelected = filter.selected && filter.subcategories.any { it.category == Category.LANGUAGES }
+            if (languagesSelected) {
+                SubjectHeading(Category.LANGUAGES, wide)
+                Column(
+                    Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    LanguagePicker(filter.languages, { update(filter.copy(languages = it)) })
+                    val pickedTopics = Category.LANGUAGES.subcategories.filter { it in filter.subcategories }
+                    Text(
+                        "תתי־קטגוריות: ${pickedTopics.joinToString(" · ") { it.label }} · משחקי השפות יתווספו בהמשך",
+                        color = Ink, fontFamily = Body, fontSize = 16.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            if (games.isEmpty() && !languagesSelected) {
                 Column(Modifier.padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("אין משחקים מתאימים לבחירה הזו", color = Ink, fontFamily = Body, fontSize = 20.sp)
                     Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter()) } }
                 }
-            } else {
+            } else if (games.isNotEmpty()) {
                 val sections = remember(filter, games) { filter.rowItems(games) }
                 sections.forEach { (subject, rows) ->
                     SubjectHeading(subject, wide)

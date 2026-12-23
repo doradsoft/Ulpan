@@ -9,13 +9,32 @@ final class SacredTests: XCTestCase {
                                          "עזרת ישראל", "עזרת כהנים", "בין האולם ולמזבח", "ההיכל", "קודש הקודשים"])
         for level in [Level.little, .big, .teen] {
             let ranks = lessons.deal("SANCTITY", level)
-            XCTAssertEqual(ranks.count, 4)
-            XCTAssertEqual(Set(ranks.flatMap(\.names)), Set(lessons.degrees))
-            for r in ranks {
-                XCTAssertEqual(r.ranks.count, 3)
-                XCTAssertEqual(r.ranks, r.ranks.sorted())
-                XCTAssertEqual(r.names, r.ranks.map { lessons.degrees[$0] })
-                XCTAssertEqual(r.clue(0).isEmpty, level != .little)
+            XCTAssertEqual(ranks.count, 1)
+            let merged = ranks[0]
+            XCTAssertEqual(merged.ranks, Array(0..<10))
+            XCTAssertEqual(merged.names, lessons.degrees)
+            XCTAssertEqual(merged.clue(0).isEmpty, level != .little)
+
+            let expectedCount = level == .little ? 4 : level == .big ? 5 : 6
+            let map = SanctityMapModel.deal(level)
+            XCTAssertEqual(map.stations.count, expectedCount)
+            XCTAssertEqual(Set(map.stations).count, expectedCount)
+            for (i, station) in map.stations.enumerated() {
+                XCTAssertEqual(Set(map.optionsByStation[i]).count, 4)
+                XCTAssertTrue(map.optionsByStation[i].contains(station))
+            }
+            let tour = SanctityTourModel.deal(level)
+            XCTAssertEqual(tour.steps.count, expectedCount)
+            if level == .little {
+                XCTAssertTrue(tour.steps.allSatisfy(\.inward))
+            } else {
+                XCTAssertTrue(tour.steps.contains { $0.inward } && tour.steps.contains { !$0.inward })
+            }
+            for (i, step) in tour.steps.enumerated() {
+                XCTAssertTrue((0..<10).contains(step.answer))
+                XCTAssertEqual(Set(tour.optionsByStep[i]).count, 4)
+                XCTAssertTrue(tour.optionsByStep[i].contains(step.answer))
+                XCTAssertFalse(tour.optionsByStep[i].contains(step.from))
             }
             let camps = lessons.deal("CAMPS", level)
             XCTAssertEqual(Set(camps.map(\.formation)), ["DESERT", "CITY"])

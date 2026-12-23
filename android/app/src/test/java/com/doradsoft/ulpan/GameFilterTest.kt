@@ -52,6 +52,8 @@ class GameFilterTest {
             Category.CHEMISTRY to setOf(Subcategory.MATTER, Subcategory.ATOM),
             Category.TAXONOMY to setOf(Subcategory.TAXONOMY),
             Category.ELECTRONICS to setOf(Subcategory.LOW_VOLTAGE),
+            Category.LANGUAGES to setOf(Subcategory.LANG_READING, Subcategory.LANG_WRITING,
+                Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
         )
         assertEquals(hierarchy.keys, Category.entries.toSet())
         assertEquals(hierarchy.values.flatten().toSet(), Subcategory.entries.toSet())
@@ -282,7 +284,7 @@ class GameFilterTest {
         val filter = GameFilter()
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
-        assertEquals(Category.entries, sections.keys.toList())
+        assertEquals(Category.entries - Category.LANGUAGES, sections.keys.toList())
         assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK)), sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.DIRECTIONS to listOf(Game.COMPASS), Subcategory.GEOGRAPHY to places, Subcategory.WORLD to world),
             sections[Category.GEOGRAPHY])
@@ -592,5 +594,25 @@ class GameFilterTest {
             ),
             teenTaxonomy,
         )
+    }
+
+    @Test
+    fun languagesCategorySupportsHardcodedHebrewPlusPrimaryAndOptionalSecondary() {
+        assertEquals(
+            listOf("קריאה", "כתיבה", "אוצר מילים", "דקדוק"),
+            Category.LANGUAGES.subcategories.map { it.label },
+        )
+        val initial = LanguageSelection()
+        assertEquals("עברית", initial.nativeLabel)
+        assertEquals(listOf("עברית", "אנגלית"), initial.activeLanguages)
+        val withSecondary = initial.withSecondary(StudyLanguage.FRENCH)
+        assertEquals(listOf("עברית", "אנגלית", "צרפתית"), withSecondary.activeLanguages)
+        // Selecting the same language as primary clears secondary automatically.
+        val deduplicated = withSecondary.withPrimary(StudyLanguage.FRENCH)
+        assertEquals(StudyLanguage.FRENCH, deduplicated.primary)
+        assertEquals(null, deduplicated.secondary)
+        assertEquals(listOf("עברית", "צרפתית"), deduplicated.activeLanguages)
+        // Secondary cannot duplicate primary.
+        assertEquals(null, deduplicated.withSecondary(StudyLanguage.FRENCH).secondary)
     }
 }
