@@ -39,7 +39,7 @@ class GameFilterTest {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,
                 Subcategory.GEOMETRY, Subcategory.ALGEBRA),
-            Category.DAILY_LIFE to setOf(Subcategory.TIME),
+            Category.DAILY_LIFE to setOf(Subcategory.TIME, Subcategory.SAFETY),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
                 Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
@@ -154,6 +154,9 @@ class GameFilterTest {
             Game.OPPOSITES to setOf(Subcategory.READING),
             Game.SYNONYMS to setOf(Subcategory.READING),
             Game.PLURALS to setOf(Subcategory.READING),
+            Game.RECYCLING to setOf(Subcategory.SAFETY),
+            Game.ROAD_SAFETY to setOf(Subcategory.SAFETY),
+            Game.EMERGENCY to setOf(Subcategory.SAFETY),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -224,7 +227,7 @@ class GameFilterTest {
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
-            Category.DAILY_LIFE to listOf(Game.CLOCK),
+            Category.DAILY_LIFE to listOf(Game.CLOCK, Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
@@ -240,6 +243,7 @@ class GameFilterTest {
             Subcategory.ALGEBRA to algebra,
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.TIME to listOf(Game.CLOCK),
+            Subcategory.SAFETY to listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY),
             Subcategory.DIRECTIONS to listOf(Game.COMPASS),
             Subcategory.GEOGRAPHY to places,
             Subcategory.WORLD to world, Subcategory.PHYSICS to physics,
@@ -283,7 +287,8 @@ class GameFilterTest {
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
         assertEquals(Category.entries, sections.keys.toList())
-        assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK)), sections[Category.DAILY_LIFE])
+        assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK),
+            Subcategory.SAFETY to listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY)), sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.DIRECTIONS to listOf(Game.COMPASS), Subcategory.GEOGRAPHY to places, Subcategory.WORLD to world),
             sections[Category.GEOGRAPHY])
         assertEquals(mapOf(Subcategory.ANATOMY to anatomy, Subcategory.PHYSIOLOGY to listOf(Game.HORMONES)),
@@ -436,7 +441,8 @@ class GameFilterTest {
     fun eachAgeOffersOnlyGamesThatSupportIt() {
         val supported = mapOf(
             Difficulty.BABY to (listOf(Game.GATES, Game.ADDITION, Game.BLESSINGS,
-                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES, Game.OPPOSITES, Game.PLURALS) + pictureGames +
+                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES, Game.OPPOSITES, Game.PLURALS,
+                Game.RECYCLING, Game.ROAD_SAFETY) + pictureGames +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,

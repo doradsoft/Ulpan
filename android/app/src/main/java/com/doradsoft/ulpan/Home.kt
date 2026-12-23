@@ -345,6 +345,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.OPPOSITES -> Triple(R.drawable.logo_opposites, Color(0xFFFFE7D1), Color(0xFFD89452))
         Game.SYNONYMS -> Triple(R.drawable.logo_synonyms, Color(0xFFD9F2EA), Color(0xFF6FB3A0))
         Game.PLURALS -> Triple(R.drawable.logo_plurals, Color(0xFFECE5FF), Color(0xFF9E8BD6))
+        Game.RECYCLING -> Triple(R.drawable.logo_recycling, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.ROAD_SAFETY -> Triple(R.drawable.logo_road_safety, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.EMERGENCY -> Triple(R.drawable.logo_emergency, Color(0xFFDDF3F7), Color(0xFF77B4C4))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
@@ -374,6 +377,7 @@ private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = whe
     GameSeries.BODY_SYSTEMS -> Triple(R.drawable.logo_skeleton, Color(0xFFDDEAFF), Color(0xFF96ACD3))
     GameSeries.MATTER_SERIES -> Triple(R.drawable.logo_states, Color(0xFFDCEEFF), Color(0xFF86AEDD))
     GameSeries.LIVING_TAXONOMY -> Triple(R.drawable.logo_kingdoms, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+    GameSeries.DAILY_SAFETY -> Triple(R.drawable.logo_road_safety, Color(0xFFFFE2D5), Color(0xFFDA9379))
 }
 
 @Composable

@@ -78,7 +78,7 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
-            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
+            Subcategory.TIME, Subcategory.SAFETY, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.YISHUV,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
@@ -150,6 +150,9 @@ class HomeTest {
                 ui.onNode(inRow and hasContentDescription("הצגת ${item.label}")).assertHasClickAction()
             }
             ui.onNodeWithTag("carousel-${row.name}").performScrollTo()
+            if (positions > 0) {
+                ui.onNode(inRow and hasContentDescription("הצגת ${items.first().label}")).performClick()
+            }
             for (item in items.take(slots)) {
                 val tag = when (item) {
                     is LibraryItem.Single -> "game-${item.game.name}"
@@ -299,13 +302,19 @@ class HomeTest {
         tap("category-DAILY_LIFE")
         tap("expand-DAILY_LIFE")
         ui.onNodeWithTag("subcategory-TIME").assertIsOn()
+        ui.onNodeWithTag("subcategory-SAFETY").assertIsOn()
         ui.onNodeWithTag("category-MATH").assertIsOff()
         apply()
-        assertLibrary(Subcategory.TIME)
+        assertLibrary(Subcategory.TIME, Subcategory.SAFETY)
         ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
         ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
         tap("play-random")
-        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.CLOCK.title)))
+        ui.onNodeWithTag("game-toolbar").assert(
+            hasAnyDescendant(
+                hasText(Game.CLOCK.title) or hasText(Game.RECYCLING.title) or
+                    hasText(Game.ROAD_SAFETY.title) or hasText(Game.EMERGENCY.title)
+            )
+        )
     }
 
     @Test

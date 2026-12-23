@@ -25,7 +25,8 @@ def ipa(words):
 
 
 def add(game, levels, group, question, text, sound, clue, answer, others, extra='-'):
-    assert len(set(others)) == len(others) and answer not in others and len(others) >= 3, (text, answer)
+    need = max(min(3, int(ch) + 1) for ch in levels)
+    assert len(set(others)) == len(others) and answer not in others and len(others) >= need, (text, answer)
     if sound:
         assert len(text.split()) == len(sound.split()), (text, sound)
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
@@ -586,6 +587,417 @@ def plurals(previews):
             add('plurals', lvl, f'plu_{lvl}_{idx}', 'plural', prompt_text, prompt_sound, clue, a_word, wrongs)
 
 
+def daily_safety(previews):
+    choice_ipa = {
+        # RECYCLING (#64)
+        'פח ירוק': 'pAx yarOk',
+        'פח כחול': 'pAx kaxOl',
+        'פח כתום': 'pAx katOm',
+        'פח סגול': 'pAx sagOl',
+        'ערימת גזם': 'aremAt gEzem',
+        'תיבת גניזה': 'teyvAt gnizA',
+        'החזרה לפיקדון או מיחזורית': 'haxzarA lepikadOn O mixzurIt',
+        'פח ירוק ולא סגול': 'pAx yarOk velO sagOl',
+        'מתקן איסוף סוללות ופסולת אלקטרונית': 'mitkAn isUf solelOt ufsOlet elektrOnit',
+        'קרטוניה': 'kartoniyA',
+        'מתקן איסוף תרופות בבית מרקחת': 'mitkAn isUf trufOt bevEyt mirkAxat',
+        'בקבוק סגור לפח הירוק ולא לכיור': 'bakbUk sagUr lapAx hayarOk velO lakiyOr',
+        'פח ירוק ולא לאסלה': 'pAx yarOk velO la' + "'" + 'aslA',
+        'לשפוך ישר לכיור': 'liSpOx yaSAr lakiyOr',
+        'לזרוק לאסלה': 'lizrOk la' + "'" + 'aslA',
+        # ROAD_SAFETY (#66)
+        'עוצרים ומחכים': 'ocrIm umexakIm',
+        'חוצים בזהירות': 'xocIm bizhirUt',
+        'על המדרכה': 'al hamidraxA',
+        'על הכביש': 'al hakvIS',
+        'במעבר חציה': 'bema' + "'" + 'avAr xacayA',
+        'בין מכוניות חונות': 'bEyn mexoniyOt xonOt',
+        'עוצרים לגמרי': 'ocrIm legamrEy',
+        'ממשיכים לרוץ': 'mamSixIm larUc',
+        'חוגרים חגורת בטיחות': 'xogrIm xagorAt betixUt',
+        'עומדים במושב האחורי': 'omdIm bamoSAv ha' + "'" + 'axorI',
+        'חובשים קסדה': 'xovSIm kasdA',
+        'רוכבים בלי ידיים': 'roxvIm blI yadAyim',
+        'בגינה ולא בכביש': 'baginA velO bakvIS',
+        'באמצע הכביש': 'be' + "'" + 'Emca hakvIS',
+        'שומרים מרחק בטוח': 'SomrIm merxAk batUax',
+        'רצים מאחורי האוטובוס': 'racIm me' + "'" + 'axorEy ha' + "'" + 'otobUs',
+        'נותנים יד למבוגר': 'notnIm yAd lamevugAr',
+        'רצים לבד קדימה': 'racIm levAd kadIma',
+        'עצור ותן זכות קדימה': 'acOr vetEn zxUt kdimA',
+        'מעבר חציה להולכי רגל': 'ma' + "'" + 'avAr xacayA leholxEy rEgel',
+        'זהירות, ילדים חוצים': 'zehirUt, yeladIm xocIm',
+        'שביל לאופניים בלבד': 'SvIl le' + "'" + 'ofanAyim bilvAd',
+        'אין כניסה': 'Eyn knisA',
+        'עוצרים, מסתכלים שמאלה ימינה ושמאלה וחוצים': 'ocrIm, mistaklIm smOla yemIna usmOla vexocIm',
+        'אזהרה על רמזור קרוב': 'azharA al ramzOr karOv',
+        'בודקים שהמכוניות עצרו ואז חוצים': 'bodkIm SehamexoniyOt acrU ve' + "'" + 'Az xocIm',
+        'חוצים מיד בלי להסתכל': 'xocIm miyAd blI lehistakEl',
+        'תמיד חגורים כל הנסיעה': 'tamId xagurIm kOl hanesi' + "'" + 'A',
+        'חוגרים רק בנסיעה ארוכה': 'xogrIm rAk binesi' + "'" + 'A arukA',
+        'ממתינים שהאוטובוס ייסע לפני שחוצים': 'mamtinIm Seha' + "'" + 'otobUs yisA lifnEy SexocIm',
+        'חוצים מיד לפני האוטובוס': 'xocIm miyAd lifnEy ha' + "'" + 'otobUs',
+        'לובשים בגד בהיר או מחזיר אור': 'lovSIm bEged bahIr O maxzIr Or',
+        'לובשים רק בגדים כהים': 'lovSIm rAk bgadIm kehIm',
+        'תמרור אזהרה': 'tamrUr azharA',
+        'תמרור איסור או הגבלה': 'tamrUr isUr O hagbalA',
+        'תמרור הוריה וחובה': 'tamrUr horayA vexovA',
+        'תמרור מודיעין והדרכה': 'tamrUr modi' + "'" + 'In vehadraxA',
+        'תן זכות קדימה': 'tEn zxUt kdimA',
+        'יורדים מהאופניים ומוליכים אותם ביד': 'yordIm meha' + "'" + 'ofanAyim umolixIm otAm beyAd',
+        'רוכבים מהר במעבר החציה': 'roxvIm mahEr bema' + "'" + 'avAr haxacayA',
+        'פנסים ומחזירי אור תקינים': 'panasIm umaxzirEy Or tkinIm',
+        'מוסיקה חזקה באוזניות': 'mUzika xazakA ba' + "'" + 'ozniyOt',
+        'עצירה מוחלטת גם אם הדרך פנויה': 'acirA muxlEtet gAm Im hadErex pnuyA',
+        'אין חניה': 'Eyn xanayA',
+        'אין עצירה ואין חניה': 'Eyn acirA ve' + "'" + 'Eyn xanayA',
+        'דרך ללא מוצא': 'dErex lelO mocA',
+        'תן זכות קדימה לרכב שכבר במעגל': 'tEn zxUt kdimA lerExev SekvAr bama' + "'" + 'agAl',
+        'חובה להאט ולאפשר להולך הרגל לחצות': 'xovA leha' + "'" + 'Et ule' + "'" + 'afSEr leholEx harEgel laxcOt',
+        'נגד כיוון השעון': 'nEged kivUn haSa' + "'" + 'On',
+        'עם כיוון השעון': 'Im kivUn haSa' + "'" + 'On',
+        'הולכים בשול השמאלי מול התנועה': 'holxIm baSUl hasmalI mUl hatnu' + "'" + 'A',
+        'הולכים בשול הימני עם גב לתנועה': 'holxIm baSUl hayemanI Im gAv latnu' + "'" + 'A',
+        'אסור ומסוכן כי פוגע בערנות': 'asUr umesukAn kI pogE' + "'" + 'a ba' + "'" + 'eranUt',
+        'מותר אם הולכים לאט': 'mutAr Im holxIm le' + "'" + 'At',
+        'אסור לעצור ואסור לחנות': 'asUr la' + "'" + 'acOr ve' + "'" + 'asUr laxnOt',
+        'חניה חופשית לכולם': 'xanayA xofSIt lexulAm',
+        'גיל תשע': 'gIl tESa',
+        'גיל ארבע': 'gIl arbA',
+        'גיל חמש': 'gIl xamES',
+        'גיל שלוש': 'gIl SalOS',
+        # EMERGENCY (#69)
+        'משטרה 100': 'miStarA me' + "'" + 'A',
+        'מגן דוד אדום 101': 'magEn davId adOm me' + "'" + 'ave' + "'" + 'axAt',
+        'כבאות והצלה 102': 'kaba' + "'" + 'Ut vehacalA me' + "'" + 'auStAyim',
+        'חברת החשמל 103': 'xevrAt haxaSmAl me' + "'" + 'aveSalOS',
+        'פיקוד העורף 104': 'pikUd ha' + "'" + 'Oref me' + "'" + 'ave' + "'" + 'arbA',
+        'מוקד עירוני 106': 'mokEd ironI me' + "'" + 'aveSES',
+        'איחוד הצלה 1221': 'ixUd hacalA axatStayimStayimaxAt',
+        'מספר החירום הבינלאומי 112': 'mispAr haxerUm habeynle' + "'" + 'umI axataxatStAyim',
+        'רק במקרה חירום אמיתי': 'rAk bemikrE xerUm amitI',
+        'כשמשעמם בבית': 'kSemeSa' + "'" + 'amEm babAyit',
+        'כדי לבדוק שהטלפון עובד': 'kedEy livdOk SehatElefon ovEd',
+        'הולכים ברוגע למרחב המוגן': 'holxIm berOga lamerxAv hamugAn',
+        'עולים מהר במעלית': 'olIm mahEr bama' + "'" + 'alIt',
+        'רצים החוצה להסתכל בשמים': 'racIm haxUca lehistakEl baSamAyim',
+        'לא עולים במעלית': 'lO olIm bama' + "'" + 'alIt',
+        'מתרחקים ומזעיקים מבוגר או משטרה': 'mitraxakIm umaz' + "'" + 'ikIm mevugAr O miStarA',
+        'מרימים אותו לשמור למזכרת': 'merimIm otO liSmOr lemazkEret',
+        'מצטלמים קרוב אליו': 'mictalmIm karOv elAv',
+        'כתובת מדויקת, מה קרה ונשארים על הקו': 'ktOvet meduyEket, mA karA veniS' + "'" + 'arIm al hakAv',
+        'מנתקים מיד אחרי המילה הראשונה': 'menatkIm miyAd axarEy hamilA hariSonA',
+        'לא אומרים היכן נמצאים': 'lO omrIm heyxAn nimca' + "'" + 'Im',
+        'פונים להורה או למורה': 'ponIm lehorE O lamorE',
+        'ממד או מקלט, אחר כך חדר מדרגות פנימי': 'mamAd O miklAt, axAr kAx xEder madregOt pnimI',
+        'מעלית הבניין': 'ma' + "'" + 'alIt habinyAn',
+        'מרפסת פתוחה': 'mirpEset ptuxA',
+        'עשר דקות': 'Eser dakOt',
+        'שנייה אחת': 'SniyA axAt',
+        'שלוש שעות': 'SalOS Sa' + "'" + 'Ot',
+        'דקה אחת בלבד': 'dakA axAt bilvAd',
+        'שוכבים על הקרקע ומגנים על הראש בידיים': 'SoxvIm al hakarkA umeginIm al harOS bayadAyim',
+        'עומדים ליד קיר זכוכית': 'omdIm leyAd kIr zxuxIt',
+        'רצים אל מתחת לעץ גבוה': 'racIm El mitAxat le' + "'" + 'Ec gavO' + "'" + 'a',
+        'יוצאים לשטח פתוח או נכנסים לממד עם דלת פתוחה': 'yoc' + "'" + 'Im leSEtax patUax O nixnasIm lemamAd Im dElet ptuxA',
+        'נועלים את דלת הממד': 'no' + "'" + 'alIm Et dElet hamamAd',
+        'נכנסים למעלית': 'nixnasIm lama' + "'" + 'alIt',
+        'עומדים מתחת למדפים כבדים': 'omdIm mitAxat lemadefIm kvedIm',
+        'ברעידת אדמה עדיף שטח פתוח ובממד דלת פתוחה': 'bir' + "'" + 'idAt adamA adIf SEtax patUax uvemamAd dElet ptuxA',
+        'בטילים ובאדמה ההנחיות זהות לחלוטין': 'betilIm uva' + "'" + 'adamA hahanxayOt zehOt laxalutIn',
+        'ברעידת אדמה נועלים את דלת הממד': 'bir' + "'" + 'idAt adamA no' + "'" + 'alIm Et dElet hamamAd',
+        'בטילים יוצאים תמיד לשטח פתוח': 'betilIm yoc' + "'" + 'Im tamId leSEtax patUax',
+        'סוגרים גז, פותחים חלונות ויוצאים בלי להדליק חשמל': 'sogrIm gAz, potxIm xalonOt veyoc' + "'" + 'Im blI lehadlIk xaSmAl',
+        'מדליקים את האור לבדוק מאיפה הריח': 'madlikIm Et ha' + "'" + 'Or livdOk me' + "'" + 'eyfO harE' + "'" + 'ax',
+        'סוגרים את כל החלונות ונשארים בחדר': 'sogrIm Et kOl haxalonOt veniS' + "'" + 'arIm baxEder',
+        'מדליקים גפרור לבדיקה': 'madlikIm gafrUr livdikA',
+        'יוצאים מיד למקום בטוח ומחייגים 102': 'yoc' + "'" + 'Im miyAd lemakOm batUax umexaygIm me' + "'" + 'auStAyim',
+        'מתחבאים בארון בתוך הבית': 'mitxab' + "'" + 'Im ba' + "'" + 'arOn betOx habAyit',
+        'אוספים קודם את כל הצעצועים': 'osfIm kOdem Et kOl haca' + "'" + 'acu' + "'" + 'Im',
+        'יורדים במעלית הבניין': 'yordIm bema' + "'" + 'alIt habinyAn',
+    }
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. RECYCLING (#64) — הנחיות המשרד להגנת הסביבה / תמיר בישראל + כבוד הגניזה
+    rc_baby = [
+        ('b_banana', 'קליפת בננה', 'klipAt banAna', 'שאריות אוכל וקליפות נזרקות לפח הירוק.', 'פח ירוק', ['פח כחול']),
+        ('b_leftovers', 'שאריות אוכל', 'Se' + "'" + 'eriyOt Oxel', 'שאריות מזון שייכות לפח הירוק.', 'פח ירוק', ['פח כתום']),
+        ('b_wipe', 'מגבון משומש', 'magvOn meSumAS', 'מגבונים נזרקים תמיד לפח הירוק.', 'פח ירוק', ['פח כחול']),
+        ('b_egg', 'קליפת ביצה', 'klipAt beycA', 'קליפות ביצים הולכות לפח הירוק.', 'פח ירוק', ['פח כתום']),
+        ('b_drawing', 'דף ציור ישן', 'dAf ciyUr yaSAn', 'דפי נייר נקיים נזרקים לפח הכחול.', 'פח כחול', ['פח ירוק']),
+        ('b_newspaper', 'עיתון יומי', 'itOn yomI', 'עיתונים הולכים למיחזור נייר בפח הכחול.', 'פח כחול', ['פח ירוק']),
+        ('b_notebook', 'מחברת ישנה', 'maxbEret yeSanA', 'מחברות נייר שייכות לפח הכחול.', 'פח כחול', ['פח ירוק']),
+        ('b_yogurt', 'גביע יוגורט ריק', 'gavI' + "'" + 'a yOgurt rEk', 'אריזות פלסטיק כמו גביע יוגורט הולכות לפח הכתום.', 'פח כתום', ['פח ירוק']),
+        ('b_snack', 'שקית חטיף ריקה', 'sakIt xatIf rekA', 'שקיות חטיפים הן אריזות והולכות לפח הכתום.', 'פח כתום', ['פח כחול']),
+        ('b_cucumber', 'קליפת מלפפון', 'klipAt melafefOn', 'קליפות ירקות הולכות לפח הירוק.', 'פח ירוק', ['פח כחול']),
+    ]
+    for grp, text, sound, clue, ans, others in rc_baby:
+        register(ans, others)
+        add('recycling', '0', grp, 'recycling', text, sound, clue, ans, others)
+
+    rc_little = [
+        ('l_yogurt', 'גביע יוגורט ריק', 'gavI' + "'" + 'a yOgurt rEk', 'הפח הכתום מיועד לאריזות פלסטיק, מתכת וקרטוני משקה.', 'פח כתום', ['פח כחול', 'פח סגול']),
+        ('l_snack', 'שקית חטיף ריקה', 'sakIt xatIf rekA', 'שקיות ניילון וחטיפים הולכות לפח הכתום (אריזות).', 'פח כתום', ['פח כחול', 'פח ירוק']),
+        ('l_can', 'קופסת שימורים ריקה', 'kufsAt SimurIm rekA', 'אריזות מתכת כמו קופסאות שימורים הולכות לפח הכתום.', 'פח כתום', ['פח סגול', 'פח כחול']),
+        ('l_milk', 'קרטון חלב ריק', 'kartOn xalAv rEk', 'קרטוני משקה מרובדים (חלב ומיץ) הולכים לפח הכתום.', 'פח כתום', ['פח כחול', 'פח סגול']),
+        ('l_news', 'עיתון יומי נקי', 'itOn yomI nakI', 'הפח הכחול מיועד לנייר וקרטון דק ונקי.', 'פח כחול', ['פח כתום', 'פח סגול']),
+        ('l_cereal', 'קרטון דגני בוקר נקי', 'kartOn dganEy bOker nakI', 'אריזות קרטון דק ונקי הולכות לפח הכחול.', 'פח כחול', ['פח סגול', 'פח ירוק']),
+        ('l_jam', 'צנצנת ריבה מזכוכית', 'cincEnet ribA mizxuxIt', 'הפח הסגול מיועד לאריזות זכוכית כמו צנצנות.', 'פח סגול', ['פח כתום', 'פח כחול']),
+        ('l_oil_bottle', 'בקבוק שמן זית מזכוכית', 'bakbUk SEmen zAyit mizxuxIt', 'בקבוקי זכוכית ללא פיקדון הולכים לפח הסגול.', 'פח סגול', ['פח כחול', 'פח ירוק']),
+        ('l_watermelon', 'קליפת אבטיח ושאריות אוכל', 'klipAt avatI' + "'" + 'ax uSe' + "'" + 'eriyOt Oxel', 'שאריות מזון נזרקות לפח הירוק (פסולת כללית).', 'פח ירוק', ['פח כתום', 'פח כחול']),
+        ('l_wipe', 'מגבון לח משומש', 'magvOn lAx meSumAS', 'מגבונים נזרקים לפח הירוק בלבד.', 'פח ירוק', ['פח כחול', 'פח כתום']),
+        ('l_branches', 'ענפים ועלים גזומים מהגינה', 'anafIm ve' + "'" + 'alIm gzumIm mehaginA', 'ענפים ועלים מהגינה מניחים בערימת גזם בימי האיסוף.', 'ערימת גזם', ['פח כתום', 'פח סגול']),
+        ('l_notebook', 'מחברת נייר ישנה', 'maxbEret neyAr yeSanA', 'מחברות וניירות רגילים נזרקים לפח הכחול.', 'פח כחול', ['פח ירוק', 'ערימת גזם']),
+    ]
+    for grp, text, sound, clue, ans, others in rc_little:
+        register(ans, others)
+        add('recycling', '1', grp, 'recycling', text, sound, clue, ans, others)
+
+    rc_big = [
+        ('g_milk_carton', 'לאיזה פח נזרק קרטון חלב או מיץ ריק בישראל?', 'le' + "'" + 'Eyze pAx nizrak kartOn xalAv O mIc rEk beyisra' + "'" + 'El?', 'קרטון משקה מצופה פלסטיק ואלומיניום ולכן הולך לפח הכתום ולא לכחול (תמיר).',
+         'פח כתום', ['פח כחול', 'פח סגול', 'פח ירוק']),
+        ('g_pizza_box', 'לאיזה פח נזרקת קופסת פיצה משומנת ומפית משומשת?', 'le' + "'" + 'Eyze pAx nizreket kufsAt pIca meSumEnet umapIt meSumESet?', 'נייר או קרטון ספוג בשומן אינו ניתן למיחזור בכחול ולכן נזרק לפח הירוק.',
+         'פח ירוק', ['פח כחול', 'פח כתום', 'פח סגול']),
+        ('g_deposit', 'לאן לוקחים בקבוק או פחית משקה עם תו פיקדון?', 'le' + "'" + 'An loxIm bakbUk O paxIt maSkE Im tAv pikadOn?', 'בקבוקים ופחיות עם תו פיקדון מחזירים למרכול לפיקדון או למיחזורית.',
+         'החזרה לפיקדון או מיחזורית', ['פח סגול', 'פח כחול', 'ערימת גזם']),
+        ('g_genizah_sheet', 'היכן מניחים דף עם פסוקים ודברי תורה שהתבלה?', 'heyxAn menixIm dAf Im psukIm vedivrEy torA SehitbalA?', 'דברי תורה ושמות קודש מניחים בכבוד בתיבת גניזה נפרדת — ולא בפח אשפה או נייר.',
+         'תיבת גניזה', ['פח כחול', 'פח ירוק', 'פח כתום']),
+        ('g_genizah_siddur', 'היכן מניחים סידור ישן ונקרע שאין אפשרות לתקן?', 'heyxAn menixIm sidUr yaSAn venikrA Se' + "'" + 'Eyn efSarUt letakEn?', 'ספרי קודש וסידורים בלויים נמסרים בכבוד לתיבת גניזה.',
+         'תיבת גניזה', ['פח כחול', 'פח כתום', 'פח ירוק']),
+        ('g_genizah_parasha', 'היכן מניחים עלון שבת המכיל פסוקים ודברי תורה?', 'heyxAn menixIm alOn SabAt hamexIl psukIm vedivrEy torA?', 'עלונים המכילים דברי תורה מניחים בתיבת גניזה ייעודית.',
+         'תיבת גניזה', ['פח כחול', 'פח ירוק', 'ערימת גזם']),
+        ('g_branches', 'היכן מרכזים ענפים גזומים ועלי שלכת מהחצר?', 'heyxAn merakzIm anafIm gzumIm va' + "'" + 'alEy SalExet mehaxacEr?', 'גזם מהגינה מניחים בערימת גזם לפינוי מיוחד.',
+         'ערימת גזם', ['פח כתום', 'פח כחול', 'תיבת גניזה']),
+        ('g_jar_glass', 'לאיזה פח נזרקת צנצנת זכוכית ריקה ללא המכסה?', 'le' + "'" + 'Eyze pAx nizreket cincEnet zxuxIt rekA lelO hamixsE?', 'אריזות זכוכית (צנצנות ובקבוקי שמן) הולכות לפח הסגול, והמכסה לכתום.',
+         'פח סגול', ['פח כתום', 'פח כחול', 'פח ירוק']),
+        ('g_cottage', 'לאיזה פח נזרק גביע קוטג׳ ריק ושקית לחם?', 'le' + "'" + 'Eyze pAx nizrak gavI' + "'" + 'a kOtedZ rEk vesakIt lExem?', 'אריזות פלסטיק מרוקנות משאריות הולכות לפח הכתום.',
+         'פח כתום', ['פח כחול', 'פח ירוק', 'פח סגול']),
+        ('g_clean_paper', 'לאיזה פח נזרקים עיתון נקי ומעטפת נייר יבשה?', 'le' + "'" + 'Eyze pAx nizrakIm itOn nakI uma' + "'" + 'atEfet neyAr yeveSA?', 'נייר נקי ויבש שאינו דברי תורה הולך לפח הכחול.',
+         'פח כחול', ['פח כתום', 'פח ירוק', 'תיבת גניזה']),
+    ]
+    for grp, text, sound, clue, ans, others in rc_big:
+        register(ans, others)
+        add('recycling', '2', grp, 'recycling', text, sound, clue, ans, others)
+
+    rc_teen = [
+        ('t_broken_glass', 'לאיזה פח משליכים כוס זכוכית שבורה או מראה עטופה היטב?', 'le' + "'" + 'Eyze pAx maSlixIm kOs zxuxIt SvurA O mar' + "'" + 'A atufA heytEv?', 'הפח הסגול מיועד לאריזות זכוכית בלבד; כוסות, מראות ונורות משליכים לפח הירוק (ולא לסגול).',
+         'פח ירוק ולא סגול', ['פח סגול', 'פח כתום', 'פח כחול']),
+        ('t_batteries', 'לאן מפנים סוללות משומשות ומכשיר אלקטרוני מקולקל?', 'le' + "'" + 'An mefanIm solelOt meSumaSOt umaxSIr elektrOni mekalkAl?', 'סוללות ופסולת אלקטרונית מכילות מתכות כבדות ונאספות במתקני איסוף ייעודיים.',
+         'מתקן איסוף סוללות ופסולת אלקטרונית', ['פח כתום', 'פח סגול', 'פח כחול']),
+        ('t_cardboard', 'לאן מפנים ארגז קרטון משלוח גדול ומקופל?', 'le' + "'" + 'An mefanIm argAz kartOn miSlOax gadOl umekupAl?', 'קרטונים גדולים ועבים מקפלים ומניחים בקרטוניה הייעודית.',
+         'קרטוניה', ['פח כתום', 'פח סגול', 'ערימת גזם']),
+        ('t_genizah_teen', 'היכן מניחים חומש ישן או דף תורה עם שמות קודש?', 'heyxAn menixIm xumAS yaSAn O dAf torA Im SmOt kOdeS?', 'כתבי קודש מניחים בכבוד בתיבת גניזה נפרדת מפחי האשפה.',
+         'תיבת גניזה', ['פח כחול', 'קרטוניה', 'פח ירוק']),
+        ('t_medicine', 'לאן מחזירים תרופות שפג תוקפן?', 'le' + "'" + 'An maxzirIm trufOt SepAg tokpAn?', 'תרופות ישנות מחזירים למתקן איסוף תרופות בבית מרקחת כדי שלא לזהם מים וקרקע.',
+         'מתקן איסוף תרופות בבית מרקחת', ['לשפוך ישר לכיור', 'לזרוק לאסלה', 'פח כתום']),
+        ('t_cooking_oil', 'כיצד נפטרים משמן בישול משומש שהתקרר?', 'keycAd niftarIm miSEmen biSUl meSumAS SehitkarEr?', 'שמן בישול סותם צנרת ומזהם מים; אוספים בבקבוק סגור לפח הירוק ולא שופכים לכיור.',
+         'בקבוק סגור לפח הירוק ולא לכיור', ['לשפוך ישר לכיור', 'לזרוק לאסלה', 'פח סגול']),
+        ('t_jar_lid', 'הפרדתם צנצנת זכוכית מהמכסה המתכתי שלה, לאן הולך המכסה?', 'hifradtEm cincEnet zxuxIt mehamixsE hamataxtI SelA, le' + "'" + 'An holEx hamixsE?', 'הצנצנת לפח הסגול, והמכסה (מתכת או פלסטיק) לפח הכתום.',
+         'פח כתום', ['פח סגול', 'פח כחול', 'קרטוניה']),
+        ('t_wet_wipes', 'לאן משליכים מגבונים לחים משומשים?', 'le' + "'" + 'An maSlixIm magvonIm laxIm meSumaSIm?', 'מגבונים אינם מתפרקים במים ויוצרים סתימות ביוב קשות — תמיד לפח הירוק ולא לאסלה.',
+         'פח ירוק ולא לאסלה', ['לזרוק לאסלה', 'פח כחול', 'פח כתום']),
+        ('t_garden_waste', 'לאן מפנים גזם עצים ושיחים גדולים מהגינה?', 'le' + "'" + 'An mefanIm gEzem ecIm veSixIm gdolIm mehaginA?', 'גזם צמחי מרכזים בערימת גזם לריסוק וקומפוסט.',
+         'ערימת גזם', ['קרטוניה', 'פח כתום', 'מתקן איסוף סוללות ופסולת אלקטרונית']),
+        ('t_beverage_carton', 'אריזת קרטון של מיץ תפוזים ריקה, לאיזה פח בישראל היא שייכת?', 'arizAt kartOn Sel mIc tapuzIm rekA, le' + "'" + 'Eyze pAx beyisra' + "'" + 'El hI SayExet?', 'קרטוני משקה הולכים לפח הכתום של האריזות (ולא לפח הכחול).',
+         'פח כתום', ['פח כחול', 'קרטוניה', 'פח סגול']),
+    ]
+    for grp, text, sound, clue, ans, others in rc_teen:
+        register(ans, others)
+        add('recycling', '3', grp, 'recycling', text, sound, clue, ans, others)
+
+    # 2. ROAD_SAFETY (#66) — לוח התמרורים של משרד התחבורה בישראל ובטיחות בדרכים
+    rs_baby = [
+        ('b_red_man', 'ברמזור הולכי הרגל מופיע איש אדום, מה עושים?', 'beramzOr holxEy harEgel mofI' + "'" + 'a IS adOm, mA osIm?', 'איש אדום אומר עצור — ממתינים בסבלנות על המדרכה.',
+         'עוצרים ומחכים', ['חוצים בזהירות']),
+        ('b_green_man', 'ברמזור הולכי הרגל מופיע איש ירוק והכביש פנוי, מה עושים?', 'beramzOr holxEy harEgel mofI' + "'" + 'a IS yarOk vehakvIS panUy, mA osIm?', 'באיש ירוק בודקים שהרכבים עצרו וחוצים בזהירות.',
+         'חוצים בזהירות', ['עוצרים ומחכים']),
+        ('b_sidewalk', 'היכן הולכים ברגל ברחוב?', 'heyxAn holxIm barEgel barexOv?', 'הולכי רגל הולכים תמיד על המדרכה ולא על הכביש.',
+         'על המדרכה', ['על הכביש']),
+        ('b_crosswalk', 'היכן חוצים את הכביש?', 'heyxAn xocIm Et hakvIS?', 'חוצים את הכביש רק במעבר חציה ובמקום בטוח.',
+         'במעבר חציה', ['בין מכוניות חונות']),
+        ('b_stop', 'רואים תמרור עצור אדום עם כף יד לבנה, מה עושים?', 'ro' + "'" + 'Im tamrUr acOr adOm Im kAf yAd levanA, mA osIm?', 'כף היד בתמרור העצור מסמנת לעצור לגמרי.',
+         'עוצרים לגמרי', ['ממשיכים לרוץ']),
+        ('b_seatbelt', 'נכנסים לרכב לפני הנסיעה, מה עושים מיד?', 'nixnasIm larExev lifnEy hanesi' + "'" + 'A, mA osIm miyAd?', 'יושבים במושב הבטיחות וחוגרים חגורה לפני תחילת הנסיעה.',
+         'חוגרים חגורת בטיחות', ['עומדים במושב האחורי']),
+        ('b_helmet', 'לפני שרוכבים על אופניים, מה שמים על הראש?', 'lifnEy SeroxvIm al ofanAyim, mA samIm al harOS?', 'קסדה רכוסה היטב מגנה על הראש בכל רכיבה.',
+         'חובשים קסדה', ['רוכבים בלי ידיים']),
+        ('b_ball', 'היכן בטוח לשחק בכדור?', 'heyxAn batUax lesaxEk bakadUr?', 'משחקים בגינה או במגרש — לעולם לא על הכביש.',
+         'בגינה ולא בכביש', ['באמצע הכביש']),
+        ('b_bus', 'ליד אוטובוס גדול שנוסע או חונה, מה עושים?', 'leyAd otobUs gadOl SenosE' + "'" + 'a O xonE, mA osIm?', 'שומרים מרחק בטוח מאוטובוסים ומשאיות כדי שהנהג יראה אותנו.',
+         'שומרים מרחק בטוח', ['רצים מאחורי האוטובוס']),
+        ('b_hand', 'כשילד קטן חוצה את הכביש, מה הוא עושה?', 'kSeyEled katAn xocE Et hakvIS, mA hU osE?', 'ילדים צעירים חוצים כביש רק כשהם מחזיקים יד של מבוגר.',
+         'נותנים יד למבוגר', ['רצים לבד קדימה']),
+    ]
+    for grp, text, sound, clue, ans, others in rs_baby:
+        register(ans, others)
+        add('road_safety', '0', grp, 'road_safety', text, sound, clue, ans, others)
+
+    rs_little = [
+        ('l_stop_302', 'מה פירוש התמרור הישראלי המתומן האדום עם כף היד הלבנה?', 'mA perUS hatamrUr hayisre' + "'" + 'elI hametumAn ha' + "'" + 'adOm Im kAf hayAd halevanA?', 'תמרור 302 בלוח התמרורים הישראלי: עצור ותן זכות קדימה.',
+         'עצור ותן זכות קדימה', ['מעבר חציה להולכי רגל', 'שביל לאופניים בלבד']),
+        ('l_crosswalk_306', 'מה מסמן שלט מרובע כחול עם ציור של אדם החוצה על פסים?', 'mA mesamEn SElet merubA kaxOl Im ciyUr Sel adAm haxocE al pasIm?', 'תמרור 306: מעבר חציה להולכי רגל.',
+         'מעבר חציה להולכי רגל', ['אין כניסה', 'שביל לאופניים בלבד']),
+        ('l_children_132', 'מה מסמן משולש אזהרה אדום עם ציור של שני ילדים צועדים?', 'mA mesamEn meSulAS azharA adOm Im ciyUr Sel SnEy yeladIm co' + "'" + 'adIm?', 'תמרור 132: זהירות, ילדים בדרך (בקרבת בית ספר או גינה).',
+         'זהירות, ילדים חוצים', ['אין כניסה', 'שביל לאופניים בלבד']),
+        ('l_bike_227', 'מה מסמן עיגול כחול עם ציור לבן של אופניים?', 'mA mesamEn igUl kaxOl Im ciyUr lavAn Sel ofanAyim?', 'תמרור 227: שביל המיועד לרכיבה על אופניים בלבד.',
+         'שביל לאופניים בלבד', ['מעבר חציה להולכי רגל', 'אין כניסה']),
+        ('l_no_entry_402', 'מה מסמן עיגול אדום מלא עם פס לבן לרוחב באמצע?', 'mA mesamEn igUl adOm malE Im pAs lavAn larOxav be' + "'" + 'Emca?', 'תמרור 402: אין כניסה לכל רכב.',
+         'אין כניסה', ['מעבר חציה להולכי רגל', 'זהירות, ילדים חוצים']),
+        ('l_cross_rule', 'מה סדר הפעולות הבטוח לפני חציית כביש?', 'mA sEder hape' + "'" + 'ulOt habatUax lifnEy xaciyAt kvIS?', 'עוצרים צעד לפני שפת המדרכה, מסתכלים שמאלה, ימינה ושוב שמאלה וחוצים רק כשפנוי.',
+         'עוצרים, מסתכלים שמאלה ימינה ושמאלה וחוצים', ['חוצים מיד בלי להסתכל', 'רצים לבד קדימה']),
+        ('l_parked_cars', 'היכן מסוכן ואסור לחצות את הכביש?', 'heyxAn mesukAn ve' + "'" + 'asUr laxcOt Et hakvIS?', 'בין מכוניות חונות שדה הראייה חסום והנהגים אינם רואים ילדים.',
+         'בין מכוניות חונות', ['במעבר חציה', 'על המדרכה']),
+        ('l_light_ahead', 'מה מסמן משולש אדום עם ציור של רמזור?', 'mA mesamEn meSulAS adOm Im ciyUr Sel ramzOr?', 'תמרור 120: אזהרה על התקרבות לצומת מרומזר.',
+         'אזהרה על רמזור קרוב', ['אין כניסה', 'שביל לאופניים בלבד']),
+        ('l_green_check', 'נדלק איש ירוק ברמזור הולכי הרגל, מה עושים לפני שיורדים לכביש?', 'nidlAk IS yarOk beramzOr holxEy harEgel, mA osIm lifnEy SeyordIm lakvIS?', 'גם באיש ירוק בודקים שהמכוניות אכן עצרו לפני שחוצים.',
+         'בודקים שהמכוניות עצרו ואז חוצים', ['חוצים מיד בלי להסתכל', 'עוצרים ומחכים']),
+        ('l_belt_always', 'מתי חוגרים חגורת בטיחות ברכב?', 'matAy xogrIm xagorAt betixUt barExev?', 'חוגרים בכל נסיעה — גם נסיעה קצרה מאוד בתוך השכונה.',
+         'תמיד חגורים כל הנסיעה', ['חוגרים רק בנסיעה ארוכה', 'עומדים במושב האחורי']),
+        ('l_after_bus', 'ירדתם מאוטובוס ורוצים לחצות את הכביש, מה עושים?', 'yeradetEm me' + "'" + 'otobUs verocIm laxcOt Et hakvIS, mA osIm?', 'ממתינים על המדרכה עד שהאוטובוס יתרחק כדי לראות את כל הכביש.',
+         'ממתינים שהאוטובוס ייסע לפני שחוצים', ['חוצים מיד לפני האוטובוס', 'רצים מאחורי האוטובוס']),
+        ('l_dark', 'כיצד נראים טוב יותר לנהגים בהליכה בשעות החשכה?', 'keycAd nir' + "'" + 'Im tOv yotEr lanehagIm bahalixA biS' + "'" + 'Ot haxaSexA?', 'בגדים בהירים ומחזירי אור עוזרים לנהגים להבחין בנו מרחוק.',
+         'לובשים בגד בהיר או מחזיר אור', ['לובשים רק בגדים כהים', 'רצים לבד קדימה']),
+    ]
+    for grp, text, sound, clue, ans, others in rs_little:
+        register(ans, others)
+        add('road_safety', '1', grp, 'road_safety', text, sound, clue, ans, others)
+
+    rs_big = [
+        ('g_triangle', 'מה מסמנת צורת משולש עם מסגרת אדומה בלוח התמרורים בישראל?', 'mA mesamEnet curAt meSulAS Im misgEret adumA belUax hatamrurIm beyisra' + "'" + 'El?', 'משולש עם מסגרת אדומה (קבוצה 1) הוא תמרור אזהרה.',
+         'תמרור אזהרה', ['תמרור איסור או הגבלה', 'תמרור הוריה וחובה', 'תמרור מודיעין והדרכה']),
+        ('g_red_circle', 'מה מסמנת צורת עיגול עם מסגרת אדומה בלוח התמרורים?', 'mA mesamEnet curAt igUl Im misgEret adumA belUax hatamrurIm?', 'עיגול עם מסגרת אדומה (קבוצה 4) הוא תמרור איסור או הגבלה.',
+         'תמרור איסור או הגבלה', ['תמרור אזהרה', 'תמרור הוריה וחובה', 'תמרור מודיעין והדרכה']),
+        ('g_blue_circle', 'מה מסמנת צורת עיגול כחול מלא בלוח התמרורים?', 'mA mesamEnet curAt igUl kaxOl malE belUax hatamrurIm?', 'עיגול כחול מלא (קבוצה 2) הוא תמרור הוריה וחובה (למשל כיוון נסיעה או שביל אופניים).',
+         'תמרור הוריה וחובה', ['תמרור אזהרה', 'תמרור איסור או הגבלה', 'תמרור מודיעין והדרכה']),
+        ('g_blue_square', 'מה מסמנת צורת מרובע או מלבן כחול בלוח התמרורים?', 'mA mesamEnet curAt merubA O malbEn kaxOl belUax hatamrurIm?', 'מרובע או מלבן כחול (קבוצה 6) הוא תמרור מודיעין והדרכה.',
+         'תמרור מודיעין והדרכה', ['תמרור אזהרה', 'תמרור איסור או הגבלה', 'תמרור הוריה וחובה']),
+        ('g_yield_301', 'מה פירוש התמרור בצורת משולש הפוך עם מסגרת אדומה?', 'mA perUS hatamrUr becurAt meSulAS hafUx Im misgEret adumA?', 'תמרור 301: תן זכות קדימה לתנועה בדרך החוצה.',
+         'תן זכות קדימה', ['עצור ותן זכות קדימה', 'אין כניסה', 'דרך ללא מוצא']),
+        ('g_stop_big', 'מה צורת תמרור עצור ומה הוא מחייב בישראל?', 'mA curAt tamrUr acOr umA hU mexayEv beyisra' + "'" + 'El?', 'תמרור 302 (מתומן אדום עם כף יד): עצור ותן זכות קדימה.',
+         'עצור ותן זכות קדימה', ['תן זכות קדימה', 'תמרור מודיעין והדרכה', 'אין חניה']),
+        ('g_bike_cross', 'רוכבי אופניים שמגיעים למעבר חציה ורוצים לחצות, מה עליהם לעשות?', 'roxvEy ofanAyim Semagi' + "'" + 'Im lema' + "'" + 'avAr xacayA verocIm laxcOt, mA aleyhEm la' + "'" + 'asOt?', 'יורדים מהאופניים ומוליכים אותם ביד לאורך מעבר החציה.',
+         'יורדים מהאופניים ומוליכים אותם ביד', ['רוכבים מהר במעבר החציה', 'חוצים מיד בלי להסתכל', 'רוכבים בלי ידיים']),
+        ('g_bike_night', 'מה חייב להיות מותקן על אופניים ברכיבה בשעות החשכה?', 'mA xayAv lihyOt mutkAn al ofanAyim birxivA biS' + "'" + 'Ot haxaSexA?', 'פנס קדמי לבן, פנס אחורי אדום ומחזירי אור תקינים.',
+         'פנסים ומחזירי אור תקינים', ['מוסיקה חזקה באוזניות', 'לובשים רק בגדים כהים', 'רוכבים בלי ידיים']),
+        ('g_age_9', 'עד איזה גיל ממליצה הרשות לבטיחות בדרכים בישראל שילדים לא יחצו כביש לבד?', 'Ad Eyze gIl mamlicA haraSUt livtixUt badraxIm beyisra' + "'" + 'El SeyeladIm lO yexcU kvIS levAd?', 'לפי הנחיות הרלב״ד, עד גיל תשע ילדים אינם חוצים כביש לבדם.',
+         'גיל תשע', ['גיל ארבע', 'גיל חמש', 'גיל שלוש']),
+        ('g_helmet_big', 'מהו אמצעי המיגון החיוני לראש בכל רכיבה על אופניים?', 'mAhu emca' + "'" + 'I hamigUn haxiyunI larOS bexOl rexivA al ofanAyim?', 'קסדה תקנית ורכוסה מצמצמת משמעותית פגיעות ראש.',
+         'חובשים קסדה', ['מוסיקה חזקה באוזניות', 'רוכבים בלי ידיים', 'לובשים רק בגדים כהים']),
+    ]
+    for grp, text, sound, clue, ans, others in rs_big:
+        register(ans, others)
+        add('road_safety', '2', grp, 'road_safety', text, sound, clue, ans, others)
+
+    rs_teen = [
+        ('t_302_vs_301', 'מה דורש תמרור עצור לעומת תמרור תן זכות קדימה?', 'mA dorES tamrUr acOr le' + "'" + 'umAt tamrUr tEn zxUt kdimA?', 'בתמרור 302 חובה לעצור עצירה מוחלטת בקו העצירה גם כאשר הצומת נראה פנוי.',
+         'עצירה מוחלטת גם אם הדרך פנויה', ['אין חניה', 'דרך ללא מוצא', 'מותר אם הולכים לאט']),
+        ('t_432', 'מה פירוש עיגול כחול עם מסגרת אדומה ופס אלכסוני אדום אחד?', 'mA perUS igUl kaxOl Im misgEret adumA ufas alaxonI adOm exAd?', 'תמרור 432: איסור חניה (אין חניה בצד זה של הדרך).',
+         'אין חניה', ['אין עצירה ואין חניה', 'אין כניסה', 'דרך ללא מוצא']),
+        ('t_433', 'מה פירוש עיגול כחול עם מסגרת אדומה ושני פסים אדומים מצטלבים?', 'mA perUS igUl kaxOl Im misgEret adumA uSnEy pasIm adumIm mictalvIm?', 'תמרור 433: אין עצירה ואין חניה.',
+         'אין עצירה ואין חניה', ['אין חניה', 'תן זכות קדימה', 'דרך ללא מוצא']),
+        ('t_dead_end', 'מה פירוש מרובע כחול עם ציור של דרך שבקצה שלה פס אדום?', 'mA perUS merubA kaxOl Im ciyUr Sel dErex SebakacE SelA pAs adOm?', 'תמרור 624: דרך ללא מוצא.',
+         'דרך ללא מוצא', ['אין כניסה', 'אין חניה', 'תן זכות קדימה']),
+        ('t_roundabout_yield', 'מה מחייב תמרור מעגל תנועה עגול כחול עם שלושה חיצים לבנים?', 'mA mexayEv tamrUr ma' + "'" + 'agAl tnu' + "'" + 'A agOl kaxOl Im SloSA xicIm levanIm?', 'תמרור 303: יש לתת זכות קדימה לרכב שכבר נוסע בתוך מעגל התנועה.',
+         'תן זכות קדימה לרכב שכבר במעגל', ['עצירה מוחלטת גם אם הדרך פנויה', 'אין כניסה', 'אין חניה']),
+        ('t_roundabout_dir', 'באיזה כיוון נעה התנועה בתוך מעגל תנועה בישראל?', 'be' + "'" + 'Eyze kivUn na' + "'" + 'A hatnu' + "'" + 'A betOx ma' + "'" + 'agAl tnu' + "'" + 'A beyisra' + "'" + 'El?', 'בישראל נכנסים ימינה ונוסעים במעגל התנועה נגד כיוון השעון.',
+         'נגד כיוון השעון', ['עם כיוון השעון', 'אין עצירה ואין חניה', 'דרך ללא מוצא']),
+        ('t_crosswalk_right', 'נהג מתקרב למעבר חציה לא מרומזר והולך רגל עומד לחצות, מה החוק מחייב?', 'nehAg mitkarEv lema' + "'" + 'avAr xacayA lO merumzAr veholEx rEgel omEd laxcOt, mA haxOk mexayEv?', 'תקנה 67 לתקנות התעבורה: חובה להאט ולאפשר להולך הרגל להשלים את החצייה בבטחה.',
+         'חובה להאט ולאפשר להולך הרגל לחצות', ['מותר אם הולכים לאט', 'דרך ללא מוצא', 'חניה חופשית לכולם']),
+        ('t_shoulder', 'הולך רגל נאלץ ללכת לצד דרך בינעירונית ללא מדרכה, באיזה צד עליו ללכת?', 'holEx rEgel ne' + "'" + 'elAc lalExet lecAd dErex beyn' + "'" + 'ironIt lelO midraxA, be' + "'" + 'Eyze cAd alAv lalExet?', 'כשאין מדרכה הולכים בשול השמאלי מול כיוון התנועה כדי לראות רכבים מתקרבים.',
+         'הולכים בשול השמאלי מול התנועה', ['הולכים בשול הימני עם גב לתנועה', 'על הכביש', 'בין מכוניות חונות']),
+        ('t_phone_cross', 'מה הדין הבטיחותי לגבי צפייה במסך טלפון או אוזניות בחציית כביש?', 'mA hadIn habetixutI legabEy cfiyA bemasAx tElefon O ozniyOt baxaciyAt kvIS?', 'הסחת דעת בטלפון או באוזניות מונעת ראייה ושמיעה של רכבים ומסכנת חיים.',
+         'אסור ומסוכן כי פוגע בערנות', ['מותר אם הולכים לאט', 'חניה חופשית לכולם', 'תמרור מודיעין והדרכה']),
+        ('t_red_white_curb', 'מה מסמנת אבן שפה הצבועה לסירוגין באדום ולבן?', 'mA mesamEnet Even safA hacvu' + "'" + 'A leserugIn be' + "'" + 'adOm velavAn?', 'תמרור 818 (אדום-לבן): אסורה כל עצירה או חניה של רכב (אלא לציות לתמרור או למניעת תאונה).',
+         'אסור לעצור ואסור לחנות', ['חניה חופשית לכולם', 'אין חניה', 'דרך ללא מוצא']),
+    ]
+    for grp, text, sound, clue, ans, others in rs_teen:
+        register(ans, others)
+        add('road_safety', '3', grp, 'road_safety', text, sound, clue, ans, others)
+
+    # 3. EMERGENCY (#69) — מוקדי חירום בישראל והנחיות פיקוד העורף
+    em_little = [
+        ('l_police', 'לאיזה מוקד מתקשרים במקרה חירום של ביטחון או משטרה?', 'le' + "'" + 'Eyze mokEd mitkaSrIm bemikrE xerUm Sel bitaxOn O miStarA?', 'מספר החירום של משטרת ישראל הוא 100.',
+         'משטרה 100', ['מגן דוד אדום 101', 'כבאות והצלה 102']),
+        ('l_mda', 'לאיזה מוקד מתקשרים כשמישהו נפצע וזקוק לאמבולנס?', 'le' + "'" + 'Eyze mokEd mitkaSrIm kSemISehu nifcA vezakUk le' + "'" + 'ambulAns?', 'מספר החירום הרפואי של מד״א בישראל הוא 101.',
+         'מגן דוד אדום 101', ['משטרה 100', 'כבאות והצלה 102']),
+        ('l_fire', 'לאיזה מוקד מתקשרים אם רואים אש או עשן של שריפה?', 'le' + "'" + 'Eyze mokEd mitkaSrIm Im ro' + "'" + 'Im ES O aSAn Sel srefA?', 'מספר החירום של כבאות והצלה בישראל הוא 102.',
+         'כבאות והצלה 102', ['משטרה 100', 'מגן דוד אדום 101']),
+        ('l_only_real', 'מתי מותר לחייג למספרי החירום?', 'matAy mutAr lexayEg lemisparEy haxerUm?', 'קווי החירום נועדו להצלת חיים — מחייגים אך ורק בחירום אמיתי.',
+         'רק במקרה חירום אמיתי', ['כשמשעמם בבית', 'כדי לבדוק שהטלפון עובד']),
+        ('l_siren_calm', 'נשמעת אזעקה וההורים בבית, מה עושים?', 'niSmA' + "'" + 'at az' + "'" + 'akA vehahorIm babAyit, mA osIm?', 'נכנסים יחד עם המבוגר ברוגע אל הממ״ד או המרחב המוגן.',
+         'הולכים ברוגע למרחב המוגן', ['עולים מהר במעלית', 'רצים החוצה להסתכל בשמים']),
+        ('l_no_elevator', 'בזמן אזעקה בבניין עם מעלית ומדרגות, מה אסור לעשות?', 'bizmAn az' + "'" + 'akA bevinyAn Im ma' + "'" + 'alIt umadregOt, mA asUr la' + "'" + 'asOt?', 'בזמן אזעקה או רעידת אדמה לא משתמשים במעלית מחשש להפסקת חשמל ותקיעה.',
+         'לא עולים במעלית', ['הולכים ברוגע למרחב המוגן', 'רק במקרה חירום אמיתי']),
+        ('l_suspicious', 'מוצאים ברחוב חפץ חשוד או שבר מתכת, מה עושים?', 'moc' + "'" + 'Im barexOv xEfec xaSUd O SEver matExet, mA osIm?', 'לא נוגעים, מתרחקים ומזעיקים מבוגר או משטרה (100).',
+         'מתרחקים ומזעיקים מבוגר או משטרה', ['מרימים אותו לשמור למזכרת', 'מצטלמים קרוב אליו']),
+        ('l_police_rev', 'איזה מוקד חירום עונה כשמחייגים מאה?', 'Eyze mokEd xerUm onE kSemexaygIm me' + "'" + 'A?', '100 הוא מוקד משטרת ישראל.',
+         'משטרה 100', ['מגן דוד אדום 101', 'כבאות והצלה 102']),
+        ('l_mda_rev', 'איזה מוקד חירום עונה כשמחייגים מאה ואחת?', 'Eyze mokEd xerUm onE kSemexaygIm me' + "'" + 'A ve' + "'" + 'axAt?', '101 הוא מוקד מגן דוד אדום (אמבולנס).',
+         'מגן דוד אדום 101', ['משטרה 100', 'כבאות והצלה 102']),
+        ('l_fire_rev', 'איזה מוקד חירום עונה כשמחייגים מאה ושתיים?', 'Eyze mokEd xerUm onE kSemexaygIm me' + "'" + 'A uStAyim?', '102 הוא מוקד כבאות והצלה.',
+         'כבאות והצלה 102', ['משטרה 100', 'מגן דוד אדום 101']),
+    ]
+    for grp, text, sound, clue, ans, others in em_little:
+        register(ans, others)
+        add('emergency', '1', grp, 'emergency', text, sound, clue, ans, others)
+
+    em_big = [
+        ('g_iec', 'חוט חשמל נקרע ברחוב ויוצר סכנה, לאיזה מוקד מדווחים?', 'xUt xaSmAl nikrA barexOv veyocEr sakanA, le' + "'" + 'Eyze mokEd medavxIm?', '103 הוא מוקד חברת החשמל (ומתרחקים מהמקום).',
+         'חברת החשמל 103', ['פיקוד העורף 104', 'כבאות והצלה 102', 'מגן דוד אדום 101']),
+        ('g_oref', 'לאיזה מוקד פונים למידע והנחיות התגוננות בשעת חירום בישראל?', 'le' + "'" + 'Eyze mokEd ponIm lemeydA vehanxayOt hitgonenUt biS' + "'" + 'At xerUm beyisra' + "'" + 'El?', '104 הוא מרכז המידע של פיקוד העורף.',
+         'פיקוד העורף 104', ['חברת החשמל 103', 'משטרה 100', 'כבאות והצלה 102']),
+        ('g_united', 'איזה מספר מקוצר מפעיל את מוקד החירום הרפואי של איחוד הצלה?', 'Eyze mispAr mekucAr maf' + "'" + 'Il Et mokEd haxerUm harefu' + "'" + 'I Sel ixUd hacalA?', '1221 הוא מוקד איחוד הצלה (לצד מד״א 101).',
+         'איחוד הצלה 1221', ['חברת החשמל 103', 'פיקוד העורף 104', 'מוקד עירוני 106']),
+        ('g_dispatcher', 'מה חשוב למסור למוקדן החירום כשמתקשרים לבקש עזרה?', 'mA xaSUv limsOr lamokedAn haxerUm kSemitkaSrIm levakES ezrA?', 'מוסרים כתובת מדויקת, מתארים בקצרה מה קרה ונשארים על הקו עד שהמוקדן מסיים.',
+         'כתובת מדויקת, מה קרה ונשארים על הקו', ['מנתקים מיד אחרי המילה הראשונה', 'לא אומרים היכן נמצאים', 'כשמשעמם בבית']),
+        ('g_not_emergency', 'שכחתם מחברת חשבון בכיתה, למי פונים?', 'SaxaxtEm maxbEret xeSbOn bakitA, lemI ponIm?', 'זה אינו מקרה חירום — פונים להורה או למורה ולא למוקדי החירום.',
+         'פונים להורה או למורה', ['משטרה 100', 'מגן דוד אדום 101', 'כבאות והצלה 102']),
+        ('g_rocket_order', 'מהו סדר העדיפות הנכון לבחירת מרחב מוגן באזעקת טילים לפי פיקוד העורף?', 'mAhu sEder ha' + "'" + 'adifUt hanaxOn livxirAt merxAv mugAn be' + "'" + 'az' + "'" + 'akAt tilIm lefI pikUd ha' + "'" + 'Oref?', 'עדיפות ראשונה ממ״ד או מקלט; אם אין, חדר מדרגות פנימי ואחר כך חדר פנימי — לעולם לא מעלית.',
+         'ממד או מקלט, אחר כך חדר מדרגות פנימי', ['מעלית הבניין', 'מרפסת פתוחה', 'רצים החוצה להסתכל בשמים']),
+        ('g_rocket_10min', 'כמה זמן נשארים במרחב המוגן לאחר הישמע אזעקת טילים לפי פיקוד העורף?', 'kAma zmAn niS' + "'" + 'arIm bamerxAv hamugAn le' + "'" + 'axAr hiSamA az' + "'" + 'akAt tilIm lefI pikUd ha' + "'" + 'Oref?', 'לפי הנחיות פיקוד העורף ממתינים עשר דקות במרחב המוגן (אלא אם התקבלה הנחיה אחרת).',
+         'עשר דקות', ['שנייה אחת', 'שלוש שעות', 'דקה אחת בלבד']),
+        ('g_rocket_open', 'אם נשמעת אזעקת טילים בשטח פתוח ללא מבנה קרוב, מה עושים?', 'Im niSmA' + "'" + 'at az' + "'" + 'akAt tilIm beSEtax patUax lelO mivnE karOv, mA osIm?', 'לפי פיקוד העורף: שוכבים על הקרקע ומגנים על הראש בעזרת הידיים למשך עשר דקות.',
+         'שוכבים על הקרקע ומגנים על הראש בידיים', ['עומדים ליד קיר זכוכית', 'רצים אל מתחת לעץ גבוה', 'מצטלמים קרוב אליו']),
+        ('g_quake_home', 'מורגשת רעידת אדמה בתוך הבית, מהי ההנחיה הנכונה של פיקוד העורף?', 'murgESet re' + "'" + 'idAt adamA betOx habAyit, mahI hahanxayA hanexonA Sel pikUd ha' + "'" + 'Oref?', 'אם ניתן יוצאים לשטח פתוח תוך שניות; אחרת נכנסים לממ״ד ומשאירים את הדלת פתוחה (כדי שלא תיתקע).',
+         'יוצאים לשטח פתוח או נכנסים לממד עם דלת פתוחה', ['נועלים את דלת הממד', 'נכנסים למעלית', 'עומדים מתחת למדפים כבדים']),
+        ('g_debris_report', 'מצאתם שבר יירוט על המדרכה, מה עושים?', 'mecatEm SEver yirUt al hamidraxA, mA osIm?', 'מתרחקים מהמקום, מרחיקים אחרים ומדווחים למשטרה (100).',
+         'מתרחקים ומזעיקים מבוגר או משטרה', ['מרימים אותו לשמור למזכרת', 'מצטלמים קרוב אליו', 'פונים להורה או למורה']),
+    ]
+    for grp, text, sound, clue, ans, others in em_big:
+        register(ans, others)
+        add('emergency', '2', grp, 'emergency', text, sound, clue, ans, others)
+
+    em_teen = [
+        ('t_112', 'איזה מספר חירום בינלאומי פועל ברוב מדינות העולם וגם מטלפון ללא קליטת מפעיל?', 'Eyze mispAr xerUm beynle' + "'" + 'umI po' + "'" + 'El berOv medinOt ha' + "'" + 'olAm vegAm mitElefon lelO klitAt maf' + "'" + 'Il?', '112 הוא מספר החירום הבינלאומי המקובל בעולם ומופנה למוקד המקומי.',
+         'מספר החירום הבינלאומי 112', ['מוקד עירוני 106', 'חברת החשמל 103', 'פיקוד העורף 104']),
+        ('t_106', 'פנס רחוב שבור או מפגע בטיחותי קל במדרכה שאינו סכנת חיים מיידית, למי מדווחים ברוב הערים?', 'panAs rexOv SavUr O mifgA betixutI kAl bamidraxA Se' + "'" + 'eynO sakanAt xayIm meyadIt, lemI medavxIm berOv ha' + "'" + 'arIm?', 'ברוב הרשויות בישראל מוקד 106 מטפל במפגעים עירוניים ומשאיר את 100–102 לחירום מציל חיים.',
+         'מוקד עירוני 106', ['משטרה 100', 'מגן דוד אדום 101', 'כבאות והצלה 102']),
+        ('t_quake_vs_rocket', 'מהו ההבדל המרכזי בין הנחיות פיקוד העורף ברעידת אדמה לעומת התרעת טילים?', 'mAhu hahevdEl hamerkazI bEyn hanxayOt pikUd ha' + "'" + 'Oref bir' + "'" + 'idAt adamA le' + "'" + 'umAt hatra' + "'" + 'At tilIm?', 'ברעידת אדמה שטח פתוח עדיף ובממ״ד משאירים דלת פתוחה; בטילים ממ״ד סגור עדיף על שטח פתוח.',
+         'ברעידת אדמה עדיף שטח פתוח ובממד דלת פתוחה', ['בטילים ובאדמה ההנחיות זהות לחלוטין', 'ברעידת אדמה נועלים את דלת הממד', 'בטילים יוצאים תמיד לשטח פתוח']),
+        ('t_gas_smell', 'נכנסתם למטבח ומריחים ריח חריף של דליפת גז, מה עושים מיד?', 'nixnastEm lamitbAx umerixIm rE' + "'" + 'ax xarIf Sel dlifAt gAz, mA osIm miyAd?', 'סוגרים ברז גז, פותחים חלונות ויוצאים בלי להדליק חשמל או אש (ניצוץ עלול להצית גז).',
+         'סוגרים גז, פותחים חלונות ויוצאים בלי להדליק חשמל', ['מדליקים את האור לבדוק מאיפה הריח', 'סוגרים את כל החלונות ונשארים בחדר', 'מדליקים גפרור לבדיקה']),
+        ('t_house_fire', 'פרצה אש בחדר ומתפשט עשן סמיך, מה הפעולה הראשונה הנכונה?', 'parcA ES baxEder umitpaSEt aSAn samIx, mA hape' + "'" + 'ulA hariSonA hanexonA?', 'מתפנים מיד מהבית במדרגות (ללא מעלית) למקום בטוח ומחייגים 102 לכבאות והצלה.',
+         'יוצאים מיד למקום בטוח ומחייגים 102', ['מתחבאים בארון בתוך הבית', 'אוספים קודם את כל הצעצועים', 'יורדים במעלית הבניין']),
+        ('t_power_line', 'כבל חשמל קרוע מוטל על המדרכה בגשם, לאיזה מוקד מדווחים?', 'kEvel xaSmAl karU' + "'" + 'a mutAl al hamidraxA bagESem, le' + "'" + 'Eyze mokEd medavxIm?', 'מתרחקים מיד מהכבל ומדווחים לחברת החשמל 103 (ולמשטרה 100 בעת סכנה לעוברי אורח).',
+         'חברת החשמל 103', ['מוקד עירוני 106', 'פיקוד העורף 104', 'מספר החירום הבינלאומי 112']),
+        ('t_unconscious', 'אדם התמוטט ברחוב ואינו מגיב, לאיזה מוקד מתקשרים ראשון?', 'adAm hitmotEt barexOv ve' + "'" + 'eynO megIv, le' + "'" + 'Eyze mokEd mitkaSrIm riSOn?', 'במצב חירום רפואי מסכן חיים מחייגים מיד למגן דוד אדום 101 ופועלים לפי הנחיות המוקדן.',
+         'מגן דוד אדום 101', ['מוקד עירוני 106', 'חברת החשמל 103', 'פיקוד העורף 104']),
+        ('t_rocket_wait_teen', 'לאחר סיום אזעקת טילים ללא התרעה נוספת, כמה זמן נשארים במרחב המוגן?', 'le' + "'" + 'axAr siyUm az' + "'" + 'akAt tilIm lelO hatra' + "'" + 'A nosEfet, kAma zmAn niS' + "'" + 'arIm bamerxAv hamugAn?', 'ממתינים עשר דקות מלאות כדי להתגונן משברי יירוט ונפילות מאוחרות (פיקוד העורף).',
+         'עשר דקות', ['דקה אחת בלבד', 'שנייה אחת', 'שלוש שעות']),
+        ('t_dispatcher_teen', 'מהו הכלל החשוב בשיחה עם מוקדן חירום?', 'mAhu haklAl haxaSUv besixA Im mokedAn xerUm?', 'מוסרים כתובת מדויקת ופרטי האירוע ונשארים על הקו עד שהמוקדן מאשר לנתק.',
+         'כתובת מדויקת, מה קרה ונשארים על הקו', ['מנתקים מיד אחרי המילה הראשונה', 'לא אומרים היכן נמצאים', 'מדליקים גפרור לבדיקה']),
+        ('t_rocket_open_teen', 'אם תפסה אתכם אזעקת טילים בשטח פתוח ללא מבנה או מחסה, כיצד מתגוננים?', 'Im tafsA etxEm az' + "'" + 'akAt tilIm beSEtax patUax lelO mivnE O maxasE, keycAd mitgonenIm?', 'שוכבים על הקרקע ומגנים על הראש בידיים למשך עשר דקות (פיקוד העורף).',
+         'שוכבים על הקרקע ומגנים על הראש בידיים', ['עומדים ליד קיר זכוכית', 'רצים אל מתחת לעץ גבוה', 'נועלים את דלת הממד']),
+    ]
+    for grp, text, sound, clue, ans, others in em_teen:
+        register(ans, others)
+        add('emergency', '3', grp, 'emergency', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -597,6 +1009,7 @@ def main():
     opposites(previews)
     synonyms(previews)
     plurals(previews)
+    daily_safety(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

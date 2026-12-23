@@ -22,6 +22,9 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
+        case "recycling": "לאיזה פח או מקום שייך הפריט?"
+        case "road_safety": "מה עלינו לעשות בדרך?"
+        case "emergency": "כיצד פועלים בחירום?"
         default: preconditionFailure(key)
         }
     }

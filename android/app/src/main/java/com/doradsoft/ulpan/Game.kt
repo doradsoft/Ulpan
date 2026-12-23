@@ -29,6 +29,7 @@ enum class Subcategory(val category: Category, val label: String) {
     GEOMETRY(Category.MATH, "הנדסה"),
     ALGEBRA(Category.MATH, "אלגברה"),
     TIME(Category.DAILY_LIFE, "מדידת זמן"),
+    SAFETY(Category.DAILY_LIFE, "בטיחות וסביבה"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
     NIQQUD(Category.HEBREW, "ניקוד"),
@@ -300,7 +301,13 @@ enum class Game(
     SYNONYMS("מילים נרדפות", "מוצאים מילים שונות בעלות משמעות דומה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.READING)),
     PLURALS("יחיד, זוגי ורבים", "הופכים מילים מיחיד לזוגי ולרבים", "סבב", allLevels - Difficulty.TEEN,
-        setOf(Subcategory.READING));
+        setOf(Subcategory.READING)),
+    RECYCLING("פחי המיחזור", "ממיינים פסולת, גזם וגניזה לפי הכללים בישראל", "סבב", allLevels,
+        setOf(Subcategory.SAFETY)),
+    ROAD_SAFETY("זהירות בדרכים", "מזהים תמרורי ישראל וחוצים את הכביש בבטחה", "סבב", allLevels,
+        setOf(Subcategory.SAFETY)),
+    EMERGENCY("חירום והצלה", "יודעים למי מתקשרים ואיך פועלים בבטחה בחירום", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.SAFETY));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -325,7 +332,8 @@ enum class GameSeries(
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
     MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
-    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES));
+    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
+    DAILY_SAFETY("בטיחות וסביבה בישראל", "פחי המיחזור, זהירות בדרכים וחירום והצלה", listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

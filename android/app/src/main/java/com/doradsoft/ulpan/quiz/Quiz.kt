@@ -22,6 +22,9 @@ internal data class Quiz(
         "opposite" -> Reading("מה ה|ה|פך?", "mˈa ha|hˈe|feχ")
         "synonym" -> Reading("אי|זו מי|לה נר|ד|פת?", "ʔˈej|zo mi|lˈa niʁ|dˈe|fet")
         "plural" -> Reading("מה צו|רת ה|רי|בוי או ה|זו|גי?", "mˈa tsu|ʁˈat ha|ʁi|bˈuj ʔo ha|zu|ɡˈi")
+        "recycling" -> Reading("ל|אי|זה פח או מ|קום ש|ייך ה|פריט?", "le|ʔˈej|ze pˈaχ ʔˈo ma|kˈom ʃa|jˈaχ ha|pʁˈit")
+        "road_safety" -> Reading("מה ע|לי|נו ל|ע|שות ב|ד|רך?", "mˈa ʔa|lˈej|nu la|ʔa|sˈot ba|dˈe|ʁeχ")
+        "emergency" -> Reading("כי|צד פו|ע|לים ב|חי|רום?", "kej|tsˈad po|ʔa|lˈim be|χe|ʁˈum")
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()

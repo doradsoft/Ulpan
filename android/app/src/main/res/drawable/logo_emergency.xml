@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Calm protective teal shield -->
+    <path
+        android:fillColor="#1E6B7B"
+        android:pathData="M48,10 L80,22 L80,48 C80,68 65,80 48,88 C31,80 16,68 16,48 L16,22 Z" />
+    <path
+        android:fillColor="#EBF7F9"
+        android:pathData="M48,16 L74,26 L74,47 C74,64 62,74 48,81 C34,74 22,64 22,47 L22,26 Z" />
+    <!-- Red Magen David / Medical Star emblem -->
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M48,25 L63,51 L33,51 Z" />
+    <path
+        android:fillColor="#EBF7F9"
+        android:pathData="M48,32 L57,48 L39,48 Z" />
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M48,59 L33,33 L63,33 Z" />
+    <path
+        android:fillColor="#EBF7F9"
+        android:pathData="M48,52 L39,36 L57,36 Z" />
+    <!-- Friendly green phone handset bar at bottom -->
+    <path
+        android:fillColor="#2E7D4F"
+        android:pathData="M34,63 C40,59 56,59 62,63 L64,68 C58,70 55,67 54,66 C50,65 46,65 42,66 C41,67 38,70 32,68 Z" />
+</vector>

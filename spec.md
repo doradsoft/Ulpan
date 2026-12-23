@@ -365,6 +365,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | GEOMETRY | חשבון | הנדסה |
 | ALGEBRA | חשבון | אלגברה |
 | TIME | יום-יום | מדידת זמן |
+| SAFETY | יום-יום | בטיחות וסביבה |
 | WRITING | עברית | כתיבה |
 | READING | עברית | קריאה |
 | NIQQUD | עברית | ניקוד |
@@ -481,6 +482,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | OPPOSITES | הפכים | מוצאים את ההפך של כל מילה | סבב | 0123 | READING | - | - | logo_opposites | FFE7D1 | D89452 | Quiz |
 | SYNONYMS | מילים נרדפות | מוצאים מילים שונות בעלות משמעות דומה | סבב | 123 | READING | - | - | logo_synonyms | D9F2EA | 6FB3A0 | Quiz |
 | PLURALS | יחיד, זוגי ורבים | הופכים מילים מיחיד לזוגי ולרבים | סבב | 012 | READING | - | - | logo_plurals | ECE5FF | 9E8BD6 | Quiz |
+| RECYCLING | פחי המיחזור | ממיינים פסולת, גזם וגניזה לפי הכללים בישראל | סבב | 0123 | SAFETY | - | - | logo_recycling | E1F2D4 | 8ABB7E | Quiz |
+| ROAD_SAFETY | זהירות בדרכים | מזהים תמרורי ישראל וחוצים את הכביש בבטחה | סבב | 0123 | SAFETY | - | - | logo_road_safety | FFE2D5 | DA9379 | Quiz |
+| EMERGENCY | חירום והצלה | יודעים למי מתקשרים ואיך פועלים בבטחה בחירום | סבב | 123 | SAFETY | - | - | logo_emergency | DDF3F7 | 77B4C4 | Quiz |
 
 ### Series
 
@@ -498,6 +502,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
+| DAILY_SAFETY | בטיחות וסביבה בישראל | פחי המיחזור, זהירות בדרכים וחירום והצלה | logo_road_safety | FFE2D5 | DA9379 | RECYCLING,ROAD_SAFETY,EMERGENCY |
 
 ## Native launch checks
 
@@ -511,7 +516,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 86 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 89 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

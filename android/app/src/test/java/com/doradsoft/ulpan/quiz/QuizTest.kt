@@ -13,7 +13,8 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
+            Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -81,5 +82,21 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
+    }
+
+    @Test fun dailySafetyBanksPreserveIsraeliRulesAndGenizahRespect() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("פח כתום", answerFor(Game.RECYCLING, "g_milk_carton", Difficulty.BIG))
+        assertEquals("תיבת גניזה", answerFor(Game.RECYCLING, "g_genizah_sheet", Difficulty.BIG))
+        assertEquals("פח ירוק ולא סגול", answerFor(Game.RECYCLING, "t_broken_glass", Difficulty.TEEN))
+        assertEquals("עצור ותן זכות קדימה", answerFor(Game.ROAD_SAFETY, "l_stop_302", Difficulty.LITTLE))
+        assertEquals("אין עצירה ואין חניה", answerFor(Game.ROAD_SAFETY, "t_433", Difficulty.TEEN))
+        assertEquals("ברעידת אדמה עדיף שטח פתוח ובממד דלת פתוחה", answerFor(Game.EMERGENCY, "t_quake_vs_rocket", Difficulty.TEEN))
+        assertEquals("מספר החירום הבינלאומי 112", answerFor(Game.EMERGENCY, "t_112", Difficulty.TEEN))
     }
 }
