@@ -146,7 +146,8 @@ internal fun DrawScope.view(minutes: Float) {
     // The sky passes through orange between night and day.
     val glow = Color(0xFFF9B27C)
     drawRect(if (day < 0.5f) lerp(Color(0xFF1E2750), glow, day * 2) else lerp(glow, Color(0xFFA9DEF7), day * 2 - 1))
-    for (i in 0..11) drawCircle(Color.White.copy(alpha = (1 - day) * 0.9f), size.minDimension * (0.006f + 0.003f * (i % 3)),
+    // The stars wait until the sun is down.
+    for (i in 0..11) drawCircle(Color.White.copy(alpha = (1 - day * 3).coerceAtLeast(0f) * 0.9f), size.minDimension * (0.006f + 0.003f * (i % 3)),
         Offset(size.width * ((i * 0.377f + 0.06f) % 1f), size.height * ((i * 0.213f + 0.05f) % 0.55f)))
     fun ball(way: Float, color: Color, share: Float) {
         val angle = PI.toFloat() * way

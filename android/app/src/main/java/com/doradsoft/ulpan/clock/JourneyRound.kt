@@ -150,6 +150,7 @@ internal class JourneyRound(
     override val question = missing.question
     override val source = missing.source
     override val autoReadings = lines.filter { it.value != null }.map { it.reading }
+    override val readings get() = if (missing == Missing.LENGTH) pieces.map(::lengthOfTime) else emptyList()
     override val completionReading get() = when (missing) {
         Missing.END -> clock(end).reading()
         Missing.START -> clock(start).reading()

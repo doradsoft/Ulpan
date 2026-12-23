@@ -308,10 +308,11 @@ enum Sky {
         func ball(_ at: CGPoint, _ radius: CGFloat, _ color: Color) {
             ctx.fill(Path(ellipseIn: CGRect(x: at.x - radius, y: at.y - radius, width: radius * 2, height: radius * 2)), with: .color(color))
         }
+        // The stars wait until the sun is down.
         for i in 0..<12 {
             ball(CGPoint(x: size.width * (CGFloat(i) * 0.377 + 0.06).truncatingRemainder(dividingBy: 1),
                          y: size.height * (CGFloat(i) * 0.213 + 0.05).truncatingRemainder(dividingBy: 0.55)),
-                 small * (0.006 + 0.003 * CGFloat(i % 3)), .white.opacity(Double(1 - day) * 0.9))
+                 small * (0.006 + 0.003 * CGFloat(i % 3)), .white.opacity(Double(max(0, 1 - day * 3)) * 0.9))
         }
         func along(_ way: CGFloat) -> CGPoint {
             CGPoint(x: size.width * (0.5 + 0.42 * cos(.pi * way)), y: size.height * (0.86 - 0.66 * sin(.pi * way)))
