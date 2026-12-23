@@ -329,12 +329,7 @@ class HomeTest {
         ui.onNodeWithTag("carousel-EMOTIONS").performScrollTo()
         ui.onNodeWithTag("game-EMOTIONS").assertIsDisplayed()
         tap("play-random")
-        val dailyTitle = listOf(
-            Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-            Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
-            Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
-            Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
-        ).map { hasText(it.title) }.reduce { a, b -> a or b }
+        val dailyTitle = Game.entries.filter { Category.DAILY_LIFE in it.categories }.map { hasText(it.title) }.reduce { a, b -> a or b }
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(dailyTitle))
     }
 
