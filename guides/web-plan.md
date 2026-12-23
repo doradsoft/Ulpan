@@ -1,6 +1,6 @@
 # Ulpan Web Platform Plan (3rd Platform)
 
-> **Status:** Complete architectural & implementation plan — ready for owner review on branch `third_platform_planning_website` (baseline commit `a8ebf39`, 113 lessons).
+> **Status:** Approved architectural & implementation plan (`D1–D4` locked) — ready for Wave 0 kickoff on branch `third_platform_planning_website` (baseline commit `a8ebf39`, 113 lessons).
 > **Scope:** Adding a full-parity **Website / PWA** alongside native Android (Kotlin/Compose) and iOS (SwiftUI), engineered across **mobile, foldable, tablet, and desktop** form factors.
 
 ---
@@ -341,8 +341,8 @@ Ulpan's bundled model (`android/app/src/main/assets/noa.onnx`, 19.86 MB) is a Pi
 3. **WASM SIMD & Threading (`COOP`/`COEP` Graceful Degradation):**
    - Always self-host the pinned `onnxruntime-web` `.wasm` binaries (and bundle its MIT license + `ThirdPartyNotices.txt` for the exact web version in `מקורות וקריינות`, per `spec.md`).
    - Feature-detect `self.crossOriginIsolated` at startup:
-     - **Cross-Origin Isolated (`COOP: same-origin` + `COEP: require-corp`, e.g., Cloudflare Pages):** Enable WASM SIMD + `numThreads = Math.min(4, navigator.hardwareConcurrency || 2)` (`SharedArrayBuffer`).
-     - **Non-Isolated (e.g., plain GitHub Pages fallback):** Automatically use WASM SIMD single-threaded (`numThreads = 1`). Still 100% local and deterministic with no reload hacks.
+     - **Cross-Origin Isolated (`COOP: same-origin` + `COEP: require-corp`, configured natively on the AWS EC2 Nginx/Caddy vhost and CloudFront Response Headers Policy):** Enable WASM SIMD + `numThreads = Math.min(4, navigator.hardwareConcurrency || 2)` (`SharedArrayBuffer`).
+     - **Non-Isolated fallback (e.g., local preview without isolation headers):** Automatically use WASM SIMD single-threaded (`numThreads = 1`). Still 100% local and deterministic with no reload hacks.
    - Default to the **WASM CPU Execution Provider** across all browsers for deterministic `frame_ends` alignment (benchmark WebGPU only as a future opt-in experiment once verified byte-equivalent).
 
 ### 5.2 Two-Tier Progressive Speech Loading (Instant First-Visit Speech)
@@ -370,13 +370,13 @@ sequenceDiagram
     end
 ```
 
-- **Tier 0 — Instant Pre-Rendered Common Prompts (Safari-Safe Encoding):**
+- **Tier 0 — Cold-Start Bridge Only (Bypassed Permanently Once `noa.onnx` Is Cached):**
   - **Critical Safari Catch:** Android's `noa-prompts.zip` uses Ogg Vorbis (`.ogg`), which iOS Safari / WebKit does **not** natively decode in `AudioContext.decodeAudioData()`.
-  - **Web Solution:** During `web/scripts/prepare.mjs`, transcode the common prompt set into **individual** small **AAC-in-MP4 (`.m4a`) or MP3** files (`22,050 Hz` mono, ~15–35 KB per prompt) alongside `prompts/index.json` (containing exact phoneme sample endpoints). Fetch only the exact 1–2 prompts needed for the current board on demand instead of downloading a monolithic 2.57 MB zip!
-- **Tier 1 — Background `noa.onnx` Download & Permanent Offline Cache:**
-  - Never download `noa.onnx` on initial Home page load (keep landing time fast and data-friendly).
-  - Begin streaming `noa.onnx` (~15–17 MB over Brotli) into Cache Storage as soon as the player enters their first unmuted game (or clicks an optional "הורדה מלאה למשחק אופליין" pre-cache button).
-  - Subsequent visits and offline sessions load `noa.onnx` straight from local Cache Storage with **zero network traffic**.
+  - **Bandwidth-First Web Solution:** During `web/scripts/prepare.mjs`, transcode the common prompt set into **individual** small **AAC-in-MP4 (`.m4a`) or MP3** files (`22,050 Hz` mono, ~15–35 KB per prompt) alongside `prompts/index.json`. Fetch **only** the 1 opening prompt needed if `noa.onnx` is not yet cached locally; once `noa.onnx` finishes downloading into Cache Storage, **bypass Tier-0 network fetches permanently** and synthesize 100% of speech locally on the client (0 bytes egress forever).
+- **Tier 1 — Client-First `noa.onnx` Download & Content-Addressed Permanent Cache:**
+  - Start streaming `noa.onnx` (~15–17 MB pre-compressed Brotli-11) into persistent Cache Storage as soon as the user enters their first unmuted game (or during idle after first user interaction on non-`saveData` connections), and request `navigator.storage.persist?.()` so the browser retains the model across visits.
+  - Because the voice cache is keyed by content hash (`noa.<sha8>.onnx`), subsequent app deployments **never** re-download `noa.onnx` unless the model itself changes.
+  - Subsequent visits and offline sessions load `noa.onnx` straight from local Cache Storage with **0 bytes of AWS egress**.
 - **Tier 2 — Graceful Audio Degradation (`spec.md`):**
   - If `noa.onnx` is unavailable (e.g., offline before first cache or restricted browser environment), games stay 100% playable and show `ההקראה אינה זמינה` in the reserved feedback area.
 
@@ -409,10 +409,10 @@ All web assets are generated deterministically from the repository's existing An
 | **46 Card Vector Logos** | `res/drawable/logo_*.xml` | Direct **Android VectorDrawable XML → minified SVG** (sharp at any DPI, no rasterization!) | Precached / lazy SVG sprites; replaces iOS's 384 px WebP rasterization | **~45 KB** Brotli |
 | **Home Art & Audio Cues** | `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm` | Direct copy (plus responsive `srcset` for `landscape.webp`) | Precached in App Shell | **~220 KB** |
 | **Catalog & Study Metadata** | `spec.md`, `study.json`, `gates.txt`, `docs/index.html` | Exported `catalog.json` + lazy `study.json` chunk | `catalog.json` in App Shell (~20 KB); `study.json` lazy-loaded on `לימוד` | **~20 KB** shell |
-| **Per-Game Data & Artwork** | `quiz_*.tsv`, `visual.json`, `math.json`, `hebrew.json`, `sacred.json`, 258 WebPs (`res/`), 140 WebPs (`assets/`) | Content-hashed filenames, grouped by game family | **Lazy-loaded on game entry** + cached in `ulpan-media-vN` (immutable) | **50 KB–1.5 MB** per game |
-| **Neural Voice Runtime** | `noa.onnx`, `noa.json`, `ort-wasm*.wasm` | Content-hashed static files | Streamed once on first unmuted game (or opt-in offline download); cached in `ulpan-voice-vN` | **~17 MB** Brotli (1× only) |
+| **Per-Game Data & Artwork** | `quiz_*.tsv`, `visual.json`, `math.json`, `hebrew.json`, `sacred.json`, 258 WebPs (`res/`), 140 WebPs (`assets/`) | Content-hashed filenames, responsive WebP widths for large paintings/hero, Brotli-11 `.br` pre-compression for JSON/TSV/SVG | **Client-cached permanently by content hash** (`ulpan-media`, diff-pruned per file so deploys never evict unchanged art) | **50 KB–1.2 MB** per game (1× only) |
+| **Neural Voice Runtime** | `noa.onnx`, `noa.json`, `ort-wasm*.wasm` | Content-hashed static files + Brotli-11 `.br` pre-compression | Streamed once into content-addressed `ulpan-voice` cache (zero server TTS egress forever) | **~16–17 MB** Brotli (1× only) |
 
-> **Result:** First visit to Ulpan Home transfers **~600 KB total** (instant load even on 3G mobile), first game speaks in **< 200 ms** via Tier-0 prompts while `noa.onnx` caches in the background, and repeat/offline sessions load in **< 300 ms with 0 bytes over the network**.
+> **Client-First Bandwidth Result:** Every game engine, Hebrew calendar calculation, procedural vector diagram, Canvas painting edit (`DIFFERENCE`), jigsaw slice (`JIGSAW`), and neural Hebrew voice synthesis (`noa.onnx`) runs **100% on the client**. First visit to Ulpan Home transfers **~600 KB**; each asset is downloaded **at most once per content hash** across app updates; repeat and offline sessions consume **0 bytes of AWS egress**.
 
 ---
 
@@ -473,10 +473,10 @@ Rather than hiding the website until all 113 games are finished, deliver in **fi
 
 Introduce 3-platform enforcement cleanly in two stages so ongoing Android/iOS PRs are never blocked prematurely:
 
-- **Stage A (Waves 0–3, In-Progress Parity):**
+- **Stage A (Waves 1–3, Public Incremental Rollout — Approved `D2`):**
   - Add a web route manifest (`web/src/games/registry.ts`) listing implemented game IDs and their lazy screen family.
   - Extend `tools/spec_sync.py` with a `--web-partial` check (run by `.github/workflows/web.yml`): every ID registered in `web/` must match `spec.md`, every `web/src/` product change must reference `spec.md` (or a web-only infrastructure change), and `web/public/generated/catalog.json` must match `spec.md`.
-  - On the live website during early preview (if launched before Wave 4), either show only implemented games cleanly (with accurate counts/series) or gate preview behind a staging URL until 113/113 parity is achieved (see Owner Decisions in Section 8).
+  - **Public live launch starts at Wave 1 (46 full-parity games)** and grows live wave-by-wave (`46 → 71 → 92 → 113`). `generateStaticParams()`, `sitemap.ts`, Home carousels, and Series cards read strictly from the implemented registry so **zero broken cards or "coming soon" stubs** ever appear (Ulpan's built-in 3-state Series filter automatically omits 0-match series and promotes 1-match series to regular single cards).
 - **Stage B (Post-Wave 4, Full 113/113 Parity):**
   - Update `tools/spec_sync.py` so **all 113 routes** are validated across Android (`Ulpan.kt`), iOS (`*Game.swift`), **and** Web (`web/src/games/registry.ts`).
   - Update `check_diff(base)` to require changes across all three platforms (`Android`, `iOS`, `Web`) for shared feature changes unless explicitly documented with `Platform exception (Android|iOS|Web) ...` in `spec.md`.
@@ -486,36 +486,44 @@ Introduce 3-platform enforcement cleanly in two stages so ongoing Android/iOS PR
 
 ## 7. Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
 
-### 7.1 Hosting & URL Architecture (Preserving Store Privacy Links)
+### 7.1 AWS Hosting, Bandwidth Shield & URL Architecture (Approved `D1`)
 
-Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsoft.github.io/Ulpan/` and referenced by Google Play Console, App Store Connect, and [`README.md`](../README.md) as the Hebrew Privacy Policy & Terms of Use. Breaking that URL would violate app-store listing requirements.
+Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsoft.github.io/Ulpan/` and referenced by Google Play Console, App Store Connect, and [`README.md`](../README.md) as the Hebrew Privacy Policy & Terms of Use. Keeping that GitHub Pages root intact ensures store listings never break while Ulpan's website runs on DoradSoft's existing **AWS (`il-central-1`, Tel Aviv)** infrastructure.
 
-| Hosting Option | URL Structure | Custom Headers (`COOP`/`COEP`, CSP, Cache) | `noa.onnx` Performance & Compression | PR Previews | Recommendation |
-| --- | --- | --- | --- | --- | --- |
-| **Cloudflare Pages** (Free static tier) | App on custom domain (e.g., `ulpan.doradsoft.com` or `ulpan.pages.dev`); keep `doradsoft.github.io/Ulpan/` untouched (or add `/privacy` mirror) | **Yes** (`_headers` file: `COOP/COEP`, strict CSP, immutable hashed assets) | **Multi-threaded WASM SIMD** + native Brotli + Tel Aviv edge PoP | Built-in per PR | **Recommended primary host** |
-| **GitHub Pages (Subpath)** | Keep `/` as `docs/index.html` privacy policy; deploy web app at `doradsoft.github.io/Ulpan/play/` via `actions/deploy-pages` | **No** custom response headers | Single-threaded WASM SIMD (`numThreads = 1`) + gzip | Manual / not built-in | **Zero-account fallback** (works with zero new infrastructure) |
+| Layer | Design on AWS (`il-central-1`) | Why It Fits Ulpan (`D1` + `D4`) |
+| --- | --- | --- |
+| **Day-1 Origin (Shared `t4g.micro` ARM64 EC2)** | Serve the static Next.js export (`web/out/`) directly from disk via the existing reverse proxy (Nginx/Caddy) as a dedicated virtual host / subdomain — **zero Node.js server process** | Uses **< 5 MB RAM** on the 1 GB `t4g.micro` (no competing Node container beside the personal site); native full header control (`COOP`/`COEP`, CSP, immutable `Cache-Control`); serves CI pre-compressed `.br`/`.gz` files with near-zero CPU |
+| **Bandwidth Shield (AWS CloudFront + optional S3 static origin)** | Place **CloudFront** in front of the static site (or serve `web/out/` directly from a private **S3 bucket in `il-central-1`** via CloudFront OAC + Response Headers Policy) | AWS CloudFront includes **1 TB/month egress + 10M requests/month always free** (vs. EC2 egress billing after 100 GB/mo), absorbs repeated downloads of `noa.onnx` (16–17 MB) and artwork at edge PoPs, and insulates `t4g.micro` from traffic spikes |
+| **Zero-Secret CI Deployment** | GitHub Actions **OIDC → AWS IAM Role** (matching `bible-on-site`'s `cd-aws.yml`) deploys atomically via S3 sync / SSM release swap (blue-green symlink switch on EC2) + selective CloudFront invalidation of only HTML/manifest/SW (leaving hashed assets immutable) | Zero static AWS keys in GitHub secrets; atomic zero-downtime updates; respects `[skip distribution]` |
+| **Store Privacy URL Continuity** | Keep `https://doradsoft.github.io/Ulpan/` (`docs/index.html`) untouched for Google Play & App Store; also serve `/privacy/` on the Ulpan website from the exact same source file | Zero app-store compliance risk |
 
 **Routing, SSG & History Rules:**
-- Every public route (`/` Home, `/series/[id]` for all `22` series, `/game/[id]` for all `113` games, `/privacy`, `/credits`) is statically prerendered (`output: "export"`, `dynamicParams = false`, `trailingSlash: true` for clean static-host directory indexes without needing server rewrites).
+- Every implemented public route (`/` Home, `/series/[id]` for active series, `/game/[id]` for implemented games, `/privacy`, `/credits`) is statically prerendered (`output: "export"`, `dynamicParams = false`, `trailingSlash: true` for clean Nginx/Caddy/S3 directory indexes without rewrite hacks).
 - Map browser Back/Forward cleanly onto `Modal -> Game -> Series -> Home`, preserving Home vertical scroll and carousel page positions on return.
 - Emit `sitemap.xml`, `robots.txt`, `llms.txt`, `<link rel="privacy-policy">`, JSON-LD (`EducationalApplication` / `LearningResource`), and Open Graph metadata at build time (mirroring `bible-on-site`'s SEO/AIO contract).
 - Never place PII or `MEMORY` local-multiplayer player names in URLs, query strings, or browser history state.
 
-### 7.2 PWA & Offline-First Lifecycle
+### 7.2 Client-First PWA, Content-Addressed Caching & Bandwidth Minimization (Approved `D4`)
+
+To push maximum work and storage onto the client and minimize recurring AWS egress:
 
 1. **Web App Manifest (`manifest.webmanifest`):**
    - `lang: "he"`, `dir: "rtl"`, `name: "אולפן · Ulpan"`, `short_name: "אולפן"`, `display: "standalone"`, `theme_color: "#126558"`, `background_color: "#FFFAF1"`.
    - Generated icons from `ulpan.webp`: `192×192`, `512×512`, `maskable-512×512` (opaque `#FFFAF1` padding), and `apple-touch-icon` (`180×180`) for iOS Add-to-Home-Screen.
-2. **Tiered Service Worker Cache Strategy (Next.js Static Export + RSC Payloads):**
-   - Because Next.js App Router `output: "export"` serves both static `index.html` (for hard navigation/reload) and small `.txt` RSC flight payloads (for client `<Link>` transitions) across all `135+` static routes:
-   - `ulpan-shell-vN` (**Precached on install, ~650 KB**): Home HTML + RSC payload, Next.js runtime/shared chunks, WOFF2 fonts, `catalog.json`, `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm`, `logo_*.svg`. Home opens offline immediately after a single visit.
-   - `ulpan-routes-vN` (**Cache-first on navigation**): each visited `/game/[id]/` & `/series/[id]/` static HTML + matching RSC `.txt` payload + lazy game engine JS chunk — cached together so both client `<Link>` navigation and page refresh work offline.
-   - `ulpan-voice-vN` (**Cache-first, ~17 MB Brotli**): `noa.onnx`, `noa.json`, pinned `ort-wasm*.wasm`, fetched on first unmuted game and kept indefinitely until content hash changes.
-   - `ulpan-media-vN` (**Cache-first on demand**): per-game WebPs, TSV/JSON banks, `study.json`, Tier-0 audio prompts — cached as games are played; old versions pruned on SW activation.
-3. **Optional "Full Offline Download" Control (`שמירה למשחק אופליין`):**
-   - Provide an unobtrusive optional button in the Home footer (beside `מקורות וקריינות` and `מדיניות פרטיות ותנאי שימוש`) for parents/teachers preparing a tablet or laptop on Wi-Fi before offline travel or classroom use.
-   - Check `navigator.storage.estimate()` before downloading (~45 MB, including all `135+` tiny static route HTML/RSC payloads, game chunks, artwork, and `noa.onnx`), request `navigator.storage.persist?.()` to reduce eviction risk, show a cancelable progress bar, and offer a one-tap "ניקוי מטמון אופליין" reset button.
-4. **Safe Service Worker Updates:**
+2. **Content-Addressed Manifest-Diffing Service Worker (Zero Re-Download Across Deploys):**
+   - **Critical Bandwidth Rule:** Never wipe an entire `ulpan-voice` or `ulpan-media` cache when shipping a code update! Key every static binary/image/model/font by content hash (`noa.<sha8>.onnx`, `animal_camel.<sha8>.webp`, `_next/static/...`) and, on SW activation, diff against the new build's `asset-manifest.json` to evict **only** obsolete hashes. Shipping a bugfix or adding Wave 2 games downloads only the delta (~50–200 KB) — **0 bytes re-downloaded for `noa.onnx` or unchanged artwork**.
+   - **Cache Tiers (all `Cache-Control: public, max-age=31536000, immutable` for hashed assets):**
+     - `ulpan-shell` (**Precached on install, ~650 KB**): Home HTML + RSC payload, Next.js runtime/shared chunks, WOFF2 fonts, `catalog.json`, `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm`, `logo_*.svg`.
+     - `ulpan-routes` (**Cache-first on navigation**): each visited `/game/[id]/` & `/series/[id]/` static `index.html` + matching RSC `.txt` payload + lazy game engine chunk — cached together so both client `<Link>` transitions and hard reloads work offline.
+     - `ulpan-voice` (**Cache-first, persistent, ~16–17 MB Brotli-11**): `noa.<hash>.onnx`, `noa.json`, pinned `ort-wasm*.wasm` — fetched once on first unmuted game (or idle on non-`saveData` connections), eliminating 100% of server speech egress forever.
+     - `ulpan-media` (**Cache-first, persistent**): per-game WebPs (right-sized responsive widths for large scenes), TSV/JSON banks, `study.json`.
+3. **Aggressive Client Persistence & Opt-In Full Offline Pack (`שמירה למשחק אופליין`):**
+   - Request `navigator.storage.persist?.()` (especially when installed as a PWA) to reduce iOS/Chromium cache eviction — preventing unnecessary repeat downloads from AWS.
+   - Provide an unobtrusive "שמירה למשחק אופליין" control in the Home footer (beside `מקורות וקריינות` and `מדיניות פרטיות ותנאי שימוש`) for parents/teachers to pre-cache the entire catalog (~45 MB across all 113 games, static HTML/RSC route pairs, artwork, and `noa.onnx`) on Wi-Fi, with `navigator.storage.estimate()` check, cancelable progress bar, and one-tap "ניקוי מטמון אופליין" reset.
+   - Honor `navigator.connection?.saveData` so metered Save-Data clients never trigger unsolicited background prefetching.
+4. **Build-Time Pre-Compression & Zero-CPU Serving:**
+   - Pre-compress all `.html`, `.txt`, `.js`, `.css`, `.json`, `.tsv`, `.svg`, `.wasm`, and `.onnx` files into `.br` (Brotli level 11) and `.gz` at CI build time so the shared `t4g.micro` EC2 / CloudFront serves maximally compressed bytes with zero runtime CPU overhead.
+5. **Safe Service Worker Updates:**
    - Never force-reload while a child is mid-game; activate waiting SW updates smoothly on the next return to Home or fresh tab load.
 
 ### 7.3 Security, Privacy & Legal Compliance
@@ -580,8 +588,8 @@ flowchart LR
     E2E2 --> Gate
     E2E3 --> Gate
     Recite --> Gate
-    Gate -->|"PR"| Preview["Deploy PR Preview (Cloudflare Pages)"]
-    Gate -->|"main (unless [skip distribution])"| Prod["Deploy Production Static Export"]
+    Gate -->|"PR"| Preview["Upload Static Preview Artifact / Optional AWS Staging Prefix"]
+    Gate -->|"main (unless [skip distribution])"| Prod["Deploy to AWS il-central-1 via OIDC (EC2 Static Vhost / S3 + CloudFront)"]
 ```
 
 - **Affected-Test Speedup (mirroring `bible-on-site`'s `e2e-impact` & Ulpan's `tools/dirty_tests.py`):** Maintain an E2E impact map so PRs touching only a single game folder (`web/src/games/<family>/`) run that family's unit + Playwright specs (plus fast Home smoke); PRs touching `core/`, `speech/`, `app/`, `components/`, or `main` run the complete multi-browser & 113-game matrix.
@@ -598,25 +606,22 @@ flowchart LR
 | **R1** | **iOS Safari WASM RAM pressure** when unpacking int8 `noa.onnx` (~70–90 MB peak linear memory) | Tab reload / speech fallback on older iPhones | Medium | Validate on real iPhone in Wave 0 spike; strictly 1 Worker + 1 `InferenceSession`; transfer `Float32Array` zero-copy; call `session.release()` on Home/idle; graceful `ההקראה אינה זמינה` fallback |
 | **R2** | **Safari/WebKit lacks native Ogg Vorbis decoding** in `AudioContext.decodeAudioData()` | Broken Tier-0 fast prompts on iOS/macOS | High (if unaddressed) | Transcode web Tier-0 prompts to individual **M4A (AAC-LC) or MP3** files at build time instead of reusing Android's `.ogg` zip |
 | **R3** | **iOS Safari 7-day cache eviction** for unvisited non-installed sites | Re-download of `noa.onnx` after a week of inactivity | Medium | Keep Home shell ~600 KB + Tier-0 prompts instant; request `navigator.storage.persist?.()`; provide clear Add-to-Home-Screen PWA instructions for frequent offline users |
-| **R4** | **Missing `COOP`/`COEP` headers** on static hosts like plain GitHub Pages | `SharedArrayBuffer` unavailable (no multi-threaded WASM) | High on GH Pages | Auto-detect `self.crossOriginIsolated`; run multi-threaded WASM SIMD on Cloudflare Pages and automatically fall back to single-threaded WASM SIMD (`numThreads = 1`) elsewhere |
+| **R4** | **Missing `COOP`/`COEP` headers** in local dev or proxy misconfiguration | `SharedArrayBuffer` unavailable (no multi-threaded WASM) | Low (controlled on AWS) | Configure `COOP`/`COEP` natively on the AWS EC2 Nginx/Caddy vhost (and CloudFront Response Headers Policy); verify headers in E2E; auto-fallback to `numThreads = 1` if non-isolated |
 | **R5** | **Hebrew IME composition bugs in `TYPING`** across Gboard, Samsung Keyboard, iOS Safari | Broken prefix-locking or double-typed Hebrew letters | Medium | Isolate prefix-lock reducer with full `compositionstart`/`update`/`end` & `beforeinput` handling; test on physical Android, iOS, Windows, and macOS Hebrew keyboards before Wave 4 sign-off |
 | **R6** | **Foldable Viewport Segments browser fragmentation** | Dual-segment CSS ignored on some foldable browsers | Medium | Treat single-pane Container Query layouts (including ultra-narrow `280 px` cover & near-square `717–840 px` inner views) as universal baseline; layer `@media (horizontal/vertical-viewport-segments: 2)` cleanly as progressive enhancement |
 | **R7** | **3-platform feature drift** (Android + iOS + Web diverging over time) | Inconsistent Torah sources, scoring, or missing games | Medium | Unify `tools/shared_export/` immediately in Wave 0; export deterministic golden test vectors; enforce 3-platform checks in `tools/spec_sync.py` once Wave 4 completes |
 | **R8** | **Breaking store privacy policy URL** (`https://doradsoft.github.io/Ulpan/`) | Google Play / App Store compliance issue | Low (with guardrail) | Keep `docs/index.html` intact at root unless Play Console & App Store Connect privacy URLs are updated in coordination |
-| **R9** | **Next.js App Router offline RSC payload gaps** (missing `.txt` payloads when navigating offline via `<Link>`) | Client transitions fail offline even if HTML cached | Medium | Cache each route's `index.html` + RSC `.txt` payload pair together in `ulpan-routes-vN`; verify both `<Link>` navigation and hard reload offline in Playwright; include all `135+` static route pairs in the opt-in offline pack |
+| **R9** | **Next.js App Router offline RSC payload gaps** (missing `.txt` payloads when navigating offline via `<Link>`) | Client transitions fail offline even if HTML cached | Medium | Cache each route's `index.html` + RSC `.txt` payload pair together in `ulpan-routes`; verify both `<Link>` navigation and hard reload offline in Playwright; include all active static route pairs in the opt-in offline pack |
+| **R10** | **AWS EC2 egress & `t4g.micro` burst limits** under viral traffic or repeated `noa.onnx` downloads | Unexpected egress charges or CPU credit drain | Medium (if unmitigated) | Serve pre-compressed `.br`/`.gz` static files (zero Node process, zero runtime compression); content-addressed manifest-diffing SW cache (zero re-downloads across deploys); add CloudFront (`1 TB/mo` always-free tier) in front of EC2 or S3 origin before high traffic |
 
-### 8.2 Owner Decisions Needed Before Starting Wave 0
+### 8.2 Locked Architectural Decisions (`D1–D4`)
 
-1. **D1 — Hosting & Domain:**
-   - **Recommended:** Deploy the static Next.js export (`web/out/`) on **Cloudflare Pages** (custom domain or `*.pages.dev`) for native `COOP`/`COEP` multi-threaded WASM, strict CSP headers, Brotli compression, Tel Aviv edge PoP, and per-PR preview links — leaving `https://doradsoft.github.io/Ulpan/` untouched for app-store privacy links.
-   - **Alternative:** Deploy on **GitHub Pages** at `/Ulpan/play/` via Next.js `basePath` (zero external hosting accounts; single-threaded WASM SIMD) or self-hosted `output: "standalone"` container matching `bible-on-site`.
-2. **D2 — Public Launch Strategy:**
-   - **Option 1 (Staging until 113/113):** Keep preview deployments private/unlisted through Waves 0–3 and launch publicly only when Wave 4 reaches full 113-game parity with Android and iOS.
-   - **Option 2 (Early Preview at Wave 1):** Publish early once Wave 1 delivers 46 full-parity games (including all 36 quizzes, 8 line-matching games, and 2 sequence games), expanding wave-by-wave.
-3. **D3 — Stack Confirmed (`Next.js 16 SSG + React 19 + Bun + Biome`):**
-   - Confirmed: align with `bible-on-site`'s proven Next.js 16 SSG (`output: "export"`, `generateStaticParams`, `next/dynamic(..., { ssr: false })` client game engines, `serverExternalPackages: ["onnxruntime-web"]`, `next/font/local`, Playwright + Monocart).
-4. **D4 — Offline Pre-Cache Behavior:**
-   - Confirm lazy background caching of `noa.onnx` on first unmuted game entry + opt-in "שמירה למשחק אופליין" button for caching the full ~45 MB media+voice+static-routes pack on Wi-Fi.
+All four pre-Wave-0 owner decisions are confirmed:
+
+1. **D1 — Hosting (`AWS il-central-1`):** Host the static Next.js export (`web/out/`) on DoradSoft's existing **AWS (`il-central-1`, Tel Aviv)** infrastructure — starting on the shared **`t4g.micro` (ARM64) EC2** via static Nginx/Caddy vhost (zero Node server RAM overhead, full `COOP`/`COEP`/CSP header control, pre-compressed Brotli-11/gzip files), with a drop-in **CloudFront (1 TB/month always-free egress) + optional S3 static origin** bandwidth shield, deployed via GitHub Actions OIDC. Keep `https://doradsoft.github.io/Ulpan/` (`docs/index.html`) untouched for store privacy links.
+2. **D2 — Public Launch Timing (`Ship Immediately at Wave 1`):** Do **not** wait for all 113 games. Publish live starting at **Wave 1 (46 full-parity games)** and expand incrementally on `main` (`46 → 71 → 92 → 113`), exposing only implemented games in `generateStaticParams()`, `sitemap.ts`, Home carousels, and Series cards so every live screen is 100% polished with zero stubs.
+3. **D3 — Stack (`Next.js 16 SSG + React 19 + Bun + Biome`):** Aligned with `bible-on-site`'s proven Next.js 16 SSG architecture (`output: "export"`, `generateStaticParams`, `next/dynamic(..., { ssr: false })` client game engines, `serverExternalPackages: ["onnxruntime-web"]`, `next/font/local`, Playwright + Monocart LCOV, unified `tools/shared_export/`).
+4. **D4 — Client-First Compute & Bandwidth Minimization:** Push all possible compute and storage onto the client — 100% local `noa.onnx` synthesis, client-side Canvas/SVG rendering & painting edits, content-addressed manifest-diffing Service Worker caches (so deploys never evict unchanged `noa.onnx` or 21 MB WebPs), Brotli-11 pre-compression, responsive WebP widths, `navigator.storage.persist?.()`, Tier-0 bypassed permanently once `noa.onnx` is cached, and opt-in full offline pack ("שמירה למשחק אופליין").
 
 ### 8.3 Concrete Execution Checklist
 
@@ -624,15 +629,16 @@ flowchart LR
 - [ ] Refactor `ios/tools/{visual,math,hebrew,sacred}.py` into `tools/shared_export/` and verify `ios/setup.sh` produces byte-identical output.
 - [ ] Add `tools/export_vectors.py` for Hebrew calendar (`ParashaTest`), `TYPING`, `TRACE`, `MARK_ANGLES`, and `FRACTIONS` golden parity vectors.
 - [ ] Scaffold `web/` (Next.js 16 `output: "export"` + React 19 + TypeScript strict + Bun + Biome + Playwright w/ `Asia/Jerusalem` TZ + `.github/workflows/web.yml`).
-- [ ] Implement `web/scripts/prepare.mjs` (shared JSON export, `logo_*.xml` → SVG, TTF → WOFF2, `ort-wasm*.wasm` staging into `public/ort/`, PWA manifest icons, Safari-safe Tier-0 prompts).
+- [ ] Implement `web/scripts/prepare.mjs` (shared JSON export, `logo_*.xml` → SVG, TTF → WOFF2, `ort-wasm*.wasm` staging into `public/ort/`, PWA manifest icons, Safari-safe Tier-0 prompts, Brotli-11 + gzip pre-compression, and `asset-manifest.json` content hashes).
 - [ ] Build & benchmark `noa.worker.ts` (`onnxruntime-web` in `serverExternalPackages`) + `WebBoardReader` + `AudioContext` 60 fps syllable highlighting on physical iPhone Safari, Android Chrome, foldable emulator, and desktop.
-- [ ] Implement SSG routes (`/`, `22` `/series/[id]`, `113` `/game/[id]`, `/privacy`, `/credits`, `sitemap.ts`, `robots.txt`, `llms.txt`, JSON-LD) + responsive client App Shell (`mobile`, `foldable cover/inner/dual-segment`, `tablet`, `desktop`), `HebrewDay` calendar, Home (`22` Series, `36` Topics, Filters, `לימוד שפות` selector, carousels), `StudyUnit` (`48` units), `InfoDialog`, `AdvanceButton`, and `useSpokenControl`.
+- [ ] Implement SSG routes (`/`, active `/series/[id]`, implemented `/game/[id]`, `/privacy`, `/credits`, `sitemap.ts`, `robots.txt`, `llms.txt`, JSON-LD), content-addressed manifest-diffing Service Worker, and responsive client App Shell (`mobile`, `foldable cover/inner/dual-segment`, `tablet`, `desktop`), `HebrewDay` calendar, Home, `StudyUnit` (`48` units), `InfoDialog`, `AdvanceButton`, and `useSpokenControl`.
+- [ ] Provision AWS deployment path on `il-central-1` (static Nginx/Caddy vhost on shared `t4g.micro` with `COOP`/`COEP`/CSP/Brotli-static + optional CloudFront `1 TB/mo` free-tier distribution + GitHub Actions OIDC IAM role).
 
-#### Phase 1 — Core Reusable Engines (`Wave 1`: 46 / 113 games)
+#### Phase 1 — Public Launch: Core Reusable Engines (`Wave 1`: 46 / 113 games — Live on AWS!)
 - [ ] Implement **Quiz** engine (`36` games, including `COMPLETE_SENTENCE` hum boost and `CAPITALS` regional/world map toggle).
 - [ ] Implement **Line Matching** engine (`8` games: `GATES`, `BLESSINGS`, `FRACTIONS`, `NUMBERS`, `COLORS`, `TRIANGLES`, `ANGLES`, `NIQQUD_NAMES`) with ResizeObserver anchors & foldable Book-mode hinge bridging.
 - [ ] Implement **Sequence** engine (`2` games: `SYMBOL_SERIES`, `ARITHMETIC_SERIES`).
-- [ ] Run Playwright multi-form-factor + `@axe-core` + zero-layout-shift highlight suite across all 46 games.
+- [ ] Run Playwright multi-form-factor + `@axe-core` + zero-layout-shift highlight + offline SW cache-diff verification across all 46 games, and publish Wave 1 live!
 
 #### Phase 2 — Sorting, Reasoning, Logic & Stories (`Wave 2`: 71 / 113 games)
 - [ ] Implement **Drop & Classification** engine (`10` games: `PLATES`, `ARK`, `ROLES`, `HORMONES`, `STATES`, `MAGNETS`, `DOMAINS`, `KINGDOMS`, `PHYLA`, `CLASSES`).
