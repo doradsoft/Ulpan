@@ -24,7 +24,8 @@ class QuizTest {
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
             Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-            Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS)) {
+            Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
+            Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -288,5 +289,26 @@ class QuizTest {
         assertEquals("מאתיים וחמישים מיליליטר", answerFor(Game.KITCHEN_MEASURE, "t_half_challah", Difficulty.TEEN))
         assertEquals("גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול", answerFor(Game.EMOTIONS, "l_build_surprised", Difficulty.LITTLE))
         assertEquals("לגשת אליו, לשאול לשלומו ולקרוא לעזרה", answerFor(Game.EMOTIONS, "g_empathy_fall", Difficulty.BIG))
+    }
+
+    @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            assertTrue(stage.choices.all { it.toIntOrNull() == null })
+            return stage.answer
+        }
+        assertEquals("שבע חציות", answerFor(Game.RIVER_CROSSING, "g_wgc_7_moves", Difficulty.BIG))
+        assertEquals("אחת עשרה חציות", answerFor(Game.RIVER_CROSSING, "t_3s_3w_moves", Difficulty.TEEN))
+        assertEquals("שבע עשרה דקות", answerFor(Game.RIVER_CROSSING, "t_bridge_1_2_5_10", Difficulty.TEEN))
+        assertEquals("שמונה עשרה דקות", answerFor(Game.RIVER_CROSSING, "t_bridge_1_3_6_8", Difficulty.TEEN))
+        assertEquals("שבעה צעדים", answerFor(Game.TOWER_OF_HANOI, "l_3_rings_moves", Difficulty.LITTLE))
+        assertEquals("חמישה עשר צעדים", answerFor(Game.TOWER_OF_HANOI, "g_4_rings_moves", Difficulty.BIG))
+        assertEquals("שלושים ואחד צעדים", answerFor(Game.TOWER_OF_HANOI, "t_5_rings_moves", Difficulty.TEEN))
+        assertEquals("עשרים ושישה צעדים", answerFor(Game.TOWER_OF_HANOI, "t_linear_3_rings", Difficulty.TEEN))
+        assertEquals("המספר שלושים וארבע", answerFor(Game.MAGIC_SQUARES, "t_4x4_sum", Difficulty.TEEN))
+        assertEquals("המספר אפס", answerFor(Game.MAGIC_SQUARES, "t_neg_sum", Difficulty.TEEN))
+        assertEquals("המספר עשרים ושבע", answerFor(Game.MAGIC_SQUARES, "t_shift_3x3", Difficulty.TEEN))
     }
 }

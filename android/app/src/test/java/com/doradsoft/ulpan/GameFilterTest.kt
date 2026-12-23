@@ -200,6 +200,9 @@ class GameFilterTest {
             Game.LENGTH_MEASURE to setOf(Subcategory.MEASUREMENTS),
             Game.KITCHEN_MEASURE to setOf(Subcategory.MEASUREMENTS),
             Game.EMOTIONS to setOf(Subcategory.EMOTIONS),
+            Game.RIVER_CROSSING to setOf(Subcategory.PUZZLES),
+            Game.TOWER_OF_HANOI to setOf(Subcategory.PUZZLES),
+            Game.MAGIC_SQUARES to setOf(Subcategory.PUZZLES),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -274,7 +277,7 @@ class GameFilterTest {
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
-            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES).sortedBy { it.ordinal },
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
             Category.GEOGRAPHY to (places + Game.COMPASS + world).sortedBy { it.ordinal },
             Category.BIOLOGY to anatomy + Game.HORMONES,
@@ -306,7 +309,7 @@ class GameFilterTest {
             Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Subcategory.MISHNA to mishnaGames,
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES),
             Subcategory.MEMORY to listOf(Game.MEMORY),
             Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.ANATOMY to anatomy,
@@ -360,7 +363,7 @@ class GameFilterTest {
         assertEquals(mishnaGames, torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES),
             Subcategory.MEMORY to listOf(Game.MEMORY), Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
             sections[Category.LOGIC])
@@ -492,7 +495,7 @@ class GameFilterTest {
                 Game.KOSHER_KITCHEN, Game.CREATION, Game.ANIMAL_HOMES, Game.RECYCLING, Game.ROAD_SAFETY,
                 Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.HANUKKIAH, Game.BEIN_ADAM,
                 Game.PHONEMES, Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES, Game.SHEKELS,
-                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS) + pictureGames +
+                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI) + pictureGames +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,

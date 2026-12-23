@@ -522,6 +522,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | LENGTH_MEASURE | מדידת אורך | מודדים בסרגל, קוראים שנתות וממירים יחידות | סבב | 0123 | MEASUREMENTS | - | - | logo_length_measure | FFEDC1 | D8A751 | Quiz |
 | KITCHEN_MEASURE | מדידה במטבח | מודדים נוזלים ומצרכים למתכון בכוס ובמשקל | סבב | 0123 | MEASUREMENTS | - | - | logo_kitchen_measure | D7F0E7 | 82B4A5 | Quiz |
 | EMOTIONS | זיהוי רגשות | מזהים רגשות לפי הבעת הפנים, שפת הגוף והמצב | סבב | 012 | EMOTIONS | - | - | logo_emotions | FFE1E7 | D6828C | Quiz |
+| RIVER_CROSSING | חציית הנהר | מעבירים את כולם לגדה השנייה בשלום | סבב | 123 | PUZZLES | - | - | logo_river_crossing | D7F0E7 | 82B4A5 | Quiz |
+| TOWER_OF_HANOI | מגדלי האנוי | מעבירים את הטבעות לעמוד היעד בלי להניח גדולה על קטנה | סבב | 0123 | PUZZLES | - | - | logo_tower_of_hanoi | FFE7D1 | D89452 | Quiz |
+| MAGIC_SQUARES | ריבועי קסם | משלימים את הלוח כך שכל שורה, טור ואלכסון שווים | סבב | 123 | PUZZLES | - | - | logo_magic_squares | E5E3FF | A99BDC | Quiz |
 
 ### Series
 
@@ -552,6 +555,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | ANALOG_CLOCK_SERIES | שעון מחוגים | קריאת השעה, כיוון מחוגים וחישוב משך זמן | logo_clock | FFE2D5 | DA9379 | CLOCK,ANALOG_DURATION |
 | DIGITAL_CLOCK_SERIES | שעון דיגיטלי | קריאה, פורמט 24 שעות וחישוב משך זמן | logo_digital_clock | DDF3F7 | 77B4C4 | DIGITAL_CLOCK,DIGITAL_DURATION |
 | MEASUREMENTS_SERIES | מדידות ביום־יום | מדידת אורך בסרגל ומדידת נפח ומשקל במטבח | logo_length_measure | FFEDC1 | D8A751 | LENGTH_MEASURE,KITCHEN_MEASURE |
+| CLASSIC_PUZZLES | חידות חשיבה קלאסיות | חציית הנהר, מגדלי האנוי וריבועי קסם | logo_tower_of_hanoi | FFE7D1 | D89452 | TOWER_OF_HANOI,RIVER_CROSSING,MAGIC_SQUARES |
 
 ## Native launch checks
 
@@ -565,7 +569,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 119 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 122 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

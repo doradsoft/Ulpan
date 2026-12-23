@@ -399,7 +399,13 @@ enum class Game(
     KITCHEN_MEASURE("מדידה במטבח", "מודדים נוזלים ומצרכים למתכון בכוס ובמשקל", "סבב", allLevels,
         setOf(Subcategory.MEASUREMENTS)),
     EMOTIONS("זיהוי רגשות", "מזהים רגשות לפי הבעת הפנים, שפת הגוף והמצב", "סבב", allLevels - Difficulty.TEEN,
-        setOf(Subcategory.EMOTIONS));
+        setOf(Subcategory.EMOTIONS)),
+    RIVER_CROSSING("חציית הנהר", "מעבירים את כולם לגדה השנייה בשלום", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES)),
+    TOWER_OF_HANOI("מגדלי האנוי", "מעבירים את הטבעות לעמוד היעד בלי להניח גדולה על קטנה", "סבב", allLevels,
+        setOf(Subcategory.PUZZLES)),
+    MAGIC_SQUARES("ריבועי קסם", "משלימים את הלוח כך שכל שורה, טור ואלכסון שווים", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -437,7 +443,8 @@ enum class GameSeries(
     ECONOMY_SERIES("כלכלה וצרכנות", "שקלים ואגורות, צרכנות נבונה ומטבע חוץ", listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)),
     ANALOG_CLOCK_SERIES("שעון מחוגים", "קריאת השעה, כיוון מחוגים וחישוב משך זמן", listOf(Game.CLOCK, Game.ANALOG_DURATION)),
     DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION)),
-    MEASUREMENTS_SERIES("מדידות ביום־יום", "מדידת אורך בסרגל ומדידת נפח ומשקל במטבח", listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE));
+    MEASUREMENTS_SERIES("מדידות ביום־יום", "מדידת אורך בסרגל ומדידת נפח ומשקל במטבח", listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)),
+    CLASSIC_PUZZLES("חידות חשיבה קלאסיות", "חציית הנהר, מגדלי האנוי וריבועי קסם", listOf(Game.TOWER_OF_HANOI, Game.RIVER_CROSSING, Game.MAGIC_SQUARES));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

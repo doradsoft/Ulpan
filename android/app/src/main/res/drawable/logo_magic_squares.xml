@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Outer purple-indigo mosaic board -->
+    <path
+        android:fillColor="#4C3B8B"
+        android:pathData="M10,10 L86,10 L86,86 L10,86 Z" />
+    <!-- 3x3 warm magic tiles -->
+    <path
+        android:fillColor="#FFF4D6"
+        android:pathData="M15,15 L36,15 L36,36 L15,36 Z M39,15 L57,15 L57,36 L39,36 Z M60,15 L81,15 L81,36 L60,36 Z" />
+    <path
+        android:fillColor="#FFF4D6"
+        android:pathData="M15,39 L36,39 L36,57 L15,57 Z M60,39 L81,39 L81,57 L60,57 Z" />
+    <!-- Highlighted center magic cell (gold) -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M39,39 L57,39 L57,57 L39,57 Z" />
+    <!-- Bottom row tiles (last cell teal sparkle target) -->
+    <path
+        android:fillColor="#FFF4D6"
+        android:pathData="M15,60 L36,60 L36,81 L15,81 Z M39,60 L57,60 L57,81 L39,81 Z" />
+    <path
+        android:fillColor="#72D6C9"
+        android:pathData="M60,60 L81,60 L81,81 L60,81 Z" />
+    <!-- Center star/5 emblem -->
+    <path
+        android:fillColor="#4C3B8B"
+        android:pathData="M48,41 L50.5,45.5 L55,46.5 L51.5,50 L52.5,55 L48,52.5 L43.5,55 L44.5,50 L41,46.5 L45.5,45.5 Z" />
+    <!-- Question dot/mark in bottom-right tile -->
+    <path
+        android:fillColor="#165B59"
+        android:pathData="M67,66 C67,63 69,62 71,62 C74,62 75,64 75,66 C75,68 74,69 72,70 L72,73 L69,73 L69,69 C71,68 72,67 72,66 C72,65 71.5,64.5 70.5,64.5 C69.5,64.5 69,65 69,66 Z M69,75 L72,75 L72,78 L69,78 Z" />
+    <!-- Dots on other tiles representing numbers -->
+    <path
+        android:fillColor="#6D59B0"
+        android:pathData="M23,23 L28,23 L28,28 L23,28 Z M46,23 L50,23 L50,28 L46,28 Z M68,23 L73,23 L73,28 L68,28 Z M23,46 L28,46 L28,50 L23,50 Z M68,46 L73,46 L73,50 L68,50 Z M23,68 L28,68 L28,73 L23,73 Z M46,68 L50,68 L50,73 L46,73 Z" />
+</vector>

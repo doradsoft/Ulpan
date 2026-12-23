@@ -7,7 +7,7 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards
-        XCTAssertEqual(lessons.count, 119)
+        XCTAssertEqual(lessons.count, 122)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let previous = scene.windows.first(where: \.isKeyWindow)
         let window = UIWindow(windowScene: scene)

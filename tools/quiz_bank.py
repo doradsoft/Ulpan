@@ -5309,6 +5309,458 @@ def measure_and_emotions(previews):
         add('emotions', '2', grp, 'emotions', text, sound, clue, ans, others)
 
 
+def classic_puzzles(previews):
+    choice_ipa = {
+        # River crossing (#103)
+        'הכבשה': 'hakivsA',
+        'הזאב': 'haze' + "'" + 'Ev',
+        'הכרוב': 'hakrUv',
+        'הזאב יאכל את הכבשה': 'haze' + "'" + 'Ev yoxAl Et hakivsA',
+        'הכרוב יאכל את הזאב': 'hakrUv yoxAl Et haze' + "'" + 'Ev',
+        'לא יקרה שום דבר': 'lO yikrE SUm davAr',
+        'הכבשה תאכל את הכרוב': 'hakivsA toxAl Et hakrUv',
+        'הזאב יאכל את הכרוב': 'haze' + "'" + 'Ev yoxAl Et hakrUv',
+        'הכרוב ישיט את הסירה': 'hakrUv yasIt Et hasirA',
+        'מחזיר איתו את הכבשה לגדה הראשונה': 'maxzIr itO Et hakivsA lagadA hariSonA',
+        'חוזר עם הזאב בחזרה': 'xozEr Im haze' + "'" + 'Ev baxazarA',
+        'משאיר את הזאב והכבשה יחד': 'maS' + "'" + 'Ir Et haze' + "'" + 'Ev vehakivsA yAxad',
+        'כן, יחד הם חמישים וחמישה קילוגרמים': 'kEn, yAxad hEm xamiSIm vaxamiSA kilogrAmim',
+        'לא, הסירה תשקע מיד': 'lO, hasirA tiSkA miyAd',
+        'רק ילד אחד יכול לשוט': 'rAk yEled exAd yaxOl laSUt',
+        'לא, יחד הם מאה ועשרה קילוגרמים': 'lO, yAxad hEm me' + "'" + 'A va' + "'" + 'asarA kilogrAmim',
+        'כן, המשקל נמוך ממאה קילוגרמים': 'kEn, hamiSkAl namUx mime' + "'" + 'A kilogrAmim',
+        'אפשר להעלות גם עוד ילד': 'efSAr leha' + "'" + 'alOt gAm Od yEled',
+        'שלוש חציות: הלוך, חזור והלוך': 'SalOS xaciyOt: halOx, xazOr vehalOx',
+        'חצייה אחת בלבד': 'xaciyA axAt bilvAd',
+        'חמש חציות': 'xamES xaciyOt',
+        'שבע חציות': 'SEva xaciyOt',
+        'תשע חציות': 'tESa xaciyOt',
+        'אחת עשרה חציות': 'axAt esrE xaciyOt',
+        'שלוש עשרה חציות': 'SlOS esrE xaciyOt',
+        'ארבע חציות': 'arbA xaciyOt',
+        'שש חציות': 'SES xaciyOt',
+        'עשר חציות': 'Eser xaciyOt',
+        'החתול': 'haxatUl',
+        'הכלב': 'hakElev',
+        'העכבר': 'ha' + "'" + 'axbAr',
+        'שני הילדים עוברים קודם יחד': 'SnEy hayeladIm ovrIm kOdem yAxad',
+        'מבוגר וילד עוברים קודם יחד': 'mevugAr veyEled ovrIm kOdem yAxad',
+        'שני המבוגרים עוברים יחד': 'SnEy hamevugarIm ovrIm yAxad',
+        'מבוגר אחד עובר ואין מי שיחזיר את הסירה': 'mevugAr exAd ovEr ve' + "'" + 'Eyn mI SeyaxzIr Et hasirA',
+        'הילד השני מחזיר את הסירה לגדה הראשונה': 'hayEled haSenI maxzIr Et hasirA lagadA hariSonA',
+        'המבוגר חוזר מיד לגדה הראשונה': 'hamevugAr xozEr miyAd lagadA hariSonA',
+        'הסירה שטה חזרה ריקה מעצמה': 'hasirA SatA xazarA rekA me' + "'" + 'acmA',
+        'אף אחד לא חוזר יותר': 'Af exAd lO xozEr yotEr',
+        'מאפשר להוריד פריט זמנית ולמנוע קונפליקט': 'me' + "'" + 'afSEr lehorId parIt zmanIt velimnO' + "'" + 'a konflIkt',
+        'מקטין את מספר המקומות בסירה': 'maktIn Et mispAr hamekomOt basirA',
+        'אסור להשאיר עליו אף פריט': 'asUr lehaS' + "'" + 'Ir alAv Af parIt',
+        'מכפיל את משקל הנוסעים': 'maxpIl Et miSkAl hanos' + "'" + 'Im',
+        'חבילה של ארבעים וחבילה של חמישים קילוגרמים': 'xavilA Sel arba' + "'" + 'Im vexavilA Sel xamiSIm kilogrAmim',
+        'חבילה של שבעים וחבילה של ארבעים קילוגרמים': 'xavilA Sel Siv' + "'" + 'Im vexavilA Sel arba' + "'" + 'Im kilogrAmim',
+        'שלוש חבילות יחד בסירה': 'SalOS xavilOt yAxad basirA',
+        'חבילה של שבעים וחבילה של חמישים קילוגרמים': 'xavilA Sel Siv' + "'" + 'Im vexavilA Sel xamiSIm kilogrAmim',
+        'רועה אחד שומר על הקבוצה שלא ייווצר רוב לזאבים': 'ro' + "'" + 'E exAd SomEr al hakvucA SelO yivacEr rOv laze' + "'" + 'evIm',
+        'שני זאבים או רועה אחד וזאב אחד': 'SnEy ze' + "'" + 'evIm O ro' + "'" + 'E exAd veze' + "'" + 'Ev exAd',
+        'שני רועים יחד': 'SnEy ro' + "'" + 'Im yAxad',
+        'רועה אחד לבדו': 'ro' + "'" + 'E exAd levadO',
+        'שלושה זאבים יחד': 'SloSA ze' + "'" + 'evIm yAxad',
+        'בלתי אפשרי ללא אי ביניים או סירה לשלושה': 'biltI efSarI lelO I beynAyim O sirA liSloSA',
+        'אפשרי בשבע חציות בלבד': 'efSarI beSEva xaciyOt bilvAd',
+        'אפשרי בתשע חציות': 'efSarI betESa xaciyOt',
+        'אפשרי באחת עשרה חציות': 'efSarI be' + "'" + 'axAt esrE xaciyOt',
+        'שבע עשרה דקות': 'SvA esrE dakOt',
+        'תשע עשרה דקות': 'tSA esrE dakOt',
+        'עשרים ואחת דקות': 'esrIm ve' + "'" + 'axAt dakOt',
+        'חמש עשרה דקות': 'xamES esrE dakOt',
+        'שמונה עשרה דקות': 'SmonE esrE dakOt',
+        'שש עשרה דקות': 'SES esrE dakOt',
+        'עשרים דקות': 'esrIm dakOt',
+        'עשרים וארבע דקות': 'esrIm ve' + "'" + 'arbA dakOt',
+        'כך זמן האיטי השני נבלע בזמן האיטי ביותר': 'kAx zmAn ha' + "'" + 'itI haSenI nivlA bizmAn ha' + "'" + 'itI beyotEr',
+        'כי שני האיטיים רצים מהר יותר יחד': 'kI SnEy ha' + "'" + 'itiyIm racIm mahEr yotEr yAxad',
+        'כי אין צורך בפנס כשהם הולכים יחד': 'kI Eyn cOrex bapanAs kSehEm holxIm yAxad',
+        'כי המהיר ביותר אינו יכול לחצות פעמיים': 'kI hamahIr beyotEr eynO yaxOl laxacOt pa' + "'" + 'amAyim',
+        'השניים האיטיים ביותר, חמש ועשר דקות': 'haSnAyim ha' + "'" + 'itiyIm beyotEr, xamES ve' + "'" + 'Eser dakOt',
+        'המהיר ביותר והאיטי ביותר': 'hamahIr beyotEr veha' + "'" + 'itI beyotEr',
+        'שלושה אנשים יחד עם הפנס': 'SloSA anaSIm yAxad Im hapanAs',
+        'רק אדם אחד עם הפנס': 'rAk adAm exAd Im hapanAs',
+        # Tower of Hanoi (#104)
+        'הטבעת הגדולה ביותר': 'hatabA' + "'" + 'at hagdolA beyotEr',
+        'הטבעת הקטנה ביותר': 'hatabA' + "'" + 'at haktanA beyotEr',
+        'אסור, תמיד קטנה מעל גדולה': 'asUr, tamId ktanA me' + "'" + 'Al gdolA',
+        'מותר להניח בכל סדר שרוצים': 'mutAr lehanI' + "'" + 'ax bexOl sEder SerocIm',
+        'טבעת אחת בלבד': 'tabA' + "'" + 'at axAt bilvAd',
+        'שתי טבעות יחד': 'StEy taba' + "'" + 'Ot yAxad',
+        'רק את הטבעת העליונה': 'rAk Et hatabA' + "'" + 'at ha' + "'" + 'elyonA',
+        'את הטבעת התחתונה': 'Et hatabA' + "'" + 'at hataxtonA',
+        'לכל עמוד ריק או מעל טבעת גדולה יותר': 'lexOl amUd rEk O me' + "'" + 'Al tabA' + "'" + 'at gdolA yotEr',
+        'רק אל עמוד מלא לגמרי': 'rAk El amUd malE legamrEy',
+        'הטבעת הבינונית': 'hatabA' + "'" + 'at habeynonIt',
+        'צעד אחד': 'cA' + "'" + 'ad exAd',
+        'שני צעדים': 'SnEy ce' + "'" + 'adIm',
+        'שלושה צעדים': 'SloSA ce' + "'" + 'adIm',
+        'ארבעה צעדים': 'arba' + "'" + 'A ce' + "'" + 'adIm',
+        'חמישה צעדים': 'xamiSA ce' + "'" + 'adIm',
+        'שישה צעדים': 'SiSA ce' + "'" + 'adIm',
+        'שבעה צעדים': 'Siv' + "'" + 'A ce' + "'" + 'adIm',
+        'שמונה צעדים': 'SmonA ce' + "'" + 'adIm',
+        'תשעה צעדים': 'tiS' + "'" + 'A ce' + "'" + 'adIm',
+        'עשרה צעדים': 'asarA ce' + "'" + 'adIm',
+        'חמישה עשר צעדים': 'xamiSA asAr ce' + "'" + 'adIm',
+        'שישה עשר צעדים': 'SiSA asAr ce' + "'" + 'adIm',
+        'שנים עשר צעדים': 'SnEym asAr ce' + "'" + 'adIm',
+        'ארבעה עשר צעדים': 'arba' + "'" + 'A asAr ce' + "'" + 'adIm',
+        'עשרים ושישה צעדים': 'esrIm veSiSA ce' + "'" + 'adIm',
+        'שלושים ואחד צעדים': 'SloSIm ve' + "'" + 'exAd ce' + "'" + 'adIm',
+        'שלושים ושניים צעדים': 'SloSIm uSnAyim ce' + "'" + 'adIm',
+        'עשרים ותשעה צעדים': 'esrIm vetiS' + "'" + 'A ce' + "'" + 'adIm',
+        'שישים ושלושה צעדים': 'SiSIm uSloSA ce' + "'" + 'adIm',
+        'שישים וארבעה צעדים': 'SiSIm ve' + "'" + 'arba' + "'" + 'A ce' + "'" + 'adIm',
+        'ארבעים ושמונה צעדים': 'arba' + "'" + 'Im uSmonA ce' + "'" + 'adIm',
+        'שמונה עשר צעדים': 'SmonA asAr ce' + "'" + 'adIm',
+        'עשרים ושבעה צעדים': 'esrIm veSiv' + "'" + 'A ce' + "'" + 'adIm',
+        'להעביר את הטבעת הקטנה ישר לעמוד היעד': 'leha' + "'" + 'avIr Et hatabA' + "'" + 'at haktanA yaSAr le' + "'" + 'amUd hayA' + "'" + 'ad',
+        'להעביר את הטבעת הגדולה קודם': 'leha' + "'" + 'avIr Et hatabA' + "'" + 'at hagdolA kOdem',
+        'להעביר את הטבעת הקטנה לעמוד העזר האמצעי': 'leha' + "'" + 'avIr Et hatabA' + "'" + 'at haktanA le' + "'" + 'amUd ha' + "'" + 'Ezer ha' + "'" + 'emca' + "'" + 'I',
+        'להעביר שתי טבעות יחד': 'leha' + "'" + 'avIr StEy taba' + "'" + 'Ot yAxad',
+        'להעביר קודם את שלוש הטבעות העליונות לעמוד העזר': 'leha' + "'" + 'avIr kOdem Et SlOS hataba' + "'" + 'Ot ha' + "'" + 'elyonOt le' + "'" + 'amUd ha' + "'" + 'Ezer',
+        'להזיז את הטבעת התחתונה לפני כולן': 'lehazIz Et hatabA' + "'" + 'at hataxtonA lifnEy kulAn',
+        'להפוך את כל העמוד': 'lahafOx Et kOl ha' + "'" + 'amUd',
+        'להוציא שתי טבעות מהלוח': 'lehocI StEy taba' + "'" + 'Ot mehalU' + "'" + 'ax',
+        'מותר, כי הטבעת הקטנה מונחת מעל הגדולה': 'mutAr, kI hatabA' + "'" + 'at haktanA munAxat me' + "'" + 'Al hagdolA',
+        'אסור, כי שתי טבעות על אותו עמוד אסורות': 'asUr, kI StEy taba' + "'" + 'Ot al otO amUd asurOt',
+        'אסור להעביר לעמוד האמצעי': 'asUr leha' + "'" + 'avIr le' + "'" + 'amUd ha' + "'" + 'emca' + "'" + 'I',
+        'מכפילים בשתיים ומוסיפים אחת': 'maxpilIm biStAyim umosifIm axAt',
+        'מוסיפים שתיים בלבד': 'mosifIm StAyim bilvAd',
+        'מחלקים בשתיים': 'mexalkIm biStAyim',
+        'מוסיפים חמש תמיד': 'mosifIm xamES tamId',
+        'שתיים בחזקת מספר הטבעות פחות אחת': 'StAyim bexezkAt mispAr hataba' + "'" + 'Ot paxOt axAt',
+        'מספר הטבעות כפול שלוש': 'mispAr hataba' + "'" + 'Ot kafUl SalOS',
+        'מספר הטבעות בריבוע': 'mispAr hataba' + "'" + 'Ot beribU' + "'" + 'a',
+        'שלוש בחזקת מספר הטבעות פחות אחת': 'SalOS bexezkAt mispAr hataba' + "'" + 'Ot paxOt axAt',
+        'רק אל עמוד שכן, בלי לדלג מקצה לקצה': 'rAk El amUd SaxEn, blI ledalEg mikacE lekacE',
+        'רק מקצה לקצה בלי לגעת באמצע': 'rAk mikacE lekacE blI lagA' + "'" + 'at ba' + "'" + 'Emca',
+        'מותר להניח גדולה על קטנה': 'mutAr lehanI' + "'" + 'ax gdolA al ktanA',
+        'מזיזים שלוש טבעות בכל צעד': 'mezizIm SalOS taba' + "'" + 'Ot bexOl cA' + "'" + 'ad',
+        'עובר דרך העמוד האמצעי: אמצע ואז יעד': 'ovEr dErex ha' + "'" + 'amUd ha' + "'" + 'emca' + "'" + 'I: Emca ve' + "'" + 'Az yA' + "'" + 'ad',
+        'קופץ ישירות מעמוד א לעמוד ג': 'kofEc yeSirOt me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel',
+        'בלתי אפשרי להגיע לעמוד היעד': 'biltI efSarI lehagI' + "'" + 'a le' + "'" + 'amUd hayA' + "'" + 'ad',
+        # Magic squares (#106)
+        'המספר אפס': 'hamispAr Efes',
+        'המספר אחת': 'hamispAr axAt',
+        'המספר שתיים': 'hamispAr StAyim',
+        'המספר שלוש': 'hamispAr SalOS',
+        'המספר ארבע': 'hamispAr Arba',
+        'המספר חמש': 'hamispAr xamES',
+        'המספר שש': 'hamispAr SES',
+        'המספר שבע': 'hamispAr SEva',
+        'המספר שמונה': 'hamispAr SmOne',
+        'המספר תשע': 'hamispAr tESa',
+        'המספר עשר': 'hamispAr Eser',
+        'המספר אחת עשרה': 'hamispAr axAt esrE',
+        'המספר שתים עשרה': 'hamispAr StEym esrE',
+        'המספר שלוש עשרה': 'hamispAr SlOS esrE',
+        'המספר ארבע עשרה': 'hamispAr arbA esrE',
+        'המספר חמש עשרה': 'hamispAr xamES esrE',
+        'המספר שש עשרה': 'hamispAr SES esrE',
+        'המספר שמונה עשרה': 'hamispAr SmonE esrE',
+        'המספר עשרים ואחת': 'hamispAr esrIm ve' + "'" + 'axAt',
+        'המספר עשרים ושבע': 'hamispAr esrIm veSEva',
+        'המספר שלושים': 'hamispAr SloSIm',
+        'המספר שלושים וארבע': 'hamispAr SloSIm ve' + "'" + 'Arba',
+        'המספר שלושים ושמונה': 'hamispAr SloSIm uSmOne',
+        'המספר ארבעים ושתיים': 'hamispAr arba' + "'" + 'Im uStAyim',
+        'המספר מינוס אחת': 'hamispAr mInus axAt',
+        'המספר מינוס שתיים': 'hamispAr mInus StAyim',
+        'המספר מינוס שלוש': 'hamispAr mInus SalOS',
+        'המספר מינוס ארבע': 'hamispAr mInus Arba',
+        'המספר עשרים וארבע': 'hamispAr esrIm ve' + "'" + 'Arba',
+        'המספר שלושים ושש': 'hamispAr SloSIm veSES',
+        'המספר עשרים ושמונה': 'hamispAr esrIm uSmOne',
+        'המספר שלושים ושתיים': 'hamispAr SloSIm uStAyim',
+        'שליש מסכום הקסם': 'SlIS misxUm hakEsem',
+        'חצי מסכום הקסם': 'xacI misxUm hakEsem',
+        'כפול מסכום הקסם': 'kafUl misxUm hakEsem',
+        'תמיד הספרה אחת': 'tamId hasifrA axAt',
+    }
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. RIVER_CROSSING (#103) — חציית הנהר (קונפליקטים, משקל, אי ביניים וגשר ופנס)
+    rc_little = [
+        ('l_wgc_first', 'חקלאי צריך להעביר זאב, כבשה וכרוב בסירה שיש בה מקום לו ולעוד אחד. את מי חייבים להעביר ראשון?', 'xakla' + "'" + 'I carIx leha' + "'" + 'avIr ze' + "'" + 'Ev, kivsA vexrUv besirA SeyES bA makOm lO vele' + "'" + 'Od exAd. Et mI xayavIm leha' + "'" + 'avIr riSOn?', 'אם משאירים את הזאב עם הכבשה או את הכבשה עם הכרוב תהיה בעיה — לכן מעבירים קודם את הכבשה.',
+         'הכבשה', ['הזאב', 'הכרוב']),
+        ('l_wgc_conflict1', 'מדוע אסור להשאיר את הזאב והכבשה לבד על הגדה?', 'madU' + "'" + 'a asUr lehaS' + "'" + 'Ir Et haze' + "'" + 'Ev vehakivsA levAd al hagadA?', 'בלי השגחה של החקלאי, הזאב יאכל את הכבשה.',
+         'הזאב יאכל את הכבשה', ['הכרוב יאכל את הזאב', 'לא יקרה שום דבר']),
+        ('l_wgc_conflict2', 'מדוע אסור להשאיר את הכבשה והכרוב לבד על הגדה?', 'madU' + "'" + 'a asUr lehaS' + "'" + 'Ir Et hakivsA vehakrUv levAd al hagadA?', 'בלי השגחה, הכבשה תאכל את הכרוב.',
+         'הכבשה תאכל את הכרוב', ['הזאב יאכל את הכרוב', 'הכרוב ישיט את הסירה']),
+        ('l_wgc_bring_back', 'אחרי שהכבשה כבר בצד השני והחקלאי מביא לשם את הזאב, מה עליו לעשות לפני שחוזר?', 'axarEy SehakivsA kvAr bacAd haSenI vehaxakla' + "'" + 'I mevI leSAm Et haze' + "'" + 'Ev, mA alAv la' + "'" + 'asOt lifnEy SexozEr?', 'אי אפשר להשאיר את הזאב עם הכבשה, ולכן מחזירים את הכבשה לגדה הראשונה.',
+         'מחזיר איתו את הכבשה לגדה הראשונה', ['חוזר עם הזאב בחזרה', 'משאיר את הזאב והכבשה יחד']),
+        ('l_wgc_last', 'בסיום החידה הזאב והכרוב כבר בצד השני בבטחה. את מי החקלאי מעביר אחרון?', 'besiyUm haxidA haze' + "'" + 'Ev vehakrUv kvAr bacAd haSenI bevitxA. Et mI haxakla' + "'" + 'I ma' + "'" + 'avIr axarOn?', 'הזאב לא אוכל כרוב, אז החקלאי חוזר ריק ומעביר את הכבשה אחרונה.',
+         'הכבשה', ['הזאב', 'הכרוב']),
+        ('l_weight_ok', 'סירה נושאת עד שישים קילוגרמים. ילד שוקל שלושים וילדה שוקלת עשרים וחמישה. האם מותר לשוט יחד?', 'sirA nosEt Ad SiSIm kilogrAmim. yEled SokEl SloSIm veyaldA SokElet esrIm vaxamiSA. ha' + "'" + 'Im mutAr laSUt yAxad?', '30 + 25 = 55 ק״ג, וזה נמוך מ־60 ק״ג — מותר לשוט יחד.',
+         'כן, יחד הם חמישים וחמישה קילוגרמים', ['לא, הסירה תשקע מיד', 'רק ילד אחד יכול לשוט']),
+        ('l_weight_over', 'סירה נושאת עד מאה קילוגרמים. אבא שוקל שמונים וילד שוקל שלושים. האם יכולים לשוט יחד?', 'sirA nosEt Ad me' + "'" + 'A kilogrAmim. Aba SokEl SmonIm veyEled SokEl SloSIm. ha' + "'" + 'Im yexolIm laSUt yAxad?', '80 + 30 = 110 ק״ג — חורג ממגבלת 100 ק״ג.',
+         'לא, יחד הם מאה ועשרה קילוגרמים', ['כן, המשקל נמוך ממאה קילוגרמים', 'אפשר להעלות גם עוד ילד']),
+        ('l_three_friends', 'משיט ושני חברים חוצים בסירה לשניים. כמה חציות של הנהר דרושות כדי שכולם יעברו?', 'masIt uSnEy xaverIm xocIm besirA liSnAyim. kAma xaciyOt Sel hanahAr druSOt kedEy SexulAm ya' + "'" + 'avrU?', '1. משיט + חבר א׳ הלוך, 2. משיט חוזר, 3. משיט + חבר ב׳ הלוך — 3 חציות.',
+         'שלוש חציות: הלוך, חזור והלוך', ['חצייה אחת בלבד', 'חמש חציות']),
+        ('l_dog_cat_mouse', 'כלב רודף אחרי חתול, וחתול רודף אחרי עכבר, אך כלב ועכבר מסתדרים. את מי מעבירים ראשון?', 'kElev rodEf axarEy xatUl, vexatUl rodEf axarEy axbAr, Ax kElev ve' + "'" + 'axbAr mistadrIm. Et mI ma' + "'" + 'avirIm riSOn?', 'החתול נמצא במרכז שני הקונפליקטים, ולכן מעבירים קודם את החתול.',
+         'החתול', ['הכלב', 'העכבר']),
+        ('l_wgc_safe_pair', 'אילו שניים מותר להשאיר יחד על הגדה בלי החקלאי: הזאב והכרוב, הזאב והכבשה, או הכבשה והכרוב?', 'Eylu SnAyim mutAr lehaS' + "'" + 'Ir yAxad al hagadA blI haxakla' + "'" + 'I: haze' + "'" + 'Ev vehakrUv, haze' + "'" + 'Ev vehakivsA, O hakivsA vehakrUv?', 'זאב אינו אוכל כרוב, ולכן מותר להשאירם יחד.',
+         'הזאב', ['הכבשה', 'הכרוב']),
+    ]
+    # Make l_wgc_safe_pair clean and unambiguous: ask which one is safe to leave with the cabbage when farmer crosses!
+    rc_little[9] = (
+        'l_wgc_safe_with_cabbage', 'איזה בעל חיים מותר להשאיר לבדו על הגדה יחד עם הכרוב בלי השגחה?',
+        'Eyze bA' + "'" + 'al xayIm mutAr lehaS' + "'" + 'Ir levadO al hagadA yAxad Im hakrUv blI haSgaxA?',
+        'זאב אינו אוכל כרוב, לכן מותר להשאיר את הזאב עם הכרוב.',
+        'הזאב', ['הכבשה', 'העכבר'],
+    )
+    for grp, text, sound, clue, ans, others in rc_little:
+        register(ans, others)
+        add('river_crossing', '1', grp, 'river_crossing', text, sound, clue, ans, others)
+
+    rc_big = [
+        ('g_wgc_7_moves', 'כמה חציות נהר בדיוק נדרשות במינימום בחידת הזאב, הכבשה והכרוב?', 'kAma xaciyOt nahAr bediyUk nidraSOt baminImum bexidAt haze' + "'" + 'Ev, hakivsA vehakrUv?', '1.כבשה←, 2.ריק→, 3.זאב←, 4.כבשה→, 5.כרוב←, 6.ריק→, 7.כבשה← — 7 חציות.',
+         'שבע חציות', ['חמש חציות', 'תשע חציות', 'שלוש חציות: הלוך, חזור והלוך']),
+        ('g_2a_2k_first', 'שני מבוגרים שוקלים שמונים קילוגרם כל אחד ושני ילדים ארבעים כל אחד. הסירה נושאת מאה קילוגרם. מי עובר ראשון?', 'SnEy mevugarIm SoklIm SmonIm kilogrAm kOl exAd uSnEy yeladIm arba' + "'" + 'Im kOl exAd. hasirA nosEt me' + "'" + 'A kilogrAm. mI ovEr riSOn?', 'רק שני ילדים יחד (80 ק״ג) יכולים לעבור כך שילד אחד יחזיר את הסירה.',
+         'שני הילדים עוברים קודם יחד', ['מבוגר וילד עוברים קודם יחד', 'שני המבוגרים עוברים יחד', 'מבוגר אחד עובר ואין מי שיחזיר את הסירה']),
+        ('g_2a_2k_return', 'אחרי ששני הילדים עברו, ילד אחד חזר והמבוגר הראשון עבר לבדו. מי מחזיר כעת את הסירה?', 'axarEy SeSnEy hayeladIm avrU, yEled exAd xazAr vehamevugAr hariSOn avAr levadO. mI maxzIr ka' + "'" + 'Et Et hasirA?', 'הילד השני שחיכה בגדה השנייה מחזיר את הסירה כדי לאסוף את הילד הראשון.',
+         'הילד השני מחזיר את הסירה לגדה הראשונה', ['המבוגר חוזר מיד לגדה הראשונה', 'הסירה שטה חזרה ריקה מעצמה', 'אף אחד לא חוזר יותר']),
+        ('g_2a_2k_total', 'כמה חציות נהר במינימום צריך כדי להעביר שני מבוגרים ושני ילדים בסירה של מאה קילוגרם?', 'kAma xaciyOt nahAr baminImum carIx kedEy leha' + "'" + 'avIr SnEy mevugarIm uSnEy yeladIm besirA Sel me' + "'" + 'A kilogrAm?', '4 חציות לכל מבוגר + חצייה אחרונה לשני הילדים: 4 + 4 + 1 = 9 חציות.',
+         'תשע חציות', ['שבע חציות', 'אחת עשרה חציות', 'חמש חציות']),
+        ('g_island_help', 'כיצד עוזר אי ביניים במרכז הנהר בחידות חצייה עם קונפליקטים מרובים?', 'keycAd ozEr I beynAyim bemerkAz hanahAr bexidOt xaciyA Im konflIktim merubIm?', 'אי ביניים משמש תחנת מעבר שלישית שבה אפשר להניח פריט בלי להשאירו עם אויבו.',
+         'מאפשר להוריד פריט זמנית ולמנוע קונפליקט', ['מקטין את מספר המקומות בסירה', 'אסור להשאיר עליו אף פריט', 'מכפיל את משקל הנוסעים']),
+        ('g_cargo_100', 'סירה נושאת עד מאה קילוגרם מטען. יש חבילות של שבעים, חמישים וארבעים קילוגרם. אילו שתיים נכנסות יחד?', 'sirA nosEt Ad me' + "'" + 'A kilogrAm mit' + "'" + 'An. yES xavilOt Sel Siv' + "'" + 'Im, xamiSIm ve' + "'" + 'arba' + "'" + 'Im kilogrAm. Eylu StAyim nixnasOt yAxad?', '40 + 50 = 90 ק״ג ≤ 100 ק״ג; כל זוג אחר עובר את 100 ק״ג.',
+         'חבילה של ארבעים וחבילה של חמישים קילוגרמים', ['חבילה של שבעים וחבילה של ארבעים קילוגרמים', 'שלוש חבילות יחד בסירה', 'חבילה של שבעים וחבילה של חמישים קילוגרמים']),
+        ('g_4_friends_boat2', 'משיט ושלושה נוסעים חוצים בסירה לשניים. כמה חציות נדרשות?', 'masIt uSloSA nos' + "'" + 'Im xocIm besirA liSnAyim. kAma xaciyOt nidraSOt?', 'הלוך, חזור, הלוך, חזור, הלוך — 5 חציות.',
+         'חמש חציות', ['שלוש חציות: הלוך, חזור והלוך', 'שבע חציות', 'ארבע חציות']),
+        ('g_1a_2k_total', 'כמה חציות במינימום צריך להעברת מבוגר אחד ושני ילדים בסירה של מאה קילוגרם?', 'kAma xaciyOt baminImum carIx leha' + "'" + 'avarAt mevugAr exAd uSnEy yeladIm besirA Sel me' + "'" + 'A kilogrAm?', '1.שני ילדים←, 2.ילד→, 3.מבוגר←, 4.ילד→, 5.שני ילדים← — 5 חציות.',
+         'חמש חציות', ['שבע חציות', 'תשע חציות', 'ארבע חציות']),
+        ('g_3a_2k_total', 'כמה חציות במינימום צריך להעברת שלושה מבוגרים ושני ילדים בסירה של מאה קילוגרם?', 'kAma xaciyOt baminImum carIx leha' + "'" + 'avarAt SloSA mevugarIm uSnEy yeladIm besirA Sel me' + "'" + 'A kilogrAm?', '4 חציות לכל מבוגר (3 × 4 = 12) ועוד חצייה אחרונה לשני הילדים = 13 חציות.',
+         'שלוש עשרה חציות', ['תשע חציות', 'אחת עשרה חציות', 'שבע חציות']),
+        ('g_guard_rule', 'בחידת רועים וזאבים, מדוע חשוב שרועה לא יישאר במיעוט מול הזאבים באף גדה?', 'bexidAt ro' + "'" + 'Im uze' + "'" + 'evIm, madU' + "'" + 'a xaSUv Sero' + "'" + 'E lO yiSa' + "'" + 'Er bemi' + "'" + 'Ut mUl haze' + "'" + 'evIm be' + "'" + 'Af gadA?', 'כל עוד יש לפחות מספר שווה של רועים וזאבים, הרועים שומרים על השקט ומונעים תקיפה.',
+         'רועה אחד שומר על הקבוצה שלא ייווצר רוב לזאבים', ['שני המבוגרים עוברים יחד', 'הסירה שטה חזרה ריקה מעצמה', 'אף אחד לא חוזר יותר']),
+    ]
+    for grp, text, sound, clue, ans, others in rc_big:
+        register(ans, others)
+        add('river_crossing', '2', grp, 'river_crossing', text, sound, clue, ans, others)
+
+    rc_teen = [
+        ('t_3s_3w_moves', 'בחידת שלושה רועים ושלושה זאבים בסירה לשניים, מהו מספר החציות המינימלי?', 'bexidAt SloSA ro' + "'" + 'Im uSloSA ze' + "'" + 'evIm besirA liSnAyim, mAhu mispAr haxaciyOt haminimAli?', 'לפי חיפוש רוחב מלא (BFS), הפתרון המינימלי ל־3 רועים ו־3 זאבים הוא בדיוק 11 חציות.',
+         'אחת עשרה חציות', ['שבע חציות', 'תשע חציות', 'שלוש עשרה חציות']),
+        ('t_3s_3w_open', 'בפתיחת חידת שלושה רועים ושלושה זאבים בסירה לשניים, אילו נוסעים חוקי להעביר ראשונים?', 'biftixAt xidAt SloSA ro' + "'" + 'Im uSloSA ze' + "'" + 'evIm besirA liSnAyim, Eylu nos' + "'" + 'Im xukI leha' + "'" + 'avIr riSonIm?', 'שני רועים אסור (יישאר רועה 1 מול 3 זאבים) — מותר שני זאבים או רועה אחד וזאב אחד.',
+         'שני זאבים או רועה אחד וזאב אחד', ['שני רועים יחד', 'רועה אחד לבדו', 'שלושה זאבים יחד']),
+        ('t_4s_4w_impossible', 'האם ניתן לפתור חידת ארבעה רועים וארבעה זאבים בסירה לשניים בלי אי ביניים?', 'ha' + "'" + 'Im nitAn liftOr xidAt arba' + "'" + 'A ro' + "'" + 'Im ve' + "'" + 'arba' + "'" + 'A ze' + "'" + 'evIm besirA liSnAyim blI I beynAyim?', '4 זוגות בסירה ל־2 ללא אי ביניים היא חידה בלתי פתירה מתמטית; נדרשת סירה ל־3 או אי ביניים.',
+         'בלתי אפשרי ללא אי ביניים או סירה לשלושה', ['אפשרי בשבע חציות בלבד', 'אפשרי בתשע חציות', 'אפשרי באחת עשרה חציות']),
+        ('t_bridge_1_2_5_10', 'ארבעה מטיילים חוצים גשר בלילה עם פנס אחד, שניים בכל פעם. זמניהם דקה, שתיים, חמש ועשר דקות. מהו הזמן המינימלי?', 'arba' + "'" + 'A metaylIm xocIm gESer balAyla Im panAs exAd, SnAyim bexOl pA' + "'" + 'am. zmaneyhEm dakA, StAyim, xamES ve' + "'" + 'Eser dakOt. mAhu hazmAn haminimAli?', '1+2 עוברים (2), 1 חוזר (1), 5+10 עוברים (10), 2 חוזר (2), 1+2 עוברים (2): 2+1+10+2+2 = 17 דקות.',
+         'שבע עשרה דקות', ['תשע עשרה דקות', 'עשרים ואחת דקות', 'חמש עשרה דקות']),
+        ('t_bridge_why_pair', 'מדוע בחידת הגשר והפנס עדיף להעביר יחד את שני האיטיים ביותר במקום שילוו אותם המהיר?', 'madU' + "'" + 'a bexidAt hagESer vehapanAs adIf leha' + "'" + 'avIr yAxad Et SnEy ha' + "'" + 'itiyIm beyotEr bimkOm SeyelavU otAm hamahIr?', 'כש־5 ו־10 הולכים יחד משלמים 10 דקות בלבד במקום 10 + 5 בנפרד.',
+         'כך זמן האיטי השני נבלע בזמן האיטי ביותר', ['כי שני האיטיים רצים מהר יותר יחד', 'כי אין צורך בפנס כשהם הולכים יחד', 'כי המהיר ביותר אינו יכול לחצות פעמיים']),
+        ('t_bridge_1_2_5_8', 'ארבעה מטיילים חוצים גשר עם פנס בזמנים של דקה, שתיים, חמש ושמונה דקות. מהו הזמן המינימלי?', 'arba' + "'" + 'A metaylIm xocIm gESer Im panAs bizmanIm Sel dakA, StAyim, xamES uSmonE dakOt. mAhu hazmAn haminimAli?', '1+2 (2), 1 חוזר (1), 5+8 (8), 2 חוזר (2), 1+2 (2) = 15 דקות (מהיר יותר מ־17).',
+         'חמש עשרה דקות', ['שבע עשרה דקות', 'שמונה עשרה דקות', 'שש עשרה דקות']),
+        ('t_bridge_1_3_6_8', 'ארבעה מטיילים חוצים גשר עם פנס בזמנים של דקה, שלוש, שש ושמונה דקות. מהו הזמן המינימלי?', 'arba' + "'" + 'A metaylIm xocIm gESer Im panAs bizmanIm Sel dakA, SalOS, SES uSmonE dakOt. mAhu hazmAn haminimAli?', '1+3 (3), 1 חוזר (1), 6+8 (8), 3 חוזר (3), 1+3 (3) = 18 דקות (ולא 19).',
+         'שמונה עשרה דקות', ['תשע עשרה דקות', 'שבע עשרה דקות', 'עשרים דקות']),
+        ('t_bridge_2_3_7_10', 'ארבעה מטיילים חוצים גשר עם פנס בזמנים של שתיים, שלוש, שבע ועשר דקות. מהו הזמן המינימלי?', 'arba' + "'" + 'A metaylIm xocIm gESer Im panAs bizmanIm Sel StAyim, SalOS, SEva ve' + "'" + 'Eser dakOt. mAhu hazmAn haminimAli?', '2+3 (3), 2 חוזר (2), 7+10 (10), 3 חוזר (3), 2+3 (3) = 21 דקות (ולא 24).',
+         'עשרים ואחת דקות', ['עשרים וארבע דקות', 'תשע עשרה דקות', 'עשרים דקות']),
+        ('t_bridge_step3', 'בחידת הגשר בזמנים דקה, שתיים, חמש ועשר: אחרי שדקה ושתיים עברו ודקה חזר, מי עוברים כעת יחד?', 'bexidAt hagESer bizmanIm dakA, StAyim, xamES ve' + "'" + 'Eser: axarEy SedakA uStAyim avrU vedakA xazAr, mI ovrIm ka' + "'" + 'Et yAxad?', 'בשלב השלישי חוצים יחד שני האיטיים (5 ו־10), ואז 2 שכבר מחכה בצד השני מחזיר את הפנס.',
+         'השניים האיטיים ביותר, חמש ועשר דקות', ['המהיר ביותר והאיטי ביותר', 'שלושה אנשים יחד עם הפנס', 'רק אדם אחד עם הפנס']),
+        ('t_bridge_1_2_4_8', 'ארבעה מטיילים חוצים גשר עם פנס בזמנים של דקה, שתיים, ארבע ושמונה דקות. מהו הזמן המינימלי?', 'arba' + "'" + 'A metaylIm xocIm gESer Im panAs bizmanIm Sel dakA, StAyim, Arba uSmonE dakOt. mAhu hazmAn haminimAli?', '1+2 (2), 1 חוזר (1), 4+8 (8), 2 חוזר (2), 1+2 (2) = 15 דקות (מהיר מ־16).',
+         'חמש עשרה דקות', ['שש עשרה דקות', 'שבע עשרה דקות', 'שמונה עשרה דקות']),
+    ]
+    for grp, text, sound, clue, ans, others in rc_teen:
+        register(ans, others)
+        add('river_crossing', '3', grp, 'river_crossing', text, sound, clue, ans, others)
+
+    # 2. TOWER_OF_HANOI (#104) — מגדלי האנוי (טבעות, מצבי התחלה מפוזרים והאנוי קווי)
+    th_baby = [
+        ('b_bottom_ring', 'כשבונים מגדל מסודר של טבעות, איזו טבעת יושבת למטה בתחתית?', 'kSevonIm migdAl mesudAr Sel taba' + "'" + 'Ot, Eyzo tabA' + "'" + 'at yoSEvet lemAta bataxtIt?', 'הטבעת הגדולה ביותר תמיד בתחתית המגדל.',
+         'הטבעת הגדולה ביותר', ['הטבעת הקטנה ביותר']),
+        ('b_top_ring', 'כשבונים מגדל מסודר של טבעות, איזו טבעת יושבת למעלה בראש המגדל?', 'kSevonIm migdAl mesudAr Sel taba' + "'" + 'Ot, Eyzo tabA' + "'" + 'at yoSEvet lemAla berOS hamigdAl?', 'הטבעת הקטנה ביותר תמיד בראש המגדל.',
+         'הטבעת הקטנה ביותר', ['הטבעת הגדולה ביותר']),
+        ('b_no_big_on_small', 'האם מותר להניח טבעת גדולה מעל טבעת קטנה?', 'ha' + "'" + 'Im mutAr lehanI' + "'" + 'ax tabA' + "'" + 'at gdolA me' + "'" + 'Al tabA' + "'" + 'at ktanA?', 'במגדלי האנוי לעולם לא מניחים גדולה על קטנה.',
+         'אסור, תמיד קטנה מעל גדולה', ['מותר להניח בכל סדר שרוצים']),
+        ('b_one_at_a_time', 'כמה טבעות מותר להרים ולהזיז בצעד אחד?', 'kAma taba' + "'" + 'Ot mutAr leharIm ulehazIz becA' + "'" + 'ad exAd?', 'בכל צעד מזיזים טבעת אחת בלבד.',
+         'טבעת אחת בלבד', ['שתי טבעות יחד']),
+        ('b_lift_top', 'איזו טבעת מותר להרים מעמוד שיש עליו שתי טבעות?', 'Eyzo tabA' + "'" + 'at mutAr leharIm me' + "'" + 'amUd SeyES alAv StEy taba' + "'" + 'Ot?', 'מותר להרים רק את הטבעת העליונה שנמצאת בראש העמוד.',
+         'רק את הטבעת העליונה', ['את הטבעת התחתונה']),
+        ('b_where_put', 'לאן מותר להניח טבעת שהרמנו?', 'le' + "'" + 'An mutAr lehanI' + "'" + 'ax tabA' + "'" + 'at SeherAmnu?', 'אפשר להניח על עמוד ריק או מעל טבעת גדולה ממנה.',
+         'לכל עמוד ריק או מעל טבעת גדולה יותר', ['רק אל עמוד מלא לגמרי']),
+        ('b_two_rings_order', 'יש טבעת גדולה על עמוד היעד וטבעת קטנה לידה על עמוד אחר. כמה צעדים נשארו לסיום?', 'yES tabA' + "'" + 'at gdolA al amUd hayA' + "'" + 'ad vetabA' + "'" + 'at ktanA leyadA al amUd axEr. kAma ce' + "'" + 'adIm niS' + "'" + 'arU lasiyUm?', 'צעד אחד בלבד: מעבירים את הקטנה מעל הגדולה.',
+         'צעד אחד', ['שלושה צעדים']),
+        ('b_three_middle', 'במגדל של שלוש טבעות, איזו טבעת יושבת באמצע בין הגדולה לקטנה?', 'bemigdAl Sel SalOS taba' + "'" + 'Ot, Eyzo tabA' + "'" + 'at yoSEvet ba' + "'" + 'Emca bEyn hagdolA laktanA?', 'במגדל מסודר הסדר מלמטה למעלה הוא גדולה, בינונית וקטנה.',
+         'הטבעת הבינונית', ['הטבעת הגדולה ביותר']),
+    ]
+    for grp, text, sound, clue, ans, others in th_baby:
+        register(ans, others)
+        add('tower_of_hanoi', '0', grp, 'tower_of_hanoi', text, sound, clue, ans, others)
+
+    th_little = [
+        ('l_2_rings_moves', 'כמה צעדים במינימום צריך כדי להעביר מגדל של שתי טבעות מעמוד א לעמוד ג?', 'kAma ce' + "'" + 'adIm baminImum carIx kedEy leha' + "'" + 'avIr migdAl Sel StEy taba' + "'" + 'Ot me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', '1.קטנה לאמצע, 2.גדולה ליעד, 3.קטנה ליעד — 3 צעדים.',
+         'שלושה צעדים', ['שני צעדים', 'ארבעה צעדים']),
+        ('l_3_rings_moves', 'כמה צעדים במינימום צריך כדי להעביר מגדל קלאסי של שלוש טבעות מעמוד א לעמוד ג?', 'kAma ce' + "'" + 'adIm baminImum carIx kedEy leha' + "'" + 'avIr migdAl klAsi Sel SalOS taba' + "'" + 'Ot me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', '2 בחזקת 3 פחות 1 = 7 צעדים.',
+         'שבעה צעדים', ['חמישה צעדים', 'תשעה צעדים']),
+        ('l_3_rings_first', 'במגדל של שלוש טבעות על עמוד א שצריך להעביר לעמוד ג, מהו הצעד האופטימלי הראשון?', 'bemigdAl Sel SalOS taba' + "'" + 'Ot al amUd Alef SecarIx leha' + "'" + 'avIr le' + "'" + 'amUd gImel, mAhu hacA' + "'" + 'ad ha' + "'" + 'optimAli hariSOn?', 'למספר אי־זוגי של טבעות (3), מעבירים את הקטנה תחילה ישירות לעמוד היעד.',
+         'להעביר את הטבעת הקטנה ישר לעמוד היעד', ['להעביר את הטבעת הגדולה קודם', 'להעביר את הטבעת הקטנה לעמוד העזר האמצעי']),
+        ('l_2_rings_first', 'במגדל של שתי טבעות על עמוד א שצריך להעביר לעמוד ג, לאן מעבירים קודם את הקטנה?', 'bemigdAl Sel StEy taba' + "'" + 'Ot al amUd Alef SecarIx leha' + "'" + 'avIr le' + "'" + 'amUd gImel, le' + "'" + 'An ma' + "'" + 'avirIm kOdem Et haktanA?', 'מעבירים את הקטנה לעמוד האמצעי כדי לפנות את הגדולה לעמוד היעד.',
+         'להעביר את הטבעת הקטנה לעמוד העזר האמצעי', ['להעביר את הטבעת הקטנה ישר לעמוד היעד', 'להעביר שתי טבעות יחד']),
+        ('l_scattered_1', 'הטבעת הגדולה והבינונית כבר על עמוד היעד, והקטנה על עמוד א. כמה צעדים לסיום?', 'hatabA' + "'" + 'at hagdolA vehabeynonIt kvAr al amUd hayA' + "'" + 'ad, vehaktanA al amUd Alef. kAma ce' + "'" + 'adIm lasiyUm?', 'רק להניח את הקטנה מעל הבינונית — צעד אחד.',
+         'צעד אחד', ['שני צעדים', 'שלושה צעדים']),
+        ('l_scattered_2', 'הטבעת הגדולה כבר על עמוד ג, הבינונית על עמוד א והקטנה על עמוד ב. כמה צעדים לסיום?', 'hatabA' + "'" + 'at hagdolA kvAr al amUd gImel, habeynonIt al amUd Alef vehaktanA al amUd bEt. kAma ce' + "'" + 'adIm lasiyUm?', '1.בינונית ל־ג׳, 2.קטנה ל־ג׳ — שני צעדים בלבד.',
+         'שני צעדים', ['צעד אחד', 'ארבעה צעדים']),
+        ('l_scattered_3', 'הטבעת הגדולה כבר על עמוד ג, והקטנה מונחת מעל הבינונית על עמוד א. כמה צעדים לסיום?', 'hatabA' + "'" + 'at hagdolA kvAr al amUd gImel, vehaktanA munAxat me' + "'" + 'Al habeynonIt al amUd Alef. kAma ce' + "'" + 'adIm lasiyUm?', '1.קטנה ל־ב׳, 2.בינונית ל־ג׳, 3.קטנה ל־ג׳ — 3 צעדים.',
+         'שלושה צעדים', ['שני צעדים', 'חמישה צעדים']),
+        ('l_legal_check', 'על עמוד ב מונחת טבעת גדולה, ורוצים להעביר אליו טבעת קטנה. האם הצעד חוקי?', 'al amUd bEt munAxat tabA' + "'" + 'at gdolA, verocIm leha' + "'" + 'avIr elAv tabA' + "'" + 'at ktanA. ha' + "'" + 'Im hacA' + "'" + 'ad xukI?', 'מותר להניח טבעת קטנה מעל טבעת גדולה.',
+         'מותר, כי הטבעת הקטנה מונחת מעל הגדולה', ['אסור, כי שתי טבעות על אותו עמוד אסורות', 'אסור להעביר לעמוד האמצעי']),
+        ('l_1_ring_moves', 'כמה צעדים צריך כדי להעביר טבעת אחת בלבד מעמוד א לעמוד ג?', 'kAma ce' + "'" + 'adIm carIx kedEy leha' + "'" + 'avIr tabA' + "'" + 'at axAt bilvAd me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', 'טבעת אחת עוברת בצעד אחד בלבד.',
+         'צעד אחד', ['שני צעדים', 'שלושה צעדים']),
+        ('l_3_rings_mid', 'במגדל של שלוש טבעות, הטבעת הגדולה עברה לעמוד היעד והשתיים הקטנות מונחות בערימה על עמוד העזר. כמה צעדים נשארו?', 'bemigdAl Sel SalOS taba' + "'" + 'Ot, hatabA' + "'" + 'at hagdolA avrA le' + "'" + 'amUd hayA' + "'" + 'ad vehaStAyim haktanOt munaxOt ba' + "'" + 'aremA al amUd ha' + "'" + 'Ezer. kAma ce' + "'" + 'adIm niS' + "'" + 'arU?', 'נשאר להעביר מגדל של שתי טבעות — 3 צעדים.',
+         'שלושה צעדים', ['צעד אחד', 'שבעה צעדים']),
+    ]
+    for grp, text, sound, clue, ans, others in th_little:
+        register(ans, others)
+        add('tower_of_hanoi', '1', grp, 'tower_of_hanoi', text, sound, clue, ans, others)
+
+    th_big = [
+        ('g_4_rings_moves', 'כמה צעדים במינימום צריך כדי להעביר מגדל קלאסי של ארבע טבעות מעמוד א לעמוד ג?', 'kAma ce' + "'" + 'adIm baminImum carIx kedEy leha' + "'" + 'avIr migdAl klAsi Sel arbA taba' + "'" + 'Ot me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', '7 צעדים ל־3 עליונות + 1 לגדולה + 7 חזרה = 15 צעדים.',
+         'חמישה עשר צעדים', ['שנים עשר צעדים', 'שישה עשר צעדים', 'שבעה צעדים']),
+        ('g_4_rings_plan', 'כדי לפנות את הטבעת הרביעית הגדולה ביותר לעמוד היעד, מהו השלב הראשון ההכרחי?', 'kedEy lefanOt Et hatabA' + "'" + 'at harevi' + "'" + 'It hagdolA beyotEr le' + "'" + 'amUd hayA' + "'" + 'ad, mAhu haSalAv hariSOn hahexrexI?', 'חייבים לפנות קודם את שלוש הטבעות העליונות אל עמוד העזר.',
+         'להעביר קודם את שלוש הטבעות העליונות לעמוד העזר', ['להזיז את הטבעת התחתונה לפני כולן', 'להפוך את כל העמוד', 'להוציא שתי טבעות מהלוח']),
+        ('g_4_rings_first', 'במגדל של ארבע טבעות על עמוד א שיעדו עמוד ג, לאן מעבירים בצעד הראשון את הטבעת הקטנה?', 'bemigdAl Sel arbA taba' + "'" + 'Ot al amUd Alef Seya' + "'" + 'adO amUd gImel, le' + "'" + 'An ma' + "'" + 'avirIm bacA' + "'" + 'ad hariSOn Et hatabA' + "'" + 'at haktanA?', 'למספר זוגי של טבעות (4), הצעד האופטימלי הראשון הוא אל עמוד העזר האמצעי.',
+         'להעביר את הטבעת הקטנה לעמוד העזר האמצעי', ['להעביר את הטבעת הקטנה ישר לעמוד היעד', 'להעביר את הטבעת הגדולה קודם', 'להעביר שתי טבעות יחד']),
+        ('g_doubling_rule', 'אם העברת שלוש טבעות לוקחת שבעה צעדים, איך מחשבים את מספר הצעדים לארבע טבעות?', 'Im ha' + "'" + 'avarAt SalOS taba' + "'" + 'Ot lokAxat Siv' + "'" + 'A ce' + "'" + 'adIm, Eyx mexaSvIm Et mispAr hace' + "'" + 'adIm le' + "'" + 'arbA taba' + "'" + 'Ot?', 'מעבירים 3 טבעות לעזר (7), מזיזים את הגדולה (1), ומחזירים 3 טבעות (7): כפול 2 ועוד 1.',
+         'מכפילים בשתיים ומוסיפים אחת', ['מוסיפים שתיים בלבד', 'מחלקים בשתיים', 'מוסיפים חמש תמיד']),
+        ('g_4_after_big', 'במגדל ארבע טבעות, הטבעת הגדולה כבר הגיעה לעמוד היעד ושלוש הטבעות האחרות עומדות בערימה על עמוד העזר. כמה צעדים נשארו?', 'bemigdAl arbA taba' + "'" + 'Ot, hatabA' + "'" + 'at hagdolA kvAr higI' + "'" + 'a le' + "'" + 'amUd hayA' + "'" + 'ad veSlOS hataba' + "'" + 'Ot ha' + "'" + 'axerOt omdOt ba' + "'" + 'aremA al amUd ha' + "'" + 'Ezer. kAma ce' + "'" + 'adIm niS' + "'" + 'arU?', 'נשאר להעביר מגדל של 3 טבעות = 7 צעדים.',
+         'שבעה צעדים', ['שלושה צעדים', 'חמישה עשר צעדים', 'שמונה צעדים']),
+        ('g_4_before_big', 'במגדל ארבע טבעות, העברתם כבר שלוש טבעות לעמוד העזר והגדולה עדיין על עמוד א. כמה צעדים נשארו עד הסיום?', 'bemigdAl arbA taba' + "'" + 'Ot, he' + "'" + 'evartEm kvAr SalOS taba' + "'" + 'Ot le' + "'" + 'amUd ha' + "'" + 'Ezer vehagdolA adAyin al amUd Alef. kAma ce' + "'" + 'adIm niS' + "'" + 'arU Ad hasiyUm?', 'צעד 1 לגדולה ועוד 7 צעדים ל־3 העליונות = 8 צעדים.',
+         'שמונה צעדים', ['שבעה צעדים', 'תשעה צעדים', 'עשרה צעדים']),
+        ('g_scattered_4_two_done', 'במגדל ארבע טבעות, שתי הטבעות הגדולות כבר מסודרות על עמוד ג ושתי הקטנות בערימה על עמוד א. כמה צעדים נשארו?', 'bemigdAl arbA taba' + "'" + 'Ot, StEy hataba' + "'" + 'Ot hagdolOt kvAr mesudarOt al amUd gImel uStEy haktanOt ba' + "'" + 'aremA al amUd Alef. kAma ce' + "'" + 'adIm niS' + "'" + 'arU?', 'נשאר להעביר מגדל של 2 טבעות = 3 צעדים.',
+         'שלושה צעדים', ['שני צעדים', 'חמישה צעדים', 'שבעה צעדים']),
+        ('g_big_move_count', 'בפתרון אופטימלי של מגדלי האנוי עם ארבע טבעות, כמה פעמים זזה הטבעת הגדולה ביותר?', 'befitrOn optimAli Sel migdelEy hanOy Im arbA taba' + "'" + 'Ot, kAma pe' + "'" + 'amIm zAza hatabA' + "'" + 'at hagdolA beyotEr?', 'בפתרון האופטימלי הטבעת הגדולה ביותר עוברת ישירות אל היעד פעם אחת בלבד.',
+         'צעד אחד', ['שני צעדים', 'ארבעה צעדים', 'שמונה צעדים']),
+        ('g_second_big_moves', 'בפתרון אופטימלי של שלוש טבעות, כמה פעמים זזה הטבעת הבינונית?', 'befitrOn optimAli Sel SalOS taba' + "'" + 'Ot, kAma pe' + "'" + 'amIm zAza hatabA' + "'" + 'at habeynonIt?', 'הבינונית זזה פעמיים: פעם לעמוד העזר ופעם לעמוד היעד.',
+         'שני צעדים', ['צעד אחד', 'ארבעה צעדים', 'שלושה צעדים']),
+        ('g_smallest_moves_3', 'בפתרון אופטימלי של שלוש טבעות, כמה פעמים זזה הטבעת הקטנה ביותר?', 'befitrOn optimAli Sel SalOS taba' + "'" + 'Ot, kAma pe' + "'" + 'amIm zAza hatabA' + "'" + 'at haktanA beyotEr?', 'במגדל של 3 טבעות, הקטנה זזה בכל צעד אי־זוגי (1, 3, 5, 7) — 4 פעמים.',
+         'ארבעה צעדים', ['שלושה צעדים', 'שני צעדים', 'שבעה צעדים']),
+    ]
+    for grp, text, sound, clue, ans, others in th_big:
+        register(ans, others)
+        add('tower_of_hanoi', '2', grp, 'tower_of_hanoi', text, sound, clue, ans, others)
+
+    th_teen = [
+        ('t_5_rings_moves', 'כמה צעדים במינימום צריך להעברת מגדל קלאסי של חמש טבעות?', 'kAma ce' + "'" + 'adIm baminImum carIx leha' + "'" + 'avarAt migdAl klAsi Sel xamES taba' + "'" + 'Ot?', '2 בחזקת 5 פחות 1 = 31 צעדים (15 + 1 + 15).',
+         'שלושים ואחד צעדים', ['שלושים ושניים צעדים', 'עשרים ותשעה צעדים', 'חמישה עשר צעדים']),
+        ('t_6_rings_moves', 'כמה צעדים במינימום צריך להעברת מגדל קלאסי של שש טבעות?', 'kAma ce' + "'" + 'adIm baminImum carIx leha' + "'" + 'avarAt migdAl klAsi Sel SES taba' + "'" + 'Ot?', '2 בחזקת 6 פחות 1 = 63 צעדים (31 + 1 + 31).',
+         'שישים ושלושה צעדים', ['שישים וארבעה צעדים', 'ארבעים ושמונה צעדים', 'שלושים ואחד צעדים']),
+        ('t_classic_formula', 'מהי הנוסחה הכללית למספר הצעדים המינימלי במגדלי האנוי הקלאסיים?', 'mahI hanusxA haklalIt lemispAr hace' + "'" + 'adIm haminimAli bemigdelEy hanOy haklasiyIm?', 'לכל n טבעות נדרשים בדיוק 2 בחזקת n פחות 1 צעדים.',
+         'שתיים בחזקת מספר הטבעות פחות אחת', ['מספר הטבעות כפול שלוש', 'מספר הטבעות בריבוע', 'שלוש בחזקת מספר הטבעות פחות אחת']),
+        ('t_linear_rule', 'מהו החוק המיוחד בגרסת האנוי קווי (שכנים בלבד)?', 'mAhu haxOk hameyuxAd begirsAt hanOy kavI SxenIm bilvAd?', 'בהאנוי קווי מותר להזיז טבעת רק לעמוד סמוך (א׳↔ב׳↔ג׳) ולא לדלג מקצה לקצה.',
+         'רק אל עמוד שכן, בלי לדלג מקצה לקצה', ['רק מקצה לקצה בלי לגעת באמצע', 'מותר להניח גדולה על קטנה', 'מזיזים שלוש טבעות בכל צעד']),
+        ('t_linear_1_ring', 'בהאנוי קווי (שכנים בלבד), כמה צעדים צריך כדי להעביר טבעת אחת מעמוד א לעמוד ג?', 'behanOy kavI SxenIm bilvAd, kAma ce' + "'" + 'adIm carIx kedEy leha' + "'" + 'avIr tabA' + "'" + 'at axAt me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', 'חייבים לעבור דרך האמצע: א׳ → ב׳ → ג׳ = 2 צעדים (3 בחזקת 1 פחות 1).',
+         'שני צעדים', ['צעד אחד', 'שלושה צעדים', 'ארבעה צעדים']),
+        ('t_linear_2_rings', 'בהאנוי קווי (שכנים בלבד), כמה צעדים במינימום צריך להעברת שתי טבעות מעמוד א לעמוד ג?', 'behanOy kavI SxenIm bilvAd, kAma ce' + "'" + 'adIm baminImum carIx leha' + "'" + 'avarAt StEy taba' + "'" + 'Ot me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', '3 בחזקת 2 פחות 1 = 8 צעדים (לעומת 3 בגרסה הקלאסית).',
+         'שמונה צעדים', ['שלושה צעדים', 'שישה צעדים', 'תשעה צעדים']),
+        ('t_linear_3_rings', 'בהאנוי קווי (שכנים בלבד), כמה צעדים במינימום צריך להעברת שלוש טבעות מעמוד א לעמוד ג?', 'behanOy kavI SxenIm bilvAd, kAma ce' + "'" + 'adIm baminImum carIx leha' + "'" + 'avarAt SalOS taba' + "'" + 'Ot me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', '3 בחזקת 3 פחות 1 = 26 צעדים (הפתרון מבקר בכל 27 המצבים החוקיים!).',
+         'עשרים ושישה צעדים', ['שבעה צעדים', 'עשרים ושבעה צעדים', 'שמונה עשר צעדים']),
+        ('t_linear_formula', 'מהי הנוסחה למספר הצעדים המינימלי בהאנוי קווי (שכנים בלבד) מקצה לקצה?', 'mahI hanusxA lemispAr hace' + "'" + 'adIm haminimAli behanOy kavI SxenIm bilvAd mikacE lekacE?', 'בהאנוי קווי הפתרון האופטימלי עובר בכל 3 בחזקת n המצבים ולכן דורש 3 בחזקת n פחות 1 צעדים.',
+         'שלוש בחזקת מספר הטבעות פחות אחת', ['שתיים בחזקת מספר הטבעות פחות אחת', 'מספר הטבעות כפול שלוש', 'מספר הטבעות בריבוע']),
+        ('t_linear_route', 'בהאנוי קווי, כיצד עוברת הטבעת הגדולה ביותר מעמוד א לעמוד ג?', 'behanOy kavI, keycAd ovEret hatabA' + "'" + 'at hagdolA beyotEr me' + "'" + 'amUd Alef le' + "'" + 'amUd gImel?', 'אי אפשר לדלג, לכן הגדולה עוברת קודם לאמצע (אחרי ששאר הטבעות ב־ג׳) ואז ל־ג׳ (אחרי ששאר הטבעות ב־א׳).',
+         'עובר דרך העמוד האמצעי: אמצע ואז יעד', ['קופץ ישירות מעמוד א לעמוד ג', 'בלתי אפשרי להגיע לעמוד היעד', 'מזיזים שלוש טבעות בכל צעד']),
+        ('t_5_rings_first', 'במגדל קלאסי של חמש טבעות על עמוד א שיעדו עמוד ג, לאן מעבירים בצעד הראשון את הטבעת הקטנה?', 'bemigdAl klAsi Sel xamES taba' + "'" + 'Ot al amUd Alef Seya' + "'" + 'adO amUd gImel, le' + "'" + 'An ma' + "'" + 'avirIm bacA' + "'" + 'ad hariSOn Et hatabA' + "'" + 'at haktanA?', '5 הוא מספר אי־זוגי, לכן הצעד האופטימלי הראשון הוא להעביר את הקטנה ישירות לעמוד היעד.',
+         'להעביר את הטבעת הקטנה ישר לעמוד היעד', ['להעביר את הטבעת הקטנה לעמוד העזר האמצעי', 'להעביר את הטבעת הגדולה קודם', 'להעביר שתי טבעות יחד']),
+    ]
+    # Remove parentheses from text in th_teen!
+    for i in range(len(th_teen)):
+        grp, text, sound, clue, ans, others = th_teen[i]
+        text = text.replace('(שכנים בלבד)', 'שכנים בלבד')
+        th_teen[i] = (grp, text, sound, clue, ans, others)
+    for grp, text, sound, clue, ans, others in th_teen:
+        register(ans, others)
+        add('tower_of_hanoi', '3', grp, 'tower_of_hanoi', text, sound, clue, ans, others)
+
+    # 3. MAGIC_SQUARES (#106) — ריבועי קסם (3x3, 4x4, מספרים שליליים וטרנספורמציות)
+    ms_little = [
+        ('l_15_row1', 'בריבוע קסם שסכום הקסם שלו חמש עשרה, בשורה מופיעים שמונה ואחת. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO xamES esrE, baSurA mofi' + "'" + 'Im SmOne ve' + "'" + 'axAt. mA hamispAr haxasEr?', '8 + 1 = 9; 15 פחות 9 = 6.',
+         'המספר שש', ['המספר חמש', 'המספר שבע']),
+        ('l_15_row2', 'בריבוע קסם שסכום הקסם שלו חמש עשרה, בשורה מופיעים ארבע ותשע. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO xamES esrE, baSurA mofi' + "'" + 'Im Arba vetESa. mA hamispAr haxasEr?', '4 + 9 = 13; 15 פחות 13 = 2.',
+         'המספר שתיים', ['המספר שלוש', 'המספר ארבע']),
+        ('l_15_row3', 'בריבוע קסם שסכום הקסם שלו חמש עשרה, בשורה מופיעים שלוש וחמש. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO xamES esrE, baSurA mofi' + "'" + 'Im SalOS vexamES. mA hamispAr haxasEr?', '3 + 5 = 8; 15 פחות 8 = 7.',
+         'המספר שבע', ['המספר שש', 'המספר שמונה']),
+        ('l_15_diag', 'בריבוע קסם שסכום הקסם שלו חמש עשרה, באלכסון מופיעים שמונה וחמש. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO xamES esrE, ba' + "'" + 'alaxsOn mofi' + "'" + 'Im SmOne vexamES. mA hamispAr haxasEr?', '8 + 5 = 13; 15 פחות 13 = 2.',
+         'המספר שתיים', ['המספר אחת', 'המספר שלוש']),
+        ('l_15_col', 'בריבוע קסם שסכום הקסם שלו חמש עשרה, בטור מופיעים שמונה ושלוש. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO xamES esrE, batUr mofi' + "'" + 'Im SmOne veSalOS. mA hamispAr haxasEr?', '8 + 3 = 11; 15 פחות 11 = 4.',
+         'המספר ארבע', ['המספר חמש', 'המספר שלוש']),
+        ('l_12_row', 'בריבוע קסם שסכום הקסם שלו שתים עשרה, בשורה מופיעים שבע ואפס. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO StEym esrE, baSurA mofi' + "'" + 'Im SEva ve' + "'" + 'Efes. mA hamispAr haxasEr?', '7 + 0 = 7; 12 פחות 7 = 5.',
+         'המספר חמש', ['המספר ארבע', 'המספר שש']),
+        ('l_18_row', 'בריבוע קסם שסכום הקסם שלו שמונה עשרה, בשורה מופיעים תשע ושתיים. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO SmonE esrE, baSurA mofi' + "'" + 'Im tESa uStAyim. mA hamispAr haxasEr?', '9 + 2 = 11; 18 פחות 11 = 7.',
+         'המספר שבע', ['המספר שש', 'המספר שמונה']),
+        ('l_15_center', 'בריבוע קסם של המספרים אחת עד תשע שסכומו חמש עשרה, איזה מספר יושב בדיוק במרכז?', 'beribU' + "'" + 'a kEsem Sel hamisparIm axAt Ad tESa SesxumO xamES esrE, Eyze mispAr yoSEv bediyUk bamerkAz?', 'במרכז ריבוע קסם 1–9 תמיד יושב המספר 5 (שליש מ־15).',
+         'המספר חמש', ['המספר ארבע', 'המספר שש']),
+        ('l_12_col', 'בריבוע קסם שסכום הקסם שלו שתים עשרה, בטור מופיעים שלוש ושמונה. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO StEym esrE, batUr mofi' + "'" + 'Im SalOS uSmOne. mA hamispAr haxasEr?', '3 + 8 = 11; 12 פחות 11 = 1.',
+         'המספר אחת', ['המספר שתיים', 'המספר אפס']),
+        ('l_18_col', 'בריבוע קסם שסכום הקסם שלו שמונה עשרה, בטור מופיעים עשר וחמש. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxUm hakEsem SelO SmonE esrE, batUr mofi' + "'" + 'Im Eser vexamES. mA hamispAr haxasEr?', '10 + 5 = 15; 18 פחות 15 = 3.',
+         'המספר שלוש', ['המספר שתיים', 'המספר ארבע']),
+    ]
+    for grp, text, sound, clue, ans, others in ms_little:
+        register(ans, others)
+        add('magic_squares', '1', grp, 'magic_squares', text, sound, clue, ans, others)
+
+    ms_big = [
+        ('g_infer_21', 'בריבוע קסם שלוש על שלוש, שורה שלמה מכילה עשר, שלוש ושמונה. מהו סכום הקסם של הלוח?', 'beribU' + "'" + 'a kEsem SalOS al SalOS, SurA SlemA mexilA Eser, SalOS uSmOne. mAhu sxUm hakEsem Sel halU' + "'" + 'ax?', '10 + 3 + 8 = 21 (זהו ריבוע הקסם של 3–11).',
+         'המספר עשרים ואחת', ['המספר חמש עשרה', 'המספר שמונה עשרה', 'המספר עשרים וארבע']),
+        ('g_solve_21', 'בריבוע קסם שבו סכום השורה השלמה הוא עשרים ואחת, בטור מופיעים עשר וחמש. מה המספר החסר בטור?', 'beribU' + "'" + 'a kEsem SebO sxUm haSurA haSlemA hU esrIm ve' + "'" + 'axAt, batUr mofi' + "'" + 'Im Eser vexamES. mA hamispAr haxasEr batUr?', '10 + 5 = 15; 21 פחות 15 = 6.',
+         'המספר שש', ['המספר שבע', 'המספר חמש', 'המספר שמונה']),
+        ('g_infer_30_evens', 'בריבוע קסם של המספרים הזוגיים שתיים עד שמונה עשרה, האלכסון מכיל שש עשרה, עשר וארבע. מהו סכום הקסם?', 'beribU' + "'" + 'a kEsem Sel hamisparIm hazugiyIm StAyim Ad SmonE esrE, ha' + "'" + 'alaxsOn mexIl SES esrE, Eser ve' + "'" + 'Arba. mAhu sxUm hakEsem?', '16 + 10 + 4 = 30.',
+         'המספר שלושים', ['המספר עשרים וארבע', 'המספר שלושים ושש', 'המספר עשרים ושמונה']),
+        ('g_solve_30', 'בריבוע קסם שסכומו שלושים, שורה מכילה שמונה עשרה ושמונה. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxumO SloSIm, SurA mexilA SmonE esrE uSmOne. mA hamispAr haxasEr?', '18 + 8 = 26; 30 פחות 26 = 4.',
+         'המספר ארבע', ['המספר שש', 'המספר שתיים', 'המספר שמונה']),
+        ('g_center_rule', 'בכל ריבוע קסם שלוש על שלוש, מה הקשר הקבוע בין המספר במרכז לבין סכום הקסם?', 'bexOl ribU' + "'" + 'a kEsem SalOS al SalOS, mA hakESer hakavU' + "'" + 'a bEyn hamispAr bamerkAz levEyn sxUm hakEsem?', 'תמיד המספר האמצעי שווה לשליש מסכום הקסם (למשל 5 מתוך 15, 7 מתוך 21, 10 מתוך 30).',
+         'שליש מסכום הקסם', ['חצי מסכום הקסם', 'כפול מסכום הקסם', 'תמיד הספרה אחת']),
+        ('g_center_21', 'מהו המספר במרכז ריבוע קסם שלוש על שלוש שסכום הקסם שלו עשרים ואחת?', 'mAhu hamispAr bemerkAz ribU' + "'" + 'a kEsem SalOS al SalOS SesxUm hakEsem SelO esrIm ve' + "'" + 'axAt?', '21 לחלק ל־3 = 7.',
+         'המספר שבע', ['המספר שש', 'המספר שמונה', 'המספר תשע']),
+        ('g_infer_42', 'בריבוע קסם של המספרים עשר עד שמונה עשרה, שורה אחת היא שבע עשרה, עשר וחמש עשרה. מהו סכום הקסם?', 'beribU' + "'" + 'a kEsem Sel hamisparIm Eser Ad SmonE esrE, SurA axAt hI SvA esrE, Eser vexamES esrE. mAhu sxUm hakEsem?', '17 + 10 + 15 = 42 (והמרכז הוא 14).',
+         'המספר ארבעים ושתיים', ['המספר שלושים ושש', 'המספר שלושים ושמונה', 'המספר שלושים']),
+        ('g_solve_42', 'בריבוע קסם שסכומו ארבעים ושתיים, בטור מופיעים שמונה עשרה וארבע עשרה. מה המספר החסר?', 'beribU' + "'" + 'a kEsem SesxumO arba' + "'" + 'Im uStAyim, batUr mofi' + "'" + 'Im SmonE esrE ve' + "'" + 'arbA esrE. mA hamispAr haxasEr?', '18 + 14 = 32; 42 פחות 32 = 10.',
+         'המספר עשר', ['המספר אחת עשרה', 'המספר שתים עשרה', 'המספר תשע']),
+        ('g_two_step_21', 'בריבוע קסם שורה ראשונה היא עשר, חמש ושש. בשורה השנייה מופיעים שלוש ושבע. מה המספר החסר בשורה השנייה?', 'beribU' + "'" + 'a kEsem SurA riSonA hI Eser, xamES veSES. baSurA haSniyA mofi' + "'" + 'Im SalOS veSEva. mA hamispAr haxasEr baSurA haSniyA?', 'סכום הקסם מהשורה הראשונה הוא 10+5+6 = 21; 21 פחות (3+7) = 11.',
+         'המספר אחת עשרה', ['המספר עשר', 'המספר שתים עשרה', 'המספר תשע']),
+        ('g_center_from_diag', 'באלכסון של ריבוע קסם שלוש על שלוש מופיעים שמונה, חמש ושתיים. מהו סכום הקסם?', 'ba' + "'" + 'alaxsOn Sel ribU' + "'" + 'a kEsem SalOS al SalOS mofi' + "'" + 'Im SmOne, xamES uStAyim. mAhu sxUm hakEsem?', '8 + 5 + 2 = 15.',
+         'המספר חמש עשרה', ['המספר שתים עשרה', 'המספר שמונה עשרה', 'המספר עשרים ואחת']),
+    ]
+    for grp, text, sound, clue, ans, others in ms_big:
+        register(ans, others)
+        add('magic_squares', '2', grp, 'magic_squares', text, sound, clue, ans, others)
+
+    ms_teen = [
+        ('t_4x4_sum', 'בריבוע קסם ארבע על ארבע של המספרים אחת עד שש עשרה, מהו סכום הקסם של כל שורה?', 'beribU' + "'" + 'a kEsem Arba al Arba Sel hamisparIm axAt Ad SES esrE, mAhu sxUm hakEsem Sel kOl SurA?', 'סכום 1 עד 16 הוא 136; מחלקים ל־4 שורות שוות: 136 ÷ 4 = 34.',
+         'המספר שלושים וארבע', ['המספר שלושים ושתיים', 'המספר שלושים ושש', 'המספר שלושים ושמונה']),
+        ('t_4x4_row1', 'בריבוע קסם ארבע על ארבע שסכומו שלושים וארבע, בשורה מופיעים שש עשרה, שלוש ושתיים. מה המספר החסר?', 'beribU' + "'" + 'a kEsem Arba al Arba SesxumO SloSIm ve' + "'" + 'Arba, baSurA mofi' + "'" + 'Im SES esrE, SalOS uStAyim. mA hamispAr haxasEr?', '16 + 3 + 2 = 21; 34 פחות 21 = 13.',
+         'המספר שלוש עשרה', ['המספר שתים עשרה', 'המספר ארבע עשרה', 'המספר אחת עשרה']),
+        ('t_4x4_row2', 'בריבוע קסם ארבע על ארבע שסכומו שלושים וארבע, בשורה מופיעים חמש, עשר ואחת עשרה. מה המספר החסר?', 'beribU' + "'" + 'a kEsem Arba al Arba SesxumO SloSIm ve' + "'" + 'Arba, baSurA mofi' + "'" + 'Im xamES, Eser ve' + "'" + 'axAt esrE. mA hamispAr haxasEr?', '5 + 10 + 11 = 26; 34 פחות 26 = 8.',
+         'המספר שמונה', ['המספר שבע', 'המספר תשע', 'המספר שש']),
+        ('t_4x4_shift', 'בריבוע קסם ארבע על ארבע של המספרים שתיים עד שבע עשרה, מהו סכום הקסם החדש?', 'beribU' + "'" + 'a kEsem Arba al Arba Sel hamisparIm StAyim Ad SvA esrE, mAhu sxUm hakEsem haxadAS?', 'הוסיפו 1 לכל משבצת, ולכן לכל שורה של 4 תאים נוספו 4: 34 + 4 = 38.',
+         'המספר שלושים ושמונה', ['המספר שלושים וארבע', 'המספר שלושים ושש', 'המספר ארבעים ושתיים']),
+        ('t_neg_sum', 'בריבוע קסם שלוש על שלוש המשתמש במספרים ממינוס ארבע עד פלוס ארבע, מהו סכום הקסם?', 'beribU' + "'" + 'a kEsem SalOS al SalOS hamiStamES bemisparIm mimInus Arba Ad plUs Arba, mAhu sxUm hakEsem?', 'המספרים מתאזנים בזוגות נגדיים סביב 0, ולכן סכום הקסם הוא 0.',
+         'המספר אפס', ['המספר אחת', 'המספר מינוס אחת', 'המספר שלוש']),
+        ('t_neg_row1', 'בריבוע קסם עם שליליים שסכומו אפס, בשורה מופיעים שלוש ומינוס ארבע. מה המספר החסר?', 'beribU' + "'" + 'a kEsem Im SliliyIm SesxumO Efes, baSurA mofi' + "'" + 'Im SalOS umInus Arba. mA hamispAr haxasEr?', '3 + (−4) = −1; כדי להגיע ל־0 חסר +1.',
+         'המספר אחת', ['המספר מינוס אחת', 'המספר אפס', 'המספר שתיים']),
+        ('t_neg_row2', 'בריבוע קסם עם שליליים שסכומו אפס, בשורה מופיעים מינוס שלוש וארבע. מה המספר החסר?', 'beribU' + "'" + 'a kEsem Im SliliyIm SesxumO Efes, baSurA mofi' + "'" + 'Im mInus SalOS ve' + "'" + 'Arba. mA hamispAr haxasEr?', '(−3) + 4 = +1; כדי להגיע ל־0 חסר −1.',
+         'המספר מינוס אחת', ['המספר אחת', 'המספר מינוס שתיים', 'המספר אפס']),
+        ('t_shift_3x3', 'בריבוע קסם שלוש על שלוש שסכומו חמש עשרה, הוסיפו ארבע לכל משבצת. מהו סכום הקסם החדש?', 'beribU' + "'" + 'a kEsem SalOS al SalOS SesxumO xamES esrE, hosIfu Arba lexOl miSbEcet. mAhu sxUm hakEsem haxadAS?', 'בכל שורה יש 3 משבצות, ולכן הסכום גדל ב־3 × 4 = 12: 15 + 12 = 27.',
+         'המספר עשרים ושבע', ['המספר עשרים ואחת', 'המספר שלושים', 'המספר עשרים וארבע']),
+        ('t_scale_3x3', 'בריבוע קסם שלוש על שלוש שסכומו חמש עשרה, הכפילו כל משבצת בשתיים. מהו סכום הקסם החדש?', 'beribU' + "'" + 'a kEsem SalOS al SalOS SesxumO xamES esrE, hixpIlu kOl miSbEcet biStAyim. mAhu sxUm hakEsem haxadAS?', 'הכפלת כל המספרים ב־2 מכפילה את סכום כל שורה ב־2: 15 × 2 = 30.',
+         'המספר שלושים', ['המספר עשרים ושבע', 'המספר שלושים וארבע', 'המספר עשרים וארבע']),
+        ('t_center_27', 'מהו המספר במרכז ריבוע קסם שלוש על שלוש שסכום הקסם שלו עשרים ושבע?', 'mAhu hamispAr bemerkAz ribU' + "'" + 'a kEsem SalOS al SalOS SesxUm hakEsem SelO esrIm veSEva?', 'המרכז שווה תמיד לשליש מסכום הקסם: 27 ÷ 3 = 9.',
+         'המספר תשע', ['המספר שמונה', 'המספר שבע', 'המספר עשר']),
+    ]
+    for grp, text, sound, clue, ans, others in ms_teen:
+        register(ans, others)
+        add('magic_squares', '3', grp, 'magic_squares', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -5331,6 +5783,7 @@ def main():
     economy(previews)
     clocks_duration(previews)
     measure_and_emotions(previews)
+    classic_puzzles(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')
