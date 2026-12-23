@@ -60,7 +60,7 @@ struct Quiz {
         case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"
         case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"
         case "matchsticks": "איזה מקל מזיזים או מסירים?"
-        case "symmetry": "מה הסימטריה הנכונה?"
+        case "symmetry": "מה הסימטרייה הנכונה?"
         case "rhymes": "איזו מילה מתחרזת?"
         default: preconditionFailure(key)
         }
