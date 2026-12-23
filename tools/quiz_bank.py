@@ -4839,6 +4839,476 @@ def clocks_duration(previews):
         add('analog_duration', '3', grp, 'analog_duration', text, sound, clue, ans, others)
 
 
+def measure_and_emotions(previews):
+    choice_ipa = {
+        # Length measure (#61)
+        'אוטובוס': 'otobUs',
+        'אופניים': 'ofanAyim',
+        'נחש': 'naxAS',
+        'נמלה': 'nemalA',
+        'עיפרון חדש': 'iparOn xadAS',
+        'מחק קטן': 'maxAk katAn',
+        'ג׳ירפה': 'dZirAfa',
+        'ארנב': 'arnAv',
+        'סולם גבוה': 'sulAm gavO' + "'" + 'a',
+        'שרפרף נמוך': 'Srafraf namUx',
+        'חבל קפיצה': 'xEvel kficA',
+        'שרוך נעל': 'srOx nA' + "'" + 'al',
+        'נהר ארוך': 'nahAr arOx',
+        'שלולית קטנה': 'SlulIt ktanA',
+        'עץ גבוה': 'Ec gavO' + "'" + 'a',
+        'פרח קטן': 'pErax katAn',
+        'שלושה סנטימטרים': 'SloSA sentimEtrim',
+        'ארבעה סנטימטרים': 'arba' + "'" + 'A sentimEtrim',
+        'חמישה סנטימטרים': 'xamiSA sentimEtrim',
+        'שישה סנטימטרים': 'SiSA sentimEtrim',
+        'שבעה סנטימטרים': 'Siv' + "'" + 'A sentimEtrim',
+        'שמונה סנטימטרים': 'SmonA sentimEtrim',
+        'תשעה סנטימטרים': 'tiS' + "'" + 'A sentimEtrim',
+        'עשרה סנטימטרים': 'asarA sentimEtrim',
+        'שנים עשר סנטימטרים': 'SnEym asAr sentimEtrim',
+        'חמישה עשר סנטימטרים': 'xamiSA asAr sentimEtrim',
+        'ארבעה סנטימטרים וחצי': 'arba' + "'" + 'A sentimEtrim vaxEci',
+        'חמישה סנטימטרים וחצי': 'xamiSA sentimEtrim vaxEci',
+        'שישה סנטימטרים וחצי': 'SiSA sentimEtrim vaxEci',
+        'שבעה סנטימטרים וחצי': 'Siv' + "'" + 'A sentimEtrim vaxEci',
+        'שמונה סנטימטרים וחצי': 'SmonA sentimEtrim vaxEci',
+        'תשעה סנטימטרים וחצי': 'tiS' + "'" + 'A sentimEtrim vaxEci',
+        'שבעה סנטימטרים ושבעה מילימטרים': 'Siv' + "'" + 'A sentimEtrim veSiv' + "'" + 'A milimEtrim',
+        'שמונה סנטימטרים ושבעה מילימטרים': 'SmonA sentimEtrim veSiv' + "'" + 'A milimEtrim',
+        'שישה סנטימטרים ושבעה מילימטרים': 'SiSA sentimEtrim veSiv' + "'" + 'A milimEtrim',
+        'אחד עשר סנטימטרים ושני מילימטרים': 'axAd asAr sentimEtrim uSnEy milimEtrim',
+        'העיפרון ארוך יותר': 'ha' + "'" + 'iparOn arOx yotEr',
+        'המחק ארוך יותר': 'hamaxAk arOx yotEr',
+        'שניהם באותו אורך בדיוק': 'SneyhEm be' + "'" + 'otO Orex bediyUk',
+        'ליישר את קצה החפץ בדיוק לספרה אפס': 'leyaSEr Et kcE haxEfec bediyUk lasifrA Efes',
+        'להתחיל למדוד מהספרה אחת בלי לחסר': 'lehatxIl limdOd mehasifrA axAt blI lexasEr',
+        'להניח את החפץ באמצע הסרגל בלי לבדוק': 'lehanI' + "'" + 'ax Et haxEfec be' + "'" + 'Emca hasargEl blI livdOk',
+        'לקרוא את המספר הגדול ביותר על הסרגל': 'likrO Et hamispAr hagadOl beyotEr al hasargEl',
+        'סרט מדידה גמיש': 'sEret medidA gamIS',
+        'סרגל קצר מעץ': 'sargEl kacAr me' + "'" + 'Ec',
+        'מאזני משקל': 'moznEy miSkAl',
+        'כוס מדידה': 'kOs medidA',
+        'עשרה מילימטרים': 'asarA milimEtrim',
+        'חמישה מילימטרים': 'xamiSA milimEtrim',
+        'מאה מילימטרים': 'me' + "'" + 'A milimEtrim',
+        'אלף מילימטרים': 'Elef milimEtrim',
+        'שבעים ושלושה מילימטרים': 'Siv' + "'" + 'Im uSloSA milimEtrim',
+        'שבעה מילימטרים': 'Siv' + "'" + 'A milimEtrim',
+        'שבע מאות ושלושים מילימטרים': 'SvA me' + "'" + 'Ot uSloSIm milimEtrim',
+        'שלושים ושבעה מילימטרים': 'SloSIm veSiv' + "'" + 'A milimEtrim',
+        'מאה סנטימטרים': 'me' + "'" + 'A sentimEtrim',
+        'עשרה סנטימטרים בלבד': 'asarA sentimEtrim bilvAd',
+        'אלף סנטימטרים': 'Elef sentimEtrim',
+        'חמישים סנטימטרים': 'xamiSIm sentimEtrim',
+        'מאתיים וחמישים סנטימטרים': 'matAyim vaxamiSIm sentimEtrim',
+        'עשרים וחמישה סנטימטרים': 'esrIm vaxamiSA sentimEtrim',
+        'אלפיים וחמש מאות סנטימטרים': 'alpAyim vexamES me' + "'" + 'Ot sentimEtrim',
+        'מאתיים סנטימטרים': 'matAyim sentimEtrim',
+        'קילומטר וחצי': 'kilomEter vaxEci',
+        'חמישה עשר קילומטרים': 'xamiSA asAr kilomEtrim',
+        'חצי קילומטר': 'xacI kilomEter',
+        'שלושה קילומטרים': 'SloSA kilomEtrim',
+        'כשני מטרים': 'kiSnEy mEtrim',
+        'כשני סנטימטרים': 'kiSnEy sentimEtrim',
+        'כעשרים מטרים': 'ke' + "'" + 'esrIm mEtrim',
+        'כשני מילימטרים': 'kiSnEy milimEtrim',
+        'כעשרים וחמישה סנטימטרים': 'ke' + "'" + 'esrIm vaxamiSA sentimEtrim',
+        'כשני מטרים וחצי': 'kiSnEy mEtrim vaxEci',
+        'כחמישה מילימטרים': 'kexamiSA milimEtrim',
+        'כשלושה סנטימטרים': 'kiSloSA sentimEtrim',
+        'מאה וחמישים סנטימטרים': 'me' + "'" + 'A vaxamiSIm sentimEtrim',
+        'שני סנטימטרים': 'SnEy sentimEtrim',
+        # Kitchen measure (#62)
+        'כוס מלאה עד הסוף': 'kOs mle' + "'" + 'A Ad hasOf',
+        'כוס ריקה לגמרי': 'kOs rekA legamrEy',
+        'חצי כוס': 'xacI kOs',
+        'קנקן מלא': 'kankAn malE',
+        'כפית אחת': 'kapIt axAt',
+        'בכוס המלאה': 'bakOs hamele' + "'" + 'A',
+        'בכוס הכמעט ריקה': 'bakOs hakim' + "'" + 'At rekA',
+        'כוס שלמה': 'kOs SlemA',
+        'רבע כוס': 'rEva kOs',
+        'שלושת רבעי כוס': 'SlOSet riv' + "'" + 'Ey kOs',
+        'שתי כוסות': 'StEy kosOt',
+        'שלוש כוסות': 'SalOS kosOt',
+        'ארבע כוסות': 'arbA kosOt',
+        'כוס אחת שלמה': 'kOs axAt SlemA',
+        'שלוש כפות סוכר': 'SalOS kapOt sukAr',
+        'שתי כפות סוכר': 'StEy kapOt sukAr',
+        'חמש כפות סוכר': 'xamES kapOt sukAr',
+        'כוס וחצי': 'kOs vaxEci',
+        'מאה מיליליטר': 'me' + "'" + 'A mililIter',
+        'מאתיים מיליליטר': 'matAyim mililIter',
+        'מאתיים וחמישים מיליליטר': 'matAyim vaxamiSIm mililIter',
+        'שלוש מאות מיליליטר': 'SlOS me' + "'" + 'Ot mililIter',
+        'חמש מאות מיליליטר': 'xamES me' + "'" + 'Ot mililIter',
+        'שבע מאות וחמישים מיליליטר': 'SvA me' + "'" + 'Ot vaxamiSIm mililIter',
+        'ליטר אחד, אלף מיליליטר': 'lIter exAd, Elef mililIter',
+        'שני ליטרים': 'SnEy lItrim',
+        'מאה גרם': 'me' + "'" + 'A grAm',
+        'מאה וחמישים גרם': 'me' + "'" + 'A vaxamiSIm grAm',
+        'מאתיים גרם': 'matAyim grAm',
+        'מאתיים וחמישים גרם': 'matAyim vaxamiSIm grAm',
+        'שלוש מאות וחמישים גרם': 'SlOS me' + "'" + 'Ot vaxamiSIm grAm',
+        'חמש מאות גרם': 'xamES me' + "'" + 'Ot grAm',
+        'שבע מאות גרם': 'SvA me' + "'" + 'Ot grAm',
+        'קילוגרם אחד, אלף גרם': 'kilogrAm exAd, Elef grAm',
+        'חמש מאות ושלושים גרם': 'xamES me' + "'" + 'Ot uSloSIm grAm',
+        'איפוס הקערה טרה': 'ipUs hake' + "'" + 'arA tAra',
+        'כיבוי המשקל לגמרי': 'kibUy hamiSkAl legamrEy',
+        'שפיכת הקמח בחוץ': 'SfixAt hakEmax baxUc',
+        'הוספת קערה נוספת': 'hosafAt ke' + "'" + 'arA nosEfet',
+        'שלושה רבעי ליטר': 'SloSA riv' + "'" + 'Ey lIter',
+        'רבע ליטר': 'rEva lIter',
+        'חצי ליטר': 'xacI lIter',
+        'ליטר וחצי': 'lIter vaxEci',
+        'רבע קילוגרם': 'rEva kilogrAm',
+        'חצי קילוגרם': 'xacI kilogrAm',
+        'שלושה רבעי קילוגרם': 'SloSA riv' + "'" + 'Ey kilogrAm',
+        'שני קילוגרמים': 'SnEy kilogrAmim',
+        'שש מאות גרם': 'SES me' + "'" + 'Ot grAm',
+        'שבעים וחמישה גרם': 'Siv' + "'" + 'Im vaxamiSA grAm',
+        'ארבע מאות וחמישים גרם': 'arbA me' + "'" + 'Ot vaxamiSIm grAm',
+        'שמונה ביצים': 'SmonE beycIm',
+        'שתי ביצים': 'StEy beycIm',
+        'שש ביצים': 'SES beycIm',
+        'ארבע ביצים': 'arbA beycIm',
+        # Emotions (#102)
+        'שמח': 'samE' + "'" + 'ax',
+        'עצוב': 'acUv',
+        'כועס': 'ko' + "'" + 'Es',
+        'מופתע': 'muftA',
+        'מפחד': 'mefaxEd',
+        'מתבייש': 'mitbayES',
+        'גאה': 'ge' + "'" + 'E',
+        'מתרגש': 'mitragES',
+        'עייף': 'ayEf',
+        'משועמם': 'meSo' + "'" + 'amAm',
+        'מאוכזב': 'me' + "'" + 'uxzAv',
+        'מתוסכל': 'metuskAl',
+        'אסיר תודה': 'asIr todA',
+        'נבוך': 'navOx',
+        'מודאג': 'mud' + "'" + 'Ag',
+        'רגוע': 'ragU' + "'" + 'a',
+        'מקנא': 'mekanE',
+        'גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול': 'gabOt muramOt, eynAyim pkuxOt lirvaxA vefE patU' + "'" + 'ax be' + "'" + 'igUl',
+        'גבות מכווצות כלפי מטה ופה קפוץ בחוזקה': 'gabOt mexuvacOt klapEy mAta vefE kafUc bexozkA',
+        'עיניים עצומות בחצי ופיהוק רחב': 'eynAyim acumOt bexacI ufihUk raxAv',
+        'עיניים מאירות, לחיים מורמות וחיוך רחב': 'eynAyim me' + "'" + 'irOt, lexayAyim muramOt vexiyUx raxAv',
+        'עיניים לחות מדמעות וזוויות פה נוטות למטה': 'eynAyim laxOt midma' + "'" + 'Ot vezaviyOt pE notOt lemAta',
+        'גבות מקומטות ושיניים חשוקות': 'gabOt mekumAtot veSinAyim xaSukOt',
+        'לגשת אליו, לשאול לשלומו ולקרוא לעזרה': 'lagESet elAv, liS' + "'" + 'Ol liSlomO velikrO le' + "'" + 'ezrA',
+        'לצחוק עליו ולהמשיך לשחק לבד': 'licxOk alAv ulehamSIx lesaxEk levAd',
+        'להתעלם ממנו ולהתרחק מיד': 'lehit' + "'" + 'alEm mimEnu ulehitrAxek miyAd',
+        'לכעוס עליו כי נפל': 'lix' + "'" + 'Os alAv kI nafAl',
+        'כל הכבוד, אני שמח בשבילך': 'kOl hakavOd, anI samE' + "'" + 'ax biSvilEx',
+        'זה בכלל לא חשוב': 'zE bixlAl lO xaSUv',
+        'אני לא רוצה לדבר איתך יותר': 'anI lO rocE ledabEr itAx yotEr',
+        'בטח היה לך רק מזל': 'bEtax hayA lAx rAk mazAl',
+        'להזמין אותו להצטרף למשחק יחד': 'lehazmIn otO lehictarEf lamisxAk yAxad',
+        'להגיד לו שאין מקום לאף אחד': 'lehagId lO Se' + "'" + 'Eyn makOm le' + "'" + 'Af exAd',
+        'להסתיר ממנו את הכדור': 'lehastIr mimEnu Et hakadUr',
+        'לרוץ ממנו לצד השני של החצר': 'larUc mimEnu lacAd haSenI Sel haxacEr',
+    }
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. LENGTH_MEASURE (#61) — מדידת אורך בסרגל, שנתות והמרת יחידות
+    lm_baby = [
+        ('b_bus_bike', 'מי ארוך יותר, אוטובוס או אופניים?', 'mI arOx yotEr, otobUs O ofanAyim?', 'אוטובוס ארוך בהרבה מאופניים.',
+         'אוטובוס', ['אופניים']),
+        ('b_snake_ant', 'מי ארוך יותר, נחש או נמלה?', 'mI arOx yotEr, naxAS O nemalA?', 'נחש ארוך הרבה יותר מנמלה קטנטנה.',
+         'נחש', ['נמלה']),
+        ('b_pencil_eraser', 'מה ארוך יותר, עיפרון חדש או מחק קטן?', 'mA arOx yotEr, iparOn xadAS O maxAk katAn?', 'עיפרון חדש ארוך יותר ממחק קטן.',
+         'עיפרון חדש', ['מחק קטן']),
+        ('b_giraffe_rabbit', 'מי גבוהה יותר, ג׳ירפה או ארנב?', 'mI gvohA yotEr, dZirAfa O arnAv?', 'לג׳ירפה צוואר ארוך והיא גבוהה בהרבה מארנב.',
+         'ג׳ירפה', ['ארנב']),
+        ('b_ladder_stool', 'מה קצר ונמוך יותר, סולם גבוה או שרפרף נמוך?', 'mA kacAr venamUx yotEr, sulAm gavO' + "'" + 'a O Srafraf namUx?', 'שרפרף נמוך וקצר הרבה יותר מסולם.',
+         'שרפרף נמוך', ['סולם גבוה']),
+        ('b_rope_lace', 'מה ארוך יותר, חבל קפיצה או שרוך נעל?', 'mA arOx yotEr, xEvel kficA O srOx nA' + "'" + 'al?', 'חבל קפיצה ארוך יותר משרוך נעל.',
+         'חבל קפיצה', ['שרוך נעל']),
+        ('b_river_puddle', 'מה ארוך יותר, נהר ארוך או שלולית קטנה?', 'mA arOx yotEr, nahAr arOx O SlulIt ktanA?', 'נהר נמשך קילומטרים רבים וארוך בהרבה משלולית.',
+         'נהר ארוך', ['שלולית קטנה']),
+        ('b_tree_flower', 'מה קצר יותר, עץ גבוה או פרח קטן?', 'mA kacAr yotEr, Ec gavO' + "'" + 'a O pErax katAn?', 'פרח קטן קצר ונמוך הרבה יותר מעץ גבוה.',
+         'פרח קטן', ['עץ גבוה']),
+    ]
+    for grp, text, sound, clue, ans, others in lm_baby:
+        register(ans, others)
+        add('length_measure', '0', grp, 'length_measure', text, sound, clue, ans, others)
+
+    lm_little = [
+        ('l_ribbon_6', 'סרט צבעוני מתחיל על הספרה אפס בסרגל ומסתיים בדיוק על הספרה שש. מה אורכו?', 'sEret civ' + "'" + 'onI matxIl al hasifrA Efes basargEl umistayEm bediyUk al hasifrA SES. mA orkO?', 'כשמתחילים ב־0, המספר בקצה הסרט הוא האורך: 6 ס״מ.',
+         'שישה סנטימטרים', ['חמישה סנטימטרים', 'שבעה סנטימטרים']),
+        ('l_crayon_8', 'צבע פסטל מיושר לאפס בסרגל ומגיע עד הספרה שמונה. מה אורכו?', 'cEva pastEl meyuSAr le' + "'" + 'Efes basargEl umagI' + "'" + 'a Ad hasifrA SmOne. mA orkO?', 'מ־0 עד 8 = 8 סנטימטרים.',
+         'שמונה סנטימטרים', ['שבעה סנטימטרים', 'תשעה סנטימטרים']),
+        ('l_eraser_4', 'מחק מונח על הסרגל מהספרה אפס ועד הספרה ארבע. מה אורכו?', 'maxAk munAx al hasargEl mehasifrA Efes ve' + "'" + 'Ad hasifrA Arba. mA orkO?', 'מ־0 עד 4 = 4 סנטימטרים.',
+         'ארבעה סנטימטרים', ['שלושה סנטימטרים', 'חמישה סנטימטרים']),
+        ('l_key_5', 'מפתח מונח מן האפס ועד הספרה חמש בסרגל. מה אורכו?', 'maftE' + "'" + 'ax munAx min ha' + "'" + 'Efes ve' + "'" + 'Ad hasifrA xamES basargEl. mA orkO?', 'מ־0 עד 5 = 5 סנטימטרים.',
+         'חמישה סנטימטרים', ['ארבעה סנטימטרים', 'שישה סנטימטרים']),
+        ('l_brush_12', 'מכחול מיושר לאפס ומגיע עד הספרה שתים עשרה בסרגל. מה אורכו?', 'mikxOl meyuSAr le' + "'" + 'Efes umagI' + "'" + 'a Ad hasifrA StEym esrE basargEl. mA orkO?', 'מ־0 עד 12 = 12 סנטימטרים.',
+         'שנים עשר סנטימטרים', ['עשרה סנטימטרים', 'חמישה עשר סנטימטרים']),
+        ('l_cut_10', 'רוצים לגזור סרט באורך עשרה סנטימטרים שמתחיל באפס. היכן נגזור?', 'rocIm ligzOr sEret be' + "'" + 'Orex asarA sentimEtrim SematxIl be' + "'" + 'Efes. heyxAn nigzOr?', 'מתחילים ב־0 וגוזרים בדיוק בקו של 10 סנטימטרים.',
+         'עשרה סנטימטרים', ['שמונה סנטימטרים', 'שנים עשר סנטימטרים']),
+        ('l_compare_8_3', 'עיפרון מודד שמונה סנטימטרים ומחק מודד שלושה סנטימטרים. מה ארוך יותר?', 'iparOn modEd SmonA sentimEtrim umaxAk modEd SloSA sentimEtrim. mA arOx yotEr?', '8 ס״מ גדול יותר מ־3 ס״מ.',
+         'העיפרון ארוך יותר', ['המחק ארוך יותר', 'שניהם באותו אורך בדיוק']),
+        ('l_comb_15', 'מסרק מיושר לאפס בסרגל ומגיע עד חמש עשרה. מה אורכו?', 'masrEk meyuSAr le' + "'" + 'Efes basargEl umagI' + "'" + 'a Ad xamES esrE. mA orkO?', 'מ־0 עד 15 = 15 סנטימטרים.',
+         'חמישה עשר סנטימטרים', ['שנים עשר סנטימטרים', 'עשרה סנטימטרים']),
+        ('l_clip_3', 'אטב משרדי מתחיל באפס ומסתיים בספרה שלוש בסרגל. מה אורכו?', 'atAv misradI matxIl be' + "'" + 'Efes umistayEm basifrA SalOS basargEl. mA orkO?', 'מ־0 עד 3 = 3 סנטימטרים.',
+         'שלושה סנטימטרים', ['חמישה סנטימטרים', 'ארבעה סנטימטרים']),
+        ('l_spoon_9', 'כפית מתחילה באפס ומגיעה עד תשע בסרגל. מה אורכה?', 'kapIt matxilA be' + "'" + 'Efes umagi' + "'" + 'A Ad tESa basargEl. mA orkA?', 'מ־0 עד 9 = 9 סנטימטרים.',
+         'תשעה סנטימטרים', ['שמונה סנטימטרים', 'עשרה סנטימטרים']),
+    ]
+    for grp, text, sound, clue, ans, others in lm_little:
+        register(ans, others)
+        add('length_measure', '1', grp, 'length_measure', text, sound, clue, ans, others)
+
+    lm_big = [
+        ('g_align_zero', 'מה הדבר הראשון שצריך לעשות כשמודדים חפץ בעזרת סרגל?', 'mA hadavAr hariSOn SecarIx la' + "'" + 'asOt kSemodedIm xEfec be' + "'" + 'ezrAt sargEl?', 'מיישרים את קצה החפץ לקו האפס (ולא לקצה הפלסטיק או לספרה 1).',
+         'ליישר את קצה החפץ בדיוק לספרה אפס', ['להתחיל למדוד מהספרה אחת בלי לחסר', 'להניח את החפץ באמצע הסרגל בלי לבדוק', 'לקרוא את המספר הגדול ביותר על הסרגל']),
+        ('g_half_45', 'חפץ מתחיל באפס ומסתיים בדיוק באמצע הדרך בין ארבע לחמש בסרגל. מה אורכו?', 'xEfec matxIl be' + "'" + 'Efes umistayEm bediyUk be' + "'" + 'Emca hadErex bEyn Arba lexamES basargEl. mA orkO?', 'הקו שבאמצע בין 4 ל־5 הוא 4.5 סנטימטרים.',
+         'ארבעה סנטימטרים וחצי', ['ארבעה סנטימטרים', 'חמישה סנטימטרים', 'חמישה סנטימטרים וחצי']),
+        ('g_half_65', 'מחק מיושר לאפס ומסתיים בקו האמצע בין שש לשבע בסרגל. מה אורכו?', 'maxAk meyuSAr le' + "'" + 'Efes umistayEm bekAv ha' + "'" + 'Emca bEyn SES leSEva basargEl. mA orkO?', 'האמצע בין 6 ל־7 הוא 6.5 סנטימטרים.',
+         'שישה סנטימטרים וחצי', ['שישה סנטימטרים', 'שבעה סנטימטרים', 'שבעה סנטימטרים וחצי']),
+        ('g_diff_12_7', 'עט באורך שנים עשר סנטימטרים ועיפרון באורך שבעה סנטימטרים. בכמה ארוך העט מהעיפרון?', 'Et be' + "'" + 'Orex SnEym asAr sentimEtrim ve' + "'" + 'iparOn be' + "'" + 'Orex Siv' + "'" + 'A sentimEtrim. bexAma arOx ha' + "'" + 'Et meha' + "'" + 'iparOn?', '12 פחות 7 = 5 סנטימטרים.',
+         'חמישה סנטימטרים', ['ארבעה סנטימטרים', 'שישה סנטימטרים', 'שבעה סנטימטרים']),
+        ('g_diff_95_45', 'סרט אחד באורך תשעה סנטימטרים וחצי ושני באורך ארבעה סנטימטרים וחצי. מה ההפרש ביניהם?', 'sEret exAd be' + "'" + 'Orex tiS' + "'" + 'A sentimEtrim vaxEci veSenI be' + "'" + 'Orex arba' + "'" + 'A sentimEtrim vaxEci. mA hahefrES beyneyhEm?', '9.5 פחות 4.5 = 5 סנטימטרים.',
+         'חמישה סנטימטרים', ['ארבעה סנטימטרים וחצי', 'שישה סנטימטרים', 'חמישה סנטימטרים וחצי']),
+        ('g_start_at_1', 'ילד הניח מקל על הספרה אחת והמקל הסתיים בספרה שבע. מהו אורכו האמיתי של המקל?', 'yEled henI' + "'" + 'ax makEl al hasifrA axAt vehamakEl histayEm basifrA SEva. mAhu orkO ha' + "'" + 'amitI Sel hamakEl?', '7 פחות 1 = 6 סנטימטרים (ולא 7).',
+         'שישה סנטימטרים', ['שבעה סנטימטרים', 'שמונה סנטימטרים', 'חמישה סנטימטרים']),
+        ('g_half_85', 'שרוך מתחיל באפס ומגיע לקו האמצע בין שמונה לתשע. מה אורכו?', 'srOx matxIl be' + "'" + 'Efes umagI' + "'" + 'a lekAv ha' + "'" + 'Emca bEyn SmOne letESa. mA orkO?', 'האמצע בין 8 ל־9 הוא 8.5 סנטימטרים.',
+         'שמונה סנטימטרים וחצי', ['שמונה סנטימטרים', 'תשעה סנטימטרים', 'שבעה סנטימטרים וחצי']),
+        ('g_tool_waist', 'באיזה כלי מדידה נוח למדוד היקף של עץ עגול או היקף ראש?', 'be' + "'" + 'Eyze klI medidA nO' + "'" + 'ax limdOd hekEf Sel Ec agOl O hekEf rOS?', 'סרט מדידה גמיש מתכופף סביב צורות עגולות.',
+         'סרט מדידה גמיש', ['סרגל קצר מעץ', 'מאזני משקל', 'כוס מדידה']),
+        ('g_two_ribbons', 'חיברנו סרט של ארבעה סנטימטרים וחצי עם סרט של שלושה סנטימטרים. מה האורך הכולל?', 'xibArnu sEret Sel arba' + "'" + 'A sentimEtrim vaxEci Im sEret Sel SloSA sentimEtrim. mA ha' + "'" + 'Orex hakolEl?', '4.5 + 3 = 7.5 סנטימטרים.',
+         'שבעה סנטימטרים וחצי', ['שישה סנטימטרים וחצי', 'שמונה סנטימטרים וחצי', 'שבעה סנטימטרים']),
+        ('g_start_at_2', 'מפתח מונח על הסרגל מהספרה שתיים ועד הספרה עשר. מה אורכו?', 'maftE' + "'" + 'ax munAx al hasargEl mehasifrA StAyim ve' + "'" + 'Ad hasifrA Eser. mA orkO?', '10 פחות 2 = 8 סנטימטרים.',
+         'שמונה סנטימטרים', ['עשרה סנטימטרים', 'שנים עשר סנטימטרים', 'שבעה סנטימטרים']),
+    ]
+    for grp, text, sound, clue, ans, others in lm_big:
+        register(ans, others)
+        add('length_measure', '2', grp, 'length_measure', text, sound, clue, ans, others)
+
+    lm_teen = [
+        ('t_cm_to_mm', 'כמה מילימטרים יש בדיוק בסנטימטר אחד?', 'kAma milimEtrim yES bediyUk besentimEter exAd?', '1 ס״מ = 10 מ״מ (עשר שנתות קטנות על הסרגל).',
+         'עשרה מילימטרים', ['חמישה מילימטרים', 'מאה מילימטרים', 'אלף מילימטרים']),
+        ('t_73mm', 'אורך חפץ הוא שבעה סנטימטרים ושלושה מילימטרים. כמה מילימטרים זה בסך הכול?', 'Orex xEfec hU Siv' + "'" + 'A sentimEtrim uSloSA milimEtrim. kAma milimEtrim zE besAx hakOl?', '7 כפול 10 ועוד 3 = 73 מילימטרים.',
+         'שבעים ושלושה מילימטרים', ['שבעה מילימטרים', 'שבע מאות ושלושים מילימטרים', 'שלושים ושבעה מילימטרים']),
+        ('t_m_to_cm', 'כמה סנטימטרים יש במטר אחד שלם?', 'kAma sentimEtrim yES bemEter exAd SalEm?', '1 מטר = 100 סנטימטרים.',
+         'מאה סנטימטרים', ['עשרה סנטימטרים בלבד', 'אלף סנטימטרים', 'חמישים סנטימטרים']),
+        ('t_25m_to_cm', 'גובה קפיצה הוא שני מטרים וחצי. כמה סנטימטרים זה?', 'gOva kficA hU SnEy mEtrim vaxEci. kAma sentimEtrim zE?', '2.5 כפול 100 = 250 סנטימטרים.',
+         'מאתיים וחמישים סנטימטרים', ['עשרים וחמישה סנטימטרים', 'אלפיים וחמש מאות סנטימטרים', 'מאתיים סנטימטרים']),
+        ('t_1500m_to_km', 'אורך מסלול ריצה הוא אלף וחמש מאות מטרים. כמה קילומטרים זה?', 'Orex maslUl ricA hU Elef vexamES me' + "'" + 'Ot mEtrim. kAma kilomEtrim zE?', '1,000 מטר = 1 ק״מ, ולכן 1,500 מטר = 1.5 ק״מ.',
+         'קילומטר וחצי', ['חמישה עשר קילומטרים', 'חצי קילומטר', 'שלושה קילומטרים']),
+        ('t_broken_35_112', 'על סרגל שבור חפץ מתחיל בשלושה סנטימטרים וחצי ומסתיים באחד עשר סנטימטרים ושני מילימטרים. מה אורכו?', 'al sargEl SavUr xEfec matxIl biSloSA sentimEtrim vaxEci umistayEm be' + "'" + 'axAd asAr sentimEtrim uSnEy milimEtrim. mA orkO?', '11.2 פחות 3.5 = 7.7 ס״מ (שבעה סנטימטרים ושבעה מילימטרים).',
+         'שבעה סנטימטרים ושבעה מילימטרים', ['שמונה סנטימטרים ושבעה מילימטרים', 'שישה סנטימטרים ושבעה מילימטרים', 'אחד עשר סנטימטרים ושני מילימטרים']),
+        ('t_broken_4_135', 'על סרגל שבור מקל מתחיל בארבעה סנטימטרים ומסתיים בשלושה עשר סנטימטרים וחצי. מה אורכו?', 'al sargEl SavUr makEl matxIl be' + "'" + 'arba' + "'" + 'A sentimEtrim umistayEm biSloSA asAr sentimEtrim vaxEci. mA orkO?', '13.5 פחות 4 = 9.5 סנטימטרים.',
+         'תשעה סנטימטרים וחצי', ['שמונה סנטימטרים וחצי', 'עשרה סנטימטרים', 'שבעה סנטימטרים וחצי']),
+        ('t_est_door', 'מהו סדר הגודל המציאותי של גובה דלת בית רגילה?', 'mAhu sEder hagOdel hameci' + "'" + 'utI Sel gOva dElet bAyit ragilA?', 'גובה דלת תקנית הוא סביב שני מטרים (כ־200 ס״מ).',
+         'כשני מטרים', ['כשני סנטימטרים', 'כעשרים מטרים', 'כשני מילימטרים']),
+        ('t_est_coin', 'מהו סדר הגודל המציאותי של עובי מטבע ישראלי?', 'mAhu sEder hagOdel hameci' + "'" + 'utI Sel Ovi matbE' + "'" + 'a yisre' + "'" + 'elI?', 'עובי מטבע רגיל הוא כ־2 מילימטרים.',
+         'כשני מילימטרים', ['כשני סנטימטרים', 'כשני מטרים', 'כעשרים וחמישה סנטימטרים']),
+        ('t_est_shoe', 'מהו סדר הגודל המציאותי של אורך נעל של נער או מבוגר?', 'mAhu sEder hagOdel hameci' + "'" + 'utI Sel Orex nA' + "'" + 'al Sel nA' + "'" + 'ar O mevugAr?', 'אורך נעל הוא סביב 25 סנטימטרים.',
+         'כעשרים וחמישה סנטימטרים', ['כשני מטרים וחצי', 'כחמישה מילימטרים', 'כשלושה סנטימטרים']),
+    ]
+    for grp, text, sound, clue, ans, others in lm_teen:
+        register(ans, others)
+        add('length_measure', '3', grp, 'length_measure', text, sound, clue, ans, others)
+
+    # 2. KITCHEN_MEASURE (#62) — מדידה במטבח (כוס מדידה, משקל, איפוס קערה והתאמת מתכונים)
+    km_baby = [
+        ('b_full_empty', 'מזגנו מים עד קצה הכוס. איך נראית הכוס עכשיו?', 'mazAgnu mAyim Ad kcE hakOs. Eyx nir' + "'" + 'Et hakOs axSAv?', 'כאשר המים מגיעים עד למעלה, הכוס מלאה עד הסוף.',
+         'כוס מלאה עד הסוף', ['כוס ריקה לגמרי']),
+        ('b_empty_cup', 'שתינו את כל המים שבכוס ולא נשארה אפילו טיפה. איך הכוס עכשיו?', 'SatInu Et kOl hamAyim SebakOs velO niS' + "'" + 'arA afIlu tipA. Eyx hakOs axSAv?', 'כשאין מים בכלל, הכוס ריקה לגמרי.',
+         'כוס ריקה לגמרי', ['כוס מלאה עד הסוף']),
+        ('b_half_cup', 'מילאנו מים בדיוק עד האמצע של הכוס. כמה מים יש בה?', 'milEnu mAyim bediyUk Ad ha' + "'" + 'Emca Sel hakOs. kAma mAyim yES bA?', 'עד האמצע בדיוק זו חצי כוס.',
+         'חצי כוס', ['כוס מלאה עד הסוף']),
+        ('b_jug_spoon', 'איפה יש יותר מים, בקנקן מלא או בכפית אחת?', 'Eyfo yES yotEr mAyim, bekankAn malE O bekapIt axAt?', 'קנקן מחזיק הרבה יותר מים מכפית אחת קטנה.',
+         'קנקן מלא', ['כפית אחת']),
+        ('b_more_water', 'לפנינו כוס מלאה וכוס כמעט ריקה. באיזו כוס יש יותר מים?', 'lefanEynu kOs mle' + "'" + 'A vexOs kim' + "'" + 'At rekA. be' + "'" + 'Eyzo kOs yES yotEr mAyim?', 'בכוס המלאה יש הרבה יותר מים.',
+         'בכוס המלאה', ['בכוס הכמעט ריקה']),
+        ('b_less_water', 'לפנינו כוס מלאה וכוס כמעט ריקה. באיזו כוס יש פחות מים?', 'lefanEynu kOs mle' + "'" + 'A vexOs kim' + "'" + 'At rekA. be' + "'" + 'Eyzo kOs yES paxOt mAyim?', 'בכוס הכמעט ריקה יש פחות מים.',
+         'בכוס הכמעט ריקה', ['בכוס המלאה']),
+        ('b_half_empty', 'איזו כמות גדולה יותר, חצי כוס או כוס ריקה לגמרי?', 'Eyzo kamUt gdolA yotEr, xacI kOs O kOs rekA legamrEy?', 'בחצי כוס יש מים ובכוס ריקה אין כלל.',
+         'חצי כוס', ['כוס ריקה לגמרי']),
+        ('b_spoon_less', 'איפה יש פחות מרק, בקנקן מלא או בכפית אחת?', 'Eyfo yES paxOt marAk, bekankAn malE O bekapIt axAt?', 'כפית אחת מחזיקה רק כמות קטנה.',
+         'כפית אחת', ['קנקן מלא']),
+    ]
+    for grp, text, sound, clue, ans, others in km_baby:
+        register(ans, others)
+        add('kitchen_measure', '0', grp, 'kitchen_measure', text, sound, clue, ans, others)
+
+    km_little = [
+        ('l_two_halves', 'מזגנו לקערה חצי כוס חלב ואחר כך עוד חצי כוס חלב. כמה מזגנו יחד?', 'mazAgnu lake' + "'" + 'arA xacI kOs xalAv ve' + "'" + 'axAr kAx Od xacI kOs xalAv. kAma mazAgnu yAxad?', 'חצי ועוד חצי = כוס אחת שלמה.',
+         'כוס אחת שלמה', ['חצי כוס', 'שתי כוסות']),
+        ('l_four_quarters', 'כמה רבעי כוס צריך כדי למלא בדיוק כוס אחת שלמה?', 'kAma riv' + "'" + 'Ey kOs carIx kedEy lemalE bediyUk kOs axAt SlemA?', '4 רבעים יוצרים כוס אחת שלמה (1/4 × 4 = 1).',
+         'ארבע כוסות', ['שתי כוסות', 'שלוש כוסות']),
+        ('l_quarter_mark', 'הנוזל בכוס המדידה מגיע לקו הנמוך ביותר שמסומן רבע. כמה נוזל יש בכוס?', 'hanozEl bekOs hamedidA magI' + "'" + 'a lakAv hanamUx beyotEr SemesumAn rEva. kAma nozEl yES bakOs?', 'הקו התחתון מסמן רבע כוס (1/4).',
+         'רבע כוס', ['חצי כוס', 'שלושת רבעי כוס']),
+        ('l_three_quarters', 'מזגנו חצי כוס מים ועוד רבע כוס מים. כמה יש בכוס המדידה?', 'mazAgnu xacI kOs mAyim ve' + "'" + 'Od rEva kOs mAyim. kAma yES bekOs hamedidA?', '1/2 + 1/4 = 3/4 — שלושת רבעי כוס.',
+         'שלושת רבעי כוס', ['חצי כוס', 'כוס שלמה']),
+        ('l_three_spoons', 'במתכון לפנקייק צריך שלוש כפות סוכר. כבר שמנו כף אחת. כמה כפות עוד להוסיף?', 'bamatkOn lepAnkeyk carIx SalOS kapOt sukAr. kvAr sAmnu kAf axAt. kAma kapOt Od lehosIf?', '3 פחות 1 = 2 כפות סוכר.',
+         'שתי כפות סוכר', ['שלוש כפות סוכר', 'חמש כפות סוכר']),
+        ('l_cups_sum', 'במתכון לבצק שמים שתי כוסות קמח ועוד כוס אחת של מים. כמה כוסות יחד?', 'bamatkOn labacEk samIm StEy kosOt kEmax ve' + "'" + 'Od kOs axAt Sel mAyim. kAma kosOt yAxad?', '2 + 1 = 3 כוסות.',
+         'שלוש כוסות', ['שתי כוסות', 'ארבע כוסות']),
+        ('l_one_and_half', 'מזגנו כוס שלמה של מים ועוד חצי כוס. כמה מים יש בסיר?', 'mazAgnu kOs SlemA Sel mAyim ve' + "'" + 'Od xacI kOs. kAma mAyim yES basIr?', '1 + 1/2 = כוס וחצי.',
+         'כוס וחצי', ['כוס שלמה', 'שתי כוסות']),
+        ('l_pour_back', 'צריך חצי כוס שמן, אך מזגנו בטעות כוס שלמה. כמה צריך להחזיר לבקבוק?', 'carIx xacI kOs SEmen, Ax mazAgnu beta' + "'" + 'Ut kOs SlemA. kAma carIx lehaxzIr labakbUk?', '1 פחות 1/2 = חצי כוס.',
+         'חצי כוס', ['רבע כוס', 'כוס שלמה']),
+        ('l_two_quarters', 'שמנו רבע כוס קקאו ועוד רבע כוס קקאו. למה זה שווה?', 'sAmnu rEva kOs kakA' + "'" + 'o ve' + "'" + 'Od rEva kOs kakA' + "'" + 'o. lemA zE SavE?', 'רבע ועוד רבע = חצי כוס.',
+         'חצי כוס', ['רבע כוס', 'כוס שלמה']),
+        ('l_four_halves', 'מזגנו ארבע פעמים חצי כוס מים למרק. כמה כוסות שלמות אלו?', 'mazAgnu arbA pe' + "'" + 'amIm xacI kOs mAyim lamarAk. kAma kosOt SlemOt Elu?', '4 חצאים = 2 כוסות שלמות.',
+         'שתי כוסות', ['שלוש כוסות', 'ארבע כוסות']),
+    ]
+    # Note: fix l_four_quarters wording so answer is not 'ארבע כוסות' (should be 'ארבעה רבעים' — wait let's make it crisp!)
+    km_little[1] = (
+        'l_full_cup_mark', 'הנוזל בכוס המדידה הגיע עד הקו העליון שמסומן אחת. כמה נוזל יש בכוס?',
+        'hanozEl bekOs hamedidA higI' + "'" + 'a Ad hakAv ha' + "'" + 'elyOn SemesumAn axAt. kAma nozEl yES bakOs?',
+        'הקו העליון שמסומן 1 הוא כוס שלמה.',
+        'כוס שלמה', ['חצי כוס', 'שלושת רבעי כוס'],
+    )
+    for grp, text, sound, clue, ans, others in km_little:
+        register(ans, others)
+        add('kitchen_measure', '1', grp, 'kitchen_measure', text, sound, clue, ans, others)
+
+    km_big = [
+        ('g_flour_350_200', 'במתכון לעוגה צריך שלוש מאות וחמישים גרם קמח, ועל המשקל כבר יש מאתיים גרם. כמה עוד להוסיף?', 'bamatkOn le' + "'" + 'ugA carIx SlOS me' + "'" + 'Ot vaxamiSIm grAm kEmax, ve' + "'" + 'al hamiSkAl kvAr yES matAyim grAm. kAma Od lehosIf?', '350 פחות 200 = 150 גרם קמח.',
+         'מאה וחמישים גרם', ['מאתיים גרם', 'מאה גרם', 'מאתיים וחמישים גרם']),
+        ('g_milk_500_300', 'צריך חמש מאות מיליליטר חלב, וכבר מזגנו שלוש מאות מיליליטר לכוס המדידה. כמה עוד חסר?', 'carIx xamES me' + "'" + 'Ot mililIter xalAv, uxvAr mazAgnu SlOS me' + "'" + 'Ot mililIter lexOs hamedidA. kAma Od xasEr?', '500 פחות 300 = 200 מיליליטר.',
+         'מאתיים מיליליטר', ['מאה מיליליטר', 'שלוש מאות מיליליטר', 'מאתיים וחמישים מיליליטר']),
+        ('g_half_liter', 'בליטר אחד יש אלף מיליליטר. כמה מיליליטר יש בחצי ליטר?', 'belIter exAd yES Elef mililIter. kAma mililIter yES bexacI lIter?', 'חצי של 1,000 מ״ל = 500 מיליליטר.',
+         'חמש מאות מיליליטר', ['מאתיים וחמישים מיליליטר', 'מאה מיליליטר', 'שבע מאות וחמישים מיליליטר']),
+        ('g_quarter_liter', 'במתכון מסומן רבע ליטר מים בכוס מדידה במיליליטר. כמה מיליליטר מוזגים?', 'bamatkOn mesumAn rEva lIter mAyim bekOs medidA bemililIter. kAma mililIter mozgIm?', 'רבע של 1,000 מ״ל = 250 מיליליטר.',
+         'מאתיים וחמישים מיליליטר', ['חמש מאות מיליליטר', 'מאה מיליליטר', 'שבע מאות וחמישים מיליליטר']),
+        ('g_two_packs_250', 'שמנו על משקל המטבח שתי חבילות חמאה של מאתיים וחמישים גרם כל אחת. מה המשקל יחד?', 'sAmnu al miSkAl hamitbAx StEy xavilOt xem' + "'" + 'A Sel matAyim vaxamiSIm grAm kOl axAt. mA hamiSkAl yAxad?', '250 + 250 = 500 גרם.',
+         'חמש מאות גרם', ['מאתיים וחמישים גרם', 'שבע מאות גרם', 'קילוגרם אחד, אלף גרם']),
+        ('g_sugar_excess', 'צריך מאתיים גרם סוכר, אך המשקל מראה שלוש מאות וחמישים גרם. כמה סוכר יש להוציא?', 'carIx matAyim grAm sukAr, Ax hamiSkAl mar' + "'" + 'E SlOS me' + "'" + 'Ot vaxamiSIm grAm. kAma sukAr yES lehocI?', '350 פחות 200 = 150 גרם מיותרים.',
+         'מאה וחמישים גרם', ['מאה גרם', 'מאתיים גרם', 'מאתיים וחמישים גרם']),
+        ('g_soup_300_200', 'מזגנו לסיר שלוש מאות מיליליטר מים ואחר כך עוד מאתיים מיליליטר. כמה מיליליטר יש בסיר?', 'mazAgnu lasIr SlOS me' + "'" + 'Ot mililIter mAyim ve' + "'" + 'axAr kAx Od matAyim mililIter. kAma mililIter yES basIr?', '300 + 200 = 500 מיליליטר.',
+         'חמש מאות מיליליטר', ['שלוש מאות מיליליטר', 'מאתיים וחמישים מיליליטר', 'שבע מאות וחמישים מיליליטר']),
+        ('g_apples_700', 'שמנו על המשקל ארבע מאות וחמישים גרם תפוחים ועוד מאתיים וחמישים גרם אגסים. מה המשקל הכולל?', 'sAmnu al hamiSkAl arbA me' + "'" + 'Ot vaxamiSIm grAm tapuxIm ve' + "'" + 'Od matAyim vaxamiSIm grAm agasIm. mA hamiSkAl hakolEl?', '450 + 250 = 700 גרם.',
+         'שבע מאות גרם', ['חמש מאות גרם', 'שש מאות גרם', 'קילוגרם אחד, אלף גרם']),
+        ('g_cup_250_twice', 'בכוס מדידה המסומנת במאתיים וחמישים מיליליטר מילאנו שתי כוסות. כמה מיליליטר אלו?', 'bekOs medidA hamesumEnet bematAyim vaxamiSIm mililIter milEnu StEy kosOt. kAma mililIter Elu?', '250 × 2 = 500 מיליליטר.',
+         'חמש מאות מיליליטר', ['מאתיים וחמישים מיליליטר', 'שבע מאות וחמישים מיליליטר', 'ליטר אחד, אלף מיליליטר']),
+        ('g_kg_1000', 'כמה גרם יש בקילוגרם אחד שלם של קמח?', 'kAma grAm yES bekilogrAm exAd SalEm Sel kEmax?', '1 ק״ג = 1,000 גרם.',
+         'קילוגרם אחד, אלף גרם', ['חמש מאות גרם', 'מאה גרם', 'מאתיים וחמישים גרם']),
+    ]
+    # Note: clarify g_kg_1000 question so answer isn't repeating 'קילוגרם אחד' — ask for 500g + 500g!
+    km_big[9] = (
+        'g_two_500_kg', 'שמנו על משקל המטבח חמש מאות גרם קמח ועוד חמש מאות גרם סוכר. מה המשקל הכולל?',
+        'sAmnu al miSkAl hamitbAx xamES me' + "'" + 'Ot grAm kEmax ve' + "'" + 'Od xamES me' + "'" + 'Ot grAm sukAr. mA hamiSkAl hakolEl?',
+        '500 + 500 = 1,000 גרם = קילוגרם אחד.',
+        'קילוגרם אחד, אלף גרם', ['חמש מאות גרם', 'שבע מאות גרם', 'שש מאות גרם'],
+    )
+    for grp, text, sound, clue, ans, others in km_big:
+        register(ans, others)
+        add('kitchen_measure', '2', grp, 'kitchen_measure', text, sound, clue, ans, others)
+
+    km_teen = [
+        ('t_tare_button', 'הנחתם קערה ריקה על משקל מטבח דיגיטלי לפני ששוקלים קמח. על איזה כפתור לוחצים כדי למדוד רק את הקמח?', 'henaxtEm ke' + "'" + 'arA rekA al miSkAl mitbAx digitAli lifnEy SeSoklIm kEmax. al Eyze kaftOr loxacIm kedEy limdOd rAk Et hakEmax?', 'לחיצה על איפוס (Tare) מאפסת את משקל הקערה כך שהמשקל מציג רק את משקל הנטו של המצרך.',
+         'איפוס הקערה טרה', ['כיבוי המשקל לגמרי', 'שפיכת הקמח בחוץ', 'הוספת קערה נוספת']),
+        ('t_tare_math', 'קערה ריקה שוקלת מאה ושמונים גרם. אחרי שהוספנו סוכר המשקל מראה חמש מאות ושלושים גרם. כמה סוכר יש נטו?', 'ke' + "'" + 'arA rekA SokElet me' + "'" + 'A uSmonIm grAm. axarEy SehosAfnu sukAr hamiSkAl mar' + "'" + 'E xamES me' + "'" + 'Ot uSloSIm grAm. kAma sukAr yES nEto?', '530 (ברוטו) פחות 180 (טרה) = 350 גרם סוכר נטו.',
+         'שלוש מאות וחמישים גרם', ['חמש מאות ושלושים גרם', 'מאתיים וחמישים גרם', 'ארבע מאות וחמישים גרם']),
+        ('t_double_challah', 'מתכון לשתי חלות דורש חמש מאות מיליליטר מים. כמה מים צריך כדי להכין ארבע חלות?', 'matkOn liStEy xalOt dorES xamES me' + "'" + 'Ot mililIter mAyim. kAma mAyim carIx kedEy lehaxIn arbA xalOt?', 'מכפילים ב־2: 500 × 2 = 1,000 מ״ל = ליטר אחד.',
+         'ליטר אחד, אלף מיליליטר', ['מאתיים וחמישים מיליליטר', 'שבע מאות וחמישים מיליליטר', 'שני ליטרים']),
+        ('t_half_challah', 'מתכון לשתי חלות דורש חמש מאות מיליליטר מים. כמה מים צריך לחלה אחת בלבד?', 'matkOn liStEy xalOt dorES xamES me' + "'" + 'Ot mililIter mAyim. kAma mAyim carIx lexalA axAt bilvAd?', 'מחלקים ב־2: 500 ÷ 2 = 250 מיליליטר.',
+         'מאתיים וחמישים מיליליטר', ['חמש מאות מיליליטר', 'מאה מיליליטר', 'שבע מאות וחמישים מיליליטר']),
+        ('t_750ml_liter', 'שבע מאות וחמישים מיליליטר הם איזה שבר של ליטר אחד?', 'SvA me' + "'" + 'Ot vaxamiSIm mililIter hEm Eyze SEver Sel lIter exAd?', '750 מתוך 1,000 = 3/4 — שלושה רבעי ליטר.',
+         'שלושה רבעי ליטר', ['חצי ליטר', 'רבע ליטר', 'ליטר וחצי']),
+        ('t_250g_kg', 'מאתיים וחמישים גרם חמאה הם איזה שבר של קילוגרם אחד?', 'matAyim vaxamiSIm grAm xem' + "'" + 'A hEm Eyze SEver Sel kilogrAm exAd?', '250 מתוך 1,000 = 1/4 — רבע קילוגרם.',
+         'רבע קילוגרם', ['חצי קילוגרם', 'שלושה רבעי קילוגרם', 'שני קילוגרמים']),
+        ('t_half_pancake', 'מתכון לשישה פנקייקים דורש שלוש מאות גרם קמח. כמה קמח צריך לשלושה פנקייקים?', 'matkOn leSiSA pAnkeykim dorES SlOS me' + "'" + 'Ot grAm kEmax. kAma kEmax carIx liSloSA pAnkeykim?', 'חצי מהכמות: 300 ÷ 2 = 150 גרם קמח.',
+         'מאה וחמישים גרם', ['שש מאות גרם', 'מאה גרם', 'שבעים וחמישה גרם']),
+        ('t_double_eggs', 'מתכון לעוגה אחת דורש ארבע ביצים. כמה ביצים צריך לשתי עוגות זהות?', 'matkOn le' + "'" + 'ugA axAt dorES arbA beycIm. kAma beycIm carIx liStEy ugOt zehOt?', '4 × 2 = 8 ביצים.',
+         'שמונה ביצים', ['שש ביצים', 'שתי ביצים', 'ארבע ביצים']),
+        ('t_scale_15x', 'מתכון לעוגיות דורש שלוש מאות גרם קמח. אם מגדילים את המתכון פי אחד וחצי, כמה קמח צריך?', 'matkOn le' + "'" + 'ugiyOt dorES SlOS me' + "'" + 'Ot grAm kEmax. Im magdilIm Et hamatkOn pI exAd vaxEci, kAma kEmax carIx?', '300 ועוד חצי של 300 (150) = 450 גרם.',
+         'ארבע מאות וחמישים גרם', ['שש מאות גרם', 'מאה וחמישים גרם', 'שלוש מאות וחמישים גרם']),
+        ('t_tare_oil', 'בקבוק ריק שוקל מאתיים גרם, ואחרי מזיגת שמן המשקל מראה שבע מאות גרם. כמה שמן יש נטו?', 'bakbUk rEk SokEl matAyim grAm, ve' + "'" + 'axarEy mezigAt SEmen hamiSkAl mar' + "'" + 'E SvA me' + "'" + 'Ot grAm. kAma SEmen yES nEto?', '700 פחות 200 = 500 גרם נטו.',
+         'חמש מאות גרם', ['שבע מאות גרם', 'מאתיים גרם', 'שש מאות גרם']),
+    ]
+    for grp, text, sound, clue, ans, others in km_teen:
+        register(ans, others)
+        add('kitchen_measure', '3', grp, 'kitchen_measure', text, sound, clue, ans, others)
+
+    # 3. EMOTIONS (#102) — זיהוי רגשות (הבעות פנים, שפת גוף ואמפתיה)
+    em_baby = [
+        ('b_smile', 'הילד מחייך חיוך גדול והעיניים שלו מאירות. איך הוא מרגיש?', 'hayEled mexayEx xiyUx gadOl veha' + "'" + 'eynAyim SelO me' + "'" + 'irOt. Eyx hU margIS?', 'חיוך רחב ועיניים שמחות מראים שהילד שמח.',
+         'שמח', ['עצוב']),
+        ('b_tears', 'לילדה יורדות דמעות והפה שלה נוטה למטה. איך היא מרגישה?', 'layaldA yordOt dma' + "'" + 'Ot vehapE SelA notE lemAta. Eyx hI margiSA?', 'דמעות ופה נוטה למטה מראים עצב.',
+         'עצוב', ['שמח']),
+        ('b_angry_brows', 'הגבות מכווצות חזק כלפי מטה והידיים קפוצות לאגרופים. איזה רגש זה?', 'hagabOt mexuvacOt xazAk klapEy mAta vehayadAyim kfucOt le' + "'" + 'egrofIm. Eyze rEgeS zE?', 'גבות מכווצות ואגרופים קפוצים מראים כעס.',
+         'כועס', ['שמח']),
+        ('b_surprise_face', 'העיניים פקוחות לרווחה, הגבות למעלה והפה פתוח בעיגול גדול. איזה רגש זה?', 'ha' + "'" + 'eynAyim pkuxOt lirvaxA, hagabOt lemAla vehapE patU' + "'" + 'ax be' + "'" + 'igUl gadOl. Eyze rEgeS zE?', 'עיניים פקוחות ופה בצורת עיגול מראים הפתעה.',
+         'מופתע', ['כועס']),
+        ('b_birthday', 'הילד קיבל בלון צבעוני ליום ההולדת שלו. איך הוא מרגיש?', 'hayEled kibEl balOn civ' + "'" + 'onI leyOm hahulEdet SelO. Eyx hU margIS?', 'מתנה ובלון משמחים מאוד.',
+         'שמח', ['כועס']),
+        ('b_icecream_drop', 'הגלידה של הילד נפלה על הרצפה. איך הוא מרגיש?', 'haglIda Sel hayEled naflA al haricpA. Eyx hU margIS?', 'כשגלידה נופלת על הרצפה מרגישים עצב.',
+         'עצוב', ['מופתע']),
+        ('b_broken_tower', 'מישהו חטף לילד את הקובייה והרס לו את המגדל שבנה. מה הוא מרגיש?', 'mISehu xatAf layEled Et hakubiyA veharAs lO Et hamigdAl SebanA. mA hU margIS?', 'כשחוטפים צעצוע והורסים מגדל, טבעי להרגיש כעס.',
+         'כועס', ['מופתע']),
+        ('b_peekaboo', 'קופסת מתנה נפתחה ופתאום קפץ ממנה דובי חמוד. מה הילד מרגיש?', 'kufsAt matanA niftexA ufit' + "'" + 'Om kafAc mimEna dUbi xamUd. mA hayEled margIS?', 'משהו בלתי צפוי שקופץ פתאום גורם להפתעה.',
+         'מופתע', ['עצוב']),
+    ]
+    for grp, text, sound, clue, ans, others in em_baby:
+        register(ans, others)
+        add('emotions', '0', grp, 'emotions', text, sound, clue, ans, others)
+
+    em_little = [
+        ('l_build_surprised', 'רוצים להרכיב פנים מופתעות. אילו גבות, עיניים ופה בוחרים?', 'rocIm leharkIv panIm mufta' + "'" + 'Ot. Eylu gabOt, eynAyim vefE boxarIm?', 'בהפתעה הגבות עולות, העיניים נפקחות והפה נפתח בעיגול.',
+         'גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול', ['גבות מכווצות כלפי מטה ופה קפוץ בחוזקה', 'עיניים עצומות בחצי ופיהוק רחב']),
+        ('l_build_happy', 'רוצים להרכיב פנים שמחות. איזו הבעה מתאימה?', 'rocIm leharkIv panIm smexOt. Eyzo haba' + "'" + 'A mat' + "'" + 'imA?', 'פנים שמחות מתאפיינות בחיוך רחב, לחיים מורמות ועיניים מאירות.',
+         'עיניים מאירות, לחיים מורמות וחיוך רחב', ['עיניים לחות מדמעות וזוויות פה נוטות למטה', 'גבות מקומטות ושיניים חשוקות']),
+        ('l_proud_bike', 'הילד הצליח לרכוב לבד על אופניים בפעם הראשונה אחרי שהתאמן הרבה. מה הוא מרגיש?', 'hayEled hiclI' + "'" + 'ax lirkOv levAd al ofanAyim bapA' + "'" + 'am hariSonA axarEy Sehit' + "'" + 'amEn harbE. mA hU margIS?', 'הצלחה אחרי מאמץ מעוררת תחושת גאווה.',
+         'גאה', ['מפחד', 'עייף']),
+        ('l_afraid_thunder', 'בחוץ חושך ורעם חזק הרעיד את החלונות, והילד נצמד לשמיכה. מה הוא מרגיש?', 'baxUc xOSex verA' + "'" + 'am xazAk hir' + "'" + 'Id Et haxalonOt, vehayEled nicmAd laSmixA. mA hU margIS?', 'רעש חזק וחושך גורמים לפחד.',
+         'מפחד', ['גאה', 'משועמם']),
+        ('l_shy_hide', 'אורחים חדשים הגיעו, והילד מסתתר מאחורי אמא ומסמיק. מה הוא מרגיש?', 'orxIm xadaSIm higI' + "'" + 'u, vehayEled mistatEr me' + "'" + 'axorEy Ima umasmIk. mA hU margIS?', 'הסמקה והסתתרות ליד זרים הן סימן לביישנות.',
+         'מתבייש', ['כועס', 'עייף']),
+        ('l_excited_trip', 'מחר נוסעים לטיול משפחתי גדול והילד קופץ ולא מפסיק לדבר על זה. מה הוא מרגיש?', 'maxAr nos' + "'" + 'Im letiyUl miSpaxtI gadOl vehayEled kofEc velO mafsIk ledabEr al zE. mA hU margIS?', 'ציפייה גדולה לדבר משמח יוצרת התרגשות.',
+         'מתרגש', ['משועמם', 'עצוב']),
+        ('l_tired_yawn', 'הילד מפהק פיהוק ארוך, משפשף את העיניים והראש שלו נשמט. מה הוא מרגיש?', 'hayEled mefahEk pihUk arOx, meSafSEf Et ha' + "'" + 'eynAyim veharOS SelO niSmAt. mA hU margIS?', 'פיהוק ושפשוף עיניים הם סימנים מובהקים לעייפות.',
+         'עייף', ['מתרגש', 'גאה']),
+        ('l_bored_wait', 'מחכים כבר הרבה זמן בתור בלי משחק ובלי ספר, והילד נאנח ומביט בתקרה. מה הוא מרגיש?', 'mexakIm kvAr harbE zmAn batOr blI misxAk uvlI sEfer, vehayEled ne' + "'" + 'enAx umabIt batikrA. mA hU margIS?', 'חוסר תעסוקה בהמתנה ארוכה יוצר שעמום.',
+         'משועמם', ['מתרגש', 'מפחד']),
+        ('l_build_angry', 'רוצים להרכיב פנים כועסות. איזו הבעת פנים בוחרים?', 'rocIm leharkIv panIm ko' + "'" + 'asOt. Eyzo haba' + "'" + 'At panIm boxarIm?', 'בכעס הגבות מתכווצות כלפי מטה והפה קפוץ.',
+         'גבות מכווצות כלפי מטה ופה קפוץ בחוזקה', ['עיניים מאירות, לחיים מורמות וחיוך רחב', 'עיניים עצומות בחצי ופיהוק רחב']),
+        ('l_sad_friend_moved', 'החבר הכי טוב עבר לגור בעיר רחוקה והילד מתגעגע אליו. מה הוא מרגיש?', 'haxavEr haxI tOv avAr lagUr be' + "'" + 'Ir rexokA vehayEled mitga' + "'" + 'agE' + "'" + 'a elAv. mA hU margIS?', 'געגוע ופרידה מחבר קרוב מעוררים עצב.',
+         'עצוב', ['שמח', 'משועמם']),
+    ]
+    for grp, text, sound, clue, ans, others in em_little:
+        register(ans, others)
+        add('emotions', '1', grp, 'emotions', text, sound, clue, ans, others)
+
+    em_big = [
+        ('g_disappointed', 'הילד תכנן כל השבוע פיקניק בחוץ, ובבוקר ירד גשם חזק והטיול התבטל. מה הוא מרגיש?', 'hayEled tixnEn kOl haSavU' + "'" + 'a pIknik baxUc, uvabOker yarAd gESem xazAk vehatiyUl hitbatEl. mA hU margIS?', 'כשתוכנית שחיכינו לה מאוד מתבטלת, מרגישים אכזבה.',
+         'מאוכזב', ['גאה', 'אסיר תודה', 'רגוע']),
+        ('g_frustrated', 'הילד ניסה חמש פעמים להרכיב חלק קשה בדגם והוא שוב מתפרק. מה הוא מרגיש?', 'hayEled nisA xamES pe' + "'" + 'amIm leharkIv xElek kaSE badEgem vehU SUv mitparEk. mA hU margIS?', 'ניסיונות חוזרים שלא מצליחים מעוררים תסכול.',
+         'מתוסכל', ['אסיר תודה', 'רגוע', 'גאה']),
+        ('g_grateful', 'חבר השקיע זמן, עזר לך להתכונן למבחן ושמר לך מחברת מסודרת. מה מרגישים כלפיו?', 'xavEr hiSkI' + "'" + 'a zmAn, azAr lexA lehitkonEn lamivxAn veSamAr lexA maxbEret mesudEret. mA margiSIm klapAv?', 'הכרת הטוב על עזרה של חבר היא תחושת אסירות תודה.',
+         'אסיר תודה', ['מקנא', 'נבוך', 'מודאג']),
+        ('g_embarrassed', 'הילד טעה בקריאה בקול מול כל הכיתה, הסמיק והשפיל מבט לרצפה. מה הוא מרגיש?', 'hayEled ta' + "'" + 'A bikri' + "'" + 'A bekOl mUl kOl hakitA, hismIk vehiSpIl mabAt laricpA. mA hU margIS?', 'הסמקה והשפלת מבט אחרי טעות מול קהל הן סימן למבוכה.',
+         'נבוך', ['גאה', 'אסיר תודה', 'רגוע']),
+        ('g_worried', 'לפני תחרות חשובה הילד כוסס ציפורניים, הולך הלוך ושוב וחושב מה יהיה. מה הוא מרגיש?', 'lifnEy taxarUt xaSuvA hayEled kosEs cipornAyim, holEx halOx vaSOv vexoSEv mA yihyE. mA hU margIS?', 'אי שקט וכסיסת ציפורניים לפני אירוע לא ודאי מראים דאגה.',
+         'מודאג', ['רגוע', 'אסיר תודה', 'משועמם']),
+        ('g_calm', 'הילדה יושבת עם כתפיים רפויות, חיוך עדין ונשימה עמוקה ואיטית מול הים. מה היא מרגישה?', 'hayaldA yoSEvet Im ktefAyim rfuyOt, xiyUx adIn uneSimA amukA ve' + "'" + 'itIt mUl hayAm. mA hI margiSA?', 'כתפיים רפויות ונשימה איטית ועמוקה הן שפת גוף של רוגע.',
+         'רגוע', ['מודאג', 'מתוסכל', 'כועס']),
+        ('g_jealous', 'ילד רואה שלחבר יש בדיוק את המשחק החדש שהוא חלם עליו ומרגיש צביטה בלב. איזה רגש זה?', 'yEled ro' + "'" + 'E SelaxavEr yES bediyUk Et hamisxAk haxadAS SehU xalAm alAv umargIS cvitA balEv. Eyze rEgeS zE?', 'רצון במה שיש לאחר יחד עם צביטה בלב הוא קנאה.',
+         'מקנא', ['אסיר תודה', 'רגוע', 'נבוך']),
+        ('g_empathy_fall', 'חבר נפל בחצר, נפצע בברך ונראה עצוב וכואב. מהי התגובה האמפתית והטובה?', 'xavEr nafAl baxacEr, nifcA babErex venir' + "'" + 'E acUv vexo' + "'" + 'Ev. mahI hatguvA ha' + "'" + 'empAtit vehatovA?', 'אמפתיה פירושה להרגיש את כאב החבר, לגשת אליו ולעזור.',
+         'לגשת אליו, לשאול לשלומו ולקרוא לעזרה', ['לצחוק עליו ולהמשיך לשחק לבד', 'להתעלם ממנו ולהתרחק מיד', 'לכעוס עליו כי נפל']),
+        ('g_empathy_success', 'חברה התאמנה קשה והצליחה מאוד במבחן בחשבון. מהי תגובה מפרגנת וחברית?', 'xaverA hit' + "'" + 'amnA kaSE vehiclIxa me' + "'" + 'Od bamivxAn baxeSbOn. mahI tguvA mefargEnet vexaverIt?', 'פירגון ושמחה בהצלחת הזולת מחזקים חברות.',
+         'כל הכבוד, אני שמח בשבילך', ['זה בכלל לא חשוב', 'אני לא רוצה לדבר איתך יותר', 'בטח היה לך רק מזל']),
+        ('g_empathy_lonely', 'תלמיד חדש עומד לבדו בצד החצר בהפסקה ונראה נבוך ובודד. מה יעזור לו?', 'talmId xadAS omEd levadO becAd haxacEr bahafsakA venir' + "'" + 'E navOx uvodEd. mA ya' + "'" + 'azOr lO?', 'הזמנה חמה למשחק משותף גורמת לילד חדש להרגיש שייך.',
+         'להזמין אותו להצטרף למשחק יחד', ['להגיד לו שאין מקום לאף אחד', 'להסתיר ממנו את הכדור', 'לרוץ ממנו לצד השני של החצר']),
+    ]
+    for grp, text, sound, clue, ans, others in em_big:
+        register(ans, others)
+        add('emotions', '2', grp, 'emotions', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -4860,6 +5330,7 @@ def main():
     time_weather_moon(previews)
     economy(previews)
     clocks_duration(previews)
+    measure_and_emotions(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

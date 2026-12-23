@@ -31,6 +31,8 @@ enum class Subcategory(val category: Category, val label: String) {
     TIME(Category.DAILY_LIFE, "מדידת זמן"),
     SAFETY(Category.DAILY_LIFE, "בטיחות וסביבה"),
     ECONOMICS(Category.DAILY_LIFE, "כלכלה וצרכנות"),
+    MEASUREMENTS(Category.DAILY_LIFE, "מדידות"),
+    EMOTIONS(Category.DAILY_LIFE, "רגשות וחברה"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
     NIQQUD(Category.HEBREW, "ניקוד"),
@@ -391,7 +393,13 @@ enum class Game(
     DIGITAL_DURATION("משך זמן · דיגיטלי", "מחשבים מתי מתחילים, מתי מסיימים וכמה זמן עבר", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
     ANALOG_DURATION("משך זמן · מחוגים", "רואים על השעון כמה זמן עבר ומתי מסיימים", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.TIME));
+        setOf(Subcategory.TIME)),
+    LENGTH_MEASURE("מדידת אורך", "מודדים בסרגל, קוראים שנתות וממירים יחידות", "סבב", allLevels,
+        setOf(Subcategory.MEASUREMENTS)),
+    KITCHEN_MEASURE("מדידה במטבח", "מודדים נוזלים ומצרכים למתכון בכוס ובמשקל", "סבב", allLevels,
+        setOf(Subcategory.MEASUREMENTS)),
+    EMOTIONS("זיהוי רגשות", "מזהים רגשות לפי הבעת הפנים, שפת הגוף והמצב", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.EMOTIONS));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -428,7 +436,8 @@ enum class GameSeries(
     SKY_AND_WEATHER("שמים ומזג אוויר", "מזג אוויר ומדחום ומופעי הירח לאורך החודש", listOf(Game.WEATHER, Game.MOON_PHASES)),
     ECONOMY_SERIES("כלכלה וצרכנות", "שקלים ואגורות, צרכנות נבונה ומטבע חוץ", listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)),
     ANALOG_CLOCK_SERIES("שעון מחוגים", "קריאת השעה, כיוון מחוגים וחישוב משך זמן", listOf(Game.CLOCK, Game.ANALOG_DURATION)),
-    DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION));
+    DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION)),
+    MEASUREMENTS_SERIES("מדידות ביום־יום", "מדידת אורך בסרגל ומדידת נפח ומשקל במטבח", listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

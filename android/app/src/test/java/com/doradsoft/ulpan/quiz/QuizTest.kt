@@ -23,7 +23,8 @@ class QuizTest {
             Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
             Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
-            Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION)) {
+            Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
+            Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -268,5 +269,24 @@ class QuizTest {
         assertEquals("רבע עיגול, חמש עשרה דקות", answerFor(Game.ANALOG_DURATION, "g_quarter_slice", Difficulty.BIG))
         assertEquals("השעה ארבע ורבע", answerFor(Game.ANALOG_DURATION, "t_235_plus_1h40", Difficulty.TEEN))
         assertEquals("השעה שתיים וחמישים", answerFor(Game.ANALOG_DURATION, "t_back_415_1h25", Difficulty.TEEN))
+    }
+
+    @Test fun measurementAndEmotionBanksVerifyRulerTareAndEmpathy() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            assertTrue(stage.choices.all { it.toIntOrNull() == null })
+            return stage.answer
+        }
+        assertEquals("שישה סנטימטרים", answerFor(Game.LENGTH_MEASURE, "g_start_at_1", Difficulty.BIG))
+        assertEquals("שבעים ושלושה מילימטרים", answerFor(Game.LENGTH_MEASURE, "t_73mm", Difficulty.TEEN))
+        assertEquals("שבעה סנטימטרים ושבעה מילימטרים", answerFor(Game.LENGTH_MEASURE, "t_broken_35_112", Difficulty.TEEN))
+        assertEquals("איפוס הקערה טרה", answerFor(Game.KITCHEN_MEASURE, "t_tare_button", Difficulty.TEEN))
+        assertEquals("שלוש מאות וחמישים גרם", answerFor(Game.KITCHEN_MEASURE, "t_tare_math", Difficulty.TEEN))
+        assertEquals("ליטר אחד, אלף מיליליטר", answerFor(Game.KITCHEN_MEASURE, "t_double_challah", Difficulty.TEEN))
+        assertEquals("מאתיים וחמישים מיליליטר", answerFor(Game.KITCHEN_MEASURE, "t_half_challah", Difficulty.TEEN))
+        assertEquals("גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול", answerFor(Game.EMOTIONS, "l_build_surprised", Difficulty.LITTLE))
+        assertEquals("לגשת אליו, לשאול לשלומו ולקרוא לעזרה", answerFor(Game.EMOTIONS, "g_empathy_fall", Difficulty.BIG))
     }
 }

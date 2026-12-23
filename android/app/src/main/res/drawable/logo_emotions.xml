@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Left-back surprised blue face -->
+    <path
+        android:fillColor="#4D908E"
+        android:pathData="M10,56 C10,41 22,29 37,29 C52,29 64,41 64,56 C64,71 52,83 37,83 C22,83 10,71 10,56 Z" />
+    <path
+        android:fillColor="#B8E3E0"
+        android:pathData="M14,56 C14,43 24,33 37,33 C50,33 60,43 60,56 C60,69 50,79 37,79 C24,79 14,69 14,56 Z" />
+    <!-- Surprised eyes & O-mouth -->
+    <path
+        android:fillColor="#1D3557"
+        android:pathData="M25,50 C25,47 27,45 30,45 C33,45 35,47 35,50 C35,53 33,55 30,55 C27,55 25,53 25,50 Z M39,50 C39,47 41,45 44,45 C47,45 49,47 49,50 C49,53 47,55 44,55 C41,55 39,53 39,50 Z" />
+    <path
+        android:fillColor="#1D3557"
+        android:pathData="M31,66 C31,61 34,58 37,58 C40,58 43,61 43,66 C43,71 40,74 37,74 C34,74 31,71 31,66 Z" />
+    <!-- Front-right warm happy golden face -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M32,42 C32,25 46,11 63,11 C80,11 94,25 94,42 C94,59 80,73 63,73 C46,73 32,59 32,42 Z" />
+    <path
+        android:fillColor="#FFE08A"
+        android:pathData="M36,42 C36,27 48,15 63,15 C78,15 90,27 90,42 C90,57 78,69 63,69 C48,69 36,57 36,42 Z" />
+    <!-- Rosy cheeks -->
+    <path
+        android:fillColor="#F4978E"
+        android:pathData="M43,47 C43,44 45,42 48,42 C51,42 53,44 53,47 C53,50 51,52 48,52 C45,52 43,50 43,47 Z M73,47 C73,44 75,42 78,42 C81,42 83,44 83,47 C83,50 81,52 78,52 C75,52 73,50 73,47 Z" />
+    <!-- Happy brows & eyes -->
+    <path
+        android:fillColor="#5C3D12"
+        android:pathData="M48,30 C51,27 55,27 58,30 L56,32 C54,30 52,30 50,32 Z M68,30 C71,27 75,27 78,30 L76,32 C74,30 72,30 70,32 Z" />
+    <path
+        android:fillColor="#3A250A"
+        android:pathData="M50,37 C50,35 51,33 53,33 C55,33 56,35 56,37 C56,39 55,41 53,41 C51,41 50,39 50,37 Z M70,37 C70,35 71,33 73,33 C75,33 76,35 76,37 C76,39 75,41 73,41 C71,41 70,39 70,37 Z" />
+    <!-- Big warm smile -->
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M49,50 C52,58 57,61 63,61 C69,61 74,58 77,50 L73,50 C71,55 67,57 63,57 C59,57 55,55 53,50 Z" />
+</vector>
