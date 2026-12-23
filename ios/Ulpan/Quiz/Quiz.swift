@@ -25,6 +25,9 @@ struct Quiz {
         case "mezuzah": "כיצד קובעים מזוזה?"
         case "tzitzit": "מה הדין במצוות ציצית?"
         case "tefillin": "כיצד מניחים תפילין?"
+        case "gender_numbers": "מה הצורה התקנית בעברית?"
+        case "word_roots": "מה השורש או הבניין?"
+        case "phonemes": "מה הצליל בראש או בסוף המילה?"
         default: preconditionFailure(key)
         }
     }

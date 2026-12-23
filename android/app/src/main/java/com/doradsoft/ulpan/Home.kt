@@ -364,6 +364,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.MEZUZAH -> Triple(R.drawable.logo_mezuzah, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.TZITZIT -> Triple(R.drawable.logo_tzitzit, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.TEFILLIN -> Triple(R.drawable.logo_tefillin, Color(0xFFE7E1FF), Color(0xFFAB98DE))
+        Game.GENDER_NUMBERS -> Triple(R.drawable.logo_gender_numbers, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.WORD_ROOTS -> Triple(R.drawable.logo_word_roots, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.PHONEMES -> Triple(R.drawable.logo_phonemes, Color(0xFFFFE2D5), Color(0xFFDA9379))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
@@ -387,6 +390,7 @@ private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = whe
     GameSeries.NIQQUD_SERIES -> Triple(R.drawable.logo_niqqud_names, Color(0xFFFFE1E7), Color(0xFFD6828C))
     GameSeries.READING_PATH -> Triple(R.drawable.logo_passages, Color(0xFFDAF1E7), Color(0xFF85BBA5))
     GameSeries.VOCABULARY_SERIES -> Triple(R.drawable.logo_synonyms, Color(0xFFD9F2EA), Color(0xFF6FB3A0))
+    GameSeries.HEBREW_GRAMMAR -> Triple(R.drawable.logo_word_roots, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
     GameSeries.TORAH_SCENES -> Triple(R.drawable.logo_difference, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
     GameSeries.MITZVAH_OBJECTS -> Triple(R.drawable.logo_mezuzah, Color(0xFFFFEDC1), Color(0xFFD8A751))
     GameSeries.COLORS_SERIES -> Triple(R.drawable.logo_palette, Color(0xFFFFE2D5), Color(0xFFDA9379))

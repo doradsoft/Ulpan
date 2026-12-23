@@ -335,7 +335,13 @@ enum class Game(
     TZITZIT("ציצית", "מכירים את הכנפות, החוטים והקשרים שבציצית", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.SHLACH, Parasha.KI_TETZE)),
     TEFILLIN("הנחת תפילין", "לומדים היכן מניחים את התפילין ומה יש בתוכן", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV));
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV)),
+    GENDER_NUMBERS("זכר, נקבה ושם המספר", "מתאימים תארים ומספרים בעברית תקנית", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.READING)),
+    WORD_ROOTS("שורשים ומשפחות מילים", "מגלים את השורש המשותף, גזרות ושבעת הבניינים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.READING)),
+    PHONEMES("צליל פותח וסוגר", "מזהים באיזה צליל ואות מתחילה ונגמרת כל מילה", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.READING));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -355,6 +361,7 @@ enum class GameSeries(
     NIQQUD_SERIES("מסלול הניקוד", "שמות הסימנים, כתיבה וניקוד מילים", listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)),
     READING_PATH("הבנת הנקרא", "מיחסי מילים והשלמת משפטים ועד קטעי קריאה", listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES)),
     VOCABULARY_SERIES("אוצר מילים ולשון", "הפכים, מילים נרדפות ויחיד, זוגי ורבים", listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
+    HEBREW_GRAMMAR("לשון וצלילי העברית", "צליל פותח וסוגר, זכר ונקבה, שם המספר ושורשים", listOf(Game.PHONEMES, Game.GENDER_NUMBERS, Game.WORD_ROOTS)),
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
     MITZVAH_OBJECTS("חפצי מצווה", "מזוזה, ציצית ותפילין בהלכה ובמעשה", listOf(Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)),
     COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),

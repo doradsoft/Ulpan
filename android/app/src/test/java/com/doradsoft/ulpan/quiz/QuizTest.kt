@@ -14,7 +14,8 @@ class QuizTest {
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)) {
+            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
+            Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -98,5 +99,22 @@ class QuizTest {
         assertEquals("ברכה אחת להניח תפילין על שתיהן", answerFor(Game.TEFILLIN, "t_sephardi_blessing", Difficulty.TEEN))
         assertEquals("שתי ברכות: להניח תפילין ועל מצוות תפילין", answerFor(Game.TEFILLIN, "t_ashkenazi_blessing", Difficulty.TEEN))
         assertEquals("זרוע ימין", answerFor(Game.TEFILLIN, "g_left_handed", Difficulty.BIG))
+    }
+
+    @Test fun hebrewGrammarAndPhonemeBanksFollowAcademyRules() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("שלושה גרביים", answerFor(Game.GENDER_NUMBERS, "g_3_socks", Difficulty.BIG))
+        assertEquals("שלוש כוסות", answerFor(Game.GENDER_NUMBERS, "g_3_cups", Difficulty.BIG))
+        assertEquals("פי שלושה", answerFor(Game.GENDER_NUMBERS, "t_pi_3", Difficulty.TEEN))
+        assertEquals("זכר ונקבה כאחד", answerFor(Game.GENDER_NUMBERS, "t_dual_gender", Difficulty.TEEN))
+        assertEquals("נ ת ן", answerFor(Game.WORD_ROOTS, "t_ntn", Difficulty.TEEN))
+        assertEquals("בניין התפעל", answerFor(Game.WORD_ROOTS, "t_hitpael", Difficulty.TEEN))
+        assertEquals("האות נון סופית", answerFor(Game.PHONEMES, "l_close_n", Difficulty.LITTLE))
+        assertEquals("נר", answerFor(Game.PHONEMES, "g_chain_rimon", Difficulty.BIG))
     }
 }

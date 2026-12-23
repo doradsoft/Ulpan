@@ -1,0 +1,34 @@
+0	b_open_sh	phonemes	איזו מילה מתחילה באותו צליל כמו שופר?	ˈejzo milˈa matχilˈa beʔotˈo tslˈil kmˈo ʃofˈaʁ?	שופר ושמש מתחילות שתיהן בצליל שׁ.	שמש	תפוח	-
+0	b_open_r	phonemes	איזו מילה מתחילה באותו צליל כמו רימון?	ˈejzo milˈa matχilˈa beʔotˈo tslˈil kmˈo ʁimˈon?	רימון ורכבת מתחילות שתיהן בצליל ר.	רכבת	כלב	-
+0	b_open_t	phonemes	איזו מילה מתחילה באותו צליל כמו תפוח?	ˈejzo milˈa matχilˈa beʔotˈo tslˈil kmˈo tapˈuaχ?	תפוח ותרנגול מתחילות שתיהן בצליל ת.	תרנגול	בלון	-
+0	b_open_b	phonemes	איזו מילה מתחילה באותו צליל כמו בלון?	ˈejzo milˈa matχilˈa beʔotˈo tslˈil kmˈo balˈon?	בלון ובית מתחילות שתיהן בצליל בּ.	בית	גמל	-
+0	b_open_g	phonemes	איזו מילה מתחילה באותו צליל כמו גמל?	ˈejzo milˈa matχilˈa beʔotˈo tslˈil kmˈo ɡamˈal?	גמל וגינה מתחילות שתיהן בצליל ג.	גינה	נר	-
+0	b_open_m	phonemes	איזו מילה מתחילה באותו צליל כמו מלך?	ˈejzo milˈa matχilˈa beʔotˈo tslˈil kmˈo mˈeleχ?	מלך ומטוס מתחילות שתיהן בצליל מ.	מטוס	דג	-
+0	b_close_n	phonemes	איזו מילה נגמרת באותו צליל כמו רימון?	ˈejzo milˈa niɡmˈeʁet beʔotˈo tslˈil kmˈo ʁimˈon?	רימון ובלון נגמרות שתיהן בצליל ן.	בלון	כדור	-
+0	b_close_r	phonemes	איזו מילה נגמרת באותו צליל כמו שופר?	ˈejzo milˈa niɡmˈeʁet beʔotˈo tslˈil kmˈo ʃofˈaʁ?	שופר ונר נגמרות שתיהן בצליל ר.	נר	תפוח	-
+0	b_close_sh	phonemes	איזו מילה נגמרת באותו צליל כמו דבש?	ˈejzo milˈa niɡmˈeʁet beʔotˈo tslˈil kmˈo dvˈaʃ?	דבש ואש נגמרות שתיהן בצליל שׁ.	אש	מים	-
+0	b_close_ch	phonemes	איזו מילה נגמרת באותו צליל כמו מלך?	ˈejzo milˈa niɡmˈeʁet beʔotˈo tslˈil kmˈo mˈeleχ?	מלך ותפוח נגמרות שתיהן בצליל ח/ך רפה.	תפוח	גמל	-
+1	l_open_ch	phonemes	באיזו אות מתחילה המילה חנוכייה?	beʔˈejzo ˈot matχilˈa hamilˈa χanukijˈa?	חנוכייה מתחילה באות חית.	האות חית	האות שין|האות ריש	-
+1	l_open_sh	phonemes	באיזו אות מתחילה המילה שופר?	beʔˈejzo ˈot matχilˈa hamilˈa ʃofˈaʁ?	שופר מתחילה באות שין.	האות שין	האות בית|האות גימל	-
+1	l_open_s	phonemes	באיזו אות מתחילה המילה סביבון?	beʔˈejzo ˈot matχilˈa hamilˈa svivˈon?	סביבון מתחילה באות סמך.	האות סמך	האות דלת|האות ריש	-
+1	l_open_r	phonemes	באיזו אות מתחילה המילה רימון?	beʔˈejzo ˈot matχilˈa hamilˈa ʁimˈon?	רימון מתחילה באות ריש.	האות ריש	האות בית|האות גימל	-
+1	l_open_b	phonemes	באיזו אות מתחילה המילה בלון?	beʔˈejzo ˈot matχilˈa hamilˈa balˈon?	בלון מתחילה באות בית.	האות בית	האות דלת|האות שין	-
+1	l_open_g	phonemes	באיזו אות מתחילה המילה גמל?	beʔˈejzo ˈot matχilˈa hamilˈa ɡamˈal?	גמל מתחילה באות גימל.	האות גימל	האות סמך|האות חית	-
+1	l_close_ch	phonemes	באיזו אות נגמרת המילה תפוח?	beʔˈejzo ˈot niɡmˈeʁet hamilˈa tapˈuaχ?	תפוח נגמרת באות חית.	האות חית	האות ריש|האות נון סופית	-
+1	l_close_r	phonemes	באיזו אות נגמרת המילה שופר?	beʔˈejzo ˈot niɡmˈeʁet hamilˈa ʃofˈaʁ?	שופר נגמרת באות ריש.	האות ריש	האות מם סופית|האות נון סופית	-
+1	l_close_n	phonemes	באיזו אות סופית נגמרת המילה רימון?	beʔˈejzo ˈot sofˈit niɡmˈeʁet hamilˈa ʁimˈon?	רימון נגמרת באות נון סופית (ן).	האות נון סופית	האות מם סופית|האות צדי סופית	-
+1	l_close_m	phonemes	באיזו אות סופית נגמרת המילה לחם?	beʔˈejzo ˈot sofˈit niɡmˈeʁet hamilˈa lˈeχem?	לחם נגמרת באות מם סופית (ם).	האות מם סופית	האות נון סופית|האות פא סופית	-
+1	l_close_k	phonemes	באיזו אות סופית נגמרת המילה מלך?	beʔˈejzo ˈot sofˈit niɡmˈeʁet hamilˈa mˈeleχ?	מלך נגמרת באות כף סופית (ך).	האות כף סופית	האות נון סופית|האות מם סופית	-
+1	l_close_tz	phonemes	באיזו אות סופית נגמרת המילה עץ?	beʔˈejzo ˈot sofˈit niɡmˈeʁet hamilˈa ˈets?	עץ נגמרת באות צדי סופית (ץ).	האות צדי סופית	האות פא סופית|האות מם סופית	-
+2	g_syl_ba	phonemes	באיזו הברה פותחת מתחילה המילה בלון?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa balˈon?	בַּלּוֹן מתחילה בהברה בַּ.	ההברה בא	ההברה בו|ההברה בה|ההברה בי	-
+2	g_syl_bu	phonemes	באיזו הברה פותחת מתחילה המילה בובה?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa bubˈa?	בֻּבָּה / בּוּבָּה מתחילה בהברה בּוּ.	ההברה בו	ההברה בא|ההברה בה|ההברה בי	-
+2	g_syl_be	phonemes	באיזו הברה פותחת מתחילה המילה ביצה?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa bejtsˈa?	בֵּיצָה מתחילה בהברה בֵּ.	ההברה בה	ההברה בא|ההברה בו|ההברה בי	-
+2	g_syl_sho	phonemes	באיזו הברה פותחת מתחילה המילה שופר?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa ʃofˈaʁ?	שׁוֹפָר מתחילה בהברה שׁוֹ.	ההברה שו	ההברה שה|ההברה שו שורוק|ההברה שי	-
+2	g_syl_she	phonemes	באיזו הברה פותחת מתחילה המילה שמש?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa ʃˈemeʃ?	שֶׁמֶשׁ מתחילה בהברה שֶׁ.	ההברה שה	ההברה שו|ההברה שו שורוק|ההברה שי	-
+2	g_syl_me	phonemes	באיזו הברה פותחת מתחילה המילה מלך?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa mˈeleχ?	מֶלֶךְ מתחילה בהברה מֶ.	ההברה מה	ההברה מא|ההברה מי|ההברה מו	-
+2	g_syl_mi	phonemes	באיזו הברה פותחת מתחילה המילה מיטה?	beʔˈejzo havaʁˈa potˈaχat matχilˈa hamilˈa mitˈa?	מִטָּה / מִיטָה מתחילה בהברה מִי.	ההברה מי	ההברה מה|ההברה מא|ההברה מו	-
+2	g_chain_rimon	phonemes	שרשרת מילים: איזו מילה מתחילה בצליל הסוגר של רימון?	ʃaʁʃˈeʁet milˈim: ˈejzo milˈa matχilˈa batslˈil hasoɡˈeʁ ʃel ʁimˈon?	רימון נגמרת בצליל נ ← נר מתחילה בצליל נ.	נר	כדור|בית|תפוח	-
+2	g_chain_ner	phonemes	שרשרת מילים: איזו מילה מתחילה בצליל הסוגר של נר?	ʃaʁʃˈeʁet milˈim: ˈejzo milˈa matχilˈa batslˈil hasoɡˈeʁ ʃel nˈeʁ?	נר נגמרת בצליל ר ← רכבת מתחילה בצליל ר.	רכבת	בלון|גמל|דג	-
+2	g_chain_rakevet	phonemes	שרשרת מילים: איזו מילה מתחילה בצליל הסוגר של רכבת?	ʃaʁʃˈeʁet milˈim: ˈejzo milˈa matχilˈa batslˈil hasoɡˈeʁ ʃel ʁakˈevet?	רכבת נגמרת בצליל ת ← תפוח מתחילה בצליל ת.	תפוח	שמש|נר|כלב	-
+2	g_chain_tapuach	phonemes	שרשרת מילים: איזו מילה מתחילה בצליל הסוגר של תפוח?	ʃaʁʃˈeʁet milˈim: ˈejzo milˈa matχilˈa batslˈil hasoɡˈeʁ ʃel tapˈuaχ?	תפוח נגמרת בצליל ח ← חנוכייה מתחילה בצליל ח.	חנוכייה	רימון|בלון|מטוס	-
+2	g_chain_balon	phonemes	שרשרת מילים: איזו מילה מתחילה בצליל הסוגר של בלון?	ʃaʁʃˈeʁet milˈim: ˈejzo milˈa matχilˈa batslˈil hasoɡˈeʁ ʃel balˈon?	בלון נגמרת בצליל נ ← נמלה מתחילה בצליל נ.	נמלה	כדור|גמל|בית	-
