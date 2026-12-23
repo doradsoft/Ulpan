@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Balanced grammar scale beam -->
+    <path
+        android:fillColor="#2A4D69"
+        android:pathData="M45,18 L51,18 L51,76 L45,76 Z M28,74 L68,74 L72,82 L24,82 Z M16,28 L80,28 L80,33 L16,33 Z" />
+    <!-- Left blue pan (Masculine / זכר) -->
+    <path
+        android:fillColor="#3A7CA5"
+        android:pathData="M14,50 L40,50 C38,60 33,64 27,64 C21,64 16,60 14,50 Z" />
+    <path
+        android:fillColor="#7B93A8"
+        android:pathData="M25,33 L28,33 L18,50 L15,50 Z M26,33 L29,33 L39,50 L36,50 Z" />
+    <!-- Right warm coral pan (Feminine / נקבה) -->
+    <path
+        android:fillColor="#D96B52"
+        android:pathData="M56,50 L82,50 C80,60 75,64 69,64 C63,64 58,60 56,50 Z" />
+    <path
+        android:fillColor="#7B93A8"
+        android:pathData="M67,33 L70,33 L60,50 L57,50 Z M68,33 L71,33 L81,50 L78,50 Z" />
+    <!-- Three counting dots above each pan -->
+    <path
+        android:fillColor="#265B7C"
+        android:pathData="M21,42 C23,42 23,46 21,46 C19,46 19,42 21,42 Z M27,42 C29,42 29,46 27,46 C25,46 25,42 27,42 Z M33,42 C35,42 35,46 33,46 C31,46 31,42 33,42 Z" />
+    <path
+        android:fillColor="#A6402B"
+        android:pathData="M63,42 C65,42 65,46 63,46 C61,46 61,42 63,42 Z M69,42 C71,42 71,46 69,46 C67,46 67,42 69,42 Z M75,42 C77,42 77,46 75,46 C73,46 73,42 75,42 Z" />
+    <!-- Top finial circle -->
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M48,11 C52,11 55,14 55,18 C55,22 52,25 48,25 C44,25 41,22 41,18 C41,14 44,11 48,11 Z" />
+</vector>

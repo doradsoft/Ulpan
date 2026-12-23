@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Orange packaging bin -->
+    <path
+        android:fillColor="#E57C23"
+        android:pathData="M11,42 L29,42 L27,78 L13,78 Z" />
+    <path
+        android:fillColor="#C46110"
+        android:pathData="M9,37 L31,37 L31,42 L9,42 Z M16,33 L24,33 L24,37 L16,37 Z" />
+    <!-- Blue paper bin -->
+    <path
+        android:fillColor="#2E75B6"
+        android:pathData="M31,42 L49,42 L47,78 L33,78 Z" />
+    <path
+        android:fillColor="#1E558A"
+        android:pathData="M29,37 L51,37 L51,42 L29,42 Z M36,33 L44,33 L44,37 L36,37 Z" />
+    <!-- Purple glass bin -->
+    <path
+        android:fillColor="#7B4B9E"
+        android:pathData="M51,42 L69,42 L67,78 L53,78 Z" />
+    <path
+        android:fillColor="#5B3278"
+        android:pathData="M49,37 L71,37 L71,42 L49,42 Z M56,33 L64,33 L64,37 L56,37 Z" />
+    <!-- Green general bin -->
+    <path
+        android:fillColor="#3C8D47"
+        android:pathData="M71,42 L89,42 L87,78 L73,78 Z" />
+    <path
+        android:fillColor="#276930"
+        android:pathData="M69,37 L91,37 L91,42 L69,42 Z M76,33 L84,33 L84,37 L76,37 Z" />
+    <!-- Clean leaf / recycling badge above -->
+    <path
+        android:fillColor="#2E7D4F"
+        android:pathData="M48,11 C55,11 60,17 60,23 C60,27 56,29 48,29 C40,29 36,27 36,23 C36,17 41,11 48,11 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,21 L48,15 L53,21 L50,21 L50,26 L46,26 L46,21 Z" />
+</vector>

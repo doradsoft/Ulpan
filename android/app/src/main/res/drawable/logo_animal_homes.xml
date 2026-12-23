@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Cozy house / doghouse on the left -->
+    <path
+        android:fillColor="#C46B3B"
+        android:pathData="M14,50 L36,30 L58,50 L54,54 L36,38 L18,54 Z" />
+    <path
+        android:fillColor="#E9B982"
+        android:pathData="M20,50 L52,50 L52,80 L20,80 Z" />
+    <path
+        android:fillColor="#633D22"
+        android:pathData="M29,80 L29,63 C29,57 43,57 43,63 L43,80 Z" />
+    <!-- Tree branch & bird nest on top right -->
+    <path
+        android:fillColor="#7B4E24"
+        android:pathData="M48,34 L86,28 L86,33 L48,39 Z" />
+    <path
+        android:fillColor="#A97443"
+        android:pathData="M54,28 L82,28 C80,38 74,42 68,42 C62,42 56,38 54,28 Z" />
+    <!-- Little bird peeking from nest -->
+    <path
+        android:fillColor="#4E91C7"
+        android:pathData="M62,28 C62,21 67,18 72,20 C75,21 76,24 75,28 Z" />
+    <path
+        android:fillColor="#F0A52B"
+        android:pathData="M75,23 L80,25 L75,27 Z" />
+    <!-- Golden beehive bottom right -->
+    <path
+        android:fillColor="#E5A92B"
+        android:pathData="M62,56 C62,49 78,49 78,56 L80,72 C80,78 60,78 60,72 Z" />
+    <path
+        android:fillColor="#B87F14"
+        android:pathData="M61,60 L79,60 L79,63 L61,63 Z M60,67 L80,67 L80,70 L60,70 Z" />
+    <path
+        android:fillColor="#5B3B0A"
+        android:pathData="M67,76 L67,70 C67,68 73,68 73,70 L73,76 Z" />
+</vector>

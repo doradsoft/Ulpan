@@ -1,0 +1,21 @@
+0	b_after_sun	weekdays	איזה יום בא אחרי יום ראשון?	ˈejze jˈom bˈa aχaʁˈej jˈom ʁiʃˈon?	אחרי יום ראשון בא יום שני.	יום שני	יום שישי	-
+0	b_after_mon	weekdays	איזה יום בא אחרי יום שני?	ˈejze jˈom bˈa aχaʁˈej jˈom ʃenˈi?	אחרי יום שני בא יום שלישי.	יום שלישי	יום שבת	-
+0	b_after_tue	weekdays	איזה יום בא אחרי יום שלישי?	ˈejze jˈom bˈa aχaʁˈej jˈom ʃliʃˈi?	אחרי יום שלישי בא יום רביעי.	יום רביעי	יום ראשון	-
+0	b_after_wed	weekdays	איזה יום בא אחרי יום רביעי?	ˈejze jˈom bˈa aχaʁˈej jˈom ʁeviʔˈi?	אחרי יום רביעי בא יום חמישי.	יום חמישי	יום שני	-
+0	b_after_thu	weekdays	איזה יום בא אחרי יום חמישי?	ˈejze jˈom bˈa aχaʁˈej jˈom χamiʃˈi?	אחרי יום חמישי בא יום שישי.	יום שישי	יום שלישי	-
+0	b_after_fri	weekdays	איזה יום בא אחרי יום שישי?	ˈejze jˈom bˈa aχaʁˈej jˈom ʃiʃˈi?	אחרי יום שישי מגיע יום שבת.	יום שבת	יום רביעי	-
+0	b_after_shabbat	weekdays	איזה יום בא אחרי יום שבת?	ˈejze jˈom bˈa aχaʁˈej jˈom ʃabˈat?	השבוע חוזר מחדש: אחרי שבת בא יום ראשון.	יום ראשון	יום חמישי	-
+0	b_before_shabbat	weekdays	איזה יום בא מיד לפני יום שבת?	ˈejze jˈom bˈa mijˈad lifnˈej jˈom ʃabˈat?	יום שישי הוא ערב שבת — מיד לפני שבת.	יום שישי	יום ראשון	-
+0	b_rest_day	weekdays	איזה יום הוא יום המנוחה השביעי בשבוע?	ˈejze jˈom hˈu jˈom hamenuχˈa haʃviʔˈi baʃavˈuʔa?	היום השביעי בשבוע הוא יום שבת.	יום שבת	יום שלישי	-
+0	b_count	weekdays	כמה ימים יש בשבוע?	kˈama jamˈim jˈeʃ baʃavˈuʔa?	בשבוע יש שבעה ימים: מראשון עד שבת.	שבעה ימים	חמישה ימים	-
+1	l_plus2_tue	weekdays	איזה יום בא יומיים אחרי יום שלישי?	ˈejze jˈom bˈa jomˈajim aχaʁˈej jˈom ʃliʃˈi?	שלישי ← רביעי (1) ← חמישי (2).	יום חמישי	יום רביעי|יום שישי	-
+1	l_minus3_shab	weekdays	איזה יום בא שלושה ימים לפני יום שבת?	ˈejze jˈom bˈa ʃloʃˈa jamˈim lifnˈej jˈom ʃabˈat?	שבת ← שישי (1) ← חמישי (2) ← רביעי (3).	יום רביעי	יום חמישי|יום שלישי	-
+1	l_plus2_fri	weekdays	איזה יום בא יומיים אחרי יום שישי?	ˈejze jˈom bˈa jomˈajim aχaʁˈej jˈom ʃiʃˈi?	שישי ← שבת (1) ← ראשון (2) — מעבר מחזורי לשבוע חדש!	יום ראשון	יום שבת|יום שני	-
+1	l_plus3_thu	weekdays	איזה יום בא שלושה ימים אחרי יום חמישי?	ˈejze jˈom bˈa ʃloʃˈa jamˈim aχaʁˈej jˈom χamiʃˈi?	חמישי ← שישי (1) ← שבת (2) ← ראשון (3).	יום ראשון	יום שבת|יום שני	-
+1	l_minus2_sun	weekdays	איזה יום בא יומיים לפני יום ראשון?	ˈejze jˈom bˈa jomˈajim lifnˈej jˈom ʁiʃˈon?	ראשון ← שבת (1) ← שישי (2).	יום שישי	יום שבת|יום חמישי	-
+1	l_minus2_mon	weekdays	איזה יום בא יומיים לפני יום שני?	ˈejze jˈom bˈa jomˈajim lifnˈej jˈom ʃenˈi?	שני ← ראשון (1) ← שבת (2).	יום שבת	יום ראשון|יום שישי	-
+1	l_plus4_mon	weekdays	איזה יום בא ארבעה ימים אחרי יום שני?	ˈejze jˈom bˈa aʁbaʔˈa jamˈim aχaʁˈej jˈom ʃenˈi?	שני ← שלישי ← רביעי ← חמישי ← שישי.	יום שישי	יום חמישי|יום שבת	-
+1	l_plus3_wed	weekdays	איזה יום בא שלושה ימים אחרי יום רביעי?	ˈejze jˈom bˈa ʃloʃˈa jamˈim aχaʁˈej jˈom ʁeviʔˈi?	רביעי ← חמישי (1) ← שישי (2) ← שבת (3).	יום שבת	יום שישי|יום ראשון	-
+1	l_minus1_sun	weekdays	איזה יום היה אתמול אם היום יום ראשון?	ˈejze jˈom hajˈa etmˈol ˈim hajˈom jˈom ʁiʃˈon?	לפני יום ראשון היה יום שבת.	יום שבת	יום שני|יום שישי	-
+1	l_day_after_tom	weekdays	איך קוראים ליום שבא בעוד יומיים, אחרי מחר?	ˈejχ koʁʔˈim lajˈom ʃebˈa beʔˈod jomˈajim, aχaʁˈej maχˈaʁ?	בעוד יום = מחר; בעוד יומיים = מחרתיים.	מחרתיים	שלשום|אתמול	-
+1	l_day_before_yest	weekdays	איך קוראים ליום שהיה לפני יומיים, לפני אתמול?	ˈejχ koʁʔˈim lajˈom ʃehajˈa lifnˈej jomˈajim, lifnˈej etmˈol?	לפני יום = אתמול; לפני יומיים = שלשום.	שלשום	מחרתיים|מחר	-

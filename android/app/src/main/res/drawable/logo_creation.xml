@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Sky background circle -->
+    <path
+        android:fillColor="#1D4E78"
+        android:pathData="M48,10 C69,10 86,27 86,48 C86,69 69,86 48,86 C27,86 10,69 10,48 C10,27 27,10 48,10 Z" />
+    <!-- Daylight left sky -->
+    <path
+        android:fillColor="#7CC2E8"
+        android:pathData="M48,10 C27,10 10,27 10,48 L48,48 Z" />
+    <!-- Sun on the left (Day 4 / Light Day 1) -->
+    <path
+        android:fillColor="#F5B82E"
+        android:pathData="M31,26 C36,26 40,30 40,35 C40,40 36,44 31,44 C26,44 22,40 22,35 C22,30 26,26 31,26 Z" />
+    <!-- Crescent moon & stars on the right -->
+    <path
+        android:fillColor="#FFF0B8"
+        android:pathData="M66,22 C60,23 56,28 57,34 C58,40 64,43 70,41 C65,41 62,37 62,32 C62,27 64,24 66,22 Z" />
+    <path
+        android:fillColor="#FFF4CC"
+        android:pathData="M73,26 L75,28 L73,30 L71,28 Z M54,19 L56,21 L54,23 L52,21 Z M74,39 L76,41 L74,43 L72,41 Z" />
+    <!-- Sea waters (Day 2/3) -->
+    <path
+        android:fillColor="#3A8BC2"
+        android:pathData="M11,54 C24,50 38,58 50,54 C64,50 76,56 85,54 C83,72 67,86 48,86 C29,86 13,72 11,54 Z" />
+    <!-- Dry land & hill (Day 3) -->
+    <path
+        android:fillColor="#4E9A54"
+        android:pathData="M18,68 C28,54 46,52 62,64 C70,69 75,74 78,76 C70,82 59,86 48,86 C35,86 24,79 18,68 Z" />
+    <!-- Tree on land -->
+    <path
+        android:fillColor="#7B4E24"
+        android:pathData="M43,54 L47,54 L47,68 L43,68 Z" />
+    <path
+        android:fillColor="#2E7D3E"
+        android:pathData="M45,38 C52,38 56,43 56,49 C56,55 51,57 45,57 C39,57 34,55 34,49 C34,43 38,38 45,38 Z" />
+</vector>

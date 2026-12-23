@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Track line -->
+    <path
+        android:fillColor="#7B6B56"
+        android:pathData="M8,74 L88,74 L88,78 L8,78 Z" />
+    <!-- Locomotive on right (RTL opening sound!) -->
+    <path
+        android:fillColor="#D96B52"
+        android:pathData="M56,34 L82,34 L82,66 L56,66 Z M68,22 L78,22 L78,34 L68,34 Z" />
+    <path
+        android:fillColor="#FFF5E6"
+        android:pathData="M60,40 L72,40 L72,50 L60,50 Z" />
+    <!-- Middle syllable car -->
+    <path
+        android:fillColor="#F0B84B"
+        android:pathData="M33,42 L53,42 L53,66 L33,66 Z" />
+    <!-- Caboose car on left (RTL closing sound!) -->
+    <path
+        android:fillColor="#3A7CA5"
+        android:pathData="M10,42 L30,42 L30,66 L10,66 Z" />
+    <!-- Couplers -->
+    <path
+        android:fillColor="#4A4A4A"
+        android:pathData="M30,56 L33,56 L33,60 L30,60 Z M53,56 L56,56 L56,60 L53,60 Z" />
+    <!-- Wheels -->
+    <path
+        android:fillColor="#2A2E35"
+        android:pathData="M16,66 C19,66 21,68 21,71 C21,74 19,76 16,76 C13,76 11,74 11,71 C11,68 13,66 16,66 Z M25,66 C28,66 30,68 30,71 C30,74 28,76 25,76 C22,76 20,74 20,71 C20,68 22,66 25,66 Z M39,66 C42,66 44,68 44,71 C44,74 42,76 39,76 C36,76 34,74 34,71 C34,68 36,66 39,66 Z M48,66 C51,66 53,68 53,71 C53,74 51,76 48,76 C45,76 43,74 43,71 C43,68 45,66 48,66 Z M63,66 C66,66 68,68 68,71 C68,74 66,76 63,76 C60,76 58,74 58,71 C58,68 60,66 63,66 Z M75,66 C78,66 80,68 80,71 C80,74 78,76 75,76 C72,76 70,74 70,71 C70,68 72,66 75,66 Z" />
+    <!-- Puff of steam -->
+    <path
+        android:fillColor="#D9EEFA"
+        android:pathData="M73,13 C78,13 80,17 77,20 C73,21 69,19 69,16 C69,14 71,13 73,13 Z" />
+</vector>

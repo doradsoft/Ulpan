@@ -78,7 +78,7 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
-            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
+            Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.YISHUV,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
@@ -202,15 +202,21 @@ class HomeTest {
         ui.onNodeWithTag("subcategory-MISHNA").assertIsOn()
         apply()
         ui.onNodeWithTag("game-TEMPLE").assertExists()
-        ui.onNodeWithTag("game-BLESSINGS").assertExists()
+        ui.onNodeWithTag("series-BLESSINGS_SERIES").assertExists()
         ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
-        ui.onNode(hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or hasText(Game.SANCTITY.title)).assertExists()
+        ui.onNode(
+            hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or
+                hasText(Game.SANCTITY.title) or hasText(Game.AFTER_BLESSING.title)
+        ).assertExists()
         ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.libraryCard(Subcategory.MISHNA, Game.BLESSINGS).performClick()
         ui.onNodeWithText(Game.BLESSINGS.title).assertIsDisplayed()
         ui.onNodeWithContentDescription("לאולפן").performClick()
+        if (ui.onAllNodes(hasTestTag("series-view")).fetchSemanticsNodes().isNotEmpty()) {
+            ui.onNodeWithContentDescription("לאולפן").performClick()
+        }
         tap("edit-filters")
         ui.onNodeWithTag("expand-SCIENCE").performScrollTo().performClick()
         ui.onNodeWithTag("subcategory-PHYSICS").performScrollTo().assertIsOff()
@@ -302,13 +308,24 @@ class HomeTest {
         tap("category-DAILY_LIFE")
         tap("expand-DAILY_LIFE")
         ui.onNodeWithTag("subcategory-TIME").assertIsOn()
+        ui.onNodeWithTag("subcategory-SAFETY").assertIsOn()
+        ui.onNodeWithTag("subcategory-ECONOMICS").assertIsOn()
         ui.onNodeWithTag("category-MATH").assertIsOff()
         apply()
-        assertLibrary(Subcategory.TIME)
+        assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS)
         ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
         ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
+        ui.onNodeWithTag("carousel-SAFETY").performScrollTo()
+        ui.onNodeWithTag("series-DAILY_SAFETY").assertIsDisplayed()
+        ui.onNodeWithTag("carousel-ECONOMICS").performScrollTo()
+        ui.onNodeWithTag("series-ECONOMY_SERIES").assertIsDisplayed()
         tap("play-random")
-        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.CLOCK.title)))
+        val dailyTitle = listOf(
+            Game.CLOCK, Game.WEEKDAYS,
+            Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
+            Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
+        ).map { hasText(it.title) }.reduce { a, b -> a or b }
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(dailyTitle))
     }
 
     @Test

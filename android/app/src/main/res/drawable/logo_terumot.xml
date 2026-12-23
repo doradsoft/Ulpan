@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Woven fruit basket of Eretz Yisrael -->
+    <path
+        android:fillColor="#B87A3D"
+        android:pathData="M16,52 L80,52 L72,80 C70,84 26,84 24,80 Z" />
+    <path
+        android:fillColor="#945D28"
+        android:pathData="M14,48 L82,48 L82,54 L14,54 Z M22,62 L74,62 L73,65 L23,65 Z M25,71 L71,71 L70,74 L26,74 Z" />
+    <!-- Pomegranate in basket -->
+    <path
+        android:fillColor="#C83E3B"
+        android:pathData="M34,30 C42,30 47,36 47,44 C47,47 45,48 45,48 L23,48 C23,48 21,47 21,44 C21,36 26,30 34,30 Z" />
+    <path
+        android:fillColor="#9B2A28"
+        android:pathData="M30,30 L31,24 L34,28 L37,24 L38,30 Z" />
+    <!-- Golden orange / fig -->
+    <path
+        android:fillColor="#E88B2B"
+        android:pathData="M56,28 C64,28 70,35 70,44 C70,47 68,48 68,48 L44,48 C44,48 42,47 42,44 C42,35 48,28 56,28 Z" />
+    <!-- Olive leaves -->
+    <path
+        android:fillColor="#4B8F56"
+        android:pathData="M45,28 C48,18 57,15 62,18 C59,25 52,29 45,28 Z M45,28 C41,20 33,18 28,22 C33,27 39,29 45,28 Z" />
+    <!-- Coin for Pidyon Maaser Sheni -->
+    <path
+        android:fillColor="#E5B23A"
+        android:pathData="M75,18 C82,18 87,23 87,30 C87,37 82,42 75,42 C68,42 63,37 63,30 C63,23 68,18 75,18 Z" />
+    <path
+        android:fillColor="#B88418"
+        android:pathData="M75,22 C79,22 83,26 83,30 C83,34 79,38 75,38 C71,38 67,34 67,30 C67,26 71,22 75,22 Z" />
+</vector>

@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Deep starry night circle -->
+    <path
+        android:fillColor="#162A45"
+        android:pathData="M48,10 C69,10 86,27 86,48 C86,69 69,86 48,86 C27,86 10,69 10,48 C10,27 27,10 48,10 Z" />
+    <!-- Full moon center (15th of Hebrew month) -->
+    <path
+        android:fillColor="#FFF1B8"
+        android:pathData="M48,26 C56,26 62,32 62,40 C62,48 56,54 48,54 C40,54 34,48 34,40 C34,32 40,26 48,26 Z" />
+    <path
+        android:fillColor="#E5D18A"
+        android:pathData="M43,34 C45,34 46,35 46,37 C46,39 45,40 43,40 C41,40 40,39 40,37 C40,35 41,34 43,34 Z M53,42 C56,42 57,44 57,46 C57,48 56,49 53,49 C51,49 50,48 50,46 C50,44 51,42 53,42 Z" />
+    <!-- Waxing crescent on right (lit on right in Israel/Northern Hemisphere!) -->
+    <path
+        android:fillColor="#FFE680"
+        android:pathData="M71,56 C76,56 80,60 80,65 C80,70 76,74 71,74 C74,72 75,69 75,65 C75,61 74,58 71,56 Z" />
+    <!-- Waning crescent on left (lit on left) -->
+    <path
+        android:fillColor="#FFE680"
+        android:pathData="M25,56 C20,56 16,60 16,65 C16,70 20,74 25,74 C22,72 21,69 21,65 C21,61 22,58 25,56 Z" />
+    <!-- Subtle stars -->
+    <path
+        android:fillColor="#FFF8DC"
+        android:pathData="M24,26 L26,28 L24,30 L22,28 Z M72,24 L74,26 L72,28 L70,26 Z M48,66 L50,68 L48,70 L46,68 Z" />
+</vector>

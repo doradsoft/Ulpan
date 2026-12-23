@@ -58,6 +58,30 @@ private struct QuizBoard: View {
         case "mezuzah": "זכרו את צד ימין בכניסה, השליש העליון והמנהג המצוין"
         case "tzitzit": "בדקו את מספר הכנפות, החוטים, הקשרים והמנהג"
         case "tefillin": "בדקו את המיקום, סדר ההנחה והחליצה והמנהג"
+        case "after_blessing": "בדקו את סוג המאכל, השיעור והזמן"
+        case "kosher_kitchen": "שמרו על הפרדה בין בשרי, חלבי ופרווה"
+        case "kosher_signs": "בדקו את סימני הכשרות והמקור בהלכה"
+        case "creation": "חשבו על סדר ששת ימי הבריאה והשבת"
+        case "animal_diet": "בדקו אם בעל החיים אוכל צמחים, בשר או גם וגם"
+        case "animal_homes": "התאימו לכל בעל חיים את הבית או בית הגידול שלו"
+        case "recycling": "מיינו לפי כללי המיחזור בישראל וכבוד הגניזה"
+        case "road_safety": "זכרו את תמרורי ישראל וכללי חציית הכביש הבטוחה"
+        case "emergency": "תוכן חינוכי לפי הנחיות פיקוד העורף ומוקדי ההצלה"
+        case "prayer_order": "חשבו על סדר היום, מבנה הסידור והברכה המתאימה"
+        case "shabbat_havdalah": "זכרו את סדר שולחן שבת, קידוש והבדלה והמנהג המצוין"
+        case "shabbat_melachot": "בדקו מה מותר, מה אסור ולאיזו מלאכה או דין זה שייך"
+        case "terumot": "זכרו את סדר ההפרשה, שנות השמיטה ופירות ארץ ישראל"
+        case "hanukkiah": "מניחים מימין לשמאל ומדליקים משמאל לימין עם השמש"
+        case "bein_adam": "חשבו על כבוד, חסד, אמת ודרך ארץ לפי התורה"
+        case "gender_numbers": "בדקו את המין הדקדוקי של שם העצם בצורת היחיד"
+        case "word_roots": "חפשו את אותיות השורש החוזרות או תבנית הבניין"
+        case "phonemes": "הקשיבו לצליל שבתחילת המילה או בסופה"
+        case "weekdays": "ספרו לפי סדר ימי השבוע מיום ראשון עד שבת"
+        case "weather": "חשבו על העונות, המדחום ומזג האוויר בישראל"
+        case "moon_phases": "עקבו אחר התמלאות והתמעטות הירח לאורך החודש העברי"
+        case "shekels": "בדקו את ערך המטבעות והשטרות, הפריטה והעודף"
+        case "shopping": "השוו מחיר ליחידה, בדקו מבצעים, תאריך תפוגה וקבלה"
+        case "currency": "בדקו את שם המטבע, קוד התקן, שער התרגול וכיוון ההמרה"
         default: "הסיכה מסמנת את מיקום עיר הבירה"
         }
     }
@@ -110,6 +134,11 @@ private struct QuizBoard: View {
 
     @ViewBuilder private var stimulus: some View {
         if let voice = quiz.voice {
+            if let stem = quiz.art {
+                Art(stem).aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: 160)
+                    .padding(.vertical, 2)
+            }
             Button { reader.read(voice) } label: {
                 let size: CGFloat = quiz.text.count < 30 ? 36 : 25
                 // In the voice text a space replaces the single newline between clauses.
@@ -119,7 +148,8 @@ private struct QuizBoard: View {
                            color: Color(hex: "AC471D"))
                     .font(.system(size: size, weight: .bold))
                     .minimumScaleFactor(0.4).lineLimit(8).multilineTextAlignment(.center)
-                    .foregroundStyle(Color.ink).frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? .infinity : 46)
+                    .foregroundStyle(Color.ink)
+                    .frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? (quiz.art == nil ? .infinity : 96) : 46)
             }.buttonStyle(.plain).disabled(s.solved)
             if let stem = quiz.mapArt {
                 Art(globe ? "world_land" : stem).aspectRatio(2.5, contentMode: .fit)

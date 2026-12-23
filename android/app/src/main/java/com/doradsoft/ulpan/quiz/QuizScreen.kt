@@ -73,6 +73,30 @@ internal class QuizRound(
         "mezuzah" -> "זכרו את צד ימין בכניסה, השליש העליון והמנהג המצוין"
         "tzitzit" -> "בדקו את מספר הכנפות, החוטים, הקשרים והמנהג"
         "tefillin" -> "בדקו את המיקום, סדר ההנחה והחליצה והמנהג"
+        "after_blessing" -> "בדקו את סוג המאכל, השיעור והזמן"
+        "kosher_kitchen" -> "שמרו על הפרדה בין בשרי, חלבי ופרווה"
+        "kosher_signs" -> "בדקו את סימני הכשרות והמקור בהלכה"
+        "creation" -> "חשבו על סדר ששת ימי הבריאה והשבת"
+        "animal_diet" -> "בדקו אם בעל החיים אוכל צמחים, בשר או גם וגם"
+        "animal_homes" -> "התאימו לכל בעל חיים את הבית או בית הגידול שלו"
+        "recycling" -> "מיינו לפי כללי המיחזור בישראל וכבוד הגניזה"
+        "road_safety" -> "זכרו את תמרורי ישראל וכללי חציית הכביש הבטוחה"
+        "emergency" -> "תוכן חינוכי לפי הנחיות פיקוד העורף ומוקדי ההצלה"
+        "prayer_order" -> "חשבו על סדר היום, מבנה הסידור והברכה המתאימה"
+        "shabbat_havdalah" -> "זכרו את סדר שולחן שבת, קידוש והבדלה והמנהג המצוין"
+        "shabbat_melachot" -> "בדקו מה מותר, מה אסור ולאיזו מלאכה או דין זה שייך"
+        "terumot" -> "זכרו את סדר ההפרשה, שנות השמיטה ופירות ארץ ישראל"
+        "hanukkiah" -> "מניחים מימין לשמאל ומדליקים משמאל לימין עם השמש"
+        "bein_adam" -> "חשבו על כבוד, חסד, אמת ודרך ארץ לפי התורה"
+        "gender_numbers" -> "בדקו את המין הדקדוקי של שם העצם בצורת היחיד"
+        "word_roots" -> "חפשו את אותיות השורש החוזרות או תבנית הבניין"
+        "phonemes" -> "הקשיבו לצליל שבתחילת המילה או בסופה"
+        "weekdays" -> "ספרו לפי סדר ימי השבוע מיום ראשון עד שבת"
+        "weather" -> "חשבו על העונות, המדחום ומזג האוויר בישראל"
+        "moon_phases" -> "עקבו אחר התמלאות והתמעטות הירח לאורך החודש העברי"
+        "shekels" -> "בדקו את ערך המטבעות והשטרות, הפריטה והעודף"
+        "shopping" -> "השוו מחיר ליחידה, בדקו מבצעים, תאריך תפוגה וקבלה"
+        "currency" -> "בדקו את שם המטבע, קוד התקן, שער התרגול וכיוון ההמרה"
         else -> "הסיכה מסמנת את מיקום עיר הבירה"
     }
     override val minimumHeight = 510.dp
@@ -106,9 +130,13 @@ internal class QuizRound(
                 else {
                     val voice = requireNotNull(quiz.body)
                     val map = quiz.point.isNotEmpty()
+                    val artId = quiz.art?.let(::quizArtId)
                     val body = if (solved) quiz.revealed() else quiz.text
                     val current = if (solved) null else reader.highlightFor(voice)
-                    ReadAlongText(readAlong(body, current), Modifier.fillMaxWidth().weight(if (map) .4f else 1f)
+                    if (artId != null) {
+                        Image(painterResource(artId), null, Modifier.weight(1.1f).padding(4.dp))
+                    }
+                    ReadAlongText(readAlong(body, current), Modifier.fillMaxWidth().weight(if (map) .4f else if (artId != null) .75f else 1f)
                         .clickable(enabled = !solved) { reader.read(voice) }.wrapContentHeight(),
                         style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center), maxLines = 8,
@@ -149,6 +177,40 @@ internal class QuizRound(
             }
         }
     }
+}
+
+internal fun quizArtId(stem: String): Int = when (stem) {
+    "food_bread" -> R.drawable.food_bread
+    "food_noodles" -> R.drawable.food_noodles
+    "food_juice" -> R.drawable.food_juice
+    "food_cucumber" -> R.drawable.food_cucumber
+    "food_milk" -> R.drawable.food_milk
+    "food_tomato" -> R.drawable.food_tomato
+    "food_egg" -> R.drawable.food_egg
+    "food_tree" -> R.drawable.food_tree
+    "shelf_yogurt" -> R.drawable.shelf_yogurt
+    "fruit_banana" -> R.drawable.fruit_banana
+    "fruit_pear" -> R.drawable.fruit_pear
+    "fruit_strawberry" -> R.drawable.fruit_strawberry
+    "color_purple" -> R.drawable.color_purple
+    "color_red" -> R.drawable.color_red
+    "color_green" -> R.drawable.color_green
+    "color_blue" -> R.drawable.color_blue
+    "animal_buffalo" -> R.drawable.animal_buffalo
+    "animal_cow" -> R.drawable.animal_cow
+    "animal_sheep" -> R.drawable.animal_sheep
+    "animal_goat" -> R.drawable.animal_goat
+    "animal_gazelle" -> R.drawable.animal_gazelle
+    "animal_lion" -> R.drawable.animal_lion
+    "animal_elephant" -> R.drawable.animal_elephant
+    "animal_zebra" -> R.drawable.animal_zebra
+    "animal_donkey" -> R.drawable.animal_donkey
+    "animal_pig" -> R.drawable.animal_pig
+    "animal_camel" -> R.drawable.animal_camel
+    "animal_rabbit" -> R.drawable.animal_rabbit
+    "animal_deer" -> R.drawable.animal_deer
+    "animal_ibex" -> R.drawable.animal_ibex
+    else -> error("Unknown quiz art: $stem")
 }
 
 @Composable
