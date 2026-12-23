@@ -459,11 +459,109 @@ Introduce 3-platform enforcement cleanly in two stages so ongoing Android/iOS PR
 
 ---
 
+## 7. Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
+
+### 7.1 Hosting & URL Architecture (Preserving Store Privacy Links)
+
+Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsoft.github.io/Ulpan/` and referenced by Google Play Console, App Store Connect, and [`README.md`](../README.md) as the Hebrew Privacy Policy & Terms of Use. Breaking that URL would violate app-store listing requirements.
+
+| Hosting Option | URL Structure | Custom Headers (`COOP`/`COEP`, CSP, Cache) | `noa.onnx` Performance & Compression | PR Previews | Recommendation |
+| --- | --- | --- | --- | --- | --- |
+| **Cloudflare Pages** (Free static tier) | App on custom domain (e.g., `ulpan.doradsoft.com` or `ulpan.pages.dev`); keep `doradsoft.github.io/Ulpan/` untouched (or add `/privacy` mirror) | **Yes** (`_headers` file: `COOP/COEP`, strict CSP, immutable hashed assets) | **Multi-threaded WASM SIMD** + native Brotli + Tel Aviv edge PoP | Built-in per PR | **Recommended primary host** |
+| **GitHub Pages (Subpath)** | Keep `/` as `docs/index.html` privacy policy; deploy web app at `doradsoft.github.io/Ulpan/play/` via `actions/deploy-pages` | **No** custom response headers | Single-threaded WASM SIMD (`numThreads = 1`) + gzip | Manual / not built-in | **Zero-account fallback** (works with zero new infrastructure) |
+
+**Routing & History Rules:**
+- Clean client-side routes (`/` Home, `/series/:seriesId`, `/game/:gameId`, `/privacy`, `/credits`) with static `404.html` SPA fallback (or hash routing `#/game/:gameId` if deployed on a subpath without rewrites).
+- Map browser Back/Forward cleanly onto `Modal -> Game -> Series -> Home`, preserving Home vertical scroll and carousel page positions on return.
+- Never place PII or `MEMORY` local-multiplayer player names in URLs, query strings, or browser history state.
+
+### 7.2 PWA & Offline-First Lifecycle
+
+1. **Web App Manifest (`manifest.webmanifest`):**
+   - `lang: "he"`, `dir: "rtl"`, `name: "אולפן · Ulpan"`, `short_name: "אולפן"`, `display: "standalone"`, `theme_color: "#126558"`, `background_color: "#FFFAF1"`.
+   - Generated icons from `ulpan.webp`: `192×192`, `512×512`, `maskable-512×512` (opaque `#FFFAF1` padding), and `apple-touch-icon` (`180×180`) for iOS Add-to-Home-Screen.
+2. **Tiered Service Worker Cache Strategy:**
+   - `ulpan-shell-vN` (**Precached on install, ~600 KB**): HTML, core JS/CSS, WOFF2 fonts, `catalog.json`, `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm`, `logo_*.svg`. Home opens offline immediately after a single visit.
+   - `ulpan-voice-vN` (**Cache-first, ~17 MB Brotli**): `noa.onnx`, `noa.json`, pinned `ort-wasm*.wasm`, fetched on first unmuted game and kept indefinitely until content hash changes.
+   - `ulpan-media-vN` (**Cache-first on demand**): per-game WebPs, TSV/JSON banks, `study.json`, Tier-0 audio prompts — cached as games are played; old versions pruned on SW activation.
+3. **Optional "Full Offline Download" Control (`שמירה למשחק אופליין`):**
+   - Provide an unobtrusive optional button in the Home footer (beside `מקורות וקריינות` and `מדיניות פרטיות ותנאי שימוש`) for parents/teachers preparing a tablet or laptop on Wi-Fi before offline travel or classroom use.
+   - Check `navigator.storage.estimate()` before downloading (~45 MB), request `navigator.storage.persist?.()` to reduce eviction risk, show a cancelable progress bar, and offer a one-tap "ניקוי מטמון אופליין" reset button.
+4. **Safe Service Worker Updates:**
+   - Never force-reload while a child is mid-game; activate waiting SW updates smoothly on the next return to Home or fresh tab load.
+
+### 7.3 Security, Privacy & Legal Compliance
+
+1. **Strict Content Security Policy (Mechanically Enforcing Zero Tracking):**
+   ```http
+   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+   Cross-Origin-Opener-Policy: same-origin
+   Cross-Origin-Embedder-Policy: require-corp
+   Referrer-Policy: no-referrer
+   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+   ```
+   - `connect-src 'self'` guarantees zero third-party beacons, CDNs, or analytics.
+   - `Permissions-Policy` explicitly disables camera, microphone, and geolocation, matching `docs/index.html` ("אינה מקליטה קול ואינה ניגשת למיקרופון או למצלמה ... אינה משתמשת ב־GPS").
+2. **Privacy Policy & Credits Parity:**
+   - Update [`docs/index.html`](../docs/index.html) (`התקדמות ואיפוס`) to explain browser cache / offline PWA storage clearing alongside Android and iOS.
+   - Render `מקורות וקריינות` in a scrollable, selectable dialog bundling `gates.txt`, `Assistant` OFL, `Frank Ruhl Libre` OFL, and the exact `onnxruntime-web` MIT license + `ThirdPartyNotices.txt` matching the installed web runtime version.
+
+### 7.4 Automated Testing & Multi-Form-Factor Verification Strategy
+
+Mirror Ulpan's rigorous Android & iOS test discipline across four layers:
+
+1. **Layer 1 — Unit & Cross-Platform Parity Suite (`Vitest`, runs in `< 5 s`):**
+   - Validate `hebrewCalendar.ts` against all exported Android `ParashaTest` vectors.
+   - Validate catalog & Series 3-state filtering (`0` omit, `1` single card, `2+` Series card), `DealHistory` anti-repeat variety, seasonal preference ordering (`#73`), `TYPING` prefix-lock & IME normalization, `TRACE`/`NIQQUD_DRAW` 65-sample path grader, `FRACTIONS` cross-product scoring, `CLOCK` modulo-720 carry, `MARK_ANGLES` XOR partner sectors, `CIRCUIT` graph connectivity, `LOGIC_GATES` solvability, `MEMORY` revision-guarded turns, and Web Audio post-processing (`NoaInput`, `boostHums`, `applause` 760 ms fade).
+2. **Layer 2 — Playwright Multi-Form-Factor & Browser Matrix:**
+   Test on **Chromium**, **WebKit** (Safari engine), and **Firefox** across **7 explicit device profiles**:
+
+   | Profile | Viewport (CSS px) | Input / Modality | Key Assertions |
+   | --- | --- | --- | --- |
+   | **Foldable Cover** | `280 × 653` | Coarse touch | Zero horizontal overflow; 2-slot carousels; balanced `40 px` page dots; compact toolbar |
+   | **Mobile Portrait** | `390 × 844` (WebKit + Chromium) | Coarse touch + safe-area insets | Long-press reads without submitting or opening context menu; `visualViewport` keyboard clearance in `TYPING` |
+   | **Mobile Landscape** | `844 × 390` | Coarse touch | Short-window side-by-side split (`ARTICULATION`, `StudyUnit`, `DIFFERENCE`, `CLOCK`) with all targets reachable |
+   | **Foldable Flat Inner** | `717 × 512` & `840 × 840` | Coarse touch | Near-square aspect balance; dynamic fold/unfold resize preserves active deal, placements, and ink |
+   | **Foldable Dual-Segment** | `2×H` Book (`350 + 16 + 350 × 700`) & `2×V` Tabletop (`700 × 342 + 16 + 342`) | Emulated Viewport Segments | **Zero interactive targets, diagrams, or cards intersect the hinge rectangle** |
+   | **Tablet (Full + Split View)** | `768 × 1024`, `1194 × 834`, `375 × 1024` (WebKit + Chromium) | Touch + simulated `pointerType: 'pen'` | Container-query adaptation in Split View; stylus coalesced ink + palm rejection; `MEMORY` 4-player board |
+   | **Desktop & Ultrawide** | `1440 × 900` & `2560 × 1080` | Fine mouse + keyboard | Max-width containment (`1260/1320 px`); carousel pauses on hover/focus; Home rejects letter/digit shortcuts; in-game keys + `Escape` + `Enter` |
+
+3. **Layer 3 — Hosted 113-Game Launch, Accessibility & Layout-Shift Gates:**
+   - **All-Games Launch Check (`spec.md` parity):** Open every implemented game (all `113` at Wave 4) on muted first launch across Mobile, Tablet, and Desktop; verify nonempty Hebrew question with zero extra taps, zero console/page errors, zero external network requests, and `scrollWidth <= clientWidth`.
+   - **Speech Highlight Zero-Shift Check:** Measure `getBoundingClientRect()` of neighboring buttons, formulas, and answer rows before, during, and after `1.3×` bold amber syllable/word highlight — assert `0 px` layout shift.
+   - **Accessibility (`@axe-core/playwright`):** Automated WCAG AA contrast, heading hierarchy, ARIA live feedback announcements, disabled difficulty stop exposure, and keyboard-only playability checks.
+4. **Layer 4 — Performance & Payload Regression Guardrail (`spec.md` 15% rule):**
+   - Measure compressed App Shell transfer size (target `< 600 KB`), `CLS === 0`, First Contentful Paint, and Web Worker `noa.onnx` cold/warm synthesis time in CI; flag any regression `> 15%` against `main`.
+
+### 7.5 CI/CD Workflow Design (`.github/workflows/web.yml`)
+
+Run entirely on fast Linux (`ubuntu-24.04`) runners, parallel to existing [`android.yml`](../.github/workflows/android.yml) and [`ios.yml`](../.github/workflows/ios.yml):
+
+```mermaid
+flowchart LR
+    Trigger["PR / Push to main / Manual"] --> Spec["spec: tools/spec_sync.py"]
+    Trigger --> Build["build-unit: shared_export + prepare + tsc + lint + Vitest + Vite build + size & CSP audit"]
+    Build --> E2E1["e2e-mobile-foldable (Chromium + WebKit)"]
+    Build --> E2E2["e2e-tablet-desktop-a11y (Chromium + WebKit + Firefox)"]
+    Build --> E2E3["e2e-launch-suite (All implemented / 113 games)"]
+    Spec --> Gate["verify: All checks green"]
+    E2E1 --> Gate
+    E2E2 --> Gate
+    E2E3 --> Gate
+    Gate -->|"PR"| Preview["Deploy PR Preview (Cloudflare Pages)"]
+    Gate -->|"main (unless [skip distribution])"| Prod["Deploy Production Site"]
+```
+
+- **Affected-Test Speedup:** On PRs touching only a single game folder (`web/src/games/<family>/`), run `vitest --changed` + Playwright specs tagged for that game family (plus fast Home smoke); on PRs touching `core/`, `speech/`, `app/`, `components/`, or `main`, run the complete multi-browser & 113-game matrix.
+- **Release Discipline:** Honor `[skip distribution]` in squash commit messages on `main` (skipping production deploy while keeping all CI tests green), matching Android and iOS conventions.
+
+---
+
 ## Upcoming Plan Sections (In Progress)
 
 - [x] **Section 1–3:** Foundation, Inventory & Architecture Decision
 - [x] **Section 4:** Responsive & Multi-Form-Factor UX Architecture (Mobile, Foldable, Tablet, Desktop)
 - [x] **Section 5:** Offline Hebrew Speech (`noa.onnx`), Web Audio & Asset Delivery Strategy
 - [x] **Section 6:** Shared Data Pipeline, 113-Game Rollout Roadmap & 3-Platform Spec Parity
-- [ ] **Section 7:** Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
+- [x] **Section 7:** Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
 - [ ] **Section 8:** Risk Register, Owner Decisions & Execution Checklist
