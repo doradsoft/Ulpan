@@ -103,6 +103,7 @@ class InteractiveTrioTest {
             val spelled = saying.letters.mapIndexed { slot, letter -> saying.shown(letter, slot) }.joinToString("")
             assertEquals(saying.text.replace(" ", ""), spelled)
             assertEquals(saying.words.size, saying.slots.size)
+            assertTrue(saying.text, saying.source.startsWith("אבות "))
         }
     }
 

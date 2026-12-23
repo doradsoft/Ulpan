@@ -58,15 +58,20 @@ struct CipherSaying: Equatable {
             .min { abs(2 * $0 - letters.count) < abs(2 * $1 - letters.count) }
     }
 
+    /// Every message is a saying from Pirkei Avot. Check the wording and the mishna before adding one.
     static let wheel = [
-        CipherSaying("ואהבת לרעך כמוך", "ויקרא י״ט, י״ח"),
-        CipherSaying("עולם חסד יבנה", "תהילים פ״ט, ג׳"),
-        CipherSaying("עץ חיים היא למחזיקים בה", "משלי ג׳, י״ח"),
-        CipherSaying("טוב שם משמן טוב", "קהלת ז׳, א׳"),
         CipherSaying("עשה לך רב וקנה לך חבר", "אבות א׳, ו׳"),
         CipherSaying("אם אין אני לי מי לי", "אבות א׳, י״ד"),
         CipherSaying("איזהו עשיר השמח בחלקו", "אבות ד׳, א׳"),
-        CipherSaying("כל ישראל ערבים זה בזה", "שבועות ל״ט ע״א"),
+        CipherSaying("אמור מעט ועשה הרבה", "אבות א׳, ט״ו"),
+        CipherSaying("עשה תורתך קבע", "אבות א׳, ט״ו"),
+        CipherSaying("יהי ביתך פתוח לרווחה", "אבות א׳, ה׳"),
+        CipherSaying("מרבה תורה מרבה חיים", "אבות ב׳, ז׳"),
+        CipherSaying("הרחק משכן רע", "אבות א׳, ז׳"),
+        CipherSaying("היום קצר והמלאכה מרובה", "אבות ב׳, ט״ו"),
+        CipherSaying("מצוה גוררת מצוה", "אבות ד׳, ב׳"),
+        CipherSaying("אל תסתכל בקנקן", "אבות ד׳, כ׳"),
+        CipherSaying("לא עליך המלאכה לגמור", "אבות ב׳, ט״ז"),
     ]
 
     static let code = [
@@ -78,6 +83,9 @@ struct CipherSaying: Equatable {
         CipherSaying("והוי מקבל את כל האדם בסבר פנים יפות", "אבות א׳, ט״ו"),
         CipherSaying("והוי דן את כל האדם לכף זכות", "אבות א׳, ו׳"),
         CipherSaying("ובמקום שאין אנשים השתדל להיות איש", "אבות ב׳, ה׳"),
+        CipherSaying("אם אין תורה אין דרך ארץ", "אבות ג׳, י״ז"),
+        CipherSaying("יהי כבוד חברך חביב עליך כשלך", "אבות ב׳, י׳"),
+        CipherSaying("אל תהי בז לכל אדם", "אבות ד׳, ג׳"),
     ]
 }
 

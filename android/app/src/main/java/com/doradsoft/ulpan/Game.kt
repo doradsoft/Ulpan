@@ -416,7 +416,7 @@ enum class Game(
         setOf(Subcategory.ANATOMY)),
     DIRECTION_ODD("כיוון שונה", "מוצאים מי פונה לכיוון אחר מהשאר", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.VISUAL_PERCEPTION)),
-    CIPHER("כתב סתרים", "מפענחים מכתב סודי שכתוב בחיות", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+    CIPHER("כתב סתרים", "מפענחים אמרות מפרקי אבות שכתובות בחיות", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING, Subcategory.PUZZLES)),
     CURSIVE_MATCH("דפוס וכתב יד", "מחברים בקו כל אות בדפוס לצורתה בכתב יד", "לוח", setOf(Difficulty.LITTLE),
         setOf(Subcategory.READING)),
