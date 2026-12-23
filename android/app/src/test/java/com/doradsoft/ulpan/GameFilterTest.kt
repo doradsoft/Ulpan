@@ -154,6 +154,9 @@ class GameFilterTest {
             Game.OPPOSITES to setOf(Subcategory.READING),
             Game.SYNONYMS to setOf(Subcategory.READING),
             Game.PLURALS to setOf(Subcategory.READING),
+            Game.MEZUZAH to setOf(Subcategory.HALACHA),
+            Game.TZITZIT to setOf(Subcategory.HALACHA),
+            Game.TEFILLIN to setOf(Subcategory.HALACHA),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -226,7 +229,7 @@ class GameFilterTest {
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
             Category.DAILY_LIFE to listOf(Game.CLOCK),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
-            Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES),
+            Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN),
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
@@ -243,7 +246,7 @@ class GameFilterTest {
             Subcategory.DIRECTIONS to listOf(Game.COMPASS),
             Subcategory.GEOGRAPHY to places,
             Subcategory.WORLD to world, Subcategory.PHYSICS to physics,
-            Subcategory.HALACHA to listOf(Game.ROLES, Game.CAMPS),
+            Subcategory.HALACHA to listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN),
             Subcategory.NIQQUD to points,
             Subcategory.ARTICULATION to listOf(Game.ARTICULATION),
             Subcategory.TANAKH to listOf(Game.REFUGE, Game.TRIBES),
@@ -444,7 +447,7 @@ class GameFilterTest {
                 Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA, Game.LOGIC_GATES,
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
-                Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE),
+                Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.PLURALS),

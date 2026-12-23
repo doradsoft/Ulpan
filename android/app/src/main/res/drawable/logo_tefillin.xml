@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Retzuot (black leather straps) -->
+    <path
+        android:fillColor="#22252A"
+        android:pathData="M24,62 L32,62 L24,86 L16,86 Z M64,62 L72,62 L80,86 L72,86 Z" />
+    <!-- Titura (base square platform) -->
+    <path
+        android:fillColor="#1A1D21"
+        android:pathData="M18,54 L78,54 L78,66 L18,66 Z" />
+    <!-- Bayit (black leather cube of Shel Rosh) -->
+    <path
+        android:fillColor="#2A2E35"
+        android:pathData="M26,18 L70,18 L70,56 L26,56 Z" />
+    <!-- Subtle top highlight & 4 compartment lines -->
+    <path
+        android:fillColor="#484F5A"
+        android:pathData="M26,18 L70,18 L70,22 L26,22 Z M37,22 L38,22 L38,54 L37,54 Z M48,22 L49,22 L49,54 L48,54 Z M59,22 L60,22 L60,54 L59,54 Z" />
+    <!-- Embossed Shin on front -->
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M34,29 L38,29 L38,44 L58,44 L58,29 L62,29 L62,48 L34,48 Z M46,29 L50,29 L50,45 L46,45 Z" />
+</vector>

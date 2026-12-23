@@ -25,7 +25,8 @@ def ipa(words):
 
 
 def add(game, levels, group, question, text, sound, clue, answer, others, extra='-'):
-    assert len(set(others)) == len(others) and answer not in others and len(others) >= 3, (text, answer)
+    need = max(min(3, int(ch) + 1) for ch in levels)
+    assert len(set(others)) == len(others) and answer not in others and len(others) >= need, (text, answer)
     if sound:
         assert len(text.split()) == len(sound.split()), (text, sound)
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
@@ -586,6 +587,424 @@ def plurals(previews):
             add('plurals', lvl, f'plu_{lvl}_{idx}', 'plural', prompt_text, prompt_sound, clue, a_word, wrongs)
 
 
+def mitzvah_objects(previews):
+    choice_ipa = {
+        # MEZUZAH (#80)
+        'צד ימין בכניסה לחדר': 'cAd yamIn baknisA laxEder',
+        'צד שמאל בכניסה לחדר': 'cAd smOl baknisA laxEder',
+        'במרכז המשקוף העליון': 'bemerkAz hamaSkOf ha' + "'" + 'elyOn',
+        'בתחתית המשקוף ליד הרצפה': 'betaxtIt hamaSkOf leyAd haricpA',
+        'בחלק העליון של המשקוף': 'baxElek ha' + "'" + 'elyOn Sel hamaSkOf',
+        'בחלק התחתון של המשקוף': 'baxElek hataxtOn Sel hamaSkOf',
+        'על ידית הדלת': 'al yadIt hadElet',
+        'חייב במזוזה': 'xayAv bimezuzA',
+        'פטור ממזוזה': 'patUr mimezuzA',
+        'חייב רק בשבת': 'xayAv rAk beSabAt',
+        'לקבוע מזוזה': 'likbO' + "'" + 'a mezuzA',
+        'להניח מזוזה': 'lehanI' + "'" + 'ax mezuzA',
+        'לשמור מזוזה': 'liSmOr mezuzA',
+        'קלף כשר כתוב ביד סופר סתם': 'klAf kaSEr katUv beyAd sofEr stAm',
+        'דף נייר מודפס': 'dAf neyAr mudpAs',
+        'ברכת הבית בלבד': 'birkAt habAyit bilvAd',
+        'בתחילת השליש העליון בלי לגעת במשקוף העליון': 'bitxilAt haSlIS ha' + "'" + 'elyOn blI lagA' + "'" + 'at bamaSkOf ha' + "'" + 'elyOn',
+        'בדיוק באמצע המשקוף': 'bediyUk be' + "'" + 'Emca hamaSkOf',
+        'צמוד לחלוטין לתקרה': 'camUd laxalutIn latikrA',
+        'בשליש התחתון של המשקוף': 'baSlIS hataxtOn Sel hamaSkOf',
+        'שמע והיה אם שמוע': 'SmA vehayA Im SamO' + "'" + 'a',
+        'בראשית ושמות': 'berESit uSmOt',
+        'ארבע פרשיות כמו בתפילין': 'arbA paraSiyOt kmO batfilIn',
+        'עשרת הדברות': 'asEret hadibrOt',
+        'פעמיים בשבע שנים': 'pa' + "'" + 'amAyim beSEva SanIm',
+        'פעם אחת בחודש': 'pA' + "'" + 'am axAt baxOdeS',
+        'פעם אחת במאה שנה': 'pA' + "'" + 'am axAt beme' + "'" + 'A SanA',
+        'אין צורך לבדוק לעולם': 'Eyn cOrex livdOk le' + "'" + 'olAm',
+        'שתי מזוזות ומשקוף': 'StEy mezuzOt umaSkOf',
+        'חלון עגול בלבד': 'xalOn agOl bilvAd',
+        'קיר אחד בלבד': 'kIr exAd bilvAd',
+        'גג מעץ בלבד': 'gAg me' + "'" + 'Ec bilvAd',
+        'שם שדי': 'SEm SadAy',
+        'שם בעל הבית': 'SEm bA' + "'" + 'al habAyit',
+        'תאריך הקביעה': 'ta' + "'" + 'arIx hakvi' + "'" + 'A',
+        'שם הרחוב והעיר': 'SEm harexOv veha' + "'" + 'Ir',
+        'גברים ונשים כאחד': 'gvarIm venaSIm ke' + "'" + 'exAd',
+        'גברים בלבד': 'gvarIm bilvAd',
+        'כהנים בלבד': 'kohanIm bilvAd',
+        'זקנים בלבד': 'zkenIm bilvAd',
+        'באלכסון שראשה נוטה כלפי פנים הבית': 'be' + "'" + 'alaxsOn SeroSA notE klapEy pnIm habAyit',
+        'זקופה ומאונכת לאורך המשקוף': 'zkufA ume' + "'" + 'unExet le' + "'" + 'Orex hamaSkOf',
+        'שוכבת במאוזן לחלוטין': 'SoxEvet beme' + "'" + 'uzAn laxalutIn',
+        'באלכסון שראשה נוטה כלפי החוץ': 'be' + "'" + 'alaxsOn SeroSA notE klapEy haxUc',
+        'ארבע על ארבע אמות': 'arbA al arbA amOt',
+        'אמה על אמה בלבד': 'amA al amA bilvAd',
+        'עשרים על עשרים אמות': 'esrIm al esrIm amOt',
+        'כל ארון קטן חייב': 'kOl arOn katAn xayAv',
+        'הצד שאליו נפתחת הדלת': 'hacAd Se' + "'" + 'elAv niftAxat hadElet',
+        'תמיד בצד צפון': 'tamId becAd cafOn',
+        'משני צידי המשקוף יחד': 'miSnEy cidEy hamaSkOf yAxad',
+        'אין צורך במזוזה בין חדרים': 'Eyn cOrex bimezuzA bEyn xadarIm',
+        'חייבת במזוזה מיד': 'xayEvet bimezuzA miyAd',
+        'חייבת רק אחרי שלושים יום': 'xayEvet rAk axarEy SloSIm yOm',
+        'חייבת רק אחרי שנה': 'xayEvet rAk axarEy SanA',
+        'פטורה ממזוזה לעולם': 'pturA mimezuzA le' + "'" + 'olAm',
+        'משאירים את המזוזות במקומן': 'maS' + "'" + 'irIm Et hamezuzOt bimkomAn',
+        'מסירים את כל המזוזות מיד': 'mesirIm Et kOl hamezuzOt miyAd',
+        'שורפים את המזוזות': 'sorfIm Et hamezuzOt',
+        'מחליפים לצד שמאל': 'maxlifIm lecAd smOl',
+        'המזוזה פסולה עד שיתוקן': 'hamezuzA psulA Ad SeyetukAn',
+        'המזוזה כשרה בדיעבד': 'hamezuzA kSerA bedi' + "'" + 'avAd',
+        'כשרה רק לחדר פנימי': 'kSerA rAk lexEder pnimI',
+        'כשרה לשבע שנים': 'kSerA leSEva SanIm',
+        # TZITZIT (#82)
+        'ארבע כנפות': 'arbA knafOt',
+        'שלוש כנפות': 'SalOS knafOt',
+        'שתי כנפות': 'StEy knafOt',
+        'חייב בציצית': 'xayAv becicIt',
+        'פטור מציצית': 'patUr micicIt',
+        'חייב רק בלילה': 'xayAv rAk balAyla',
+        'ארבעה חוטים הנכפלים לשמונה קצוות': 'arba' + "'" + 'A xutIm hanixpalIm liSmonA kcAvot',
+        'שני חוטים הנכפלים לארבעה קצוות': 'SnEy xutIm hanixpalIm le' + "'" + 'arba' + "'" + 'A kcAvot',
+        'שישה חוטים הנכפלים לשנים עשר קצוות': 'SiSA xutIm hanixpalIm liSnEym asAr kcAvot',
+        'שמונה קצוות': 'SmonA kcAvot',
+        'ארבעה קצוות': 'arba' + "'" + 'A kcAvot',
+        'חמישה קצוות': 'xamiSA kcAvot',
+        'שלושה קצוות': 'SloSA kcAvot',
+        'פרשת שלח': 'parSAt SlAx',
+        'פרשת בראשית': 'parSAt berESit',
+        'פרשת נח': 'parSAt nOax',
+        'ביום': 'bayOm',
+        'בלילה בלבד': 'balAyla bilvAd',
+        'רק בשבת': 'rAk beSabAt',
+        'חמישה קשרים כפולים': 'xamiSA kSarIm kfulIm',
+        'שלושה קשרים כפולים': 'SloSA kSarIm kfulIm',
+        'שבעה קשרים כפולים': 'Siv' + "'" + 'A kSarIm kfulIm',
+        'עשרה קשרים כפולים': 'asarA kSarIm kfulIm',
+        'תריג מצוות': 'taryAg micvOt',
+        'עשרת הדברות בלבד': 'asEret hadibrOt bilvAd',
+        'שבע מצוות בני נח': 'SEva micvOt bnEy nOax',
+        'שישים מצוות': 'SiSIm micvOt',
+        'על מצוות ציצית': 'al micvAt cicIt',
+        'להתעטף בציצית': 'lehit' + "'" + 'atEf becicIt',
+        'לקשור ציצית': 'likSOr cicIt',
+        'לשמור ציצית': 'liSmOr cicIt',
+        'משיכיר בין תכלת ללבן': 'miSeyakIr bEyn txElet lelavAn',
+        'מחצות הלילה': 'mexacOt halAyla',
+        'רק בצהריים': 'rAk bacohorAyim',
+        'רק בצאת הכוכבים': 'rAk becEt hakoxavIm',
+        'לשמה': 'liSmA',
+        'במכונה בלבד': 'bamexonA bilvAd',
+        'בחול המועד בלבד': 'bexOl hamo' + "'" + 'Ed bilvAd',
+        'רק מצבע כחול': 'rAk micEva kaxOl',
+        'שבע, שמונה, אחת עשרה, שלוש עשרה': 'SEva, SmonE, axAt esrE, SlOS esrE',
+        'עשר, חמש, שש, חמש': 'Eser, xamES, SES, xamES',
+        'שלוש, שלוש, שלוש, שלוש': 'SalOS, SalOS, SalOS, SalOS',
+        'חמש, עשר, חמש עשרה, עשרים': 'xamES, Eser, xamES esrE, esrIm',
+        'שליש גדיל ושני שלישים ענף': 'SlIS gdIl uSnEy SliSIm anAf',
+        'חצי גדיל וחצי ענף': 'xacI gdIl vaxacI anAf',
+        'שני שלישים גדיל ושליש ענף': 'SnEy SliSIm gdIl uSlIS anAf',
+        'הכול קשור בלי חוטים חופשיים': 'hakOl kaSUr blI xutIm xofSiyIm',
+        'הציצית פסולה': 'hacicIt psulA',
+        'הציצית כשרה לכתחילה': 'hacicIt kSerA lexatxilA',
+        'כשרה אם נותר כדי עניבה': 'kSerA Im notAr kedEy anivA',
+        'אין התכלת מעכב את הלבן': 'Eyn hatxElet me' + "'" + 'akEv Et halavAn',
+        'בלי תכלת אסור ללבוש ציצית': 'blI txElet asUr lilbOS cicIt',
+        'חייבים לצבוע בצבע סינתטי': 'xayavIm licbO' + "'" + 'a becEva sintEti',
+        'הלבן מעכב רק ביום טוב': 'halavAn me' + "'" + 'akEv rAk beyOm tOv',
+        'מצוות עשה שהזמן גרמא': 'micvAt asE SehazmAn gramA',
+        'מצווה הנוהגת רק בארץ ישראל': 'micvA hanohEget rAk be' + "'" + 'Erec yisra' + "'" + 'El',
+        'מצוות לא תעשה': 'micvAt lO ta' + "'" + 'asE',
+        'מצווה רק לכהנים': 'micvA rAk lekohanIm',
+        'פטורה מציצית עד שלושים יום': 'pturA micicIt Ad SloSIm yOm',
+        'חייבת מיד מן התורה': 'xayEvet miyAd min hatorA',
+        'אסור לשאול טלית מחבר': 'asUr liS' + "'" + 'Ol talIt mexavEr',
+        'חייבת רק לשעה אחת': 'xayEvet rAk leSa' + "'" + 'A axAt',
+        # TEFILLIN (#83)
+        'של יד קודם ואחר כך של ראש': 'Sel yAd kOdem ve' + "'" + 'axAr kAx Sel rOS',
+        'של ראש קודם ואחר כך של יד': 'Sel rOS kOdem ve' + "'" + 'axAr kAx Sel yAd',
+        'שניהם בדיוק באותו רגע': 'SneyhEm bediyUk be' + "'" + 'otO rEga',
+        'אין חשיבות לסדר ההנחה': 'Eyn xaSivUt lesEder hahanaxA',
+        'על הקיבורת בזרוע מעל המרפק': 'al hakibOret bazrO' + "'" + 'a me' + "'" + 'Al hamarpEk',
+        'על כף היד ליד האצבעות': 'al kAf hayAd leyAd ha' + "'" + 'ecba' + "'" + 'Ot',
+        'על האמה מתחת למרפק': 'al ha' + "'" + 'amA mitAxat lamarpEk',
+        'על הכתף': 'al hakatEf',
+        'זרוע שמאל': 'zrO' + "'" + 'a smOl',
+        'זרוע ימין': 'zrO' + "'" + 'a yamIn',
+        'כל זרוע שירצה': 'kOl zrO' + "'" + 'a SeyircE',
+        'על שתי הזרועות יחד': 'al StEy hazro' + "'" + 'Ot yAxad',
+        'במקום שמתחיל השיער מעל המצח': 'bamakOm SematxIl hase' + "'" + 'Ar me' + "'" + 'Al hamEcax',
+        'במרכז המצח מתחת לקו השיער': 'bemerkAz hamEcax mitAxat lekAv hase' + "'" + 'Ar',
+        'על הצד הימני של הראש': 'al hacAd hayemanI Sel harOS',
+        'על קצה העורף': 'al kcE ha' + "'" + 'Oref',
+        'בגומחת העורף מאחור': 'begumxAt ha' + "'" + 'Oref me' + "'" + 'axOr',
+        'מעל אוזן ימין': 'me' + "'" + 'Al Ozen yamIn',
+        'במרכז הקודקוד': 'bemerkAz hakodkOd',
+        'על המצח מלפנים': 'al hamEcax milfanIm',
+        'בימי חול ביום בלבד': 'bimEy xOl bayOm bilvAd',
+        'בשבת וביום טוב': 'beSabAt uveyOm tOv',
+        'בלילה בלבד בתפילת ערבית': 'balAyla bilvAd bitfilAt arvIt',
+        'רק בראש חודש': 'rAk berOS xOdeS',
+        'ארבעה בתים': 'arba' + "'" + 'A batIm',
+        'בית אחד': 'bAyit exAd',
+        'שני בתים': 'SnEy batIm',
+        'שבעה בתים': 'Siv' + "'" + 'A batIm',
+        'צבע שחור': 'cEva SaxOr',
+        'צבע לבן': 'cEva lavAn',
+        'צבע כחול': 'cEva kaxOl',
+        'צבע ירוק': 'cEva yarOk',
+        'אסור לדבר בין של יד לשל ראש': 'asUr ledabEr bEyn Sel yAd leSel rOS',
+        'מותר לשוחח כרגיל': 'mutAr lesoxE' + "'" + 'ax karagIl',
+        'חייבים לשתות מים ביניהם': 'xayavIm liStOt mAyim beyneyhEm',
+        'ממתינים שעה בין של יד לשל ראש': 'mamtinIm Sa' + "'" + 'A bEyn Sel yAd leSel rOS',
+        'קדש, והיה כי יביאך, שמע, והיה אם שמוע': 'kadES, vehayA kI yevi' + "'" + 'axA, SmA, vehayA Im SamO' + "'" + 'a',
+        'שמע, בראשית, שמות, ויקרא': 'SmA, berESit, SmOt, vayikrA',
+        'עשרת הדברות וברכת כהנים': 'asEret hadibrOt uvirkAt kohanIm',
+        'קדש והיה אם שמוע בלבד': 'kadES vehayA Im SamO' + "'" + 'a bilvAd',
+        'מיקום שמע והיה אם שמוע מתחלף': 'mikUm SmA vehayA Im SamO' + "'" + 'a mitxalEf',
+        'מספר הפרשיות שונה לגמרי': 'mispAr haparaSiyOt SonE legamrEy',
+        'צבע הרצועות שונה': 'cEva harecu' + "'" + 'Ot SonE',
+        'מניחים את של ראש קודם': 'menixIm Et Sel rOS kOdem',
+        'ברכה אחת להניח תפילין על שתיהן': 'braxA axAt lehanI' + "'" + 'ax tfilIn al SteyhEn',
+        'שתי ברכות: להניח תפילין ועל מצוות תפילין': 'StEy braxOt: lehanI' + "'" + 'ax tfilIn ve' + "'" + 'al micvAt tfilIn',
+        'שלוש ברכות בכל יום': 'SalOS braxOt bexOl yOm',
+        'לא מברכים על התפילין כלל': 'lO mevarxIm al hatfilIn klAl',
+        'שין של שלושה ראשים ושין של ארבעה ראשים': 'SIn Sel SloSA raSIm veSIn Sel arba' + "'" + 'A raSIm',
+        'שתי אותיות אלף זהות': 'StEy otiyOt Alef zehOt',
+        'אות תו ואות מם': 'Ot tAv ve' + "'" + 'Ot mEm',
+        'אין אותיות על הבית כלל': 'Eyn otiyOt al habAyit klAl',
+        'כי שבת ויום טוב הם עצמם אות': 'kI SabAt veyOm tOv hEm acmAm Ot',
+        'כי אסור להוציא תפילין מהתיק': 'kI asUr lehocI tfilIn mehatIk',
+        'כי התפילה בשבת קצרה יותר': 'kI hatfilA beSabAt kcarA yotEr',
+        'כי רק כהנים מניחים בשבת': 'kI rAk kohanIm menixIm beSabAt',
+        'טלית לפני תפילין': 'talIt lifnEy tfilIn',
+        'תפילין לפני טלית': 'tfilIn lifnEy talIt',
+        'תמיד רק תפילין בלי טלית': 'tamId rAk tfilIn blI talIt',
+        'לא משנה הסדר כלל': 'lO meSanE hasEder klAl',
+        'מניחים בתפילת מנחה ולא בשחרית': 'menixIm bitfilAt minxA velO beSaxarIt',
+        'מניחים רק בלילה': 'menixIm rAk balAyla',
+        'לא מניחים כלל בתשעה באב': 'lO menixIm klAl betiS' + "'" + 'A be' + "'" + 'Av',
+        'מניחים פעמיים בשחרית': 'menixIm pa' + "'" + 'amAyim beSaxarIt',
+    }
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. MEZUZAH (#80) — שו"ע יו"ד רפ"ה–רפ"ט
+    mz_little = [
+        ('l_side', 'באיזה צד של הפתח קובעים את המזוזה?', 'be' + "'" + 'Eyze cAd Sel hapEtax kov' + "'" + 'Im Et hamezuzA?', 'יו״ד רפ״ט ב׳: קובעים את המזוזה בצד ימין של הנכנס לחדר.',
+         'צד ימין בכניסה לחדר', ['צד שמאל בכניסה לחדר', 'במרכז המשקוף העליון']),
+        ('l_height', 'באיזה גובה במשקוף קובעים את המזוזה?', 'be' + "'" + 'Eyze gOva bamaSkOf kov' + "'" + 'Im Et hamezuzA?', 'קובעים את המזוזה בחלק העליון של המשקוף (יו״ד רפ״ט ב׳).',
+         'בחלק העליון של המשקוף', ['בחלק התחתון של המשקוף', 'על ידית הדלת']),
+        ('l_living', 'סלון הבית, האם הוא חייב במזוזה?', 'salOn habAyit, ha' + "'" + 'Im hU xayAv bimezuzA?', 'חדר מגורים רגיל כמו סלון חייב במזוזה (יו״ד רפ״ו א׳).',
+         'חייב במזוזה', ['פטור ממזוזה', 'חייב רק בשבת']),
+        ('l_bedroom', 'חדר שינה בבית, האם הוא חייב במזוזה?', 'xEder SenA babAyit, ha' + "'" + 'Im hU xayAv bimezuzA?', 'חדר שינה הוא בית דירה וחייב במזוזה (יו״ד רפ״ו א׳).',
+         'חייב במזוזה', ['פטור ממזוזה', 'חייב רק בשבת']),
+        ('l_kitchen', 'המטבח בבית, האם הוא חייב במזוזה?', 'hamitbAx babAyit, ha' + "'" + 'Im hU xayAv bimezuzA?', 'המטבח משמש למגורים ואכילה וחייב במזוזה (יו״ד רפ״ו א׳).',
+         'חייב במזוזה', ['פטור ממזוזה', 'חייב רק בשבת']),
+        ('l_bathroom', 'חדר שירותים ורחצה, האם הוא חייב במזוזה?', 'xEder SerutIm veraxacA, ha' + "'" + 'Im hU xayAv bimezuzA?', 'יו״ד רפ״ו ד׳: בית מרחץ ובית הכיסא פטורים ממזוזה מפני כבוד הקלף.',
+         'פטור ממזוזה', ['חייב במזוזה', 'חייב רק בשבת']),
+        ('l_entrance', 'דלת הכניסה הראשית לבית, האם היא חייבת במזוזה?', 'dElet haknisA haraSIt labAyit, ha' + "'" + 'Im hI xayEvet bimezuzA?', 'דלת הכניסה לבית היא המקום הראשון והעיקרי לקביעת מזוזה (דברים ו׳ ט׳).',
+         'חייב במזוזה', ['פטור ממזוזה', 'חייב רק בשבת']),
+        ('l_blessing', 'איזו ברכה מברכים לפני שקובעים מזוזה?', 'Eyzo braxA mevarxIm lifnEy Sekov' + "'" + 'Im mezuzA?', 'יו״ד רפ״ט א׳: מברכים אשר קידשנו במצוותיו וציוונו לקבוע מזוזה.',
+         'לקבוע מזוזה', ['להניח מזוזה', 'לשמור מזוזה']),
+        ('l_inside', 'מה מונח בתוך בית המזוזה שעל המשקוף?', 'mA munAx betOx bEyt hamezuzA Se' + "'" + 'Al hamaSkOf?', 'עיקר המצווה הוא קלף כשר שכתב סופר סת״ם בדיו כשרה (יו״ד רפ״ח).',
+         'קלף כשר כתוב ביד סופר סתם', ['דף נייר מודפס', 'ברכת הבית בלבד']),
+        ('l_front_door_side', 'כשנכנסים מהרחוב הביתה, היכן המזוזה?', 'kSenixnasIm meharexOv habAyta, heyxAn hamezuzA?', 'המזוזה תמיד בצד ימין של הנכנס (יו״ד רפ״ט ב׳).',
+         'צד ימין בכניסה לחדר', ['צד שמאל בכניסה לחדר', 'בתחתית המשקוף ליד הרצפה']),
+    ]
+    for grp, text, sound, clue, ans, others in mz_little:
+        register(ans, others)
+        add('mezuzah', '1', grp, 'mezuzah', text, sound, clue, ans, others)
+
+    mz_big = [
+        ('g_third', 'היכן בדיוק לאורך המשקוף קובעים את המזוזה?', 'heyxAn bediyUk le' + "'" + 'Orex hamaSkOf kov' + "'" + 'Im Et hamezuzA?', 'יו״ד רפ״ט ב׳: בתחילת השליש העליון של המשקוף, ובלבד שתהיה רחוקה טפח מהמשקוף העליון.',
+         'בתחילת השליש העליון בלי לגעת במשקוף העליון', ['בדיוק באמצע המשקוף', 'צמוד לחלוטין לתקרה', 'בשליש התחתון של המשקוף']),
+        ('g_parashot', 'אילו שתי פרשיות מהתורה כתובות בקלף המזוזה?', 'Eylu StEy paraSiyOt mehatorA ktuvOt biklAf hamezuzA?', 'יו״ד רפ״ח א׳: פרשת שמע (דברים ו׳ ד׳–ט׳) ופרשת והיה אם שמוע (דברים י״א י״ג–כ״א).',
+         'שמע והיה אם שמוע', ['בראשית ושמות', 'ארבע פרשיות כמו בתפילין', 'עשרת הדברות']),
+        ('g_check', 'כל כמה זמן בודקים מזוזות של בית פרטי לפי ההלכה?', 'kOl kAma zmAn bodkIm mezuzOt Sel bAyit pratI lefI hahalaxA?', 'יו״ד רצ״א א׳: מזוזת יחיד נבדקת פעמיים בשבע שנים (ושל רבים פעמיים ביובל).',
+         'פעמיים בשבע שנים', ['פעם אחת בחודש', 'פעם אחת במאה שנה', 'אין צורך לבדוק לעולם']),
+        ('g_frame', 'מהם החלקים שצריכים להיות בפתח כדי שיתחייב במזוזה?', 'mahEm haxalakIm SecrixIm lihyOt bapEtax kedEy SeyitxayEv bimezuzA?', 'יו״ד רפ״ז א׳: פתח חייב במזוזה כשיש לו שתי מזוזות (עמודי צד) ומשקוף עליון.',
+         'שתי מזוזות ומשקוף', ['חלון עגול בלבד', 'קיר אחד בלבד', 'גג מעץ בלבד']),
+        ('g_shaddai', 'איזה שם קדוש כותבים מאחורי קלף המזוזה?', 'Eyze SEm kadOS kotvIm me' + "'" + 'axorEy klAf hamezuzA?', 'יו״ד רפ״ח ט״ו: כותבים שד״י מאחור, ורמז לשומר דלתות ישראל.',
+         'שם שדי', ['שם בעל הבית', 'תאריך הקביעה', 'שם הרחוב והעיר']),
+        ('g_who', 'מי חייב במצוות קביעת מזוזה בביתו?', 'mI xayAv bemicvAt kvi' + "'" + 'At mezuzA beveytO?', 'יו״ד רצ״א א׳: מצוות מזוזה אינה תלויה בזמן ולכן גברים ונשים חייבים בה כאחד.',
+         'גברים ונשים כאחד', ['גברים בלבד', 'כהנים בלבד', 'זקנים בלבד']),
+        ('g_sukkah', 'סוכה זמנית שנבנית לחג הסוכות בלבד, מה דינה במזוזה?', 'sukA zmanIt SenivnEt lexAg hasukOt bilvAd, mA dinA bimezuzA?', 'יו״ד רפ״ו י״א: סוכת החג היא דירת ארעי ולכן פטורה ממזוזה.',
+         'פטור ממזוזה', ['חייב במזוזה', 'חייב רק בשבת', 'חייבת רק אחרי שנה']),
+        ('g_blessing_big', 'מהו נוסח הברכה על קביעת המזוזה?', 'mAhu nOsax habraxA al kvi' + "'" + 'At hamezuzA?', 'יו״ד רפ״ט א׳: אשר קידשנו במצוותיו וציוונו לקבוע מזוזה.',
+         'לקבוע מזוזה', ['להניח מזוזה', 'לשמור מזוזה', 'על מצוות ציצית']),
+        ('g_right_big', 'באיזה צד של המשקוף קובעים מזוזה בכניסה לחדר?', 'be' + "'" + 'Eyze cAd Sel hamaSkOf kov' + "'" + 'Im mezuzA baknisA laxEder?', 'יו״ד רפ״ט ב׳: לעולם בצד ימין של הנכנס.',
+         'צד ימין בכניסה לחדר', ['צד שמאל בכניסה לחדר', 'במרכז המשקוף העליון', 'בתחתית המשקוף ליד הרצפה']),
+        ('g_sofer', 'כיצד חייב להיות כתוב קלף המזוזה?', 'keycAd xayAv lihyOt katUv klAf hamezuzA?', 'יו״ד רפ״ח: נכתב בדיו כשרה על קלף כשר ביד סופר סת״ם.',
+         'קלף כשר כתוב ביד סופר סתם', ['דף נייר מודפס', 'ברכת הבית בלבד', 'עשרת הדברות']),
+    ]
+    for grp, text, sound, clue, ans, others in mz_big:
+        register(ans, others)
+        add('mezuzah', '2', grp, 'mezuzah', text, sound, clue, ans, others)
+
+    mz_teen = [
+        ('t_ashkenaz_angle', 'באיזו זווית קובעים מזוזה לפי מנהג אשכנז?', 'be' + "'" + 'Eyzo zavIt kov' + "'" + 'Im mezuzA lefI minhAg aSkenAz?', 'רמ״א יו״ד רפ״ט ו׳: לפי מנהג אשכנז קובעים באלכסון שראשה נוטה כלפי פנים הבית.',
+         'באלכסון שראשה נוטה כלפי פנים הבית', ['זקופה ומאונכת לאורך המשקוף', 'שוכבת במאוזן לחלוטין', 'באלכסון שראשה נוטה כלפי החוץ']),
+        ('t_sephardi_angle', 'באיזו זווית קובעים מזוזה לפי מנהג ספרד ועדות המזרח?', 'be' + "'" + 'Eyzo zavIt kov' + "'" + 'Im mezuzA lefI minhAg sfarAd va' + "'" + 'adOt hamizrAx?', 'שו״ע יו״ד רפ״ט ו׳: לפי מנהג ספרד ועדות המזרח קובעים אותה זקופה ומאונכת.',
+         'זקופה ומאונכת לאורך המשקוף', ['באלכסון שראשה נוטה כלפי פנים הבית', 'שוכבת במאוזן לחלוטין', 'באלכסון שראשה נוטה כלפי החוץ']),
+        ('t_min_size', 'מהו שטח החדר המינימלי המחייב מזוזה מעיקר הדין?', 'mAhu SEtax haxEder haminimAli hamexayEv mezuzA me' + "'" + 'ikAr hadIn?', 'יו״ד רפ״ו י״ג: חדר ששטחו לפחות ארבע על ארבע אמות (או שווה ערך בשטח).',
+         'ארבע על ארבע אמות', ['אמה על אמה בלבד', 'עשרים על עשרים אמות', 'כל ארון קטן חייב']),
+        ('t_between_rooms', 'בפתח פנימי בין שני חדרים, כיצד קובעים את צד ימין לפי כלל היכר ציר?', 'bepEtax pnimI bEyn SnEy xadarIm, keycAd kov' + "'" + 'Im Et cAd yamIn lefI klAl hekEr cIr?', 'יו״ד רפ״ט ג׳: הולכים אחר היכר ציר — כלומר צד ימין בכניסה אל החדר שאליו נפתחת הדלת.',
+         'הצד שאליו נפתחת הדלת', ['תמיד בצד צפון', 'משני צידי המשקוף יחד', 'אין צורך במזוזה בין חדרים']),
+        ('t_rent_israel', 'השוכר דירה בארץ ישראל, מתי היא מתחייבת במזוזה?', 'hasoxEr dirA be' + "'" + 'Erec yisra' + "'" + 'El, matAy hI mitxayEvet bimezuzA?', 'יו״ד רפ״ו כ״ב: השוכר בית בארץ ישראל חייב במזוזה מיד משום יישוב ארץ ישראל.',
+         'חייבת במזוזה מיד', ['חייבת רק אחרי שלושים יום', 'חייבת רק אחרי שנה', 'פטורה ממזוזה לעולם']),
+        ('t_rent_abroad', 'השוכר דירה בחוץ לארץ, מאימתי היא מתחייבת במזוזה?', 'hasoxEr dirA bexUc la' + "'" + 'Arec, me' + "'" + 'eymatAy hI mitxayEvet bimezuzA?', 'יו״ד רפ״ו כ״ב: השוכר בית בחוץ לארץ פטור שלושים יום וחייב אחרי שלושים יום.',
+         'חייבת רק אחרי שלושים יום', ['חייבת במזוזה מיד', 'חייבת רק אחרי שנה', 'פטורה ממזוזה לעולם']),
+        ('t_moving_out', 'העוזב דירה ויהודי אחר נכנס לגור בה, מה דין המזוזות?', 'ha' + "'" + 'ozEv dirA viyhudI axEr nixnAs lagUr bA, mA dIn hamezuzOt?', 'יו״ד רצ״א ב׳: אין מסירים את המזוזות כשיהודי אחר נכנס לגור בבית (ויכול לבקש את שוויין).',
+         'משאירים את המזוזות במקומן', ['מסירים את כל המזוזות מיד', 'שורפים את המזוזות', 'מחליפים לצד שמאל']),
+        ('t_missing_letter', 'אם חסרה או נמחקה אות אחת בקלף המזוזה, מה דינה?', 'Im xaserA O nimxakA Ot axAt biklAf hamezuzA, mA dinA?', 'יו״ד רפ״ח: אפילו אות אחת חסרה או פסולה פוסלת את כל המזוזה.',
+         'המזוזה פסולה עד שיתוקן', ['המזוזה כשרה בדיעבד', 'כשרה רק לחדר פנימי', 'כשרה לשבע שנים']),
+        ('t_check_private', 'מה תדירות בדיקת המזוזות בבית פרטי לפי השולחן ערוך?', 'mA tadirUt bdikAt hamezuzOt bevAyit pratI lefI haSulxAn arUx?', 'יו״ד רצ״א א׳: מזוזת יחיד נבדקת פעמיים בשבע שנים.',
+         'פעמיים בשבע שנים', ['פעם אחת בחודש', 'פעם אחת במאה שנה', 'אין צורך לבדוק לעולם']),
+        ('t_parashot_teen', 'אילו פרשיות כתובות במזוזה בניגוד לתפילין?', 'Eylu paraSiyOt ktuvOt bamezuzA benigUd latfilIn?', 'במזוזה יש שתי פרשיות בלבד — שמע והיה אם שמוע (ובתפילין ארבע).',
+         'שמע והיה אם שמוע', ['ארבע פרשיות כמו בתפילין', 'בראשית ושמות', 'עשרת הדברות']),
+    ]
+    for grp, text, sound, clue, ans, others in mz_teen:
+        register(ans, others)
+        add('mezuzah', '3', grp, 'mezuzah', text, sound, clue, ans, others)
+
+    # 2. TZITZIT (#82) — שו"ע או"ח ח'–י"ח
+    tz_little = [
+        ('l_corners', 'כמה כנפות צריכות להיות לבגד כדי שיתחייב בציצית?', 'kAma knafOt crixOt lihyOt labEged kedEy SeyitxayEv becicIt?', 'דברים כ״ב י״ב, או״ח י׳ א׳: גדילים תעשה לך על ארבע כנפות כסותך.',
+         'ארבע כנפות', ['שלוש כנפות', 'שתי כנפות']),
+        ('l_four_garment', 'בגד מרובע בעל ארבע פינות, האם הוא חייב בציצית?', 'bEged merubA bA' + "'" + 'al arbA pinOt, ha' + "'" + 'Im hU xayAv becicIt?', 'בגד בעל ארבע כנפות בגודל מתאים חייב בציצית (או״ח י׳).',
+         'חייב בציצית', ['פטור מציצית', 'חייב רק בלילה']),
+        ('l_round_garment', 'גלימה עגולה לגמרי בלי פינות, האם היא חייבת בציצית?', 'glimA agulA legamrEy blI pinOt, ha' + "'" + 'Im hI xayEvet becicIt?', 'בגד עגול ללא ארבע כנפות פטור מציצית (או״ח י׳ א׳).',
+         'פטור מציצית', ['חייב בציצית', 'חייב רק בלילה']),
+        ('l_three_garment', 'מטפחת משולשת בעלת שלוש פינות בלבד, האם היא חייבת בציצית?', 'mitpAxat meSulESet ba' + "'" + 'alAt SalOS pinOt bilvAd, ha' + "'" + 'Im hI xayEvet becicIt?', 'או״ח י׳ א׳: בגד בעל שלוש כנפות בלבד פטור מציצית.',
+         'פטור מציצית', ['חייב בציצית', 'חייב רק בלילה']),
+        ('l_strings', 'כמה חוטים משחילים בכל כנף של הציצית?', 'kAma xutIm maSxilIm bexOl kanAf Sel hacicIt?', 'או״ח י״א י״ב: משחילים ארבעה חוטים בכל כנף, וכופלים אותם לשמונה קצוות.',
+         'ארבעה חוטים הנכפלים לשמונה קצוות', ['שני חוטים הנכפלים לארבעה קצוות', 'שישה חוטים הנכפלים לשנים עשר קצוות']),
+        ('l_ends', 'כמה קצוות חוטים תלויים בכל כנף של הציצית?', 'kAma kcAvot xutIm tluyIm bexOl kanAf Sel hacicIt?', 'ארבעה חוטים כפולים יוצרים שמונה קצוות בכל כנף (או״ח י״א י״ב).',
+         'שמונה קצוות', ['ארבעה קצוות', 'חמישה קצוות']),
+        ('l_parasha', 'באיזו פרשה בתורה מופיעה פרשת ציצית שאנו קוראים בקריאת שמע?', 'be' + "'" + 'Eyzo paraSA batorA mofi' + "'" + 'A parSAt cicIt Se' + "'" + 'Anu kor' + "'" + 'Im bikri' + "'" + 'At SmA?', 'פרשת ציצית מופיעה בסוף פרשת שלח (במדבר ט״ו ל״ז–מ״א).',
+         'פרשת שלח', ['פרשת בראשית', 'פרשת נח']),
+        ('l_when', 'מתי מברכים על מצוות ציצית?', 'matAy mevarxIm al micvAt cicIt?', 'או״ח י״ח א׳: ציצית היא מצוות יום — וראיתם אותו, ולא בלילה.',
+         'ביום', ['בלילה בלבד', 'רק בשבת']),
+        ('l_shirt', 'חולצה רגילה בלי ארבע כנפות פתוחות, האם היא חייבת בציצית?', 'xulcA ragilA blI arbA knafOt ptuxOt, ha' + "'" + 'Im hI xayEvet becicIt?', 'חולצה רגילה שאינה בעלת ארבע כנפות פתוחות פטורה מציצית.',
+         'פטור מציצית', ['חייב בציצית', 'חייב רק בלילה']),
+        ('l_tallit_katan', 'טלית קטן בעלת ארבע כנפות פתוחות, האם היא חייבת בציצית?', 'talIt katAn ba' + "'" + 'alAt arbA knafOt ptuxOt, ha' + "'" + 'Im hI xayEvet becicIt?', 'טלית קטן נועדה לקיים את מצוות ארבע כנפות במשך כל היום.',
+         'חייב בציצית', ['פטור מציצית', 'חייב רק בלילה']),
+    ]
+    for grp, text, sound, clue, ans, others in tz_little:
+        register(ans, others)
+        add('tzitzit', '1', grp, 'tzitzit', text, sound, clue, ans, others)
+
+    tz_big = [
+        ('g_knots', 'כמה קשרים כפולים קושרים בכל כנף של הציצית?', 'kAma kSarIm kfulIm koSrIm bexOl kanAf Sel hacicIt?', 'או״ח י״א י״ד: חמישה קשרים כפולים כנגד חמישה חומשי תורה.',
+         'חמישה קשרים כפולים', ['שלושה קשרים כפולים', 'שבעה קשרים כפולים', 'עשרה קשרים כפולים']),
+        ('g_613', 'מה מזכיר לנו הצירוף של גימטריה ציצית עם שמונה חוטים וחמישה קשרים לפי רש״י?', 'mA mazkIr lAnu hacerUf Sel gimatriyA cicIt Im SmonA xutIm vaxamiSA kSarIm lefI rASi?', 'רש״י במדבר ט״ו ל״ט: ציצית בגימטריה 600 + 8 חוטים + 5 קשרים = 613 (תרי״ג מצוות).',
+         'תריג מצוות', ['עשרת הדברות בלבד', 'שבע מצוות בני נח', 'שישים מצוות']),
+        ('g_blessing_katan', 'איזו ברכה מברכים על לבישת טלית קטן?', 'Eyzo braxA mevarxIm al leviSAt talIt katAn?', 'או״ח ח׳ ו׳: על טלית קטן מברכים על מצוות ציצית (ועל טלית גדול להתעטף בציצית).',
+         'על מצוות ציצית', ['להתעטף בציצית', 'לקשור ציצית', 'לשמור ציצית']),
+        ('g_blessing_gadol', 'איזו ברכה מברכים על התעטפות בטלית גדול?', 'Eyzo braxA mevarxIm al hit' + "'" + 'atfUt betalIt gadOl?', 'או״ח ח׳ ו׳: על טלית גדול שמתעטפים בה מברכים להתעטף בציצית.',
+         'להתעטף בציצית', ['על מצוות ציצית', 'לקשור ציצית', 'לשמור ציצית']),
+        ('g_morning_time', 'מאימתי בבוקר מגיע זמן ברכת הציצית?', 'me' + "'" + 'eymatAy babOker magI' + "'" + 'a zmAn birkAt hacicIt?', 'או״ח י״ח ג׳: משיכיר בין תכלת ללבן — כשהאור מספיק כדי להבחין בין הצבעים.',
+         'משיכיר בין תכלת ללבן', ['מחצות הלילה', 'רק בצהריים', 'רק בצאת הכוכבים']),
+        ('g_lishma', 'באיזו כוונה חייבים לטוות ולשזור את חוטי הציצית?', 'be' + "'" + 'Eyzo kavanA xayavIm litvOt veliSzOr Et xutEy hacicIt?', 'או״ח י״א א׳: טוויית חוטי הציצית ושזירתם צריכות להיעשות לשם מצוות ציצית (לשמה).',
+         'לשמה', ['במכונה בלבד', 'בחול המועד בלבד', 'רק מצבע כחול']),
+        ('g_night', 'מתי זמן החיוב והברכה של מצוות ציצית?', 'matAy zmAn haxiyUv vehabraxA Sel micvAt cicIt?', 'או״ח י״ח א׳: ביום — שנאמר וראיתם אותו, פרט לכסות לילה.',
+         'ביום', ['בלילה בלבד', 'רק בשבת', 'מחצות הלילה']),
+        ('g_ends_big', 'כמה קצוות חוטים יש בכל כנף לאחר הכפלת ארבעת החוטים?', 'kAma kcAvot xutIm yES bexOl kanAf le' + "'" + 'axAr haxpalAt arba' + "'" + 'At haxutIm?', 'או״ח י״א י״ב: ארבעה חוטים שנכפלים יוצרים שמונה קצוות בכל כנף.',
+         'שמונה קצוות', ['ארבעה קצוות', 'חמישה קצוות', 'שלושה קצוות']),
+        ('g_parasha_big', 'באיזו פרשה בתורה נאמרה מצוות ציצית המוזכרת בפרשה השלישית של שמע?', 'be' + "'" + 'Eyzo paraSA batorA ne' + "'" + 'emrA micvAt cicIt hamuzkEret baparaSA haSliSIt Sel SmA?', 'במדבר ט״ו ל״ז–מ״א, סוף פרשת שלח.',
+         'פרשת שלח', ['פרשת בראשית', 'פרשת נח', 'שבע מצוות בני נח']),
+        ('g_corners_big', 'בגד מרובע בעל כמה כנפות חייב בציצית מן התורה?', 'bEged merubA bA' + "'" + 'al kAma knafOt xayAv becicIt min hatorA?', 'ארבע כנפות (דברים כ״ב י״ב, או״ח י׳ א׳).',
+         'ארבע כנפות', ['שלוש כנפות', 'שתי כנפות', 'חמישה קצוות']),
+    ]
+    for grp, text, sound, clue, ans, others in tz_big:
+        register(ans, others)
+        add('tzitzit', '2', grp, 'tzitzit', text, sound, clue, ans, others)
+
+    tz_teen = [
+        ('t_ashkenaz_windings', 'מהו סדר הכריכות המקובל בין חמשת הקשרים לפי מנהג אשכנז?', 'mAhu sEder hakrixOt hamekubAl bEyn xamESet hakSarIm lefI minhAg aSkenAz?', 'רמ״א או״ח י״א י״ד: 7, 8, 11, 13 (יחד 39 = ה׳ אחד בגימטריה).',
+         'שבע, שמונה, אחת עשרה, שלוש עשרה', ['עשר, חמש, שש, חמש', 'שלוש, שלוש, שלוש, שלוש', 'חמש, עשר, חמש עשרה, עשרים']),
+        ('t_sephardi_windings', 'מהו סדר הכריכות המקובל בין חמשת הקשרים לפי מנהג ספרד ועדות המזרח?', 'mAhu sEder hakrixOt hamekubAl bEyn xamESet hakSarIm lefI minhAg sfarAd va' + "'" + 'adOt hamizrAx?', 'מנהג ספרד ועדות המזרח (כף החיים י״א): 10, 5, 6, 5 כנגד אותיות שם הוויה (26).',
+         'עשר, חמש, שש, חמש', ['שבע, שמונה, אחת עשרה, שלוש עשרה', 'שלוש, שלוש, שלוש, שלוש', 'חמש, עשר, חמש עשרה, עשרים']),
+        ('t_proportion', 'מהו היחס הנדרש בין החלק הקשור לחוטים התלויים?', 'mAhu hayAxas hanidrAS bEyn haxElek hakaSUr laxutIm hatluyIm?', 'או״ח י״א י״ד: שליש גדיל (הכריכות והקשרים) ושני שלישים ענף (החוטים התלויים).',
+         'שליש גדיל ושני שלישים ענף', ['חצי גדיל וחצי ענף', 'שני שלישים גדיל ושליש ענף', 'הכול קשור בלי חוטים חופשיים']),
+        ('t_torn_root', 'אם נקרע חוט שלם מעיקר הקשר ולא נשאר ממנו דבר, מה דין הציצית?', 'Im nikrA xUt SalEm me' + "'" + 'ikAr hakESer velO niS' + "'" + 'Ar mimEnu davAr, mA dIn hacicIt?', 'או״ח י״ב א׳: חוט שנקרע מעיקרו ללא כדי עניבה פוסל את הציצית.',
+         'הציצית פסולה', ['הציצית כשרה לכתחילה', 'כשרה אם נותר כדי עניבה', 'אין התכלת מעכב את הלבן']),
+        ('t_kedei_aniva', 'אם נקרעו קצות חוטים בציצית אך נשאר מהם אורך המספיק לקשירת לולאה, מה הדין?', 'Im nikre' + "'" + 'U kcOt xutIm becicIt Ax niS' + "'" + 'Ar mehEm Orex hamaspIk likSirAt lula' + "'" + 'A, mA hadIn?', 'או״ח י״ב א׳: אם נשאר בחוט כדי עניבה, הציצית כשרה בדיעבד (ויש לברר פרטי מקרה).',
+         'כשרה אם נותר כדי עניבה', ['הציצית פסולה', 'בלי תכלת אסור ללבוש ציצית', 'חייבים לצבוע בצבע סינתטי']),
+        ('t_techelet', 'מה קובעת המשנה במסכת מנחות כשמשיגים חוטי לבן ללא תכלת?', 'mA kovA' + "'" + 'at hamiSnA bemasExet menaxOt kSemasigIm xutEy lavAn lelO txElet?', 'משנה מנחות ד׳ א׳: התכלת אינה מעכבת את הלבן, והלבן אינו מעכב את התכלת.',
+         'אין התכלת מעכב את הלבן', ['בלי תכלת אסור ללבוש ציצית', 'חייבים לצבוע בצבע סינתטי', 'הלבן מעכב רק ביום טוב']),
+        ('t_women_exempt', 'מדוע נשים פטורות ממצוות ציצית לפי השולחן ערוך?', 'madU' + "'" + 'a naSIm pturOt mimicvAt cicIt lefI haSulxAn arUx?', 'או״ח י״ז ב׳: ציצית היא מצוות עשה שהזמן גרמא (נוהגת ביום ולא בלילה).',
+         'מצוות עשה שהזמן גרמא', ['מצווה הנוהגת רק בארץ ישראל', 'מצוות לא תעשה', 'מצווה רק לכהנים']),
+        ('t_borrowed', 'השואל טלית מחברו ללא ציצית כדי ללובשה באופן זמני, מה דינה?', 'haSo' + "'" + 'El talIt mexaverO lelO cicIt kedEy lelovSA be' + "'" + 'Ofen zmanI, mA dinA?', 'או״ח י״ד ג׳: טלית שאולה פטורה מציצית שלושים יום (ומברכים אם שאל טלית מצויצת לתפילה).',
+         'פטורה מציצית עד שלושים יום', ['חייבת מיד מן התורה', 'אסור לשאול טלית מחבר', 'חייבת רק לשעה אחת']),
+        ('t_time_teen', 'מהי הגדרת תחילת זמן ציצית בשחרית?', 'mahI hagdarAt txilAt zmAn cicIt beSaxarIt?', 'או״ח י״ח ג׳: משיכיר בין תכלת ללבן.',
+         'משיכיר בין תכלת ללבן', ['מחצות הלילה', 'רק בצהריים', 'רק בצאת הכוכבים']),
+        ('t_lishma_teen', 'באיזה תנאי בסיסי צריכים להיטוות חוטי הציצית?', 'be' + "'" + 'Eyze tnAy bsisI crixIm lehitavOt xutEy hacicIt?', 'או״ח י״א א׳: לשמה — לשם מצוות ציצית.',
+         'לשמה', ['במכונה בלבד', 'בחול המועד בלבד', 'רק מצבע כחול']),
+    ]
+    for grp, text, sound, clue, ans, others in tz_teen:
+        register(ans, others)
+        add('tzitzit', '3', grp, 'tzitzit', text, sound, clue, ans, others)
+
+    # 3. TEFILLIN (#83) — שו"ע או"ח כ"ה–ל"ד
+    tf_big = [
+        ('g_put_order', 'מהו סדר הנחת התפילין בבוקר?', 'mAhu sEder hanaxAt hatfilIn babOker?', 'או״ח כ״ה ה׳: מניחים תחילה תפילין של יד ואחר כך תפילין של ראש.',
+         'של יד קודם ואחר כך של ראש', ['של ראש קודם ואחר כך של יד', 'שניהם בדיוק באותו רגע', 'אין חשיבות לסדר ההנחה']),
+        ('g_remove_order', 'מהו סדר חליצת התפילין בסיום התפילה?', 'mAhu sEder xalicAt hatfilIn besiyUm hatfilA?', 'או״ח כ״ח ב׳: חולצים תחילה של ראש ואחר כך של יד, כדי שלא יהיו של ראש לבדם.',
+         'של ראש קודם ואחר כך של יד', ['של יד קודם ואחר כך של ראש', 'שניהם בדיוק באותו רגע', 'אין חשיבות לסדר ההנחה']),
+        ('g_hand_spot', 'היכן בדיוק מניחים את תפילין של יד?', 'heyxAn bediyUk menixIm Et tfilIn Sel yAd?', 'או״ח כ״ז א׳: על הקיבורת (השריר הגבוה בזרוע מעל המרפק), נוטה מעט כלפי הלב.',
+         'על הקיבורת בזרוע מעל המרפק', ['על כף היד ליד האצבעות', 'על האמה מתחת למרפק', 'על הכתף']),
+        ('g_right_handed', 'על איזו זרוע מניח אדם ימני את תפילין של יד?', 'al Eyzo zrO' + "'" + 'a menI' + "'" + 'ax adAm yemanI Et tfilIn Sel yAd?', 'או״ח כ״ז א׳: על יד שמאל (יד כהה), כנגד הלב.',
+         'זרוע שמאל', ['זרוע ימין', 'כל זרוע שירצה', 'על שתי הזרועות יחד']),
+        ('g_left_handed', 'על איזו זרוע מניח אדם שמאלי את תפילין של יד?', 'al Eyzo zrO' + "'" + 'a menI' + "'" + 'ax adAm smolI Et tfilIn Sel yAd?', 'או״ח כ״ז ו׳: איטר יד (שמאלי) מניח על זרוע ימין, שהיא היד החלשה שלו.',
+         'זרוע ימין', ['זרוע שמאל', 'כל זרוע שירצה', 'על שתי הזרועות יחד']),
+        ('g_head_spot', 'היכן בדיוק מניחים את בית תפילין של ראש?', 'heyxAn bediyUk menixIm Et bEyt tfilIn Sel rOS?', 'או״ח כ״ז ט׳: במקום שמתחיל השיער מעל המצח, ממורכז בין העיניים, ולא על המצח עצמו.',
+         'במקום שמתחיל השיער מעל המצח', ['במרכז המצח מתחת לקו השיער', 'על הצד הימני של הראש', 'על קצה העורף']),
+        ('g_knot_spot', 'היכן צריך להיות מונח הקשר של תפילין של ראש?', 'heyxAn carIx lihyOt munAx hakESer Sel tfilIn Sel rOS?', 'או״ח כ״ז י׳: הקשר יושב מאחור בגומחת העורף, בגובה סוף הגולגולת.',
+         'בגומחת העורף מאחור', ['מעל אוזן ימין', 'במרכז הקודקוד', 'על המצח מלפנים']),
+        ('g_when', 'מתי מניחים תפילין על פי ההלכה?', 'matAy menixIm tfilIn al pI hahalaxA?', 'או״ח ל״א א׳, ל׳ א׳: בימי חול ביום בלבד, ואין מניחים בשבת וביום טוב.',
+         'בימי חול ביום בלבד', ['בשבת וביום טוב', 'בלילה בלבד בתפילת ערבית', 'רק בראש חודש']),
+        ('g_rosh_boxes', 'לכמה בתים פנימיים מחולק בית תפילין של ראש?', 'lexAma batIm pnimiyIm mexulAk bEyt tfilIn Sel rOS?', 'או״ח ל״ב מ״ד: לתפילין של ראש ארבעה בתים נפרדים לארבע הפרשיות.',
+         'ארבעה בתים', ['בית אחד', 'שני בתים', 'שבעה בתים']),
+        ('g_yad_boxes', 'כמה בתים פנימיים יש בתפילין של יד?', 'kAma batIm pnimiyIm yES bitfilIn Sel yAd?', 'או״ח ל״ב מ״ד: בתפילין של יד בית אחד שבו ארבע הפרשיות על קלף אחד.',
+         'בית אחד', ['ארבעה בתים', 'שני בתים', 'שבעה בתים']),
+        ('g_color', 'מהו הצבע ההלכתי הנדרש לבתי התפילין ולרצועות?', 'mAhu hacEva hahilxatI hanidrAS levatEy hatfilIn velarecu' + "'" + 'Ot?', 'או״ח ל״ב מ׳: הלכה למשה מסיני שהבתים והרצועות יהיו שחורים.',
+         'צבע שחור', ['צבע לבן', 'צבע כחול', 'צבע ירוק']),
+        ('g_no_talk', 'מה הדין לגבי דיבור בין הנחת של יד להנחת של ראש?', 'mA hadIn legabEy dibUr bEyn hanaxAt Sel yAd lehanaxAt Sel rOS?', 'או״ח כ״ה ט׳: אסור להפסיק בדיבור בין הנחת תפילין של יד להנחת של ראש.',
+         'אסור לדבר בין של יד לשל ראש', ['מותר לשוחח כרגיל', 'חייבים לשתות מים ביניהם', 'ממתינים שעה בין של יד לשל ראש']),
+    ]
+    for grp, text, sound, clue, ans, others in tf_big:
+        register(ans, others)
+        add('tefillin', '2', grp, 'tefillin', text, sound, clue, ans, others)
+
+    tf_teen = [
+        ('t_four_parashot', 'מהן ארבע הפרשיות הכתובות בתפילין לפי סדר רש״י?', 'mahEn arbA haparaSiyOt haktuvOt batfilIn lefI sEder rASi?', 'או״ח ל״ד א׳: קדש לי (שמות י״ג), והיה כי יביאך (שמות י״ג), שמע (דברים ו׳), והיה אם שמוע (דברים י״א).',
+         'קדש, והיה כי יביאך, שמע, והיה אם שמוע', ['שמע, בראשית, שמות, ויקרא', 'עשרת הדברות וברכת כהנים', 'קדש והיה אם שמוע בלבד']),
+        ('t_rt_diff', 'מה ההבדל העיקרי בין תפילין של רש״י לתפילין של רבנו תם?', 'mA hahevdEl ha' + "'" + 'ikarI bEyn tfilIn Sel rASi litfilIn Sel rabEnu tAm?', 'או״ח ל״ד ב׳: אצל רש״י סדרן שמע ואחריה והיה אם שמוע, ואצל רבנו תם הסדר בשני הבתים האחרונים מתחלף.',
+         'מיקום שמע והיה אם שמוע מתחלף', ['מספר הפרשיות שונה לגמרי', 'צבע הרצועות שונה', 'מניחים את של ראש קודם']),
+        ('t_sephardi_blessing', 'כמה ברכות מברכים על הנחת תפילין לפי מנהג ספרד כשלא הפסיק?', 'kAma braxOt mevarxIm al hanaxAt tfilIn lefI minhAg sfarAd kSelO hifsIk?', 'שו״ע או״ח כ״ה ה׳: לפי מנהג ספרד מברכים ברכה אחת בלבד — להניח תפילין — על של יד ושל ראש.',
+         'ברכה אחת להניח תפילין על שתיהן', ['שתי ברכות: להניח תפילין ועל מצוות תפילין', 'שלוש ברכות בכל יום', 'לא מברכים על התפילין כלל']),
+        ('t_ashkenazi_blessing', 'כמה ברכות מברכים על הנחת תפילין לפי מנהג אשכנז?', 'kAma braxOt mevarxIm al hanaxAt tfilIn lefI minhAg aSkenAz?', 'רמ״א או״ח כ״ה ה׳: לפי מנהג אשכנז מברכים שתי ברכות — להניח תפילין על של יד, ועל מצוות תפילין על של ראש.',
+         'שתי ברכות: להניח תפילין ועל מצוות תפילין', ['ברכה אחת להניח תפילין על שתיהן', 'שלוש ברכות בכל יום', 'לא מברכים על התפילין כלל']),
+        ('t_shin', 'אילו אותיות בולטות משני צדדיו של בית תפילין של ראש?', 'Eylu otiyOt boltOt miSnEy cdadAv Sel bEyt tfilIn Sel rOS?', 'או״ח ל״ב מ״ב: מימין שין של שלושה ראשים ומשמאל שין של ארבעה ראשים.',
+         'שין של שלושה ראשים ושין של ארבעה ראשים', ['שתי אותיות אלף זהות', 'אות תו ואות מם', 'אין אותיות על הבית כלל']),
+        ('t_why_no_shabbat', 'מדוע אין מניחים תפילין בשבת וביום טוב לפי הגמרא?', 'madU' + "'" + 'a Eyn menixIm tfilIn beSabAt uveyOm tOv lefI hagmarA?', 'עירובין צ״ו ע״א, או״ח ל״א א׳: התפילין הן אות, ושבת ויום טוב הם עצמם אות.',
+         'כי שבת ויום טוב הם עצמם אות', ['כי אסור להוציא תפילין מהתיק', 'כי התפילה בשבת קצרה יותר', 'כי רק כהנים מניחים בשבת']),
+        ('t_tallit_first', 'באיזה סדר מתעטפים בטלית ומניחים תפילין לפי כלל תדיר קודם?', 'be' + "'" + 'Eyze sEder mit' + "'" + 'atfIm betalIt umenixIm tfilIn lefI klAl tadIr kOdem?', 'או״ח כ״ה א׳: טלית קודמת לתפילין כי מצוות ציצית נוהגת גם בשבת ויום טוב (תדיר).',
+         'טלית לפני תפילין', ['תפילין לפני טלית', 'תמיד רק תפילין בלי טלית', 'לא משנה הסדר כלל']),
+        ('t_tisha_bav', 'מתי מניחים תפילין בתשעה באב לפי המנהג הרווח?', 'matAy menixIm tfilIn betiS' + "'" + 'A be' + "'" + 'Av lefI haminhAg haravEx?', 'או״ח תקנ״ה א׳: תפילין נקראים פאר, ולכן מניחים אותם בתשעה באב בתפילת מנחה ולא בשחרית.',
+         'מניחים בתפילת מנחה ולא בשחרית', ['מניחים רק בלילה', 'לא מניחים כלל בתשעה באב', 'מניחים פעמיים בשחרית']),
+        ('t_left_handed_teen', 'איטר יד הכותב ועושה מלאכתו ביד שמאל, על איזו זרוע מניח של יד?', 'itEr yAd hakotEv ve' + "'" + 'osE melaxtO beyAd smOl, al Eyzo zrO' + "'" + 'a menI' + "'" + 'ax Sel yAd?', 'או״ח כ״ז ו׳: על זרוע ימין, שהיא היד החלשה שלו (יד כהה).',
+         'זרוע ימין', ['זרוע שמאל', 'כל זרוע שירצה', 'על שתי הזרועות יחד']),
+        ('t_remove_teen', 'מהו סדר חליצת התפילין הנלמד מהפסוק והיו לטוטפות בין עיניך?', 'mAhu sEder xalicAt hatfilIn hanilmAd mehapasUk vehayU letotafOt bEyn eynExa?', 'או״ח כ״ח ב׳: כל זמן שבין עיניך יהיו שתיים — לכן חולצים של ראש תחילה ואחר כך של יד.',
+         'של ראש קודם ואחר כך של יד', ['של יד קודם ואחר כך של ראש', 'שניהם בדיוק באותו רגע', 'אין חשיבות לסדר ההנחה']),
+    ]
+    for grp, text, sound, clue, ans, others in tf_teen:
+        register(ans, others)
+        add('tefillin', '3', grp, 'tefillin', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -597,6 +1016,7 @@ def main():
     opposites(previews)
     synonyms(previews)
     plurals(previews)
+    mitzvah_objects(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

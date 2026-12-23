@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- White Tallit corner -->
+    <path
+        android:fillColor="#F9F6EE"
+        android:pathData="M14,14 L78,14 L78,56 L50,56 L14,56 Z" />
+    <path
+        android:fillColor="#D8D2C5"
+        android:pathData="M14,14 L78,14 L78,58 L14,58 Z M17,17 L17,55 L75,55 L75,17 Z" />
+    <!-- Blue tallit stripes -->
+    <path
+        android:fillColor="#245B9E"
+        android:pathData="M17,22 L75,22 L75,29 L17,29 Z M17,33 L75,33 L75,36 L17,36 Z M17,45 L75,45 L75,48 L17,48 Z" />
+    <!-- Corner hole -->
+    <path
+        android:fillColor="#7B6B56"
+        android:pathData="M62,48 C65,48 65,53 62,53 C59,53 59,48 62,48 Z" />
+    <!-- Knotted Tzitzit fringe hanging from corner -->
+    <path
+        android:fillColor="#D9C398"
+        android:pathData="M60,51 L64,51 L64,74 L60,74 Z" />
+    <!-- 5 double knots visual bands -->
+    <path
+        android:fillColor="#9A7D4A"
+        android:pathData="M58,54 L66,54 L66,56 L58,56 Z M58,59 L66,59 L66,61 L58,61 Z M58,64 L66,64 L66,66 L58,66 Z M58,69 L66,69 L66,71 L58,71 Z M58,74 L66,74 L66,76 L58,76 Z" />
+    <!-- Hanging loose threads -->
+    <path
+        android:fillColor="#C4AD80"
+        android:pathData="M55,76 L58,76 L52,88 L49,88 Z M59,76 L61,76 L58,89 L56,89 Z M62,76 L64,76 L64,89 L62,89 Z M65,76 L68,76 L73,88 L70,88 Z" />
+</vector>
