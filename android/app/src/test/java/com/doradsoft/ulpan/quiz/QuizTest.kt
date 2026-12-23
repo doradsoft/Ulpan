@@ -22,7 +22,7 @@ class QuizTest {
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
-            Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
+            Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
             Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
@@ -235,8 +235,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("ארבעה פריטים: חמישים, עשרים, שניים ואחד", answerFor(Game.SHEKELS, "t_min_73", Difficulty.TEEN))
-        assertEquals("שבעה שקלים", answerFor(Game.SHEKELS, "g_change_20_13", Difficulty.BIG))
         assertEquals("אריזת מאתיים וחמישים הגרם בארבעה שקלים למאה גרם", answerFor(Game.SMART_SHOPPING, "t_unit_trap_250_400", Difficulty.TEEN))
         assertEquals("שתי ההצעות שוות בדיוק, חמישה עשר שקלים", answerFor(Game.SMART_SHOPPING, "t_25pct_vs_5ils", Difficulty.TEEN))
         assertEquals("שלושים אחוזי הנחה על כל פריט", answerFor(Game.SMART_SHOPPING, "t_second_half_vs_30", Difficulty.TEEN))

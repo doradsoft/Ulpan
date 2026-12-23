@@ -43,7 +43,6 @@ internal data class Quiz(
         "weekdays" -> Reading("אי|זה יום ב|ש|בו|ע?", "ʔˈej|ze jˈom ba|ʃa|vˈu|a")
         "weather" -> Reading("מה מ|צב מ|זג ה|א|וויר?", "mˈa ma|tsˈav mˈe|zeɡ ha|ʔa|vˈiʁ")
         "moon_phases" -> Reading("מה מו|פע ה|י|ר|ח?", "mˈa mo|fˈa ha|ja|ʁˈe|aχ")
-        "shekels" -> Reading("כ|מה מ|של|מים או מח|זי|רים?", "kˈa|ma me|ʃal|mˈim ʔˈo maχ|zi|ʁˈim")
         "shopping" -> Reading("מה ה|ב|חי|רה ה|צר|כ|נית ה|נ|בו|נה?", "mˈa ha|be|χi|ʁˈa ha|tsaʁ|χa|nˈit ha|ne|vo|nˈa")
         "currency" -> Reading("אי|זו ה|מ|רה או ת|שו|בה נ|כו|נה?", "ʔˈej|zo ha|ma|ʁˈa ʔˈo te|ʃu|vˈa ne|χo|nˈa")
         "digital_clock" -> Reading("מה ה|ש|עה ב|ש|עון ה|די|גי|ט|לי?", "mˈa ha|ʃa|ʔˈa ba|ʃa|ʔˈon ha|di|ɡi|tˈa|li")

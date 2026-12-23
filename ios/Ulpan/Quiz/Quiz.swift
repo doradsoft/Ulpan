@@ -44,7 +44,6 @@ struct Quiz {
         case "weekdays": "איזה יום בשבוע?"
         case "weather": "מה מצב מזג האוויר?"
         case "moon_phases": "מה מופע הירח?"
-        case "shekels": "כמה משלמים או מחזירים?"
         case "shopping": "מה הבחירה הצרכנית הנבונה?"
         case "currency": "איזו המרה או תשובה נכונה?"
         case "digital_clock": "מה השעה בשעון הדיגיטלי?"

@@ -12,6 +12,9 @@ import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
 import com.doradsoft.ulpan.feeding.Diet
 import com.doradsoft.ulpan.feeding.feedingRounds
+import com.doradsoft.ulpan.money.Goods
+import com.doradsoft.ulpan.money.MoneyRound
+import com.doradsoft.ulpan.money.MoneyTask
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.checkersRounds
@@ -111,6 +114,23 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun moneyMovesBetweenTheTillAndTheTray() {
+        val round = MoneyRound(MoneyTask.PAY, listOf(Goods("apple", 700)), 0, listOf(100, 200, 500))
+        ui.setContent {
+            ChallengeRounds(Game.SHEKELS, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("cash-500").performClick()
+        ui.onNodeWithTag("cash-100").performTouchInput { swipe(center, center.copy(y = -height.toFloat()), 300) }
+        ui.runOnIdle { assertEquals(listOf(500, 100), round.tray) }
+        ui.onNodeWithTag("money-check").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("placed-1").performClick()
+        ui.runOnIdle { assertEquals(listOf(500), round.tray) }
+        ui.onNodeWithTag("cash-200").performClick()
+        ui.onNodeWithTag("money-check").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

@@ -37,7 +37,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
     }
 
-    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) }
+    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) ?? Money.reading(of: text) }
 
     func highlight(for reading: Reading) -> Range<String.Index>? {
         guard active == reading, let syllable, reading.spans.indices.contains(syllable) else { return nil }
@@ -82,7 +82,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     func preview(_ text: String) {
         guard soundOn, !text.isEmpty else { return }
-        read(vocabulary[text] ?? answerReading(text) ?? Reading(text, ""))
+        read(vocabulary[text] ?? answerReading(text) ?? Money.reading(of: text) ?? Reading(text, ""))
     }
 
     func read(_ reading: Reading, followedBy: [Reading] = []) {

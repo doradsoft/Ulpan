@@ -59,6 +59,36 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testEverySaleCanBePaidFromItsDrawer() {
+        for task in MoneyTask.allCases { XCTAssertNotNil(Reading.lookup(task.question), task.question) }
+        for toy in Sale.toys { XCTAssertNotNil(Art.load("object_\(toy)"), toy) }
+        for level in Level.allCases {
+            for _ in 0..<60 {
+                for var sale in Sale.deal(level: level) {
+                    XCTAssertGreaterThan(sale.target, 0)
+                    for item in sale.goods { XCTAssertNotNil(Art.load(item.picture), item.picture) }
+                    if sale.task == .machine {
+                        for coin in sale.drawer where coin != sale.target { XCTAssertEqual(sale.put(coin), false) }
+                        XCTAssertEqual(sale.put(sale.target), true)
+                        continue
+                    }
+                    while sale.sum < sale.target, let piece = sale.nextPiece { _ = sale.put(piece) }
+                    XCTAssertLessThanOrEqual(sale.tray.count, 9)
+                    XCTAssertEqual(sale.check(), true)
+                }
+            }
+        }
+        var least = Sale(.fewest, [Goods(id: "coat", price: 7300)], drawer: Money.cash)
+        for piece in [5000, 1000, 1000, 200, 100] { _ = least.put(piece) }
+        XCTAssertEqual(least.check(), false)
+        XCTAssertTrue(least.revealed)
+        for _ in 0..<2 { least.takeBack(1) }
+        _ = least.put(2000)
+        XCTAssertEqual(least.check(), true)
+        XCTAssertEqual(Money.reading(7300).ipa, "ʃivʔˈim,veʃloʃˈa,ʃkalˈim")
+        for value in [10, 50, 370, 650, 13_600] { XCTAssertEqual(Money.reading(of: Money.text(value)), Money.reading(value)) }
+    }
+
     func testGuestsSitOnlyAtTheirOwnTable() {
         for text in Guest.every.map(\.name) + Diet.allCases.map(\.name) + [Sitting.seatQuestion, Sitting.teethQuestion] {
             XCTAssertNotNil(Reading.lookup(text), text)

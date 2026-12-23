@@ -13,6 +13,7 @@ struct MathGame: View {
         case "ADDITION": AdditionGame(s: s)
         case "MARK_ANGLES": MarkAngles(s: s)
         case "CLOCK": ClockGame(s: s)
+        case "SHEKELS": MoneyGame(s: s)
         default: MovingShelves(s: s)
         }
     }
