@@ -59,7 +59,7 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testCreationBuildsOneWorldAndRestsOnTheSeventhDay() {
-        for question in CreationDay.questions { XCTAssertNotNil(Reading.lookup(question), question) }
+        for question in CreationDay.questions + [CreationDay.stampQuestion] { XCTAssertNotNil(Reading.lookup(question), question) }
         for item in Creation.allCases {
             XCTAssertNotNil(Reading.lookup(item.name), item.name)
             if let picture = item.picture { XCTAssertNotNil(Art.load(picture), picture) }

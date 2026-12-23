@@ -263,7 +263,7 @@ private struct FlockBoard: View {
                 .frame(width: cell, height: cell)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).allowsHitTesting(!s.solved && !mission.steering)
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(mission.flyer.label) })).allowsHitTesting(!s.solved && !mission.steering)
         .accessibilityLabel("\(mission.flyer.label) \(i + 1)")
         .accessibilityIdentifier("flock-\(i)")
     }

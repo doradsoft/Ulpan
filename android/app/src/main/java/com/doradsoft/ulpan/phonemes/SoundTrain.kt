@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +46,7 @@ import com.doradsoft.ulpan.pictures.pictureWords
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.writing.letterName
 import kotlin.math.PI
 import kotlin.math.cos
@@ -156,6 +156,7 @@ internal class TrainRound(
         signs.map { letterName(finals[it[0]] ?: it[0]) } else emptyList()
     override val readings get() = tray.map { it.reading } + signReadings
     override val completionReading get() = last?.reading
+    override val missReading get() = missed?.reading
     override val varietyKey get() = "$rule:${engine?.id}:${tray.joinToString(",") { it.id }}"
     override val hint = TimedHint(4200)
     override val minimumHeight = 540.dp
@@ -245,7 +246,8 @@ internal class TrainRound(
                     Box(
                         Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(left, ground - unit * 1.1f).size(unit, unit * 1.2f)
                             .onGloballyPositioned { wagons[wagon] = it.boundsInRoot() }
-                            .clickable(enabled = !solved && wagon !in loaded && !rule.inOrder) {
+                            .answerClick(enabled = !solved && wagon !in loaded && !rule.inOrder,
+                                onPreview = signReadings.getOrNull(wagon)?.let { { reader.preview(it) } }) {
                                 val word = picked
                                 if (word != null) give(word, wagon) else signReadings.getOrNull(wagon)?.let(reader::preview)
                             }.testTag("wagon-$wagon").semantics { contentDescription = signs[wagon].ifEmpty { "קרון ${wagon + 1}" } },
@@ -334,7 +336,7 @@ internal class TrainRound(
                             }
                         }.clip(RoundedCornerShape(18.dp)).background(Color.White)
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
-                        .clickable(enabled = !gone) {
+                        .answerClick(enabled = !gone, onPreview = { reader.preview(word.reading) }) {
                             if (rule.inOrder) give(word, 0) else {
                                 pick(word)
                                 reader.preview(word.reading)

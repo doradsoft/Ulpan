@@ -412,7 +412,7 @@ private struct CodeBoard: View {
                                      if done || puzzle.given.contains(letter) { return .open }
                                      return letter == puzzle.selected ? .marked : .plain
                                  },
-                                 onTap: { puzzle.select($0) })
+                                 onPreview: { s.reader.preview($0) }, onTap: { puzzle.select($0) })
                     if !done { keys(columns: wide ? 11 : 6) }
                 }
                 .frame(maxWidth: .infinity, minHeight: geo.size.height)
@@ -450,7 +450,9 @@ private struct CodeBoard: View {
                 .background(fill, in: shape)
                 .overlay(shape.stroke(used ? Color(hex: "A9C7BF") : Color.tealGame, lineWidth: 1.5))
         }
-        .buttonStyle(.plain).disabled(locked).opacity(locked ? 0.35 : 1)
+        .buttonStyle(AnswerStyle(preview: {
+            if let name = HebrewLessons.shared.letters[String(CipherCode.alphabet[letter])]?.reading { s.reader.preview(name) }
+        })).disabled(locked).opacity(locked ? 0.35 : 1)
         .accessibilityLabel("אות \(String(CipherCode.alphabet[letter]))")
         .accessibilityIdentifier("cipher-key-\(String(CipherCode.alphabet[letter]))")
     }
@@ -486,6 +488,7 @@ private struct SecretLetter: View {
     let animal: (Int) -> Int
     let letter: (Int) -> Int?
     let style: (Int) -> SlotStyle
+    var onPreview: ((String) -> Void)?
     var onTap: ((Int) -> Void)?
     @State private var flight = 0.0
 
@@ -538,7 +541,7 @@ private struct SecretLetter: View {
                     .overlay(box.stroke(look.edge, lineWidth: look == .marked ? 2.5 : 1.2))
             }
         }
-        .buttonStyle(.plain).allowsHitTesting(onTap != nil && !done)
+        .buttonStyle(AnswerStyle(preview: onPreview.map { hear in { hear(CipherCode.animals[creature].name) } })).allowsHitTesting(onTap != nil && !done)
         .accessibilityLabel("\(CipherCode.animals[creature].name) \(read)")
         .accessibilityIdentifier("cipher-slot-\(slot)")
     }

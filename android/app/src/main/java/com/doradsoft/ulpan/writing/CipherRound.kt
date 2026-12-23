@@ -7,7 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -47,6 +46,7 @@ import com.doradsoft.ulpan.patterns.SteerButton
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -293,7 +293,7 @@ internal class WheelRound(val saying: CipherSaying, val keys: List<Int>) : Chall
                     Modifier.size(side * 0.36f).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(Color(0xFFDB5A4C), Wax)))
                         .border(4.dp, Color(0xFF8E231D), CircleShape)
-                        .clickable(enabled = !done) { open()?.let(answer) }.testTag("cipher-seal"),
+                        .answerClick(enabled = !done) { open()?.let(answer) }.testTag("cipher-seal"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(if (done) "נפתח!" else "פתחו את\nהחותם", color = Color.White, fontFamily = Heading, fontWeight = FontWeight.Bold,
@@ -372,14 +372,14 @@ internal class CodeRound(val saying: CipherSaying, val animals: List<Int>, val g
                             letter == selected -> SlotStyle.MARKED
                             else -> SlotStyle.PLAIN
                         }
-                    }, onClick = ::select)
-                if (!over) Keys(if (wide) 11 else 6, answer)
+                    }, onPreview = reader::preview, onClick = ::select)
+                if (!over) Keys(if (wide) 11 else 6, reader, answer)
             }
         }
     }
 
     @Composable
-    private fun Keys(columns: Int, answer: (Boolean) -> Unit) {
+    private fun Keys(columns: Int, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         Column(Modifier.widthIn(max = 720.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
             for (row in CIPHER_ALPHABET.indices.chunked(columns)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -392,7 +392,9 @@ internal class CodeRound(val saying: CipherSaying, val animals: List<Int>, val g
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(when { marked -> Gold; used -> Color(0xFFE3EFEA); else -> Color.White })
                                 .border(1.5.dp, if (used) Color(0xFFA9C7BF) else Teal, RoundedCornerShape(12.dp))
-                                .clickable(enabled = !locked) { guess(letter)?.let(answer) }
+                                .answerClick(enabled = !locked, onPreview = { reader.preview(letterName(CIPHER_ALPHABET[letter])) }) {
+                                    guess(letter)?.let(answer)
+                                }
                                 .testTag("cipher-key-${CIPHER_ALPHABET[letter]}"),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -431,7 +433,7 @@ private fun DrawScope.drawPicture(picture: ImageBitmap, at: Offset, side: Float)
 @Composable
 private fun Letter(
     saying: CipherSaying, pictures: List<ImageBitmap>, done: Boolean, maxCell: Dp, animal: (Int) -> Int,
-    letter: (Int) -> Int?, style: (Int) -> SlotStyle, onClick: ((Int) -> Unit)? = null,
+    letter: (Int) -> Int?, style: (Int) -> SlotStyle, onPreview: (String) -> Unit = {}, onClick: ((Int) -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(20.dp)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -453,7 +455,7 @@ private fun Letter(
                         val creature = animal(slot)
                         Column(
                             Modifier.width(cell)
-                                .then(if (onClick != null && !done) Modifier.clickable { onClick(slot) } else Modifier)
+                                .then(if (onClick != null && !done) Modifier.answerClick(onPreview = { onPreview(cipherAnimals[creature].second) }) { onClick(slot) } else Modifier)
                                 .testTag("cipher-slot-$slot")
                                 .semantics { contentDescription = "${cipherAnimals[creature].second} $read".trim() },
                             horizontalAlignment = Alignment.CenterHorizontally,

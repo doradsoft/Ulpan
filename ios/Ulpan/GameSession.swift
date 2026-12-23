@@ -136,6 +136,13 @@ final class GameSession: ObservableObject {
         if !solved { repeatPrompt() }
     }
 
+    /// Changes the question inside a round, after the name of the last pick.
+    func ask(_ question: String, source: String, after name: String) {
+        self.question = question
+        self.source = source
+        say([name, question])
+    }
+
     func repeatPrompt() {
         guard reader.soundOn else { return }
         let prompt = reader.reading(question) ?? Reading(question, "")
@@ -153,7 +160,8 @@ final class GameSession: ObservableObject {
         answer(correct, completionName: nil)
     }
 
-    func answer(_ correct: Bool, completionName: String?) {
+    /// `completionName` is spoken after a right answer, and `missName` before "try again".
+    func answer(_ correct: Bool, completionName: String?, missName: String? = nil) {
         guard !solved else { return }
         dismissHint()
         retryTask?.cancel()
@@ -162,7 +170,7 @@ final class GameSession: ObservableObject {
             solved = true
             reader.applaud(last: next == nil, after: completionName)
         } else {
-            reader.retry()
+            reader.retry(after: missName)
             retryTask = Task { [weak self] in
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
                 self?.retrying = false

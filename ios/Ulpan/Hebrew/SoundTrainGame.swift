@@ -237,6 +237,12 @@ private struct TrainStation: View {
         }
     }
 
+    /// Says the name of the letter on a wagon.
+    private func hear(_ wagon: Int) {
+        let sign = train.signs[wagon]
+        if let letter = HebrewLessons.shared.letters[Self.finals[sign] ?? sign] { s.reader.preview(letter.reading) }
+    }
+
     private func tap(_ word: PictureWord) {
         guard !s.solved else { return }
         if train.rule.inOrder {
@@ -262,7 +268,7 @@ private struct TrainStation: View {
             missed = word
             shake = 1
             withAnimation(.linear(duration: 0.5)) { shake = 0 }
-            s.answer(false)
+            s.answer(false, completionName: nil, missName: word.name)
         case nil: if next.loaded.count > before { s.reader.preview(word.name) }
         }
     }
@@ -295,13 +301,13 @@ private struct TrainStation: View {
                 Button {
                     if let word = train.picked {
                         give(word, wagon)
-                    } else if let letter = HebrewLessons.shared.letters[Self.finals[train.signs[wagon]] ?? train.signs[wagon]] {
-                        s.reader.preview(letter.reading)
+                    } else {
+                        hear(wagon)
                     }
                 } label: {
                     Color.clear.frame(width: unit, height: unit * 1.2).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).disabled(s.solved || train.rule.inOrder || train.loaded[wagon] != nil)
+                .buttonStyle(AnswerStyle(preview: { hear(wagon) })).disabled(s.solved || train.rule.inOrder || train.loaded[wagon] != nil)
                 .accessibilityLabel(train.signs[wagon].isEmpty ? "קרון \(wagon + 1)" : train.signs[wagon])
                 .accessibilityIdentifier("wagon-\(wagon)")
                 .position(x: middle, y: ground - unit * 0.5)
@@ -361,21 +367,7 @@ private struct TrainStation: View {
     private func card(_ word: PictureWord, side: CGFloat) -> some View {
         let gone = train.gone(word), lit = word == train.picked || word == hint?.word
         let shape = RoundedRectangle(cornerRadius: 18)
-        return ZStack {
-            shape.fill(.white)
-            if let picture = Art.load(word.picture) {
-                Image(uiImage: picture).resizable().scaledToFit().frame(width: side * 0.76, height: side * 0.76)
-            }
-        }
-        .frame(width: side, height: side)
-        .overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color(hex: "DFD5BF"), lineWidth: lit ? 5 : 2))
-        .scaleEffect(held == word ? 1.12 : 1)
-        .modifier(CargoShake(amount: missed == word ? shake : 0))
-        .offset(held == word ? drag : .zero)
-        .zIndex(held == word ? 1 : 0)
-        .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
-        .onTapGesture { tap(word) }
-        .gesture(DragGesture(minimumDistance: 6, coordinateSpace: .named("station")).onChanged { value in
+        let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("station")).onChanged { value in
             if held != word { s.reader.preview(word.name) }
             held = word
             drag = value.translation
@@ -389,8 +381,24 @@ private struct TrainStation: View {
                 abs(start - unit * (CGFloat($0) + 1.5) - value.location.x) < abs(start - unit * (CGFloat($1) + 1.5) - value.location.x)
             }
             if let wagon { give(word, wagon) }
-        })
-        .accessibilityElement(children: .ignore).accessibilityLabel(word.name).accessibilityAddTraits(.isButton)
+        }
+        return Button { tap(word) } label: {
+            ZStack {
+                shape.fill(.white)
+                if let picture = Art.load(word.picture) {
+                    Image(uiImage: picture).resizable().scaledToFit().frame(width: side * 0.76, height: side * 0.76)
+                }
+            }
+            .frame(width: side, height: side)
+            .overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color(hex: "DFD5BF"), lineWidth: lit ? 5 : 2))
+        }
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(word.name) }))
+        .scaleEffect(held == word ? 1.12 : 1)
+        .modifier(CargoShake(amount: missed == word ? shake : 0))
+        .offset(held == word ? drag : .zero)
+        .zIndex(held == word ? 1 : 0)
+        .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
+        .accessibilityLabel(word.name)
         .accessibilityIdentifier("cargo-\(word.id)")
     }
 }

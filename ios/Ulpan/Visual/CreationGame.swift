@@ -61,8 +61,9 @@ struct CreationDay {
     static let questions = [
         "מה התחדש בעולם ביום הראשון?", "מה התחדש בעולם ביום השני?", "מה התחדש בעולם ביום השלישי?",
         "מה התחדש בעולם ביום הרביעי?", "מה התחדש בעולם ביום החמישי?", "מה התחדש בעולם ביום השישי?",
-        "ביום השביעי נחים. אל תיגעו בכלום!",
+        "ביום השביעי נחים",
     ]
+    static let stampQuestion = "כמה פעמים נאמר ״כי טוב״ ביום הזה?"
     static let verses = [
         "״ויהי אור״ · בראשית א׳, ג׳", "״יהי רקיע בתוך המים״ · בראשית א׳, ו׳", "״ותוצא הארץ דשא״ · בראשית א׳, י״ב",
         "״ויעש אלקים את שני המאורות״ · בראשית א׳, ט״ז", "״ועוף יעופף על הארץ״ · בראשית א׳, כ׳",
@@ -167,7 +168,6 @@ private struct CreationBoard: View {
     @State private var drag = CGSize.zero
     @State private var miss: Creation?
     @State private var shake = 0.0
-    @State private var touches = 0
     @State private var restedSince = Date()
 
     private let restSeconds = 5.0
@@ -182,14 +182,14 @@ private struct CreationBoard: View {
         .padding(.vertical, 4)
         .onAppear {
             s.begin(total: total, question: CreationDay.questions[day.day - 1],
-                    source: day.day == 7 ? "שבת! העולם שלם, והנר יאיר כשתנוחו" : "גררו אל העולם את מה שהתחדש בו היום",
+                    source: day.day == 7 ? "שבת! העולם שלם" : "גררו אל העולם את מה שהתחדש בו היום",
                     hint: day.day < 7)
             s.onNumber = { index in
                 if day.tray.indices.contains(index) { choose(day.tray[index]) }
             }
         }
-        .task(id: touches) {
-            // The seventh day asks for the opposite of playing: the candle only grows while nobody touches the world.
+        .task {
+            // Nothing is asked of the player on the seventh day. The Shabbat light spreads by itself.
             guard day.day == 7, !s.solved else { return }
             restedSince = Date()
             do { try await Task.sleep(for: .seconds(restSeconds)) } catch { return }
@@ -216,11 +216,6 @@ private struct CreationBoard: View {
                 }
                 .padding(12)
             }
-            if touches > 0 && !s.solved {
-                Text("ששש... היום נחים").font(.headline).foregroundStyle(Color.tealGame)
-                    .padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 14)).padding(12)
-            }
         }
         .overlay(alignment: .bottom) {
             if s.solved {
@@ -231,8 +226,6 @@ private struct CreationBoard: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 24))
-        .contentShape(Rectangle())
-        .onTapGesture { if shabbat && !s.solved { touches += 1 } }
         .accessibilityIdentifier("creation-world")
     }
 
@@ -255,8 +248,10 @@ private struct CreationBoard: View {
             miss = item
             shake = 1
             withAnimation(.linear(duration: 0.5)) { shake = 0 }
-            s.answer(false)
-        case nil: if day.placed.last == item { s.reader.preview(item.name) }
+            s.answer(false, completionName: nil, missName: item.name)
+        case nil:
+            guard day.placed.last == item else { return }
+            if day.stamping { s.ask(CreationDay.stampQuestion, source: "ספרו בבראשית א׳", after: item.name) } else { s.reader.preview(item.name) }
         }
     }
 
@@ -282,23 +277,7 @@ private struct CreationBoard: View {
         let gone = day.placed.contains(item)
         let lit = s.hint && day.targets.contains(item) && !gone
         let shape = RoundedRectangle(cornerRadius: 18)
-        return VStack(spacing: 2) {
-            Canvas { ctx, size in
-                WorldArt(size: size, drift: 0).draw(item, at: CGPoint(x: size.width / 2, y: size.height / 2), side: size.width, in: &ctx)
-            }
-            .frame(width: side * 0.62, height: side * 0.62)
-            Text(item.name).font(.callout.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .padding(6).frame(width: side)
-        .background(LinearGradient(colors: [Color(hex: "25406B"), Color(hex: "16284A")], startPoint: .top, endPoint: .bottom), in: shape)
-        .overlay(shape.stroke(lit ? Color(hex: "FFC94A") : Color(hex: "6C8CC4"), lineWidth: lit ? 4 : 1.5))
-        .scaleEffect(held == item ? 1.12 : 1)
-        .modifier(CardShake(amount: miss == item ? shake : 0))
-        .offset(held == item ? drag : .zero)
-        .zIndex(held == item ? 1 : 0)
-        .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
-        .onTapGesture { choose(item) }
-        .gesture(DragGesture(minimumDistance: 6, coordinateSpace: .global).onChanged { value in
+        let movement = DragGesture(minimumDistance: 6, coordinateSpace: .global).onChanged { value in
             held = item
             drag = value.translation
         }.onEnded { value in
@@ -306,20 +285,38 @@ private struct CreationBoard: View {
             drag = .zero
             // Anything released above its card has been thrown into the world.
             if value.translation.height < -side * 0.45 { choose(item) }
-        })
+        }
+        return Button { choose(item) } label: {
+            VStack(spacing: 2) {
+                Canvas { ctx, size in
+                    WorldArt(size: size, drift: 0).draw(item, at: CGPoint(x: size.width / 2, y: size.height / 2), side: size.width, in: &ctx)
+                }
+                .frame(width: side * 0.62, height: side * 0.62)
+                Text(item.name).font(.callout.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .padding(6).frame(width: side)
+            .background(LinearGradient(colors: [Color(hex: "25406B"), Color(hex: "16284A")], startPoint: .top, endPoint: .bottom), in: shape)
+            .overlay(shape.stroke(lit ? Color(hex: "FFC94A") : Color(hex: "6C8CC4"), lineWidth: lit ? 4 : 1.5))
+        }
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(item.name) }))
+        .scaleEffect(held == item ? 1.12 : 1)
+        .modifier(CardShake(amount: miss == item ? shake : 0))
+        .offset(held == item ? drag : .zero)
+        .zIndex(held == item ? 1 : 0)
+        .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .environment(\.layoutDirection, .rightToLeft)
-        .accessibilityElement(children: .ignore).accessibilityLabel(item.name).accessibilityAddTraits(.isButton)
+        .accessibilityLabel(item.name)
         .accessibilityIdentifier("creation-\(item.rawValue)")
     }
 
     private var stamps: some View {
         HStack(spacing: 12) {
-            Text("כמה פעמים נאמר ״כי טוב״ ביום הזה? החתימו, או סיימו בלי חותמת")
+            Text("החתימו פעם אחת לכל ״כי טוב״, או סיימו בלי חותמת")
                 .font(.callout.bold()).foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading)
             Button { day.stamp() } label: {
                 GoodSeal(text: s.hint ? "\(CreationDay.goodCounts[day.day - 1])" : "כי טוב", side: 72)
             }
-            .buttonStyle(.plain).accessibilityLabel("חותמת כי טוב").accessibilityIdentifier("creation-stamp")
+            .buttonStyle(AnswerStyle(preview: { s.reader.preview("כי טוב") })).accessibilityLabel("חותמת כי טוב").accessibilityIdentifier("creation-stamp")
             Button {
                 if let result = day.finishStamps() { s.answer(result) }
             } label: {

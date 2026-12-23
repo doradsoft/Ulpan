@@ -3,7 +3,6 @@ package com.doradsoft.ulpan.patterns
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -43,6 +42,7 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -216,7 +216,7 @@ internal class DirectionOddRound(val flyer: Flyer, val plan: FlockPlan, val wave
                 val (x, y) = centers[i]
                 Canvas(
                     Modifier.absoluteOffset(x - cell / 2, y - cell / 2).size(cell).testTag("flock-$i")
-                        .clickable(remember { MutableInteractionSource() }, null, enabled = !solved && !steering) {
+                        .answerClick(!solved && !steering, remember { MutableInteractionSource() }, onPreview = { reader.preview(flyer.label) }) {
                             pick(i)?.let(answer)
                         }
                         .semantics { contentDescription = "${flyer.label} ${i + 1}" },
@@ -265,7 +265,7 @@ internal class DirectionOddRound(val flyer: Flyer, val plan: FlockPlan, val wave
 @Composable
 internal fun SteerButton(clockwise: Boolean, label: String, tag: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(52.dp).clip(CircleShape).background(Paper).clickable(onClick = onClick).testTag(tag)
+        Modifier.size(52.dp).clip(CircleShape).background(Paper).answerClick(onClick = onClick).testTag(tag)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

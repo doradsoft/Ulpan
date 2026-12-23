@@ -278,13 +278,10 @@ private struct RhymeTray: View {
                 line(board.strung.map { places[$0].at } + (board.strung.isEmpty ? [] : [finger].compactMap { $0 }), Self.loose)
                     .animation(nil, value: finger)
                 if snap > 0 && missed.count == 2 { broken(places[missed[0]].at, places[missed[1]].at) }
-                ForEach(board.beads.indices, id: \.self) { bead($0, places[$0]) }
+                ForEach(board.beads.indices, id: \.self) { bead($0, places) }
             }
             .frame(width: area.size.width, height: area.size.height)
-            .contentShape(Rectangle())
-            .simultaneousGesture(DragGesture(minimumDistance: 8, coordinateSpace: .local)
-                .onChanged { drag($0, places) }
-                .onEnded { _ in endDrag() })
+            .coordinateSpace(name: "beads")
         }
         // Positions are measured from the left on both platforms.
         .environment(\.layoutDirection, .leftToRight)
@@ -307,7 +304,8 @@ private struct RhymeTray: View {
     }
 
     private func choose(_ bead: Int) {
-        guard !s.solved, board.beads.indices.contains(bead) else { return }
+        guard board.beads.indices.contains(bead) else { return }
+        guard !s.solved else { return s.reader.preview(board.beads[bead].name) }
         s.dismissHint()
         let before = board.strung + [bead]
         var next = board
@@ -320,7 +318,8 @@ private struct RhymeTray: View {
             missed = Array(before.suffix(2))
             snap = 1
             withAnimation(.linear(duration: 0.65)) { snap = 0 }
-            s.answer(false)
+            s.answer(false, completionName: nil, missName: name)
+        // Every bead says its name, also when it closes a string or already hangs on one.
         case nil: s.reader.preview(name)
         }
     }
@@ -394,7 +393,10 @@ private struct RhymeTray: View {
         .allowsHitTesting(false)
     }
 
-    private func bead(_ index: Int, _ place: BeadPlace) -> some View {
+    private func bead(_ index: Int, _ places: [BeadPlace]) -> some View {
+        let place = places[index]
+        let pull = DragGesture(minimumDistance: 8, coordinateSpace: .named("beads"))
+            .onChanged { drag($0, places) }.onEnded { _ in endDrag() }
         let word = board.beads[index], family = board.family(index)
         let order = board.found.firstIndex(of: family)
         let lit = order == nil && (board.strung.contains(index) || hinted == family)
@@ -410,7 +412,7 @@ private struct RhymeTray: View {
             .frame(width: place.side, height: place.side)
             .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerStyle(drag: AnyGesture(pull), preview: { s.reader.preview(word.name) }))
         .overlay(alignment: .bottom) {
             if s.solved || !board.pairs && order == nil {
                 // The shared ending only lights up after the rhyme was found by ear.
@@ -422,8 +424,7 @@ private struct RhymeTray: View {
         }
         .modifier(BeadShake(amount: missed.contains(index) ? snap : 0))
         .position(place.at)
-        .allowsHitTesting(order == nil && !s.solved)
-        .accessibilityElement(children: .ignore).accessibilityLabel(word.name).accessibilityAddTraits(.isButton)
+        .accessibilityLabel(word.name)
         .accessibilityIdentifier("rhyme-\(word.id)")
     }
 

@@ -29,6 +29,8 @@ internal interface Challenge {
     val question: Reading
     val readings: List<Reading> get() = emptyList()
     val completionReading: Reading? get() = null
+    /** The name of a wrong pick, spoken before "try again" so that the player hears what was picked. */
+    val missReading: Reading? get() = null
     val autoReadings: List<Reading> get() = emptyList()
     val source: String
     val varietyKey: String get() = "${question.text}|$source|${readings.joinToString(",") { it.text }}"
@@ -89,8 +91,10 @@ internal fun ChallengeRounds(
                 mistakes = 0
             }
         }
+        // A question may change inside a round. The reader keeps its prepared clips when it does.
+        val opening = remember { round.question }
         val reader = rememberBoardReader(round.readings.associateWith { it },
-            listOf(round.question, retry) + round.autoReadings)
+            listOf(opening, retry) + round.autoReadings)
         var studying by rememberSaveable { mutableStateOf(false) }
         if (studying) StudyUnit(game) { studying = false }
         AutoReadQuestion(reader, round.question, key = index, ready = !solved && !studying && mistakes == 0,
@@ -100,7 +104,7 @@ internal fun ChallengeRounds(
             if (solved) return
             if (!correct) mistakes++
             solved = correct
-            reader.read(if (correct) round.completionReading else null, if (correct) null else retry,
+            reader.read(if (correct) round.completionReading else round.missReading, if (correct) null else retry,
                 applause = Applause.forCompletion(correct, last))
         }
 

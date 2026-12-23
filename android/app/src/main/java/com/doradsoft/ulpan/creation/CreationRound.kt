@@ -4,7 +4,6 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +33,7 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -68,14 +68,18 @@ private val dayQuestions = listOf(
     Reading("מה הת|ח|דש ב|עו|לם ב|יום ה|ר|בי|עי?", "mˈa hit|χa|dˈeʃ ba|ʔo|lˈam ba|jˈom ha|ʁe|vi|ʔˈi"),
     Reading("מה הת|ח|דש ב|עו|לם ב|יום ה|ח|מי|שי?", "mˈa hit|χa|dˈeʃ ba|ʔo|lˈam ba|jˈom ha|χa|mi|ʃˈi"),
     Reading("מה הת|ח|דש ב|עו|לם ב|יום ה|שי|שי?", "mˈa hit|χa|dˈeʃ ba|ʔo|lˈam ba|jˈom ha|ʃi|ʃˈi"),
-    Reading("ב|יום הש|בי|עי נ|חים. אל תיג|עו בכ|לום!", "ba|jˈom haʃ|vi|ʔˈi na|χˈim. ˈal tiɡ|ʔˈu biχ|lˈum"),
+    Reading("ב|יום הש|בי|עי נ|חים", "ba|jˈom haʃ|vi|ʔˈi na|χˈim"),
 )
+internal val stampQuestion =
+    Reading("כ|מה פ|ע|מים נ|א|מר ״כי טוב״ ב|יום ה|זה?", "ka|mˈa pe|ʔa|mˈim ne|ʔe|mˈaʁ kˈi tˈov ba|jˈom ha|zˈe")
 
 private val verses = listOf(
     "״ויהי אור״ · בראשית א׳, ג׳", "״יהי רקיע בתוך המים״ · בראשית א׳, ו׳", "״ותוצא הארץ דשא״ · בראשית א׳, י״ב",
     "״ויעש אלקים את שני המאורות״ · בראשית א׳, ט״ז", "״ועוף יעופף על הארץ״ · בראשית א׳, כ׳",
     "״והנה טוב מאד״ · בראשית א׳, ל״א", "״וישבת ביום השביעי״ · בראשית ב׳, ב׳",
 )
+
+private val goodReading = Reading("כי טוב", "kˈi tˈov")
 
 /** How many times the Torah says "כי טוב" on each of the six days (Genesis 1:4, 10, 12, 18, 21, 25). */
 internal val goodCounts = listOf(1, 0, 2, 1, 1, 1)
@@ -112,10 +116,15 @@ internal fun creationRounds(level: Difficulty, random: Random): List<Challenge> 
 internal class CreationRound(
     val day: Int, val world: List<Creation>, val targets: List<Creation>, val tray: List<Creation>, val stamps: Boolean,
 ) : Challenge {
-    override val question = dayQuestions[day - 1]
-    override val source = if (day == 7) "שבת! העולם שלם, והנר יאיר כשתנוחו" else "גררו אל העולם את מה שהתחדש בו היום"
+    override val question get() = if (stamping) stampQuestion else dayQuestions[day - 1]
+    override val source get() = when {
+        day == 7 -> "שבת! העולם שלם"
+        stamping -> "ספרו בבראשית א׳"
+        else -> "גררו אל העולם את מה שהתחדש בו היום"
+    }
     override val readings get() = tray.map { it.reading }
     override val completionReading get() = placed.lastOrNull()?.reading
+    override val missReading get() = miss?.reading
     override val varietyKey get() = "$day:$tray"
     override val hint = if (day == 7) null else TimedHint(4200)
     override val minimumHeight = 520.dp
@@ -199,32 +208,19 @@ internal class CreationRound(
             }
             when {
                 solved || day == 7 -> Unit
-                stamping -> Stamps(answer)
+                stamping -> Stamps(reader, answer)
                 else -> Tray(pictures, drift, reader, answer)
             }
         }
     }
 
-    /** The seventh day asks for the opposite of playing: the candle only grows while nobody touches the world. */
+    /** Nothing is asked of the player on the seventh day. The Shabbat light spreads by itself. */
     @Composable
-    private fun BoxScope.Rest(candle: Animatable<Float, AnimationVector1D>, answer: (Boolean) -> Unit) {
-        var touches by remember { mutableIntStateOf(0) }
-        LaunchedEffect(touches) {
-            if (touches > 0) candle.animateTo(0f, tween(300))
+    private fun Rest(candle: Animatable<Float, AnimationVector1D>, answer: (Boolean) -> Unit) {
+        LaunchedEffect(Unit) {
             candle.animateTo(1f, tween(REST_MILLIS, easing = LinearEasing))
             rest()?.let(answer)
         }
-        Box(Modifier.fillMaxSize().testTag("creation-rest").pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (event.changes.any { it.pressed && !it.previousPressed }) touches++
-                }
-            }
-        })
-        if (touches > 0) Text("ששש... היום נחים", Modifier.align(Alignment.TopCenter).padding(12.dp)
-            .background(Paper, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
-            color = Teal, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     }
 
     @Composable
@@ -249,7 +245,7 @@ internal class CreationRound(
                         val lit = hint?.visible == true && item in targets && !gone
                         fun choose() {
                             val result = place(item)
-                            if (result == null && item in placed) reader.preview(item.reading)
+                            if (result == null && item in placed) reader.readPrompt(item.reading, if (stamping) listOf(stampQuestion) else emptyList())
                             result?.let(answer)
                         }
                         Column(
@@ -274,7 +270,7 @@ internal class CreationRound(
                             }.clip(RoundedCornerShape(18.dp))
                                 .background(Brush.verticalGradient(listOf(Color(0xFF25406B), Color(0xFF16284A))))
                                 .border(if (lit) 4.dp else 1.5.dp, if (lit) Color(0xFFFFC94A) else Color(0xFF6C8CC4), RoundedCornerShape(18.dp))
-                                .clickable(enabled = !gone) { choose() }
+                                .answerClick(enabled = !gone, onPreview = { reader.preview(item.reading) }) { choose() }
                                 .semantics { contentDescription = item.reading.text }.padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
@@ -288,16 +284,16 @@ internal class CreationRound(
     }
 
     @Composable
-    private fun Stamps(answer: (Boolean) -> Unit) {
+    private fun Stamps(reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         Row(
             Modifier.fillMaxWidth().background(Color(0xFFFBEFD0), RoundedCornerShape(20.dp))
                 .border(2.dp, Color(0xFFD9B777), RoundedCornerShape(20.dp)).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("כמה פעמים נאמר ״כי טוב״ ביום הזה? החתימו, או סיימו בלי חותמת", Modifier.weight(1f), color = Ink,
+            Text("החתימו פעם אחת לכל ״כי טוב״, או סיימו בלי חותמת", Modifier.weight(1f), color = Ink,
                 fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 17.sp)
             val shown = hint?.visible == true
-            Box(Modifier.clip(CircleShape).clickable { stamp() }.testTag("creation-stamp")
+            Box(Modifier.clip(CircleShape).answerClick(onPreview = { reader.preview(goodReading) }) { stamp() }.testTag("creation-stamp")
                 .semantics { contentDescription = "חותמת כי טוב" }) {
                 Seal(if (shown) "${goodCounts[day - 1]}" else "כי טוב", 72)
             }

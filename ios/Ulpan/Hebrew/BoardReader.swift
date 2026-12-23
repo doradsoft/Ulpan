@@ -89,8 +89,11 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play([reading] + followedBy)
     }
 
-    func retry() {
-        play([Reading("נ|סו שוב", "na|sˈu ʃˈuv")], cue: "uh_oh")
+    /// Speaks the name of the wrong pick first, so that the player hears what was picked.
+    func retry(after name: String? = nil) {
+        let again = Reading("נ|סו שוב", "na|sˈu ʃˈuv")
+        guard let name else { return play([again], cue: "uh_oh") }
+        play([reading(name) ?? Reading(name, ""), again], cue: "uh_oh", cueBefore: 1)
     }
 
     func applaud(last: Bool, after name: String? = nil) {
@@ -98,16 +101,17 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play(words, after: "applause", brief: !last)
     }
 
-    private func play(_ readings: [Reading], cue: String? = nil, after: String? = nil, brief: Bool = false) {
+    private func play(_ readings: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false) {
         guard soundOn else { return }
         stop()
         playback = Task { [weak self] in
             guard let self, !Task.isCancelled else { return }
-            if let cue, let clip = SpeechClip.recording(cue, brief: brief) {
-                await playPCM(clip)
-            }
-            for reading in readings {
+            for (index, reading) in readings.enumerated() {
                 guard !Task.isCancelled else { return }
+                if index == cueBefore, let cue, let clip = SpeechClip.recording(cue, brief: brief) {
+                    await playPCM(clip)
+                    guard !Task.isCancelled else { return }
+                }
                 let clip = await engine.clip(reading)
                 guard !Task.isCancelled else { return }
                 active = reading

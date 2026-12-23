@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
@@ -48,6 +47,8 @@ import com.doradsoft.ulpan.pictures.pictureWords
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.answerDragCancelled
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -135,7 +136,8 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
     override val question = if (pairs) pairQuestion else threeQuestion
     override val source = "הקשיבו לסוף המילה"
     override val readings get() = beads.map { it.reading }
-    override val completionReading get() = found.lastOrNull()?.let { families[it].words.last().reading }
+    override val completionReading get() = last?.let { beads[it].reading }
+    override val missReading get() = missed.lastOrNull()?.let { beads[it].reading }
     override val varietyKey get() = beads.joinToString(",") { it.id }
     override val hint = TimedHint(4200)
     override val minimumHeight = if (families.size > 3) 620.dp else 540.dp
@@ -148,6 +150,7 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
     internal var strung by mutableStateOf(emptyList<Int>())
         private set
     private var missed by mutableStateOf(emptyList<Int>())
+    private var last by mutableStateOf<Int?>(null)
     private var attempt by mutableIntStateOf(0)
 
     internal fun family(bead: Int) = home.getValue(beads[bead])
@@ -160,6 +163,7 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
         // Another bead of the same side replaces the first one.
         if (pairs && strung.size == 1 && side(strung[0]) == side(bead)) strung = emptyList()
         val next = strung + bead
+        last = bead
         if (family(next[0]) != family(bead)) {
             missed = next
             attempt++
@@ -209,9 +213,9 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
             val current by rememberUpdatedState(places)
             var finger by remember { mutableStateOf<Offset?>(null) }
             fun choose(bead: Int): Boolean? {
-                val before = strung.size + found.size
                 val result = thread(bead)
-                if (result == null && strung.size + found.size != before || bead in strung) reader.preview(beads[bead].reading)
+                // Every bead says its name, also when it closes a string or already hangs on one.
+                if (result == null) reader.preview(beads[bead].reading)
                 result?.let(answer)
                 return result
             }
@@ -227,6 +231,7 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
                     try {
                         while (true) {
                             val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                            if (answerDragCancelled(down, change, dragging)) break
                             if (!dragging && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                                 dragging = true
                                 if (start !in strung) {
@@ -279,8 +284,9 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
                         else -> Color(0xFFD5B98A)
                     }
                     Bead(beads[bead], pictures[bead], places[bead], shade, lit = order < 0 && shade == loose,
-                        shake = if (bead in missed) snap.value else 0f, enabled = order < 0,
-                        label = if (solved || !pairs && order < 0) families[family(bead)].ending.length else null, solved = solved) { choose(bead) }
+                        shake = if (bead in missed) snap.value else 0f, enabled = true,
+                        label = if (solved || !pairs && order < 0) families[family(bead)].ending.length else null, solved = solved,
+                        hear = { reader.preview(beads[bead].reading) }) { choose(bead) }
                 }
             }
         }
@@ -375,7 +381,7 @@ private fun DrawScope.string(points: List<Offset>, color: Color) {
 @Composable
 private fun BoxScope.Bead(
     word: PictureWord, picture: ImageBitmap, place: BeadPlace, shade: Color, lit: Boolean, shake: Float, enabled: Boolean,
-    label: Int?, solved: Boolean, pick: () -> Unit,
+    label: Int?, solved: Boolean, hear: () -> Unit, pick: () -> Unit,
 ) {
     val side = place.side.dp
     Column(
@@ -386,7 +392,7 @@ private fun BoxScope.Bead(
             Modifier.size(side).graphicsLayer {
                 translationX = sin(shake * 24f) * 9.dp.toPx() * shake
             }.clip(CircleShape).background(Brush.radialGradient(listOf(Color.White, Color(0xFFFFF3DA)))).border(beadRim(side, lit), shade, CircleShape)
-                .clickable(enabled = enabled, onClick = pick).testTag("rhyme-${word.id}")
+                .answerClick(enabled, onPreview = hear, onClick = pick).testTag("rhyme-${word.id}")
                 .semantics { contentDescription = word.reading.text },
             contentAlignment = Alignment.Center,
         ) {

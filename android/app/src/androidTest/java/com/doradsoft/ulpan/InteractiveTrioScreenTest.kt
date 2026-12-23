@@ -9,6 +9,7 @@ import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
+import com.doradsoft.ulpan.creation.stampQuestion
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.checkersRounds
@@ -85,11 +86,10 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("creation-${third.targets.first().name}").performTouchInput { swipeUp(endY = top - 2 * height) }
         for (item in third.targets.drop(1)) ui.onNodeWithTag("creation-${item.name}").performClick()
+        ui.onNodeWithText(stampQuestion.text).assertExists()
         repeat(2) { ui.onNodeWithTag("creation-stamp").performClick() }
         ui.onNodeWithTag("creation-done").performClick()
         ui.onNodeWithTag("next-round").performClick()
-        ui.onNodeWithTag("creation-rest").performClick()
-        ui.onNodeWithText("ששש... היום נחים").assertExists()
         ui.waitUntil(15_000) { ui.onAllNodesWithTag("replay-rounds").fetchSemanticsNodes().isNotEmpty() }
     }
 
