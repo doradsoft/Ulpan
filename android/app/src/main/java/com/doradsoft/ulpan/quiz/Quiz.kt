@@ -29,7 +29,6 @@ internal data class Quiz(
         "kosher_kitchen" -> Reading("מה ה|דין ב|מט|בח ה|כ|שר?", "mˈa ha|dˈin ba|mit|bˈaχ ha|ka|ʃˈeʁ")
         "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
-        "emergency" -> Reading("כי|צד פו|ע|לים ב|חי|רום?", "kej|tsˈad po|ʔa|lˈim be|χe|ʁˈum")
         "prayer_order" -> Reading("מה אומ|רים ב|סי|דור ו|בת|פי|לה?", "mˈa ʔom|ʁˈim ba|si|dˈuʁ u|vat|fi|lˈa")
         "shabbat_havdalah" -> Reading("מה ה|ס|דר ב|ש|בת ו|ב|הב|ד|לה?", "mˈa ha|sˈe|deʁ be|ʃa|bˈat u|ve|hav|da|lˈa")
         "shabbat_melachot" -> Reading("מה ה|דין בש|מי|רת ש|בת?", "mˈa ha|dˈin biʃ|mi|ʁˈat ʃa|bˈat")

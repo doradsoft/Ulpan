@@ -108,6 +108,7 @@ import com.doradsoft.ulpan.sanctity.AppointmentScreen
 import com.doradsoft.ulpan.sanctity.campRounds
 import com.doradsoft.ulpan.sanctity.tribeRounds
 import com.doradsoft.ulpan.articulation.articulationRounds
+import com.doradsoft.ulpan.emergency.emergencyRounds
 import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
 import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
 import com.doradsoft.ulpan.niqqud.niqqudWordRounds
@@ -245,6 +246,7 @@ fun Ulpan() {
                     Game.DIGITAL_DURATION -> key(level) { ChallengeRounds(current, home, level, ::journeyRounds) }
                     Game.ROAD_SAFETY -> key(level) { ChallengeRounds(current, home, level, ::roadRounds) }
                     Game.WEATHER -> key(level) { ChallengeRounds(current, home, level, ::weatherRounds) }
+                    Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
                     Game.DIGITAL_CLOCK -> key(level) { ChallengeRounds(current, home, level, ::digitalRounds) }
@@ -278,7 +280,6 @@ fun Ulpan() {
                     Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
                     Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
-                    Game.EMERGENCY,
                     Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,

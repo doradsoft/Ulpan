@@ -123,6 +123,50 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryEmergencyHasOneSafeWay() {
+        let words = [EmergencyCall.callQuestion, EmergencyCall.chooseQuestion, EmergencyCall.tellQuestion, EmergencyCall.helpComes, EmergencyCall.adultHelps,
+                     EmergencyCall.noNumber, EmergencyCall.realEmergency, EmergencyCall.noEmergency, EmergencyCall.stayOnLine, EmergencyCall.notNow,
+                     EmergencyCall.askAdult, EmergencyCall.dial, EmergencyCall.erase, ShelterSearch.whereQuestion, ShelterSearch.doorQuestion,
+                     ShelterSearch.closeDoor, ShelterSearch.openDoor, ShelterSearch.mustClose, ShelterSearch.mustOpen]
+            + HelpLine.allCases.map(\.name) + Mishap.allCases.map(\.story) + CallWords.allCases.filter { $0 != .story }.map(\.rawValue)
+            + ShelterRoom.allCases.map(\.name)
+            + ShelterScene.allCases.flatMap { scene in ShelterSearch(scene: scene, rooms: scene.rooms).story + scene.rooms.map(scene.why)
+                + [ShelterSearch(scene: scene, rooms: scene.rooms).done] }
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        let pictures = HelpLine.allCases.map(\.vehicle) + Mishap.allCases.map(\.picture) + ShelterRoom.allCases.map { "room_\($0.rawValue)" } + ["room_mamad_closed", "family"]
+        for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<40 {
+                for task in EmergencyTask.deal(level: level) {
+                    switch task {
+                    case .call(var round):
+                        guard let line = round.mishap.lines.first else {
+                            "100".forEach { round.press($0) }
+                            XCTAssertEqual(round.call(), false)
+                            XCTAssertTrue(round.ask())
+                            continue
+                        }
+                        while let key = round.next, key != "#" { round.press(key) }
+                        XCTAssertEqual(round.digits, line.rawValue)
+                        XCTAssertEqual(round.call(), round.talk ? nil : true)
+                        if round.talk {
+                            XCTAssertEqual(round.tell(.bye), false)
+                            XCTAssertNil(round.tell(.place))
+                            XCTAssertEqual(round.tell(.story), true)
+                        }
+                    case .shelter(var round):
+                        for room in round.rooms where room != round.safest { XCTAssertEqual(round.go(room), false) }
+                        XCTAssertEqual(round.go(round.safest), round.safest == .mamad ? nil : true)
+                        if round.atDoor {
+                            XCTAssertFalse(round.door(close: round.scene.shakes))
+                            XCTAssertTrue(round.door(close: !round.scene.shakes))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testEveryRoadCanBeUsedSafely() {
         let words = [Crossing.question, Crossing.done, Crossing.hiddenRule, Crossing.redRule, Crossing.carsRule, Crossing.lookRule, Crossing.bikeRule, Crossing.left,
                      Crossing.right, Crossing.go, Crossing.down, SignStreets.question, Junction.question]

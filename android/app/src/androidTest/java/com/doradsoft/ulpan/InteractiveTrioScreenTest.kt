@@ -1,13 +1,13 @@
 package com.doradsoft.ulpan
 
 import android.graphics.Paint
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.DayTime
@@ -21,6 +21,10 @@ import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
+import com.doradsoft.ulpan.emergency.CallRound
+import com.doradsoft.ulpan.emergency.Scene
+import com.doradsoft.ulpan.emergency.ShelterRound
+import com.doradsoft.ulpan.emergency.Mishap
 import com.doradsoft.ulpan.emotions.Emotion
 import com.doradsoft.ulpan.emotions.FaceRound
 import com.doradsoft.ulpan.emotions.HelpRound
@@ -66,6 +70,11 @@ import com.doradsoft.ulpan.road.SignOrder
 import com.doradsoft.ulpan.road.SignRound
 import com.doradsoft.ulpan.road.SignSymbol
 import com.doradsoft.ulpan.road.Spot
+import com.doradsoft.ulpan.weather.DressRound
+import com.doradsoft.ulpan.weather.Sky
+import com.doradsoft.ulpan.weather.ThermoRound
+import com.doradsoft.ulpan.weather.Wear
+import com.doradsoft.ulpan.weather.forecast
 import com.doradsoft.ulpan.week.BuildWeekRound
 import com.doradsoft.ulpan.week.Day
 import com.doradsoft.ulpan.week.RideRound
@@ -78,17 +87,12 @@ import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.cursiveLetters
 import com.doradsoft.ulpan.writing.cursiveOutline
 import com.doradsoft.ulpan.writing.cursivePool
-import com.doradsoft.ulpan.weather.DressRound
-import com.doradsoft.ulpan.weather.Sky
-import com.doradsoft.ulpan.weather.ThermoRound
-import com.doradsoft.ulpan.weather.Wear
-import com.doradsoft.ulpan.weather.forecast
+import kotlin.math.abs
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import kotlin.math.abs
-import kotlin.random.Random
 
 class InteractiveTrioScreenTest {
     @get:Rule val ui = createComposeRule()
@@ -235,6 +239,31 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun helpIsCalledAndTheFamilyFindsTheSafePlace() {
+        val call = CallRound(Mishap.HURT, note = false, talk = true, choose = true)
+        val shelter = ShelterRound(Scene.HOME_SIREN, Scene.HOME_SIREN.rooms)
+        val shown = mutableStateOf<Challenge>(call)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.EMERGENCY, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        for (key in "102#") tap("key-$key")
+        ui.runOnIdle { assertEquals("", call.digits) }
+        for (key in "101#") tap("key-$key")
+        tap("say-PLACE")
+        tap("say-STORY")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = shelter }
+        tap("room-ELEVATOR")
+        ui.onNodeWithText("לא נכנסים למעלית").assertExists()
+        val from = ui.onNodeWithTag("family").fetchSemanticsNode().boundsInRoot.center
+        val to = ui.onNodeWithTag("room-MAMAD").fetchSemanticsNode().boundsInRoot.center
+        ui.onNodeWithTag("family").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        ui.runOnIdle { assertTrue(shelter.atDoor) }
+        tap("close")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

@@ -17,7 +17,6 @@ class QuizTest {
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
             Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
-            Game.EMERGENCY,
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
@@ -142,17 +141,6 @@ class QuizTest {
         checkAnswer(Game.ANIMAL_HOMES, "g_cattle", "רפת")
         checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
         checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")
-    }
-
-    @Test fun dailySafetyBanksPreserveIsraeliRulesAndGenizahRespect() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            return stage.answer
-        }
-        assertEquals("ברעידת אדמה עדיף שטח פתוח ובממד דלת פתוחה", answerFor(Game.EMERGENCY, "t_quake_vs_rocket", Difficulty.TEEN))
-        assertEquals("מספר החירום הבינלאומי 112", answerFor(Game.EMERGENCY, "t_112", Difficulty.TEEN))
     }
 
     @Test fun shabbatAndPrayerBanksPreserveCustomsAndSources() {
