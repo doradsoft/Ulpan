@@ -22,9 +22,9 @@ import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
 import com.doradsoft.ulpan.emergency.CallRound
+import com.doradsoft.ulpan.emergency.Mishap
 import com.doradsoft.ulpan.emergency.Scene
 import com.doradsoft.ulpan.emergency.ShelterRound
-import com.doradsoft.ulpan.emergency.Mishap
 import com.doradsoft.ulpan.emotions.Emotion
 import com.doradsoft.ulpan.emotions.FaceRound
 import com.doradsoft.ulpan.emotions.HelpRound
@@ -70,6 +70,13 @@ import com.doradsoft.ulpan.road.SignOrder
 import com.doradsoft.ulpan.road.SignRound
 import com.doradsoft.ulpan.road.SignSymbol
 import com.doradsoft.ulpan.road.Spot
+import com.doradsoft.ulpan.shopping.Food
+import com.doradsoft.ulpan.shopping.MealRound
+import com.doradsoft.ulpan.shopping.Need
+import com.doradsoft.ulpan.shopping.Pack
+import com.doradsoft.ulpan.shopping.Product
+import com.doradsoft.ulpan.shopping.ReceiptRound
+import com.doradsoft.ulpan.shopping.ShopRound
 import com.doradsoft.ulpan.weather.DressRound
 import com.doradsoft.ulpan.weather.Sky
 import com.doradsoft.ulpan.weather.ThermoRound
@@ -224,7 +231,7 @@ class InteractiveTrioScreenTest {
         }
         val from = ui.onNodeWithTag("sign-STOP").fetchSemanticsNode().boundsInRoot.center
         val to = ui.onNodeWithTag("street-STOP").fetchSemanticsNode().boundsInRoot.center
-        ui.onNodeWithTag("sign-STOP").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        ui.onNodeWithTag("sign-STOP").performTouchInput { swipe(center, center + (to - from), 400) }
         ui.runOnIdle { assertEquals(setOf(RoadSign.STOP), signs.placed) }
         ui.onNodeWithTag("sign-CHILDREN").performTouchInput { click() }
         ui.onNodeWithTag("street-CHILDREN").performTouchInput { click() }
@@ -239,6 +246,38 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun shoppingKeepsTheBudgetTheFoodAndTheReceipt() {
+        val shop = ShopRound(listOf(Need(Product.JUICE, 2)), listOf(Pack(Product.JUICE, 1, 700), Pack(Product.JUICE, 2, 1500)))
+        val meals = MealRound(listOf(Food(Product.BREAD, 1), Food(Product.MILK, 0)), 2)
+        val receipt = ReceiptRound.deal(4, 1, Random(2))
+        val shown = mutableStateOf<Challenge>(shop)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.SMART_SHOPPING, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        tap("pack-1")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        tap("cart-0")
+        ui.runOnIdle { assertTrue(shop.cart.isEmpty()) }
+        tap("pack-0")
+        drag("pack-0", "cart")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = meals }
+        drag("food-0", "day-0")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        drag("food-1", "day-0")
+        tap("food-0")
+        tap("day-1")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = receipt }
+        tap("charge-${receipt.charges.indexOfFirst { it.mistake != null }}")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
@@ -261,7 +300,7 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithText("לא נכנסים למעלית").assertExists()
         val from = ui.onNodeWithTag("family").fetchSemanticsNode().boundsInRoot.center
         val to = ui.onNodeWithTag("room-MAMAD").fetchSemanticsNode().boundsInRoot.center
-        ui.onNodeWithTag("family").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        ui.onNodeWithTag("family").performTouchInput { swipe(center, center + (to - from), 400) }
         ui.runOnIdle { assertTrue(shelter.atDoor) }
         tap("close")
         ui.onNodeWithTag("replay-rounds").assertExists()
@@ -279,7 +318,7 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithText("אני נרטב!").assertExists()
         val from = ui.onNodeWithTag("wear-UMBRELLA").fetchSemanticsNode().boundsInRoot.center
         val to = ui.onNodeWithTag("doorstep").fetchSemanticsNode().boundsInRoot.center
-        ui.onNodeWithTag("wear-UMBRELLA").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        ui.onNodeWithTag("wear-UMBRELLA").performTouchInput { swipe(center, center + (to - from), 400) }
         ui.runOnIdle { assertEquals(listOf(Wear.UMBRELLA), dress.worn) }
         ui.onNodeWithTag("wear-BOOTS").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
@@ -305,7 +344,7 @@ class InteractiveTrioScreenTest {
         fun drag(id: String, bin: Bin) {
             val from = ui.onNodeWithTag("thing-$id").fetchSemanticsNode().boundsInRoot.center
             val to = ui.onNodeWithTag("bin-$bin").fetchSemanticsNode().boundsInRoot.center
-            ui.onNodeWithTag("thing-$id").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+            ui.onNodeWithTag("thing-$id").performTouchInput { swipe(center, center + (to - from), 400) }
         }
         drag("jar", Bin.PURPLE)
         ui.onNodeWithText("קודם מפרקים").assertExists()

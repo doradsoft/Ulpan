@@ -21,7 +21,7 @@ class QuizTest {
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.MOON_PHASES,
-            Game.SMART_SHOPPING, Game.CURRENCY,
+            Game.CURRENCY,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -212,9 +212,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("אריזת מאתיים וחמישים הגרם בארבעה שקלים למאה גרם", answerFor(Game.SMART_SHOPPING, "t_unit_trap_250_400", Difficulty.TEEN))
-        assertEquals("שתי ההצעות שוות בדיוק, חמישה עשר שקלים", answerFor(Game.SMART_SHOPPING, "t_25pct_vs_5ils", Difficulty.TEEN))
-        assertEquals("שלושים אחוזי הנחה על כל פריט", answerFor(Game.SMART_SHOPPING, "t_second_half_vs_30", Difficulty.TEEN))
         assertEquals("שלוש מאות ושמונים שקלים לפי שער המכירה", answerFor(Game.CURRENCY, "t_buy_fx_counter", Difficulty.TEEN))
         assertEquals("שלוש מאות ותשעים שקלים לפי שער הקנייה", answerFor(Game.CURRENCY, "t_sell_fx_counter", Difficulty.TEEN))
         assertEquals("השקל התחזק והמוצר נעשה זול יותר בשקלים", answerFor(Game.CURRENCY, "t_strong_shekel", Difficulty.TEEN))

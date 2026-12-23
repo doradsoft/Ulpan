@@ -39,7 +39,6 @@ struct Quiz {
         case "gender_numbers": "מה הצורה התקנית בעברית?"
         case "word_roots": "מה השורש או הבניין?"
         case "moon_phases": "מה מופע הירח?"
-        case "shopping": "מה הבחירה הצרכנית הנבונה?"
         case "currency": "איזו המרה או תשובה נכונה?"
         case "river_crossing": "כיצד חוצים את הנהר?"
         case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"

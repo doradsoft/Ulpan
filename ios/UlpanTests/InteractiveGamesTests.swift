@@ -123,6 +123,40 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryShoppingRoundCanBeFinished() {
+        let words = ShopProduct.allCases.map(\.rawValue) + ReceiptMistake.allCases.map(\.rawValue) + MealPlan.dayNames
+            + [ShopDeal.halfPrice, ShopTrip.question, ShopTrip.budgetWord, ShopTrip.payLess, ShopTrip.inBudget, MealPlan.until, MealPlan.question, MealPlan.spoiled,
+               MealPlan.eatFirst, MealPlan.nothingWasted, ReceiptCheck.oneQuestion, ReceiptCheck.twoQuestion, ReceiptCheck.altogether, ReceiptCheck.lineRight,
+               ReceiptCheck.fixed]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in ShopProduct.allCases.map(\.picture) + ["yogurt_four"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.big, .teen] {
+            for _ in 0..<40 {
+                for task in ShoppingTask.deal(level: level) {
+                    switch task {
+                    case .shop(var trip):
+                        for pack in trip.packs { XCTAssertEqual(pack.unitPrice % 10, 0) }
+                        var last: Bool?
+                        while let pack = trip.nextPack { last = trip.add(pack) }
+                        XCTAssertEqual(last, true)
+                        XCTAssertEqual(trip.sum, trip.budget)
+                    case .meals(var plan):
+                        var last: Bool?
+                        while let step = plan.step { last = plan.put(step.food, day: step.day) }
+                        XCTAssertEqual(last, true)
+                    case .receipt(var check):
+                        let bought = check.goods.reduce(0) { $0 + $1.pack.cost($1.count) }
+                        XCTAssertNotEqual(check.sum, bought)
+                        var last: Bool?
+                        while let line = check.next { last = check.mark(line) }
+                        XCTAssertEqual(last, true)
+                        XCTAssertEqual(check.sum, bought)
+                    }
+                }
+            }
+        }
+    }
+
     func testEveryEmergencyHasOneSafeWay() {
         let words = [EmergencyCall.callQuestion, EmergencyCall.chooseQuestion, EmergencyCall.tellQuestion, EmergencyCall.helpComes, EmergencyCall.adultHelps,
                      EmergencyCall.noNumber, EmergencyCall.realEmergency, EmergencyCall.noEmergency, EmergencyCall.stayOnLine, EmergencyCall.notNow,

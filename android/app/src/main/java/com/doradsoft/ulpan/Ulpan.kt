@@ -112,6 +112,7 @@ import com.doradsoft.ulpan.emergency.emergencyRounds
 import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
 import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
 import com.doradsoft.ulpan.niqqud.niqqudWordRounds
+import com.doradsoft.ulpan.shopping.shoppingRounds
 import com.doradsoft.ulpan.weather.weatherRounds
 
 internal class GameOptions(
@@ -247,6 +248,7 @@ fun Ulpan() {
                     Game.ROAD_SAFETY -> key(level) { ChallengeRounds(current, home, level, ::roadRounds) }
                     Game.WEATHER -> key(level) { ChallengeRounds(current, home, level, ::weatherRounds) }
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
+                    Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
                     Game.DIGITAL_CLOCK -> key(level) { ChallengeRounds(current, home, level, ::digitalRounds) }
@@ -284,7 +286,7 @@ fun Ulpan() {
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,
-                    Game.SMART_SHOPPING, Game.CURRENCY,
+                    Game.CURRENCY,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
                     Game.MATCHSTICKS, Game.SYMMETRY ->
                         key(level) { QuizScreen(current, home, level) }
