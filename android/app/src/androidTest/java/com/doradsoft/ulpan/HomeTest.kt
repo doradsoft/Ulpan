@@ -78,7 +78,7 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
-            Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
+            Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.YISHUV,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
@@ -310,9 +310,11 @@ class HomeTest {
         ui.onNodeWithTag("subcategory-TIME").assertIsOn()
         ui.onNodeWithTag("subcategory-SAFETY").assertIsOn()
         ui.onNodeWithTag("subcategory-ECONOMICS").assertIsOn()
+        ui.onNodeWithTag("subcategory-MEASUREMENTS").assertIsOn()
+        ui.onNodeWithTag("subcategory-EMOTIONS").assertIsOn()
         ui.onNodeWithTag("category-MATH").assertIsOff()
         apply()
-        assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS)
+        assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS)
         ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
         ui.onNodeWithTag("carousel-TIME").performScrollTo()
         ui.onNodeWithTag("series-ANALOG_CLOCK_SERIES").assertIsDisplayed()
@@ -322,11 +324,16 @@ class HomeTest {
         ui.onNodeWithTag("series-DAILY_SAFETY").assertIsDisplayed()
         ui.onNodeWithTag("carousel-ECONOMICS").performScrollTo()
         ui.onNodeWithTag("series-ECONOMY_SERIES").assertIsDisplayed()
+        ui.onNodeWithTag("carousel-MEASUREMENTS").performScrollTo()
+        ui.onNodeWithTag("series-MEASUREMENTS_SERIES").assertIsDisplayed()
+        ui.onNodeWithTag("carousel-EMOTIONS").performScrollTo()
+        ui.onNodeWithTag("game-EMOTIONS").assertIsDisplayed()
         tap("play-random")
         val dailyTitle = listOf(
             Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
             Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
             Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
+            Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
         ).map { hasText(it.title) }.reduce { a, b -> a or b }
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(dailyTitle))
     }

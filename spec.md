@@ -367,6 +367,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | TIME | יום-יום | מדידת זמן |
 | SAFETY | יום-יום | בטיחות וסביבה |
 | ECONOMICS | יום-יום | כלכלה וצרכנות |
+| MEASUREMENTS | יום-יום | מדידות |
+| EMOTIONS | יום-יום | רגשות וחברה |
 | WRITING | עברית | כתיבה |
 | READING | עברית | קריאה |
 | NIQQUD | עברית | ניקוד |
@@ -517,6 +519,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | DIGITAL_CLOCK | שעון דיגיטלי | קוראים ומכוונים שעון ספרתי של 12 ו־24 שעות | סבב | 123 | TIME | - | - | logo_digital_clock | DDF3F7 | 77B4C4 | Quiz |
 | DIGITAL_DURATION | משך זמן · דיגיטלי | מחשבים מתי מתחילים, מתי מסיימים וכמה זמן עבר | סבב | 123 | TIME | - | - | logo_digital_duration | FFE2D5 | DA9379 | Quiz |
 | ANALOG_DURATION | משך זמן · מחוגים | רואים על השעון כמה זמן עבר ומתי מסיימים | סבב | 123 | TIME | - | - | logo_analog_duration | E7E1FF | AB98DE | Quiz |
+| LENGTH_MEASURE | מדידת אורך | מודדים בסרגל, קוראים שנתות וממירים יחידות | סבב | 0123 | MEASUREMENTS | - | - | logo_length_measure | FFEDC1 | D8A751 | Quiz |
+| KITCHEN_MEASURE | מדידה במטבח | מודדים נוזלים ומצרכים למתכון בכוס ובמשקל | סבב | 0123 | MEASUREMENTS | - | - | logo_kitchen_measure | D7F0E7 | 82B4A5 | Quiz |
+| EMOTIONS | זיהוי רגשות | מזהים רגשות לפי הבעת הפנים, שפת הגוף והמצב | סבב | 012 | EMOTIONS | - | - | logo_emotions | FFE1E7 | D6828C | Quiz |
 
 ### Series
 
@@ -546,6 +551,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | ECONOMY_SERIES | כלכלה וצרכנות | שקלים ואגורות, צרכנות נבונה ומטבע חוץ | logo_shekels | FFEDC1 | D8A751 | SHEKELS,SMART_SHOPPING,CURRENCY |
 | ANALOG_CLOCK_SERIES | שעון מחוגים | קריאת השעה, כיוון מחוגים וחישוב משך זמן | logo_clock | FFE2D5 | DA9379 | CLOCK,ANALOG_DURATION |
 | DIGITAL_CLOCK_SERIES | שעון דיגיטלי | קריאה, פורמט 24 שעות וחישוב משך זמן | logo_digital_clock | DDF3F7 | 77B4C4 | DIGITAL_CLOCK,DIGITAL_DURATION |
+| MEASUREMENTS_SERIES | מדידות ביום־יום | מדידת אורך בסרגל ומדידת נפח ומשקל במטבח | logo_length_measure | FFEDC1 | D8A751 | LENGTH_MEASURE,KITCHEN_MEASURE |
 
 ## Native launch checks
 
@@ -559,7 +565,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 116 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 119 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

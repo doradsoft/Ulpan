@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Colorful wooden pencil being measured above ruler -->
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M14,22 L66,22 L66,36 L14,36 Z" />
+    <path
+        android:fillColor="#F4A261"
+        android:pathData="M14,26 L66,26 L66,32 L14,32 Z" />
+    <!-- Eraser & ferrule on left -->
+    <path
+        android:fillColor="#F28482"
+        android:pathData="M10,22 L17,22 L17,36 L10,36 Z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M16,22 L21,22 L21,36 L16,36 Z" />
+    <!-- Sharpened wooden tip & graphite point -->
+    <path
+        android:fillColor="#F6D5A8"
+        android:pathData="M66,22 L80,29 L66,36 Z" />
+    <path
+        android:fillColor="#264653"
+        android:pathData="M75,26.5 L80,29 L75,31.5 Z" />
+    <!-- Alignment guide dashed line from 0 and tip -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M10,38 L13,38 L13,47 L10,47 Z M78,32 L81,32 L81,47 L78,47 Z" />
+    <!-- Golden ruler body -->
+    <path
+        android:fillColor="#D99B26"
+        android:pathData="M8,48 L88,48 L88,78 L8,78 Z" />
+    <path
+        android:fillColor="#F4C95D"
+        android:pathData="M10,50 L86,50 L86,76 L10,76 Z" />
+    <!-- Centimeter major ticks -->
+    <path
+        android:fillColor="#5C3D08"
+        android:pathData="M14,50 L17,50 L17,64 L14,64 Z M27,50 L30,50 L30,64 L27,64 Z M40,50 L43,50 L43,64 L40,64 Z M53,50 L56,50 L56,64 L53,64 Z M66,50 L69,50 L69,64 L66,64 Z M79,50 L82,50 L82,64 L79,64 Z" />
+    <!-- Half-centimeter minor ticks -->
+    <path
+        android:fillColor="#7B5412"
+        android:pathData="M21,50 L23,50 L23,58 L21,58 Z M34,50 L36,50 L36,58 L34,58 Z M47,50 L49,50 L49,58 L47,58 Z M60,50 L62,50 L62,58 L60,58 Z M73,50 L75,50 L75,58 L73,58 Z" />
+</vector>
