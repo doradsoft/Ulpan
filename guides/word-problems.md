@@ -13,8 +13,11 @@ choices. Big and Teen offer four.
   stay within 1–10. Mix both operations and five different results in each
   game. Pair each answer numeral with countable dots. The hint marks
   additions in gold or crosses out the items removed. Big counts equal packages before adding
-  or taking some away. Teen also divides all remaining items equally, with
-  no remainder. A session uses five different objects.
+  or taking some away, and also includes one gross/net/tare weight problem (grams or kilograms)
+  and one Israeli bottle-deposit problem (explicitly stating 30 agorot for regular bottles/cans
+  and 1.20 ILS for reusable glass bottles). Teen adds equal division with no remainder on
+  package stories, multi-container and kg-to-gram gross/net/tare problems, and reverse
+  bottle-deposit problems solving for reusable glass bottle counts. All answers remain whole numbers.
 * **דרך, מהירות וזמן** compares two cyclists riding at constant speeds on
   separate routes. They start together for Big. Teen must also account for
   a later departure. In each case compute riding minutes as 60 times

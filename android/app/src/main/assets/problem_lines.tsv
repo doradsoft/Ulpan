@@ -91,3 +91,50 @@ m60	60	ʃiʃˈim
 m70	70	ʃivʔˈim
 m80	80	ʃmonˈim
 m90	90	tiʃʔˈim
+mc2	2	ʃnˈej
+m100	100	meʔˈa
+m200	200	matˈajim
+m300	300	ʃlˈoʃ,meʔˈot
+m400	400	ʔaʁbˈa,meʔˈot
+m500	500	χamˈeʃ,meʔˈot
+m600	600	ʃˈeʃ,meʔˈot
+m700	700	ʃvˈa,meʔˈot
+m800	800	ʃmˈone,meʔˈot
+m900	900	tʃˈa,meʔˈot
+m1000	1000	ʔˈelef
+m2000	2000	ʔalpˈajim
+bowl_flour	ק|ע|רה עם ק|מח	ke|ʔa|ʁˈa ʔˈim kˈe|maχ
+bowl_empty	ה|ק|ע|רה ה|רי|קה	ha|ke|ʔa|ʁˈa ha|ʁej|kˈa
+flour	ה|ק|מח	ha|kˈe|maχ
+jar_jam	צנ|צ|נת עם רי|בה	tsin|tsˈe|net ʔˈim ʁi|bˈa
+jar_honey	צנ|צ|נת עם דבש	tsin|tsˈe|net ʔˈim dvˈaʃ
+jar_empty	ה|צנ|צ|נת ה|רי|קה	ha|tsin|tsˈe|net ha|ʁej|kˈa
+jam	ה|רי|בה	ha|ʁi|bˈa
+honey	ה|דבש	ha|dvˈaʃ
+crate_empty	אר|גז ת|פו|זים ריק	ʔaʁ|ɡˈaz ta|pu|zˈim ʁˈejk
+oranges	ת|פו|זים	ta|pu|zˈim
+basket_empty	סל ת|פו|חים ריק	sˈal ta|pu|χˈim ʁˈejk
+apples	ת|פו|חים	ta|pu|χˈim
+g_gross_f	@ שו|ק|לת @ גרם ברו|טו.	@ ʃo|kˈe|let @ ɡʁˈam bʁˈu|to
+g_tare_f	@ שו|ק|לת @ גרם ט|רה.	@ ʃo|kˈe|let @ ɡʁˈam tˈa|ʁa
+g_net_f	מש|קל ה|נ|טו של @ הוא @ גרם.	miʃ|kˈal ha|nˈe|to ʃˈel @ hˈu @ ɡʁˈam
+g_ask_net	כ|מה גרם מש|קל ה|נ|טו של @?	kˈa|ma ɡʁˈam miʃ|kˈal ha|nˈe|to ʃˈel @
+g_ask_tare	כ|מה גרם שו|ק|לת @?	kˈa|ma ɡʁˈam ʃo|kˈe|let @
+g_ask_gross	מה ה|מש|קל ברו|טו ב|גרם?	mˈa ha|miʃ|kˈal bʁˈu|to be|ɡʁˈam
+kg_tare_m	@ שו|קל @ ק״ג ט|רה.	@ ʃo|kˈel @ kiloɡʁˈam tˈa|ʁa
+kg_add_net	הכ|ני|סו ל|תו|כו @ ק״ג @.	hiχ|nˈi|su le|to|χˈo @ kiloɡʁˈam @
+kg_ask_gross	מה ה|מש|קל ברו|טו ב|ק״ג?	mˈa ha|miʃ|kˈal bʁˈu|to be|kiloɡʁˈam
+kg_multi_boxes	יש @ אר|ג|זים ז|הים של ת|פו|זים.	jˈeʃ @ ʔaʁ|ɡa|zˈim ze|hˈim ʃˈel ta|pu|zˈim
+kg_each_tare_net	כל אר|גז ריק שו|קל @ ק״ג ו|ב|תו|כו @ ק״ג פרי.	kˈol ʔaʁ|ɡˈaz ʁˈejk ʃo|kˈel @ kiloɡʁˈam u|ve|to|χˈo @ kiloɡʁˈam pʁˈi
+kg_each_gross_tare	כל אר|גז מ|לא שו|קל @ ק״ג ברו|טו ו|אר|גז ריק שו|קל @ ק״ג.	kˈol ʔaʁ|ɡˈaz ma|lˈe ʃo|kˈel @ kiloɡʁˈam bʁˈu|to ve|ʔaʁ|ɡˈaz ʁˈejk ʃo|kˈel @ kiloɡʁˈam
+kg_ask_total_gross	מה ה|מש|קל ברו|טו ה|כו|לל ב|ק״ג?	mˈa ha|miʃ|kˈal bʁˈu|to ha|ko|lˈel be|kiloɡʁˈam
+kg_ask_total_net	מה מש|קל ה|נ|טו ה|כו|לל ב|ק״ג?	mˈa miʃ|kˈal ha|nˈe|to ha|ko|lˈel be|kiloɡʁˈam
+kg_to_g_gross	@ שו|ק|לת @ ק״ג ברו|טו.	@ ʃo|kˈe|let @ kiloɡʁˈam bʁˈu|to
+dep_mix_a	א|ספ|נו @ פ|חי|ות ב|פי|ק|דון 30 אג׳.	ʔa|sˈaf|nu @ pa|χi|jˈot be|pi|ka|dˈon ʃloʃˈim ʔaɡoʁˈot
+dep_mix_b	ו|עוד @ בק|בו|קי זכו|כית רב־|פ|ע|מי|ים ב|פי|ק|דון 1.20 ₪.	ve|ʔˈod @ bak|bu|kˈej zχu|χˈit ʁˈav|pa|ʔa|mi|jˈim be|pi|ka|dˈon ʔeχˈad,nekudˈa,ʔesʁˈim ʃkalˈim
+dep_ask_shekels	כ|מה ש|ק|לים נ|ק|בל ב|פי|ק|דון?	kˈa|ma ʃe|ka|lˈim ne|ka|bˈel be|pi|ka|dˈon
+dep_count_a	קי|בל|נו @ ש|ק|לים על בק|בו|קים ר|גי|לים ב|פי|ק|דון 30 אג׳.	ki|bˈal|nu @ ʃe|ka|lˈim ʔˈal bak|bu|kˈim ʁe|ɡi|lˈim be|pi|ka|dˈon ʃloʃˈim ʔaɡoʁˈot
+dep_ask_bottles	כ|מה בק|בו|קים הח|זר|נו?	kˈa|ma bak|bu|kˈim heχ|zˈaʁ|nu
+dep_rev_a	הח|זר|נו @ בק|בו|קים ר|גי|לים ב|פי|ק|דון 30 אג׳.	heχ|zˈaʁ|nu @ bak|bu|kˈim ʁe|ɡi|lˈim be|pi|ka|dˈon ʃloʃˈim ʔaɡoʁˈot
+dep_rev_b	ו|עוד כ|מה בק|בו|קי זכו|כית רב־|פ|ע|מי|ים ב|פי|ק|דון 1.20 ₪ ו|קי|בל|נו י|חד @ ש|ק|לים.	ve|ʔˈod kˈa|ma bak|bu|kˈej zχu|χˈit ʁˈav|pa|ʔa|mi|jˈim be|pi|ka|dˈon ʔeχˈad,nekudˈa,ʔesʁˈim ʃkalˈim ve|ki|bˈal|nu jˈa|χad @ ʃe|ka|lˈim
+dep_ask_glass	כ|מה בק|בו|קי זכו|כית רב־|פ|ע|מי|ים ה|יו?	kˈa|ma bak|bu|kˈej zχu|χˈit ʁˈav|pa|ʔa|mi|jˈim ha|jˈu

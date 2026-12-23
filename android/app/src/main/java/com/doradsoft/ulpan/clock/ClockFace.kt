@@ -42,6 +42,8 @@ private fun ClockTime.grab(point: Offset): Hand {
     return if (short < long) Hand.HOUR else Hand.MINUTE
 }
 
+internal fun showClockNumerals(step: Int, hint: Boolean) = step > 5 || hint
+
 @Composable
 internal fun ClockFace(
     time: ClockTime, step: Int, setting: Boolean, hint: Boolean, guide: ClockTime?,
@@ -102,15 +104,29 @@ internal fun ClockFace(
             paint.color = ink.toArgb()
             drawContext.canvas.nativeCanvas.drawText(value, at.x, at.y - (paint.ascent() + paint.descent()) * .5f, paint)
         }
+        val showNumerals = showClockNumerals(step, hint)
         for (i in 0 until 60) {
             val vector = direction(i * 6f)
             val major = i % 5 == 0
+            val quarter = i % 15 == 0
+            val inner = when {
+                quarter && !showNumerals -> .73f
+                major -> .76f
+                else -> .80f
+            }
+            val stroke = when {
+                quarter && !showNumerals -> .030f
+                major -> .023f
+                else -> .009f
+            }
             drawLine(if (major) MinuteColor else Color(0xFF957D60),
-                center + vector * (r * if (major) .76f else .80f),
-                center + vector * (r * .835f), r * if (major) .023f else .009f, StrokeCap.Round)
+                center + vector * (r * inner),
+                center + vector * (r * .835f), r * stroke, StrokeCap.Round)
             if (major) {
-                digit((if (i == 0) 12 else i / 5).toString(), center + vector * (.626f*r),
-                    if (i % 15 == 0) .205f else .175f, HourColor)
+                if (showNumerals) {
+                    digit((if (i == 0) 12 else i / 5).toString(), center + vector * (.626f*r),
+                        if (quarter) .205f else .175f, HourColor)
+                }
                 if (hint && step < 60) {
                     val mark = center + vector * (.909f*r)
                     drawCircle(MinuteColor, .079f*r, mark)

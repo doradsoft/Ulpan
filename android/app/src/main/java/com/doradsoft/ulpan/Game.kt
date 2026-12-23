@@ -323,7 +323,13 @@ enum class Game(
     FIRST_ZION("ראשונים לציון", "סדרו את המינויים שקדמו לייסוד הרבנות הראשית", "שלב", allLevels - Difficulty.BABY,
         setOf(Subcategory.YISHUV)),
     CHIEF_RABBIS("הרבנים הראשיים", "סדרו את הזוגות לפי תחילת הכהונה המשותפת", "שלב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.YISHUV));
+        setOf(Subcategory.YISHUV)),
+    OPPOSITES("הפכים", "מוצאים את ההפך של כל מילה", "סבב", allLevels,
+        setOf(Subcategory.READING)),
+    SYNONYMS("מילים נרדפות", "מוצאים מילים שונות בעלות משמעות דומה", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.READING)),
+    PLURALS("יחיד, זוגי ורבים", "הופכים מילים מיחיד לזוגי ולרבים", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.READING));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -342,6 +348,7 @@ enum class GameSeries(
     ANGLES_SERIES("עולם הזוויות", "זיהוי זוויות, מעלות וזוויות בין ישרים", listOf(Game.ANGLES, Game.MARK_ANGLES)),
     NIQQUD_SERIES("מסלול הניקוד", "שמות הסימנים, כתיבה וניקוד מילים", listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)),
     READING_PATH("הבנת הנקרא", "מיחסי מילים והשלמת משפטים ועד קטעי קריאה", listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES)),
+    VOCABULARY_SERIES("אוצר מילים ולשון", "הפכים, מילים נרדפות ויחיד, זוגי ורבים", listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
     COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
