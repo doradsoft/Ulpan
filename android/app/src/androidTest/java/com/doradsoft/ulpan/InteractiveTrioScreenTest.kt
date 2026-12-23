@@ -65,6 +65,16 @@ import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
+import com.doradsoft.ulpan.prayer.AmidahDay
+import com.doradsoft.ulpan.prayer.AmidahRound
+import com.doradsoft.ulpan.prayer.DayPart
+import com.doradsoft.ulpan.prayer.Deed
+import com.doradsoft.ulpan.prayer.OrderRound
+import com.doradsoft.ulpan.prayer.PackRound
+import com.doradsoft.ulpan.prayer.SkyRound
+import com.doradsoft.ulpan.prayer.Slip
+import com.doradsoft.ulpan.prayer.SpecialDay
+import com.doradsoft.ulpan.prayer.shacharit
 import com.doradsoft.ulpan.recycling.Bin
 import com.doradsoft.ulpan.recycling.RecyclingRound
 import com.doradsoft.ulpan.recycling.things
@@ -255,6 +265,38 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theSunMovesAndTheSiddurIsPacked() {
+        val sky = SkyRound(listOf(Deed.SHEMA, Deed.MODEH), listOf(DayPart.MORNING, DayPart.NIGHT))
+        val order = OrderRound(shacharit, true, Random(1))
+        val pack = PackRound(SpecialDay.SHABBAT, Random(1))
+        val pages = AmidahRound(AmidahDay.SUKKOT, listOf(Slip.RAIN, Slip.COME))
+        val shown = mutableStateOf<Challenge>(sky)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.PRAYER_ORDER, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        ui.onNodeWithTag("sky").performTouchInput { swipe(Offset(width * 0.6f, height * 0.3f), Offset(width * 0.1f, height * 0.3f), 500) }
+        ui.runOnIdle { assertEquals(1, sky.at) }
+        tap("time-MORNING")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = order }
+        for (i in shacharit.indices) drag("step-$i", "place-$i")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = pack }
+        tap("page-HALLEL")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        drag("page-TORAH", "siddur")
+        tap("page-MUSAF")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = pages }
+        drag("slip-COME", "blessing-17")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

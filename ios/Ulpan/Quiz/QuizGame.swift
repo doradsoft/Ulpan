@@ -61,7 +61,6 @@ private struct QuizBoard: View {
         case "kosher_kitchen": "שמרו על הפרדה בין בשרי, חלבי ופרווה"
         case "kosher_signs": "בדקו את סימני הכשרות והמקור בהלכה"
         case "animal_homes": "התאימו לכל בעל חיים את הבית או בית הגידול שלו"
-        case "prayer_order": "חשבו על סדר היום, מבנה הסידור והברכה המתאימה"
         case "shabbat_havdalah": "זכרו את סדר שולחן שבת, קידוש והבדלה והמנהג המצוין"
         case "shabbat_melachot": "בדקו מה מותר, מה אסור ולאיזו מלאכה או דין זה שייך"
         case "terumot": "זכרו את סדר ההפרשה, שנות השמיטה ופירות ארץ ישראל"

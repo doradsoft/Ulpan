@@ -1407,52 +1407,11 @@ def nature_banks(previews):
 
 def shabbat_and_prayer(previews):
     choice_ipa = {
-        # PRAYER_ORDER (#75)
-        'בבוקר כשקמים': 'babOker kSekamIm',
-        'בלילה לפני השינה': 'balAyla lifnEy haSenA',
         'בבוקר': 'babOker',
         'בצהריים ואחר הצהריים': 'bacohorAyim ve' + "'" + 'axAr hacohorAyim',
-        'בערב ובלילה': 'ba' + "'" + 'Erev uvalAyla',
-        'תפילת שחרית': 'tfilAt SaxarIt',
-        'תפילת מנחה': 'tfilAt minxA',
-        'תפילת ערבית': 'tfilAt arvIt',
-        'מודה אני': 'modE anI',
-        'קריאת שמע על המיטה': 'kri' + "'" + 'At SmA al hamitA',
-        'נטילת ידיים': 'netilAt yadAyim',
-        'ברכות השחר': 'birkOt haSAxar',
-        'פסוקי דזמרה': 'psukEy dezimrA',
-        'ברכות קריאת שמע וקריאת שמע': 'birkOt kri' + "'" + 'At SmA ukri' + "'" + 'At SmA',
-        'תפילת העמידה': 'tfilAt ha' + "'" + 'amidA',
-        'עלינו לשבח': 'alEynu leSabE' + "'" + 'ax',
-        'ברכת המזון': 'birkAt hamazOn',
-        'אשר יצר': 'aSEr yacAr',
-        'תפילת הדרך': 'tfilAt hadErex',
-        'בראש חודש ובחגים': 'berOS xOdeS uvaxagIm',
-        'בשבת, בראש חודש וביום טוב': 'beSabAt, berOS xOdeS uveyOm tOv',
-        'במוצאי שבת': 'bemoca' + "'" + 'Ey SabAt',
-        'ביום הכיפורים': 'beyOm hakipurIm',
-        'בפורים': 'bepurIm',
-        'בימי שני וחמישי': 'bimEy SenI vaxamiSI',
         'רק בליל שבת': 'rAk belEyl SabAt',
-        'רק ביום ראשון': 'rAk beyOm riSOn',
-        'בברכת גבורות': 'bevirkAt gvurOt',
-        'בברכת השנים': 'bevirkAt haSanIm',
-        'בברכת רצה': 'bevirkAt recE',
-        'בברכת מודים': 'bevirkAt modIm',
-        'בברכת שומע תפילה': 'bevirkAt SomE' + "'" + 'a tfilA',
-        'בברכת חונן הדעת': 'bevirkAt xonEn hadA' + "'" + 'at',
-        'ברכה בפני עצמה בין גואל ישראל לרפאנו': 'braxA bifnEy acmA bEyn go' + "'" + 'El yisra' + "'" + 'El lerfa' + "'" + 'Enu',
         'במנחה בלבד': 'beminxa bilvAd',
         'בשחרית ובמנחה': 'beSaxarIt uveminxa',
-        'מזין בחשוון עד פסח': 'mizAyin bexeSvAn Ad pEsax',
-        'מראש השנה עד סוכות': 'merOS haSanA Ad sukOt',
-        'שבע ברכות': 'SEva braxOt',
-        'תשע עשרה ברכות': 'tSA esrE braxOt',
-        'שלוש ברכות בלבד': 'SalOS braxOt bilvAd',
-        'עשר ברכות': 'Eser braxOt',
-        'כי נוספה ברכת המינים ביבנה': 'kI nosfA birkAt haminIm beyAvne',
-        'כי הוסיפו את ההלל באמצע': 'kI hosIfu Et hahalEl be' + "'" + 'Emca',
-        'כי קוראים פעמיים קריאת שמע': 'kI kor' + "'" + 'Im pa' + "'" + 'amAyim kri' + "'" + 'At SmA',
         # SHABBAT_HAVDALAH (#78)
         'לפני כניסת שבת ביום שישי': 'lifnEy knisAt SabAt beyOm SiSI',
         'במוצאי שבת אחרי צאת הכוכבים': 'bemoca' + "'" + 'Ey SabAt axarEy cEt hakoxavIm',
@@ -1560,111 +1519,6 @@ def shabbat_and_prayer(previews):
         for c in (ans, *others):
             assert c in choice_ipa, f'Missing IPA for choice: {c}'
             previews[c] = choice_ipa[c]
-
-    # 1. PRAYER_ORDER (#75)
-    po_baby = [
-        ('b_modeh', 'מתי אומרים מודה אני?', 'matAy omrIm modE anI?', 'מיד כשמתעוררים בבוקר מודים להשם בברכת מודה אני.',
-         'בבוקר כשקמים', ['בלילה לפני השינה']),
-        ('b_netilat', 'מתי נוטלים ידיים של בוקר?', 'matAy notlIm yadAyim Sel bOker?', 'מיד כשקמים מהמיטה נוטלים ידיים.',
-         'בבוקר כשקמים', ['בלילה לפני השינה']),
-        ('b_shema_bed', 'מתי אומרים קריאת שמע על המיטה?', 'matAy omrIm kri' + "'" + 'At SmA al hamitA?', 'קריאת שמע על המיטה אומרים בלילה לפני שהולכים לישון.',
-         'בלילה לפני השינה', ['בבוקר כשקמים']),
-        ('b_shacharit', 'מתי מתפללים תפילת שחרית?', 'matAy mitpalelIm tfilAt SaxarIt?', 'שחרית היא תפילת הבוקר.',
-         'בבוקר', ['בערב ובלילה']),
-        ('b_maariv', 'מתי מתפללים תפילת ערבית?', 'matAy mitpalelIm tfilAt arvIt?', 'ערבית היא תפילת הערב והלילה.',
-         'בערב ובלילה', ['בבוקר']),
-        ('b_birkot', 'מתי אומרים ברכות השחר?', 'matAy omrIm birkOt haSAxar?', 'ברכות השחר נאמרות בבוקר.',
-         'בבוקר', ['בלילה לפני השינה']),
-        ('b_sunrise', 'השמש זורחת בבוקר, איזו תפילה מתפללים?', 'haSEmeS zorAxat babOker, Eyzo tfilA mitpalelIm?', 'בבוקר מתפללים תפילת שחרית.',
-         'תפילת שחרית', ['תפילת ערבית']),
-        ('b_stars', 'הכוכבים מופיעים בערב, איזו תפילה מתפללים?', 'hakoxavIm mofi' + "'" + 'Im ba' + "'" + 'Erev, Eyzo tfilA mitpalelIm?', 'בערב מתפללים תפילת ערבית.',
-         'תפילת ערבית', ['תפילת שחרית']),
-        ('b_afternoon', 'בצהריים ואחר הצהריים, איזו תפילה מתפללים?', 'bacohorAyim ve' + "'" + 'axAr hacohorAyim, Eyzo tfilA mitpalelIm?', 'אחר הצהריים מתפללים תפילת מנחה.',
-         'תפילת מנחה', ['תפילת שחרית']),
-        ('b_wake_thanks', 'איזו אמירה קצרה אומרים מיד כשמתעוררים?', 'Eyzo amirA kcarA omrIm miyAd kSemit' + "'" + 'orerIm?', 'מיד כשפוקחים עיניים אומרים מודה אני.',
-         'מודה אני', ['קריאת שמע על המיטה']),
-    ]
-    for grp, text, sound, clue, ans, others in po_baby:
-        register(ans, others)
-        add('prayer_order', '0', grp, 'prayer_order', text, sound, clue, ans, others)
-
-    po_little = [
-        ('l_first_morning', 'מה הדבר הראשון שאומרים מיד כשמתעוררים בבוקר?', 'mA hadavAr hariSOn Se' + "'" + 'omrIm miyAd kSemit' + "'" + 'orerIm babOker?', 'קיצור שו״ע א׳: מיד כשקמים אומרים מודה אני לפניך.',
-         'מודה אני', ['קריאת שמע על המיטה', 'תפילת ערבית']),
-        ('l_after_modeh', 'מה עושים מיד אחרי מודה אני כשקמים מהמיטה?', 'mA osIm miyAd axarEy modE anI kSekamIm mehamitA?', 'נוטלים ידיים לסירוגין ומברכים על נטילת ידיים.',
-         'נטילת ידיים', ['תפילת מנחה', 'ברכת המזון']),
-        ('l_shacharit_time', 'מתי מתפללים תפילת שחרית?', 'matAy mitpalelIm tfilAt SaxarIt?', 'שחרית מתפללים בבוקר.',
-         'בבוקר', ['בצהריים ואחר הצהריים', 'בערב ובלילה']),
-        ('l_mincha_time', 'מתי מתפללים תפילת מנחה?', 'matAy mitpalelIm tfilAt minxA?', 'מנחה מתפללים בצהריים ואחר הצהריים.',
-         'בצהריים ואחר הצהריים', ['בבוקר', 'בערב ובלילה']),
-        ('l_maariv_time', 'מתי מתפללים תפילת ערבית?', 'matAy mitpalelIm tfilAt arvIt?', 'ערבית מתפללים בערב ובלילה.',
-         'בערב ובלילה', ['בבוקר', 'בצהריים ואחר הצהריים']),
-        ('l_before_sleep', 'מה אומרים בלילה לפני שהולכים לישון?', 'mA omrIm balAyla lifnEy SeholxIm liSOn?', 'בלילה אומרים קריאת שמע על המיטה.',
-         'קריאת שמע על המיטה', ['מודה אני', 'ברכות השחר']),
-        ('l_after_bread', 'מה מברכים אחרי שאוכלים סעודת לחם?', 'mA mevarxIm axarEy Se' + "'" + 'oxlIm se' + "'" + 'udAt lExem?', 'אחרי סעודת לחם מברכים ברכת המזון.',
-         'ברכת המזון', ['תפילת הדרך', 'קריאת שמע על המיטה']),
-        ('l_asher_yatzar', 'איזו ברכה מברכים אחרי שיוצאים מהשירותים ונוטלים ידיים?', 'Eyzo braxA mevarxIm axarEy Seyoc' + "'" + 'Im mehaSerutIm venotlIm yadAyim?', 'או״ח ו׳ א׳: מברכים ברכת אשר יצר להודות על בריאות הגוף.',
-         'אשר יצר', ['ברכת המזון', 'תפילת הדרך']),
-        ('l_way', 'איזו תפילה אומרים כשיוצאים לנסיעה ארוכה מחוץ לעיר?', 'Eyzo tfilA omrIm kSeyoc' + "'" + 'Im lenesi' + "'" + 'A arukA mixUc la' + "'" + 'Ir?', 'או״ח ק״י: בדרך בין עירונית אומרים תפילת הדרך.',
-         'תפילת הדרך', ['אשר יצר', 'קריאת שמע על המיטה']),
-        ('l_birkot_before', 'מה אומרים בבוקר לפני שמתחילים את תפילת שחרית?', 'mA omrIm babOker lifnEy SematxilIm Et tfilAt SaxarIt?', 'בבוקר מברכים ברכות השחר וברכות התורה לפני שחרית.',
-         'ברכות השחר', ['תפילת ערבית', 'קריאת שמע על המיטה']),
-    ]
-    for grp, text, sound, clue, ans, others in po_little:
-        register(ans, others)
-        add('prayer_order', '1', grp, 'prayer_order', text, sound, clue, ans, others)
-
-    po_big = [
-        ('g_after_birkot', 'מהו החלק הגדול בתפילת שחרית שבא אחרי ברכות השחר ולפני קריאת שמע?', 'mAhu haxElek hagadOl bitfilAt SaxarIt SebA axarEy birkOt haSAxar velifnEy kri' + "'" + 'At SmA?', 'בכל העדות סדר שחרית: ברכות השחר ← פסוקי דזמרה ← ברכות קריאת שמע וקריאת שמע ← העמידה ← עלינו.',
-         'פסוקי דזמרה', ['תפילת העמידה', 'עלינו לשבח', 'ברכת המזון']),
-        ('g_after_pesukei', 'מהו החלק בתפילת שחרית שבא מיד אחרי פסוקי דזמרה?', 'mAhu haxElek bitfilAt SaxarIt SebA miyAd axarEy psukEy dezimrA?', 'אחרי ישתבח שבסוף פסוקי דזמרה מגיעים לברכו, ברכות קריאת שמע וקריאת שמע.',
-         'ברכות קריאת שמע וקריאת שמע', ['ברכות השחר', 'עלינו לשבח', 'אשר יצר']),
-        ('g_after_shema', 'מהי התפילה המרכזית שבאה מיד אחרי ברכת גאל ישראל שבקריאת שמע?', 'mahI hatfilA hamerkazIt Seba' + "'" + 'A miyAd axarEy birkAt ga' + "'" + 'Al yisra' + "'" + 'El Sebikri' + "'" + 'At SmA?', 'סומכים גאולה לתפילה ונכנסים מיד לתפילת העמידה (שמונה עשרה).',
-         'תפילת העמידה', ['פסוקי דזמרה', 'ברכות השחר', 'עלינו לשבח']),
-        ('g_end_prayer', 'איזו תפילה חותמת בדרך כלל את שלוש התפילות בכל יום?', 'Eyzo tfilA xotEmet bedErex klAl Et SalOS hatfilOt bexOl yOm?', 'בסיום שחרית, מנחה וערבית אומרים עלינו לשבח.',
-         'עלינו לשבח', ['ברכות השחר', 'פסוקי דזמרה', 'תפילת הדרך']),
-        ('g_hallel', 'מתי אומרים הלל בתפילת שחרית?', 'matAy omrIm halEl bitfilAt SaxarIt?', 'הלל אומרים בראש חודש, בשלוש הרגלים ובחנוכה (וביום העצמאות ויום ירושלים בקהילות רבות).',
-         'בראש חודש ובחגים', ['במוצאי שבת', 'רק בליל שבת', 'רק ביום ראשון']),
-        ('g_musaf', 'מתי מתפללים תפילת מוסף בנוסף לשחרית?', 'matAy mitpalelIm tfilAt musAf benosAf leSaxarIt?', 'תפילת מוסף כנגד קרבן מוסף נאמרת בשבת, בראש חודש וביום טוב (ובחול המועד).',
-         'בשבת, בראש חודש וביום טוב', ['במוצאי שבת', 'בימי שני וחמישי', 'רק ביום ראשון']),
-        ('g_havdalah_when', 'מתי אומרים הבדלה?', 'matAy omrIm havdalA?', 'מבדילים בין קודש לחול במוצאי שבת (ובמוצאי יום טוב).',
-         'במוצאי שבת', ['בראש חודש ובחגים', 'בימי שני וחמישי', 'רק בליל שבת']),
-        ('g_neilah', 'מתי מתפללים את תפילת נעילה המיוחדת?', 'matAy mitpalelIm Et tfilAt ne' + "'" + 'ilA hameyuxEdet?', 'תפילת נעילה היא התפילה החמישית ונאמרת אך ורק ביום הכיפורים.',
-         'ביום הכיפורים', ['בפורים', 'במוצאי שבת', 'בימי שני וחמישי']),
-        ('g_megillah', 'מתי קוראים בבית הכנסת את מגילת אסתר?', 'matAy kor' + "'" + 'Im bevEyt haknEset Et megilAt estEr?', 'מגילת אסתר נקראת בפורים בלילה וביום.',
-         'בפורים', ['ביום הכיפורים', 'במוצאי שבת', 'בימי שני וחמישי']),
-        ('g_torah_weekdays', 'באילו ימי חול רגילים קוראים בתורה בתפילת שחרית?', 'be' + "'" + 'Eylu yemEy xOl regilIm kor' + "'" + 'Im batorA bitfilAt SaxarIt?', 'תקנת עזרא (בבא קמא פ״ב ע״א): קוראים בתורה בימי שני וחמישי כדי שלא יעברו שלושה ימים בלא תורה.',
-         'בימי שני וחמישי', ['רק בליל שבת', 'רק ביום ראשון', 'במוצאי שבת']),
-    ]
-    for grp, text, sound, clue, ans, others in po_big:
-        register(ans, others)
-        add('prayer_order', '2', grp, 'prayer_order', text, sound, clue, ans, others)
-
-    po_teen = [
-        ('t_mashiv', 'באיזו ברכה בשמונה עשרה אומרים משיב הרוח ומוריד הגשם בחורף?', 'be' + "'" + 'Eyzo braxA biSmonE esrE omrIm maSIv harUax umorId hagESem baxOref?', 'או״ח קי״ד א׳: בברכה השנייה — גבורות (אתה גיבור), משמיני עצרת עד פסח.',
-         'בברכת גבורות', ['בברכת השנים', 'בברכת רצה', 'בברכת מודים']),
-        ('t_tal_matar_where', 'באיזו ברכה בשמונה עשרה שואלים ותן טל ומטר לברכה?', 'be' + "'" + 'Eyzo braxA biSmonE esrE So' + "'" + 'alIm vetEn tAl umatAr livraxA?', 'או״ח קי״ז א׳: בברכה התשיעית — ברכת השנים (ברך עלינו).',
-         'בברכת השנים', ['בברכת גבורות', 'בברכת רצה', 'בברכת שומע תפילה']),
-        ('t_tal_matar_israel', 'מתי אומרים ותן טל ומטר לברכה בארץ ישראל?', 'matAy omrIm vetEn tAl umatAr livraxA be' + "'" + 'Erec yisra' + "'" + 'El?', 'שו״ע או״ח קי״ז א׳: בארץ ישראל מתחילים בליל ז׳ בחשוון (חמישה עשר יום אחרי סוכות) עד פסח.',
-         'מזין בחשוון עד פסח', ['מראש השנה עד סוכות', 'בפורים', 'רק ביום ראשון']),
-        ('t_yaaleh', 'באיזו ברכה בשמונה עשרה מוסיפים יעלה ויבוא בראש חודש ובחול המועד?', 'be' + "'" + 'Eyzo braxA biSmonE esrE mosifIm ya' + "'" + 'alE veyavO berOS xOdeS uvexOl hamo' + "'" + 'Ed?', 'או״ח תכ״ב א׳: בברכה ה־17 — ברכת העבודה (רצה).',
-         'בברכת רצה', ['בברכת מודים', 'בברכת השנים', 'בברכת שומע תפילה']),
-        ('t_al_hanissim', 'באיזו ברכה בשמונה עשרה מוסיפים על הניסים בחנוכה ובפורים?', 'be' + "'" + 'Eyzo braxA biSmonE esrE mosifIm al hanisIm baxanukA uvepurIm?', 'או״ח תרפ״ב א׳: בברכה ה־18 — ברכת ההודאה (מודים).',
-         'בברכת מודים', ['בברכת רצה', 'בברכת גבורות', 'בברכת חונן הדעת']),
-        ('t_aneinu_yachid', 'היכן מוסיף היחיד עננו בתפילת העמידה בתענית ציבור?', 'heyxAn mosIf hayaxId anEnu bitfilAt ha' + "'" + 'amidA beta' + "'" + 'anIt cibUr?', 'שו״ע או״ח תקס״ה א׳: היחיד מוסיף עננו בברכה ה־16 — שומע תפילה.',
-         'בברכת שומע תפילה', ['בברכת רצה', 'בברכת מודים', 'בברכת גבורות']),
-        ('t_aneinu_shatz', 'היכן אומר שליח הציבור עננו בחזרת הש״ץ בתענית ציבור?', 'heyxAn omEr SalI' + "'" + 'ax hacibUr anEnu bexazarAt haSAc beta' + "'" + 'anIt cibUr?', 'שו״ע או״ח תקס״ה ג׳: שליח הציבור אומר עננו כברכה בפני עצמה בין גואל ישראל לרפאנו.',
-         'ברכה בפני עצמה בין גואל ישראל לרפאנו', ['בברכת שומע תפילה', 'בברכת רצה', 'בברכת מודים']),
-        ('t_aneinu_ashkenaz', 'באילו תפילות אומר יחיד עננו בתענית ציבור לפי מנהג אשכנז?', 'be' + "'" + 'Eylu tfilOt omEr yaxId anEnu beta' + "'" + 'anIt cibUr lefI minhAg aSkenAz?', 'רמ״א או״ח תקס״ה ג׳: במנהג אשכנז היחיד אומר עננו במנחה בלבד (ואילו במנהג ספרד גם בשחרית ובמנחה).',
-         'במנחה בלבד', ['בשחרית ובמנחה', 'רק בליל שבת', 'בפורים']),
-        ('t_atah_chonantanu', 'באיזו ברכה בערבית של מוצאי שבת אומרים אתה חוננתנו?', 'be' + "'" + 'Eyzo braxA be' + "'" + 'arvIt Sel moca' + "'" + 'Ey SabAt omrIm atA xonantAnu?', 'או״ח רצ״ד א׳: בברכה הרביעית — חונן הדעת (שאם אין דעה הבדלה מניין).',
-         'בברכת חונן הדעת', ['בברכת שומע תפילה', 'בברכת גבורות', 'בברכת רצה']),
-        ('t_19_blessings', 'מדוע בתפילת שמונה עשרה של ימי חול יש היום תשע עשרה ברכות?', 'madU' + "'" + 'a bitfilAt SmonE esrE Sel yemEy xOl yES hayOm tSA esrE braxOt?', 'ברכות כ״ח ע״ב: שמואל הקטן תיקן את ברכת המינים ביבנה לפני רבן גמליאל.',
-         'כי נוספה ברכת המינים ביבנה', ['כי הוסיפו את ההלל באמצע', 'כי קוראים פעמיים קריאת שמע', 'שבע ברכות']),
-    ]
-    for grp, text, sound, clue, ans, others in po_teen:
-        register(ans, others)
-        add('prayer_order', '3', grp, 'prayer_order', text, sound, clue, ans, others)
 
     # 2. SHABBAT_HAVDALAH (#78)
     sh_baby = [

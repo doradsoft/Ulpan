@@ -123,6 +123,42 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheDayAndTheSiddurCanBeFinished() {
+        var words = DayPart.allCases.map(\.rawValue) + Deed.allCases.map(\.rawValue) + PrayerExtra.allCases.map(\.rawValue) + SpecialDay.allCases.map(\.rawValue)
+        words += AmidahSlip.allCases.map(\.rawValue) + AmidahDay.allCases.map(\.rawValue) + AmidahPages.blessings
+        words += PrayerOrder.shacharit.flatMap { [$0.name, $0.words].compactMap { $0 } }
+        words += [SkyTimes.question, SkyTimes.done, PrayerOrder.question, PrayerOrder.whatFirst, PrayerOrder.done, SiddurPack.question, SiddurPack.notToday, SiddurPack.done]
+        words += [AmidahPages.whereQuestion, AmidahPages.whatQuestion, AmidahPages.done]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in Deed.allCases.map(\.picture) + SpecialDay.allCases.map(\.picture) + ["house"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertEqual(AmidahPages.blessings.count, 19)
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in PrayerTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .sky(var round):
+                        for deed in round.deeds {
+                            XCTAssertEqual(round.choose(round.times.first { $0 != deed.time }!), false)
+                            round.move(to: deed.time.at + 0.05)
+                            last = round.choose(round.nearest)
+                        }
+                    case .order(var round):
+                        XCTAssertEqual(round.put(1, at: 0), false)
+                        for step in round.steps.indices { last = round.put(step, at: step) }
+                    case .pack(var round):
+                        for extra in round.cards where !round.day.extras.contains(extra) { XCTAssertEqual(round.pack(extra), false) }
+                        for extra in round.day.extras { last = round.pack(extra) }
+                    case .amidah(var round):
+                        for slip in round.slips where !round.needed.contains(slip) { XCTAssertEqual(round.put(slip, on: slip.blessings[0]), false) }
+                        for slip in round.needed { last = round.put(slip, on: slip.blessings[0]) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryPlateHasItsLastBlessing() {
         let words = TableCard.allCases.map(\.rawValue) + TableFood.allCases.flatMap { [$0.rawValue, $0.reason] }
             + [TablePlate.inMeal, TablePlate.lessSolid, TablePlate.lessLiquid, TablePlate.tooSlow, TablePlate.mealCovers, TablePlate.treeCovers, TablePlate.thisIsFood,

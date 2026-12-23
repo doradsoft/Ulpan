@@ -17,7 +17,7 @@ class QuizTest {
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
             Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
-            Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+            Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.MOON_PHASES,
@@ -146,8 +146,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("בברכת שומע תפילה", answerFor(Game.PRAYER_ORDER, "t_aneinu_yachid", Difficulty.TEEN))
-        assertEquals("ברכה בפני עצמה בין גואל ישראל לרפאנו", answerFor(Game.PRAYER_ORDER, "t_aneinu_shatz", Difficulty.TEEN))
         assertEquals("מברכת קודם ואחר כך מדליקה", answerFor(Game.SHABBAT_HAVDALAH, "t_candles_sephardi", Difficulty.TEEN))
         assertEquals("מדליקה, מכסה עיניים ומברכת", answerFor(Game.SHABBAT_HAVDALAH, "t_candles_ashkenaz", Difficulty.TEEN))
         assertEquals("יין, קידוש, נר, הבדלה וזמן בלי בשמים", answerFor(Game.SHABBAT_HAVDALAH, "t_yaknehaz", Difficulty.TEEN))

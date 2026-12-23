@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.afterblessing.tableRounds
 import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.prayer.prayerRounds
 import com.doradsoft.ulpan.science.CircuitScreen
 import com.doradsoft.ulpan.science.ClassificationScreen
 import com.doradsoft.ulpan.science.LogicGatesScreen
@@ -252,6 +253,7 @@ fun Ulpan() {
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
+                    Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -286,7 +288,7 @@ fun Ulpan() {
                     Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
                     Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
-                    Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+                    Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,

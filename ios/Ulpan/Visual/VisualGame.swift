@@ -146,6 +146,7 @@ struct VisualGame: View {
         case "WEATHER": WeatherGame(s: s)
         case "EMERGENCY": EmergencyGame(s: s)
         case "AFTER_BLESSING": AfterBlessingGame(s: s)
+        case "PRAYER_ORDER": PrayerGame(s: s)
         case "EMOTIONS": EmotionGame(s: s)
         case "WEEKDAYS": WeekGame(s: s)
         case "MAZE": MazeGame(s: s, gyro: false)
