@@ -22,6 +22,9 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
+        case "prayer_order": "מה אומרים בסידור ובתפילה?"
+        case "shabbat_havdalah": "מה הסדר בשבת ובהבדלה?"
+        case "shabbat_melachot": "מה הדין בשמירת שבת?"
         default: preconditionFailure(key)
         }
     }

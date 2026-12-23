@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- White Shabbat tablecloth base -->
+    <path
+        android:fillColor="#EEF4F7"
+        android:pathData="M10,72 L86,72 L86,84 L10,84 Z" />
+    <!-- Left candlestick -->
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M23,56 L31,56 L30,72 L24,72 Z M19,70 L35,70 L36,75 L18,75 Z" />
+    <path
+        android:fillColor="#FFF8E8"
+        android:pathData="M24,35 L30,35 L30,56 L24,56 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M27,20 C31,26 31,32 27,35 C23,32 23,26 27,20 Z" />
+    <!-- Right candlestick -->
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M41,56 L49,56 L48,72 L42,72 Z M37,70 L53,70 L54,75 L36,75 Z" />
+    <path
+        android:fillColor="#FFF8E8"
+        android:pathData="M42,35 L48,35 L48,56 L42,56 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M45,20 C49,26 49,32 45,35 C41,32 41,26 45,20 Z" />
+    <!-- Kiddush goblet on right -->
+    <path
+        android:fillColor="#7B2D5F"
+        android:pathData="M59,36 L79,36 L77,53 C76,59 62,59 61,53 Z" />
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M57,33 L81,33 L81,37 L57,37 Z M67,58 L71,58 L71,72 L67,72 Z M61,71 L77,71 L79,75 L59,75 Z" />
+</vector>

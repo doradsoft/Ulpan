@@ -150,6 +150,9 @@ class HomeTest {
                 ui.onNode(inRow and hasContentDescription("הצגת ${item.label}")).assertHasClickAction()
             }
             ui.onNodeWithTag("carousel-${row.name}").performScrollTo()
+            if (positions > 0) {
+                ui.onNode(inRow and hasContentDescription("הצגת ${items.first().label}")).performClick()
+            }
             for (item in items.take(slots)) {
                 val tag = when (item) {
                     is LibraryItem.Single -> "game-${item.game.name}"

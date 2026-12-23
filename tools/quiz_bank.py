@@ -25,7 +25,8 @@ def ipa(words):
 
 
 def add(game, levels, group, question, text, sound, clue, answer, others, extra='-'):
-    assert len(set(others)) == len(others) and answer not in others and len(others) >= 3, (text, answer)
+    need = max(min(3, int(ch) + 1) for ch in levels)
+    assert len(set(others)) == len(others) and answer not in others and len(others) >= need, (text, answer)
     if sound:
         assert len(text.split()) == len(sound.split()), (text, sound)
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
@@ -586,6 +587,454 @@ def plurals(previews):
             add('plurals', lvl, f'plu_{lvl}_{idx}', 'plural', prompt_text, prompt_sound, clue, a_word, wrongs)
 
 
+def shabbat_and_prayer(previews):
+    choice_ipa = {
+        # PRAYER_ORDER (#75)
+        'בבוקר כשקמים': 'babOker kSekamIm',
+        'בלילה לפני השינה': 'balAyla lifnEy haSenA',
+        'בבוקר': 'babOker',
+        'בצהריים ואחר הצהריים': 'bacohorAyim ve' + "'" + 'axAr hacohorAyim',
+        'בערב ובלילה': 'ba' + "'" + 'Erev uvalAyla',
+        'תפילת שחרית': 'tfilAt SaxarIt',
+        'תפילת מנחה': 'tfilAt minxA',
+        'תפילת ערבית': 'tfilAt arvIt',
+        'מודה אני': 'modE anI',
+        'קריאת שמע על המיטה': 'kri' + "'" + 'At SmA al hamitA',
+        'נטילת ידיים': 'netilAt yadAyim',
+        'ברכות השחר': 'birkOt haSAxar',
+        'פסוקי דזמרה': 'psukEy dezimrA',
+        'ברכות קריאת שמע וקריאת שמע': 'birkOt kri' + "'" + 'At SmA ukri' + "'" + 'At SmA',
+        'תפילת העמידה': 'tfilAt ha' + "'" + 'amidA',
+        'עלינו לשבח': 'alEynu leSabE' + "'" + 'ax',
+        'ברכת המזון': 'birkAt hamazOn',
+        'אשר יצר': 'aSEr yacAr',
+        'תפילת הדרך': 'tfilAt hadErex',
+        'בראש חודש ובחגים': 'berOS xOdeS uvaxagIm',
+        'בשבת, בראש חודש וביום טוב': 'beSabAt, berOS xOdeS uveyOm tOv',
+        'במוצאי שבת': 'bemoca' + "'" + 'Ey SabAt',
+        'ביום הכיפורים': 'beyOm hakipurIm',
+        'בפורים': 'bepurIm',
+        'בימי שני וחמישי': 'bimEy SenI vaxamiSI',
+        'רק בליל שבת': 'rAk belEyl SabAt',
+        'רק ביום ראשון': 'rAk beyOm riSOn',
+        'בברכת גבורות': 'bevirkAt gvurOt',
+        'בברכת השנים': 'bevirkAt haSanIm',
+        'בברכת רצה': 'bevirkAt recE',
+        'בברכת מודים': 'bevirkAt modIm',
+        'בברכת שומע תפילה': 'bevirkAt SomE' + "'" + 'a tfilA',
+        'בברכת חונן הדעת': 'bevirkAt xonEn hadA' + "'" + 'at',
+        'ברכה בפני עצמה בין גואל ישראל לרפאנו': 'braxA bifnEy acmA bEyn go' + "'" + 'El yisra' + "'" + 'El lerfa' + "'" + 'Enu',
+        'במנחה בלבד': 'beminxa bilvAd',
+        'בשחרית ובמנחה': 'beSaxarIt uveminxa',
+        'מזין בחשוון עד פסח': 'mizAyin bexeSvAn Ad pEsax',
+        'מראש השנה עד סוכות': 'merOS haSanA Ad sukOt',
+        'שבע ברכות': 'SEva braxOt',
+        'תשע עשרה ברכות': 'tSA esrE braxOt',
+        'שלוש ברכות בלבד': 'SalOS braxOt bilvAd',
+        'עשר ברכות': 'Eser braxOt',
+        'כי נוספה ברכת המינים ביבנה': 'kI nosfA birkAt haminIm beyAvne',
+        'כי הוסיפו את ההלל באמצע': 'kI hosIfu Et hahalEl be' + "'" + 'Emca',
+        'כי קוראים פעמיים קריאת שמע': 'kI kor' + "'" + 'Im pa' + "'" + 'amAyim kri' + "'" + 'At SmA',
+        # SHABBAT_HAVDALAH (#78)
+        'לפני כניסת שבת ביום שישי': 'lifnEy knisAt SabAt beyOm SiSI',
+        'במוצאי שבת אחרי צאת הכוכבים': 'bemoca' + "'" + 'Ey SabAt axarEy cEt hakoxavIm',
+        'שתי חלות שלמות': 'StEy xalOt SlemOt',
+        'חלה אחת חתוכה': 'xalA axAt xatuxA',
+        'גביע יין': 'gavI' + "'" + 'a yAyin',
+        'מפה לבנה': 'mapA levanA',
+        'בשמים': 'bsamIm',
+        'נר הבדלה קלוע': 'nEr havdalA kalU' + "'" + 'a',
+        'שלום עליכם': 'SalOm aleyxEm',
+        'שבת שלום': 'SabAt SalOm',
+        'שבוע טוב': 'SavU' + "'" + 'a tOv',
+        'הדלקת נרות, קידוש והמוציא': 'hadlakAt nerOt, kidUS vehamocI',
+        'הבדלה, קידוש והדלקת נרות': 'havdalA, kidUS vehadlakAt nerOt',
+        'המוציא לפני קידוש': 'hamocI lifnEy kidUS',
+        'כנגד המן הכפול במדבר': 'kenEged hamAn hakafUl bamidbAr',
+        'כי חלה אחת קטנה מדי': 'kI xalA axAt ktanA midAy',
+        'כדי להשאיר לחם ליום ראשון': 'kedEy lehaS' + "'" + 'Ir lExem leyOm riSOn',
+        'יין, בשמים, נר והבדלה': 'yAyin, bsamIm, nEr vehavdalA',
+        'נר, בשמים, יין והבדלה': 'nEr, bsamIm, yAyin vehavdalA',
+        'בשמים, יין, הבדלה ונר': 'bsamIm, yAyin, havdalA venEr',
+        'יין, הבדלה, בשמים ונר': 'yAyin, havdalA, bsamIm venEr',
+        'בורא מאורי האש': 'borE me' + "'" + 'orEy ha' + "'" + 'ES',
+        'להדליק נר של שבת': 'lehadlIk nEr Sel SabAt',
+        'בורא פרי הגפן': 'borE prI hagEfen',
+        'בורא מיני בשמים': 'borE minEy bsamIm',
+        'שלא תראה הפת בושתה שמקדימים היין': 'SelO tir' + "'" + 'E hapAt buStA SemakdimIm hayAyin',
+        'כדי שהחלות לא יתקררו': 'kedEy SehaxalOt lO yitkarerU',
+        'כי אסור לראות חלה בשבת': 'kI asUr lir' + "'" + 'Ot xalA beSabAt',
+        'כדי לסמן את מקום המלח': 'kedEy lesamEn Et mekOm hamElax',
+        'שלוש סעודות': 'SalOS se' + "'" + 'udOt',
+        'סעודה אחת בלבד': 'se' + "'" + 'udA axAt bilvAd',
+        'שתי סעודות בלבד': 'StEy se' + "'" + 'udOt bilvAd',
+        'שבע סעודות': 'SEva se' + "'" + 'udOt',
+        'להשיב את הנפש בצאת הנשמה היתרה': 'lehaSIv Et hanEfeS becEt haneSamA hayeterA',
+        'כדי לבדוק שהבשמים טריים': 'kedEy livdOk SehabsamIm triyIm',
+        'במקום אכילת סעודה רביעית': 'bimkOm axilAt se' + "'" + 'udA revi' + "'" + 'It',
+        'כדי לכבות את נר ההבדלה': 'kedEy lexabOt Et nEr hahavdalA',
+        'מברכת קודם ואחר כך מדליקה': 'mevarExet kOdem ve' + "'" + 'axAr kAx madlikA',
+        'מדליקה, מכסה עיניים ומברכת': 'madlikA, mexasA eynAyim umevarExet',
+        'מדליקה רק אחרי הקידוש': 'madlikA rAk axarEy hakidUS',
+        'אינה מברכת כלל על הנרות': 'eynA mevarExet klAl al hanerOt',
+        'עצי, עשבי או מיני בשמים לפי הצמח': 'acEy, isvEy O minEy bsamIm lefI hacEmax',
+        'בורא מיני בשמים על כל סוגי הבשמים': 'borE minEy bsamIm al kOl sugEy habsamIm',
+        'בורא פרי העץ על כל הבשמים': 'borE prI ha' + "'" + 'Ec al kOl habsamIm',
+        'לא מברכים על בשמים כלל': 'lO mevarxIm al bsamIm klAl',
+        'יין, קידוש, נר, הבדלה וזמן בלי בשמים': 'yAyin, kidUS, nEr, havdalA uzmAn blI bsamIm',
+        'יין, בשמים, נר והבדלה בלבד': 'yAyin, bsamIm, nEr vehavdalA bilvAd',
+        'לא עושים הבדלה כלל': 'lO osIm havdalA klAl',
+        'קידוש בלבד בלי נר': 'kidUS bilvAd blI nEr',
+        'אינו חוזר על העמידה כי מבדיל על הכוס': 'eynO xozEr al ha' + "'" + 'amidA kI mavdIl al hakOs',
+        'חייב לחזור מראש שמונה עשרה': 'xayAv laxzOr merOS SmonE esrE',
+        'אסור לו להבדיל על הכוס': 'asUr lO lehavdIl al hakOs',
+        'מתפלל ערבית פעמיים': 'mitpalEl arvIt pa' + "'" + 'amAyim',
+        'מים בלבד': 'mAyim bilvAd',
+        'כל מאכל שירצה': 'kOl ma' + "'" + 'axAl SeyircE',
+        'יין ועוגה לפני הבדלה': 'yAyin ve' + "'" + 'ugA lifnEy havdalA',
+        'אפילו מים אסורים': 'afIlu mAyim asurIm',
+        'נשים חייבות בקידוש מדאורייתא': 'naSIm xayavOt bekidUS mide' + "'" + 'orAyta',
+        'נשים פטורות מקידוש לחלוטין': 'naSIm pturOt mikidUS laxalutIn',
+        'רק ילדים חייבים בקידוש': 'rAk yeladIm xayavIm bekidUS',
+        'קידוש נוהג רק ביום טוב': 'kidUS nohEg rAk beyOm tOv',
+        # SHABBAT_MELACHOT (#84)
+        'מותר בשבת': 'mutAr beSabAt',
+        'אסור בשבת': 'asUr beSabAt',
+        'מותר רק בחג': 'mutAr rAk bexAg',
+        'קוצר': 'kocEr',
+        'תופר': 'tofEr',
+        'כותב': 'kotEv',
+        'מלבן': 'melabEn',
+        'מבשל': 'mevaSEl',
+        'קושר': 'koSEr',
+        'מכבה': 'mexabE',
+        'אוכל מתוך פסולת, ביד ולאלתר': 'Oxel mitOx psOlet, beyAd ule' + "'" + 'altAr',
+        'פסולת מתוך אוכל במסננת': 'psOlet mitOx Oxel bemasanEnet',
+        'בוררים בבוקר עבור הערב': 'borerIm babOker avUr ha' + "'" + 'Erev',
+        'מותר לברור בכל כלי': 'mutAr livrOr bexOl klI',
+        'מוקצה ואסור בטלטול': 'mukcE ve' + "'" + 'asUr betiltUl',
+        'מותר בטלטול בשבת': 'mutAr betiltUl beSabAt',
+        'מלאכות בניית המשכן': 'melaxOt bniyAt hamiSkAn',
+        'מלאכות המטבח המודרני': 'melaxOt hamitbAx hamodErni',
+        'מלאכות החגים בלבד': 'melaxOt haxagIm bilvAd',
+        'מלאכות חול המועד': 'melaxOt xOl hamo' + "'" + 'Ed',
+        'סידור הפת': 'sidUr hapAt',
+        'סידור הבגד': 'sidUr habEged',
+        'עורות וכתיבה': 'orOt uxtivA',
+        'בניין, אש והוצאה': 'binyAn, ES vehoca' + "'" + 'A',
+        'כלי שמלאכתו לאיסור': 'klI SemelaxtO le' + "'" + 'isUr',
+        'מוקצה מחמת גופו': 'mukcE maxmAt gufO',
+        'מוקצה מחמת חסרון כיס': 'mukcE maxmAt xesrOn kIs',
+        'בסיס לדבר האסור': 'basIs ladavAr ha' + "'" + 'asUr',
+        'כלי ראשון שהיד סולדת בו': 'klI riSOn SehayAd solEdet bO',
+        'כלי שני שאינו מבשל ברוב המאכלים': 'klI SenI Se' + "'" + 'eynO mevaSEl berOv hama' + "'" + 'axalIm',
+        'כלי שלישי קר': 'klI SliSI kAr',
+        'כוס מים קרים': 'kOs mAyim karIm',
+        'שתיהן אסורות מדאורייתא': 'SteyhEn asurOt mide' + "'" + 'orAyta',
+        'תולדה מותרת לכתחילה': 'toladA mutEret lexatxilA',
+        'רק אב מלאכה אסור': 'rAk Av melaxA asUr',
+        'אין הבדל בין שבת ליום חול': 'Eyn hevdEl bEyn SabAt leyOm xOl',
+    }
+    choice_ipa['במנחה בלבד'] = 'beminxA bilvAd'
+    choice_ipa['בשחרית ובמנחה'] = 'beSaxarIt uveminxA'
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. PRAYER_ORDER (#75)
+    po_baby = [
+        ('b_modeh', 'מתי אומרים מודה אני?', 'matAy omrIm modE anI?', 'מיד כשמתעוררים בבוקר מודים להשם בברכת מודה אני.',
+         'בבוקר כשקמים', ['בלילה לפני השינה']),
+        ('b_netilat', 'מתי נוטלים ידיים של בוקר?', 'matAy notlIm yadAyim Sel bOker?', 'מיד כשקמים מהמיטה נוטלים ידיים.',
+         'בבוקר כשקמים', ['בלילה לפני השינה']),
+        ('b_shema_bed', 'מתי אומרים קריאת שמע על המיטה?', 'matAy omrIm kri' + "'" + 'At SmA al hamitA?', 'קריאת שמע על המיטה אומרים בלילה לפני שהולכים לישון.',
+         'בלילה לפני השינה', ['בבוקר כשקמים']),
+        ('b_shacharit', 'מתי מתפללים תפילת שחרית?', 'matAy mitpalelIm tfilAt SaxarIt?', 'שחרית היא תפילת הבוקר.',
+         'בבוקר', ['בערב ובלילה']),
+        ('b_maariv', 'מתי מתפללים תפילת ערבית?', 'matAy mitpalelIm tfilAt arvIt?', 'ערבית היא תפילת הערב והלילה.',
+         'בערב ובלילה', ['בבוקר']),
+        ('b_birkot', 'מתי אומרים ברכות השחר?', 'matAy omrIm birkOt haSAxar?', 'ברכות השחר נאמרות בבוקר.',
+         'בבוקר', ['בלילה לפני השינה']),
+        ('b_sunrise', 'השמש זורחת בבוקר, איזו תפילה מתפללים?', 'haSEmeS zorAxat babOker, Eyzo tfilA mitpalelIm?', 'בבוקר מתפללים תפילת שחרית.',
+         'תפילת שחרית', ['תפילת ערבית']),
+        ('b_stars', 'הכוכבים מופיעים בערב, איזו תפילה מתפללים?', 'hakoxavIm mofi' + "'" + 'Im ba' + "'" + 'Erev, Eyzo tfilA mitpalelIm?', 'בערב מתפללים תפילת ערבית.',
+         'תפילת ערבית', ['תפילת שחרית']),
+        ('b_afternoon', 'בצהריים ואחר הצהריים, איזו תפילה מתפללים?', 'bacohorAyim ve' + "'" + 'axAr hacohorAyim, Eyzo tfilA mitpalelIm?', 'אחר הצהריים מתפללים תפילת מנחה.',
+         'תפילת מנחה', ['תפילת שחרית']),
+        ('b_wake_thanks', 'איזו אמירה קצרה אומרים מיד כשמתעוררים?', 'Eyzo amirA kcarA omrIm miyAd kSemit' + "'" + 'orerIm?', 'מיד כשפוקחים עיניים אומרים מודה אני.',
+         'מודה אני', ['קריאת שמע על המיטה']),
+    ]
+    for grp, text, sound, clue, ans, others in po_baby:
+        register(ans, others)
+        add('prayer_order', '0', grp, 'prayer_order', text, sound, clue, ans, others)
+
+    po_little = [
+        ('l_first_morning', 'מה הדבר הראשון שאומרים מיד כשמתעוררים בבוקר?', 'mA hadavAr hariSOn Se' + "'" + 'omrIm miyAd kSemit' + "'" + 'orerIm babOker?', 'קיצור שו״ע א׳: מיד כשקמים אומרים מודה אני לפניך.',
+         'מודה אני', ['קריאת שמע על המיטה', 'תפילת ערבית']),
+        ('l_after_modeh', 'מה עושים מיד אחרי מודה אני כשקמים מהמיטה?', 'mA osIm miyAd axarEy modE anI kSekamIm mehamitA?', 'נוטלים ידיים לסירוגין ומברכים על נטילת ידיים.',
+         'נטילת ידיים', ['תפילת מנחה', 'ברכת המזון']),
+        ('l_shacharit_time', 'מתי מתפללים תפילת שחרית?', 'matAy mitpalelIm tfilAt SaxarIt?', 'שחרית מתפללים בבוקר.',
+         'בבוקר', ['בצהריים ואחר הצהריים', 'בערב ובלילה']),
+        ('l_mincha_time', 'מתי מתפללים תפילת מנחה?', 'matAy mitpalelIm tfilAt minxA?', 'מנחה מתפללים בצהריים ואחר הצהריים.',
+         'בצהריים ואחר הצהריים', ['בבוקר', 'בערב ובלילה']),
+        ('l_maariv_time', 'מתי מתפללים תפילת ערבית?', 'matAy mitpalelIm tfilAt arvIt?', 'ערבית מתפללים בערב ובלילה.',
+         'בערב ובלילה', ['בבוקר', 'בצהריים ואחר הצהריים']),
+        ('l_before_sleep', 'מה אומרים בלילה לפני שהולכים לישון?', 'mA omrIm balAyla lifnEy SeholxIm liSOn?', 'בלילה אומרים קריאת שמע על המיטה.',
+         'קריאת שמע על המיטה', ['מודה אני', 'ברכות השחר']),
+        ('l_after_bread', 'מה מברכים אחרי שאוכלים סעודת לחם?', 'mA mevarxIm axarEy Se' + "'" + 'oxlIm se' + "'" + 'udAt lExem?', 'אחרי סעודת לחם מברכים ברכת המזון.',
+         'ברכת המזון', ['תפילת הדרך', 'קריאת שמע על המיטה']),
+        ('l_asher_yatzar', 'איזו ברכה מברכים אחרי שיוצאים מהשירותים ונוטלים ידיים?', 'Eyzo braxA mevarxIm axarEy Seyoc' + "'" + 'Im mehaSerutIm venotlIm yadAyim?', 'או״ח ו׳ א׳: מברכים ברכת אשר יצר להודות על בריאות הגוף.',
+         'אשר יצר', ['ברכת המזון', 'תפילת הדרך']),
+        ('l_way', 'איזו תפילה אומרים כשיוצאים לנסיעה ארוכה מחוץ לעיר?', 'Eyzo tfilA omrIm kSeyoc' + "'" + 'Im lenesi' + "'" + 'A arukA mixUc la' + "'" + 'Ir?', 'או״ח ק״י: בדרך בין עירונית אומרים תפילת הדרך.',
+         'תפילת הדרך', ['אשר יצר', 'קריאת שמע על המיטה']),
+        ('l_birkot_before', 'מה אומרים בבוקר לפני שמתחילים את תפילת שחרית?', 'mA omrIm babOker lifnEy SematxilIm Et tfilAt SaxarIt?', 'בבוקר מברכים ברכות השחר וברכות התורה לפני שחרית.',
+         'ברכות השחר', ['תפילת ערבית', 'קריאת שמע על המיטה']),
+    ]
+    for grp, text, sound, clue, ans, others in po_little:
+        register(ans, others)
+        add('prayer_order', '1', grp, 'prayer_order', text, sound, clue, ans, others)
+
+    po_big = [
+        ('g_after_birkot', 'מהו החלק הגדול בתפילת שחרית שבא אחרי ברכות השחר ולפני קריאת שמע?', 'mAhu haxElek hagadOl bitfilAt SaxarIt SebA axarEy birkOt haSAxar velifnEy kri' + "'" + 'At SmA?', 'בכל העדות סדר שחרית: ברכות השחר ← פסוקי דזמרה ← ברכות קריאת שמע וקריאת שמע ← העמידה ← עלינו.',
+         'פסוקי דזמרה', ['תפילת העמידה', 'עלינו לשבח', 'ברכת המזון']),
+        ('g_after_pesukei', 'מהו החלק בתפילת שחרית שבא מיד אחרי פסוקי דזמרה?', 'mAhu haxElek bitfilAt SaxarIt SebA miyAd axarEy psukEy dezimrA?', 'אחרי ישתבח שבסוף פסוקי דזמרה מגיעים לברכו, ברכות קריאת שמע וקריאת שמע.',
+         'ברכות קריאת שמע וקריאת שמע', ['ברכות השחר', 'עלינו לשבח', 'אשר יצר']),
+        ('g_after_shema', 'מהי התפילה המרכזית שבאה מיד אחרי ברכת גאל ישראל שבקריאת שמע?', 'mahI hatfilA hamerkazIt Seba' + "'" + 'A miyAd axarEy birkAt ga' + "'" + 'Al yisra' + "'" + 'El Sebikri' + "'" + 'At SmA?', 'סומכים גאולה לתפילה ונכנסים מיד לתפילת העמידה (שמונה עשרה).',
+         'תפילת העמידה', ['פסוקי דזמרה', 'ברכות השחר', 'עלינו לשבח']),
+        ('g_end_prayer', 'איזו תפילה חותמת בדרך כלל את שלוש התפילות בכל יום?', 'Eyzo tfilA xotEmet bedErex klAl Et SalOS hatfilOt bexOl yOm?', 'בסיום שחרית, מנחה וערבית אומרים עלינו לשבח.',
+         'עלינו לשבח', ['ברכות השחר', 'פסוקי דזמרה', 'תפילת הדרך']),
+        ('g_hallel', 'מתי אומרים הלל בתפילת שחרית?', 'matAy omrIm halEl bitfilAt SaxarIt?', 'הלל אומרים בראש חודש, בשלוש הרגלים ובחנוכה (וביום העצמאות ויום ירושלים בקהילות רבות).',
+         'בראש חודש ובחגים', ['במוצאי שבת', 'רק בליל שבת', 'רק ביום ראשון']),
+        ('g_musaf', 'מתי מתפללים תפילת מוסף בנוסף לשחרית?', 'matAy mitpalelIm tfilAt musAf benosAf leSaxarIt?', 'תפילת מוסף כנגד קרבן מוסף נאמרת בשבת, בראש חודש וביום טוב (ובחול המועד).',
+         'בשבת, בראש חודש וביום טוב', ['במוצאי שבת', 'בימי שני וחמישי', 'רק ביום ראשון']),
+        ('g_havdalah_when', 'מתי אומרים הבדלה?', 'matAy omrIm havdalA?', 'מבדילים בין קודש לחול במוצאי שבת (ובמוצאי יום טוב).',
+         'במוצאי שבת', ['בראש חודש ובחגים', 'בימי שני וחמישי', 'רק בליל שבת']),
+        ('g_neilah', 'מתי מתפללים את תפילת נעילה המיוחדת?', 'matAy mitpalelIm Et tfilAt ne' + "'" + 'ilA hameyuxEdet?', 'תפילת נעילה היא התפילה החמישית ונאמרת אך ורק ביום הכיפורים.',
+         'ביום הכיפורים', ['בפורים', 'במוצאי שבת', 'בימי שני וחמישי']),
+        ('g_megillah', 'מתי קוראים בבית הכנסת את מגילת אסתר?', 'matAy kor' + "'" + 'Im bevEyt haknEset Et megilAt estEr?', 'מגילת אסתר נקראת בפורים בלילה וביום.',
+         'בפורים', ['ביום הכיפורים', 'במוצאי שבת', 'בימי שני וחמישי']),
+        ('g_torah_weekdays', 'באילו ימי חול רגילים קוראים בתורה בתפילת שחרית?', 'be' + "'" + 'Eylu yemEy xOl regilIm kor' + "'" + 'Im batorA bitfilAt SaxarIt?', 'תקנת עזרא (בבא קמא פ״ב ע״א): קוראים בתורה בימי שני וחמישי כדי שלא יעברו שלושה ימים בלא תורה.',
+         'בימי שני וחמישי', ['רק בליל שבת', 'רק ביום ראשון', 'במוצאי שבת']),
+    ]
+    for grp, text, sound, clue, ans, others in po_big:
+        register(ans, others)
+        add('prayer_order', '2', grp, 'prayer_order', text, sound, clue, ans, others)
+
+    po_teen = [
+        ('t_mashiv', 'באיזו ברכה בשמונה עשרה אומרים משיב הרוח ומוריד הגשם בחורף?', 'be' + "'" + 'Eyzo braxA biSmonE esrE omrIm maSIv harUax umorId hagESem baxOref?', 'או״ח קי״ד א׳: בברכה השנייה — גבורות (אתה גיבור), משמיני עצרת עד פסח.',
+         'בברכת גבורות', ['בברכת השנים', 'בברכת רצה', 'בברכת מודים']),
+        ('t_tal_matar_where', 'באיזו ברכה בשמונה עשרה שואלים ותן טל ומטר לברכה?', 'be' + "'" + 'Eyzo braxA biSmonE esrE So' + "'" + 'alIm vetEn tAl umatAr livraxA?', 'או״ח קי״ז א׳: בברכה התשיעית — ברכת השנים (ברך עלינו).',
+         'בברכת השנים', ['בברכת גבורות', 'בברכת רצה', 'בברכת שומע תפילה']),
+        ('t_tal_matar_israel', 'מתי אומרים ותן טל ומטר לברכה בארץ ישראל?', 'matAy omrIm vetEn tAl umatAr livraxA be' + "'" + 'Erec yisra' + "'" + 'El?', 'שו״ע או״ח קי״ז א׳: בארץ ישראל מתחילים בליל ז׳ בחשוון (חמישה עשר יום אחרי סוכות) עד פסח.',
+         'מזין בחשוון עד פסח', ['מראש השנה עד סוכות', 'בפורים', 'רק ביום ראשון']),
+        ('t_yaaleh', 'באיזו ברכה בשמונה עשרה מוסיפים יעלה ויבוא בראש חודש ובחול המועד?', 'be' + "'" + 'Eyzo braxA biSmonE esrE mosifIm ya' + "'" + 'alE veyavO berOS xOdeS uvexOl hamo' + "'" + 'Ed?', 'או״ח תכ״ב א׳: בברכה ה־17 — ברכת העבודה (רצה).',
+         'בברכת רצה', ['בברכת מודים', 'בברכת השנים', 'בברכת שומע תפילה']),
+        ('t_al_hanissim', 'באיזו ברכה בשמונה עשרה מוסיפים על הניסים בחנוכה ובפורים?', 'be' + "'" + 'Eyzo braxA biSmonE esrE mosifIm al hanisIm baxanukA uvepurIm?', 'או״ח תרפ״ב א׳: בברכה ה־18 — ברכת ההודאה (מודים).',
+         'בברכת מודים', ['בברכת רצה', 'בברכת גבורות', 'בברכת חונן הדעת']),
+        ('t_aneinu_yachid', 'היכן מוסיף היחיד עננו בתפילת העמידה בתענית ציבור?', 'heyxAn mosIf hayaxId anEnu bitfilAt ha' + "'" + 'amidA beta' + "'" + 'anIt cibUr?', 'שו״ע או״ח תקס״ה א׳: היחיד מוסיף עננו בברכה ה־16 — שומע תפילה.',
+         'בברכת שומע תפילה', ['בברכת רצה', 'בברכת מודים', 'בברכת גבורות']),
+        ('t_aneinu_shatz', 'היכן אומר שליח הציבור עננו בחזרת הש״ץ בתענית ציבור?', 'heyxAn omEr SalI' + "'" + 'ax hacibUr anEnu bexazarAt haSAc beta' + "'" + 'anIt cibUr?', 'שו״ע או״ח תקס״ה ג׳: שליח הציבור אומר עננו כברכה בפני עצמה בין גואל ישראל לרפאנו.',
+         'ברכה בפני עצמה בין גואל ישראל לרפאנו', ['בברכת שומע תפילה', 'בברכת רצה', 'בברכת מודים']),
+        ('t_aneinu_ashkenaz', 'באילו תפילות אומר יחיד עננו בתענית ציבור לפי מנהג אשכנז?', 'be' + "'" + 'Eylu tfilOt omEr yaxId anEnu beta' + "'" + 'anIt cibUr lefI minhAg aSkenAz?', 'רמ״א או״ח תקס״ה ג׳: במנהג אשכנז היחיד אומר עננו במנחה בלבד (ואילו במנהג ספרד גם בשחרית ובמנחה).',
+         'במנחה בלבד', ['בשחרית ובמנחה', 'רק בליל שבת', 'בפורים']),
+        ('t_atah_chonantanu', 'באיזו ברכה בערבית של מוצאי שבת אומרים אתה חוננתנו?', 'be' + "'" + 'Eyzo braxA be' + "'" + 'arvIt Sel moca' + "'" + 'Ey SabAt omrIm atA xonantAnu?', 'או״ח רצ״ד א׳: בברכה הרביעית — חונן הדעת (שאם אין דעה הבדלה מניין).',
+         'בברכת חונן הדעת', ['בברכת שומע תפילה', 'בברכת גבורות', 'בברכת רצה']),
+        ('t_19_blessings', 'מדוע בתפילת שמונה עשרה של ימי חול יש היום תשע עשרה ברכות?', 'madU' + "'" + 'a bitfilAt SmonE esrE Sel yemEy xOl yES hayOm tSA esrE braxOt?', 'ברכות כ״ח ע״ב: שמואל הקטן תיקן את ברכת המינים ביבנה לפני רבן גמליאל.',
+         'כי נוספה ברכת המינים ביבנה', ['כי הוסיפו את ההלל באמצע', 'כי קוראים פעמיים קריאת שמע', 'שבע ברכות']),
+    ]
+    for grp, text, sound, clue, ans, others in po_teen:
+        register(ans, others)
+        add('prayer_order', '3', grp, 'prayer_order', text, sound, clue, ans, others)
+
+    # 2. SHABBAT_HAVDALAH (#78)
+    sh_baby = [
+        ('b_candles', 'מתי מדליקים נרות שבת?', 'matAy madlikIm nerOt SabAt?', 'נרות שבת מדליקים ביום שישי לפני שקיעת השמש.',
+         'לפני כניסת שבת ביום שישי', ['במוצאי שבת אחרי צאת הכוכבים']),
+        ('b_havdalah_when', 'מתי עושים הבדלה?', 'matAy osIm havdalA?', 'עושים הבדלה במוצאי שבת אחרי צאת הכוכבים.',
+         'במוצאי שבת אחרי צאת הכוכבים', ['לפני כניסת שבת ביום שישי']),
+        ('b_challot', 'מה מניחים מתחת לכיסוי החלות בשולחן שבת?', 'mA menixIm mitAxat lexisUy haxalOt beSulxAn SabAt?', 'מניחים שתי חלות שלמות ללחם משנה.',
+         'שתי חלות שלמות', ['חלה אחת חתוכה']),
+        ('b_kiddush_cup', 'במה מוזגים יין או מיץ ענבים לקידוש?', 'bamE mozgIm yAyin O mIc anavIm lekidUS?', 'מוזגים את היין לגביע הקידוש.',
+         'גביע יין', ['בשמים']),
+        ('b_tablecloth', 'איזו מפה פורסים לכבוד שולחן שבת?', 'Eyzo mapA porsIm lixvOd SulxAn SabAt?', 'פורסים מפה לבנה וחגיגית לכבוד שבת.',
+         'מפה לבנה', ['נר הבדלה קלוע']),
+        ('b_spices', 'מה מריחים בהבדלה במוצאי שבת?', 'mA merixIm bahavdalA bemoca' + "'" + 'Ey SabAt?', 'בהבדלה מברכים ומריחים בשמים.',
+         'בשמים', ['גביע יין']),
+        ('b_havdalah_candle', 'איזה נר מיוחד מדליקים להבדלה במוצאי שבת?', 'Eyze nEr meyuxAd madlikIm lahavdalA bemoca' + "'" + 'Ey SabAt?', 'בהבדלה מדליקים נר הבדלה קלוע בעל כמה פתילות.',
+         'נר הבדלה קלוע', ['מפה לבנה']),
+        ('b_song', 'איזה שיר מפורסם שרים לכבוד מלאכי השרת בליל שבת?', 'Eyze SIr mefursAm SarIm lixvOd mal' + "'" + 'axEy haSarEt belEyl SabAt?', 'בליל שבת שרים שלום עליכם לפני הקידוש.',
+         'שלום עליכם', ['שבוע טוב']),
+        ('b_greeting_shabbat', 'איך מברכים זה את זה בשבת?', 'Eyx mevarxIm zE Et zE beSabAt?', 'בשבת מברכים זה את זה שבת שלום.',
+         'שבת שלום', ['שבוע טוב']),
+        ('b_greeting_motzash', 'איך מברכים זה את זה במוצאי שבת?', 'Eyx mevarxIm zE Et zE bemoca' + "'" + 'Ey SabAt?', 'בצאת השבת מברכים שבוע טוב.',
+         'שבוע טוב', ['שבת שלום']),
+    ]
+    for grp, text, sound, clue, ans, others in sh_baby:
+        register(ans, others)
+        add('shabbat_havdalah', '0', grp, 'shabbat_havdalah', text, sound, clue, ans, others)
+
+    sh_little = [
+        ('l_friday_order', 'מה הסדר הנכון בליל שבת?', 'mA hasEder hanaxOn belEyl SabAt?', 'מדליקים נרות לפני השבת, מקדשים על היין ואז נוטלים ידיים ומברכים המוציא.',
+         'הדלקת נרות, קידוש והמוציא', ['הבדלה, קידוש והדלקת נרות', 'המוציא לפני קידוש']),
+        ('l_two_challot', 'למה מניחים שתי חלות שלמות על שולחן שבת?', 'lAma menixIm StEy xalOt SlemOt al SulxAn SabAt?', 'שבת קי״ז ע״ב, או״ח רע״ד: זכר ללחם המשנה (המן הכפול שירד במדבר ביום שישי).',
+         'כנגד המן הכפול במדבר', ['כי חלה אחת קטנה מדי', 'כדי להשאיר לחם ליום ראשון']),
+        ('l_havdalah_order', 'מה סדר הברכות בהבדלה במוצאי שבת?', 'mA sEder habraxOt bahavdalA bemoca' + "'" + 'Ey SabAt?', 'סימן יבנ״ה (או״ח רצ״ו): יין, בשמים, נר והבדלה.',
+         'יין, בשמים, נר והבדלה', ['נר, בשמים, יין והבדלה', 'בשמים, יין, הבדלה ונר']),
+        ('l_flame_blessing', 'איזו ברכה מברכים על נר ההבדלה?', 'Eyzo braxA mevarxIm al nEr hahavdalA?', 'או״ח רצ״ח א׳: מברכים בורא מאורי האש.',
+         'בורא מאורי האש', ['להדליק נר של שבת', 'בורא פרי הגפן']),
+        ('l_wine_blessing', 'איזו ברכה מברכים על היין בקידוש ובהבדלה?', 'Eyzo braxA mevarxIm al hayAyin bakidUS uvahavdalA?', 'על היין או מיץ הענבים מברכים בורא פרי הגפן.',
+         'בורא פרי הגפן', ['בורא מאורי האש', 'בורא מיני בשמים']),
+        ('l_three_meals', 'כמה סעודות מצווה לאכול בשבת?', 'kAma se' + "'" + 'udOt micvA le' + "'" + 'exOl beSabAt?', 'או״ח רצ״א א׳: שלוש סעודות — בליל שבת, בשבת בבוקר וסעודה שלישית.',
+         'שלוש סעודות', ['סעודה אחת בלבד', 'שתי סעודות בלבד']),
+        ('l_candle_when', 'מתי מדליקים נרות שבת?', 'matAy madlikIm nerOt SabAt?', 'מדליקים נרות ביום שישי לפני כניסת השבת.',
+         'לפני כניסת שבת ביום שישי', ['במוצאי שבת אחרי צאת הכוכבים', 'רק בליל שבת']),
+        ('l_havdalah_candle', 'איזה נר עדיף להדליק להבדלה?', 'Eyze nEr adIf lehadlIk lahavdalA?', 'או״ח רצ״ח ב׳: עדיף אבוקה — נר קלוע שיש בו לפחות שתי פתילות.',
+         'נר הבדלה קלוע', ['גביע יין', 'מפה לבנה']),
+        ('l_spices_item', 'מה מריחים בהבדלה אחרי הברכה על היין?', 'mA merixIm bahavdalA axarEy habraxA al hayAyin?', 'לפי סדר יבנ״ה, אחרי היין מברכים ומריחים בשמים.',
+         'בשמים', ['נר הבדלה קלוע', 'שתי חלות שלמות']),
+        ('l_motzash_end', 'מתי מסתיימת השבת ומבדילים?', 'matAy mistayEmet haSabAt umavdilIm?', 'השבת יוצאת במוצאי שבת לאחר צאת שלושה כוכבים.',
+         'במוצאי שבת אחרי צאת הכוכבים', ['לפני כניסת שבת ביום שישי', 'בבוקר']),
+    ]
+    for grp, text, sound, clue, ans, others in sh_little:
+        register(ans, others)
+        add('shabbat_havdalah', '1', grp, 'shabbat_havdalah', text, sound, clue, ans, others)
+
+    sh_big = [
+        ('g_yavneh', 'מה מסמלים ראשי התיבות יבנה בסדר ההבדלה?', 'mA mesamlIm raSEy hateyvOt yAvne besEder hahavdalA?', 'או״ח רצ״ו: יין, בשמים, נר, הבדלה.',
+         'יין, בשמים, נר והבדלה', ['נר, בשמים, יין והבדלה', 'בשמים, יין, הבדלה ונר', 'יין, הבדלה, בשמים ונר']),
+        ('g_cover_challah', 'מדוע מכסים את שתי החלות במפית בזמן הקידוש?', 'madU' + "'" + 'a mexasIm Et StEy haxalOt bemapIt bizmAn hakidUS?', 'או״ח רע״א ט׳: כדי שלא תראה הפת בושתה שמקדימים את ברכת היין לפניה (וגם זכר לטל שכיסה את המן).',
+         'שלא תראה הפת בושתה שמקדימים היין', ['כדי שהחלות לא יתקררו', 'כי אסור לראות חלה בשבת', 'כדי לסמן את מקום המלח']),
+        ('g_spices_reason', 'מדוע מריחים בשמים במוצאי שבת לפי חז״ל?', 'madU' + "'" + 'a merixIm bsamIm bemoca' + "'" + 'Ey SabAt lefI xazAl?', 'ביצה ל״ג ע״ב, או״ח רצ״ז א׳: כדי להשיב את הנפש המצטערת בצאת הנשמה היתרה של שבת.',
+         'להשיב את הנפש בצאת הנשמה היתרה', ['כדי לבדוק שהבשמים טריים', 'במקום אכילת סעודה רביעית', 'כדי לכבות את נר ההבדלה']),
+        ('g_three_meals_big', 'כמה סעודות חייב אדם לאכול בשבת על פי השולחן ערוך?', 'kAma se' + "'" + 'udOt xayAv adAm le' + "'" + 'exOl beSabAt al pI haSulxAn arUx?', 'או״ח רצ״א א׳: שלוש סעודות (נלמד משלוש הפעמים שכתוב היום בפרשת המן).',
+         'שלוש סעודות', ['סעודה אחת בלבד', 'שתי סעודות בלבד', 'שבע סעודות']),
+        ('g_flame_big', 'מה נוסח הברכה על נר ההבדלה?', 'mA nOsax habraxA al nEr hahavdalA?', 'או״ח רצ״ח א׳: בורא מאורי האש (בלשון רבים כי באש גוונים שונים).',
+         'בורא מאורי האש', ['להדליק נר של שבת', 'בורא פרי הגפן', 'בורא מיני בשמים']),
+        ('g_lechem_mishneh', 'מהו הטעם המרכזי להנחת שתי חלות שלמות בכל סעודת שבת?', 'mAhu hatA' + "'" + 'am hamerkazI lehanaxAt StEy xalOt SlemOt bexOl se' + "'" + 'udAt SabAt?', 'או״ח רע״ד א׳: זכר ללחם המשנה — המן הכפול שירד ביום השישי במדבר.',
+         'כנגד המן הכפול במדבר', ['כי חלה אחת קטנה מדי', 'כדי להשאיר לחם ליום ראשון', 'כדי לסמן את מקום המלח']),
+        ('g_before_havdalah', 'מה מותר לשתות במוצאי שבת לפני ששמעו הבדלה?', 'mA mutAr liStOt bemoca' + "'" + 'Ey SabAt lifnEy SeSam' + "'" + 'U havdalA?', 'או״ח רצ״ט א׳: מים בלבד מותרים לפני הבדלה, ואסור לאכול או לשתות משקאות אחרים.',
+         'מים בלבד', ['כל מאכל שירצה', 'יין ועוגה לפני הבדלה', 'אפילו מים אסורים']),
+        ('g_women_kiddush', 'מה דין חיוב נשים בקידוש של שבת לפי ההלכה?', 'mA dIn xiyUv naSIm bekidUS Sel SabAt lefI hahalaxA?', 'ברכות כ׳ ע״ב, או״ח רע״א ב׳: זכור ושמור בדיבור אחד נאמרו — נשים חייבות בקידוש מדאורייתא.',
+         'נשים חייבות בקידוש מדאורייתא', ['נשים פטורות מקידוש לחלוטין', 'רק ילדים חייבים בקידוש', 'קידוש נוהג רק ביום טוב']),
+        ('g_kiddush_order', 'מהו סדר המצוות בכניסת ליל שבת?', 'mAhu sEder hamicvOt bixnisAt lEyl SabAt?', 'מדליקים נרות לפני השבת, מקדשים על הכוס ואז נוטלים ידיים ללחם משנה.',
+         'הדלקת נרות, קידוש והמוציא', ['הבדלה, קידוש והדלקת נרות', 'המוציא לפני קידוש', 'יין, בשמים, נר והבדלה']),
+        ('g_motzash_when', 'מתי מותר להדליק אש ולעשות הבדלה במוצאי שבת?', 'matAy mutAr lehadlIk ES vela' + "'" + 'asOt havdalA bemoca' + "'" + 'Ey SabAt?', 'רק במוצאי שבת לאחר צאת הכוכבים וזמן יציאת השבת.',
+         'במוצאי שבת אחרי צאת הכוכבים', ['לפני כניסת שבת ביום שישי', 'בצהריים ואחר הצהריים', 'בבוקר']),
+    ]
+    for grp, text, sound, clue, ans, others in sh_big:
+        register(ans, others)
+        add('shabbat_havdalah', '2', grp, 'shabbat_havdalah', text, sound, clue, ans, others)
+
+    sh_teen = [
+        ('t_candles_sephardi', 'מהו סדר הדלקת נרות שבת והברכה לפי מנהג ספרד?', 'mAhu sEder hadlakAt nerOt SabAt vehabraxA lefI minhAg sfarAd?', 'שו״ע או״ח רס״ג ה׳: במנהג ספרד מברכת קודם ואחר כך מדליקה (עובר לעשייתן).',
+         'מברכת קודם ואחר כך מדליקה', ['מדליקה, מכסה עיניים ומברכת', 'מדליקה רק אחרי הקידוש', 'אינה מברכת כלל על הנרות']),
+        ('t_candles_ashkenaz', 'מהו סדר הדלקת נרות שבת והברכה לפי מנהג אשכנז?', 'mAhu sEder hadlakAt nerOt SabAt vehabraxA lefI minhAg aSkenAz?', 'רמ״א או״ח רס״ג ה׳: במנהג אשכנז מדליקה, מכסה את העיניים כדי שלא ליהנות לפני הברכה, מברכת ומסירה את הידיים.',
+         'מדליקה, מכסה עיניים ומברכת', ['מברכת קודם ואחר כך מדליקה', 'מדליקה רק אחרי הקידוש', 'אינה מברכת כלל על הנרות']),
+        ('t_spices_sephardi', 'כיצד מברכים על הבשמים בהבדלה לפי מנהג ספרד?', 'keycAd mevarxIm al habsamIm bahavdalA lefI minhAg sfarAd?', 'שו״ע או״ח רצ״ז ד׳: במנהג ספרד מדייקים בין עצי בשמים, עשבי בשמים או מיני בשמים לפי סוג הצמח.',
+         'עצי, עשבי או מיני בשמים לפי הצמח', ['בורא מיני בשמים על כל סוגי הבשמים', 'בורא פרי העץ על כל הבשמים', 'לא מברכים על בשמים כלל']),
+        ('t_spices_ashkenaz', 'כיצד נוהגים רבים לברך על הבשמים בהבדלה לפי מנהג אשכנז?', 'keycAd nohagIm rabIm levarEx al habsamIm bahavdalA lefI minhAg aSkenAz?', 'רמ״א או״ח רצ״ז ד׳: במנהג אשכנז רבים מברכים בורא מיני בשמים על הכול כדי שלא לטעות.',
+         'בורא מיני בשמים על כל סוגי הבשמים', ['עצי, עשבי או מיני בשמים לפי הצמח', 'בורא פרי העץ על כל הבשמים', 'לא מברכים על בשמים כלל']),
+        ('t_yaknehaz', 'מהו סדר הברכות יקנהז כאשר יום טוב חל במוצאי שבת?', 'mAhu sEder habraxOt yaknehAz ka' + "'" + 'aSEr yOm tOv xAl bemoca' + "'" + 'Ey SabAt?', 'פסחים ק״ג ע״א, או״ח תע״ג א׳: יין, קידוש, נר, הבדלה, זמן (שהחיינו) — ובלי בשמים כי שמחת יום טוב משיבה הנפש.',
+         'יין, קידוש, נר, הבדלה וזמן בלי בשמים', ['יין, בשמים, נר והבדלה בלבד', 'לא עושים הבדלה כלל', 'קידוש בלבד בלי נר']),
+        ('t_forgot_atah', 'מי ששכח לומר אתה חוננתנו בתפילת ערבית של מוצאי שבת, מה דינו?', 'mI SeSaxAx lomAr atA xonantAnu bitfilAt arvIt Sel moca' + "'" + 'Ey SabAt, mA dinO?', 'שו״ע או״ח רצ״ד א׳: אינו חוזר על העמידה מפני שעתיד להבדיל על הכוס (אם לא אכל או עשה מלאכה קודם).',
+         'אינו חוזר על העמידה כי מבדיל על הכוס', ['חייב לחזור מראש שמונה עשרה', 'אסור לו להבדיל על הכוס', 'מתפלל ערבית פעמיים']),
+        ('t_before_havdalah_teen', 'מה מותר לאכול או לשתות במוצאי שבת לפני ההבדלה על הכוס?', 'mA mutAr le' + "'" + 'exOl O liStOt bemoca' + "'" + 'Ey SabAt lifnEy hahavdalA al hakOs?', 'או״ח רצ״ט א׳: מים בלבד מותרים לפני הבדלה.',
+         'מים בלבד', ['כל מאכל שירצה', 'יין ועוגה לפני הבדלה', 'אפילו מים אסורים']),
+        ('t_women_kiddush_teen', 'מהו מקור חיוב הנשים בקידוש ליל שבת?', 'mAhu mekOr xiyUv hanaSIm bekidUS lEyl SabAt?', 'ברכות כ׳ ע״ב, או״ח רע״א ב׳: כל שישנו בשמירה ישנו בזכירה — נשים חייבות בקידוש מדאורייתא.',
+         'נשים חייבות בקידוש מדאורייתא', ['נשים פטורות מקידוש לחלוטין', 'רק ילדים חייבים בקידוש', 'קידוש נוהג רק ביום טוב']),
+        ('t_cover_reason_teen', 'מדוע נוהגים לכסות את החלות במפה בשעת הקידוש?', 'madU' + "'" + 'a nohagIm lexasOt Et haxalOt bemapA biS' + "'" + 'At hakidUS?', 'או״ח רע״א ט׳: שלא תראה הפת בושתה שמקדימים לה את ברכת היין.',
+         'שלא תראה הפת בושתה שמקדימים היין', ['כדי שהחלות לא יתקררו', 'כי אסור לראות חלה בשבת', 'כדי לסמן את מקום המלח']),
+        ('t_spices_reason_teen', 'מה הטעם העמוק לברכת הבשמים בהבדלה על פי הגמרא במסכת ביצה?', 'mA hatA' + "'" + 'am ha' + "'" + 'amOk levirkAt habsamIm bahavdalA al pI hagmarA bemasExet beycA?', 'ביצה ל״ג ע״ב: להשיב את הנפש בצאת הנשמה היתרה שבאה בשבת.',
+         'להשיב את הנפש בצאת הנשמה היתרה', ['כדי לבדוק שהבשמים טריים', 'במקום אכילת סעודה רביעית', 'כדי לכבות את נר ההבדלה']),
+    ]
+    for grp, text, sound, clue, ans, others in sh_teen:
+        register(ans, others)
+        add('shabbat_havdalah', '3', grp, 'shabbat_havdalah', text, sound, clue, ans, others)
+
+    # 3. SHABBAT_MELACHOT (#84) — משנה שבת ז' ב', שו"ע או"ח ש"א–שמ"ט
+    sm_little = [
+        ('l_book', 'קריאת ספר סיפורים בשבת', 'kri' + "'" + 'At sEfer sipurIm beSabAt', 'קריאת ספרים ולימוד תורה מותרים ומענגים את השבת.',
+         'מותר בשבת', ['אסור בשבת', 'מותר רק בחג']),
+        ('l_puzzle', 'משחק פאזל או קלפים בבית בשבת', 'misxAk pAzel O klafIm babAyit beSabAt', 'משחקי שולחן שאינם כרוכים בכתיבה או חשמל מותרים לילדים בשבת.',
+         'מותר בשבת', ['אסור בשבת', 'מותר רק בחג']),
+        ('l_songs', 'שירת זמירות שבת ליד השולחן', 'SirAt zmirOt SabAt leyAd haSulxAn', 'שירת זמירות היא חלק מעונג שבת ומותרת בשבת.',
+         'מותר בשבת', ['אסור בשבת', 'מותר רק בחג']),
+        ('l_bow_tie', 'קשירת שרוכי נעליים בקשר פרפר רגיל', 'kSirAt sroxEy na' + "'" + 'alAyim bekESer parpAr ragIl', 'עניבה רגילה שאינה קשר של קיימא מותרת בשבת (או״ח שי״ז).',
+         'מותר בשבת', ['אסור בשבת', 'מותר רק בחג']),
+        ('l_walk', 'טיול רגלי בגינה בתוך עירוב בשבת', 'tiyUl raglI baginA betOx erUv beSabAt', 'הליכה נעימה בגינה בשבת מותרת.',
+         'מותר בשבת', ['אסור בשבת', 'מותר רק בחג']),
+        ('l_draw', 'ציור בצבעים וכתיבה בעיפרון בשבת', 'ciyUr bicva' + "'" + 'Im uxtivA be' + "'" + 'iparOn beSabAt', 'ציור וכתיבה אסורים בשבת משום מלאכת כותב (או״ח ש״מ).',
+         'אסור בשבת', ['מותר בשבת', 'מותר רק בחג']),
+        ('l_scissors', 'גזירת נייר במספריים בשבת', 'gzirAt neyAr bemisparAyim beSabAt', 'גזירת נייר במספריים אסורה בשבת (מלאכת מחתך וקורע).',
+         'אסור בשבת', ['מותר בשבת', 'מותר רק בחג']),
+        ('l_pick_flower', 'קטיפת פרח או פרי מהעץ בשבת', 'ktifAt pErax O prI meha' + "'" + 'Ec beSabAt', 'קטיפת צמחים ופרחים אסורה בשבת משום מלאכת קוצר (או״ח של״ו).',
+         'אסור בשבת', ['מותר בשבת', 'מותר רק בחג']),
+        ('l_light_switch', 'הדלקת אור או אש בשבת', 'hadlakAt Or O ES beSabAt', 'הדלקת אש וחשמל אסורות בשבת (מלאכת מבעיר).',
+         'אסור בשבת', ['מותר בשבת', 'מותר רק בחג']),
+        ('l_car', 'נסיעה ברכב בשבת', 'nesi' + "'" + 'A berExev beSabAt', 'נסיעה ברכב כרוכה בהבערה ובמלאכות רבות ואסורה בשבת.',
+         'אסור בשבת', ['מותר בשבת', 'מותר רק בחג']),
+        ('l_cook', 'בישול סיר על הכיריים בשבת', 'biSUl sIr al hakirAyim beSabAt', 'בישול על האש אסור בשבת משום מלאכת מבשל (או״ח שי״ח).',
+         'אסור בשבת', ['מותר בשבת', 'מותר רק בחג']),
+    ]
+    for grp, text, sound, clue, ans, others in sm_little:
+        register(ans, others)
+        add('shabbat_melachot', '1', grp, 'shabbat_melachot', text, sound, clue, ans, others)
+
+    sm_big = [
+        ('g_kotzer', 'קטיפת פרח או פרי מהעץ בשבת קשורה לאיזו אב מלאכה?', 'ktifAt pErax O prI meha' + "'" + 'Ec beSabAt kSurA le' + "'" + 'Eyzo Av melaxA?', 'ניתוק צמח ממקום גידולו היא מלאכת קוצר (או״ח של״ו).',
+         'קוצר', ['תופר', 'כותב', 'מבשל']),
+        ('g_tofer', 'הדבקת שני דפי נייר זה לזה בדבק בשבת קשורה לאיזו מלאכה?', 'hadbakAt SnEy dapEy neyAr zE lazE bedEvek beSabAt kSurA le' + "'" + 'Eyzo melaxA?', 'חיבור קבוע של שני חומרים הוא תולדת מלאכת תופר (או״ח ש״מ י״ד).',
+         'תופר', ['קוצר', 'מלבן', 'מכבה']),
+        ('g_kotev', 'כתיבת אותיות או ציור בעט בשבת קשורים לאיזו מלאכה?', 'ktivAt otiyOt O ciyUr be' + "'" + 'Et beSabAt kSurIm le' + "'" + 'Eyzo melaxA?', 'כתיבה וציור הם מלאכת כותב (או״ח ש״מ).',
+         'כותב', ['קושר', 'מלבן', 'קוצר']),
+        ('g_melaben', 'סחיטת מטלית בד ספוגה במים בשבת קשורה לאיזו מלאכה?', 'sxitAt matlIt bAd sfugA bemAyim beSabAt kSurA le' + "'" + 'Eyzo melaxA?', 'סחיטת בד רטוב היא תולדת מלאכת מלבן — כיבוס (או״ח ש״ב).',
+         'מלבן', ['תופר', 'כותב', 'מבשל']),
+        ('g_mevashel', 'בישול אוכל בסיר על האש בשבת הוא איזו מלאכה?', 'biSUl Oxel besIr al ha' + "'" + 'ES beSabAt hU Eyzo melaxA?', 'חימום אוכל חי עד בישול הוא מלאכת מבשל (אופה) (או״ח שי״ח).',
+         'מבשל', ['קוצר', 'תופר', 'מכבה']),
+        ('g_mechabeh', 'כיבוי נר דולק בשבת הוא איזו מלאכה?', 'kibUy nEr dolEk beSabAt hU Eyzo melaxA?', 'כיבוי אש הוא מלאכת מכבה (ובפיקוח נפש כמובן מצילים חיים).',
+         'מכבה', ['מבשל', 'קושר', 'כותב']),
+        ('g_borer', 'מהם שלושת התנאים המוסכמים להתרת ברירת מאכל בשבת?', 'mahEm SlOSet hatna' + "'" + 'Im hamuskamIm lehatarAt brirAt ma' + "'" + 'axAl beSabAt?', 'שו״ע או״ח שי״ט א׳: בוררים אוכל מתוך פסולת, ביד (ולא בכלי מיוחד), ולאלתר סמוך לסעודה.',
+         'אוכל מתוך פסולת, ביד ולאלתר', ['פסולת מתוך אוכל במסננת', 'בוררים בבוקר עבור הערב', 'מותר לברור בכל כלי']),
+        ('g_muktzeh_stone', 'אבן, מטבע כסף או טלפון סלולרי, מה דינם בטלטול בשבת?', 'Even, matbE' + "'" + 'a kEsef O tElefon selulAri, mA dinAm betiltUl beSabAt?', 'או״ח ש״ח: אבנים, כסף וטלפון הם מוקצה ואסורים בטלטול בשבת.',
+         'מוקצה ואסור בטלטול', ['מותר בטלטול בשבת', 'קוצר', 'מבשל']),
+        ('g_muktzeh_book', 'ספר קריאה, צלחת אוכל ומשחק ילדים, מה דינם בטלטול בשבת?', 'sEfer kri' + "'" + 'A, calAxat Oxel umisxAk yeladIm, mA dinAm betiltUl beSabAt?', 'כלים שמלאכתם להיתר בשבת מותרים בטלטול.',
+         'מותר בטלטול בשבת', ['מוקצה ואסור בטלטול', 'אסור בשבת', 'מותר רק בחג']),
+        ('g_mishkan_source', 'מהיכן נלמדות שלושים ותשע אבות מלאכה של שבת?', 'meheyxAn nilmadOt SloSIm vetESa avOt melaxA Sel SabAt?', 'שבת מ״ט ע״ב: כל שלושים ותשע המלאכות נלמדות מהמלאכות שנעשו בבניית המשכן.',
+         'מלאכות בניית המשכן', ['מלאכות המטבח המודרני', 'מלאכות החגים בלבד', 'מלאכות חול המועד']),
+    ]
+    for grp, text, sound, clue, ans, others in sm_big:
+        register(ans, others)
+        add('shabbat_melachot', '2', grp, 'shabbat_melachot', text, sound, clue, ans, others)
+
+    sm_teen = [
+        ('t_fam_bread', 'זורע, חורש, קוצר, דש, טוחן, לש ואופה שייכים לאיזו מארבע משפחות המשכן?', 'zorE' + "'" + 'a, xorES, kocEr, dAS, toxEn, lAS ve' + "'" + 'ofE SayaxIm le' + "'" + 'Eyzo me' + "'" + 'arbA miSpaxOt hamiSkAn?', 'משנה שבת ז׳ ב׳: אחת עשרה המלאכות הראשונות הן סידור הפת (לצביעת יריעות המשכן ולחם הפנים).',
+         'סידור הפת', ['סידור הבגד', 'עורות וכתיבה', 'בניין, אש והוצאה']),
+        ('t_fam_cloth', 'גוזז, מלבן, טווה, אורג, קושר, תופר וקורע שייכים לאיזו משפחת מלאכות?', 'gozEz, melabEn, tovE, orEg, koSEr, tofEr vekorE' + "'" + 'a SayaxIm le' + "'" + 'Eyzo miSpAxat melaxOt?', 'משנה שבת ז׳ ב׳: שלוש עשרה מלאכות סידור הבגד (הכנת יריעות המשכן).',
+         'סידור הבגד', ['סידור הפת', 'עורות וכתיבה', 'בניין, אש והוצאה']),
+        ('t_fam_leather', 'צד, שוחט, מעבד, משרטט, כותב ומוחק שייכים לאיזו משפחת מלאכות?', 'cAd, SoxEt, me' + "'" + 'abEd, mesartEt, kotEv umoxEk SayaxIm le' + "'" + 'Eyzo miSpAxat melaxOt?', 'משנה שבת ז׳ ב׳: תשע מלאכות עורות וכתיבה (הכנת עורות התחש וסימון קרשי המשכן).',
+         'עורות וכתיבה', ['סידור הפת', 'סידור הבגד', 'בניין, אש והוצאה']),
+        ('t_fam_build', 'בונה, סותר, מכבה, מבעיר, מכה בפטיש והוצאה מרשות לרשות שייכים לאיזו משפחה?', 'bonE, sotEr, mexabE, mav' + "'" + 'Ir, makE bapatIS vehoca' + "'" + 'A mireSUt lireSUt SayaxIm le' + "'" + 'Eyzo miSpaxA?', 'משנה שבת ז׳ ב׳: שש המלאכות האחרונות הן בניין, אש והוצאה.',
+         'בניין, אש והוצאה', ['סידור הפת', 'סידור הבגד', 'עורות וכתיבה']),
+        ('t_muktzeh_kli', 'פטיש או מספריים שמיועדים למלאכה אסורה, אך מותר להזיזם לצורך גופם ומקומם, איזה סוג מוקצה הם?', 'patIS O misparAyim Semeyu' + "'" + 'adIm limlaxA asurA, Ax mutAr lehazizAm lecOrex gufAm umkomAm, Eyze sUg mukcE hEm?', 'או״ח ש״ח ג׳: כלי שמלאכתו לאיסור מותר בטלטול לצורך גופו (למשל פיצוח אגוזים) או לצורך מקומו.',
+         'כלי שמלאכתו לאיסור', ['מוקצה מחמת גופו', 'מוקצה מחמת חסרון כיס', 'בסיס לדבר האסור']),
+        ('t_muktzeh_gufo', 'אבן, ענף עץ או חול שאינם כלי ואינם ראויים לשום שימוש בשבת, איזה סוג מוקצה הם?', 'Even, anAf Ec O xOl Se' + "'" + 'eynAm klI ve' + "'" + 'eynAm re' + "'" + 'uyIm leSUm SimUS beSabAt, Eyze sUg mukcE hEm?', 'או״ח ש״ח: דברים שאינם כלי ואינם מאכל הם מוקצה מחמת גופו.',
+         'מוקצה מחמת גופו', ['כלי שמלאכתו לאיסור', 'מוקצה מחמת חסרון כיס', 'בסיס לדבר האסור']),
+        ('t_muktzeh_kis', 'כלי מקצועי יקר ועדין שבעליו מקפיד שלא ישתמשו בו לשום שימוש אחר, איזה סוג מוקצה הוא?', 'klI mikco' + "'" + 'I yakAr ve' + "'" + 'adIn Sebe' + "'" + 'alAv makpId SelO yiStamSU bO leSUm SimUS axEr, Eyze sUg mukcE hU?', 'או״ח ש״ח א׳: כלי שמקפידים עליו משום יוקרו הוא מוקצה מחמת חסרון כיס ואסור אפילו לצורך גופו.',
+         'מוקצה מחמת חסרון כיס', ['כלי שמלאכתו לאיסור', 'מוקצה מחמת גופו', 'בסיס לדבר האסור']),
+        ('t_muktzeh_basis', 'מגש שעליו הונחו נרות השבת בכניסת השבת מתוך כוונה שיישארו עליו, כיצד הוא מוגדר?', 'magAS Se' + "'" + 'alAv hunxU nerOt haSabAt bixnisAt haSabAt mitOx kavanA SeyiSa' + "'" + 'arU alAv, keycAd hU mugdAr?', 'או״ח ש״ט ד׳: מגש שנעשה מעמד למוקצה בבין השמשות נעשה בסיס לדבר האסור.',
+         'בסיס לדבר האסור', ['כלי שמלאכתו לאיסור', 'מוקצה מחמת גופו', 'מוקצה מחמת חסרון כיס']),
+        ('t_kli_rishon', 'איזה כלי מבשל מאכלים בשבת כל עוד חומו בדרגת יד סולדת בו?', 'Eyze klI mevaSEl ma' + "'" + 'axalIm beSabAt kOl Od xumO bedargAt yAd solEdet bO?', 'או״ח שי״ח ט׳: כלי ראשון (הסיר שעמד על האש) מבשל כל עוד היד סולדת בו, אפילו כשהוסר מהאש.',
+         'כלי ראשון שהיד סולדת בו', ['כלי שני שאינו מבשל ברוב המאכלים', 'כלי שלישי קר', 'כוס מים קרים']),
+        ('t_av_toladah', 'מהו ההבדל ההלכתי ברמת האיסור בין אב מלאכה לבין תולדה שלה בשבת?', 'mAhu hahevdEl hahilxatI beramAt ha' + "'" + 'isUr bEyn Av melaxA levEyn toladA SelA beSabAt?', 'שבת צ״ו ע״ב: הן אב מלאכה והן תולדה שלה אסורות בשבת מן התורה (מדאורייתא).',
+         'שתיהן אסורות מדאורייתא', ['תולדה מותרת לכתחילה', 'רק אב מלאכה אסור', 'אין הבדל בין שבת ליום חול']),
+    ]
+    for grp, text, sound, clue, ans, others in sm_teen:
+        register(ans, others)
+        add('shabbat_melachot', '3', grp, 'shabbat_melachot', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -597,6 +1046,7 @@ def main():
     opposites(previews)
     synonyms(previews)
     plurals(previews)
+    shabbat_and_prayer(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

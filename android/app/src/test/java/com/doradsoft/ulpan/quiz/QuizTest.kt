@@ -13,7 +13,8 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
+            Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -81,5 +82,21 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
+    }
+
+    @Test fun shabbatAndPrayerBanksPreserveCustomsAndSources() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("בברכת שומע תפילה", answerFor(Game.PRAYER_ORDER, "t_aneinu_yachid", Difficulty.TEEN))
+        assertEquals("ברכה בפני עצמה בין גואל ישראל לרפאנו", answerFor(Game.PRAYER_ORDER, "t_aneinu_shatz", Difficulty.TEEN))
+        assertEquals("מברכת קודם ואחר כך מדליקה", answerFor(Game.SHABBAT_HAVDALAH, "t_candles_sephardi", Difficulty.TEEN))
+        assertEquals("מדליקה, מכסה עיניים ומברכת", answerFor(Game.SHABBAT_HAVDALAH, "t_candles_ashkenaz", Difficulty.TEEN))
+        assertEquals("יין, קידוש, נר, הבדלה וזמן בלי בשמים", answerFor(Game.SHABBAT_HAVDALAH, "t_yaknehaz", Difficulty.TEEN))
+        assertEquals("אוכל מתוך פסולת, ביד ולאלתר", answerFor(Game.SHABBAT_MELACHOT, "g_borer", Difficulty.BIG))
+        assertEquals("שתיהן אסורות מדאורייתא", answerFor(Game.SHABBAT_MELACHOT, "t_av_toladah", Difficulty.TEEN))
     }
 }
