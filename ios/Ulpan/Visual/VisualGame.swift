@@ -139,6 +139,7 @@ struct VisualGame: View {
              "PATTERN_PATCH", "PAPER_FOLDING": PatternGame(s: s)
         case "FACE_PARTS": FacePartsGame(s: s)
         case "DIRECTION_ODD": DirectionOddGame(s: s)
+        case "CREATION": CreationGame(s: s)
         case "MAZE": MazeGame(s: s, gyro: false)
         case "GYRO_MAZE": MazeGame(s: s, gyro: true)
         case "CHESS": ChessGame(s: s)

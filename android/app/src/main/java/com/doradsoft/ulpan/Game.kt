@@ -346,7 +346,7 @@ enum class Game(
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.MISHPATIM, Parasha.KI_TISA, Parasha.REEH)),
     KOSHER_SIGNS("סימני כשרות", "בודקים פרסות, קשקשים וסימני כשרות בבעלי חיים", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TANAKH, Subcategory.HALACHA), parashot = setOf(Parasha.SHEMINI, Parasha.REEH)),
-    CREATION("מעשה בראשית", "מה ברא ה׳ בכל יום מימי הבריאה?", "סבב", allLevels,
+    CREATION("מעשה בראשית", "בונים את העולם יום אחר יום", "יום", allLevels - Difficulty.TEEN,
         setOf(Subcategory.TANAKH), parashot = setOf(Parasha.BERESHIT)),
     ANIMAL_DIET("תזונת בעלי חיים", "אוכלי צמחים, אוכלי בשר ואוכלי כול", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TAXONOMY)),

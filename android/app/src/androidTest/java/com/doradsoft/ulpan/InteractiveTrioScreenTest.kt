@@ -7,6 +7,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
+import com.doradsoft.ulpan.creation.CreationRound
+import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.checkersRounds
@@ -67,6 +69,24 @@ class InteractiveTrioScreenTest {
             ui.onNodeWithTag("flock-dial").assertDoesNotExist()
         }
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun creationThrowsPicturesIntoTheWorldAndRestsOnTheSeventhDay() {
+        val rounds = creationRounds(Difficulty.BIG, Random(3)).map { it as CreationRound }
+        val third = rounds[2]
+        ui.setContent {
+            ChallengeRounds(Game.CREATION, {}, Difficulty.BIG) { _, _ -> listOf(third, rounds.last()) }
+        }
+        ui.onNodeWithTag("creation-${third.tray.first { it !in third.targets }.name}").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("creation-${third.targets.first().name}").performTouchInput { swipeUp(endY = top - 2 * height) }
+        for (item in third.targets.drop(1)) ui.onNodeWithTag("creation-${item.name}").performClick()
+        repeat(2) { ui.onNodeWithTag("creation-stamp").performClick() }
+        ui.onNodeWithTag("creation-done").performClick()
+        ui.onNodeWithTag("next-round").performClick()
+        ui.onNodeWithTag("creation-rest").performClick()
+        ui.onNodeWithText("ששש... היום נחים").assertExists()
+        ui.waitUntil(15_000) { ui.onAllNodesWithTag("replay-rounds").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun cipherWheelTurnsAnimalsIntoHebrew() {

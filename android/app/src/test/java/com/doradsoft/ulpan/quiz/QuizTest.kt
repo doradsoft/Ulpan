@@ -16,7 +16,7 @@ class QuizTest {
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
             Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
-            Game.CREATION, Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
+            Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
             Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
@@ -134,16 +134,13 @@ class QuizTest {
         checkAnswer(Game.KOSHER_SIGNS, "teen_honey", "אינו מיוצר מגוף הדבורה אלא מצוף")
     }
 
-    @Test fun creationAndAnimalBanksPreserveTorahAndScienceAccuracy() {
+    @Test fun animalBanksPreserveScienceAccuracy() {
         fun checkAnswer(game: Game, id: String, expected: String) {
             val row = rows(game).single { it[1] == id }
             val stage = quizDeal(listOf(row), Difficulty.entries[row[0].toInt()], Random(0)).single()
             assertEquals("$game/$id", expected, stage.answer)
             assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
         }
-        checkAnswer(Game.CREATION, "g_light_vs_sun", "יום רביעי")
-        checkAnswer(Game.CREATION, "t_luminaries", "נבראו בראשון ונתלו ברקיע ברביעי")
-        checkAnswer(Game.CREATION, "t_avot_ten", "בערב שבת בין השמשות")
         checkAnswer(Game.ANIMAL_DIET, "l_cow", "אוכל צמחים")
         checkAnswer(Game.ANIMAL_DIET, "l_lion", "אוכל בשר")
         checkAnswer(Game.ANIMAL_DIET, "l_bear", "אוכל כול")

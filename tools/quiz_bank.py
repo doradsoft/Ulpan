@@ -1417,47 +1417,8 @@ def halacha_banks(previews):
         add('kosher_signs', '3', grp, 'kosher_signs', text, sound, clue, ans, others, extra)
 
 
-def nature_and_creation(previews):
+def nature_banks(previews):
     choice_ipa = {
-        # CREATION (#56)
-        'יום ראשון': 'yOm riSOn',
-        'יום שני': 'yOm SenI',
-        'יום שלישי': 'yOm SliSI',
-        'יום רביעי': 'yOm revi' + "'" + 'I',
-        'יום חמישי': 'yOm xamiSI',
-        'יום שישי': 'yOm SiSI',
-        'יום השבת': 'yOm haSabAt',
-        'אור והבדלה בין יום ללילה': 'Or vehavdalA bEyn yOm lelAyla',
-        'רקיע בין מים למים': 'rakI' + "'" + 'a bEyn mAyim lemAyim',
-        'יבשה, ימים וצמחים': 'yabaSA, yamIm ucemaxIm',
-        'שמש, ירח וכוכבים': 'SEmeS, yarE' + "'" + 'ax vexoxavIm',
-        'דגים ועופות': 'dagIm ve' + "'" + 'ofOt',
-        'בהמות, חיות ואדם': 'behemOt, xayOt ve' + "'" + 'adAm',
-        'מנוחה וקידוש השבת': 'menuxA vekidUS haSabAt',
-        'כי מלאכת המים לא נגמרה עד שלישי': 'kI melExet hamAyim lO nigmerA Ad SliSI',
-        'כי עדיין לא נבראו בעלי חיים': 'kI adAyin lO nivre' + "'" + 'U ba' + "'" + 'alEy xayIm',
-        'כי היום השני היה קצר יותר': 'kI hayOm haSenI hayA kacAr yotEr',
-        'כי השמש עדיין לא שקעה': 'kI haSEmeS adAyin lO Sak' + "'" + 'A',
-        'נבראו בראשון ונתלו ברקיע ברביעי': 'nivre' + "'" + 'U bariSOn venitlU barakI' + "'" + 'a barevi' + "'" + 'I',
-        'נבראו רק בשבת בבוקר': 'nivre' + "'" + 'U rAk beSabAt babOker',
-        'נבראו ביום חמישי עם העופות': 'nivre' + "'" + 'U beyOm xamiSI Im ha' + "'" + 'ofOt',
-        'נבראו לפני בריאת האור': 'nivre' + "'" + 'U lifnEy bri' + "'" + 'At ha' + "'" + 'Or',
-        'מנוחה': 'menuxA',
-        'עוד יבשה': 'Od yabaSA',
-        'עוד כוכבים': 'Od koxavIm',
-        'עוד עצים': 'Od ecIm',
-        'בערב שבת בין השמשות': 'be' + "'" + 'Erev SabAt bEyn haSmaSOt',
-        'בבוקר יום ראשון': 'babOker yOm riSOn',
-        'בצהרי יום רביעי': 'becohorEy yOm revi' + "'" + 'I',
-        'במוצאי שבת': 'bemoca' + "'" + 'Ey SabAt',
-        'פעמיים כי טוב': 'pa' + "'" + 'amAyim kI tOv',
-        'טוב מאוד': 'tOv me' + "'" + 'Od',
-        'לא נאמר בו כי טוב': 'lO ne' + "'" + 'emAr bO kI tOv',
-        'ויברך ויקדש אותו': 'vayvarEx vaykadES otO',
-        'עשרה דברים': 'asarA dvarIm',
-        'שלושה דברים': 'SloSA dvarIm',
-        'שני דברים': 'SnEy dvarIm',
-        'דבר אחד בלבד': 'davAr exAd bilvAd',
         # ANIMAL_DIET (#44)
         'אוכל צמחים': 'oxEl cemaxIm',
         'אוכל בשר': 'oxEl basAr',
@@ -1515,117 +1476,6 @@ def nature_and_creation(previews):
         for c in (ans, *others):
             assert c in choice_ipa, f'Missing IPA for choice: {c}'
             previews[c] = choice_ipa[c]
-
-    # 1. CREATION (#56) — בראשית א'–ב' ג', רש"י וחז"ל
-    cr_baby = [
-        ('b_light', 'באיזה יום ברא השם את האור?', 'be' + "'" + 'Eyze yOm barA haSEm Et ha' + "'" + 'Or?', 'בראשית א׳ ג׳: ויאמר אלהים יהי אור — ביום ראשון.',
-         'יום ראשון', ['יום השבת'], '-'),
-        ('b_trees', 'באיזה יום נבראו העצים והצמחים?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U ha' + "'" + 'ecIm vehacemaxIm?', 'בראשית א׳ י״א–י״ג: דשא, עשב ועצי פרי — ביום שלישי.',
-         'יום שלישי', ['יום חמישי'], 'art:food_tree'),
-        ('b_sun', 'באיזה יום נקבעו השמש והירח בשמים?', 'be' + "'" + 'Eyze yOm nikbe' + "'" + 'U haSEmeS vehayarE' + "'" + 'ax baSamAyim?', 'בראשית א׳ ט״ז–י״ט: המאורות והכוכבים — ביום רביעי.',
-         'יום רביעי', ['יום ראשון'], '-'),
-        ('b_fish', 'באיזה יום נבראו הדגים והציפורים?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U hadagIm vehaciporIm?', 'בראשית א׳ כ׳–כ״ג: דגי הים ועוף השמים — ביום חמישי.',
-         'יום חמישי', ['יום שלישי'], '-'),
-        ('b_cow', 'באיזה יום נבראו הפרה והכבשה?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U haparA vehakivsA?', 'בראשית א׳ כ״ד–ל״א: בהמות, חיות והאדם — ביום שישי.',
-         'יום שישי', ['יום רביעי'], 'art:animal_cow'),
-        ('b_lion', 'באיזה יום נברא האריה?', 'be' + "'" + 'Eyze yOm nivrA ha' + "'" + 'aryE?', 'בראשית א׳ כ״ד: חיות הארץ נבראו ביום שישי.',
-         'יום שישי', ['יום שני'], 'art:animal_lion'),
-        ('b_shabbat', 'איזה יום הוא יום המנוחה?', 'Eyze yOm hU yOm hamenuxA?', 'בראשית ב׳ ב׳–ג׳: השם שבת מכל מלאכתו ביום השביעי — שבת.',
-         'יום השבת', ['יום ראשון'], '-'),
-        ('b_day1_what', 'מה ברא השם ביום ראשון?', 'mA barA haSEm beyOm riSOn?', 'ביום ראשון נברא האור (בראשית א׳ ג׳–ה׳).',
-         'אור והבדלה בין יום ללילה', ['דגים ועופות'], '-'),
-        ('b_day5_what', 'מה ברא השם ביום חמישי?', 'mA barA haSEm beyOm xamiSI?', 'ביום חמישי נבראו הדגים והעופות (בראשית א׳ כ׳–כ״ג).',
-         'דגים ועופות', ['שמש, ירח וכוכבים'], '-'),
-        ('b_day6_what', 'מה ברא השם ביום שישי?', 'mA barA haSEm beyOm SiSI?', 'ביום שישי נבראו הבהמות, החיות והאדם (בראשית א׳ כ״ד–ל״א).',
-         'בהמות, חיות ואדם', ['רקיע בין מים למים'], 'art:animal_sheep'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in cr_baby:
-        register(ans, others)
-        add('creation', '0', grp, 'creation', text, sound, clue, ans, others, extra)
-
-    cr_little = [
-        ('l_day1', 'מה נברא ביום ראשון?', 'mA nivrA beyOm riSOn?', 'בראשית א׳ ג׳–ה׳: האור וההבדלה בין אור לחושך.',
-         'אור והבדלה בין יום ללילה', ['שמש, ירח וכוכבים', 'יבשה, ימים וצמחים'], '-'),
-        ('l_day2', 'מה נברא ביום שני?', 'mA nivrA beyOm SenI?', 'בראשית א׳ ו׳–ח׳: הרקיע המבדיל בין מים עליונים לתחתונים.',
-         'רקיע בין מים למים', ['דגים ועופות', 'בהמות, חיות ואדם'], '-'),
-        ('l_day3', 'מה נברא ביום שלישי?', 'mA nivrA beyOm SliSI?', 'בראשית א׳ ט׳–י״ג: היקוות המים, היבשה והצמחים.',
-         'יבשה, ימים וצמחים', ['רקיע בין מים למים', 'שמש, ירח וכוכבים'], 'art:food_tree'),
-        ('l_day4', 'מה נתלה ברקיע ביום רביעי?', 'mA nitlA barakI' + "'" + 'a beyOm revi' + "'" + 'I?', 'בראשית א׳ י״ד–י״ט: השמש, הירח והכוכבים.',
-         'שמש, ירח וכוכבים', ['אור והבדלה בין יום ללילה', 'דגים ועופות'], '-'),
-        ('l_day5', 'מה נברא ביום חמישי?', 'mA nivrA beyOm xamiSI?', 'בראשית א׳ כ׳–כ״ג: דגים, יצורי הים ועופות.',
-         'דגים ועופות', ['בהמות, חיות ואדם', 'יבשה, ימים וצמחים'], '-'),
-        ('l_day6', 'מה נברא ביום שישי?', 'mA nivrA beyOm SiSI?', 'בראשית א׳ כ״ד–ל״א: בהמות, חיות ורמשי הארץ והאדם.',
-         'בהמות, חיות ואדם', ['דגים ועופות', 'מנוחה וקידוש השבת'], 'art:animal_cow'),
-        ('l_day7', 'מה מיוחד ביום השבת?', 'mA meyuxAd beyOm haSabAt?', 'בראשית ב׳ א׳–ג׳: השם שבת מכל מלאכתו, בירך וקידש את השבת.',
-         'מנוחה וקידוש השבת', ['אור והבדלה בין יום ללילה', 'רקיע בין מים למים'], '-'),
-        ('l_when_sky', 'באיזה יום נברא הרקיע?', 'be' + "'" + 'Eyze yOm nivrA harakI' + "'" + 'a?', 'הרקיע נברא ביום שני (בראשית א׳ ו׳–ח׳).',
-         'יום שני', ['יום ראשון', 'יום שלישי'], '-'),
-        ('l_when_land', 'באיזה יום נראתה היבשה וצמחו העצים?', 'be' + "'" + 'Eyze yOm nir' + "'" + 'atA hayabaSA vecamxU ha' + "'" + 'ecIm?', 'היבשה והצמחים נבראו ביום שלישי (בראשית א׳ ט׳–י״ג).',
-         'יום שלישי', ['יום שני', 'יום רביעי'], 'art:food_tree'),
-        ('l_when_stars', 'באיזה יום נתלו השמש, הירח והכוכבים?', 'be' + "'" + 'Eyze yOm nitlU haSEmeS, hayarE' + "'" + 'ax vehakoxavIm?', 'המאורות נתלו ברקיע ביום רביעי (בראשית א׳ י״ד–י״ט).',
-         'יום רביעי', ['יום ראשון', 'יום חמישי'], '-'),
-        ('l_when_birds', 'באיזה יום נבראו הדגים והעופות?', 'be' + "'" + 'Eyze yOm nivre' + "'" + 'U hadagIm veha' + "'" + 'ofOt?', 'דגים ועופות נבראו ביום חמישי (בראשית א׳ כ׳–כ״ג).',
-         'יום חמישי', ['יום שישי', 'יום שלישי'], '-'),
-        ('l_when_adam', 'באיזה יום נברא האדם הראשון?', 'be' + "'" + 'Eyze yOm nivrA ha' + "'" + 'adAm hariSOn?', 'האדם ובעלי החיים היבשתיים נבראו ביום שישי (בראשית א׳ כ״ז).',
-         'יום שישי', ['יום חמישי', 'יום השבת'], '-'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in cr_little:
-        register(ans, others)
-        add('creation', '1', grp, 'creation', text, sound, clue, ans, others, extra)
-
-    cr_big = [
-        ('g_light_vs_sun', 'האור נברא ביום ראשון, ובאיזה יום נתלו השמש והירח?', 'ha' + "'" + 'Or nivrA beyOm riSOn, uve' + "'" + 'Eyze yOm nitlU haSEmeS vehayarE' + "'" + 'ax?', 'האור ביום ראשון (א׳ ג׳), והמאורות ברקיע ביום רביעי (א׳ י״ד–י״ט).',
-         'יום רביעי', ['יום ראשון', 'יום שני', 'יום שלישי'], '-'),
-        ('g_sky_vs_land', 'הרקיע נברא ביום שני, ובאיזה יום נראתה היבשה והצמחים?', 'harakI' + "'" + 'a nivrA beyOm SenI, uve' + "'" + 'Eyze yOm nir' + "'" + 'atA hayabaSA vehacemaxIm?', 'יום שני לרקיע, ויום שלישי להיקוות המים, היבשה והצמחים (א׳ ט׳–י״ג).',
-         'יום שלישי', ['יום שני', 'יום רביעי', 'יום חמישי'], 'art:food_tree'),
-        ('g_fish_vs_land', 'דגים ועופות נבראו ביום חמישי, ובאיזה יום נבראו בהמות וחיות הארץ?', 'dagIm ve' + "'" + 'ofOt nivre' + "'" + 'U beyOm xamiSI, uve' + "'" + 'Eyze yOm nivre' + "'" + 'U behemOt vexayOt ha' + "'" + 'Arec?', 'חיות היבשה, הבהמות והאדם נבראו ביום שישי (בראשית א׳ כ״ד–ל״א).',
-         'יום שישי', ['יום חמישי', 'יום רביעי', 'יום שלישי'], 'art:animal_gazelle'),
-        ('g_twice_good', 'באיזה יום נאמר בתורה פעמיים כי טוב?', 'be' + "'" + 'Eyze yOm ne' + "'" + 'emAr batorA pa' + "'" + 'amAyim kI tOv?', 'בראשית א׳ י׳ וי״ב, ורש״י שם: בשלישי פעמיים כי טוב — על גמר המים ועל הצמחים.',
-         'יום שלישי', ['יום שני', 'יום רביעי', 'יום שישי'], '-'),
-        ('g_no_good', 'באיזה יום מששת ימי הבריאה לא נאמר בו כי טוב?', 'be' + "'" + 'Eyze yOm miSESet yemEy habri' + "'" + 'A lO ne' + "'" + 'emAr bO kI tOv?', 'רש״י בראשית א׳ ז׳: ביום שני לא נאמר כי טוב כי מלאכת המים לא נגמרה עד שלישי.',
-         'יום שני', ['יום ראשון', 'יום שלישי', 'יום חמישי'], '-'),
-        ('g_very_good', 'איזה ביטוי מיוחד נאמר בסוף יום שישי על כל הבריאה?', 'Eyze bitUy meyuxAd ne' + "'" + 'emAr besOf yOm SiSI al kOl habri' + "'" + 'A?', 'בראשית א׳ ל״א: וירא אלהים את כל אשר עשה והנה טוב מאוד.',
-         'טוב מאוד', ['פעמיים כי טוב', 'לא נאמר בו כי טוב', 'ויברך ויקדש אותו'], '-'),
-        ('g_shabbat_lack', 'מה היה חסר לעולם עד שבאה שבת לפי רש״י?', 'mA hayA xasEr la' + "'" + 'olAm Ad SebA' + "'" + 'a SabAt lefI rASi?', 'רש״י בראשית ב׳ ב׳ (מבראשית רבה י׳ ט׳): באת שבת — באת מנוחה.',
-         'מנוחה', ['עוד יבשה', 'עוד כוכבים', 'עוד עצים'], '-'),
-        ('g_why_day2', 'מדוע לא נאמר כי טוב ביום שני לפי רש״י?', 'madU' + "'" + 'a lO ne' + "'" + 'emAr kI tOv beyOm SenI lefI rASi?', 'רש״י א׳ ז׳ ובראשית רבה ד׳ ו׳: מלאכת המים החלה בשני והסתיימה רק בשלישי.',
-         'כי מלאכת המים לא נגמרה עד שלישי', ['כי עדיין לא נבראו בעלי חיים', 'כי היום השני היה קצר יותר', 'כי השמש עדיין לא שקעה'], '-'),
-        ('g_verse_trees', 'תדשא הארץ דשא עשב מזריע זרע ועץ פרי, לאיזה יום שייך הפסוק?', 'tadSE ha' + "'" + 'Arec dESe Esev mazrI' + "'" + 'a zEra ve' + "'" + 'Ec prI, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ י״א–י״ג: צמיחת העשב ועצי הפרי ביום שלישי.',
-         'יום שלישי', ['יום שני', 'יום רביעי', 'יום שישי'], 'art:food_tree'),
-        ('g_verse_sea', 'ישרצו המים שרץ נפש חיה ועוף יעופף על הארץ, לאיזה יום שייך הפסוק?', 'yiSrecU hamAyim SErec nEfeS xayA ve' + "'" + 'Of ye' + "'" + 'ofEf al ha' + "'" + 'Arec, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ כ׳–כ״ג: שרצי המים והעופות ביום חמישי.',
-         'יום חמישי', ['יום שלישי', 'יום רביעי', 'יום שישי'], '-'),
-        ('g_shabbat_verse', 'מה נאמר על היום השביעי בפרשת בראשית?', 'mA ne' + "'" + 'emAr al hayOm haSvi' + "'" + 'I befarSAt berESit?', 'בראשית ב׳ ג׳: ויברך אלהים את יום השביעי ויקדש אותו.',
-         'ויברך ויקדש אותו', ['פעמיים כי טוב', 'טוב מאוד', 'לא נאמר בו כי טוב'], '-'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in cr_big:
-        register(ans, others)
-        add('creation', '2', grp, 'creation', text, sound, clue, ans, others, extra)
-
-    cr_teen = [
-        ('t_luminaries', 'כיצד מיישבים רש״י וחז״ל במסכת חגיגה בין בריאת האור ביום ראשון למאורות ברביעי?', 'keycAd meyaSvIm rASi vexazAl bemasExet xagigA bEyn bri' + "'" + 'At ha' + "'" + 'Or beyOm riSOn lame' + "'" + 'orOt barevi' + "'" + 'I?', 'רש״י בראשית א׳ י״ד וחגיגה י״ב ע״א: המאורות נבראו ביום ראשון ונתלו ברקיע ביום רביעי.',
-         'נבראו בראשון ונתלו ברקיע ברביעי', ['נבראו רק בשבת בבוקר', 'נבראו ביום חמישי עם העופות', 'נבראו לפני בריאת האור'], '-'),
-        ('t_avot_ten', 'מתי נבראו עשרת הדברים המיוחדים במשנה אבות?', 'matAy nivre' + "'" + 'U asEret hadvarIm hameyuxadIm bamiSnA avOt?', 'משנה אבות ה׳ ו׳: עשרה דברים נבראו בערב שבת בין השמשות.',
-         'בערב שבת בין השמשות', ['בבוקר יום ראשון', 'בצהרי יום רביעי', 'במוצאי שבת'], '-'),
-        ('t_chagigah_ten', 'כמה דברים נבראו ביום ראשון על פי הגמרא במסכת חגיגה?', 'kAma dvarIm nivre' + "'" + 'U beyOm riSOn al pI hagmarA bemasExet xagigA?', 'חגיגה י״ב ע״א: עשרה דברים נבראו ביום ראשון (שמים וארץ, תוהו ובוהו, אור וחושך, רוח ומים, מידת יום ומידת לילה).',
-         'עשרה דברים', ['שלושה דברים', 'שני דברים', 'דבר אחד בלבד'], '-'),
-        ('t_day2_rashi', 'מדוע על פי בראשית רבה ורש״י לא נאמר כי טוב ביום שני?', 'madU' + "'" + 'a al pI berESit rabA verASi lO ne' + "'" + 'emAr kI tOv beyOm SenI?', 'בראשית רבה ד׳ ו׳, רש״י א׳ ז׳: מלאכת המים לא הסתיימה ביום שני אלא ביום שלישי.',
-         'כי מלאכת המים לא נגמרה עד שלישי', ['כי עדיין לא נבראו בעלי חיים', 'כי היום השני היה קצר יותר', 'כי השמש עדיין לא שקעה'], '-'),
-        ('t_shabbat_rashi', 'מה חסר לעולם ביום השביעי ונוצר עם כניסת השבת לפי רש״י?', 'mA xasEr la' + "'" + 'olAm beyOm haSvi' + "'" + 'I venocAr Im knisAt haSabAt lefI rASi?', 'רש״י בראשית ב׳ ב׳, בראשית רבה י׳ ט׳: מה היה העולם חסר? מנוחה; באת שבת — באת מנוחה.',
-         'מנוחה', ['עוד יבשה', 'עוד כוכבים', 'עוד עצים'], '-'),
-        ('t_day3_double', 'מה מייחד את יום שלישי בסיומת הפסוקים?', 'mA meyaxEd Et yOm SliSI besiyOmet hapsukIm?', 'ביום שלישי נאמר פעמיים כי טוב — על גמר המים ועל הצמחים (בראשית א׳ י׳, י״ב).',
-         'פעמיים כי טוב', ['טוב מאוד', 'לא נאמר בו כי טוב', 'ויברך ויקדש אותו'], '-'),
-        ('t_verse_adam', 'נעשה אדם בצלמנו כדמותנו, לאיזה יום שייך הפסוק?', 'na' + "'" + 'asE adAm becalmEnu kidmutEnu, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ כ״ו–ל״א: בריאת האדם ביום השישי.',
-         'יום שישי', ['יום חמישי', 'יום רביעי', 'יום השבת'], '-'),
-        ('t_verse_rakia', 'יהי רקיע בתוך המים ויהי מבדיל בין מים למים, לאיזה יום שייך הפסוק?', 'yehI rakI' + "'" + 'a betOx hamAyim viyhI mavdIl bEyn mAyim lemAyim, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ ו׳–ח׳: בריאת הרקיע ביום שני.',
-         'יום שני', ['יום ראשון', 'יום שלישי', 'יום רביעי'], '-'),
-        ('t_verse_light', 'ויבדל אלהים בין האור ובין החושך, לאיזה יום שייך הפסוק?', 'vayavdEl elohIm bEyn ha' + "'" + 'Or uvEyn haxOSex, le' + "'" + 'Eyze yOm SayAx hapasUk?', 'בראשית א׳ ד׳–ה׳: ההבדלה בין אור לחושך ביום ראשון.',
-         'יום ראשון', ['יום שני', 'יום רביעי', 'יום שלישי'], '-'),
-        ('t_day6_ending', 'כיצד נחתמת כל מלאכת ששת הימים בסוף יום שישי?', 'keycAd nextEmet kOl melExet SESet hayamIm besOf yOm SiSI?', 'בראשית א׳ ל״א: וירא אלהים את כל אשר עשה והנה טוב מאוד.',
-         'טוב מאוד', ['פעמיים כי טוב', 'לא נאמר בו כי טוב', 'ויברך ויקדש אותו'], '-'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in cr_teen:
-        register(ans, others)
-        add('creation', '3', grp, 'creation', text, sound, clue, ans, others, extra)
 
     # 2. ANIMAL_DIET (#44) — אוכלי צמחים, אוכלי בשר ואוכלי כול
     ad_little = [
@@ -6265,7 +6115,7 @@ def main():
     plurals(previews)
     mitzvah_objects(previews)
     halacha_banks(previews)
-    nature_and_creation(previews)
+    nature_banks(previews)
     daily_safety(previews)
     shabbat_and_prayer(previews)
     mitzvot_chesed_banks(previews)

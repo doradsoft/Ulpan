@@ -533,7 +533,7 @@ class GameFilterTest {
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.PLURALS,
                 Game.ANIMAL_HOMES, Game.PHONEMES, Game.WEEKDAYS, Game.EMOTIONS, Game.RHYMES, Game.FACE_PARTS,
-                Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
+                Game.DIRECTION_ODD, Game.CURSIVE_MATCH, Game.CREATION),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(age = level)

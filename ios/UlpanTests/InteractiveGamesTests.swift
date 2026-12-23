@@ -58,6 +58,37 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testCreationBuildsOneWorldAndRestsOnTheSeventhDay() {
+        for question in CreationDay.questions { XCTAssertNotNil(Reading.lookup(question), question) }
+        for item in Creation.allCases {
+            XCTAssertNotNil(Reading.lookup(item.name), item.name)
+            if let picture = item.picture { XCTAssertNotNil(Art.load(picture), picture) }
+        }
+        XCTAssertEqual(CreationDay.goodCounts, [1, 0, 2, 1, 1, 1])
+        for (level, choices) in [(Level.baby, 2), (.little, 4), (.big, 6)] {
+            var world = [Creation]()
+            let days = CreationDay.deal(level: level)
+            XCTAssertEqual(days.map(\.day), Array(1...7))
+            for var day in days.dropLast() {
+                XCTAssertEqual(day.world, world)
+                XCTAssertEqual(day.tray.count, choices)
+                XCTAssertTrue(day.targets.allSatisfy { $0.day == day.day })
+                XCTAssertEqual(day.place(day.tray.first { !day.targets.contains($0) }!), false)
+                for (index, item) in day.targets.enumerated() {
+                    let last = index == day.targets.count - 1
+                    XCTAssertEqual(day.place(item), last && level != .big ? true : nil)
+                }
+                if level == .big {
+                    for _ in 0..<CreationDay.goodCounts[day.day - 1] { day.stamp() }
+                    XCTAssertEqual(day.finishStamps(), true)
+                }
+                world += day.targets
+            }
+            XCTAssertEqual(days.last?.world, world)
+            XCTAssertEqual(days.last?.tray, [])
+        }
+    }
+
     func testCipherWheelAndCodeOpenOnlyWhenTheMessageIsRight() {
         XCTAssertNotNil(Reading.lookup("מה כתוב במכתב הסודי?"))
         XCTAssertEqual(Set(CipherCode.animals.map(\.picture)).count, 22)
