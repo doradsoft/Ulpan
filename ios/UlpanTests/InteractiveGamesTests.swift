@@ -59,6 +59,32 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testRibbonsAndPlanksHaveOneRightLength() {
+        for text in [LengthTask.match, .order, .gap].map(\.question) + [Bridge.question, Length.tooShort, Length.tooLong] {
+            XCTAssertNotNil(Reading.lookup(text), text)
+        }
+        for friend in Bridge.friends { XCTAssertNotNil(Art.load(friend), friend) }
+        for bridge in Bridge.deal() {
+            XCTAssertEqual(bridge.planks.filter { $0 > 1 }.count, 1)
+            XCTAssertGreaterThan(bridge.planks[bridge.target], 1)
+        }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<60 {
+                for var ribbon in Ribbon.deal(level: level) {
+                    for thing in ribbon.things { XCTAssertLessThanOrEqual(ribbon.shift + thing.length, Length.ruler) }
+                    ribbon.moveCut(ribbon.target + 3 * ribbon.step)
+                    XCTAssertFalse(ribbon.snip())
+                    XCTAssertNotNil(ribbon.wrong)
+                    ribbon.moveCut(ribbon.target)
+                    XCTAssertTrue(ribbon.snip())
+                }
+            }
+        }
+        for (mm, small) in [(60, false), (45, false), (73, false), (73, true), (110, false)] {
+            XCTAssertEqual(Length.reading(of: Length.text(mm, small: small)), Length.reading(mm, small: small))
+        }
+    }
+
     func testEverySaleCanBePaidFromItsDrawer() {
         for task in MoneyTask.allCases { XCTAssertNotNil(Reading.lookup(task.question), task.question) }
         for toy in Sale.toys { XCTAssertNotNil(Art.load("object_\(toy)"), toy) }

@@ -394,7 +394,7 @@ enum class Game(
         setOf(Subcategory.TIME)),
     ANALOG_DURATION("משך זמן · מחוגים", "רואים על השעון כמה זמן עבר ומתי מסיימים", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
-    LENGTH_MEASURE("מדידת אורך", "מודדים בסרגל, קוראים שנתות וממירים יחידות", "סבב", allLevels,
+    LENGTH_MEASURE("מדידת אורך", "מודדים בסרגל וגוזרים סרטים בדיוק באורך", "סבב", allLevels,
         setOf(Subcategory.MEASUREMENTS)),
     KITCHEN_MEASURE("מדידה במטבח", "מודדים נוזלים ומצרכים למתכון בכוס ובמשקל", "סבב", allLevels,
         setOf(Subcategory.MEASUREMENTS)),

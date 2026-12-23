@@ -59,6 +59,7 @@ import com.doradsoft.ulpan.science.ElementScreen
 import com.doradsoft.ulpan.science.TemperatureScreen
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.feeding.feedingRounds
+import com.doradsoft.ulpan.length.lengthRounds
 import com.doradsoft.ulpan.money.moneyRounds
 import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.rhymes.rhymeRounds
@@ -232,6 +233,7 @@ fun Ulpan() {
                     Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
                     Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
                     Game.ANIMAL_DIET -> key(level) { ChallengeRounds(current, home, level, ::feedingRounds) }
+                    Game.LENGTH_MEASURE -> key(level) { ChallengeRounds(current, home, level, ::lengthRounds) }
                     Game.SHEKELS -> key(level) { ChallengeRounds(current, home, level, ::moneyRounds) }
                     Game.PHONEMES -> key(level) { ChallengeRounds(current, home, level, ::trainRounds) }
                     Game.RHYMES -> key(level) { ChallengeRounds(current, home, level, ::rhymeRounds) }
@@ -265,7 +267,7 @@ fun Ulpan() {
                     Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
                     Game.SMART_SHOPPING, Game.CURRENCY,
                     Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-                    Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
+                    Game.KITCHEN_MEASURE, Game.EMOTIONS,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
                     Game.MATCHSTICKS, Game.SYMMETRY ->
                         key(level) { QuizScreen(current, home, level) }

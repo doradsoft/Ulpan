@@ -129,13 +129,11 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
     override val varietyKey get() = "$task:$paid:${goods.joinToString(",") { "${it.id}${it.price}" }}"
     override val hint = TimedHint(6000)
     override val minimumHeight = if (task == MoneyTask.MACHINE) 520.dp else 640.dp
-    override val progressValue get() = if (task == MoneyTask.MACHINE) 0 else checks
 
     internal var tray by mutableStateOf(emptyList<Int>())
         private set
     private var missed by mutableStateOf<Int?>(null)
     private var attempt by mutableIntStateOf(0)
-    private var checks by mutableIntStateOf(0)
     /** After a wrong check the sum shows until the tray changes. */
     internal var revealed by mutableStateOf(false)
         private set

@@ -24,7 +24,7 @@ class QuizTest {
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
             Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-            Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
+            Game.KITCHEN_MEASURE, Game.EMOTIONS,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -271,9 +271,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("שישה סנטימטרים", answerFor(Game.LENGTH_MEASURE, "g_start_at_1", Difficulty.BIG))
-        assertEquals("שבעים ושלושה מילימטרים", answerFor(Game.LENGTH_MEASURE, "t_73mm", Difficulty.TEEN))
-        assertEquals("שבעה סנטימטרים ושבעה מילימטרים", answerFor(Game.LENGTH_MEASURE, "t_broken_35_112", Difficulty.TEEN))
         assertEquals("איפוס הקערה טרה", answerFor(Game.KITCHEN_MEASURE, "t_tare_button", Difficulty.TEEN))
         assertEquals("שלוש מאות וחמישים גרם", answerFor(Game.KITCHEN_MEASURE, "t_tare_math", Difficulty.TEEN))
         assertEquals("ליטר אחד, אלף מיליליטר", answerFor(Game.KITCHEN_MEASURE, "t_double_challah", Difficulty.TEEN))

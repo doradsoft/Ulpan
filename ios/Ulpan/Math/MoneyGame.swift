@@ -6,30 +6,7 @@ enum Money {
     static let notes = [2000, 5000, 10_000, 20_000]
     static let cash = coins + notes
 
-    private static let male = ["", "ʔeχˈad", "ʃnˈej", "ʃloʃˈa", "ʔaʁbaʔˈa", "χamiʃˈa", "ʃiʃˈa", "ʃivʔˈa", "ʃmonˈa", "tiʃʔˈa", "ʔasaʁˈa"]
-    private static let teens = ["ʔaχˈad", "ʃnˈejm"] + male[3...9]
-    private static let tens = ["", "ʔˈeseʁ", "ʔesʁˈim", "ʃloʃˈim", "ʔaʁbaʔˈim", "χamiʃˈim", "ʃiʃˈim", "ʃivʔˈim", "ʃmonˈim", "tiʃʔˈim"]
-
-    /// Words are joined by commas, so that a price is spoken as one unit.
-    private static func shekels(_ n: Int) -> String {
-        if n == 1 { return "ʃˈekel,ʔeχˈad" }
-        var parts = [String]()
-        if n >= 100 { parts.append(n >= 200 ? "matˈajim" : "meʔˈa") }
-        let rest = n % 100, and = parts.isEmpty ? "" : "ve"
-        switch rest {
-        case 0: break
-        // "Two" is said in full after a hundred: מאה ושניים שקלים.
-        case 1...10: parts.append(and + (rest == 2 && !parts.isEmpty ? "ʃnˈajim" : male[rest]))
-        case 11..<20: parts.append("\(and)\(teens[rest - 11]),ʔasˈaʁ")
-        default:
-            if rest % 10 == 0 {
-                parts.append(and + tens[rest / 10])
-            } else {
-                parts.append("\(tens[rest / 10]),ve\(rest % 10 == 2 ? "ʃnˈajim" : male[rest % 10])")
-            }
-        }
-        return parts.joined(separator: ",") + ",ʃkalˈim"
-    }
+    private static func shekels(_ n: Int) -> String { maleCount(n, one: "ʃˈekel", many: "ʃkalˈim") }
 
     /// ₪6.50 or 50 אג׳, the way an Israeli price tag shows it.
     static func text(_ agorot: Int) -> String {
@@ -41,13 +18,13 @@ enum Money {
         let whole = agorot / 100, part = agorot % 100
         let sound: String
         if whole == 0 {
-            sound = "\(tens[part / 10]),ʔaɡoʁˈot"
+            sound = "\(spokenTens[part / 10]),ʔaɡoʁˈot"
         } else if part == 0 {
             sound = shekels(whole)
         } else if part == 50 {
             sound = whole == 1 ? "ʃˈekel,vaχˈetsi" : shekels(whole) + ",vaχˈetsi"
         } else {
-            sound = shekels(whole) + ",ve\(tens[part / 10]),ʔaɡoʁˈot"
+            sound = shekels(whole) + ",ve\(spokenTens[part / 10]),ʔaɡoʁˈot"
         }
         return Reading(text(agorot), sound)
     }

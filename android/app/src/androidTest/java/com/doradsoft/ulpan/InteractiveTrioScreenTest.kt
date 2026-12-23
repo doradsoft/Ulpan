@@ -12,6 +12,11 @@ import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
 import com.doradsoft.ulpan.feeding.Diet
 import com.doradsoft.ulpan.feeding.feedingRounds
+import com.doradsoft.ulpan.length.BridgeRound
+import com.doradsoft.ulpan.length.LengthRound
+import com.doradsoft.ulpan.length.LengthTask
+import com.doradsoft.ulpan.length.Measured
+import com.doradsoft.ulpan.length.Tool
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
@@ -117,6 +122,33 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
+    @Test fun ribbonIsCutToTheLengthOfAThing() {
+        val round = LengthRound(LengthTask.MATCH, listOf(Measured(Tool.KEY, 65)), 65, 5, shift = 20)
+        ui.setContent {
+            ChallengeRounds(Game.LENGTH_MEASURE, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("bench").performTouchInput { swipe(center, center.copy(x = center.x + width * 0.13f), 400) }
+        ui.runOnIdle { assertTrue("${round.rulerAt}", round.rulerAt in 10..24) }
+        ui.onNodeWithTag("ribbon").performTouchInput { swipe(centerLeft, center, 400) }
+        ui.runOnIdle { assertEquals(70, round.cut) }
+        ui.onNodeWithTag("cut").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("cut-less").performClick()
+        ui.onNodeWithTag("cut").performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun onlyTheLongPlankCrossesTheStream() {
+        val round = BridgeRound(listOf(0.5f, 1.16f), 0)
+        ui.setContent {
+            ChallengeRounds(Game.LENGTH_MEASURE, {}, Difficulty.BABY) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("plank-0").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("plank-1").performTouchInput { swipe(center, center.copy(y = -height * 2f), 400) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
     @Test fun moneyMovesBetweenTheTillAndTheTray() {
         val round = MoneyRound(MoneyTask.PAY, listOf(Goods("apple", 700)), 0, listOf(100, 200, 500))
         ui.setContent {
@@ -149,6 +181,13 @@ class InteractiveTrioScreenTest {
         val to = table(first.diet).fetchSemanticsNode().boundsInRoot.center
         guest.performTouchInput { swipe(center, to - from.topLeft, 400) }
         ui.runOnIdle { assertEquals(listOf(first), round.seated) }
+        // A miss after a right answer is announced too.
+        ui.mainClock.advanceTimeBy(4000)
+        ui.onNodeWithText("נסו שוב").assertDoesNotExist()
+        val second = round.tray[1]
+        ui.onNodeWithTag("guest-${second.id}").performClick()
+        table(Diet.entries.first { it != second.diet }).performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
         for (other in round.tray.drop(1)) {
             ui.onNodeWithTag("guest-${other.id}").performClick()
             table(other.diet).performClick()
@@ -169,6 +208,7 @@ class InteractiveTrioScreenTest {
         val to = ui.onNodeWithTag("wagon-0").fetchSemanticsNode().boundsInRoot.center
         cargo.performTouchInput { swipe(center, to - from.topLeft, 400) }
         ui.runOnIdle { assertEquals(mapOf(0 to round.order[0]), round.loaded) }
+        ui.onNodeWithTag("loaded-${round.order[0].id}").assertHasClickAction()
         for (wagon in 1..3) {
             ui.onNodeWithTag("cargo-${round.order[wagon].id}").performClick()
             ui.onNodeWithTag("wagon-$wagon").performClick()
