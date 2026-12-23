@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.anatomy.anatomyRounds
+import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.science.CircuitScreen
 import com.doradsoft.ulpan.science.ClassificationScreen
 import com.doradsoft.ulpan.science.LogicGatesScreen
@@ -44,6 +45,7 @@ import com.doradsoft.ulpan.sequences.SeriesScreen
 import com.doradsoft.ulpan.numberlogic.NumberLogicScreen
 import com.doradsoft.ulpan.problems.ProblemsScreen
 import com.doradsoft.ulpan.patterns.PatternScreen
+import com.doradsoft.ulpan.patterns.directionOddRounds
 import com.doradsoft.ulpan.quiz.ContinentScreen
 import com.doradsoft.ulpan.quiz.QuizScreen
 import com.doradsoft.ulpan.science.PaintScreen
@@ -70,6 +72,7 @@ import com.doradsoft.ulpan.geometry.AnglesScreen
 import com.doradsoft.ulpan.geometry.MarkAnglesScreen
 import com.doradsoft.ulpan.geometry.TrianglesScreen
 import com.doradsoft.ulpan.writing.TraceScreen
+import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.typingRounds
 import com.doradsoft.ulpan.fractions.basketRounds
 import com.doradsoft.ulpan.fractions.scalesRounds
@@ -212,6 +215,9 @@ fun Ulpan() {
                     Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION, Game.SKELETON -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> anatomyRounds(current, age, rng) }
                     }
+                    Game.FACE_PARTS -> key(level) { ChallengeRounds(current, home, level, ::facePartRounds) }
+                    Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
+                    Game.CIPHER -> key(level) { ChallengeRounds(current, home, level, ::cipherRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }
                     Game.ODD_ONE, Game.MOTION_PATTERNS, Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY,
@@ -233,7 +239,9 @@ fun Ulpan() {
                     Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
                     Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
                     Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-                    Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS ->
+                    Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
+                    Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
+                    Game.MATCHSTICKS, Game.SYMMETRY, Game.RHYMES ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }

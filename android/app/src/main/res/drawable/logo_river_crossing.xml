@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Sky background -->
+    <path
+        android:fillColor="#CFEFF7"
+        android:pathData="M8,12 L88,12 L88,52 L8,52 Z" />
+    <!-- Flowing blue river -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M8,46 L88,46 L88,86 L8,86 Z" />
+    <path
+        android:fillColor="#48CAE4"
+        android:pathData="M8,52 L88,52 L88,82 L8,82 Z" />
+    <!-- Left green grassy bank -->
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M8,36 L26,42 L24,86 L8,86 Z" />
+    <!-- Right green grassy bank -->
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M70,42 L88,36 L88,86 L72,86 Z" />
+    <!-- Wooden boat hull in center of river -->
+    <path
+        android:fillColor="#8B5A2B"
+        android:pathData="M28,54 L68,54 L61,68 L35,68 Z" />
+    <path
+        android:fillColor="#C68B59"
+        android:pathData="M31,56 L65,56 L60,64 L36,64 Z" />
+    <!-- Two friendly passengers in boat (farmer hat + white sheep silhouette) -->
+    <path
+        android:fillColor="#E9C46A"
+        android:pathData="M35,42 C35,38 38,35 42,35 C46,35 49,38 49,42 L49,54 L35,54 Z" />
+    <path
+        android:fillColor="#264653"
+        android:pathData="M33,37 L51,37 L48,32 L36,32 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,45 C51,41 55,39 59,40 C63,40 65,43 65,47 L64,54 L51,54 Z" />
+    <!-- River ripples -->
+    <path
+        android:fillColor="#D8F3FC"
+        android:pathData="M29,73 L46,73 L46,76 L29,76 Z M52,75 L67,75 L67,78 L52,78 Z" />
+</vector>

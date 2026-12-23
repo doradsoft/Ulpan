@@ -56,6 +56,12 @@ struct Quiz {
         case "length_measure": "מה האורך או המידה הנכונה?"
         case "kitchen_measure": "כמה מודדים או מוסיפים למתכון?"
         case "emotions": "מה מרגיש החבר?"
+        case "river_crossing": "כיצד חוצים את הנהר?"
+        case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"
+        case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"
+        case "matchsticks": "איזה מקל מזיזים או מסירים?"
+        case "symmetry": "מה הסימטרייה הנכונה?"
+        case "rhymes": "איזו מילה מתחרזת?"
         default: preconditionFailure(key)
         }
     }

@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Left butterfly wing (filled colorful) -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M45,46 C36,24 14,18 14,38 C14,48 25,52 34,52 C22,55 17,67 24,75 C32,83 43,72 45,56 Z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M22,36 C22,32 26,30 30,32 C34,34 34,40 30,42 C26,44 22,40 22,36 Z M26,64 C26,61 29,59 33,61 C36,63 36,68 33,69 C29,70 26,67 26,64 Z" />
+    <!-- Right butterfly wing (mirror reflection in soft cyan mosaic) -->
+    <path
+        android:fillColor="#48CAE4"
+        android:pathData="M51,46 C60,24 82,18 82,38 C82,48 71,52 62,52 C74,55 79,67 72,75 C64,83 53,72 51,56 Z" />
+    <path
+        android:fillColor="#FFF3B0"
+        android:pathData="M74,36 C74,32 70,30 66,32 C62,34 62,40 66,42 C70,44 74,40 74,36 Z M70,64 C70,61 67,59 63,61 C60,63 60,68 63,69 C67,70 70,67 70,64 Z" />
+    <!-- Glowing vertical mirror axis dashed line -->
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M46,8 L50,8 L50,18 L46,18 Z M46,23 L50,23 L50,33 L46,33 Z M46,38 L50,38 L50,58 L46,58 Z M46,63 L50,63 L50,73 L46,73 Z M46,78 L50,78 L50,88 L46,88 Z" />
+    <!-- Butterfly body on axis -->
+    <path
+        android:fillColor="#1D3557"
+        android:pathData="M45,35 C45,32 51,32 51,35 L51,63 C51,66 45,66 45,63 Z" />
+</vector>

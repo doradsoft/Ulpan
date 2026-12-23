@@ -55,6 +55,12 @@ internal data class Quiz(
         "length_measure" -> Reading("מה ה|או|רך או ה|מי|דה ה|נ|כו|נה?", "mˈa ha|ʔˈo|ʁeχ ʔˈo ha|mi|dˈa ha|ne|χo|nˈa")
         "kitchen_measure" -> Reading("כ|מה מו|ד|דים או מו|סי|פים ל|מת|כון?", "kˈa|ma mo|de|dˈim ʔˈo mo|si|fˈim la|mat|kˈon")
         "emotions" -> Reading("מה מר|גיש ה|ח|בר?", "mˈa maʁ|ɡˈiʃ ha|χa|vˈeʁ")
+        "river_crossing" -> Reading("כי|צד חו|צים את ה|נ|הר?", "kej|tsˈad χo|tsˈim ʔˈet ha|na|hˈaʁ")
+        "tower_of_hanoi" -> Reading("מה ה|צ|עד ב|מג|ד|לי הא|נוי?", "mˈa ha|tsˈa|ʔad be|miɡ|de|lˈej ha|nˈoj")
+        "magic_squares" -> Reading("אי|זה מס|פר מש|לים את רי|בו|ע ה|ק|סם?", "ʔˈej|ze mis|pˈaʁ maʃ|lˈim ʔˈet ʁi|bˈu|a ha|kˈe|sem")
+        "matchsticks" -> Reading("אי|זה מ|קל מ|זי|זים או מ|סי|רים?", "ʔˈej|ze ma|kˈel me|zi|zˈim ʔˈo me|si|ʁˈim")
+        "symmetry" -> Reading("מה ה|סי|מט|רי|יה ה|נ|כו|נה?", "mˈa ha|si|mˈet|ʁi|ja ha|ne|χo|nˈa")
+        "rhymes" -> Reading("אי|זו מי|לה מת|ח|ר|זת?", "ʔˈej|zo mi|lˈa mit|χa|ʁˈe|zet")
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()

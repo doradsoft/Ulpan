@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Wooden toy base -->
+    <path
+        android:fillColor="#8B5A2B"
+        android:pathData="M8,74 L88,74 L88,84 L8,84 Z" />
+    <path
+        android:fillColor="#B07D4F"
+        android:pathData="M10,76 L86,76 L86,81 L10,81 Z" />
+    <!-- Three vertical wooden pegs -->
+    <path
+        android:fillColor="#A47148"
+        android:pathData="M21,24 L27,24 L27,74 L21,74 Z M45,24 L51,24 L51,74 L45,74 Z M69,24 L75,24 L75,74 L69,74 Z" />
+    <!-- Bottom large red ring on left peg -->
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M10,63 L38,63 L38,74 L10,74 Z" />
+    <!-- Medium orange ring on left peg -->
+    <path
+        android:fillColor="#F4A261"
+        android:pathData="M13,52 L35,52 L35,63 L13,63 Z" />
+    <!-- Small yellow ring on middle peg -->
+    <path
+        android:fillColor="#E9C46A"
+        android:pathData="M39,63 L57,63 L57,74 L39,74 Z" />
+    <!-- Tiny teal ring moving in the air toward right peg -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M64,16 L80,16 L80,26 L64,26 Z" />
+    <!-- Curved transfer arrow -->
+    <path
+        android:fillColor="#264653"
+        android:pathData="M26,18 L58,18 L58,14 L63,20 L58,26 L58,22 L26,22 Z" />
+</vector>
