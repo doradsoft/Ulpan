@@ -297,11 +297,105 @@ Foldables (Galaxy Z Fold, Pixel Fold, Surface Duo / iPhone Duo, clamshell flips)
 
 ---
 
+## 5. Offline Hebrew Speech (`noa.onnx`), Web Audio & Asset Delivery Strategy
+
+Local Hebrew speech with zero-jitter syllable/word highlighting is Ulpan's signature differentiator and the single biggest technical challenge on the web. The web client must reproduce the exact behavior of [`NoaVoice.kt`](../android/app/src/main/java/com/doradsoft/ulpan/speech/NoaVoice.kt) and [`BoardReader.kt`](../android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) across mobile Safari, Android Chrome, and desktop browsers.
+
+### 5.1 Running `noa.onnx` in the Browser (`onnxruntime-web`)
+
+Ulpan's bundled model (`android/app/src/main/assets/noa.onnx`, 19.86 MB) is a Piper/VITS Hebrew model processed by [`tools/prepare_voice.py`](../tools/prepare_voice.py) with int8 per-channel weight packing (`Cast` + `Mul` unpacked via constant folding) and an exposed `frame_ends` duration output.
+
+1. **Exact Tensor & Post-Processing Parity:**
+   - **Tokenization:** Prepend one leading `" "` word boundary + stressed IPA (with `|` stripped) + trailing `"?"` or `"."`; wrap with `^`, interleaved `_` blanks, and `$`. Map characters via `noa.json` (`phoneme_id_map`). Syllable endpoint lookup uses `frameIndex(i) = 2 * (1 + i)`.
+   - **Model Inputs:** `input` (`BigInt64Array`, `[1, T]`), `input_lengths` (`BigInt64Array`, `[1]`), `sid` (`BigInt64Array`, `[0n]`), `scales` (`Float32Array`, `[0.45, 1.5, 0.35]`).
+   - **Outputs & Normalization:** Read `output` (`Float32Array`, `22,050 Hz` mono) and `frame_ends` (`Float32Array`, length `T`). Normalize waveform peak to `29,500 / 32,768` (`≈ 0.9003`), prepend `uh_oh.pcm` samples when `reading.cue` is present (shifting syllable sample ranges by `cue.length`), and apply the `boostHums()` pass (`≤ 2.55×` gain with `10 ms` edge fades) on `___` blank spans for `COMPLETE_SENTENCE`.
+2. **Dedicated Speech Web Worker & Memory Discipline:**
+   - Run `onnxruntime-web` exclusively inside a **single dedicated Web Worker** (`noa.worker.ts`) so synthesis never blocks UI rendering, animations, or `TRACE` ink input.
+   - Serialize all inference requests through one priority queue (immediately prioritizing a user-tapped item or preview request ahead of background board pre-warming, matching `BoardReader.kt`).
+   - **iOS Safari RAM Guardrail:** Unpacking int8 weights to float32 inside WASM linear memory uses ~70–90 MB peak RAM. Maintain **strictly one** `InferenceSession` at a time, transfer synthesized `Float32Array` buffers back to the main thread as zero-copy `Transferable` objects, and release idle sessions (`session.release()`) after board preparation or on memory pressure / Home idle (`> 60 s`) so mobile Safari never jetsams the tab.
+3. **WASM SIMD & Threading (`COOP`/`COEP` Graceful Degradation):**
+   - Always self-host the pinned `onnxruntime-web` `.wasm` binaries (and bundle its MIT license + `ThirdPartyNotices.txt` for the exact web version in `מקורות וקריינות`, per `spec.md`).
+   - Feature-detect `self.crossOriginIsolated` at startup:
+     - **Cross-Origin Isolated (`COOP: same-origin` + `COEP: require-corp`, e.g., Cloudflare Pages):** Enable WASM SIMD + `numThreads = Math.min(4, navigator.hardwareConcurrency || 2)` (`SharedArrayBuffer`).
+     - **Non-Isolated (e.g., plain GitHub Pages fallback):** Automatically use WASM SIMD single-threaded (`numThreads = 1`). Still 100% local and deterministic with no reload hacks.
+   - Default to the **WASM CPU Execution Provider** across all browsers for deterministic `frame_ends` alignment (benchmark WebGPU only as a future opt-in experiment once verified byte-equivalent).
+
+### 5.2 Two-Tier Progressive Speech Loading (Instant First-Visit Speech)
+
+Forcing a first-time visitor on cellular data to wait for a 19.86 MB ONNX model before hearing the first question would feel broken. We adapt Ulpan's existing ARM32 fast-start architecture ([`tools/prepare_prompts.py`](../tools/prepare_prompts.py)) for the web:
+
+```mermaid
+sequenceDiagram
+    participant Child as Player (UI Thread)
+    participant Reader as WebBoardReader
+    participant Cache as Cache API / SW
+    participant Worker as noa.worker.ts (ORT-Web)
+    participant Audio as Web AudioContext (22,050 Hz)
+
+    Child->>Reader: Opens game (user gesture unlocks AudioContext)
+    par Instant Tier-0 Prompt
+        Reader->>Cache: Request individual pre-rendered prompt (AAC/MP3 + timings JSON)
+        Cache-->>Reader: ~15–30 KB clip (<150 ms)
+        Reader->>Audio: Play prompt + 60 fps syllable highlights
+    and Background Tier-1 Neural Model
+        Reader->>Worker: Warm up Noa session
+        Worker->>Cache: Fetch noa.onnx (streamed once, cached permanently)
+        Cache-->>Worker: Cached ArrayBuffer (0 B network on repeat visits)
+        Worker-->>Reader: Synthesize remaining board clips & tap previews
+    end
+```
+
+- **Tier 0 — Instant Pre-Rendered Common Prompts (Safari-Safe Encoding):**
+  - **Critical Safari Catch:** Android's `noa-prompts.zip` uses Ogg Vorbis (`.ogg`), which iOS Safari / WebKit does **not** natively decode in `AudioContext.decodeAudioData()`.
+  - **Web Solution:** During `web/scripts/prepare.mjs`, transcode the common prompt set into **individual** small **AAC-in-MP4 (`.m4a`) or MP3** files (`22,050 Hz` mono, ~15–35 KB per prompt) alongside `prompts/index.json` (containing exact phoneme sample endpoints). Fetch only the exact 1–2 prompts needed for the current board on demand instead of downloading a monolithic 2.57 MB zip!
+- **Tier 1 — Background `noa.onnx` Download & Permanent Offline Cache:**
+  - Never download `noa.onnx` on initial Home page load (keep landing time fast and data-friendly).
+  - Begin streaming `noa.onnx` (~15–17 MB over Brotli) into Cache Storage as soon as the player enters their first unmuted game (or clicks an optional "הורדה מלאה למשחק אופליין" pre-cache button).
+  - Subsequent visits and offline sessions load `noa.onnx` straight from local Cache Storage with **zero network traffic**.
+- **Tier 2 — Graceful Audio Degradation (`spec.md`):**
+  - If `noa.onnx` is unavailable (e.g., offline before first cache or restricted browser environment), games stay 100% playable and show `ההקראה אינה זמינה` in the reserved feedback area.
+
+### 5.3 Web Audio Clock, Autoplay Unlock & Read-Along Highlighting
+
+1. **Sample-Accurate Highlighting Without Layout Shift:**
+   - Play every clip via `AudioBufferSourceNode` (`22,050 Hz`) routed through a master `GainNode`.
+   - Track exact playback head on every `requestAnimationFrame`: `sample = Math.floor((audioCtx.currentTime - startTime) * 22050)`.
+   - Resolve active syllable index against `clip.spans`, then group by **syllable** (`BABY`/`LITTLE`), **whole spoken word** (`BIG`/`TEEN`), or **single letter** (spelling in `TYPING`/`TRACE`).
+   - **Zero Layout Shift Guarantee:** Render highlighted spans using a pre-reserved height container + `font-weight: 800`, amber pill background, and CSS `transform: scale(1.22)` (or pre-measured hidden bold-1.3× ghost layer matching Compose/SwiftUI sizing) so adjacent buttons, formulas, and answer rows never shift by even `1 px`.
+2. **Applause & Retry Cues (`spec.md` exact timing):**
+   - Decode `applause.pcm` (`101 KB`) and `uh_oh.pcm` (`s16le`, `22,050 Hz` mono) once into `AudioBuffer`s.
+   - Non-final stage completion: play first `760 ms` (`16,758` samples) of `applause.pcm` at `0.80` gain with a `160 ms` linear fade-out **before** any answer narration.
+   - Final stage completion: play the full `2.35 s` `applause.pcm` **after** answer narration. Never reward a solved stage twice.
+3. **Browser Autoplay Unlock Policy:**
+   - Clicking `משחקים`, a game card, or a Series card is a trusted user activation → call `audioCtx.resume()` synchronously inside the pointer/click handler before navigating so the new board's automatic stage-load prompt speaks immediately.
+   - If a player opens a game directly via deep link or page reload (`audioCtx.state === 'suspended'`), display a subtle accessible pulse on the speaker replay button (no blocking popup) and resume `AudioContext` on the first interaction.
+4. **Lifecycle & Mute Semantics:**
+   - Toggling mute silences voice, `uh_oh`, and applause together, stops active playback, clears highlights, skips new synthesis preparation while muted, and **preserves already-prepared clips** when unmuting.
+   - `document.visibilitychange` (`hidden`), navigation, or a new user tap immediately cancels active playback and clears highlights.
+
+### 5.4 Asset Pipeline & Progressive Delivery Budget
+
+All web assets are generated deterministically from the repository's existing Android/shared sources via `tools/shared_export/` + `web/scripts/prepare.mjs` (never duplicated by hand):
+
+| Asset Category | Source | Web Build Transform | Delivery & Caching Policy | Budget Target |
+| --- | --- | --- | --- | --- |
+| **App Shell & Core UI** | `web/src/app`, `core`, `components` | Vite ESM + code-split per game family | Precached by Service Worker (`ulpan-shell-vN`) | **< 220 KB** Brotli |
+| **Bundled Hebrew Fonts** | `assistant.ttf`, `frankruhllibre.ttf` | Convert to **WOFF2** (retaining full Hebrew + niqqud + cantillation + math symbols + SIL OFL licenses) | Precached in App Shell; `font-display: swap` + metric-matched fallback | **~110 KB** WOFF2 |
+| **46 Card Vector Logos** | `res/drawable/logo_*.xml` | Direct **Android VectorDrawable XML → minified SVG** (sharp at any DPI, no rasterization!) | Precached / lazy SVG sprites; replaces iOS's 384 px WebP rasterization | **~45 KB** Brotli |
+| **Home Art & Audio Cues** | `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm` | Direct copy (plus responsive `srcset` for `landscape.webp`) | Precached in App Shell | **~220 KB** |
+| **Catalog & Study Metadata** | `spec.md`, `study.json`, `gates.txt`, `docs/index.html` | Exported `catalog.json` + lazy `study.json` chunk | `catalog.json` in App Shell (~20 KB); `study.json` lazy-loaded on `לימוד` | **~20 KB** shell |
+| **Per-Game Data & Artwork** | `quiz_*.tsv`, `visual.json`, `math.json`, `hebrew.json`, `sacred.json`, 258 WebPs (`res/`), 140 WebPs (`assets/`) | Content-hashed filenames, grouped by game family | **Lazy-loaded on game entry** + cached in `ulpan-media-vN` (immutable) | **50 KB–1.5 MB** per game |
+| **Neural Voice Runtime** | `noa.onnx`, `noa.json`, `ort-wasm*.wasm` | Content-hashed static files | Streamed once on first unmuted game (or opt-in offline download); cached in `ulpan-voice-vN` | **~17 MB** Brotli (1× only) |
+
+> **Result:** First visit to Ulpan Home transfers **~600 KB total** (instant load even on 3G mobile), first game speaks in **< 200 ms** via Tier-0 prompts while `noa.onnx` caches in the background, and repeat/offline sessions load in **< 300 ms with 0 bytes over the network**.
+
+---
+
 ## Upcoming Plan Sections (In Progress)
 
 - [x] **Section 1–3:** Foundation, Inventory & Architecture Decision
 - [x] **Section 4:** Responsive & Multi-Form-Factor UX Architecture (Mobile, Foldable, Tablet, Desktop)
-- [ ] **Section 5:** Offline Hebrew Speech (`noa.onnx`), Web Audio & Asset Delivery Strategy
+- [x] **Section 5:** Offline Hebrew Speech (`noa.onnx`), Web Audio & Asset Delivery Strategy
 - [ ] **Section 6:** Shared Data Pipeline, 113-Game Rollout Roadmap & 3-Platform Spec Parity
 - [ ] **Section 7:** Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
 - [ ] **Section 8:** Risk Register, Owner Decisions & Execution Checklist
