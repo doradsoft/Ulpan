@@ -84,7 +84,14 @@ internal fun ChallengeRounds(
         val step = index % phaseSize + 1
         val endOfPhase = steps != null && step == phaseSize
         var solved by rememberSaveable { mutableStateOf(false) }
-        var mistakes by rememberSaveable(round.progressValue) { mutableIntStateOf(0) }
+        // One state for the whole round, because the boards may keep an older checkAnswer.
+        var mistakes by rememberSaveable { mutableIntStateOf(0) }
+        val progress = round.progressValue
+        var lastProgress by rememberSaveable { mutableIntStateOf(progress) }
+        LaunchedEffect(progress) {
+            if (progress != lastProgress) mistakes = 0
+            lastProgress = progress
+        }
         LaunchedEffect(mistakes) {
             if (mistakes > 0) {
                 delay(3500)

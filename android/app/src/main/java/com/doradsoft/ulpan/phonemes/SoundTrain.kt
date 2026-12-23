@@ -152,8 +152,12 @@ internal class TrainRound(
     override val question = rule.question
     override val source = rule.source
     override val autoReadings = listOfNotNull(engine?.reading)
-    private val signReadings = if (rule == TrainRule.FIRST_LETTER || rule == TrainRule.LAST_LETTER)
-        signs.map { letterName(finals[it[0]] ?: it[0]) } else emptyList()
+    private val signReadings = when (rule) {
+        TrainRule.FIRST_LETTER, TrainRule.LAST_LETTER -> signs.map { letterName(finals[it[0]] ?: it[0]) }
+        // The sign is the first syllable of its picture.
+        TrainRule.SYLLABLE -> signs.zip(order) { sign, word -> Reading(sign, word.reading.ipa.substring(word.reading.sounds.first())) }
+        else -> emptyList()
+    }
     override val readings get() = tray.map { it.reading } + signReadings
     override val completionReading get() = last?.reading
     override val missReading get() = missed?.reading
@@ -240,37 +244,38 @@ internal class TrainRound(
                         lit = hinted?.second == wagon || picked != null && wagon !in loaded)
                     engine(start.toPx() - unit.toPx(), ground.toPx(), unit.toPx(), roll.value, solved)
                 }
-                if (engine != null) Cargo(engine, pictures.getValue(engine), start - unit * 0.72f, ground - unit * 1.02f, unit * 0.42f, solved)
+                if (engine != null) Cargo(engine, pictures.getValue(engine), start - unit * 0.72f, ground - unit * 1.02f, unit * 0.42f, solved, reader)
                 for (wagon in order.indices) {
                     val left = start - unit * (wagon + 2)
                     Box(
                         Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(left, ground - unit * 1.1f).size(unit, unit * 1.2f)
                             .onGloballyPositioned { wagons[wagon] = it.boundsInRoot() }
-                            .answerClick(enabled = !solved && wagon !in loaded && !rule.inOrder,
+                            .answerClick(enabled = !solved && !rule.inOrder,
                                 onPreview = signReadings.getOrNull(wagon)?.let { { reader.preview(it) } }) {
                                 val word = picked
-                                if (word != null) give(word, wagon) else signReadings.getOrNull(wagon)?.let(reader::preview)
+                                if (word != null && wagon !in loaded) give(word, wagon) else signReadings.getOrNull(wagon)?.let(reader::preview)
                             }.testTag("wagon-$wagon").semantics { contentDescription = signs[wagon].ifEmpty { "קרון ${wagon + 1}" } },
                     ) {
                         if (signs[wagon].isNotEmpty()) Text(signs[wagon], Modifier.align(Alignment.BottomCenter).padding(bottom = unit * 0.27f)
                             .background(Paper, RoundedCornerShape(8.dp)).padding(horizontal = unit * 0.1f), color = Ink, fontFamily = Body,
                             fontWeight = FontWeight.Bold, fontSize = (unit.value * 0.25f).sp, lineHeight = (unit.value * 0.32f).sp)
                     }
-                    cargo[wagon]?.let { Cargo(it, pictures.getValue(it), left + unit * 0.5f, ground - unit * 0.84f, unit * 0.62f, solved) }
+                    cargo[wagon]?.let { Cargo(it, pictures.getValue(it), left + unit * 0.5f, ground - unit * 0.84f, unit * 0.62f, solved, reader) }
                 }
             }
             if (!solved) Platform(pictures, hinted?.first, wagons, reader, ::give)
         }
     }
 
-    /** A picture on the train, centered at ([x], [y]). Its name appears once the train leaves. */
+    /** A picture on the train, centered at ([x], [y]). A tap or a hold reads it, and its name appears once the train leaves. */
     @Composable
-    private fun BoxScope.Cargo(word: PictureWord, picture: ImageBitmap, x: Dp, y: Dp, side: Dp, solved: Boolean) {
+    private fun BoxScope.Cargo(word: PictureWord, picture: ImageBitmap, x: Dp, y: Dp, side: Dp, solved: Boolean, reader: BoardReader<Reading>) {
         val drop = remember(word) { Animatable(if (solved) 1f else 0f) }
         LaunchedEffect(word) { drop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
         Image(picture, null, Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x - side / 2, y - side / 2).size(side).graphicsLayer {
             translationY = (drop.value - 1) * size.height * 0.5f
-        })
+        }.answerClick(onPreview = { reader.preview(word.reading) }) { reader.preview(word.reading) }.testTag("loaded-${word.id}")
+            .semantics { contentDescription = word.reading.text })
         if (solved) {
             val text = word.reading.text
             Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x - 70.dp, y - side * 0.5f - 34.dp).width(140.dp), Alignment.Center) {

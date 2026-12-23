@@ -237,9 +237,14 @@ private struct TrainStation: View {
         }
     }
 
-    /// Says the name of the letter on a wagon.
+    /// Says the name of the letter on a wagon, or the syllable that opens its picture.
     private func hear(_ wagon: Int) {
         let sign = train.signs[wagon]
+        if train.rule == .syllable {
+            let sound = Reading.lookup(train.order[wagon].name)?.pronunciation.split(separator: "|").first
+            if let sound { s.reader.preview(Reading(sign, String(sound))) }
+            return
+        }
         if let letter = HebrewLessons.shared.letters[Self.finals[sign] ?? sign] { s.reader.preview(letter.reading) }
     }
 
@@ -299,7 +304,7 @@ private struct TrainStation: View {
             ForEach(train.order.indices, id: \.self) { wagon in
                 let middle = start - unit * (CGFloat(wagon) + 1.5)
                 Button {
-                    if let word = train.picked {
+                    if let word = train.picked, train.loaded[wagon] == nil {
                         give(word, wagon)
                     } else {
                         hear(wagon)
@@ -307,7 +312,7 @@ private struct TrainStation: View {
                 } label: {
                     Color.clear.frame(width: unit, height: unit * 1.2).contentShape(Rectangle())
                 }
-                .buttonStyle(AnswerStyle(preview: { hear(wagon) })).disabled(s.solved || train.rule.inOrder || train.loaded[wagon] != nil)
+                .buttonStyle(AnswerStyle(preview: { hear(wagon) })).disabled(s.solved || train.rule.inOrder)
                 .accessibilityLabel(train.signs[wagon].isEmpty ? "קרון \(wagon + 1)" : train.signs[wagon])
                 .accessibilityIdentifier("wagon-\(wagon)")
                 .position(x: middle, y: ground - unit * 0.5)
@@ -322,13 +327,16 @@ private struct TrainStation: View {
         .accessibilityElement(children: .contain).accessibilityIdentifier("train")
     }
 
-    /// A picture on the train. Its name appears once the train leaves.
+    /// A picture on the train. A tap or a hold reads it, and its name appears once the train leaves.
     private func cargo(_ word: PictureWord, x: CGFloat, y: CGFloat, side: CGFloat) -> some View {
-        ZStack {
-            if let picture = Art.load(word.picture) {
-                Image(uiImage: picture).resizable().scaledToFit().frame(width: side, height: side)
+        Button { s.reader.preview(word.name) } label: {
+            ZStack {
+                if let picture = Art.load(word.picture) {
+                    Image(uiImage: picture).resizable().scaledToFit().frame(width: side, height: side)
+                }
             }
         }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(word.name) }))
         .overlay(alignment: .top) {
             if s.solved {
                 marked(word.name).font(.custom("Assistant-ExtraLight", size: side < 60 ? 15 : 20).weight(.bold)).fixedSize()
@@ -338,8 +346,7 @@ private struct TrainStation: View {
         }
         .position(x: x, y: y)
         .transition(.move(edge: .top).combined(with: .opacity))
-        .allowsHitTesting(false)
-        .accessibilityElement(children: .ignore).accessibilityLabel(word.name)
+        .accessibilityLabel(word.name).accessibilityIdentifier("loaded-\(word.id)")
     }
 
     private func marked(_ name: String) -> Text {
