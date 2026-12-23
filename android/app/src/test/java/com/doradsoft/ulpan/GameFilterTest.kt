@@ -46,6 +46,15 @@ class GameFilterTest {
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
+    fun reviewBuildsOfferOnlyTheListedGames() {
+        assertEquals(null, parseReviewGames(""))
+        val review = parseReviewGames("CURSIVE_MATCH, MAZE")
+        assertEquals(setOf(Game.CURSIVE_MATCH, Game.MAZE), review)
+        assertEquals(review, GameFilter().games(tevetFast, review).toSet())
+        assertEquals(Game.entries, GameFilter().games(tevetFast, null))
+    }
+
+    @Test
     fun everySubcategoryBelongsToItsLabeledParent() {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,

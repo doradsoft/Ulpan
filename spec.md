@@ -343,6 +343,10 @@ The two chronological placement games in הסטוריה / היישוב היהו�
 
 Test chronological ordering and disjoint rows across many deals, names and pronunciation for both members, date cutoffs, lookup of image resources, study view, drag and tap.
 
+## Review builds
+
+Platform exception (Android) An Android build made with `-PreviewGames` offers only the listed games on Home, in series and in random play, so the owner can review them in Google Play Games on PC. The default build offers every game, and iOS has no review build.
+
 ## Native catalog
 
 These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.

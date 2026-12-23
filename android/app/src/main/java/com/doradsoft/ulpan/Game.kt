@@ -516,6 +516,12 @@ internal fun groupRowItems(games: List<Game>): List<LibraryItem> {
     }
 }
 
+/** Games offered by a review build (-PreviewGames), or null to offer the whole catalog. */
+internal fun parseReviewGames(names: String): Set<Game>? =
+    names.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map(Game::valueOf).toSet().ifEmpty { null }
+
+internal val reviewGames: Set<Game>? = parseReviewGames(BuildConfig.REVIEW_GAMES)
+
 internal data class GameFilter(
     val seasonal: Boolean = false,
     val selected: Boolean = false, // Ages and calendar stay active when categories are off.
@@ -526,8 +532,8 @@ internal data class GameFilter(
     fun levelsFor(game: Game): Set<Difficulty> =
         if (age == null) game.levels else setOfNotNull(age.takeIf { it in game.levels })
 
-    fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
-        (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
+    fun games(today: HebrewDay, review: Set<Game>? = reviewGames): List<Game> = Game.entries.filter { game ->
+        (review == null || game in review) && (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
             (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
             levelsFor(game).isNotEmpty()
     }
