@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.afterblessing.tableRounds
 import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.science.CircuitScreen
@@ -250,6 +251,7 @@ fun Ulpan() {
                     Game.WEATHER -> key(level) { ChallengeRounds(current, home, level, ::weatherRounds) }
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
+                    Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -282,7 +284,7 @@ fun Ulpan() {
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
                     Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
-                    Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
+                    Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
                     Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,

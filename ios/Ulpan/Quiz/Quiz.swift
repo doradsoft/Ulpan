@@ -26,7 +26,6 @@ struct Quiz {
         case "mezuzah": "כיצד קובעים מזוזה?"
         case "tzitzit": "מה הדין במצוות ציצית?"
         case "tefillin": "כיצד מניחים תפילין?"
-        case "after_blessing": "מה הברכה האחרונה?"
         case "kosher_kitchen": "מה הדין במטבח הכשר?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
         case "animal_homes": "היכן גר בעל החיים?"

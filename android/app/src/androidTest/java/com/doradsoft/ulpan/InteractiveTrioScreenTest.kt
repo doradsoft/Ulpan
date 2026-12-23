@@ -8,6 +8,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.afterblessing.Card
+import com.doradsoft.ulpan.afterblessing.Food as Dish
+import com.doradsoft.ulpan.afterblessing.Plate
+import com.doradsoft.ulpan.afterblessing.TableRound
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.DayTime
@@ -251,6 +255,25 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theTableIsEatenAndThenBlessed() {
+        val table = TableRound(Difficulty.TEEN, listOf(Plate(listOf(Dish.DATES, Dish.APPLE)), Plate(listOf(Dish.WATER), little = true)), listOf(Card.ETZ, Card.NEFASHOT, Card.NONE))
+        ui.setContent { ChallengeRounds(Game.AFTER_BLESSING, {}, Difficulty.TEEN) { _, _ -> listOf(table) } }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        drag("card-ETZ", "plate-0")
+        ui.runOnIdle { assertTrue(table.placed[0].isEmpty()) }
+        repeat(3) { ui.onNodeWithTag("plate-0").performTouchInput { click() } }
+        ui.onNodeWithTag("plate-1").performTouchInput { click() }
+        drag("card-NEFASHOT", "plate-0")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        drag("card-ETZ", "plate-0")
+        ui.onNodeWithTag("card-NONE").performTouchInput { click() }
+        ui.onNodeWithTag("plate-1").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

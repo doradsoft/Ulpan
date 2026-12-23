@@ -58,7 +58,6 @@ private struct QuizBoard: View {
         case "mezuzah": "זכרו את צד ימין בכניסה, השליש העליון והמנהג המצוין"
         case "tzitzit": "בדקו את מספר הכנפות, החוטים, הקשרים והמנהג"
         case "tefillin": "בדקו את המיקום, סדר ההנחה והחליצה והמנהג"
-        case "after_blessing": "בדקו את סוג המאכל, השיעור והזמן"
         case "kosher_kitchen": "שמרו על הפרדה בין בשרי, חלבי ופרווה"
         case "kosher_signs": "בדקו את סימני הכשרות והמקור בהלכה"
         case "animal_homes": "התאימו לכל בעל חיים את הבית או בית הגידול שלו"

@@ -123,6 +123,33 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryPlateHasItsLastBlessing() {
+        let words = TableCard.allCases.map(\.rawValue) + TableFood.allCases.flatMap { [$0.rawValue, $0.reason] }
+            + [TablePlate.inMeal, TablePlate.lessSolid, TablePlate.lessLiquid, TablePlate.tooSlow, TablePlate.mealCovers, TablePlate.treeCovers, TablePlate.thisIsFood,
+               TablePlate.thisIsDrink, BlessingTable.question, BlessingTable.namesQuestion, BlessingTable.eatFirst, BlessingTable.allBlessed, BlessingTable.allNamed]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in TableFood.allCases.filter({ $0.liquid == nil }).map(\.picture) + TableCard.allCases.flatMap(\.pictures) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertEqual(TablePlate(foods: [.dates, .apple]).answer(.teen), [.etz])
+        XCTAssertEqual(TablePlate(foods: [.dates, .cucumber]).answer(.teen), [.etz, .nefashot])
+        XCTAssertEqual(TablePlate(foods: [.rice]).answer(.teen), [.nefashot])
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<40 {
+                for var table in BlessingTable.deal(level) {
+                    var last: Bool?
+                    for (i, plate) in table.plates.enumerated() {
+                        let answer = plate.answer(level)
+                        if plate.bites > 0 { XCTAssertNil(table.put(answer[0], on: i)) }
+                        for _ in 0..<plate.bites { table.eat(i) }
+                        XCTAssertTrue(Set(answer).isSubset(of: table.cards))
+                        if let wrong = table.cards.first(where: { !answer.contains($0) }) { XCTAssertEqual(table.put(wrong, on: i), false) }
+                        for card in answer { last = table.put(card, on: i) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryCurrencyRoundCanBeFinished() {
         let words = WorldMoney.allCases.flatMap { [$0.name, $0.country] }
             + [Postcards.question, Postcards.allMatched, Exchange.payQuestion, Exchange.changeQuestion, Exchange.payerQuestion, Exchange.takerQuestion,

@@ -15,7 +15,7 @@ class QuizTest {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
-            Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
+            Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
@@ -119,9 +119,6 @@ class QuizTest {
             assertEquals("$game/$id", expected, stage.answer)
             assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
         }
-        checkAnswer(Game.AFTER_BLESSING, "teen_rice", "בורא נפשות")
-        checkAnswer(Game.AFTER_BLESSING, "big_less_solid", "לא מברכים ברכה אחרונה")
-        checkAnswer(Game.AFTER_BLESSING, "teen_date_apple", "על העץ ובורא נפשות")
         checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_sa", "מותר לאוכלו עם חלב")
         checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_rema", "אין אוכלים לכתחילה עם חלב")
         checkAnswer(Game.KOSHER_KITCHEN, "teen_earthenware", "אין לו תקנה בהגעלה")
