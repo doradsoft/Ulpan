@@ -83,6 +83,46 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testWeatherCanBeDressedForMeasuredAndPlanned() {
+        let words = [Outfit.question, Outfit.done, WeekPlan.question, Thermo.setQuestion, Thermo.freezeQuestion, Thermo.mildQuestion, Thermo.hotQuestion,
+                     Thermo.boilQuestion, Thermo.bodyQuestion, Thermo.noonQuestion, Thermo.nightQuestion, Thermo.morning, Thermo.nightBefore, Thermo.noon,
+                     Thermo.warmed, Thermo.cooled, Thermo.grandfather, Thermo.fahrenheitWord, Thermo.celsius, Thermo.frozen, Thermo.boils, Thermo.feelsCold,
+                     Thermo.feelsMild, Thermo.feelsHot, Thermo.warmer, Thermo.colder] + WeekPlan.dayNames + Outing.allCases.map(\.name)
+            + Wear.allCases.map(\.name) + WeatherSky.allCases.flatMap { [$0.name, $0.complaint] }
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        let pictures = Wear.allCases.flatMap { [$0.layer, $0.item] } + Outing.allCases.flatMap { [$0.picture, $0.sky] }
+            + ["child", "child_happy", "child_calm", "child_cold", "child_hot", "tree_green", "tree_bare", "tree_snow", "snowman", "flower", "pot", "blanket", "umbrella"]
+        for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for degree in -15...110 {
+            XCTAssertEqual(Celsius.reading(of: Celsius.degrees(degree).text), Celsius.degrees(degree))
+            XCTAssertNotNil(Celsius.reading(of: "\(Celsius.degrees(degree).text) \(Thermo.celsius)"))
+        }
+        XCTAssertEqual([0, 10, 20, 30].map(Celsius.fahrenheit), [32, 50, 68, 86])
+        for level in Level.allCases {
+            for _ in 0..<40 {
+                let tasks = WeatherTask.deal(level: level)
+                XCTAssertEqual(tasks.count, level == .baby || level == .teen ? 4 : 5)
+                for task in tasks {
+                    switch task {
+                    case .dress(var round):
+                        for item in round.tray where !round.needs.contains(item) { XCTAssertEqual(round.wear(item), false) }
+                        XCTAssertEqual(round.needs.map { round.wear($0) }.last, true)
+                    case .thermo(var round):
+                        XCTAssertFalse(round.settled)
+                        round.move(to: round.target.lowerBound)
+                        XCTAssertTrue(round.settled)
+                    case .plan(var round):
+                        for (day, forecast) in round.days.enumerated() {
+                            XCTAssertEqual(round.plans.filter { $0.fits(forecast) }, [round.plans[day]])
+                        }
+                        XCTAssertEqual(round.put(round.plans[0], day: 1), false)
+                        XCTAssertEqual(round.plans.enumerated().map { round.put($1, day: $0) }.last, true)
+                    }
+                }
+            }
+        }
+    }
+
     func testEveryRoadCanBeUsedSafely() {
         let words = [Crossing.question, Crossing.done, Crossing.hiddenRule, Crossing.redRule, Crossing.carsRule, Crossing.lookRule, Crossing.bikeRule, Crossing.left,
                      Crossing.right, Crossing.go, Crossing.down, SignStreets.question, Junction.question]

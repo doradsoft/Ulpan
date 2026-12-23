@@ -78,6 +78,11 @@ import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.cursiveLetters
 import com.doradsoft.ulpan.writing.cursiveOutline
 import com.doradsoft.ulpan.writing.cursivePool
+import com.doradsoft.ulpan.weather.DressRound
+import com.doradsoft.ulpan.weather.Sky
+import com.doradsoft.ulpan.weather.ThermoRound
+import com.doradsoft.ulpan.weather.Wear
+import com.doradsoft.ulpan.weather.forecast
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -230,6 +235,36 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun boyIsDressedAndTheThermometerChangesTheDay() {
+        val dress = DressRound(Sky.RAIN, listOf(Wear.UMBRELLA, Wear.SUNHAT, Wear.BOOTS))
+        val thermo = ThermoRound.change(-4, 10)
+        val week = forecast(3, false, Random(4))
+        val shown = mutableStateOf<Challenge>(dress)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.WEATHER, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        ui.onNodeWithTag("wear-SUNHAT").performTouchInput { click() }
+        ui.onNodeWithText("אני נרטב!").assertExists()
+        val from = ui.onNodeWithTag("wear-UMBRELLA").fetchSemanticsNode().boundsInRoot.center
+        val to = ui.onNodeWithTag("doorstep").fetchSemanticsNode().boundsInRoot.center
+        ui.onNodeWithTag("wear-UMBRELLA").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        ui.runOnIdle { assertEquals(listOf(Wear.UMBRELLA), dress.worn) }
+        ui.onNodeWithTag("wear-BOOTS").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = thermo }
+        ui.onNodeWithTag("thermometer").performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, height * 0.06f)) }
+        ui.runOnIdle { assertEquals(40, thermo.value) }
+        repeat(34) { ui.onNodeWithTag("colder").performTouchInput { click() } }
+        ui.runOnIdle { assertEquals(6, thermo.value) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = week }
+        for ((day, plan) in week.plans.withIndex()) {
+            ui.onNodeWithTag("plan-$plan").performTouchInput { click() }
+            ui.onNodeWithTag("day-$day").performTouchInput { click() }
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

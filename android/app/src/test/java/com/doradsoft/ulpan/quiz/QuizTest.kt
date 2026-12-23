@@ -21,7 +21,7 @@ class QuizTest {
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
-            Game.WEATHER, Game.MOON_PHASES,
+            Game.MOON_PHASES,
             Game.SMART_SHOPPING, Game.CURRENCY,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
@@ -209,8 +209,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("עשר מעלות", answerFor(Game.WEATHER, "t_diff_neg", Difficulty.TEEN))
-        assertEquals("שלושים ושתיים מעלות פרנהייט", answerFor(Game.WEATHER, "t_f_freeze", Difficulty.TEEN))
         assertEquals("רק במולד הלבנה בראש חודש", answerFor(Game.MOON_PHASES, "t_solar_eclipse", Difficulty.TEEN))
         assertEquals("רק בירח מלא בטו בחודש", answerFor(Game.MOON_PHASES, "t_lunar_eclipse", Difficulty.TEEN))
         assertEquals("אחרי שבעה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_sephardi", Difficulty.TEEN))

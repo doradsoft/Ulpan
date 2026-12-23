@@ -378,7 +378,7 @@ enum class Game(
         setOf(Subcategory.READING)),
     WEEKDAYS("ימי השבוע", "מסדרים את השבוע ויודעים מה בא קודם ואחרי", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.TIME)),
-    WEATHER("מזג אוויר ומדחום", "קוראים מדחום, מזהים עונות ומתאימים לבוש", "סבב", allLevels,
+    WEATHER("מזג אוויר ומדחום", "מתלבשים לפי מזג האוויר ומשנים אותו במדחום", "סבב", allLevels,
         setOf(Subcategory.PHYSICS)),
     MOON_PHASES("מופעי הירח", "עוקבים אחרי הירח לאורך החודש העברי", "סבב", allLevels,
         setOf(Subcategory.PHYSICS), parashot = setOf(Parasha.BO)),

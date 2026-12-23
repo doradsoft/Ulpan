@@ -40,7 +40,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Phrases that a game puts together, such as an amount or a time.
     private func composed(_ text: String) -> Reading? {
         Money.reading(of: text) ?? Length.reading(of: text) ?? Kitchen.reading(of: text) ?? WeekStep.reading(of: text) ?? DayTime.reading(of: text)
-            ?? TimeLength.reading(of: text)
+            ?? TimeLength.reading(of: text) ?? Celsius.reading(of: text)
     }
 
     func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) ?? composed(text) }
