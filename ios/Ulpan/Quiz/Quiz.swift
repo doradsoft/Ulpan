@@ -49,7 +49,6 @@ struct Quiz {
         case "digital_clock": "מה השעה בשעון הדיגיטלי?"
         case "digital_duration": "מתי מתחילים, מסיימים או כמה זמן עבר?"
         case "analog_duration": "מה מראים מחוגי השעון?"
-        case "emotions": "מה מרגיש החבר?"
         case "river_crossing": "כיצד חוצים את הנהר?"
         case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"
         case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"

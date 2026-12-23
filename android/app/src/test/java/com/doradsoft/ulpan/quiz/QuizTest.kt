@@ -24,7 +24,6 @@ class QuizTest {
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
             Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-            Game.EMOTIONS,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -261,18 +260,6 @@ class QuizTest {
         assertEquals("רבע עיגול, חמש עשרה דקות", answerFor(Game.ANALOG_DURATION, "g_quarter_slice", Difficulty.BIG))
         assertEquals("השעה ארבע ורבע", answerFor(Game.ANALOG_DURATION, "t_235_plus_1h40", Difficulty.TEEN))
         assertEquals("השעה שתיים וחמישים", answerFor(Game.ANALOG_DURATION, "t_back_415_1h25", Difficulty.TEEN))
-    }
-
-    @Test fun measurementAndEmotionBanksVerifyRulerTareAndEmpathy() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            assertTrue(stage.choices.all { it.toIntOrNull() == null })
-            return stage.answer
-        }
-        assertEquals("גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול", answerFor(Game.EMOTIONS, "l_build_surprised", Difficulty.LITTLE))
-        assertEquals("לגשת אליו, לשאול לשלומו ולקרוא לעזרה", answerFor(Game.EMOTIONS, "g_empathy_fall", Difficulty.BIG))
     }
 
     @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {

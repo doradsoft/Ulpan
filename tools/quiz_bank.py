@@ -4356,127 +4356,6 @@ def clocks_duration(previews):
         add('analog_duration', '3', grp, 'analog_duration', text, sound, clue, ans, others)
 
 
-def measure_and_emotions(previews):
-    choice_ipa = {
-        # Emotions (#102)
-        'שמח': 'samE' + "'" + 'ax',
-        'עצוב': 'acUv',
-        'כועס': 'ko' + "'" + 'Es',
-        'מופתע': 'muftA',
-        'מפחד': 'mefaxEd',
-        'מתבייש': 'mitbayES',
-        'גאה': 'ge' + "'" + 'E',
-        'מתרגש': 'mitragES',
-        'עייף': 'ayEf',
-        'משועמם': 'meSo' + "'" + 'amAm',
-        'מאוכזב': 'me' + "'" + 'uxzAv',
-        'מתוסכל': 'metuskAl',
-        'אסיר תודה': 'asIr todA',
-        'נבוך': 'navOx',
-        'מודאג': 'mud' + "'" + 'Ag',
-        'רגוע': 'ragU' + "'" + 'a',
-        'מקנא': 'mekanE',
-        'גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול': 'gabOt muramOt, eynAyim pkuxOt lirvaxA vefE patU' + "'" + 'ax be' + "'" + 'igUl',
-        'גבות מכווצות כלפי מטה ופה קפוץ בחוזקה': 'gabOt mexuvacOt klapEy mAta vefE kafUc bexozkA',
-        'עיניים עצומות בחצי ופיהוק רחב': 'eynAyim acumOt bexacI ufihUk raxAv',
-        'עיניים מאירות, לחיים מורמות וחיוך רחב': 'eynAyim me' + "'" + 'irOt, lexayAyim muramOt vexiyUx raxAv',
-        'עיניים לחות מדמעות וזוויות פה נוטות למטה': 'eynAyim laxOt midma' + "'" + 'Ot vezaviyOt pE notOt lemAta',
-        'גבות מקומטות ושיניים חשוקות': 'gabOt mekumAtot veSinAyim xaSukOt',
-        'לגשת אליו, לשאול לשלומו ולקרוא לעזרה': 'lagESet elAv, liS' + "'" + 'Ol liSlomO velikrO le' + "'" + 'ezrA',
-        'לצחוק עליו ולהמשיך לשחק לבד': 'licxOk alAv ulehamSIx lesaxEk levAd',
-        'להתעלם ממנו ולהתרחק מיד': 'lehit' + "'" + 'alEm mimEnu ulehitrAxek miyAd',
-        'לכעוס עליו כי נפל': 'lix' + "'" + 'Os alAv kI nafAl',
-        'כל הכבוד, אני שמח בשבילך': 'kOl hakavOd, anI samE' + "'" + 'ax biSvilEx',
-        'זה בכלל לא חשוב': 'zE bixlAl lO xaSUv',
-        'אני לא רוצה לדבר איתך יותר': 'anI lO rocE ledabEr itAx yotEr',
-        'בטח היה לך רק מזל': 'bEtax hayA lAx rAk mazAl',
-        'להזמין אותו להצטרף למשחק יחד': 'lehazmIn otO lehictarEf lamisxAk yAxad',
-        'להגיד לו שאין מקום לאף אחד': 'lehagId lO Se' + "'" + 'Eyn makOm le' + "'" + 'Af exAd',
-        'להסתיר ממנו את הכדור': 'lehastIr mimEnu Et hakadUr',
-        'לרוץ ממנו לצד השני של החצר': 'larUc mimEnu lacAd haSenI Sel haxacEr',
-    }
-
-    def register(ans, others):
-        for c in (ans, *others):
-            assert c in choice_ipa, f'Missing IPA for choice: {c}'
-            previews[c] = choice_ipa[c]
-
-    # 3. EMOTIONS (#102) — זיהוי רגשות (הבעות פנים, שפת גוף ואמפתיה)
-    em_baby = [
-        ('b_smile', 'הילד מחייך חיוך גדול והעיניים שלו מאירות. איך הוא מרגיש?', 'hayEled mexayEx xiyUx gadOl veha' + "'" + 'eynAyim SelO me' + "'" + 'irOt. Eyx hU margIS?', 'חיוך רחב ועיניים שמחות מראים שהילד שמח.',
-         'שמח', ['עצוב']),
-        ('b_tears', 'לילדה יורדות דמעות והפה שלה נוטה למטה. איך היא מרגישה?', 'layaldA yordOt dma' + "'" + 'Ot vehapE SelA notE lemAta. Eyx hI margiSA?', 'דמעות ופה נוטה למטה מראים עצב.',
-         'עצוב', ['שמח']),
-        ('b_angry_brows', 'הגבות מכווצות חזק כלפי מטה והידיים קפוצות לאגרופים. איזה רגש זה?', 'hagabOt mexuvacOt xazAk klapEy mAta vehayadAyim kfucOt le' + "'" + 'egrofIm. Eyze rEgeS zE?', 'גבות מכווצות ואגרופים קפוצים מראים כעס.',
-         'כועס', ['שמח']),
-        ('b_surprise_face', 'העיניים פקוחות לרווחה, הגבות למעלה והפה פתוח בעיגול גדול. איזה רגש זה?', 'ha' + "'" + 'eynAyim pkuxOt lirvaxA, hagabOt lemAla vehapE patU' + "'" + 'ax be' + "'" + 'igUl gadOl. Eyze rEgeS zE?', 'עיניים פקוחות ופה בצורת עיגול מראים הפתעה.',
-         'מופתע', ['כועס']),
-        ('b_birthday', 'הילד קיבל בלון צבעוני ליום ההולדת שלו. איך הוא מרגיש?', 'hayEled kibEl balOn civ' + "'" + 'onI leyOm hahulEdet SelO. Eyx hU margIS?', 'מתנה ובלון משמחים מאוד.',
-         'שמח', ['כועס']),
-        ('b_icecream_drop', 'הגלידה של הילד נפלה על הרצפה. איך הוא מרגיש?', 'haglIda Sel hayEled naflA al haricpA. Eyx hU margIS?', 'כשגלידה נופלת על הרצפה מרגישים עצב.',
-         'עצוב', ['מופתע']),
-        ('b_broken_tower', 'מישהו חטף לילד את הקובייה והרס לו את המגדל שבנה. מה הוא מרגיש?', 'mISehu xatAf layEled Et hakubiyA veharAs lO Et hamigdAl SebanA. mA hU margIS?', 'כשחוטפים צעצוע והורסים מגדל, טבעי להרגיש כעס.',
-         'כועס', ['מופתע']),
-        ('b_peekaboo', 'קופסת מתנה נפתחה ופתאום קפץ ממנה דובי חמוד. מה הילד מרגיש?', 'kufsAt matanA niftexA ufit' + "'" + 'Om kafAc mimEna dUbi xamUd. mA hayEled margIS?', 'משהו בלתי צפוי שקופץ פתאום גורם להפתעה.',
-         'מופתע', ['עצוב']),
-    ]
-    for grp, text, sound, clue, ans, others in em_baby:
-        register(ans, others)
-        add('emotions', '0', grp, 'emotions', text, sound, clue, ans, others)
-
-    em_little = [
-        ('l_build_surprised', 'רוצים להרכיב פנים מופתעות. אילו גבות, עיניים ופה בוחרים?', 'rocIm leharkIv panIm mufta' + "'" + 'Ot. Eylu gabOt, eynAyim vefE boxarIm?', 'בהפתעה הגבות עולות, העיניים נפקחות והפה נפתח בעיגול.',
-         'גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול', ['גבות מכווצות כלפי מטה ופה קפוץ בחוזקה', 'עיניים עצומות בחצי ופיהוק רחב']),
-        ('l_build_happy', 'רוצים להרכיב פנים שמחות. איזו הבעה מתאימה?', 'rocIm leharkIv panIm smexOt. Eyzo haba' + "'" + 'A mat' + "'" + 'imA?', 'פנים שמחות מתאפיינות בחיוך רחב, לחיים מורמות ועיניים מאירות.',
-         'עיניים מאירות, לחיים מורמות וחיוך רחב', ['עיניים לחות מדמעות וזוויות פה נוטות למטה', 'גבות מקומטות ושיניים חשוקות']),
-        ('l_proud_bike', 'הילד הצליח לרכוב לבד על אופניים בפעם הראשונה אחרי שהתאמן הרבה. מה הוא מרגיש?', 'hayEled hiclI' + "'" + 'ax lirkOv levAd al ofanAyim bapA' + "'" + 'am hariSonA axarEy Sehit' + "'" + 'amEn harbE. mA hU margIS?', 'הצלחה אחרי מאמץ מעוררת תחושת גאווה.',
-         'גאה', ['מפחד', 'עייף']),
-        ('l_afraid_thunder', 'בחוץ חושך ורעם חזק הרעיד את החלונות, והילד נצמד לשמיכה. מה הוא מרגיש?', 'baxUc xOSex verA' + "'" + 'am xazAk hir' + "'" + 'Id Et haxalonOt, vehayEled nicmAd laSmixA. mA hU margIS?', 'רעש חזק וחושך גורמים לפחד.',
-         'מפחד', ['גאה', 'משועמם']),
-        ('l_shy_hide', 'אורחים חדשים הגיעו, והילד מסתתר מאחורי אמא ומסמיק. מה הוא מרגיש?', 'orxIm xadaSIm higI' + "'" + 'u, vehayEled mistatEr me' + "'" + 'axorEy Ima umasmIk. mA hU margIS?', 'הסמקה והסתתרות ליד זרים הן סימן לביישנות.',
-         'מתבייש', ['כועס', 'עייף']),
-        ('l_excited_trip', 'מחר נוסעים לטיול משפחתי גדול והילד קופץ ולא מפסיק לדבר על זה. מה הוא מרגיש?', 'maxAr nos' + "'" + 'Im letiyUl miSpaxtI gadOl vehayEled kofEc velO mafsIk ledabEr al zE. mA hU margIS?', 'ציפייה גדולה לדבר משמח יוצרת התרגשות.',
-         'מתרגש', ['משועמם', 'עצוב']),
-        ('l_tired_yawn', 'הילד מפהק פיהוק ארוך, משפשף את העיניים והראש שלו נשמט. מה הוא מרגיש?', 'hayEled mefahEk pihUk arOx, meSafSEf Et ha' + "'" + 'eynAyim veharOS SelO niSmAt. mA hU margIS?', 'פיהוק ושפשוף עיניים הם סימנים מובהקים לעייפות.',
-         'עייף', ['מתרגש', 'גאה']),
-        ('l_bored_wait', 'מחכים כבר הרבה זמן בתור בלי משחק ובלי ספר, והילד נאנח ומביט בתקרה. מה הוא מרגיש?', 'mexakIm kvAr harbE zmAn batOr blI misxAk uvlI sEfer, vehayEled ne' + "'" + 'enAx umabIt batikrA. mA hU margIS?', 'חוסר תעסוקה בהמתנה ארוכה יוצר שעמום.',
-         'משועמם', ['מתרגש', 'מפחד']),
-        ('l_build_angry', 'רוצים להרכיב פנים כועסות. איזו הבעת פנים בוחרים?', 'rocIm leharkIv panIm ko' + "'" + 'asOt. Eyzo haba' + "'" + 'At panIm boxarIm?', 'בכעס הגבות מתכווצות כלפי מטה והפה קפוץ.',
-         'גבות מכווצות כלפי מטה ופה קפוץ בחוזקה', ['עיניים מאירות, לחיים מורמות וחיוך רחב', 'עיניים עצומות בחצי ופיהוק רחב']),
-        ('l_sad_friend_moved', 'החבר הכי טוב עבר לגור בעיר רחוקה והילד מתגעגע אליו. מה הוא מרגיש?', 'haxavEr haxI tOv avAr lagUr be' + "'" + 'Ir rexokA vehayEled mitga' + "'" + 'agE' + "'" + 'a elAv. mA hU margIS?', 'געגוע ופרידה מחבר קרוב מעוררים עצב.',
-         'עצוב', ['שמח', 'משועמם']),
-    ]
-    for grp, text, sound, clue, ans, others in em_little:
-        register(ans, others)
-        add('emotions', '1', grp, 'emotions', text, sound, clue, ans, others)
-
-    em_big = [
-        ('g_disappointed', 'הילד תכנן כל השבוע פיקניק בחוץ, ובבוקר ירד גשם חזק והטיול התבטל. מה הוא מרגיש?', 'hayEled tixnEn kOl haSavU' + "'" + 'a pIknik baxUc, uvabOker yarAd gESem xazAk vehatiyUl hitbatEl. mA hU margIS?', 'כשתוכנית שחיכינו לה מאוד מתבטלת, מרגישים אכזבה.',
-         'מאוכזב', ['גאה', 'אסיר תודה', 'רגוע']),
-        ('g_frustrated', 'הילד ניסה חמש פעמים להרכיב חלק קשה בדגם והוא שוב מתפרק. מה הוא מרגיש?', 'hayEled nisA xamES pe' + "'" + 'amIm leharkIv xElek kaSE badEgem vehU SUv mitparEk. mA hU margIS?', 'ניסיונות חוזרים שלא מצליחים מעוררים תסכול.',
-         'מתוסכל', ['אסיר תודה', 'רגוע', 'גאה']),
-        ('g_grateful', 'חבר השקיע זמן, עזר לך להתכונן למבחן ושמר לך מחברת מסודרת. מה מרגישים כלפיו?', 'xavEr hiSkI' + "'" + 'a zmAn, azAr lexA lehitkonEn lamivxAn veSamAr lexA maxbEret mesudEret. mA margiSIm klapAv?', 'הכרת הטוב על עזרה של חבר היא תחושת אסירות תודה.',
-         'אסיר תודה', ['מקנא', 'נבוך', 'מודאג']),
-        ('g_embarrassed', 'הילד טעה בקריאה בקול מול כל הכיתה, הסמיק והשפיל מבט לרצפה. מה הוא מרגיש?', 'hayEled ta' + "'" + 'A bikri' + "'" + 'A bekOl mUl kOl hakitA, hismIk vehiSpIl mabAt laricpA. mA hU margIS?', 'הסמקה והשפלת מבט אחרי טעות מול קהל הן סימן למבוכה.',
-         'נבוך', ['גאה', 'אסיר תודה', 'רגוע']),
-        ('g_worried', 'לפני תחרות חשובה הילד כוסס ציפורניים, הולך הלוך ושוב וחושב מה יהיה. מה הוא מרגיש?', 'lifnEy taxarUt xaSuvA hayEled kosEs cipornAyim, holEx halOx vaSOv vexoSEv mA yihyE. mA hU margIS?', 'אי שקט וכסיסת ציפורניים לפני אירוע לא ודאי מראים דאגה.',
-         'מודאג', ['רגוע', 'אסיר תודה', 'משועמם']),
-        ('g_calm', 'הילדה יושבת עם כתפיים רפויות, חיוך עדין ונשימה עמוקה ואיטית מול הים. מה היא מרגישה?', 'hayaldA yoSEvet Im ktefAyim rfuyOt, xiyUx adIn uneSimA amukA ve' + "'" + 'itIt mUl hayAm. mA hI margiSA?', 'כתפיים רפויות ונשימה איטית ועמוקה הן שפת גוף של רוגע.',
-         'רגוע', ['מודאג', 'מתוסכל', 'כועס']),
-        ('g_jealous', 'ילד רואה שלחבר יש בדיוק את המשחק החדש שהוא חלם עליו ומרגיש צביטה בלב. איזה רגש זה?', 'yEled ro' + "'" + 'E SelaxavEr yES bediyUk Et hamisxAk haxadAS SehU xalAm alAv umargIS cvitA balEv. Eyze rEgeS zE?', 'רצון במה שיש לאחר יחד עם צביטה בלב הוא קנאה.',
-         'מקנא', ['אסיר תודה', 'רגוע', 'נבוך']),
-        ('g_empathy_fall', 'חבר נפל בחצר, נפצע בברך ונראה עצוב וכואב. מהי התגובה האמפתית והטובה?', 'xavEr nafAl baxacEr, nifcA babErex venir' + "'" + 'E acUv vexo' + "'" + 'Ev. mahI hatguvA ha' + "'" + 'empAtit vehatovA?', 'אמפתיה פירושה להרגיש את כאב החבר, לגשת אליו ולעזור.',
-         'לגשת אליו, לשאול לשלומו ולקרוא לעזרה', ['לצחוק עליו ולהמשיך לשחק לבד', 'להתעלם ממנו ולהתרחק מיד', 'לכעוס עליו כי נפל']),
-        ('g_empathy_success', 'חברה התאמנה קשה והצליחה מאוד במבחן בחשבון. מהי תגובה מפרגנת וחברית?', 'xaverA hit' + "'" + 'amnA kaSE vehiclIxa me' + "'" + 'Od bamivxAn baxeSbOn. mahI tguvA mefargEnet vexaverIt?', 'פירגון ושמחה בהצלחת הזולת מחזקים חברות.',
-         'כל הכבוד, אני שמח בשבילך', ['זה בכלל לא חשוב', 'אני לא רוצה לדבר איתך יותר', 'בטח היה לך רק מזל']),
-        ('g_empathy_lonely', 'תלמיד חדש עומד לבדו בצד החצר בהפסקה ונראה נבוך ובודד. מה יעזור לו?', 'talmId xadAS omEd levadO becAd haxacEr bahafsakA venir' + "'" + 'E navOx uvodEd. mA ya' + "'" + 'azOr lO?', 'הזמנה חמה למשחק משותף גורמת לילד חדש להרגיש שייך.',
-         'להזמין אותו להצטרף למשחק יחד', ['להגיד לו שאין מקום לאף אחד', 'להסתיר ממנו את הכדור', 'לרוץ ממנו לצד השני של החצר']),
-    ]
-    for grp, text, sound, clue, ans, others in em_big:
-        register(ans, others)
-        add('emotions', '2', grp, 'emotions', text, sound, clue, ans, others)
-
-
 def classic_puzzles(previews):
     choice_ipa = {
         # River crossing (#103)
@@ -5358,7 +5237,6 @@ def main():
     time_weather_moon(previews)
     economy(previews)
     clocks_duration(previews)
-    measure_and_emotions(previews)
     classic_puzzles(previews)
     puzzles_symmetry(previews)
     answer_readings(previews)

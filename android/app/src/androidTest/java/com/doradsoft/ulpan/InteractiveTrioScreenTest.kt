@@ -1,15 +1,21 @@
 package com.doradsoft.ulpan
 
 import android.graphics.Paint
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
+import com.doradsoft.ulpan.emotions.Emotion
+import com.doradsoft.ulpan.emotions.FaceRound
+import com.doradsoft.ulpan.emotions.HelpRound
+import com.doradsoft.ulpan.emotions.Trouble
 import com.doradsoft.ulpan.feeding.Diet
 import com.doradsoft.ulpan.feeding.feedingRounds
 import com.doradsoft.ulpan.kitchen.CupRound
@@ -125,6 +131,30 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun faceIsShapedByTapsAndDrags() {
+        val round = FaceRound(Emotion.SAD, 0, Emotion.ANGRY.face.copy(mouth = Emotion.SURPRISED.face.mouth), emptyList())
+        ui.setContent {
+            ChallengeRounds(Game.EMOTIONS, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("part-BROWS").performTouchInput { click() }
+        ui.runOnIdle { assertEquals(Emotion.SAD.face.brows, round.face.brows) }
+        // Pulled down, the mouth goes back from an O to a frown.
+        ui.onNodeWithTag("part-MOUTH").performTouchInput { swipe(center, center + Offset(0f, 80.dp.toPx())) }
+        ui.runOnIdle { assertEquals(Emotion.SAD.face, round.face) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun friendGetsTheThingThatHelps() {
+        val round = HelpRound(Trouble.DARK, 1, listOf("spoon", "flashlight", "hammer"))
+        ui.setContent {
+            ChallengeRounds(Game.EMOTIONS, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("help-spoon").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("help-flashlight").performTouchInput { swipe(center, center - Offset(0f, 200.dp.toPx())) }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

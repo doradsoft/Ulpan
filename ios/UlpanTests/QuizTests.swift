@@ -6,7 +6,7 @@ final class QuizTests: XCTestCase {
         XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1800))
         XCTAssertNotNil(Art.load("world_land"))
         let cards = Catalog.shared.cards.filter { $0.screen == "Quiz" }
-        XCTAssertEqual(cards.count, 41)
+        XCTAssertEqual(cards.count, 40)
         for card in cards {
             for level in card.levels {
                 var problems = Set<String>()

@@ -59,6 +59,32 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testEveryFaceCanBeShapedAndEveryFriendHelped() {
+        let texts = Emotion.every.flatMap { [$0.label, $0.request, $0.story] } + Trouble.every.map(\.story) + Trouble.names.values + [Trouble.question]
+        for text in texts { XCTAssertNotNil(Reading.lookup(text), text) }
+        for picture in Emotion.every.map(\.picture) + Trouble.names.keys { XCTAssertNotNil(Art.load("object_\(picture)"), picture) }
+        for level in [Level.baby, .little, .big] {
+            for _ in 0..<60 {
+                for step in EmotionStep.deal(level: level) {
+                    switch step {
+                    case .face(var task):
+                        XCTAssertFalse(task.emotion.wrong(task.face).isEmpty)
+                        var done = false, turns = 0
+                        while !done, turns < 20, let part = task.emotion.wrong(task.face).first {
+                            done = task.turn(part)
+                            turns += 1
+                        }
+                        XCTAssertTrue(done)
+                    case .help(let task):
+                        XCTAssertEqual(Set(task.tray).count, level == .little ? 3 : 5)
+                        XCTAssertTrue(task.tray.contains(task.trouble.help))
+                        XCTAssertFalse(task.tray.contains(task.trouble.alsoHelps))
+                    }
+                }
+            }
+        }
+    }
+
     func testEveryRecipeCanBeMeasured() {
         let texts = [Kitchen.fillToTop, Kitchen.pourToLine, Kitchen.emptyCup, Kitchen.pourRecipe, Kitchen.weighRecipe, Kitchen.tooMuch,
                      Kitchen.bowlToo, Kitchen.already, Kitchen.forTwo, Kitchen.makeFour, Kitchen.makeOne]
