@@ -58,18 +58,47 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
-    func testCipherDealsConsistentBijectionAndWordSpaces() {
-        XCTAssertNotNil(Reading.lookup("גלו את המשפט בכתב הסתרים"))
-        for level in [Level.little, .big, .teen] {
-            let puzzles = CipherPuzzle.deal(level: level)
-            XCTAssertEqual(puzzles.count, 5)
-            XCTAssertEqual(Set(puzzles.map(\.sentence)).count, 5)
-            for p in puzzles {
-                XCTAssertGreaterThanOrEqual(p.words.count, 2)
-                XCTAssertEqual(p.mapping.count, Set(p.mapping.values).count)
-                XCTAssertEqual(p.mapping.count, p.legend.count)
-                XCTAssertFalse(p.letterIndices.isEmpty)
+    func testCipherWheelAndCodeOpenOnlyWhenTheMessageIsRight() {
+        XCTAssertNotNil(Reading.lookup("מה כתוב במכתב הסודי?"))
+        XCTAssertEqual(Set(CipherCode.animals.map(\.picture)).count, 22)
+        for animal in CipherCode.animals { XCTAssertNotNil(Art.load("organism_\(animal.picture)"), animal.picture) }
+        for saying in CipherSaying.wheel + CipherSaying.code {
+            let spelled = String(saying.letters.enumerated().map { saying.shown($0.element, $0.offset) })
+            XCTAssertEqual(spelled, saying.text.replacingOccurrences(of: " ", with: ""))
+        }
+
+        let wheels = WheelPuzzle.deal()
+        XCTAssertEqual(wheels.map(\.keys.count), [1, 1, 2, 2])
+        for var wheel in wheels {
+            for index in wheel.parts.indices {
+                XCTAssertNotEqual(wheel.turn, wheel.keys[index])
+                XCTAssertEqual(wheel.open(), false)
+                wheel.rotate(wheel.keys[index] - wheel.turn)
+                for slot in wheel.parts[index] { XCTAssertEqual(wheel.letter(slot), wheel.saying.letters[slot]) }
+                XCTAssertEqual(wheel.open(), index == wheel.parts.count - 1 ? true : nil)
             }
+            XCTAssertTrue(wheel.done)
+        }
+
+        let codes = CodePuzzle.deal()
+        XCTAssertEqual(codes.map(\.given.count), [4, 3, 3, 2])
+        for var code in codes {
+            let missing = code.order.filter { !code.given.contains($0) }
+            func slot(_ letter: Int) -> Int { code.saying.letters.firstIndex(of: letter)! }
+            let slots = missing.map(slot)
+            // Swap the first two letters, fill in the rest and then repair the swap.
+            let reads = [missing[1], missing[0]] + missing.dropFirst(2)
+            var results = [Bool?]()
+            for (slot, read) in zip(slots, reads) {
+                code.select(slot)
+                results.append(code.guess(read))
+            }
+            XCTAssertTrue(results.dropLast().allSatisfy { $0 == nil })
+            XCTAssertEqual(results.last, false)
+            code.select(slots[0])
+            XCTAssertNil(code.guess(missing[0]))
+            XCTAssertEqual(code.selected, missing[1])
+            XCTAssertEqual(code.guess(missing[1]), true)
         }
     }
 

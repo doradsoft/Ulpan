@@ -16,8 +16,11 @@ import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
 import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
+import com.doradsoft.ulpan.writing.CIPHER_ALPHABET
+import com.doradsoft.ulpan.writing.CodeRound
 import com.doradsoft.ulpan.writing.CursiveFrame
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
+import com.doradsoft.ulpan.writing.WheelRound
 import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.cursiveLetters
 import com.doradsoft.ulpan.writing.cursiveOutline
@@ -66,22 +69,33 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun cipherDecodesFullSentenceRightToLeftUsingTheSymbolLegend() {
-        val round = cipherRounds(Difficulty.LITTLE, Random(7)).first()
-        val p = round.puzzle
+    @Test fun cipherWheelTurnsAnimalsIntoHebrew() {
+        val round = cipherRounds(Difficulty.BIG, Random(7)).last() as WheelRound
         ui.setContent {
-            ChallengeRounds(Game.CIPHER, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+            ChallengeRounds(Game.CIPHER, {}, Difficulty.BIG) { _, _ -> listOf(round) }
         }
-        ui.onNodeWithTag("question-replay").assertTextEquals("גלו את המשפט בכתב הסתרים")
-        val firstChar = p.sentence[p.letterIndices.first()]
-        val wrongIdx = p.legend.indexOfFirst { it.first != firstChar }
-        ui.onNodeWithTag("cipher-key-$wrongIdx").performScrollTo().performClick()
+        ui.onNodeWithTag("question-replay").assertTextEquals("מה כתוב במכתב הסודי?")
+        ui.onNodeWithTag("cipher-seal").performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
-        for (slot in p.letterIndices) {
-            val idx = p.legend.indexOfFirst { it.first == p.sentence[slot] }
-            ui.onNodeWithTag("cipher-key-$idx").performScrollTo().performClick()
+        for (key in round.keys) {
+            ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+            repeat((key - round.turn).mod(22)) { ui.onNodeWithTag("cipher-turn-right").performClick() }
+            ui.onNodeWithTag("cipher-seal").performClick()
         }
-        ui.onNodeWithText(p.sentence).assertExists()
+        ui.onNodeWithTag("cipher-source").assertTextEquals(round.saying.source)
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun cipherCodeBreaksWithTheLetterKeys() {
+        val round = cipherRounds(Difficulty.TEEN, Random(7)).first() as CodeRound
+        ui.setContent {
+            ChallengeRounds(Game.CIPHER, {}, Difficulty.TEEN) { _, _ -> listOf(round) }
+        }
+        for (letter in round.saying.letters.distinct() - round.given) {
+            ui.onNodeWithTag("cipher-slot-${round.saying.letters.indexOf(letter)}").performClick()
+            ui.onNodeWithTag("cipher-key-${CIPHER_ALPHABET[letter]}").performClick()
+        }
+        ui.onNodeWithTag("cipher-source").assertTextEquals(round.saying.source)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

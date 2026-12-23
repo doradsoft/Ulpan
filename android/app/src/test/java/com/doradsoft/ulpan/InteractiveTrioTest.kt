@@ -7,7 +7,12 @@ import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.directionOddRounds
 import com.doradsoft.ulpan.patterns.flockPlans
 import com.doradsoft.ulpan.patterns.rollHeading
+import com.doradsoft.ulpan.writing.CodeRound
+import com.doradsoft.ulpan.writing.WheelRound
+import com.doradsoft.ulpan.writing.cipherAnimals
 import com.doradsoft.ulpan.writing.cipherRounds
+import com.doradsoft.ulpan.writing.codeSayings
+import com.doradsoft.ulpan.writing.wheelSayings
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.math.absoluteValue
@@ -92,31 +97,64 @@ class InteractiveTrioTest {
     }
 
     @Test
-    fun cipherPreservesConsistentSymbolMappingWordSpacesAndRightToLeftFilling() {
-        for (level in listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)) {
-            val rounds = cipherRounds(level, Random(level.ordinal + 20))
-            assertEquals(5, rounds.size)
-            assertEquals(5, rounds.map { it.puzzle.sentence }.toSet().size)
+    fun cipherSayingsSpellEveryLetterWithTheirFinalForms() {
+        assertEquals(22, cipherAnimals.map { it.first }.toSet().size)
+        for (saying in wheelSayings + codeSayings) {
+            val spelled = saying.letters.mapIndexed { slot, letter -> saying.shown(letter, slot) }.joinToString("")
+            assertEquals(saying.text.replace(" ", ""), spelled)
+            assertEquals(saying.words.size, saying.slots.size)
+        }
+    }
+
+    @Test
+    fun cipherWheelOpensOnlyWithTheRightKeyForEachPart() {
+        for (seed in 0 until 20) {
+            val rounds = cipherRounds(Difficulty.BIG, Random(seed)).map { it as WheelRound }
+            assertEquals(listOf(1, 1, 2, 2), rounds.map { it.keys.size })
+            assertEquals(4, rounds.map { it.saying }.toSet().size)
             for (round in rounds) {
-                val p = round.puzzle
-                assertTrue("Word spaces preserved", p.words.size >= 2)
-                assertEquals(p.mapping.size, p.mapping.values.toSet().size)
-                assertEquals(p.mapping.keys, p.legend.map { it.first }.toSet())
-                assertEquals(p.letterIndices.first(), round.activeSlot())
-                // Wrong letter does not advance or lose progress.
-                val firstTarget = p.sentence[p.letterIndices.first()]
-                val wrongLetter = p.legend.first { it.first != firstTarget }.first
-                assertEquals(false, round.pickLetter(wrongLetter))
-                assertEquals(0, round.progressValue)
-                // Decode every letter in RTL logical order until solved.
-                var solved: Boolean? = null
-                for (slot in p.letterIndices) {
-                    assertEquals(slot, round.activeSlot())
-                    solved = round.pickLetter(p.sentence[slot])
-                    assertTrue(round.isFilled(slot))
+                for (index in round.parts.indices) {
+                    val part = round.parts[index]
+                    assertTrue(part.count() >= 5)
+                    assertNotEquals("The message must start scrambled", round.keys[index], round.turn)
+                    val right = (0 until 22).filter {
+                        round.rotate(1)
+                        part.all { slot -> round.letter(slot) == round.saying.letters[slot] }
+                    }
+                    assertEquals("One key reads the message", 1, right.size)
+                    assertEquals(false, round.open())
+                    round.parts.drop(index + 1).forEach { assertNull(round.letter(it.first)) }
+                    round.rotate(round.keys[index] - round.turn)
+                    assertEquals(if (index == round.parts.lastIndex) true else null, round.open())
                 }
-                assertEquals(true, solved)
-                assertEquals(p.letterIndices.size, round.progressValue)
+                assertNull(round.open())
+            }
+        }
+    }
+
+    @Test
+    fun codeAcceptsWrongGuessesUntilTheWholeMessageIsRight() {
+        assertEquals(setOf(Difficulty.BIG, Difficulty.TEEN), Game.CIPHER.levels)
+        for (seed in 0 until 20) {
+            val rounds = cipherRounds(Difficulty.TEEN, Random(seed)).map { it as CodeRound }
+            assertEquals(listOf(4, 3, 3, 2), rounds.map { it.given.size })
+            for (round in rounds) {
+                assertEquals(22, round.animals.toSet().size)
+                assertNull("A given letter is taken", round.guess(round.given.first()))
+                val missing = round.saying.letters.distinct().filter { it !in round.given }
+                assertTrue("Most of the code is left to break", missing.size >= 6)
+                // Swap the first two letters, fill in the rest and then repair the swap.
+                val swap = mapOf(missing[0] to missing[1], missing[1] to missing[0])
+                fun write(letter: Int, read: Int): Boolean? {
+                    round.select(round.saying.letters.indexOf(letter))
+                    return round.guess(read)
+                }
+                val results = missing.map { write(it, swap[it] ?: it) }
+                assertEquals(List(missing.size - 1) { null } + false, results)
+                assertNull("Moving a letter frees its other animal", write(missing[0], missing[0]))
+                assertEquals(missing[1], round.selected)
+                assertEquals(true, round.guess(missing[1]))
+                assertNull(round.guess(missing[1]))
             }
         }
     }

@@ -527,7 +527,7 @@ class GameFilterTest {
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
-                Game.SMART_SHOPPING, Game.CURRENCY),
+                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
                 Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
@@ -595,7 +595,7 @@ class GameFilterTest {
         val younger = bySubcategory.copy(age = Difficulty.LITTLE)
         assertEquals(
             (listOf(Game.GATES) + fractionGames + Game.BLESSINGS + Game.SANCTITY + Game.AFTER_BLESSING +
-                listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CIPHER, Game.CURSIVE_MATCH)).sortedBy { it.ordinal },
+                listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CURSIVE_MATCH)).sortedBy { it.ordinal },
             younger.games(tevetFast),
         )
         assertEquals(emptySet<Difficulty>(), younger.levelsFor(Game.TEMPLE))
@@ -638,7 +638,6 @@ class GameFilterTest {
                 LibraryItem.Single(Game.WORD_RELATIONS),
                 LibraryItem.SeriesGroup(GameSeries.VOCABULARY_SERIES, listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
                 LibraryItem.SeriesGroup(GameSeries.HEBREW_GRAMMAR, listOf(Game.PHONEMES, Game.RHYMES, Game.GENDER_NUMBERS)),
-                LibraryItem.Single(Game.CIPHER),
                 LibraryItem.Single(Game.CURSIVE_MATCH),
             ),
             littleReading,

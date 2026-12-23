@@ -261,8 +261,9 @@ internal class DirectionOddRound(val flyer: Flyer, val plan: FlockPlan, val wave
     }
 }
 
+/** A round button with a drawn turn arrow. The secret-letter wheel uses it too. */
 @Composable
-private fun SteerButton(clockwise: Boolean, label: String, tag: String, onClick: () -> Unit) {
+internal fun SteerButton(clockwise: Boolean, label: String, tag: String, onClick: () -> Unit) {
     Box(
         Modifier.size(52.dp).clip(CircleShape).background(Paper).clickable(onClick = onClick).testTag(tag)
             .semantics { contentDescription = label },
