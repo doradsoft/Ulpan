@@ -75,59 +75,71 @@ Before choosing a stack or delivery order, we audited the exact current reposito
 
 ## 3. Architecture & Technology Stack Decision
 
-Because Ulpan already has 22,152 lines of Kotlin/Compose on Android and 13,446 lines of SwiftUI on iOS, choosing the web stack requires evaluating code reuse honestly against web UX quality, Hebrew RTL/IME fidelity, foldable support, accessibility, and mobile Safari constraints.
+Because Ulpan already has 22,152 lines of Kotlin/Compose on Android and 13,446 lines of SwiftUI on iOS — and DoradSoft already operates a production Hebrew Next.js 16 SSG + client-interactive web app in [`bible-on-site`](https://github.com/bible-on-site/bible-on-site) — choosing the web stack balances **Hebrew SEO/AIO discoverability**, **offline PWA reliability**, **Hebrew RTL/IME fidelity**, **foldable support**, **accessibility**, and **shared DoradSoft engineering conventions**.
 
 ### 3.1 Candidate Options Comparison
 
-| Criterion | Option A: Web-Native TypeScript + React + Vite + Canvas/SVG + `onnxruntime-web` (**Recommended**) | Option B: Kotlin / Compose Multiplatform for Web (Wasm/Skiko) | Option C: Hybrid (KMP Kotlin/JS Logic + React/TS UI) |
+| Criterion | Option A: **Next.js 16 (SSG `output: "export"`) + React 19 + Bun + Biome + Canvas/SVG + `onnxruntime-web`** (**Recommended**) | Option B: Vite + React SPA | Option C: Kotlin / Compose Multiplatform for Web (Wasm/Skiko) |
 | --- | --- | --- | --- |
-| **Hebrew RTL & IME (`TYPING` prefix-lock)** | Native `<input dir="rtl">` + full `CompositionEvent` control across Android Gboard, iOS Safari, macOS, Windows | Canvas-emulated text input; notorious Hebrew RTL/IME composition & mobile soft-keyboard glitches | Native DOM `<input>`, same as Option A |
-| **Accessibility (ARIA, VoiceOver, TalkBack, NVDA)** | First-class semantic HTML, ARIA live regions, selectable text in credits/privacy, roving tabindex | Canvas-rendered UI relies on synthetic accessibility shadow tree; brittle in RTL Hebrew screen readers | First-class DOM accessibility |
-| **Foldable Viewport Segments & Responsive CSS** | Native CSS `@media (horizontal-viewport-segments: 2)`, `env(viewport-segment-*)`, `@container` queries, `dvh`, safe-area insets | No native CSS Viewport Segments / Container Queries; manual canvas viewport plumbing | Native CSS, same as Option A |
-| **Initial Load & Mobile Memory (iOS Safari)** | **~120–250 KB** gzipped app shell; leaves full RAM headroom for `noa.onnx` (20 MB + runtime tensors) | Adds **5–10 MB** Skiko/Compose Wasm + high Canvas/WebGL heap; risks iOS Safari tab jetsam when combined with `noa.onnx` | Adds Kotlin stdlib JS/Wasm overhead (~150–400 KB) + dual Gradle/Node build chain |
-| **iOS Safari Compatibility** | 100% baseline support (iOS 17+ Safari, Chrome, Edge, Firefox) | WasmGC Safari support improved recently, but Skiko WebGL/memory/IME quirks persist on iPhone/iPad | Good, but debugging Kotlin-to-TS interop adds friction |
-| **Code Reuse & Parity Maintenance** | Shares 100% of `spec.md`, `catalog.json`, `study.json`, TSV banks, artwork, `noa.onnx`, and deterministic golden test vectors (same proven model as iOS!) | Reuses Compose screens, though Android-specific APIs (`AssetManager`, `AudioTrack`, `MediaCodec`, `android.icu`, `LocalContext`) still require abstraction/rewrites | Reuses pure Kotlin models, but requires refactoring 31 Android packages into `commonMain` before shipping anything |
-| **Playwright E2E & Visual Testing** | Native DOM/ARIA selectors (`data-testid`, roles), zero-flake visual & layout-shift checks | Opaque `<canvas>` requires coordinate-based testing; cannot assert DOM text/layout bounds easily | Native DOM testing |
-| **Contributor Velocity & CI Speed** | Fast Vite builds (<15s), Vitest (<5s), pure Linux CI without Gradle/Xcode | Requires full JDK + Gradle + Wasm toolchain in Web CI | Requires Gradle + Node/Vite in every Web CI run |
+| **Hebrew SEO, AIO & Share Previews** | **First-class SSG:** prerenders all 113 games, 22 series, 48 study units, `sitemap.ts`, `robots.txt`, `llms.txt`, JSON-LD, and Open Graph cards out of the box | Requires DIY router, head/meta manager, sitemap generator, and custom static prerender pipeline | Single opaque `<canvas>` — poor SEO/AIO and no per-game HTML |
+| **Proven DoradSoft Pattern (`bible-on-site`)** | **Directly mirrors `bible-on-site`:** SSG Server Component pages + `"use client"` interactive shells (`Bookshelf` / `SeferComposite` + `next/dynamic(..., { ssr: false })` flipbook), Bun, Biome, `next/font/local`, Playwright + Monocart coverage | New separate toolchain/conventions to maintain alongside `bible-on-site` | Completely new web toolchain + Gradle/Wasm stack |
+| **Hebrew RTL & IME (`TYPING` prefix-lock)** | Native `<input dir="rtl">` + full `CompositionEvent` control across Android Gboard, iOS Safari, macOS, Windows | Same native DOM `<input>` | Canvas-emulated text input; Hebrew RTL/IME & mobile soft-keyboard glitches |
+| **Accessibility (ARIA, VoiceOver, TalkBack, NVDA)** | First-class semantic HTML (crawlable even before JS hydrates), ARIA live regions, selectable text in credits/privacy | First-class DOM accessibility (after client hydration) | Synthetic accessibility shadow tree; brittle in RTL Hebrew screen readers |
+| **Foldable Viewport Segments & Responsive CSS** | Native CSS `@media (horizontal-viewport-segments: 2)`, `env(viewport-segment-*)`, `@container` queries, `dvh`, safe-area insets | Same native CSS | No native CSS Viewport Segments / Container Queries |
+| **Offline PWA & Static Hosting** | `output: "export"` emits pure static files (zero Node server/Docker required); SW caches App Shell + visited static HTML/RSC payloads + opt-in full pack | Simplest single-`index.html` SPA Service Worker fallback | Heavy 5–10 MB Skiko Wasm on top of 20 MB `noa.onnx` (iOS Safari RAM risk) |
+| **Web Worker & `onnxruntime-web` WASM** | Cleanly isolated via `serverExternalPackages: ["onnxruntime-web"]` (same pattern `bible-on-site` uses for `mpg123-decoder`/`ogg-opus-decoder`) + `public/` WASM assets | Similar `optimizeDeps` exclude + `public/` WASM copy | Requires custom Kotlin/Wasm-to-ORT-Web JS bridge |
+| **Code Reuse & Spec Parity** | Shares 100% of `spec.md`, `catalog.json`, `study.json`, TSV banks, artwork, `noa.onnx`, and deterministic golden test vectors (same proven model as iOS) | Same shared-data model | Still requires abstracting Android APIs (`AssetManager`, `AudioTrack`, `MediaCodec`, `android.icu`) |
 
-### 3.2 Recommended Architecture (Option A)
+### 3.2 Recommended Architecture (Option A — Next.js 16 SSG + Client Interactive Engines)
 
-Adopt a **Web-Native TypeScript + React 19 + Vite PWA** in a new top-level `web/` directory, mirroring the proven architectural boundary already used by `ios/`:
+Adopt **Next.js 16 (App Router, `output: "export"`) + React 19 + TypeScript (strict) + Bun + Biome** in a new top-level `web/` directory, combining the shared-data boundary used by `ios/` with the **SSG + Client Interactive Engine** architecture proven in `bible-on-site` (where the Bookshelf and FlipBook stay fully client-interactive while every page remains statically prerendered for SEO/AIO):
 
-- **UI Framework:** **React 19 + TypeScript (strict)** + **Vite** — tiny runtime, mature pointer/drag/accessibility primitives, effortless code-splitting per game family (`React.lazy`).
-- **Styling:** **Modern CSS (CSS Modules + Design Token Custom Properties)** — leveraging native logical properties (`margin-inline-start`, `padding-inline`), CSS Container Queries (`@container`), CSS Viewport Segments (`horizontal-viewport-segments`, `vertical-viewport-segments`), and `prefers-reduced-motion` / `forced-colors` without runtime CSS-in-JS overhead.
-- **2D Graphics & Interactive Boards:**
-  - **SVG** for crisp vector UI, card logos (`logo_*.xml` → `.svg`), line-matching connectors, geometry diagrams (`TRIANGLES`, `ANGLES`, `MARK_ANGLES`), clock face (`CLOCK`), compass (`COMPASS`), circuits (`CIRCUIT`), logic gates (`LOGIC_GATES`), sacred concentric diagrams (`SANCTITY`, `CAMPS`, `TRIBES`), maps (`REFUGE`, `TEMPLE` overlay), and articulation pins.
-  - **HTML5 2D Canvas (`OffscreenCanvas` where supported)** for pixel-accurate painting edits (`DIFFERENCE` copy/scale/mirror/tint with feathered masks), `HIDDEN` 2.25× zoom loupe, `JIGSAW` clipped Bezier pieces, and high-frequency 120 Hz ink rendering (`TRACE`, `NIQQUD_DRAW`).
-- **Offline Speech & Audio:** Dedicated **Web Worker** hosting **`onnxruntime-web`** (WASM SIMD + optional multi-thread when cross-origin isolated) driving the exact bundled `noa.onnx` + `noa.json`, synchronized against **Web Audio API (`AudioContext.currentTime`)** for 60 fps syllable/word highlighting.
-- **Shared Data & Contract Layer:** Refactor the existing `ios/tools/*.py` exporters into a platform-neutral **`tools/export_shared.py`** (or `tools/shared_data/`) module consumed by **both** `ios/setup.sh` and `web/scripts/prepare.mjs`, while extending `tools/spec_sync.py` to validate all three platforms (`Android`, `iOS`, `Web`).
+1. **Pure Static SSG Without Server Runtime (`output: "export"` + `dynamicParams = false`):**
+   - Unlike `bible-on-site` (which uses `output: "standalone"` for MySQL + on-demand ISR), Ulpan has **zero database and zero server state**. Every route (`/`, `/series/[id]`, `/game/[id]`, `/privacy`, `/credits`) is a closed build-time catalog exported via `generateStaticParams()` directly to static files (and remains compatible with `output: "standalone"` if server features are ever added later).
+   - **SSG Preservation Rule (from `bible-on-site`'s `SeferComposite` pattern):** Server Components render strictly deterministic build-time catalog, Torah/source descriptions, `study.json` text, JSON-LD, and Open Graph metadata — never reading runtime `searchParams` or `HebrewDay.today()` on the server, so no route ever downgrades from SSG to dynamic rendering.
+2. **Client-Side Interactive Shell & Lazy Game Engines (from `BookshelfPageClient` / `LoadedSefer`):**
+   - Home's `page.tsx` statically renders all `36` topics, `22` series, and `113` game cards as semantic crawlable HTML; `HomeClient.tsx` (`"use client"`) hydrates live `HebrewDay` / Israeli `Parasha` calendar filtering (`מעגל השנה`), age/topic filters, 8.5 s carousel auto-advance, and `משחקים` random play.
+   - Each `/game/[id]/page.tsx` statically renders the game's Hebrew title, subtitle, age guidance, topics, and (for the `48` study-unit games) crawlable `study.json` source passages, while loading the interactive game engine chunk via `next/dynamic(() => import(...), { ssr: false, loading: ... })` and kicking off client resource warmup at module evaluation (mirroring `bible-on-site`'s `warmSeferBookResources` `#3972` to keep INP `< 200 ms`).
+3. **Self-Hosted Fonts & Styling:**
+   - Load bundled WOFF2 `Assistant` and `Frank Ruhl Libre` via **`next/font/local`** (mirroring `bible-on-site/src/app/brand-font.ts`) with CSS variables (`--font-heading`, `--font-body`) — zero Google Fonts CDN calls.
+   - Use **CSS Modules + Design Token Custom Properties** with logical properties, `@container` queries, CSS Viewport Segments (`horizontal-viewport-segments`, `vertical-viewport-segments`), and `prefers-reduced-motion`.
+4. **2D Graphics & Interactive Boards:**
+   - **SVG** for crisp vector UI, card logos (`logo_*.xml` → `.svg`), line-matching connectors, geometry diagrams (`TRIANGLES`, `ANGLES`, `MARK_ANGLES`), clock face (`CLOCK`), compass (`COMPASS`), circuits (`CIRCUIT`), logic gates (`LOGIC_GATES`), sacred concentric diagrams (`SANCTITY`, `CAMPS`, `TRIBES`), maps (`REFUGE`, `TEMPLE` overlay), and articulation pins.
+   - **HTML5 2D Canvas (`OffscreenCanvas` where supported)** for pixel-accurate painting edits (`DIFFERENCE` copy/scale/mirror/tint with feathered masks), `HIDDEN` 2.25× zoom loupe, `JIGSAW` clipped Bezier pieces, and high-frequency 120 Hz ink rendering (`TRACE`, `NIQQUD_DRAW`).
+5. **Offline Speech & Audio in Next.js (`serverExternalPackages`):**
+   - Declare `serverExternalPackages: ["onnxruntime-web"]` in `next.config.mjs` (exact pattern `bible-on-site` uses for `mpg123-decoder` and `ogg-opus-decoder` in `#3259`), copy pinned `ort-wasm*.wasm` files into `public/ort/`, and run `noa.onnx` strictly inside a dedicated client **Web Worker** (`noa.worker.ts`) synchronized against **Web Audio API (`AudioContext.currentTime`)** for 60 fps syllable/word highlighting.
+   - Include `staticGenerationMaxConcurrency: 1` on `win32` in `next.config.mjs` (avoiding the Windows concurrent prerender deadline issue already solved in `bible-on-site`).
+6. **Shared Data & Contract Layer:**
+   - Refactor the existing `ios/tools/*.py` exporters into a platform-neutral **`tools/shared_export/`** module consumed by **both** `ios/setup.sh` and `web/scripts/prepare.mjs`, while extending `tools/spec_sync.py` to validate all three platforms (`Android`, `iOS`, `Web`).
 
 ### 3.3 High-Level Three-Platform System Architecture
 
 ```mermaid
 flowchart TD
     Spec["spec.md (Single Product Contract)"] --> Sync["tools/spec_sync.py (3-Platform Validator)"]
-    AndroidSrc["android/ (Kotlin Sources, Assets, Drawables, noa.onnx)"] --> Export["tools/export_shared.py (Shared Data & Art Pipeline)"]
+    AndroidSrc["android/ (Kotlin Sources, Assets, Drawables, noa.onnx)"] --> Export["tools/shared_export/ (Shared Data & Art Pipeline)"]
     Spec --> Export
 
     Export --> AndroidApp["Android App (Kotlin + Jetpack Compose)"]
     Export --> iOSApp["iOS App (SwiftUI + ONNX Runtime ObjC)"]
-    Export --> WebApp["Web PWA (TypeScript + React + Vite)"]
+    Export --> WebApp["Web SSG + PWA (Next.js 16 + React 19 + Bun)"]
 
     Sync --> AndroidApp
     Sync --> iOSApp
     Sync --> WebApp
 
-    subgraph WebRuntime ["Web Client Runtime (web/)"]
-        Shell["Responsive Shell (Mobile / Foldable / Tablet / Desktop)"]
-        Engines["~19 Reusable Game Engines (Lazy-Loaded Chunks)"]
+    subgraph WebRuntime ["Web Static SSG + Client Runtime (web/)"]
+        SSG["Build-Time SSG Pages (Home, 22 Series, 113 Games, 48 Study Units, SEO/JSON-LD/llms.txt)"]
+        Shell["Client Responsive Shell (Mobile / Foldable / Tablet / Desktop)"]
+        Engines["~19 Lazy Game Engines (next/dynamic ssr:false)"]
         SpeechWorker["Speech Web Worker (onnxruntime-web + noa.onnx)"]
         AudioEngine["Web Audio Clock & Syllable Highlighter"]
         SW["Service Worker + Cache API (Offline PWA)"]
+        SSG --> Shell
         Shell --> Engines
         Engines --> AudioEngine
         AudioEngine <--> SpeechWorker
-        SW -.-> Shell
+        SW -.-> SSG
         SW -.-> SpeechWorker
     end
 
@@ -148,20 +160,33 @@ Ulpan/
 ├── guides/
 │   ├── web-plan.md               # This living plan
 │   └── web.md                    # Future developer guide (counterpart to guides/ios.md)
-└── web/                          # New 3rd platform (TypeScript + React + Vite PWA)
+└── web/                          # New 3rd platform (Next.js 16 SSG + React 19 + Bun + Biome)
     ├── package.json
-    ├── vite.config.ts
-    ├── scripts/prepare.mjs       # Runs tools/shared_export + XML->SVG + TTF->WOFF2 + manifest
-    ├── public/                   # Generated ignored assets/ or static PWA icons & SW assets
+    ├── bun.lock
+    ├── biome.json
+    ├── next.config.mjs           # output: "export", serverExternalPackages, win32 prerender guard
+    ├── playwright.base.config.ts # Asia/Jerusalem TZ, per-worktree ports, Monocart LCOV
+    ├── scripts/prepare.mjs       # Runs tools/shared_export + XML->SVG + TTF->WOFF2 + ORT wasm + prompts
+    ├── public/                   # Generated ignored assets/, ort/, fonts/, icons/, manifest, SW
     ├── src/
-    │   ├── app/                  # Router, URL state, Home, Series, Filters, InfoDialogs, StudyUnit
+    │   ├── app/
+    │   │   ├── layout.tsx        # <html lang="he" dir="rtl">, next/font/local, JsonLd, privacy link
+    │   │   ├── fonts.ts          # next/font/local for Assistant & Frank Ruhl Libre WOFF2
+    │   │   ├── page.tsx          # SSG Home catalog + HomeClient interactive hydration
+    │   │   ├── series/[id]/      # SSG Series pages (22 static routes via generateStaticParams)
+    │   │   ├── game/[id]/        # SSG Game pages (113 static routes + dynamic client engine shell)
+    │   │   ├── privacy/          # SSG Privacy policy & terms mirror
+    │   │   ├── credits/          # SSG Credits & licenses page
+    │   │   ├── sitemap.ts        # Static XML sitemap (all 113 games + 22 series)
+    │   │   ├── robots.txt/       # Crawler directives
+    │   │   └── llms.txt/         # AI/AIO Hebrew curriculum index (matching bible-on-site)
     │   ├── core/                 # HebrewDay calendar, DealHistory, RNG, Spec types, Responsive hooks
-    │   ├── speech/               # BoardReader, WebAudio clock, Worker bridge, noa.worker.ts, PreRecorded fallback
-    │   ├── components/           # GameToolbar, AdvanceButton (1.8s fill), SpokenText, DragDrop, ZoomLoupe
-    │   └── games/                # ~19 lazy-loaded game engine families (quiz, matching, shelves, ...)
+    │   ├── speech/               # BoardReader, WebAudio clock, Worker bridge, noa.worker.ts, Tier-0 fallback
+    │   ├── components/           # GameToolbar, AdvanceButton (1.8s fill), StudyUnit, SpokenText, ZoomLoupe
+    │   └── games/                # ~19 dynamic-imported game engine families + registry.ts
     └── tests/
-        ├── unit/                 # Vitest parity tests + cross-platform golden vectors
-        └── e2e/                  # Playwright multi-form-factor & 113-game launch suite
+        ├── unit/                 # Unit parity tests + cross-platform golden vectors
+        └── e2e/                  # Playwright multi-form-factor, recitation & 113-game launch suite
 ```
 
 ---
@@ -379,8 +404,8 @@ All web assets are generated deterministically from the repository's existing An
 
 | Asset Category | Source | Web Build Transform | Delivery & Caching Policy | Budget Target |
 | --- | --- | --- | --- | --- |
-| **App Shell & Core UI** | `web/src/app`, `core`, `components` | Vite ESM + code-split per game family | Precached by Service Worker (`ulpan-shell-vN`) | **< 220 KB** Brotli |
-| **Bundled Hebrew Fonts** | `assistant.ttf`, `frankruhllibre.ttf` | Convert to **WOFF2** (retaining full Hebrew + niqqud + cantillation + math symbols + SIL OFL licenses) | Precached in App Shell; `font-display: swap` + metric-matched fallback | **~110 KB** WOFF2 |
+| **App Shell & Core UI** | `web/src/app`, `core`, `components` | Next.js 16 SSG (`output: "export"`) + `next/dynamic` chunks per game family | Precached by Service Worker (`ulpan-shell-vN`) | **< 260 KB** Brotli |
+| **Bundled Hebrew Fonts** | `assistant.ttf`, `frankruhllibre.ttf` | Convert to **WOFF2** + `next/font/local` (retaining full Hebrew + niqqud + cantillation + math symbols + SIL OFL licenses) | Precached in App Shell; `display: "swap"` + automatic metric fallback | **~110 KB** WOFF2 |
 | **46 Card Vector Logos** | `res/drawable/logo_*.xml` | Direct **Android VectorDrawable XML → minified SVG** (sharp at any DPI, no rasterization!) | Precached / lazy SVG sprites; replaces iOS's 384 px WebP rasterization | **~45 KB** Brotli |
 | **Home Art & Audio Cues** | `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm` | Direct copy (plus responsive `srcset` for `landscape.webp`) | Precached in App Shell | **~220 KB** |
 | **Catalog & Study Metadata** | `spec.md`, `study.json`, `gates.txt`, `docs/index.html` | Exported `catalog.json` + lazy `study.json` chunk | `catalog.json` in App Shell (~20 KB); `study.json` lazy-loaded on `לימוד` | **~20 KB** shell |
@@ -470,9 +495,10 @@ Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsof
 | **Cloudflare Pages** (Free static tier) | App on custom domain (e.g., `ulpan.doradsoft.com` or `ulpan.pages.dev`); keep `doradsoft.github.io/Ulpan/` untouched (or add `/privacy` mirror) | **Yes** (`_headers` file: `COOP/COEP`, strict CSP, immutable hashed assets) | **Multi-threaded WASM SIMD** + native Brotli + Tel Aviv edge PoP | Built-in per PR | **Recommended primary host** |
 | **GitHub Pages (Subpath)** | Keep `/` as `docs/index.html` privacy policy; deploy web app at `doradsoft.github.io/Ulpan/play/` via `actions/deploy-pages` | **No** custom response headers | Single-threaded WASM SIMD (`numThreads = 1`) + gzip | Manual / not built-in | **Zero-account fallback** (works with zero new infrastructure) |
 
-**Routing & History Rules:**
-- Clean client-side routes (`/` Home, `/series/:seriesId`, `/game/:gameId`, `/privacy`, `/credits`) with static `404.html` SPA fallback (or hash routing `#/game/:gameId` if deployed on a subpath without rewrites).
+**Routing, SSG & History Rules:**
+- Every public route (`/` Home, `/series/[id]` for all `22` series, `/game/[id]` for all `113` games, `/privacy`, `/credits`) is statically prerendered (`output: "export"`, `dynamicParams = false`, `trailingSlash: true` for clean static-host directory indexes without needing server rewrites).
 - Map browser Back/Forward cleanly onto `Modal -> Game -> Series -> Home`, preserving Home vertical scroll and carousel page positions on return.
+- Emit `sitemap.xml`, `robots.txt`, `llms.txt`, `<link rel="privacy-policy">`, JSON-LD (`EducationalApplication` / `LearningResource`), and Open Graph metadata at build time (mirroring `bible-on-site`'s SEO/AIO contract).
 - Never place PII or `MEMORY` local-multiplayer player names in URLs, query strings, or browser history state.
 
 ### 7.2 PWA & Offline-First Lifecycle
@@ -480,13 +506,15 @@ Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsof
 1. **Web App Manifest (`manifest.webmanifest`):**
    - `lang: "he"`, `dir: "rtl"`, `name: "אולפן · Ulpan"`, `short_name: "אולפן"`, `display: "standalone"`, `theme_color: "#126558"`, `background_color: "#FFFAF1"`.
    - Generated icons from `ulpan.webp`: `192×192`, `512×512`, `maskable-512×512` (opaque `#FFFAF1` padding), and `apple-touch-icon` (`180×180`) for iOS Add-to-Home-Screen.
-2. **Tiered Service Worker Cache Strategy:**
-   - `ulpan-shell-vN` (**Precached on install, ~600 KB**): HTML, core JS/CSS, WOFF2 fonts, `catalog.json`, `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm`, `logo_*.svg`. Home opens offline immediately after a single visit.
+2. **Tiered Service Worker Cache Strategy (Next.js Static Export + RSC Payloads):**
+   - Because Next.js App Router `output: "export"` serves both static `index.html` (for hard navigation/reload) and small `.txt` RSC flight payloads (for client `<Link>` transitions) across all `135+` static routes:
+   - `ulpan-shell-vN` (**Precached on install, ~650 KB**): Home HTML + RSC payload, Next.js runtime/shared chunks, WOFF2 fonts, `catalog.json`, `ulpan.webp`, `landscape.webp`, `applause.pcm`, `uh_oh.pcm`, `logo_*.svg`. Home opens offline immediately after a single visit.
+   - `ulpan-routes-vN` (**Cache-first on navigation**): each visited `/game/[id]/` & `/series/[id]/` static HTML + matching RSC `.txt` payload + lazy game engine JS chunk — cached together so both client `<Link>` navigation and page refresh work offline.
    - `ulpan-voice-vN` (**Cache-first, ~17 MB Brotli**): `noa.onnx`, `noa.json`, pinned `ort-wasm*.wasm`, fetched on first unmuted game and kept indefinitely until content hash changes.
    - `ulpan-media-vN` (**Cache-first on demand**): per-game WebPs, TSV/JSON banks, `study.json`, Tier-0 audio prompts — cached as games are played; old versions pruned on SW activation.
 3. **Optional "Full Offline Download" Control (`שמירה למשחק אופליין`):**
    - Provide an unobtrusive optional button in the Home footer (beside `מקורות וקריינות` and `מדיניות פרטיות ותנאי שימוש`) for parents/teachers preparing a tablet or laptop on Wi-Fi before offline travel or classroom use.
-   - Check `navigator.storage.estimate()` before downloading (~45 MB), request `navigator.storage.persist?.()` to reduce eviction risk, show a cancelable progress bar, and offer a one-tap "ניקוי מטמון אופליין" reset button.
+   - Check `navigator.storage.estimate()` before downloading (~45 MB, including all `135+` tiny static route HTML/RSC payloads, game chunks, artwork, and `noa.onnx`), request `navigator.storage.persist?.()` to reduce eviction risk, show a cancelable progress bar, and offer a one-tap "ניקוי מטמון אופליין" reset button.
 4. **Safe Service Worker Updates:**
    - Never force-reload while a child is mid-game; activate waiting SW updates smoothly on the next return to Home or fresh tab load.
 
@@ -510,11 +538,13 @@ Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsof
 
 Mirror Ulpan's rigorous Android & iOS test discipline across four layers:
 
-1. **Layer 1 — Unit & Cross-Platform Parity Suite (`Vitest`, runs in `< 5 s`):**
+1. **Layer 1 — Unit & Cross-Platform Parity Suite (`bun test` / Jest, runs in `< 5 s`):**
    - Validate `hebrewCalendar.ts` against all exported Android `ParashaTest` vectors.
    - Validate catalog & Series 3-state filtering (`0` omit, `1` single card, `2+` Series card), `DealHistory` anti-repeat variety, seasonal preference ordering (`#73`), `TYPING` prefix-lock & IME normalization, `TRACE`/`NIQQUD_DRAW` 65-sample path grader, `FRACTIONS` cross-product scoring, `CLOCK` modulo-720 carry, `MARK_ANGLES` XOR partner sectors, `CIRCUIT` graph connectivity, `LOGIC_GATES` solvability, `MEMORY` revision-guarded turns, and Web Audio post-processing (`NoaInput`, `boostHums`, `applause` 760 ms fade).
-2. **Layer 2 — Playwright Multi-Form-Factor & Browser Matrix:**
-   Test on **Chromium**, **WebKit** (Safari engine), and **Firefox** across **7 explicit device profiles**:
+2. **Layer 2 — Playwright Multi-Form-Factor & Browser Matrix (Adopting `bible-on-site` Conventions):**
+   - Configure `timezoneId: "Asia/Jerusalem"` (critical for Israeli Hebrew calendar & Parasha parity), per-worktree isolated dev ports (so parallel checkouts never collide), and Monocart LCOV coverage merging unit + E2E coverage.
+   - **WebKit Web Audio CI Note (learned from `bible-on-site/playwright.recitation.config.ts`):** Playwright's Windows and Linux WebKit builds omit full Web Audio output; run Chromium + Firefox audio/speech E2E tests on Linux (`ubuntu-24.04`) and run the dedicated **WebKit recitation/speech verification job on macOS**.
+   - Test across **Chromium**, **WebKit** (Safari engine), and **Firefox** across **7 explicit device profiles**:
 
    | Profile | Viewport (CSS px) | Input / Modality | Key Assertions |
    | --- | --- | --- | --- |
@@ -535,24 +565,26 @@ Mirror Ulpan's rigorous Android & iOS test discipline across four layers:
 
 ### 7.5 CI/CD Workflow Design (`.github/workflows/web.yml`)
 
-Run entirely on fast Linux (`ubuntu-24.04`) runners, parallel to existing [`android.yml`](../.github/workflows/android.yml) and [`ios.yml`](../.github/workflows/ios.yml):
+Run primarily on fast Linux (`ubuntu-24.04`) runners (with one lightweight macOS job for WebKit Web Audio verification), parallel to existing [`android.yml`](../.github/workflows/android.yml) and [`ios.yml`](../.github/workflows/ios.yml):
 
 ```mermaid
 flowchart LR
     Trigger["PR / Push to main / Manual"] --> Spec["spec: tools/spec_sync.py"]
-    Trigger --> Build["build-unit: shared_export + prepare + tsc + lint + Vitest + Vite build + size & CSP audit"]
-    Build --> E2E1["e2e-mobile-foldable (Chromium + WebKit)"]
-    Build --> E2E2["e2e-tablet-desktop-a11y (Chromium + WebKit + Firefox)"]
-    Build --> E2E3["e2e-launch-suite (All implemented / 113 games)"]
-    Spec --> Gate["verify: All checks green"]
+    Trigger --> Build["build-unit: shared_export + prepare + tsc + biome lint + unit tests + next build (SSG export) + size & CSP audit"]
+    Build --> E2E1["e2e-mobile-foldable (Linux Chromium + WebKit layout)"]
+    Build --> E2E2["e2e-tablet-desktop-a11y (Linux Chromium + Firefox)"]
+    Build --> E2E3["e2e-launch-suite (All implemented / 113 games + SEO checks)"]
+    Build --> Recite["e2e-webkit-speech (macOS WebKit Web Audio + noa.onnx)"]
+    Spec --> Gate["verify: All checks green + Monocart LCOV"]
     E2E1 --> Gate
     E2E2 --> Gate
     E2E3 --> Gate
+    Recite --> Gate
     Gate -->|"PR"| Preview["Deploy PR Preview (Cloudflare Pages)"]
-    Gate -->|"main (unless [skip distribution])"| Prod["Deploy Production Site"]
+    Gate -->|"main (unless [skip distribution])"| Prod["Deploy Production Static Export"]
 ```
 
-- **Affected-Test Speedup:** On PRs touching only a single game folder (`web/src/games/<family>/`), run `vitest --changed` + Playwright specs tagged for that game family (plus fast Home smoke); on PRs touching `core/`, `speech/`, `app/`, `components/`, or `main`, run the complete multi-browser & 113-game matrix.
+- **Affected-Test Speedup (mirroring `bible-on-site`'s `e2e-impact` & Ulpan's `tools/dirty_tests.py`):** Maintain an E2E impact map so PRs touching only a single game folder (`web/src/games/<family>/`) run that family's unit + Playwright specs (plus fast Home smoke); PRs touching `core/`, `speech/`, `app/`, `components/`, or `main` run the complete multi-browser & 113-game matrix.
 - **Release Discipline:** Honor `[skip distribution]` in squash commit messages on `main` (skipping production deploy while keeping all CI tests green), matching Android and iOS conventions.
 
 ---
@@ -571,29 +603,30 @@ flowchart LR
 | **R6** | **Foldable Viewport Segments browser fragmentation** | Dual-segment CSS ignored on some foldable browsers | Medium | Treat single-pane Container Query layouts (including ultra-narrow `280 px` cover & near-square `717–840 px` inner views) as universal baseline; layer `@media (horizontal/vertical-viewport-segments: 2)` cleanly as progressive enhancement |
 | **R7** | **3-platform feature drift** (Android + iOS + Web diverging over time) | Inconsistent Torah sources, scoring, or missing games | Medium | Unify `tools/shared_export/` immediately in Wave 0; export deterministic golden test vectors; enforce 3-platform checks in `tools/spec_sync.py` once Wave 4 completes |
 | **R8** | **Breaking store privacy policy URL** (`https://doradsoft.github.io/Ulpan/`) | Google Play / App Store compliance issue | Low (with guardrail) | Keep `docs/index.html` intact at root unless Play Console & App Store Connect privacy URLs are updated in coordination |
+| **R9** | **Next.js App Router offline RSC payload gaps** (missing `.txt` payloads when navigating offline via `<Link>`) | Client transitions fail offline even if HTML cached | Medium | Cache each route's `index.html` + RSC `.txt` payload pair together in `ulpan-routes-vN`; verify both `<Link>` navigation and hard reload offline in Playwright; include all `135+` static route pairs in the opt-in offline pack |
 
 ### 8.2 Owner Decisions Needed Before Starting Wave 0
 
 1. **D1 — Hosting & Domain:**
-   - **Recommended:** Deploy the web app on **Cloudflare Pages** (custom domain or `*.pages.dev`) for native `COOP`/`COEP` multi-threaded WASM, strict CSP headers, Brotli compression, Tel Aviv edge PoP, and per-PR preview links — leaving `https://doradsoft.github.io/Ulpan/` untouched for app-store privacy links.
-   - **Alternative:** Deploy on **GitHub Pages** at `/Ulpan/play/` (zero external hosting accounts; single-threaded WASM SIMD).
+   - **Recommended:** Deploy the static Next.js export (`web/out/`) on **Cloudflare Pages** (custom domain or `*.pages.dev`) for native `COOP`/`COEP` multi-threaded WASM, strict CSP headers, Brotli compression, Tel Aviv edge PoP, and per-PR preview links — leaving `https://doradsoft.github.io/Ulpan/` untouched for app-store privacy links.
+   - **Alternative:** Deploy on **GitHub Pages** at `/Ulpan/play/` via Next.js `basePath` (zero external hosting accounts; single-threaded WASM SIMD) or self-hosted `output: "standalone"` container matching `bible-on-site`.
 2. **D2 — Public Launch Strategy:**
    - **Option 1 (Staging until 113/113):** Keep preview deployments private/unlisted through Waves 0–3 and launch publicly only when Wave 4 reaches full 113-game parity with Android and iOS.
    - **Option 2 (Early Preview at Wave 1):** Publish early once Wave 1 delivers 46 full-parity games (including all 36 quizzes, 8 line-matching games, and 2 sequence games), expanding wave-by-wave.
-3. **D3 — Stack Confirmation:**
-   - Confirm **Option A** (Web-native TypeScript + React 19 + Vite + CSS Container Queries/Viewport Segments + Canvas/SVG + `onnxruntime-web` + unified `tools/shared_export/`).
+3. **D3 — Stack Confirmed (`Next.js 16 SSG + React 19 + Bun + Biome`):**
+   - Confirmed: align with `bible-on-site`'s proven Next.js 16 SSG (`output: "export"`, `generateStaticParams`, `next/dynamic(..., { ssr: false })` client game engines, `serverExternalPackages: ["onnxruntime-web"]`, `next/font/local`, Playwright + Monocart).
 4. **D4 — Offline Pre-Cache Behavior:**
-   - Confirm lazy background caching of `noa.onnx` on first unmuted game entry + opt-in "שמירה למשחק אופליין" button for caching the full ~45 MB media+voice pack on Wi-Fi.
+   - Confirm lazy background caching of `noa.onnx` on first unmuted game entry + opt-in "שמירה למשחק אופליין" button for caching the full ~45 MB media+voice+static-routes pack on Wi-Fi.
 
 ### 8.3 Concrete Execution Checklist
 
 #### Phase 0 — Shared Pipeline & Web Spike (`Wave 0`)
 - [ ] Refactor `ios/tools/{visual,math,hebrew,sacred}.py` into `tools/shared_export/` and verify `ios/setup.sh` produces byte-identical output.
 - [ ] Add `tools/export_vectors.py` for Hebrew calendar (`ParashaTest`), `TYPING`, `TRACE`, `MARK_ANGLES`, and `FRACTIONS` golden parity vectors.
-- [ ] Scaffold `web/` (Vite + React 19 + TypeScript strict + Vitest + Playwright + `.github/workflows/web.yml`).
-- [ ] Implement `web/scripts/prepare.mjs` (shared JSON export, `logo_*.xml` → SVG, TTF → WOFF2, PWA manifest icons, Safari-safe Tier-0 prompts).
-- [ ] Build & benchmark `noa.worker.ts` (`onnxruntime-web`) + `WebBoardReader` + `AudioContext` 60 fps syllable highlighting on physical iPhone Safari, Android Chrome, foldable emulator, and desktop.
-- [ ] Implement responsive App Shell (`mobile`, `foldable cover/inner/dual-segment`, `tablet`, `desktop`), `HebrewDay` calendar, Home (`22` Series, `36` Topics, Filters, `לימוד שפות` selector, carousels), `StudyUnit` (`48` units), `InfoDialog` (Credits & Privacy), `AdvanceButton`, and `useSpokenControl`.
+- [ ] Scaffold `web/` (Next.js 16 `output: "export"` + React 19 + TypeScript strict + Bun + Biome + Playwright w/ `Asia/Jerusalem` TZ + `.github/workflows/web.yml`).
+- [ ] Implement `web/scripts/prepare.mjs` (shared JSON export, `logo_*.xml` → SVG, TTF → WOFF2, `ort-wasm*.wasm` staging into `public/ort/`, PWA manifest icons, Safari-safe Tier-0 prompts).
+- [ ] Build & benchmark `noa.worker.ts` (`onnxruntime-web` in `serverExternalPackages`) + `WebBoardReader` + `AudioContext` 60 fps syllable highlighting on physical iPhone Safari, Android Chrome, foldable emulator, and desktop.
+- [ ] Implement SSG routes (`/`, `22` `/series/[id]`, `113` `/game/[id]`, `/privacy`, `/credits`, `sitemap.ts`, `robots.txt`, `llms.txt`, JSON-LD) + responsive client App Shell (`mobile`, `foldable cover/inner/dual-segment`, `tablet`, `desktop`), `HebrewDay` calendar, Home (`22` Series, `36` Topics, Filters, `לימוד שפות` selector, carousels), `StudyUnit` (`48` units), `InfoDialog`, `AdvanceButton`, and `useSpokenControl`.
 
 #### Phase 1 — Core Reusable Engines (`Wave 1`: 46 / 113 games)
 - [ ] Implement **Quiz** engine (`36` games, including `COMPLETE_SENTENCE` hum boost and `CAPITALS` regional/world map toggle).
