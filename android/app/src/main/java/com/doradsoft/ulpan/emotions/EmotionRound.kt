@@ -64,7 +64,7 @@ internal enum class Emotion(
     SURPRISED(Reading("מופ|תע", "muf|tˈa"), Reading("ה|ראו פ|נים מופ|ת|עות", "ha|ʁʔˈu pa|nˈim muf|ta|ʔˈot"),
         listOf(Brows.RAISED), listOf(Eyes.WIDE, Eyes.OPEN), listOf(Mouth.ROUND),
         Reading("מת|נה בש|בי|לי!", "mata|nˈa biʃ|vi|lˈi"), "gift"),
-    AFRAID(Reading("מ|פ|חד", "me|fa|χˈed"), Reading("ה|ראו פ|נים מ|פ|ח|דות", "ha|ʁʔˈu pa|nˈim me|fa|χa|dˈot"),
+    AFRAID(Reading("מ|פ|חד", "me|fa|χˈed"), Reading("ה|ראו פ|נים מ|פו|ח|דות", "ha|ʁʔˈu pa|nˈim me|fu|χa|dˈot"),
         listOf(Brows.WORRIED), listOf(Eyes.WIDE), listOf(Mouth.ROUND, Mouth.FROWN),
         Reading("ש|מע|תי ר|עם ח|זק", "ʃa|mˈa|ti ʁˈa|am χa|zˈak"), "storm"),
     TIRED(Reading("ע|ייף", "ʔa|jˈef"), Reading("ה|ראו פ|נים ע|יי|פות", "ha|ʁʔˈu pa|nˈim ʔa|je|fˈot"),
@@ -90,7 +90,11 @@ internal enum class Emotion(
     fun fits(face: Face) = face.brows in brows && face.eyes in eyes && face.mouth in mouth
 }
 
-internal enum class Part { BROWS, EYES, MOUTH }
+internal enum class Part(val reading: Reading) {
+    BROWS(Reading("ה|ג|בות", "ha|ɡa|bˈot")), EYES(Reading("ה|עי|נ|יים", "ha|ʔej|nˈa|jim")), MOUTH(Reading("ה|פה", "ha|pˈe"))
+}
+
+private val wholeFace = Reading("ה|פ|נים", "ha|pa|nˈim")
 
 private val simple = listOf(Emotion.HAPPY, Emotion.SAD, Emotion.ANGRY, Emotion.SURPRISED)
 
@@ -246,8 +250,8 @@ internal class FaceRound(val emotion: Emotion, private val kid: Int, start: Face
                                     moved = 0f
                                 }
                             }
-                        }.answerClick { move(part, 1) }.testTag("part-${part.name}")
-                        .semantics { contentDescription = if (whole) "הפנים" else listOf("הגבות", "העיניים", "הפה")[part.ordinal] }) {
+                        }.answerClick(onPreview = { reader.preview(if (whole) wholeFace else part.reading) }) { move(part, 1) }.testTag("part-${part.name}")
+                        .semantics { contentDescription = (if (whole) wholeFace else part.reading).text }) {
                         if (!whole) Canvas(Modifier.align(AbsoluteAlignment.CenterRight).size(r * 0.22f, r * 0.36f)) { arrows() }
                     }
                 }

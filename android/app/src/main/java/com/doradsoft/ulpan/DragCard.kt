@@ -1,0 +1,89 @@
+package com.doradsoft.ulpan
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
+import kotlin.math.sin
+
+/** Moves from 1 to 0 after every change of [attempt], to shake what went to the wrong place. */
+@Composable
+internal fun rememberShake(attempt: Int): Animatable<Float, *> {
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(attempt) {
+        if (attempt > 0) {
+            shake.snapTo(1f)
+            shake.animateTo(0f, tween(500))
+        }
+    }
+    return shake
+}
+
+/** A white card that is dragged onto one of [places], or tapped. [hover] tells which place is under it on the way. */
+@Composable
+internal fun <T> DragCard(
+    tag: String, reading: Reading, lit: Boolean, shake: Float, places: Map<T, Rect>, reader: BoardReader<Reading>, hover: (T?) -> Unit,
+    onDrop: (T) -> Unit, onTap: () -> Unit, modifier: Modifier, content: @Composable BoxScope.() -> Unit,
+) {
+    var drag by remember { mutableStateOf(Offset.Zero) }
+    var held by remember { mutableStateOf(false) }
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    val pop = remember { Animatable(0.7f) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 340f)) }
+    fun under() = places.entries.firstOrNull { (_, area) -> area.contains(bounds.center + drag) }?.key
+    val drop by rememberUpdatedState(onDrop)
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.graphicsLayer {
+            translationX = drag.x + sin(shake * 22f) * 10.dp.toPx() * shake
+            translationY = drag.y
+            scaleX = pop.value * if (held) 1.12f else 1f
+            scaleY = scaleX
+        }.testTag(tag).pointerInput(tag) {
+            detectDragGestures(onDragStart = {
+                held = true
+                reader.preview(reading)
+            }, onDragCancel = {
+                held = false
+                drag = Offset.Zero
+                hover(null)
+            }, onDragEnd = {
+                val place = under()
+                held = false
+                drag = Offset.Zero
+                hover(null)
+                if (place != null) drop(place)
+            }) { change, move ->
+                change.consume()
+                drag += move
+                hover(under())
+            }
+        }.clip(shape).background(Color.White).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), shape)
+            .answerClick(onPreview = { reader.preview(reading) }, onClick = onTap).semantics { contentDescription = reading.text },
+        contentAlignment = Alignment.Center, content = content,
+    )
+}

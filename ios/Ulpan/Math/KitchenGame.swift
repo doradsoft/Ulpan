@@ -377,7 +377,7 @@ private struct ScaleBoard: View {
                     Canvas { ctx, size in KitchenArt.scoop(size, 0.62, "F1EFEA", in: &ctx) }
                 }
             }
-            .buttonStyle(.plain).accessibilityIdentifier("scoop-out")
+            .buttonStyle(AnswerStyle(preview: { s.reader.preview("הוציאו חמישים גרם") })).accessibilityIdentifier("scoop-out")
             if scale.bowl > 0 {
                 Button {
                     s.dismissHint()
@@ -388,7 +388,7 @@ private struct ScaleBoard: View {
                             .frame(width: 42, height: 42).background(Color(hex: "39434E"), in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
-                .buttonStyle(.plain).accessibilityIdentifier("tare")
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview("איפוס") })).accessibilityIdentifier("tare")
             }
         }
         .onAppear {

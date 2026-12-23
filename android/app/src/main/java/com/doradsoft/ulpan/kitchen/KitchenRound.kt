@@ -61,6 +61,8 @@ private val pourRecipe = Reading("מז|גו ל|פי ה|מת|כון", "miz|ɡˈu 
 private val weighRecipe = Reading("שק|לו ל|פי ה|מת|כון", "ʃik|lˈu le|fˈi ha|mat|kˈon")
 private val tooMuch = Reading("יו|תר מ|די", "jo|tˈeʁ mi|dˈaj")
 private val bowlToo = Reading("גם ה|ק|ע|רה שו|ק|לת", "ɡˈam ha|ka|ʔa|ʁˈa ʃo|kˈe|let")
+private val takeOut = Reading("הו|צי|או ח|מי|שים גרם", "ho|tsˈi|ʔu χa|mi|ʃˈim ɡʁˈam")
+private val resetWord = Reading("אי|פוס", "ʔi|pˈus")
 private val already = Reading("כבר ב|ק|ע|רה:", "kvˈaʁ ba|ka|ʔa|ʁˈa")
 private val forTwo = Reading("לש|תי ח|לות:", "liʃ|tˈej χa|lˈot")
 private val makeFour = Reading("מ|כי|נים אר|בע ח|לות", "me|χi|nˈim ʔaʁ|bˈa χa|lˈot")
@@ -321,7 +323,7 @@ internal class ScaleRound(
     override val question = weighRecipe
     override val source = if (bowl > 0) "איפוס מחזיר את המחוג לאפס, גם כשהקערה על המשקל" else "הוסיפו כפות עד שהמחוג מראה את המשקל"
     override val autoReadings get() = recipe
-    override val readings get() = listOf(tooMuch, bowlToo) + SCOOPS.map(::grams)
+    override val readings get() = listOf(tooMuch, bowlToo, takeOut, resetWord) + SCOOPS.map(::grams)
     override val completionReading get() = grams(target)
     override val missReading get() = if (inside > target) tooMuch else bowlToo
     override val varietyKey get() = "$powder:$target:$start:$bowl"
@@ -382,10 +384,10 @@ internal class ScaleRound(
                     Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(if (weight == 50) 0.62f else 0.95f, Color(0xFFE9E0CE)) }
                 }
             }
-            Control("scoop-out", "הוציאו 50", hint.visible && rest < 0, Modifier.answerClick { add(-50)?.let(answer) }) {
+            Control("scoop-out", "הוציאו 50", hint.visible && rest < 0, Modifier.answerClick(onPreview = { reader.preview(takeOut) }) { add(-50)?.let(answer) }) {
                 Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.62f, Color(0xFFF1EFEA)) }
             }
-            if (bowl > 0) Control("tare", "איפוס", hint.visible && tare == 0, Modifier.answerClick(onClick = ::reset)) {
+            if (bowl > 0) Control("tare", "איפוס", hint.visible && tare == 0, Modifier.answerClick(onPreview = { reader.preview(resetWord) }, onClick = ::reset)) {
                 Box(Modifier.size(42.dp).background(Color(0xFF39434E), RoundedCornerShape(10.dp)), Alignment.Center) {
                     Text("0", color = Color(0xFF9CF2C4), fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
                 }

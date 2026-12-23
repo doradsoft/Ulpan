@@ -83,6 +83,78 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryRoadCanBeUsedSafely() {
+        let words = [Crossing.question, Crossing.done, Crossing.hiddenRule, Crossing.redRule, Crossing.carsRule, Crossing.lookRule, Crossing.bikeRule, Crossing.left,
+                     Crossing.right, Crossing.go, Crossing.down, SignStreets.question, Junction.question]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for spot in RoadSpot.allCases { XCTAssertNotNil(Reading.lookup(spot.name), spot.name) }
+        for sign in RoadSign.allCases {
+            XCTAssertNotNil(Reading.lookup(sign.name), sign.name)
+            XCTAssertNotNil(Art.load("object_\(sign.picture)"), sign.picture)
+            XCTAssertNotNil(Art.load("object_\(sign.place)"), sign.place)
+        }
+        for shape in SignShape.allCases {
+            XCTAssertNotNil(Reading.lookup(shape.name), shape.name)
+            XCTAssertNotNil(Art.load("object_\(shape.picture)"), shape.picture)
+        }
+        for symbol in SignSymbol.allCases { XCTAssertNotNil(Art.load("object_\(symbol.picture)"), symbol.picture) }
+        for order in SignOrder.allCases {
+            XCTAssertNotNil(Reading.lookup(order.text), order.text)
+            XCTAssertNotNil(Art.load("object_\(order.picture)"), order.picture)
+        }
+        for user in RoadUser.allCases {
+            XCTAssertNotNil(Reading.lookup(user.name), user.name)
+            XCTAssertNotNil(Art.load("object_\(user.picture)"), user.picture)
+        }
+        for name in ["boy_back_0", "boy_back_1", "pair_back_0", "pair_back_1", "bus_side", "house", "car", "taxi", "bicycle"] {
+            XCTAssertNotNil(Art.load("object_\(name)"), name)
+        }
+        for var junction in Junction.every {
+            for before in junction.order {
+                XCTAssertNotNil(Reading.lookup(before.rule), before.rule)
+                XCTAssertEqual(junction.send(before.second), false)
+                XCTAssertEqual(junction.told, junction.order.first { $0.second == before.second }?.rule)
+            }
+            var done: Bool?
+            while let next = junction.next { done = junction.send(next) }
+            XCTAssertEqual(done, true)
+        }
+        for level in Level.allCases {
+            for _ in 0..<30 {
+                let tasks = RoadTask.deal(level: level)
+                XCTAssertEqual(tasks.count, level == .baby ? 4 : 5)
+                for task in tasks {
+                    switch task {
+                    case .cross(var round):
+                        if round.at == nil { XCTAssertNil(round.walk(round.safeSpot)) }
+                        if round.bike {
+                            XCTAssertFalse(round.go(at: 6))
+                            XCTAssertEqual(round.told, Crossing.bikeRule)
+                            round.getDown()
+                        }
+                        if !round.light {
+                            XCTAssertFalse(round.go(at: 6))
+                            XCTAssertEqual(round.told, Crossing.lookRule)
+                            for left in [true, false, true] { round.look(left: left) }
+                        }
+                        XCTAssertFalse(round.go(at: 11))
+                        XCTAssertTrue(round.go(at: 15))
+                        for (_, place) in round.cars(15) { XCTAssertFalse(round.light && abs(place - 0.5) < 0.1 && round.spots.count == 1) }
+                    case .signs(var round):
+                        XCTAssertEqual(round.put(round.signs[0], on: round.signs[1]), false)
+                        XCTAssertEqual(round.signs.map { round.put($0, on: $0) }.last, true)
+                    case .press(var round):
+                        XCTAssertTrue(round.symbols.contains(round.order.symbol))
+                        XCTAssertNil(round.choose(round.order.shape))
+                        XCTAssertEqual(round.choose(round.symbols.first { $0 != round.order.symbol }!), false)
+                        XCTAssertEqual(round.choose(round.order.symbol), true)
+                    case .priority: break
+                    }
+                }
+            }
+        }
+    }
+
     func testEveryYardCanBeCleaned() {
         let all = Waste.every + Waste.every.flatMap(\.parts)
         for text in [Yard.question, Yard.done, Yard.takeApartFirst, Yard.takenApart] { XCTAssertNotNil(Reading.lookup(text), text) }

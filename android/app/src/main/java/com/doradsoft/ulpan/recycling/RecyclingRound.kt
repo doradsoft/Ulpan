@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -22,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -336,13 +334,7 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
         pictures: Map<String, ImageBitmap>, hinted: Thing?, places: Map<Bin, Rect>, reader: BoardReader<Reading>, hover: (Bin?) -> Unit,
         give: (Thing, Bin) -> Unit, modifier: Modifier,
     ) {
-        val shake = remember { Animatable(0f) }
-        LaunchedEffect(attempt) {
-            if (attempt > 0) {
-                shake.snapTo(1f)
-                shake.animateTo(0f, tween(500))
-            }
-        }
+        val shake = rememberShake(attempt)
         BoxWithConstraints(modifier.background(Color(0xFFE8D8BC), RoundedCornerShape(20.dp)).border(2.dp, Color(0xFFC9AE80), RoundedCornerShape(20.dp)).padding(8.dp),
             Alignment.Center) {
             val columns = if (tray.size > 3 && maxWidth < 560.dp) (tray.size + 1) / 2 else tray.size
@@ -365,43 +357,8 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
         thing: Thing, pictures: Map<String, ImageBitmap>, lit: Boolean, shake: Float, places: Map<Bin, Rect>, reader: BoardReader<Reading>,
         hover: (Bin?) -> Unit, give: (Thing, Bin) -> Unit, modifier: Modifier,
     ) {
-        var drag by remember { mutableStateOf(Offset.Zero) }
-        var held by remember { mutableStateOf(false) }
-        var bounds by remember { mutableStateOf(Rect.Zero) }
-        val pop = remember { Animatable(0.7f) }
-        LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 340f)) }
-        fun under() = places.entries.firstOrNull { (_, area) -> area.contains(bounds.center + drag) }?.key
-        val shape = RoundedCornerShape(18.dp)
-        Box(
-            modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.graphicsLayer {
-                translationX = drag.x + sin(shake * 22f) * 10.dp.toPx() * shake
-                translationY = drag.y
-                scaleX = pop.value * if (held) 1.12f else 1f
-                scaleY = scaleX
-            }.testTag("thing-${thing.id}").pointerInput(thing) {
-                detectDragGestures(onDragStart = {
-                    held = true
-                    reader.preview(thing.reading)
-                }, onDragCancel = {
-                    held = false
-                    drag = Offset.Zero
-                    hover(null)
-                }, onDragEnd = {
-                    val bin = under()
-                    held = false
-                    drag = Offset.Zero
-                    hover(null)
-                    if (bin != null) give(thing, bin)
-                }) { change, move ->
-                    change.consume()
-                    drag += move
-                    hover(under())
-                }
-            }.clip(shape).background(Color.White).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), shape)
-                .answerClick(onPreview = { reader.preview(thing.reading) }) { reader.preview(if (touch(thing)) takenApart else thing.reading) }
-                .semantics { contentDescription = thing.reading.text },
-            contentAlignment = Alignment.Center,
-        ) {
+        DragCard("thing-${thing.id}", thing.reading, lit, shake, places, reader, hover, onDrop = { give(thing, it) },
+            onTap = { reader.preview(if (touch(thing)) takenApart else thing.reading) }, modifier) {
             Image(pictures.getValue(thing.picture), null, Modifier.fillMaxSize(0.8f))
             if (thing.parts.isNotEmpty()) Image(pictures.getValue("object_scissors"), null, Modifier.align(AbsoluteAlignment.BottomLeft).padding(3.dp)
                 .background(Color(0xFFFFE08A), RoundedCornerShape(10.dp)).padding(3.dp).fillMaxSize(0.28f))

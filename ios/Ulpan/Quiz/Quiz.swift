@@ -30,7 +30,6 @@ struct Quiz {
         case "kosher_kitchen": "מה הדין במטבח הכשר?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
         case "animal_homes": "היכן גר בעל החיים?"
-        case "road_safety": "מה עלינו לעשות בדרך?"
         case "emergency": "כיצד פועלים בחירום?"
         case "prayer_order": "מה אומרים בסידור ובתפילה?"
         case "shabbat_havdalah": "מה הסדר בשבת ובהבדלה?"

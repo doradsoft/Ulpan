@@ -70,7 +70,7 @@ struct Emotion: Equatable {
                                mouth: [.frown, .line], story: "הרסו לי את המגדל", picture: "castle")
     static let surprised = Emotion(id: "surprised", label: "מופתע", request: "הראו פנים מופתעות", brows: [.raised], eyes: [.wide, .open],
                                    mouth: [.round], story: "מתנה בשבילי!", picture: "gift")
-    static let afraid = Emotion(id: "afraid", label: "מפחד", request: "הראו פנים מפחדות", brows: [.worried], eyes: [.wide],
+    static let afraid = Emotion(id: "afraid", label: "מפחד", request: "הראו פנים מפוחדות", brows: [.worried], eyes: [.wide],
                                 mouth: [.round, .frown], story: "שמעתי רעם חזק", picture: "storm")
     static let tired = Emotion(id: "tired", label: "עייף", request: "הראו פנים עייפות", brows: [.flat, .worried], eyes: [.heavy],
                                mouth: [.round, .line], story: "אני רוצה לישון", picture: "bed")
@@ -316,7 +316,7 @@ private struct FaceBoard: View {
                 }
                 .frame(width: r * (whole ? 2 : 2.84), height: r * (whole ? 2 : [0.42, 0.44, 0.6][part.rawValue]))
         }
-        .buttonStyle(AnswerStyle(drag: AnyGesture(slide)))
+        .buttonStyle(AnswerStyle(drag: AnyGesture(slide), preview: { s.reader.preview(whole ? "הפנים" : part.name) }))
         .accessibilityLabel(whole ? "הפנים" : part.name).accessibilityIdentifier("part-\(part)")
     }
 }

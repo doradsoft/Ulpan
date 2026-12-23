@@ -2,6 +2,8 @@ package com.doradsoft.ulpan
 
 import android.graphics.Paint
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -55,6 +57,15 @@ import com.doradsoft.ulpan.recycling.RecyclingRound
 import com.doradsoft.ulpan.recycling.things
 import com.doradsoft.ulpan.rhymes.RhymeRound
 import com.doradsoft.ulpan.rhymes.rhymeRounds
+import com.doradsoft.ulpan.road.CrossRound
+import com.doradsoft.ulpan.road.Junction
+import com.doradsoft.ulpan.road.PressRound
+import com.doradsoft.ulpan.road.PriorityRound
+import com.doradsoft.ulpan.road.RoadSign
+import com.doradsoft.ulpan.road.SignOrder
+import com.doradsoft.ulpan.road.SignRound
+import com.doradsoft.ulpan.road.SignSymbol
+import com.doradsoft.ulpan.road.Spot
 import com.doradsoft.ulpan.week.BuildWeekRound
 import com.doradsoft.ulpan.week.Day
 import com.doradsoft.ulpan.week.RideRound
@@ -174,6 +185,51 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("laid-0").performTouchInput { click() }
         ui.runOnIdle { assertEquals(listOf(60), round.laid) }
         ui.onNodeWithTag("piece-15").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun streetIsCrossedAfterLookingBothWays() {
+        val round = CrossRound(listOf(Spot.PARKED, Spot.ZEBRA))
+        round.clock = 1.5f
+        ui.setContent {
+            ChallengeRounds(Game.ROAD_SAFETY, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("spot-0").performTouchInput { click() }
+        ui.onNodeWithTag("rule").assertExists()
+        ui.onNodeWithTag("spot-1").performTouchInput { click() }
+        for (word in listOf("שמאלה", "ימינה", "שמאלה")) ui.onNodeWithTag("control-$word").performTouchInput { click() }
+        ui.onNodeWithTag("control-חוצים!").performTouchInput { click() }
+        ui.onNodeWithText("מחכים שהכביש יתפנה").assertExists()
+        ui.runOnIdle { round.clock = 5f }
+        ui.onNodeWithTag("control-חוצים!").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun signsArePlacedPressedAndObeyed() {
+        val signs = SignRound(listOf(RoadSign.STOP, RoadSign.CHILDREN), listOf(RoadSign.CHILDREN, RoadSign.STOP))
+        val press = PressRound(SignOrder.CHILDREN, listOf(SignSymbol.TRAIN, SignSymbol.CHILDREN), true)
+        val junction = PriorityRound(Junction.all.first(), 0)
+        val shown = mutableStateOf<Challenge>(signs)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.ROAD_SAFETY, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        val from = ui.onNodeWithTag("sign-STOP").fetchSemanticsNode().boundsInRoot.center
+        val to = ui.onNodeWithTag("street-STOP").fetchSemanticsNode().boundsInRoot.center
+        ui.onNodeWithTag("sign-STOP").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        ui.runOnIdle { assertEquals(setOf(RoadSign.STOP), signs.placed) }
+        ui.onNodeWithTag("sign-CHILDREN").performTouchInput { click() }
+        ui.onNodeWithTag("street-CHILDREN").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = press }
+        ui.onNodeWithTag("shape-BLUE_CIRCLE").performTouchInput { click() }
+        ui.onNodeWithTag("symbol-CHILDREN").performTouchInput { click() }
+        ui.runOnIdle { assertEquals(null to SignSymbol.CHILDREN, press.shape to press.symbol) }
+        ui.onNodeWithTag("shape-TRIANGLE").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = junction }
+        ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
+        ui.onNodeWithTag("rule").assertExists()
+        for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
