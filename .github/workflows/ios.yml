@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
@@ -76,6 +80,14 @@ jobs:
           PY
           )"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
+          # Start booting the simulator now so it overlaps with cache restore, setup, and compilation.
+          xcrun simctl boot "$UDID" || true
+      - &ios-build-cache
+        name: Cache ONNX Runtime and sharp build dependencies
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ios/.build
+          key: ios-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/setup.sh', 'ios/tools/onnx.py') }}
       - name: Generate Ulpan workspace and install dependencies
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
@@ -121,6 +133,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
       - *checkout
+      - *ios-build-cache
       - name: Build the Release configuration for iPhone and iPad
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
@@ -150,6 +163,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
       - *checkout
+      - *ios-build-cache
       - name: Prepare the same workspace as the simulator jobs
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi

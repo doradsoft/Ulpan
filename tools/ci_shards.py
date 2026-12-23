@@ -135,7 +135,8 @@ if __name__ == "__main__":
     if args.command == "plan":
         plan(args.full)
     elif args.command == "assemble":
-        runner.gradle(":app:assembleDebug", ":app:assembleDebugAndroidTest")
+        # CI shards only boot the x86_64 emulator image; the checks job builds all ABIs and the bundle.
+        runner.gradle(":app:assembleDebug", ":app:assembleDebugAndroidTest", "-PdevAbi=x86_64")
     elif args.command == "run":
         run_shard(args.device)
     else:
