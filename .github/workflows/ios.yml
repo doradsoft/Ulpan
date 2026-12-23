@@ -80,8 +80,6 @@ jobs:
           PY
           )"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
-          # Start booting the simulator now so it overlaps with cache restore, setup, and compilation.
-          xcrun simctl boot "$UDID" || true
       - &ios-build-cache
         name: Cache ONNX Runtime and sharp build dependencies
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
