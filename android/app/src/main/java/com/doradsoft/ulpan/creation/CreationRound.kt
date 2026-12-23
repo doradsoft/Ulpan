@@ -251,13 +251,7 @@ internal class CreationRound(
                             result?.let(answer)
                         }
                         Column(
-                            Modifier.width(card).zIndex(if (held) 1f else 0f).graphicsLayer {
-                                translationX = drag.x + if (miss == item) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
-                                translationY = drag.y
-                                alpha = if (gone) 0f else 1f
-                                scaleX = if (held) 1.12f else 1f
-                                scaleY = scaleX
-                            }.testTag("creation-${item.name}").pointerInput(item) {
+                            Modifier.width(card).zIndex(if (held) 1f else 0f).testTag("creation-${item.name}").pointerInput(item) {
                                 detectDragGestures(onDragStart = { held = true }, onDragCancel = { held = false; drag = Offset.Zero },
                                     onDragEnd = {
                                         // Anything released above its card has been thrown into the world.
@@ -269,6 +263,12 @@ internal class CreationRound(
                                     change.consume()
                                     drag += move
                                 }
+                            }.graphicsLayer {
+                                translationX = drag.x + if (miss == item) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
+                                translationY = drag.y
+                                alpha = if (gone) 0f else 1f
+                                scaleX = if (held) 1.12f else 1f
+                                scaleY = scaleX
                             }.clip(RoundedCornerShape(18.dp))
                                 .background(Brush.verticalGradient(listOf(Color(0xFF25406B), Color(0xFF16284A))))
                                 .border(if (lit) 4.dp else 1.5.dp, if (lit) Color(0xFFFFC94A) else Color(0xFF6C8CC4), RoundedCornerShape(18.dp))

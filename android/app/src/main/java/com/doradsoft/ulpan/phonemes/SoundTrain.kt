@@ -318,13 +318,7 @@ internal class TrainRound(
                 Box(
                     Modifier.weight(1f, fill = false).widthIn(max = 124.dp).aspectRatio(1f).zIndex(if (held) 1f else 0f)
                         .onGloballyPositioned { bounds = it.boundsInRoot() }
-                        .graphicsLayer {
-                            translationX = drag.x + if (missed == word) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
-                            translationY = drag.y
-                            alpha = if (gone) 0f else 1f
-                            scaleX = if (held) 1.12f else 1f
-                            scaleY = scaleX
-                        }.testTag("cargo-${word.id}").pointerInput(word) {
+                        .testTag("cargo-${word.id}").pointerInput(word) {
                             detectDragGestures(onDragStart = {
                                 held = true
                                 reader.preview(word.reading)
@@ -339,6 +333,12 @@ internal class TrainRound(
                                 change.consume()
                                 drag += move
                             }
+                        }.graphicsLayer {
+                            translationX = drag.x + if (missed == word) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
+                            translationY = drag.y
+                            alpha = if (gone) 0f else 1f
+                            scaleX = if (held) 1.12f else 1f
+                            scaleY = scaleX
                         }.clip(RoundedCornerShape(18.dp)).background(Color.White)
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
                         .answerClick(enabled = !gone, onPreview = { reader.preview(word.reading) }) {

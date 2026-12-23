@@ -58,12 +58,8 @@ internal fun <T> DragCard(
     val drop by rememberUpdatedState(onDrop)
     val shape = RoundedCornerShape(18.dp)
     Box(
-        modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.graphicsLayer {
-            translationX = drag.x + sin(shake * 22f) * 10.dp.toPx() * shake
-            translationY = drag.y
-            scaleX = pop.value * if (held) 1.12f else 1f
-            scaleY = scaleX
-        }.testTag(tag).pointerInput(tag) {
+        // The gesture is outside the layer, so that the larger card still keeps up with the finger.
+        modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.testTag(tag).pointerInput(tag) {
             detectDragGestures(onDragStart = {
                 held = true
                 reader.preview(reading)
@@ -82,6 +78,11 @@ internal fun <T> DragCard(
                 drag += move
                 hover(under())
             }
+        }.graphicsLayer {
+            translationX = drag.x + sin(shake * 22f) * 10.dp.toPx() * shake
+            translationY = drag.y
+            scaleX = pop.value * if (held) 1.12f else 1f
+            scaleY = scaleX
         }.clip(shape).background(Color.White).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), shape)
             .answerClick(onPreview = { reader.preview(reading) }, onClick = onTap).semantics { contentDescription = reading.text },
         contentAlignment = Alignment.Center, content = content,
