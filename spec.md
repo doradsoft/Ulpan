@@ -343,6 +343,10 @@ The two chronological placement games in הסטוריה / היישוב היהו�
 
 Test chronological ordering and disjoint rows across many deals, names and pronunciation for both members, date cutoffs, lookup of image resources, study view, drag and tap.
 
+## Validation hold
+
+While the validation hold is active (`VALIDATION_HOLD` on Android, `ValidationHold.active` on iOS) Home, random play, series and the match counter offer only the eleven rich interactive games added by the minigame-suggestion issues: FACE_PARTS, DIRECTION_ODD, CIPHER, CURSIVE_MATCH, MAZE, GYRO_MAZE, CHESS, CHECKERS, PEG_SOLITAIRE, SUDOKU and HEBREW_CALENDAR. Quiz-style games and the catalog that predates those issues remain in the code and the lesson catalog but stay hidden so the interactive boards can be validated first. "להצגת כל המשחקים" keeps the hold. Set the flag to false on both platforms to restore every game.
+
 ## Native catalog
 
 These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.

@@ -46,6 +46,23 @@ class GameFilterTest {
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
+    fun validationHoldOffersOnlyTheInteractiveGames() {
+        val today = tevetFast
+        val held = GameFilter(hold = true)
+        assertEquals(validationGames, held.games(today).toSet())
+        assertEquals(11, validationGames.size)
+        assertTrue(held.copy(selected = true).games(today).all { it in validationGames })
+        assertTrue(GameFilter().games(today).size > validationGames.size)
+        val grouped = held.rowItems(held.games(today))
+        assertTrue(grouped.values.flatMap { it.values.flatten() }.all {
+            when (it) {
+                is LibraryItem.Single -> it.game in validationGames
+                is LibraryItem.SeriesGroup -> it.games.all { g -> g in validationGames }
+            }
+        })
+    }
+
+    @Test
     fun everySubcategoryBelongsToItsLabeledParent() {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,

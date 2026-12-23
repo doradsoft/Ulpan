@@ -23,6 +23,20 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    func testValidationHoldOffersOnlyTheInteractiveGames() {
+        let day = HebrewDay.today()
+        let held = LibraryFilter(hold: true)
+        XCTAssertEqual(Set(held.games(on: day).map(\.id)), ValidationHold.games)
+        XCTAssertEqual(ValidationHold.games.count, 11)
+        XCTAssertGreaterThan(LibraryFilter().games(on: day).count, ValidationHold.games.count)
+        for item in held.rowItems(for: held.games(on: day)) {
+            switch item {
+            case .single(let lesson): XCTAssertTrue(ValidationHold.games.contains(lesson.id))
+            case .series(_, let lessons): XCTAssertTrue(lessons.allSatisfy { ValidationHold.games.contains($0.id) })
+            }
+        }
+    }
+
     func testOnlyAdaptedGamesAppearInTheYoungerBands() {
         XCTAssertEqual(Level.allCases.map(\.ageRange), ["1½–3½", "3½–6½", "6½–10½", "10½+"])
         let day = HebrewDay.today()

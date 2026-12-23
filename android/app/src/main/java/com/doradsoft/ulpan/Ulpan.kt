@@ -115,7 +115,7 @@ fun Ulpan() {
     val played = remember(playedNames) {
         playedNames.mapNotNull { runCatching { Game.valueOf(it) }.getOrNull() }.toSet()
     }
-    var filter by rememberSaveable { mutableStateOf(GameFilter()) }
+    var filter by rememberSaveable { mutableStateOf(GameFilter(hold = VALIDATION_HOLD)) }
     var level by rememberSaveable { mutableStateOf(Difficulty.BIG) }
     var soundOn by rememberSaveable { mutableStateOf(true) }
     val homeState = rememberSaveableStateHolder()

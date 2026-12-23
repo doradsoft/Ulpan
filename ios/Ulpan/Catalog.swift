@@ -116,15 +116,27 @@ struct LanguageSelection: Equatable {
     }
 }
 
+/// While `active` the app offers only the rich interactive games added after the minigame-suggestion
+/// issues began. Quiz-style and earlier games stay in the catalog but are hidden. Set false to restore all.
+enum ValidationHold {
+    static let active = true
+    static let games: Set<String> = [
+        "FACE_PARTS", "DIRECTION_ODD", "CIPHER", "CURSIVE_MATCH", "MAZE", "GYRO_MAZE",
+        "CHESS", "CHECKERS", "PEG_SOLITAIRE", "SUDOKU", "HEBREW_CALENDAR",
+    ]
+}
+
 struct LibraryFilter: Equatable {
     var seasonal = false
     var selected = false
     var topics = Set<String>()
     var age: Level? = nil
     var languages = LanguageSelection()
+    var hold = false // Offer only ValidationHold.games while the validation hold is on.
 
     func games(on day: HebrewDay) -> [Lesson] {
         Catalog.shared.cards.filter { card in
+            (!hold || ValidationHold.games.contains(card.id)) &&
             (!seasonal || card.matches(day)) &&
             (!selected || topics.isEmpty || card.topics.contains(where: topics.contains)) &&
             (age.map(card.levels.contains) ?? true)

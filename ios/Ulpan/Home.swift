@@ -15,7 +15,7 @@ struct Home: View {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.scenePhase) private var phase
     @State private var today = HebrewDay.today()
-    @State private var filter = LibraryFilter()
+    @State private var filter = LibraryFilter(hold: ValidationHold.active)
     @State private var sheet: LibrarySheet?
     @State private var activeSeries: GameSeries?
     @State private var played = Set<String>()
@@ -84,7 +84,7 @@ struct Home: View {
                         }
                         if choices.isEmpty && !languagesSelected {
                             Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
-                            Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
+                            Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter(hold: ValidationHold.active) }
                                 .frame(maxWidth: 290, minHeight: 48)
                         } else if !choices.isEmpty {
                             sections(choices, width: width, wide: wide)

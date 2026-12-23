@@ -115,7 +115,7 @@ internal fun Home(
                 Column(Modifier.padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("אין משחקים מתאימים לבחירה הזו", color = Ink, fontFamily = Body, fontSize = 20.sp)
-                    Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter()) } }
+                    Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter(hold = VALIDATION_HOLD)) } }
                 }
             } else if (games.isNotEmpty()) {
                 val sections = remember(filter, games) { filter.rowItems(games) }

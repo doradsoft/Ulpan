@@ -477,6 +477,20 @@ enum class GameSeries(
     BOARD_GAMES("משחקי לוח", "שחמט, דמקה, מחשבת וסודוקו", listOf(Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU));
 }
 
+/**
+ * Validation hold. While true the app offers only the rich interactive games added after the
+ * minigame-suggestion issues began; quiz-style games and the earlier catalog stay in the code but
+ * are hidden from Home, random play and series. Set to false to restore every game.
+ */
+internal const val VALIDATION_HOLD = true
+
+internal val validationGames: Set<Game> by lazy {
+    setOf(
+        Game.FACE_PARTS, Game.DIRECTION_ODD, Game.CIPHER, Game.CURSIVE_MATCH, Game.MAZE, Game.GYRO_MAZE,
+        Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.HEBREW_CALENDAR,
+    )
+}
+
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {
     buildMap {
         for (series in GameSeries.entries) {
@@ -522,6 +536,7 @@ internal data class GameFilter(
     val subcategories: Set<Subcategory> = emptySet(),
     val age: Difficulty? = null,
     val languages: LanguageSelection = LanguageSelection(),
+    val hold: Boolean = false, // Offer only validationGames while the validation hold is on.
 ) : Serializable {
     fun levelsFor(game: Game): Set<Difficulty> =
         if (age == null) game.levels else setOfNotNull(age.takeIf { it in game.levels })
@@ -529,6 +544,7 @@ internal data class GameFilter(
     fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
         (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
             (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
+            (!hold || game in validationGames) &&
             levelsFor(game).isNotEmpty()
     }
 
