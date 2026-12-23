@@ -29,7 +29,6 @@ struct Quiz {
         case "after_blessing": "מה הברכה האחרונה?"
         case "kosher_kitchen": "מה הדין במטבח הכשר?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
-        case "animal_diet": "מה אוכל בעל החיים?"
         case "animal_homes": "היכן גר בעל החיים?"
         case "recycling": "לאיזה פח או מקום שייך הפריט?"
         case "road_safety": "מה עלינו לעשות בדרך?"

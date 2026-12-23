@@ -28,7 +28,6 @@ internal data class Quiz(
         "after_blessing" -> Reading("מה ה|בר|כה ה|א|ח|רו|נה?", "mˈa ha|bʁa|χˈa ha|ʔa|χa|ʁo|nˈa")
         "kosher_kitchen" -> Reading("מה ה|דין ב|מט|בח ה|כ|שר?", "mˈa ha|dˈin ba|mit|bˈaχ ha|ka|ʃˈeʁ")
         "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
-        "animal_diet" -> Reading("מה או|כל ב|על ה|ח|יים?", "mˈa ʔo|χˈel bˈa|ʔal ha|χa|jˈim")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
         "recycling" -> Reading("ל|אי|זה פח או מ|קום ש|ייך ה|פריט?", "le|ʔˈej|ze pˈaχ ʔˈo ma|kˈom ʃa|jˈaχ ha|pʁˈit")
         "road_safety" -> Reading("מה ע|לי|נו ל|ע|שות ב|ד|רך?", "mˈa ʔa|lˈej|nu la|ʔa|sˈot ba|dˈe|ʁeχ")

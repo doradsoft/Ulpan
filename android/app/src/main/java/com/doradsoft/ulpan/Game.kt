@@ -348,7 +348,7 @@ enum class Game(
         setOf(Subcategory.TANAKH, Subcategory.HALACHA), parashot = setOf(Parasha.SHEMINI, Parasha.REEH)),
     CREATION("מעשה בראשית", "בונים את העולם יום אחר יום", "יום", allLevels - Difficulty.TEEN,
         setOf(Subcategory.TANAKH), parashot = setOf(Parasha.BERESHIT)),
-    ANIMAL_DIET("תזונת בעלי חיים", "אוכלי צמחים, אוכלי בשר ואוכלי כול", "סבב", allLevels - Difficulty.BABY,
+    ANIMAL_DIET("תזונת בעלי חיים", "מושיבים כל חיה ליד השולחן שמגיש את האוכל שלה", "סבב", setOf(Difficulty.LITTLE, Difficulty.BIG),
         setOf(Subcategory.TAXONOMY)),
     ANIMAL_HOMES("החיה וביתה", "מחזירים כל בעל חיים אל ביתו ובית גידולו", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.TAXONOMY)),

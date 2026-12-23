@@ -10,6 +10,8 @@ import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
+import com.doradsoft.ulpan.feeding.Diet
+import com.doradsoft.ulpan.feeding.feedingRounds
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.checkersRounds
@@ -109,6 +111,28 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun guestsAreDraggedOrTappedToTheirTables() {
+        val round = feedingRounds(Difficulty.LITTLE, Random(4)).first()
+        ui.setContent {
+            ChallengeRounds(Game.ANIMAL_DIET, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        fun table(diet: Diet) = ui.onNodeWithTag("table-${diet.name}")
+        val first = round.tray.first()
+        ui.onNodeWithTag("guest-${first.id}").performClick()
+        table(Diet.entries.first { it != first.diet }).performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        val guest = ui.onNodeWithTag("guest-${first.id}")
+        val from = guest.fetchSemanticsNode().boundsInRoot
+        val to = table(first.diet).fetchSemanticsNode().boundsInRoot.center
+        guest.performTouchInput { swipe(center, to - from.topLeft, 400) }
+        ui.runOnIdle { assertEquals(listOf(first), round.seated) }
+        for (other in round.tray.drop(1)) {
+            ui.onNodeWithTag("guest-${other.id}").performClick()
+            table(other.diet).performClick()
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

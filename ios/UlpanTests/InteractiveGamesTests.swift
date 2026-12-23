@@ -59,6 +59,30 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testGuestsSitOnlyAtTheirOwnTable() {
+        for text in Guest.every.map(\.name) + Diet.allCases.map(\.name) + [Sitting.seatQuestion, Sitting.teethQuestion] {
+            XCTAssertNotNil(Reading.lookup(text), text)
+        }
+        for name in Set(Guest.every.flatMap { $0.foods + [$0.picture] } + Diet.allCases.flatMap(\.menu)) {
+            XCTAssertNotNil(Art.load(name), name)
+        }
+        for level in [Level.little, .big] {
+            for _ in 0..<60 {
+                let sittings = Sitting.deal(level: level)
+                XCTAssertEqual(sittings.map(\.tray.count), level == .big ? [6, 6, 4, 4] : [4, 4, 5, 5])
+                for var sitting in sittings {
+                    XCTAssertEqual(Set(sitting.tray.map(\.diet)), Set(Diet.allCases))
+                    XCTAssertEqual(Set(sitting.tray).count, sitting.tray.count)
+                    XCTAssertTrue(!sitting.masked || sitting.tray.allSatisfy(\.teeth))
+                    for (place, guest) in sitting.tray.enumerated() {
+                        for diet in Diet.allCases where diet != guest.diet { XCTAssertEqual(sitting.seat(guest, diet), false) }
+                        XCTAssertEqual(sitting.seat(guest, guest.diet), place == sitting.tray.count - 1 ? true : nil)
+                    }
+                }
+            }
+        }
+    }
+
     func testCreationBuildsOneWorldAndRestsOnTheSeventhDay() throws {
         let song = try AVAudioPlayer(contentsOf: XCTUnwrap(LoopingSong.url("shabbat_song")))
         XCTAssertGreaterThan(song.duration, 40)

@@ -1419,32 +1419,6 @@ def halacha_banks(previews):
 
 def nature_banks(previews):
     choice_ipa = {
-        # ANIMAL_DIET (#44)
-        'אוכל צמחים': 'oxEl cemaxIm',
-        'אוכל בשר': 'oxEl basAr',
-        'אוכל כול': 'oxEl kOl',
-        'אוכלי צמחים': 'oxlEy cemaxIm',
-        'אוכלי בשר': 'oxlEy basAr',
-        'אוכלי כול': 'oxlEy kOl',
-        'עשב, עלים וזרעים': 'Esev, alIm uzra' + "'" + 'Im',
-        'בשר של בעלי חיים': 'basAr Sel ba' + "'" + 'alEy xayIm',
-        'גם צמחים וגם בעלי חיים': 'gAm cemaxIm vegAm ba' + "'" + 'alEy xayIm',
-        'אבנים וחול בלבד': 'avanIm vexOl bilvAd',
-        'שיניים טוחנות שטוחות ורחבות': 'SinAyim toxanOt StuxOt urxavOt',
-        'ניבים חדים ומעוקלים לקריעת בשר': 'nivIm xadIm ume' + "'" + 'ukalIm likri' + "'" + 'At basAr',
-        'מערכת עיכול ארוכה לפירוק תאית': 'ma' + "'" + 'arExet ikUl arukA leferUk ta' + "'" + 'It',
-        'מקור מאונקל וחד לקריעת טרף': 'makOr me' + "'" + 'unkAl vexAd likri' + "'" + 'At tEref',
-        'מקור חרוטי וקצר לפיצוח זרעים': 'makOr xarutI vekacAr leficU' + "'" + 'ax zra' + "'" + 'Im',
-        'צרכן ראשוני': 'carxAn riSonI',
-        'טורף על': 'torEf Al',
-        'מפרק שאריות בקרקע': 'mefarEk Se' + "'" + 'eriyOt bakarkA',
-        'יצרן מזון באור השמש': 'yacrAn mazOn be' + "'" + 'Or haSEmeS',
-        'אוכל נבלות המנקה את הטבע': 'oxEl nevelOt hamenakE Et hatEva',
-        'מאביק פרחים עיקרי': 'ma' + "'" + 'avIk praxIm ikarI',
-        'צמח ירוק': 'cEmax yarOk',
-        'מערכת עיכול קצרה במיוחד': 'ma' + "'" + 'arExet ikUl kcarA bimyuxAd',
-        'ללא שיניים כלל': 'lelO SinAyim klAl',
-        'רק שיניים חותכות': 'rAk SinAyim xotxOt',
         # ANIMAL_HOMES (#100)
         'קן': 'kEn',
         'כוורת': 'kavEret',
@@ -1476,81 +1450,6 @@ def nature_banks(previews):
         for c in (ans, *others):
             assert c in choice_ipa, f'Missing IPA for choice: {c}'
             previews[c] = choice_ipa[c]
-
-    # 2. ANIMAL_DIET (#44) — אוכלי צמחים, אוכלי בשר ואוכלי כול
-    ad_little = [
-        ('l_cow', 'פרה', 'parA', 'פרה אוכלת עשב, חציר ועלים — היא אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_cow'),
-        ('l_sheep', 'כבשה', 'kivsA', 'כבשה רועה עשב וצמחים — היא אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_sheep'),
-        ('l_elephant', 'פיל', 'pIl', 'פיל אוכל עלים, ענפים, עשבים ופירות — אוכל צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_elephant'),
-        ('l_zebra', 'זברה', 'zEbra', 'זברה ניזונה מעשבים וצמחי סוואנה — אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_zebra'),
-        ('l_camel', 'גמל', 'gamAl', 'גמל אוכל שיחי מדבר, קוצים ועלים — אוכל צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_camel'),
-        ('l_rabbit', 'ארנבת', 'arnEvet', 'ארנבת אוכלת עשבים, שורשים ועלים — אוכלת צמחים.', 'אוכל צמחים', ['אוכל בשר', 'אוכל כול'], 'art:animal_rabbit'),
-        ('l_lion', 'אריה', 'aryE', 'אריה צד בעלי חיים וניזון מבשר — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], 'art:animal_lion'),
-        ('l_leopard', 'נמר', 'namEr', 'נמר הוא טורף מובהק הניזון מבשר בלבד — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], '-'),
-        ('l_shark', 'כריש לבן', 'karIS lavAn', 'כריש לבן טורף דגים ויונקים ימיים — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], '-'),
-        ('l_owl', 'ינשוף', 'yanSUf', 'ינשוף הוא עוף דורס הצד עכברים ובעלי חיים קטנים — אוכל בשר.', 'אוכל בשר', ['אוכל צמחים', 'אוכל כול'], '-'),
-        ('l_bear', 'דוב חום', 'dOv xUm', 'דוב חום אוכל פירות יער ושורשים וגם דגים ובשר — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], '-'),
-        ('l_boar', 'חזיר בר', 'xazIr bAr', 'חזיר בר אוכל שורשים, בלוטים ופירות וגם חרקים ובעלי חיים קטנים — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], 'art:animal_pig'),
-        ('l_crow', 'עורב אפור', 'orEv afOr', 'עורב אוכל זרעים ופירות וגם חרקים ושרידי בשר — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], '-'),
-        ('l_hedgehog', 'קיפוד מצוי', 'kipOd macUy', 'קיפוד אוכל חרקים ושבלולים וגם פירות וצמחים — אוכל כול.', 'אוכל כול', ['אוכל צמחים', 'אוכל בשר'], '-'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in ad_little:
-        register(ans, others)
-        add('animal_diet', '1', grp, 'animal_diet', text, sound, clue, ans, others, extra)
-
-    ad_big = [
-        ('g_herb_food', 'מה כולל התפריט הרגיל של אוכלי צמחים בטבע?', 'mA kolEl hatafrIt haragIl Sel oxlEy cemaxIm batEva?', 'אוכלי צמחים (הרביבורים) ניזונים מעשב, עלים, פירות וזרעים.',
-         'עשב, עלים וזרעים', ['בשר של בעלי חיים', 'גם צמחים וגם בעלי חיים', 'אבנים וחול בלבד'], 'art:animal_deer'),
-        ('g_carn_food', 'מה כולל התפריט הרגיל של אוכלי בשר בטבע?', 'mA kolEl hatafrIt haragIl Sel oxlEy basAr batEva?', 'אוכלי בשר (קרניבורים) צדים או מוצאים בשר של בעלי חיים.',
-         'בשר של בעלי חיים', ['עשב, עלים וזרעים', 'גם צמחים וגם בעלי חיים', 'אבנים וחול בלבד'], 'art:animal_lion'),
-        ('g_omni_food', 'מה כולל התפריט הרגיל של אוכלי כול בטבע?', 'mA kolEl hatafrIt haragIl Sel oxlEy kOl batEva?', 'אוכלי כול (אומניבורים) ניזונים ממקורות צמחיים וממקורות מן החי.',
-         'גם צמחים וגם בעלי חיים', ['עשב, עלים וזרעים', 'בשר של בעלי חיים', 'אבנים וחול בלבד'], 'art:animal_pig'),
-        ('g_ibex', 'יעל נובי החי במדבר יהודה ובנגב, מה תזונתו?', 'ya' + "'" + 'El nUbi haxAy bemidbAr yehudA uvanEgev, mA tzunatO?', 'היעל ניזון מעלי שיחים ועשבי מדבר — הוא אוכל צמחים.',
-         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_ibex'),
-        ('g_gazelle', 'צבי ארץ ישראלי, מה תזונתו הרגילה בטבע?', 'cvI Erec yisre' + "'" + 'elI, mA tzunatO haragilA batEva?', 'הצבי אוכל עשבים, עלים וניצנים — הוא אוכל צמחים.',
-         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_gazelle'),
-        ('g_falcon', 'בז מצוי הצד מכרסמים וחרקים, לאיזו קבוצה הוא שייך?', 'bAz macUy hacAd maxresamIm vaxarakIm, le' + "'" + 'Eyzo kvucA hU SayAx?', 'הבז הוא עוף דורס הניזון מטרף מן החי — אוכל בשר.',
-         'אוכל בשר', ['אוכל צמחים', 'אוכל כול', 'אבנים וחול בלבד'], '-'),
-        ('g_jackal', 'תן זהוב האוכל פירות, מכרסמים וחרקים, לאיזו קבוצה הוא שייך?', 'tAn zahOv ha' + "'" + 'oxEl perOt, maxresamIm vaxarakIm, le' + "'" + 'Eyzo kvucA hU SayAx?', 'התן הזהוב ניזון מפירות וצמחים וגם מטרף וחרקים — אוכל כול.',
-         'אוכל כול', ['אוכל צמחים', 'אוכל בשר', 'אבנים וחול בלבד'], '-'),
-        ('g_crocodile', 'תנין הצד דגים ובעלי חיים ליד הנחל, לאיזו קבוצה הוא שייך?', 'tanIn hacAd dagIm uva' + "'" + 'alEy xayIm leyAd hanAxal, le' + "'" + 'Eyzo kvucA hU SayAx?', 'התנין הוא טורף מובהק הניזון מבשר בלבד.',
-         'אוכל בשר', ['אוכל צמחים', 'אוכל כול', 'אבנים וחול בלבד'], '-'),
-        ('g_goat', 'עז הרים הרועה עשב וענפים, מה תזונתה?', 'Ez harIm haro' + "'" + 'A Esev va' + "'" + 'anafIm, mA tzunatA?', 'עז היא מעלת גרה ואוכלת צמחים בלבד.',
-         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_goat'),
-        ('g_donkey', 'חמור האוכל קש, עשב ושיחים, מה תזונתו?', 'xamOr ha' + "'" + 'oxEl kAS, Esev veSixIm, mA tzunatO?', 'חמור ניזון מצמחים בלבד — אוכל צמחים.',
-         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_donkey'),
-        ('g_buffalo', 'תאו מים הרועה צמחי ביצה ועשב, מה תזונתו?', 'te' + "'" + 'O mAyim haro' + "'" + 'E cimxEy bicA ve' + "'" + 'Esev, mA tzunatO?', 'תאו מים הוא אוכל צמחים.',
-         'אוכל צמחים', ['אוכל בשר', 'אוכל כול', 'אבנים וחול בלבד'], 'art:animal_buffalo'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in ad_big:
-        register(ans, others)
-        add('animal_diet', '2', grp, 'animal_diet', text, sound, clue, ans, others, extra)
-
-    ad_teen = [
-        ('t_herb_teeth', 'איזו התאמה בשיניים מאפיינת יונקים אוכלי צמחים כמו פרה וסוס?', 'Eyzo hat' + "'" + 'amA baSinAyim me' + "'" + 'afyEnet yonkIm oxlEy cemaxIm kmO parA vesUs?', 'שיניים טוחנות רחבות ושטוחות מאפשרות שחיקה ממושכת של סיבי צמחים.',
-         'שיניים טוחנות שטוחות ורחבות', ['ניבים חדים ומעוקלים לקריעת בשר', 'ללא שיניים כלל', 'רק שיניים חותכות'], 'art:animal_cow'),
-        ('t_carn_teeth', 'איזו התאמה בשיניים מאפיינת יונקים טורפים כמו אריה ונמר?', 'Eyzo hat' + "'" + 'amA baSinAyim me' + "'" + 'afyEnet yonkIm torfIm kmO aryE venamEr?', 'ניבים חדים ומעוקלים מותאמים לתפיסת טרף ולקריעת בשר.',
-         'ניבים חדים ומעוקלים לקריעת בשר', ['שיניים טוחנות שטוחות ורחבות', 'ללא שיניים כלל', 'רק שיניים חותכות'], 'art:animal_lion'),
-        ('t_herb_gut', 'מדוע מערכת העיכול של אוכלי צמחים ארוכה יחסית לזו של אוכלי בשר?', 'madU' + "'" + 'a ma' + "'" + 'arExet ha' + "'" + 'ikUl Sel oxlEy cemaxIm arukA yaxasIt lezO Sel oxlEy basAr?', 'פירוק תאית (צלולוז) מדפנות תאי הצמח דורש זמן עיכול ממושך ותסיסה חיידקית.',
-         'מערכת עיכול ארוכה לפירוק תאית', ['מערכת עיכול קצרה במיוחד', 'ניבים חדים ומעוקלים לקריעת בשר', 'מקור מאונקל וחד לקריעת טרף'], 'art:animal_elephant'),
-        ('t_raptor_beak', 'איזה מבנה מקור אופייני לעופות דורסים אוכלי בשר כמו נץ ועיט?', 'Eyze mivnE makOr ofyanI le' + "'" + 'ofOt dorsIm oxlEy basAr kmO nEc ve' + "'" + 'Ayit?', 'לעופות דורסים מקור מאונקל וחד המתאים לקריעת בשר.',
-         'מקור מאונקל וחד לקריעת טרף', ['מקור חרוטי וקצר לפיצוח זרעים', 'שיניים טוחנות שטוחות ורחבות', 'מערכת עיכול ארוכה לפירוק תאית'], '-'),
-        ('t_seed_beak', 'איזה מבנה מקור אופייני לציפורי שיר אוכלות זרעים כמו דרור וחוחית?', 'Eyze mivnE makOr ofyanI leciporEy SIr oxlOt zra' + "'" + 'Im kmO drOr vexoxIt?', 'מקור חרוטי, קצר וחזק מותאם לפיצוח קליפות של זרעים וגרעינים.',
-         'מקור חרוטי וקצר לפיצוח זרעים', ['מקור מאונקל וחד לקריעת טרף', 'ניבים חדים ומעוקלים לקריעת בשר', 'ללא שיניים כלל'], '-'),
-        ('t_primary_consumer', 'מהו התפקיד האקולוגי של צבי וזברה בשרשרת המזון?', 'mAhu hatafkId ha' + "'" + 'ekologI Sel cvI vezEbra beSarSEret hamazOn?', 'אוכלי צמחים ניזונים ישירות מהיצרנים (הצמחים) ולכן הם צרכנים ראשוניים.',
-         'צרכן ראשוני', ['טורף על', 'מפרק שאריות בקרקע', 'יצרן מזון באור השמש'], 'art:animal_zebra'),
-        ('t_apex', 'מהו התפקיד האקולוגי של אריה בוגר בסוואנה בשרשרת המזון?', 'mAhu hatafkId ha' + "'" + 'ekologI Sel aryE bogEr basavAna beSarSEret hamazOn?', 'אריה בוגר נמצא בראש שרשרת המזון — הוא טורף על.',
-         'טורף על', ['צרכן ראשוני', 'מפרק שאריות בקרקע', 'יצרן מזון באור השמש'], 'art:animal_lion'),
-        ('t_vulture', 'מהו תפקידו האקולוגי החשוב של הנשר המקראי בטבע?', 'mAhu tafkidO ha' + "'" + 'ekologI haxaSUv Sel hanESer hamikra' + "'" + 'I batEva?', 'הנשר הוא אוכל נבלות המסלק פגרים ומונע התפשטות מחלות בטבע.',
-         'אוכל נבלות המנקה את הטבע', ['מאביק פרחים עיקרי', 'צמח ירוק', 'צרכן ראשוני'], '-'),
-        ('t_omni_group', 'לאיזו קבוצת תזונה שייכים בעלי חיים בעלי שילוב של חותכות, ניבים וטוחנות כמו דוב חום?', 'le' + "'" + 'Eyzo kvucAt tzunA SayaxIm ba' + "'" + 'alEy xayIm ba' + "'" + 'alEy SilUv Sel xotxOt, nivIm vetoxanOt kmO dOv xUm?', 'שיניים מעורבות מאפשרות לאוכלי כול לאכול גם צמחים וגם מזון מן החי.',
-         'אוכלי כול', ['אוכלי צמחים', 'אוכלי בשר', 'יצרן מזון באור השמש'], '-'),
-        ('t_ruminant_group', 'מעלי גרה כמו פרה, צבי ואייל שייכים תמיד לאיזו קבוצת תזונה?', 'ma' + "'" + 'alEy gerA kmO parA, cvI ve' + "'" + 'ayAl SayaxIm tamId le' + "'" + 'Eyzo kvucAt tzunA?', 'העלאת גרה היא מנגנון ייחודי לעיכול יעיל של צמחים — כולם אוכלי צמחים.',
-         'אוכלי צמחים', ['אוכלי בשר', 'אוכלי כול', 'טורף על'], 'art:animal_deer'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in ad_teen:
-        register(ans, others)
-        add('animal_diet', '3', grp, 'animal_diet', text, sound, clue, ans, others, extra)
 
     # 3. ANIMAL_HOMES (#100) — החיה וביתה (012)
     ah_baby = [

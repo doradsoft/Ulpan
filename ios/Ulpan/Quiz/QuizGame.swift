@@ -61,7 +61,6 @@ private struct QuizBoard: View {
         case "after_blessing": "בדקו את סוג המאכל, השיעור והזמן"
         case "kosher_kitchen": "שמרו על הפרדה בין בשרי, חלבי ופרווה"
         case "kosher_signs": "בדקו את סימני הכשרות והמקור בהלכה"
-        case "animal_diet": "בדקו אם בעל החיים אוכל צמחים, בשר או גם וגם"
         case "animal_homes": "התאימו לכל בעל חיים את הבית או בית הגידול שלו"
         case "recycling": "מיינו לפי כללי המיחזור בישראל וכבוד הגניזה"
         case "road_safety": "זכרו את תמרורי ישראל וכללי חציית הכביש הבטוחה"

@@ -16,7 +16,7 @@ class QuizTest {
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
             Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
-            Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
+            Game.ANIMAL_HOMES,
             Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
@@ -141,9 +141,6 @@ class QuizTest {
             assertEquals("$game/$id", expected, stage.answer)
             assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
         }
-        checkAnswer(Game.ANIMAL_DIET, "l_cow", "אוכל צמחים")
-        checkAnswer(Game.ANIMAL_DIET, "l_lion", "אוכל בשר")
-        checkAnswer(Game.ANIMAL_DIET, "l_bear", "אוכל כול")
         checkAnswer(Game.ANIMAL_HOMES, "g_cattle", "רפת")
         checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
         checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")

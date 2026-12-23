@@ -58,6 +58,7 @@ import com.doradsoft.ulpan.science.PaintScreen
 import com.doradsoft.ulpan.science.ElementScreen
 import com.doradsoft.ulpan.science.TemperatureScreen
 import com.doradsoft.ulpan.creation.creationRounds
+import com.doradsoft.ulpan.feeding.feedingRounds
 import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.rhymes.rhymeRounds
 import com.doradsoft.ulpan.fractions.FractionsScreen
@@ -229,6 +230,7 @@ fun Ulpan() {
                     Game.FACE_PARTS -> key(level) { ChallengeRounds(current, home, level, ::facePartRounds) }
                     Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
                     Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
+                    Game.ANIMAL_DIET -> key(level) { ChallengeRounds(current, home, level, ::feedingRounds) }
                     Game.PHONEMES -> key(level) { ChallengeRounds(current, home, level, ::trainRounds) }
                     Game.RHYMES -> key(level) { ChallengeRounds(current, home, level, ::rhymeRounds) }
                     Game.CIPHER -> key(level) { ChallengeRounds(current, home, level, ::cipherRounds) }
@@ -253,7 +255,7 @@ fun Ulpan() {
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
                     Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
                     Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
-                    Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
+                    Game.ANIMAL_HOMES,
                     Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
                     Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
