@@ -75,25 +75,28 @@ struct MazeGrid {
     }
 
     func shortestPath(from: MazeCell) -> [MazeCell] {
-        var parent = [MazeCell: MazeCell?]()
+        var visited: Set<MazeCell> = [from]
+        var parent = [MazeCell: MazeCell]()
         var queue = [from]
         var head = 0
-        parent[from] = nil
         while head < queue.count {
             let cur = queue[head]
             head += 1
             if cur == goal { break }
             for dir in MazeDir.allCases {
-                guard let next = canStep(from: cur, dir: dir), parent[next] == nil else { continue }
+                guard let next = canStep(from: cur, dir: dir), !visited.contains(next) else { continue }
+                visited.insert(next)
                 parent[next] = cur
                 queue.append(next)
             }
         }
+        guard visited.contains(goal) else { return [from] }
         var path = [MazeCell]()
         var cur: MazeCell? = goal
         while let node = cur {
             path.append(node)
-            cur = parent[node] ?? nil
+            if node == from { break }
+            cur = parent[node]
         }
         return path.reversed()
     }
