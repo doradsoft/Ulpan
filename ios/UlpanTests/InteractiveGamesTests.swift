@@ -89,6 +89,35 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testRhymesHavePicturesAndThreadIntoStrings() {
+        for question in [RhymeBoard.pairQuestion, RhymeBoard.threeQuestion] { XCTAssertNotNil(Reading.lookup(question), question) }
+        for (level, rounds, families, length) in [(Level.baby, 4, 2, 2), (.little, 3, 4, 2), (.big, 4, 3, 3)] {
+            for family in RhymeFamily.all(level) {
+                for word in family.words {
+                    XCTAssertNotNil(Reading.lookup(word.name), word.name)
+                    XCTAssertNotNil(Art.load(word.picture), word.picture)
+                    XCTAssertTrue(word.name.hasSuffix(family.ending), word.name)
+                }
+            }
+            let dealt = RhymeBoard.deal(level: level)
+            XCTAssertEqual(dealt.count, rounds)
+            for var board in dealt {
+                XCTAssertEqual(board.length, length)
+                XCTAssertEqual(Set(board.beads.map(\.name)).count, families * length)
+                let first = board.family(0)
+                XCTAssertNil(board.thread(0))
+                XCTAssertEqual(board.thread(board.beads.indices.last { board.family($0) != first }!), false)
+                XCTAssertEqual(board.strung, [])
+                for family in 0..<families {
+                    let group = board.beads.indices.filter { board.family($0) == family }
+                    for bead in group.dropLast() { XCTAssertNil(board.thread(bead)) }
+                    XCTAssertEqual(board.thread(group.last!), family == families - 1 ? true : nil)
+                }
+                XCTAssertEqual(board.found.count, families)
+            }
+        }
+    }
+
     func testCipherWheelAndCodeOpenOnlyWhenTheMessageIsRight() {
         XCTAssertNotNil(Reading.lookup("מה כתוב במכתב הסודי?"))
         XCTAssertEqual(Set(CipherCode.animals.map(\.picture)).count, 22)

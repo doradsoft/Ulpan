@@ -26,7 +26,7 @@ class QuizTest {
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
             Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
-            Game.MATCHSTICKS, Game.SYMMETRY, Game.RHYMES)) {
+            Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -325,8 +325,5 @@ class QuizTest {
         assertEquals("שני צירי סימטריה", answerFor(Game.SYMMETRY, "g_rect_axes", Difficulty.BIG))
         assertEquals("אפס צירי מראה וסימטריה סיבובית של מאה ושמונים מעלות", answerFor(Game.SYMMETRY, "t_parallelogram", Difficulty.TEEN))
         assertEquals("מינוס שלוש, פסיק שתיים", answerFor(Game.SYMMETRY, "t_coord_y_axis", Difficulty.TEEN))
-        assertEquals("חיתול", answerFor(Game.RHYMES, "b_cat", Difficulty.BABY))
-        assertEquals("רימון", answerFor(Game.RHYMES, "g_bell", Difficulty.BIG))
-        assertEquals("אופניים", answerFor(Game.RHYMES, "g_glasses", Difficulty.BIG))
     }
 }

@@ -14,6 +14,8 @@ The minimap uses [Avraham Graicer’s aerial photo of the Old City](https://comm
 
 The [side view of the mouth and throat](articulation.svg) and [game card](../android/app/src/main/res/drawable/logo_articulation.xml) for מוצאות האותיות are original Ulpan illustrations. Both apps use the same [WebP export](../android/app/src/main/res/drawable-nodpi/articulation_profile.webp) and draw the numbered points separately.
 
+The [shared pictures of everyday objects](../android/app/src/main/assets/objects) come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, resized and converted to WebP under [its license](../android/app/src/main/assets/licenses/NotoEmoji.txt). The diaper was drawn for Ulpan.
+
 See [the illustration prompts](../artwork.md#new-game-artwork) for the game covers, animals, foods and illustrated Torah clues created for Ulpan.
 
 The twelve Genesis paintings and their captions come from [Bible On Site](https://תנך.co.il/). For the scene at the Nile, the caption quotes the end of [Genesis 41:3](https://he.wikisource.org/wiki/קטגוריה:בראשית_מא_ג) to match the cows standing together in the painting. The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant, Frank Ruhl Libre and [Gveret Levin](https://github.com/AlefAlefAlef/gveret-levin), the handwriting font in דפוס וכתב יד, are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).

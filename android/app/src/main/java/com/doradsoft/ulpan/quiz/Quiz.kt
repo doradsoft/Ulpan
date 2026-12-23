@@ -28,7 +28,6 @@ internal data class Quiz(
         "after_blessing" -> Reading("מה ה|בר|כה ה|א|ח|רו|נה?", "mˈa ha|bʁa|χˈa ha|ʔa|χa|ʁo|nˈa")
         "kosher_kitchen" -> Reading("מה ה|דין ב|מט|בח ה|כ|שר?", "mˈa ha|dˈin ba|mit|bˈaχ ha|ka|ʃˈeʁ")
         "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
-        "creation" -> Reading("ע|נו על מ|ע|שה ב|רא|שית", "ʔa|nˈu ʔˈal ma|ʔa|sˈe be|ʁe|ʃˈit")
         "animal_diet" -> Reading("מה או|כל ב|על ה|ח|יים?", "mˈa ʔo|χˈel bˈa|ʔal ha|χa|jˈim")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
         "recycling" -> Reading("ל|אי|זה פח או מ|קום ש|ייך ה|פריט?", "le|ʔˈej|ze pˈaχ ʔˈo ma|kˈom ʃa|jˈaχ ha|pʁˈit")
@@ -60,7 +59,6 @@ internal data class Quiz(
         "magic_squares" -> Reading("אי|זה מס|פר מש|לים את רי|בו|ע ה|ק|סם?", "ʔˈej|ze mis|pˈaʁ maʃ|lˈim ʔˈet ʁi|bˈu|a ha|kˈe|sem")
         "matchsticks" -> Reading("אי|זה מ|קל מ|זי|זים או מ|סי|רים?", "ʔˈej|ze ma|kˈel me|zi|zˈim ʔˈo me|si|ʁˈim")
         "symmetry" -> Reading("מה ה|סי|מט|רי|יה ה|נ|כו|נה?", "mˈa ha|si|mˈet|ʁi|ja ha|ne|χo|nˈa")
-        "rhymes" -> Reading("אי|זו מי|לה מת|ח|ר|זת?", "ʔˈej|zo mi|lˈa mit|χa|ʁˈe|zet")
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()

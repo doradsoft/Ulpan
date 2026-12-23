@@ -5611,7 +5611,7 @@ def classic_puzzles(previews):
         add('magic_squares', '3', grp, 'magic_squares', text, sound, clue, ans, others)
 
 
-def puzzles_symmetry_rhymes(previews):
+def puzzles_symmetry(previews):
     choice_ipa = {
         # Matchsticks (#107)
         'שלושה מקלות': 'SloSA maklOt',
@@ -6018,89 +6018,6 @@ def puzzles_symmetry_rhymes(previews):
         register(ans, others)
         add('symmetry', '3', grp, 'symmetry', text, sound, clue, ans, others)
 
-    # 3. RHYMES (#35) — התאמת חרוזים בעברית
-    rh_baby = [
-        ('b_cat', 'איזו מילה מתחרזת עם חתול?', 'Eyzo milA mitxarEzet Im xatUl?', 'חתול וחיתול מסתיימות באותו צליל ־תול.',
-         'חיתול', ['כלב']),
-        ('b_roof', 'איזו מילה מתחרזת עם גג?', 'Eyzo milA mitxarEzet Im gAg?', 'גג ודג מתחרזות בצליל ־אג.',
-         'דג', ['ספר']),
-        ('b_candle', 'איזו מילה מתחרזת עם נר?', 'Eyzo milA mitxarEzet Im nEr?', 'נר וזר מתחרזות בצליל ־אר.',
-         'זר', ['כובע']),
-        ('b_monkey', 'איזו מילה מתחרזת עם קוף?', 'Eyzo milA mitxarEzet Im kOf?', 'קוף ותוף מתחרזות בצליל ־וף.',
-         'תוף', ['ענן']),
-        ('b_tree', 'איזו מילה מתחרזת עם עץ?', 'Eyzo milA mitxarEzet Im Ec?', 'עץ וחץ מתחרזות בצליל ־אץ.',
-         'חץ', ['פרח']),
-        ('b_balloon', 'איזו מילה מתחרזת עם בלון?', 'Eyzo milA mitxarEzet Im balOn?', 'בלון וחלון מסתיימות בצליל ־לון.',
-         'חלון', ['דלת']),
-        ('b_house', 'איזו מילה מתחרזת עם בית?', 'Eyzo milA mitxarEzet Im bAyit?', 'בית וזית מתחרזות בצליל ־יית.',
-         'זית', ['שמש']),
-        ('b_strawberry', 'איזו מילה מתחרזת עם תות?', 'Eyzo milA mitxarEzet Im tUt?', 'תות וחוט מתחרזות בצליל ־ות/־וט.',
-         'חוט', ['כדור']),
-    ]
-    for grp, text, sound, clue, ans, others in rh_baby:
-        register(ans, others)
-        add('rhymes', '0', grp, 'rhymes', text, sound, clue, ans, others)
-
-    rh_little = [
-        ('l_flower', 'איזו מילה מתחרזת עם פרח?', 'Eyzo milA mitxarEzet Im pErax?', 'פרח וקרח מסתיימות בצליל ־רח.',
-         'קרח', ['עץ', 'דלת']),
-        ('l_apple', 'איזו מילה מתחרזת עם תפוח?', 'Eyzo milA mitxarEzet Im tapU' + "'" + 'ax?', 'תפוח ורוח מסתיימות בצליל ־וח.',
-         'רוח', ['אגס', 'כובע']),
-        ('l_star', 'איזו מילה מתחרזת עם כוכב?', 'Eyzo milA mitxarEzet Im koxAv?', 'כוכב וזהב מסתיימות בצליל ־ב.',
-         'זהב', ['ירק', 'שמש']),
-        ('l_rhyme_orange', 'איזו מילה מתחרזת עם חרוז?', 'Eyzo milA mitxarEzet Im xarUz?', 'חרוז ותפוז מסתיימות בצליל ־וז.',
-         'תפוז', ['בננה', 'ספר']),
-        ('l_cloud', 'איזו מילה מתחרזת עם ענן?', 'Eyzo milA mitxarEzet Im anAn?', 'ענן וגנן מסתיימות בצליל ־נן.',
-         'גנן', ['ציפור', 'שמש']),
-        ('l_rabbit', 'איזו מילה מתחרזת עם ארנב?', 'Eyzo milA mitxarEzet Im arnAv?', 'ארנב וזנב מסתיימות בצליל ־נב.',
-         'זנב', ['שפן', 'כלב']),
-        ('l_ball', 'איזו מילה מתחרזת עם כדור?', 'Eyzo milA mitxarEzet Im kadUr?', 'כדור ותנור מסתיימות בצליל ־ור.',
-         'תנור', ['שולחן', 'דלת']),
-        ('l_train', 'איזו מילה מתחרזת עם רכבת?', 'Eyzo milA mitxarEzet Im rakEvet?', 'רכבת ומגבת מסתיימות בצליל ־בת.',
-         'מגבת', ['אוטובוס', 'חלון']),
-        ('l_tower', 'איזו מילה מתחרזת עם מגדל?', 'Eyzo milA mitxarEzet Im migdAl?', 'מגדל וסנדל מסתיימות בצליל ־דל.',
-         'סנדל', ['נעל', 'ספר']),
-        ('l_camel', 'איזו מילה מתחרזת עם גמל?', 'Eyzo milA mitxarEzet Im gamAl?', 'גמל ונמל מסתיימות בצליל ־מל.',
-         'נמל', ['מדבר', 'סוס']),
-    ]
-    for grp, text, sound, clue, ans, others in rh_little:
-        register(ans, others)
-        add('rhymes', '1', grp, 'rhymes', text, sound, clue, ans, others)
-
-    rh_big = [
-        ('g_bee', 'איזו מילה מתחרזת עם דבורה?', 'Eyzo milA mitxarEzet Im dvorA?', 'דבורה ומנורה מסתיימות בצליל ־ורה.',
-         'מנורה', ['חצר', 'גינה', 'ציפור']),
-        ('g_croc', 'איזו מילה מתחרזת עם תנין?', 'Eyzo milA mitxarEzet Im tanIn?', 'תנין וסדין מסתיימות בצליל ־ין.',
-         'סדין', ['בריכה', 'גלים', 'שפן']),
-        ('g_car', 'איזו מילה מתחרזת עם מכונית?', 'Eyzo milA mitxarEzet Im mexonIt?', 'מכונית ומונית מסתיימות בצליל ־ונית.',
-         'מונית', ['אוטובוס', 'אופניים', 'גלגל']),
-        ('g_boat', 'איזו מילה מתחרזת עם סירה?', 'Eyzo milA mitxarEzet Im sirA?', 'סירה וטירה מסתיימות בצליל ־ירה.',
-         'טירה', ['גלים', 'נמל', 'חלון']),
-        ('g_butterfly', 'איזו מילה מתחרזת עם פרפר?', 'Eyzo milA mitxarEzet Im parpAr?', 'פרפר וכפר מסתיימות בצליל ־פר.',
-         'כפר', ['גינה', 'פרח', 'ענן']),
-        ('g_bell', 'איזו מילה מתחרזת עם פעמון?', 'Eyzo milA mitxarEzet Im pa' + "'" + 'amOn?', 'פעמון ורימון מסתיימות בצליל ־מון.',
-         'רימון', ['תפוח', 'בלון', 'שולחן']),
-        ('g_table', 'איזו מילה מתחרזת עם שולחן?', 'Eyzo milA mitxarEzet Im SulxAn?', 'שולחן וקנקן מסתיימות בצליל ־ן מוטעם ב־a.',
-         'קנקן', ['כיסא', 'סבון', 'עיפרון']),
-        ('g_shower', 'איזו מילה מתחרזת עם מקלחת?', 'Eyzo milA mitxarEzet Im miklAxat?', 'מקלחת וצלחת מסתיימות בצליל ־חת.',
-         'צלחת', ['סבון', 'מגבת', 'כפית']),
-        ('g_riddle', 'איזו מילה מתחרזת עם חידה?', 'Eyzo milA mitxarEzet Im xidA?', 'חידה ומידה מסתיימות בצליל ־ידה.',
-         'מידה', ['כפית', 'תפוח', 'בננה']),
-        ('g_glasses', 'איזו מילה מתחרזת עם משקפיים?', 'Eyzo milA mitxarEzet Im miSkafAyim?', 'משקפיים ואופניים מסתיימות בצליל ־יים.',
-         'אופניים', ['עיפרון', 'גלגל', 'סנדל']),
-    ]
-    # Note: in g_bell, 'בלון' also ends in -on! Replace 'בלון' distractor with 'בית' so ONLY 'רימון' rhymes with 'פעמון'!
-    rh_big[5] = (
-        'g_bell', 'איזו מילה מתחרזת עם פעמון?', 'Eyzo milA mitxarEzet Im pa' + "'" + 'amOn?',
-        'פעמון ורימון מסתיימות בצליל ־מון.',
-        'רימון', ['תפוח', 'בית', 'שולחן'],
-    )
-    # Also check g_shower: 'צלחת' ends in -axat, none of ['סבון', 'מגבת', 'כפית'] ends in -axat! Clean!
-    # Also check g_table: 'קנקן' ends in -an, none of ['כיסא', 'סבון', 'עיפרון'] ends in -an! Clean!
-    for grp, text, sound, clue, ans, others in rh_big:
-        register(ans, others)
-        add('rhymes', '2', grp, 'rhymes', text, sound, clue, ans, others)
-
 
 def main():
     previews = {}
@@ -6125,7 +6042,7 @@ def main():
     clocks_duration(previews)
     measure_and_emotions(previews)
     classic_puzzles(previews)
-    puzzles_symmetry_rhymes(previews)
+    puzzles_symmetry(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

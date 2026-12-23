@@ -410,7 +410,7 @@ enum class Game(
         setOf(Subcategory.PUZZLES)),
     SYMMETRY("השלמת סימטריה", "משלימים את הצד החסר ומזהים צירי סימטריה", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION)),
-    RHYMES("חרוזים", "מוצאים זוגות מילים שמתחרזות לפי הצליל הסופי", "סבב", allLevels - Difficulty.TEEN,
+    RHYMES("חרוזים", "משחילים על חוט מילים שמתחרזות", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.READING)),
     FACE_PARTS("איברי הפנים", "מצביעים על כל איבר בפנים לפי השם שנשמע", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.ANATOMY)),

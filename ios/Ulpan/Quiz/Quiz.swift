@@ -29,7 +29,6 @@ struct Quiz {
         case "after_blessing": "מה הברכה האחרונה?"
         case "kosher_kitchen": "מה הדין במטבח הכשר?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
-        case "creation": "ענו על מעשה בראשית"
         case "animal_diet": "מה אוכל בעל החיים?"
         case "animal_homes": "היכן גר בעל החיים?"
         case "recycling": "לאיזה פח או מקום שייך הפריט?"
@@ -61,7 +60,6 @@ struct Quiz {
         case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"
         case "matchsticks": "איזה מקל מזיזים או מסירים?"
         case "symmetry": "מה הסימטרייה הנכונה?"
-        case "rhymes": "איזו מילה מתחרזת?"
         default: preconditionFailure(key)
         }
     }

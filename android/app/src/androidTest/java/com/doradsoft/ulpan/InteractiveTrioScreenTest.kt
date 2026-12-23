@@ -18,6 +18,8 @@ import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
 import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
+import com.doradsoft.ulpan.rhymes.RhymeRound
+import com.doradsoft.ulpan.rhymes.rhymeRounds
 import com.doradsoft.ulpan.writing.CIPHER_ALPHABET
 import com.doradsoft.ulpan.writing.CodeRound
 import com.doradsoft.ulpan.writing.CursiveFrame
@@ -89,6 +91,25 @@ class InteractiveTrioScreenTest {
         ui.waitUntil(15_000) { ui.onAllNodesWithTag("replay-rounds").fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test fun rhymesAreThreadedByDraggingAndTapping() {
+        val round = rhymeRounds(Difficulty.LITTLE, Random(4)).first() as RhymeRound
+        ui.setContent {
+            ChallengeRounds(Game.RHYMES, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        fun tag(bead: Int) = "rhyme-${round.beads[bead].id}"
+        val groups = round.beads.indices.groupBy(round::family).values.toList()
+        ui.onNodeWithTag(tag(0)).performClick()
+        ui.onNodeWithTag(tag(round.beads.indices.last { round.family(it) != round.family(0) })).performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        val board = ui.onNodeWithTag("rhyme-board")
+        fun center(bead: Int) = ui.onNodeWithTag(tag(bead)).fetchSemanticsNode().boundsInRoot.center - board.fetchSemanticsNode().boundsInRoot.topLeft
+        val (from, to) = groups[0].map(::center)
+        board.performTouchInput { swipe(from, to, 400) }
+        ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
+        for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
     @Test fun cipherWheelTurnsAnimalsIntoHebrew() {
         val round = cipherRounds(Difficulty.BIG, Random(7)).last() as WheelRound
         ui.setContent {
@@ -111,7 +132,14 @@ class InteractiveTrioScreenTest {
         ui.setContent {
             ChallengeRounds(Game.CIPHER, {}, Difficulty.TEEN) { _, _ -> listOf(round) }
         }
-        for (letter in round.saying.letters.distinct() - round.given) {
+        val letters = round.saying.letters.distinct() - round.given
+        // A full but wrong message has to say so, although its last letter also counts as progress.
+        for ((index, letter) in letters.withIndex()) {
+            ui.onNodeWithTag("cipher-slot-${round.saying.letters.indexOf(letter)}").performClick()
+            ui.onNodeWithTag("cipher-key-${CIPHER_ALPHABET[letters[(index + 1) % letters.size]]}").performClick()
+        }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        for (letter in letters) {
             ui.onNodeWithTag("cipher-slot-${round.saying.letters.indexOf(letter)}").performClick()
             ui.onNodeWithTag("cipher-key-${CIPHER_ALPHABET[letter]}").performClick()
         }

@@ -92,7 +92,7 @@ internal class Classification(
 private fun <T> JSONArray.rows(read: (JSONObject) -> T) = List(length()) { read(getJSONObject(it)) }
 
 internal fun AssetManager.illustration(stem: String): ImageBitmap? = try {
-    open("organisms/$stem.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+    open("${stem.substringBefore('_')}s/$stem.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
 } catch (_: IOException) {
     null
 }
