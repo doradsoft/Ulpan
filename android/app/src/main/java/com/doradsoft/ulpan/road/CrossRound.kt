@@ -51,7 +51,7 @@ internal val crosswalkName = Reading("מ|ע|בר ח|צי|יה", "ma|ʔa|vˈaʁ �
 internal enum class Spot(val reading: Reading, val safe: Boolean) {
     ZEBRA(crosswalkName, true),
     LIGHT(Reading("מ|ע|בר עם רמ|זור", "ma|ʔa|vˈaʁ ʔˈim ʁam|zˈoʁ"), true),
-    PARKED(Reading("בין מ|כו|ני|יות חו|נות", "bˈejn me|χo|ni|jˈot χo|nˈot"), false),
+    PARKED(Reading("בין מ|כו|ני|ות חו|נות", "bˈejn me|χo|ni|jˈot χo|nˈot"), false),
     BUS(Reading("ל|יד או|טו|בוס", "le|jˈad ʔo|to|bˈus"), false),
 }
 
