@@ -397,6 +397,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.RIVER_CROSSING -> Triple(R.drawable.logo_river_crossing, Color(0xFFD7F0E7), Color(0xFF82B4A5))
         Game.TOWER_OF_HANOI -> Triple(R.drawable.logo_tower_of_hanoi, Color(0xFFFFE7D1), Color(0xFFD89452))
         Game.MAGIC_SQUARES -> Triple(R.drawable.logo_magic_squares, Color(0xFFE5E3FF), Color(0xFFA99BDC))
+        Game.MATCHSTICKS -> Triple(R.drawable.logo_matchsticks, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.SYMMETRY -> Triple(R.drawable.logo_symmetry, Color(0xFFDDF3F7), Color(0xFF77B4C4))
+        Game.RHYMES -> Triple(R.drawable.logo_rhymes, Color(0xFFFFF0C8), Color(0xFFD6A948))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp

@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Left card (sun/yellow tile) -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M8,16 L40,16 L40,48 L8,48 Z" />
+    <path
+        android:fillColor="#FFF3C4"
+        android:pathData="M11,19 L37,19 L37,45 L11,45 Z" />
+    <!-- Simple candle/flame icon on left card (נר) -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M21,31 L27,31 L27,43 L21,43 Z" />
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M24,21 C27,25 27,29 24,30 C21,29 21,25 24,21 Z" />
+    <!-- Right card (teal tile) -->
+    <path
+        android:fillColor="#1D6F6E"
+        android:pathData="M56,48 L88,48 L88,80 L56,80 Z" />
+    <path
+        android:fillColor="#D7F0E7"
+        android:pathData="M59,51 L85,51 L85,77 L59,77 Z" />
+    <!-- Flower wreath/bouquet icon on right card (זר) -->
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M70,63 L74,63 L74,75 L70,75 Z" />
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M65,58 C65,55 68,53 72,53 C76,53 79,55 79,58 C79,61 76,64 72,64 C68,64 65,61 65,58 Z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M69,58 C69,56 70,55 72,55 C74,55 75,56 75,58 C75,60 74,61 72,61 C70,61 69,60 69,58 Z" />
+    <!-- Connecting rhyme ribbon line + musical note -->
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M39,30 L59,58 L55,61 L35,33 Z" />
+    <path
+        android:fillColor="#5E4B8B"
+        android:pathData="M62,16 L76,13 L76,31 C76,34 73,36 70,36 C67,36 65,34 65,32 C65,29 68,27 72,28 L72,19 L65,21 L65,35 C65,38 62,40 59,40 C56,40 54,38 54,36 C54,33 57,31 61,32 L61,16 Z" />
+</vector>

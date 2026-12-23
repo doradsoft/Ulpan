@@ -525,6 +525,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | RIVER_CROSSING | חציית הנהר | מעבירים את כולם לגדה השנייה בשלום | סבב | 123 | PUZZLES | - | - | logo_river_crossing | D7F0E7 | 82B4A5 | Quiz |
 | TOWER_OF_HANOI | מגדלי האנוי | מעבירים את הטבעות לעמוד היעד בלי להניח גדולה על קטנה | סבב | 0123 | PUZZLES | - | - | logo_tower_of_hanoi | FFE7D1 | D89452 | Quiz |
 | MAGIC_SQUARES | ריבועי קסם | משלימים את הלוח כך שכל שורה, טור ואלכסון שווים | סבב | 123 | PUZZLES | - | - | logo_magic_squares | E5E3FF | A99BDC | Quiz |
+| MATCHSTICKS | חידות מקלות | מזיזים או מסירים מקלות כדי לתקן תרגיל או לבנות צורה | סבב | 123 | PUZZLES | - | - | logo_matchsticks | FFE2D5 | DA9379 | Quiz |
+| SYMMETRY | השלמת סימטריה | משלימים את הצד החסר ומזהים צירי סימטריה | סבב | 0123 | VISUAL_PERCEPTION | - | - | logo_symmetry | DDF3F7 | 77B4C4 | Quiz |
+| RHYMES | חרוזים | מוצאים זוגות מילים שמתחרזות לפי הצליל הסופי | סבב | 012 | READING | - | - | logo_rhymes | FFF0C8 | D6A948 | Quiz |
 
 ### Series
 
@@ -539,7 +542,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | TORAH_SCENES | תמונות מהתורה | מציאת הבדלים ופרטים חבויים באיורים | logo_difference | E1F2D4 | 8ABB7E | DIFFERENCE,HIDDEN |
 | MITZVAH_OBJECTS | חפצי מצווה | מזוזה, ציצית ותפילין בהלכה ובמעשה | logo_mezuzah | FFEDC1 | D8A751 | MEZUZAH,TZITZIT,TEFILLIN |
 | COLORS_SERIES | צבעים וגוונים | זיהוי צבעים, מיון פירות וערבוב גוונים | logo_palette | FFE2D5 | DA9379 | COLORS,SHELF_COLORS,MIX_COLORS |
-| LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות וקיפולי נייר | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING |
+| LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות, קיפולי נייר וסימטריה | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING,SYMMETRY |
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
@@ -549,13 +552,13 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | DAILY_SAFETY | בטיחות וסביבה בישראל | פחי המיחזור, זהירות בדרכים וחירום והצלה | logo_road_safety | FFE2D5 | DA9379 | RECYCLING,ROAD_SAFETY,EMERGENCY |
 | SHABBAT_PRAYER | שבת ותפילה | סדר התפילה והיום, שבת והבדלה ול״ט מלאכות | logo_shabbat_havdalah | FFEDC1 | D8A751 | PRAYER_ORDER,SHABBAT_HAVDALAH,SHABBAT_MELACHOT |
 | MITZVOT_LIFE | מצוות ודרך ארץ | תרומות ומעשרות, הדלקת חנוכייה ובין אדם לחברו | logo_bein_adam | FFE1E7 | D6828C | TERUMOT,HANUKKIAH,BEIN_ADAM |
-| HEBREW_GRAMMAR | לשון וצלילי העברית | צליל פותח וסוגר, זכר ונקבה, שם המספר ושורשים | logo_word_roots | E1F2D4 | 8ABB7E | PHONEMES,GENDER_NUMBERS,WORD_ROOTS |
+| HEBREW_GRAMMAR | לשון וצלילי העברית | צליל פותח וסוגר, חרוזים, זכר ונקבה ושורשים | logo_word_roots | E1F2D4 | 8ABB7E | PHONEMES,RHYMES,GENDER_NUMBERS,WORD_ROOTS |
 | SKY_AND_WEATHER | שמים ומזג אוויר | מזג אוויר ומדחום ומופעי הירח לאורך החודש | logo_moon_phases | E5E3FF | A99BDC | WEATHER,MOON_PHASES |
 | ECONOMY_SERIES | כלכלה וצרכנות | שקלים ואגורות, צרכנות נבונה ומטבע חוץ | logo_shekels | FFEDC1 | D8A751 | SHEKELS,SMART_SHOPPING,CURRENCY |
 | ANALOG_CLOCK_SERIES | שעון מחוגים | קריאת השעה, כיוון מחוגים וחישוב משך זמן | logo_clock | FFE2D5 | DA9379 | CLOCK,ANALOG_DURATION |
 | DIGITAL_CLOCK_SERIES | שעון דיגיטלי | קריאה, פורמט 24 שעות וחישוב משך זמן | logo_digital_clock | DDF3F7 | 77B4C4 | DIGITAL_CLOCK,DIGITAL_DURATION |
 | MEASUREMENTS_SERIES | מדידות ביום־יום | מדידת אורך בסרגל ומדידת נפח ומשקל במטבח | logo_length_measure | FFEDC1 | D8A751 | LENGTH_MEASURE,KITCHEN_MEASURE |
-| CLASSIC_PUZZLES | חידות חשיבה קלאסיות | חציית הנהר, מגדלי האנוי וריבועי קסם | logo_tower_of_hanoi | FFE7D1 | D89452 | TOWER_OF_HANOI,RIVER_CROSSING,MAGIC_SQUARES |
+| CLASSIC_PUZZLES | חידות חשיבה קלאסיות | מגדלי האנוי, חציית הנהר, ריבועי קסם וחידות מקלות | logo_tower_of_hanoi | FFE7D1 | D89452 | TOWER_OF_HANOI,RIVER_CROSSING,MAGIC_SQUARES,MATCHSTICKS |
 
 ## Native launch checks
 
@@ -569,7 +572,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 122 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 125 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

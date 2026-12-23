@@ -25,7 +25,8 @@ class QuizTest {
             Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
             Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
-            Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES)) {
+            Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
+            Game.MATCHSTICKS, Game.SYMMETRY, Game.RHYMES)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -310,5 +311,25 @@ class QuizTest {
         assertEquals("המספר שלושים וארבע", answerFor(Game.MAGIC_SQUARES, "t_4x4_sum", Difficulty.TEEN))
         assertEquals("המספר אפס", answerFor(Game.MAGIC_SQUARES, "t_neg_sum", Difficulty.TEEN))
         assertEquals("המספר עשרים ושבע", answerFor(Game.MAGIC_SQUARES, "t_shift_3x3", Difficulty.TEEN))
+    }
+
+    @Test fun matchsticksSymmetryAndRhymesBanksVerifyEquationsAxesAndEndings() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            assertTrue(stage.choices.all { it.toIntOrNull() == null })
+            return stage.answer
+        }
+        assertEquals("שש פחות שלוש שווה שלוש", answerFor(Game.MATCHSTICKS, "l_fix_9_3_3", Difficulty.LITTLE))
+        assertEquals("תשע פחות ארבע שווה חמש", answerFor(Game.MATCHSTICKS, "t_2move_5_4_3", Difficulty.TEEN))
+        assertEquals("אפס ועוד תשע שווה תשע", answerFor(Game.MATCHSTICKS, "t_2remove_8_8_9", Difficulty.TEEN))
+        assertEquals("בונים פירמידה תלת ממדית של ארבעה משולשים", answerFor(Game.MATCHSTICKS, "t_6sticks_4tri", Difficulty.TEEN))
+        assertEquals("שני צירי סימטריה", answerFor(Game.SYMMETRY, "g_rect_axes", Difficulty.BIG))
+        assertEquals("אפס צירי מראה וסימטריה סיבובית של מאה ושמונים מעלות", answerFor(Game.SYMMETRY, "t_parallelogram", Difficulty.TEEN))
+        assertEquals("מינוס שלוש, פסיק שתיים", answerFor(Game.SYMMETRY, "t_coord_y_axis", Difficulty.TEEN))
+        assertEquals("חיתול", answerFor(Game.RHYMES, "b_cat", Difficulty.BABY))
+        assertEquals("רימון", answerFor(Game.RHYMES, "g_bell", Difficulty.BIG))
+        assertEquals("אופניים", answerFor(Game.RHYMES, "g_glasses", Difficulty.BIG))
     }
 }

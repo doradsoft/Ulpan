@@ -1,0 +1,28 @@
+0	b_cat	rhymes	איזו מילה מתחרזת עם חתול?	ˈejzo milˈa mitχaʁˈezet ˈim χatˈul?	חתול וחיתול מסתיימות באותו צליל ־תול.	חיתול	כלב	-
+0	b_roof	rhymes	איזו מילה מתחרזת עם גג?	ˈejzo milˈa mitχaʁˈezet ˈim ɡˈaɡ?	גג ודג מתחרזות בצליל ־אג.	דג	ספר	-
+0	b_candle	rhymes	איזו מילה מתחרזת עם נר?	ˈejzo milˈa mitχaʁˈezet ˈim nˈeʁ?	נר וזר מתחרזות בצליל ־אר.	זר	כובע	-
+0	b_monkey	rhymes	איזו מילה מתחרזת עם קוף?	ˈejzo milˈa mitχaʁˈezet ˈim kˈof?	קוף ותוף מתחרזות בצליל ־וף.	תוף	ענן	-
+0	b_tree	rhymes	איזו מילה מתחרזת עם עץ?	ˈejzo milˈa mitχaʁˈezet ˈim ˈets?	עץ וחץ מתחרזות בצליל ־אץ.	חץ	פרח	-
+0	b_balloon	rhymes	איזו מילה מתחרזת עם בלון?	ˈejzo milˈa mitχaʁˈezet ˈim balˈon?	בלון וחלון מסתיימות בצליל ־לון.	חלון	דלת	-
+0	b_house	rhymes	איזו מילה מתחרזת עם בית?	ˈejzo milˈa mitχaʁˈezet ˈim bˈajit?	בית וזית מתחרזות בצליל ־יית.	זית	שמש	-
+0	b_strawberry	rhymes	איזו מילה מתחרזת עם תות?	ˈejzo milˈa mitχaʁˈezet ˈim tˈut?	תות וחוט מתחרזות בצליל ־ות/־וט.	חוט	כדור	-
+1	l_flower	rhymes	איזו מילה מתחרזת עם פרח?	ˈejzo milˈa mitχaʁˈezet ˈim pˈeʁaχ?	פרח וקרח מסתיימות בצליל ־רח.	קרח	עץ|דלת	-
+1	l_apple	rhymes	איזו מילה מתחרזת עם תפוח?	ˈejzo milˈa mitχaʁˈezet ˈim tapˈuʔaχ?	תפוח ורוח מסתיימות בצליל ־וח.	רוח	אגס|כובע	-
+1	l_star	rhymes	איזו מילה מתחרזת עם כוכב?	ˈejzo milˈa mitχaʁˈezet ˈim koχˈav?	כוכב וזהב מסתיימות בצליל ־ב.	זהב	ירק|שמש	-
+1	l_rhyme_orange	rhymes	איזו מילה מתחרזת עם חרוז?	ˈejzo milˈa mitχaʁˈezet ˈim χaʁˈuz?	חרוז ותפוז מסתיימות בצליל ־וז.	תפוז	בננה|ספר	-
+1	l_cloud	rhymes	איזו מילה מתחרזת עם ענן?	ˈejzo milˈa mitχaʁˈezet ˈim anˈan?	ענן וגנן מסתיימות בצליל ־נן.	גנן	ציפור|שמש	-
+1	l_rabbit	rhymes	איזו מילה מתחרזת עם ארנב?	ˈejzo milˈa mitχaʁˈezet ˈim aʁnˈav?	ארנב וזנב מסתיימות בצליל ־נב.	זנב	שפן|כלב	-
+1	l_ball	rhymes	איזו מילה מתחרזת עם כדור?	ˈejzo milˈa mitχaʁˈezet ˈim kadˈuʁ?	כדור ותנור מסתיימות בצליל ־ור.	תנור	שולחן|דלת	-
+1	l_train	rhymes	איזו מילה מתחרזת עם רכבת?	ˈejzo milˈa mitχaʁˈezet ˈim ʁakˈevet?	רכבת ומגבת מסתיימות בצליל ־בת.	מגבת	אוטובוס|חלון	-
+1	l_tower	rhymes	איזו מילה מתחרזת עם מגדל?	ˈejzo milˈa mitχaʁˈezet ˈim miɡdˈal?	מגדל וסנדל מסתיימות בצליל ־דל.	סנדל	נעל|ספר	-
+1	l_camel	rhymes	איזו מילה מתחרזת עם גמל?	ˈejzo milˈa mitχaʁˈezet ˈim ɡamˈal?	גמל ונמל מסתיימות בצליל ־מל.	נמל	מדבר|סוס	-
+2	g_bee	rhymes	איזו מילה מתחרזת עם דבורה?	ˈejzo milˈa mitχaʁˈezet ˈim dvoʁˈa?	דבורה ומנורה מסתיימות בצליל ־ורה.	מנורה	חצר|גינה|ציפור	-
+2	g_croc	rhymes	איזו מילה מתחרזת עם תנין?	ˈejzo milˈa mitχaʁˈezet ˈim tanˈin?	תנין וסדין מסתיימות בצליל ־ין.	סדין	בריכה|גלים|שפן	-
+2	g_car	rhymes	איזו מילה מתחרזת עם מכונית?	ˈejzo milˈa mitχaʁˈezet ˈim meχonˈit?	מכונית ומונית מסתיימות בצליל ־ונית.	מונית	אוטובוס|אופניים|גלגל	-
+2	g_boat	rhymes	איזו מילה מתחרזת עם סירה?	ˈejzo milˈa mitχaʁˈezet ˈim siʁˈa?	סירה וטירה מסתיימות בצליל ־ירה.	טירה	גלים|נמל|חלון	-
+2	g_butterfly	rhymes	איזו מילה מתחרזת עם פרפר?	ˈejzo milˈa mitχaʁˈezet ˈim paʁpˈaʁ?	פרפר וכפר מסתיימות בצליל ־פר.	כפר	גינה|פרח|ענן	-
+2	g_bell	rhymes	איזו מילה מתחרזת עם פעמון?	ˈejzo milˈa mitχaʁˈezet ˈim paʔamˈon?	פעמון ורימון מסתיימות בצליל ־מון.	רימון	תפוח|בית|שולחן	-
+2	g_table	rhymes	איזו מילה מתחרזת עם שולחן?	ˈejzo milˈa mitχaʁˈezet ˈim ʃulχˈan?	שולחן וקנקן מסתיימות בצליל ־ן מוטעם ב־a.	קנקן	כיסא|סבון|עיפרון	-
+2	g_shower	rhymes	איזו מילה מתחרזת עם מקלחת?	ˈejzo milˈa mitχaʁˈezet ˈim miklˈaχat?	מקלחת וצלחת מסתיימות בצליל ־חת.	צלחת	סבון|מגבת|כפית	-
+2	g_riddle	rhymes	איזו מילה מתחרזת עם חידה?	ˈejzo milˈa mitχaʁˈezet ˈim χidˈa?	חידה ומידה מסתיימות בצליל ־ידה.	מידה	כפית|תפוח|בננה	-
+2	g_glasses	rhymes	איזו מילה מתחרזת עם משקפיים?	ˈejzo milˈa mitχaʁˈezet ˈim miʃkafˈajim?	משקפיים ואופניים מסתיימות בצליל ־יים.	אופניים	עיפרון|גלגל|סנדל	-

@@ -405,7 +405,13 @@ enum class Game(
     TOWER_OF_HANOI("מגדלי האנוי", "מעבירים את הטבעות לעמוד היעד בלי להניח גדולה על קטנה", "סבב", allLevels,
         setOf(Subcategory.PUZZLES)),
     MAGIC_SQUARES("ריבועי קסם", "משלימים את הלוח כך שכל שורה, טור ואלכסון שווים", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.PUZZLES));
+        setOf(Subcategory.PUZZLES)),
+    MATCHSTICKS("חידות מקלות", "מזיזים או מסירים מקלות כדי לתקן תרגיל או לבנות צורה", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES)),
+    SYMMETRY("השלמת סימטריה", "משלימים את הצד החסר ומזהים צירי סימטריה", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION)),
+    RHYMES("חרוזים", "מוצאים זוגות מילים שמתחרזות לפי הצליל הסופי", "סבב", allLevels - Difficulty.TEEN,
+        setOf(Subcategory.READING));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -428,7 +434,7 @@ enum class GameSeries(
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
     MITZVAH_OBJECTS("חפצי מצווה", "מזוזה, ציצית ותפילין בהלכה ובמעשה", listOf(Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)),
     COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),
-    LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
+    LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות, קיפולי נייר וסימטריה", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING, Game.SYMMETRY)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
     MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
     LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
@@ -438,13 +444,13 @@ enum class GameSeries(
     DAILY_SAFETY("בטיחות וסביבה בישראל", "פחי המיחזור, זהירות בדרכים וחירום והצלה", listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY)),
     SHABBAT_PRAYER("שבת ותפילה", "סדר התפילה והיום, שבת והבדלה ול״ט מלאכות", listOf(Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT)),
     MITZVOT_LIFE("מצוות ודרך ארץ", "תרומות ומעשרות, הדלקת חנוכייה ובין אדם לחברו", listOf(Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)),
-    HEBREW_GRAMMAR("לשון וצלילי העברית", "צליל פותח וסוגר, זכר ונקבה, שם המספר ושורשים", listOf(Game.PHONEMES, Game.GENDER_NUMBERS, Game.WORD_ROOTS)),
+    HEBREW_GRAMMAR("לשון וצלילי העברית", "צליל פותח וסוגר, חרוזים, זכר ונקבה ושורשים", listOf(Game.PHONEMES, Game.RHYMES, Game.GENDER_NUMBERS, Game.WORD_ROOTS)),
     SKY_AND_WEATHER("שמים ומזג אוויר", "מזג אוויר ומדחום ומופעי הירח לאורך החודש", listOf(Game.WEATHER, Game.MOON_PHASES)),
     ECONOMY_SERIES("כלכלה וצרכנות", "שקלים ואגורות, צרכנות נבונה ומטבע חוץ", listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)),
     ANALOG_CLOCK_SERIES("שעון מחוגים", "קריאת השעה, כיוון מחוגים וחישוב משך זמן", listOf(Game.CLOCK, Game.ANALOG_DURATION)),
     DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION)),
     MEASUREMENTS_SERIES("מדידות ביום־יום", "מדידת אורך בסרגל ומדידת נפח ומשקל במטבח", listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)),
-    CLASSIC_PUZZLES("חידות חשיבה קלאסיות", "חציית הנהר, מגדלי האנוי וריבועי קסם", listOf(Game.TOWER_OF_HANOI, Game.RIVER_CROSSING, Game.MAGIC_SQUARES));
+    CLASSIC_PUZZLES("חידות חשיבה קלאסיות", "מגדלי האנוי, חציית הנהר, ריבועי קסם וחידות מקלות", listOf(Game.TOWER_OF_HANOI, Game.RIVER_CROSSING, Game.MAGIC_SQUARES, Game.MATCHSTICKS));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

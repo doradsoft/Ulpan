@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Warm felt table background -->
+    <path
+        android:fillColor="#FFF1D6"
+        android:pathData="M10,12 L86,12 L86,84 L10,84 Z" />
+    <!-- House / triangle + square made of wooden matchsticks -->
+    <!-- Bottom horizontal stick -->
+    <path
+        android:fillColor="#D4A373"
+        android:pathData="M24,72 L68,72 L68,78 L24,78 Z" />
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M65,71 L73,71 L73,79 L65,79 Z" />
+    <!-- Left vertical stick -->
+    <path
+        android:fillColor="#D4A373"
+        android:pathData="M20,38 L26,38 L26,74 L20,74 Z" />
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M19,35 L27,35 L27,43 L19,43 Z" />
+    <!-- Right vertical stick -->
+    <path
+        android:fillColor="#D4A373"
+        android:pathData="M66,38 L72,38 L72,74 L66,74 Z" />
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M65,35 L73,35 L73,43 L65,43 Z" />
+    <!-- Top horizontal stick (middle bar) -->
+    <path
+        android:fillColor="#D4A373"
+        android:pathData="M24,36 L68,36 L68,42 L24,42 Z" />
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M21,35 L29,35 L29,43 L21,43 Z" />
+    <!-- Left roof diagonal stick -->
+    <path
+        android:fillColor="#D4A373"
+        android:pathData="M22,36 L44,14 L48,18 L26,40 Z" />
+    <path
+        android:fillColor="#C63420"
+        android:pathData="M43,13 L50,13 L50,20 L43,20 Z" />
+    <!-- Lifted glowing teal stick moving into place on right roof -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M53,16 L77,36 L73,41 L49,21 Z" />
+    <path
+        android:fillColor="#E9C46A"
+        android:pathData="M71,34 L79,34 L79,42 L71,42 Z" />
+</vector>
