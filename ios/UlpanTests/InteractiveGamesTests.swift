@@ -58,6 +58,20 @@ final class InteractiveGamesTests: XCTestCase {
             let pool = CursiveLetter.pool(for: level)
             XCTAssertEqual(pool.count, Set(pool.map(\.letter)).count)
         }
+        XCTAssertEqual(CursiveLetter.pool(for: .teen).count, 27)
+        var outlines: Set<CGPath> = []
+        for item in CursiveLetter.all {
+            guard let outline = item.outline else {
+                XCTFail("The handwriting font has no \(item.letter)")
+                continue
+            }
+            outlines.insert(outline)
+            let ink = outline.boundingBoxOfPath
+            XCTAssertLessThanOrEqual(ink.width, CursiveFrame.width, String(item.letter))
+            XCTAssertLessThanOrEqual(ink.maxY, -CursiveFrame.top, String(item.letter))
+            XCTAssertGreaterThanOrEqual(ink.minY, -CursiveFrame.bottom, String(item.letter))
+        }
+        XCTAssertEqual(outlines.count, 27)
         for gyro in [false, true] {
             for grid in MazeGrid.deal(gyro: gyro, level: .little) {
                 let path = grid.shortestPath(from: grid.start)

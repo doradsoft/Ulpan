@@ -18,8 +18,6 @@ class CursiveAndMazeTest {
         assertEquals(27, cursiveLetters.size)
         assertEquals(traceLetters.map { it.letter }.toSet(), cursiveLetters.map { it.letter }.toSet())
         for (letter in cursiveLetters) {
-            assertTrue(letter.strokes.isNotEmpty())
-            assertTrue(letter.strokes.all { it.size >= 2 })
             assertTrue(letter.reading.text.isNotBlank())
         }
         for (level in listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)) {
@@ -29,7 +27,7 @@ class CursiveAndMazeTest {
             assertEquals(if (level == Difficulty.LITTLE) 3 else 4, game.boardSize)
             assertTrue(pool.size >= game.boardSize * 3)
         }
-        assertTrue(cursivePool(Difficulty.TEEN).any { it.letter == 'ם' })
+        assertEquals(cursiveLetters, cursivePool(Difficulty.TEEN))
         assertTrue(cursivePool(Difficulty.LITTLE).none { it.letter == 'ם' })
     }
 

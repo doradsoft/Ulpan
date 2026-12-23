@@ -1,7 +1,9 @@
 package com.doradsoft.ulpan
 
+import android.graphics.Paint
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
@@ -13,8 +15,14 @@ import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
 import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
+import com.doradsoft.ulpan.writing.CursiveFrame
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.cipherRounds
+import com.doradsoft.ulpan.writing.cursiveLetters
+import com.doradsoft.ulpan.writing.cursiveOutline
+import com.doradsoft.ulpan.writing.cursivePool
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.random.Random
@@ -115,6 +123,28 @@ class InteractiveTrioScreenTest {
     @Test fun cursiveMatchOpensPrintAndCursiveColumns() {
         ui.setContent { CursiveMatchScreen({}, Difficulty.LITTLE) }
         ui.onNodeWithTag("question-replay").assertTextEquals("חברו כל אות בדפוס לכתב יד")
+        val onBoard = cursivePool(Difficulty.LITTLE).filter {
+            ui.onAllNodesWithTag("print-${it.letter}").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(3, onBoard.size)
+        for (item in onBoard) {
+            ui.onNodeWithTag("print-${item.letter}").performClick()
+            ui.onNodeWithTag("cursive-${item.letter}").performClick()
+        }
+        ui.onNodeWithText("כל הכבוד! חיברתם את כל האותיות בלוח").assertExists()
+    }
+
+    @Test fun handwritingFontDrawsEveryLetterInsideItsCard() {
+        val font = InstrumentationRegistry.getInstrumentation().targetContext.resources.getFont(R.font.gveretlevin)
+        val paint = Paint().apply { typeface = font }
+        val shapes = cursiveLetters.map { item ->
+            assertTrue("${item.letter}", paint.hasGlyph(item.letter.toString()))
+            val ink = cursiveOutline(item.letter, font).getBounds()
+            assertTrue("${item.letter} $ink", ink.width in 1f..CursiveFrame.WIDTH)
+            assertTrue("${item.letter} $ink", ink.top >= CursiveFrame.TOP && ink.bottom <= CursiveFrame.BOTTOM)
+            ink
+        }
+        assertEquals(cursiveLetters.size, shapes.toSet().size)
     }
 
     @Test fun chessAndSudokuRenderBoardsAndAcceptCorrectMoves() {
