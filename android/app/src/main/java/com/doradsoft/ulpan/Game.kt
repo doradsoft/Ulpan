@@ -417,7 +417,13 @@ enum class Game(
     DIRECTION_ODD("כיוון שונה", "מוצאים את הפריט שפונה לכיוון אחר מהשאר", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION)),
     CIPHER("כתב סתרים", "מגלים את המשפט הנסתר בעזרת מקרא הסמלים", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.READING, Subcategory.PUZZLES));
+        setOf(Subcategory.READING, Subcategory.PUZZLES)),
+    CURSIVE_MATCH("דפוס וכתב יד", "מחברים בקו כל אות בדפוס לצורתה בכתב יד", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.READING)),
+    MAZE("מבוך", "מוצאים את הדרך מההתחלה אל היציאה בלי לחצות קירות", "לוח", allLevels,
+        setOf(Subcategory.PUZZLES)),
+    GYRO_MAZE("מבוך בג׳ירוסקופ", "מטים את המכשיר כדי לגלגל את הכדור דרך המבוך ליעד", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -456,7 +462,8 @@ enum class GameSeries(
     ANALOG_CLOCK_SERIES("שעון מחוגים", "קריאת השעה, כיוון מחוגים וחישוב משך זמן", listOf(Game.CLOCK, Game.ANALOG_DURATION)),
     DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION)),
     MEASUREMENTS_SERIES("מדידות ביום־יום", "מדידת אורך בסרגל ומדידת נפח ומשקל במטבח", listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)),
-    CLASSIC_PUZZLES("חידות חשיבה קלאסיות", "מגדלי האנוי, חציית הנהר, ריבועי קסם וחידות מקלות", listOf(Game.TOWER_OF_HANOI, Game.RIVER_CROSSING, Game.MAGIC_SQUARES, Game.MATCHSTICKS));
+    CLASSIC_PUZZLES("חידות חשיבה קלאסיות", "מגדלי האנוי, חציית הנהר, ריבועי קסם וחידות מקלות", listOf(Game.TOWER_OF_HANOI, Game.RIVER_CROSSING, Game.MAGIC_SQUARES, Game.MATCHSTICKS)),
+    MAZE_SERIES("עולם המבוכים", "מבוך קלאסי ומבוך בגלגול כדור בהטיה", listOf(Game.MAZE, Game.GYRO_MAZE));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

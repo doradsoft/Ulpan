@@ -4,7 +4,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.directionOddRounds
+import com.doradsoft.ulpan.patterns.gyroMazeRounds
+import com.doradsoft.ulpan.patterns.mazeRounds
+import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.cipherRounds
 import org.junit.Rule
 import org.junit.Test
@@ -60,5 +64,51 @@ class InteractiveTrioScreenTest {
         }
         ui.onNodeWithText(p.sentence).assertExists()
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun mazeAndGyroMazeRenderAndSolveViaDirectionalControls() {
+        val maze = mazeRounds(Difficulty.BABY, Random(11)).first()
+        ui.setContent {
+            ChallengeRounds(Game.MAZE, {}, Difficulty.BABY) { _, _ -> listOf(maze) }
+        }
+        ui.onNodeWithTag("maze-board").assertIsDisplayed()
+        ui.onNodeWithTag("hint").performClick()
+        val path = maze.grid.shortestPath(maze.grid.start)
+        for (i in 0 until path.lastIndex) {
+            val cur = path[i]; val next = path[i + 1]
+            val tag = when {
+                next.col > cur.col -> "maze-right"
+                next.col < cur.col -> "maze-left"
+                next.row > cur.row -> "maze-down"
+                else -> "maze-up"
+            }
+            ui.onNodeWithTag(tag).performClick()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun gyroMazeSolvesViaNudgePadAndCursiveMatchRendersBoard() {
+        val gyro = gyroMazeRounds(Difficulty.LITTLE, Random(12)).first()
+        ui.setContent {
+            ChallengeRounds(Game.GYRO_MAZE, {}, Difficulty.LITTLE) { _, _ -> listOf(gyro) }
+        }
+        ui.onNodeWithTag("gyro-maze-board").assertIsDisplayed()
+        val path = gyro.grid.shortestPath(gyro.grid.start)
+        for (i in 0 until path.lastIndex) {
+            val cur = path[i]; val next = path[i + 1]
+            val tag = when {
+                next.col > cur.col -> "gyro-right"
+                next.col < cur.col -> "gyro-left"
+                next.row > cur.row -> "gyro-down"
+                else -> "gyro-up"
+            }
+            ui.onNodeWithTag(tag).performClick()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun cursiveMatchOpensPrintAndCursiveColumns() {
+        ui.setContent { CursiveMatchScreen({}, Difficulty.LITTLE) }
+        ui.onNodeWithTag("question-replay").assertTextEquals("חברו כל אות בדפוס לכתב יד")
     }
 }

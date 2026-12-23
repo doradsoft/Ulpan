@@ -48,4 +48,23 @@ final class InteractiveGamesTests: XCTestCase {
             }
         }
     }
+
+    func testCursiveMatchAndMazesHaveValidPoolsPathsAndReadings() {
+        XCTAssertEqual(CursiveLetter.all.count, 27)
+        XCTAssertNotNil(Reading.lookup("חברו כל אות בדפוס לכתב יד"))
+        XCTAssertNotNil(Reading.lookup("מצאו את הדרך אל היציאה"))
+        XCTAssertNotNil(Reading.lookup("הטו את המבוך וגלגלו את הכדור ליעד"))
+        for level in [Level.little, .big, .teen] {
+            let pool = CursiveLetter.pool(for: level)
+            XCTAssertEqual(pool.count, Set(pool.map(\.letter)).count)
+        }
+        for gyro in [false, true] {
+            for grid in MazeGrid.deal(gyro: gyro, level: .little) {
+                let path = grid.shortestPath(from: grid.start)
+                XCTAssertEqual(path.first, grid.start)
+                XCTAssertEqual(path.last, grid.goal)
+                XCTAssertGreaterThanOrEqual(path.count, grid.cols)
+            }
+        }
+    }
 }

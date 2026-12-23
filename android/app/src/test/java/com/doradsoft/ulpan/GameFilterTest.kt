@@ -23,7 +23,7 @@ class GameFilterTest {
     private val patterns = listOf(Game.ODD_ONE, Game.MOTION_PATTERNS, Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY,
         Game.PATTERN_PATCH, Game.PAPER_FOLDING, Game.SYMMETRY, Game.DIRECTION_ODD)
     private val reading = listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-        Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES, Game.RHYMES, Game.CIPHER)
+        Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES, Game.RHYMES, Game.CIPHER, Game.CURSIVE_MATCH)
     private val world = listOf(Game.CONTINENTS, Game.CAPITALS)
     private val physics = listOf(Game.TRAVEL, Game.ELECTRIC_POWER, Game.WEATHER, Game.MOON_PHASES)
     private val algebra = listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES, Game.PICTURE_EQUATIONS,
@@ -209,6 +209,9 @@ class GameFilterTest {
             Game.FACE_PARTS to setOf(Subcategory.ANATOMY),
             Game.DIRECTION_ODD to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.CIPHER to setOf(Subcategory.READING, Subcategory.PUZZLES),
+            Game.CURSIVE_MATCH to setOf(Subcategory.READING),
+            Game.MAZE to setOf(Subcategory.PUZZLES),
+            Game.GYRO_MAZE to setOf(Subcategory.PUZZLES),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -283,7 +286,7 @@ class GameFilterTest {
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
-            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER).sortedBy { it.ordinal },
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
             Category.GEOGRAPHY to (places + Game.COMPASS + world).sortedBy { it.ordinal },
             Category.BIOLOGY to (anatomy + Game.HORMONES).sortedBy { it.ordinal },
@@ -315,7 +318,7 @@ class GameFilterTest {
             Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Subcategory.MISHNA to mishnaGames,
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE),
             Subcategory.MEMORY to listOf(Game.MEMORY),
             Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.ANATOMY to anatomy,
@@ -369,7 +372,7 @@ class GameFilterTest {
         assertEquals(mishnaGames, torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE),
             Subcategory.MEMORY to listOf(Game.MEMORY), Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
             sections[Category.LOGIC])
@@ -501,7 +504,7 @@ class GameFilterTest {
                 Game.KOSHER_KITCHEN, Game.CREATION, Game.ANIMAL_HOMES, Game.RECYCLING, Game.ROAD_SAFETY,
                 Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.HANUKKIAH, Game.BEIN_ADAM,
                 Game.PHONEMES, Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES, Game.SHEKELS,
-                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD) + pictureGames +
+                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE) + pictureGames +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
@@ -576,7 +579,7 @@ class GameFilterTest {
         val younger = bySubcategory.copy(age = Difficulty.LITTLE)
         assertEquals(
             (listOf(Game.GATES) + fractionGames + Game.BLESSINGS + Game.SANCTITY + Game.AFTER_BLESSING +
-                listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CIPHER)).sortedBy { it.ordinal },
+                listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CIPHER, Game.CURSIVE_MATCH)).sortedBy { it.ordinal },
             younger.games(tevetFast),
         )
         assertEquals(emptySet<Difficulty>(), younger.levelsFor(Game.TEMPLE))
@@ -620,6 +623,7 @@ class GameFilterTest {
                 LibraryItem.SeriesGroup(GameSeries.VOCABULARY_SERIES, listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
                 LibraryItem.SeriesGroup(GameSeries.HEBREW_GRAMMAR, listOf(Game.PHONEMES, Game.RHYMES, Game.GENDER_NUMBERS)),
                 LibraryItem.Single(Game.CIPHER),
+                LibraryItem.Single(Game.CURSIVE_MATCH),
             ),
             littleReading,
         )

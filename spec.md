@@ -531,6 +531,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | FACE_PARTS | איברי הפנים | מצביעים על כל איבר בפנים לפי השם שנשמע | סבב | 01 | ANATOMY | - | - | logo_face_parts | FFE7D1 | D89452 | Visual |
 | DIRECTION_ODD | כיוון שונה | מוצאים את הפריט שפונה לכיוון אחר מהשאר | סבב | 0123 | VISUAL_PERCEPTION | - | - | logo_direction_odd | E1F2D4 | 8ABB7E | Visual |
 | CIPHER | כתב סתרים | מגלים את המשפט הנסתר בעזרת מקרא הסמלים | סבב | 123 | READING,PUZZLES | - | - | logo_cipher | E7E1FF | AB98DE | Hebrew |
+| CURSIVE_MATCH | דפוס וכתב יד | מחברים בקו כל אות בדפוס לצורתה בכתב יד | לוח | 123 | READING | - | - | logo_cursive_match | FFF0C8 | D6A948 | Hebrew |
+| MAZE | מבוך | מוצאים את הדרך מההתחלה אל היציאה בלי לחצות קירות | לוח | 0123 | PUZZLES | - | - | logo_maze | D7F0E7 | 82B4A5 | Visual |
+| GYRO_MAZE | מבוך בג׳ירוסקופ | מטים את המכשיר כדי לגלגל את הכדור דרך המבוך ליעד | לוח | 123 | PUZZLES | - | - | logo_gyro_maze | DFEBFF | 8CAAD9 | Visual |
 
 ### Series
 
@@ -562,6 +565,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | DIGITAL_CLOCK_SERIES | שעון דיגיטלי | קריאה, פורמט 24 שעות וחישוב משך זמן | logo_digital_clock | DDF3F7 | 77B4C4 | DIGITAL_CLOCK,DIGITAL_DURATION |
 | MEASUREMENTS_SERIES | מדידות ביום־יום | מדידת אורך בסרגל ומדידת נפח ומשקל במטבח | logo_length_measure | FFEDC1 | D8A751 | LENGTH_MEASURE,KITCHEN_MEASURE |
 | CLASSIC_PUZZLES | חידות חשיבה קלאסיות | מגדלי האנוי, חציית הנהר, ריבועי קסם וחידות מקלות | logo_tower_of_hanoi | FFE7D1 | D89452 | TOWER_OF_HANOI,RIVER_CROSSING,MAGIC_SQUARES,MATCHSTICKS |
+| MAZE_SERIES | עולם המבוכים | מבוך קלאסי ומבוך בגלגול כדור בהטיה | logo_maze | D7F0E7 | 82B4A5 | MAZE,GYRO_MAZE |
 
 ## Native launch checks
 
@@ -575,7 +579,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 128 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 131 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
@@ -609,3 +613,6 @@ Use a common sequence board for two independent cards. Deal five different round
 - **FACE_PARTS · איברי הפנים** (`BABY`, `LITTLE`, under `ANATOMY`) presents an illustrated face with all seven target parts: אף, אוזניים, עיניים, פה, ריסים, גבות and לחיים. Speak the requested part on stage entry (`היכן ה...`), accept a tap on either side for bilateral features, highlight the solved feature in green with its name, pulse a gold outline on hint and gently indicate wrong taps without penalizing stray background taps. Deal 5 shuffled parts at BABY (starting with a core feature) and all 7 at LITTLE.
 - **DIRECTION_ODD · כיוון שונה** (`BABY` through `TEEN`, under `VISUAL_PERCEPTION`) renders 3, 4, 5 or 6 identical copies of the same vector icon with identical color and size so orientation is the sole difference (180° at BABY, 180°/90° including diagonals at LITTLE, 90° or horizontal mirror on asymmetric icons at BIG, and 45° or horizontal mirror at TEEN). Hint shows subtle heading arrows beneath each item without selecting the answer.
 - **CIPHER · כתב סתרים** (`LITTLE` through `TEEN`, under `READING` and `PUZZLES`) encodes a short Hebrew phrase where each distinct Hebrew letter maps consistently to one distinct vector symbol, preserving word spaces. Display letter boxes above the symbols in RTL word order alongside a shuffled symbol-to-letter legend key. Fill slots right to left (or jump to any empty slot), flash wrong picks without losing progress, highlight the matching legend key on hint and celebrate once the full sentence is decoded.
+- **CURSIVE_MATCH · דפוס וכתב יד** (`LITTLE` through `TEEN`, under `READING`) uses the shared line-matching board to pair printed Hebrew letters on the right with authentic Israeli Hebrew cursive (`כתב יד`) vector strokes on the left (3 pairs per board at LITTLE, 4 pairs at BIG and TEEN including final forms ךםןףץ at TEEN). Each letter appears once per side on a board and speaks its letter name.
+- **MAZE · מבוך** (`BABY` through `TEEN`, under `PUZZLES`) generates three connected spanning-tree mazes (4×4, 6×6, 8×8, 11×11) with randomized opposite-corner start and star exit, supporting drag-through-corridors, tap-to-slide along open straight corridors, and physical directional pad controls without crossing walls. Hint highlights the next steps along the shortest BFS route.
+- **GYRO_MAZE · מבוך בג׳ירוסקופ** (`LITTLE` through `TEEN`, under `PUZZLES`, paired with `MAZE` in `MAZE_SERIES`) runs continuous circle-vs-wall ball physics over three spanning-tree mazes (5×5, 7×7, 9×9), reading live device gravity/tilt (`SensorManager` on Android, `CMMotionManager` on iOS) while offering drag-tilt and directional nudge controls when hardware tilt is unavailable.
