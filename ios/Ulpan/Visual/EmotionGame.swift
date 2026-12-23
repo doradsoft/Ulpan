@@ -412,7 +412,7 @@ private struct HelpBoard: View {
     }
 }
 
-private struct Shake: ViewModifier, Animatable {
+struct Shake: ViewModifier, Animatable {
     var amount: CGFloat
     var animatableData: CGFloat {
         get { amount }
@@ -434,7 +434,7 @@ struct Child {
 }
 
 /// A boy with a kippah. His head is in the middle, and `r` is its radius. The drawing matches Compose.
-private struct Boy: View, Animatable {
+struct Boy: View, Animatable {
     let kid: Int
     var pose: Pose
     let r: CGFloat

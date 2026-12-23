@@ -86,6 +86,7 @@ import com.doradsoft.ulpan.colors.ColorsScreen
 import com.doradsoft.ulpan.geometry.AnglesScreen
 import com.doradsoft.ulpan.geometry.MarkAnglesScreen
 import com.doradsoft.ulpan.geometry.TrianglesScreen
+import com.doradsoft.ulpan.week.weekRounds
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.TraceScreen
 import com.doradsoft.ulpan.writing.cipherRounds
@@ -235,6 +236,7 @@ fun Ulpan() {
                     Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
                     Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
                     Game.ANIMAL_DIET -> key(level) { ChallengeRounds(current, home, level, ::feedingRounds) }
+                    Game.WEEKDAYS -> key(level) { ChallengeRounds(current, home, level, ::weekRounds) }
                     Game.EMOTIONS -> key(level) { ChallengeRounds(current, home, level, ::emotionRounds) }
                     Game.KITCHEN_MEASURE -> key(level) { ChallengeRounds(current, home, level, ::kitchenRounds) }
                     Game.LENGTH_MEASURE -> key(level) { ChallengeRounds(current, home, level, ::lengthRounds) }
@@ -268,7 +270,7 @@ fun Ulpan() {
                     Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
-                    Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
+                    Game.WEATHER, Game.MOON_PHASES,
                     Game.SMART_SHOPPING, Game.CURRENCY,
                     Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,

@@ -61,16 +61,16 @@ private val pourRecipe = Reading("מז|גו ל|פי ה|מת|כון", "miz|ɡˈu 
 private val weighRecipe = Reading("שק|לו ל|פי ה|מת|כון", "ʃik|lˈu le|fˈi ha|mat|kˈon")
 private val tooMuch = Reading("יו|תר מ|די", "jo|tˈeʁ mi|dˈaj")
 private val bowlToo = Reading("גם ה|ק|ע|רה שו|ק|לת", "ɡˈam ha|ka|ʔa|ʁˈa ʃo|kˈe|let")
-private val already = Reading("כ|בר ב|ק|ע|רה:", "k|vˈaʁ ba|ka|ʔa|ʁˈa")
-private val forTwo = Reading("ל|ש|תי ח|לות:", "li|ʃ|tˈej χa|lˈot")
-private val makeFour = Reading("מ|כי|נים א|ר|בע ח|לות", "me|χi|nˈim ʔa|ʁ|bˈa χa|lˈot")
+private val already = Reading("כבר ב|ק|ע|רה:", "kvˈaʁ ba|ka|ʔa|ʁˈa")
+private val forTwo = Reading("לש|תי ח|לות:", "liʃ|tˈej χa|lˈot")
+private val makeFour = Reading("מ|כי|נים אר|בע ח|לות", "me|χi|nˈim ʔaʁ|bˈa χa|lˈot")
 private val makeOne = Reading("מ|כי|נים ח|לה א|חת", "me|χi|nˈim χa|lˈa ʔa|χˈat")
-private val quarters = listOf(Reading("כוס ר|י|קה", "kˈos ʁe|j|kˈa"), Reading("ר|בע כוס", "ʁˈe|vaʔ kˈos"), Reading("ח|צי כוס", "χa|tsˈi kˈos"),
-    Reading("ש|לו|שת ר|ב|עי כוס", "ʃ|lˈo|ʃet ʁi|v|ʔˈej kˈos"), Reading("כוס א|חת", "kˈos ʔa|χˈat"))
+private val quarters = listOf(Reading("כוס רי|קה", "kˈos ʁej|kˈa"), Reading("ר|בע כוס", "ʁˈe|vaʔ kˈos"), Reading("ח|צי כוס", "χa|tsˈi kˈos"),
+    Reading("שלו|שת רב|עי כוס", "ʃlˈo|ʃet ʁiv|ʔˈej kˈos"), Reading("כוס א|חת", "kˈos ʔa|χˈat"))
 private val liters = mapOf(250 to Reading("ר|בע לי|טר", "ʁˈe|vaʔ lˈi|teʁ"), 500 to Reading("ח|צי לי|טר", "χa|tsˈi lˈi|teʁ"),
-    750 to Reading("ש|לו|שת ר|ב|עי לי|טר", "ʃ|lˈo|ʃet ʁi|v|ʔˈej lˈi|teʁ"), 1000 to Reading("לי|טר א|חד", "lˈi|teʁ ʔe|χˈad"))
+    750 to Reading("שלו|שת רב|עי לי|טר", "ʃlˈo|ʃet ʁiv|ʔˈej lˈi|teʁ"), 1000 to Reading("לי|טר א|חד", "lˈi|teʁ ʔe|χˈad"))
 private val kilos = mapOf(250 to Reading("ר|בע קי|לו", "ʁˈe|vaʔ kˈi|lo"), 500 to Reading("ח|צי קי|לו", "χa|tsˈi kˈi|lo"),
-    750 to Reading("ש|לו|שת ר|ב|עי קי|לו", "ʃ|lˈo|ʃet ʁi|v|ʔˈej kˈi|lo"))
+    750 to Reading("שלו|שת רב|עי קי|לו", "ʃlˈo|ʃet ʁiv|ʔˈej kˈi|lo"))
 
 internal fun milliliters(n: Int) = Reading("$n\u00a0מ״ל", if (n == 0) "ʔˈefes,milalˈiteʁ" else maleCount(n, "milalˈiteʁ", "milalˈiteʁ"))
 internal fun grams(n: Int) = Reading("$n\u00a0גרם", if (n == 0) "ʔˈefes,ɡʁˈam" else maleCount(n, "ɡʁˈam", "ɡʁˈam"))

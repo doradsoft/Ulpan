@@ -59,6 +59,34 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testEveryWeekCanBeBuiltAndRidden() {
+        for text in WeekDay.allCases.map(\.label) + [WeekBuild.question] { XCTAssertNotNil(Reading.lookup(text), text) }
+        for day in WeekDay.allCases {
+            XCTAssertNotNil(Art.load(day.picture), day.picture)
+            for jump in WeekRide.prefixes.keys {
+                let question = WeekRide(today: day, jump: jump, kid: 0).question
+                XCTAssertEqual(WeekStep.reading(of: question)?.text, question)
+            }
+        }
+        XCTAssertEqual(WeekDay.friday.plus(2), .sunday)
+        XCTAssertEqual(WeekDay.sunday.plus(-1), .shabbat)
+        for level in [Level.baby, .little] {
+            for _ in 0..<60 {
+                var over = 0
+                for step in WeekStep.deal(level: level) {
+                    switch step {
+                    case .build(var week):
+                        XCTAssertEqual(week.hang(.shabbat), false)
+                        XCTAssertEqual(WeekDay.allCases.map { week.hang($0) }, Array(repeating: nil, count: 6) + [true])
+                    case .ride(let ride):
+                        if !(0..<7).contains(ride.today.rawValue + ride.jump) { over += 1 }
+                    }
+                }
+                XCTAssertEqual(over, level == .baby ? 1 : 2)
+            }
+        }
+    }
+
     func testEveryFaceCanBeShapedAndEveryFriendHelped() {
         let texts = Emotion.every.flatMap { [$0.label, $0.request, $0.story] } + Trouble.every.map(\.story) + Trouble.names.values + [Trouble.question]
         for text in texts { XCTAssertNotNil(Reading.lookup(text), text) }

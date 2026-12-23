@@ -45,6 +45,9 @@ import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.rhymes.RhymeRound
 import com.doradsoft.ulpan.rhymes.rhymeRounds
+import com.doradsoft.ulpan.week.BuildWeekRound
+import com.doradsoft.ulpan.week.Day
+import com.doradsoft.ulpan.week.RideRound
 import com.doradsoft.ulpan.writing.CIPHER_ALPHABET
 import com.doradsoft.ulpan.writing.CodeRound
 import com.doradsoft.ulpan.writing.CursiveFrame
@@ -131,6 +134,31 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun weekIsHungInOrder() {
+        val round = BuildWeekRound(Day.entries.reversed())
+        ui.setContent {
+            ChallengeRounds(Game.WEEKDAYS, {}, Difficulty.BABY) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("day-MONDAY").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.runOnIdle { assertEquals(0, round.hung) }
+        ui.onNodeWithTag("day-SUNDAY").performTouchInput { swipe(center, center - Offset(0f, 160.dp.toPx())) }
+        ui.onNodeWithTag("hung-SUNDAY").assertExists()
+        for (day in Day.entries.drop(1)) ui.onNodeWithTag("day-${day.name}").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun rideGoesFromOneWeekToTheNext() {
+        val round = RideRound(Day.FRIDAY, 3, 0, masked = true)
+        ui.setContent {
+            ChallengeRounds(Game.WEEKDAYS, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("cabin-TUESDAY").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("cabin-MONDAY").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

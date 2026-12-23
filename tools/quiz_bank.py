@@ -3152,20 +3152,6 @@ def hebrew_grammar(previews):
 
 def time_weather_moon(previews):
     choice_ipa = {
-        # WEEKDAYS (#54)
-        'יום ראשון': 'yOm riSOn',
-        'יום שני': 'yOm SenI',
-        'יום שלישי': 'yOm SliSI',
-        'יום רביעי': 'yOm revi' + "'" + 'I',
-        'יום חמישי': 'yOm xamiSI',
-        'יום שישי': 'yOm SiSI',
-        'יום שבת': 'yOm SabAt',
-        'שבעה ימים': 'Siv' + "'" + 'A yamIm',
-        'חמישה ימים': 'xamiSA yamIm',
-        'מחרתיים': 'maxratAyim',
-        'שלשום': 'SilSOm',
-        'אתמול': 'etmOl',
-        'מחר': 'maxAr',
         # WEATHER (#68)
         'מטרייה ומגפיים': 'mitriyA umagafAyim',
         'בגד ים וכובע שמש': 'bEged yAm vexOva SEmeS',
@@ -3288,61 +3274,6 @@ def time_weather_moon(previews):
         for c in (ans, *others):
             assert c in choice_ipa, f'Missing IPA for choice: {c}'
             previews[c] = choice_ipa[c]
-
-    # 1. WEEKDAYS (#54) — ימי השבוע (01)
-    wd_baby = [
-        ('b_after_sun', 'איזה יום בא אחרי יום ראשון?', 'Eyze yOm bA axarEy yOm riSOn?', 'אחרי יום ראשון בא יום שני.',
-         'יום שני', ['יום שישי']),
-        ('b_after_mon', 'איזה יום בא אחרי יום שני?', 'Eyze yOm bA axarEy yOm SenI?', 'אחרי יום שני בא יום שלישי.',
-         'יום שלישי', ['יום שבת']),
-        ('b_after_tue', 'איזה יום בא אחרי יום שלישי?', 'Eyze yOm bA axarEy yOm SliSI?', 'אחרי יום שלישי בא יום רביעי.',
-         'יום רביעי', ['יום ראשון']),
-        ('b_after_wed', 'איזה יום בא אחרי יום רביעי?', 'Eyze yOm bA axarEy yOm revi' + "'" + 'I?', 'אחרי יום רביעי בא יום חמישי.',
-         'יום חמישי', ['יום שני']),
-        ('b_after_thu', 'איזה יום בא אחרי יום חמישי?', 'Eyze yOm bA axarEy yOm xamiSI?', 'אחרי יום חמישי בא יום שישי.',
-         'יום שישי', ['יום שלישי']),
-        ('b_after_fri', 'איזה יום בא אחרי יום שישי?', 'Eyze yOm bA axarEy yOm SiSI?', 'אחרי יום שישי מגיע יום שבת.',
-         'יום שבת', ['יום רביעי']),
-        ('b_after_shabbat', 'איזה יום בא אחרי יום שבת?', 'Eyze yOm bA axarEy yOm SabAt?', 'השבוע חוזר מחדש: אחרי שבת בא יום ראשון.',
-         'יום ראשון', ['יום חמישי']),
-        ('b_before_shabbat', 'איזה יום בא מיד לפני יום שבת?', 'Eyze yOm bA miyAd lifnEy yOm SabAt?', 'יום שישי הוא ערב שבת — מיד לפני שבת.',
-         'יום שישי', ['יום ראשון']),
-        ('b_rest_day', 'איזה יום הוא יום המנוחה השביעי בשבוע?', 'Eyze yOm hU yOm hamenuxA haSvi' + "'" + 'I baSavU' + "'" + 'a?', 'היום השביעי בשבוע הוא יום שבת.',
-         'יום שבת', ['יום שלישי']),
-        ('b_count', 'כמה ימים יש בשבוע?', 'kAma yamIm yES baSavU' + "'" + 'a?', 'בשבוע יש שבעה ימים: מראשון עד שבת.',
-         'שבעה ימים', ['חמישה ימים']),
-    ]
-    for grp, text, sound, clue, ans, others in wd_baby:
-        register(ans, others)
-        add('weekdays', '0', grp, 'weekdays', text, sound, clue, ans, others)
-
-    wd_little = [
-        ('l_plus2_tue', 'איזה יום בא יומיים אחרי יום שלישי?', 'Eyze yOm bA yomAyim axarEy yOm SliSI?', 'שלישי ← רביעי (1) ← חמישי (2).',
-         'יום חמישי', ['יום רביעי', 'יום שישי']),
-        ('l_minus3_shab', 'איזה יום בא שלושה ימים לפני יום שבת?', 'Eyze yOm bA SloSA yamIm lifnEy yOm SabAt?', 'שבת ← שישי (1) ← חמישי (2) ← רביעי (3).',
-         'יום רביעי', ['יום חמישי', 'יום שלישי']),
-        ('l_plus2_fri', 'איזה יום בא יומיים אחרי יום שישי?', 'Eyze yOm bA yomAyim axarEy yOm SiSI?', 'שישי ← שבת (1) ← ראשון (2) — מעבר מחזורי לשבוע חדש!',
-         'יום ראשון', ['יום שבת', 'יום שני']),
-        ('l_plus3_thu', 'איזה יום בא שלושה ימים אחרי יום חמישי?', 'Eyze yOm bA SloSA yamIm axarEy yOm xamiSI?', 'חמישי ← שישי (1) ← שבת (2) ← ראשון (3).',
-         'יום ראשון', ['יום שבת', 'יום שני']),
-        ('l_minus2_sun', 'איזה יום בא יומיים לפני יום ראשון?', 'Eyze yOm bA yomAyim lifnEy yOm riSOn?', 'ראשון ← שבת (1) ← שישי (2).',
-         'יום שישי', ['יום שבת', 'יום חמישי']),
-        ('l_minus2_mon', 'איזה יום בא יומיים לפני יום שני?', 'Eyze yOm bA yomAyim lifnEy yOm SenI?', 'שני ← ראשון (1) ← שבת (2).',
-         'יום שבת', ['יום ראשון', 'יום שישי']),
-        ('l_plus4_mon', 'איזה יום בא ארבעה ימים אחרי יום שני?', 'Eyze yOm bA arba' + "'" + 'A yamIm axarEy yOm SenI?', 'שני ← שלישי ← רביעי ← חמישי ← שישי.',
-         'יום שישי', ['יום חמישי', 'יום שבת']),
-        ('l_plus3_wed', 'איזה יום בא שלושה ימים אחרי יום רביעי?', 'Eyze yOm bA SloSA yamIm axarEy yOm revi' + "'" + 'I?', 'רביעי ← חמישי (1) ← שישי (2) ← שבת (3).',
-         'יום שבת', ['יום שישי', 'יום ראשון']),
-        ('l_minus1_sun', 'איזה יום היה אתמול אם היום יום ראשון?', 'Eyze yOm hayA etmOl Im hayOm yOm riSOn?', 'לפני יום ראשון היה יום שבת.',
-         'יום שבת', ['יום שני', 'יום שישי']),
-        ('l_day_after_tom', 'איך קוראים ליום שבא בעוד יומיים, אחרי מחר?', 'Eyx kor' + "'" + 'Im layOm SebA be' + "'" + 'Od yomAyim, axarEy maxAr?', 'בעוד יום = מחר; בעוד יומיים = מחרתיים.',
-         'מחרתיים', ['שלשום', 'אתמול']),
-        ('l_day_before_yest', 'איך קוראים ליום שהיה לפני יומיים, לפני אתמול?', 'Eyx kor' + "'" + 'Im layOm SehayA lifnEy yomAyim, lifnEy etmOl?', 'לפני יום = אתמול; לפני יומיים = שלשום.',
-         'שלשום', ['מחרתיים', 'מחר']),
-    ]
-    for grp, text, sound, clue, ans, others in wd_little:
-        register(ans, others)
-        add('weekdays', '1', grp, 'weekdays', text, sound, clue, ans, others)
 
     # 2. WEATHER (#68) — מזג אוויר ומדחום (0123)
     wt_baby = [

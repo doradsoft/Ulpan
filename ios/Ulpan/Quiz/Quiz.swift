@@ -41,7 +41,6 @@ struct Quiz {
         case "bein_adam": "כיצד נוהגים בין אדם לחברו?"
         case "gender_numbers": "מה הצורה התקנית בעברית?"
         case "word_roots": "מה השורש או הבניין?"
-        case "weekdays": "איזה יום בשבוע?"
         case "weather": "מה מצב מזג האוויר?"
         case "moon_phases": "מה מופע הירח?"
         case "shopping": "מה הבחירה הצרכנית הנבונה?"

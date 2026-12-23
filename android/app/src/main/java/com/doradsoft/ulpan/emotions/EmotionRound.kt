@@ -52,18 +52,18 @@ internal data class Face(val brows: Brows, val eyes: Eyes, val mouth: Mouth) {
 internal enum class Emotion(
     val label: Reading, val request: Reading, val brows: List<Brows>, val eyes: List<Eyes>, val mouth: List<Mouth>, val story: Reading, val picture: String,
 ) {
-    HAPPY(Reading("ש|מ|ח", "sa|mˈe|aχ"), Reading("ה|ראו פ|נים ש|מ|חות", "ha|ʁʔˈu pa|nˈim s|me|χˈot"),
+    HAPPY(Reading("ש|מ|ח", "sa|mˈe|aχ"), Reading("ה|ראו פ|נים שמ|חות", "ha|ʁʔˈu pa|nˈim sme|χˈot"),
         listOf(Brows.RAISED, Brows.FLAT), listOf(Eyes.SMILING, Eyes.OPEN, Eyes.WIDE), listOf(Mouth.SMILE, Mouth.GENTLE),
         Reading("קי|בל|תי ב|לון", "ki|bˈal|ti ba|lˈon"), "balloon"),
     SAD(Reading("ע|צוב", "ʔa|tsˈuv"), Reading("ה|ראו פ|נים ע|צו|בות", "ha|ʁʔˈu pa|nˈim ʔa|tsu|vˈot"),
         listOf(Brows.WORRIED), listOf(Eyes.OPEN, Eyes.HEAVY), listOf(Mouth.FROWN),
-        Reading("ה|ג|לי|דה ש|לי נ|פ|לה", "ha|ɡ|li|dˈa ʃe|lˈi na|f|lˈa"), "icecream"),
+        Reading("ה|גלי|דה ש|לי נפ|לה", "ha|ɡli|dˈa ʃe|lˈi naf|lˈa"), "icecream"),
     ANGRY(Reading("כו|עס", "ko|ʔˈes"), Reading("ה|ראו פ|נים כו|ע|סות", "ha|ʁʔˈu pa|nˈim ko|ʔa|sˈot"),
         listOf(Brows.ANGRY), listOf(Eyes.OPEN, Eyes.WIDE, Eyes.HEAVY), listOf(Mouth.FROWN, Mouth.LINE),
         Reading("ה|ר|סו לי את ה|מג|דל", "ha|ʁe|sˈu lˈi ʔˈet ha|miɡ|dˈal"), "castle"),
     SURPRISED(Reading("מופ|תע", "muf|tˈa"), Reading("ה|ראו פ|נים מופ|ת|עות", "ha|ʁʔˈu pa|nˈim muf|ta|ʔˈot"),
         listOf(Brows.RAISED), listOf(Eyes.WIDE, Eyes.OPEN), listOf(Mouth.ROUND),
-        Reading("מת|נה ב|ש|בי|לי!", "mata|nˈa bi|ʃ|vi|lˈi"), "gift"),
+        Reading("מת|נה בש|בי|לי!", "mata|nˈa biʃ|vi|lˈi"), "gift"),
     AFRAID(Reading("מ|פ|חד", "me|fa|χˈed"), Reading("ה|ראו פ|נים מ|פ|ח|דות", "ha|ʁʔˈu pa|nˈim me|fa|χa|dˈot"),
         listOf(Brows.WORRIED), listOf(Eyes.WIDE), listOf(Mouth.ROUND, Mouth.FROWN),
         Reading("ש|מע|תי ר|עם ח|זק", "ʃa|mˈa|ti ʁˈa|am χa|zˈak"), "storm"),
@@ -75,7 +75,7 @@ internal enum class Emotion(
         Reading("מ|חר יש לי מב|חן", "ma|χˈaʁ jˈeʃ lˈi miv|χˈan"), "pencil"),
     DISAPPOINTED(Reading("מ|אוכ|זב", "me|ʔuχ|zˈav"), Reading("ה|ראו פ|נים מ|אוכ|ז|בות", "ha|ʁʔˈu pa|nˈim me|ʔuχ|za|vˈot"),
         listOf(Brows.WORRIED), listOf(Eyes.HEAVY), listOf(Mouth.FROWN, Mouth.LINE),
-        Reading("ה|טי|ול בו|טל ב|ג|לל ה|ג|שם", "ha|ti|jˈul bu|tˈal bi|ɡ|lˈal ha|ɡˈe|ʃem"), "umbrella"),
+        Reading("ה|טי|ול בו|טל בג|לל ה|ג|שם", "ha|ti|jˈul bu|tˈal biɡ|lˈal ha|ɡˈe|ʃem"), "umbrella"),
     PROUD(Reading("ג|אה", "ɡe|ʔˈe"), Reading("ה|ראו פ|נים ג|אות", "ha|ʁʔˈu pa|nˈim ɡe|ʔˈot"),
         listOf(Brows.RAISED), listOf(Eyes.OPEN, Eyes.SMILING), listOf(Mouth.GENTLE, Mouth.SMILE),
         Reading("ר|כב|תי ל|בד על או|פ|ניים", "ʁa|χˈav|ti le|vˈad ʔˈal ʔo|fa|nˈajim"), "bicycle"),
@@ -96,18 +96,18 @@ private val simple = listOf(Emotion.HAPPY, Emotion.SAD, Emotion.ANGRY, Emotion.S
 
 /** A friend in trouble and the thing that helps. */
 internal enum class Trouble(val emotion: Emotion, val story: Reading, val help: String, val alsoHelps: String = "") {
-    FALLEN(Emotion.SAD, Reading("ה|ג|לי|דה ש|לי נ|פ|לה", "ha|ɡ|li|dˈa ʃe|lˈi na|f|lˈa"), "icecream"),
-    HURT(Emotion.SAD, Reading("נ|פל|תי ו|נ|פ|צע|תי", "na|fˈal|ti ve|ni|f|tsˈa|ti"), "bandage"),
+    FALLEN(Emotion.SAD, Reading("ה|גלי|דה ש|לי נפ|לה", "ha|ɡli|dˈa ʃe|lˈi naf|lˈa"), "icecream"),
+    HURT(Emotion.SAD, Reading("נ|פל|תי ו|נפ|צע|תי", "na|fˈal|ti ve|nif|tsˈa|ti"), "bandage"),
     LONELY(Emotion.SAD, Reading("אין לי עם מי ל|ש|חק", "ʔˈejn lˈi ʔˈim mˈi le|sa|χˈek"), "ball"),
     DARK(Emotion.AFRAID, Reading("ח|שוך כאן", "χa|ʃˈuχ kˈan"), "flashlight"),
-    RAIN(Emotion.DISAPPOINTED, Reading("א|ני נ|ר|טב ב|ג|שם", "ʔa|nˈi ni|ʁ|tˈav ba|ɡˈe|ʃem"), "umbrella"),
+    RAIN(Emotion.DISAPPOINTED, Reading("א|ני נר|טב ב|ג|שם", "ʔa|nˈi niʁ|tˈav ba|ɡˈe|ʃem"), "umbrella"),
     LOST(Emotion.WORRIED, Reading("אי|בד|תי את ה|מפ|ת|ח ש|לי", "ʔi|bˈad|ti ʔˈet ha|maf|tˈe|aχ ʃe|lˈi"), "key", alsoHelps = "flashlight"),
     BORED(Emotion.TIRED, Reading("מ|ש|ע|מם לי", "me|ʃa|ʔa|mˈem lˈi"), "book"),
 }
 
 internal val things = mapOf(
-    "icecream" to Reading("ג|לי|דה", "ɡ|li|dˈa"),
-    "bandage" to Reading("פ|לס|טר", "p|lˈas|teʁ"),
+    "icecream" to Reading("גלי|דה", "ɡli|dˈa"),
+    "bandage" to Reading("פלס|טר", "plˈas|teʁ"),
     "ball" to Reading("כ|דור", "ka|dˈuʁ"),
     "flashlight" to Reading("פ|נס", "pa|nˈas"),
     "umbrella" to Reading("מט|רי|יה", "mit|ʁi|jˈa"),

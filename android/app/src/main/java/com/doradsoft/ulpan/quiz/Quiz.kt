@@ -40,7 +40,6 @@ internal data class Quiz(
         "bein_adam" -> Reading("כי|צד נו|ה|גים בין א|דם ל|ח|ב|רו?", "kej|tsˈad no|ha|ɡˈim bˈejn ʔa|dˈam la|χa|ve|ʁˈo")
         "gender_numbers" -> Reading("מה ה|צו|רה ה|תק|נית ב|עב|רית?", "mˈa ha|tsu|ʁˈa ha|tik|nˈit be|ʔiv|ʁˈit")
         "word_roots" -> Reading("מה ה|שו|רש או ה|בנ|יין?", "mˈa ha|ʃˈo|ʁeʃ ʔˈo ha|bin|jˈan")
-        "weekdays" -> Reading("אי|זה יום ב|ש|בו|ע?", "ʔˈej|ze jˈom ba|ʃa|vˈu|a")
         "weather" -> Reading("מה מ|צב מ|זג ה|א|וויר?", "mˈa ma|tsˈav mˈe|zeɡ ha|ʔa|vˈiʁ")
         "moon_phases" -> Reading("מה מו|פע ה|י|ר|ח?", "mˈa mo|fˈa ha|ja|ʁˈe|aχ")
         "shopping" -> Reading("מה ה|ב|חי|רה ה|צר|כ|נית ה|נ|בו|נה?", "mˈa ha|be|χi|ʁˈa ha|tsaʁ|χa|nˈit ha|ne|vo|nˈa")
