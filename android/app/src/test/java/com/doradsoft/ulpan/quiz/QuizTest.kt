@@ -23,7 +23,6 @@ class QuizTest {
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.WEATHER, Game.MOON_PHASES,
             Game.SMART_SHOPPING, Game.CURRENCY,
-            Game.ANALOG_DURATION,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -238,19 +237,6 @@ class QuizTest {
         assertEquals("שלוש מאות ושמונים שקלים לפי שער המכירה", answerFor(Game.CURRENCY, "t_buy_fx_counter", Difficulty.TEEN))
         assertEquals("שלוש מאות ותשעים שקלים לפי שער הקנייה", answerFor(Game.CURRENCY, "t_sell_fx_counter", Difficulty.TEEN))
         assertEquals("השקל התחזק והמוצר נעשה זול יותר בשקלים", answerFor(Game.CURRENCY, "t_strong_shekel", Difficulty.TEEN))
-    }
-
-    @Test fun clocksAndDurationBanksVerifyTimeFormatsAndElapsedMath() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            assertTrue(stage.choices.all { it.toIntOrNull() == null })
-            return stage.answer
-        }
-        assertEquals("רבע עיגול, חמש עשרה דקות", answerFor(Game.ANALOG_DURATION, "g_quarter_slice", Difficulty.BIG))
-        assertEquals("השעה ארבע ורבע", answerFor(Game.ANALOG_DURATION, "t_235_plus_1h40", Difficulty.TEEN))
-        assertEquals("השעה שתיים וחמישים", answerFor(Game.ANALOG_DURATION, "t_back_415_1h25", Difficulty.TEEN))
     }
 
     @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {

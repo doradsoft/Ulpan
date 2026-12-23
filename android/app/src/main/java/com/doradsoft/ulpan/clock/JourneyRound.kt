@@ -159,8 +159,8 @@ internal class JourneyRound(
     override val hint = TimedHint(4200)
     override val minimumHeight = 560.dp
 
-    private val anchor = if (missing == Missing.START) end else start
-    private val goal = if (missing == Missing.START) start else end
+    internal val anchor = if (missing == Missing.START) end else start
+    internal val goal = if (missing == Missing.START) start else end
 
     /** Where the picture stands on the line of time, in minutes. */
     internal var at by mutableIntStateOf(anchor)
@@ -229,14 +229,14 @@ internal class JourneyRound(
         }
     }
 
-    /** The story in order, with a question mark for the missing line. A tap or a hold reads a line. */
+    /** The story in order, with a question mark for the missing line. A tap or a hold reads a line. With [words] no digits show. */
     @Composable
-    private fun Lines(solved: Boolean, reader: BoardReader<Reading>) {
+    internal fun Lines(solved: Boolean, reader: BoardReader<Reading>, words: Boolean = false) {
         Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().background(Paper, RoundedCornerShape(18.dp)).border(2.dp, Color(0xFFE79D13), RoundedCornerShape(18.dp))
             .padding(horizontal = 14.dp, vertical = 6.dp).testTag("story")) {
             lines.forEachIndexed { i, line ->
                 val open = line.value == null
-                val value = if (!open) line.shown else if (!solved) "?" else when (missing) {
+                val value = if (open && !solved) "?" else if (words) (line.value ?: completionReading).text else if (!open) line.shown else when (missing) {
                     Missing.LENGTH -> lengthOfTime(total).text
                     Missing.START -> clock(start).text
                     Missing.END -> clock(end).text
@@ -244,7 +244,7 @@ internal class JourneyRound(
                 Row(Modifier.fillMaxWidth().answerClick(onPreview = { reader.preview(line.reading) }) { reader.preview(line.reading) }.testTag("line-$i"),
                     Arrangement.SpaceBetween) {
                     for (text in listOf(line.label.text, value)) Text(text, color = if (open) Color(0xFFB53A24) else Ink, fontFamily = Body,
-                        fontWeight = if (open) FontWeight.ExtraBold else FontWeight.Bold, fontSize = 21.sp, lineHeight = 27.sp, maxLines = 1)
+                        fontWeight = if (open) FontWeight.ExtraBold else FontWeight.Bold, fontSize = if (words) 19.sp else 21.sp, lineHeight = 27.sp, maxLines = 1)
                 }
             }
         }

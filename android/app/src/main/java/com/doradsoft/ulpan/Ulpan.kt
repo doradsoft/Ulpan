@@ -72,6 +72,7 @@ import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.perception.animalSilhouetteRounds
 import com.doradsoft.ulpan.clock.clockLessons
+import com.doradsoft.ulpan.clock.dialRounds
 import com.doradsoft.ulpan.clock.digitalRounds
 import com.doradsoft.ulpan.clock.journeyRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
@@ -239,6 +240,7 @@ fun Ulpan() {
                     Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
                     Game.ANIMAL_DIET -> key(level) { ChallengeRounds(current, home, level, ::feedingRounds) }
                     Game.DIGITAL_DURATION -> key(level) { ChallengeRounds(current, home, level, ::journeyRounds) }
+                    Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
                     Game.DIGITAL_CLOCK -> key(level) { ChallengeRounds(current, home, level, ::digitalRounds) }
                     Game.WEEKDAYS -> key(level) { ChallengeRounds(current, home, level, ::weekRounds) }
                     Game.EMOTIONS -> key(level) { ChallengeRounds(current, home, level, ::emotionRounds) }
@@ -276,7 +278,6 @@ fun Ulpan() {
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.WEATHER, Game.MOON_PHASES,
                     Game.SMART_SHOPPING, Game.CURRENCY,
-                    Game.ANALOG_DURATION,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
                     Game.MATCHSTICKS, Game.SYMMETRY ->
                         key(level) { QuizScreen(current, home, level) }

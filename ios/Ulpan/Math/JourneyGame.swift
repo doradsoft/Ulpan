@@ -192,7 +192,7 @@ private struct JourneyBoard: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            story
+            StoryCard(s: s, round: round)
             GeometryReader { area in
                 Road(round: round, place: CGFloat(now), solved: s.solved, hint: s.hint, shake: shake,
                      lift: { act(round.lift($0)) }, preview: { s.reader.preview(TimeLength.reading($0)) })
@@ -244,28 +244,6 @@ private struct JourneyBoard: View {
         if result == nil { s.reader.preview(TimeLength.reading(piece)) } else { act(result) }
     }
 
-    /// The story in order, with a question mark for the missing line. A tap or a hold reads a line.
-    private var story: some View {
-        let lines = round.lines, shape = RoundedRectangle(cornerRadius: 18)
-        return VStack(spacing: 2) {
-            ForEach(lines.indices, id: \.self) { i in
-                let line = lines[i], open = line.value == nil
-                Button { s.reader.preview(line.reading) } label: {
-                    HStack {
-                        Text(line.label.text)
-                        Spacer()
-                        Text(open && !s.solved ? "?" : line.shown)
-                    }
-                    .font(.custom("Assistant-ExtraLight", size: 21).weight(open ? .heavy : .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    .foregroundStyle(open ? Color(hex: "B53A24") : Color.ink)
-                }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) })).accessibilityIdentifier("line-\(i)")
-            }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 6).frame(maxWidth: 460)
-        .background(Color.paper, in: shape).overlay(shape.stroke(Color(hex: "E79D13"), lineWidth: 2))
-    }
-
     private var pieces: some View {
         let next = round.pieces.first { round.at + $0 <= round.end }
         return HStack(spacing: 8) {
@@ -282,6 +260,34 @@ private struct JourneyBoard: View {
                 .buttonStyle(AnswerStyle(preview: { s.reader.preview(TimeLength.reading(piece)) })).accessibilityIdentifier("piece-\(piece)")
             }
         }
+    }
+}
+
+/// The story in order, with a question mark for the missing line. A tap or a hold reads a line. With `words` no digits show.
+struct StoryCard: View {
+    @ObservedObject var s: GameSession
+    let round: Journey
+    var words = false
+
+    var body: some View {
+        let lines = round.lines, shape = RoundedRectangle(cornerRadius: 18)
+        return VStack(spacing: 2) {
+            ForEach(lines.indices, id: \.self) { i in
+                let line = lines[i], open = line.value == nil
+                Button { s.reader.preview(line.reading) } label: {
+                    HStack {
+                        Text(line.label.text)
+                        Spacer()
+                        Text(open && !s.solved ? "?" : words ? (line.value ?? round.answer).text : line.shown)
+                    }
+                    .font(.custom("Assistant-ExtraLight", size: words ? 19 : 21).weight(open ? .heavy : .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    .foregroundStyle(open ? Color(hex: "B53A24") : Color.ink)
+                }
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) })).accessibilityIdentifier("line-\(i)")
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 6).frame(maxWidth: 460)
+        .background(Color.paper, in: shape).overlay(shape.stroke(Color(hex: "E79D13"), lineWidth: 2))
     }
 }
 

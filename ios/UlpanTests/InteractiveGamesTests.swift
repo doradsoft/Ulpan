@@ -83,6 +83,31 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryDialCanBeTurnedOrFilled() {
+        for missing in [Missing.end, .start, .length] {
+            XCTAssertNotNil(Reading.lookup(Journey(missing, .train, 540, [30], step: 30).dialQuestion))
+        }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<60 {
+                for var round in Journey.dealDial(level: level) {
+                    XCTAssertTrue(round.from < round.goal && round.goal < round.to)
+                    var done: Bool?
+                    if round.missing == .length {
+                        while done == nil, let piece = round.pieces.first(where: { round.at + $0 <= round.end }) { done = round.lay(piece) }
+                    } else {
+                        let way = round.missing == .start ? -1 : 1
+                        XCTAssertNil(round.letGo())
+                        round.hold(CGFloat(round.goal + way * round.step))
+                        XCTAssertEqual(round.letGo(), false)
+                        round.hold(CGFloat(round.goal))
+                        done = round.letGo()
+                    }
+                    XCTAssertEqual(done, true)
+                }
+            }
+        }
+    }
+
     func testEveryDigitalClockCanBeSetAndRepaired() {
         for text in [DigitalStep.set, DigitalStep.fix, DigitalStep.convert, "בבוקר", "בצהריים", "אחר הצהריים", "בערב", "בלילה"] {
             XCTAssertNotNil(Reading.lookup(text), text)

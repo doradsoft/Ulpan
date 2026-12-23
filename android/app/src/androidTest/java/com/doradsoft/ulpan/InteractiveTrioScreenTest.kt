@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.DayTime
+import com.doradsoft.ulpan.clock.DialRound
 import com.doradsoft.ulpan.clock.FixClockRound
 import com.doradsoft.ulpan.clock.JourneyRound
 import com.doradsoft.ulpan.clock.Missing
@@ -170,6 +171,40 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("laid-0").performTouchInput { click() }
         ui.runOnIdle { assertEquals(listOf(60), round.laid) }
         ui.onNodeWithTag("piece-15").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun handPaintsTimeOnTheDial() {
+        val round = DialRound(JourneyRound(Missing.END, Story.RIDE, 10 * 60, listOf(60), 30, false))
+        ui.setContent {
+            ChallengeRounds(Game.ANALOG_DURATION, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        fun turn(vararg angles: Int) = ui.onNodeWithTag("dial").performTouchInput {
+            val stops = angles.map { center + Offset(kotlin.math.sin(it * Math.PI / 180).toFloat(), -kotlin.math.cos(it * Math.PI / 180).toFloat()) * (width * 0.35f) }
+            down(stops.first())
+            stops.drop(1).forEach { moveTo(it) }
+            up()
+        }
+        // Half a turn is not a miss, so the turn can go on from there.
+        turn(0, 90, 180)
+        ui.runOnIdle { assertEquals(10 * 60 + 30, round.trip.at) }
+        ui.onNodeWithText("נסו שוב").assertDoesNotExist()
+        turn(180, 270, 360, 450, 540)
+        ui.onNodeWithText("נסו שוב").assertExists()
+        turn(180, 90, 0)
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun slicesOfTimeFillTheDial() {
+        val round = DialRound(JourneyRound(Missing.LENGTH, Story.TRAIN, 15 * 60 + 15, listOf(75), 15, false))
+        ui.setContent {
+            ChallengeRounds(Game.ANALOG_DURATION, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("slice-60").performTouchInput { click() }
+        ui.onNodeWithTag("slice-30").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("slice-back").performTouchInput { click() }
+        ui.onNodeWithTag("slice-15").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

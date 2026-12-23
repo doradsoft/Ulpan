@@ -14,6 +14,7 @@ struct MathGame: View {
         case "MARK_ANGLES": MarkAngles(s: s)
         case "CLOCK": ClockGame(s: s)
         case "DIGITAL_DURATION": JourneyGame(s: s)
+        case "ANALOG_DURATION": DialGame(s: s)
         case "DIGITAL_CLOCK": DigitalClockGame(s: s)
         case "KITCHEN_MEASURE": KitchenGame(s: s)
         case "LENGTH_MEASURE": LengthGame(s: s)
