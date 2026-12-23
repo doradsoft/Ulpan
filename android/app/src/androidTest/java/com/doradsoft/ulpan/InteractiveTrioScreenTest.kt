@@ -8,6 +8,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.clock.DayTime
+import com.doradsoft.ulpan.clock.FixClockRound
+import com.doradsoft.ulpan.clock.SetClockRound
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
@@ -134,6 +137,29 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun clockRingsAtTheRightTime() {
+        val round = SetClockRound(DayTime(7 * 60 + 30, false), DayTime(9 * 60, false), 30, 0, sign = false)
+        ui.setContent {
+            ChallengeRounds(Game.DIGITAL_CLOCK, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("minute-up").performTouchInput { click() }
+        ui.onNodeWithTag("hour-down").performTouchInput { click() }
+        ui.runOnIdle { assertEquals("8:30", round.time.text) }
+        // One stretch down turns the hours back by one.
+        ui.onNodeWithTag("digit-1").performTouchInput { swipe(center, center + Offset(0f, 56.dp.toPx())) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun darkDigitIsLitSegmentBySegment() {
+        val round = FixClockRound(DayTime(16 * 60 + 30, false), setOf(1), 0)
+        ui.setContent {
+            ChallengeRounds(Game.DIGITAL_CLOCK, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        // A segment that was lit by mistake is turned off again.
+        for (segment in "aabcfg") ui.onNodeWithTag("segment-1-$segment").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

@@ -59,6 +59,37 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testEveryDigitalClockCanBeSetAndRepaired() {
+        for text in [DigitalStep.set, DigitalStep.fix, DigitalStep.convert, "בבוקר", "בצהריים", "אחר הצהריים", "בערב", "בלילה"] {
+            XCTAssertNotNil(Reading.lookup(text), text)
+        }
+        XCTAssertEqual(DayTime(minutes: 990, full: true).text, "16:30")
+        XCTAssertEqual(DayTime(minutes: 990, full: false).text, "4:30")
+        XCTAssertEqual(DayTime(minutes: 990, full: true).reading.text, "ארבע וחצי אחר הצהריים")
+        XCTAssertEqual(DayTime.reading(of: "ארבע וחצי אחר הצהריים"), DayTime(minutes: 990, full: true).reading)
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<60 {
+                for step in DigitalStep.deal(level: level) {
+                    var done = false, turns = 0
+                    switch step {
+                    case .setting(var round):
+                        XCTAssertNotEqual(round.time, round.target)
+                        while !done && turns < 60 {
+                            let hours = round.way(hours: true)
+                            done = round.turn(hours: hours != 0, hours != 0 ? hours : round.way(hours: false))
+                            turns += 1
+                        }
+                    case .fixing(var round):
+                        for slot in round.dead {
+                            for segment in round.target.digits[slot].map(Segments.of) ?? [] where !done { done = round.tap(slot, segment) }
+                        }
+                    }
+                    XCTAssertTrue(done)
+                }
+            }
+        }
+    }
+
     func testEveryWeekCanBeBuiltAndRidden() {
         for text in WeekDay.allCases.map(\.label) + [WeekBuild.question] { XCTAssertNotNil(Reading.lookup(text), text) }
         for day in WeekDay.allCases {

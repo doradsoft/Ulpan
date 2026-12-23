@@ -23,7 +23,7 @@ class QuizTest {
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.WEATHER, Game.MOON_PHASES,
             Game.SMART_SHOPPING, Game.CURRENCY,
-            Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
+            Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -248,9 +248,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("ארבע וחצי אחר הצהריים", answerFor(Game.DIGITAL_CLOCK, "t_1630", Difficulty.TEEN))
-        assertEquals("שתים עשרה ורבע בלילה", answerFor(Game.DIGITAL_CLOCK, "t_0015", Difficulty.TEEN))
-        assertEquals("19:00", answerFor(Game.DIGITAL_CLOCK, "t_to_1900", Difficulty.TEEN))
         assertEquals("04:45", answerFor(Game.DIGITAL_DURATION, "g_candles_back", Difficulty.BIG))
         assertEquals("00:15", answerFor(Game.DIGITAL_DURATION, "t_midnight_cross", Difficulty.TEEN))
         assertEquals("16:10", answerFor(Game.DIGITAL_DURATION, "t_two_steps_1510", Difficulty.TEEN))

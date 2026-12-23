@@ -37,7 +37,12 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
     }
 
-    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) ?? Money.reading(of: text) ?? Length.reading(of: text) ?? Kitchen.reading(of: text) ?? WeekStep.reading(of: text) }
+    /// Phrases that a game puts together, such as an amount or a time.
+    private func composed(_ text: String) -> Reading? {
+        Money.reading(of: text) ?? Length.reading(of: text) ?? Kitchen.reading(of: text) ?? WeekStep.reading(of: text) ?? DayTime.reading(of: text)
+    }
+
+    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) ?? composed(text) }
 
     func highlight(for reading: Reading) -> Range<String.Index>? {
         guard active == reading, let syllable, reading.spans.indices.contains(syllable) else { return nil }
@@ -82,7 +87,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     func preview(_ text: String) {
         guard soundOn, !text.isEmpty else { return }
-        read(vocabulary[text] ?? answerReading(text) ?? Money.reading(of: text) ?? Length.reading(of: text) ?? Kitchen.reading(of: text) ?? WeekStep.reading(of: text) ?? Reading(text, ""))
+        read(vocabulary[text] ?? answerReading(text) ?? composed(text) ?? Reading(text, ""))
     }
 
     func read(_ reading: Reading, followedBy: [Reading] = []) {
