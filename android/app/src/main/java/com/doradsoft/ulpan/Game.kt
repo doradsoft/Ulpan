@@ -335,7 +335,13 @@ enum class Game(
     TZITZIT("ציצית", "מכירים את הכנפות, החוטים והקשרים שבציצית", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.SHLACH, Parasha.KI_TETZE)),
     TEFILLIN("הנחת תפילין", "לומדים היכן מניחים את התפילין ומה יש בתוכן", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV));
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV)),
+    WEEKDAYS("ימי השבוע", "מסדרים את השבוע ויודעים מה בא קודם ואחרי", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
+        setOf(Subcategory.TIME)),
+    WEATHER("מזג אוויר ומדחום", "קוראים מדחום, מזהים עונות ומתאימים לבוש", "סבב", allLevels,
+        setOf(Subcategory.PHYSICS)),
+    MOON_PHASES("מופעי הירח", "עוקבים אחרי הירח לאורך החודש העברי", "סבב", allLevels,
+        setOf(Subcategory.PHYSICS), parashot = setOf(Parasha.BO));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -361,7 +367,8 @@ enum class GameSeries(
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
     MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
-    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES));
+    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
+    SKY_AND_WEATHER("שמים ומזג אוויר", "מזג אוויר ומדחום ומופעי הירח לאורך החודש", listOf(Game.WEATHER, Game.MOON_PHASES));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

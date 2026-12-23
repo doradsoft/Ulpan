@@ -488,6 +488,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MEZUZAH | קביעת מזוזה | קובעים את המזוזה במקום הנכון במשקוף | סבב | 123 | HALACHA | - | VAETCHANAN,EIKEV | logo_mezuzah | FFEDC1 | D8A751 | Quiz |
 | TZITZIT | ציצית | מכירים את הכנפות, החוטים והקשרים שבציצית | סבב | 123 | HALACHA | - | SHLACH,KI_TETZE | logo_tzitzit | DFEBFF | 8CAAD9 | Quiz |
 | TEFILLIN | הנחת תפילין | לומדים היכן מניחים את התפילין ומה יש בתוכן | סבב | 23 | HALACHA | - | BO,VAETCHANAN,EIKEV | logo_tefillin | E7E1FF | AB98DE | Quiz |
+| WEEKDAYS | ימי השבוע | מסדרים את השבוע ויודעים מה בא קודם ואחרי | סבב | 01 | TIME | - | - | logo_weekdays | FFE7D1 | D89452 | Quiz |
+| WEATHER | מזג אוויר ומדחום | קוראים מדחום, מזהים עונות ומתאימים לבוש | סבב | 0123 | PHYSICS | - | - | logo_weather | DDF3F7 | 77B4C4 | Quiz |
+| MOON_PHASES | מופעי הירח | עוקבים אחרי הירח לאורך החודש העברי | סבב | 0123 | PHYSICS | - | BO | logo_moon_phases | E5E3FF | A99BDC | Quiz |
 
 ### Series
 
@@ -506,6 +509,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
+| SKY_AND_WEATHER | שמים ומזג אוויר | מזג אוויר ומדחום ומופעי הירח לאורך החודש | logo_moon_phases | E5E3FF | A99BDC | WEATHER,MOON_PHASES |
 
 ## Native launch checks
 
@@ -519,7 +523,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 89 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 92 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

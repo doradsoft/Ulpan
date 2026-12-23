@@ -25,6 +25,9 @@ struct Quiz {
         case "mezuzah": "כיצד קובעים מזוזה?"
         case "tzitzit": "מה הדין במצוות ציצית?"
         case "tefillin": "כיצד מניחים תפילין?"
+        case "weekdays": "איזה יום בשבוע?"
+        case "weather": "מה מצב מזג האוויר?"
+        case "moon_phases": "מה מופע הירח?"
         default: preconditionFailure(key)
         }
     }

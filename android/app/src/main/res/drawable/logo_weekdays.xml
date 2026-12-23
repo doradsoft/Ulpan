@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Seven colorful weekday tiles arching to golden Shabbat -->
+    <path
+        android:fillColor="#D96B52"
+        android:pathData="M74,50 L86,50 L86,68 L74,68 Z" />
+    <path
+        android:fillColor="#E59A38"
+        android:pathData="M62,46 L73,46 L73,68 L62,68 Z" />
+    <path
+        android:fillColor="#E8C547"
+        android:pathData="M50,42 L61,42 L61,68 L50,68 Z" />
+    <path
+        android:fillColor="#58A45E"
+        android:pathData="M38,38 L49,38 L49,68 L38,68 Z" />
+    <path
+        android:fillColor="#3A8BC2"
+        android:pathData="M26,34 L37,34 L37,68 L26,68 Z" />
+    <path
+        android:fillColor="#6C63B5"
+        android:pathData="M14,30 L25,30 L25,68 L14,68 Z" />
+    <!-- Festive golden Shabbat crown & candle badge on left (day 7, RTL end of week!) -->
+    <path
+        android:fillColor="#F5B82E"
+        android:pathData="M10,72 L86,72 L86,82 L10,82 Z" />
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M12,26 L15,15 L19,21 L23,15 L26,26 Z" />
+    <!-- Subtle progress dots on golden bar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,75 C20,75 20,79 18,79 C16,79 16,75 18,75 Z M31,75 C33,75 33,79 31,79 C29,79 29,75 31,75 Z M43,75 C45,75 45,79 43,79 C41,79 41,75 43,75 Z M55,75 C57,75 57,79 55,79 C53,79 53,75 55,75 Z M67,75 C69,75 69,79 67,79 C65,79 65,75 67,75 Z M79,75 C81,75 81,79 79,79 C77,79 77,75 79,75 Z" />
+</vector>

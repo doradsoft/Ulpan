@@ -14,7 +14,8 @@ class QuizTest {
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)) {
+            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
+            Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -98,5 +99,23 @@ class QuizTest {
         assertEquals("ברכה אחת להניח תפילין על שתיהן", answerFor(Game.TEFILLIN, "t_sephardi_blessing", Difficulty.TEEN))
         assertEquals("שתי ברכות: להניח תפילין ועל מצוות תפילין", answerFor(Game.TEFILLIN, "t_ashkenazi_blessing", Difficulty.TEEN))
         assertEquals("זרוע ימין", answerFor(Game.TEFILLIN, "g_left_handed", Difficulty.BIG))
+    }
+
+    @Test fun timeWeatherAndMoonBanksPreserveScienceAndHalacha() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("יום ראשון", answerFor(Game.WEEKDAYS, "b_after_shabbat", Difficulty.BABY))
+        assertEquals("יום ראשון", answerFor(Game.WEEKDAYS, "l_plus2_fri", Difficulty.LITTLE))
+        assertEquals("עשר מעלות", answerFor(Game.WEATHER, "t_diff_neg", Difficulty.TEEN))
+        assertEquals("שלושים ושתיים מעלות פרנהייט", answerFor(Game.WEATHER, "t_f_freeze", Difficulty.TEEN))
+        assertEquals("רק במולד הלבנה בראש חודש", answerFor(Game.MOON_PHASES, "t_solar_eclipse", Difficulty.TEEN))
+        assertEquals("רק בירח מלא בטו בחודש", answerFor(Game.MOON_PHASES, "t_lunar_eclipse", Difficulty.TEEN))
+        assertEquals("אחרי שבעה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_sephardi", Difficulty.TEEN))
+        assertEquals("אחרי שלושה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_ashkenaz", Difficulty.TEEN))
+        assertEquals("מיד כשנראית הלבנה ונהנים מאורה", answerFor(Game.MOON_PHASES, "t_kl_yemen", Difficulty.TEEN))
     }
 }

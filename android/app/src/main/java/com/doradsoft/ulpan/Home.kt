@@ -364,6 +364,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.MEZUZAH -> Triple(R.drawable.logo_mezuzah, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.TZITZIT -> Triple(R.drawable.logo_tzitzit, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.TEFILLIN -> Triple(R.drawable.logo_tefillin, Color(0xFFE7E1FF), Color(0xFFAB98DE))
+        Game.WEEKDAYS -> Triple(R.drawable.logo_weekdays, Color(0xFFFFE7D1), Color(0xFFD89452))
+        Game.WEATHER -> Triple(R.drawable.logo_weather, Color(0xFFDDF3F7), Color(0xFF77B4C4))
+        Game.MOON_PHASES -> Triple(R.drawable.logo_moon_phases, Color(0xFFE5E3FF), Color(0xFFA99BDC))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
@@ -394,6 +397,7 @@ private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = whe
     GameSeries.BODY_SYSTEMS -> Triple(R.drawable.logo_skeleton, Color(0xFFDDEAFF), Color(0xFF96ACD3))
     GameSeries.MATTER_SERIES -> Triple(R.drawable.logo_states, Color(0xFFDCEEFF), Color(0xFF86AEDD))
     GameSeries.LIVING_TAXONOMY -> Triple(R.drawable.logo_kingdoms, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+    GameSeries.SKY_AND_WEATHER -> Triple(R.drawable.logo_moon_phases, Color(0xFFE5E3FF), Color(0xFFA99BDC))
 }
 
 @Composable

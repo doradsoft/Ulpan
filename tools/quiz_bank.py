@@ -1005,6 +1005,417 @@ def mitzvah_objects(previews):
         add('tefillin', '3', grp, 'tefillin', text, sound, clue, ans, others)
 
 
+def time_weather_moon(previews):
+    choice_ipa = {
+        # WEEKDAYS (#54)
+        'יום ראשון': 'yOm riSOn',
+        'יום שני': 'yOm SenI',
+        'יום שלישי': 'yOm SliSI',
+        'יום רביעי': 'yOm revi' + "'" + 'I',
+        'יום חמישי': 'yOm xamiSI',
+        'יום שישי': 'yOm SiSI',
+        'יום שבת': 'yOm SabAt',
+        'שבעה ימים': 'Siv' + "'" + 'A yamIm',
+        'חמישה ימים': 'xamiSA yamIm',
+        'מחרתיים': 'maxratAyim',
+        'שלשום': 'SilSOm',
+        'אתמול': 'etmOl',
+        'מחר': 'maxAr',
+        # WEATHER (#68)
+        'מטרייה ומגפיים': 'mitriyA umagafAyim',
+        'בגד ים וכובע שמש': 'bEged yAm vexOva SEmeS',
+        'כובע שמש ובקבוק מים': 'kOva SEmeS uvakbUk mAyim',
+        'מעיל חם וצעיף': 'me' + "'" + 'Il xAm veca' + "'" + 'If',
+        'כפכפים וחולצה קצרה': 'kafkafIm vexulcA kcarA',
+        'סוודר דק': 'svEder dAk',
+        'גשם': 'gESem',
+        'שמש חמה': 'SEmeS xamA',
+        'שלג קר': 'SEleg kAr',
+        'עננים בשמים': 'ananIm baSamAyim',
+        'קר': 'kAr',
+        'חם': 'xAm',
+        'נעים': 'na' + "'" + 'Im',
+        'חורף': 'xOref',
+        'אביב': 'avIv',
+        'קיץ': 'kAyic',
+        'סתיו': 'stAv',
+        'כחול': 'kaxOl',
+        'ירוק': 'yarOk',
+        'אדום': 'adOm',
+        'אפס מעלות צלזיוס': 'Efes ma' + "'" + 'alOt cElzyus',
+        'עשר מעלות צלזיוס': 'Eser ma' + "'" + 'alOt cElzyus',
+        'עשרים ושתיים מעלות צלזיוס': 'esrIm uStAyim ma' + "'" + 'alOt cElzyus',
+        'שלושים וחמש מעלות צלזיוס': 'SloSIm vexamES ma' + "'" + 'alOt cElzyus',
+        'שלושים ושבע מעלות צלזיוס': 'SloSIm veSEva ma' + "'" + 'alOt cElzyus',
+        'שלושים ותשע מעלות צלזיוס': 'SloSIm vetESa ma' + "'" + 'alOt cElzyus',
+        'מאה מעלות צלזיוס': 'me' + "'" + 'A ma' + "'" + 'alOt cElzyus',
+        'עלתה בתשע מעלות': 'altA betESa ma' + "'" + 'alOt',
+        'ירדה בתשע מעלות': 'yardA betESa ma' + "'" + 'alOt',
+        'עלתה בשתי מעלות': 'altA biStEy ma' + "'" + 'alOt',
+        'לא השתנתה כלל': 'lO hiStantA klAl',
+        'ירדה בשמונה מעלות': 'yardA biSmonE ma' + "'" + 'alOt',
+        'עלתה בשמונה מעלות': 'altA biSmonE ma' + "'" + 'alOt',
+        'ירדה בשלוש מעלות': 'yardA beSalOS ma' + "'" + 'alOt',
+        'עשר מעלות': 'Eser ma' + "'" + 'alOt',
+        'שתי מעלות': 'StEy ma' + "'" + 'alOt',
+        'ארבע מעלות': 'arbA ma' + "'" + 'alOt',
+        'שש מעלות': 'SES ma' + "'" + 'alOt',
+        'מינוס חמש מעלות': 'mInus xamES ma' + "'" + 'alOt',
+        'מינוס שתיים מעלות': 'mInus StAyim ma' + "'" + 'alOt',
+        'אפס מעלות': 'Efes ma' + "'" + 'alOt',
+        'פלוס שלוש מעלות': 'plUs SalOS ma' + "'" + 'alOt',
+        'הטמפרטורה הגבוהה ביותר והנמוכה ביותר ביום': 'hatemperatUra hagvo' + "'" + 'A beyotEr vehanemuxA beyotEr bayOm',
+        'כמות הגשם במילימטרים בלבד': 'kamUt hagESem bemilimEtrim bilvAd',
+        'מהירות הרוח בלבד': 'mehirUt harUax bilvAd',
+        'שעת השקיעה בלבד': 'Se' + "'" + 'At haSki' + "'" + 'A bilvAd',
+        'שלושים ושתיים מעלות פרנהייט': 'SloSIm uStAyim ma' + "'" + 'alOt fArenhayt',
+        'אפס מעלות פרנהייט': 'Efes ma' + "'" + 'alOt fArenhayt',
+        'מאה מעלות פרנהייט': 'me' + "'" + 'A ma' + "'" + 'alOt fArenhayt',
+        'עשר מעלות פרנהייט': 'Eser ma' + "'" + 'alOt fArenhayt',
+        'מאתיים ושתיים עשרה מעלות פרנהייט': 'matAyim uStEym esrE ma' + "'" + 'alOt fArenhayt',
+        'חמישים מעלות פרנהייט': 'xamiSIm ma' + "'" + 'alOt fArenhayt',
+        'מעלות צלזיוס': 'ma' + "'" + 'alOt cElzyus',
+        'מעלות פרנהייט בלבד': 'ma' + "'" + 'alOt fArenhayt bilvAd',
+        'קילוגרמים': 'kilogrAmim',
+        'ליטרים': 'lItrim',
+        'ברד': 'barAd',
+        'טל': 'tAl',
+        'שרב': 'SarAv',
+        'ערפל': 'arafEl',
+        # MOON_PHASES (#98)
+        'ירח מלא': 'yarE' + "'" + 'ax malE',
+        'חצי ירח': 'xacI yarE' + "'" + 'ax',
+        'חרמש דק': 'xermES dAk',
+        'שמיים בלי ירח': 'SamAyim blI yarE' + "'" + 'ax',
+        'בלילה': 'balAyla',
+        'רק בצהריים': 'rAk bacohorAyim',
+        'מחזיר את אור השמש': 'maxzIr Et Or haSEmeS',
+        'בוער כמו כוכב אש': 'bo' + "'" + 'Er kmO koxAv ES',
+        'באמצע החודש, טו בחודש': 'be' + "'" + 'Emca haxOdeS, tU baxOdeS',
+        'בראש חודש, אלף בחודש': 'berOS xOdeS, Alef baxOdeS',
+        'בסוף החודש, כף טת בחודש': 'besOf haxOdeS, kAf tEt baxOdeS',
+        'ראש חודש': 'rOS xOdeS',
+        'אמצע החודש': 'Emca haxOdeS',
+        'סוף השנה בלבד': 'sOf haSanA bilvAd',
+        'חרמש, חצי, מלא, מתמעט ומולד': 'xermES, xacI, malE, mitma' + "'" + 'Et umolAd',
+        'מלא, חרמש, מולד וחצי': 'malE, xermES, molAd vaxacI',
+        'הירח נשאר תמיד מלא': 'hayarE' + "'" + 'ax niS' + "'" + 'Ar tamId malE',
+        'ליל הסדר, סוכות וטו בשבט': 'lEyl hasEder, sukOt vetU biSvAt',
+        'ראש השנה בלבד': 'rOS haSanA bilvAd',
+        'יום הכיפורים בלבד': 'yOm hakipurIm bilvAd',
+        'מתמלא במחצית הראשונה של החודש': 'mitmalE bamaxacIt hariSonA Sel haxOdeS',
+        'מתמעט במחצית השנייה של החודש': 'mitma' + "'" + 'Et bamaxacIt haSniyA Sel haxOdeS',
+        'ירח מלא באמצע החודש': 'yarE' + "'" + 'ax malE be' + "'" + 'Emca haxOdeS',
+        'מולד הלבנה': 'molAd halvanA',
+        'הירח נמצא בין השמש לכדור הארץ': 'hayarE' + "'" + 'ax nimcA bEyn haSEmeS lexadUr ha' + "'" + 'Arec',
+        'כדור הארץ נמצא בין השמש לירח': 'kadUr ha' + "'" + 'Arec nimcA bEyn haSEmeS layarE' + "'" + 'ax',
+        'השמש נמצאת בין הארץ לירח': 'haSEmeS nimcEt bEyn ha' + "'" + 'Arec layarE' + "'" + 'ax',
+        'הירח רחוק ממערכת השמש': 'hayarE' + "'" + 'ax raxOk mima' + "'" + 'arExet haSEmeS',
+        'ראש השנה': 'rOS haSanA',
+        'ליל הסדר': 'lEyl hasEder',
+        'סוכות': 'sukOt',
+        'טו באב': 'tU be' + "'" + 'Av',
+        'כעשרים ותשעה ימים וחצי': 'ke' + "'" + 'esrIm vetis' + "'" + 'A yamIm vaxEci',
+        'בדיוק שלושים וחמישה ימים': 'bediyUk SloSIm vexamiSA yamIm',
+        'בדיוק ארבעה עשר ימים': 'bediyUk arba' + "'" + 'A asAr yamIm',
+        'בדיוק שישים ימים': 'bediyUk SiSIm yamIm',
+        'רק במולד הלבנה בראש חודש': 'rAk bemolAd halvanA berOS xOdeS',
+        'רק בירח מלא בטו בחודש': 'rAk beyarE' + "'" + 'ax malE betU baxOdeS',
+        'רק ברבע הראשון של החודש': 'rAk barEva hariSOn Sel haxOdeS',
+        'בכל יום בשבוע': 'bexOl yOm baSavU' + "'" + 'a',
+        'במחצית הראשונה כשהלבנה מתמלאת': 'bamaxacIt hariSonA kSehalvanA mitmalEt',
+        'במחצית השנייה כשהלבנה מתמעטת': 'bamaxacIt haSniyA kSehalvanA mitma' + "'" + 'Etet',
+        'ביום המולד כשאין ירח כלל': 'beyOm hamolAd kSe' + "'" + 'Eyn yarE' + "'" + 'ax klAl',
+        'רק ביום הכיפורים': 'rAk beyOm hakipurIm',
+        'אחרי שבעה ימים מהמולד': 'axarEy Siv' + "'" + 'A yamIm mehamolAd',
+        'אחרי שלושה ימים מהמולד': 'axarEy SloSA yamIm mehamolAd',
+        'מיד כשנראית הלבנה ונהנים מאורה': 'miyAd kSenir' + "'" + 'Et halvanA venahanIm me' + "'" + 'orA',
+        'אחרי עשרים וחמישה ימים מהמולד': 'axarEy esrIm vexamiSA yamIm mehamolAd',
+        'סיבוב סינכרוני השווה לזמן ההקפה': 'sivUv sinxrOni haSavE lizmAn hahakafA',
+        'כי הירח אינו מסתובב כלל סביב צירו': 'kI hayarE' + "'" + 'ax eynO mistovEv klAl svIv cirO',
+        'כי כדור הארץ אינו מסתובב': 'kI kadUr ha' + "'" + 'Arec eynO mistovEv',
+        'כי השמש מאירה תמיד אותו צד': 'kI haSEmeS me' + "'" + 'irA tamId otO cAd',
+    }
+    choice_ipa['כעשרים ותשעה ימים וחצי'] = 'ke' + "'" + 'esrIm vetIS' + "'" + 'a yamIm vaxEci'
+    choice_ipa['כעשרים ותשעה ימים וחצי'] = 'ke' + "'" + 'esrIm vetisA yamIm vaxEci'
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. WEEKDAYS (#54) — ימי השבוע (01)
+    wd_baby = [
+        ('b_after_sun', 'איזה יום בא אחרי יום ראשון?', 'Eyze yOm bA axarEy yOm riSOn?', 'אחרי יום ראשון בא יום שני.',
+         'יום שני', ['יום שישי']),
+        ('b_after_mon', 'איזה יום בא אחרי יום שני?', 'Eyze yOm bA axarEy yOm SenI?', 'אחרי יום שני בא יום שלישי.',
+         'יום שלישי', ['יום שבת']),
+        ('b_after_tue', 'איזה יום בא אחרי יום שלישי?', 'Eyze yOm bA axarEy yOm SliSI?', 'אחרי יום שלישי בא יום רביעי.',
+         'יום רביעי', ['יום ראשון']),
+        ('b_after_wed', 'איזה יום בא אחרי יום רביעי?', 'Eyze yOm bA axarEy yOm revi' + "'" + 'I?', 'אחרי יום רביעי בא יום חמישי.',
+         'יום חמישי', ['יום שני']),
+        ('b_after_thu', 'איזה יום בא אחרי יום חמישי?', 'Eyze yOm bA axarEy yOm xamiSI?', 'אחרי יום חמישי בא יום שישי.',
+         'יום שישי', ['יום שלישי']),
+        ('b_after_fri', 'איזה יום בא אחרי יום שישי?', 'Eyze yOm bA axarEy yOm SiSI?', 'אחרי יום שישי מגיע יום שבת.',
+         'יום שבת', ['יום רביעי']),
+        ('b_after_shabbat', 'איזה יום בא אחרי יום שבת?', 'Eyze yOm bA axarEy yOm SabAt?', 'השבוע חוזר מחדש: אחרי שבת בא יום ראשון.',
+         'יום ראשון', ['יום חמישי']),
+        ('b_before_shabbat', 'איזה יום בא מיד לפני יום שבת?', 'Eyze yOm bA miyAd lifnEy yOm SabAt?', 'יום שישי הוא ערב שבת — מיד לפני שבת.',
+         'יום שישי', ['יום ראשון']),
+        ('b_rest_day', 'איזה יום הוא יום המנוחה השביעי בשבוע?', 'Eyze yOm hU yOm hamenuxA haSvi' + "'" + 'I baSavU' + "'" + 'a?', 'היום השביעי בשבוע הוא יום שבת.',
+         'יום שבת', ['יום שלישי']),
+        ('b_count', 'כמה ימים יש בשבוע?', 'kAma yamIm yES baSavU' + "'" + 'a?', 'בשבוע יש שבעה ימים: מראשון עד שבת.',
+         'שבעה ימים', ['חמישה ימים']),
+    ]
+    for grp, text, sound, clue, ans, others in wd_baby:
+        register(ans, others)
+        add('weekdays', '0', grp, 'weekdays', text, sound, clue, ans, others)
+
+    wd_little = [
+        ('l_plus2_tue', 'איזה יום בא יומיים אחרי יום שלישי?', 'Eyze yOm bA yomAyim axarEy yOm SliSI?', 'שלישי ← רביעי (1) ← חמישי (2).',
+         'יום חמישי', ['יום רביעי', 'יום שישי']),
+        ('l_minus3_shab', 'איזה יום בא שלושה ימים לפני יום שבת?', 'Eyze yOm bA SloSA yamIm lifnEy yOm SabAt?', 'שבת ← שישי (1) ← חמישי (2) ← רביעי (3).',
+         'יום רביעי', ['יום חמישי', 'יום שלישי']),
+        ('l_plus2_fri', 'איזה יום בא יומיים אחרי יום שישי?', 'Eyze yOm bA yomAyim axarEy yOm SiSI?', 'שישי ← שבת (1) ← ראשון (2) — מעבר מחזורי לשבוע חדש!',
+         'יום ראשון', ['יום שבת', 'יום שני']),
+        ('l_plus3_thu', 'איזה יום בא שלושה ימים אחרי יום חמישי?', 'Eyze yOm bA SloSA yamIm axarEy yOm xamiSI?', 'חמישי ← שישי (1) ← שבת (2) ← ראשון (3).',
+         'יום ראשון', ['יום שבת', 'יום שני']),
+        ('l_minus2_sun', 'איזה יום בא יומיים לפני יום ראשון?', 'Eyze yOm bA yomAyim lifnEy yOm riSOn?', 'ראשון ← שבת (1) ← שישי (2).',
+         'יום שישי', ['יום שבת', 'יום חמישי']),
+        ('l_minus2_mon', 'איזה יום בא יומיים לפני יום שני?', 'Eyze yOm bA yomAyim lifnEy yOm SenI?', 'שני ← ראשון (1) ← שבת (2).',
+         'יום שבת', ['יום ראשון', 'יום שישי']),
+        ('l_plus4_mon', 'איזה יום בא ארבעה ימים אחרי יום שני?', 'Eyze yOm bA arba' + "'" + 'A yamIm axarEy yOm SenI?', 'שני ← שלישי ← רביעי ← חמישי ← שישי.',
+         'יום שישי', ['יום חמישי', 'יום שבת']),
+        ('l_plus3_wed', 'איזה יום בא שלושה ימים אחרי יום רביעי?', 'Eyze yOm bA SloSA yamIm axarEy yOm revi' + "'" + 'I?', 'רביעי ← חמישי (1) ← שישי (2) ← שבת (3).',
+         'יום שבת', ['יום שישי', 'יום ראשון']),
+        ('l_minus1_sun', 'איזה יום היה אתמול אם היום יום ראשון?', 'Eyze yOm hayA etmOl Im hayOm yOm riSOn?', 'לפני יום ראשון היה יום שבת.',
+         'יום שבת', ['יום שני', 'יום שישי']),
+        ('l_day_after_tom', 'איך קוראים ליום שבא בעוד יומיים, אחרי מחר?', 'Eyx kor' + "'" + 'Im layOm SebA be' + "'" + 'Od yomAyim, axarEy maxAr?', 'בעוד יום = מחר; בעוד יומיים = מחרתיים.',
+         'מחרתיים', ['שלשום', 'אתמול']),
+        ('l_day_before_yest', 'איך קוראים ליום שהיה לפני יומיים, לפני אתמול?', 'Eyx kor' + "'" + 'Im layOm SehayA lifnEy yomAyim, lifnEy etmOl?', 'לפני יום = אתמול; לפני יומיים = שלשום.',
+         'שלשום', ['מחרתיים', 'מחר']),
+    ]
+    for grp, text, sound, clue, ans, others in wd_little:
+        register(ans, others)
+        add('weekdays', '1', grp, 'weekdays', text, sound, clue, ans, others)
+
+    # 2. WEATHER (#68) — מזג אוויר ומדחום (0123)
+    wt_baby = [
+        ('b_rain_gear', 'יורד גשם בחוץ, מה לוקחים איתנו?', 'yorEd gESem baxUc, mA loxIm itAnu?', 'בגשם לוקחים מטרייה ונועלים מגפיים.',
+         'מטרייה ומגפיים', ['בגד ים וכובע שמש']),
+        ('b_sun_gear', 'השמש חמה מאוד בקיץ, מה לוקחים לטיול?', 'haSEmeS xamA me' + "'" + 'Od bakAyic, mA loxIm latiyUl?', 'ביום שמש חם חובשים כובע שמש ושותים הרבה מים.',
+         'כובע שמש ובקבוק מים', ['מטרייה ומגפיים']),
+        ('b_cold_gear', 'קר מאוד בחוץ ויורד שלג, מה לובשים?', 'kAr me' + "'" + 'Od baxUc veyorEd SEleg, mA lovSIm?', 'כשקר מאוד לובשים מעיל חם וצעיף.',
+         'מעיל חם וצעיף', ['כפכפים וחולצה קצרה']),
+        ('b_wind_gear', 'יש רוח קרירה בערב, מה כדאי ללבוש?', 'yES rUax krirA ba' + "'" + 'Erev, mA kedAy lilbOS?', 'ברוח קרירה לובשים סוודר דק.',
+         'סוודר דק', ['בגד ים וכובע שמש']),
+        ('b_ice_temp', 'קרח וגלידה, האם הם קרים או חמים?', 'kErax veglidA, ha' + "'" + 'Im hEm karIm O xamIm?', 'קרח וגלידה הם קרים.',
+         'קר', ['חם']),
+        ('b_soup_temp', 'מרק טרי שירד מהסיר, האם הוא חם או קר?', 'marAk tarI SeyarAd mehasIr, ha' + "'" + 'Im hU xAm O kAr?', 'מרק שבושל הוא חם.',
+         'חם', ['קר']),
+        ('b_puddles', 'מה יורד מהעננים ויוצר שלוליות?', 'mA yorEd meha' + "'" + 'ananIm veyocEr SluliyOt?', 'גשם יורד מהעננים ויוצר שלוליות.',
+         'גשם', ['שמש חמה']),
+        ('b_snow_white', 'מה יורד בחרמון בחורף וצובע את ההר בלבן?', 'mA yorEd baxermOn baxOref vecovE' + "'" + 'a Et hahAr belavAn?', 'שלג קר ולבן יורד בחרמון בחורף.',
+         'שלג קר', ['שמש חמה']),
+        ('b_summer_sun', 'מה מאיר ומחמם אותנו ביום קיץ בהיר?', 'mA me' + "'" + 'Ir umexamEm otAnu beyOm kAyic bahIr?', 'השמש החמה מאירה ומחממת בקיץ.',
+         'שמש חמה', ['שלג קר']),
+        ('b_clouds', 'מה מרחף בשמים ומביא לנו גשם?', 'mA meraxEf baSamAyim umevI lAnu gESem?', 'העננים מרחפים בשמים וממטירים גשם.',
+         'עננים בשמים', ['מטרייה ומגפיים']),
+    ]
+    for grp, text, sound, clue, ans, others in wt_baby:
+        register(ans, others)
+        add('weather', '0', grp, 'weather', text, sound, clue, ans, others)
+
+    wt_little = [
+        ('l_winter', 'באיזו עונה בישראל יורדים רוב הגשמים וקר בחוץ?', 'be' + "'" + 'Eyzo onA beyisra' + "'" + 'El yordIm rOv hagSamIm vekAr baxUc?', 'החורף היא עונת הגשמים והקור בישראל.',
+         'חורף', ['קיץ', 'אביב']),
+        ('l_spring', 'באיזו עונה הפרחים פורחים, מזג האוויר נעים וחוגגים את פסח?', 'be' + "'" + 'Eyzo onA hapraxIm porxIm, mEzeg ha' + "'" + 'avIr na' + "'" + 'Im vexogegIm Et pEsax?', 'האביב היא עונת הפריחה ופסח (חג האביב).',
+         'אביב', ['חורף', 'סתיו']),
+        ('l_summer', 'באיזו עונה בישראל חם, שמשי ולא יורד גשם?', 'be' + "'" + 'Eyzo onA beyisra' + "'" + 'El xAm, SimSI velO yorEd gESem?', 'הקיץ בישראל חם ויבש ללא גשם.',
+         'קיץ', ['חורף', 'סתיו']),
+        ('l_autumn', 'באיזו עונה פורח החצב, העלים נושרים ומגיעים חגי תשרי?', 'be' + "'" + 'Eyzo onA porE' + "'" + 'ax haxacAv, ha' + "'" + 'alIm noSrIm umagi' + "'" + 'Im xagEy tiSrEy?', 'הסתיו הוא עונת המעבר לפני החורף, עם פריחת החצב וחגי תשרי.',
+         'סתיו', ['קיץ', 'אביב']),
+        ('l_blue_therm', 'איזה צבע במדחום צבעים מסמן שמזג האוויר קר?', 'Eyze cEva bemadxOm cva' + "'" + 'Im mesamEn SemEzeg ha' + "'" + 'avIr kAr?', 'כחול מסמן קור במדחום הצבעים.',
+         'כחול', ['אדום', 'ירוק']),
+        ('l_green_therm', 'איזה צבע במדחום צבעים מסמן שמזג האוויר נעים?', 'Eyze cEva bemadxOm cva' + "'" + 'Im mesamEn SemEzeg ha' + "'" + 'avIr na' + "'" + 'Im?', 'ירוק מסמן טמפרטורה נעימה.',
+         'ירוק', ['כחול', 'אדום']),
+        ('l_red_therm', 'איזה צבע במדחום צבעים מסמן שמזג האוויר חם מאוד?', 'Eyze cEva bemadxOm cva' + "'" + 'Im mesamEn SemEzeg ha' + "'" + 'avIr xAm me' + "'" + 'Od?', 'אדום מסמן חום גבוה.',
+         'אדום', ['כחול', 'ירוק']),
+        ('l_rain_clothes', 'מה מתאים ללבוש ביום חורף גשום וקר?', 'mA mat' + "'" + 'Im lilbOS beyOm xOref gaSUm vekAr?', 'ביום חורף גשום לובשים מעיל, מגפיים ולוקחים מטרייה.',
+         'מטרייה ומגפיים', ['בגד ים וכובע שמש', 'כפכפים וחולצה קצרה']),
+        ('l_hot_day', 'מה חשוב לקחת לטיול ביום קיץ חם?', 'mA xaSUv lakAxat latiyUl beyOm kAyic xAm?', 'כובע להגנה מהשמש ובקבוק מים לשתייה מרובה.',
+         'כובע שמש ובקבוק מים', ['מעיל חם וצעיף', 'מטרייה ומגפיים']),
+        ('l_pleasant', 'מזג האוויר באביב לא חם מדי ולא קר מדי, איך הוא מרגיש?', 'mEzeg ha' + "'" + 'avIr ba' + "'" + 'avIv lO xAm midAy velO kAr midAy, Eyx hU margIS?', 'מזג אוויר אביבי הוא נעים.',
+         'נעים', ['קר', 'חם']),
+    ]
+    for grp, text, sound, clue, ans, others in wt_little:
+        register(ans, others)
+        add('weather', '1', grp, 'weather', text, sound, clue, ans, others)
+
+    wt_big = [
+        ('g_freeze', 'באיזו טמפרטורה מים טהורים קופאים והופכים לקרח?', 'be' + "'" + 'Eyzo temperatUra mAyim tehorIm kof' + "'" + 'Im vehofxIm lekErax?', 'נקודת הקיפאון של מים טהורים היא אפס מעלות צלזיוס (0°C).',
+         'אפס מעלות צלזיוס', ['עשר מעלות צלזיוס', 'עשרים ושתיים מעלות צלזיוס', 'מאה מעלות צלזיוס']),
+        ('g_boil', 'באיזו טמפרטורה מים טהורים רותחים בגובה פני הים?', 'be' + "'" + 'Eyzo temperatUra mAyim tehorIm rotxIm begOva pnEy hayAm?', 'נקודת הרתיחה של מים בגובה פני הים היא מאה מעלות צלזיוס (100°C).',
+         'מאה מעלות צלזיוס', ['אפס מעלות צלזיוס', 'שלושים ושבע מעלות צלזיוס', 'שלושים וחמש מעלות צלזיוס']),
+        ('g_body_normal', 'מהי טמפרטורת גוף תקינה ממוצעת של אדם בריא?', 'mahI temperatUrat gUf tkinA memucA' + "'" + 'at Sel adAm barI?', 'חום גוף תקין הוא סביב שלושים ושבע מעלות צלזיוס (36.5°C–37°C).',
+         'שלושים ושבע מעלות צלזיוס', ['עשרים ושתיים מעלות צלזיוס', 'עשר מעלות צלזיוס', 'אפס מעלות צלזיוס']),
+        ('g_body_fever', 'איזו מדידת חום גוף מעידה בבירור על חום גבוה?', 'Eyzo medidAt xOm gUf me' + "'" + 'idA beverUr al xOm gavO' + "'" + 'a?', '39 מעלות צלזיוס היא חום גבוה (לעומת ~37°C תקין).',
+         'שלושים ותשע מעלות צלזיוס', ['שלושים ושבע מעלות צלזיוס', 'עשרים ושתיים מעלות צלזיוס', 'עשר מעלות צלזיוס']),
+        ('g_room', 'איזו טמפרטורה נחשבת לנעימה ונוחה בתוך חדר?', 'Eyzo temperatUra nexSEvet lene' + "'" + 'imA venoxA betOx xEder?', 'טמפרטורת חדר נעימה היא סביב 22 מעלות צלזיוס.',
+         'עשרים ושתיים מעלות צלזיוס', ['אפס מעלות צלזיוס', 'שלושים ותשע מעלות צלזיוס', 'מאה מעלות צלזיוס']),
+        ('g_heatwave', 'איזו טמפרטורה אופיינית ליום שרב חם מאוד בישראל?', 'Eyzo temperatUra ofyanIt leyOm SarAv xAm me' + "'" + 'Od beyisra' + "'" + 'El?', 'ביום שרב הטמפרטורה מגיעה ל־35 מעלות צלזיוס ואף יותר.',
+         'שלושים וחמש מעלות צלזיוס', ['עשר מעלות צלזיוס', 'אפס מעלות צלזיוס', 'עשרים ושתיים מעלות צלזיוס']),
+        ('g_cold_jacket', 'איזו טמפרטורה אופיינית ליום חורף קריר בירושלים שמצריך מעיל?', 'Eyzo temperatUra ofyanIt leyOm xOref karIr birusalAyim SemacrIx me' + "'" + 'Il?', 'בסביבות עשר מעלות צלזיוס קר בחוץ ולובשים מעיל.',
+         'עשר מעלות צלזיוס', ['שלושים וחמש מעלות צלזיוס', 'שלושים ושבע מעלות צלזיוס', 'מאה מעלות צלזיוס']),
+        ('g_rise_9', 'בבוקר היו חמש עשרה מעלות ובצהריים עשרים וארבע מעלות, איך השתנתה הטמפרטורה?', 'babOker hayU xamES esrE ma' + "'" + 'alOt uvacohorAyim esrIm ve' + "'" + 'arbA ma' + "'" + 'alOt, Eyx hiStantA hatemperatUra?', '24 פחות 15 שווה 9 — הטמפרטורה עלתה בתשע מעלות.',
+         'עלתה בתשע מעלות', ['ירדה בתשע מעלות', 'עלתה בשתי מעלות', 'לא השתנתה כלל']),
+        ('g_drop_8', 'בצהריים היו עשרים ושש מעלות ובלילה שמונה עשרה מעלות, איך השתנתה הטמפרטורה?', 'bacohorAyim hayU esrIm veSES ma' + "'" + 'alOt uvalAyla SmonE esrE ma' + "'" + 'alOt, Eyx hiStantA hatemperatUra?', '26 פחות 18 שווה 8 — הטמפרטורה ירדה בשמונה מעלות.',
+         'ירדה בשמונה מעלות', ['עלתה בשמונה מעלות', 'ירדה בשלוש מעלות', 'לא השתנתה כלל']),
+        ('g_hail', 'כדורי קרח קטנים היורדים מענני סערה נקראים בשם איזה משקע?', 'kadurEy kErax ktanIm hayordIm me' + "'" + 'ananEy se' + "'" + 'arA nikra' + "'" + 'Im beSEm Eyze miSkA?', 'כדורי קרח היורדים מענני סערה הם ברד.',
+         'ברד', ['טל', 'שרב', 'ערפל']),
+    ]
+    for grp, text, sound, clue, ans, others in wt_big:
+        register(ans, others)
+        add('weather', '2', grp, 'weather', text, sound, clue, ans, others)
+
+    wt_teen = [
+        ('t_diff_neg', 'בחרמון נמדדו מינוס ארבע מעלות ובצהריים פלוס שש מעלות, מהו ההפרש?', 'baxermOn nimdedU mInus arbA ma' + "'" + 'alOt uvacohorAyim plUs SES ma' + "'" + 'alOt, mAhu hahefrES?', 'מ־−4 עד 0 יש 4 מעלות, ומ־0 עד +6 יש עוד 6 מעלות: יחד 10 מעלות.',
+         'עשר מעלות', ['שתי מעלות', 'ארבע מעלות', 'שש מעלות']),
+        ('t_colder_neg', 'איזו מן הטמפרטורות הבאות היא הקרה ביותר?', 'Eyzo min hatemperatUrot haba' + "'" + 'Ot hI hakarA beyotEr?', 'במספרים שליליים ככל שהמספר רחוק יותר מאפס לכיוון המינוס, כך קר יותר (−5 < −2 < 0 < +3).',
+         'מינוס חמש מעלות', ['מינוס שתיים מעלות', 'אפס מעלות', 'פלוס שלוש מעלות']),
+        ('t_forecast_minmax', 'מה מייצגים שני המספרים בתחזית יומית כמו שמונה עשרה ומעליה עשרים ושבע?', 'mA meyacgIm SnEy hamisparIm bataxazIt yomIt kmO SmonE esrE ume' + "'" + 'alEha esrIm veSEva?', 'המספר הנמוך הוא טמפרטורת המינימום (בלילה) והגבוה הוא המקסימום (בצהריים).',
+         'הטמפרטורה הגבוהה ביותר והנמוכה ביותר ביום', ['כמות הגשם במילימטרים בלבד', 'מהירות הרוח בלבד', 'שעת השקיעה בלבד']),
+        ('t_f_freeze', 'לכמה מעלות פרנהייט שווה נקודת הקיפאון של המים, אפס מעלות צלזיוס?', 'lexAma ma' + "'" + 'alOt fArenhayt SavA nekudAt hakipa' + "'" + 'On Sel hamAyim, Efes ma' + "'" + 'alOt cElzyus?', 'נוסחת ההמרה F = 1.8×C + 32 נותנת 0°C = 32°F.',
+         'שלושים ושתיים מעלות פרנהייט', ['אפס מעלות פרנהייט', 'מאה מעלות פרנהייט', 'עשר מעלות פרנהייט']),
+        ('t_f_boil', 'לכמה מעלות פרנהייט שווה נקודת הרתיחה של המים, מאה מעלות צלזיוס?', 'lexAma ma' + "'" + 'alOt fArenhayt SavA nekudAt hartixA Sel hamAyim, me' + "'" + 'A ma' + "'" + 'alOt cElzyus?', 'F = 1.8×100 + 32 = 212°F.',
+         'מאתיים ושתיים עשרה מעלות פרנהייט', ['מאה מעלות פרנהייט', 'שלושים ושתיים מעלות פרנהייט', 'חמישים מעלות פרנהייט']),
+        ('t_israel_unit', 'באיזו סקלת טמפרטורה משתמשים בישראל ורוב מדינות העולם?', 'be' + "'" + 'Eyzo skAlat temperatUra miStamSIm beyisra' + "'" + 'El verOv medinOt ha' + "'" + 'olAm?', 'בישראל וברוב העולם מודדים במעלות צלזיוס (°C).',
+         'מעלות צלזיוס', ['מעלות פרנהייט בלבד', 'קילוגרמים', 'ליטרים']),
+        ('t_dew', 'טיפות מים זעירות המתעבות על עלים בלילה צלול וקריר ללא גשם נקראות מה?', 'tipOt mAyim ze' + "'" + 'irOt hamit' + "'" + 'abOt al alIm belAyla calUl vekarIr lelO gESem nikra' + "'" + 'Ot mA?', 'התעבות אדי מים על משטחים קרים יוצרת טל.',
+         'טל', ['ברד', 'שרב', 'ערפל']),
+        ('t_fog', 'ענן נמוך הקרוב לקרקע המגביל את הראות בכביש נקרא מה?', 'anAn namUx hakarOv lakarkA hamagbIl Et hare' + "'" + 'Ut bakvIS nikrA mA?', 'ענן בגובה הקרקע הוא ערפל.',
+         'ערפל', ['טל', 'ברד', 'שרב']),
+        ('t_sharav', 'מזג אוויר חם ויבש במיוחד המגיע מאוויר מדברי באביב או בסתיו נקרא מה?', 'mEzeg avIr xAm veyavES bimyuxAd hamagI' + "'" + 'a me' + "'" + 'avIr midbarI ba' + "'" + 'avIv O bastAv nikrA mA?', 'גל חום יבש בישראל נקרא שרב.',
+         'שרב', ['ערפל', 'ברד', 'טל']),
+        ('t_neg_range', 'אם בלילה היו מינוס שתיים מעלות ובצהריים פלוס שמונה מעלות, בכמה עלתה הטמפרטורה?', 'Im balAyla hayU mInus StAyim ma' + "'" + 'alOt uvacohorAyim plUs SmonE ma' + "'" + 'alOt, bexAma altA hatemperatUra?', 'מ־−2 עד +8 ההפרש הוא 10 מעלות.',
+         'עשר מעלות', ['שש מעלות', 'ארבע מעלות', 'שתי מעלות']),
+    ]
+    for grp, text, sound, clue, ans, others in wt_teen:
+        register(ans, others)
+        add('weather', '3', grp, 'weather', text, sound, clue, ans, others)
+
+    # 3. MOON_PHASES (#98) — מופעי הירח לאורך החודש העברי (0123)
+    mp_baby = [
+        ('b_full', 'הירח נראה עגול ומאיר לגמרי בשמים, איך קוראים לו?', 'hayarE' + "'" + 'ax nir' + "'" + 'E agOl ume' + "'" + 'Ir legamrEy baSamAyim, Eyx kor' + "'" + 'Im lO?', 'כשהירח עגול לגמרי הוא נקרא ירח מלא.',
+         'ירח מלא', ['חרמש דק']),
+        ('b_crescent', 'הירח נראה כמו בננה דקה ומאירה בשמים, איך קוראים לצורה הזו?', 'hayarE' + "'" + 'ax nir' + "'" + 'E kmO banAna dakA ume' + "'" + 'irA baSamAyim, Eyx kor' + "'" + 'Im lacurA hazO?', 'הירח הדק בתחילת החודש נקרא חרמש דק.',
+         'חרמש דק', ['ירח מלא']),
+        ('b_half', 'רואים בדיוק חצי עיגול מאיר של הירח, מה זו הצורה הזו?', 'ro' + "'" + 'Im bediyUk xacI igUl me' + "'" + 'Ir Sel hayarE' + "'" + 'ax, mA zO hacurA hazO?', 'כאשר חצי מהירח מואר זהו חצי ירח.',
+         'חצי ירח', ['ירח מלא']),
+        ('b_new', 'לילה בהיר אך הירח כלל אינו נראה בשמים, מה רואים?', 'lAyla bahIr Ax hayarE' + "'" + 'ax klAl eynO nir' + "'" + 'E baSamAyim, mA ro' + "'" + 'Im?', 'בזמן המולד יש שמיים בלי ירח נראה.',
+         'שמיים בלי ירח', ['ירח מלא']),
+        ('b_when_seen', 'מתי רואים את הירח מאיר בבירור בשמים?', 'matAy ro' + "'" + 'Im Et hayarE' + "'" + 'ax me' + "'" + 'Ir beverUr baSamAyim?', 'את הירח רואים מאיר בלילה.',
+         'בלילה', ['רק בצהריים']),
+        ('b_why_shines', 'מדוע הירח מאיר בלילה?', 'madU' + "'" + 'a hayarE' + "'" + 'ax me' + "'" + 'Ir balAyla?', 'הירח מחזיר אלינו את אור השמש.',
+         'מחזיר את אור השמש', ['בוער כמו כוכב אש']),
+        ('b_round_mid', 'איזו צורה יש לירח באמצע החודש העברי?', 'Eyzo curA yES layarE' + "'" + 'ax be' + "'" + 'Emca haxOdeS ha' + "'" + 'ivrI?', 'באמצע החודש העברי (ט״ו) הירח הוא ירח מלא.',
+         'ירח מלא', ['שמיים בלי ירח']),
+        ('b_thin_start', 'איזו צורה יש לירח כשמתחיל חודש עברי חדש?', 'Eyzo curA yES layarE' + "'" + 'ax kSematxIl xOdeS ivrI xadAS?', 'בתחילת החודש נראה חרמש דק בשמים.',
+         'חרמש דק', ['חצי ירח']),
+        ('b_half_week', 'איזו צורה יש לירח בערך שבוע אחרי ראש חודש?', 'Eyzo curA yES layarE' + "'" + 'ax be' + "'" + 'Erex SavU' + "'" + 'a axarEy rOS xOdeS?', 'בסביבות היום השביעי רואים חצי ירח.',
+         'חצי ירח', ['שמיים בלי ירח']),
+        ('b_dark_end', 'מה קורה לירח בסוף החודש העברי לפני ראש חודש?', 'mA korE layarE' + "'" + 'ax besOf haxOdeS ha' + "'" + 'ivrI lifnEy rOS xOdeS?', 'בסוף החודש הירח נעלם ליום־יומיים — שמיים בלי ירח.',
+         'שמיים בלי ירח', ['חצי ירח']),
+    ]
+    for grp, text, sound, clue, ans, others in mp_baby:
+        register(ans, others)
+        add('moon_phases', '0', grp, 'moon_phases', text, sound, clue, ans, others)
+
+    mp_little = [
+        ('l_full_tu', 'מתי בחודש העברי רואים ירח מלא?', 'matAy baxOdeS ha' + "'" + 'ivrI ro' + "'" + 'Im yarE' + "'" + 'ax malE?', 'ירח מלא מופיע תמיד באמצע החודש העברי — ט״ו בחודש.',
+         'באמצע החודש, טו בחודש', ['בראש חודש, אלף בחודש', 'בסוף החודש, כף טת בחודש']),
+        ('l_crescent_rh', 'מתי מתחיל להיראות החרמש הדק הראשון של הירח?', 'matAy matxIl lehera' + "'" + 'Ot haxermES hadAk hariSOn Sel hayarE' + "'" + 'ax?', 'החרמש הדק הראשון מציין את תחילת החודש — ראש חודש.',
+         'ראש חודש', ['אמצע החודש', 'סוף השנה בלבד']),
+        ('l_cycle_order', 'מהו סדר המופעים של הירח לאורך החודש העברי?', 'mAhu sEder hamofa' + "'" + 'Im Sel hayarE' + "'" + 'ax le' + "'" + 'Orex haxOdeS ha' + "'" + 'ivrI?', 'הירח גדל מחרמש דק ← חצי ← מלא, ואז מתמעט בחזרה עד המולד.',
+         'חרמש, חצי, מלא, מתמעט ומולד', ['מלא, חרמש, מולד וחצי', 'הירח נשאר תמיד מלא']),
+        ('l_holidays_tu', 'אילו חגים חלים תמיד בירח מלא בטו בחודש?', 'Eylu xagIm xalIm tamId beyarE' + "'" + 'ax malE betU baxOdeS?', 'ליל הסדר (ט״ו בניסן), סוכות (ט״ו בתשרי), ט״ו בשבט וט״ו באב חלים בירח מלא.',
+         'ליל הסדר, סוכות וטו בשבט', ['ראש השנה בלבד', 'יום הכיפורים בלבד']),
+        ('l_shines_how', 'מאין מגיע האור שאנו רואים על פני הירח?', 'me' + "'" + 'Ayin magI' + "'" + 'a ha' + "'" + 'Or Se' + "'" + 'Anu ro' + "'" + 'Im al pnEy hayarE' + "'" + 'ax?', 'הירח אינו מייצר אור בעצמו אלא מחזיר את אור השמש.',
+         'מחזיר את אור השמש', ['בוער כמו כוכב אש', 'הירח נשאר תמיד מלא']),
+        ('l_pesach_moon', 'איזה מופע של הירח נראה בשמיים בליל הסדר, טו בניסן?', 'Eyze mofA Sel hayarE' + "'" + 'ax nir' + "'" + 'E baSamAyim belEyl hasEder, tU benisAn?', 'בט״ו בחודש הירח תמיד מלא.',
+         'ירח מלא', ['חרמש דק', 'שמיים בלי ירח']),
+        ('l_sukkot_moon', 'איזה מופע של הירח נראה בסוכה בליל הראשון של סוכות, טו בתשרי?', 'Eyze mofA Sel hayarE' + "'" + 'ax nir' + "'" + 'E basukA balAyla hariSOn Sel sukOt, tU betiSrEy?', 'ט״ו בתשרי הוא אמצע החודש — ירח מלא.',
+         'ירח מלא', ['חצי ירח', 'שמיים בלי ירח']),
+        ('l_rh_moon', 'איזה חג חל בראש חודש כאשר הירח כמעט אינו נראה עדיין?', 'Eyze xAg xAl berOS xOdeS ka' + "'" + 'aSEr hayarE' + "'" + 'ax kim' + "'" + 'At eynO nir' + "'" + 'E adAyin?', 'ראש השנה חל בא׳ בתשרי — ראש חודש.',
+         'ראש השנה', ['ליל הסדר', 'סוכות']),
+        ('l_half_shape', 'איך נראה הירח בערך שבוע אחרי ראש חודש?', 'Eyx nir' + "'" + 'E hayarE' + "'" + 'ax be' + "'" + 'Erex SavU' + "'" + 'a axarEy rOS xOdeS?', 'בסביבות ז׳–ח׳ בחודש רואים חצי ירח.',
+         'חצי ירח', ['ירח מלא', 'שמיים בלי ירח']),
+        ('l_tu_bishvat', 'טו בשבט הוא ראש השנה לאילנות, איך נראה הירח בלילה זה?', 'tU biSvAt hU rOS haSanA la' + "'" + 'ilanOt, Eyx nir' + "'" + 'E hayarE' + "'" + 'ax balAyla zE?', 'ט״ו בשבט חל באמצע חודש שבט — ירח מלא.',
+         'ירח מלא', ['חרמש דק', 'חצי ירח']),
+    ]
+    for grp, text, sound, clue, ans, others in mp_little:
+        register(ans, others)
+        add('moon_phases', '1', grp, 'moon_phases', text, sound, clue, ans, others)
+
+    mp_big = [
+        ('g_right_lit', 'בישראל שבחצי הכדור הצפוני, צד ימין של הירח מואר, באיזה שלב הוא נמצא?', 'beyisra' + "'" + 'El SebaxacI hakadUr hacfonI, cAd yamIn Sel hayarE' + "'" + 'ax mu' + "'" + 'Ar, be' + "'" + 'Eyze SalAv hU nimcA?', 'בחצי הכדור הצפוני כשצד ימין מואר הירח מתמלא (ימים א׳–ט״ו בחודש).',
+         'מתמלא במחצית הראשונה של החודש', ['מתמעט במחצית השנייה של החודש', 'ירח מלא באמצע החודש', 'מולד הלבנה']),
+        ('g_left_lit', 'בישראל שבחצי הכדור הצפוני, צד שמאל של הירח מואר, באיזה שלב הוא נמצא?', 'beyisra' + "'" + 'El SebaxacI hakadUr hacfonI, cAd smOl Sel hayarE' + "'" + 'ax mu' + "'" + 'Ar, be' + "'" + 'Eyze SalAv hU nimcA?', 'בחצי הכדור הצפוני כשצד שמאל מואר הירח מתמעט (ימים ט״ז–כ״ט בחודש).',
+         'מתמעט במחצית השנייה של החודש', ['מתמלא במחצית הראשונה של החודש', 'ירח מלא באמצע החודש', 'מולד הלבנה']),
+        ('g_molad_pos', 'מהו המיקום של הירח במסלולו בזמן המולד?', 'mAhu hamikUm Sel hayarE' + "'" + 'ax bemaslulO bizmAn hamolAd?', 'במולד הירח נמצא בין השמש לכדור הארץ, ולכן הצד המואר פונה הרחק מאיתנו.',
+         'הירח נמצא בין השמש לכדור הארץ', ['כדור הארץ נמצא בין השמש לירח', 'השמש נמצאת בין הארץ לירח', 'הירח רחוק ממערכת השמש']),
+        ('g_full_pos', 'מהו המיקום היחסי של כדור הארץ בזמן ירח מלא?', 'mAhu hamikUm hayaxasI Sel kadUr ha' + "'" + 'Arec bizmAn yarE' + "'" + 'ax malE?', 'בירח מלא כדור הארץ נמצא בין השמש לירח, ואנו רואים את כל פניו המוארים.',
+         'כדור הארץ נמצא בין השמש לירח', ['הירח נמצא בין השמש לכדור הארץ', 'השמש נמצאת בין הארץ לירח', 'הירח רחוק ממערכת השמש']),
+        ('g_bekeseh', 'איזה חג נרמז בפסוק בכסה ליום חגנו כי הלבנה מתכסה בו בראש חודש?', 'Eyze xAg nirmAz bapasUk bakEse leyOm xagEnu kI halvanA mitkasA bO berOS xOdeS?', 'תהלים פ״א ד׳, ראש השנה ח׳ ע״א: ראש השנה הוא החג היחיד שחל בראש חודש כשהלבנה מכוסה.',
+         'ראש השנה', ['ליל הסדר', 'סוכות', 'טו באב']),
+        ('g_why_shines_big', 'מדוע אנו רואים את הירח מאיר בשמי הלילה?', 'madU' + "'" + 'a Anu ro' + "'" + 'Im Et hayarE' + "'" + 'ax me' + "'" + 'Ir biSmEy halAyla?', 'הירח מחזיר את אור השמש הפוגע בפניו.',
+         'מחזיר את אור השמש', ['בוער כמו כוכב אש', 'הירח רחוק ממערכת השמש', 'הירח נשאר תמיד מלא']),
+        ('g_tu_holidays_big', 'אילו מועדים עבריים חלים תמיד בדיוק בירח מלא?', 'Eylu mo' + "'" + 'adIm ivriyIm xalIm tamId bediyUk beyarE' + "'" + 'ax malE?', 'פסח (ט״ו ניסן), סוכות (ט״ו תשרי), ט״ו בשבט וט״ו באב.',
+         'ליל הסדר, סוכות וטו בשבט', ['ראש השנה בלבד', 'יום הכיפורים בלבד', 'מולד הלבנה']),
+        ('g_month_length_big', 'מהו בערך משך הזמן ממולד הלבנה ועד המולד הבא?', 'mAhu be' + "'" + 'Erex mESex hazmAn mimolAd halvanA ve' + "'" + 'Ad hamolAd habA?', 'החודש הסינודי נמשך כ־29.5 ימים, ולכן חודש עברי הוא 29 או 30 יום.',
+         'כעשרים ותשעה ימים וחצי', ['בדיוק שלושים וחמישה ימים', 'בדיוק ארבעה עשר ימים', 'בדיוק שישים ימים']),
+        ('g_kiddush_levana_half', 'באיזה חלק של החודש העברי מברכים את ברכת הלבנה (קידוש לבנה)?', 'be' + "'" + 'Eyze xElek Sel haxOdeS ha' + "'" + 'ivrI mevarxIm Et birkAt halvanA?', 'או״ח תכ״ו: מברכים קידוש לבנה רק במחצית הראשונה כשהלבנה מתמלאת (עד ט״ו/ט״ז בחודש).',
+         'במחצית הראשונה כשהלבנה מתמלאת', ['במחצית השנייה כשהלבנה מתמעטת', 'ביום המולד כשאין ירח כלל', 'רק ביום הכיפורים']),
+        ('g_cycle_big', 'איזה שלב מגיע מיד לאחר שהירח מתמעט ונעלם בסוף החודש?', 'Eyze SalAv magI' + "'" + 'a miyAd le' + "'" + 'axAr SehayarE' + "'" + 'ax mitma' + "'" + 'Et vene' + "'" + 'elAm besOf haxOdeS?', 'לאחר היעלמות הירח מגיע מולד הלבנה וראש חודש חדש.',
+         'מולד הלבנה', ['ירח מלא באמצע החודש', 'אמצע החודש', 'סוף השנה בלבד']),
+    ]
+    # Remove parenthetical in g_kiddush_levana_half so token counts match cleanly!
+    mp_big[8] = ('g_kiddush_levana_half', 'באיזה חלק של החודש העברי מברכים את ברכת הלבנה?', 'be' + "'" + 'Eyze xElek Sel haxOdeS ha' + "'" + 'ivrI mevarxIm Et birkAt halvanA?', 'או״ח תכ״ו: מברכים קידוש לבנה רק במחצית הראשונה כשהלבנה מתמלאת (עד אמצע החודש).',
+                 'במחצית הראשונה כשהלבנה מתמלאת', ['במחצית השנייה כשהלבנה מתמעטת', 'ביום המולד כשאין ירח כלל', 'רק ביום הכיפורים'])
+    for grp, text, sound, clue, ans, others in mp_big:
+        register(ans, others)
+        add('moon_phases', '2', grp, 'moon_phases', text, sound, clue, ans, others)
+
+    mp_teen = [
+        ('t_synodic', 'מהו אורך החודש הסינודי (כט יב תשצג) שמסביר מדוע חודש עברי הוא עשרים ותשעה או שלושים יום?', 'mAhu Orex haxOdeS hasinOdi SemasbIr madU' + "'" + 'a xOdeS ivrI hU esrIm vetisA O SloSIm yOm?', 'ראש השנה כ״ה ע״א: 29 יום, 12 שעות ו־793 חלקים — כ־29.53 ימים, ולכן חודשים מתחלפים בין 29 (חסר) ל־30 (מלא).',
+         'כעשרים ותשעה ימים וחצי', ['בדיוק שלושים וחמישה ימים', 'בדיוק ארבעה עשר ימים', 'בדיוק שישים ימים']),
+        ('t_solar_eclipse', 'באיזה מועד בחודש העברי בלבד יכול להתרחש ליקוי חמה?', 'be' + "'" + 'Eyze mo' + "'" + 'Ed baxOdeS ha' + "'" + 'ivrI bilvAd yaxOl lehitraxES likUy xamA?', 'ליקוי חמה קורה כשהירח עובר בדיוק בין השמש לארץ — אפשרי רק במולד הלבנה (ראש חודש).',
+         'רק במולד הלבנה בראש חודש', ['רק בירח מלא בטו בחודש', 'רק ברבע הראשון של החודש', 'בכל יום בשבוע']),
+        ('t_lunar_eclipse', 'באיזה מועד בחודש העברי בלבד יכול להתרחש ליקוי לבנה?', 'be' + "'" + 'Eyze mo' + "'" + 'Ed baxOdeS ha' + "'" + 'ivrI bilvAd yaxOl lehitraxES likUy levanA?', 'ליקוי לבנה קורה כשכדור הארץ מטיל צל על הירח — אפשרי רק בירח מלא (ט״ו בחודש).',
+         'רק בירח מלא בטו בחודש', ['רק במולד הלבנה בראש חודש', 'רק ברבע הראשון של החודש', 'בכל יום בשבוע']),
+        ('t_kl_sephardi', 'מתי מתחילים לברך קידוש לבנה לפי מנהג ספרד והמקובלים?', 'matAy matxilIm levarEx kidUS levanA lefI minhAg sfarAd vehamekubalIm?', 'או״ח תכ״ו ד׳, האר״י: לפי מנהג ספרד והמקובלים ממתינים שבעה ימים שלמים מהמולד.',
+         'אחרי שבעה ימים מהמולד', ['אחרי שלושה ימים מהמולד', 'מיד כשנראית הלבנה ונהנים מאורה', 'אחרי עשרים וחמישה ימים מהמולד']),
+        ('t_kl_ashkenaz', 'מתי מתחילים לברך קידוש לבנה לפי מנהג רבים מהאשכנזים?', 'matAy matxilIm levarEx kidUS levanA lefI minhAg rabIm meha' + "'" + 'aSkenazIm?', 'רמ״א ומשנה ברורה או״ח תכ״ו ד׳: רבים מהאשכנזים מקדשים את הלבנה לאחר שלושה ימים מהמולד.',
+         'אחרי שלושה ימים מהמולד', ['אחרי שבעה ימים מהמולד', 'מיד כשנראית הלבנה ונהנים מאורה', 'אחרי עשרים וחמישה ימים מהמולד']),
+        ('t_kl_yemen', 'מתי מתחילים לברך קידוש לבנה לפי הרמב״ם ומנהג תימן בלדי?', 'matAy matxilIm levarEx kidUS levanA lefI harambAm uminhAg teymAn bAladi?', 'רמב״ם ברכות י׳ ט״ז ופשט השו״ע תכ״ו ד׳: מיד מהלילה הראשון שרואים את הלבנה ונהנים מאורה.',
+         'מיד כשנראית הלבנה ונהנים מאורה', ['אחרי שבעה ימים מהמולד', 'אחרי שלושה ימים מהמולד', 'אחרי עשרים וחמישה ימים מהמולד']),
+        ('t_sync_rot', 'מדוע אנו רואים מכדור הארץ תמיד את אותו צד של הירח?', 'madU' + "'" + 'a Anu ro' + "'" + 'Im mikadUr ha' + "'" + 'Arec tamId Et otO cAd Sel hayarE' + "'" + 'ax?', 'הירח נע בסיבוב סינכרוני — זמן סיבובו סביב צירו שווה לזמן הקפתו את כדור הארץ.',
+         'סיבוב סינכרוני השווה לזמן ההקפה', ['כי הירח אינו מסתובב כלל סביב צירו', 'כי כדור הארץ אינו מסתובב', 'כי השמש מאירה תמיד אותו צד']),
+        ('t_kl_window', 'מתי מברכים קידוש לבנה ומדוע מפסיקים באמצע החודש?', 'matAy mevarxIm kidUS levanA umadU' + "'" + 'a mafsikIm be' + "'" + 'Emca haxOdeS?', 'או״ח תכ״ו ג׳: מברכים רק כשהלבנה מתמלאת במחצית הראשונה של החודש, ולא כשהיא מתמעטת.',
+         'במחצית הראשונה כשהלבנה מתמלאת', ['במחצית השנייה כשהלבנה מתמעטת', 'ביום המולד כשאין ירח כלל', 'רק ביום הכיפורים']),
+        ('t_waxing_hemi', 'בישראל, כיצד מזהים במבט מהיר בשמים שהירח נמצא בין א לטו בחודש?', 'beyisra' + "'" + 'El, keycAd mezahIm bemabAt mahIr baSamAyim SehayarE' + "'" + 'ax nimcA bEyn Alef letU baxOdeS?', 'בחצי הכדור הצפוני הירח מתמלא מצד ימין לשמאל (צד ימין מואר).',
+         'מתמלא במחצית הראשונה של החודש', ['מתמעט במחצית השנייה של החודש', 'מולד הלבנה', 'רק במולד הלבנה בראש חודש']),
+        ('t_solar_align', 'מהו סדר גרמי השמים בזמן ליקוי חמה?', 'mAhu sEder garmEy haSamAyim bizmAn likUy xamA?', 'בליקוי חמה הירח עומד בדיוק בין השמש לכדור הארץ ומסתיר את השמש.',
+         'הירח נמצא בין השמש לכדור הארץ', ['כדור הארץ נמצא בין השמש לירח', 'השמש נמצאת בין הארץ לירח', 'הירח רחוק ממערכת השמש']),
+    ]
+    # Remove parenthetical in t_synodic so token counts match cleanly!
+    mp_teen[0] = ('t_synodic', 'מהו אורך החודש הסינודי שמסביר מדוע חודש עברי הוא עשרים ותשעה או שלושים יום?', 'mAhu Orex haxOdeS hasinOdi SemasbIr madU' + "'" + 'a xOdeS ivrI hU esrIm vetisA O SloSIm yOm?', 'ראש השנה כ״ה ע״א (כ״ט י״ב תשצ״ג): כ־29.53 ימים, ולכן חודשים מתחלפים בין 29 (חסר) ל־30 (מלא).',
+                  'כעשרים ותשעה ימים וחצי', ['בדיוק שלושים וחמישה ימים', 'בדיוק ארבעה עשר ימים', 'בדיוק שישים ימים'])
+    for grp, text, sound, clue, ans, others in mp_teen:
+        register(ans, others)
+        add('moon_phases', '3', grp, 'moon_phases', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -1017,6 +1428,7 @@ def main():
     synonyms(previews)
     plurals(previews)
     mitzvah_objects(previews)
+    time_weather_moon(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

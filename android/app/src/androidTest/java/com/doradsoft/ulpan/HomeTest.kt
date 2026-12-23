@@ -308,7 +308,9 @@ class HomeTest {
         ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
         ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
         tap("play-random")
-        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.CLOCK.title)))
+        ui.onNodeWithTag("game-toolbar").assert(
+            hasAnyDescendant(hasText(Game.CLOCK.title) or hasText(Game.WEEKDAYS.title))
+        )
     }
 
     @Test
