@@ -329,7 +329,13 @@ enum class Game(
     SYNONYMS("מילים נרדפות", "מוצאים מילים שונות בעלות משמעות דומה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.READING)),
     PLURALS("יחיד, זוגי ורבים", "הופכים מילים מיחיד לזוגי ולרבים", "סבב", allLevels - Difficulty.TEEN,
-        setOf(Subcategory.READING));
+        setOf(Subcategory.READING)),
+    MEZUZAH("קביעת מזוזה", "קובעים את המזוזה במקום הנכון במשקוף", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.VAETCHANAN, Parasha.EIKEV)),
+    TZITZIT("ציצית", "מכירים את הכנפות, החוטים והקשרים שבציצית", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.SHLACH, Parasha.KI_TETZE)),
+    TEFILLIN("הנחת תפילין", "לומדים היכן מניחים את התפילין ומה יש בתוכן", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -350,6 +356,7 @@ enum class GameSeries(
     READING_PATH("הבנת הנקרא", "מיחסי מילים והשלמת משפטים ועד קטעי קריאה", listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES)),
     VOCABULARY_SERIES("אוצר מילים ולשון", "הפכים, מילים נרדפות ויחיד, זוגי ורבים", listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
+    MITZVAH_OBJECTS("חפצי מצווה", "מזוזה, ציצית ותפילין בהלכה ובמעשה", listOf(Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)),
     COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),

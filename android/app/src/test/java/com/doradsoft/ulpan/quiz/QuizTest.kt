@@ -13,7 +13,8 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
+            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -81,5 +82,21 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
+    }
+
+    @Test fun mitzvahObjectBanksPreserveCustomsAndHalachicDetails() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("באלכסון שראשה נוטה כלפי פנים הבית", answerFor(Game.MEZUZAH, "t_ashkenaz_angle", Difficulty.TEEN))
+        assertEquals("זקופה ומאונכת לאורך המשקוף", answerFor(Game.MEZUZAH, "t_sephardi_angle", Difficulty.TEEN))
+        assertEquals("שבע, שמונה, אחת עשרה, שלוש עשרה", answerFor(Game.TZITZIT, "t_ashkenaz_windings", Difficulty.TEEN))
+        assertEquals("עשר, חמש, שש, חמש", answerFor(Game.TZITZIT, "t_sephardi_windings", Difficulty.TEEN))
+        assertEquals("ברכה אחת להניח תפילין על שתיהן", answerFor(Game.TEFILLIN, "t_sephardi_blessing", Difficulty.TEEN))
+        assertEquals("שתי ברכות: להניח תפילין ועל מצוות תפילין", answerFor(Game.TEFILLIN, "t_ashkenazi_blessing", Difficulty.TEEN))
+        assertEquals("זרוע ימין", answerFor(Game.TEFILLIN, "g_left_handed", Difficulty.BIG))
     }
 }
