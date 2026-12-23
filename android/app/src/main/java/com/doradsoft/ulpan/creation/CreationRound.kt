@@ -32,6 +32,7 @@ import androidx.compose.ui.zIndex
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.LoopingSong
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.PI
@@ -191,6 +192,7 @@ internal class CreationRound(
             animateFloatAsState(if (item in world || item in now) 1f else 0f, tween(900, easing = FastOutSlowInEasing), label = item.name)
         }
         val candle = remember { Animatable(if (solved) 1f else 0f) }
+        if (day == 7) LoopingSong("shabbat_song.m4a", reader.soundOn)
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).testTag("creation-world")) {
                 Canvas(Modifier.fillMaxSize()) {

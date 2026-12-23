@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Ulpan
 
@@ -58,7 +59,9 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
-    func testCreationBuildsOneWorldAndRestsOnTheSeventhDay() {
+    func testCreationBuildsOneWorldAndRestsOnTheSeventhDay() throws {
+        let song = try AVAudioPlayer(contentsOf: XCTUnwrap(LoopingSong.url("shabbat_song")))
+        XCTAssertGreaterThan(song.duration, 40)
         for question in CreationDay.questions + [CreationDay.stampQuestion] { XCTAssertNotNil(Reading.lookup(question), question) }
         for item in Creation.allCases {
             XCTAssertNotNil(Reading.lookup(item.name), item.name)

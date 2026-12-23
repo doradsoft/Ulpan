@@ -188,6 +188,7 @@ private struct CreationBoard: View {
                 if day.tray.indices.contains(index) { choose(day.tray[index]) }
             }
         }
+        .modifier(LoopingSong(name: "shabbat_song", on: day.day == 7, reader: s.reader))
         .task {
             // Nothing is asked of the player on the seventh day. The Shabbat light spreads by itself.
             guard day.day == 7, !s.solved else { return }

@@ -26,6 +26,8 @@ The twelve Genesis paintings and their captions come from [Bible On Site](https:
 
 Both bundled effects use 22,050 Hz mono signed 16-bit little-endian samples. [uh_oh.pcm](../android/app/src/main/assets/uh_oh.pcm) was created offline with Noa's English speaker and edited for pitch, timing and volume. The app offsets the first Hebrew highlight by the length of the cue. [applause.pcm](../android/app/src/main/assets/applause.pcm) is a 2.35-second edit of [Small applause by Breviceps](https://freesound.org/people/Breviceps/sounds/462362/) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 
+The [Shabbat song](../android/app/src/main/assets/shabbat_song.m4a) of מעשה בראשית is an instrumental of י־ה ריבון, words by Rabbi Israel Najara, in the widespread Ashkenazi folk tune. [The script](../tools/shabbat_song.py) renders it for Ulpan from the notes printed in 1935 and 1937, which [Zemereshet](https://www.zemereshet.co.il/song.asp?id=568) shows. No existing recording was used.
+
 The short stage cue uses the first 760 ms of the same recording at 80% volume, fading out over the final 160 ms.
 
 [Gate.kt](../android/app/src/main/java/com/doradsoft/ulpan/gates/Gate.kt) pairs each spelling with stressed IPA. A vertical bar separates syllables in both forms. The voice speaks the whole phrase. Both clients prepend a word boundary in the model input so the first consonant of קמץ sounds like the ק in חטף קמץ. The boundary and its blank add two token positions to each syllable timestamp. The model returns cumulative frame positions for the phonemes, which the app compares with the Android audio playback position to style each syllable.
