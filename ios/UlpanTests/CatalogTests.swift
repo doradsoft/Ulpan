@@ -5,7 +5,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 128)
+        XCTAssertEqual(catalog.cards.count, 136)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -127,7 +127,7 @@ final class CatalogTests: XCTestCase {
 
     func testSeriesFilterStatesCoverZeroOneAndMultipleMatches() throws {
         let catalog = Catalog.shared
-        XCTAssertEqual(catalog.series.count, 26)
+        XCTAssertEqual(catalog.series.count, 28)
         var seen = Set<String>()
         for series in catalog.series {
             XCTAssertFalse(series.title.isEmpty, series.id)

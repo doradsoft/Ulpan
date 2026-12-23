@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Round wooden tray -->
+    <path android:fillColor="#8ABB7E" android:pathData="M60,10 C87.6,10 110,32.4 110,60 C110,87.6 87.6,110 60,110 C32.4,110 10,87.6 10,60 C10,32.4 32.4,10 60,10 Z" />
+    <path android:fillColor="#FBF5E6" android:pathData="M60,16 C84.3,16 104,35.7 104,60 C104,84.3 84.3,104 60,104 C35.7,104 16,84.3 16,60 C16,35.7 35.7,16 60,16 Z" />
+    <!-- Recessed holes & pegs -->
+    <path android:fillColor="#D4C7AE" android:pathData="M60,26 C64.4,26 68,29.6 68,34 C68,38.4 64.4,42 60,42 C55.6,42 52,38.4 52,34 C52,29.6 55.6,26 60,26 Z" />
+    <path android:fillColor="#2B7A78" android:pathData="M34,52 C38.4,52 42,55.6 42,60 C42,64.4 38.4,68 34,68 C29.6,68 26,64.4 26,60 C26,55.6 29.6,52 34,52 Z" />
+    <path android:fillColor="#2B7A78" android:pathData="M60,52 C64.4,52 68,55.6 68,60 C68,64.4 64.4,68 60,68 C55.6,68 52,64.4 52,60 C52,55.6 55.6,52 60,52 Z" />
+    <path android:fillColor="#D4C7AE" android:pathData="M86,52 C90.4,52 94,55.6 94,60 C94,64.4 90.4,68 86,68 C81.6,68 78,64.4 78,60 C78,55.6 81.6,52 86,52 Z" />
+    <path android:fillColor="#2B7A78" android:pathData="M60,78 C64.4,78 68,81.6 68,86 C68,90.4 64.4,94 60,94 C55.6,94 52,90.4 52,86 C52,81.6 55.6,78 60,78 Z" />
+    <!-- Jump arc arrow -->
+    <path android:fillColor="#E07A5F" android:pathData="M34,47 Q60,34 83,47 L80,50 L90,50 L86,41 L84,44 Q60,29 34,43 Z" />
+</vector>

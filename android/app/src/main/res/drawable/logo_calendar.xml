@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Calendar body shadow & card -->
+    <path android:fillColor="#D8A751" android:pathData="M16,24 L104,24 C108,24 111,27 111,31 L111,102 C111,106 108,109 104,109 L16,109 C12,109 9,106 9,102 L9,31 C9,27 12,24 16,24 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M17,28 L103,28 C105.5,28 107,29.5 107,32 L107,101 C107,103.5 105.5,105 103,105 L17,105 C14.5,105 13,103.5 13,101 L13,32 C13,29.5 14.5,28 17,28 Z" />
+    <!-- Top teal header banner -->
+    <path android:fillColor="#126558" android:pathData="M17,26 L103,26 C106,26 108,28 108,31 L108,48 L12,48 L12,31 C12,28 14,26 17,26 Z" />
+    <!-- Spiral binding rings -->
+    <path android:fillColor="#133F39" android:pathData="M31,14 L38,14 L38,34 L31,34 Z" />
+    <path android:fillColor="#133F39" android:pathData="M56.5,14 L63.5,14 L63.5,34 L56.5,34 Z" />
+    <path android:fillColor="#133F39" android:pathData="M82,14 L89,14 L89,34 L82,34 Z" />
+    <!-- Calendar day grid squares -->
+    <path android:fillColor="#E3EFEA" android:pathData="M21,55 L35,55 L35,68 L21,68 Z" />
+    <path android:fillColor="#E3EFEA" android:pathData="M41,55 L55,55 L55,68 L41,68 Z" />
+    <path android:fillColor="#E3EFEA" android:pathData="M61,55 L75,55 L75,68 L61,68 Z" />
+    <path android:fillColor="#FFE2B3" android:pathData="M81,55 L95,55 L95,68 L81,68 Z" />
+    <path android:fillColor="#E3EFEA" android:pathData="M21,74 L35,74 L35,87 L21,87 Z" />
+    <!-- Highlighted festival day with coral circle -->
+    <path android:fillColor="#E07A5F" android:pathData="M48,73 C52.4,73 56,76.6 56,81 C56,85.4 52.4,89 48,89 C43.6,89 40,85.4 40,81 C40,76.6 43.6,73 48,73 Z" />
+    <path android:fillColor="#E3EFEA" android:pathData="M61,74 L75,74 L75,87 L61,87 Z" />
+    <!-- Page curl corner (flip-book motif!) -->
+    <path android:fillColor="#F0DFBE" android:pathData="M81,105 L107,105 L107,79 Z" />
+    <path android:fillColor="#D8A751" android:pathData="M81,105 L88,86 L107,79 Z" />
+</vector>

@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Right card (Print Alef) -->
+    <path android:fillColor="#D6A948" android:pathData="M68,20 L108,20 C111,20 113,22 113,25 L113,95 C113,98 111,100 108,100 L68,100 C65,100 63,98 63,95 L63,25 C63,22 65,20 68,20 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M69,23 L107,23 C109,23 110,24 110,26 L110,94 C110,96 109,97 107,97 L69,97 C67,97 66,96 66,94 L66,26 C66,24 67,23 69,23 Z" />
+    <!-- Block Alef -->
+    <path android:fillColor="#133F39" android:pathData="M75,38 L81,38 L101,80 L95,80 Z" />
+    <path android:fillColor="#133F39" android:pathData="M95,38 L101,38 L92,58 L86,58 Z" />
+    <path android:fillColor="#133F39" android:pathData="M82,58 L88,58 L79,80 L73,80 Z" />
+    <!-- Left card (Cursive Alef) -->
+    <path android:fillColor="#2B7A78" android:pathData="M12,20 L52,20 C55,20 57,22 57,25 L57,95 C57,98 55,100 52,100 L12,100 C9,100 7,98 7,95 L7,25 C7,22 9,20 12,20 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M13,23 L51,23 C53,23 54,24 54,26 L54,94 C54,96 53,97 51,97 L13,97 C11,97 10,96 10,94 L10,26 C10,24 11,23 13,23 Z" />
+    <!-- Cursive Alef: curved C on left + vertical bar on right -->
+    <path android:fillColor="#126558" android:pathData="M34,38 C20,40 16,52 16,60 C16,68 20,79 34,82 L34,76 C25,74 22,66 22,60 C22,54 25,46 34,44 Z" />
+    <path android:fillColor="#126558" android:pathData="M39,38 L45,38 L45,82 L39,82 Z" />
+    <!-- Connecting line -->
+    <path android:fillColor="#E07A5F" android:pathData="M54,57 L66,57 L66,63 L54,63 Z" />
+</vector>

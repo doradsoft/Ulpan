@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Checkers board -->
+    <path android:fillColor="#B87654" android:pathData="M14,14 L106,14 L106,106 L14,106 Z" />
+    <path android:fillColor="#FFF5E6" android:pathData="M18,18 L60,18 L60,60 L18,60 Z" />
+    <path android:fillColor="#8C4E32" android:pathData="M60,18 L102,18 L102,60 L60,60 Z" />
+    <path android:fillColor="#8C4E32" android:pathData="M18,60 L60,60 L60,102 L18,102 Z" />
+    <path android:fillColor="#FFF5E6" android:pathData="M60,60 L102,60 L102,102 L60,102 Z" />
+    <!-- Top-right coral checker piece -->
+    <path android:fillColor="#8A2B1D" android:pathData="M81,24 C90,24 97,31 97,40 C97,49 90,56 81,56 C72,56 65,49 65,40 C65,31 72,24 81,24 Z" />
+    <path android:fillColor="#E0634A" android:pathData="M81,26 C88.5,26 94.5,32 94.5,39.5 C94.5,47 88.5,53 81,53 C73.5,53 67.5,47 67.5,39.5 C67.5,32 73.5,26 81,26 Z" />
+    <!-- Bottom-left teal crowned checker king -->
+    <path android:fillColor="#0D423B" android:pathData="M39,64 C48,64 55,71 55,80 C55,89 48,96 39,96 C30,96 23,89 23,80 C23,71 30,64 39,64 Z" />
+    <path android:fillColor="#2B7A78" android:pathData="M39,66 C46.5,66 52.5,72 52.5,79.5 C52.5,87 46.5,93 39,93 C31.5,93 25.5,87 25.5,79.5 C25.5,72 31.5,66 39,66 Z" />
+    <!-- Gold crown on checker king -->
+    <path android:fillColor="#FFD166" android:pathData="M29,85 L49,85 L51,74 L44,79 L39,71 L34,79 L27,74 Z" />
+</vector>

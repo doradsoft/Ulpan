@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Tilted wooden maze board -->
+    <path android:fillColor="#3A6B9C" android:pathData="M24,18 L104,28 L96,102 L16,92 Z" />
+    <path android:fillColor="#FBF8F1" android:pathData="M29,24 L98,33 L91,96 L22,87 Z" />
+    <!-- Maze walls inside tilted board -->
+    <path android:fillColor="#2A4D73" android:pathData="M48,27 L54,28 L50,62 L44,61 Z" />
+    <path android:fillColor="#2A4D73" android:pathData="M44,58 L78,62 L77,68 L43,64 Z" />
+    <path android:fillColor="#2A4D73" android:pathData="M24,70 L62,75 L61,81 L23,76 Z" />
+    <!-- Rolling steel/coral ball -->
+    <path android:fillColor="#D95D39" android:pathData="M37,37 C43,37 48,42 48,48 C48,54 43,59 37,59 C31,59 26,54 26,48 C26,42 31,37 37,37 Z" />
+    <path android:fillColor="#FFD2C2" android:pathData="M34,42 C36,42 37.5,43.5 37.5,45.5 C37.5,47.5 36,49 34,49 C32,49 30.5,47.5 30.5,45.5 C30.5,43.5 32,42 34,42 Z" />
+    <!-- Goal hole -->
+    <path android:fillColor="#E9B44C" android:pathData="M79,73 C84.5,73 89,77.5 89,83 C89,88.5 84.5,93 79,93 C73.5,93 69,88.5 69,83 C69,77.5 73.5,73 79,73 Z" />
+    <path android:fillColor="#2A4D73" android:pathData="M79,78 C81.8,78 84,80.2 84,83 C84,85.8 81.8,88 79,88 C76.2,88 74,85.8 74,83 C74,80.2 76.2,78 79,78 Z" />
+    <!-- Tilt arrows -->
+    <path android:fillColor="#6FA2D6" android:pathData="M14,26 L22,18 L24,25 Z" />
+    <path android:fillColor="#6FA2D6" android:pathData="M106,94 L98,102 L96,95 Z" />
+</vector>

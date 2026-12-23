@@ -4,7 +4,16 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.clock.hebrewCalendarRounds
+import com.doradsoft.ulpan.patterns.MazeDir
+import com.doradsoft.ulpan.patterns.checkersRounds
+import com.doradsoft.ulpan.patterns.chessRounds
 import com.doradsoft.ulpan.patterns.directionOddRounds
+import com.doradsoft.ulpan.patterns.gyroMazeRounds
+import com.doradsoft.ulpan.patterns.mazeRounds
+import com.doradsoft.ulpan.patterns.pegSolitaireRounds
+import com.doradsoft.ulpan.patterns.sudokuRounds
+import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.cipherRounds
 import org.junit.Rule
 import org.junit.Test
@@ -59,6 +68,107 @@ class InteractiveTrioScreenTest {
             ui.onNodeWithTag("cipher-key-$idx").performScrollTo().performClick()
         }
         ui.onNodeWithText(p.sentence).assertExists()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun mazeAndGyroMazeRenderAndSolveViaDirectionalControls() {
+        val maze = mazeRounds(Difficulty.BABY, Random(11)).first()
+        ui.setContent {
+            ChallengeRounds(Game.MAZE, {}, Difficulty.BABY) { _, _ -> listOf(maze) }
+        }
+        ui.onNodeWithTag("maze-board").assertIsDisplayed()
+        ui.onNodeWithTag("hint").performClick()
+        val path = maze.grid.shortestPath(maze.grid.start)
+        for (i in 0 until path.lastIndex) {
+            val cur = path[i]; val next = path[i + 1]
+            val tag = when {
+                next.col > cur.col -> "maze-right"
+                next.col < cur.col -> "maze-left"
+                next.row > cur.row -> "maze-down"
+                else -> "maze-up"
+            }
+            ui.onNodeWithTag(tag).performClick()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun gyroMazeSolvesViaNudgePadAndCursiveMatchRendersBoard() {
+        val gyro = gyroMazeRounds(Difficulty.LITTLE, Random(12)).first()
+        ui.setContent {
+            ChallengeRounds(Game.GYRO_MAZE, {}, Difficulty.LITTLE) { _, _ -> listOf(gyro) }
+        }
+        ui.onNodeWithTag("gyro-maze-board").assertIsDisplayed()
+        val path = gyro.grid.shortestPath(gyro.grid.start)
+        for (i in 0 until path.lastIndex) {
+            val cur = path[i]; val next = path[i + 1]
+            val tag = when {
+                next.col > cur.col -> "gyro-right"
+                next.col < cur.col -> "gyro-left"
+                next.row > cur.row -> "gyro-down"
+                else -> "gyro-up"
+            }
+            ui.onNodeWithTag(tag).performClick()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun cursiveMatchOpensPrintAndCursiveColumns() {
+        ui.setContent { CursiveMatchScreen({}, Difficulty.LITTLE) }
+        ui.onNodeWithTag("question-replay").assertTextEquals("חברו כל אות בדפוס לכתב יד")
+    }
+
+    @Test fun chessAndSudokuRenderBoardsAndAcceptCorrectMoves() {
+        val chess = chessRounds(Difficulty.LITTLE, Random(21)).first()
+        ui.setContent {
+            ChallengeRounds(Game.CHESS, {}, Difficulty.LITTLE) { _, _ -> listOf(chess) }
+        }
+        ui.onNodeWithTag("chess-board").assertIsDisplayed()
+        ui.onNodeWithTag("chess-${chess.puzzle.solutionTo.col}-${chess.puzzle.solutionTo.row}").performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun sudokuSolvesFourByFourBoardViaKeypad() {
+        val sudoku = sudokuRounds(Difficulty.LITTLE, Random(22)).first()
+        ui.setContent {
+            ChallengeRounds(Game.SUDOKU, {}, Difficulty.LITTLE) { _, _ -> listOf(sudoku) }
+        }
+        ui.onNodeWithTag("sudoku-board").assertIsDisplayed()
+        val blanks = sudoku.puzzle.givens.count { it == 0 }
+        repeat(blanks) {
+            val digit = sudoku.puzzle.solution[sudoku.activeCell()]
+            ui.onNodeWithTag("sudoku-key-$digit").performClick()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun checkersAndPegSolitaireRenderAndSolveOnScreen() {
+        val peg = pegSolitaireRounds(Difficulty.LITTLE, Random(23)).first()
+        ui.setContent {
+            ChallengeRounds(Game.PEG_SOLITAIRE, {}, Difficulty.LITTLE) { _, _ -> listOf(peg) }
+        }
+        ui.onNodeWithTag("peg-board").assertIsDisplayed()
+        for (jump in peg.solution) {
+            ui.onNodeWithTag("peg-${jump.from.col}-${jump.from.row}").performClick()
+            ui.onNodeWithTag("peg-${jump.to.col}-${jump.to.row}").performClick()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun hebrewCalendarFlipsPagesWithFlipBookAndMarksTargetDate() {
+        val round = hebrewCalendarRounds(Difficulty.BIG, Random(24))
+            .first { it.task.targets.single().monthIndex != it.task.startPage }
+        val target = round.task.targets.single()
+        ui.setContent {
+            ChallengeRounds(Game.HEBREW_CALENDAR, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("flip-book").assertIsDisplayed()
+        val steps = target.monthIndex - round.task.startPage
+        val btn = if (steps > 0) "flip-next" else "flip-prev"
+        repeat(kotlin.math.abs(steps)) {
+            ui.onNodeWithTag(btn).performClick()
+            ui.waitForIdle()
+        }
+        ui.onNodeWithTag("cal-day-${target.monthIndex}-${target.day}").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 }

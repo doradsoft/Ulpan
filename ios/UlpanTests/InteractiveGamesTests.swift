@@ -48,4 +48,76 @@ final class InteractiveGamesTests: XCTestCase {
             }
         }
     }
+
+    func testCursiveMatchAndMazesHaveValidPoolsPathsAndReadings() {
+        XCTAssertEqual(CursiveLetter.all.count, 27)
+        XCTAssertNotNil(Reading.lookup("חברו כל אות בדפוס לכתב יד"))
+        XCTAssertNotNil(Reading.lookup("מצאו את הדרך אל היציאה"))
+        XCTAssertNotNil(Reading.lookup("הטו את המבוך וגלגלו את הכדור ליעד"))
+        for level in [Level.little, .big, .teen] {
+            let pool = CursiveLetter.pool(for: level)
+            XCTAssertEqual(pool.count, Set(pool.map(\.letter)).count)
+        }
+        for gyro in [false, true] {
+            for grid in MazeGrid.deal(gyro: gyro, level: .little) {
+                let path = grid.shortestPath(from: grid.start)
+                XCTAssertEqual(path.first, grid.start)
+                XCTAssertEqual(path.last, grid.goal)
+                XCTAssertGreaterThanOrEqual(path.count, grid.cols)
+            }
+        }
+    }
+
+    func testBoardGamesHaveValidMovesCapturesPegSolutionsAndSudokuUniqueness() {
+        for q in ["בצעו את המהלך המתאים בשחמט", "בצעו את ההכאה בדמקה",
+                  "קפצו מעל גולות עד שתישאר אחת", "השלימו את הסודוקו בלי חזרות"] {
+            XCTAssertNotNil(Reading.lookup(q), q)
+        }
+        for level in [Level.little, .big, .teen] {
+            for p in ChessPuzzle.deal(level: level) {
+                XCTAssertTrue(p.legalMoves(from: p.solutionFrom).contains(p.solutionTo))
+            }
+            for p in CheckersPuzzle.deal(level: level) {
+                let white = p.initial.first { $0.white }!.at
+                XCTAssertFalse(CheckersPuzzle.captures(in: p.initial, from: white).isEmpty)
+            }
+            let (pegs, jumps) = PegBoard.generate(targetPegs: level == .teen ? 10 : (level == .big ? 7 : 4))
+            var cur = pegs
+            for j in jumps {
+                cur.remove(j.from); cur.remove(j.over); cur.insert(j.to)
+            }
+            XCTAssertEqual(cur.count, 1)
+            let s = SudokuPuzzle.generate(level: level)
+            let full = Set(1...s.size)
+            for r in 0..<s.size {
+                XCTAssertEqual(Set((0..<s.size).map { s.solution[r * s.size + $0] }), full)
+            }
+        }
+    }
+
+    func testFlipBookAndHebrewCalendarAccuracy() {
+        XCTAssertNotNil(Reading.lookup("מצאו וסמנו בלוח השנה"))
+        let model = FlipBookModel(pageCount: 12, currentPage: 0, rtl: true)
+        XCTAssertFalse(model.canGoPrev)
+        XCTAssertTrue(model.canGoNext)
+        XCTAssertEqual(model.next().currentPage, 1)
+        XCTAssertEqual(model.turnAngle(progress: 0.5, forward: true), 90, accuracy: 0.01)
+
+        let y5786 = HebrewCalendarEngine.yearPages(5786)
+        XCTAssertEqual(y5786.count, 12)
+        XCTAssertEqual(y5786[0].firstWeekday, 2)
+        let g5786 = y5786[0].gregorian(of: 1)
+        XCTAssertEqual(g5786.0, 2025); XCTAssertEqual(g5786.1, 9); XCTAssertEqual(g5786.2, 23)
+
+        let y5787 = HebrewCalendarEngine.yearPages(5787)
+        XCTAssertEqual(y5787.count, 13)
+        let g5787 = y5787[0].gregorian(of: 1)
+        XCTAssertEqual(g5787.0, 2026); XCTAssertEqual(g5787.1, 9); XCTAssertEqual(g5787.2, 12)
+
+        for level in [Level.little, .big, .teen] {
+            let tasks = HebrewCalendarEngine.deal(level: level)
+            XCTAssertEqual(tasks.count, 4)
+            XCTAssertTrue(tasks.allSatisfy { $0.canFlip == (level != .little) && !$0.targets.isEmpty })
+        }
+    }
 }
