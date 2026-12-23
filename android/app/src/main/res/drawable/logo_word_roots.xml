@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Rich brown soil hill -->
+    <path
+        android:fillColor="#8B5A2B"
+        android:pathData="M10,64 C24,58 72,58 86,64 L86,86 L10,86 Z" />
+    <!-- Tree trunk & three deep roots -->
+    <path
+        android:fillColor="#633D1B"
+        android:pathData="M43,38 L53,38 L53,66 L43,66 Z M44,64 L26,76 L29,80 L47,68 Z M46,64 L50,64 L50,82 L46,82 Z M52,64 L70,76 L67,80 L49,68 Z" />
+    <!-- Three golden root stones underground (3-letter shoresh) -->
+    <path
+        android:fillColor="#E5B23A"
+        android:pathData="M24,72 C29,72 32,75 32,79 C32,83 29,85 24,85 C19,85 16,83 16,79 C16,75 19,72 24,72 Z M48,74 C53,74 56,77 56,81 C56,85 53,87 48,87 C43,87 40,85 40,81 C40,77 43,74 48,74 Z M72,72 C77,72 80,75 80,79 C80,83 77,85 72,85 C67,85 64,83 64,79 C64,75 67,72 72,72 Z" />
+    <!-- Lush green canopy (word family leaves) -->
+    <path
+        android:fillColor="#3C8D47"
+        android:pathData="M48,12 C62,12 72,20 72,32 C72,42 62,48 48,48 C34,48 24,42 24,32 C24,20 34,12 48,12 Z" />
+    <path
+        android:fillColor="#5BB566"
+        android:pathData="M34,24 C40,24 44,28 44,33 C44,38 40,42 34,42 C28,42 24,38 24,33 C24,28 28,24 34,24 Z M62,24 C68,24 72,28 72,33 C72,38 68,42 62,42 C56,42 52,38 52,33 C52,28 56,24 62,24 Z" />
+</vector>

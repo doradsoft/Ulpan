@@ -14,7 +14,15 @@ class QuizTest {
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)) {
+            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
+            Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
+            Game.CREATION, Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
+            Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
+            Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+            Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
+            Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
+            Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
+            Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -37,6 +45,10 @@ class QuizTest {
                             assertEquals(total, known + p.answer.toInt())
                             assertTrue(side in 0..1 && total <= listOf(5, 9, 12)[level.ordinal])
                         } else assertEquals(p.text.replace('\n', ' '), p.body!!.text)
+                        p.art?.let { stem ->
+                            assertTrue(stem, quizArtId(stem) != 0)
+                            assertTrue(stem, File("src/main/res/drawable-nodpi/$stem.webp").isFile)
+                        }
                     }
                 }
                 assertTrue(game.name, starts.size > 4)
@@ -98,5 +110,142 @@ class QuizTest {
         assertEquals("ברכה אחת להניח תפילין על שתיהן", answerFor(Game.TEFILLIN, "t_sephardi_blessing", Difficulty.TEEN))
         assertEquals("שתי ברכות: להניח תפילין ועל מצוות תפילין", answerFor(Game.TEFILLIN, "t_ashkenazi_blessing", Difficulty.TEEN))
         assertEquals("זרוע ימין", answerFor(Game.TEFILLIN, "g_left_handed", Difficulty.BIG))
+    }
+
+    @Test fun halachaAndKashrutBanksPreserveHalachicDistinctions() {
+        fun checkAnswer(game: Game, id: String, expected: String) {
+            val row = rows(game).single { it[1] == id }
+            val stage = quizDeal(listOf(row), Difficulty.entries[row[0].toInt()], Random(0)).single()
+            assertEquals("$game/$id", expected, stage.answer)
+            assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
+        }
+        checkAnswer(Game.AFTER_BLESSING, "teen_rice", "בורא נפשות")
+        checkAnswer(Game.AFTER_BLESSING, "big_less_solid", "לא מברכים ברכה אחרונה")
+        checkAnswer(Game.AFTER_BLESSING, "teen_date_apple", "על העץ ובורא נפשות")
+        checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_sa", "מותר לאוכלו עם חלב")
+        checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_rema", "אין אוכלים לכתחילה עם חלב")
+        checkAnswer(Game.KOSHER_KITCHEN, "teen_earthenware", "אין לו תקנה בהגעלה")
+        checkAnswer(Game.KOSHER_SIGNS, "big_pig", "מפריס פרסה ואינו מעלה גרה")
+        checkAnswer(Game.KOSHER_SIGNS, "big_camel", "מעלה גרה ואינו מפריס פרסה")
+        checkAnswer(Game.KOSHER_SIGNS, "teen_honey", "אינו מיוצר מגוף הדבורה אלא מצוף")
+    }
+
+    @Test fun creationAndAnimalBanksPreserveTorahAndScienceAccuracy() {
+        fun checkAnswer(game: Game, id: String, expected: String) {
+            val row = rows(game).single { it[1] == id }
+            val stage = quizDeal(listOf(row), Difficulty.entries[row[0].toInt()], Random(0)).single()
+            assertEquals("$game/$id", expected, stage.answer)
+            assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
+        }
+        checkAnswer(Game.CREATION, "g_light_vs_sun", "יום רביעי")
+        checkAnswer(Game.CREATION, "t_luminaries", "נבראו בראשון ונתלו ברקיע ברביעי")
+        checkAnswer(Game.CREATION, "t_avot_ten", "בערב שבת בין השמשות")
+        checkAnswer(Game.ANIMAL_DIET, "l_cow", "אוכל צמחים")
+        checkAnswer(Game.ANIMAL_DIET, "l_lion", "אוכל בשר")
+        checkAnswer(Game.ANIMAL_DIET, "l_bear", "אוכל כול")
+        checkAnswer(Game.ANIMAL_HOMES, "g_cattle", "רפת")
+        checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
+        checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")
+    }
+
+    @Test fun dailySafetyBanksPreserveIsraeliRulesAndGenizahRespect() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("פח כתום", answerFor(Game.RECYCLING, "g_milk_carton", Difficulty.BIG))
+        assertEquals("תיבת גניזה", answerFor(Game.RECYCLING, "g_genizah_sheet", Difficulty.BIG))
+        assertEquals("פח ירוק ולא סגול", answerFor(Game.RECYCLING, "t_broken_glass", Difficulty.TEEN))
+        assertEquals("עצור ותן זכות קדימה", answerFor(Game.ROAD_SAFETY, "l_stop_302", Difficulty.LITTLE))
+        assertEquals("אין עצירה ואין חניה", answerFor(Game.ROAD_SAFETY, "t_433", Difficulty.TEEN))
+        assertEquals("ברעידת אדמה עדיף שטח פתוח ובממד דלת פתוחה", answerFor(Game.EMERGENCY, "t_quake_vs_rocket", Difficulty.TEEN))
+        assertEquals("מספר החירום הבינלאומי 112", answerFor(Game.EMERGENCY, "t_112", Difficulty.TEEN))
+    }
+
+    @Test fun shabbatAndPrayerBanksPreserveCustomsAndSources() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("בברכת שומע תפילה", answerFor(Game.PRAYER_ORDER, "t_aneinu_yachid", Difficulty.TEEN))
+        assertEquals("ברכה בפני עצמה בין גואל ישראל לרפאנו", answerFor(Game.PRAYER_ORDER, "t_aneinu_shatz", Difficulty.TEEN))
+        assertEquals("מברכת קודם ואחר כך מדליקה", answerFor(Game.SHABBAT_HAVDALAH, "t_candles_sephardi", Difficulty.TEEN))
+        assertEquals("מדליקה, מכסה עיניים ומברכת", answerFor(Game.SHABBAT_HAVDALAH, "t_candles_ashkenaz", Difficulty.TEEN))
+        assertEquals("יין, קידוש, נר, הבדלה וזמן בלי בשמים", answerFor(Game.SHABBAT_HAVDALAH, "t_yaknehaz", Difficulty.TEEN))
+        assertEquals("אוכל מתוך פסולת, ביד ולאלתר", answerFor(Game.SHABBAT_MELACHOT, "g_borer", Difficulty.BIG))
+        assertEquals("שתיהן אסורות מדאורייתא", answerFor(Game.SHABBAT_MELACHOT, "t_av_toladah", Difficulty.TEEN))
+    }
+
+    @Test fun mitzvotAndChesedBanksPreserveSourcesAndCustoms() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("בברכה על טבל ודאי ובלי ברכה על ספק דמאי", answerFor(Game.TERUMOT, "t_tevel_demai", Difficulty.TEEN))
+        assertEquals("חיטה אחת פוטרת את כל הכרי", answerFor(Game.TERUMOT, "t_torah_min", Difficulty.TEEN))
+        assertEquals("קודם נרות חנוכה ואחר כך נרות שבת", answerFor(Game.HANUKKIAH, "t_erev_shabbat", Difficulty.TEEN))
+        assertEquals("נר אחד לבית, מוסיף והולך לכל המשפחה", answerFor(Game.HANUKKIAH, "t_sephardi_house", Difficulty.TEEN))
+        assertEquals("כל אחד מבני הבית מדליק חנוכייה משלו", answerFor(Game.HANUKKIAH, "t_ashkenazi_house", Difficulty.TEEN))
+        assertEquals("העמדת עני על רגליו בהלוואה או שותפות", answerFor(Game.BEIN_ADAM, "t_rambam_top", Difficulty.TEEN))
+        assertEquals("מותר ואף חובה לספר כדי להציל מסכנה או נזק", answerFor(Game.BEIN_ADAM, "t_toeles", Difficulty.TEEN))
+    }
+
+    @Test fun hebrewGrammarAndPhonemeBanksFollowAcademyRules() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("שלושה גרביים", answerFor(Game.GENDER_NUMBERS, "g_3_socks", Difficulty.BIG))
+        assertEquals("שלוש כוסות", answerFor(Game.GENDER_NUMBERS, "g_3_cups", Difficulty.BIG))
+        assertEquals("פי שלושה", answerFor(Game.GENDER_NUMBERS, "t_pi_3", Difficulty.TEEN))
+        assertEquals("זכר ונקבה כאחד", answerFor(Game.GENDER_NUMBERS, "t_dual_gender", Difficulty.TEEN))
+        assertEquals("נ ת ן", answerFor(Game.WORD_ROOTS, "t_ntn", Difficulty.TEEN))
+        assertEquals("בניין התפעל", answerFor(Game.WORD_ROOTS, "t_hitpael", Difficulty.TEEN))
+        assertEquals("האות נון סופית", answerFor(Game.PHONEMES, "l_close_n", Difficulty.LITTLE))
+        assertEquals("נר", answerFor(Game.PHONEMES, "g_chain_rimon", Difficulty.BIG))
+    }
+
+    @Test fun timeWeatherAndMoonBanksPreserveScienceAndHalacha() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("יום ראשון", answerFor(Game.WEEKDAYS, "b_after_shabbat", Difficulty.BABY))
+        assertEquals("יום ראשון", answerFor(Game.WEEKDAYS, "l_plus2_fri", Difficulty.LITTLE))
+        assertEquals("עשר מעלות", answerFor(Game.WEATHER, "t_diff_neg", Difficulty.TEEN))
+        assertEquals("שלושים ושתיים מעלות פרנהייט", answerFor(Game.WEATHER, "t_f_freeze", Difficulty.TEEN))
+        assertEquals("רק במולד הלבנה בראש חודש", answerFor(Game.MOON_PHASES, "t_solar_eclipse", Difficulty.TEEN))
+        assertEquals("רק בירח מלא בטו בחודש", answerFor(Game.MOON_PHASES, "t_lunar_eclipse", Difficulty.TEEN))
+        assertEquals("אחרי שבעה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_sephardi", Difficulty.TEEN))
+        assertEquals("אחרי שלושה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_ashkenaz", Difficulty.TEEN))
+        assertEquals("מיד כשנראית הלבנה ונהנים מאורה", answerFor(Game.MOON_PHASES, "t_kl_yemen", Difficulty.TEEN))
+    }
+
+    @Test fun economyBanksVerifyCurrencyMathDealsAndExchangeRates() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            assertTrue(stage.choices.all { it.toIntOrNull() == null })
+            return stage.answer
+        }
+        assertEquals("ארבעה פריטים: חמישים, עשרים, שניים ואחד", answerFor(Game.SHEKELS, "t_min_73", Difficulty.TEEN))
+        assertEquals("שבעה שקלים", answerFor(Game.SHEKELS, "g_change_20_13", Difficulty.BIG))
+        assertEquals("אריזת מאתיים וחמישים הגרם בארבעה שקלים למאה גרם", answerFor(Game.SMART_SHOPPING, "t_unit_trap_250_400", Difficulty.TEEN))
+        assertEquals("שתי ההצעות שוות בדיוק, חמישה עשר שקלים", answerFor(Game.SMART_SHOPPING, "t_25pct_vs_5ils", Difficulty.TEEN))
+        assertEquals("שלושים אחוזי הנחה על כל פריט", answerFor(Game.SMART_SHOPPING, "t_second_half_vs_30", Difficulty.TEEN))
+        assertEquals("שלוש מאות ושמונים שקלים לפי שער המכירה", answerFor(Game.CURRENCY, "t_buy_fx_counter", Difficulty.TEEN))
+        assertEquals("שלוש מאות ותשעים שקלים לפי שער הקנייה", answerFor(Game.CURRENCY, "t_sell_fx_counter", Difficulty.TEEN))
+        assertEquals("השקל התחזק והמוצר נעשה זול יותר בשקלים", answerFor(Game.CURRENCY, "t_strong_shekel", Difficulty.TEEN))
     }
 }

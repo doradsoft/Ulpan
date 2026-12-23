@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Hanukkiah base and stem -->
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M30,78 L66,78 L70,84 L26,84 Z M45,38 L51,38 L51,78 L45,78 Z" />
+    <!-- Horizontal bar for 8 equal-height branches -->
+    <path
+        android:fillColor="#D4A246"
+        android:pathData="M12,50 L84,50 L84,56 L12,56 Z" />
+    <!-- 8 equal-height candle cups (4 left, 4 right) + higher center Shamash -->
+    <path
+        android:fillColor="#B88424"
+        android:pathData="M14,44 L19,44 L19,50 L14,50 Z M23,44 L28,44 L28,50 L23,50 Z M32,44 L37,44 L37,50 L32,50 Z M40,44 L44,44 L44,50 L40,50 Z M52,44 L56,44 L56,50 L52,50 Z M59,44 L64,44 L64,50 L59,50 Z M68,44 L73,44 L73,50 L68,50 Z M77,44 L82,44 L82,50 L77,50 Z M45,32 L51,32 L51,40 L45,40 Z" />
+    <!-- Candles -->
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M15,34 L18,34 L18,44 L15,44 Z M24,34 L27,34 L27,44 L24,44 Z M33,34 L36,34 L36,44 L33,44 Z M40.5,34 L43.5,34 L43.5,44 L40.5,44 Z M52.5,34 L55.5,34 L55.5,44 L52.5,44 Z M60,34 L63,34 L63,44 L60,44 Z M69,34 L72,34 L72,44 L69,44 Z M78,34 L81,34 L81,44 L78,44 Z M46.5,22 L49.5,22 L49.5,32 L46.5,32 Z" />
+    <!-- Warm glowing flames (8 equal + taller Shamash flame) -->
+    <path
+        android:fillColor="#F59E1D"
+        android:pathData="M16.5,24 C19,28 19,32 16.5,34 C14,32 14,28 16.5,24 Z M25.5,24 C28,28 28,32 25.5,34 C23,32 23,28 25.5,24 Z M34.5,24 C37,28 37,32 34.5,34 C32,32 32,28 34.5,24 Z M42,24 C44.5,28 44.5,32 42,34 C39.5,32 39.5,28 42,24 Z M54,24 C56.5,28 56.5,32 54,34 C51.5,32 51.5,28 54,24 Z M61.5,24 C64,28 64,32 61.5,34 C59,32 59,28 61.5,24 Z M70.5,24 C73,28 73,32 70.5,34 C68,32 68,28 70.5,24 Z M79.5,24 C82,28 82,32 79.5,34 C77,32 77,28 79.5,24 Z M48,10 C51,15 51,20 48,22 C45,20 45,15 48,10 Z" />
+</vector>

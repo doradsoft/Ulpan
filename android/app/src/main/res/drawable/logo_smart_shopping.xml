@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Grocery items peeking from basket -->
+    <path
+        android:fillColor="#F4A261"
+        android:pathData="M26,24 L40,24 L40,46 L26,46 Z" />
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M43,28 C43,22 48,18 54,18 C60,18 65,22 65,28 L65,46 L43,46 Z" />
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M50,14 C53,11 58,12 58,16 C58,19 54,20 50,18 Z" />
+    <!-- Shopping basket body -->
+    <path
+        android:fillColor="#1D6F6E"
+        android:pathData="M14,42 L82,42 L74,78 L22,78 Z" />
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M18,46 L78,46 L72,74 L24,74 Z" />
+    <!-- Basket handle -->
+    <path
+        android:fillColor="#155252"
+        android:pathData="M11,38 L85,38 L85,45 L11,45 Z" />
+    <!-- Basket vertical slats -->
+    <path
+        android:fillColor="#D7F0E7"
+        android:pathData="M31,51 L35,51 L37,69 L33,69 Z M46,51 L50,51 L50,69 L46,69 Z M61,51 L65,51 L63,69 L59,69 Z" />
+    <!-- Golden smart-value tag badge (bottom right) -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M54,60 L72,48 L88,62 L84,84 L62,86 Z" />
+    <path
+        android:fillColor="#FCD34D"
+        android:pathData="M57,61 L72,51 L85,63 L81,81 L64,83 Z" />
+    <!-- Checkmark on value tag -->
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M64,69 L69,75 L80,62 L77,59 L69,69 L66,66 Z" />
+    <!-- Tag eyelet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M70,56 C70,54 71,53 73,53 C75,53 76,54 76,56 C76,58 75,59 73,59 C71,59 70,58 70,56 Z" />
+</vector>

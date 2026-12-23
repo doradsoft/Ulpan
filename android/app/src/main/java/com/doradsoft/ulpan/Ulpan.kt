@@ -223,7 +223,15 @@ fun Ulpan() {
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-                    Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN ->
+                    Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
+                    Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
+                    Game.CREATION, Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
+                    Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
+                    Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+                    Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
+                    Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
+                    Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
+                    Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }

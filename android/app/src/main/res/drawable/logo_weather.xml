@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Warm sun on top right -->
+    <path
+        android:fillColor="#F5B82E"
+        android:pathData="M62,16 C70,16 76,22 76,30 C76,38 70,44 62,44 C54,44 48,38 48,30 C48,22 54,16 62,16 Z" />
+    <!-- Soft rain cloud -->
+    <path
+        android:fillColor="#6FA8DC"
+        android:pathData="M34,42 C34,34 41,28 49,29 C53,24 61,24 65,29 C72,29 78,34 78,41 C78,47 73,52 66,52 L42,52 C37,52 34,48 34,42 Z" />
+    <!-- Raindrops -->
+    <path
+        android:fillColor="#2E75B6"
+        android:pathData="M45,57 L48,65 L42,65 Z M57,59 L60,67 L54,67 Z M68,57 L71,65 L65,65 Z" />
+    <!-- Thermometer on the left -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,16 C23,16 27,20 27,25 L27,59 C31,62 33,67 33,72 C33,80 26,86 18,86 C10,86 4,80 4,72 C4,67 6,62 10,59 L10,25 C10,20 14,16 18,16 Z" />
+    <path
+        android:fillColor="#5B7083"
+        android:pathData="M18,14 C24,14 29,19 29,25 L29,58 C33,61 35,66 35,72 C35,81 27,88 18,88 C9,88 2,81 2,72 C2,66 4,61 8,58 L8,25 C8,19 13,14 18,14 Z M18,18 C15,18 12,21 12,25 L12,60 L10,62 C7,64 6,68 6,72 C6,79 11,84 18,84 C25,84 31,79 31,72 C31,68 29,64 26,62 L25,60 L25,25 C25,21 22,18 18,18 Z" />
+    <!-- Red mercury column & bulb -->
+    <path
+        android:fillColor="#D94B43"
+        android:pathData="M15,36 L21,36 L21,63 C25,65 27,68 27,72 C27,77 23,81 18,81 C13,81 9,77 9,72 C9,68 11,65 15,63 Z" />
+    <!-- Tick marks -->
+    <path
+        android:fillColor="#5B7083"
+        android:pathData="M29,28 L35,28 L35,30 L29,30 Z M29,38 L35,38 L35,40 L29,40 Z M29,48 L35,48 L35,50 L29,50 Z" />
+</vector>

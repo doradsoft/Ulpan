@@ -365,6 +365,8 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | GEOMETRY | חשבון | הנדסה |
 | ALGEBRA | חשבון | אלגברה |
 | TIME | יום-יום | מדידת זמן |
+| SAFETY | יום-יום | בטיחות וסביבה |
+| ECONOMICS | יום-יום | כלכלה וצרכנות |
 | WRITING | עברית | כתיבה |
 | READING | עברית | קריאה |
 | NIQQUD | עברית | ניקוד |
@@ -488,6 +490,30 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MEZUZAH | קביעת מזוזה | קובעים את המזוזה במקום הנכון במשקוף | סבב | 123 | HALACHA | - | VAETCHANAN,EIKEV | logo_mezuzah | FFEDC1 | D8A751 | Quiz |
 | TZITZIT | ציצית | מכירים את הכנפות, החוטים והקשרים שבציצית | סבב | 123 | HALACHA | - | SHLACH,KI_TETZE | logo_tzitzit | DFEBFF | 8CAAD9 | Quiz |
 | TEFILLIN | הנחת תפילין | לומדים היכן מניחים את התפילין ומה יש בתוכן | סבב | 23 | HALACHA | - | BO,VAETCHANAN,EIKEV | logo_tefillin | E7E1FF | AB98DE | Quiz |
+| AFTER_BLESSING | ברכה אחרונה | מה מברכים אחרי שאוכלים ושותים? | סבב | 123 | MISHNA | - | EIKEV | logo_after_blessing | FFE7D1 | D89452 | Quiz |
+| KOSHER_KITCHEN | המטבח הכשר | מפרידים בין בשר, חלב ופרווה ושומרים על הכלים | סבב | 0123 | HALACHA | - | MISHPATIM,KI_TISA,REEH | logo_kosher_kitchen | E1F2D4 | 8ABB7E | Quiz |
+| KOSHER_SIGNS | סימני כשרות | בודקים פרסות, קשקשים וסימני כשרות בבעלי חיים | סבב | 123 | TANAKH,HALACHA | - | SHEMINI,REEH | logo_kosher_signs | DCEEFF | 86AEDD | Quiz |
+| CREATION | מעשה בראשית | מה ברא ה׳ בכל יום מימי הבריאה? | סבב | 0123 | TANAKH | - | BERESHIT | logo_creation | DFEBFF | 8CAAD9 | Quiz |
+| ANIMAL_DIET | תזונת בעלי חיים | אוכלי צמחים, אוכלי בשר ואוכלי כול | סבב | 123 | TAXONOMY | - | - | logo_animal_diet | E1F2D4 | 8ABB7E | Quiz |
+| ANIMAL_HOMES | החיה וביתה | מחזירים כל בעל חיים אל ביתו ובית גידולו | סבב | 012 | TAXONOMY | - | - | logo_animal_homes | FFE7D1 | D89452 | Quiz |
+| RECYCLING | פחי המיחזור | ממיינים פסולת, גזם וגניזה לפי הכללים בישראל | סבב | 0123 | SAFETY | - | - | logo_recycling | E1F2D4 | 8ABB7E | Quiz |
+| ROAD_SAFETY | זהירות בדרכים | מזהים תמרורי ישראל וחוצים את הכביש בבטחה | סבב | 0123 | SAFETY | - | - | logo_road_safety | FFE2D5 | DA9379 | Quiz |
+| EMERGENCY | חירום והצלה | יודעים למי מתקשרים ואיך פועלים בבטחה בחירום | סבב | 123 | SAFETY | - | - | logo_emergency | DDF3F7 | 77B4C4 | Quiz |
+| PRAYER_ORDER | סדר התפילה והיום | מתמצאים בסדר היום היהודי ובדפי הסידור | סבב | 0123 | HALACHA | - | - | logo_prayer_order | DFEBFF | 8CAAD9 | Quiz |
+| SHABBAT_HAVDALAH | שבת והבדלה | עורכים את שולחן השבת ולומדים קידוש והבדלה | סבב | 0123 | HALACHA | - | YITRO,VAETCHANAN | logo_shabbat_havdalah | FFEDC1 | D8A751 | Quiz |
+| SHABBAT_MELACHOT | מלאכות שבת | מזהים את ל״ט המלאכות ולומדים איך שומרים שבת | סבב | 123 | HALACHA | - | VAYAKHEL,KI_TISA | logo_shabbat_melachot | E7E1FF | AB98DE | Quiz |
+| TERUMOT | תרומות ומעשרות | מפרישים תרומות ומעשרות מפירות ארץ ישראל | סבב | 123 | HALACHA | - | KORACH,REEH,KI_TAVO | logo_terumot | E1F2D4 | 8ABB7E | Quiz |
+| HANUKKIAH | הדלקת חנוכייה | מניחים ומדליקים את נרות החנוכה לפי ההלכה | סבב | 0123 | HALACHA | HANUKKAH | MIKETZ | logo_hanukkiah | FFEDC1 | D8A751 | Quiz |
+| BEIN_ADAM | בין אדם לחברו | מצוות של חסד, כבוד ודרך ארץ בחיי היום־יום | סבב | 0123 | HALACHA | - | KEDOSHIM,KI_TETZE | logo_bein_adam | FFE1E7 | D6828C | Quiz |
+| GENDER_NUMBERS | זכר, נקבה ושם המספר | מתאימים תארים ומספרים בעברית תקנית | סבב | 123 | READING | - | - | logo_gender_numbers | DFEBFF | 8CAAD9 | Quiz |
+| WORD_ROOTS | שורשים ומשפחות מילים | מגלים את השורש המשותף, גזרות ושבעת הבניינים | סבב | 23 | READING | - | - | logo_word_roots | E1F2D4 | 8ABB7E | Quiz |
+| PHONEMES | צליל פותח וסוגר | מזהים באיזה צליל ואות מתחילה ונגמרת כל מילה | סבב | 012 | READING | - | - | logo_phonemes | FFE2D5 | DA9379 | Quiz |
+| WEEKDAYS | ימי השבוע | מסדרים את השבוע ויודעים מה בא קודם ואחרי | סבב | 01 | TIME | - | - | logo_weekdays | FFE7D1 | D89452 | Quiz |
+| WEATHER | מזג אוויר ומדחום | קוראים מדחום, מזהים עונות ומתאימים לבוש | סבב | 0123 | PHYSICS | - | - | logo_weather | DDF3F7 | 77B4C4 | Quiz |
+| MOON_PHASES | מופעי הירח | עוקבים אחרי הירח לאורך החודש העברי | סבב | 0123 | PHYSICS | - | BO | logo_moon_phases | E5E3FF | A99BDC | Quiz |
+| SHEKELS | שקלים ואגורות | משלמים, פורטים ומחזירים עודף | סבב | 0123 | ECONOMICS | - | - | logo_shekels | FFEDC1 | D8A751 | Quiz |
+| SMART_SHOPPING | צרכנות נבונה | משווים מחירים, מבצעים ותקציב כמו מקצוענים | סבב | 23 | ECONOMICS | - | - | logo_smart_shopping | D7F0E7 | 82B4A5 | Quiz |
+| CURRENCY | מט״ח | מזהים מטבעות, קוראים שער חליפין וממירים סכומים | סבב | 23 | ECONOMICS | - | - | logo_currency | DFEBFF | 8CAAD9 | Quiz |
 
 ### Series
 
@@ -506,6 +532,15 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
+| BLESSINGS_SERIES | ברכות הנהנין ואחרונה | מברכים לפני ואחרי האכילה והשתייה | logo_after_blessing | FFE7D1 | D89452 | BLESSINGS,AFTER_BLESSING |
+| KASHRUT_SERIES | כשרות והמטבח הכשר | סימני כשרות בבעלי חיים והפרדת בשר וחלב | logo_kosher_kitchen | E1F2D4 | 8ABB7E | KOSHER_SIGNS,KOSHER_KITCHEN |
+| ANIMAL_WORLD | עולם בעלי החיים | בתי החיות, בתי גידול ותזונה בטבע | logo_animal_homes | FFE7D1 | D89452 | ANIMAL_HOMES,ANIMAL_DIET |
+| DAILY_SAFETY | בטיחות וסביבה בישראל | פחי המיחזור, זהירות בדרכים וחירום והצלה | logo_road_safety | FFE2D5 | DA9379 | RECYCLING,ROAD_SAFETY,EMERGENCY |
+| SHABBAT_PRAYER | שבת ותפילה | סדר התפילה והיום, שבת והבדלה ול״ט מלאכות | logo_shabbat_havdalah | FFEDC1 | D8A751 | PRAYER_ORDER,SHABBAT_HAVDALAH,SHABBAT_MELACHOT |
+| MITZVOT_LIFE | מצוות ודרך ארץ | תרומות ומעשרות, הדלקת חנוכייה ובין אדם לחברו | logo_bein_adam | FFE1E7 | D6828C | TERUMOT,HANUKKIAH,BEIN_ADAM |
+| HEBREW_GRAMMAR | לשון וצלילי העברית | צליל פותח וסוגר, זכר ונקבה, שם המספר ושורשים | logo_word_roots | E1F2D4 | 8ABB7E | PHONEMES,GENDER_NUMBERS,WORD_ROOTS |
+| SKY_AND_WEATHER | שמים ומזג אוויר | מזג אוויר ומדחום ומופעי הירח לאורך החודש | logo_moon_phases | E5E3FF | A99BDC | WEATHER,MOON_PHASES |
+| ECONOMY_SERIES | כלכלה וצרכנות | שקלים ואגורות, צרכנות נבונה ומטבע חוץ | logo_shekels | FFEDC1 | D8A751 | SHEKELS,SMART_SHOPPING,CURRENCY |
 
 ## Native launch checks
 
@@ -519,7 +554,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 89 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 113 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Israeli Octagonal Stop Sign (302) -->
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M34,12 L62,12 L80,30 L80,58 L62,76 L34,76 L16,58 L16,30 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,16 L60,16 L76,32 L76,56 L60,72 L36,72 L20,56 L20,32 Z" />
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M37,19 L59,19 L73,33 L73,55 L59,69 L37,69 L23,55 L23,33 Z" />
+    <!-- White Open Palm Hand (official Israeli 302 Stop symbol) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,44 L38,30 C38,28 41,28 41,30 L41,42 L43,42 L43,26 C43,24 46,24 46,26 L46,42 L48,42 L48,25 C48,23 51,23 51,25 L51,42 L53,42 L53,29 C53,27 56,27 56,29 L56,47 L60,41 C61,39 64,41 62,43 L56,55 C54,59 50,61 45,61 C40,61 36,57 36,51 L36,44 Z" />
+    <!-- Crosswalk stripes beneath -->
+    <path
+        android:fillColor="#3A454D"
+        android:pathData="M14,79 L82,79 L82,88 L14,88 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,81 L30,81 L30,86 L20,86 Z M37,81 L47,81 L47,86 L37,86 Z M54,81 L64,81 L64,86 L54,86 Z M71,81 L78,81 L78,86 L71,86 Z" />
+</vector>
