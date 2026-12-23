@@ -45,9 +45,13 @@ import com.doradsoft.ulpan.sequences.SeriesScreen
 import com.doradsoft.ulpan.numberlogic.NumberLogicScreen
 import com.doradsoft.ulpan.problems.ProblemsScreen
 import com.doradsoft.ulpan.patterns.PatternScreen
+import com.doradsoft.ulpan.patterns.checkersRounds
+import com.doradsoft.ulpan.patterns.chessRounds
 import com.doradsoft.ulpan.patterns.directionOddRounds
 import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
+import com.doradsoft.ulpan.patterns.pegSolitaireRounds
+import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.quiz.ContinentScreen
 import com.doradsoft.ulpan.quiz.QuizScreen
 import com.doradsoft.ulpan.science.PaintScreen
@@ -224,6 +228,10 @@ fun Ulpan() {
                     Game.CURSIVE_MATCH -> key(level) { CursiveMatchScreen(home, level) }
                     Game.MAZE -> key(level) { ChallengeRounds(current, home, level, ::mazeRounds) }
                     Game.GYRO_MAZE -> key(level) { ChallengeRounds(current, home, level, ::gyroMazeRounds) }
+                    Game.CHESS -> key(level) { ChallengeRounds(current, home, level, ::chessRounds) }
+                    Game.CHECKERS -> key(level) { ChallengeRounds(current, home, level, ::checkersRounds) }
+                    Game.PEG_SOLITAIRE -> key(level) { ChallengeRounds(current, home, level, ::pegSolitaireRounds) }
+                    Game.SUDOKU -> key(level) { ChallengeRounds(current, home, level, ::sudokuRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }
                     Game.ODD_ONE, Game.MOTION_PATTERNS, Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY,

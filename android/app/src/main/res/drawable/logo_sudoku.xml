@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Outer frame -->
+    <path android:fillColor="#3A6B9C" android:pathData="M14,14 L106,14 L106,106 L14,106 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M18,18 L102,18 L102,102 L18,102 Z" />
+    <!-- Subtle inner highlight cells -->
+    <path android:fillColor="#E7F2FD" android:pathData="M20,20 L58,20 L58,58 L20,58 Z" />
+    <path android:fillColor="#FFF2C6" android:pathData="M62,62 L100,62 L100,100 L62,100 Z" />
+    <!-- Bold box cross dividers -->
+    <path android:fillColor="#2A4D73" android:pathData="M58,16 L62,16 L62,104 L58,104 Z" />
+    <path android:fillColor="#2A4D73" android:pathData="M16,58 L104,58 L104,62 L16,62 Z" />
+    <!-- Thin cell lines -->
+    <path android:fillColor="#AFC6DE" android:pathData="M38,18 L40,18 L40,102 L38,102 Z" />
+    <path android:fillColor="#AFC6DE" android:pathData="M80,18 L82,18 L82,102 L80,102 Z" />
+    <path android:fillColor="#AFC6DE" android:pathData="M18,38 L102,38 L102,40 L18,40 Z" />
+    <path android:fillColor="#AFC6DE" android:pathData="M18,80 L102,80 L102,82 L18,82 Z" />
+    <!-- Stylized digits 1, 2, 3 -->
+    <path android:fillColor="#133F39" android:pathData="M27,23 L31,23 L31,35 L27,35 Z" />
+    <path android:fillColor="#133F39" android:pathData="M45,43 L54,43 L54,47 L49,47 L49,51 L54,51 L54,55 L45,55 Z" />
+    <path android:fillColor="#2B7A78" android:pathData="M67,23 L76,23 L76,35 L67,35 L67,32 L72,32 L72,30 L68,30 L68,28 L72,28 L72,26 L67,26 Z" />
+    <path android:fillColor="#D95D39" android:pathData="M87,84 C90,84 93,86.5 93,89.5 C93,92.5 90,95 87,95 C84,95 82,92.5 82,89.5 C82,86.5 84,84 87,84 Z" />
+</vector>

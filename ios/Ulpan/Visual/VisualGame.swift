@@ -141,6 +141,10 @@ struct VisualGame: View {
         case "DIRECTION_ODD": DirectionOddGame(s: s)
         case "MAZE": MazeGame(s: s, gyro: false)
         case "GYRO_MAZE": MazeGame(s: s, gyro: true)
+        case "CHESS": ChessGame(s: s)
+        case "CHECKERS": CheckersGame(s: s)
+        case "PEG_SOLITAIRE": PegSolitaireGame(s: s)
+        case "SUDOKU": SudokuGame(s: s)
         case "GATES": gateLines
         case "BLESSINGS": BlessingLines(s: s)
         case "TOUR", "TEMPLE": GateVisit(s: s)

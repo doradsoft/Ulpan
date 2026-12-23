@@ -423,6 +423,14 @@ enum class Game(
     MAZE("מבוך", "מוצאים את הדרך מההתחלה אל היציאה בלי לחצות קירות", "לוח", allLevels,
         setOf(Subcategory.PUZZLES)),
     GYRO_MAZE("מבוך בג׳ירוסקופ", "מטים את המכשיר כדי לגלגל את הכדור דרך המבוך ליעד", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES)),
+    CHESS("שחמט", "מתרגלים תנועת כלים, הכאות ומט במהלך אחד ללא צלבים", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES)),
+    CHECKERS("דמקה", "קופצים באלכסון, מבצעים הכאות כפולות ומכתירים מלכה", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES)),
+    PEG_SOLITAIRE("מחשבת", "קופצים מעל גולות עד שתישאר גולה אחת בלבד", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES)),
+    SUDOKU("סודוקו", "משלימים את לוח המספרים בלי חזרות בשורה, בטור ובריבוע", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
@@ -463,7 +471,8 @@ enum class GameSeries(
     DIGITAL_CLOCK_SERIES("שעון דיגיטלי", "קריאה, פורמט 24 שעות וחישוב משך זמן", listOf(Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION)),
     MEASUREMENTS_SERIES("מדידות ביום־יום", "מדידת אורך בסרגל ומדידת נפח ומשקל במטבח", listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)),
     CLASSIC_PUZZLES("חידות חשיבה קלאסיות", "מגדלי האנוי, חציית הנהר, ריבועי קסם וחידות מקלות", listOf(Game.TOWER_OF_HANOI, Game.RIVER_CROSSING, Game.MAGIC_SQUARES, Game.MATCHSTICKS)),
-    MAZE_SERIES("עולם המבוכים", "מבוך קלאסי ומבוך בגלגול כדור בהטיה", listOf(Game.MAZE, Game.GYRO_MAZE));
+    MAZE_SERIES("עולם המבוכים", "מבוך קלאסי ומבוך בגלגול כדור בהטיה", listOf(Game.MAZE, Game.GYRO_MAZE)),
+    BOARD_GAMES("משחקי לוח", "שחמט, דמקה, מחשבת וסודוקו", listOf(Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

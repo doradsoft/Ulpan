@@ -67,4 +67,31 @@ final class InteractiveGamesTests: XCTestCase {
             }
         }
     }
+
+    func testBoardGamesHaveValidMovesCapturesPegSolutionsAndSudokuUniqueness() {
+        for q in ["בצעו את המהלך המתאים בשחמט", "בצעו את ההכאה בדמקה",
+                  "קפצו מעל גולות עד שתישאר אחת", "השלימו את הסודוקו בלי חזרות"] {
+            XCTAssertNotNil(Reading.lookup(q), q)
+        }
+        for level in [Level.little, .big, .teen] {
+            for p in ChessPuzzle.deal(level: level) {
+                XCTAssertTrue(p.legalMoves(from: p.solutionFrom).contains(p.solutionTo))
+            }
+            for p in CheckersPuzzle.deal(level: level) {
+                let white = p.initial.first { $0.white }!.at
+                XCTAssertFalse(CheckersPuzzle.captures(in: p.initial, from: white).isEmpty)
+            }
+            let (pegs, jumps) = PegBoard.generate(targetPegs: level == .teen ? 10 : (level == .big ? 7 : 4))
+            var cur = pegs
+            for j in jumps {
+                cur.remove(j.from); cur.remove(j.over); cur.insert(j.to)
+            }
+            XCTAssertEqual(cur.count, 1)
+            let s = SudokuPuzzle.generate(level: level)
+            let full = Set(1...s.size)
+            for r in 0..<s.size {
+                XCTAssertEqual(Set((0..<s.size).map { s.solution[r * s.size + $0] }), full)
+            }
+        }
+    }
 }

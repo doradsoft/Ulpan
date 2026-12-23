@@ -406,6 +406,10 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.CURSIVE_MATCH -> Triple(R.drawable.logo_cursive_match, Color(0xFFFFF0C8), Color(0xFFD6A948))
         Game.MAZE -> Triple(R.drawable.logo_maze, Color(0xFFD7F0E7), Color(0xFF82B4A5))
         Game.GYRO_MAZE -> Triple(R.drawable.logo_gyro_maze, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.CHESS -> Triple(R.drawable.logo_chess, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.CHECKERS -> Triple(R.drawable.logo_checkers, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.PEG_SOLITAIRE -> Triple(R.drawable.logo_peg_solitaire, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.SUDOKU -> Triple(R.drawable.logo_sudoku, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
@@ -450,6 +454,7 @@ private fun seriesCardStyle(series: GameSeries): Triple<Int, Color, Color> = whe
     GameSeries.MEASUREMENTS_SERIES -> Triple(R.drawable.logo_length_measure, Color(0xFFFFEDC1), Color(0xFFD8A751))
     GameSeries.CLASSIC_PUZZLES -> Triple(R.drawable.logo_tower_of_hanoi, Color(0xFFFFE7D1), Color(0xFFD89452))
     GameSeries.MAZE_SERIES -> Triple(R.drawable.logo_maze, Color(0xFFD7F0E7), Color(0xFF82B4A5))
+    GameSeries.BOARD_GAMES -> Triple(R.drawable.logo_chess, Color(0xFFFFEDC1), Color(0xFFD8A751))
 }
 
 @Composable
