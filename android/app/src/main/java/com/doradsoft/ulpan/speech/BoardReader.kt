@@ -144,7 +144,8 @@ class BoardReader<K : Any>(
             // Give immediate feedback even when the player advances during a long gate name.
             if (applause == Applause.STAGE) applaud(applause)
             active = key
-            readings[key]?.let { speak(it) }
+            // A name that was not prepared, such as a sum, is still read.
+            (readings[key] ?: key as? Reading)?.let { speak(it) }
             active = null
             for (reading in followUps) speak(reading)
             requested = null

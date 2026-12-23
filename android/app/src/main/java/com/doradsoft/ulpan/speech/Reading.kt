@@ -16,6 +16,12 @@ class Reading(spelling: String, pronunciation: String, val cue: String? = null) 
         return if (level >= Difficulty.BIG) words.first { syllable.first in it } else syllable
     }
 
+    // A round may build its readings again whenever it draws. Equal ones share a prepared clip, and do not restart the voice.
+    override fun equals(other: Any?) = other is Reading && text == other.text && ipa == other.ipa && cue == other.cue &&
+        syllables == other.syllables && sounds == other.sounds
+
+    override fun hashCode() = 31 * text.hashCode() + ipa.hashCode()
+
     init {
         require(syllables.isNotEmpty() && syllables.size == sounds.size)
     }

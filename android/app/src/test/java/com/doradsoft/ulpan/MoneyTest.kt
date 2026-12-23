@@ -86,4 +86,9 @@ class MoneyTest {
         assertEquals("ʔˈeseʁ,ʔaɡoʁˈot", spoken(10))
         assertEquals("₪3.70", moneyReading(370).text)
     }
+
+    @Test fun readingsStayEqualWhileARoundIsPlayed() {
+        // The board reader starts again when its readings change, and that would cut a spoken word.
+        for (level in Difficulty.entries) for (round in moneyRounds(level, Random(3))) assertEquals(round.readings, round.readings)
+    }
 }
