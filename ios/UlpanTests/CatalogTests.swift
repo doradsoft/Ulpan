@@ -5,7 +5,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 86)
+        XCTAssertEqual(catalog.cards.count, 89)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -127,7 +127,7 @@ final class CatalogTests: XCTestCase {
 
     func testSeriesFilterStatesCoverZeroOneAndMultipleMatches() throws {
         let catalog = Catalog.shared
-        XCTAssertEqual(catalog.series.count, 12)
+        XCTAssertEqual(catalog.series.count, 13)
         var seen = Set<String>()
         for series in catalog.series {
             XCTAssertFalse(series.title.isEmpty, series.id)
@@ -174,5 +174,14 @@ final class CatalogTests: XCTestCase {
         } else {
             XCTFail("Expected FRACTIONS_JOURNEY on Shavuot")
         }
+    }
+
+    func testBundledPolicyIncludesEducationalDisclaimers() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "index", withExtension: "html"))
+        let html = try String(contentsOf: url, encoding: .utf8)
+        for heading in ["מטרה חינוכית והסתייגות אחריות", "בטיחות, חירום ובריאות", "כלכלה, צרכנות ותקנות בישראל"] {
+            XCTAssertTrue(html.contains("<h2>\(heading)</h2>"), "Missing disclaimer section: \(heading)")
+        }
+        XCTAssertTrue(html.contains("אינם מהווים ייעוץ"))
     }
 }

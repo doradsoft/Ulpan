@@ -223,7 +223,8 @@ fun Ulpan() {
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.CREATION, Game.ANIMAL_DIET,
-                    Game.ANIMAL_HOMES -> key(level) { QuizScreen(current, home, level) }
+                    Game.ANIMAL_HOMES, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS ->
+                        key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }
                     Game.SYMBOL_SERIES, Game.ARITHMETIC_SERIES -> key(level) { SeriesScreen(current, home, level) }
@@ -239,7 +240,7 @@ fun Ulpan() {
 
 private enum class InfoPage(val title: String, val asset: String) {
     CREDITS("מקורות וקריינות", "gates.txt"),
-    PRIVACY("מדיניות פרטיות", "index.html"),
+    PRIVACY("מדיניות פרטיות ותנאי שימוש", "index.html"),
 }
 
 @Composable

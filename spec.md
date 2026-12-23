@@ -12,7 +12,7 @@ This is the shared product specification for the native Android and iOS apps. Th
 
 ## Shared experience
 
-- Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy. A player can open מקורות וקריינות or מדיניות פרטיות from home, read scrollable selectable text and close the dialog.
+- Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy and terms of use (including educational-purpose and non-advisory disclaimers for halacha, health, road safety, emergency, finance/consumer topics and local Israeli regulations). A player can open מקורות וקריינות or מדיניות פרטיות ותנאי שימוש from home, read scrollable selectable text and close the dialog.
 - Credits include the font and runtime licenses and a source for unrestricted copies of the licensed assets. Preserve attribution and share-alike terms on adapted maps. Bundle runtime notices for the version actually used on each platform.
 - Use warm paper, deep teal text, pastel cards, high contrast success and retry states, the אולפן mark, Frank Ruhl Libre headings and Assistant body. Honor safe areas and right-to-left reading order. Keep numbers, fractions, clock dials, geographic directions, photos and plans in physical orientation.
 - Start at home. Show the landscape, logo and large משחקים action. Below it, show מעגל השנה, קטגוריות נבחרות and a single-choice radio group with הכל (unrestricted) and פעוטות, קטנים, גדולים and נוער. The category dialog supports expandable topics, tri-state parent selection, counts, unavailable topics and cancellation. לשינוי edits an active selection.
@@ -325,7 +325,7 @@ The following guides are part of the native contract. Both clients draw five dis
 
 * [Visual reasoning](guides/patterns.md) covers the exception, motion, matrices, analogies, missing patches and folded paper.
 * [Number logic](guides/number-logic.md) covers numerical figures, simultaneous pictures, hidden digits and inequalities.
-* [Story problems](guides/word-problems.md) includes editable scratch tables independent of scoring in travel and electricity.
+* [Story problems](guides/word-problems.md) includes editable scratch tables independent of scoring in travel and electricity, and mixes classic package stories with gross/net/tare weight problems (grams, kilograms, multi-container) and Israeli bottle-deposit problems (30 agorot regular, 1.20 ILS reusable glass) on BIG and TEEN.
 * In יבשות ומדינות show three country cards at once, each with its name and a regional map. Drag a card to its continent below, or tap the card and its destination. Keep the continent tiles fixed for the entire round. Replace only the successful card in its own slot, draining the last three without duplicates. Preserve every card on a miss. Three rounds of 6, 8 or 10 unique countries each for Little, Big or Teen, with 3, 4 or 6 continent targets respectively. Offer spoken names and a temporary hint for the selected card. Shuffle the country decks on replay.
 * In ערי בירה show the full spoken and written question with its place name, e.g. מהי עיר הבירה של קוריאה הדרומית? Mix both directions (country to capital and capital to country) on BIG and TEEN. Show a regional map with the country circled and its capital marked from the start on LITTLE and BIG, and vary whether TEEN opens on the regional or world view. Let learners switch between regional and world views. Preserve map orientation.
 * [Early learning and world geography](guides/reasoning.md) covers four Hebrew reading cards, visual quantities, countries and capitals, with a source map for the practice formats.
@@ -481,6 +481,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | CREATION | מעשה בראשית | מה ברא ה׳ בכל יום מימי הבריאה? | סבב | 0123 | TANAKH | - | BERESHIT | logo_creation | DFEBFF | 8CAAD9 | Quiz |
 | ANIMAL_DIET | תזונת בעלי חיים | אוכלי צמחים, אוכלי בשר ואוכלי כול | סבב | 123 | TAXONOMY | - | - | logo_animal_diet | E1F2D4 | 8ABB7E | Quiz |
 | ANIMAL_HOMES | החיה וביתה | מחזירים כל בעל חיים אל ביתו ובית גידולו | סבב | 012 | TAXONOMY | - | - | logo_animal_homes | FFE7D1 | D89452 | Quiz |
+| OPPOSITES | הפכים | מוצאים את ההפך של כל מילה | סבב | 0123 | READING | - | - | logo_opposites | FFE7D1 | D89452 | Quiz |
+| SYNONYMS | מילים נרדפות | מוצאים מילים שונות בעלות משמעות דומה | סבב | 123 | READING | - | - | logo_synonyms | D9F2EA | 6FB3A0 | Quiz |
+| PLURALS | יחיד, זוגי ורבים | הופכים מילים מיחיד לזוגי ולרבים | סבב | 012 | READING | - | - | logo_plurals | ECE5FF | 9E8BD6 | Quiz |
 
 ### Series
 
@@ -491,6 +494,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | ANGLES_SERIES | עולם הזוויות | זיהוי זוויות, מעלות וזוויות בין ישרים | logo_angles | FFE2D5 | DA9379 | ANGLES,MARK_ANGLES |
 | NIQQUD_SERIES | מסלול הניקוד | שמות הסימנים, כתיבה וניקוד מילים | logo_niqqud_names | FFE1E7 | D6828C | NIQQUD_NAMES,NIQQUD_DRAW,NIQQUD_WORDS |
 | READING_PATH | הבנת הנקרא | מיחסי מילים והשלמת משפטים ועד קטעי קריאה | logo_passages | DAF1E7 | 85BBA5 | WORD_RELATIONS,COMPLETE_SENTENCE,NEXT_SENTENCE,PASSAGES |
+| VOCABULARY_SERIES | אוצר מילים ולשון | הפכים, מילים נרדפות ויחיד, זוגי ורבים | logo_synonyms | D9F2EA | 6FB3A0 | OPPOSITES,SYNONYMS,PLURALS |
 | TORAH_SCENES | תמונות מהתורה | מציאת הבדלים ופרטים חבויים באיורים | logo_difference | E1F2D4 | 8ABB7E | DIFFERENCE,HIDDEN |
 | COLORS_SERIES | צבעים וגוונים | זיהוי צבעים, מיון פירות וערבוב גוונים | logo_palette | FFE2D5 | DA9379 | COLORS,SHELF_COLORS,MIX_COLORS |
 | LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות וקיפולי נייר | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING |
