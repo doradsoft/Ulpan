@@ -95,6 +95,7 @@ abstract class ImpactMap : DefaultTask() {
         fun read(bytes: ByteArray) {
             val reader = ClassReader(bytes)
             val name = reader.className
+            if (name.endsWith("/BuildConfig")) return // Generated, with no source file to cover
             reader.accept(object : ClassVisitor(Opcodes.ASM9) {
                 override fun visitSource(source: String?, debug: String?) {
                     if (source != null) classes[name] = name.substringBeforeLast('/') + "/" + source
