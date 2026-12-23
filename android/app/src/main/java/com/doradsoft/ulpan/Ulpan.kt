@@ -231,7 +231,8 @@ fun Ulpan() {
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
                     Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
-                    Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY ->
+                    Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
+                    Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }

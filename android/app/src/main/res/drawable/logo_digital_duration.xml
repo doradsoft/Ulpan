@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Top digital start pill -->
+    <path
+        android:fillColor="#1D4E5F"
+        android:pathData="M10,16 L46,16 L46,42 L10,42 Z" />
+    <path
+        android:fillColor="#0F2A34"
+        android:pathData="M14,20 L42,20 L42,38 L14,38 Z" />
+    <!-- "15" amber digits -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M18,23 L21,23 L21,35 L18,35 Z M25,23 L34,23 L34,26 L28,26 L28,28 L34,28 L34,35 L25,35 L25,32 L31,32 L31,30 L25,30 Z" />
+    <!-- Bottom digital end pill -->
+    <path
+        android:fillColor="#1D4E5F"
+        android:pathData="M50,54 L86,54 L86,80 L50,80 Z" />
+    <path
+        android:fillColor="#0F2A34"
+        android:pathData="M54,58 L82,58 L82,76 L54,76 Z" />
+    <!-- "45" cyan digits -->
+    <path
+        android:fillColor="#48CAE4"
+        android:pathData="M57,61 L60,61 L60,67 L63,67 L63,61 L66,61 L66,73 L63,73 L63,69 L57,69 Z M69,61 L78,61 L78,64 L72,64 L72,66 L78,66 L78,73 L69,73 L69,70 L75,70 L75,68 L69,68 Z" />
+    <!-- Orange timeline bar & arrow connecting start -> end -->
+    <path
+        android:fillColor="#E76F51"
+        android:pathData="M24,47 L66,47 L66,41 L78,50 L66,59 L66,53 L24,53 Z" />
+    <!-- Plus badge (+30) -->
+    <path
+        android:fillColor="#2A9D8F"
+        android:pathData="M58,18 C58,12 63,8 70,8 C77,8 82,12 82,18 C82,24 77,28 70,28 C63,28 58,24 58,18 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68,12 L72,12 L72,24 L68,24 Z M64,16 L76,16 L76,20 L64,20 Z" />
+</vector>

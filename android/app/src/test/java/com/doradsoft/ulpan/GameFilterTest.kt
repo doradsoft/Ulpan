@@ -35,7 +35,7 @@ class GameFilterTest {
         Game.ANIMAL_DIET, Game.ANIMAL_HOMES)
     private val safety = listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY)
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
-    private val timeGames = listOf(Game.CLOCK, Game.WEEKDAYS)
+    private val timeGames = listOf(Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION)
     private val halachaGames = listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
         Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
         Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)
@@ -192,6 +192,9 @@ class GameFilterTest {
             Game.SHEKELS to setOf(Subcategory.ECONOMICS),
             Game.SMART_SHOPPING to setOf(Subcategory.ECONOMICS),
             Game.CURRENCY to setOf(Subcategory.ECONOMICS),
+            Game.DIGITAL_CLOCK to setOf(Subcategory.TIME),
+            Game.DIGITAL_DURATION to setOf(Subcategory.TIME),
+            Game.ANALOG_DURATION to setOf(Subcategory.TIME),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
