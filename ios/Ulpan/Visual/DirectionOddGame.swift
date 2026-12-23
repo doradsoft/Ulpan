@@ -133,6 +133,8 @@ struct FlockMission {
             while waves.count < plan.waves {
                 let wave = FlockWave(heading: Int.random(in: 0..<(360 / plan.step)) * plan.step,
                                      stray: Int.random(in: 0..<plan.size), turn: plan.turns.randomElement()!)
+                // A vertical flock has no upright side to share, so a slight stray could be the only one on its back.
+                if plan.steering && wave.heading % 180 == 90 { continue }
                 if let last = waves.last, last.stray == wave.stray || last.heading == wave.heading { continue }
                 waves.append(wave)
             }

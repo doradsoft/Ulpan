@@ -57,6 +57,7 @@ class InteractiveTrioTest {
                     for (index in 0 until plan.waves) {
                         assertEquals(index, round.progressValue)
                         val wave = round.wave
+                        if (plan.steering) assertNotEquals(90, wave.heading % 180)
                         val others = (0 until plan.size).filter { it != wave.stray }.map { round.angle(it) % 360 }.toSet()
                         assertEquals(1, others.size)
                         assertTrue((round.angle(wave.stray) + 360) % 360 !in others)

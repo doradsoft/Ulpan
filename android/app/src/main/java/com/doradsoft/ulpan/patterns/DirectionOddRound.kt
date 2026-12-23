@@ -102,7 +102,9 @@ internal fun directionOddRounds(level: Difficulty, random: Random): List<Directi
             var wave: FlockWave
             do {
                 wave = FlockWave(random.nextInt(360 / plan.step) * plan.step, random.nextInt(plan.size), plan.turns.random(random))
-            } while (wave.stray == previous?.stray || wave.heading == previous?.heading)
+                // A vertical flock has no upright side to share, so a slight stray could be the only one on its back.
+            } while (wave.stray == previous?.stray || wave.heading == previous?.heading ||
+                plan.steering && wave.heading % 180 == 90)
             wave.also { previous = it }
         })
     }

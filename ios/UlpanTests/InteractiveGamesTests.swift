@@ -30,6 +30,7 @@ final class InteractiveGamesTests: XCTestCase {
                 for index in 0..<plan.waves {
                     XCTAssertEqual(mission.index, index)
                     let stray = mission.wave.stray
+                    if plan.steering { XCTAssertNotEqual(mission.wave.heading % 180, 90) }
                     let others = Set((0..<plan.size).filter { $0 != stray }.map { mission.angle($0) % 360 })
                     XCTAssertEqual(others.count, 1)
                     XCTAssertFalse(others.contains((mission.angle(stray) + 360) % 360))
