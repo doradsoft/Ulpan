@@ -50,6 +50,9 @@ import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
+import com.doradsoft.ulpan.recycling.Bin
+import com.doradsoft.ulpan.recycling.RecyclingRound
+import com.doradsoft.ulpan.recycling.things
 import com.doradsoft.ulpan.rhymes.RhymeRound
 import com.doradsoft.ulpan.rhymes.rhymeRounds
 import com.doradsoft.ulpan.week.BuildWeekRound
@@ -171,6 +174,29 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("laid-0").performTouchInput { click() }
         ui.runOnIdle { assertEquals(listOf(60), round.laid) }
         ui.onNodeWithTag("piece-15").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun yardIsCleanedAndAJarIsTakenApart() {
+        val round = RecyclingRound(listOf(Bin.ORANGE, Bin.PURPLE, Bin.GREEN), things.filter { it.id in setOf("peel", "jar") })
+        ui.setContent {
+            ChallengeRounds(Game.RECYCLING, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        fun drag(id: String, bin: Bin) {
+            val from = ui.onNodeWithTag("thing-$id").fetchSemanticsNode().boundsInRoot.center
+            val to = ui.onNodeWithTag("bin-$bin").fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag("thing-$id").performTouchInput { swipe(center, center + (to - from) * 1.05f, 400) }
+        }
+        drag("jar", Bin.PURPLE)
+        ui.onNodeWithText("קודם מפרקים").assertExists()
+        ui.onNodeWithTag("thing-jar").performTouchInput { click() }
+        drag("jar_open", Bin.PURPLE)
+        ui.onNodeWithTag("thing-jar_open").assertDoesNotExist()
+        ui.onNodeWithTag("thing-jar_lid").performTouchInput { click() }
+        ui.onNodeWithTag("bin-GREEN").performTouchInput { click() }
+        ui.onNodeWithTag("rule").assertExists()
+        drag("jar_lid", Bin.ORANGE)
+        drag("peel", Bin.GREEN)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

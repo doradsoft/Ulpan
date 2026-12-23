@@ -77,6 +77,7 @@ import com.doradsoft.ulpan.clock.digitalRounds
 import com.doradsoft.ulpan.clock.journeyRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.compass.compassRounds
+import com.doradsoft.ulpan.recycling.recyclingRounds
 import com.doradsoft.ulpan.refuge.refugeRounds
 import com.doradsoft.ulpan.perception.rolesRounds
 import com.doradsoft.ulpan.memory.MemoryScreen
@@ -240,6 +241,7 @@ fun Ulpan() {
                     Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
                     Game.ANIMAL_DIET -> key(level) { ChallengeRounds(current, home, level, ::feedingRounds) }
                     Game.DIGITAL_DURATION -> key(level) { ChallengeRounds(current, home, level, ::journeyRounds) }
+                    Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
                     Game.DIGITAL_CLOCK -> key(level) { ChallengeRounds(current, home, level, ::digitalRounds) }
                     Game.WEEKDAYS -> key(level) { ChallengeRounds(current, home, level, ::weekRounds) }
@@ -272,7 +274,7 @@ fun Ulpan() {
                     Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
                     Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
-                    Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
+                    Game.ROAD_SAFETY, Game.EMERGENCY,
                     Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,

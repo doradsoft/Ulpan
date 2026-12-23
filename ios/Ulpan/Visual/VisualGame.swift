@@ -141,6 +141,7 @@ struct VisualGame: View {
         case "DIRECTION_ODD": DirectionOddGame(s: s)
         case "CREATION": CreationGame(s: s)
         case "ANIMAL_DIET": FeedingGame(s: s)
+        case "RECYCLING": RecyclingGame(s: s)
         case "EMOTIONS": EmotionGame(s: s)
         case "WEEKDAYS": WeekGame(s: s)
         case "MAZE": MazeGame(s: s, gyro: false)

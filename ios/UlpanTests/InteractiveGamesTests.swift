@@ -83,6 +83,45 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryYardCanBeCleaned() {
+        let all = Waste.every + Waste.every.flatMap(\.parts)
+        for text in [Yard.question, Yard.done, Yard.takeApartFirst, Yard.takenApart] { XCTAssertNotNil(Reading.lookup(text), text) }
+        for thing in all {
+            XCTAssertNotNil(Reading.lookup(thing.name), thing.name)
+            XCTAssertNotNil(Art.load(thing.picture), thing.picture)
+        }
+        for place in WastePlace.allCases {
+            XCTAssertNotNil(Reading.lookup(place.name), place.name)
+            XCTAssertNotNil(Reading.lookup(place.rule), place.rule)
+            XCTAssertNotNil(Art.load(place.picture), place.picture)
+            if let cover = place.cover { XCTAssertNotNil(Art.load(cover), cover) }
+        }
+        for name in ["object_truck", "object_scissors"] { XCTAssertNotNil(Art.load(name), name) }
+        for level in Level.allCases {
+            for _ in 0..<40 {
+                for var yard in Yard.deal(level: level) {
+                    var done: Bool?
+                    for whole in yard.dealt where !whole.parts.isEmpty {
+                        XCTAssertEqual(yard.bring(whole, .green), false)
+                        XCTAssertEqual(yard.told, Yard.takeApartFirst)
+                        XCTAssertTrue(yard.touch(whole))
+                    }
+                    let waiting = yard.tray.compactMap { $0 }
+                    XCTAssertEqual(waiting.count, yard.tray.count)
+                    for thing in waiting {
+                        XCTAssertNil(done)
+                        guard let place = thing.place, let wrong = yard.places.first(where: { $0 != place }) else { return XCTFail(thing.id) }
+                        XCTAssertTrue(yard.places.contains(place), thing.id)
+                        XCTAssertEqual(yard.bring(thing, wrong), false)
+                        XCTAssertEqual(yard.told, wrong.rule)
+                        done = yard.bring(thing, place)
+                    }
+                    XCTAssertEqual(done, true)
+                }
+            }
+        }
+    }
+
     func testEveryDialCanBeTurnedOrFilled() {
         for missing in [Missing.end, .start, .length] {
             XCTAssertNotNil(Reading.lookup(Journey(missing, .train, 540, [30], step: 30).dialQuestion))

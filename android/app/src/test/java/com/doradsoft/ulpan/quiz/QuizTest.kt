@@ -17,7 +17,7 @@ class QuizTest {
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
             Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
-            Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
+            Game.ROAD_SAFETY, Game.EMERGENCY,
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
@@ -151,9 +151,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("פח כתום", answerFor(Game.RECYCLING, "g_milk_carton", Difficulty.BIG))
-        assertEquals("תיבת גניזה", answerFor(Game.RECYCLING, "g_genizah_sheet", Difficulty.BIG))
-        assertEquals("פח ירוק ולא סגול", answerFor(Game.RECYCLING, "t_broken_glass", Difficulty.TEEN))
         assertEquals("עצור ותן זכות קדימה", answerFor(Game.ROAD_SAFETY, "l_stop_302", Difficulty.LITTLE))
         assertEquals("אין עצירה ואין חניה", answerFor(Game.ROAD_SAFETY, "t_433", Difficulty.TEEN))
         assertEquals("ברעידת אדמה עדיף שטח פתוח ובממד דלת פתוחה", answerFor(Game.EMERGENCY, "t_quake_vs_rocket", Difficulty.TEEN))
