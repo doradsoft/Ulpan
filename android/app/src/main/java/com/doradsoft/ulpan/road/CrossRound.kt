@@ -102,7 +102,8 @@ internal class CrossRound(val spots: List<Spot>, val bike: Boolean = false) : Ch
     internal var clock by mutableFloatStateOf(0f)
 
     private val seen get() = light || looks.size == 3
-    internal val green get() = light && clock.mod(CYCLE) >= 4.7f
+    /** The green man is on exactly as long as there is time to cross. */
+    internal val green get() = light && (clear || crossing)
     /** Whether nobody drives here for as long as it takes to cross. */
     internal val clear get() = clock.mod(CYCLE) in 4.7f..8f
 

@@ -2,6 +2,10 @@ package com.doradsoft.ulpan.road
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -14,6 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -57,7 +64,9 @@ private val firstQuestion = Reading("מי עו|בר רא|שון?", "mˈi ʔo|vˈ
 internal enum class Way { STRAIGHT, LEFT, RIGHT, WALK, INSIDE }
 
 /** Somebody at an [arm]: 0 comes from below, 1 from the right, 2 from above and 3 from the left. */
-internal class Road(val mover: Mover, val arm: Int, val way: Way = Way.STRAIGHT)
+internal class Road(val mover: Mover, val arm: Int, val way: Way = Way.STRAIGHT) {
+    val turns get() = way == Way.LEFT || way == Way.RIGHT
+}
 
 internal class Before(val first: Mover, val second: Mover, val rule: Reading)
 
@@ -157,6 +166,8 @@ internal class PriorityRound(val junction: Junction, private val turn: Int) : Ch
                 val side = minOf(maxWidth, maxHeight)
                 Box(Modifier.size(side).clip(RoundedCornerShape(24.dp)).testTag("junction")) {
                     Canvas(Modifier.fillMaxSize()) { ground() }
+                    if (!solved) Canvas(Modifier.fillMaxSize()) { for (road in junction.roads) if (road.mover !in gone) turnArrow(road) }
+                    val blink by rememberInfiniteTransition(label = "blink").animateFloat(0f, 2f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "blink")
                     for ((arm, sign) in junction.signs) {
                         val angle = -PI.toFloat() / 2 * ((arm + turn) % 4)
                         val x = 0.5f + 0.24f * cos(angle) - 0.34f * sin(angle)
@@ -177,11 +188,41 @@ internal class PriorityRound(val junction: Junction, private val turn: Int) : Ch
                             }.testTag("mover-${road.mover}").semantics { contentDescription = road.mover.reading.text }, Alignment.Center) {
                             if (lit) Canvas(Modifier.fillMaxSize()) { drawCircle(Color(0xAAFFE08A)); drawCircle(Color(0xFFE79D13), style = Stroke(3.dp.toPx())) }
                             Image(pictures.getValue(road.mover.picture), null, Modifier.fillMaxSize(0.94f).graphicsLayer { rotationZ = angle })
+                            if (road.turns) Canvas(Modifier.fillMaxSize(0.94f).graphicsLayer { rotationZ = angle }) { if (blink < 1f) blinkers(road.way == Way.LEFT) }
                         }
                     }
                 }
                 told?.takeIf { !solved }?.let { RuleSign(it) }
             }
+        }
+    }
+
+    /** The orange lights at the side that the car turns to. */
+    private fun DrawScope.blinkers(left: Boolean) {
+        val x = size.width * if (left) 0.29f else 0.71f
+        for (y in listOf(0.1f, 0.9f)) {
+            drawCircle(Color(0x66FFB300), size.width * 0.15f, Offset(x, size.height * y))
+            drawCircle(Color(0xFFFF9500), size.width * 0.075f, Offset(x, size.height * y))
+        }
+    }
+
+    /** Where a car that turns is going to. */
+    private fun DrawScope.turnArrow(road: Road) {
+        if (!road.turns) return
+        val from = if (road.way == Way.LEFT) 0.16f else 0.2f
+        val to = if (road.way == Way.LEFT) 0.62f else 0.66f
+        val points = (0..20).map { place(road, from + (to - from) * it / 20).first * size.width }
+        val path = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) } }
+        val color = Color(0xFFFFB300)
+        drawPath(path, color, style = Stroke(size.width * 0.02f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        val tip = points.last()
+        rotate(place(road, to).second, tip) {
+            drawPath(Path().apply {
+                moveTo(tip.x, tip.y - size.width * 0.05f)
+                lineTo(tip.x - size.width * 0.035f, tip.y + size.width * 0.01f)
+                lineTo(tip.x + size.width * 0.035f, tip.y + size.width * 0.01f)
+                close()
+            }, color)
         }
     }
 

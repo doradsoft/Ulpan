@@ -134,7 +134,8 @@ struct Crossing {
     var source: String { spots.count > 1 ? "איפה הכי בטוח לחצות? הקישו על המקום" : "חכו לאיש הירוק והקישו על חוצים" }
 
     private static func phase(_ clock: Double) -> Double { clock.truncatingRemainder(dividingBy: cycle) }
-    static func green(_ clock: Double) -> Bool { phase(clock) >= 4.7 }
+    /// The green man is on exactly as long as there is time to cross.
+    static func green(_ clock: Double) -> Bool { clear(clock) }
     /// Whether nobody drives here for as long as it takes to cross.
     static func clear(_ clock: Double) -> Bool { (4.7...8).contains(phase(clock)) }
 
@@ -851,6 +852,7 @@ struct Junction {
         let user: RoadUser
         let arm: Int
         var way = Way.straight
+        var turns: Bool { way == .left || way == .right }
     }
 
     struct Before {
@@ -960,7 +962,10 @@ private struct JunctionBoard: View {
             let side = max(1, min(area.size.width, area.size.height))
             ZStack {
                 ZStack {
-                    Canvas { ctx, size in ground(size.width, in: &ctx) }
+                    Canvas { ctx, size in
+                        ground(size.width, in: &ctx)
+                        if !s.solved { for road in round.roads where road.turns && !round.gone.contains(road.user) { turnArrow(road, size.width, in: &ctx) } }
+                    }
                     ForEach(round.signs.keys.sorted(), id: \.self) { arm in
                         let point = round.spin(arm, 0.24, 0.34)
                         art(round.signs[arm] ?? "", side * 0.13).position(x: point.x * side, y: point.y * side)
@@ -997,13 +1002,52 @@ private struct JunctionBoard: View {
         return Button { send(road.user) } label: {
             ZStack {
                 if s.hint && round.next == road.user { Circle().fill(Color(hex: "FFE08A").opacity(0.7)).overlay(Circle().strokeBorder(Color(hex: "E79D13"), lineWidth: 3)) }
-                art(road.user.picture, size * 0.94).modifier(Turning(round: round, road: road, t: left ? 1 : 0))
+                ZStack {
+                    art(road.user.picture, size * 0.94)
+                    if road.turns {
+                        TimelineView(.periodic(from: .now, by: 0.45)) { time in
+                            blinkers(left: road.way == .left, size * 0.94)
+                                .opacity(Int(time.date.timeIntervalSinceReferenceDate / 0.45) % 2 == 0 ? 1 : 0)
+                        }
+                    }
+                }
+                .modifier(Turning(round: round, road: road, t: left ? 1 : 0))
             }
             .frame(width: size, height: size).contentShape(Rectangle())
         }
         .buttonStyle(AnswerStyle(preview: { s.reader.preview(road.user.name) })).disabled(left)
         .accessibilityLabel(road.user.name).accessibilityIdentifier("mover-\(road.user.rawValue)")
         .modifier(Driving(round: round, road: road, side: side, t: left ? 1 : 0))
+    }
+
+    /// The orange lights at the side that the car turns to.
+    private func blinkers(left: Bool, _ size: CGFloat) -> some View {
+        ZStack {
+            ForEach([-0.4, 0.4] as [CGFloat], id: \.self) { y in
+                Circle().fill(Color(hex: "FF9500")).frame(width: size * 0.15, height: size * 0.15)
+                    .background(Circle().fill(Color(hex: "FFB300").opacity(0.4)).frame(width: size * 0.3, height: size * 0.3))
+                    .offset(x: size * (left ? -0.21 : 0.21), y: size * y)
+            }
+        }
+    }
+
+    /// Where a car that turns is going to.
+    private func turnArrow(_ road: Junction.Road, _ s: CGFloat, in ctx: inout GraphicsContext) {
+        let from: CGFloat = road.way == .left ? 0.16 : 0.2, to: CGFloat = road.way == .left ? 0.62 : 0.66, color = GraphicsContext.Shading.color(Color(hex: "FFB300"))
+        let points = (0...20).map { i -> CGPoint in
+            let point = round.place(road, from + (to - from) * CGFloat(i) / 20)
+            return CGPoint(x: point.x * s, y: point.y * s)
+        }
+        var path = Path()
+        path.addLines(points)
+        ctx.stroke(path, with: color, style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round, lineJoin: .round))
+        var tip = ctx
+        tip.translateBy(x: points[20].x, y: points[20].y)
+        tip.rotate(by: .degrees(Double(round.angle(road, to))))
+        var head = Path()
+        head.addLines([CGPoint(x: 0, y: -s * 0.05), CGPoint(x: -s * 0.035, y: s * 0.01), CGPoint(x: s * 0.035, y: s * 0.01)])
+        head.closeSubpath()
+        tip.fill(head, with: color)
     }
 
     private func ground(_ s: CGFloat, in ctx: inout GraphicsContext) {

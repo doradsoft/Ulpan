@@ -50,6 +50,16 @@ class RoadTest {
         }
     }
 
+    @Test fun theGreenManAlwaysLetsTheWalkersGo() {
+        for (tenth in 0..200) {
+            val round = roadRounds(Difficulty.LITTLE, Random(1)).filterIsInstance<CrossRound>().first { Spot.LIGHT in it.spots && !it.bike }
+            if (round.at < 0) round.walk(round.spots.indexOf(Spot.LIGHT))
+            round.clock = tenth / 10f
+            val green = round.green
+            assertEquals("$tenth", green, round.go())
+        }
+    }
+
     @Test fun everyJunctionHasAnOrderAndAReason() {
         for (junction in Junction.all) {
             val round = PriorityRound(junction, 0)
