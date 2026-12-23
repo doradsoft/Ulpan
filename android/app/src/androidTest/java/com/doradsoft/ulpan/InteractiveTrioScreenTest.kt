@@ -21,6 +21,11 @@ import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
+import com.doradsoft.ulpan.currency.ExchangeRound
+import com.doradsoft.ulpan.currency.PostcardRound
+import com.doradsoft.ulpan.currency.RateRound
+import com.doradsoft.ulpan.currency.ShopsRound
+import com.doradsoft.ulpan.currency.currencyRounds
 import com.doradsoft.ulpan.emergency.CallRound
 import com.doradsoft.ulpan.emergency.Mishap
 import com.doradsoft.ulpan.emergency.Scene
@@ -246,6 +251,38 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun currencyIsMatchedExchangedComparedAndMoved() {
+        val all = currencyRounds(Difficulty.TEEN, Random(3))
+        val cards = all.filterIsInstance<PostcardRound>().first()
+        val counter = all.filterIsInstance<ExchangeRound>()[1]
+        val shops = all.filterIsInstance<ShopsRound>().first()
+        val rate = all.filterIsInstance<RateRound>().first()
+        val shown = mutableStateOf<Challenge>(cards)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.CURRENCY, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        for (note in cards.notes) drag("note-$note", "card-$note")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = counter }
+        while (counter.next != null) {
+            val value = counter.next
+            tap("cash-$value")
+            ui.waitForIdle()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = shops }
+        for (shop in shops.order) tap("shop-${shop.currency}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = rate }
+        repeat(kotlin.math.abs(rate.target - rate.start) / 10) { tap(if (rate.target > rate.start) "up" else "down") }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

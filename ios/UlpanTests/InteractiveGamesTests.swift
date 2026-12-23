@@ -123,6 +123,41 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryCurrencyRoundCanBeFinished() {
+        let words = WorldMoney.allCases.flatMap { [$0.name, $0.country] }
+            + [Postcards.question, Postcards.allMatched, Exchange.payQuestion, Exchange.changeQuestion, Exchange.payerQuestion, Exchange.takerQuestion,
+               Exchange.itemCosts, Exchange.weHave, Exchange.customerBuys, Exchange.customerSells, Exchange.sellRate, Exchange.buyRate, WorldShops.question,
+               WorldShops.cheaper, WorldShops.inOrder, RateMove.question, RateMove.shouldCost, RateMove.bagCosts, RateMove.stronger, RateMove.weaker]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in WorldMoney.allCases.map(\.picture) + ["camera", "suitcase"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertNotNil(WorldMoney.reading(of: "¥1200"))
+        for level in [Level.big, .teen] {
+            for _ in 0..<40 {
+                for task in CurrencyTask.deal(level: level) {
+                    switch task {
+                    case .postcards(var round):
+                        var last: Bool?
+                        for money in round.notes { last = round.put(money, on: money) }
+                        XCTAssertEqual(last, true)
+                    case .exchange(var round):
+                        var last: Bool?
+                        while let value = round.next { last = round.put(value) }
+                        XCTAssertEqual(last, true)
+                        XCTAssertEqual(round.sum, round.target)
+                        XCTAssertNotEqual(round.trap, round.target)
+                    case .shops(var round):
+                        XCTAssertEqual(round.choose(round.order[2]), false)
+                        XCTAssertEqual(round.order.map { round.choose($0) }.last ?? nil, true)
+                    case .rate(var round):
+                        XCTAssertFalse(round.settled)
+                        round.move(to: round.target)
+                        XCTAssertTrue(round.settled)
+                    }
+                }
+            }
+        }
+    }
+
     func testEveryShoppingRoundCanBeFinished() {
         let words = ShopProduct.allCases.map(\.rawValue) + ReceiptMistake.allCases.map(\.rawValue) + MealPlan.dayNames
             + [ShopDeal.halfPrice, ShopTrip.question, ShopTrip.budgetWord, ShopTrip.payLess, ShopTrip.inBudget, MealPlan.until, MealPlan.question, MealPlan.spoiled,

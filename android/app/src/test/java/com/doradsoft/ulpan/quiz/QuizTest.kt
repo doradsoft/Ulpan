@@ -21,7 +21,6 @@ class QuizTest {
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.MOON_PHASES,
-            Game.CURRENCY,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -204,18 +203,6 @@ class QuizTest {
         assertEquals("מיד כשנראית הלבנה ונהנים מאורה", answerFor(Game.MOON_PHASES, "t_kl_yemen", Difficulty.TEEN))
     }
 
-    @Test fun economyBanksVerifyCurrencyMathDealsAndExchangeRates() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            assertTrue(stage.choices.all { it.toIntOrNull() == null })
-            return stage.answer
-        }
-        assertEquals("שלוש מאות ושמונים שקלים לפי שער המכירה", answerFor(Game.CURRENCY, "t_buy_fx_counter", Difficulty.TEEN))
-        assertEquals("שלוש מאות ותשעים שקלים לפי שער הקנייה", answerFor(Game.CURRENCY, "t_sell_fx_counter", Difficulty.TEEN))
-        assertEquals("השקל התחזק והמוצר נעשה זול יותר בשקלים", answerFor(Game.CURRENCY, "t_strong_shekel", Difficulty.TEEN))
-    }
 
     @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {
         fun answerFor(game: Game, group: String, level: Difficulty): String {

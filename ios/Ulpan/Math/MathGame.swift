@@ -20,6 +20,7 @@ struct MathGame: View {
         case "LENGTH_MEASURE": LengthGame(s: s)
         case "SHEKELS": MoneyGame(s: s)
         case "SMART_SHOPPING": ShoppingGame(s: s)
+        case "CURRENCY": CurrencyGame(s: s)
         default: MovingShelves(s: s)
         }
     }

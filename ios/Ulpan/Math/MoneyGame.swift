@@ -588,7 +588,7 @@ private struct MoneyShake: GeometryEffect {
 }
 
 /// One coin or note. The drawing is simplified and shows only the value.
-private struct MoneyPiece: View {
+struct MoneyPiece: View {
     let value: Int
     let unit: CGFloat
 
