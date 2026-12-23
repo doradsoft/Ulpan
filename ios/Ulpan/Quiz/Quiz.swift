@@ -45,7 +45,6 @@ struct Quiz {
         case "moon_phases": "מה מופע הירח?"
         case "shopping": "מה הבחירה הצרכנית הנבונה?"
         case "currency": "איזו המרה או תשובה נכונה?"
-        case "digital_duration": "מתי מתחילים, מסיימים או כמה זמן עבר?"
         case "analog_duration": "מה מראים מחוגי השעון?"
         case "river_crossing": "כיצד חוצים את הנהר?"
         case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"

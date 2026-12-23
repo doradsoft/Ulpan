@@ -10,7 +10,10 @@ import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.clock.DayTime
 import com.doradsoft.ulpan.clock.FixClockRound
+import com.doradsoft.ulpan.clock.JourneyRound
+import com.doradsoft.ulpan.clock.Missing
 import com.doradsoft.ulpan.clock.SetClockRound
+import com.doradsoft.ulpan.clock.Story
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
@@ -137,6 +140,36 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun pictureIsDraggedToTheEndOfTheJourney() {
+        // Nine to eleven are on the road, and the ride takes an hour.
+        val round = JourneyRound(Missing.END, Story.RIDE, 9 * 60 + 30, listOf(60), 30, false)
+        ui.setContent {
+            ChallengeRounds(Game.DIGITAL_DURATION, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        assertEquals(9 * 60 to 11 * 60, round.from to round.to)
+        ui.onNodeWithTag("road").performTouchInput { swipe(Offset(width * 0.25f, height * 0.6f), Offset(width * 0.5f, height * 0.6f)) }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("road").performTouchInput {
+            val margin = 34.dp.toPx()
+            swipe(Offset(width * 0.5f, height * 0.6f), Offset(margin + (width - margin * 2) * 0.75f, height * 0.6f))
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun piecesOfTimeReachTheFlag() {
+        val round = JourneyRound(Missing.LENGTH, Story.TRAIN, 15 * 60 + 15, listOf(75), 15, false)
+        ui.setContent {
+            ChallengeRounds(Game.DIGITAL_DURATION, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("piece-30").performTouchInput { click() }
+        ui.onNodeWithTag("piece-60").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("laid-0").performTouchInput { click() }
+        ui.runOnIdle { assertEquals(listOf(60), round.laid) }
+        ui.onNodeWithTag("piece-15").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

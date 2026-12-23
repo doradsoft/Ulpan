@@ -59,6 +59,30 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testEveryJourneyCanBeFinished() {
+        let texts = Story.every.flatMap { [$0.start, $0.end] + $0.lengths } + TimeLength.words.values + [Missing.end, .start, .length].map(\.question)
+        for text in texts { XCTAssertNotNil(Reading.lookup(text), text) }
+        for story in Story.every { XCTAssertNotNil(Art.load("object_\(story.picture)"), story.picture) }
+        XCTAssertEqual(TimeLength.reading(of: TimeLength.reading(25).text), TimeLength.reading(25))
+        XCTAssertEqual(Journey(.end, .train, 23 * 60 + 40, [35], step: 5, full: true).answer.text, "שתים עשרה ורבע בלילה")
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<60 {
+                for var round in Journey.deal(level: level) {
+                    XCTAssertTrue(round.from <= round.start && round.end <= round.to)
+                    var done: Bool?
+                    if round.missing == .length {
+                        while done == nil, let piece = round.pieces.first(where: { round.at + $0 <= round.end }) { done = round.lay(piece) }
+                    } else {
+                        XCTAssertNil(round.drop())
+                        round.hold(CGFloat(round.goal + 1))
+                        done = round.drop()
+                    }
+                    XCTAssertEqual(done, true)
+                }
+            }
+        }
+    }
+
     func testEveryDigitalClockCanBeSetAndRepaired() {
         for text in [DigitalStep.set, DigitalStep.fix, DigitalStep.convert, "בבוקר", "בצהריים", "אחר הצהריים", "בערב", "בלילה"] {
             XCTAssertNotNil(Reading.lookup(text), text)

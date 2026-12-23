@@ -272,7 +272,7 @@ private struct Bedroom<Clock: View>: View {
             let r = min(area.size.height * 0.3, area.size.width * 0.14)
             let at = CGPoint(x: area.size.width * 0.76, y: area.size.height - r * 0.95)
             ZStack {
-                Canvas { ctx, size in sky(size, in: &ctx) }
+                Canvas { ctx, size in Sky.draw(CGFloat(minutes), size, in: &ctx) }
                 Color(hex: "F1E3CE").frame(width: 8)
                 // He sleeps with his head on a pillow, and wakes up when the clock rings.
                 RoundedRectangle(cornerRadius: r * 0.5).fill(.white).frame(width: r * 3.5, height: r * 1.8).position(x: at.x, y: at.y + r * 0.45)
@@ -294,10 +294,12 @@ private struct Bedroom<Clock: View>: View {
         pose.curve = 0.2
         return pose
     }
+}
 
+enum Sky {
     /// The sky of this minute, with the sun on its way over the hills or the moon.
-    private func sky(_ size: CGSize, in ctx: inout GraphicsContext) {
-        let hour = CGFloat(minutes) / 60, small = min(size.width, size.height)
+    static func draw(_ minutes: CGFloat, _ size: CGSize, in ctx: inout GraphicsContext) {
+        let hour = minutes / 60, small = min(size.width, size.height)
         let day: CGFloat = hour < 4.5 || hour >= 20 ? 0 : hour < 7 ? (hour - 4.5) / 2.5 : hour < 17 ? 1 : (20 - hour) / 3
         let all = Path(CGRect(origin: .zero, size: size))
         // The sky passes through orange between night and day.

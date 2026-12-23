@@ -131,11 +131,11 @@ internal fun digitalRounds(level: Difficulty, random: Random): List<Challenge> {
     }
 }
 
-private val HourLight = Color(0xFFFFB84D)
-private val MinuteLight = Color(0xFF6FE3F2)
+internal val HourLight = Color(0xFFFFB84D)
+internal val MinuteLight = Color(0xFF6FE3F2)
 
 /** The sky of this minute, with the sun on its way over the hills or the moon. */
-private fun DrawScope.view(minutes: Float) {
+internal fun DrawScope.view(minutes: Float) {
     val hour = minutes / 60
     val day = when {
         hour < 4.5f || hour >= 20f -> 0f
@@ -212,7 +212,7 @@ private fun TimeCard(text: String, reading: Reading, reader: BoardReader<Reading
     }
 }
 
-private fun DrawScope.segments(lit: Set<Char>, color: Color, marked: Set<Char> = emptySet(), dim: Float = 0.07f) {
+internal fun DrawScope.segments(lit: Set<Char>, color: Color, marked: Set<Char> = emptySet(), dim: Float = 0.07f) {
     for (segment in Segments.all) {
         val at = Segments.place(segment)
         val flat = segment in "adg"

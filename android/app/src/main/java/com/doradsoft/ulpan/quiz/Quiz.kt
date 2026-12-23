@@ -44,7 +44,6 @@ internal data class Quiz(
         "moon_phases" -> Reading("מה מו|פע ה|י|ר|ח?", "mˈa mo|fˈa ha|ja|ʁˈe|aχ")
         "shopping" -> Reading("מה ה|ב|חי|רה ה|צר|כ|נית ה|נ|בו|נה?", "mˈa ha|be|χi|ʁˈa ha|tsaʁ|χa|nˈit ha|ne|vo|nˈa")
         "currency" -> Reading("אי|זו ה|מ|רה או ת|שו|בה נ|כו|נה?", "ʔˈej|zo ha|ma|ʁˈa ʔˈo te|ʃu|vˈa ne|χo|nˈa")
-        "digital_duration" -> Reading("מ|תי מת|חי|לים, מ|סיי|מים או כ|מה זמן ע|בר?", "ma|tˈaj mat|χi|lˈim, me|saj|mˈim ʔˈo kˈa|ma zmˈan ʔa|vˈaʁ")
         "analog_duration" -> Reading("מה מר|אים מ|חו|גי ה|ש|עון?", "mˈa maʁ|ʔˈim me|χo|ɡˈej ha|ʃa|ʔˈon")
         "river_crossing" -> Reading("כי|צד חו|צים את ה|נ|הר?", "kej|tsˈad χo|tsˈim ʔˈet ha|na|hˈaʁ")
         "tower_of_hanoi" -> Reading("מה ה|צ|עד ב|מג|ד|לי הא|נוי?", "mˈa ha|tsˈa|ʔad be|miɡ|de|lˈej ha|nˈoj")
