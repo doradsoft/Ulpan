@@ -391,11 +391,79 @@ All web assets are generated deterministically from the repository's existing An
 
 ---
 
+## 6. Shared Data Pipeline, 113-Game Rollout Roadmap & 3-Platform Spec Parity
+
+### 6.1 Unifying the Shared Data Pipeline (`tools/shared_export/`)
+
+Today, [`ios/setup.sh`](../ios/setup.sh) runs four Python extractors (`ios/tools/{visual,math,hebrew,sacred}.py`) plus `ios/tools/resources.py` and `tools/spec_sync.py` to compile Android's Kotlin tables, assets, and `spec.md` into `catalog.json`, `visual.json`, `math.json`, `hebrew.json`, and `sacred.json`.
+
+To avoid creating a third copy of curriculum data for the web:
+
+1. **Promote `ios/tools/{visual,math,hebrew,sacred}.py` into `tools/shared_export/`** so Android stays the single authored source of reviewed Torah citations, IPA pronunciations, painting detail coordinates, anatomy cutout rectangles, and stroke models, while **both** `ios/setup.sh` and `web/scripts/prepare.mjs` consume identical JSON schemas (`catalog.json`, `visual.json`, `math.json`, `hebrew.json`, `sacred.json`).
+2. **Keep platform-specific resource steps separate:**
+   - `ios/tools/resources.py` continues rasterizing `logo_*.xml` to `384×384` WebP + 1024 px opaque `AppIcon.png` for Xcode.
+   - `web/scripts/prepare.mjs` converts `logo_*.xml` directly to minified **SVG**, converts `assistant.ttf` & `frankruhllibre.ttf` to **WOFF2**, generates PWA manifest icons (`192×192`, `512×512`, `maskable`, `apple-touch-icon` `180×180`) from `ulpan.webp`, and builds the Safari-safe Tier-0 prompt audio files.
+3. **Export Deterministic Parity Test Fixtures (`tools/export_vectors.py`):**
+   - Generate JSON golden test vectors from Kotlin/spec rules for:
+     - `HebrewDay` & Israeli `Parasha` calendar (including `25 Adar 5786` → `ויקהל־פקודי`, `27 Adar I 5787` → `ויקהל`, `29 Elul 5786` → none, `3 Tevet` after short Kislev yielding simultaneous `חנוכה` + `עשרה בטבת`, and leap-year Adar I/II rules).
+     - `TRACE` / `NIQQUD_DRAW` stroke-acceptance and rejection cases.
+     - `TYPING` prefix-lock, niqqud-stripping, and 48-UTF-16-unit guard cases.
+     - `MARK_ANGLES` XOR partner sectors and `FRACTIONS` cross-product comparisons.
+
+### 6.2 Incremental 5-Wave Rollout Roadmap (All 113 Games Accounted For)
+
+Rather than hiding the website until all 113 games are finished, deliver in **five high-leverage waves** where every wave ships a self-contained, tested, playable slice (verified end-to-end across mobile, foldable, tablet, and desktop):
+
+| Wave | Scope & Engines Built | Games Added | Cumulative Parity | Key Deliverables |
+| --- | --- | ---: | ---: | --- |
+| **Wave 0: Platform Shell & Speech Spike** | App shell, `tools/shared_export/`, Home, `22` Series, `HebrewDay` calendar, Filters (`מעגל השנה`, `קטגוריות נבחרות`, `לימוד שפות`, Age radio), `StudyUnit` (`48` units), `InfoDialog` (Credits & Privacy), `AdvanceButton` (1.8 s), `WebBoardReader` + `noa.worker.ts` + Tier-0 prompts | 0 | **0 / 113** (Foundation) | Proves `noa.onnx` WASM speed/RAM on iPhone Safari + Android Chrome + desktop, foldable viewport segments, and < 600 KB Home first-load |
+| **Wave 1: High-Leverage Core Engines** | **Quiz** (`36`), **Line Matching** (`8`), **Sequences** (`2`) | **+46** | **46 / 113 (40.7%)** | Unlocks nearly half the catalog from 3 engines (`WORD_RELATIONS`, `COMPLETE_SENTENCE` w/ hum boost, `CAPITALS`, all 30+ Torah/Science/Hebrew/Safety/Economy quizzes; `GATES`, `BLESSINGS`, `FRACTIONS`, `NUMBERS`, `COLORS`, `TRIANGLES`, `ANGLES`, `NIQQUD_NAMES`; `SYMBOL_SERIES`, `ARITHMETIC_SERIES`) |
+| **Wave 2: Sorting, Reasoning, Logic & Stories** | **Drop & Classification** (`10`), **Visual Patterns** (`6`), **Number Logic** (`4`), **Story Problems** (`3`), **Size Compare & Paint Mixing** (`2`) | **+25** | **71 / 113 (62.8%)** | Adds `PLATES`, `ARK` (spread animation), `ROLES`, `HORMONES`, `STATES`, `MAGNETS`, `DOMAINS`, `KINGDOMS`, `PHYLA`, `CLASSES`; `ODD_ONE`, `MOTION_PATTERNS`, `VISUAL_MATRIX`, `SHAPE_ANALOGY`, `PATTERN_PATCH`, `PAPER_FOLDING`; `NUMBER_FIGURES`, `PICTURE_EQUATIONS`, `HIDDEN_DIGIT`, `INEQUALITIES`; `WORD_PROBLEMS`, `TRAVEL`, `ELECTRIC_POWER` (scratch tables); `SIZE_COMPARE`, `MIX_COLORS` |
+| **Wave 3: Spatial Maps, Paintings, Multiplayer & Sacred** | **Placement & Anatomy Cutouts** (`9`), **Paintings Suite** (`4`), **Continents** (`1`), **Tours** (`2`), **Sacred & Timelines** (`5`) | **+21** | **92 / 113 (81.4%)** | Adds `REFUGE`, `ANIMAL_SILHOUETTES`, `COMPASS`, `ELEMENTS`, 5 Anatomy boards (`CIRCULATION`, `DIGESTION`, `NERVES`, `RESPIRATION`, `SKELETON`); `DIFFERENCE` (Canvas edits + 2.25× zoom), `HIDDEN`, `JIGSAW`, `MEMORY` (1–4 local multiplayer); `CONTINENTS`; `TOUR`, `TEMPLE`; `SANCTITY` (3 stages: 10-ring, map, tour), `CAMPS`, `TRIBES`, `FIRST_ZION`, `CHIEF_RABBIS` |
+| **Wave 4: Precision Canvas, Simulations & Hebrew Writing** | **Moving Shelves** (`7`), **Fractions Bespoke & Addition** (`4`), **Clock & Mark Angles** (`2`), **Science Sims** (`3`), **Hebrew Writing/Niqqud/Articulation** (`5`) | **+21** | **113 / 113 (100%)** | Completes full parity: 7 `SHELF_*` games; `SLICES`, `BASKET`, `SCALES`, `ADDITION`; `CLOCK`, `MARK_ANGLES`; `TEMPERATURE`, `CIRCUIT`, `LOGIC_GATES`; `TYPING`, `TRACE`, `NIQQUD_DRAW`, `NIQQUD_WORDS`, `ARTICULATION` |
+
+> **Full Inventory Check:** `46 + 25 + 21 + 21 = 113` lessons (36 Quiz + 27 Math + 26 Visual + 12 Science + 6 Hebrew + 5 Sacred + 1 Continents = **113**). Zero gaps, zero duplicates.
+
+### 6.3 Deep Technical Notes on the 5 Trickiest Browser Engines
+
+1. **`TYPING` (Prefix-Locked Hebrew IME Input):**
+   - Mobile Hebrew IMEs (Android Gboard, Samsung Keyboard, iOS Hebrew keyboard) fire `compositionstart` / `compositionupdate` / `compositionend` and can attempt bulk replacement or auto-correction.
+   - **Solution:** Treat the controlled input as a deterministic reducer over `(lockedPrefix, wrongChar)`:
+     - On `beforeinput` / `input` (and finalized at `compositionend`), strip niqqud (`\u0591-\u05C7`), LRM/RLM (`\u200E\u200F`), and leading/trailing spaces; reject pasted/proposed inputs exceeding `48` UTF-16 code units.
+     - Re-anchor `selectionStart = selectionEnd = value.length` whenever a user tries to delete inside `lockedPrefix` (preventing selection-delete from erasing locked green letters).
+     - Retain at most one wrong Unicode scalar after `lockedPrefix`, underline it red with an accessible cross (`שגוי`), and block further character insertion until that scalar is deleted.
+2. **`TRACE` & `NIQQUD_DRAW` (100×100 Stroke Grader & Stylus/Touch Ink):**
+   - Port the exact Kotlin/Swift `TraceLetters` model (`27` forms, `5/20/50/80/95` guides, `10/16/none` dash spacing) and grading thresholds (`512`-point cap, `0.65`-unit minimum step, `55–170%` length ratio, `12`-unit endpoint radius, `65` arc-length-resampled points with mean error `≤ 9` and max error `≤ 17`).
+   - Use HTML5 `<canvas>` scaled by `window.devicePixelRatio` with `touch-action: none`, `setPointerCapture()`, `getCoalescedEvents()`, and pen palm rejection. Store accepted strokes strictly in normalized `0–100` notebook coordinates so folding/unfolding or toggling `אותיות סמוכות` preserves every stroke sharply.
+3. **`DIFFERENCE` & `HIDDEN` (Texture-Preserving Canvas Edits + Synchronized 2.25× Zoom):**
+   - Render the `800×450` / `750×500` base painting into an offscreen 2D `<canvas>` and execute the exact region edits exported in `visual.json` (`copyFrom`, `scaleBy`, `mirror`, `tint` with polygon/feathered radial-gradient masks) so no pre-baked variant images are needed and pixel coordinates match Android/iOS identically.
+   - Convert the `14`-logical-unit touch tolerance into painting coordinates clamped to `10–45` painting units. Implement synchronized `2.25×` hold-to-zoom loupe (touch long-press + desktop mouse hold/wheel/button).
+4. **`MEMORY` (1–4 Local Multiplayer Without Persistence):**
+   - Implement the exact revision-guarded turn state machine (`board`, `player`, `revision`) to ignore stale `1.25 s` mismatch concealment timers after quick resets/difficulty changes.
+   - Store edited display names (`≤ 12` chars, trimmed single line, clearing restores `שחקן N`) strictly in React memory (never persisted to `localStorage`/`sessionStorage`), honoring `spec.md`.
+5. **Offline `HebrewDay` & Israeli Parasha Engine:**
+   - Port `HebrewDay.kt` / `Parasha.kt` directly to pure TypeScript (`web/src/core/hebrewCalendar.ts`) with **zero** reliance on browser `Intl.DateTimeFormat` Hebrew-calendar quirks (some older browsers/ICU builds diverge on leap years or Israeli vs Diaspora readings); use pure astronomical/molad arithmetic verified against the entire Android `ParashaTest` vector suite, rechecking on `visibilitychange` (Home visible) and every `30 s`, and freezing `HebrewDay` on game entry.
+
+### 6.4 Extending `tools/spec_sync.py` & `AGENTS.md` to 3-Platform Parity
+
+Introduce 3-platform enforcement cleanly in two stages so ongoing Android/iOS PRs are never blocked prematurely:
+
+- **Stage A (Waves 0–3, In-Progress Parity):**
+  - Add a web route manifest (`web/src/games/registry.ts`) listing implemented game IDs and their lazy screen family.
+  - Extend `tools/spec_sync.py` with a `--web-partial` check (run by `.github/workflows/web.yml`): every ID registered in `web/` must match `spec.md`, every `web/src/` product change must reference `spec.md` (or a web-only infrastructure change), and `web/public/generated/catalog.json` must match `spec.md`.
+  - On the live website during early preview (if launched before Wave 4), either show only implemented games cleanly (with accurate counts/series) or gate preview behind a staging URL until 113/113 parity is achieved (see Owner Decisions in Section 8).
+- **Stage B (Post-Wave 4, Full 113/113 Parity):**
+  - Update `tools/spec_sync.py` so **all 113 routes** are validated across Android (`Ulpan.kt`), iOS (`*Game.swift`), **and** Web (`web/src/games/registry.ts`).
+  - Update `check_diff(base)` to require changes across all three platforms (`Android`, `iOS`, `Web`) for shared feature changes unless explicitly documented with `Platform exception (Android|iOS|Web) ...` in `spec.md`.
+  - Update [`AGENTS.md`](../AGENTS.md) and add `guides/web.md` alongside [`guides/ios.md`](ios.md).
+
+---
+
 ## Upcoming Plan Sections (In Progress)
 
 - [x] **Section 1–3:** Foundation, Inventory & Architecture Decision
 - [x] **Section 4:** Responsive & Multi-Form-Factor UX Architecture (Mobile, Foldable, Tablet, Desktop)
 - [x] **Section 5:** Offline Hebrew Speech (`noa.onnx`), Web Audio & Asset Delivery Strategy
-- [ ] **Section 6:** Shared Data Pipeline, 113-Game Rollout Roadmap & 3-Platform Spec Parity
+- [x] **Section 6:** Shared Data Pipeline, 113-Game Rollout Roadmap & 3-Platform Spec Parity
 - [ ] **Section 7:** Hosting, URLs, PWA/Offline Lifecycle, Privacy/Legal, Testing & CI/CD
 - [ ] **Section 8:** Risk Register, Owner Decisions & Execution Checklist
