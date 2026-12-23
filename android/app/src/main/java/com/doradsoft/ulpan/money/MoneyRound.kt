@@ -32,6 +32,7 @@ import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.plus
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -86,12 +87,7 @@ private val fewerPieces = Reading("אפ|שר ב|פ|חות", "ʔef|ʃˈaʁ be|fa|
 
 /** One line of the bill: a label and its amount. */
 internal class BillLine(val label: Reading, val amount: Int) {
-    val reading = moneyReading(amount).let { money ->
-        fun marked(text: String, parts: List<IntRange>) = parts.withIndex().joinToString("") { (i, part) ->
-            (if (i == 0) "" else if (parts[i - 1].last + 1 == part.first) "|" else " ") + text.substring(part)
-        }
-        Reading("${marked(label.text, label.syllables)} ${money.text}", "${marked(label.ipa, label.sounds)} ${money.ipa}")
-    }
+    val reading = label + moneyReading(amount)
 }
 
 private val littleGoods = listOf("apple", "candy", "pencil", "cookie", "balloon", "banana", "lemon", "strawberry", "egg", "flower", "carrot")

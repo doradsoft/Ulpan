@@ -24,7 +24,7 @@ class QuizTest {
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
             Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-            Game.KITCHEN_MEASURE, Game.EMOTIONS,
+            Game.EMOTIONS,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -271,10 +271,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("איפוס הקערה טרה", answerFor(Game.KITCHEN_MEASURE, "t_tare_button", Difficulty.TEEN))
-        assertEquals("שלוש מאות וחמישים גרם", answerFor(Game.KITCHEN_MEASURE, "t_tare_math", Difficulty.TEEN))
-        assertEquals("ליטר אחד, אלף מיליליטר", answerFor(Game.KITCHEN_MEASURE, "t_double_challah", Difficulty.TEEN))
-        assertEquals("מאתיים וחמישים מיליליטר", answerFor(Game.KITCHEN_MEASURE, "t_half_challah", Difficulty.TEEN))
         assertEquals("גבות מורמות, עיניים פקוחות לרווחה ופה פתוח בעיגול", answerFor(Game.EMOTIONS, "l_build_surprised", Difficulty.LITTLE))
         assertEquals("לגשת אליו, לשאול לשלומו ולקרוא לעזרה", answerFor(Game.EMOTIONS, "g_empathy_fall", Difficulty.BIG))
     }

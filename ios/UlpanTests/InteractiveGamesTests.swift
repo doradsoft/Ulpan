@@ -59,6 +59,36 @@ final class InteractiveGamesTests: XCTestCase {
         XCTAssertEqual(drag.index, 1)
     }
 
+    func testEveryRecipeCanBeMeasured() {
+        let texts = [Kitchen.fillToTop, Kitchen.pourToLine, Kitchen.emptyCup, Kitchen.pourRecipe, Kitchen.weighRecipe, Kitchen.tooMuch,
+                     Kitchen.bowlToo, Kitchen.already, Kitchen.forTwo, Kitchen.makeFour, Kitchen.makeOne]
+        for text in texts + Kitchen.quarters + Kitchen.liters.values + Kitchen.kilos.values + Kitchen.liquids.map(\.label) + Kitchen.powders.map(\.label) {
+            XCTAssertNotNil(Reading.lookup(text), text)
+        }
+        for level in Level.allCases {
+            for _ in 0..<60 {
+                for step in Kitchen.deal(level: level) {
+                    var done: Bool?
+                    switch step {
+                    case .cup(var cup):
+                        while done == nil {
+                            let way = cup.mark > cup.target ? -1 : 1
+                            _ = cup.pour(CGFloat(way) / CGFloat(cup.marks))
+                            done = cup.settle(pouring: way > 0)
+                        }
+                    case .weigh(var scale):
+                        XCTAssertLessThanOrEqual(scale.bowl + scale.target, Kitchen.scale)
+                        scale.reset()
+                        while done == nil { done = scale.add(scale.target - scale.inside >= 100 ? 100 : 50) }
+                    }
+                    XCTAssertEqual(done, true)
+                }
+            }
+        }
+        XCTAssertEqual(Kitchen.reading(of: Kitchen.grams(350).text), Kitchen.grams(350))
+        XCTAssertEqual(Kitchen.reading(of: Kitchen.milliliters(1000).text)?.ipa, "ʔˈelef,milalˈiteʁ")
+    }
+
     func testRibbonsAndPlanksHaveOneRightLength() {
         for text in [LengthTask.match, .order, .gap].map(\.question) + [Bridge.question, Length.tooShort, Length.tooLong] {
             XCTAssertNotNil(Reading.lookup(text), text)

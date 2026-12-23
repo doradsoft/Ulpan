@@ -48,7 +48,6 @@ internal data class Quiz(
         "digital_clock" -> Reading("מה ה|ש|עה ב|ש|עון ה|די|גי|ט|לי?", "mˈa ha|ʃa|ʔˈa ba|ʃa|ʔˈon ha|di|ɡi|tˈa|li")
         "digital_duration" -> Reading("מ|תי מת|חי|לים, מ|סיי|מים או כ|מה זמן ע|בר?", "ma|tˈaj mat|χi|lˈim, me|saj|mˈim ʔˈo kˈa|ma zmˈan ʔa|vˈaʁ")
         "analog_duration" -> Reading("מה מר|אים מ|חו|גי ה|ש|עון?", "mˈa maʁ|ʔˈim me|χo|ɡˈej ha|ʃa|ʔˈon")
-        "kitchen_measure" -> Reading("כ|מה מו|ד|דים או מו|סי|פים ל|מת|כון?", "kˈa|ma mo|de|dˈim ʔˈo mo|si|fˈim la|mat|kˈon")
         "emotions" -> Reading("מה מר|גיש ה|ח|בר?", "mˈa maʁ|ɡˈiʃ ha|χa|vˈeʁ")
         "river_crossing" -> Reading("כי|צד חו|צים את ה|נ|הר?", "kej|tsˈad χo|tsˈim ʔˈet ha|na|hˈaʁ")
         "tower_of_hanoi" -> Reading("מה ה|צ|עד ב|מג|ד|לי הא|נוי?", "mˈa ha|tsˈa|ʔad be|miɡ|de|lˈej ha|nˈoj")

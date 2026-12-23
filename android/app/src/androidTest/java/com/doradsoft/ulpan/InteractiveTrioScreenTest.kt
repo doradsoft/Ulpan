@@ -12,6 +12,12 @@ import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
 import com.doradsoft.ulpan.feeding.Diet
 import com.doradsoft.ulpan.feeding.feedingRounds
+import com.doradsoft.ulpan.kitchen.CupRound
+import com.doradsoft.ulpan.kitchen.Liquid
+import com.doradsoft.ulpan.kitchen.Powder
+import com.doradsoft.ulpan.kitchen.ScaleRound
+import com.doradsoft.ulpan.kitchen.grams
+import com.doradsoft.ulpan.kitchen.kitchenRounds
 import com.doradsoft.ulpan.length.BridgeRound
 import com.doradsoft.ulpan.length.LengthRound
 import com.doradsoft.ulpan.length.LengthTask
@@ -119,6 +125,37 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun cupFillsWhileTheJugIsHeld() {
+        val round = CupRound(kitchenRounds(Difficulty.LITTLE, Random(1)).first().question, Liquid.WATER, 4, 2)
+        ui.setContent {
+            ChallengeRounds(Game.KITCHEN_MEASURE, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.mainClock.autoAdvance = false
+        val jug = ui.onNodeWithTag("pour")
+        jug.performTouchInput { down(center) }
+        ui.mainClock.advanceTimeBy(3700)
+        jug.performTouchInput { up() }
+        ui.mainClock.advanceTimeBy(300)
+        ui.runOnIdle { assertEquals(0.75f, round.level) }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        // The sink takes one mark at a tap, and the right amount ends the round.
+        ui.onNodeWithTag("pour-out").performTouchInput { click() }
+        ui.mainClock.advanceTimeBy(300)
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun scaleStopsAtTheRightWeight() {
+        val round = ScaleRound(Powder.FLOUR, 150, bowl = 200, recipe = listOf(grams(150)))
+        ui.setContent {
+            ChallengeRounds(Game.KITCHEN_MEASURE, {}, Difficulty.TEEN) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("tare").performClick()
+        ui.runOnIdle { assertEquals(0, round.shown) }
+        ui.onNodeWithTag("scoop-100").performClick()
+        ui.onNodeWithTag("scoop-50").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

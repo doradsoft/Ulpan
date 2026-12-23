@@ -154,8 +154,7 @@ struct Sale {
         let label: String
         let amount: Int
         var reading: Reading {
-            let money = Money.reading(amount), words = Reading.lookup(label) ?? Reading(label, "")
-            return Reading("\(words.spelling) \(money.text)", "\(words.pronunciation) \(money.ipa)")
+            (Reading.lookup(label) ?? Reading(label, "")) + Money.reading(amount)
         }
     }
 

@@ -1,18 +1,19 @@
 package com.doradsoft.ulpan.speech
 
 private val male = listOf("", "ʔeχˈad", "ʃnˈej", "ʃloʃˈa", "ʔaʁbaʔˈa", "χamiʃˈa", "ʃiʃˈa", "ʃivʔˈa", "ʃmonˈa", "tiʃʔˈa", "ʔasaʁˈa")
+private val hundreds = listOf("", "meʔˈa", "matˈajim") + listOf("ʃlˈoʃ", "ʔaʁbˈa", "χamˈeʃ", "ʃˈeʃ", "ʃvˈa", "ʃmˈone", "tʃˈa").map { "$it,meʔˈot" } + "ʔˈelef"
 private val teens = listOf("ʔaχˈad", "ʃnˈejm") + male.drop(3).dropLast(1)
 /** Ten is feminine, for ten agorot. */
 internal val spokenTens = listOf("", "ʔˈeseʁ", "ʔesʁˈim", "ʃloʃˈim", "ʔaʁbaʔˈim", "χamiʃˈim", "ʃiʃˈim", "ʃivʔˈim", "ʃmonˈim", "tiʃʔˈim")
 
 /**
- * The IPA of 1 to 299 masculine units, such as shekels or centimeters. Words are joined by commas,
+ * The IPA of 1 to 1000 masculine units, such as shekels or centimeters. Words are joined by commas,
  * so that the whole amount is spoken as one unit. Keep in sync with Swift.
  */
 internal fun maleCount(n: Int, one: String, many: String): String {
     if (n == 1) return "$one,ʔeχˈad"
     val parts = mutableListOf<String>()
-    if (n >= 100) parts += if (n >= 200) "matˈajim" else "meʔˈa"
+    if (n >= 100) parts += hundreds[n / 100]
     val rest = n % 100
     val and = if (parts.isEmpty()) "" else "ve"
     when {
