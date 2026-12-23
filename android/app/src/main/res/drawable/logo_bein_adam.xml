@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Warm Tzedakah / Chesed heart above helping hands -->
+    <path
+        android:fillColor="#D94B43"
+        android:pathData="M48,54 C48,54 24,39 24,25 C24,18 30,13 37,13 C42,13 46,16 48,20 C50,16 54,13 59,13 C66,13 72,18 72,25 C72,39 48,54 48,54 Z" />
+    <!-- Coin / Sparkle inside heart -->
+    <path
+        android:fillColor="#F9D56E"
+        android:pathData="M48,24 C53,24 56,28 56,32 C56,36 53,40 48,40 C43,40 40,36 40,32 C40,28 43,24 48,24 Z" />
+    <!-- Two warm cupped helping hands below -->
+    <path
+        android:fillColor="#D99B66"
+        android:pathData="M14,62 C22,56 32,58 42,64 L48,68 L48,78 C36,78 24,74 14,68 Z" />
+    <path
+        android:fillColor="#C48552"
+        android:pathData="M82,62 C74,56 64,58 54,64 L48,68 L48,78 C60,78 72,74 82,68 Z" />
+    <!-- Gentle teal base ribbon -->
+    <path
+        android:fillColor="#2A6F7D"
+        android:pathData="M24,80 L72,80 L70,86 L26,86 Z" />
+</vector>

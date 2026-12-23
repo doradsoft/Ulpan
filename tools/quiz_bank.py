@@ -25,7 +25,8 @@ def ipa(words):
 
 
 def add(game, levels, group, question, text, sound, clue, answer, others, extra='-'):
-    assert len(set(others)) == len(others) and answer not in others and len(others) >= 3, (text, answer)
+    need = max(min(3, int(ch) + 1) for ch in levels)
+    assert len(set(others)) == len(others) and answer not in others and len(others) >= need, (text, answer)
     if sound:
         assert len(text.split()) == len(sound.split()), (text, sound)
     banks[game].append('\t'.join([levels, group, question, text.replace('\n', '~'), ipa(sound) or '-', clue, answer, '|'.join(others), extra]))
@@ -586,6 +587,474 @@ def plurals(previews):
             add('plurals', lvl, f'plu_{lvl}_{idx}', 'plural', prompt_text, prompt_sound, clue, a_word, wrongs)
 
 
+def mitzvot_chesed_banks(previews):
+    choice_ipa = {
+        # TERUMOT (#79)
+        'לכהן': 'lakohEn',
+        'ללוי': 'lalEvI',
+        'לעני': 'la' + "'" + 'anI',
+        'נאכל בטהרה בירושלים': 'ne' + "'" + 'exAl betohorA birusalAyim',
+        'תרומה גדולה, מעשר ראשון, תרומת מעשר, מעשר שני או עני': 'trumA gdolA, ma' + "'" + 'asEr riSOn, trumAt ma' + "'" + 'asEr, ma' + "'" + 'asEr SenI O anI',
+        'מעשר עני קודם לתרומה גדולה': 'ma' + "'" + 'asEr anI kOdem litrumA gdolA',
+        'תרומת מעשר לפני מעשר ראשון': 'trumAt ma' + "'" + 'asEr lifnEy ma' + "'" + 'asEr riSOn',
+        'טבל': 'tEvel',
+        'חולין מתוקנים': 'xulIn metukanIm',
+        'הפקר': 'hefkEr',
+        'פירות וירקות שגדלו בארץ ישראל': 'perOt virakOt SegadlU be' + "'" + 'Erec yisra' + "'" + 'El',
+        'פירות שגדלו בחוץ לארץ': 'perOt SegadlU bexUc la' + "'" + 'Arec',
+        'רק אבנים מהשדה': 'rAk avanIm mehasadE',
+        'מעשר שני': 'ma' + "'" + 'asEr SenI',
+        'מעשר עני': 'ma' + "'" + 'asEr anI',
+        'פטורים מתרומות ומעשרות כי הם הפקר': 'pturIm mitrumOt uma' + "'" + 'asrOt kI hEm hefkEr',
+        'תרומה גדולה בלבד': 'trumA gdolA bilvAd',
+        'חתיכה שהיא קצת יותר מאחד ממאה ועוטפים בכבוד': 'xatixA SehI kcAt yotEr me' + "'" + 'exAd meme' + "'" + 'A ve' + "'" + 'otfIm bexavOd',
+        'מחצית מהסלסילה ואוכלים אותה': 'maxacIt mehasalsilA ve' + "'" + 'oxlIm otA',
+        'זורקים את כל הפירות לפח': 'zorkIm Et kOl haperOt lapAx',
+        'אין צורך להפריש דבר היום': 'Eyn cOrex lehafriS davAr hayOm',
+        'עשירית, אחד מעשרה': 'asirIt, exAd me' + "'" + 'asarA',
+        'חצי, אחד משניים': 'xacI, exAd miSnAyim',
+        'רבע, אחד מארבעה': 'rEva, exAd me' + "'" + 'arba' + "'" + 'A',
+        'שליש, אחד משלושה': 'SlIS, exAd miSloSA',
+        'תרומת מעשר, עשירית מן המעשר': 'trumAt ma' + "'" + 'asEr, asirIt min hama' + "'" + 'asEr',
+        'מעשר שני לירושלים': 'ma' + "'" + 'asEr SenI lirusalAyim',
+        'אסור לאכול עד שמפרישים': 'asUr le' + "'" + 'exOl Ad SemafrisIm',
+        'מותר לאכול מיד בלי הפרשה': 'mutAr le' + "'" + 'exOl miyAd blI hafraSA',
+        'בברכה על טבל ודאי ובלי ברכה על ספק דמאי': 'bivraxA al tEvel vada' + "'" + 'I uvlI braxA al safEk demAy',
+        'בברכה גם על דמאי וגם על ספק': 'bivraxA gAm al demAy vegAm al safEk',
+        'לעולם אין מברכים על ההפרשה': 'le' + "'" + 'olAm Eyn mevarxIm al hahafraSA',
+        'מברכים רק בחוץ לארץ': 'mevarxIm rAk bexUc la' + "'" + 'Arec',
+        'פודים אותו על מטבע שווה פרוטה': 'podIm otO al matbE' + "'" + 'a SavE prutA',
+        'נותנים אותו ללוי': 'notnIm otO lalevI',
+        'זורקים אותו לים': 'zorkIm otO layAm',
+        'אוכלים אותו בלי פדיון': 'oxlIm otO blI pidyOn',
+        'עין יפה אחד מארבעים, בינונית חמישים, רעה שישים': 'Ayin yafA exAd me' + "'" + 'arba' + "'" + 'Im, beynonIt xamiSIm, ra' + "'" + 'A SiSIm',
+        'עשירית מן התבואה': 'asirIt min hatvu' + "'" + 'A',
+        'חצי מן היבול': 'xacI min hayevUl',
+        'רבע מן התבואה': 'rEva min hatvu' + "'" + 'A',
+        'חיטה אחת פוטרת את כל הכרי': 'xitA axAt potEret Et kOl hakrI',
+        'חייבים בדיוק חמישים אחוז': 'xayavIm bediyUk xamiSIm axUz',
+        'עשרים קילוגרם לפחות': 'esrIm kilogrAm lefaxOt',
+        'רק יבול של שנת שמיטה': 'rAk yevUl Sel SnAt SmitA',
+        'כי בזמננו כולנו טמאי מתים ותרומה נאכלת בטהרה': 'kI bizmanEnu kulAnu tme' + "'" + 'Ey metIm utrumA ne' + "'" + 'exElet betohorA',
+        'כי התרומה אינה ראויה למאכל אדם': 'kI hatrumA eynA re' + "'" + 'uyA lema' + "'" + 'axAl adAm',
+        'כי אין כהנים בזמננו': 'kI Eyn kohanIm bizmanEnu',
+        'רק בגלל עלות המשלוח': 'rAk biglAl alUt hamiSlOax',
+        # HANUKKIAH (#81)
+        'נר אחד ושמש': 'nEr exAd veSamAS',
+        'שני נרות ושמש': 'SnEy nerOt veSamAS',
+        'שלושה נרות ושמש': 'SloSA nerOt veSamAS',
+        'ארבעה נרות ושמש': 'arba' + "'" + 'A nerOt veSamAS',
+        'חמישה נרות ושמש': 'xamiSA nerOt veSamAS',
+        'שישה נרות ושמש': 'SiSA nerOt veSamAS',
+        'שבעה נרות ושמש': 'Siv' + "'" + 'A nerOt veSamAS',
+        'שמונה נרות ושמש': 'SmonA nerOt veSamAS',
+        'השמש': 'haSamAS',
+        'הנר הראשון': 'hanEr hariSOn',
+        'שמונה ימים': 'SmonA yamIm',
+        'חמישה ימים': 'xamiSA yamIm',
+        'נס פך השמן': 'nEs pAx haSEmen',
+        'יציאת מצרים': 'yeci' + "'" + 'At micrAyim',
+        'מימין לשמאל': 'miyamIn lismOl',
+        'משמאל לימין': 'mismOl leyamIn',
+        'מהאמצע החוצה': 'meha' + "'" + 'Emca haxUca',
+        'מוסיף והולך כבית הלל': 'mosIf veholEx kevEyt hilEl',
+        'פוחת והולך כבית שמאי': 'poxEt veholEx kevEyt SamAy',
+        'נר אחד קבוע כל השבוע': 'nEr exAd kavU' + "'" + 'a kOl haSavU' + "'" + 'a',
+        'כדי שלא נשתמש באור נרות המצווה': 'kedEy SelO niStamES be' + "'" + 'Or nerOt hamicvA',
+        'כדי שהחנוכייה תהיה כבדה יותר': 'kedEy SehaxanukiyA tihyE kvedA yotEr',
+        'במקום הנר השמיני': 'bimkOm hanEr haSminI',
+        'בלילה הראשון בלבד': 'balAyla hariSOn bilvAd',
+        'בכל שמונת הלילות': 'bexOl SmonAt haleylOt',
+        'רק בלילה השמיני': 'rAk balAyla haSminI',
+        'שמונה קנים בשורה ישרה ובגובה שווה ושמש נפרד': 'SmonA kanIm beSurA yeSarA uvagOva SavE veSamAS nifrAd',
+        'נרות מסודרים בעיגול צפוף כמו מדורה': 'nerOt mesudarIm be' + "'" + 'igUl cafUf kmO medurA',
+        'נרות בגבהים שונים כמו מדרגות': 'nerOt bigvahIm SonIm kmO madregOt',
+        'חנוכייה בת חמישה קנים בלבד': 'xanukiyA bAt xamiSA kanIm bilvAd',
+        'שמן זית': 'SEmen zAyit',
+        'נרות צבעוניים מבושמים': 'nerOt civ' + "'" + 'oniyIm mevuSamIm',
+        'פנס חשמלי': 'panAs xaSmalI',
+        'גפרור ארוך': 'gafrUr arOx',
+        'לפחות חצי שעה': 'lefaxOt xacI Sa' + "'" + 'A',
+        'דקה אחת בלבד': 'dakA axAt bilvAd',
+        'עשר שעות לפחות': 'Eser Sa' + "'" + 'Ot lefaxOt',
+        'חמש דקות בלבד': 'xamES dakOt bilvAd',
+        'בפתח הבית או בחלון הפונה לרשות הרבים': 'befEtax habAyit O baxalOn haponE lireSUt harabIm',
+        'בתוך ארון סגור': 'betOx arOn sagUr',
+        'בחדר פנימי סגור ללא חלון': 'bexEder pnimI sagUr lelO xalOn',
+        'מעל עשרים אמה מהקרקע': 'me' + "'" + 'Al esrIm amA mehakarkA',
+        'קודם נרות חנוכה ואחר כך נרות שבת': 'kOdem nerOt xanukA ve' + "'" + 'axAr kAx nerOt SabAt',
+        'קודם נרות שבת ואחר כך נרות חנוכה': 'kOdem nerOt SabAt ve' + "'" + 'axAr kAx nerOt xanukA',
+        'מדליקים חנוכייה באמצע שבת': 'madlikIm xanukiyA be' + "'" + 'Emca SabAt',
+        'לא מדליקים חנוכייה בערב שבת': 'lO madlikIm xanukiyA be' + "'" + 'Erev SabAt',
+        'הבדלה קודם ואחר כך הדלקת חנוכייה': 'havdalA kOdem ve' + "'" + 'axAr kAx hadlakAt xanukiyA',
+        'מדליקים חנוכייה לפני צאת השבת': 'madlikIm xanukiyA lifnEy cEt haSabAt',
+        'אין עושים הבדלה בחנוכה': 'Eyn osIm havdalA baxanukA',
+        'מדליקים בלי ברכות': 'madlikIm blI braxOt',
+        'בצד שמאל של הפתח מול המזוזה שבימין': 'becAd smOl Sel hapEtax mUl hamezuzA SebayamIn',
+        'בצד ימין מעל המזוזה': 'becAd yamIn me' + "'" + 'Al hamezuzA',
+        'באמצע הרצפה בחצר': 'be' + "'" + 'Emca haricpA baxacEr',
+        'על גג הבניין': 'al gAg habinyAn',
+        'נר אחד לבית, מוסיף והולך לכל המשפחה': 'nEr exAd labAyit, mosIf veholEx lexOl hamiSpaxA',
+        'כל אחד מבני הבית מדליק חנוכייה משלו': 'kOl exAd mibnEy habAyit madlIk xanukiyA miSelO',
+        'רק הילדים מדליקים': 'rAk hayeladIm madlikIm',
+        'מדליקים רק בלילה השמיני': 'madlikIm rAk balAyla haSminI',
+        'כבתה אין זקוק לה כי הדלקה עושה מצווה': 'kavtA Eyn zakUk lA kI hadlakA osA micvA',
+        'חייב לברך מחדש כל חמש דקות': 'xayAv levarEx mexadAS kOl xamES dakOt',
+        'הפסיד את מצוות כל ימי החנוכה': 'hifsId Et micvOt kOl yemEy haxanukA',
+        'חייב להדליק שבע חנוכיות נוספות': 'xayAv lehadlIk SEva xanukiyOt nosafOt',
+        'פסולה כי אין העין שולטת בה': 'psulA kI Eyn ha' + "'" + 'Ayin SolEtet bA',
+        'מהודרת ביותר': 'mehuderEt beyotEr',
+        'כשרה רק ביום שישי': 'kSerA rAk beyOm SiSI',
+        'פטורה מברכה': 'pturA mivraxA',
+        'מעלין בקודש ולא מורידין': 'ma' + "'" + 'alIn bakOdeS velO moridIm',
+        'לפי סדר האלף בית': 'lefI sEder ha' + "'" + 'Alef bEt',
+        'כדי לחסוך בשמן': 'kedEy laxsOx baSEmen',
+        'כי היום הראשון ארוך יותר': 'kI hayOm hariSOn arOx yotEr',
+        # BEIN_ADAM (#85)
+        'קמים ומפנים לו מקום': 'kamIm umefanIm lO makOm',
+        'מתעלמים וממשיכים לשבת': 'mit' + "'" + 'almIm umamSixIm laSEvet',
+        'מחזירים לו מיד בשמחה': 'maxzirIm lO miyAd besimxA',
+        'לוקחים לעצמנו': 'loxIm le' + "'" + 'acmEnu',
+        'מקבלים אותם בסבר פנים יפות': 'mekablIm otAm besEver panIm yafOt',
+        'סוגרים בפניהם את הדלת': 'sogrIm bifneyhEm Et hadElet',
+        'נותנים צדקה בשמחה': 'notnIm cdakA besimxA',
+        'משחיתים מזון וציוד': 'maSxitIm mazOn veciyUd',
+        'עוזרים להורים בכבוד ובשמחה': 'ozrIm lahorIm bexavOd uvesimxA',
+        'מתווכחים וצועקים עליהם': 'mitvakxIm veco' + "'" + 'akIm aleyhEm',
+        'לא יושבים במקומם הקבוע': 'lO yoSvIm bimkomAm hakavU' + "'" + 'a',
+        'קוטעים את דבריהם בקול': 'kot' + "'" + 'Im Et divreyhEm bekOl',
+        'מדברים בכבוד ולא מעליבים': 'medabrIm bexavOd velO ma' + "'" + 'alivIm',
+        'נותנים כינוי גנאי לחבר': 'notnIm kinUy gnAy lexavEr',
+        'דנים אותו לכף זכות': 'danIm otO lexAf zxUt',
+        'ממהרים לכעוס ולהאשים': 'memaharIm lix' + "'" + 'Os uleha' + "'" + 'aSIm',
+        'שומרים על רכוש וטבע ולא משחיתים': 'SomrIm al rexUS vetEva velO maSxitIm',
+        'זורקים אוכל טוב בלי סיבה': 'zorkIm Oxel tOv blI sibA',
+        'הכנסת אורחים': 'haxnasAt orxIm',
+        'השבת אבידה': 'haSavAt avedA',
+        'בל תשחית': 'bAl taSxIt',
+        'חייב להכריז ולהחזיר לבעליו': 'xayAv lehaxrIz ulehaxzIr live' + "'" + 'alAv',
+        'הרי אלו שלו': 'harEy Elu SelO',
+        'זורק את החפץ לפח': 'zorEk Et haxEfec lapAx',
+        'מוכר אותו מיד': 'moxEr otO miyAd',
+        'לשון הרע': 'leSOn harA',
+        'רכילות': 'rexilUt',
+        'אונאת דברים': 'ona' + "'" + 'At dvarIm',
+        'לשון הרע לתועלת': 'leSOn harA leto' + "'" + 'Elet',
+        'כיבוד הורים': 'kibUd horIm',
+        'מורא הורים': 'morA horIm',
+        'לא תיקום ולא תיטור': 'lO tikOm velO titOr',
+        'העמדת עני על רגליו בהלוואה או שותפות': 'ha' + "'" + 'amadAt anI al raglAv behalva' + "'" + 'A O SutfUt',
+        'מתן בסתר ששניהם אינם מכירים זה את זה': 'matAn basEter SeSneyhEm eynAm makirIm zE Et zE',
+        'נותן בעצב ובפנים זועפות': 'notEn be' + "'" + 'Ecev uvafanIm zo' + "'" + 'afOt',
+        'מתפאר בקול בפני כולם שתרם': 'mitpa' + "'" + 'Er bekOl bifnEy kulAm SatarAm',
+        'מותר ואף חובה לספר כדי להציל מסכנה או נזק': 'mutAr ve' + "'" + 'Af xovA lesapEr kedEy lehacIl misakanA O nEzek',
+        'אסור לדווח גם כשחבר בסכנה': 'asUr ledavE' + "'" + 'ax gAm kSexavEr besakanA',
+        'מותר לרכל סתם לשם בידור': 'mutAr leraxEl stAm leSEm bidUr',
+        'מותר להעליב אם הדבר נכון': 'mutAr leha' + "'" + 'alIv Im hadavAr naxOn',
+        'זקן ואינה לפי כבודו': 'zakEn ve' + "'" + 'eynA lefI kvodO',
+        'אבידה מדעת': 'avedA midA' + "'" + 'at',
+        'ואהבת לרעך כמוך': 've' + "'" + 'ahavtA lere' + "'" + 'axA kamOxa',
+    }
+    choice_ipa['ללוי'] = 'lalevI'
+
+    def register(ans, others):
+        for c in (ans, *others):
+            assert c in choice_ipa, f'Missing IPA for choice: {c}'
+            previews[c] = choice_ipa[c]
+
+    # 1. TERUMOT (#79) — משנה תרומות, רמב"ם, שו"ע יו"ד של"א
+    tr_little = [
+        ('l_terumah_kohen', 'למי נותנים את התרומה הגדולה?', 'lemI notnIm Et hatrumA hagdolA?', 'במדבר י״ח: תרומה גדולה ניתנת לכהן.',
+         'לכהן', ['ללוי', 'לעני']),
+        ('l_maaser1_levi', 'למי נותנים את המעשר הראשון?', 'lemI notnIm Et hama' + "'" + 'asEr hariSOn?', 'במדבר י״ח כ״א: מעשר ראשון ניתן ללוי.',
+         'ללוי', ['לכהן', 'לעני']),
+        ('l_terumat_maaser', 'למי נותן הלוי את תרומת המעשר?', 'lemI notEn halevI Et trumAt hama' + "'" + 'asEr?', 'במדבר י״ח כ״ו: הלוי מפריש עשירית ממעשרו ונותן לכהן.',
+         'לכהן', ['לעני', 'נאכל בטהרה בירושלים']),
+        ('l_maaser_ani', 'למי נותנים את מעשר העני?', 'lemI notnIm Et ma' + "'" + 'asEr ha' + "'" + 'anI?', 'דברים י״ד כ״ט: מעשר עני ניתן לעניים.',
+         'לעני', ['לכהן', 'ללוי']),
+        ('l_maaser_sheni', 'מה עשו עם מעשר שני בזמן בית המקדש?', 'mA asU Im ma' + "'" + 'asEr SenI bizmAn bEyt hamikdAS?', 'דברים י״ד כ״ג: העלו אותו ואכלו אותו בטהרה בירושלים.',
+         'נאכל בטהרה בירושלים', ['לכהן', 'ללוי']),
+        ('l_order', 'מהו סדר ההפרשה הנכון של תרומות ומעשרות?', 'mAhu sEder hahafraSA hanaxOn Sel trumOt uma' + "'" + 'asrOt?', 'רמב״ם תרומות ג׳ כ״ג: תרומה גדולה ← מעשר ראשון ← תרומת מעשר ← מעשר שני או עני.',
+         'תרומה גדולה, מעשר ראשון, תרומת מעשר, מעשר שני או עני', ['מעשר עני קודם לתרומה גדולה', 'תרומת מעשר לפני מעשר ראשון']),
+        ('l_tevel', 'איך נקראים פירות ארץ ישראל לפני שהפרישו מהם תרומות ומעשרות?', 'Eyx nikra' + "'" + 'Im perOt Erec yisra' + "'" + 'El lifnEy SehifrISu mehEm trumOt uma' + "'" + 'asrOt?', 'פירות החייבים בתרומות ומעשרות שטרם הופרשו נקראים טבל.',
+         'טבל', ['חולין מתוקנים', 'הפקר']),
+        ('l_israel', 'אילו פירות חייבים בתרומות ומעשרות?', 'Eylu perOt xayavIm bitrumOt uma' + "'" + 'asrOt?', 'תרומות ומעשרות הן ממצוות התלויות בארץ — בפירות וירקות שגדלו בארץ ישראל.',
+         'פירות וירקות שגדלו בארץ ישראל', ['פירות שגדלו בחוץ לארץ', 'רק אבנים מהשדה']),
+        ('l_tevel_rule', 'האם מותר לאכול פירות טבל לפני ההפרשה?', 'ha' + "'" + 'Im mutAr le' + "'" + 'exOl perOt tEvel lifnEy hahafraSA?', 'אסור לאכול פירות טבל עד שמפרישים מהם תרומות ומעשרות כדת.',
+         'אסור לאכול עד שמפרישים', ['מותר לאכול מיד בלי הפרשה', 'הפקר']),
+        ('l_tenth', 'איזה חלק מן הפירות הוא מעשר ראשון?', 'Eyze xElek min haperOt hU ma' + "'" + 'asEr riSOn?', 'מעשר פירושו עשירית — אחד מעשרה.',
+         'עשירית, אחד מעשרה', ['חצי, אחד משניים', 'רבע, אחד מארבעה']),
+    ]
+    for grp, text, sound, clue, ans, others in tr_little:
+        register(ans, others)
+        add('terumot', '1', grp, 'terumot', text, sound, clue, ans, others)
+
+    tr_big = [
+        ('g_years_1245', 'איזה מעשר נוהג בשנים הראשונה, השנייה, הרביעית והחמישית למחזור השמיטה?', 'Eyze ma' + "'" + 'asEr nohEg baSanIm hariSonA, haSniyA, harevi' + "'" + 'It vehaxamiSIt lemaxzOr haSmitA?', 'רמב״ם מתנות עניים ו׳ ד׳: בשנים א׳, ב׳, ד׳, ה׳ מפרישים מעשר שני.',
+         'מעשר שני', ['מעשר עני', 'פטורים מתרומות ומעשרות כי הם הפקר', 'תרומה גדולה בלבד']),
+        ('g_years_36', 'איזה מעשר נוהג בשנה השלישית ובשנה השישית למחזור השמיטה?', 'Eyze ma' + "'" + 'asEr nohEg baSanA haSliSIt uvaSanA haSiSIt lemaxzOr haSmitA?', 'דברים י״ד כ״ח: בשנים ג׳ ו־ו׳ מפרישים מעשר עני.',
+         'מעשר עני', ['מעשר שני', 'פטורים מתרומות ומעשרות כי הם הפקר', 'תרומה גדולה בלבד']),
+        ('g_year_7', 'מה דין פירות שגדלו בשנה השביעית לעניין תרומות ומעשרות?', 'mA dIn perOt SegadlU baSanA haSvi' + "'" + 'It le' + "'" + 'inyAn trumOt uma' + "'" + 'asrOt?', 'רמב״ם שמיטה ד׳ כ״ד: פירות שביעית הם הפקר ולכן פטורים מתרומות ומעשרות.',
+         'פטורים מתרומות ומעשרות כי הם הפקר', ['מעשר שני', 'מעשר עני', 'תרומה גדולה בלבד']),
+        ('g_kitchen_piece', 'מה מפרישים בפועל במטבח היום עבור תרומה גדולה ותרומת מעשר?', 'mA mafriSIm befo' + "'" + 'Al bamitbAx hayOm avUr trumA gdolA utrumAt ma' + "'" + 'asEr?', 'יו״ד של״א: מפרישים חתיכה אחת שהיא קצת יותר מאחד ממאה (1%+) ועוטפים בכבוד בלי לאוכלה.',
+         'חתיכה שהיא קצת יותר מאחד ממאה ועוטפים בכבוד', ['מחצית מהסלסילה ואוכלים אותה', 'זורקים את כל הפירות לפח', 'אין צורך להפריש דבר היום']),
+        ('g_maaser_calc', 'מאה תפוזים מחייבים הפרשת מעשר ראשון, מה שיעור המעשר?', 'me' + "'" + 'A tapuzIm mexayvIm hafraSAt ma' + "'" + 'asEr riSOn, mA Si' + "'" + 'Ur hama' + "'" + 'asEr?', 'מעשר הוא עשירית — אחד מעשרה (כלומר עשרה תפוזים מתוך מאה).',
+         'עשירית, אחד מעשרה', ['חצי, אחד משניים', 'רבע, אחד מארבעה', 'שליש, אחד משלושה']),
+        ('g_levi_gives', 'מה נותן הלוי לכהן מתוך המעשר הראשון שקיבל?', 'mA notEn halevI lakohEn mitOx hama' + "'" + 'asEr hariSOn SekibEl?', 'במדבר י״ח כ״ו: תרומת מעשר — עשירית מן המעשר הראשון (אחד ממאה מהכול).',
+         'תרומת מעשר, עשירית מן המעשר', ['מעשר שני לירושלים', 'מעשר עני', 'תרומה גדולה בלבד']),
+        ('g_order_big', 'מהו סדר ההפרשה המדויק בפירות ארץ ישראל?', 'mAhu sEder hahafraSA hameduyAk beferOt Erec yisra' + "'" + 'El?', 'תרומה גדולה ← מעשר ראשון ← תרומת מעשר ← מעשר שני או עני.',
+         'תרומה גדולה, מעשר ראשון, תרומת מעשר, מעשר שני או עני', ['מעשר עני קודם לתרומה גדולה', 'תרומת מעשר לפני מעשר ראשון', 'אין צורך להפריש דבר היום']),
+        ('g_tevel_big', 'איך נקרא יבול מארץ ישראל לפני שהופרשו ממנו תרומות ומעשרות?', 'Eyx nikrA yevUl me' + "'" + 'Erec yisra' + "'" + 'El lifnEy SehufreSU mimEnu trumOt uma' + "'" + 'asrOt?', 'יבול שטרם הופרשו ממנו תרומות ומעשרות נקרא טבל.',
+         'טבל', ['חולין מתוקנים', 'הפקר', 'מעשר שני']),
+        ('g_maaser_sheni_place', 'היכן נאכל מעשר שני בזמן שבית המקדש היה קיים?', 'heyxAn ne' + "'" + 'exAl ma' + "'" + 'asEr SenI bizmAn SebEyt hamikdAS hayA kayAm?', 'מעשר שני הועלה לירושלים ונאכל בה בטהרה (דברים י״ד).',
+         'נאכל בטהרה בירושלים', ['לכהן', 'ללוי', 'לעני']),
+        ('g_israel_big', 'על אילו גידולים חלה חובת הפרשת תרומות ומעשרות?', 'al Eylu gidulIm xalA xovAt hafraSAt trumOt uma' + "'" + 'asrOt?', 'רק על גידולים שגדלו בארץ ישראל (גידולי חוץ לארץ פטורים).',
+         'פירות וירקות שגדלו בארץ ישראל', ['פירות שגדלו בחוץ לארץ', 'רק אבנים מהשדה', 'אין צורך להפריש דבר היום']),
+    ]
+    for grp, text, sound, clue, ans, others in tr_big:
+        register(ans, others)
+        add('terumot', '2', grp, 'terumot', text, sound, clue, ans, others)
+
+    tr_teen = [
+        ('t_tevel_demai', 'מהו ההבדל בברכה בין הפרשה מטבל ודאי לבין הפרשה מדמאי או ספק?', 'mAhu hahevdEl babraxA bEyn hafraSA mitEvel vada' + "'" + 'I levEyn hafraSA midemAy O safEk?', 'שו״ע יו״ד של״א: על טבל ודאי מברכים להפריש תרומות ומעשרות, ועל דמאי או ספק מפרישים בלי ברכה.',
+         'בברכה על טבל ודאי ובלי ברכה על ספק דמאי', ['בברכה גם על דמאי וגם על ספק', 'לעולם אין מברכים על ההפרשה', 'מברכים רק בחוץ לארץ']),
+        ('t_pidyon', 'כיצד מתקנים היום את קדושת מעשר שני בשנות המעשר השני?', 'keycAd metaknIm hayOm Et kduSAt ma' + "'" + 'asEr SenI biSnOt hama' + "'" + 'asEr haSenI?', 'יו״ד של״א קל״ה: מחללים ופודים את מעשר שני על מטבע מיוחד בשווה פרוטה.',
+         'פודים אותו על מטבע שווה פרוטה', ['נותנים אותו ללוי', 'זורקים אותו לים', 'אוכלים אותו בלי פדיון']),
+        ('t_measures', 'מהם שלושת השיעורים שנתנו חכמים לתרומה גדולה בזמן המקדש?', 'mahEm SlOSet haSi' + "'" + 'urIm SenatnU xaxamIm litrumA gdolA bizmAn hamikdAS?', 'משנה תרומות ד׳ ג׳: עין יפה אחד מארבעים, בינונית אחד מחמישים, עין רעה אחד משישים.',
+         'עין יפה אחד מארבעים, בינונית חמישים, רעה שישים', ['עשירית מן התבואה', 'חצי מן היבול', 'רבע מן התבואה']),
+        ('t_torah_min', 'מהו שיעור תרומה גדולה מן התורה לפי חז״ל?', 'mAhu Si' + "'" + 'Ur trumA gdolA min hatorA lefI xazAl?', 'קידושין נ״ח ע״ב: מן התורה אין לה שיעור — חיטה אחת פוטרת את כל הכרי.',
+         'חיטה אחת פוטרת את כל הכרי', ['חייבים בדיוק חמישים אחוז', 'עשרים קילוגרם לפחות', 'רק יבול של שנת שמיטה']),
+        ('t_why_not_eat', 'מדוע בזמננו אין אוכלים את התרומה הגדולה אלא עוטפים אותה בכבוד?', 'madU' + "'" + 'a bizmanEnu Eyn oxlIm Et hatrumA hagdolA Ela otfIm otA bexavOd?', 'יו״ד של״א י״ט: תרומה נאכלת רק לכהנים טהורים, ובזמננו כולנו טמאי מתים.',
+         'כי בזמננו כולנו טמאי מתים ותרומה נאכלת בטהרה', ['כי התרומה אינה ראויה למאכל אדם', 'כי אין כהנים בזמננו', 'רק בגלל עלות המשלוח']),
+        ('t_shmita_exempt', 'מדוע פירות שביעית שגדלו בהיתר פטורים מתרומות ומעשרות?', 'madU' + "'" + 'a perOt Svi' + "'" + 'It SegadlU behetEr pturIm mitrumOt uma' + "'" + 'asrOt?', 'פירות שביעית הם הפקר מן התורה, והפקר פטור מתרומות ומעשרות.',
+         'פטורים מתרומות ומעשרות כי הם הפקר', ['בברכה גם על דמאי וגם על ספק', 'פודים אותו על מטבע שווה פרוטה', 'עשירית מן התבואה']),
+        ('t_terumat_maaser_frac', 'מהו חלק תרומת המעשר שמופרש מתוך המעשר הראשון?', 'mAhu xElek trumAt hama' + "'" + 'asEr SemufrAS mitOx hama' + "'" + 'asEr hariSOn?', 'תרומת מעשר היא עשירית מן המעשר (כלומר אחד ממאה מהיבול הכולל) וניתנת לכהן.',
+         'תרומת מעשר, עשירית מן המעשר', ['חצי מן היבול', 'רבע מן התבואה', 'חיטה אחת פוטרת את כל הכרי']),
+        ('t_years_36_teen', 'איזה מעשר מפרישים לאחר מעשר ראשון בשנים השלישית והשישית לשמיטה?', 'Eyze ma' + "'" + 'asEr mafriSIm le' + "'" + 'axAr ma' + "'" + 'asEr riSOn baSanIm haSliSIt vehaSiSIt laSmitA?', 'בשנים ג׳ ו־ו׳ למחזור השמיטה מפרישים מעשר עני.',
+         'מעשר עני', ['מעשר שני', 'תרומה גדולה בלבד', 'פטורים מתרומות ומעשרות כי הם הפקר']),
+        ('t_years_1245_teen', 'איזה מעשר מפרישים ופודים על מטבע בשנים הראשונה, השנייה, הרביעית והחמישית?', 'Eyze ma' + "'" + 'asEr mafriSIm ufodIm al matbE' + "'" + 'a baSanIm hariSonA, haSniyA, harevi' + "'" + 'It vehaxamiSIt?', 'בשנים א׳, ב׳, ד׳, ה׳ מפרישים מעשר שני ופודים אותו על מטבע.',
+         'מעשר שני', ['מעשר עני', 'תרומה גדולה בלבד', 'פטורים מתרומות ומעשרות כי הם הפקר']),
+        ('t_kitchen_teen', 'איזו כמות מפרישים בפועל במטבח עבור התרומות היום?', 'Eyzo kamUt mafriSIm befo' + "'" + 'Al bamitbAx avUr hatrumOt hayOm?', 'קצת יותר מאחד ממאה (מעל 1% עבור תרומה גדולה + תרומת מעשר) ועוטפים בכבוד.',
+         'חתיכה שהיא קצת יותר מאחד ממאה ועוטפים בכבוד', ['מחצית מהסלסילה ואוכלים אותה', 'זורקים את כל הפירות לפח', 'אין צורך להפריש דבר היום']),
+    ]
+    for grp, text, sound, clue, ans, others in tr_teen:
+        register(ans, others)
+        add('terumot', '3', grp, 'terumot', text, sound, clue, ans, others)
+
+    # 2. HANUKKIAH (#81) — שו"ע או"ח תרע"א–תרפ"א
+    hn_baby = [
+        ('b_n1', 'כמה נרות מדליקים בלילה הראשון של חנוכה?', 'kAma nerOt madlikIm balAyla hariSOn Sel xanukA?', 'בלילה הראשון מדליקים נר אחד ועוד שמש.',
+         'נר אחד ושמש', ['שמונה נרות ושמש']),
+        ('b_n2', 'כמה נרות מדליקים בלילה השני של חנוכה?', 'kAma nerOt madlikIm balAyla haSenI Sel xanukA?', 'בלילה השני מדליקים שני נרות ושמש.',
+         'שני נרות ושמש', ['חמישה נרות ושמש']),
+        ('b_n3', 'כמה נרות מדליקים בלילה השלישי של חנוכה?', 'kAma nerOt madlikIm balAyla haSliSI Sel xanukA?', 'בלילה השלישי מדליקים שלושה נרות ושמש.',
+         'שלושה נרות ושמש', ['שבעה נרות ושמש']),
+        ('b_n4', 'כמה נרות מדליקים בלילה הרביעי של חנוכה?', 'kAma nerOt madlikIm balAyla harevi' + "'" + 'I Sel xanukA?', 'בלילה הרביעי מדליקים ארבעה נרות ושמש.',
+         'ארבעה נרות ושמש', ['שני נרות ושמש']),
+        ('b_n5', 'כמה נרות מדליקים בלילה החמישי של חנוכה?', 'kAma nerOt madlikIm balAyla haxamiSI Sel xanukA?', 'בלילה החמישי מדליקים חמישה נרות ושמש.',
+         'חמישה נרות ושמש', ['נר אחד ושמש']),
+        ('b_n6', 'כמה נרות מדליקים בלילה השישי של חנוכה?', 'kAma nerOt madlikIm balAyla haSiSI Sel xanukA?', 'בלילה השישי מדליקים שישה נרות ושמש.',
+         'שישה נרות ושמש', ['שלושה נרות ושמש']),
+        ('b_n7', 'כמה נרות מדליקים בלילה השביעי של חנוכה?', 'kAma nerOt madlikIm balAyla haSvi' + "'" + 'I Sel xanukA?', 'בלילה השביעי מדליקים שבעה נרות ושמש.',
+         'שבעה נרות ושמש', ['ארבעה נרות ושמש']),
+        ('b_n8', 'כמה נרות מדליקים בלילה השמיני של חנוכה?', 'kAma nerOt madlikIm balAyla haSminI Sel xanukA?', 'בלילה השמיני כל החנוכייה דולקת — שמונה נרות ושמש.',
+         'שמונה נרות ושמש', ['שני נרות ושמש']),
+        ('b_shamash', 'איך קוראים לנר הגבוה שמדליקים איתו את שאר הנרות?', 'Eyx kor' + "'" + 'Im lanEr hagavO' + "'" + 'a SemadlikIm itO Et Se' + "'" + 'Ar hanerOt?', 'הנר הנוסף שמשמש להדלקה ולאור נקרא השמש.',
+         'השמש', ['הנר הראשון']),
+        ('b_days', 'כמה ימים חוגגים את חג החנוכה?', 'kAma yamIm xogegIm Et xAg haxanukA?', 'חג החנוכה נמשך שמונה ימים לזכר נס פך השמן.',
+         'שמונה ימים', ['חמישה ימים']),
+    ]
+    for grp, text, sound, clue, ans, others in hn_baby:
+        register(ans, others)
+        add('hanukkiah', '0', grp, 'hanukkiah', text, sound, clue, ans, others)
+
+    hn_little = [
+        ('l_place_dir', 'באיזה כיוון מניחים את הנרות בחנוכייה?', 'be' + "'" + 'Eyze kivUn menixIm Et hanerOt baxanukiyA?', 'או״ח תרע״ו ה׳: מסדרים ומניחים את הנרות מימין לשמאל.',
+         'מימין לשמאל', ['משמאל לימין', 'מהאמצע החוצה']),
+        ('l_light_dir', 'באיזה כיוון מדליקים את הנרות בחנוכייה בעזרת השמש?', 'be' + "'" + 'Eyze kivUn madlikIm Et hanerOt baxanukiyA be' + "'" + 'ezrAt haSamAS?', 'או״ח תרע״ו ה׳: מתחילים מהנר החדש ביותר שנוסף הערב ומדליקים משמאל לימין.',
+         'משמאל לימין', ['מימין לשמאל', 'מהאמצע החוצה']),
+        ('l_beit_hillel', 'כיצד מוסיפים נרות בכל ערב של חנוכה לפי ההלכה?', 'keycAd mosifIm nerOt bexOl Erev Sel xanukA lefI hahalaxA?', 'שבת כ״א ע״ב, או״ח תרע״א ב׳: הלכה כבית הלל — מוסיף והולך בכל לילה.',
+         'מוסיף והולך כבית הלל', ['פוחת והולך כבית שמאי', 'נר אחד קבוע כל השבוע']),
+        ('l_shamash_why', 'למה מדליקים בחנוכייה נר נוסף הנקרא שמש?', 'lAma madlikIm baxanukiyA nEr nosAf hanikrA SamAS?', 'או״ח תרע״ג א׳: כדי שאם נצטרך אור לא נשתמש באור נרות המצווה.',
+         'כדי שלא נשתמש באור נרות המצווה', ['כדי שהחנוכייה תהיה כבדה יותר', 'במקום הנר השמיני']),
+        ('l_shehecheyanu', 'מתי מברכים ברכת שהחיינו בהדלקת נרות חנוכה?', 'matAy mevarxIm birkAt SehexeyAnu behadlakAt nerOt xanukA?', 'או״ח תרע״ו א׳: מברכים שהחיינו בלילה הראשון בלבד (או בפעם הראשונה שמדליק).',
+         'בלילה הראשון בלבד', ['בכל שמונת הלילות', 'רק בלילה השמיני']),
+        ('l_miracle', 'לזכר איזה נס אנו מדליקים את החנוכייה שמונה ימים?', 'lezExer Eyze nEs Anu madlikIm Et haxanukiyA SmonA yamIm?', 'לזכר נס פך השמן הטהור שהספיק לשמונה ימים בבית המקדש (שבת כ״א ע״ב).',
+         'נס פך השמן', ['יציאת מצרים', 'חמישה ימים']),
+        ('l_n5_little', 'בלילה החמישי של חנוכה, כמה נרות דולקים בחנוכייה יחד עם השמש?', 'balAyla haxamiSI Sel xanukA, kAma nerOt dolkIm baxanukiyA yAxad Im haSamAS?', 'חמישה נרות מצווה ועוד השמש.',
+         'חמישה נרות ושמש', ['ארבעה נרות ושמש', 'שישה נרות ושמש']),
+        ('l_n8_little', 'בלילה השמיני של חנוכה, כמה נרות דולקים בחנוכייה?', 'balAyla haSminI Sel xanukA, kAma nerOt dolkIm baxanukiyA?', 'שמונה נרות מצווה ושמש.',
+         'שמונה נרות ושמש', ['שבעה נרות ושמש', 'שישה נרות ושמש']),
+        ('l_oil', 'מהו החומר המהודר ביותר להדלקת נר חנוכה?', 'mAhu haxOmer hamehudAr beyotEr lehadlakAt nEr xanukA?', 'או״ח תרע״ג א׳: שמן זית הוא המצווה מן המובחר לזכר נס פך השמן.',
+         'שמן זית', ['נרות צבעוניים מבושמים', 'פנס חשמלי']),
+        ('l_window', 'היכן מניחים את החנוכייה כדי לפרסם את הנס?', 'heyxAn menixIm Et haxanukiyA kedEy lefarsEm Et hanEs?', 'או״ח תרע״א: בפתח הבית או בחלון הפונה לרשות הרבים.',
+         'בפתח הבית או בחלון הפונה לרשות הרבים', ['בתוך ארון סגור', 'בחדר פנימי סגור ללא חלון']),
+    ]
+    for grp, text, sound, clue, ans, others in hn_little:
+        register(ans, others)
+        add('hanukkiah', '1', grp, 'hanukkiah', text, sound, clue, ans, others)
+
+    hn_big = [
+        ('g_kosher_shape', 'מהם סימני חנוכייה כשרה על פי השולחן ערוך?', 'mahEm simanEy xanukiyA kSerA al pI haSulxAn arUx?', 'או״ח תרע״א ד׳: שמונה נרות בשורה ישרה ובגובה שווה, והשמש גבוה או נפרד שניכר.',
+         'שמונה קנים בשורה ישרה ובגובה שווה ושמש נפרד', ['נרות מסודרים בעיגול צפוף כמו מדורה', 'נרות בגבהים שונים כמו מדרגות', 'חנוכייה בת חמישה קנים בלבד']),
+        ('g_duration', 'כמה זמן לפחות צריכים נרות החנוכה לדלוק לאחר זמן ההדלקה?', 'kAma zmAn lefaxOt crixIm nerOt haxanukA lidlOk le' + "'" + 'axAr zmAn hahadlakA?', 'או״ח תרע״ב ב׳: צריך לתת שמן או נרות שיספיקו לפחות לחצי שעה.',
+         'לפחות חצי שעה', ['דקה אחת בלבד', 'עשר שעות לפחות', 'חמש דקות בלבד']),
+        ('g_place_vs_light', 'באיזה כיוון מניחים את הנרות לפני ההדלקה?', 'be' + "'" + 'Eyze kivUn menixIm Et hanerOt lifnEy hahadlakA?', 'או״ח תרע״ו ה׳: מניחים את הנרות מימין לשמאל, ומדליקים אותם משמאל לימין.',
+         'מימין לשמאל', ['משמאל לימין', 'מהאמצע החוצה', 'נר אחד קבוע כל השבוע']),
+        ('g_light_from_new', 'מאיזה צד מתחילים להדליק את נרות החנוכה בכל ערב?', 'me' + "'" + 'Eyze cAd matxilIm lehadlIk Et nerOt haxanukA bexOl Erev?', 'או״ח תרע״ו ה׳: מדליקים משמאל לימין — קודם את הנר החדש שנוסף באותו לילה.',
+         'משמאל לימין', ['מימין לשמאל', 'מהאמצע החוצה', 'נר אחד קבוע כל השבוע']),
+        ('g_oil_big', 'איזה שמן הוא המובחר ביותר למצוות נר חנוכה?', 'Eyze SEmen hU hamuvxAr beyotEr lemicvAt nEr xanukA?', 'או״ח תרע״ג א׳: שמן זית, שצלילות אורו יפה ודומה לנס המקדש.',
+         'שמן זית', ['נרות צבעוניים מבושמים', 'פנס חשמלי', 'גפרור ארוך']),
+        ('g_pirsumei', 'היכן ממקמים את החנוכייה משום פרסומי ניסא?', 'heyxAn memakmIm Et haxanukiyA miSUm pirsUmey nisA?', 'או״ח תרע״א ה׳: בפתח הבית או בחלון הפונה לרשות הרבים.',
+         'בפתח הבית או בחלון הפונה לרשות הרבים', ['בתוך ארון סגור', 'בחדר פנימי סגור ללא חלון', 'מעל עשרים אמה מהקרקע']),
+        ('g_shamash_big', 'מהו התפקיד ההלכתי המרכזי של השמש בחנוכייה?', 'mAhu hatafkId hahilxatI hamerkazI Sel haSamAS baxanukiyA?', 'או״ח תרע״ג א׳: אם נצטרך אור ליד החנוכייה נשתמש בשמש ולא בנרות המצווה.',
+         'כדי שלא נשתמש באור נרות המצווה', ['כדי שהחנוכייה תהיה כבדה יותר', 'במקום הנר השמיני', 'כדי לחסוך בשמן']),
+        ('g_shehecheyanu_big', 'באילו לילות מברכים שהחיינו בהדלקת נר חנוכה?', 'be' + "'" + 'Eylu leylOt mevarxIm SehexeyAnu behadlakAt nEr xanukA?', 'או״ח תרע״ו א׳: בלילה הראשון בלבד.',
+         'בלילה הראשון בלבד', ['בכל שמונת הלילות', 'רק בלילה השמיני', 'ביום הראשון']),
+        ('g_beit_hillel_big', 'כדברי מי פסקנו בהלכה לגבי מספר הנרות בכל לילה?', 'kedivrEy mI pasAknu bahalaxA legabEy mispAr hanerOt bexOl lAyla?', 'שבת כ״א ע״ב: הלכה כבית הלל — מוסיף והולך.',
+         'מוסיף והולך כבית הלל', ['פוחת והולך כבית שמאי', 'נר אחד קבוע כל השבוע', 'מדליקים רק בלילה השמיני']),
+        ('g_erev_shabbat_big', 'בערב שבת של חנוכה, איזה נרות מדליקים קודם?', 'be' + "'" + 'Erev SabAt Sel xanukA, Eyze nerOt madlikIm kOdem?', 'או״ח תרע״ט א׳: מדליקים קודם נרות חנוכה (ועם נרות גדולים) ואחר כך נרות שבת.',
+         'קודם נרות חנוכה ואחר כך נרות שבת', ['קודם נרות שבת ואחר כך נרות חנוכה', 'מדליקים חנוכייה באמצע שבת', 'לא מדליקים חנוכייה בערב שבת']),
+    ]
+    # Remove unused choice 'ביום הראשון' from g_shehecheyanu_big before adding.
+    hn_big[7] = ('g_shehecheyanu_big', 'באילו לילות מברכים שהחיינו בהדלקת נר חנוכה?', 'be' + "'" + 'Eylu leylOt mevarxIm SehexeyAnu behadlakAt nEr xanukA?', 'או״ח תרע״ו א׳: בלילה הראשון בלבד.',
+                 'בלילה הראשון בלבד', ['בכל שמונת הלילות', 'רק בלילה השמיני', 'מדליקים רק בלילה השמיני'])
+    for grp, text, sound, clue, ans, others in hn_big:
+        register(ans, others)
+        add('hanukkiah', '2', grp, 'hanukkiah', text, sound, clue, ans, others)
+
+    hn_teen = [
+        ('t_erev_shabbat', 'מהו סדר ההדלקה בערב שבת של חנוכה?', 'mAhu sEder hahadlakA be' + "'" + 'Erev SabAt Sel xanukA?', 'או״ח תרע״ט א׳: קודם מדליקים נרות חנוכה (שידלקו לפחות חצי שעה אחרי צאת הכוכבים) ואחר כך נרות שבת.',
+         'קודם נרות חנוכה ואחר כך נרות שבת', ['קודם נרות שבת ואחר כך נרות חנוכה', 'מדליקים חנוכייה באמצע שבת', 'לא מדליקים חנוכייה בערב שבת']),
+        ('t_motzash_home', 'במוצאי שבת של חנוכה בבית, מה הסדר הרווח לפי השולחן ערוך ורוב הפוסקים?', 'bemoca' + "'" + 'Ey SabAt Sel xanukA babAyit, mA hasEder haravEx lefI haSulxAn arUx verOv haposkIm?', 'או״ח תרפ״א ב׳: בבית מבדילים קודם ואחר כך מדליקים חנוכייה משום תדיר קודם (ובבית הכנסת מדליקים קודם; ויש קהילות שגם בבית מדליקות קודם).',
+         'הבדלה קודם ואחר כך הדלקת חנוכייה', ['מדליקים חנוכייה לפני צאת השבת', 'אין עושים הבדלה בחנוכה', 'מדליקים בלי ברכות']),
+        ('t_left_door', 'היכן קובעים את החנוכייה בפתח הבית כדי להיות מוקף במצוות?', 'heyxAn kov' + "'" + 'Im Et haxanukiyA befEtax habAyit kedEy lihyOt mukAf bemicvOt?', 'או״ח תרע״א ז׳: מזוזה בימין ונר חנוכה משמאל, כך שהנכנס מוקף במצוות.',
+         'בצד שמאל של הפתח מול המזוזה שבימין', ['בצד ימין מעל המזוזה', 'באמצע הרצפה בחצר', 'על גג הבניין']),
+        ('t_sephardi_house', 'כמה חנוכיות מדליקים בבית לפי מנהג ספרד?', 'kAma xanukiyOt madlikIm babAyit lefI minhAg sfarAd?', 'שו״ע או״ח תרע״א ב׳: במנהג ספרד מדליקים חנוכייה אחת מרכזית לבית, מוסיף והולך לכל המשפחה.',
+         'נר אחד לבית, מוסיף והולך לכל המשפחה', ['כל אחד מבני הבית מדליק חנוכייה משלו', 'רק הילדים מדליקים', 'מדליקים רק בלילה השמיני']),
+        ('t_ashkenazi_house', 'כמה חנוכיות מדליקים בבית לפי מנהג אשכנז?', 'kAma xanukiyOt madlikIm babAyit lefI minhAg aSkenAz?', 'רמ״א או״ח תרע״א ב׳: במנהג אשכנז כל אחד מבני הבית מדליק חנוכייה משלו (מהדרין מן המהדרין).',
+         'כל אחד מבני הבית מדליק חנוכייה משלו', ['נר אחד לבית, מוסיף והולך לכל המשפחה', 'רק הילדים מדליקים', 'מדליקים רק בלילה השמיני']),
+        ('t_kavta', 'אם הדליק כראוי עם שמן לחצי שעה והנר כבה במקרה לאחר דקות ספורות, מה הדין?', 'Im hidlIk kara' + "'" + 'Uy Im SEmen laxacI Sa' + "'" + 'A vehanEr kavA bemikrE le' + "'" + 'axAr dakOt sfurOt, mA hadIn?', 'שבת כ״א ע״ב, או״ח תרע״ג ב׳: כבתה אין זקוק לה כי ההדלקה עצמה עושה את המצווה.',
+         'כבתה אין זקוק לה כי הדלקה עושה מצווה', ['חייב לברך מחדש כל חמש דקות', 'הפסיד את מצוות כל ימי החנוכה', 'חייב להדליק שבע חנוכיות נוספות']),
+        ('t_height_20', 'מה דין חנוכייה שהונחה בגובה של יותר מעשרים אמה מעל פני הקרקע?', 'mA dIn xanukiyA SehunxA begOva Sel yotEr me' + "'" + 'esrIm amA me' + "'" + 'Al pnEy hakarkA?', 'שבת כ״ב ע״א, או״ח תרע״א ו׳: למעלה מעשרים אמה פסולה כי אין העין שולטת בה ואין פרסומי ניסא.',
+         'פסולה כי אין העין שולטת בה', ['מהודרת ביותר', 'כשרה רק ביום שישי', 'פטורה מברכה']),
+        ('t_reason_hillel', 'מהו הנימוק של בית הלל לכך שמוסיפים נר בכל לילה?', 'mAhu hanimUk Sel bEyt hilEl lexAx SemosifIm nEr bexOl lAyla?', 'שבת כ״א ע״ב: מעלין בקודש ואין מורידין.',
+         'מעלין בקודש ולא מורידין', ['לפי סדר האלף בית', 'כדי לחסוך בשמן', 'כי היום הראשון ארוך יותר']),
+        ('t_duration_teen', 'מהו משך הבעירה המינימלי הנדרש מנר חנוכה?', 'mAhu mESex hab' + "'" + 'erA haminimAli hanidrAS minEr xanukA?', 'או״ח תרע״ב ב׳: לפחות חצי שעה לאחר צאת הכוכבים.',
+         'לפחות חצי שעה', ['דקה אחת בלבד', 'עשר שעות לפחות', 'חמש דקות בלבד']),
+        ('t_kosher_teen', 'איזו צורת חנוכייה כשרה לכתחילה על פי ההלכה?', 'Eyzo curAt xanukiyA kSerA lexatxilA al pI hahalaxA?', 'או״ח תרע״א ד׳: שמונה קנים בשורה ישרה ובגובה שווה, והשמש ניכר בנפרד.',
+         'שמונה קנים בשורה ישרה ובגובה שווה ושמש נפרד', ['נרות מסודרים בעיגול צפוף כמו מדורה', 'נרות בגבהים שונים כמו מדרגות', 'חנוכייה בת חמישה קנים בלבד']),
+    ]
+    for grp, text, sound, clue, ans, others in hn_teen:
+        register(ans, others)
+        add('hanukkiah', '3', grp, 'hanukkiah', text, sound, clue, ans, others)
+
+    # 3. BEIN_ADAM (#85) — שו"ע, רמב"ם, חפץ חיים
+    ba_baby = [
+        ('b_elder', 'אדם זקן עולה לאוטובוס ואין לו מקום לשבת, מה עושים?', 'adAm zakEn olE la' + "'" + 'otobUs ve' + "'" + 'Eyn lO makOm laSEvet, mA osIm?', 'ויקרא י״ט ל״ב: מפני שיבה תקום והדרת פני זקן.',
+         'קמים ומפנים לו מקום', ['מתעלמים וממשיכים לשבת']),
+        ('b_lost_friend', 'לחבר נפל הכדור או הקלמר לידנו, מה עושים?', 'lexavEr nafAl hakadUr O hakalmAr leyadEnu, mA osIm?', 'מצוות השבת אבידה — מחזירים לחבר מיד בשמחה.',
+         'מחזירים לו מיד בשמחה', ['לוקחים לעצמנו']),
+        ('b_guests', 'אורחים מגיעים לבקר בביתנו, איך מקבלים אותם?', 'orxIm magi' + "'" + 'Im levakEr beveytEnu, Eyx mekablIm otAm?', 'משנה אבות א׳ ט״ו: הווי מקבל את כל האדם בסבר פנים יפות.',
+         'מקבלים אותם בסבר פנים יפות', ['סוגרים בפניהם את הדלת']),
+        ('b_tzedakah', 'אוספים תרומה למשפחה שצריכה עזרה, מה עושים?', 'osfIm trumA lemiSpaxA SecrixA ezrA, mA osIm?', 'מצוות צדקה — נותנים בשמחה ובלב טוב.',
+         'נותנים צדקה בשמחה', ['משחיתים מזון וציוד']),
+        ('b_help_parents', 'אבא ואמא מבקשים עזרה בסידור הבית, מה עושים?', 'Aba ve' + "'" + 'Ima mevakSIm ezrA besidUr habAyit, mA osIm?', 'מצוות כיבוד אב ואם — עוזרים להורים בכבוד ובשמחה.',
+         'עוזרים להורים בכבוד ובשמחה', ['מתווכחים וצועקים עליהם']),
+        ('b_parent_seat', 'כיצד מכבדים את המקום הקבוע של אבא או אמא ליד השולחן?', 'keycAd mexabdIm Et hamakOm hakavU' + "'" + 'a Sel Aba O Ima leyAd haSulxAn?', 'יו״ד ר״מ ב׳: ממורא הורים שלא יושבים במקומם הקבוע.',
+         'לא יושבים במקומם הקבוע', ['קוטעים את דבריהם בקול']),
+        ('b_polite_talk', 'איך מדברים אל חברים בכיתה ובגינה?', 'Eyx medabrIm El xaverIm bakitA uvaginA?', 'דרך ארץ ושמירת הלשון — מדברים בכבוד ולא מעליבים.',
+         'מדברים בכבוד ולא מעליבים', ['נותנים כינוי גנאי לחבר']),
+        ('b_judge_favor', 'חבר איחר למפגש ואנו לא יודעים למה, מה עושים?', 'xavEr ixEr lamifgAS ve' + "'" + 'Anu lO yod' + "'" + 'Im lAma, mA osIm?', 'אבות א׳ ו׳: הווי דן את כל האדם לכף זכות.',
+         'דנים אותו לכף זכות', ['ממהרים לכעוס ולהאשים']),
+        ('b_bal_tashchit', 'כיצד מתייחסים לאוכל, לצעצועים ולעצים שבגינה?', 'keycAd mityaxasIm le' + "'" + 'Oxel, leca' + "'" + 'acu' + "'" + 'Im vela' + "'" + 'ecIm SebaginA?', 'מצוות בל תשחית — שומרים על רכוש וטבע ולא משחיתים.',
+         'שומרים על רכוש וטבע ולא משחיתים', ['זורקים אוכל טוב בלי סיבה']),
+        ('b_listen_parents', 'אמא מדברת ומספרת משהו חשוב, איך נוהגים?', 'Ima medabEret umesapEret mASehu xaSUv, Eyx nohagIm?', 'מקשיבים להורים בכבוד ולא קוטעים את דבריהם.',
+         'עוזרים להורים בכבוד ובשמחה', ['קוטעים את דבריהם בקול']),
+    ]
+    for grp, text, sound, clue, ans, others in ba_baby:
+        register(ans, others)
+        add('bein_adam', '0', grp, 'bein_adam', text, sound, clue, ans, others)
+
+    ba_little = [
+        ('l_elder', 'עולה לאוטובוס סבא מבוגר שאין לו מקום ישיבה, מה המצווה לעשות?', 'olE la' + "'" + 'otobUs sAba mevugAr Se' + "'" + 'Eyn lO makOm yeSivA, mA hamicvA la' + "'" + 'asOt?', 'ויקרא י״ט ל״ב: מפני שיבה תקום והדרת פני זקן.',
+         'קמים ומפנים לו מקום', ['מתעלמים וממשיכים לשבת', 'לוקחים לעצמנו']),
+        ('l_named_item', 'מצאתם בגינה בקבוק מים שכתוב עליו שם של חבר, מה עושים?', 'mecatEm baginA bakbUk mAyim SekatUv alAv SEm Sel xavEr, mA osIm?', 'דברים כ״ב א׳: מצוות השבת אבידה — מחזירים לבעלים.',
+         'מחזירים לו מיד בשמחה', ['לוקחים לעצמנו', 'מתעלמים וממשיכים לשבת']),
+        ('l_avraham', 'איזו מצווה גדולה התפרסם בה אברהם אבינו כשישב בפתח האוהל?', 'Eyzo micvA gdolA hitparsEm bA avrahAm avInu kSeyaSAv befEtax ha' + "'" + 'Ohel?', 'בראשית י״ח: אברהם אבינו רץ לקבל אורחים — מצוות הכנסת אורחים.',
+         'הכנסת אורחים', ['השבת אבידה', 'בל תשחית']),
+        ('l_return_name', 'איך נקראת המצווה להחזיר חפץ שאבד לבעליו?', 'Eyx nikrEt hamicvA lehaxzIr xEfec Se' + "'" + 'avAd live' + "'" + 'alAv?', 'דברים כ״ב א׳–ג׳: השבת אבידה.',
+         'השבת אבידה', ['הכנסת אורחים', 'בל תשחית']),
+        ('l_no_waste', 'איך נקרא האיסור להרוס ולהשחית אוכל, עצים או רכוש ללא צורך?', 'Eyx nikrA ha' + "'" + 'isUr laharOs ulehaSxIt Oxel, ecIm O rexUS lelO cOrex?', 'דברים כ׳ י״ט: בל תשחית.',
+         'בל תשחית', ['הכנסת אורחים', 'השבת אבידה']),
+        ('l_parent_seat_lit', 'מה ממורא הורים לגבי הכיסא הקבוע של אבא או אמא?', 'mA mimorA horIm legabEy hakisE hakavU' + "'" + 'a Sel Aba O Ima?', 'יו״ד ר״מ ב׳: לא יושבים במקומו הקבוע של אביו או אמו.',
+         'לא יושבים במקומם הקבוע', ['מתווכחים וצועקים עליהם', 'קוטעים את דבריהם בקול']),
+        ('l_judge', 'חבר לא ענה לנו כשקראנו לו מרחוק, מה ראוי לחשוב?', 'xavEr lO anA lAnu kSekarAnu lO meraxOk, mA ra' + "'" + 'Uy laxSOv?', 'אבות א׳ ו׳: דנים לכף זכות — אולי לא שמע אותנו.',
+         'דנים אותו לכף זכות', ['ממהרים לכעוס ולהאשים', 'נותנים כינוי גנאי לחבר']),
+        ('l_tzedakah_lit', 'מהי הדרך הנכונה לקיים מצוות צדקה?', 'mahI hadErex hanexonA lekayEm micvAt cdakA?', 'נותנים בשמחה ובסבר פנים יפות (רמב״ם מתנות עניים י׳).',
+         'נותנים צדקה בשמחה', ['נותן בעצב ובפנים זועפות', 'משחיתים מזון וציוד']),
+        ('l_no_insult', 'מה חובה להקפיד בדיבור עם חברים?', 'mA xovA lehakpId badibUr Im xaverIm?', 'מדברים בכבוד ומתרחקים מהעלבות ומכינויי גנאי.',
+         'מדברים בכבוד ולא מעליבים', ['נותנים כינוי גנאי לחבר', 'ממהרים לכעוס ולהאשים']),
+        ('l_guests_lit', 'כיצד מקבלים אורחים שנכנסים הביתה?', 'keycAd mekablIm orxIm SenixnasIm habAyta?', 'מקבלים אותם בסבר פנים יפות ובשמחה.',
+         'מקבלים אותם בסבר פנים יפות', ['סוגרים בפניהם את הדלת', 'מתעלמים וממשיכים לשבת']),
+    ]
+    for grp, text, sound, clue, ans, others in ba_little:
+        register(ans, others)
+        add('bein_adam', '1', grp, 'bein_adam', text, sound, clue, ans, others)
+
+    ba_big = [
+        ('g_siman', 'מצאתם ברחוב ארנק או שעון עם סימן זיהוי ברור, מה הדין לפי השולחן ערוך?', 'mecatEm barexOv arnAk O Sa' + "'" + 'On Im simAn zihUy barUr, mA hadIn lefI haSulxAn arUx?', 'בבא מציעא ב׳, חו״מ רנ״ט–רס״ב: חפץ שיש בו סימן חייבים להכריז ולהחזיר לבעליו.',
+         'חייב להכריז ולהחזיר לבעליו', ['הרי אלו שלו', 'זורק את החפץ לפח', 'מוכר אותו מיד']),
+        ('g_no_siman', 'מצאתם מטבע בודד בלי שום סימן זיהוי באמצע רחוב הומה אדם, מה הדין במשנה?', 'mecatEm matbE' + "'" + 'a bodEd blI SUm simAn zihUy be' + "'" + 'Emca rexOv homE adAm, mA hadIn bamiSnA?', 'משנה בבא מציעא ב׳ א׳, חו״מ רס״ב: מעות מפוזרות בלי סימן ברשות הרבים — הרי אלו שלו (כי הבעלים התייאשו).',
+         'הרי אלו שלו', ['חייב להכריז ולהחזיר לבעליו', 'זורק את החפץ לפח', 'מוכר אותו מיד']),
+        ('g_lashon_hara', 'איך נקרא דיבור של גנאי על אדם אחר, אפילו כשהדברים הם אמת?', 'Eyx nikrA dibUr Sel gnAy al adAm axEr, afIlu kSehadvarIm hEm emEt?', 'רמב״ם דעות ז׳ ב׳, חפץ חיים: גנאי על חבר גם כשהוא אמת הוא איסור לשון הרע.',
+         'לשון הרע', ['רכילות', 'אונאת דברים', 'לשון הרע לתועלת']),
+        ('g_rechilut', 'איך נקרא סיפור לחבר שפלוני דיבר עליו רעה וגורם לשנאה ביניהם?', 'Eyx nikrA sipUr lexavEr SeplonI dibEr alAv ra' + "'" + 'A vegorEm lesin' + "'" + 'A beyneyhEm?', 'ויקרא י״ט ט״ז, רמב״ם דעות ז׳ א׳: לא תלך רכיל בעמך — זוהי רכילות.',
+         'רכילות', ['לשון הרע', 'אונאת דברים', 'בל תשחית']),
+        ('g_onaat_devarim', 'איך נקרא איסור העלבת אדם בדיבור או קריאה לו בכינוי גנאי?', 'Eyx nikrA isUr ha' + "'" + 'alavAt adAm bedibUr O kri' + "'" + 'A lO bexinUy gnAy?', 'בבא מציעא נ״ח ע״ב, חו״מ רכ״ח: פגיעה ברגשות הזולת בדיבור היא אונאת דברים.',
+         'אונאת דברים', ['רכילות', 'בל תשחית', 'השבת אבידה']),
+        ('g_kibud', 'מאכיל, משקה, מלביש ומסייע להורים, איזו משתי המצוות זו?', 'ma' + "'" + 'axIl, maSkE, malbIS umesayE' + "'" + 'a lahorIm, Eyzo miStEy hamicvOt zO?', 'קידושין ל״א ע״ב, יו״ד ר״מ ד׳: סיוע ושירות להורים הוא כיבוד הורים.',
+         'כיבוד הורים', ['מורא הורים', 'הכנסת אורחים', 'השבת אבידה']),
+        ('g_mora', 'לא יושב במקומם הקבוע ולא סותר את דבריהם, איזו משתי המצוות זו?', 'lO yoSEv bimkomAm hakavU' + "'" + 'a velO sotEr Et divreyhEm, Eyzo miStEy hamicvOt zO?', 'קידושין ל״א ע״ב, יו״ד ר״מ ב׳: כבוד והימנעות מפגיעה במעמד ההורים הוא מורא הורים.',
+         'מורא הורים', ['כיבוד הורים', 'אונאת דברים', 'בל תשחית']),
+        ('g_revenge', 'חבר לא השאיל לך מחק אתמול, ולכן היום אתה מסרב להשאיל לו, על איזה איסור עוברים?', 'xavEr lO hiS' + "'" + 'Il lexA maxAk etmOl, velaxEn hayOm atA mesarEv lehaS' + "'" + 'Il lO, al Eyze isUr ovrIm?', 'ויקרא י״ט י״ח, רמב״ם דעות ז׳ ז׳: לא תיקום ולא תיטור.',
+         'לא תיקום ולא תיטור', ['בל תשחית', 'רכילות', 'השבת אבידה']),
+        ('g_veahavta', 'איזה פסוק מפרשת קדושים קרא לו רבי עקיבא כלל גדול בתורה?', 'Eyze pasUk miparSAt kdoSIm karA lO rabI akIva klAl gadOl batorA?', 'ויקרא י״ט י״ח, ירושלמי נדרים ט׳ ד׳: ואהבת לרעך כמוך.',
+         'ואהבת לרעך כמוך', ['לא תיקום ולא תיטור', 'בל תשחית', 'השבת אבידה']),
+        ('g_bal_big', 'איזו מצווה אוסרת להשחית עץ פרי, בגד או אוכל טוב ללא תועלת?', 'Eyzo micvA osEret lehaSxIt Ec prI, bEged O Oxel tOv lelO to' + "'" + 'Elet?', 'דברים כ׳ י״ט, רמב״ם מלכים ו׳ י׳: בל תשחית.',
+         'בל תשחית', ['אונאת דברים', 'מורא הורים', 'רכילות']),
+    ]
+    for grp, text, sound, clue, ans, others in ba_big:
+        register(ans, others)
+        add('bein_adam', '2', grp, 'bein_adam', text, sound, clue, ans, others)
+
+    ba_teen = [
+        ('t_rambam_top', 'מהי המעלה העליונה ביותר בשמונה מעלות הצדקה של הרמב״ם?', 'mahI hama' + "'" + 'alA ha' + "'" + 'elyonA beyotEr biSmonE ma' + "'" + 'alOt hacdakA Sel harambAm?', 'רמב״ם הלכות מתנות עניים י׳ ז׳: המחזיק ביד ישראל שמך — נותן לו הלוואה, שותפות או עבודה עד שלא יצטרך לבריות.',
+         'העמדת עני על רגליו בהלוואה או שותפות', ['מתן בסתר ששניהם אינם מכירים זה את זה', 'נותן בעצב ובפנים זועפות', 'מתפאר בקול בפני כולם שתרם']),
+        ('t_rambam_second', 'מהי המעלה השנייה בשמונה מעלות הצדקה של הרמב״ם?', 'mahI hama' + "'" + 'alA haSniyA biSmonE ma' + "'" + 'alOt hacdakA Sel harambAm?', 'רמב״ם מתנות עניים י׳ ח׳: מתן בסתר — הנותן אינו יודע למי נתן, והעני אינו יודע ממי קיבל.',
+         'מתן בסתר ששניהם אינם מכירים זה את זה', ['העמדת עני על רגליו בהלוואה או שותפות', 'נותן בעצב ובפנים זועפות', 'מתפאר בקול בפני כולם שתרם']),
+        ('t_rambam_lowest', 'מהי המעלה הנמוכה ביותר בשמונה מעלות הצדקה של הרמב״ם?', 'mahI hama' + "'" + 'alA hanemuxA beyotEr biSmonE ma' + "'" + 'alOt hacdakA Sel harambAm?', 'רמב״ם מתנות עניים י׳ י״ד: הנותן בעצב ובפנים זועפות מאבד את יופייה של המצווה.',
+         'נותן בעצב ובפנים זועפות', ['העמדת עני על רגליו בהלוואה או שותפות', 'מתן בסתר ששניהם אינם מכירים זה את זה', 'מתפאר בקול בפני כולם שתרם']),
+        ('t_toeles', 'מה דין דיבור שלילי על אדם אחר כאשר הדבר נדרש להציל תלמיד מבריונות או מסכנה לפי החפץ חיים?', 'mA dIn dibUr SlilI al adAm axEr ka' + "'" + 'aSEr hadavAr nidrAS lehacIl talmId mibiryOnut O misakanA lefI haxafEc xayIm?', 'חפץ חיים כללי לשון הרע י׳ ורכילות ט׳: לשון הרע לתועלת מותר ואף חובה בתנאיו כדי להציל מנזק או סכנה.',
+         'מותר ואף חובה לספר כדי להציל מסכנה או נזק', ['אסור לדווח גם כשחבר בסכנה', 'מותר לרכל סתם לשם בידור', 'מותר להעליב אם הדבר נכון']),
+        ('t_zaken', 'תלמיד חכם מבוגר מצא שקית כבדה שאילו הייתה שלו לא היה נוטלה ברחוב מפני כבודו, כיצד נקרא פטור זה?', 'talmId xaxAm mevugAr macA sakIt kvedA Se' + "'" + 'Ilu haytA SelO lO hayA notlA barexOv mipnEy kvodO, keycAd nikrA ptUr zE?', 'בבא מציעא ל׳ ע״א, חו״מ רס״ג א׳: זקן ואינה לפי כבודו פטור (וטוב שינהג לפנים משורת הדין).',
+         'זקן ואינה לפי כבודו', ['אבידה מדעת', 'אונאת דברים', 'בל תשחית']),
+        ('t_aveda_midaat', 'אדם שהניח חפץ במקום לא שמור בכוונה תחילה בלי לדאוג לו, כיצד מגדיר השולחן ערוך חפץ זה?', 'adAm SehenI' + "'" + 'ax xEfec bemakOm lO SamUr bexavanA txilA blI lid' + "'" + 'Og lO, keycAd magdIr haSulxAn arUx xEfec zE?', 'חו״מ רס״א ד׳: אבידה מדעת — אין חיוב לטרוח בהשבתה (אך אסור ליטול אותה לעצמו).',
+         'אבידה מדעת', ['זקן ואינה לפי כבודו', 'אונאת דברים', 'לשון הרע לתועלת']),
+        ('t_kibud_vs_mora', 'איזו מצווה כוללת איסור לסתור את דברי ההורים או לשבת במקומם?', 'Eyzo micvA kolElet isUr listOr Et divrEy hahorIm O laSEvet bimkomAm?', 'יו״ד ר״מ ב׳: מורא הורים.',
+         'מורא הורים', ['כיבוד הורים', 'אונאת דברים', 'הכנסת אורחים']),
+        ('t_lashon_true', 'אם סיפור הגנאי על חבר הוא אמת לאמיתה ואין בו תועלת, האם מותר לספרו?', 'Im sipUr hagnAy al xavEr hU emEt la' + "'" + 'amitA ve' + "'" + 'Eyn bO to' + "'" + 'Elet, ha' + "'" + 'Im mutAr lesaprO?', 'חפץ חיים א׳ א׳: זהו בדיוק איסור לשון הרע (שקר הוא מוציא שם רע החמור עוד יותר).',
+         'לשון הרע', ['לשון הרע לתועלת', 'מותר להעליב אם הדבר נכון', 'מותר לרכל סתם לשם בידור']),
+        ('t_onaat_teen', 'המזכיר לבעל תשובה את מעשיו הראשונים כדי לצער אותו עובר על איזה איסור?', 'hamazkIr levA' + "'" + 'al tSuvA Et ma' + "'" + 'asAv hariSonIm kedEy leca' + "'" + 'Er otO ovEr al Eyze isUr?', 'משנה בבא מציעא ד׳ י׳, חו״מ רכ״ח ד׳: אונאת דברים — וחמורה מאונאת ממון.',
+         'אונאת דברים', ['רכילות', 'אבידה מדעת', 'בל תשחית']),
+        ('t_veahavta_teen', 'מהו הפסוק המוגדר בדברי רבי עקיבא ככלל גדול בתורה?', 'mAhu hapasUk hamugdAr bedivrEy rabI akIva kixlAl gadOl batorA?', 'ירושלמי נדרים ט׳ ד׳: ואהבת לרעך כמוך (ויקרא י״ט י״ח).',
+         'ואהבת לרעך כמוך', ['לא תיקום ולא תיטור', 'בל תשחית', 'אבידה מדעת']),
+    ]
+    for grp, text, sound, clue, ans, others in ba_teen:
+        register(ans, others)
+        add('bein_adam', '3', grp, 'bein_adam', text, sound, clue, ans, others)
+
+
 def main():
     previews = {}
     world(previews)
@@ -597,6 +1066,7 @@ def main():
     opposites(previews)
     synonyms(previews)
     plurals(previews)
+    mitzvot_chesed_banks(previews)
     answer_readings(previews)
     for game, rows in banks.items():
         path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')

@@ -13,7 +13,8 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)) {
+            Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
+            Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -81,5 +82,21 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
+    }
+
+    @Test fun mitzvotAndChesedBanksPreserveSourcesAndCustoms() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            return stage.answer
+        }
+        assertEquals("בברכה על טבל ודאי ובלי ברכה על ספק דמאי", answerFor(Game.TERUMOT, "t_tevel_demai", Difficulty.TEEN))
+        assertEquals("חיטה אחת פוטרת את כל הכרי", answerFor(Game.TERUMOT, "t_torah_min", Difficulty.TEEN))
+        assertEquals("קודם נרות חנוכה ואחר כך נרות שבת", answerFor(Game.HANUKKIAH, "t_erev_shabbat", Difficulty.TEEN))
+        assertEquals("נר אחד לבית, מוסיף והולך לכל המשפחה", answerFor(Game.HANUKKIAH, "t_sephardi_house", Difficulty.TEEN))
+        assertEquals("כל אחד מבני הבית מדליק חנוכייה משלו", answerFor(Game.HANUKKIAH, "t_ashkenazi_house", Difficulty.TEEN))
+        assertEquals("העמדת עני על רגליו בהלוואה או שותפות", answerFor(Game.BEIN_ADAM, "t_rambam_top", Difficulty.TEEN))
+        assertEquals("מותר ואף חובה לספר כדי להציל מסכנה או נזק", answerFor(Game.BEIN_ADAM, "t_toeles", Difficulty.TEEN))
     }
 }

@@ -22,6 +22,9 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
+        case "terumot": "מה הדין בתרומות ומעשרות?"
+        case "hanukkiah": "כיצד מדליקים חנוכייה?"
+        case "bein_adam": "כיצד נוהגים בין אדם לחברו?"
         default: preconditionFailure(key)
         }
     }
