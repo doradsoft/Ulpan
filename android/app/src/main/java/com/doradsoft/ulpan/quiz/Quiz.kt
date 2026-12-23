@@ -25,6 +25,9 @@ internal data class Quiz(
         "mezuzah" -> Reading("כי|צד קוב|עים מ|זו|זה?", "kej|tsˈad kov|ʔˈim me|zu|zˈa")
         "tzitzit" -> Reading("מה ה|דין ב|מצ|וות צי|צית?", "mˈa ha|dˈin be|mits|vˈat tsi|tsˈit")
         "tefillin" -> Reading("כי|צד מ|ני|חים ת|פי|לין?", "kej|tsˈad me|ni|χˈim te|fi|lˈin")
+        "shekels" -> Reading("כ|מה מ|של|מים או מח|זי|רים?", "kˈa|ma me|ʃal|mˈim ʔˈo maχ|zi|ʁˈim")
+        "shopping" -> Reading("מה ה|ב|חי|רה ה|צר|כ|נית ה|נ|בו|נה?", "mˈa ha|be|χi|ʁˈa ha|tsaʁ|χa|nˈit ha|ne|vo|nˈa")
+        "currency" -> Reading("אי|זו ה|מ|רה או ת|שו|בה נ|כו|נה?", "ʔˈej|zo ha|ma|ʁˈa ʔˈo te|ʃu|vˈa ne|χo|nˈa")
         else -> error(key)
     }
     val counters = if (extra == "dots") text.split(' ').map(String::toInt) else emptyList()

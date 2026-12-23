@@ -78,7 +78,7 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
-            Subcategory.TIME, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
+            Subcategory.TIME, Subcategory.ECONOMICS, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.YISHUV,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
@@ -302,13 +302,18 @@ class HomeTest {
         tap("category-DAILY_LIFE")
         tap("expand-DAILY_LIFE")
         ui.onNodeWithTag("subcategory-TIME").assertIsOn()
+        ui.onNodeWithTag("subcategory-ECONOMICS").assertIsOn()
         ui.onNodeWithTag("category-MATH").assertIsOff()
         apply()
-        assertLibrary(Subcategory.TIME)
+        assertLibrary(Subcategory.TIME, Subcategory.ECONOMICS)
         ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
         ui.libraryCard(Subcategory.TIME, Game.CLOCK).assertIsDisplayed()
+        ui.onNodeWithTag("carousel-ECONOMICS").performScrollTo()
+        ui.onNodeWithTag("series-ECONOMY_SERIES").assertIsDisplayed()
         tap("play-random")
-        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(hasText(Game.CLOCK.title)))
+        val dailyTitle = listOf(Game.CLOCK, Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
+            .map { hasText(it.title) }.reduce { a, b -> a or b }
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(dailyTitle))
     }
 
     @Test

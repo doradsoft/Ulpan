@@ -39,7 +39,7 @@ class GameFilterTest {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,
                 Subcategory.GEOMETRY, Subcategory.ALGEBRA),
-            Category.DAILY_LIFE to setOf(Subcategory.TIME),
+            Category.DAILY_LIFE to setOf(Subcategory.TIME, Subcategory.ECONOMICS),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
                 Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
@@ -159,6 +159,9 @@ class GameFilterTest {
             Game.MEZUZAH to setOf(Subcategory.HALACHA),
             Game.TZITZIT to setOf(Subcategory.HALACHA),
             Game.TEFILLIN to setOf(Subcategory.HALACHA),
+            Game.SHEKELS to setOf(Subcategory.ECONOMICS),
+            Game.SMART_SHOPPING to setOf(Subcategory.ECONOMICS),
+            Game.CURRENCY to setOf(Subcategory.ECONOMICS),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -229,7 +232,7 @@ class GameFilterTest {
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
-            Category.DAILY_LIFE to listOf(Game.CLOCK),
+            Category.DAILY_LIFE to listOf(Game.CLOCK, Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY),
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to gateGames + writingGames + listOf(Game.BLESSINGS, Game.ROLES, Game.REFUGE, Game.SANCTITY, Game.CAMPS, Game.TRIBES, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN),
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
@@ -245,6 +248,7 @@ class GameFilterTest {
             Subcategory.ALGEBRA to algebra,
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.TIME to listOf(Game.CLOCK),
+            Subcategory.ECONOMICS to listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY),
             Subcategory.DIRECTIONS to listOf(Game.COMPASS),
             Subcategory.GEOGRAPHY to places,
             Subcategory.WORLD to world, Subcategory.PHYSICS to physics,
@@ -288,7 +292,8 @@ class GameFilterTest {
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
         assertEquals(Category.entries - Category.LANGUAGES, sections.keys.toList())
-        assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK)), sections[Category.DAILY_LIFE])
+        assertEquals(mapOf(Subcategory.TIME to listOf(Game.CLOCK),
+            Subcategory.ECONOMICS to listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)), sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.DIRECTIONS to listOf(Game.COMPASS), Subcategory.GEOGRAPHY to places, Subcategory.WORLD to world),
             sections[Category.GEOGRAPHY])
         assertEquals(mapOf(Subcategory.ANATOMY to anatomy, Subcategory.PHYSIOLOGY to listOf(Game.HORMONES)),
@@ -441,7 +446,7 @@ class GameFilterTest {
     fun eachAgeOffersOnlyGamesThatSupportIt() {
         val supported = mapOf(
             Difficulty.BABY to (listOf(Game.GATES, Game.ADDITION, Game.BLESSINGS,
-                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES, Game.OPPOSITES, Game.PLURALS) + pictureGames +
+                Game.NUMBERS, Game.SHELF_NUMBERS, Game.SHELF_SHAPES, Game.OPPOSITES, Game.PLURALS, Game.SHEKELS) + pictureGames +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
@@ -449,7 +454,7 @@ class GameFilterTest {
                 Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA, Game.LOGIC_GATES,
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
-                Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN),
+                Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.SMART_SHOPPING, Game.CURRENCY),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.PLURALS),

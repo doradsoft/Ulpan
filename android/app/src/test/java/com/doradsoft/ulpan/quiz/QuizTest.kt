@@ -14,7 +14,7 @@ class QuizTest {
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)) {
+            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN, Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -98,5 +98,23 @@ class QuizTest {
         assertEquals("ברכה אחת להניח תפילין על שתיהן", answerFor(Game.TEFILLIN, "t_sephardi_blessing", Difficulty.TEEN))
         assertEquals("שתי ברכות: להניח תפילין ועל מצוות תפילין", answerFor(Game.TEFILLIN, "t_ashkenazi_blessing", Difficulty.TEEN))
         assertEquals("זרוע ימין", answerFor(Game.TEFILLIN, "g_left_handed", Difficulty.BIG))
+    }
+
+    @Test fun economyBanksVerifyCurrencyMathDealsAndExchangeRates() {
+        fun answerFor(game: Game, group: String, level: Difficulty): String {
+            val row = rows(game).single { it[1] == group }
+            val stage = quizDeal(listOf(row), level, Random(0)).single()
+            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
+            assertTrue(stage.choices.all { it.toIntOrNull() == null })
+            return stage.answer
+        }
+        assertEquals("ארבעה פריטים: חמישים, עשרים, שניים ואחד", answerFor(Game.SHEKELS, "t_min_73", Difficulty.TEEN))
+        assertEquals("שבעה שקלים", answerFor(Game.SHEKELS, "g_change_20_13", Difficulty.BIG))
+        assertEquals("אריזת מאתיים וחמישים הגרם בארבעה שקלים למאה גרם", answerFor(Game.SMART_SHOPPING, "t_unit_trap_250_400", Difficulty.TEEN))
+        assertEquals("שתי ההצעות שוות בדיוק, חמישה עשר שקלים", answerFor(Game.SMART_SHOPPING, "t_25pct_vs_5ils", Difficulty.TEEN))
+        assertEquals("שלושים אחוזי הנחה על כל פריט", answerFor(Game.SMART_SHOPPING, "t_second_half_vs_30", Difficulty.TEEN))
+        assertEquals("שלוש מאות ושמונים שקלים לפי שער המכירה", answerFor(Game.CURRENCY, "t_buy_fx_counter", Difficulty.TEEN))
+        assertEquals("שלוש מאות ותשעים שקלים לפי שער הקנייה", answerFor(Game.CURRENCY, "t_sell_fx_counter", Difficulty.TEEN))
+        assertEquals("השקל התחזק והמוצר נעשה זול יותר בשקלים", answerFor(Game.CURRENCY, "t_strong_shekel", Difficulty.TEEN))
     }
 }

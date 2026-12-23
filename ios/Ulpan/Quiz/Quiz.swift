@@ -25,6 +25,9 @@ struct Quiz {
         case "mezuzah": "כיצד קובעים מזוזה?"
         case "tzitzit": "מה הדין במצוות ציצית?"
         case "tefillin": "כיצד מניחים תפילין?"
+        case "shekels": "כמה משלמים או מחזירים?"
+        case "shopping": "מה הבחירה הצרכנית הנבונה?"
+        case "currency": "איזו המרה או תשובה נכונה?"
         default: preconditionFailure(key)
         }
     }

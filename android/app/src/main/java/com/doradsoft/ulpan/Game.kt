@@ -29,6 +29,7 @@ enum class Subcategory(val category: Category, val label: String) {
     GEOMETRY(Category.MATH, "הנדסה"),
     ALGEBRA(Category.MATH, "אלגברה"),
     TIME(Category.DAILY_LIFE, "מדידת זמן"),
+    ECONOMICS(Category.DAILY_LIFE, "כלכלה וצרכנות"),
     WRITING(Category.HEBREW, "כתיבה"),
     READING(Category.HEBREW, "קריאה"),
     NIQQUD(Category.HEBREW, "ניקוד"),
@@ -335,7 +336,13 @@ enum class Game(
     TZITZIT("ציצית", "מכירים את הכנפות, החוטים והקשרים שבציצית", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.SHLACH, Parasha.KI_TETZE)),
     TEFILLIN("הנחת תפילין", "לומדים היכן מניחים את התפילין ומה יש בתוכן", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV));
+        setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BO, Parasha.VAETCHANAN, Parasha.EIKEV)),
+    SHEKELS("שקלים ואגורות", "משלמים, פורטים ומחזירים עודף", "סבב", allLevels,
+        setOf(Subcategory.ECONOMICS)),
+    SMART_SHOPPING("צרכנות נבונה", "משווים מחירים, מבצעים ותקציב כמו מקצוענים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.ECONOMICS)),
+    CURRENCY("מט״ח", "מזהים מטבעות, קוראים שער חליפין וממירים סכומים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.ECONOMICS));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -361,7 +368,8 @@ enum class GameSeries(
     LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות וקיפולי נייר", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
     MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
-    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES));
+    LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),
+    ECONOMY_SERIES("כלכלה וצרכנות", "שקלים ואגורות, צרכנות נבונה ומטבע חוץ", listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY));
 }
 
 private val gameSeriesByGame: Map<Game, GameSeries> by lazy {

@@ -365,6 +365,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | GEOMETRY | חשבון | הנדסה |
 | ALGEBRA | חשבון | אלגברה |
 | TIME | יום-יום | מדידת זמן |
+| ECONOMICS | יום-יום | כלכלה וצרכנות |
 | WRITING | עברית | כתיבה |
 | READING | עברית | קריאה |
 | NIQQUD | עברית | ניקוד |
@@ -488,6 +489,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MEZUZAH | קביעת מזוזה | קובעים את המזוזה במקום הנכון במשקוף | סבב | 123 | HALACHA | - | VAETCHANAN,EIKEV | logo_mezuzah | FFEDC1 | D8A751 | Quiz |
 | TZITZIT | ציצית | מכירים את הכנפות, החוטים והקשרים שבציצית | סבב | 123 | HALACHA | - | SHLACH,KI_TETZE | logo_tzitzit | DFEBFF | 8CAAD9 | Quiz |
 | TEFILLIN | הנחת תפילין | לומדים היכן מניחים את התפילין ומה יש בתוכן | סבב | 23 | HALACHA | - | BO,VAETCHANAN,EIKEV | logo_tefillin | E7E1FF | AB98DE | Quiz |
+| SHEKELS | שקלים ואגורות | משלמים, פורטים ומחזירים עודף | סבב | 0123 | ECONOMICS | - | - | logo_shekels | FFEDC1 | D8A751 | Quiz |
+| SMART_SHOPPING | צרכנות נבונה | משווים מחירים, מבצעים ותקציב כמו מקצוענים | סבב | 23 | ECONOMICS | - | - | logo_smart_shopping | D7F0E7 | 82B4A5 | Quiz |
+| CURRENCY | מט״ח | מזהים מטבעות, קוראים שער חליפין וממירים סכומים | סבב | 23 | ECONOMICS | - | - | logo_currency | DFEBFF | 8CAAD9 | Quiz |
 
 ### Series
 
@@ -506,6 +510,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
+| ECONOMY_SERIES | כלכלה וצרכנות | שקלים ואגורות, צרכנות נבונה ומטבע חוץ | logo_shekels | FFEDC1 | D8A751 | SHEKELS,SMART_SHOPPING,CURRENCY |
 
 ## Native launch checks
 
@@ -519,7 +524,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 89 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 92 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
