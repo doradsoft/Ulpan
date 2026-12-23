@@ -1,10 +1,13 @@
 package com.doradsoft.ulpan.patterns
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,41 +20,38 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
-import com.doradsoft.ulpan.speech.ConsumeAnswerHold
 import com.doradsoft.ulpan.speech.Reading
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-internal enum class DirectionIcon(val label: String, val asymmetric: Boolean = true) {
-    ROCKET("טיל", false),
-    AIRPLANE("מטוס", false),
+/** Every picture has one clear front. [upright] ones only face left or right, so a car never drives on its roof. */
+internal enum class DirectionIcon(val label: String, val upright: Boolean = false) {
+    ROCKET("טיל"),
+    AIRPLANE("מטוס"),
+    ARROW("חץ"),
+    PENCIL("עיפרון"),
+    KEY("מפתח"),
     FISH("דג", true),
-    ARROW("חץ", false),
     BOAT("סירה", true),
     CAR("מכונית", true),
-    PENCIL("עיפרון", false),
-    KEY("מפתח", true),
-    UMBRELLA("מטרייה", true),
-    LEAF("עלה", false),
 }
 
-internal data class DirectionPose(val degrees: Float, val mirrorX: Boolean = false)
-
-internal data class DirectionPuzzle(
+/** One line of the worksheet. Headings are clockwise degrees from facing right. */
+internal data class DirectionRow(
     val icon: DirectionIcon,
     val color: Color,
-    val poses: List<DirectionPose>,
+    val headings: List<Int>,
     val oddIndex: Int,
-) {
-    fun matches(index: Int): Boolean? = if (index in poses.indices) index == oddIndex else null
-}
+)
 
 private val iconColors = listOf(
     Color(0xFF2B7A78),
@@ -62,62 +62,61 @@ private val iconColors = listOf(
     Color(0xFFC27B1A),
 )
 
+/** Rows on a sheet, pictures in a row, base headings and the turns that make one picture odd. */
+internal class DirectionPlan(val rows: Int, val columns: Int, val step: Int, val turns: List<Int>, val upright: Boolean)
+
+internal fun directionPlan(level: Difficulty) = when (level) {
+    Difficulty.BABY -> DirectionPlan(rows = 3, columns = 3, step = 90, turns = listOf(180), upright = true)
+    Difficulty.LITTLE -> DirectionPlan(rows = 3, columns = 4, step = 45, turns = listOf(90, 180, 270), upright = true)
+    Difficulty.BIG -> DirectionPlan(rows = 4, columns = 5, step = 45, turns = listOf(45, 315), upright = false)
+    Difficulty.TEEN -> DirectionPlan(rows = 5, columns = 6, step = 15, turns = listOf(30, 330), upright = false)
+}
+
 internal fun directionOddRounds(level: Difficulty, random: Random): List<DirectionOddRound> {
-    val icons = DirectionIcon.entries.shuffled(random).take(5)
-    val colors = iconColors.shuffled(random)
-    val count = when (level) {
-        Difficulty.BABY -> 3
-        Difficulty.LITTLE -> 4
-        Difficulty.BIG -> 5
-        Difficulty.TEEN -> 6
-    }
-    return icons.mapIndexed { idx, icon ->
-        val color = colors[idx % colors.size]
-        val baseAngle = when (level) {
-            Difficulty.BABY -> listOf(0f, 180f, -45f, 135f)[random.nextInt(4)]
-            Difficulty.LITTLE -> listOf(-45f, 45f, 0f, 90f, 180f, 270f)[random.nextInt(6)]
-            Difficulty.BIG -> listOf(0f, 45f, 90f, 135f, 180f, 225f, 270f, 315f)[random.nextInt(8)]
-            Difficulty.TEEN -> (random.nextInt(8) * 45).toFloat()
-        }
-        val basePose = DirectionPose(baseAngle, false)
-        val oddPose = when (level) {
-            Difficulty.BABY -> DirectionPose((baseAngle + 180f) % 360f)
-            Difficulty.LITTLE -> {
-                val delta = if (random.nextBoolean()) 180f else if (random.nextBoolean()) 90f else 270f
-                DirectionPose((baseAngle + delta) % 360f)
-            }
-            Difficulty.BIG -> {
-                if (icon.asymmetric && random.nextInt(3) == 0) DirectionPose(baseAngle, mirrorX = true)
-                else DirectionPose((baseAngle + if (random.nextBoolean()) 90f else 270f) % 360f)
-            }
-            Difficulty.TEEN -> {
-                if (icon.asymmetric && random.nextInt(3) == 0) DirectionPose(baseAngle, mirrorX = true)
-                else DirectionPose((baseAngle + if (random.nextBoolean()) 45f else 315f) % 360f)
-            }
-        }
-        val oddIndex = random.nextInt(count)
-        val poses = List(count) { if (it == oddIndex) oddPose else basePose }
-        DirectionOddRound(DirectionPuzzle(icon, color, poses, oddIndex))
+    val plan = directionPlan(level)
+    return List(3) {
+        val colors = iconColors.shuffled(random)
+        val icons = DirectionIcon.entries.filter { plan.upright || !it.upright }.shuffled(random).take(plan.rows)
+        DirectionOddRound(icons.mapIndexed { row, icon ->
+            val base = if (icon.upright) random.nextInt(2) * 180 else random.nextInt(360 / plan.step) * plan.step
+            val turn = if (icon.upright) 180 else plan.turns.random(random)
+            val odd = random.nextInt(plan.columns)
+            DirectionRow(icon, colors[row], List(plan.columns) { if (it == odd) (base + turn) % 360 else base }, odd)
+        })
     }
 }
 
-internal class DirectionOddRound(val puzzle: DirectionPuzzle) : Challenge {
+internal class DirectionOddRound(val rows: List<DirectionRow>) : Challenge {
     override val question = Reading("אי|זה פריט פו|נה ל|כי|וון שו|נה?", "ʔˈej|ze pʁˈit po|nˈe le|χi|vˈun ʃo|nˈe")
-    override val source = "הצבע והגודל זהים — חפשו את הפריט שפונה לכיוון שונה"
-    override val varietyKey get() = "${puzzle.icon.name}:${puzzle.oddIndex}:${puzzle.poses[puzzle.oddIndex]}"
+    override val source = "הקיפו בעיגול פריט אחד בכל שורה"
+    override val varietyKey get() = rows.joinToString("|") { "${it.icon}:${it.headings}" }
     override val hint = TimedHint(4200)
-    override val minimumHeight = 420.dp
+    override val minimumHeight = (210 + rows.size * 72).dp
 
-    private var miss by mutableStateOf<Int?>(null)
+    private var found by mutableStateOf(setOf<Int>())
+    private var miss by mutableStateOf<Pair<Int, Int>?>(null)
     private var attempt by mutableIntStateOf(0)
 
-    override fun onNumber(index: Int): Boolean? {
-        val right = puzzle.matches(index) ?: return null
+    override val progressValue get() = found.size
+
+    /** The first line still to be marked. Number keys and the hint work on this line. */
+    internal val activeRow get() = rows.indices.firstOrNull { it !in found }
+
+    /** Returns true once every line is marked, false for a wrong picture and null for partial progress. */
+    internal fun mark(row: Int, index: Int): Boolean? {
+        if (row !in rows.indices || row in found || index !in rows[row].headings.indices) return null
         hint.dismiss()
-        miss = index.takeUnless { right }
         attempt++
-        return right
+        if (index != rows[row].oddIndex) {
+            miss = row to index
+            return false
+        }
+        miss = null
+        found = found + row
+        return if (found.size == rows.size) true else null
     }
+
+    override fun onNumber(index: Int): Boolean? = activeRow?.let { mark(it, index) }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
@@ -127,86 +126,31 @@ internal class DirectionOddRound(val puzzle: DirectionPuzzle) : Challenge {
                 miss = null
             }
         }
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val count = puzzle.poses.size
-            val perRow = when {
-                count <= 3 -> count
-                count == 4 -> if (maxWidth >= 560.dp) 4 else 2
-                count == 5 -> if (maxWidth >= 680.dp) 5 else 3
-                else -> if (maxWidth >= 780.dp) 6 else 3
-            }
-            val rows = (count + perRow - 1) / perRow
-            val tileW = minOf(175.dp, (maxWidth - 10.dp * (perRow - 1)) / perRow)
-            val tileH = minOf(tileW + 20.dp, (maxHeight - 56.dp - 10.dp * (rows - 1)) / rows)
+        val sheet = RoundedCornerShape(20.dp)
+        BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+            val columns = rows.first().headings.size
+            val lineHeight = minOf(maxHeight / rows.size, 132.dp)
+            val width = minOf(maxWidth, lineHeight * 1.35f * columns)
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.width(width).background(Color.White, sheet).border(1.5.dp, Color(0xFFB5D3CF), sheet),
             ) {
-                Text(
-                    if (solved) "מצאתם את ה${puzzle.icon.label} שפונה לכיוון השונה!"
-                    else if (hint.visible) "עקבו אחרי חץ הכיוון שמתחת לכל ${puzzle.icon.label}"
-                    else source,
-                    color = Teal,
-                    fontFamily = Body,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    puzzle.poses.indices.chunked(perRow).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            for (index in row) {
-                                val right = solved && index == puzzle.oddIndex
-                                val wrong = miss == index
-                                val fill = when {
-                                    right -> Color(0xFFCCF1DF)
-                                    wrong -> Color(0xFFFFD7CD)
-                                    else -> Color.White
-                                }
-                                Pressable(
-                                    Modifier.size(tileW, tileH),
-                                    fill,
-                                    if (wrong) Color(0xFFB52F1E) else Teal,
-                                    enabled = !solved,
-                                    tag = "direction-item-$index",
-                                    onPreview = ConsumeAnswerHold,
-                                    onClick = { onNumber(index)?.let(answer) },
-                                ) {
-                                    Box(Modifier.fillMaxSize().padding(10.dp)) {
-                                        Canvas(Modifier.fillMaxSize()) {
-                                            val pose = puzzle.poses[index]
-                                            val iconScale = minOf(size.width, size.height) * 0.78f
-                                            val cx = size.width / 2f
-                                            val cy = size.height / 2f + (if (hint.visible && !solved) -size.height * 0.06f else 0f)
-                                            withTransform({
-                                                translate(cx, cy)
-                                                rotate(pose.degrees, Offset.Zero)
-                                                if (pose.mirrorX) scale(-1f, 1f, Offset.Zero)
-                                            }) {
-                                                drawDirectionIcon(puzzle.icon, puzzle.color, iconScale)
-                                            }
-                                            if (hint.visible && !solved) {
-                                                drawHeadingCue(pose, Offset(cx, size.height - 14f), 11f)
-                                            }
-                                        }
-                                        Text(
-                                            if (right) "✓" else if (wrong) "×" else "${index + 1}",
-                                            Modifier.align(Alignment.TopStart)
-                                                .background(Paper, CircleShape)
-                                                .size(20.dp),
-                                            fontFamily = Body,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Ink,
-                                            fontSize = 13.sp,
-                                            lineHeight = 19.sp,
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    }
-                                }
-                            }
+                rows.forEachIndexed { r, row ->
+                    val done = solved || r in found
+                    val active = !solved && r == activeRow
+                    if (r > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(Color(0xFFD6E4E1)))
+                    Row(Modifier.fillMaxWidth().height(lineHeight - 1.dp).testTag("direction-row-$r")) {
+                        for (i in row.headings.indices) {
+                            Picture(
+                                row, i, circled = done && i == row.oddIndex, crossed = miss == r to i,
+                                heading = hint.visible && active,
+                                Modifier.weight(1f).fillMaxHeight()
+                                    .testTag("direction-item-$r-$i")
+                                    .clickable(enabled = !done) { mark(r, i)?.let(answer) }
+                                    .semantics {
+                                        contentDescription = "${row.icon.label}, שורה ${r + 1}, פריט ${i + 1}"
+                                        selected = done && i == row.oddIndex
+                                    },
+                            )
                         }
                     }
                 }
@@ -215,17 +159,52 @@ internal class DirectionOddRound(val puzzle: DirectionPuzzle) : Challenge {
     }
 }
 
-private fun DrawScope.drawHeadingCue(pose: DirectionPose, center: Offset, radius: Float) {
-    withTransform({
-        translate(center.x, center.y)
-        rotate(pose.degrees, Offset.Zero)
-        if (pose.mirrorX) scale(-1f, 1f, Offset.Zero)
-    }) {
-        val c = Color(0xFFD99A1E)
-        drawLine(c, Offset(-radius, 0f), Offset(radius, 0f), strokeWidth = 3f, cap = StrokeCap.Round)
-        drawLine(c, Offset(radius * 0.35f, -radius * 0.5f), Offset(radius, 0f), strokeWidth = 3f, cap = StrokeCap.Round)
-        drawLine(c, Offset(radius * 0.35f, radius * 0.5f), Offset(radius, 0f), strokeWidth = 3f, cap = StrokeCap.Round)
+@Composable
+private fun Picture(
+    row: DirectionRow, index: Int, circled: Boolean, crossed: Boolean, heading: Boolean, modifier: Modifier,
+) {
+    val sweep by animateFloatAsState(if (circled) 1f else 0f, tween(420), label = "circle")
+    Canvas(modifier) {
+        val room = minOf(size.width, size.height)
+        val angle = row.headings[index].toFloat()
+        withTransform({
+            translate(center.x, center.y)
+            // Turn an upright picture around instead of rolling it onto its back.
+            if (row.icon.upright && angle == 180f) scale(-1f, 1f, Offset.Zero) else rotate(angle, Offset.Zero)
+        }) {
+            drawDirectionIcon(row.icon, row.color, room * 0.66f)
+            if (heading) drawHeadingCue(room * 0.46f)
+        }
+        val pen = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round)
+        if (sweep > 0f) {
+            // A pencil loop which overshoots its start, like a circle drawn on paper
+            val loop = Size(room * 0.94f, room * 0.9f)
+            rotate(-14f) {
+                drawArc(MarkColor, -70f, 382f * sweep, false,
+                    Offset(center.x - loop.width / 2, center.y - loop.height / 2), loop, style = pen)
+            }
+        }
+        if (crossed) {
+            val arm = room * 0.3f
+            for (side in listOf(-1f, 1f)) {
+                drawLine(MissColor, center + Offset(-arm, -arm * side), center + Offset(arm, arm * side),
+                    pen.width, StrokeCap.Round)
+            }
+        }
     }
+}
+
+private val MarkColor = Color(0xFF1E9E6A)
+private val MissColor = Color(0xFFB52F1E)
+
+/** An arrow along the picture's own heading. */
+private fun DrawScope.drawHeadingCue(reach: Float) {
+    val amber = Color(0xFFD99A1E)
+    val width = 3.dp.toPx()
+    val head = reach * 0.3f
+    drawLine(amber, Offset(-reach, 0f), Offset(reach, 0f), width, StrokeCap.Round)
+    drawLine(amber, Offset(reach - head, -head), Offset(reach, 0f), width, StrokeCap.Round)
+    drawLine(amber, Offset(reach - head, head), Offset(reach, 0f), width, StrokeCap.Round)
 }
 
 /** Draws each icon centered at (0, 0) pointing to +X (right) inside [-s/2, s/2]. */
@@ -428,42 +407,6 @@ private fun DrawScope.drawDirectionIcon(icon: DirectionIcon, color: Color, s: Fl
             }
             drawPath(shaft, color)
             drawPath(shaft, outline, style = stroke)
-        }
-        DirectionIcon.UMBRELLA -> {
-            // Canopy pointing right
-            val canopy = Path().apply {
-                moveTo(r * 0.12f, -r * 0.76f)
-                quadraticTo(r * 0.92f, -r * 0.56f, r * 0.92f, 0f)
-                quadraticTo(r * 0.92f, r * 0.56f, r * 0.12f, r * 0.76f)
-                close()
-            }
-            drawPath(canopy, color)
-            drawPath(canopy, outline, style = stroke)
-            // Handle with J-hook pointing down (asymmetric!)
-            drawLine(outline, Offset(r * 0.12f, 0f), Offset(-r * 0.68f, 0f), strokeWidth = s * 0.06f, cap = StrokeCap.Round)
-            drawArc(
-                outline,
-                180f,
-                180f,
-                false,
-                Offset(-r * 0.88f, 0f),
-                Size(r * 0.32f, r * 0.38f),
-                style = Stroke(s * 0.06f, cap = StrokeCap.Round),
-            )
-        }
-        DirectionIcon.LEAF -> {
-            val leaf = Path().apply {
-                moveTo(-r * 0.68f, 0f)
-                quadraticTo(-r * 0.10f, -r * 0.72f, r * 0.90f, 0f)
-                quadraticTo(-r * 0.10f, r * 0.72f, -r * 0.68f, 0f)
-                close()
-            }
-            drawPath(leaf, color)
-            drawPath(leaf, outline, style = stroke)
-            // Stem + midrib
-            drawLine(outline, Offset(-r * 0.92f, 0f), Offset(r * 0.64f, 0f), strokeWidth = s * 0.045f, cap = StrokeCap.Round)
-            drawLine(outline, Offset(-r * 0.15f, 0f), Offset(r * 0.15f, -r * 0.26f), strokeWidth = s * 0.032f, cap = StrokeCap.Round)
-            drawLine(outline, Offset(-r * 0.15f, 0f), Offset(r * 0.15f, r * 0.26f), strokeWidth = s * 0.032f, cap = StrokeCap.Round)
         }
     }
 }

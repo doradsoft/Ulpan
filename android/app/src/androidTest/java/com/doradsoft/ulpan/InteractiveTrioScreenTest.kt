@@ -45,18 +45,21 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun directionOddShowsHintAndAcceptsOnlyTheOddOrientation() {
+    @Test fun directionOddMarksOnePictureInEveryRow() {
         val round = directionOddRounds(Difficulty.LITTLE, Random(4)).first()
-        val odd = round.puzzle.oddIndex
-        val wrong = (odd + 1) % round.puzzle.poses.size
         ui.setContent {
             ChallengeRounds(Game.DIRECTION_ODD, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
         }
         ui.onNodeWithTag("question-replay").assertTextEquals("איזה פריט פונה לכיוון שונה?")
         ui.onNodeWithTag("hint").performClick()
-        ui.onNodeWithTag("direction-item-$wrong").performScrollTo().performClick()
+        val wrong = (round.rows[0].oddIndex + 1) % round.rows[0].headings.size
+        ui.onNodeWithTag("direction-item-0-$wrong").performScrollTo().performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
-        ui.onNodeWithTag("direction-item-$odd").performScrollTo().performClick()
+        // Rows can be marked in any order.
+        for (row in round.rows.indices.reversed()) {
+            ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+            ui.onNodeWithTag("direction-item-$row-${round.rows[row].oddIndex}").performScrollTo().performClick()
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

@@ -19,17 +19,21 @@ final class InteractiveGamesTests: XCTestCase {
 
     func testDirectionOddDealsUniqueOddPoseAndSpokenQuestion() {
         XCTAssertNotNil(Reading.lookup("איזה פריט פונה לכיוון שונה?"))
-        for (level, expected) in [(Level.baby, 3), (.little, 4), (.big, 5), (.teen, 6)] {
-            let puzzles = DirectionPuzzle.deal(level: level)
-            XCTAssertEqual(puzzles.count, 5)
-            XCTAssertEqual(Set(puzzles.map(\.icon)).count, 5)
-            for p in puzzles {
-                XCTAssertEqual(p.poses.count, expected)
-                XCTAssertEqual(p.matches(p.oddIndex), true)
-                XCTAssertEqual(p.matches((p.oddIndex + 1) % expected), false)
-                XCTAssertNil(p.matches(expected))
-                let oddPose = p.poses[p.oddIndex]
-                XCTAssertEqual(p.poses.filter { $0 == oddPose }.count, 1)
+        for level in Level.allCases {
+            let plan = DirectionPlan.plan(for: level)
+            let sheets = DirectionSheet.deal(level: level)
+            XCTAssertEqual(sheets.count, 3)
+            for sheet in sheets {
+                XCTAssertEqual(sheet.rows.count, plan.rows)
+                XCTAssertEqual(Set(sheet.rows.map(\.icon)).count, plan.rows)
+                for row in sheet.rows {
+                    XCTAssertEqual(row.headings.count, plan.columns)
+                    let odd = row.headings[row.oddIndex]
+                    let others = row.headings.enumerated().filter { $0.offset != row.oddIndex }.map(\.element)
+                    XCTAssertEqual(Set(others).count, 1)
+                    XCTAssertFalse(others.contains(odd))
+                    if row.icon.upright { XCTAssertTrue(row.headings.allSatisfy { $0 == 0 || $0 == 180 }) }
+                }
             }
         }
     }

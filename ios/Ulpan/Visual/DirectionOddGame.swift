@@ -1,107 +1,92 @@
 import SwiftUI
 
+/// Every picture has one clear front. Upright ones only face left or right, so a car never drives on its roof.
 enum DirectionIcon: String, CaseIterable {
-    case rocket, airplane, fish, arrow, boat, car, pencil, key, umbrella, leaf
+    case rocket, airplane, arrow, pencil, key, fish, boat, car
 
     var label: String {
         switch self {
         case .rocket: "טיל"
         case .airplane: "מטוס"
-        case .fish: "דג"
         case .arrow: "חץ"
-        case .boat: "סירה"
-        case .car: "מכונית"
         case .pencil: "עיפרון"
         case .key: "מפתח"
-        case .umbrella: "מטרייה"
-        case .leaf: "עלה"
+        case .fish: "דג"
+        case .boat: "סירה"
+        case .car: "מכונית"
         }
     }
 
-    var asymmetric: Bool {
+    var upright: Bool {
         switch self {
-        case .fish, .boat, .car, .key, .umbrella: true
-        case .rocket, .airplane, .arrow, .pencil, .leaf: false
+        case .fish, .boat, .car: true
+        case .rocket, .airplane, .arrow, .pencil, .key: false
         }
     }
 }
 
-struct DirectionPose: Equatable {
-    let degrees: Double
-    let mirrorX: Bool
-}
-
-struct DirectionPuzzle {
+/// One line of the worksheet. Headings are clockwise degrees from facing right.
+struct DirectionRow {
     let icon: DirectionIcon
     let color: Color
-    let poses: [DirectionPose]
+    let headings: [Int]
     let oddIndex: Int
+}
 
-    func matches(_ index: Int) -> Bool? {
-        poses.indices.contains(index) ? index == oddIndex : nil
-    }
+/// Rows on a sheet, pictures in a row, base headings and the turns that make one picture odd.
+struct DirectionPlan {
+    let rows, columns, step: Int
+    let turns: [Int]
+    let upright: Bool
 
-    static func deal(level: Level) -> [DirectionPuzzle] {
-        let colors = [
-            Color(hex: "2B7A78"), Color(hex: "D95D39"), Color(hex: "3E6CB8"),
-            Color(hex: "8E54B5"), Color(hex: "3B8C4F"), Color(hex: "C27B1A"),
-        ].shuffled()
-        let count: Int = switch level {
-        case .baby: 3
-        case .little: 4
-        case .big: 5
-        case .teen: 6
+    static func plan(for level: Level) -> DirectionPlan {
+        switch level {
+        case .baby: DirectionPlan(rows: 3, columns: 3, step: 90, turns: [180], upright: true)
+        case .little: DirectionPlan(rows: 3, columns: 4, step: 45, turns: [90, 180, 270], upright: true)
+        case .big: DirectionPlan(rows: 4, columns: 5, step: 45, turns: [45, 315], upright: false)
+        case .teen: DirectionPlan(rows: 5, columns: 6, step: 15, turns: [30, 330], upright: false)
         }
-        return Array(DirectionIcon.allCases.shuffled().prefix(5)).enumerated().map { idx, icon in
-            let baseAngle: Double = switch level {
-            case .baby: [0, 180, -45, 135].randomElement()!
-            case .little: [-45, 45, 0, 90, 180, 270].randomElement()!
-            case .big: [0, 45, 90, 135, 180, 225, 270, 315].randomElement()!
-            case .teen: Double(Int.random(in: 0..<8) * 45)
-            }
-            let basePose = DirectionPose(degrees: baseAngle, mirrorX: false)
-            let oddPose: DirectionPose = switch level {
-            case .baby:
-                DirectionPose(degrees: (baseAngle + 180).truncatingRemainder(dividingBy: 360), mirrorX: false)
-            case .little:
-                DirectionPose(degrees: (baseAngle + [180.0, 90.0, 270.0].randomElement()!).truncatingRemainder(dividingBy: 360), mirrorX: false)
-            case .big:
-                if icon.asymmetric && Int.random(in: 0..<3) == 0 {
-                    DirectionPose(degrees: baseAngle, mirrorX: true)
-                } else {
-                    DirectionPose(degrees: (baseAngle + (Bool.random() ? 90 : 270)).truncatingRemainder(dividingBy: 360), mirrorX: false)
-                }
-            case .teen:
-                if icon.asymmetric && Int.random(in: 0..<3) == 0 {
-                    DirectionPose(degrees: baseAngle, mirrorX: true)
-                } else {
-                    DirectionPose(degrees: (baseAngle + (Bool.random() ? 45 : 315)).truncatingRemainder(dividingBy: 360), mirrorX: false)
-                }
-            }
-            let oddIndex = Int.random(in: 0..<count)
-            let poses = (0..<count).map { $0 == oddIndex ? oddPose : basePose }
-            return DirectionPuzzle(icon: icon, color: colors[idx % colors.count], poses: poses, oddIndex: oddIndex)
+    }
+}
+
+struct DirectionSheet {
+    let rows: [DirectionRow]
+
+    var signature: String { rows.map { "\($0.icon.rawValue):\($0.headings)" }.joined(separator: "|") }
+
+    static func deal(level: Level) -> [DirectionSheet] {
+        let plan = DirectionPlan.plan(for: level)
+        return (0..<3).map { _ in
+            let colors = ["2B7A78", "D95D39", "3E6CB8", "8E54B5", "3B8C4F", "C27B1A"].shuffled()
+            let icons = DirectionIcon.allCases.filter { plan.upright || !$0.upright }.shuffled().prefix(plan.rows)
+            return DirectionSheet(rows: icons.enumerated().map { row, icon in
+                let base = icon.upright ? Int.random(in: 0..<2) * 180 : Int.random(in: 0..<(360 / plan.step)) * plan.step
+                let turn = icon.upright ? 180 : plan.turns.randomElement()!
+                let odd = Int.random(in: 0..<plan.columns)
+                let headings = (0..<plan.columns).map { $0 == odd ? (base + turn) % 360 : base }
+                return DirectionRow(icon: icon, color: Color(hex: colors[row]), headings: headings, oddIndex: odd)
+            })
         }
     }
 }
 
 struct DirectionOddGame: View {
     @ObservedObject var s: GameSession
-    @State private var puzzles = [DirectionPuzzle]()
+    @State private var sheets = [DirectionSheet]()
 
     var body: some View {
         ZStack {
-            if puzzles.indices.contains(s.stage) {
-                DirectionOddBoard(s: s, puzzle: puzzles[s.stage], total: puzzles.count)
+            if sheets.indices.contains(s.stage) {
+                DirectionOddBoard(s: s, sheet: sheets[s.stage], total: sheets.count)
                     .id(s.stage)
             }
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
         .onAppear {
-            if puzzles.isEmpty {
-                puzzles = DealHistory.dealFresh(key: "DIRECTION_ODD:\(s.level.rawValue)",
-                                                signature: { "\($0[0].icon.rawValue):\($0[0].oddIndex)" }) {
-                    DirectionPuzzle.deal(level: s.level)
+            if sheets.isEmpty {
+                sheets = DealHistory.dealFresh(key: "DIRECTION_ODD:\(s.level.rawValue)",
+                                               signature: { $0[0].signature }) {
+                    DirectionSheet.deal(level: s.level)
                 }
             }
         }
@@ -109,49 +94,45 @@ struct DirectionOddGame: View {
 }
 
 private struct DirectionOddBoard: View {
+    private struct Spot: Equatable { let row, index: Int }
+
     @ObservedObject var s: GameSession
-    let puzzle: DirectionPuzzle
+    let sheet: DirectionSheet
     let total: Int
-    @State private var miss: Int?
+    @State private var found = Set<Int>()
+    @State private var miss: Spot?
     @State private var attempt = 0
+
+    /// The first line still to be marked. Number keys and the hint work on this line.
+    private var activeRow: Int? { sheet.rows.indices.first { !found.contains($0) } }
 
     var body: some View {
         GeometryReader { geo in
-            let count = puzzle.poses.count
-            let perRow: Int = switch count {
-            case ...3: count
-            case 4: geo.size.width >= 560 ? 4 : 2
-            case 5: geo.size.width >= 680 ? 5 : 3
-            default: geo.size.width >= 780 ? 6 : 3
-            }
-            let rows = (count + perRow - 1) / perRow
-            let tileW = min(175, (geo.size.width - 10 * CGFloat(perRow - 1)) / CGFloat(perRow))
-            let tileH = min(tileW + 20, max(76, (geo.size.height - 56 - 10 * CGFloat(rows - 1)) / CGFloat(rows)))
-            VStack(spacing: 12) {
-                Text(s.solved ? "מצאתם את ה\(puzzle.icon.label) שפונה לכיוון השונה!"
-                     : (s.hint ? "עקבו אחרי חץ הכיוון שמתחת לכל \(puzzle.icon.label)"
-                        : "הצבע והגודל זהים — חפשו את הפריט שפונה לכיוון שונה"))
-                    .font(.headline).foregroundStyle(Color.tealGame)
-                    .multilineTextAlignment(.center)
-                VStack(spacing: 10) {
-                    ForEach(0..<rows, id: \.self) { r in
-                        HStack(spacing: 10) {
-                            ForEach(0..<perRow, id: \.self) { c in
-                                let i = r * perRow + c
-                                if i < count {
-                                    itemTile(i, width: tileW, height: tileH)
-                                }
-                            }
+            let columns = sheet.rows[0].headings.count
+            let line = min(geo.size.height / CGFloat(sheet.rows.count), 132)
+            let width = min(geo.size.width, line * 1.35 * CGFloat(columns))
+            VStack(spacing: 0) {
+                ForEach(sheet.rows.indices, id: \.self) { r in
+                    HStack(spacing: 0) {
+                        ForEach(sheet.rows[r].headings.indices, id: \.self) { i in
+                            picture(r, i).frame(width: width / CGFloat(columns), height: line)
                         }
+                    }
+                    .overlay(alignment: .top) {
+                        if r > 0 { Color(hex: "D6E4E1").frame(height: 1).padding(.horizontal, 14) }
                     }
                 }
             }
+            .background(.white, in: RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(hex: "B5D3CF"), lineWidth: 1.5))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             s.begin(total: total, question: "איזה פריט פונה לכיוון שונה?",
-                    source: "הצבע והגודל זהים — חפשו את הפריט שפונה לכיוון שונה", hint: true)
-            s.onNumber = { choose($0) }
+                    source: "הקיפו בעיגול פריט אחד בכל שורה", hint: true)
+            s.onNumber = { index in
+                if let row = activeRow { mark(row, index) }
+            }
         }
         .task(id: attempt) {
             guard miss != nil else { return }
@@ -160,64 +141,67 @@ private struct DirectionOddBoard: View {
         }
     }
 
-    private func choose(_ index: Int) {
-        guard !s.solved, let ok = puzzle.matches(index) else { return }
-        miss = ok ? nil : index
+    private func mark(_ r: Int, _ i: Int) {
+        guard !s.solved, !found.contains(r), sheet.rows[r].headings.indices.contains(i) else { return }
+        s.dismissHint()
         attempt += 1
-        s.answer(ok)
+        guard i == sheet.rows[r].oddIndex else {
+            miss = Spot(row: r, index: i)
+            s.answer(false)
+            return
+        }
+        miss = nil
+        withAnimation(.easeOut(duration: 0.42)) { _ = found.insert(r) }
+        if found.count == sheet.rows.count { s.answer(true) }
     }
 
-    private func itemTile(_ i: Int, width: CGFloat, height: CGFloat) -> some View {
-        let right = s.solved && i == puzzle.oddIndex
-        let wrong = miss == i
-        let fill: Color = right ? Color(hex: "CCF1DF") : wrong ? Color(hex: "FFD7CD") : .white
-        let edge: Color = wrong ? Color(hex: "B52F1E") : Color.tealGame
-        let shape = RoundedRectangle(cornerRadius: 18)
-        let pose = puzzle.poses[i]
-        return Button { choose(i) } label: {
-            ZStack {
-                shape.fill(edge).offset(y: 3)
-                shape.fill(fill)
-                shape.stroke(edge)
-                Canvas { ctx, size in
-                    let iconScale = min(size.width, size.height) * 0.78
-                    let cx = size.width / 2
-                    let cy = size.height / 2 + (s.hint && !s.solved ? -size.height * 0.06 : 0)
-                    ctx.drawLayer { layer in
-                        layer.translateBy(x: cx, y: cy)
-                        layer.rotate(by: .degrees(pose.degrees))
-                        if pose.mirrorX { layer.scaleBy(x: -1, y: 1) }
-                        drawDirectionIcon(in: &layer, icon: puzzle.icon, color: puzzle.color, s: iconScale)
-                    }
-                    if s.hint && !s.solved {
-                        ctx.drawLayer { layer in
-                            layer.translateBy(x: cx, y: size.height - 12)
-                            layer.rotate(by: .degrees(pose.degrees))
-                            if pose.mirrorX { layer.scaleBy(x: -1, y: 1) }
+    private func picture(_ r: Int, _ i: Int) -> some View {
+        let row = sheet.rows[r]
+        let done = s.solved || found.contains(r)
+        let circled = done && i == row.oddIndex
+        let pen = StrokeStyle(lineWidth: 3.5, lineCap: .round)
+        return Button { mark(r, i) } label: {
+            GeometryReader { geo in
+                let room = min(geo.size.width, geo.size.height)
+                ZStack {
+                    Canvas { ctx, size in
+                        ctx.translateBy(x: size.width / 2, y: size.height / 2)
+                        // Turn an upright picture around instead of rolling it onto its back.
+                        if row.icon.upright && row.headings[i] == 180 { ctx.scaleBy(x: -1, y: 1) }
+                        else { ctx.rotate(by: .degrees(Double(row.headings[i]))) }
+                        drawDirectionIcon(in: &ctx, icon: row.icon, color: row.color, s: room * 0.66)
+                        if s.hint && !s.solved && r == activeRow {
+                            let reach = room * 0.46, head = reach * 0.3
                             var arrow = Path()
-                            arrow.move(to: CGPoint(x: -10, y: 0))
-                            arrow.addLine(to: CGPoint(x: 10, y: 0))
-                            arrow.move(to: CGPoint(x: 4, y: -5))
-                            arrow.addLine(to: CGPoint(x: 10, y: 0))
-                            arrow.addLine(to: CGPoint(x: 4, y: 5))
-                            layer.stroke(arrow, with: .color(Color(hex: "D99A1E")),
-                                         style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
+                            arrow.move(to: CGPoint(x: -reach, y: 0))
+                            arrow.addLine(to: CGPoint(x: reach, y: 0))
+                            arrow.move(to: CGPoint(x: reach - head, y: -head))
+                            arrow.addLine(to: CGPoint(x: reach, y: 0))
+                            arrow.addLine(to: CGPoint(x: reach - head, y: head))
+                            ctx.stroke(arrow, with: .color(Color(hex: "D99A1E")),
+                                       style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                         }
                     }
+                    Ellipse().trim(from: 0, to: circled ? 1 : 0).stroke(Color(hex: "1E9E6A"), style: pen)
+                        .frame(width: room * 0.94, height: room * 0.9).rotationEffect(.degrees(-84))
+                    if miss == Spot(row: r, index: i) {
+                        Path { p in
+                            p.move(to: .zero)
+                            p.addLine(to: CGPoint(x: room * 0.6, y: room * 0.6))
+                            p.move(to: CGPoint(x: room * 0.6, y: 0))
+                            p.addLine(to: CGPoint(x: 0, y: room * 0.6))
+                        }
+                        .stroke(Color(hex: "B52F1E"), style: pen).frame(width: room * 0.6, height: room * 0.6)
+                    }
                 }
-                .padding(10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .overlay(alignment: .topLeading) {
-                Text(right ? "✓" : wrong ? "×" : String(i + 1))
-                    .font(.caption.bold()).foregroundStyle(Color.ink)
-                    .frame(width: 20, height: 20)
-                    .background(Color.paper, in: Circle()).padding(4)
-            }
+            .contentShape(Rectangle())
         }
-        .frame(width: width, height: height)
-        .buttonStyle(AnswerStyle()).disabled(s.solved)
-        .accessibilityLabel("פריט \(i + 1)")
-        .accessibilityIdentifier("direction-item-\(i)")
+        .buttonStyle(.plain).allowsHitTesting(!done)
+        .accessibilityLabel("\(row.icon.label), שורה \(r + 1), פריט \(i + 1)")
+        .accessibilityAddTraits(circled ? .isSelected : [])
+        .accessibilityIdentifier("direction-item-\(r)-\(i)")
     }
 }
 
@@ -392,35 +376,5 @@ private func drawDirectionIcon(in ctx: inout GraphicsContext, icon: DirectionIco
         shaft.closeSubpath()
         ctx.fill(shaft, with: .color(color))
         ctx.stroke(shaft, with: .color(outline), style: stroke)
-    case .umbrella:
-        var canopy = Path()
-        canopy.move(to: CGPoint(x: r * 0.12, y: -r * 0.76))
-        canopy.addQuadCurve(to: CGPoint(x: r * 0.92, y: 0), control: CGPoint(x: r * 0.92, y: -r * 0.56))
-        canopy.addQuadCurve(to: CGPoint(x: r * 0.12, y: r * 0.76), control: CGPoint(x: r * 0.92, y: r * 0.56))
-        canopy.closeSubpath()
-        ctx.fill(canopy, with: .color(color))
-        ctx.stroke(canopy, with: .color(outline), style: stroke)
-        var handle = Path()
-        handle.move(to: CGPoint(x: r * 0.12, y: 0))
-        handle.addLine(to: CGPoint(x: -r * 0.68, y: 0))
-        handle.addArc(center: CGPoint(x: -r * 0.72, y: r * 0.19), radius: r * 0.18,
-                      startAngle: .degrees(270), endAngle: .degrees(90), clockwise: true)
-        ctx.stroke(handle, with: .color(outline), style: StrokeStyle(lineWidth: s * 0.06, lineCap: .round))
-    case .leaf:
-        var leaf = Path()
-        leaf.move(to: CGPoint(x: -r * 0.68, y: 0))
-        leaf.addQuadCurve(to: CGPoint(x: r * 0.90, y: 0), control: CGPoint(x: -r * 0.10, y: -r * 0.72))
-        leaf.addQuadCurve(to: CGPoint(x: -r * 0.68, y: 0), control: CGPoint(x: -r * 0.10, y: r * 0.72))
-        leaf.closeSubpath()
-        ctx.fill(leaf, with: .color(color))
-        ctx.stroke(leaf, with: .color(outline), style: stroke)
-        var veins = Path()
-        veins.move(to: CGPoint(x: -r * 0.92, y: 0))
-        veins.addLine(to: CGPoint(x: r * 0.64, y: 0))
-        veins.move(to: CGPoint(x: -r * 0.15, y: 0))
-        veins.addLine(to: CGPoint(x: r * 0.15, y: -r * 0.26))
-        veins.move(to: CGPoint(x: -r * 0.15, y: 0))
-        veins.addLine(to: CGPoint(x: r * 0.15, y: r * 0.26))
-        ctx.stroke(veins, with: .color(outline), style: StrokeStyle(lineWidth: s * 0.04, lineCap: .round))
     }
 }
