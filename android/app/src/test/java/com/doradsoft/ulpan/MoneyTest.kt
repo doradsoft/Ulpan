@@ -25,9 +25,11 @@ class MoneyTest {
                     continue
                 }
                 // The hints lead to a correct tray that is not crowded.
-                while (round.sum < round.target) round.put(round.nextPiece!!)
+                var done: Boolean? = null
+                while (done == null) done = round.put(round.nextPiece!!)
+                assertEquals(true, done)
+                assertEquals(round.target, round.sum)
                 assertTrue("$level ${round.task} ${round.tray}", round.tray.size <= 9)
-                assertEquals(true, round.check())
             }
         }
     }
@@ -40,30 +42,36 @@ class MoneyTest {
 
     @Test fun anyCorrectCombinationPaysAndPiecesReturnToTheTill() {
         val round = MoneyRound(MoneyTask.PAY, listOf(Goods("apple", 400)), 0, listOf(100, 200, 500))
-        assertNull(round.check())
-        round.put(500)
-        assertEquals(false, round.check())
-        assertTrue(round.revealed)
-        round.takeBack(0)
-        assertTrue(!round.revealed)
-        round.put(200)
-        repeat(2) { round.put(100) }
-        assertEquals(true, round.check())
+        assertNull(round.put(200))
+        assertNull(round.put(500))
+        assertNull(round.takeBack(1))
+        assertNull(round.put(100))
+        assertEquals(true, round.put(100))
+        // Taking the extra coin back also settles the deal.
+        val over = MoneyRound(MoneyTask.PAY, listOf(Goods("apple", 500)), 0, listOf(200, 500))
+        over.put(200)
+        assertNull(over.put(500))
+        assertEquals(true, over.takeBack(0))
     }
 
     @Test fun changeBreakingAndFewestFollowTheirOwnRules() {
         val change = MoneyRound(MoneyTask.CHANGE, listOf(Goods("book", 1250), Goods("bell", 520)), 2000, listOf(10, 200))
         assertEquals(230, change.target)
         val broken = MoneyRound(MoneyTask.BREAK, emptyList(), 500, listOf(100, 200, 500))
-        broken.put(500)
-        assertEquals(false, broken.check())
+        assertEquals(listOf(100, 200), broken.drawer)
         val least = MoneyRound(MoneyTask.FEWEST, listOf(Goods("coat", 7300)), 0, listOf(100, 200, 1000, 2000, 5000))
         assertEquals(listOf(5000, 2000, 200, 100), fewest(7300))
-        for (piece in listOf(5000, 1000, 1000, 200, 100)) least.put(piece)
-        assertEquals(false, least.check())
+        assertEquals(listOf(null, null, null, null, false), listOf(5000, 1000, 1000, 200, 100).map(least::put))
+        assertEquals("אפשר בפחות", least.missReading?.text)
         repeat(2) { least.takeBack(1) }
-        least.put(2000)
-        assertEquals(true, least.check())
+        assertEquals(true, least.put(2000))
+    }
+
+    @Test fun billTellsTheDealInOrder() {
+        val change = MoneyRound(MoneyTask.CHANGE, listOf(Goods("grapes", 1200), Goods("bell", 550)), 2000, listOf(50, 200))
+        assertEquals(listOf("הענבים עולים ₪12", "הפעמון עולה ₪5.50", "ביחד ₪17.50", "הלקוח שילם ₪20", "יש להחזיר לו ₪2.50"),
+            change.bill.map { it.reading.text })
+        assertEquals(change.bill.map { it.reading }, change.autoReadings)
     }
 
     @Test fun pricesAreSpokenInMasculineShekels() {

@@ -157,12 +157,10 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("cash-500").performClick()
         ui.onNodeWithTag("cash-100").performTouchInput { swipe(center, center.copy(y = -height.toFloat()), 300) }
         ui.runOnIdle { assertEquals(listOf(500, 100), round.tray) }
-        ui.onNodeWithTag("money-check").performClick()
-        ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("placed-1").performClick()
         ui.runOnIdle { assertEquals(listOf(500), round.tray) }
+        // The right sum ends the round by itself.
         ui.onNodeWithTag("cash-200").performClick()
-        ui.onNodeWithTag("money-check").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

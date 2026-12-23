@@ -85,7 +85,36 @@ struct Goods: Hashable {
 
 /// The rules of one customer, kept apart from the view.
 struct Sale {
-    static let paidText = "הלקוח שילם"
+    static let paidText = "הלקוח שילם", altogether = "ביחד", giveBack = "יש להחזיר לו", breakThis = "פרטו", fewerPieces = "אפשר בפחות"
+    /// "The apple costs", for everything that is sold.
+    static let costs = [
+        "apple": "התפוח עולה",
+        "candy": "הסוכריה עולה",
+        "pencil": "העיפרון עולה",
+        "cookie": "העוגייה עולה",
+        "balloon": "הבלון עולה",
+        "banana": "הבננה עולה",
+        "lemon": "הלימון עולה",
+        "strawberry": "התות עולה",
+        "egg": "הביצה עולה",
+        "flower": "הפרח עולה",
+        "carrot": "הגזר עולה",
+        "book": "הספר עולה",
+        "umbrella": "המטרייה עולה",
+        "hammer": "הפטיש עולה",
+        "socks": "הגרביים עולים",
+        "drum": "התוף עולה",
+        "scissors": "המספריים עולים",
+        "bell": "הפעמון עולה",
+        "jug": "הכד עולה",
+        "bouquet": "הזר עולה",
+        "pants": "המכנסיים עולים",
+        "corn": "התירס עולה",
+        "grapes": "הענבים עולים",
+        "coat": "המעיל עולה",
+        "glasses": "המשקפיים עולים",
+        "clock": "השעון עולה",
+    ]
     static let toys = ["balloon", "drum", "car", "rocket", "boat", "bell", "train", "crown", "elephant", "duck", "ring"]
     private static let littleGoods = ["apple", "candy", "pencil", "cookie", "balloon", "banana", "lemon", "strawberry", "egg", "flower", "carrot"]
     private static let bigGoods = ["book", "umbrella", "hammer", "socks", "drum", "scissors", "bell", "jug", "bouquet", "pants", "corn", "grapes"]
@@ -98,17 +127,15 @@ struct Sale {
     let paid: Int
     /// The pieces that the player can use, without limit.
     let drawer: [Int]
-    /// Whether the sum on the tray is shown before the check.
+    /// Whether the sum on the tray is always shown. It also shows when the tray holds too much.
     var counts = false
     private(set) var tray = [Int]()
-    /// After a wrong check the sum shows until the tray changes.
-    private(set) var revealed = false
 
     init(_ task: MoneyTask, _ goods: [Goods], paid: Int = 0, drawer: [Int]) {
         self.task = task
         self.goods = goods
         self.paid = paid
-        self.drawer = drawer
+        self.drawer = task == .breakUp ? drawer.filter { $0 < paid } : drawer
     }
 
     var price: Int { goods.reduce(0) { $0 + $1.price } }
@@ -122,48 +149,55 @@ struct Sale {
         }
     }
 
-    var narration: [Reading] {
-        switch task {
-        case .machine, .breakUp: return [Money.reading(target)]
-        case .change:
-            let money = Money.reading(paid)
-            let gave = Reading("ה|ל|קו|ח שי|לם \(money.text)", "ha|la|kˈo|aχ ʃi|lˈem \(money.ipa)")
-            return goods.map { Money.reading($0.price) } + [gave]
-        default: return goods.map { Money.reading($0.price) }
+    /// One line of the bill: a label and its amount.
+    struct Line {
+        let label: String
+        let amount: Int
+        var reading: Reading {
+            let money = Money.reading(amount), words = Reading.lookup(label) ?? Reading(label, "")
+            return Reading("\(words.spelling) \(money.text)", "\(words.pronunciation) \(money.ipa)")
         }
     }
 
-    /// Puts a piece on the tray. The machine answers at once: true for its coin and false for another.
+    /// The deal in order: what each thing costs, what the customer paid and what goes back.
+    var bill: [Line] {
+        if task == .machine { return [] }
+        if task == .breakUp { return [Line(label: Self.breakThis, amount: paid)] }
+        var lines = goods.map { Line(label: Self.costs[$0.id]!, amount: $0.price) }
+        if goods.count > 1 { lines.append(Line(label: Self.altogether, amount: price)) }
+        if task == .change { lines += [Line(label: Self.paidText, amount: paid), Line(label: Self.giveBack, amount: target)] }
+        return lines
+    }
+
+    var narration: [Reading] { task == .machine ? [Money.reading(target)] : bill.map(\.reading) }
+
+    /// Puts a piece on the tray. The machine answers false for another coin than its own.
     mutating func put(_ value: Int) -> Bool? {
         guard drawer.contains(value), tray.count < Self.trayRoom else { return nil }
         if task == .machine {
             guard tray.isEmpty else { return nil }
             guard value == target else { return false }
         }
-        revealed = false
         tray.append(value)
-        return task == .machine ? true : nil
+        return settled
     }
 
-    mutating func takeBack(_ place: Int) {
-        guard tray.indices.contains(place) else { return }
-        revealed = false
+    mutating func takeBack(_ place: Int) -> Bool? {
+        guard tray.indices.contains(place) else { return nil }
         tray.remove(at: place)
+        return settled
     }
 
-    /// Every correct combination counts, except when the task asks for the fewest pieces.
-    mutating func check() -> Bool? {
-        guard !tray.isEmpty, task != .machine else { return nil }
-        let right = sum == target && (task != .breakUp || tray.count > 1)
-            && (task != .fewest || tray.count == Money.fewest(target).count)
-        if !right { revealed = true }
-        return right
+    /// The round ends by itself on the right sum. Every combination counts, except when the task asks for the fewest pieces.
+    private var settled: Bool? {
+        guard sum == target else { return nil }
+        return task != .fewest || tray.count == Money.fewest(target).count
     }
 
     /// The next piece of the shortest way to the target, or nil when the tray holds too much.
     var nextPiece: Int? {
         let rest = target - sum
-        return drawer.filter { $0 <= rest && (task != .breakUp || $0 < target) }.max()
+        return drawer.filter { $0 <= rest }.max()
     }
 
     var signature: String { "\(task):\(paid):" + goods.map { "\($0.id)\($0.price)" }.joined(separator: ",") }
@@ -266,8 +300,17 @@ private struct Shop: View {
                 if sale.task == .machine {
                     machine
                 } else {
-                    counter
-                    tray.frame(height: area.size.height * 0.28)
+                    // The bill stands beside the counter on a wide screen, and under it on a phone.
+                    if area.size.width > 560 {
+                        HStack(spacing: 8) {
+                            counter
+                            bill.frame(width: 270).frame(maxHeight: .infinity).background(billPaper)
+                        }
+                    } else {
+                        counter
+                        bill.background(billPaper)
+                    }
+                    tray.frame(height: area.size.height * 0.24)
                 }
                 if !s.solved { till(width: area.size.width - 16).zIndex(1) }
             }
@@ -282,7 +325,6 @@ private struct Shop: View {
             s.onNumber = { index in
                 if sale.drawer.indices.contains(index) { insert(sale.drawer[index]) }
             }
-            s.onEnter = check
         }
     }
 
@@ -298,25 +340,58 @@ private struct Shop: View {
         var changed = sale
         let result = changed.put(value)
         withAnimation(.spring(response: 0.35, dampingFraction: 0.55)) { sale = changed }
-        switch result {
-        case true?:
+        if result == true && sale.task == .machine {
             withAnimation(.interpolatingSpring(stiffness: 60, damping: 7)) { fall = 1 }
-            s.answer(true, completionName: Money.text(sale.target))
-        case false?:
-            missed = value
-            jolt()
-            s.answer(false, completionName: nil, missName: Money.text(value))
-        case nil: if changed.tray.count > before { s.reader.preview(Money.reading(value)) }
+        }
+        if let result {
+            settle(result, wrong: value)
+        } else if changed.tray.count > before {
+            s.reader.preview(Money.reading(value))
         }
     }
 
-    private func check() {
+    private func settle(_ right: Bool, wrong: Int?) {
+        if !right {
+            missed = sale.task == .machine ? wrong : nil
+            jolt()
+        }
+        s.answer(right, completionName: Money.text(sale.target),
+                 missName: sale.task == .machine ? wrong.map { Money.text($0) } : Sale.fewerPieces)
+    }
+
+    private func takeBack(_ place: Int) {
         guard !s.solved else { return }
+        s.dismissHint()
         var changed = sale
-        guard let right = changed.check() else { return }
-        sale = changed
-        if !right { jolt() }
-        s.answer(right, completionName: Money.text(sale.target))
+        let result = changed.takeBack(place)
+        withAnimation(.easeOut(duration: 0.15)) { sale = changed }
+        if let result { settle(result, wrong: nil) }
+    }
+
+    private var billPaper: some View {
+        RoundedRectangle(cornerRadius: 18).fill(Color.paper)
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "E79D13"), lineWidth: 2))
+    }
+
+    /// The deal, line after line. A tap or a hold reads a line.
+    private var bill: some View {
+        let lines = sale.bill, size: CGFloat = lines.count > 4 ? 17 : 21
+        return VStack(spacing: 2) {
+            ForEach(lines.indices, id: \.self) { index in
+                let line = lines[index], last = sale.task == .change && index == lines.count - 1
+                Button { s.reader.preview(line.reading) } label: {
+                    HStack {
+                        label(line.label, size, color: last ? Color(hex: "B53A24") : .ink)
+                        Spacer(minLength: 8)
+                        label(Money.text(line.amount), size, color: last ? Color(hex: "B53A24") : .ink)
+                    }
+                    .environment(\.layoutDirection, .rightToLeft)
+                }
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) }))
+                .accessibilityIdentifier("bill-\(index)")
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 6)
     }
 
     private func picture(_ name: String, _ side: CGFloat) -> some View {
@@ -414,9 +489,7 @@ private struct Shop: View {
                     ForEach(Array(rows(pieces, unit: unit, width: area.size.width - 100).enumerated()), id: \.offset) { _, row in
                         HStack(spacing: 6) {
                             ForEach(row, id: \.self) { place in
-                                Button {
-                                    withAnimation(.easeOut(duration: 0.15)) { sale.takeBack(place) }
-                                } label: { MoneyPiece(value: pieces[place], unit: unit) }
+                                Button { takeBack(place) } label: { MoneyPiece(value: pieces[place], unit: unit) }
                                     .buttonStyle(AnswerStyle(preview: { s.reader.preview(Money.reading(pieces[place])) }))
                                     .disabled(s.solved)
                                     .transition(.scale(scale: 0.5))
@@ -426,8 +499,8 @@ private struct Shop: View {
                     }
                 }
                 .padding(.leading, 76)
-                if !pieces.isEmpty && (s.solved || sale.counts || sale.revealed) {
-                    label(Money.text(pieces.reduce(0, +)), 18, color: sale.revealed ? Color(hex: "B53A24") : .ink)
+                if !pieces.isEmpty && (s.solved || sale.counts || sale.sum > sale.target) {
+                    label(Money.text(pieces.reduce(0, +)), 18, color: sale.sum > sale.target ? Color(hex: "B53A24") : .ink)
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 13)
@@ -435,7 +508,7 @@ private struct Shop: View {
                 }
             }
         }
-        .modifier(MoneyShake(amount: sale.revealed ? shake : 0))
+        .modifier(MoneyShake(amount: sale.task == .fewest ? shake : 0))
     }
 
     /// Breaks the pieces into lines that fit the tray.
@@ -467,14 +540,6 @@ private struct Shop: View {
                 }
             }
             .zIndex(1)
-            if sale.task != .machine {
-                Button(action: check) {
-                    label("בדיקה", 19, color: .white).frame(width: 190, height: 42)
-                        .background(Color.tealGame, in: RoundedRectangle(cornerRadius: 18))
-                        .opacity(sale.tray.isEmpty ? 0.5 : 1)
-                }
-                .buttonStyle(.plain).disabled(sale.tray.isEmpty).accessibilityIdentifier("money-check")
-            }
         }
         .padding(8).frame(maxWidth: .infinity)
         .background(Color(hex: "5B6673"), in: RoundedRectangle(cornerRadius: 20))

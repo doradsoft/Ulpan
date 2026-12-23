@@ -98,19 +98,21 @@ final class InteractiveGamesTests: XCTestCase {
                         XCTAssertEqual(sale.put(sale.target), true)
                         continue
                     }
-                    while sale.sum < sale.target, let piece = sale.nextPiece { _ = sale.put(piece) }
+                    var done: Bool?
+                    while done == nil, let piece = sale.nextPiece { done = sale.put(piece) }
+                    XCTAssertEqual(done, true)
                     XCTAssertLessThanOrEqual(sale.tray.count, 9)
-                    XCTAssertEqual(sale.check(), true)
+                    for line in sale.bill { XCTAssertNotNil(Reading.lookup(line.label), line.label) }
                 }
             }
         }
         var least = Sale(.fewest, [Goods(id: "coat", price: 7300)], drawer: Money.cash)
-        for piece in [5000, 1000, 1000, 200, 100] { _ = least.put(piece) }
-        XCTAssertEqual(least.check(), false)
-        XCTAssertTrue(least.revealed)
-        for _ in 0..<2 { least.takeBack(1) }
-        _ = least.put(2000)
-        XCTAssertEqual(least.check(), true)
+        for piece in [5000, 1000, 1000, 200] { XCTAssertNil(least.put(piece)) }
+        XCTAssertEqual(least.put(100), false)
+        for _ in 0..<2 { XCTAssertNil(least.takeBack(1)) }
+        XCTAssertEqual(least.put(2000), true)
+        XCTAssertNotNil(Reading.lookup(Sale.fewerPieces))
+        for label in Sale.costs.values { XCTAssertNotNil(Reading.lookup(label), label) }
         XCTAssertEqual(Money.reading(7300).ipa, "ʃivʔˈim,veʃloʃˈa,ʃkalˈim")
         for value in [10, 50, 370, 650, 13_600] { XCTAssertEqual(Money.reading(of: Money.text(value)), Money.reading(value)) }
     }
