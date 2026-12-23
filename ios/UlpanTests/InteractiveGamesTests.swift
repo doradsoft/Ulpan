@@ -1,0 +1,51 @@
+import XCTest
+@testable import Ulpan
+
+final class InteractiveGamesTests: XCTestCase {
+    func testFacePartsDealsHitZonesAndSpokenReadings() {
+        XCTAssertEqual(Set(FacePart.allCases.map(\.label)),
+                       Set(["אף", "אוזניים", "עיניים", "פה", "ריסים", "גבות", "לחיים"]))
+        XCTAssertEqual(FacePart.deal(level: .baby).count, 5)
+        XCTAssertEqual(Set(FacePart.deal(level: .little)).count, 7)
+        for part in FacePart.allCases {
+            XCTAssertNotNil(Reading.lookup(part.question), part.question)
+            XCTAssertNotNil(Reading.lookup(part.label), part.label)
+            for zone in part.zones {
+                XCTAssertEqual(FacePart.hitPart(x: zone.cx, y: zone.cy, target: part), part)
+            }
+        }
+        XCTAssertNil(FacePart.hitPart(x: 5, y: 5, target: .nose))
+    }
+
+    func testDirectionOddDealsUniqueOddPoseAndSpokenQuestion() {
+        XCTAssertNotNil(Reading.lookup("איזה פריט פונה לכיוון שונה?"))
+        for (level, expected) in [(Level.baby, 3), (.little, 4), (.big, 5), (.teen, 6)] {
+            let puzzles = DirectionPuzzle.deal(level: level)
+            XCTAssertEqual(puzzles.count, 5)
+            XCTAssertEqual(Set(puzzles.map(\.icon)).count, 5)
+            for p in puzzles {
+                XCTAssertEqual(p.poses.count, expected)
+                XCTAssertEqual(p.matches(p.oddIndex), true)
+                XCTAssertEqual(p.matches((p.oddIndex + 1) % expected), false)
+                XCTAssertNil(p.matches(expected))
+                let oddPose = p.poses[p.oddIndex]
+                XCTAssertEqual(p.poses.filter { $0 == oddPose }.count, 1)
+            }
+        }
+    }
+
+    func testCipherDealsConsistentBijectionAndWordSpaces() {
+        XCTAssertNotNil(Reading.lookup("גלו את המשפט בכתב הסתרים"))
+        for level in [Level.little, .big, .teen] {
+            let puzzles = CipherPuzzle.deal(level: level)
+            XCTAssertEqual(puzzles.count, 5)
+            XCTAssertEqual(Set(puzzles.map(\.sentence)).count, 5)
+            for p in puzzles {
+                XCTAssertGreaterThanOrEqual(p.words.count, 2)
+                XCTAssertEqual(p.mapping.count, Set(p.mapping.values).count)
+                XCTAssertEqual(p.mapping.count, p.legend.count)
+                XCTAssertFalse(p.letterIndices.isEmpty)
+            }
+        }
+    }
+}

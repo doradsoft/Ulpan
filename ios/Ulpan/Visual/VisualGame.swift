@@ -137,6 +137,8 @@ struct VisualGame: View {
         switch s.id {
         case "ODD_ONE", "MOTION_PATTERNS", "VISUAL_MATRIX", "SHAPE_ANALOGY",
              "PATTERN_PATCH", "PAPER_FOLDING": PatternGame(s: s)
+        case "FACE_PARTS": FacePartsGame(s: s)
+        case "DIRECTION_ODD": DirectionOddGame(s: s)
         case "GATES": gateLines
         case "BLESSINGS": BlessingLines(s: s)
         case "TOUR", "TEMPLE": GateVisit(s: s)

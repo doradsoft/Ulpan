@@ -15,7 +15,7 @@ class AnatomyTest {
     )
 
     @Test fun eachStageHasADifferentIllustrationAndKeepsContextOnTheBoard() {
-        val games = Game.entries.filter { Subcategory.ANATOMY in it.subcategories }
+        val games = Game.entries.filter { Subcategory.ANATOMY in it.subcategories && it != Game.FACE_PARTS }
         assertEquals(stageCounts.keys, games.toSet())
         assertEquals(stageCounts.values.sum(), AnatomyDiagram.entries.map { it.base }.distinct().size)
         for (game in games) {

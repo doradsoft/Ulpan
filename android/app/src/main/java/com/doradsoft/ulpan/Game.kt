@@ -411,7 +411,13 @@ enum class Game(
     SYMMETRY("השלמת סימטריה", "משלימים את הצד החסר ומזהים צירי סימטריה", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION)),
     RHYMES("חרוזים", "מוצאים זוגות מילים שמתחרזות לפי הצליל הסופי", "סבב", allLevels - Difficulty.TEEN,
-        setOf(Subcategory.READING));
+        setOf(Subcategory.READING)),
+    FACE_PARTS("איברי הפנים", "מצביעים על כל איבר בפנים לפי השם שנשמע", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
+        setOf(Subcategory.ANATOMY)),
+    DIRECTION_ODD("כיוון שונה", "מוצאים את הפריט שפונה לכיוון אחר מהשאר", "סבב", allLevels,
+        setOf(Subcategory.VISUAL_PERCEPTION)),
+    CIPHER("כתב סתרים", "מגלים את המשפט הנסתר בעזרת מקרא הסמלים", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.READING, Subcategory.PUZZLES));
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -434,7 +440,7 @@ enum class GameSeries(
     TORAH_SCENES("תמונות מהתורה", "מציאת הבדלים ופרטים חבויים באיורים", listOf(Game.DIFFERENCE, Game.HIDDEN)),
     MITZVAH_OBJECTS("חפצי מצווה", "מזוזה, ציצית ותפילין בהלכה ובמעשה", listOf(Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN)),
     COLORS_SERIES("צבעים וגוונים", "זיהוי צבעים, מיון פירות וערבוב גוונים", listOf(Game.COLORS, Game.SHELF_COLORS, Game.MIX_COLORS)),
-    LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות, קיפולי נייר וסימטריה", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING, Game.SYMMETRY)),
+    LOGIC_SHAPES("חשיבה חזותית", "דגמים, תנועה, יחסים, לוחות, קיפולי נייר, סימטריה וכיוון שונה", listOf(Game.ODD_ONE, Game.SYMBOL_SERIES, Game.MOTION_PATTERNS, Game.PATTERN_PATCH, Game.SHAPE_ANALOGY, Game.VISUAL_MATRIX, Game.PAPER_FOLDING, Game.SYMMETRY, Game.DIRECTION_ODD)),
     BODY_SYSTEMS("מערכות הגוף", "שלד, דם, נשימה, עיכול ועצבים", listOf(Game.SKELETON, Game.CIRCULATION, Game.RESPIRATION, Game.DIGESTION, Game.NERVES)),
     MATTER_SERIES("חומר ומצבי צבירה", "מצבי צבירה, התכה ורתיחה ומגנטיות", listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)),
     LIVING_TAXONOMY("מיון עולם החי", "על־ממלכות, ממלכות, מערכות ומחלקות", listOf(Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES)),

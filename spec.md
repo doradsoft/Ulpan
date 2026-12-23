@@ -528,6 +528,9 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MATCHSTICKS | חידות מקלות | מזיזים או מסירים מקלות כדי לתקן תרגיל או לבנות צורה | סבב | 123 | PUZZLES | - | - | logo_matchsticks | FFE2D5 | DA9379 | Quiz |
 | SYMMETRY | השלמת סימטריה | משלימים את הצד החסר ומזהים צירי סימטריה | סבב | 0123 | VISUAL_PERCEPTION | - | - | logo_symmetry | DDF3F7 | 77B4C4 | Quiz |
 | RHYMES | חרוזים | מוצאים זוגות מילים שמתחרזות לפי הצליל הסופי | סבב | 012 | READING | - | - | logo_rhymes | FFF0C8 | D6A948 | Quiz |
+| FACE_PARTS | איברי הפנים | מצביעים על כל איבר בפנים לפי השם שנשמע | סבב | 01 | ANATOMY | - | - | logo_face_parts | FFE7D1 | D89452 | Visual |
+| DIRECTION_ODD | כיוון שונה | מוצאים את הפריט שפונה לכיוון אחר מהשאר | סבב | 0123 | VISUAL_PERCEPTION | - | - | logo_direction_odd | E1F2D4 | 8ABB7E | Visual |
+| CIPHER | כתב סתרים | מגלים את המשפט הנסתר בעזרת מקרא הסמלים | סבב | 123 | READING,PUZZLES | - | - | logo_cipher | E7E1FF | AB98DE | Hebrew |
 
 ### Series
 
@@ -542,7 +545,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | TORAH_SCENES | תמונות מהתורה | מציאת הבדלים ופרטים חבויים באיורים | logo_difference | E1F2D4 | 8ABB7E | DIFFERENCE,HIDDEN |
 | MITZVAH_OBJECTS | חפצי מצווה | מזוזה, ציצית ותפילין בהלכה ובמעשה | logo_mezuzah | FFEDC1 | D8A751 | MEZUZAH,TZITZIT,TEFILLIN |
 | COLORS_SERIES | צבעים וגוונים | זיהוי צבעים, מיון פירות וערבוב גוונים | logo_palette | FFE2D5 | DA9379 | COLORS,SHELF_COLORS,MIX_COLORS |
-| LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות, קיפולי נייר וסימטריה | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING,SYMMETRY |
+| LOGIC_SHAPES | חשיבה חזותית | דגמים, תנועה, יחסים, לוחות, קיפולי נייר, סימטריה וכיוון שונה | logo_visual_matrix | E5E3FF | A99BDC | ODD_ONE,SYMBOL_SERIES,MOTION_PATTERNS,PATTERN_PATCH,SHAPE_ANALOGY,VISUAL_MATRIX,PAPER_FOLDING,SYMMETRY,DIRECTION_ODD |
 | BODY_SYSTEMS | מערכות הגוף | שלד, דם, נשימה, עיכול ועצבים | logo_skeleton | DDEAFF | 96ACD3 | SKELETON,CIRCULATION,RESPIRATION,DIGESTION,NERVES |
 | MATTER_SERIES | חומר ומצבי צבירה | מצבי צבירה, התכה ורתיחה ומגנטיות | logo_states | DCEEFF | 86AEDD | STATES,TEMPERATURE,MAGNETS |
 | LIVING_TAXONOMY | מיון עולם החי | על־ממלכות, ממלכות, מערכות ומחלקות | logo_kingdoms | E1F2D4 | 8ABB7E | DOMAINS,KINGDOMS,PHYLA,CLASSES |
@@ -572,7 +575,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 125 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 128 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
@@ -600,3 +603,9 @@ Use a common sequence board for two independent cards. Deal five different round
 
 * **SYMBOL_SERIES · מה הסמל הבא?** belongs to visual perception. Read each row from right to left and continue on the next row. Vary the six distinct shapes, repeating pattern and stopping point, preferring distractors from shapes present in the motif. Show at least two full repeats. Use periods 2, 3, 4 and 5 with 2, 3, 4 and 4 choices respectively from BABY through TEEN. A hint highlights other occurrences of the missing position modulo the period.
 * **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read five terms (or five to six terms on BIG and TEEN) from left to right, with one blank. Use a constant nonzero difference. LITTLE adds 1 or 2 within 10 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers, crossing zero or staying negative. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.
+
+## Interactive visual and cipher lessons
+
+- **FACE_PARTS · איברי הפנים** (`BABY`, `LITTLE`, under `ANATOMY`) presents an illustrated face with all seven target parts: אף, אוזניים, עיניים, פה, ריסים, גבות and לחיים. Speak the requested part on stage entry (`היכן ה...`), accept a tap on either side for bilateral features, highlight the solved feature in green with its name, pulse a gold outline on hint and gently indicate wrong taps without penalizing stray background taps. Deal 5 shuffled parts at BABY (starting with a core feature) and all 7 at LITTLE.
+- **DIRECTION_ODD · כיוון שונה** (`BABY` through `TEEN`, under `VISUAL_PERCEPTION`) renders 3, 4, 5 or 6 identical copies of the same vector icon with identical color and size so orientation is the sole difference (180° at BABY, 180°/90° including diagonals at LITTLE, 90° or horizontal mirror on asymmetric icons at BIG, and 45° or horizontal mirror at TEEN). Hint shows subtle heading arrows beneath each item without selecting the answer.
+- **CIPHER · כתב סתרים** (`LITTLE` through `TEEN`, under `READING` and `PUZZLES`) encodes a short Hebrew phrase where each distinct Hebrew letter maps consistently to one distinct vector symbol, preserving word spaces. Display letter boxes above the symbols in RTL word order alongside a shuffled symbol-to-letter legend key. Fill slots right to left (or jump to any empty slot), flash wrong picks without losing progress, highlight the matching legend key on hint and celebrate once the full sentence is decoded.

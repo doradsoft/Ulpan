@@ -7,6 +7,7 @@ struct HebrewGame: View {
         switch s.id {
         case "TYPING": TypingGame(s: s)
         case "TRACE": TraceGame(s: s)
+        case "CIPHER": CipherGame(s: s)
         case "ARTICULATION": ArticulationGame(s: s, reader: s.reader)
         default: NiqqudGame(s: s)
         }

@@ -400,6 +400,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.MATCHSTICKS -> Triple(R.drawable.logo_matchsticks, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.SYMMETRY -> Triple(R.drawable.logo_symmetry, Color(0xFFDDF3F7), Color(0xFF77B4C4))
         Game.RHYMES -> Triple(R.drawable.logo_rhymes, Color(0xFFFFF0C8), Color(0xFFD6A948))
+        Game.FACE_PARTS -> Triple(R.drawable.logo_face_parts, Color(0xFFFFE7D1), Color(0xFFD89452))
+        Game.DIRECTION_ODD -> Triple(R.drawable.logo_direction_odd, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.CIPHER -> Triple(R.drawable.logo_cipher, Color(0xFFE7E1FF), Color(0xFFAB98DE))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
         val large = width >= 200.dp
