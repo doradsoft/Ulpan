@@ -1,53 +1,46 @@
 import SwiftUI
 
-/// One picture bead. The picture is an illustration shared with the other games. Keep in sync with Compose.
-struct RhymeWord: Hashable {
-    let id, name, picture: String
-
-    init(_ id: String, _ name: String, _ picture: String? = nil) {
-        self.id = id
-        self.name = name
-        self.picture = picture ?? "object_\(id)"
-    }
-}
-
-/// Words that rhyme from the stressed vowel on. `ending` is how all of them end in writing.
+/// Words that rhyme from the stressed vowel on. `ending` is how all of them end in writing. Keep in sync with Compose.
 struct RhymeFamily {
     let ending: String
-    let words: [RhymeWord]
+    let words: [PictureWord]
+
+    init(ending: String, words: [PictureWord]) {
+        self.ending = ending
+        self.words = words
+    }
+
+    private init(_ ending: String, _ ids: String...) {
+        self.init(ending: ending, words: ids.map { PictureWord.all[$0]! })
+    }
 
     private static let shortPairs = [
-        RhymeFamily(ending: "ר", words: [RhymeWord("candle", "נר"), RhymeWord("bouquet", "זר")]),
-        RhymeFamily(ending: "וף", words: [RhymeWord("monkey", "קוף", "organism_monkey"), RhymeWord("drum", "תוף")]),
-        RhymeFamily(ending: "ד", words: [RhymeWord("hand", "יד"), RhymeWord("jug", "כד")]),
-        RhymeFamily(ending: "ף", words: [RhymeWord("nose", "אף"), RhymeWord("spoon", "כף")]),
-        RhymeFamily(ending: "ן", words: [RhymeWord("tooth", "שן"), RhymeWord("nest", "קן")]),
+        RhymeFamily("ר", "candle", "bouquet"),
+        RhymeFamily("וף", "monkey", "drum"),
+        RhymeFamily("ד", "hand", "jug"),
+        RhymeFamily("ף", "nose", "spoon"),
+        RhymeFamily("ן", "tooth", "nest"),
     ]
     private static let firstPairs = [
-        RhymeFamily(ending: "ית", words: [RhymeWord("house", "בית"), RhymeWord("olive", "זית")]),
+        RhymeFamily("ית", "house", "olive"),
     ]
-    private static let catPair = RhymeFamily(ending: "תול", words: [RhymeWord("cat", "חתול"), RhymeWord("diaper", "חיתול")])
-    private static let sailPair = RhymeFamily(ending: "ירה", words: [RhymeWord("boat", "סירה"), RhymeWord("castle", "טירה")])
+    private static let catPair = RhymeFamily("תול", "cat", "diaper")
+    private static let sailPair = RhymeFamily("ירה", "boat", "castle")
     private static let longPairs = [
         catPair,
-        RhymeFamily(ending: "לון", words: [RhymeWord("balloon", "בלון"), RhymeWord("window", "חלון")]),
-        RhymeFamily(ending: "גל", words: [RhymeWord("leg", "רגל"), RhymeWord("flag", "דגל")]),
-        RhymeFamily(ending: "רח", words: [RhymeWord("flower", "פרח"), RhymeWord("ice", "קרח")]),
-        RhymeFamily(ending: "יטה", words: [RhymeWord("bed", "מיטה"), RhymeWord("wheat", "חיטה", "organism_wheat")]),
-        RhymeFamily(ending: "ין", words: [RhymeWord("eye", "עין"), RhymeWord("wine", "יין")]),
-        RhymeFamily(ending: "יל", words: [RhymeWord("elephant", "פיל"), RhymeWord("coat", "מעיל")]),
+        RhymeFamily("לון", "balloon", "window"),
+        RhymeFamily("גל", "leg", "flag"),
+        RhymeFamily("רח", "flower", "ice"),
+        RhymeFamily("יטה", "bed", "wheat"),
+        RhymeFamily("ין", "eye", "wine"),
+        RhymeFamily("יל", "elephant", "coat"),
     ]
     private static let threes = [
-        RhymeFamily(ending: "ייה", words: [RhymeWord("umbrella", "מטרייה"), RhymeWord("mushroom", "פטרייה"),
-                                           RhymeWord("cookie", "עוגייה"), RhymeWord("candy", "סוכרייה")]),
-        RhymeFamily(ending: "יים", words: [RhymeWord("glasses", "משקפיים"), RhymeWord("bicycle", "אופניים"),
-                                           RhymeWord("pants", "מכנסיים"), RhymeWord("socks", "גרביים"),
-                                           RhymeWord("scissors", "מספריים")]),
-        RhymeFamily(ending: "ון", words: [RhymeWord("balloon", "בלון"), RhymeWord("window", "חלון"), RhymeWord("lemon", "לימון"),
-                                          RhymeWord("bell", "פעמון"), RhymeWord("clock", "שעון"), RhymeWord("pencil", "עיפרון")]),
-        RhymeFamily(ending: "ית", words: [RhymeWord("car", "מכונית"), RhymeWord("taxi", "מונית"), RhymeWord("rocket", "חללית")]),
-        RhymeFamily(ending: "ין", words: [RhymeWord("crocodile", "תנין"), RhymeWord("dolphin", "דולפין", "organism_dolphin"),
-                                          RhymeWord("penguin", "פינגווין", "organism_penguin")]),
+        RhymeFamily("ייה", "umbrella", "mushroom", "cookie", "candy"),
+        RhymeFamily("יים", "glasses", "bicycle", "pants", "socks", "scissors"),
+        RhymeFamily("ון", "balloon", "window", "lemon", "bell", "clock", "pencil"),
+        RhymeFamily("ית", "car", "taxi", "rocket"),
+        RhymeFamily("וף", "monkey", "drum", "beach", "chicken"),
     ]
 
     static func all(_ level: Level) -> [RhymeFamily] {
@@ -66,7 +59,7 @@ struct RhymeBoard {
 
     let families: [RhymeFamily]
     /// Pairs stand on two sides, the first half on the right. Longer strings lie around a ring.
-    let beads: [RhymeWord]
+    let beads: [PictureWord]
     /// Finished families in the order they were threaded.
     private(set) var found = [Int]()
     /// Beads on the loose thread.

@@ -374,7 +374,7 @@ enum class Game(
         setOf(Subcategory.READING)),
     WORD_ROOTS("שורשים ומשפחות מילים", "מגלים את השורש המשותף, גזרות ושבעת הבניינים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING)),
-    PHONEMES("צליל פותח וסוגר", "מזהים באיזה צליל ואות מתחילה ונגמרת כל מילה", "סבב", allLevels - Difficulty.TEEN,
+    PHONEMES("צליל פותח וסוגר", "מעלים תמונות לרכבת לפי הצליל הראשון והאחרון", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.READING)),
     WEEKDAYS("ימי השבוע", "מסדרים את השבוע ויודעים מה בא קודם ואחרי", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.TIME)),

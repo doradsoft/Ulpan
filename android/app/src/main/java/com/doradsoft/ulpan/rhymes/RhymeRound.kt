@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.pictures.PictureWord
+import com.doradsoft.ulpan.pictures.pictureWords
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
@@ -51,46 +53,38 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** One picture bead. [picture] is an illustration shared with the other games. */
-internal class RhymeWord(val id: String, val reading: Reading, val picture: String = "object_$id")
-
 /** Words that rhyme from the stressed vowel on. [ending] is how all of them end in writing. */
-internal class RhymeFamily(val ending: String, vararg val words: RhymeWord)
+internal class RhymeFamily(val ending: String, val words: List<PictureWord>) {
+    constructor(ending: String, vararg ids: String) : this(ending, ids.map(pictureWords::getValue))
+}
 
 private val shortPairs = listOf(
-    RhymeFamily("ר", RhymeWord("candle", Reading("נר", "nˈeʁ")), RhymeWord("bouquet", Reading("זר", "zˈeʁ"))),
-    RhymeFamily("וף", RhymeWord("monkey", Reading("קוף", "kˈof"), "organism_monkey"), RhymeWord("drum", Reading("תוף", "tˈof"))),
-    RhymeFamily("ד", RhymeWord("hand", Reading("יד", "jˈad")), RhymeWord("jug", Reading("כד", "kˈad"))),
-    RhymeFamily("ף", RhymeWord("nose", Reading("אף", "ʔˈaf")), RhymeWord("spoon", Reading("כף", "kˈaf"))),
-    RhymeFamily("ן", RhymeWord("tooth", Reading("שן", "ʃˈen")), RhymeWord("nest", Reading("קן", "kˈen"))),
+    RhymeFamily("ר", "candle", "bouquet"),
+    RhymeFamily("וף", "monkey", "drum"),
+    RhymeFamily("ד", "hand", "jug"),
+    RhymeFamily("ף", "nose", "spoon"),
+    RhymeFamily("ן", "tooth", "nest"),
 )
 private val firstPairs = listOf(
-    RhymeFamily("ית", RhymeWord("house", Reading("ב|ית", "bˈa|jit")), RhymeWord("olive", Reading("ז|ית", "zˈa|jit"))),
+    RhymeFamily("ית", "house", "olive"),
 )
-private val catPair = RhymeFamily("תול", RhymeWord("cat", Reading("ח|תול", "χa|tˈul")), RhymeWord("diaper", Reading("חי|תול", "χi|tˈul")))
-private val sailPair = RhymeFamily("ירה", RhymeWord("boat", Reading("סי|רה", "si|ʁˈa")), RhymeWord("castle", Reading("טי|רה", "ti|ʁˈa")))
+private val catPair = RhymeFamily("תול", "cat", "diaper")
+private val sailPair = RhymeFamily("ירה", "boat", "castle")
 private val longPairs = listOf(
     catPair,
-    RhymeFamily("לון", RhymeWord("balloon", Reading("ב|לון", "ba|lˈon")), RhymeWord("window", Reading("ח|לון", "χa|lˈon"))),
-    RhymeFamily("גל", RhymeWord("leg", Reading("ר|גל", "ʁˈe|ɡel")), RhymeWord("flag", Reading("ד|גל", "dˈe|ɡel"))),
-    RhymeFamily("רח", RhymeWord("flower", Reading("פ|רח", "pˈe|ʁaχ")), RhymeWord("ice", Reading("ק|רח", "kˈe|ʁaχ"))),
-    RhymeFamily("יטה", RhymeWord("bed", Reading("מי|טה", "mi|tˈa")), RhymeWord("wheat", Reading("חי|טה", "χi|tˈa"), "organism_wheat")),
-    RhymeFamily("ין", RhymeWord("eye", Reading("ע|ין", "ʔˈa|jin")), RhymeWord("wine", Reading("י|ין", "jˈa|jin"))),
-    RhymeFamily("יל", RhymeWord("elephant", Reading("פיל", "pˈil")), RhymeWord("coat", Reading("מ|עיל", "me|ʔˈil"))),
+    RhymeFamily("לון", "balloon", "window"),
+    RhymeFamily("גל", "leg", "flag"),
+    RhymeFamily("רח", "flower", "ice"),
+    RhymeFamily("יטה", "bed", "wheat"),
+    RhymeFamily("ין", "eye", "wine"),
+    RhymeFamily("יל", "elephant", "coat"),
 )
 private val threes = listOf(
-    RhymeFamily("ייה", RhymeWord("umbrella", Reading("מט|רי|יה", "mit|ʁi|jˈa")), RhymeWord("mushroom", Reading("פט|רי|יה", "pit|ʁi|jˈa")),
-        RhymeWord("cookie", Reading("עו|גי|יה", "ʔu|ɡi|jˈa")), RhymeWord("candy", Reading("סו|כ|רי|יה", "su|kaʁ|i|jˈa"))),
-    RhymeFamily("יים", RhymeWord("glasses", Reading("מש|ק|פ|יים", "miʃ|ka|fˈa|jim")), RhymeWord("bicycle", Reading("או|פ|נ|יים", "ʔo|fa|nˈa|jim")),
-        RhymeWord("pants", Reading("מכ|נ|ס|יים", "miχ|na|sˈa|jim")), RhymeWord("socks", Reading("גר|ב|יים", "ɡaʁ|bˈa|jim")),
-        RhymeWord("scissors", Reading("מס|פ|ר|יים", "mis|pa|ʁˈa|jim"))),
-    RhymeFamily("ון", RhymeWord("balloon", Reading("ב|לון", "ba|lˈon")), RhymeWord("window", Reading("ח|לון", "χa|lˈon")),
-        RhymeWord("lemon", Reading("לי|מון", "li|mˈon")), RhymeWord("bell", Reading("פ|ע|מון", "pa|ʔa|mˈon")),
-        RhymeWord("clock", Reading("ש|עון", "ʃa|ʔˈon")), RhymeWord("pencil", Reading("עי|פ|רון", "ʔi|pa|ʁˈon"))),
-    RhymeFamily("ית", RhymeWord("car", Reading("מ|כו|נית", "me|χo|nˈit")), RhymeWord("taxi", Reading("מו|נית", "mo|nˈit")),
-        RhymeWord("rocket", Reading("ח|ל|לית", "χa|la|lˈit"))),
-    RhymeFamily("ין", RhymeWord("crocodile", Reading("ת|נין", "ta|nˈin")), RhymeWord("dolphin", Reading("דול|פין", "dol|fˈin"), "organism_dolphin"),
-        RhymeWord("penguin", Reading("פינג|ווין", "pinɡ|vˈin"), "organism_penguin")),
+    RhymeFamily("ייה", "umbrella", "mushroom", "cookie", "candy"),
+    RhymeFamily("יים", "glasses", "bicycle", "pants", "socks", "scissors"),
+    RhymeFamily("ון", "balloon", "window", "lemon", "bell", "clock", "pencil"),
+    RhymeFamily("ית", "car", "taxi", "rocket"),
+    RhymeFamily("וף", "monkey", "drum", "beach", "chicken"),
 )
 
 /** The rhyme families of a level, and how many beads of each one make a string. */
@@ -109,7 +103,7 @@ internal fun rhymeRounds(level: Difficulty, random: Random): List<Challenge> {
     if (level == Difficulty.BIG) {
         // Every family rests in at least one round and every round differs from the last.
         return List(4) { round -> RhymeRound(families.indices.map { families[(it + round) % families.size] }.take(3)
-            .map { RhymeFamily(it.ending, *it.words.toList().shuffled(random).take(3).toTypedArray()) }, random) }
+            .map { RhymeFamily(it.ending, it.words.shuffled(random).take(3)) }, random) }
     }
     return families.chunked(if (level == Difficulty.BABY) 2 else 4).filter { it.size > 1 }.take(if (level == Difficulty.BABY) 4 else 3)
         .map { RhymeRound(it, random) }
@@ -123,14 +117,14 @@ internal class RhymeRound(val families: List<RhymeFamily>, random: Random) : Cha
     val length = families.first().words.size
     val pairs = length == 2
     /** Pairs stand on two sides, the first half on the right. Longer strings lie around a ring. */
-    val beads: List<RhymeWord>
+    val beads: List<PictureWord>
     private val home = families.flatMapIndexed { index, family -> family.words.map { it to index } }.toMap()
 
     init {
-        val laid = families.map { it.words.toList().shuffled(random) }
+        val laid = families.map { it.words.shuffled(random) }
         beads = if (pairs) {
             val right = laid.map { it[0] }.shuffled(random)
-            var left: List<RhymeWord>
+            var left: List<PictureWord>
             // Straight lines all the way would give the rhymes away.
             do left = laid.map { it[1] }.shuffled(random)
             while (families.size > 2 && right.indices.all { home[right[it]] == home[left[it]] })
@@ -380,7 +374,7 @@ private fun DrawScope.string(points: List<Offset>, color: Color) {
 
 @Composable
 private fun BoxScope.Bead(
-    word: RhymeWord, picture: ImageBitmap, place: BeadPlace, shade: Color, lit: Boolean, shake: Float, enabled: Boolean,
+    word: PictureWord, picture: ImageBitmap, place: BeadPlace, shade: Color, lit: Boolean, shake: Float, enabled: Boolean,
     label: Int?, solved: Boolean, pick: () -> Unit,
 ) {
     val side = place.side.dp

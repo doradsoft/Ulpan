@@ -118,6 +118,39 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testSoundTrainsHaveOneAnswerForEveryWagon() {
+        for word in PictureWord.all.values {
+            XCTAssertNotNil(Reading.lookup(word.name), word.name)
+            XCTAssertNotNil(Art.load(word.picture), word.picture)
+        }
+        XCTAssertEqual(PictureWord.all["turtle"]?.opening, "ts")
+        XCTAssertEqual(PictureWord.all["house"]?.closing, "t")
+        XCTAssertNil(PictureWord.all["egg"]?.closing)
+        let rules: [(Level, [TrainRule])] = [
+            (.baby, [.sameStart, .sameStart, .sameStart, .sameEnd]), (.little, [.firstLetter, .firstLetter, .lastLetter, .lastLetter]),
+            (.big, [.syllable, .syllable, .chain, .chain]),
+        ]
+        for (level, expected) in rules {
+            for _ in 0..<20 {
+                let trains = SoundTrain.deal(level: level)
+                XCTAssertEqual(trains.map(\.rule), expected)
+                for var train in trains {
+                    XCTAssertNotNil(Reading.lookup(train.rule.question), train.rule.question)
+                    XCTAssertEqual(train.load(train.tray.first { !train.fits($0, 0) }!, 0), false)
+                    for wagon in train.order.indices {
+                        let fitting = train.tray.filter { !train.gone($0) && train.fits($0, wagon) }
+                        if train.rule.sampled {
+                            XCTAssertEqual(fitting.count, train.order.count - wagon)
+                        } else {
+                            XCTAssertEqual(fitting, [train.order[wagon]])
+                        }
+                        XCTAssertEqual(train.load(train.order[wagon], wagon), wagon == train.order.count - 1 ? true : nil)
+                    }
+                }
+            }
+        }
+    }
+
     func testCipherWheelAndCodeOpenOnlyWhenTheMessageIsRight() {
         XCTAssertNotNil(Reading.lookup("מה כתוב במכתב הסודי?"))
         XCTAssertEqual(Set(CipherCode.animals.map(\.picture)).count, 22)

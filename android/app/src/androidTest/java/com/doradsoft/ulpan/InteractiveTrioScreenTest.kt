@@ -18,6 +18,8 @@ import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
 import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
+import com.doradsoft.ulpan.phonemes.TrainRound
+import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.rhymes.RhymeRound
 import com.doradsoft.ulpan.rhymes.rhymeRounds
 import com.doradsoft.ulpan.writing.CIPHER_ALPHABET
@@ -107,6 +109,26 @@ class InteractiveTrioScreenTest {
         board.performTouchInput { swipe(from, to, 400) }
         ui.runOnIdle { assertEquals(listOf(round.family(groups[0][0])), round.found) }
         for (bead in groups.drop(1).flatten()) ui.onNodeWithTag(tag(bead)).performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun trainTakesDraggedAndTappedPictures() {
+        val round = trainRounds(Difficulty.LITTLE, Random(4)).first() as TrainRound
+        ui.setContent {
+            ChallengeRounds(Game.PHONEMES, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("cargo-${round.order[1].id}").performClick()
+        ui.onNodeWithTag("wagon-0").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        val cargo = ui.onNodeWithTag("cargo-${round.order[0].id}")
+        val from = cargo.fetchSemanticsNode().boundsInRoot
+        val to = ui.onNodeWithTag("wagon-0").fetchSemanticsNode().boundsInRoot.center
+        cargo.performTouchInput { swipe(center, to - from.topLeft, 400) }
+        ui.runOnIdle { assertEquals(mapOf(0 to round.order[0]), round.loaded) }
+        for (wagon in 1..3) {
+            ui.onNodeWithTag("cargo-${round.order[wagon].id}").performClick()
+            ui.onNodeWithTag("wagon-$wagon").performClick()
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

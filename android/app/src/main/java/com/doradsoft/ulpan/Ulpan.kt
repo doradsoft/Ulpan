@@ -58,6 +58,7 @@ import com.doradsoft.ulpan.science.PaintScreen
 import com.doradsoft.ulpan.science.ElementScreen
 import com.doradsoft.ulpan.science.TemperatureScreen
 import com.doradsoft.ulpan.creation.creationRounds
+import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.rhymes.rhymeRounds
 import com.doradsoft.ulpan.fractions.FractionsScreen
 import com.doradsoft.ulpan.addition.AdditionScreen
@@ -228,6 +229,7 @@ fun Ulpan() {
                     Game.FACE_PARTS -> key(level) { ChallengeRounds(current, home, level, ::facePartRounds) }
                     Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
                     Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
+                    Game.PHONEMES -> key(level) { ChallengeRounds(current, home, level, ::trainRounds) }
                     Game.RHYMES -> key(level) { ChallengeRounds(current, home, level, ::rhymeRounds) }
                     Game.CIPHER -> key(level) { ChallengeRounds(current, home, level, ::cipherRounds) }
                     Game.CURSIVE_MATCH -> key(level) { CursiveMatchScreen(home) }
@@ -255,7 +257,7 @@ fun Ulpan() {
                     Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
                     Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
-                    Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
+                    Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
                     Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
                     Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,

@@ -20,7 +20,7 @@ class QuizTest {
             Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
             Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
-            Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
+            Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
             Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
             Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
@@ -210,8 +210,6 @@ class QuizTest {
         assertEquals("זכר ונקבה כאחד", answerFor(Game.GENDER_NUMBERS, "t_dual_gender", Difficulty.TEEN))
         assertEquals("נ ת ן", answerFor(Game.WORD_ROOTS, "t_ntn", Difficulty.TEEN))
         assertEquals("בניין התפעל", answerFor(Game.WORD_ROOTS, "t_hitpael", Difficulty.TEEN))
-        assertEquals("האות נון סופית", answerFor(Game.PHONEMES, "l_close_n", Difficulty.LITTLE))
-        assertEquals("נר", answerFor(Game.PHONEMES, "g_chain_rimon", Difficulty.BIG))
     }
 
     @Test fun timeWeatherAndMoonBanksPreserveScienceAndHalacha() {
