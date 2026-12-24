@@ -3,7 +3,7 @@ import XCTest
 
 final class QuizTests: XCTestCase {
     @MainActor func testQuizDealsAndAutomaticTransition() throws {
-        XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1800))
+        XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1700))
         XCTAssertNotNil(Art.load("world_land"))
         let cards = Catalog.shared.cards.filter { $0.screen == "Quiz" }
         XCTAssertEqual(cards.count, 18)

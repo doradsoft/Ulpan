@@ -44,6 +44,7 @@ import com.doradsoft.ulpan.hanukkiah.hanukkiahRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.melachot.melachotRounds
 import com.doradsoft.ulpan.mezuzah.mezuzahRounds
+import com.doradsoft.ulpan.opposites.oppositeRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
 import com.doradsoft.ulpan.sabbath.sabbathRounds
 import com.doradsoft.ulpan.science.CircuitScreen
@@ -274,6 +275,7 @@ fun Ulpan() {
                     Game.SHABBAT_MELACHOT -> key(level) { ChallengeRounds(current, home, level, ::melachotRounds) }
                     Game.BEIN_ADAM -> key(level) { ChallengeRounds(current, home, level, ::friendsRounds) }
                     Game.KOSHER_SIGNS -> key(level) { ChallengeRounds(current, home, level, ::signRounds) }
+                    Game.OPPOSITES -> key(level) { ChallengeRounds(current, home, level, ::oppositeRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -304,7 +306,7 @@ fun Ulpan() {
                         key(level) { ProblemsScreen(current, home, level) }
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-                    Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
+                    Game.DOT_PUZZLES, Game.CAPITALS, Game.SYNONYMS, Game.PLURALS,
                     Game.ANIMAL_HOMES,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,

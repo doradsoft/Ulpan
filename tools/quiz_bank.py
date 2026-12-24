@@ -430,60 +430,6 @@ def answer_readings(previews):
     assert choices == previews.keys(), previews.keys() - choices
 
 
-def opposites(previews):
-    levels_data = [
-        ('0', [
-            ('גדול/gadOl', 'קטן/katAn', 'חפץ גדול מול חפץ קטן'),
-            ('יום/yOm', 'לילה/lAyla', 'אור היום מול חושך הלילה'),
-            ('פתוח/patUax', 'סגור/sagUr', 'דלת פתוחה מול דלת סגורה'),
-            ('מלא/malE', 'ריק/rEk', 'כוס מלאה מול כוס ריקה'),
-            ('חם/xAm', 'קר/kAr', 'מרק חם מול שלג קר'),
-            ('שמח/samEax', 'עצוב/acUv', 'פנים שמחות מול פנים עצובות'),
-            ('למעלה/lemAla', 'למטה/lemAta', 'כיוון מעלה מול כיוון מטה'),
-            ('אור/Or', 'חושך/xOSex', 'כשמדליקים אור החושך נעלם'),
-        ]),
-        ('1', [
-            ('ארוך/arOx', 'קצר/kacAr', 'חבל ארוך מול חבל קצר'),
-            ('כבד/kavEd', 'קל/kAl', 'אבן כבדה מול נוצה קלה'),
-            ('מהיר/mahIr', 'איטי/itI', 'ארנב מהיר מול צב איטי'),
-            ('רטוב/ratUv', 'יבש/yavES', 'מגבת רטובה מול מגבת יבשה'),
-            ('חדש/xadAS', 'ישן/yaSAn', 'ספר חדש מול ספר ישן'),
-            ('חזק/xazAk', 'חלש/xalAS', 'רוח חזקה מול רוח חלשה'),
-            ('נקי/nakI', 'מלוכלך/meluxlAx', 'חולצה נקייה מול חולצה מלוכלכת'),
-            ('קרוב/karOv', 'רחוק/raxOk', 'מקום קרוב מול מקום רחוק'),
-        ]),
-        ('2', [
-            ("נדיב/nadIv", "קמצן/kamcAn", 'מי שנותן בשמחה מול מי ששומר לעצמו'),
-            ("עניו/anAv", "גאוותן/ga'avtAn", 'ענווה מול גאווה'),
-            ("חרוץ/xarUc", "עצלן/aclAn", 'מי שעובד בהתמדה מול מי שמתעצל'),
-            ("גלוי/galUy", "נסתר/nistAr", 'דבר שנראה לעין מול דבר חבוי'),
-            ("זמני/zmanI", "קבוע/kavUa", 'דבר לזמן קצר מול דבר שנשאר תמיד'),
-            ("מוקדם/mukdAm", "מאוחר/me'uxAr", 'להגיע לפני הזמן מול אחרי הזמן'),
-            ("אמיץ/amIc", "פחדן/paxdAn", 'אומץ לב מול פחד'),
-            ("עשיר/aSIr", "עני/anI", 'שפע גדול מול מחסור'),
-        ]),
-        ('3', [
-            ("מופשט/mufSAt", "מוחשי/muxaSI", 'רעיון במחשבה מול דבר שאפשר לגעת בו'),
-            ("יזום/yazUm", "אקראי/akra'I", 'פעולה מתוכננת מול דבר שקרה במקרה'),
-            ("קבוע/kavUa", "ארעי/ara'I", 'דבר יציב מול דבר זמני וחולף'),
-            ("מתון/matUn", "קיצוני/kiconI", 'דרך אמצע מאוזנת מול קצה קיצוני'),
-            ("הכרחי/hexrexI", "מיותר/meyutAr", 'דבר שאי אפשר בלעדיו מול דבר שאין בו צורך'),
-            ("גלוי/galUy", "סמוי/samUy", 'דבר גלוי לעין מול דבר סמוי ונסתר'),
-            ("רווח/ravAx", "נדיר/nadIr", 'דבר שכיח ונפוץ מול דבר שכמעט לא נמצא'),
-            ("חדשני/xadSanI", "שמרני/SamranI", 'גישה שמחדשת מול גישה שמשמרת את הקיים'),
-        ]),
-    ]
-    for lvl, entries in levels_data:
-        parsed = [(term(a), term(b), clue) for a, b, clue in entries]
-        all_words = [w for pair in parsed for w in (pair[0], pair[1])]
-        for w, sound in all_words:
-            previews[w] = sound
-        for idx, ((a, sa), (b, sb), clue) in enumerate(parsed):
-            pool = [w for w, _ in all_words if w not in (a, b)]
-            add('opposites', lvl, f'opp_{lvl}_{idx}', 'opposite', a, sa, clue, b, list(dict.fromkeys(pool)))
-            add('opposites', lvl, f'opp_{lvl}_{idx}', 'opposite', b, sb, clue, a, list(dict.fromkeys(pool)))
-
-
 def synonyms(previews):
     levels_data = [
         ('1', [
@@ -2098,7 +2044,6 @@ def main():
     endings()
     reading()
     counters()
-    opposites(previews)
     synonyms(previews)
     plurals(previews)
     nature_banks(previews)

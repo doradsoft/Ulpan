@@ -8,6 +8,12 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.opposites.MirrorRound
+import com.doradsoft.ulpan.opposites.Scene as OppositeScene
+import com.doradsoft.ulpan.opposites.Side
+import com.doradsoft.ulpan.opposites.Story as OppositeStory
+import com.doradsoft.ulpan.opposites.StoryRound as OppositeRound
+import com.doradsoft.ulpan.opposites.TurnRound
 import com.doradsoft.ulpan.signs.Creature
 import com.doradsoft.ulpan.signs.Egg
 import com.doradsoft.ulpan.signs.EggRound
@@ -406,6 +412,30 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aPictureTurnsAndWordsFindTheirOpposites() {
+        val turn = TurnRound(OppositeScene.DAY, back = false)
+        val mirror = MirrorRound(listOf(OppositeScene.BIG.pair, OppositeScene.UP.pair), Random(1))
+        val story = OppositeRound(OppositeStory.KING, Random(1))
+        val shown = mutableStateOf<Challenge>(turn)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.OPPOSITES, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
+        }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.onNodeWithTag("scene").performTouchInput { swipe(topCenter + Offset(0f, 5f), bottomCenter - Offset(0f, 5f), 400) }
+        over()
+        ui.runOnIdle { shown.value = mirror }
+        drag("side-${mirror.cards.indexOf(Side(0, false))}", "side-${mirror.cards.indexOf(Side(0, true))}")
+        for (second in listOf(true, false)) ui.onNodeWithTag("side-${mirror.cards.indexOf(Side(1, second))}").performTouchInput { click() }
+        over()
+        ui.runOnIdle { shown.value = story }
+        for ((i, bit) in story.story.bits.withIndex()) drag("word-${story.words.indexOf(bit.to)}", "bit-$i")
+        over()
     }
 
     @Test fun aGlassFindsSignsAndAStampEndsIt() {

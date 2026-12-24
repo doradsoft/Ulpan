@@ -204,6 +204,34 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryOppositeCanBeTurned() {
+        let pairs = OppositeView.allCases.map(\.pair) + OppositePair.traits + OppositePair.ideas, bits = OppositeStory.allCases.flatMap(\.bits)
+        let words = pairs.flatMap { [$0.a, $0.b] } + bits.flatMap { [$0.text, $0.from, $0.to] } + [OppositeTurn.question, OppositeMirror.question, OppositeMirror.done, OppositeMirror.miss, OppositeTelling.question, OppositeTelling.done]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in Set(OppositeView.allCases.flatMap { $0.scene.layers.map(\.picture) } + ["hand"]) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in OppositeTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .turn(var round):
+                        XCTAssertFalse(round.turn(0.5))
+                        last = round.turn(0.5)
+                    case .mirror(var round):
+                        for pair in round.pairs.indices {
+                            let cards = round.cards.indices.filter { round.cards[$0].pair == pair }
+                            if let other = round.cards.indices.first(where: { round.cards[$0].pair > pair }) { XCTAssertEqual(round.put(cards[0], onto: other), false) }
+                            last = round.put(cards[0], onto: cards[1])
+                        }
+                    case .story(var round):
+                        for (i, bit) in round.story.bits.enumerated() { last = round.words.firstIndex(of: bit.to).flatMap { round.put($0, on: i) } }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryKosherSignCanBeFound() {
         let sorts = [GlassSort.oneSign(), GlassSort.birds(), GlassSort.products()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
         var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + GlassSign.allCases.flatMap { [$0.name, $0.said(true), $0.said(false)] }
