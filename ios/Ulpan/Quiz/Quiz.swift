@@ -23,7 +23,6 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
-        case "animal_homes": "היכן גר בעל החיים?"
         case "river_crossing": "כיצד חוצים את הנהר?"
         case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"
         case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"

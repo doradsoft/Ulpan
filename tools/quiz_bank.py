@@ -430,109 +430,6 @@ def answer_readings(previews):
     assert choices == previews.keys(), previews.keys() - choices
 
 
-def nature_banks(previews):
-    choice_ipa = {
-        # ANIMAL_HOMES (#100)
-        'קן': 'kEn',
-        'כוורת': 'kavEret',
-        'מלונה': 'melunA',
-        'שריון': 'SiryOn',
-        'ים': 'yAm',
-        'קורים': 'kurIm',
-        'רפת': 'rEfet',
-        'לול': 'lUl',
-        'דיר': 'dIr',
-        'אורווה': 'urvA',
-        'שובך': 'SovAx',
-        'מחילה': 'mexilA',
-        'מאורה': 'me' + "'" + 'urA',
-        'קונכייה': 'konxiyA',
-        'קן נמלים': 'kEn nemalIm',
-        'סכר ענפים בנהר': 'sExer anafIm banahAr',
-        'תל טרמיטים': 'tEl termItim',
-        'מערה': 'me' + "'" + 'arA',
-        'קן על מצוק גבוה': 'kEn al macOk gavO' + "'" + 'a',
-        'קונכייה ריקה': 'konxiyA rekA',
-        'מדבר הנגב': 'midbAr hanEgev',
-        'חורש ים תיכוני': 'xOreS yAm tixonI',
-        'נחל וביצה': 'nAxal uvicA',
-        'שונית אילת': 'SunIt eylAt',
-    }
-
-    def register(ans, others):
-        for c in (ans, *others):
-            assert c in choice_ipa, f'Missing IPA for choice: {c}'
-            previews[c] = choice_ipa[c]
-
-    # 3. ANIMAL_HOMES (#100) — החיה וביתה (012)
-    ah_baby = [
-        ('b_bird', 'ציפור', 'cipOr', 'הציפור בונה קן על ענף העץ.', 'קן', ['מלונה'], '-'),
-        ('b_bee', 'דבורה', 'dvorA', 'הדבורה גרה בכוורת ומכינה בה דבש.', 'כוורת', ['קן'], '-'),
-        ('b_dog', 'כלב', 'kElev', 'הכלב נח במלונה שבחצר.', 'מלונה', ['כוורת'], '-'),
-        ('b_turtle', 'צב', 'cAv', 'הצב נושא את ביתו על הגב — השריון.', 'שריון', ['קורים'], '-'),
-        ('b_fish', 'דג', 'dAg', 'הדג שוחה וחי במים ובים.', 'ים', ['מלונה'], '-'),
-        ('b_spider', 'עכביש', 'akavIS', 'העכביש טווה רשת קורים.', 'קורים', ['שריון'], '-'),
-        ('b_cow', 'פרה', 'parA', 'הפרה גרה ברפת.', 'רפת', ['קן'], 'art:animal_cow'),
-        ('b_hen', 'תרנגולת', 'tarnegOlet', 'התרנגולת גרה בלול.', 'לול', ['ים'], '-'),
-        ('b_sheep', 'כבשה', 'kivsA', 'הכבשה גרה בדיר הצאן.', 'דיר', ['כוורת'], 'art:animal_sheep'),
-        ('b_lion', 'אריה', 'aryE', 'האריה נח במאורה.', 'מאורה', ['לול'], 'art:animal_lion'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in ah_baby:
-        register(ans, others)
-        add('animal_homes', '0', grp, 'animal_homes', text, sound, clue, ans, others, extra)
-
-    ah_little = [
-        ('l_hen', 'תרנגולת', 'tarnegOlet', 'ביתם של התרנגולות והעופות במשק נקרא לול.', 'לול', ['רפת', 'אורווה'], '-'),
-        ('l_sheep', 'כבשה ועז', 'kivsA ve' + "'" + 'Ez', 'ביתם של הצאן (כבשים ועיזים) נקרא דיר.', 'דיר', ['לול', 'שובך'], 'art:animal_sheep'),
-        ('l_donkey', 'סוס וחמור', 'sUs vexamOr', 'ביתם של הסוסים והחמורים נקרא אורווה.', 'אורווה', ['רפת', 'דיר'], 'art:animal_donkey'),
-        ('l_pigeon', 'יונה', 'yonA', 'ביתן של היונים נקרא שובך.', 'שובך', ['לול', 'מלונה'], '-'),
-        ('l_rabbit', 'ארנבת', 'arnEvet', 'הארנבת חופרת לעצמה מחילה באדמה.', 'מחילה', ['כוורת', 'שובך'], 'art:animal_rabbit'),
-        ('l_lion', 'אריה ושועל', 'aryE veSu' + "'" + 'Al', 'האריה והשועל חיים במאורה.', 'מאורה', ['לול', 'דיר'], 'art:animal_lion'),
-        ('l_snail', 'חילזון', 'xilazOn', 'החילזון מתכנס בתוך הקונכייה שלו.', 'קונכייה', ['קן', 'מחילה'], '-'),
-        ('l_turtle', 'צב יבשה', 'cAv yabaSA', 'הצב מתגונן בתוך השריון הקשה שלו.', 'שריון', ['קורים', 'כוורת'], '-'),
-        ('l_ant', 'נמלה', 'nemalA', 'הנמלים בונות יחד קן נמלים מתחת לאדמה.', 'קן נמלים', ['שובך', 'אורווה'], '-'),
-        ('l_bee', 'דבורה', 'dvorA', 'הדבורים חיות יחד בכוורת.', 'כוורת', ['מלונה', 'מאורה'], '-'),
-        ('l_cow', 'פרה ועגל', 'parA ve' + "'" + 'Egel', 'ביתו של הבקר (פרות ועגלים) נקרא רפת.', 'רפת', ['דיר', 'אורווה'], 'art:animal_cow'),
-        ('l_dog', 'כלב שמירה', 'kElev SmirA', 'ביתו של הכלב בחצר נקרא מלונה.', 'מלונה', ['שובך', 'קונכייה'], '-'),
-        ('l_spider', 'עכביש', 'akavIS', 'העכביש טווה רשת של קורים.', 'קורים', ['קן נמלים', 'מחילה'], '-'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in ah_little:
-        register(ans, others)
-        add('animal_homes', '1', grp, 'animal_homes', text, sound, clue, ans, others, extra)
-
-    ah_big = [
-        ('g_cattle', 'מה שמו המדויק בעברית של בית הפרות והבקר?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt haparOt vehabakAr?', 'רפת היא לבקר (פרות), דיר לצאן, ואורווה לסוסים.',
-         'רפת', ['דיר', 'אורווה', 'שובך'], 'art:animal_cow'),
-        ('g_flock', 'מה שמו המדויק בעברית של בית הכבשים והעיזים?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt hakvasIm veha' + "'" + 'izIm?', 'דיר הוא ביתם של הכבשים והעיזים (הצאן).',
-         'דיר', ['רפת', 'אורווה', 'לול'], 'art:animal_goat'),
-        ('g_horses', 'מה שמו המדויק בעברית של בית הסוסים?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt hasusIm?', 'אורווה היא בית הסוסים והחמורים.',
-         'אורווה', ['רפת', 'דיר', 'שובך'], 'art:animal_donkey'),
-        ('g_pigeons', 'מה שמו המדויק בעברית של בית היונים?', 'mA SmO hameduyAk be' + "'" + 'ivrIt Sel bEyt hayonIm?', 'שובך הוא ביתן של היונים (לול הוא לתרנגולות).',
-         'שובך', ['לול', 'דיר', 'מלונה'], '-'),
-        ('g_beaver', 'איזה בית ייחודי בונה הבונה בנהרות?', 'Eyze bAyit yixudI bonE habonE binharOt?', 'הבונה כורת ענפים ובונה סכר בנהר היוצר בריכה מוגנת.',
-         'סכר ענפים בנהר', ['תל טרמיטים', 'קן על מצוק גבוה', 'קונכייה ריקה'], '-'),
-        ('g_termite', 'איזה מבנה אדמה גבוה בונים הטרמיטים?', 'Eyze mivnE adamA gavO' + "'" + 'a bonIm hatermItim?', 'הטרמיטים בונים תל טרמיטים מאוורר מאדמה ורוק.',
-         'תל טרמיטים', ['סכר ענפים בנהר', 'מערה', 'קונכייה ריקה'], '-'),
-        ('g_bat', 'היכן ישנים עטלפים רבים בשעות היום?', 'heyxAn yeSenIm atalefIm rabIm biS' + "'" + 'Ot hayOm?', 'עטלפים נחים הפוכים בתקרת מערה חשוכה בשעות היום.',
-         'מערה', ['שובך', 'קן על מצוק גבוה', 'נחל וביצה'], '-'),
-        ('g_vulture', 'היכן מקנן הנשר המקראי בארץ ישראל?', 'heyxAn mekanEn hanESer hamikra' + "'" + 'I be' + "'" + 'Erec yisra' + "'" + 'El?', 'הנשר בונה קן על מדפי סלע במצוק גבוה (כגון בנחלי הגולן והנגב).',
-         'קן על מצוק גבוה', ['סכר ענפים בנהר', 'מחילה', 'לול'], '-'),
-        ('g_hermit', 'היכן מוצא סרטן הנזיר מחסה לגופו הרך?', 'heyxAn mocE sartAn hanazIr maxasE legufO harAx?', 'סרטן הנזיר נכנס לתוך קונכייה ריקה של חילזון ימי ומחליף אותה כשהוא גדל.',
-         'קונכייה ריקה', ['תל טרמיטים', 'מערה', 'כוורת'], '-'),
-        ('g_negev', 'מהו בית הגידול הטבעי של היעל הנובי והגמל בישראל?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel haya' + "'" + 'El hanUbi vehagamAl beyisra' + "'" + 'El?', 'היעל והגמל מותאמים לאקלים היבש של מדבר הנגב ומדבר יהודה.',
-         'מדבר הנגב', ['חורש ים תיכוני', 'נחל וביצה', 'שונית אילת'], 'art:animal_ibex'),
-        ('g_mediterranean', 'מהו בית הגידול הטבעי של הצבי הארץ ישראלי והיחמור?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel hacvI ha' + "'" + 'Erec yisre' + "'" + 'elI vehayaxmUr?', 'הצבי והיחמור חיים בחורש הים תיכוני ובגבעות הגליל והכרמל.',
-         'חורש ים תיכוני', ['מדבר הנגב', 'נחל וביצה', 'שונית אילת'], 'art:animal_deer'),
-        ('g_wetland', 'מהו בית הגידול הטבעי של הצפרדע והחסידה בישראל?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel hacfardE' + "'" + 'a vehaxasidA beyisra' + "'" + 'El?', 'צפרדעים וחסידות זקוקות למקורות מים מתוקים — נחל וביצה (כגון עמק החולה).',
-         'נחל וביצה', ['מדבר הנגב', 'שונית אילת', 'חורש ים תיכוני'], '-'),
-        ('g_reef', 'מהו בית הגידול הטבעי של דג השושנון ואלמוגים בישראל?', 'mAhu bEyt hagidUl hativ' + "'" + 'I Sel dAg haSoSanOn ve' + "'" + 'almogIm beyisra' + "'" + 'El?', 'דג השושנון חי בין זרועות שושנת הים בשונית האלמוגים שבאילת.',
-         'שונית אילת', ['מדבר הנגב', 'נחל וביצה', 'חורש ים תיכוני'], '-'),
-    ]
-    for grp, text, sound, clue, ans, others, extra in ah_big:
-        register(ans, others)
-        add('animal_homes', '2', grp, 'animal_homes', text, sound, clue, ans, others, extra)
-
-
 def classic_puzzles(previews):
     choice_ipa = {
         # River crossing (#103)
@@ -1401,7 +1298,6 @@ def main():
     endings()
     reading()
     counters()
-    nature_banks(previews)
     classic_puzzles(previews)
     puzzles_symmetry(previews)
     answer_readings(previews)

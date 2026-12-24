@@ -16,7 +16,7 @@ class QuizTest {
             Game.DOT_PUZZLES, Game.CAPITALS, 
             
             
-            Game.ANIMAL_HOMES,
+            
             
             
             
@@ -94,18 +94,6 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
-    }
-
-    @Test fun animalBanksPreserveScienceAccuracy() {
-        fun checkAnswer(game: Game, id: String, expected: String) {
-            val row = rows(game).single { it[1] == id }
-            val stage = quizDeal(listOf(row), Difficulty.entries[row[0].toInt()], Random(0)).single()
-            assertEquals("$game/$id", expected, stage.answer)
-            assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
-        }
-        checkAnswer(Game.ANIMAL_HOMES, "g_cattle", "רפת")
-        checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
-        checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")
     }
 
     @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {

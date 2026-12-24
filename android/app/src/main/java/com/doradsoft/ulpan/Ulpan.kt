@@ -42,6 +42,7 @@ import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.friends.friendsRounds
 import com.doradsoft.ulpan.grammar.grammarRounds
 import com.doradsoft.ulpan.hanukkiah.hanukkiahRounds
+import com.doradsoft.ulpan.homes.homeRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.melachot.melachotRounds
 import com.doradsoft.ulpan.mezuzah.mezuzahRounds
@@ -286,6 +287,7 @@ fun Ulpan() {
                     Game.PLURALS -> key(level) { ChallengeRounds(current, home, level, ::pluralRounds) }
                     Game.WORD_ROOTS -> key(level) { ChallengeRounds(current, home, level, ::rootRounds) }
                     Game.MOON_PHASES -> key(level) { ChallengeRounds(current, home, level, ::moonRounds) }
+                    Game.ANIMAL_HOMES -> key(level) { ChallengeRounds(current, home, level, ::homeRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -317,7 +319,7 @@ fun Ulpan() {
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, 
-                    Game.ANIMAL_HOMES,
+                    
                     
                     
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,

@@ -204,6 +204,28 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryAnimalComesHome() {
+        let animals = HomeAnimal.young + HomeAnimal.farm + HomeAnimal.wild + HomeAnimal.builders, things = HomeLand.lands.flatMap { [$0.0] + $0.1 }
+        XCTAssertEqual(Set(animals.map(\.home)), Set(HomeDwelling.allCases))
+        for text in animals.map(\.name) + HomeDwelling.allCases.map(\.name) + things.map(\.name) + [HomeLand.question, HomeLand.sorting.question, HomeLand.done, HomeLand.miss] { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in animals.flatMap({ [$0.picture, $0.inside] }) + HomeDwelling.allCases.map(\.picture) + things.compactMap(\.picture) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big] {
+            for _ in 0..<30 {
+                for task in HomeTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .land(var round):
+                        XCTAssertEqual(round.enter(round.guests[0], round.homes.first { $0 != round.guests[0].home }!), false)
+                        for guest in round.guests { last = round.enter(guest, guest.home) }
+                    case .sort(var round):
+                        for (i, card) in round.cards.enumerated() { last = round.put(i, in: card.place) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryMoonComesToItsPlace() {
         let wishes = [MoonWish.shapes, MoonWish.thin, MoonWish.full, MoonWish.quarters, MoonWish.dates, MoonWish.eclipses, MoonWish.blessings].flatMap { $0 } + [MoonWish.lap], growing = MoonTask.growing
         let words = wishes.map(\.name) + MoonOrder.month.map(MoonOrder.name) + [MoonSky.lovely, MoonOrder.question, MoonOrder.otherDay, MoonOrder.done, growing.question, growing.done, growing.miss, "מתמלא", "מתמעט"]

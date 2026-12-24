@@ -8,6 +8,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.homes.Animal
+import com.doradsoft.ulpan.homes.HomeRound
 import com.doradsoft.ulpan.afterblessing.Card
 import com.doradsoft.ulpan.afterblessing.Food as Dish
 import com.doradsoft.ulpan.afterblessing.Plate
@@ -424,6 +426,22 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun anAnimalGoesIntoItsHome() {
+        val guests = listOf(Animal.DOG, Animal.BEE, Animal.FISH)
+        val round = HomeRound(guests.map { it.home }, guests)
+        ui.setContent { ChallengeRounds(Game.ANIMAL_HOMES, {}, Difficulty.BABY) { _, _ -> listOf(round) } }
+        ui.onNodeWithTag("guest-DOG").performClick()
+        ui.onNodeWithTag("home-HIVE").performClick()
+        ui.runOnIdle { assertTrue(round.inside.isEmpty()) }
+        ui.onNodeWithTag("home-KENNEL").performClick()
+        for (guest in guests.drop(1)) {
+            val way = ui.onNodeWithTag("home-${guest.home.name}").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("guest-${guest.name}").fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag("guest-${guest.name}").performTouchInput { swipe(center, center + way, 400) }
+        }
+        ui.onNodeWithTag("inside-FISH", useUnmergedTree = true).assertExists()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
