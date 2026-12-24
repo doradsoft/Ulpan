@@ -233,10 +233,10 @@ class InteractiveTrioScreenTest {
     @get:Rule val ui = createComposeRule()
 
     @Test fun facePartsRespondsToWrongAndRightFeatureTaps() {
-        val round = facePartRounds(Difficulty.LITTLE, Random(1)).first()
+        val round = facePartRounds(Difficulty.BABY, Random(1)).first()
         val wrong = FacePart.entries.first { it != round.target }
         ui.setContent {
-            ChallengeRounds(Game.FACE_PARTS, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+            ChallengeRounds(Game.FACE_PARTS, {}, Difficulty.BABY) { _, _ -> listOf(round) }
         }
         ui.onNodeWithTag("question-replay").assertTextEquals(round.target.prompt.text)
         ui.onNodeWithTag("face-canvas").assertIsDisplayed()

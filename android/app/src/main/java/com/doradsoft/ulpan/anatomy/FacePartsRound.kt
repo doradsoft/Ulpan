@@ -122,16 +122,12 @@ internal fun faceHitPart(x: Float, y: Float, target: FacePart): FacePart? {
         ?.first
 }
 
+/** Five parts, for toddlers only. The first is one that every toddler knows. */
+@Suppress("UNUSED_PARAMETER")
 internal fun facePartRounds(level: Difficulty, random: Random): List<FacePartsRound> {
     val palette = facePalettes[random.nextInt(facePalettes.size)]
-    val all = FacePart.entries.shuffled(random)
-    val selected = if (level == Difficulty.BABY) {
-        val core = listOf(FacePart.EYES, FacePart.NOSE, FacePart.MOUTH, FacePart.EARS).shuffled(random).first()
-        listOf(core) + all.filter { it != core }.take(4)
-    } else {
-        all
-    }
-    return selected.map { FacePartsRound(it, palette) }
+    val core = listOf(FacePart.EYES, FacePart.NOSE, FacePart.MOUTH, FacePart.EARS).random(random)
+    return (listOf(core) + (FacePart.entries - core).shuffled(random).take(4)).map { FacePartsRound(it, palette) }
 }
 
 internal class FacePartsRound(

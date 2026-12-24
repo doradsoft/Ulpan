@@ -69,14 +69,11 @@ enum FacePart: String, CaseIterable {
         return best?.0
     }
 
-    static func deal(level: Level) -> [FacePart] {
-        let all = allCases.shuffled()
-        if level == .baby {
-            let core: [FacePart] = [.eyes, .nose, .mouth, .ears]
-            let first = core.randomElement() ?? .eyes
-            return [first] + all.filter { $0 != first }.prefix(4)
-        }
-        return all
+    /// Five parts, for toddlers only. The first is one that every toddler knows.
+    static func deal() -> [FacePart] {
+        let core: [FacePart] = [.eyes, .nose, .mouth, .ears]
+        let first = core.randomElement() ?? .eyes
+        return [first] + allCases.shuffled().filter { $0 != first }.prefix(4)
     }
 }
 
@@ -108,7 +105,7 @@ struct FacePartsGame: View {
                 palette = FacePalette.all.randomElement() ?? FacePalette.all[0]
                 targets = DealHistory.dealFresh(key: "FACE_PARTS:\(s.level.rawValue)",
                                                 signature: { $0.map(\.rawValue).joined(separator: ",") }) {
-                    FacePart.deal(level: s.level)
+                    FacePart.deal()
                 }
             }
         }

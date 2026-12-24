@@ -30,16 +30,16 @@ class InteractiveTrioTest {
         assertEquals(5, baby.size)
         assertEquals(5, baby.map { it.target }.toSet().size)
 
-        val little = facePartRounds(Difficulty.LITTLE, Random(2))
-        assertEquals(7, little.size)
-        assertEquals(FacePart.entries.toSet(), little.map { it.target }.toSet())
+        assertEquals(setOf(Difficulty.BABY), Game.FACE_PARTS.levels)
+        val rounds = (0..20).flatMap { facePartRounds(Difficulty.BABY, Random(it)) }
+        assertEquals(FacePart.entries.toSet(), rounds.map { it.target }.toSet())
 
         // Every feature's own zones hit itself, including both left and right sides for bilateral parts.
         for (part in FacePart.entries) {
             for (zone in part.zones) {
                 assertEquals(part, faceHitPart(zone.cx, zone.cy, part))
             }
-            val round = little.single { it.target == part }
+            val round = rounds.first { it.target == part }
             assertTrue(round.submit(part))
             val other = FacePart.entries.first { it != part }
             assertFalse(round.submit(other))

@@ -6,8 +6,7 @@ final class InteractiveGamesTests: XCTestCase {
     func testFacePartsDealsHitZonesAndSpokenReadings() {
         XCTAssertEqual(Set(FacePart.allCases.map(\.label)),
                        Set(["אף", "אוזניים", "עיניים", "פה", "ריסים", "גבות", "לחיים"]))
-        XCTAssertEqual(FacePart.deal(level: .baby).count, 5)
-        XCTAssertEqual(Set(FacePart.deal(level: .little)).count, 7)
+        XCTAssertEqual(Set(FacePart.deal()).count, 5)
         for part in FacePart.allCases {
             XCTAssertNotNil(Reading.lookup(part.question), part.question)
             XCTAssertNotNil(Reading.lookup(part.label), part.label)

@@ -412,7 +412,7 @@ enum class Game(
         setOf(Subcategory.VISUAL_PERCEPTION)),
     RHYMES("חרוזים", "משחילים על חוט מילים שמתחרזות", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.READING)),
-    FACE_PARTS("איברי הפנים", "מצביעים על כל איבר בפנים לפי השם שנשמע", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
+    FACE_PARTS("איברי הפנים", "מצביעים על כל איבר בפנים לפי השם שנשמע", "סבב", setOf(Difficulty.BABY),
         setOf(Subcategory.ANATOMY)),
     DIRECTION_ODD("כיוון שונה", "מוצאים מי פונה לכיוון אחר מהשאר", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.VISUAL_PERCEPTION)),
