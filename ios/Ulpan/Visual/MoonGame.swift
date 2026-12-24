@@ -61,21 +61,14 @@ struct MoonWish {
         MoonWish("ליקוי חמה", [0], 0.7, "רק במולד, כשהירח בדיוק בין השמש לארץ", .solar),
         MoonWish("ליקוי לבנה", [14.75], 0.7, "רק בירח מלא, כשהארץ בדיוק בין השמש לירח", .lunar),
     ]
-    /// The first time to bless on the new moon, by custom.
-    static let blessings: [MoonWish] = [
-        MoonWish("תחילת קידוש לבנה: הרמב״ם", [1.6], 0.7, "מיד כשרואים אותה"),
-        MoonWish("תחילת קידוש לבנה: אשכנזים", [3.6], 0.6, "אחרי 3 ימים מלאים, מעת לעת. כך גם מנהג תימנים"),
-        MoonWish("תחילת קידוש לבנה: ספרדים", [7.5], 0.7, "אחרי 7 ימים מלאים, מעת לעת. כך גם חסידים ורבים מהתימנים"),
-    ]
-    /// A time that is right by all the customs.
-    static let everyone = MoonWish("קידוש לבנה לכל המנהגים", [10.85], 3.8, "אחרי 7 ימים ועד אמצע החודש אפשר לברך לכל המנהגים")
+    /// The start differs by custom, so every night on which the moon is seen and still fills is right (שולחן ערוך אורח חיים תכ״ו).
+    static let kiddush = MoonWish("קידוש לבנה", [7.8], 6.8, "כשהלבנה מתמלאת. ההתחלה לפי המנהג")
 
-    /// The place of `everyone` is wide, so the next wish must not be right there as well.
-    static func blessed(_ wishes: [MoonWish]) -> [MoonWish] {
-        let far: (MoonWish) -> Bool = { wish in wish.days.allSatisfy { abs($0 - everyone.days[0]) > wish.slack + everyone.slack } }
-        var mixed = wishes.shuffled()
-        if let next = mixed.firstIndex(where: far) { mixed.swapAt(0, next) }
-        return [everyone] + mixed
+    /// The place of `kiddush` is wide, so the next wish must not be right there as well.
+    static func blessed(_ count: Int) -> [MoonWish] {
+        var mixed = dates.shuffled()
+        if let next = mixed.firstIndex(where: { wish in wish.days.allSatisfy { abs($0 - kiddush.days[0]) > wish.slack + kiddush.slack } }) { mixed.swapAt(0, next) }
+        return [kiddush] + mixed.prefix(count + 1)
     }
     static let lap = MoonWish("סיבוב שלם", [], 0, "כ״ט י״ב תשצ״ג: לכן בחודש 29 או 30 יום", .lap)
 }
@@ -182,14 +175,13 @@ enum MoonTask {
     static func deal(level: Level) -> [MoonTask] {
         func window(_ wishes: [MoonWish], shown: Bool = false) -> MoonTask { .sky(MoonSky(wishes, orbit: false, shown: shown)) }
         func orbit(_ wishes: [MoonWish]) -> MoonTask { .sky(MoonSky(wishes, orbit: true)) }
-        let dates = Array(MoonWish.dates.shuffled().prefix(4))
         switch level {
         case .baby: return [window(Array(MoonWish.shapes.shuffled().prefix(3)), shown: true), window(MoonWish.shapes.shuffled(), shown: true), window(MoonWish.shapes.shuffled(), shown: true)]
         case .little:
             let nights = MoonWish.full.shuffled(), starts = MoonWish.thin.shuffled()
             return [window(MoonWish.shapes.shuffled()), .order(MoonOrder([3, 7, 15, 22, 27])), window([nights[0], starts[0], nights[1], starts[1]]), .order(MoonOrder(MoonOrder.month))]
-        case .big: return [orbit(MoonWish.quarters.shuffled()), grows, orbit(MoonWish.blessed(Array(dates.prefix(3)))), .order(MoonOrder(MoonOrder.month))]
-        case .teen: return [orbit(MoonWish.eclipses.shuffled() + [MoonWish.lap]), orbit(MoonWish.blessed(MoonWish.blessings)), grows, orbit(dates)]
+        case .big: return [orbit(MoonWish.quarters.shuffled()), grows, orbit(MoonWish.blessed(2)), .order(MoonOrder(MoonOrder.month))]
+        case .teen: return [orbit(MoonWish.eclipses.shuffled() + [MoonWish.lap]), grows, orbit(MoonWish.blessed(3)), .order(MoonOrder(MoonOrder.month))]
         }
     }
 }
@@ -286,8 +278,6 @@ private struct MoonSkyBoard: View {
     private static let days = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ז׳", "ח׳", "ט׳", "י׳", "י״א", "י״ב", "י״ג", "י״ד", "ט״ו", "ט״ז", "י״ז", "י״ח", "י״ט", "כ׳", "כ״א", "כ״ב", "כ״ג", "כ״ד", "כ״ה", "כ״ו", "כ״ז", "כ״ח", "כ״ט", "ל׳"]
     private var wish: MoonWish { round.wish }
     private var done: Bool { s.solved || round.there }
-    /// A long note needs more time to be read, also before the round ends.
-    private var long: Bool { wish.note.count > 40 }
     private var day: Int { min(29, max(0, Int(MoonWish.wrap(round.age)))) }
 
     var body: some View {
@@ -321,8 +311,8 @@ private struct MoonSkyBoard: View {
         // The next wish comes after this one was seen.
         .task(id: round.at * 2 + (round.there ? 1 : 0)) {
             guard round.there, !s.solved else { return }
-            do { try await Task.sleep(for: .seconds(long ? (round.at == round.wishes.count - 1 ? 2.5 : 4.5) : 2.2)) } catch { return }
-            if round.next() { s.ask(wish.name, source: round.source, after: MoonSky.lovely) } else if long { s.answer(true, completionName: MoonSky.lovely) }
+            do { try await Task.sleep(for: .seconds(2.2)) } catch { return }
+            if round.next() { s.ask(wish.name, source: round.source, after: MoonSky.lovely) }
         }
     }
 
@@ -337,7 +327,7 @@ private struct MoonSkyBoard: View {
     private func rest() {
         guard !s.solved else { return }
         s.dismissHint()
-        if let result = round.rest(), !long { s.answer(result, completionName: MoonSky.lovely) }
+        if let result = round.rest() { s.answer(result, completionName: MoonSky.lovely) }
     }
 
     private func window(_ size: CGSize) -> some View {

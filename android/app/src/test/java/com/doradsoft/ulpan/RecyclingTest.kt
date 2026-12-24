@@ -16,10 +16,13 @@ class RecyclingTest {
             for (whole in round.dealt.filter { it.parts.isNotEmpty() }) {
                 assertEquals(false, round.bring(whole, Bin.GREEN))
                 assertEquals("קודם מפרקים", round.missReading?.text)
-                assertTrue(round.touch(whole))
+                assertNull(round.bring(whole, Bin.HELPER))
             }
             val waiting = round.tray.filterNotNull()
             assertEquals(round.tray.size, waiting.size)
+            // The boy takes things apart from BIG, and the pile of prunings is there from LITTLE.
+            assertEquals(level >= Difficulty.BIG, Bin.HELPER in round.bins)
+            assertTrue(level == Difficulty.BABY || Bin.PRUNE in round.bins)
             assertTrue(waiting.map { it.bin }.toSet().size >= 2)
             for (thing in waiting) {
                 assertNull(done)

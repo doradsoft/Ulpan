@@ -33,7 +33,8 @@ class GameFilterTest {
     private val matter = listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)
     private val taxonomy = listOf(Game.ARK, Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES,
         Game.ANIMAL_DIET, Game.ANIMAL_HOMES)
-    private val safety = listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY)
+    private val environment = listOf(Game.RECYCLING)
+    private val safety = listOf(Game.ROAD_SAFETY, Game.EMERGENCY)
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
     private val measurements = listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)
     private val emotions = listOf(Game.EMOTIONS)
@@ -59,7 +60,7 @@ class GameFilterTest {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,
                 Subcategory.GEOMETRY, Subcategory.ALGEBRA),
-            Category.DAILY_LIFE to setOf(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS),
+            Category.DAILY_LIFE to setOf(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS),
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
                 Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
@@ -185,7 +186,7 @@ class GameFilterTest {
             Game.CREATION to setOf(Subcategory.TANAKH),
             Game.ANIMAL_DIET to setOf(Subcategory.TAXONOMY),
             Game.ANIMAL_HOMES to setOf(Subcategory.TAXONOMY),
-            Game.RECYCLING to setOf(Subcategory.SAFETY),
+            Game.RECYCLING to setOf(Subcategory.ENVIRONMENT),
             Game.ROAD_SAFETY to setOf(Subcategory.SAFETY),
             Game.EMERGENCY to setOf(Subcategory.SAFETY),
             Game.PRAYER_ORDER to setOf(Subcategory.HALACHA),
@@ -296,7 +297,7 @@ class GameFilterTest {
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
-            Category.DAILY_LIFE to (timeGames + safety + economics + measurements + emotions).sortedBy { it.ordinal },
+            Category.DAILY_LIFE to (timeGames + safety + environment + economics + measurements + emotions).sortedBy { it.ordinal },
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
@@ -312,7 +313,7 @@ class GameFilterTest {
             Subcategory.ALGEBRA to algebra,
             Subcategory.ARITHMETIC to arithmeticGames,
             Subcategory.TIME to timeGames,
-            Subcategory.SAFETY to safety,
+            Subcategory.SAFETY to safety, Subcategory.ENVIRONMENT to environment,
             Subcategory.ECONOMICS to economics,
             Subcategory.MEASUREMENTS to measurements,
             Subcategory.EMOTIONS to emotions,
@@ -359,7 +360,7 @@ class GameFilterTest {
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
         assertEquals(Category.entries - Category.LANGUAGES, sections.keys.toList())
-        assertEquals(mapOf(Subcategory.TIME to timeGames, Subcategory.SAFETY to safety, Subcategory.ECONOMICS to economics,
+        assertEquals(mapOf(Subcategory.TIME to timeGames, Subcategory.SAFETY to safety, Subcategory.ENVIRONMENT to environment, Subcategory.ECONOMICS to economics,
             Subcategory.MEASUREMENTS to measurements, Subcategory.EMOTIONS to emotions),
             sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.DIRECTIONS to listOf(Game.COMPASS), Subcategory.GEOGRAPHY to places, Subcategory.WORLD to world),

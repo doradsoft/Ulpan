@@ -6,7 +6,7 @@ enum Missing: Int {
 
     var question: String { ["מתי מסיימים?", "מתי מתחילים?", "כמה זמן זה לוקח?"][rawValue] }
     var source: String {
-        ["גררו את התמונה על קו הזמן אל שעת הסיום", "גררו את התמונה אחורה על קו הזמן אל שעת ההתחלה", "הניחו חתיכות זמן עד שעת הסיום"][rawValue]
+        ["גררו את התמונה על קו הזמן אל שעת הסיום", "גררו את התמונה אחורה על קו הזמן אל שעת ההתחלה", "כוונו את הטיימר לזמן שעובר משעת ההתחלה עד שעת הסיום"][rawValue]
     }
 }
 
@@ -31,19 +31,18 @@ struct Story {
 enum TimeLength {
     static let words = [15: "רבע שעה", 30: "חצי שעה", 45: "שלושת רבעי שעה", 60: "שעה", 75: "שעה ורבע", 90: "שעה וחצי",
                         120: "שעתיים", 150: "שעתיים וחצי", 180: "שלוש שעות"]
-    static let pieces = [60, 30, 15, 10, 5]
-    static func color(_ piece: Int) -> Color {
-        Color(hex: [60: "E8785E", 30: "F2B33D", 15: "63B7A4", 10: "6D9FE6", 5: "B08AE0"][piece] ?? "F2B33D")
-    }
+    /// The colors of the time that passes. A story with two lengths uses both.
+    static let colors = [Color(hex: "F2B33D"), Color(hex: "63B7A4")]
 
     static func reading(_ minutes: Int) -> Reading {
         if let text = words[minutes], let reading = Reading.lookup(text) { return reading }
         let n = spokenNumber(minutes % 60)
         if minutes < 60 { return Reading("\(n.spelling) ד|קות", "\(n.pronunciation) da|kˈot") }
-        return Reading("ש|עה ו|\(n.spelling) ד|קות", "ʃa|ʔˈa ve|\(n.pronunciation) da|kˈot")
+        if minutes < 120 { return Reading("ש|עה ו|\(n.spelling) ד|קות", "ʃa|ʔˈa ve|\(n.pronunciation) da|kˈot") }
+        return Reading("ש|ע|תיים ו|\(n.spelling) ד|קות", "ʃe|ʔa|tˈajim ve|\(n.pronunciation) da|kˈot")
     }
 
-    private static let spoken: [String: Reading] = Dictionary(stride(from: 5, through: 115, by: 5).map { minutes in
+    private static let spoken: [String: Reading] = Dictionary(stride(from: 5, through: 175, by: 5).map { minutes in
         let reading = reading(minutes)
         return (reading.text, reading)
     }, uniquingKeysWith: { first, _ in first })
@@ -63,7 +62,12 @@ struct Journey {
     let from, to: Int
     /// Where the picture stands on the line of time, in minutes.
     private(set) var at: Int
-    private(set) var laid = [Int]()
+    /// The length on the timer, in minutes.
+    private(set) var timer = 0
+
+    /// Trains of the older players leave from a real station, with its sign.
+    static let signs = ["wait": "רכבת לחיפה", "train": "רכבת לאשדוד"]
+    private static let timerHours = 4
 
     init(_ missing: Missing, _ story: Story, _ start: Int, _ lengths: [Int], step: Int, full: Bool = false, lead: Int = 0) {
         self.missing = missing
@@ -82,9 +86,12 @@ struct Journey {
     var end: Int { start + total }
     var anchor: Int { missing == .start ? end : start }
     var goal: Int { missing == .start ? start : end }
-    var pieces: [Int] { TimeLength.pieces.filter { $0 % step == 0 } }
+    var sign: String? { full ? Self.signs[story.id] : nil }
     func clock(_ minutes: Int) -> DayTime { DayTime(minutes: (minutes % 1440 + 1440) % 1440, full: full) }
     var answer: Reading { missing == .length ? TimeLength.reading(total) : clock(goal).reading }
+
+    /// The clocks and the pictures tell the rest, and a tap on a line reads it.
+    var narration: [Reading] { missing == .length ? [] : lengths.map(TimeLength.reading) }
 
     struct Line {
         let label: Reading
@@ -113,22 +120,19 @@ struct Journey {
     /// The picture was let go. Leaving it where it began is not an answer.
     func drop() -> Bool? { at == anchor ? nil : at == goal }
 
-    /// Lays a piece of time after the others. Too much is a miss, and the pieces can be taken back.
-    mutating func lay(_ piece: Int) -> Bool? {
-        guard start + laid.reduce(0, +) + piece <= to else { return false }
-        laid.append(piece)
-        return settle(added: true)
+    /// Turns the hours or the minutes of the timer. It is done by itself at the right length.
+    mutating func turn(hours: Bool, _ by: Int) -> Bool? {
+        let wide = Self.timerHours
+        timer = hours ? ((timer / 60 + by) % wide + wide) % wide * 60 + timer % 60 : timer / 60 * 60 + ((timer % 60 + by * step) % 60 + 60) % 60
+        return timer == total ? true : nil
     }
 
-    mutating func lift(_ index: Int) -> Bool? {
-        guard laid.indices.contains(index) else { return nil }
-        laid.remove(at: index)
-        return settle(added: false)
-    }
-
-    private mutating func settle(added: Bool) -> Bool? {
-        at = start + laid.reduce(0, +)
-        return at == end ? true : added && at > end ? false : nil
+    /// Which arrow is the short way: 1, -1, or 0 when this part is right.
+    func way(hours: Bool) -> Int {
+        let span = hours ? Self.timerHours : 60 / step
+        let gap = hours ? total / 60 - timer / 60 : (total % 60 - timer % 60) / step
+        let up = (gap % span + span) % span
+        return up == 0 ? 0 : up <= span / 2 ? 1 : -1
     }
 
     static func deal(level: Level) -> [Journey] {
@@ -187,44 +191,63 @@ private struct JourneyBoard: View {
     @State var round: Journey
     let total: Int
     @State private var shake: CGFloat = 0
+    @State private var moved = 0
 
     private var now: Int { s.solved ? round.goal : round.at }
+    private var timed: Bool { round.missing == .length && !s.solved }
 
     var body: some View {
-        VStack(spacing: 8) {
-            StoryCard(s: s, round: round)
-            GeometryReader { area in
-                Road(round: round, place: CGFloat(now), solved: s.solved, hint: s.hint, shake: shake,
-                     lift: { act(round.lift($0)) }, preview: { s.reader.preview(TimeLength.reading($0)) })
-                    .animation(.easeInOut(duration: round.missing == .length ? 0.45 : 0.09), value: now)
-                    .contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { value in
-                        guard !s.solved, round.missing != .length else { return }
-                        s.dismissHint()
-                        round.hold(Road.time(at: value.location.x, width: area.size.width, round))
-                    }.onEnded { _ in
-                        if !s.solved && round.missing != .length { act(round.drop()) }
-                    }, including: round.missing == .length ? .subviews : .all)
+        GeometryReader { area in
+            // A wide screen has too little height for the story, the road and the timer.
+            if round.missing == .length && area.size.width > 560 {
+                HStack(spacing: 14) {
+                    VStack(spacing: 14) {
+                        StoryCard(s: s, round: round)
+                        if timed { timer }
+                    }
+                    .frame(width: area.size.width * 0.44)
+                    road
+                }
+                .frame(width: area.size.width, height: area.size.height)
+            } else {
+                VStack(spacing: 8) {
+                    StoryCard(s: s, round: round)
+                    road
+                    if timed { timer }
+                }
+                .frame(width: area.size.width, height: area.size.height)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 26))
-            // Digital clocks and the line of time run from left to right.
-            .environment(\.layoutDirection, .leftToRight)
-            .accessibilityElement(children: .contain).accessibilityValue(round.clock(now).text).accessibilityIdentifier("road")
-            // A screen reader moves the picture by one mark, and an answer is given at the right time only.
-            .accessibilityAdjustableAction { way in
-                guard !s.solved, round.missing != .length else { return }
-                round.hold(CGFloat(round.at + (way == .increment ? round.step : -round.step)))
-                if round.at == round.goal { act(true) }
-            }
-            if round.missing == .length && !s.solved { pieces }
         }
         .padding(.vertical, 4)
         .onAppear {
             s.begin(total: total, question: round.missing.question, source: round.missing.source, hint: true,
-                    narration: round.lines.filter { $0.value != nil }.map(\.reading))
-            s.onNumber = { index in
-                if round.missing == .length && round.pieces.indices.contains(index) { lay(round.pieces[index]) }
-            }
+                    narration: round.narration)
+        }
+    }
+
+    private var road: some View {
+        GeometryReader { area in
+            // The picture waits for the timer, and then travels the whole way.
+            Road(round: round, place: CGFloat(now), solved: s.solved, hint: s.hint, shake: shake)
+                .animation(.easeInOut(duration: round.missing == .length ? 1.2 : 0.09), value: now)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                    guard !s.solved, round.missing != .length else { return }
+                    s.dismissHint()
+                    round.hold(Road.time(at: value.location.x, width: area.size.width, round))
+                }.onEnded { _ in
+                    if !s.solved && round.missing != .length { act(round.drop()) }
+                })
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 26))
+        // Digital clocks and the line of time run from left to right.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .contain).accessibilityValue(round.clock(now).text).accessibilityIdentifier("road")
+        // A screen reader moves the picture by one mark, and an answer is given at the right time only.
+        .accessibilityAdjustableAction { way in
+            guard !s.solved, round.missing != .length else { return }
+            round.hold(CGFloat(round.at + (way == .increment ? round.step : -round.step)))
+            if round.at == round.goal { act(true) }
         }
     }
 
@@ -237,27 +260,55 @@ private struct JourneyBoard: View {
         s.answer(result, completionName: round.answer.text)
     }
 
-    private func lay(_ piece: Int) {
+    private func turn(_ hours: Bool, _ by: Int) {
         guard !s.solved else { return }
         s.dismissHint()
-        let result = round.lay(piece)
-        if result == nil { s.reader.preview(TimeLength.reading(piece)) } else { act(result) }
+        act(round.turn(hours: hours, by))
     }
 
-    private var pieces: some View {
-        let next = round.pieces.first { round.at + $0 <= round.end }
-        return HStack(spacing: 8) {
-            ForEach(round.pieces, id: \.self) { piece in
-                let shape = RoundedRectangle(cornerRadius: 16)
-                Button { lay(piece) } label: {
-                    VStack(spacing: 0) {
-                        Text("\(piece)").font(.custom("Assistant-ExtraLight", size: 30).weight(.heavy))
-                        Text("דקות").font(.custom("Assistant-ExtraLight", size: 16).weight(.bold))
+    /// A kitchen timer for the length, with arrows above and below its hours and its minutes.
+    private var timer: some View {
+        VStack(spacing: 4) {
+            arrows(1)
+            HStack(spacing: 0) {
+                ForEach([true, false], id: \.self) { hours in
+                    let shown = hours ? [round.timer / 60] : [round.timer % 60 / 10, round.timer % 60 % 10]
+                    VStack(spacing: 2) {
+                        HStack(spacing: 6) {
+                            ForEach(shown.indices, id: \.self) { i in
+                                Canvas { ctx, size in
+                                    Segments.draw(Segments.of(shown[i]), color: Color(hex: hours ? "FFB84D" : "6FE3F2"), size: size, in: &ctx)
+                                }
+                                .frame(width: 24, height: 40)
+                            }
+                        }
+                        Text(hours ? "שעות" : "דקות").font(.custom("Assistant-ExtraLight", size: 15).weight(.bold)).foregroundStyle(.white)
                     }
-                    .foregroundStyle(.white).frame(maxWidth: 130).frame(height: 76).background(TimeLength.color(piece), in: shape)
-                    .overlay(shape.strokeBorder(s.hint && piece == next ? Color.ink : .clear, lineWidth: 5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+                    // Every stretch of a drag turns by one.
+                    .gesture(DragGesture(minimumDistance: 8).onChanged { value in
+                        let now = Int((-value.translation.height / 26).rounded(.towardZero))
+                        if now != moved {
+                            turn(hours, now > moved ? 1 : -1)
+                            moved = now
+                        }
+                    }.onEnded { _ in moved = 0 })
                 }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(TimeLength.reading(piece)) })).accessibilityIdentifier("piece-\(piece)")
+            }
+            .frame(height: 70).background(Color(hex: "12161F"), in: RoundedRectangle(cornerRadius: 13))
+            .padding(6).background(Color(hex: "3E4756"), in: RoundedRectangle(cornerRadius: 18))
+            .accessibilityElement().accessibilityLabel("טיימר").accessibilityValue(String(format: "%d:%02d", round.timer / 60, round.timer % 60))
+            .accessibilityIdentifier("timer")
+            arrows(-1)
+        }
+        .frame(width: 300)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func arrows(_ way: Int) -> some View {
+        HStack(spacing: 8) {
+            ForEach([true, false], id: \.self) { hours in
+                TimeArrow(hours: hours, way: way, lit: s.hint && round.way(hours: hours) == way) { turn(hours, way) }.frame(height: 44)
             }
         }
     }
@@ -270,8 +321,16 @@ struct StoryCard: View {
     var words = false
 
     var body: some View {
-        let lines = round.lines, shape = RoundedRectangle(cornerRadius: 18)
+        let lines = round.lines, shape = RoundedRectangle(cornerRadius: round.sign == nil ? 18 : 8)
         return VStack(spacing: 2) {
+            // The sign of a station: the train on a colored strip, and the times in lights.
+            if let sign = round.sign, let reading = Reading.lookup(sign) {
+                Button { s.reader.preview(reading) } label: {
+                    Text(sign).font(.custom("Assistant-ExtraLight", size: 21).weight(.heavy)).foregroundStyle(.white).frame(maxWidth: .infinity)
+                        .background(Color(hex: "2F62B0"), in: RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview(reading) })).accessibilityIdentifier("sign")
+            }
             ForEach(lines.indices, id: \.self) { i in
                 let line = lines[i], open = line.value == nil
                 Button { s.reader.preview(line.reading) } label: {
@@ -281,13 +340,14 @@ struct StoryCard: View {
                         Text(open && !s.solved ? "?" : words ? (line.value ?? round.answer).text : line.shown)
                     }
                     .font(.custom("Assistant-ExtraLight", size: words ? 19 : 21).weight(open ? .heavy : .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    .foregroundStyle(open ? Color(hex: "B53A24") : Color.ink)
+                    .foregroundStyle(round.sign != nil ? Color(hex: open ? "FFFFFF" : "FFC24A") : open ? Color(hex: "B53A24") : Color.ink)
                 }
                 .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) })).accessibilityIdentifier("line-\(i)")
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 6).frame(maxWidth: 460)
-        .background(Color.paper, in: shape).overlay(shape.stroke(Color(hex: "E79D13"), lineWidth: 2))
+        .background(round.sign == nil ? Color.paper : Color(hex: "16233A"), in: shape)
+        .overlay(shape.stroke(Color(hex: round.sign == nil ? "E79D13" : "7D8DA8"), lineWidth: round.sign == nil ? 2 : 4))
     }
 }
 
@@ -297,8 +357,6 @@ private struct Road: View, Animatable {
     var place: CGFloat
     let solved, hint: Bool
     var shake: CGFloat
-    let lift: (Int) -> Void
-    let preview: (Int) -> Void
 
     private static let margin: CGFloat = 34
 
@@ -325,15 +383,6 @@ private struct Road: View, Animatable {
                 ForEach(Array(stride(from: round.from, through: round.to, by: 60)), id: \.self) { minutes in
                     Text(round.clock(minutes).text).font(.custom("Assistant-ExtraLight", size: 16).weight(.heavy)).foregroundStyle(.white)
                         .position(x: x(CGFloat(minutes), size.width), y: y + 43)
-                }
-                if round.missing == .length && !solved {
-                    ForEach(round.laid.indices, id: \.self) { i in
-                        let a = round.start + round.laid.prefix(i).reduce(0, +), left = x(CGFloat(a), size.width)
-                        let right = x(CGFloat(a + round.laid[i]), size.width)
-                        Button { lift(i) } label: { Color.clear.contentShape(Rectangle()).frame(width: right - left, height: 42) }
-                            .buttonStyle(AnswerStyle(preview: { preview(round.laid[i]) }))
-                            .position(x: (left + right) / 2, y: y + 15).accessibilityIdentifier("laid-\(i)")
-                    }
                 }
                 SmallClock(time: round.clock(known), width: wide)
                     .position(x: inside(x(CGFloat(known), size.width), wide, size.width), y: y - side - wide * 0.7)
@@ -371,17 +420,19 @@ private struct Road: View, Animatable {
             return Path(roundedRect: CGRect(x: left, y: y + 4, width: right - left, height: 22), cornerRadius: 5)
         }
         // The time that passes is a band on the road.
-        if round.missing == .length && !solved || round.lengths.count > 1 && solved {
-            let runs = solved ? zip(round.lengths, [30, 15]).map { ($0, $1) } : round.laid.map { ($0, $0) }
+        if round.lengths.count > 1 && solved {
             var walked = round.start
-            for (length, color) in runs {
-                ctx.fill(band(CGFloat(walked), CGFloat(walked + length)), with: .color(TimeLength.color(color)))
+            for (length, color) in zip(round.lengths, TimeLength.colors) {
+                ctx.fill(band(CGFloat(walked), CGFloat(walked + length)), with: .color(color))
                 walked += length
             }
+        } else if round.missing == .length && !solved {
+            // The youngest players see how far the length on the timer goes.
+            if round.step == 30 { ctx.fill(band(CGFloat(round.start), CGFloat(min(round.start + round.timer, round.to))), with: .color(TimeLength.colors[0])) }
         } else {
-            ctx.fill(band(CGFloat(round.anchor), place), with: .color(TimeLength.color(30)))
+            ctx.fill(band(CGFloat(round.anchor), place), with: .color(TimeLength.colors[0]))
         }
-        if hint && round.missing != .length {
+        if hint {
             ctx.stroke(band(CGFloat(round.start), CGFloat(round.end)), with: .color(Color(hex: "FFE08A")), lineWidth: 4)
         }
         for minutes in stride(from: round.from, through: round.to, by: round.step) {

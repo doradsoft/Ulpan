@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.emotions.Emotion
+import com.doradsoft.ulpan.emotions.boy
+import com.doradsoft.ulpan.emotions.children
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
@@ -50,45 +53,7 @@ internal class Goods(val id: String, val price: Int) {
     val picture get() = "object_$id"
 }
 
-/** "The apple costs", for everything that is sold. */
-private val costs = mapOf(
-    "apple" to Reading("ה|ת|פו|ח עו|לה", "ha|ta|pˈu|aχ ʔo|lˈe"),
-    "candy" to Reading("ה|סוכ|ר|יה עו|לה", "ha|suk|ʁi|jˈa ʔo|lˈa"),
-    "pencil" to Reading("ה|עי|פ|רון עו|לה", "ha|ʔi|pa|ʁˈon ʔo|lˈe"),
-    "cookie" to Reading("ה|עו|גי|יה עו|לה", "ha|ʔu|ɡi|jˈa ʔo|lˈa"),
-    "balloon" to Reading("ה|ב|לון עו|לה", "ha|ba|lˈon ʔo|lˈe"),
-    "banana" to Reading("ה|ב|נ|נה עו|לה", "ha|ba|nˈa|na ʔo|lˈa"),
-    "lemon" to Reading("ה|לי|מון עו|לה", "ha|li|mˈon ʔo|lˈe"),
-    "strawberry" to Reading("ה|תות עו|לה", "ha|tˈut ʔo|lˈe"),
-    "egg" to Reading("ה|בי|צה עו|לה", "ha|bej|tsˈa ʔo|lˈa"),
-    "flower" to Reading("ה|פ|רח עו|לה", "ha|pˈe|ʁaχ ʔo|lˈe"),
-    "carrot" to Reading("ה|ג|זר עו|לה", "ha|ɡˈe|zeʁ ʔo|lˈe"),
-    "book" to Reading("ה|ס|פר עו|לה", "ha|sˈe|feʁ ʔo|lˈe"),
-    "umbrella" to Reading("ה|מט|רי|יה עו|לה", "ha|mit|ʁi|jˈa ʔo|lˈa"),
-    "hammer" to Reading("ה|פ|טיש עו|לה", "ha|pa|tˈiʃ ʔo|lˈe"),
-    "socks" to Reading("ה|גר|ב|יים עו|לים", "ha|ɡaʁ|bˈa|jim ʔo|lˈim"),
-    "drum" to Reading("ה|תוף עו|לה", "ha|tˈof ʔo|lˈe"),
-    "scissors" to Reading("ה|מס|פ|ר|יים עו|לים", "ha|mis|pa|ʁˈa|jim ʔo|lˈim"),
-    "bell" to Reading("ה|פ|ע|מון עו|לה", "ha|pa|ʔa|mˈon ʔo|lˈe"),
-    "jug" to Reading("ה|כד עו|לה", "ha|kˈad ʔo|lˈe"),
-    "bouquet" to Reading("ה|זר עו|לה", "ha|zˈeʁ ʔo|lˈe"),
-    "pants" to Reading("ה|מכ|נ|ס|יים עו|לים", "ha|miχ|na|sˈa|jim ʔo|lˈim"),
-    "corn" to Reading("ה|תי|רס עו|לה", "ha|tˈi|ʁas ʔo|lˈe"),
-    "grapes" to Reading("ה|ע|נ|בים עו|לים", "ha|ʔa|na|vˈim ʔo|lˈim"),
-    "coat" to Reading("ה|מ|עיל עו|לה", "ha|me|ʔˈil ʔo|lˈe"),
-    "glasses" to Reading("ה|מש|ק|פ|יים עו|לים", "ha|miʃ|ka|fˈa|jim ʔo|lˈim"),
-    "clock" to Reading("ה|ש|עון עו|לה", "ha|ʃa|ʔˈon ʔo|lˈe"),
-)
-private val altogether = Reading("ב|י|חד", "be|jˈa|χad")
-private val customerPaid = Reading("ה|ל|קו|ח שי|לם", "ha|la|kˈo|aχ ʃi|lˈem")
-private val giveBack = Reading("יש ל|הח|זיר לו", "jˈeʃ le|haχ|zˈiʁ lˈo")
-private val breakThis = Reading("פר|טו", "piʁ|tˈu")
 private val fewerPieces = Reading("אפ|שר ב|פ|חות", "ʔef|ʃˈaʁ be|fa|χˈot")
-
-/** One line of the bill: a label and its amount. */
-internal class BillLine(val label: Reading, val amount: Int) {
-    val reading = label + moneyReading(amount)
-}
 
 private val littleGoods = listOf("apple", "candy", "pencil", "cookie", "balloon", "banana", "lemon", "strawberry", "egg", "flower", "carrot")
 private val bigGoods = listOf("book", "umbrella", "hammer", "socks", "drum", "scissors", "bell", "jug", "bouquet", "pants", "corn", "grapes")
@@ -154,26 +119,18 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
         MoneyTask.CHANGE -> paid - price
         else -> price
     }
-    /** The deal in order: what each thing costs, what the customer paid and what goes back. */
-    val bill = when (task) {
-        MoneyTask.MACHINE -> emptyList()
-        MoneyTask.BREAK -> listOf(BillLine(breakThis, paid))
-        else -> goods.map { BillLine(costs.getValue(it.id), it.price) } +
-            (if (goods.size > 1) listOf(BillLine(altogether, price)) else emptyList()) +
-            (if (task == MoneyTask.CHANGE) listOf(BillLine(customerPaid, paid), BillLine(giveBack, target)) else emptyList())
-    }
     /** Whether the sum on the tray is always shown. It also shows when the tray holds too much. */
     internal var counts = false
 
     override val question = task.question
     override val source = task.source
-    override val autoReadings = if (task == MoneyTask.MACHINE) listOf(moneyReading(target)) else bill.map { it.reading }
+    override val autoReadings = listOf(moneyReading(target))
     override val readings get() = drawer.map(::moneyReading)
     override val completionReading get() = moneyReading(target)
     override val missReading get() = missed?.let(::moneyReading) ?: fewerPieces.takeIf { task == MoneyTask.FEWEST }
     override val varietyKey get() = "$task:$paid:${goods.joinToString(",") { "${it.id}${it.price}" }}"
     override val hint = TimedHint(6000)
-    override val minimumHeight = if (task == MoneyTask.MACHINE) 520.dp else 640.dp
+    override val minimumHeight = if (task == MoneyTask.MACHINE) 520.dp else 600.dp
 
     internal var tray by mutableStateOf(emptyList<Int>())
         private set
@@ -248,16 +205,7 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
             if (task == MoneyTask.MACHINE) {
                 Machine(pictures, solved, next != null, Modifier.weight(1f))
             } else {
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1.35f)) {
-                    // The bill stands beside the counter on a wide screen, and under it on a phone.
-                    if (maxWidth > 560.dp) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Bill(reader, Modifier.width(270.dp).fillMaxHeight())
-                        Counter(pictures, reader, Modifier.weight(1f))
-                    } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Counter(pictures, reader, Modifier.weight(1f))
-                        Bill(reader, Modifier.fillMaxWidth())
-                    }
-                }
+                Counter(pictures, solved, reader, Modifier.weight(1.2f))
                 Tray(solved, reader, shake.value, Modifier.weight(0.75f)) { place -> takeBack(place)?.let(answer) }
             }
             if (!solved) Drawer(next, shake.value, reader, ::insert)
@@ -286,31 +234,22 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
         }
     }
 
-    /** The deal, line after line. A tap or a hold reads a line. */
+    /** The deal is played and not told: the goods wear their prices, and the customer lays his money on the counter. */
     @Composable
-    private fun Bill(reader: BoardReader<Reading>, modifier: Modifier) {
-        val size = if (bill.size > 4) 17.sp else 21.sp
-        Column(modifier.background(Paper, RoundedCornerShape(18.dp)).border(2.dp, Color(0xFFE79D13), RoundedCornerShape(18.dp))
-            .padding(horizontal = 14.dp, vertical = 6.dp).testTag("bill"), Arrangement.SpaceEvenly) {
-            bill.forEachIndexed { i, line ->
-                val last = task == MoneyTask.CHANGE && i == bill.lastIndex
-                Row(Modifier.fillMaxWidth().answerClick(onPreview = { reader.preview(line.reading) }) { reader.preview(line.reading) }
-                    .testTag("bill-$i"), Arrangement.SpaceBetween) {
-                    for (text in listOf(line.label.text, moneyText(line.amount))) Text(text, color = if (last) Color(0xFFB53A24) else Ink,
-                        fontFamily = Body, fontWeight = if (last) FontWeight.ExtraBold else FontWeight.Bold, fontSize = size, maxLines = 1)
-                }
-            }
-        }
-    }
-
-    /** What is sold and, when the player is the cashier, what the customer gave. */
-    @Composable
-    private fun Counter(pictures: Map<String, ImageBitmap>, reader: BoardReader<Reading>, modifier: Modifier) {
+    private fun Counter(pictures: Map<String, ImageBitmap>, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
+        val pay = remember { Animatable(if (solved) 1f else 0f) }
+        LaunchedEffect(Unit) { pay.animateTo(1f, tween(700, delayMillis = 900, easing = FastOutSlowInEasing)) }
+        val kid = remember { Random(target + paid).nextInt(children.size) }
         BoxWithConstraints(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).testTag("counter")) {
-            Canvas(Modifier.fillMaxSize()) { shop() }
+            Canvas(Modifier.fillMaxSize()) {
+                shop()
+                val r = minOf(size.height * 0.16f, size.width * 0.115f)
+                boy(children[kid], if (solved) Emotion.HAPPY.face.pose else Emotion.CALM.face.pose.copy(open = 1f), Offset(size.width - r * 1.45f, size.height * 0.84f - r * 1.75f), r)
+                counterTop()
+            }
             val groups = goods.size + if (paid > 0) 1 else 0
-            val side = minOf(maxHeight * 0.52f, maxWidth / groups * 0.7f, 150.dp)
-            Row(Modifier.fillMaxSize().padding(bottom = maxHeight * 0.1f), Arrangement.SpaceEvenly, Alignment.Bottom) {
+            val side = minOf(maxHeight * 0.5f, (maxWidth - 84.dp) / groups * 0.8f, 150.dp)
+            Row(Modifier.fillMaxSize().padding(start = 84.dp, bottom = maxHeight * 0.06f), Arrangement.SpaceEvenly, Alignment.Bottom) {
                 for (item in goods) {
                     Column(Modifier.answerClick(onPreview = { reader.preview(moneyReading(item.price)) }) { reader.preview(moneyReading(item.price)) }
                         .testTag("goods-${item.id}"), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -318,20 +257,21 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
                         Image(pictures.getValue(item.picture), null, Modifier.size(side))
                     }
                 }
-                if (paid > 0) Column(Modifier.answerClick(onPreview = { reader.preview(moneyReading(paid)) }) { reader.preview(moneyReading(paid)) }
-                    .testTag("paid"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (task == MoneyTask.CHANGE) Tag("הלקוח שילם", small = true)
-                    MoneyPiece(paid, side * 0.74f, Modifier.padding(vertical = side * 0.12f))
-                }
+                if (paid > 0) MoneyPiece(paid, side * 0.74f, Modifier.padding(vertical = side * 0.12f).graphicsLayer {
+                    // From his hand to the counter.
+                    translationX = (1 - pay.value) * 110.dp.toPx()
+                    translationY = -(1 - pay.value) * 70.dp.toPx()
+                    alpha = (pay.value * 4).coerceAtMost(1f)
+                }.answerClick(onPreview = { reader.preview(moneyReading(paid)) }) { reader.preview(moneyReading(paid)) }.testTag("paid"))
             }
         }
     }
 
     @Composable
-    private fun Tag(text: String, small: Boolean = false) {
-        Text(text, Modifier.background(Paper, RoundedCornerShape(10.dp)).border(2.dp, Color(0xFFE79D13), RoundedCornerShape(10.dp))
-            .padding(horizontal = 10.dp, vertical = 2.dp), color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
-            fontSize = if (small) 15.sp else 22.sp, maxLines = 1)
+    private fun Tag(text: String, modifier: Modifier = Modifier, color: Color = Ink) {
+        Text(text, modifier.background(Paper, RoundedCornerShape(10.dp)).border(2.dp, Color(0xFFE79D13), RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 2.dp), color = color, fontFamily = Body, fontWeight = FontWeight.Bold,
+            fontSize = 22.sp, maxLines = 1)
     }
 
     /** The money that the player hands over. A tap puts a piece back. */
@@ -343,7 +283,7 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
             .testTag("tray"), Alignment.Center) {
             val unit = minOf(maxHeight * (if (pieces.size > 4) 0.42f else 0.7f), if (maxWidth < 500.dp) 64.dp else 84.dp)
             if (pieces.isEmpty()) Text("העבירו לכאן כסף", color = Color(0xFFB9DDD2), fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            FlowRow(Modifier.padding(horizontal = 8.dp).padding(end = 76.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            FlowRow(Modifier.padding(horizontal = 8.dp).padding(start = if (task == MoneyTask.CHANGE) 66.dp else 0.dp, end = 76.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
                 pieces.forEachIndexed { place, value ->
                     val drop = remember(place, value) { Animatable(if (solved) 1f else 0.5f) }
@@ -353,6 +293,9 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
                         .testTag("placed-$place").semantics { contentDescription = moneyText(value) }) { MoneyPiece(value, unit) }
                 }
             }
+            // The change that the customer waits for.
+            if (task == MoneyTask.CHANGE) Tag(moneyText(target), Modifier.align(Alignment.TopStart).padding(8.dp)
+                .answerClick(onPreview = { reader.preview(moneyReading(target)) }) { reader.preview(moneyReading(target)) }.testTag("change"), Color(0xFFB53A24))
             if (pieces.isNotEmpty() && (solved || counts || sum > target)) Text(moneyText(pieces.sum()), Modifier.align(Alignment.CenterEnd)
                 .padding(end = 8.dp).background(Paper, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp).testTag("tray-sum"),
                 color = if (sum > target) Color(0xFFB53A24) else Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)

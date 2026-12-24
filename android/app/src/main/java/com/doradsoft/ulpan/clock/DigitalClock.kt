@@ -255,6 +255,21 @@ private fun ClockCase(width: Dp, state: String, digit: @Composable (Int, Modifie
     }
 }
 
+/** An arrow that adds hours or minutes, or takes them away. */
+@Composable
+internal fun TimeArrow(hours: Boolean, way: Int, lit: Boolean, modifier: Modifier, press: () -> Unit) {
+    val name = (if (way > 0) "הוספת " else "הפחתת ") + if (hours) "שעות" else "דקות"
+    Pressable(modifier, if (lit) Color(0xFFFFE4A1) else if (hours) Color(0xFFFFE9C7) else Color(0xFFD3F3F8),
+        if (hours) Color(0xFFD28A1C) else Color(0xFF2B98AA), tag = "${if (hours) "hour" else "minute"}-${if (way > 0) "up" else "down"}", onClick = press) {
+        Box(Modifier.fillMaxSize().semantics { contentDescription = name }, Alignment.Center) { Canvas(Modifier.size(34.dp, 22.dp)) {
+            drawPath(Path().apply {
+                val tip = if (way > 0) 0f else size.height
+                moveTo(size.width / 2, tip); lineTo(size.width, size.height - tip); lineTo(0f, size.height - tip); close()
+            }, if (hours) Color(0xFFB06E0A) else Color(0xFF1C7787))
+        } }
+    }
+}
+
 /** The player turns the hours and the minutes. The clock rings by itself at the right time. */
 internal class SetClockRound(val target: DayTime, start: DayTime, val step: Int, private val kid: Int, val sign: Boolean) : Challenge {
     val requested = target.reading()
@@ -315,17 +330,7 @@ internal class SetClockRound(val target: DayTime, start: DayTime, val step: Int,
                     val gap = if (hours) target.hour - shown.hour else (target.minute - shown.minute) / step
                     val up = gap.mod(span)
                     val lit = hint.visible && up != 0 && (up <= span / 2) == (way > 0)
-                    val name = (if (way > 0) "הוספת " else "הפחתת ") + if (hours) "שעות" else "דקות"
-                    Pressable(Modifier.width(side * 0.36f).height(54.dp), if (lit) Color(0xFFFFE4A1) else if (hours) Color(0xFFFFE9C7) else Color(0xFFD3F3F8),
-                        if (hours) Color(0xFFD28A1C) else Color(0xFF2B98AA), tag = "${if (hours) "hour" else "minute"}-${if (way > 0) "up" else "down"}",
-                        onClick = { press(hours) }) {
-                        Box(Modifier.fillMaxSize().semantics { contentDescription = name }, Alignment.Center) { Canvas(Modifier.size(34.dp, 22.dp)) {
-                            drawPath(Path().apply {
-                                val tip = if (way > 0) 0f else size.height
-                                moveTo(size.width / 2, tip); lineTo(size.width, size.height - tip); lineTo(0f, size.height - tip); close()
-                            }, if (hours) Color(0xFFB06E0A) else Color(0xFF1C7787))
-                        } }
-                    }
+                    TimeArrow(hours, way, lit, Modifier.width(side * 0.36f).height(54.dp)) { press(hours) }
                 }
             }
         }

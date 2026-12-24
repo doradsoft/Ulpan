@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The same stories as on the road of time, on a clock with hands. The time that passes is a slice of the dial: a quarter of the
-/// dial is a quarter of an hour, and a second hour lies in an inner ring. Keep in sync with Compose.
+/// dial is a quarter of an hour, and a second hour lies in an inner ring. A length lies between two clocks, and the hand turns from
+/// the first to the time of the second. Keep in sync with Compose.
 extension Journey {
     var dialQuestion: String {
         switch missing {
@@ -11,7 +12,7 @@ extension Journey {
         }
     }
 
-    var dialSource: String { missing == .length ? "הניחו פרוסות זמן עד שעת הסיום" : "הפרוסה הצבעונית מראה כמה זמן עבר" }
+    var dialSource: String { missing == .length ? "סובבו את המחוג משעת ההתחלה עד השעה שבשעון הסיום" : "הפרוסה הצבעונית מראה כמה זמן עבר" }
 
     /// The hand was let go. Too much is a miss, and too little waits for more.
     func letGo() -> Bool? {
@@ -63,7 +64,6 @@ private struct DialBoard: View {
     @State private var angle: CGFloat?
     @State private var turned: CGFloat = 0
 
-    private var slices: Bool { round.missing == .length && !s.solved }
     private var now: Int { s.solved ? round.goal : round.at }
 
     var body: some View {
@@ -71,21 +71,16 @@ private struct DialBoard: View {
             let size = area.size
             if size.width > 560 && size.width > size.height {
                 HStack(spacing: 14) {
-                    VStack(spacing: 14) {
-                        StoryCard(s: s, round: round, words: true)
-                        if slices { tray }
-                    }
-                    .frame(maxWidth: .infinity)
+                    card.frame(maxWidth: .infinity)
                     dial(max(1, min(size.height, size.width * 0.52)))
                 }
                 .frame(width: size.width, height: size.height)
             } else {
                 VStack(spacing: 0) {
-                    StoryCard(s: s, round: round, words: true)
+                    card
                     Spacer(minLength: 0)
-                    dial(max(1, min(size.width, size.height - (slices ? 240 : 140))))
+                    dial(max(1, min(size.width, size.height - (round.missing == .length ? 200 : 140))))
                     Spacer(minLength: 0)
-                    if slices { tray }
                 }
                 .frame(width: size.width, height: size.height)
             }
@@ -93,10 +88,7 @@ private struct DialBoard: View {
         .padding(.vertical, 4)
         .onAppear {
             s.begin(total: total, question: round.dialQuestion, source: round.dialSource, hint: true,
-                    narration: round.lines.filter { $0.value != nil }.map(\.reading))
-            s.onNumber = { index in
-                if round.missing == .length && round.pieces.indices.contains(index) { lay(round.pieces[index]) }
-            }
+                    narration: round.narration)
         }
     }
 
@@ -105,16 +97,43 @@ private struct DialBoard: View {
         s.answer(result, completionName: round.answer.text)
     }
 
-    private func lay(_ piece: Int) {
-        guard !s.solved else { return }
-        s.dismissHint()
-        let result = round.lay(piece)
-        if result == nil { s.reader.preview(TimeLength.reading(piece)) } else { act(result) }
+    @ViewBuilder private var card: some View {
+        if round.missing == .length { between } else { StoryCard(s: s, round: round, words: true) }
+    }
+
+    /// The clock of the start, the time that has passed so far, and the clock of the end.
+    private var between: some View {
+        let lines = round.lines, passed = now - round.start, shape = RoundedRectangle(cornerRadius: 18)
+        return HStack(spacing: 4) {
+            small(lines[0], round.start, "between-0")
+            VStack(spacing: 2) {
+                Text(passed > 0 ? TimeLength.reading(passed).text : "?")
+                    .font(.custom("Assistant-ExtraLight", size: passed > 0 ? 18 : 34).weight(.heavy)).foregroundStyle(Color(hex: "B53A24"))
+                    .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).accessibilityIdentifier("passed")
+                Text("←").font(.system(size: 30, weight: .bold)).foregroundStyle(Color(hex: "E79D13"))
+            }
+            .frame(maxWidth: .infinity)
+            small(lines[lines.count - 1], round.end, "between-2")
+        }
+        .padding(8).frame(maxWidth: 460)
+        .background(Color.paper, in: shape).overlay(shape.stroke(Color(hex: "E79D13"), lineWidth: 2))
+    }
+
+    private func small(_ line: Journey.Line, _ minutes: Int, _ id: String) -> some View {
+        Button { s.reader.preview(line.reading) } label: {
+            VStack(spacing: 2) {
+                Text(line.label.text).font(.custom("Assistant-ExtraLight", size: 17).weight(.bold)).foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                Dial(round: round, place: CGFloat(minutes), solved: false, hint: false, plain: true).frame(width: 116, height: 116)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+        }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) })).accessibilityIdentifier(id)
     }
 
     private func dial(_ side: CGFloat) -> some View {
         Dial(round: round, place: CGFloat(now), solved: s.solved, hint: s.hint)
-            .animation(.easeInOut(duration: round.missing == .length ? 0.5 : 0.06), value: now)
+            .animation(.easeInOut(duration: 0.06), value: now)
             .frame(width: side, height: side)
             .contentShape(Circle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in
@@ -135,55 +154,15 @@ private struct DialBoard: View {
             }.onEnded { _ in
                 angle = nil
                 act(round.letGo())
-            }, including: round.missing == .length ? .none : .all)
+            })
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityElement().accessibilityLabel("שעון").accessibilityValue(round.clock(now).text).accessibilityIdentifier("dial")
             // A screen reader turns the hand by one mark, and an answer is given at the right time only.
             .accessibilityAdjustableAction { way in
-                guard !s.solved, round.missing != .length else { return }
+                guard !s.solved else { return }
                 round.hold(CGFloat(round.at + (way == .increment ? round.step : -round.step)))
                 if round.at == round.goal { act(true) }
             }
-    }
-
-    /// The slices of time, in the shape that they have on the dial.
-    private var tray: some View {
-        let next = round.pieces.first { round.at + $0 <= round.end }, shape = RoundedRectangle(cornerRadius: 16)
-        return HStack(spacing: 8) {
-            ForEach(round.pieces, id: \.self) { piece in
-                let lit = s.hint && piece == next
-                Button { lay(piece) } label: {
-                    VStack(spacing: 2) {
-                        ZStack {
-                            Circle().fill(Color(hex: "F1E9DA"))
-                            Slice(from: -90, degrees: Double(piece) * 6).fill(TimeLength.color(piece))
-                        }
-                        .frame(width: 48, height: 48)
-                        .environment(\.layoutDirection, .leftToRight)
-                        Text("\(piece) דק׳").font(.custom("Assistant-ExtraLight", size: 17).weight(.bold)).foregroundStyle(Color.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: 110).frame(height: 88).background(.white, in: shape)
-                    .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
-                }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(TimeLength.reading(piece)) })).accessibilityIdentifier("slice-\(piece)")
-            }
-            if !round.laid.isEmpty {
-                Button {
-                    guard !s.solved else { return }
-                    s.dismissHint()
-                    act(round.lift(round.laid.count - 1))
-                } label: {
-                    VStack(spacing: 2) {
-                        Text("↶").font(.system(size: 30, weight: .bold))
-                        Text("חזרה").font(.custom("Assistant-ExtraLight", size: 17).weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .foregroundStyle(Color(hex: "B53A24")).frame(maxWidth: 110).frame(height: 88).background(Color(hex: "FFE1D3"), in: shape)
-                }
-                .buttonStyle(AnswerStyle()).accessibilityIdentifier("slice-back")
-            }
-        }
-        .frame(maxWidth: 460)
     }
 }
 
@@ -207,6 +186,8 @@ private struct Dial: View, Animatable {
     let round: Journey
     var place: CGFloat
     let solved, hint: Bool
+    /// A small clock shows a time only.
+    var plain = false
 
     var animatableData: CGFloat {
         get { place }
@@ -258,11 +239,9 @@ private struct Dial: View, Animatable {
     }
 
     private var runs: [(CGFloat, Color)] {
-        if round.missing == .length && !solved { return round.laid.map { (CGFloat($0), TimeLength.color($0)) } }
-        if round.lengths.count > 1 && solved {
-            return round.lengths.enumerated().map { (CGFloat($0.element), TimeLength.color($0.offset == 0 ? 30 : 15)) }
-        }
-        return [(place - CGFloat(round.anchor), TimeLength.color(30))]
+        if plain { return [] }
+        if round.lengths.count > 1 && solved { return zip(round.lengths, TimeLength.colors).map { (CGFloat($0), $1) } }
+        return [(place - CGFloat(round.anchor), TimeLength.colors[0])]
     }
 
     /// The slices of a length that begins `from` minutes after the known time. Every full hour goes to a smaller ring.

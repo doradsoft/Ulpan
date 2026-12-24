@@ -85,36 +85,7 @@ struct Goods: Hashable {
 
 /// The rules of one customer, kept apart from the view.
 struct Sale {
-    static let paidText = "הלקוח שילם", altogether = "ביחד", giveBack = "יש להחזיר לו", breakThis = "פרטו", fewerPieces = "אפשר בפחות"
-    /// "The apple costs", for everything that is sold.
-    static let costs = [
-        "apple": "התפוח עולה",
-        "candy": "הסוכריה עולה",
-        "pencil": "העיפרון עולה",
-        "cookie": "העוגייה עולה",
-        "balloon": "הבלון עולה",
-        "banana": "הבננה עולה",
-        "lemon": "הלימון עולה",
-        "strawberry": "התות עולה",
-        "egg": "הביצה עולה",
-        "flower": "הפרח עולה",
-        "carrot": "הגזר עולה",
-        "book": "הספר עולה",
-        "umbrella": "המטרייה עולה",
-        "hammer": "הפטיש עולה",
-        "socks": "הגרביים עולים",
-        "drum": "התוף עולה",
-        "scissors": "המספריים עולים",
-        "bell": "הפעמון עולה",
-        "jug": "הכד עולה",
-        "bouquet": "הזר עולה",
-        "pants": "המכנסיים עולים",
-        "corn": "התירס עולה",
-        "grapes": "הענבים עולים",
-        "coat": "המעיל עולה",
-        "glasses": "המשקפיים עולים",
-        "clock": "השעון עולה",
-    ]
+    static let fewerPieces = "אפשר בפחות"
     static let toys = ["balloon", "drum", "car", "rocket", "boat", "bell", "train", "crown", "elephant", "duck", "ring"]
     private static let littleGoods = ["apple", "candy", "pencil", "cookie", "balloon", "banana", "lemon", "strawberry", "egg", "flower", "carrot"]
     private static let bigGoods = ["book", "umbrella", "hammer", "socks", "drum", "scissors", "bell", "jug", "bouquet", "pants", "corn", "grapes"]
@@ -148,27 +119,6 @@ struct Sale {
         default: price
         }
     }
-
-    /// One line of the bill: a label and its amount.
-    struct Line {
-        let label: String
-        let amount: Int
-        var reading: Reading {
-            (Reading.lookup(label) ?? Reading(label, "")) + Money.reading(amount)
-        }
-    }
-
-    /// The deal in order: what each thing costs, what the customer paid and what goes back.
-    var bill: [Line] {
-        if task == .machine { return [] }
-        if task == .breakUp { return [Line(label: Self.breakThis, amount: paid)] }
-        var lines = goods.map { Line(label: Self.costs[$0.id]!, amount: $0.price) }
-        if goods.count > 1 { lines.append(Line(label: Self.altogether, amount: price)) }
-        if task == .change { lines += [Line(label: Self.paidText, amount: paid), Line(label: Self.giveBack, amount: target)] }
-        return lines
-    }
-
-    var narration: [Reading] { task == .machine ? [Money.reading(target)] : bill.map(\.reading) }
 
     /// Puts a piece on the tray. The machine answers false for another coin than its own.
     mutating func put(_ value: Int) -> Bool? {
@@ -287,6 +237,9 @@ private struct Shop: View {
     @State private var shake: CGFloat = 0
     @State private var fall: CGFloat = 0
     @State private var inside = [String]()
+    /// How far the money of the customer has come from his hand to the counter.
+    @State private var laid: CGFloat = 0
+    @State private var kid = Int.random(in: 0..<Child.all.count)
 
     private var next: Int? {
         guard s.hint else { return nil }
@@ -299,17 +252,8 @@ private struct Shop: View {
                 if sale.task == .machine {
                     machine
                 } else {
-                    // The bill stands beside the counter on a wide screen, and under it on a phone.
-                    if area.size.width > 560 {
-                        HStack(spacing: 8) {
-                            counter
-                            bill.frame(width: 270).frame(maxHeight: .infinity).background(billPaper)
-                        }
-                    } else {
-                        counter
-                        bill.background(billPaper)
-                    }
-                    tray.frame(height: area.size.height * 0.24)
+                    counter
+                    tray.frame(height: area.size.height * 0.27)
                 }
                 if !s.solved { till(width: area.size.width - 16).zIndex(1) }
             }
@@ -319,7 +263,8 @@ private struct Shop: View {
         .padding(.vertical, 4)
         .onAppear {
             inside = Array(Sale.toys.filter { $0 != sale.goods.first?.id }.shuffled().prefix(5))
-            s.begin(total: total, question: sale.task.question, source: sale.task.source, hint: true, narration: sale.narration)
+            s.begin(total: total, question: sale.task.question, source: sale.task.source, hint: true, narration: [Money.reading(sale.target)])
+            withAnimation(.easeInOut(duration: 0.7).delay(0.9)) { laid = 1 }
             fall = s.solved ? 1 : 0
             s.onNumber = { index in
                 if sale.drawer.indices.contains(index) { insert(sale.drawer[index]) }
@@ -367,32 +312,6 @@ private struct Shop: View {
         if let result { settle(result, wrong: nil) }
     }
 
-    private var billPaper: some View {
-        RoundedRectangle(cornerRadius: 18).fill(Color.paper)
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "E79D13"), lineWidth: 2))
-    }
-
-    /// The deal, line after line. A tap or a hold reads a line.
-    private var bill: some View {
-        let lines = sale.bill, size: CGFloat = lines.count > 4 ? 17 : 21
-        return VStack(spacing: 2) {
-            ForEach(lines.indices, id: \.self) { index in
-                let line = lines[index], last = sale.task == .change && index == lines.count - 1
-                Button { s.reader.preview(line.reading) } label: {
-                    HStack {
-                        label(line.label, size, color: last ? Color(hex: "B53A24") : .ink)
-                        Spacer(minLength: 8)
-                        label(Money.text(line.amount), size, color: last ? Color(hex: "B53A24") : .ink)
-                    }
-                    .environment(\.layoutDirection, .rightToLeft)
-                }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) }))
-                .accessibilityIdentifier("bill-\(index)")
-            }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 6)
-    }
-
     private func picture(_ name: String, _ side: CGFloat) -> some View {
         Group {
             if let image = Art.load(name) { Image(uiImage: image).resizable().scaledToFit() }
@@ -428,37 +347,44 @@ private struct Shop: View {
         .accessibilityElement(children: .contain).accessibilityIdentifier("machine")
     }
 
-    /// What is sold and, when the player is the cashier, what the customer gave.
+    /// The deal is played and not told: the goods wear their prices, and the customer lays his money on the counter.
     private var counter: some View {
         GeometryReader { area in
-            let groups = CGFloat(sale.goods.count + (sale.paid > 0 ? 1 : 0))
-            let side = min(area.size.height * 0.52, area.size.width / groups * 0.7, 150)
+            let w = area.size.width, h = area.size.height, groups = CGFloat(sale.goods.count + (sale.paid > 0 ? 1 : 0))
+            let side = max(1, min(h * 0.5, (w - 84) / groups * 0.8, 150)), r = min(h * 0.16, w * 0.115)
             ZStack(alignment: .bottom) {
                 Canvas { ctx, size in MoneyArt.shop(size, in: &ctx) }
+                Boy(kid: kid, pose: face, r: r).frame(width: r * 4, height: r * 6).position(x: w - r * 1.45, y: h * 0.84 - r * 1.75)
+                Canvas { ctx, size in MoneyArt.counterTop(size, in: &ctx) }
                 HStack(alignment: .bottom, spacing: 0) {
                     if sale.paid > 0 {
                         spoken(sale.paid) {
-                            VStack(spacing: 0) {
-                                if sale.task == .change { tag(Sale.paidText, 15) }
-                                MoneyPiece(value: sale.paid, unit: side * 0.74).padding(.vertical, side * 0.12)
-                            }
+                            MoneyPiece(value: sale.paid, unit: side * 0.74).padding(.vertical, side * 0.12)
+                                .offset(x: (1 - laid) * 110, y: -(1 - laid) * 70).opacity(min(1, laid * 4))
                         }
                         .accessibilityIdentifier("paid")
                     }
                     ForEach(sale.goods.reversed(), id: \.self) { item in
                         spoken(item.price) {
                             VStack(spacing: 0) {
-                                tag(Money.text(item.price), 22)
+                                tag(Money.text(item.price))
                                 picture(item.picture, side)
                             }
                         }
                         .accessibilityIdentifier("goods-\(item.id)")
                     }
                 }
-                .padding(.bottom, area.size.height * 0.1)
+                .padding(.trailing, 84).padding(.bottom, h * 0.06)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
+
+    private var face: Pose {
+        if s.solved { return Emotion.happy.face.pose }
+        var pose = Emotion.calm.face.pose
+        pose.open = 1
+        return pose
     }
 
     /// A tap or a hold reads the price.
@@ -469,8 +395,8 @@ private struct Shop: View {
             .accessibilityLabel(Money.text(value))
     }
 
-    private func tag(_ text: String, _ size: CGFloat) -> some View {
-        label(text, size).padding(.horizontal, 10).padding(.vertical, 2)
+    private func tag(_ text: String, color: Color = .ink) -> some View {
+        label(text, 22, color: color).padding(.horizontal, 10).padding(.vertical, 2)
             .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: "E79D13"), lineWidth: 2))
     }
@@ -485,7 +411,7 @@ private struct Shop: View {
                 RoundedRectangle(cornerRadius: 18).fill(Color(hex: "2F6F62")).padding(5)
                 if pieces.isEmpty { label("העבירו לכאן כסף", 18, color: Color(hex: "B9DDD2")) }
                 VStack(spacing: 4) {
-                    ForEach(Array(rows(pieces, unit: unit, width: area.size.width - 100).enumerated()), id: \.offset) { _, row in
+                    ForEach(Array(rows(pieces, unit: unit, width: area.size.width - (sale.task == .change ? 166 : 100)).enumerated()), id: \.offset) { _, row in
                         HStack(spacing: 6) {
                             ForEach(row, id: \.self) { place in
                                 Button { takeBack(place) } label: { MoneyPiece(value: pieces[place], unit: unit) }
@@ -497,7 +423,13 @@ private struct Shop: View {
                         }
                     }
                 }
-                .padding(.leading, 76)
+                .padding(.leading, 76).padding(.trailing, sale.task == .change ? 66 : 0)
+                // The change that the customer waits for.
+                if sale.task == .change {
+                    Button { s.reader.preview(Money.reading(sale.target)) } label: { tag(Money.text(sale.target), color: Color(hex: "B53A24")) }
+                        .buttonStyle(AnswerStyle(preview: { s.reader.preview(Money.reading(sale.target)) }))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(13).accessibilityIdentifier("change")
+                }
                 if !pieces.isEmpty && (s.solved || sale.counts || sale.sum > sale.target) {
                     label(Money.text(pieces.reduce(0, +)), 18, color: sale.sum > sale.target ? Color(hex: "B53A24") : .ink)
                         .padding(.horizontal, 8).padding(.vertical, 2)
@@ -692,6 +624,12 @@ private enum MoneyArt {
             ctx.fill(Path(CGRect(x: x, y: 0, width: stripe, height: drop)), with: .color(color))
             ctx.fill(Path(ellipseIn: CGRect(x: x, y: drop - stripe / 2, width: stripe, height: stripe)), with: .color(color))
         }
+        counterTop(size, in: &ctx)
+    }
+
+    /// The front of the counter, which hides whoever stands behind it.
+    static func counterTop(_ size: CGSize, in ctx: inout GraphicsContext) {
+        let w = size.width, h = size.height
         ctx.fill(Path(CGRect(x: 0, y: h * 0.84, width: w, height: h * 0.16)), with: .color(Color(hex: "B98352")))
         ctx.fill(Path(CGRect(x: 0, y: h * 0.84, width: w, height: h * 0.035)), with: .color(Color(hex: "D9A873")))
     }

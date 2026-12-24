@@ -4,9 +4,8 @@ import com.doradsoft.ulpan.melachot.SortRound
 import com.doradsoft.ulpan.moon.MONTH
 import com.doradsoft.ulpan.moon.OrderRound
 import com.doradsoft.ulpan.moon.SkyRound
-import com.doradsoft.ulpan.moon.blessings
 import com.doradsoft.ulpan.moon.eclipses
-import com.doradsoft.ulpan.moon.everyone
+import com.doradsoft.ulpan.moon.kiddush
 import com.doradsoft.ulpan.moon.full
 import com.doradsoft.ulpan.moon.lap
 import com.doradsoft.ulpan.moon.moonRounds
@@ -42,12 +41,9 @@ class MoonTest {
         // A solar eclipse comes only at the molad, and a lunar one only at a full moon.
         assertTrue(quarters[0].fits(eclipses[0].days[0]) && quarters[2].fits(eclipses[1].days[0]))
         assertTrue(full.all { shapes[0].fits(it.days[0]) })
-        // As soon as it is seen, after three days, and after seven.
-        assertTrue(blessings[0].fits(1f) && !blessings[0].fits(3.5f))
-        assertTrue(blessings[1].fits(3.1f) && !blessings[1].fits(2.5f))
-        assertTrue(blessings[2].fits(7.1f) && !blessings[2].fits(6.5f))
-        // By all of them: after seven days, and before half of the month.
-        assertTrue(everyone.fits(7.1f) && everyone.fits(14.6f) && !everyone.fits(6.9f) && !everyone.fits(MONTH / 2))
+        // Every custom starts while the moon fills.
+        for (day in 1..14) assertTrue(kiddush.fits(day.toFloat()))
+        assertTrue(!kiddush.fits(0f) && !kiddush.fits(MONTH / 2))
         assertEquals(29 + (12 + 793 / 1080f) / 24, MONTH, 0.01f)
     }
 

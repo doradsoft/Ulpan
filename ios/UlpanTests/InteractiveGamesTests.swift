@@ -59,10 +59,10 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryJourneyCanBeFinished() {
-        let texts = Story.every.flatMap { [$0.start, $0.end] + $0.lengths } + TimeLength.words.values + [Missing.end, .start, .length].map(\.question)
+        let texts = Story.every.flatMap { [$0.start, $0.end] + $0.lengths } + TimeLength.words.values + [Missing.end, .start, .length].map(\.question) + Array(Journey.signs.values)
         for text in texts { XCTAssertNotNil(Reading.lookup(text), text) }
         for story in Story.every { XCTAssertNotNil(Art.load("object_\(story.picture)"), story.picture) }
-        XCTAssertEqual(TimeLength.reading(of: TimeLength.reading(25).text), TimeLength.reading(25))
+        for minutes in [25, 80, 135] { XCTAssertEqual(TimeLength.reading(of: TimeLength.reading(minutes).text), TimeLength.reading(minutes)) }
         XCTAssertEqual(Journey(.end, .train, 23 * 60 + 40, [35], step: 5, full: true).answer.text, "שתים עשרה ורבע בלילה")
         for level in [Level.little, .big, .teen] {
             for _ in 0..<60 {
@@ -70,7 +70,8 @@ final class InteractiveGamesTests: XCTestCase {
                     XCTAssertTrue(round.from <= round.start && round.end <= round.to)
                     var done: Bool?
                     if round.missing == .length {
-                        while done == nil, let piece = round.pieces.first(where: { round.at + $0 <= round.end }) { done = round.lay(piece) }
+                        // The arrows of the hint lead to the length.
+                        while done == nil { done = round.turn(hours: round.way(hours: true) != 0, round.way(hours: true) != 0 ? round.way(hours: true) : round.way(hours: false)) }
                     } else {
                         XCTAssertNil(round.drop())
                         round.hold(CGFloat(round.goal + 1))
@@ -346,7 +347,7 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryMoonComesToItsPlace() {
-        let wishes = [MoonWish.shapes, MoonWish.thin, MoonWish.full, MoonWish.quarters, MoonWish.dates, MoonWish.eclipses, MoonWish.blessings].flatMap { $0 } + [MoonWish.lap, MoonWish.everyone], growing = MoonTask.growing
+        let wishes = [MoonWish.shapes, MoonWish.thin, MoonWish.full, MoonWish.quarters, MoonWish.dates, MoonWish.eclipses].flatMap { $0 } + [MoonWish.lap, MoonWish.kiddush], growing = MoonTask.growing
         let words = wishes.map(\.name) + MoonOrder.month.map(MoonOrder.name) + [MoonSky.lovely, MoonOrder.question, MoonOrder.otherDay, MoonOrder.done, growing.question, growing.done, growing.miss, "מתמלא", "מתמעט"]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         for name in MoonOrder.month.map(MoonOrder.picture) + ["earth", "sun", "house"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
@@ -1100,7 +1101,7 @@ final class InteractiveGamesTests: XCTestCase {
                     for whole in yard.dealt where !whole.parts.isEmpty {
                         XCTAssertEqual(yard.bring(whole, .green), false)
                         XCTAssertEqual(yard.told, Yard.takeApartFirst)
-                        XCTAssertTrue(yard.touch(whole))
+                        XCTAssertNil(yard.bring(whole, .helper))
                     }
                     let waiting = yard.tray.compactMap { $0 }
                     XCTAssertEqual(waiting.count, yard.tray.count)
@@ -1118,7 +1119,7 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
-    func testEveryDialCanBeTurnedOrFilled() {
+    func testEveryDialCanBeTurned() {
         for missing in [Missing.end, .start, .length] {
             XCTAssertNotNil(Reading.lookup(Journey(missing, .train, 540, [30], step: 30).dialQuestion))
         }
@@ -1126,18 +1127,12 @@ final class InteractiveGamesTests: XCTestCase {
             for _ in 0..<60 {
                 for var round in Journey.dealDial(level: level) {
                     XCTAssertTrue(round.from < round.goal && round.goal < round.to)
-                    var done: Bool?
-                    if round.missing == .length {
-                        while done == nil, let piece = round.pieces.first(where: { round.at + $0 <= round.end }) { done = round.lay(piece) }
-                    } else {
-                        let way = round.missing == .start ? -1 : 1
-                        XCTAssertNil(round.letGo())
-                        round.hold(CGFloat(round.goal + way * round.step))
-                        XCTAssertEqual(round.letGo(), false)
-                        round.hold(CGFloat(round.goal))
-                        done = round.letGo()
-                    }
-                    XCTAssertEqual(done, true)
+                    let way = round.missing == .start ? -1 : 1
+                    XCTAssertNil(round.letGo())
+                    round.hold(CGFloat(round.goal + way * round.step))
+                    XCTAssertEqual(round.letGo(), false)
+                    round.hold(CGFloat(round.goal))
+                    XCTAssertEqual(round.letGo(), true)
                 }
             }
         }
@@ -1311,7 +1306,6 @@ final class InteractiveGamesTests: XCTestCase {
         for _ in 0..<2 { XCTAssertNil(least.takeBack(1)) }
         XCTAssertEqual(least.put(2000), true)
         XCTAssertNotNil(Reading.lookup(Sale.fewerPieces))
-        for label in Sale.costs.values { XCTAssertNotNil(Reading.lookup(label), label) }
         XCTAssertEqual(Money.reading(7300).ipa, "ʃivʔˈim,veʃloʃˈa,ʃkalˈim")
         for value in [10, 50, 370, 650, 13_600] { XCTAssertEqual(Money.reading(of: Money.text(value)), Money.reading(value)) }
     }

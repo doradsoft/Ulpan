@@ -370,6 +370,27 @@ private struct ClockCase<Digit: View>: View {
     }
 }
 
+/// An arrow that adds hours or minutes, or takes them away.
+struct TimeArrow: View {
+    let hours: Bool
+    let way: Int
+    let lit: Bool
+    let press: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18)
+        Button(action: press) {
+            Image(systemName: way > 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill").font(.system(size: 24))
+                .foregroundStyle(Color(hex: hours ? "B06E0A" : "1C7787")).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(hex: lit ? "FFE4A1" : hours ? "FFE9C7" : "D3F3F8"), in: shape)
+                .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : hours ? "D28A1C" : "2B98AA"), lineWidth: lit ? 4 : 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel((way > 0 ? "הוספת " : "הפחתת ") + (hours ? "שעות" : "דקות"))
+        .accessibilityIdentifier("\(hours ? "hour" : "minute")-\(way > 0 ? "up" : "down")")
+    }
+}
+
 private struct SettingBoard: View {
     @ObservedObject var s: GameSession
     @State var round: ClockSetting
@@ -419,16 +440,7 @@ private struct SettingBoard: View {
         HStack(spacing: side * 0.09) {
             ForEach([true, false], id: \.self) { hours in
                 let lit = s.hint && round.way(hours: hours) == way
-                let shape = RoundedRectangle(cornerRadius: 18)
-                Button { move(hours, way) } label: {
-                    Image(systemName: way > 0 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill").font(.system(size: 24))
-                        .foregroundStyle(Color(hex: hours ? "B06E0A" : "1C7787")).frame(width: side * 0.36, height: 54)
-                        .background(Color(hex: lit ? "FFE4A1" : hours ? "FFE9C7" : "D3F3F8"), in: shape)
-                        .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : hours ? "D28A1C" : "2B98AA"), lineWidth: lit ? 4 : 2))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel((way > 0 ? "הוספת " : "הפחתת ") + (hours ? "שעות" : "דקות"))
-                .accessibilityIdentifier("\(hours ? "hour" : "minute")-\(way > 0 ? "up" : "down")")
+                TimeArrow(hours: hours, way: way, lit: lit) { move(hours, way) }.frame(width: side * 0.36, height: 54)
             }
         }
     }

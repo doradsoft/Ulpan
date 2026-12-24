@@ -67,11 +67,9 @@ class MoneyTest {
         assertEquals(true, least.put(2000))
     }
 
-    @Test fun billTellsTheDealInOrder() {
+    @Test fun onlyTheSumIsReadAfterTheQuestion() {
         val change = MoneyRound(MoneyTask.CHANGE, listOf(Goods("grapes", 1200), Goods("bell", 550)), 2000, listOf(50, 200))
-        assertEquals(listOf("הענבים עולים ₪12", "הפעמון עולה ₪5.50", "ביחד ₪17.50", "הלקוח שילם ₪20", "יש להחזיר לו ₪2.50"),
-            change.bill.map { it.reading.text })
-        assertEquals(change.bill.map { it.reading }, change.autoReadings)
+        assertEquals(listOf("₪2.50"), change.autoReadings.map { it.text })
     }
 
     @Test fun pricesAreSpokenInMasculineShekels() {

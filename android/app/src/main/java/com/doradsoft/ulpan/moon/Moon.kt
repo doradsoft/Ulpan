@@ -59,17 +59,8 @@ internal val eclipses = listOf(
 )
 internal val lap = Wish(Reading("סי|בוב ש|לם", "si|bˈuv ʃa|lˈem"), emptyList(), 0f, "כ״ט י״ב תשצ״ג: לכן בחודש 29 או 30 יום", Sight.LAP)
 
-/**
- * The first time to bless on the new moon: רמב״ם ברכות י׳ ט״ז–י״ז, משנה ברורה תכ״ו כ׳, and שולחן ערוך אורח חיים תכ״ו ד׳. Yemenites bless after three
- * full days (הרב רצון ערוסי, https://net-sah.org/faq/36181), and many wait for seven (מהרי״ץ, https://maharitz.co.il/?ArticleID=813&CategoryID=288).
- * [everyone] may bless after seven days and before half of the month (רמ״א there, ג׳), so its place is right by all the customs.
- */
-internal val blessings = listOf(
-    Wish(Reading("תחי|לת קי|דוש לב|נה: ה|רמ|ב״ם", "tχi|lˈat ki|dˈuʃ leva|nˈa ha|ʁam|bˈam"), listOf(1.6f), 0.7f, "מיד כשרואים אותה"),
-    Wish(Reading("תחי|לת קי|דוש לב|נה: אש|כ|נ|זים", "tχi|lˈat ki|dˈuʃ leva|nˈa ʔaʃ|ke|na|zˈim"), listOf(3.6f), 0.6f, "אחרי 3 ימים מלאים, מעת לעת. כך גם מנהג תימנים"),
-    Wish(Reading("תחי|לת קי|דוש לב|נה: ספ|ר|דים", "tχi|lˈat ki|dˈuʃ leva|nˈa sfa|ʁa|dˈim"), listOf(7.5f), 0.7f, "אחרי 7 ימים מלאים, מעת לעת. כך גם חסידים ורבים מהתימנים"),
-)
-internal val everyone = Wish(Reading("קי|דוש לב|נה ל|כל ה|מנ|ה|גים", "ki|dˈuʃ leva|nˈa le|χˈol ha|min|ha|ɡˈim"), listOf(10.85f), 3.8f, "אחרי 7 ימים ועד אמצע החודש אפשר לברך לכל המנהגים")
+/** The start differs by custom, so every night on which the moon is seen and still fills is right (שולחן ערוך אורח חיים תכ״ו). */
+internal val kiddush = Wish(Reading("קי|דוש לב|נה", "ki|dˈuʃ leva|nˈa"), listOf(7.8f), 6.8f, "כשהלבנה מתמלאת. ההתחלה לפי המנהג")
 
 /** The days of the moons that are put in order, and their pictures. */
 internal val moonDays = mapOf(3 to "ג׳", 7 to "ז׳", 11 to "י״א", 15 to "ט״ו", 18 to "י״ח", 22 to "כ״ב", 27 to "כ״ז")
@@ -91,10 +82,10 @@ private fun grows(random: Random) = SortRound(
 internal fun moonRounds(level: Difficulty, random: Random): List<Challenge> {
     fun mixed(wishes: List<Wish>) = wishes.shuffled(random)
 
-    /** The place of [everyone] is wide, so the next wish must not be right there as well. */
-    fun blessed(wishes: List<Wish>): List<Wish> {
-        val next = mixed(wishes).first { abs(it.days[0] - everyone.days[0]) > it.slack + everyone.slack }
-        return listOf(everyone, next) + mixed(wishes - next)
+    /** The place of [kiddush] is wide, so the next wish must not be right there as well. */
+    fun blessed(count: Int): List<Wish> {
+        val next = mixed(dates).first { abs(it.days[0] - kiddush.days[0]) > it.slack + kiddush.slack }
+        return listOf(kiddush, next) + mixed(dates - next).take(count)
     }
     return when (level) {
         Difficulty.BABY -> listOf(SkyRound(mixed(shapes).take(3), orbit = false, shown = true), SkyRound(mixed(shapes), orbit = false, shown = true), SkyRound(mixed(shapes), orbit = false, shown = true))
@@ -103,7 +94,7 @@ internal fun moonRounds(level: Difficulty, random: Random): List<Challenge> {
             val starts = mixed(thin)
             listOf(SkyRound(mixed(shapes), orbit = false), OrderRound(listOf(3, 7, 15, 22, 27), random), SkyRound(listOf(nights[0], starts[0], nights[1], starts[1]), orbit = false), OrderRound(moonDays.keys.toList(), random))
         }
-        Difficulty.BIG -> listOf(SkyRound(mixed(quarters), orbit = true), grows(random), SkyRound(blessed(mixed(dates).take(3)), orbit = true), OrderRound(moonDays.keys.toList(), random))
-        Difficulty.TEEN -> listOf(SkyRound(mixed(eclipses) + lap, orbit = true), SkyRound(blessed(blessings), orbit = true), grows(random), SkyRound(mixed(dates).take(4), orbit = true))
+        Difficulty.BIG -> listOf(SkyRound(mixed(quarters), orbit = true), grows(random), SkyRound(blessed(2), orbit = true), OrderRound(moonDays.keys.toList(), random))
+        Difficulty.TEEN -> listOf(SkyRound(mixed(eclipses) + lap, orbit = true), grows(random), SkyRound(blessed(3), orbit = true), OrderRound(moonDays.keys.toList(), random))
     }
 }

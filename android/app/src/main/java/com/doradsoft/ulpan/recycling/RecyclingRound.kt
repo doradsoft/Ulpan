@@ -13,6 +13,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -30,14 +31,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.emotions.Emotion
+import com.doradsoft.ulpan.emotions.boy
+import com.doradsoft.ulpan.emotions.children
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.weather.rememberSceneClock
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -63,11 +70,15 @@ internal enum class Bin(val reading: Reading, val rule: Reading, val picture: St
     /** Worn holy books are not waste, so their cabinet stands apart from the yard. */
     GENIZA(Reading("הג|ני|זה", "haɡ|ni|zˈa"), Reading("בג|ני|זה: ספ|רי קו|דש ו|דב|רי תו|רה", "baɡ|ni|zˈa siv|ʁˈej kˈo|deʃ ve|div|ʁˈej to|ʁˈa"),
         "object_geniza", Color(0xFF8A5A30)),
+    /** A boy at a workbench, who takes things apart all the time. */
+    HELPER(Reading("תנו לי ל|פ|רק", "tnˈu lˈi le|fa|ʁˈek"), Reading("זה לא צ|ריך פי|רוק", "zˈe lˈo tsa|ʁˈiχ pe|ʁˈuk"), "object_package", Color(0xFFE79D13)),
 }
 
 /** Something to sort. A thing with [parts] has to be taken apart first, and then has no [bin] of its own. */
 internal class Thing(val id: String, val reading: Reading, val bin: Bin?, val parts: List<Thing> = emptyList(), picture: String = id) {
     val picture = "object_$picture"
+    /** Where it goes from the tray. */
+    val place = bin ?: Bin.HELPER
 }
 
 private val jarLid = Thing("jar_lid", Reading("מכ|סה מ|ת|כת", "miχ|sˈe ma|tˈe|χet"), Bin.ORANGE)
@@ -121,7 +132,7 @@ private val everythingSorted = Reading("ה|כול ב|מ|קום", "ha|kˈol ba|ma
 private val takeApartFirst = Reading("קו|דם מ|פר|קים", "kˈo|dem me|faʁ|kˈim")
 private val takenApart = Reading("פ|רק|נו", "pe|ʁˈak|nu")
 
-private val babyThings = setOf("peel", "bone", "diaper", "newspaper", "notebook", "cereal", "yogurt", "snack", "tin")
+private val babyThings = setOf("peel", "bone", "diaper", "newspaper", "notebook", "cereal", "yogurt", "snack", "tin", "branches", "leaves")
 private val teenThings = setOf("shards", "mirror")
 private val mainBins = listOf(Bin.ORANGE, Bin.BLUE, Bin.GREEN, Bin.PURPLE)
 
@@ -141,19 +152,19 @@ internal fun recyclingRounds(level: Difficulty, random: Random): List<RecyclingR
         val covered = dealt.flatMap { it.parts }.mapNotNull { it.bin }
         for (bin in (bins - covered.toSet()).sortedByDescending { it.ordinal >= Bin.DEPOSIT.ordinal || it == Bin.PRUNE }.take(if (level == Difficulty.BABY) 2 else 3)) add(listOf(bin))
         while (dealt.size < count) add(bins)
-        return RecyclingRound(bins, dealt.shuffled(random))
+        return RecyclingRound(if (whole.isEmpty()) bins else bins + Bin.HELPER, dealt.shuffled(random))
     }
     return when (level) {
-        Difficulty.BABY -> listOf(listOf(Bin.BLUE, Bin.GREEN), listOf(Bin.ORANGE, Bin.GREEN), listOf(Bin.ORANGE, Bin.BLUE), listOf(Bin.BLUE, Bin.GREEN)).map { yard(it, 3) }
-        Difficulty.LITTLE -> List(4) { yard(if (it < 2) mainBins else mainBins + Bin.PRUNE, if (it < 2) 4 else 5) }
+        Difficulty.BABY -> listOf(listOf(Bin.BLUE, Bin.GREEN), listOf(Bin.ORANGE, Bin.GREEN), listOf(Bin.ORANGE, Bin.BLUE), listOf(Bin.ORANGE, Bin.PRUNE)).map { yard(it, 3) }
+        Difficulty.LITTLE -> List(4) { yard(mainBins + Bin.PRUNE, if (it < 2) 4 else 5) }
         Difficulty.BIG -> {
             val whole = listOf("jar", "pizza_box", "cereal_bag").shuffled(random)
-            List(4) { if (it == 0) yard(mainBins + Bin.DEPOSIT, 5) else yard(mainBins + Bin.DEPOSIT + Bin.GENIZA, 5, whole[it - 1]) }
+            List(4) { yard(mainBins + Bin.DEPOSIT + Bin.PRUNE + if (it == 0) emptyList() else listOf(Bin.GENIZA), 5, whole[it % 3]) }
         }
         Difficulty.TEEN -> {
             val paper = listOf("pizza_box", "cereal_bag").shuffled(random)
             List(4) {
-                if (it % 2 == 0) yard(mainBins + Bin.CARTON + Bin.ELECTRIC, 6, "package", if (it == 0) "jar" else paper[1])
+                if (it % 2 == 0) yard(mainBins + Bin.PRUNE + Bin.CARTON + Bin.ELECTRIC, 6, "package", if (it == 0) "jar" else paper[1])
                 else yard(mainBins + Bin.DEPOSIT + Bin.PRUNE + Bin.GENIZA, 6, if (it == 1) paper[0] else "jar")
             }
         }
@@ -165,13 +176,13 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
     private val names = dealt.flatMap { listOf(it) + it.parts }.map { it.reading }
 
     override val question = sortQuestion
-    override val source = if (total > dealt.size) "מה שיש עליו מספריים צריך לפרק: הקישו עליו" else "גררו כל דבר אל הפח שלו"
+    override val source = if (total > dealt.size) "מה שיש עליו מספריים נותנים לילד, והוא מפרק" else "גררו כל דבר אל הפח שלו"
     override val readings get() = names + bins.map { it.reading } + bins.map { it.rule } + takeApartFirst + takenApart
     override val completionReading get() = everythingSorted
     override val missReading get() = told
     override val varietyKey get() = dealt.joinToString(",") { it.id }
     override val hint = TimedHint(4200)
-    override val minimumHeight = 600.dp
+    override val minimumHeight = if (Bin.HELPER in bins) 720.dp else 600.dp
     override val progressValue get() = total - tray.count { it != null } + tray.count { it?.bin == null && it != null }
 
     /** The things that wait, each in its own spot. The empty spots at the end are for the parts of what is taken apart. */
@@ -187,21 +198,20 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
     private var missed by mutableStateOf<Thing?>(null)
     private var attempt by mutableIntStateOf(0)
 
-    /** Picks a thing, or takes it apart when it has parts. Returns whether it came apart. */
-    internal fun touch(thing: Thing): Boolean {
-        val spot = tray.indexOf(thing)
-        if (spot < 0) return false
+    /** What the boy took apart last. */
+    private var apart by mutableStateOf<Thing?>(null)
+
+    internal fun pick(thing: Thing) {
+        if (thing !in tray) return
         told = null
-        if (thing.parts.isEmpty()) {
-            picked = thing
-            return false
-        }
-        hint.dismiss()
-        picked = null
-        val free = generateSequence(tray.indexOf(null)) { last -> tray.withIndex().firstOrNull { it.index > last && it.value == null }?.index }
-        val spots = listOf(spot) + free.take(thing.parts.size - 1)
+        picked = thing
+    }
+
+    /** The boy puts the parts back on the tray. */
+    private fun split(thing: Thing) {
+        val spots = listOf(tray.indexOf(thing)) + tray.indices.filter { tray[it] == null }.take(thing.parts.size - 1)
         tray = tray.mapIndexed { i, there -> spots.indexOf(i).let { if (it < 0) there else thing.parts[it] } }
-        return true
+        apart = thing
     }
 
     /** Returns false at the wrong place, and true when nothing is left. */
@@ -209,7 +219,7 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
         if (thing !in tray) return null
         hint.dismiss()
         picked = null
-        if (thing.bin != bin) {
+        if (thing.place != bin) {
             told = if (thing.bin == null) takeApartFirst else bin.rule
             missed = thing
             attempt++
@@ -218,12 +228,16 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
         told = null
         missed = null
         brought = brought + bin
+        if (bin == Bin.HELPER) {
+            split(thing)
+            return null
+        }
         tray = tray.map { it.takeIf { it != thing } }
         return if (tray.all { it == null }) true else null
     }
 
     override fun onNumber(index: Int): Boolean? {
-        tray.filterNotNull().getOrNull(index)?.let(::touch)
+        tray.filterNotNull().getOrNull(index)?.let(::pick)
         return null
     }
 
@@ -231,58 +245,113 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         val assets = LocalContext.current.assets
         val pictures = remember {
-            (dealt.flatMap { listOf(it) + it.parts }.map { it.picture } + bins.flatMap { listOfNotNull(it.picture, it.cover) } + listOf("object_truck", "object_scissors"))
+            (dealt.flatMap { listOf(it) + it.parts }.map { it.picture } + bins.flatMap { listOfNotNull(it.picture, it.cover) } + listOf("object_truck", "object_scissors", "object_package", "object_pizza_box"))
                 .distinct().associateWith { checkNotNull(assets.illustration(it)) { it } }
         }
         val places = remember { mutableStateMapOf<Bin, Rect>() }
         var over by remember { mutableStateOf<Bin?>(null) }
         val hinted = if (hint.visible) picked ?: tray.firstOrNull { it != null } else null
         fun give(thing: Thing, bin: Bin) {
-            val left = tray.count { it != null }
+            if (thing !in tray) return
             val result = bring(thing, bin)
-            if (result == null && tray.count { it != null } < left) reader.preview(thing.reading)
+            if (result == null) reader.preview(if (bin == Bin.HELPER) takenApart else thing.reading)
             result?.let(answer)
         }
         val place: @Composable (Bin, Modifier) -> Unit = { bin, modifier ->
-            Place(bin, pictures, open = over == bin || hinted?.bin == bin, lit = hinted?.bin == bin || picked != null && !solved,
+            Place(bin, pictures, open = over == bin || hinted?.place == bin, lit = hinted?.place == bin || picked != null && !solved,
                 modifier.onGloballyPositioned { places[bin] = it.boundsInRoot() }.answerClick(enabled = !solved, onPreview = { reader.preview(bin.reading) }) {
                     val thing = picked
                     if (thing != null) give(thing, bin) else reader.preview(bin.reading)
                 }.testTag("bin-${bin.name}").semantics { contentDescription = bin.reading.text })
         }
-        Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).testTag("yard")) {
-                val yard = bins - Bin.GENIZA
-                val columns = if (maxWidth > maxHeight * 1.3f || yard.size < 3) yard.size else if (yard.size == 4) 2 else 3
-                val rows = yard.chunked(columns)
-                Canvas(Modifier.fillMaxSize()) {
-                    drawRect(Brush.verticalGradient(listOf(Color(0xFFBFE6F5), Color(0xFFEFF9F4))))
-                    // A fence at the back, and the pavement in front of it.
-                    val ground = size.height * if (rows.size > 1) 0.3f else 0.52f
-                    val board = size.width / 16
-                    for (i in 0..15) drawRoundRect(if (i % 2 == 0) Color(0xFFD9B98A) else Color(0xFFCFAC7A), Offset(i * board + 1.dp.toPx(), ground * 0.42f),
-                        Size(board - 2.dp.toPx(), ground), androidx.compose.ui.geometry.CornerRadius(board * 0.25f))
-                    drawRect(Color(0xFF8DBB62), Offset(0f, ground * 0.94f), Size(size.width, size.height))
-                    drawRect(Color(0xFFD5D2C8), Offset(0f, ground * 1.06f), Size(size.width, size.height))
-                    for (i in 1..3) drawLine(Color(0xFFBDB9AD), Offset(0f, ground * 1.06f + (size.height - ground) * i / 4), Offset(size.width, ground * 1.06f + (size.height - ground) * i / 4), 1.5.dp.toPx())
-                }
-                Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp)) {
-                    for (row in rows) Row(Modifier.fillMaxWidth().weight(1f), Arrangement.Center) {
-                        for (bin in row) place(bin, Modifier.weight(1f, fill = false).fillMaxWidth(if (row.size < columns) 0.96f else 1f).fillMaxHeight())
+        val helper: @Composable (Modifier) -> Unit = { modifier ->
+            Helper(pictures, lit = hinted?.place == Bin.HELPER || picked?.place == Bin.HELPER || over == Bin.HELPER || told == takeApartFirst,
+                modifier.onGloballyPositioned { places[Bin.HELPER] = it.boundsInRoot() }.answerClick(onPreview = { reader.preview(Bin.HELPER.reading) }) {
+                    val thing = picked
+                    if (thing != null) give(thing, Bin.HELPER) else reader.preview(Bin.HELPER.reading)
+                }.testTag("bin-HELPER").semantics { contentDescription = Bin.HELPER.reading.text })
+        }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val wide = maxWidth > 700.dp
+            Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).testTag("yard")) {
+                    val yard = bins - Bin.GENIZA - Bin.HELPER
+                    val columns = if (maxWidth > maxHeight * 1.3f || yard.size < 3) yard.size else if (yard.size == 4) 2 else if (yard.size < 7) 3 else 4
+                    val rows = yard.chunked(columns)
+                    Canvas(Modifier.fillMaxSize()) {
+                        drawRect(Brush.verticalGradient(listOf(Color(0xFFBFE6F5), Color(0xFFEFF9F4))))
+                        // A fence at the back, and the pavement in front of it.
+                        val ground = size.height * if (rows.size > 1) 0.3f else 0.52f
+                        val board = size.width / 16
+                        for (i in 0..15) drawRoundRect(if (i % 2 == 0) Color(0xFFD9B98A) else Color(0xFFCFAC7A), Offset(i * board + 1.dp.toPx(), ground * 0.42f),
+                            Size(board - 2.dp.toPx(), ground), CornerRadius(board * 0.25f))
+                        drawRect(Color(0xFF8DBB62), Offset(0f, ground * 0.94f), Size(size.width, size.height))
+                        drawRect(Color(0xFFD5D2C8), Offset(0f, ground * 1.06f), Size(size.width, size.height))
+                        for (i in 1..3) drawLine(Color(0xFFBDB9AD), Offset(0f, ground * 1.06f + (size.height - ground) * i / 4), Offset(size.width, ground * 1.06f + (size.height - ground) * i / 4), 1.5.dp.toPx())
                     }
+                    Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp)) {
+                        for (row in rows) Row(Modifier.fillMaxWidth().weight(1f), Arrangement.Center) {
+                            for (bin in row) place(bin, Modifier.weight(1f, fill = false).fillMaxWidth(if (row.size < columns) 0.96f else 1f).fillMaxHeight())
+                        }
+                    }
+                    told?.takeIf { !solved }?.let {
+                        Text(it.text, Modifier.align(Alignment.TopCenter).padding(8.dp).background(Color.White, RoundedCornerShape(14.dp))
+                            .border(3.dp, bins.firstOrNull { bin -> bin.rule == it }?.color ?: Color(0xFFE79D13), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 5.dp).testTag("rule"), color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp, lineHeight = 25.sp, textAlign = TextAlign.Center)
+                    }
+                    if (solved) Truck(pictures.getValue("object_truck"), maxWidth, minOf(maxHeight * 0.5f, maxWidth * 0.42f))
                 }
-                told?.takeIf { !solved }?.let {
-                    Text(it.text, Modifier.align(Alignment.TopCenter).padding(8.dp).background(Color.White, RoundedCornerShape(14.dp))
-                        .border(3.dp, bins.firstOrNull { bin -> bin.rule == it }?.color ?: Color(0xFFE79D13), RoundedCornerShape(14.dp))
-                        .padding(horizontal = 12.dp, vertical = 5.dp).testTag("rule"), color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp, lineHeight = 25.sp, textAlign = TextAlign.Center)
+                val geniza = Bin.GENIZA in bins
+                // A narrow screen has the boy and the cabinet above the tray.
+                if (!solved && !wide && Bin.HELPER in bins) Row(Modifier.fillMaxWidth().height(112.dp), Arrangement.spacedBy(8.dp)) {
+                    helper(Modifier.weight(1f).fillMaxHeight())
+                    if (geniza) place(Bin.GENIZA, Modifier.width(96.dp).fillMaxHeight())
                 }
-                if (solved) Truck(pictures.getValue("object_truck"), maxWidth, minOf(maxHeight * 0.5f, maxWidth * 0.42f))
+                if (!solved) Row(Modifier.fillMaxWidth().zIndex(1f), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    if (wide && Bin.HELPER in bins) helper(Modifier.size(270.dp, 124.dp))
+                    Tray(pictures, hinted, places, reader, { over = it }, ::give, Modifier.weight(1f).zIndex(1f))
+                    if (wide && geniza) place(Bin.GENIZA, Modifier.size(96.dp, 124.dp))
+                }
             }
-            if (!solved) Row(Modifier.fillMaxWidth().zIndex(1f), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                Tray(pictures, hinted, places, reader, { over = it }, ::give, Modifier.weight(1f).zIndex(1f))
-                if (Bin.GENIZA in bins) place(Bin.GENIZA, Modifier.size(96.dp, 136.dp))
+        }
+    }
+
+    /** The boy cuts boxes all day, and opens what he gets at once. */
+    @Composable
+    private fun Helper(pictures: Map<String, ImageBitmap>, lit: Boolean, modifier: Modifier) {
+        val clock = rememberSceneClock()
+        // A new thing on the bench starts a new cut.
+        val began = remember(apart) { clock.floatValue }
+        val shape = RoundedCornerShape(20.dp)
+        Box(modifier.clip(shape).background(Color(0xFFDDEFF6)).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFF9CC3D3), shape)) {
+            Canvas(Modifier.fillMaxSize()) {
+                val time = clock.floatValue - began
+                val turn = (time / 2.4f).toInt()
+                val way = time / 2.4f - turn
+                val picture = pictures.getValue(apart?.picture?.takeIf { turn == 0 } ?: if (turn % 2 == 0) "object_package" else "object_pizza_box")
+                val h = size.height
+                val top = h * 0.74f
+                val r = h * 0.27f
+                boy(children[2], (if (turn == 0 && apart != null) Emotion.HAPPY else Emotion.PROUD).face.pose, Offset(size.width - h * 0.52f, h * 0.4f + sin(time * 5) * h * 0.012f), r)
+                drawRect(Color(0xFFB98452), Offset(0f, top), Size(size.width, h - top))
+                drawRect(Color(0xFFD8A873), Offset(0f, top), Size(size.width, h * 0.05f))
+                // The blades go down through the middle, and the halves fall apart.
+                val side = h * 0.56f
+                val middle = size.width - h * 1.28f
+                val gap = ((way - 0.55f) / 0.2f).coerceIn(0f, 1f) * h * 0.17f
+                val shown = ((1 - way) / 0.12f).coerceIn(0f, 1f)
+                for (half in 0..1) drawImage(picture, IntOffset(picture.width / 2 * half, 0), IntSize(picture.width / 2, picture.height),
+                    IntOffset((middle - side / 2 + side / 2 * half + if (half == 0) -gap else gap).toInt(), (top + h * 0.03f - side).toInt()), IntSize((side / 2).toInt() + 1, side.toInt()), alpha = shown)
+                val blades = pictures.getValue("object_scissors")
+                val cut = (way / 0.55f).coerceAtMost(1f)
+                val wide = h * 0.36f
+                val snip = 0.75f + 0.25f * sin(time * 16)
+                if (way < 0.62f) drawImage(blades, IntOffset.Zero, IntSize(blades.width, blades.height),
+                    IntOffset((middle - wide * snip / 2).toInt(), (top - side - wide * 0.7f + cut * side * 0.75f).toInt()), IntSize((wide * snip).toInt(), wide.toInt()))
             }
+            Text(Bin.HELPER.reading.text + "!", Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp), color = Color.White, fontFamily = Body,
+                fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 21.sp, maxLines = 1)
         }
     }
 
@@ -358,7 +427,7 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
         hover: (Bin?) -> Unit, give: (Thing, Bin) -> Unit, modifier: Modifier,
     ) {
         DragCard("thing-${thing.id}", thing.reading, lit, shake, places, reader, hover, onDrop = { give(thing, it) },
-            onTap = { reader.preview(if (touch(thing)) takenApart else thing.reading) }, modifier) {
+            onTap = { pick(thing); reader.preview(thing.reading) }, modifier) {
             Image(pictures.getValue(thing.picture), null, Modifier.fillMaxSize(0.8f))
             if (thing.parts.isNotEmpty()) Image(pictures.getValue("object_scissors"), null, Modifier.align(AbsoluteAlignment.BottomLeft).padding(3.dp)
                 .background(Color(0xFFFFE08A), RoundedCornerShape(10.dp)).padding(3.dp).fillMaxSize(0.28f))

@@ -5,6 +5,8 @@ enum WastePlace: Int, CaseIterable {
     case green, orange, blue, purple, prune, deposit, carton, electric
     /// Worn holy books are not waste, so their cabinet stands apart from the yard.
     case geniza
+    /// A boy at a workbench, who takes things apart all the time.
+    case helper
 
     static let main: [WastePlace] = [.orange, .blue, .green, .purple]
 
@@ -19,6 +21,7 @@ enum WastePlace: Int, CaseIterable {
         case .carton: "קרטונייה"
         case .electric: "סוללות וחשמל"
         case .geniza: "הגניזה"
+        case .helper: "תנו לי לפרק"
         }
     }
 
@@ -33,6 +36,7 @@ enum WastePlace: Int, CaseIterable {
         case .carton: "בקרטונייה: קרטונים גדולים"
         case .electric: "כאן: סוללות ומכשירי חשמל"
         case .geniza: "בגניזה: ספרי קודש ודברי תורה"
+        case .helper: "זה לא צריך פירוק"
         }
     }
 
@@ -47,6 +51,7 @@ enum WastePlace: Int, CaseIterable {
         case .carton: "object_bin_carton"
         case .electric: "object_bin_electric"
         case .geniza: "object_geniza"
+        case .helper: "object_package"
         }
     }
 
@@ -61,13 +66,14 @@ enum WastePlace: Int, CaseIterable {
     }
 
     var color: String {
-        ["3E9A4B", "F08A24", "2F78C8", "8A5CB8", "5E8F3C", "2B8F6B", "4E5866", "5C6675", "8A5A30"][rawValue]
+        ["3E9A4B", "F08A24", "2F78C8", "8A5CB8", "5E8F3C", "2B8F6B", "4E5866", "5C6675", "8A5A30", "E79D13"][rawValue]
     }
 }
 
 /// Something to sort. A thing with parts has to be taken apart first, and then has no place of its own.
 struct Waste: Hashable {
     let id, name: String
+    /// Nil for a thing with parts, which goes to the boy.
     let place: WastePlace?
     let parts: [Waste]
     let picture: String
@@ -124,7 +130,7 @@ struct Waste: Hashable {
         Waste("cereal_bag", "קופסה עם שקית", nil, parts: [cereal, Waste("inner_bag", "שקית ריקה", .orange)], picture: "cereal"),
         Waste("package", "קרטון משלוח", nil, parts: [Waste("flat_carton", "קרטון גדול", .carton), Waste("foam", "קלקר", .orange)]),
     ]
-    static let baby: Set<String> = ["peel", "bone", "diaper", "newspaper", "notebook", "cereal", "yogurt", "snack", "tin"]
+    static let baby: Set<String> = ["peel", "bone", "diaper", "newspaper", "notebook", "cereal", "yogurt", "snack", "tin", "branches", "leaves"]
     static let teen: Set<String> = ["shards", "mirror"]
 }
 
@@ -142,6 +148,8 @@ struct Yard {
     private(set) var picked: Waste?
     /// What was brought to each place.
     private(set) var brought = [WastePlace]()
+    /// What the boy took apart last.
+    private(set) var apart: Waste?
     /// The rule of the place where the last miss went, or the call to take a thing apart.
     private(set) var told: String?
 
@@ -153,35 +161,38 @@ struct Yard {
     }
 
     var source: String {
-        dealt.contains { !$0.parts.isEmpty } ? "מה שיש עליו מספריים צריך לפרק: הקישו עליו" : "גררו כל דבר אל הפח שלו"
+        dealt.contains { !$0.parts.isEmpty } ? "מה שיש עליו מספריים נותנים לילד, והוא מפרק" : "גררו כל דבר אל הפח שלו"
     }
 
-    /// Picks a thing, or takes it apart when it has parts. Returns whether it came apart.
-    mutating func touch(_ thing: Waste) -> Bool {
-        guard let spot = tray.firstIndex(of: thing) else { return false }
+    mutating func pick(_ thing: Waste) {
+        guard tray.contains(thing) else { return }
         told = nil
-        guard !thing.parts.isEmpty else {
-            picked = thing
-            return false
-        }
-        picked = nil
+        picked = thing
+    }
+
+    /// The boy puts the parts back on the tray.
+    private mutating func split(_ thing: Waste, at spot: Int) {
         tray[spot] = thing.parts[0]
         for part in thing.parts.dropFirst() {
             if let free = tray.firstIndex(where: { $0 == nil }) { tray[free] = part }
         }
-        return true
+        apart = thing
     }
 
     /// Returns false at the wrong place, and true when nothing is left.
     mutating func bring(_ thing: Waste, _ place: WastePlace) -> Bool? {
         guard let spot = tray.firstIndex(of: thing) else { return nil }
         picked = nil
-        guard thing.place == place else {
+        guard (thing.place ?? .helper) == place else {
             told = thing.place == nil ? Self.takeApartFirst : place.rule
             return false
         }
         told = nil
         brought.append(place)
+        if place == .helper {
+            split(thing, at: spot)
+            return nil
+        }
         tray[spot] = nil
         return tray.allSatisfy { $0 == nil } ? true : nil
     }
@@ -208,23 +219,23 @@ struct Yard {
             let special = open.filter { !WastePlace.main.contains($0) }, plain = open.filter { WastePlace.main.contains($0) }
             for place in (special + plain).prefix(level == .baby ? 2 : 3) { add([place]) }
             while dealt.count < count { add(places) }
-            return Yard(places: places, dealt: dealt.shuffled())
+            return Yard(places: whole.isEmpty ? places : places + [.helper], dealt: dealt.shuffled())
         }
         let main = WastePlace.main
         switch level {
         case .baby:
-            let pairs: [[WastePlace]] = [[.blue, .green], [.orange, .green], [.orange, .blue], [.blue, .green]]
+            let pairs: [[WastePlace]] = [[.blue, .green], [.orange, .green], [.orange, .blue], [.orange, .prune]]
             return pairs.map { yard($0, 3) }
         case .big:
             let whole = ["jar", "pizza_box", "cereal_bag"].shuffled()
-            return (0..<4).map { $0 == 0 ? yard(main + [.deposit], 5) : yard(main + [.deposit, .geniza], 5, [whole[$0 - 1]]) }
+            return (0..<4).map { yard(main + [.deposit, .prune] + ($0 == 0 ? [] : [.geniza]), 5, [whole[$0 % 3]]) }
         case .teen:
             let paper = ["pizza_box", "cereal_bag"].shuffled()
-            let street = main + [.carton, .electric], garden = main + [.deposit, .prune, .geniza]
+            let street = main + [.prune, .carton, .electric], garden = main + [.deposit, .prune, .geniza]
             return [yard(street, 6, ["package", "jar"]), yard(garden, 6, [paper[0]]),
                     yard(street, 6, ["package", paper[1]]), yard(garden, 6, ["jar"])]
         default:
-            return (0..<4).map { yard($0 < 2 ? main : main + [.prune], $0 < 2 ? 4 : 5) }
+            return (0..<4).map { yard(main + [.prune], $0 < 2 ? 4 : 5) }
         }
     }
 }
@@ -269,15 +280,26 @@ private struct YardBoard: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
-            GeometryReader { area in scene(area.size) }
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-            if !s.solved {
-                HStack(spacing: 8) {
-                    if yard.places.contains(.geniza) { spot(.geniza, CGSize(width: 96, height: 136)) }
-                    tray.zIndex(1)
+        GeometryReader { whole in
+            let wide = whole.size.width > 700, helps = yard.places.contains(.helper), geniza = yard.places.contains(.geniza)
+            VStack(spacing: 10) {
+                GeometryReader { area in scene(area.size) }
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                if !s.solved {
+                    // A narrow screen has the boy and the cabinet above the tray.
+                    if !wide && helps {
+                        HStack(spacing: 8) {
+                            if geniza { spot(.geniza, CGSize(width: 96, height: 112)) }
+                            helper.frame(height: 112)
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        if wide && geniza { spot(.geniza, CGSize(width: 96, height: 124)) }
+                        tray.zIndex(1)
+                        if wide && helps { helper.frame(width: 270, height: 124) }
+                    }
+                    .zIndex(1)
                 }
-                .zIndex(1)
             }
         }
         .coordinateSpace(name: "yard")
@@ -289,18 +311,30 @@ private struct YardBoard: View {
             s.begin(total: total, question: Yard.question, source: yard.source, hint: true)
             s.onNumber = { index in
                 let waiting = yard.tray.compactMap { $0 }
-                if waiting.indices.contains(index) { touch(waiting[index]) }
+                if waiting.indices.contains(index) { pick(waiting[index]) }
             }
         }
     }
 
-    private func touch(_ thing: Waste) {
+    private func pick(_ thing: Waste) {
         guard !s.solved else { return }
-        if !thing.parts.isEmpty { s.dismissHint() }
-        var next = yard
-        let apart = next.touch(thing)
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { yard = next }
-        s.reader.preview(apart ? Yard.takenApart : thing.name)
+        yard.pick(thing)
+        s.reader.preview(thing.name)
+    }
+
+    /// The boy cuts boxes all day, and opens what he gets at once.
+    private var helper: some View {
+        let asked = hinted.map { $0.place == nil } == true || yard.picked.map { $0.place == nil } == true
+        let lit = asked || over == .helper || yard.told == Yard.takeApartFirst, shape = RoundedRectangle(cornerRadius: 20)
+        return Button {
+            if let thing = yard.picked { give(thing, .helper) } else { s.reader.preview(WastePlace.helper.name) }
+        } label: {
+            Workbench(apart: yard.apart).clipShape(shape)
+                .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "9CC3D3"), lineWidth: lit ? 5 : 2))
+        }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(WastePlace.helper.name) }))
+        .background(GeometryReader { area in Color.clear.preference(key: PlaceFrames.self, value: [.helper: area.frame(in: .named("yard"))]) })
+        .accessibilityLabel(WastePlace.helper.name).accessibilityIdentifier("bin-\(WastePlace.helper.rawValue)")
     }
 
     private func give(_ thing: Waste, _ place: WastePlace) {
@@ -316,13 +350,13 @@ private struct YardBoard: View {
             shake = 1
             withAnimation(.linear(duration: 0.5)) { shake = 0 }
             s.answer(false, completionName: nil, missName: next.told)
-        case nil: s.reader.preview(thing.name)
+        case nil: s.reader.preview(place == .helper ? Yard.takenApart : thing.name)
         }
     }
 
     private func scene(_ size: CGSize) -> some View {
-        let places = yard.places.filter { $0 != .geniza }
-        let columns = size.width > size.height * 1.3 || places.count < 3 ? places.count : places.count == 4 ? 2 : 3
+        let places = yard.places.filter { $0 != .geniza && $0 != .helper }
+        let columns = size.width > size.height * 1.3 || places.count < 3 ? places.count : places.count == 4 ? 2 : places.count < 7 ? 3 : 4
         let rows = stride(from: 0, to: places.count, by: columns).map { Array(places[$0..<min($0 + columns, places.count)]) }
         let cell = CGSize(width: max(1, (size.width - 12) / CGFloat(columns)), height: max(1, (size.height - 8) / CGFloat(rows.count)))
         let side = min(size.height * 0.5, size.width * 0.42)
@@ -455,7 +489,7 @@ private struct YardBoard: View {
             over = nil
             if let place = under(value.location) { give(thing, place) }
         }
-        return Button { touch(thing) } label: {
+        return Button { pick(thing) } label: {
             ZStack(alignment: .bottomLeading) {
                 shape.fill(.white)
                 picture(thing.picture, side * 0.8).frame(width: side, height: side)
@@ -474,6 +508,49 @@ private struct YardBoard: View {
         .zIndex(held == thing ? 1 : 0)
         .id(thing.id).transition(.scale(scale: 0.7))
         .accessibilityLabel(thing.name).accessibilityIdentifier("thing-\(thing.id)")
+    }
+}
+
+/// The blades go down through the middle of a thing, and its halves fall apart.
+private struct Workbench: View {
+    let apart: Waste?
+    @State private var began = Date.now
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30)) { moment in
+            GeometryReader { area in
+                let w = area.size.width, h = area.size.height, time = CGFloat(max(0, moment.date.timeIntervalSince(began)))
+                let turn = Int(time / 2.4), way = time / 2.4 - CGFloat(turn), fresh = turn == 0 && apart != nil
+                let name = fresh ? apart?.picture ?? "object_package" : turn % 2 == 0 ? "object_package" : "object_pizza_box"
+                let top = h * 0.74, r = h * 0.27, side = h * 0.56, middle = w - h * 1.28
+                let gap = min(1, max(0, (way - 0.55) / 0.2)) * h * 0.17, shown = min(1, max(0, (1 - way) / 0.12))
+                let blade = h * 0.36, cut = min(1, way / 0.55), snip = 0.75 + 0.25 * sin(time * 16)
+                ZStack(alignment: .topLeading) {
+                    Color(hex: "DDEFF6")
+                    Boy(kid: 2, pose: (fresh ? Emotion.happy : Emotion.proud).face.pose, r: r).frame(width: r * 4, height: r * 6)
+                        .position(x: w - h * 0.52, y: h * 0.4 + sin(time * 5) * h * 0.012)
+                    Color(hex: "B98452").frame(width: w, height: h - top).offset(y: top)
+                    Color(hex: "D8A873").frame(width: w, height: h * 0.05).offset(y: top)
+                    if let image = Art.load(name) {
+                        ForEach(0..<2, id: \.self) { half in
+                            Image(uiImage: image).resizable().frame(width: side, height: side)
+                                .mask(alignment: half == 0 ? .leading : .trailing) { Rectangle().frame(width: side / 2) }
+                                .position(x: middle + (half == 0 ? -gap : gap), y: top + h * 0.03 - side / 2)
+                        }
+                        .opacity(shown)
+                    }
+                    if way < 0.62, let image = Art.load("object_scissors") {
+                        Image(uiImage: image).resizable().frame(width: blade * snip, height: blade)
+                            .position(x: middle, y: top - side - blade * 0.2 + cut * side * 0.75)
+                    }
+                    Text(WastePlace.helper.name + "!").font(.custom("Assistant-ExtraLight", size: 17).weight(.heavy)).foregroundStyle(.white)
+                        .position(x: w / 2, y: h * 0.89)
+                }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        // A new thing on the bench starts a new cut.
+        .onChange(of: apart) { began = .now }
     }
 }
 

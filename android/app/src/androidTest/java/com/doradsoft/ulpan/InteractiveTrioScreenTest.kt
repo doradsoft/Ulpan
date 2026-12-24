@@ -111,7 +111,6 @@ import com.doradsoft.ulpan.mezuzah.Tilt
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
-import com.doradsoft.ulpan.moon.blessings
 import com.doradsoft.ulpan.moon.OrderRound as MoonOrderRound
 import com.doradsoft.ulpan.moon.SkyRound as MoonSkyRound
 import com.doradsoft.ulpan.moon.quarters
@@ -321,17 +320,16 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun piecesOfTimeReachTheFlag() {
+    @Test fun timerIsSetToTheLengthOfTheJourney() {
         val round = JourneyRound(Missing.LENGTH, Story.TRAIN, 15 * 60 + 15, listOf(75), 15, false)
         ui.setContent {
             ChallengeRounds(Game.DIGITAL_DURATION, {}, Difficulty.BIG) { _, _ -> listOf(round) }
         }
-        ui.onNodeWithTag("piece-30").performTouchInput { click() }
-        ui.onNodeWithTag("piece-60").performTouchInput { click() }
-        ui.onNodeWithText("נסו שוב").assertExists()
-        ui.onNodeWithTag("laid-0").performTouchInput { click() }
-        ui.runOnIdle { assertEquals(listOf(60), round.laid) }
-        ui.onNodeWithTag("piece-15").performTouchInput { click() }
+        ui.onNodeWithTag("minute-down").performTouchInput { click() }
+        ui.onNodeWithTag("hour-up").performTouchInput { click() }
+        ui.runOnIdle { assertEquals(105, round.timer) }
+        ui.onNodeWithTag("minute-up").performTouchInput { click() }
+        ui.onNodeWithTag("minute-up").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
@@ -575,15 +573,6 @@ class InteractiveTrioScreenTest {
             val way = ui.onNodeWithTag("day-$day").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("moon-$day").fetchSemanticsNode().boundsInRoot.center
             ui.onNodeWithTag("moon-$day").performTouchInput { swipe(center, center + way, 400) }
         }
-        ui.onNodeWithTag("replay-rounds").assertExists()
-    }
-
-    @Test fun aLongNoteOfTheMoonStaysBeforeTheRoundEnds() {
-        val sky = MoonSkyRound(listOf(blessings[2]), orbit = true)
-        ui.setContent { ChallengeRounds(Game.MOON_PHASES, {}, Difficulty.TEEN) { _, _ -> listOf(sky) } }
-        while (!sky.there) ui.onNodeWithTag("earlier").performClick()
-        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
-        ui.mainClock.advanceTimeBy(2600)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
@@ -1165,7 +1154,7 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("wear-BOOTS").performTouchInput { click() }
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = thermo }
-        ui.onNodeWithTag("thermometer").performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, height * 0.06f)) }
+        ui.onNodeWithTag("thermometer").performTouchInput { click(Offset(width / 2f, height * 0.06f)) }
         ui.runOnIdle { assertEquals(40, thermo.value) }
         repeat(34) { ui.onNodeWithTag("colder").performTouchInput { click() } }
         ui.runOnIdle { assertEquals(6, thermo.value) }
@@ -1179,7 +1168,7 @@ class InteractiveTrioScreenTest {
     }
 
     @Test fun yardIsCleanedAndAJarIsTakenApart() {
-        val round = RecyclingRound(listOf(Bin.ORANGE, Bin.PURPLE, Bin.GREEN), things.filter { it.id in setOf("peel", "jar") })
+        val round = RecyclingRound(listOf(Bin.ORANGE, Bin.PURPLE, Bin.GREEN, Bin.HELPER), things.filter { it.id in setOf("peel", "jar") })
         ui.setContent {
             ChallengeRounds(Game.RECYCLING, {}, Difficulty.BIG) { _, _ -> listOf(round) }
         }
@@ -1190,7 +1179,7 @@ class InteractiveTrioScreenTest {
         }
         drag("jar", Bin.PURPLE)
         ui.onNodeWithText("קודם מפרקים").assertExists()
-        ui.onNodeWithTag("thing-jar").performTouchInput { click() }
+        drag("jar", Bin.HELPER)
         drag("jar_open", Bin.PURPLE)
         ui.onNodeWithTag("thing-jar_open").assertDoesNotExist()
         ui.onNodeWithTag("thing-jar_lid").performTouchInput { click() }
@@ -1222,16 +1211,21 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun slicesOfTimeFillTheDial() {
-        val round = DialRound(JourneyRound(Missing.LENGTH, Story.TRAIN, 15 * 60 + 15, listOf(75), 15, false))
+    @Test fun handTurnsFromOneClockToTheOther() {
+        val round = DialRound(JourneyRound(Missing.LENGTH, Story.TRAIN, 15 * 60 + 15, listOf(45), 15, false))
         ui.setContent {
             ChallengeRounds(Game.ANALOG_DURATION, {}, Difficulty.BIG) { _, _ -> listOf(round) }
         }
-        ui.onNodeWithTag("slice-60").performTouchInput { click() }
-        ui.onNodeWithTag("slice-30").performTouchInput { click() }
-        ui.onNodeWithText("נסו שוב").assertExists()
-        ui.onNodeWithTag("slice-back").performTouchInput { click() }
-        ui.onNodeWithTag("slice-15").performTouchInput { click() }
+        fun turn(vararg angles: Int) = ui.onNodeWithTag("dial").performTouchInput {
+            val stops = angles.map { center + Offset(kotlin.math.sin(it * Math.PI / 180).toFloat(), -kotlin.math.cos(it * Math.PI / 180).toFloat()) * (width * 0.35f) }
+            down(stops.first())
+            stops.drop(1).forEach { moveTo(it) }
+            up()
+        }
+        turn(90, 180, 270)
+        ui.onNodeWithText("חצי שעה").assertExists()
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        turn(270, 360)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

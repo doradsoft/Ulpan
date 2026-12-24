@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,7 @@ import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.plus
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
@@ -50,7 +52,7 @@ import kotlin.random.Random
 internal enum class Missing(val question: Reading, val source: String) {
     END(Reading("מ|תי מ|סיי|מים?", "ma|tˈaj me|saj|mˈim"), "גררו את התמונה על קו הזמן אל שעת הסיום"),
     START(Reading("מ|תי מת|חי|לים?", "ma|tˈaj mat|χi|lˈim"), "גררו את התמונה אחורה על קו הזמן אל שעת ההתחלה"),
-    LENGTH(Reading("כ|מה זמן זה לו|ק|ח?", "kˈa|ma zmˈan ze lo|kˈe|aχ"), "הניחו חתיכות זמן עד שעת הסיום"),
+    LENGTH(Reading("כ|מה זמן זה לו|ק|ח?", "kˈa|ma zmˈan ze lo|kˈe|aχ"), "כוונו את הטיימר לזמן שעובר משעת ההתחלה עד שעת הסיום"),
 }
 
 internal enum class Story(val start: Reading, val lengths: List<Reading>, val end: Reading, val picture: String) {
@@ -80,14 +82,20 @@ private val lengthWords = mapOf(
     120 to Reading("ש|ע|תיים", "ʃe|ʔa|tˈajim"), 150 to Reading("ש|ע|תיים ו|ח|צי", "ʃe|ʔa|tˈajim va|χˈe|tsi"), 180 to Reading("ש|לוש ש|עות", "ʃa|lˈoʃ ʃa|ʔˈot"),
 )
 
+private val signs = mapOf(Story.WAIT to Reading("ר|כ|בת ל|חי|פה", "ʁa|kˈe|vet le|χˈej|fa"), Story.TRAIN to Reading("ר|כ|בת ל|אש|דוד", "ʁa|kˈe|vet le|ʔaʃ|dˈod"))
+
 /** A length of time in words. */
 internal fun lengthOfTime(minutes: Int): Reading = lengthWords[minutes] ?: run {
     val (spelling, sound) = clockNumber(minutes % 60)
-    if (minutes < 60) Reading("$spelling ד|קות", "$sound da|kˈot") else Reading("ש|עה ו|$spelling ד|קות", "ʃa|ʔˈa ve|$sound da|kˈot")
+    when (minutes / 60) {
+        0 -> Reading("$spelling ד|קות", "$sound da|kˈot")
+        1 -> Reading("ש|עה ו|$spelling ד|קות", "ʃa|ʔˈa ve|$sound da|kˈot")
+        else -> Reading("ש|ע|תיים ו|$spelling ד|קות", "ʃe|ʔa|tˈajim ve|$sound da|kˈot")
+    }
 }
 
-/** The pieces of time in the tray, with their colors. */
-internal val timePieces = mapOf(60 to Color(0xFFE8785E), 30 to Color(0xFFF2B33D), 15 to Color(0xFF63B7A4), 10 to Color(0xFF6D9FE6), 5 to Color(0xFFB08AE0))
+/** The colors of the time that passes. A story with two lengths uses both. */
+internal val timeColors = listOf(Color(0xFFF2B33D), Color(0xFF63B7A4))
 
 internal fun journeyRounds(level: Difficulty, random: Random): List<Challenge> {
     val stories = listOf(Story.TRAIN, Story.BREAD, Story.RIDE, Story.MATCH, Story.BOOK).shuffled(random)
@@ -149,8 +157,10 @@ internal class JourneyRound(
 
     override val question = missing.question
     override val source = missing.source
-    override val autoReadings = lines.filter { it.value != null }.map { it.reading }
-    override val readings get() = if (missing == Missing.LENGTH) pieces.map(::lengthOfTime) else emptyList()
+    /** Trains of the older players leave from a real station, with its sign. */
+    val sign = signs[story].takeIf { full }
+    /** The clocks and the pictures tell the rest, and a tap on a line reads it. */
+    override val autoReadings = if (missing == Missing.LENGTH) emptyList() else lengths.map(::lengthOfTime)
     override val completionReading get() = when (missing) {
         Missing.END -> clock(end).reading()
         Missing.START -> clock(start).reading()
@@ -166,9 +176,23 @@ internal class JourneyRound(
     /** Where the picture stands on the line of time, in minutes. */
     internal var at by mutableIntStateOf(anchor)
         private set
-    internal var laid by mutableStateOf(emptyList<Int>())
+    /** The length on the timer, in minutes. */
+    internal var timer by mutableIntStateOf(0)
         private set
-    val pieces = timePieces.keys.filter { it % step == 0 }
+
+    /** Turns the hours or the minutes of the timer. It is done by itself at the right length. */
+    internal fun turn(hours: Boolean, by: Int): Boolean? {
+        hint.dismiss()
+        timer = if (hours) (timer / 60 + by).mod(TIMER_HOURS) * 60 + timer % 60 else timer / 60 * 60 + (timer % 60 + by * step).mod(60)
+        return true.takeIf { timer == total }
+    }
+
+    /** Which arrow is the short way: 1, -1, or 0 when this part is right. */
+    internal fun way(hours: Boolean): Int {
+        val span = if (hours) TIMER_HOURS else 60 / step
+        val up = (if (hours) total / 60 - timer / 60 else (total % 60 - timer % 60) / step).mod(span)
+        return if (up == 0) 0 else if (up <= span / 2) 1 else -1
+    }
 
     /** The picture is held over a time, which is rounded to a mark of the line. */
     internal fun hold(minutes: Float) {
@@ -182,49 +206,61 @@ internal class JourneyRound(
         else -> at == goal
     }
 
-    /** Lays a piece of time after the others. Too much is a miss, and the pieces can be taken back. */
-    internal fun lay(piece: Int): Boolean? {
-        if (start + laid.sum() + piece > to) return false
-        hint.dismiss()
-        laid = laid + piece
-        return settle(added = true)
-    }
-
-    internal fun lift(index: Int): Boolean? {
-        if (index !in laid.indices) return null
-        hint.dismiss()
-        laid = laid.filterIndexed { i, _ -> i != index }
-        return settle(added = false)
-    }
-
-    private fun settle(added: Boolean): Boolean? {
-        at = start + laid.sum()
-        return if (at == end) true else if (added && at > end) false else null
-    }
-
-    override fun onNumber(index: Int): Boolean? = if (missing == Missing.LENGTH) pieces.getOrNull(index)?.let(::lay) else null
-
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-            Lines(solved, reader)
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Road(solved, reader, answer, Modifier.fillMaxWidth().weight(1f))
+        val timed = missing == Missing.LENGTH && !solved
+        val controls = @Composable { Timer { hours, by -> turn(hours, by)?.let(answer) } }
+        val road = @Composable { modifier: Modifier ->
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Road(solved, reader, answer, modifier) }
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 4.dp)) {
+            // A wide screen has too little height for the story, the road and the timer.
+            if (missing == Missing.LENGTH && maxWidth > 560.dp) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(0.45f), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
+                    Lines(solved, reader)
+                    if (timed) controls()
+                }
+                road(Modifier.weight(0.55f).fillMaxHeight())
+            } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                Lines(solved, reader)
+                road(Modifier.fillMaxWidth().weight(1f))
+                if (timed) controls()
             }
-            if (missing == Missing.LENGTH && !solved) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                val next = pieces.firstOrNull { at + it <= end }
-                for (piece in pieces) {
-                    val lit = hint.visible && piece == next
-                    val words = lengthOfTime(piece)
-                    Column(Modifier.weight(1f, fill = false).widthIn(max = 130.dp).fillMaxWidth().height(76.dp).clip(RoundedCornerShape(16.dp))
-                        .background(timePieces.getValue(piece)).border(if (lit) 5.dp else 0.dp, if (lit) Ink else Color.Transparent, RoundedCornerShape(16.dp))
-                        .answerClick(onPreview = { reader.preview(words) }) {
-                            val done = lay(piece)
-                            if (done == null) reader.preview(words) else answer(done)
-                        }.testTag("piece-$piece"), Arrangement.Center, Alignment.CenterHorizontally) {
-                        Text("$piece", color = Color.White, fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 32.sp)
-                        Text("דקות", color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 18.sp)
+        }
+    }
+
+    /** A kitchen timer for the length, with arrows above and below its hours and its minutes. */
+    @Composable
+    private fun Timer(press: (Boolean, Int) -> Unit) {
+        val move by rememberUpdatedState(press)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(Modifier.width(300.dp), Arrangement.spacedBy(4.dp)) {
+                for (way in listOf(1, 0, -1)) if (way == 0) {
+                    Row(Modifier.fillMaxWidth().height(82.dp).background(Color(0xFF3E4756), RoundedCornerShape(18.dp)).padding(6.dp)
+                        .background(Color(0xFF12161F), RoundedCornerShape(13.dp)).testTag("timer")
+                        .semantics { stateDescription = "%d:%02d".format(timer / 60, timer % 60) }, verticalAlignment = Alignment.CenterVertically) {
+                        for (hours in listOf(true, false)) {
+                            val shown = if (hours) listOf(timer / 60) else listOf(timer % 60 / 10, timer % 60 % 10)
+                            Column(Modifier.weight(1f).fillMaxHeight().pointerInput(hours) {
+                                var moved = 0f
+                                detectVerticalDragGestures(onDragStart = { moved = 0f }) { change, by ->
+                                    change.consume()
+                                    moved += by
+                                    if (abs(moved) > 26.dp.toPx()) {
+                                        move(hours, if (moved < 0) 1 else -1)
+                                        moved = 0f
+                                    }
+                                }
+                            }, Arrangement.Center, Alignment.CenterHorizontally) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    for (digit in shown) Canvas(Modifier.size(24.dp, 40.dp)) { segments(Segments.of(digit), if (hours) HourLight else MinuteLight) }
+                                }
+                                Text(if (hours) "שעות" else "דקות", color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp)
+                            }
+                        }
                     }
+                } else Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                    for (hours in listOf(true, false)) TimeArrow(hours, way, hint.visible && way(hours) == way, Modifier.weight(1f).height(44.dp)) { press(hours, way) }
                 }
             }
         }
@@ -233,8 +269,14 @@ internal class JourneyRound(
     /** The story in order, with a question mark for the missing line. A tap or a hold reads a line. With [words] no digits show. */
     @Composable
     internal fun Lines(solved: Boolean, reader: BoardReader<Reading>, words: Boolean = false) {
-        Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().background(Paper, RoundedCornerShape(18.dp)).border(2.dp, Color(0xFFE79D13), RoundedCornerShape(18.dp))
+        val shape = RoundedCornerShape(if (sign == null) 18.dp else 8.dp)
+        Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().background(if (sign == null) Paper else Color(0xFF16233A), shape)
+            .border(if (sign == null) 2.dp else 4.dp, if (sign == null) Color(0xFFE79D13) else Color(0xFF7D8DA8), shape)
             .padding(horizontal = 14.dp, vertical = 6.dp).testTag("story")) {
+            // The sign of a station: the train on a colored strip, and the times in lights.
+            if (sign != null) Text(sign.text, Modifier.fillMaxWidth().background(Color(0xFF2F62B0), RoundedCornerShape(4.dp))
+                .answerClick(onPreview = { reader.preview(sign) }) { reader.preview(sign) }.testTag("sign"), color = Color.White, fontFamily = Body,
+                fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, lineHeight = 28.sp, textAlign = TextAlign.Center, maxLines = 1)
             lines.forEachIndexed { i, line ->
                 val open = line.value == null
                 val value = if (open && !solved) "?" else if (words) (line.value ?: completionReading).text else if (!open) line.shown else when (missing) {
@@ -244,7 +286,7 @@ internal class JourneyRound(
                 }
                 Row(Modifier.fillMaxWidth().answerClick(onPreview = { reader.preview(line.reading) }) { reader.preview(line.reading) }.testTag("line-$i"),
                     Arrangement.SpaceBetween) {
-                    for (text in listOf(line.label.text, value)) Text(text, color = if (open) Color(0xFFB53A24) else Ink, fontFamily = Body,
+                    for (text in listOf(line.label.text, value)) Text(text, color = if (sign != null) (if (open) Color.White else Color(0xFFFFC24A)) else if (open) Color(0xFFB53A24) else Ink, fontFamily = Body,
                         fontWeight = if (open) FontWeight.ExtraBold else FontWeight.Bold, fontSize = if (words) 19.sp else 21.sp, lineHeight = 27.sp, maxLines = 1)
                 }
             }
@@ -264,8 +306,10 @@ internal class JourneyRound(
                 shake.animateTo(0f, tween(500))
             }
         }
+        // The picture waits for the timer, and then travels the whole way.
         val now = if (solved) goal else at
-        val place by animateFloatAsState(now.toFloat(), tween(if (missing == Missing.LENGTH) 450 else 90), label = "place")
+        val place by animateFloatAsState(now.toFloat(), tween(if (missing == Missing.LENGTH) 1200 else 90), label = "place")
+        val timed by animateFloatAsState(timer.toFloat(), tween(300), label = "timed")
         fun give(done: Boolean?) {
             if (done == false) misses++
             done?.let(answer)
@@ -294,9 +338,12 @@ internal class JourneyRound(
                 drawRect(if (place.mod(1440f) in 360f..1140f) Color(0xFF7DB95B) else Color(0xFF3B5A41), Offset(0f, line), Size(size.width, size.height - line))
                 drawRect(Color(0xFF5B6472), Offset(0f, line), Size(size.width, 30.dp.toPx()))
                 // The time that passes is a band on the road.
-                val runs = if (missing == Missing.LENGTH && !solved) laid.map { it to timePieces.getValue(it) }
-                    else if (lengths.size > 1 && solved) lengths.zip(listOf(Color(0xFFF2B33D), Color(0xFF63B7A4)))
-                    else listOf((place - anchor).roundToInt() to Color(0xFFF2B33D))
+                val runs = when {
+                    lengths.size > 1 && solved -> lengths.map(Int::toFloat).zip(timeColors)
+                    // The youngest players see how far the length on the timer goes.
+                    missing == Missing.LENGTH && !solved -> listOf((if (step == 30) minOf(timed, (to - start).toFloat()) else 0f) to timeColors[0])
+                    else -> listOf(place - anchor to timeColors[0])
+                }
                 fun band(a: Float, b: Float, color: Color) = drawRoundRect(color, Offset(x(minOf(a, b)).toPx(), line + 4.dp.toPx()),
                     Size((x(maxOf(a, b)) - x(minOf(a, b))).toPx(), 22.dp.toPx()), CornerRadius(5.dp.toPx()))
                 var walked = anchor.toFloat()
@@ -304,7 +351,7 @@ internal class JourneyRound(
                     band(walked, walked + length, color)
                     walked += length
                 }
-                if (hint.visible && missing != Missing.LENGTH) drawRoundRect(Color(0xFFFFE08A), Offset(x(start.toFloat()).toPx(), line + 4.dp.toPx()),
+                if (hint.visible) drawRoundRect(Color(0xFFFFE08A), Offset(x(start.toFloat()).toPx(), line + 4.dp.toPx()),
                     Size((x(end.toFloat()) - x(start.toFloat())).toPx(), 22.dp.toPx()), CornerRadius(5.dp.toPx()), style = Stroke(4.dp.toPx()))
                 for (minutes in from..to step step) {
                     val whole = minutes % 60 == 0
@@ -316,16 +363,6 @@ internal class JourneyRound(
             }
             for (hour in from / 60..to / 60) Text(clock(hour * 60).text, Modifier.absoluteOffset(x(hour * 60f) - 34.dp, y + 32.dp).width(68.dp), color = Color.White,
                 fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
-            if (missing == Missing.LENGTH && !solved) {
-                var walked = start
-                laid.forEachIndexed { i, piece ->
-                    val a = x(walked.toFloat())
-                    walked += piece
-                    Box(Modifier.absoluteOffset(a, y - 6.dp).size(x(walked.toFloat()) - a, 42.dp).answerClick(onPreview = { reader.preview(lengthOfTime(piece)) }) {
-                        give(lift(i))
-                    }.testTag("laid-$i"))
-                }
-            }
             // The clock at the known end stays, and the other one goes with the picture.
             val clockWidth = minOf(maxWidth * 0.29f, 132.dp)
             val side = minOf(maxHeight * 0.3f, 96.dp)
@@ -352,6 +389,8 @@ internal class JourneyRound(
         }
     }
 }
+
+private const val TIMER_HOURS = 4
 
 /** A small clock with the same digits as the alarm clock. */
 @Composable
