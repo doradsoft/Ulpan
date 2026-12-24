@@ -14,7 +14,9 @@ enum WeatherTask {
 
     static func deal(level: Level) -> [WeatherTask] {
         func dress(_ sky: WeatherSky, _ needs: Int, _ extra: Int) -> WeatherTask {
-            .dress(Outfit(sky: sky, tray: (sky.fits.shuffled().prefix(needs) + sky.clash.shuffled().prefix(extra)).shuffled()))
+            // Nobody goes out to the snow without a coat.
+            let fits = sky == .snow ? [.coat] + sky.fits.filter { $0 != .coat }.shuffled() : sky.fits.shuffled()
+            return .dress(Outfit(sky: sky, tray: (fits.prefix(needs) + sky.clash.shuffled().prefix(extra)).shuffled()))
         }
         switch level {
         case .baby:

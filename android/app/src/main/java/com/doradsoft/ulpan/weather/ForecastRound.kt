@@ -65,7 +65,7 @@ internal fun forecast(count: Int, numbers: Boolean, random: Random): ForecastRou
 internal class ForecastRound(val plans: List<Plan>, val days: List<Forecast>, val tray: List<Plan>, private val numbers: Boolean) : Challenge {
     override val question = planQuestion
     override val source = if (numbers) "עפיפון: רוח חזקה בלי גשם · פיקניק: יום נעים ויבש · איש שלג: שלג וקרוב לאפס" else "התאימו לכל יום את מה שכדאי לעשות בו"
-    override val readings get() = tray.map { it.reading }
+    override val readings get() = tray.map { it.reading } + dayNames.take(days.size)
     override val completionReading get() = last?.reading
     override val missReading get() = missed?.reading
     override val varietyKey get() = "$plans:$numbers"

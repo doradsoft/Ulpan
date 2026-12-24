@@ -105,7 +105,7 @@ internal class ShelterRound(val scene: Scene, val rooms: List<Room>) : Challenge
     override val question get() = if (atDoor) doorQuestion else whereQuestion
     override val source = "לפי הנחיות פיקוד העורף. המשחק לא מחליף את ההנחיות העדכניות"
     override val autoReadings get() = listOf(if (scene.shakes) quake else siren, scene.story)
-    override val readings get() = rooms.map { it.reading } + listOf(closeDoor, openDoor)
+    override val readings get() = rooms.map { it.reading } + (rooms - scene.rooms[0]).map(scene::why).distinct() + listOf(closeDoor, openDoor)
     override val completionReading get() = if (scene.shakes) safeQuake else safeSiren
     override val missReading get() = missed
     override val varietyKey get() = "$scene"

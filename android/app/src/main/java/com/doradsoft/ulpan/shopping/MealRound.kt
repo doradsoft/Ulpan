@@ -50,7 +50,7 @@ internal class MealRound(val foods: List<Food>, val days: Int) : Challenge {
     override val question = mealQuestion
     override val source = if (foods.size > days) "יש יותר אוכל מימים: מה שנשאר היה עדיף לא לקנות" else "קודם אוכלים את מה שמתקלקל ראשון"
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = foods.map { it.reading } + dayNames.take(days)
+    override val readings get() = foods.map { it.reading } + dayNames.take(days) + listOf(spoiled, eatFirst)
     override val completionReading get() = nothingWasted
     override val missReading get() = missed
     override val varietyKey get() = foods.joinToString { "${it.product}${it.last}" }

@@ -100,7 +100,9 @@ internal fun ChallengeRounds(
         }
         // A question may change inside a round. The reader keeps its prepared clips when it does.
         val opening = remember { round.question }
-        val reader = rememberBoardReader(round.readings.associateWith { it },
+        // What is said after an answer is prepared with the rest, so that it does not come late.
+        val outcomes = remember { listOfNotNull(round.missReading, round.completionReading) }
+        val reader = rememberBoardReader((round.readings + outcomes).associateWith { it },
             listOf(opening, retry) + round.autoReadings)
         var studying by rememberSaveable { mutableStateOf(false) }
         if (studying) StudyUnit(game) { studying = false }

@@ -45,13 +45,14 @@ internal enum class Wear(val reading: Reading) {
     val item = "item_${name.lowercase()}"
 }
 
-internal enum class Sky(val reading: Reading, val fits: List<Wear>, val clash: List<Wear>, val face: String, val complaint: Reading) {
+/** A weather, with what fits it and what does not. Nobody goes out without what he [must] wear. */
+internal enum class Sky(val reading: Reading, val fits: List<Wear>, val clash: List<Wear>, val face: String, val complaint: Reading, val must: Wear? = null) {
     SUN(Reading("חם מ|אוד ב|חוץ", "χˈam me|ʔˈod ba|χˈuts"), listOf(Wear.SUNHAT, Wear.BOTTLE, Wear.SANDALS, Wear.SUNGLASSES),
         listOf(Wear.COAT, Wear.WOOL_HAT, Wear.SCARF, Wear.GLOVES, Wear.SWEATER), "child_hot", Reading("חם לי!", "χˈam lˈi")),
     RAIN(Reading("יו|רד ג|שם", "jo|ʁˈed ɡˈe|ʃem"), listOf(Wear.UMBRELLA, Wear.BOOTS, Wear.RAINCOAT),
         listOf(Wear.SANDALS, Wear.SUNHAT, Wear.SUNGLASSES), "child_cold", Reading("א|ני נר|טב!", "ʔa|nˈi niʁ|tˈav")),
     SNOW(Reading("יו|רד ש|לג", "jo|ʁˈed ʃˈe|leɡ"), listOf(Wear.COAT, Wear.WOOL_HAT, Wear.GLOVES, Wear.SCARF, Wear.BOOTS),
-        listOf(Wear.SANDALS, Wear.SUNHAT, Wear.SUNGLASSES), "child_cold", Reading("קר לי!", "kˈaʁ lˈi")),
+        listOf(Wear.SANDALS, Wear.SUNHAT, Wear.SUNGLASSES), "child_cold", Reading("קר לי!", "kˈaʁ lˈi"), must = Wear.COAT),
     WIND(Reading("רו|ח קרי|רה", "ʁˈu|aχ kʁi|ʁˈa"), listOf(Wear.SWEATER, Wear.SCARF),
         listOf(Wear.SANDALS, Wear.SUNHAT, Wear.SUNGLASSES), "child_cold", Reading("קר לי!", "kˈaʁ lˈi")),
 }
@@ -89,7 +90,7 @@ internal fun degrees(n: Int): Reading = when {
 internal fun byDegrees(n: Int) = Reading("ב־$n\u00a0מעלות", "be,${spoken(n)}")
 
 internal fun weatherRounds(level: Difficulty, random: Random): List<Challenge> {
-    fun dress(sky: Sky, needs: Int, extra: Int) = DressRound(sky, (sky.fits.shuffled(random).take(needs) + sky.clash.shuffled(random).take(extra)).shuffled(random))
+    fun dress(sky: Sky, needs: Int, extra: Int) = DressRound(sky, (sky.fits.shuffled(random).sortedBy { it != sky.must }.take(needs) + sky.clash.shuffled(random).take(extra)).shuffled(random))
     fun pick(range: IntRange) = range.random(random)
     return when (level) {
         Difficulty.BABY -> {

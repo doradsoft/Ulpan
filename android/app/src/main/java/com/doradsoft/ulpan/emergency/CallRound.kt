@@ -118,7 +118,8 @@ internal class CallRound(val trouble: Mishap, val note: Boolean, val talk: Boole
     override val question get() = if (telling) tellQuestion else if (choose) callOrNotQuestion else callQuestion
     override val source = "זה טלפון של משחק, והוא לא מתקשר באמת. למספרי חירום מתקשרים רק במקרה חירום אמיתי"
     override val autoReadings get() = listOf(trouble.story)
-    override val readings get() = Service.entries.map { it.reading } + listOf(askAdult, dial, erase)
+    override val readings get() = Service.entries.map { it.reading } + listOf(askAdult, dial, erase, noNumber, noEmergency, realEmergency) +
+        if (talk) Say.entries.map(::words) + listOf(stayOnLine, notNow) else emptyList()
     override val completionReading get() = if (trouble.services.isEmpty()) adultHelps else helpComes
     override val missReading get() = missed
     override val varietyKey get() = "$trouble:$talk:$choose"

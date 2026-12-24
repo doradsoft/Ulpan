@@ -3,6 +3,7 @@ package com.doradsoft.ulpan
 import com.doradsoft.ulpan.weather.DressRound
 import com.doradsoft.ulpan.weather.ForecastRound
 import com.doradsoft.ulpan.weather.Sky
+import com.doradsoft.ulpan.weather.Wear
 import com.doradsoft.ulpan.weather.ThermoRound
 import com.doradsoft.ulpan.weather.degrees
 import com.doradsoft.ulpan.weather.fahrenheit
@@ -45,5 +46,11 @@ class WeatherTest {
         assertEquals("מינוס מעלה אחת", degrees(-1).text)
         assertEquals("meʔˈa,veʔˈaʁba,maʔalˈot", degrees(104).ipa)
         assertEquals(listOf(5, 32, 104), listOf(-15, 0, 40).map(::fahrenheit))
+    }
+
+    @Test fun nobodyGoesOutToTheSnowWithoutACoat() {
+        for (level in listOf(Difficulty.BABY, Difficulty.LITTLE)) for (seed in 0..200) {
+            for (round in weatherRounds(level, Random(seed))) if (round is DressRound && round.sky == Sky.SNOW) assertTrue(Wear.COAT in round.needs)
+        }
     }
 }
