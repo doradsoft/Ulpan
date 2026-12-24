@@ -90,7 +90,7 @@ internal enum class FacePart(
         "פה",
         Reading("הי|כן ה|פה?", "hej|χˈan ha|pˈe"),
         Reading("פה", "pˈe"),
-        listOf(FaceZone(200f, 328f, 58f, 30f)),
+        listOf(FaceZone(200f, 325f, 58f, 22f)),
     );
 
     fun hit(x: Float, y: Float, pad: Float = 1f): Boolean = zones.any { it.contains(x, y, pad) }
@@ -214,7 +214,7 @@ internal class FacePartsRound(
                 }
             }
             Text(
-                if (solved) target.label else if (hint.visible) "חפשו את הסימון המוזהב: ${target.label}" else source,
+                if (solved) target.label else if (hint.visible) "חפשו את הסימון המוזהב: ${target.label}" else " ",
                 color = Teal,
                 fontFamily = Body,
                 fontWeight = FontWeight.Bold,
