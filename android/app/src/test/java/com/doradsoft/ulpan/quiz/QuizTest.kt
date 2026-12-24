@@ -21,7 +21,7 @@ class QuizTest {
             
             
             
-            Game.MAGIC_SQUARES,
+            
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
             for (level in game.levels) {
@@ -94,19 +94,6 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
-    }
-
-    @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            assertTrue(stage.choices.all { it.toIntOrNull() == null })
-            return stage.answer
-        }
-        assertEquals("המספר שלושים וארבע", answerFor(Game.MAGIC_SQUARES, "t_4x4_sum", Difficulty.TEEN))
-        assertEquals("המספר אפס", answerFor(Game.MAGIC_SQUARES, "t_neg_sum", Difficulty.TEEN))
-        assertEquals("המספר עשרים ושבע", answerFor(Game.MAGIC_SQUARES, "t_shift_3x3", Difficulty.TEEN))
     }
 
     @Test fun matchsticksSymmetryAndRhymesBanksVerifyEquationsAxesAndEndings() {

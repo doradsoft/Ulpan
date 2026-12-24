@@ -8,6 +8,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.squares.Magic
+import com.doradsoft.ulpan.squares.SquareRound
 import com.doradsoft.ulpan.hanoi.HanoiRound
 import com.doradsoft.ulpan.hanoi.Towers
 import com.doradsoft.ulpan.river.Crossing
@@ -434,6 +436,20 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun stonesFillAMagicSquare() {
+        val round = SquareRound(Magic(3, listOf(2, 7, 6, 9, 5, 1, 4, 3, 8), listOf(0, 4), listOf(5, 2), told = true))
+        ui.setContent { ChallengeRounds(Game.MAGIC_SQUARES, {}, Difficulty.LITTLE) { _, _ -> listOf(round) } }
+        ui.onNodeWithTag("stone-0").performClick()
+        ui.onNodeWithTag("cell-0").performClick()
+        ui.onNodeWithTag("cell-0").performClick()
+        ui.runOnIdle { assertTrue(round.put.isEmpty()) }
+        ui.onNodeWithTag("stone-0").performClick()
+        ui.onNodeWithTag("cell-4").performClick()
+        val way = ui.onNodeWithTag("cell-0").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("stone-1").fetchSemanticsNode().boundsInRoot.center
+        ui.onNodeWithTag("stone-1").performTouchInput { swipe(center, center + way, 400) }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

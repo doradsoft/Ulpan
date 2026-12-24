@@ -204,6 +204,27 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheHintFillsEverySquare() {
+        for text in [SquareBoard.question, SquareBoard.done, SquareBoard.miss, SquareBoard.magicSum, SquareBoard.erase] { XCTAssertNotNil(Reading.lookup(text), text) }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<20 {
+                for var board in SquareBoard.deal(level: level) {
+                    var last: Bool?
+                    for _ in board.blanks {
+                        guard let cell = board.next else { break }
+                        let number = board.solution[cell]
+                        if let stone = board.tray.firstIndex(of: number) { last = board.place(stone, on: cell) } else {
+                            board.chosen = cell
+                            for digit in "\(number)" { last = board.type(digit.wholeNumberValue) }
+                        }
+                    }
+                    XCTAssertEqual(last, true, "\(board.solution) \(board.blanks)")
+                    XCTAssertTrue(board.lines.allSatisfy { board.right($0) })
+                }
+            }
+        }
+    }
+
     func testTheHintBuildsEveryTower() {
         for text in HanoiRing.allCases.map(\.name) + [HanoiToy.done, HanoiToy.largeOnSmall, HanoiToy.onlyNeighbor, HanoiToy.onFlag, HanoiToy.byNeighbors] { XCTAssertNotNil(Reading.lookup(text), text) }
         XCTAssertNotNil(Art.load("object_flag"))

@@ -23,7 +23,6 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
-        case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"
         case "matchsticks": "איזה מקל מזיזים או מסירים?"
         case "symmetry": "מה הסימטרייה הנכונה?"
         default: preconditionFailure(key)

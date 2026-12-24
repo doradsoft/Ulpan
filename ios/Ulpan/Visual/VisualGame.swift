@@ -161,6 +161,7 @@ struct VisualGame: View {
         case "ANIMAL_HOMES": HomesGame(s: s)
         case "RIVER_CROSSING": RiverGame(s: s)
         case "TOWER_OF_HANOI": HanoiGame(s: s)
+        case "MAGIC_SQUARES": SquaresGame(s: s)
         case "WORD_ROOTS": RootsGame(s: s)
         case "PLURALS": PluralsGame(s: s)
         case "GENDER_NUMBERS": GenderGame(s: s)
