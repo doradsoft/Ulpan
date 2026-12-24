@@ -19,7 +19,7 @@ class QuizTest {
             Game.ANIMAL_HOMES,
             
             
-            Game.GENDER_NUMBERS, Game.WORD_ROOTS,
+            Game.WORD_ROOTS,
             Game.MOON_PHASES,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
@@ -115,10 +115,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("שלושה גרביים", answerFor(Game.GENDER_NUMBERS, "g_3_socks", Difficulty.BIG))
-        assertEquals("שלוש כוסות", answerFor(Game.GENDER_NUMBERS, "g_3_cups", Difficulty.BIG))
-        assertEquals("פי שלושה", answerFor(Game.GENDER_NUMBERS, "t_pi_3", Difficulty.TEEN))
-        assertEquals("זכר ונקבה כאחד", answerFor(Game.GENDER_NUMBERS, "t_dual_gender", Difficulty.TEEN))
         assertEquals("נ ת ן", answerFor(Game.WORD_ROOTS, "t_ntn", Difficulty.TEEN))
         assertEquals("בניין התפעל", answerFor(Game.WORD_ROOTS, "t_hitpael", Difficulty.TEEN))
     }

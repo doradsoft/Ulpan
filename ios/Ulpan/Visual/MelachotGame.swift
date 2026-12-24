@@ -45,10 +45,13 @@ struct MelachotEve {
 struct MelachotThing: Hashable {
     let name: String
     var picture: String?
+    /// These words show when the card is in its place.
+    var said: String?
 
-    init(_ name: String, _ picture: String? = nil) {
+    init(_ name: String, _ picture: String? = nil, said: String? = nil) {
         self.name = name
         self.picture = picture
+        self.said = said
     }
 }
 
@@ -408,20 +411,22 @@ struct MelachotSortBoard: View {
             shake = 1
             withAnimation(.linear(duration: 0.9)) { shake = 0 }
         }
-        if let result { s.answer(result, completionName: result ? round.sorting.done : nil, missName: round.sorting.miss) }
+        if let result { s.answer(result, completionName: result ? round.sorting.done : nil, missName: round.sorting.miss) } else if round.placed.contains(card), let said = round.cards[card].thing.said { s.reader.preview(said) }
     }
 
     private func place(_ place: Int) -> some View {
         let thing = round.places[place], here = round.placed.filter { round.cards[$0].place == place }
         let right = picked.map { !round.placed.contains($0) && round.cards[$0].place == place } == true, lit = !s.solved && (over == place || (s.hint && right))
+        // Whole phrases need a row of their own.
+        let wide = round.cards.contains { $0.thing.said != nil } ? 1 : 2
         return Button {
             if let picked, !round.placed.contains(picked), !s.solved { put(picked, place) } else { s.reader.preview(thing.name) }
         } label: {
             VStack(spacing: 6) {
                 if let picture = thing.picture { art(picture).frame(maxHeight: 130) }
                 label(thing.name, 18).lineLimit(2)
-                ForEach(Array(stride(from: 0, to: here.count, by: 2)), id: \.self) { first in
-                    HStack(spacing: 5) { ForEach(Array(here[first..<min(first + 2, here.count)].reversed()), id: \.self) { chip(round.cards[$0].thing) } }
+                ForEach(Array(stride(from: 0, to: here.count, by: wide)), id: \.self) { first in
+                    HStack(spacing: 5) { ForEach(Array(here[first..<min(first + wide, here.count)].reversed()), id: \.self) { chip(round.cards[$0].thing) } }
                 }
             }
             .padding(8).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(hex: lit ? "FFC23C" : ["FFF0C2", "D9ECFB", "F9D9DF", "DDF0D3"][place]), in: RoundedRectangle(cornerRadius: 20))
@@ -431,7 +436,16 @@ struct MelachotSortBoard: View {
     }
 
     @ViewBuilder private func chip(_ thing: MelachotThing) -> some View {
-        if let picture = thing.picture { art(picture).padding(5).frame(width: 52, height: 52).background(.white, in: RoundedRectangle(cornerRadius: 12)) } else {
+        if let picture = thing.picture, let said = thing.said {
+            Button { s.reader.preview(said) } label: {
+                HStack(spacing: 5) {
+                    label(said, 15).lineLimit(2)
+                    art(picture).frame(width: 32, height: 32)
+                }
+                .padding(.horizontal, 6).padding(.vertical, 3).background(.white, in: RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(AnswerStyle(preview: { s.reader.preview(said) }))
+        } else if let picture = thing.picture { art(picture).padding(5).frame(width: 52, height: 52).background(.white, in: RoundedRectangle(cornerRadius: 12)) } else {
             label(thing.name, 17).lineLimit(2).padding(.horizontal, 9).padding(.vertical, 5).background(.white, in: RoundedRectangle(cornerRadius: 12))
         }
     }

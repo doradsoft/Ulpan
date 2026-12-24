@@ -23,8 +23,8 @@ internal enum class Deed(val reading: Reading, val picture: String, val early: B
     REST(Reading("נ|חים", "na|χˈim"), "bed", false),
 }
 
-/** A card or a place, with an optional picture. */
-internal data class Thing(val reading: Reading, val picture: String? = null)
+/** A card or a place, with an optional picture. A card with [said] shows these words when it is in its place. */
+internal data class Thing(val reading: Reading, val picture: String? = null, val said: Reading? = null)
 
 /** The words of one kind of sorting. */
 internal data class Sorting(val question: Reading, val source: String, val done: Reading, val miss: Reading) {

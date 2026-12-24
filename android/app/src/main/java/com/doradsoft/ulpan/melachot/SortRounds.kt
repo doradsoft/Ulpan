@@ -51,7 +51,7 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
     override val question get() = sorting.question
     override val source get() = sorting.source
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = (places + cards.map { it.first }).map { it.reading }.distinct() + sorting.miss
+    override val readings get() = (places + cards.map { it.first }).flatMap { listOfNotNull(it.reading, it.said) }.distinct() + sorting.miss
     override val completionReading get() = sorting.done
     override val missReading get() = sorting.miss
     override val varietyKey get() = "${question.text}${cards.map { it.first.reading.text }}"
@@ -89,7 +89,8 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
         var picked by remember { mutableStateOf<Int?>(null) }
         val shake = rememberShake(attempt)
         fun act(result: Boolean?) {
-            if (!solved) result?.let(answer)
+            if (solved) return
+            if (result == null) placed.lastOrNull()?.let { cards[it].first.said }?.let(reader::preview) else answer(result)
         }
         val pictured = cards.any { it.first.picture != null }
         // Whole sentences take two lines.
@@ -114,7 +115,11 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
                                     for (card in if (solved) cards.indices.toList() else placed) if (cards[card].second == place) {
                                         val here = cards[card].first
                                         val picture = here.picture
-                                        if (picture != null) Image(pictures.getValue(picture), here.reading.text, Modifier.size(52.dp).background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(here.reading) }) { reader.preview(here.reading) }.padding(5.dp))
+                                        val said = here.said
+                                        if (said != null && picture != null) Row(Modifier.background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(said) }) { reader.preview(said) }.padding(horizontal = 6.dp, vertical = 3.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                                            Image(pictures.getValue(picture), null, Modifier.size(32.dp))
+                                            Line(said.text, 15.sp)
+                                        } else if (picture != null) Image(pictures.getValue(picture), here.reading.text, Modifier.size(52.dp).background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(here.reading) }) { reader.preview(here.reading) }.padding(5.dp))
                                         else Line(here.reading.text, 17.sp, Modifier.background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(here.reading) }) { reader.preview(here.reading) }.padding(horizontal = 9.dp, vertical = 5.dp))
                                     }
                                 }

@@ -23,7 +23,6 @@ internal data class Quiz(
         "synonym" -> Reading("אי|זו מי|לה נר|ד|פת?", "ʔˈej|zo mi|lˈa niʁ|dˈe|fet")
         "plural" -> Reading("מה צו|רת ה|רי|בוי או ה|זו|גי?", "mˈa tsu|ʁˈat ha|ʁi|bˈuj ʔo ha|zu|ɡˈi")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
-        "gender_numbers" -> Reading("מה ה|צו|רה ה|תק|נית ב|עב|רית?", "mˈa ha|tsu|ʁˈa ha|tik|nˈit be|ʔiv|ʁˈit")
         "word_roots" -> Reading("מה ה|שו|רש או ה|בנ|יין?", "mˈa ha|ʃˈo|ʁeʃ ʔˈo ha|bin|jˈan")
         "moon_phases" -> Reading("מה מו|פע ה|י|ר|ח?", "mˈa mo|fˈa ha|ja|ʁˈe|aχ")
         "river_crossing" -> Reading("כי|צד חו|צים את ה|נ|הר?", "kej|tsˈad χo|tsˈim ʔˈet ha|na|hˈaʁ")

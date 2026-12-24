@@ -204,6 +204,35 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryNumberCanBePrinted() {
+        let things = (GenderTask.simple + GenderTask.tricky).flatMap { $0 } + GenderTask.places, orders = ReelOrder.all, sorting = GenderTask.sorting
+        var words = things.flatMap { [$0.name, $0.said].compactMap { $0 } } + orders.flatMap(\.parts) + Array(ReelOrder.male.values) + Array(ReelOrder.female.values)
+        words += [ReelMachine.question, ReelMachine.countAgain, ReelMachine.otherNumber, ReelMachine.inMale, ReelMachine.inFemale, sorting.question, sorting.done, sorting.miss]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for order in orders { XCTAssertEqual(order.said?.text, order.text) }
+        for name in things.compactMap(\.picture) + orders.map(\.picture) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in GenderTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .sort(var round):
+                        for (i, card) in round.cards.enumerated() { last = round.put(i, in: card.place) }
+                    case .reel(var round):
+                        while round.done < round.orders.count {
+                            while round.reel[round.shown] != round.order.answer {
+                                XCTAssertEqual(round.stamp(), false)
+                                _ = round.turn(1)
+                            }
+                            last = round.stamp()
+                        }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryBridgeOfWordsCanBeCrossed() {
         let twins = SynonymTwins.daily + SynonymTwins.rich + SynonymTwins.high, bits = SynonymStory.allCases.flatMap(\.bits), tale = SynonymStory.tale
         var words = twins.flatMap { [$0.word, $0.twin] } + bits.flatMap { [$0.text, $0.from, $0.to] } + SynonymStrength.allCases.flatMap { [$0.question] + $0.words }

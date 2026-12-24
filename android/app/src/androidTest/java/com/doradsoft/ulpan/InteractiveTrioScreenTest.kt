@@ -8,17 +8,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
-import com.doradsoft.ulpan.synonyms.PathRound
-import com.doradsoft.ulpan.synonyms.synonymRounds
-import com.doradsoft.ulpan.opposites.MirrorRound
-import com.doradsoft.ulpan.opposites.Scene as OppositeScene
-import com.doradsoft.ulpan.opposites.Side
-import com.doradsoft.ulpan.opposites.Story as OppositeStory
-import com.doradsoft.ulpan.opposites.TurnRound
-import com.doradsoft.ulpan.signs.Creature
-import com.doradsoft.ulpan.signs.Egg
-import com.doradsoft.ulpan.signs.EggRound
-import com.doradsoft.ulpan.signs.InspectRound as AnimalRound
 import com.doradsoft.ulpan.afterblessing.Card
 import com.doradsoft.ulpan.afterblessing.Food as Dish
 import com.doradsoft.ulpan.afterblessing.Plate
@@ -56,12 +45,28 @@ import com.doradsoft.ulpan.friends.Story as Comic
 import com.doradsoft.ulpan.friends.StoryRound
 import com.doradsoft.ulpan.friends.TalkRound
 import com.doradsoft.ulpan.friends.friendsRounds
+import com.doradsoft.ulpan.grammar.ReelRound
+import com.doradsoft.ulpan.grammar.orders
+import com.doradsoft.ulpan.hanukkiah.DoorRound
+import com.doradsoft.ulpan.hanukkiah.ForgeRound
+import com.doradsoft.ulpan.hanukkiah.LightRound
+import com.doradsoft.ulpan.hanukkiah.Meeting
+import com.doradsoft.ulpan.hanukkiah.MeetingRound
+import com.doradsoft.ulpan.hanukkiah.OilRound
 import com.doradsoft.ulpan.kitchen.CupRound
 import com.doradsoft.ulpan.kitchen.Liquid
 import com.doradsoft.ulpan.kitchen.Powder
 import com.doradsoft.ulpan.kitchen.ScaleRound
 import com.doradsoft.ulpan.kitchen.grams
 import com.doradsoft.ulpan.kitchen.kitchenRounds
+import com.doradsoft.ulpan.kosher.Custom
+import com.doradsoft.ulpan.kosher.GatherRound
+import com.doradsoft.ulpan.kosher.RinseRound
+import com.doradsoft.ulpan.kosher.Setting
+import com.doradsoft.ulpan.kosher.SortRound
+import com.doradsoft.ulpan.kosher.WaitRound
+import com.doradsoft.ulpan.kosher.Ware
+import com.doradsoft.ulpan.kosher.Zone
 import com.doradsoft.ulpan.length.BridgeRound
 import com.doradsoft.ulpan.length.LengthRound
 import com.doradsoft.ulpan.length.LengthTask
@@ -71,9 +76,21 @@ import com.doradsoft.ulpan.melachot.BorerRound
 import com.doradsoft.ulpan.melachot.Deed as FridayDeed
 import com.doradsoft.ulpan.melachot.EveRound
 import com.doradsoft.ulpan.melachot.vessels
+import com.doradsoft.ulpan.mezuzah.FixRound
+import com.doradsoft.ulpan.mezuzah.Hinge
+import com.doradsoft.ulpan.mezuzah.HingeRound
+import com.doradsoft.ulpan.mezuzah.HouseRound
+import com.doradsoft.ulpan.mezuzah.Room as MezuzahRoom
+import com.doradsoft.ulpan.mezuzah.ScrollRound
+import com.doradsoft.ulpan.mezuzah.Tilt
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
+import com.doradsoft.ulpan.opposites.MirrorRound
+import com.doradsoft.ulpan.opposites.Scene as OppositeScene
+import com.doradsoft.ulpan.opposites.Side
+import com.doradsoft.ulpan.opposites.Story as OppositeStory
+import com.doradsoft.ulpan.opposites.TurnRound
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.STEER_STEP
 import com.doradsoft.ulpan.patterns.checkersRounds
@@ -85,27 +102,6 @@ import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
-import com.doradsoft.ulpan.hanukkiah.DoorRound
-import com.doradsoft.ulpan.hanukkiah.ForgeRound
-import com.doradsoft.ulpan.hanukkiah.LightRound
-import com.doradsoft.ulpan.hanukkiah.Meeting
-import com.doradsoft.ulpan.hanukkiah.MeetingRound
-import com.doradsoft.ulpan.hanukkiah.OilRound
-import com.doradsoft.ulpan.kosher.Custom
-import com.doradsoft.ulpan.kosher.GatherRound
-import com.doradsoft.ulpan.kosher.RinseRound
-import com.doradsoft.ulpan.kosher.Setting
-import com.doradsoft.ulpan.kosher.SortRound
-import com.doradsoft.ulpan.kosher.WaitRound
-import com.doradsoft.ulpan.kosher.Ware
-import com.doradsoft.ulpan.kosher.Zone
-import com.doradsoft.ulpan.mezuzah.FixRound
-import com.doradsoft.ulpan.mezuzah.Hinge
-import com.doradsoft.ulpan.mezuzah.HingeRound
-import com.doradsoft.ulpan.mezuzah.HouseRound
-import com.doradsoft.ulpan.mezuzah.Room as MezuzahRoom
-import com.doradsoft.ulpan.mezuzah.ScrollRound
-import com.doradsoft.ulpan.mezuzah.Tilt
 import com.doradsoft.ulpan.prayer.AmidahDay
 import com.doradsoft.ulpan.prayer.AmidahRound
 import com.doradsoft.ulpan.prayer.DayPart
@@ -145,6 +141,40 @@ import com.doradsoft.ulpan.shopping.Pack
 import com.doradsoft.ulpan.shopping.Product
 import com.doradsoft.ulpan.shopping.ReceiptRound
 import com.doradsoft.ulpan.shopping.ShopRound
+import com.doradsoft.ulpan.signs.Creature
+import com.doradsoft.ulpan.signs.Egg
+import com.doradsoft.ulpan.signs.EggRound
+import com.doradsoft.ulpan.signs.InspectRound as AnimalRound
+import com.doradsoft.ulpan.synonyms.PathRound
+import com.doradsoft.ulpan.synonyms.synonymRounds
+import com.doradsoft.ulpan.tefillin.Day as TefillinDay
+import com.doradsoft.ulpan.tefillin.DaysRound
+import com.doradsoft.ulpan.tefillin.DressRound as TefillinDress
+import com.doradsoft.ulpan.tefillin.HeadRound
+import com.doradsoft.ulpan.tefillin.Match
+import com.doradsoft.ulpan.tefillin.MatchRound
+import com.doradsoft.ulpan.tefillin.UndressRound
+import com.doradsoft.ulpan.tefillin.WindRound
+import com.doradsoft.ulpan.terumot.Basket
+import com.doradsoft.ulpan.terumot.CountRound
+import com.doradsoft.ulpan.terumot.Gift
+import com.doradsoft.ulpan.terumot.GiveRound
+import com.doradsoft.ulpan.terumot.Kind
+import com.doradsoft.ulpan.terumot.KitchenRound
+import com.doradsoft.ulpan.terumot.Share
+import com.doradsoft.ulpan.terumot.Taker
+import com.doradsoft.ulpan.terumot.WheelRound as HarvestWheelRound
+import com.doradsoft.ulpan.terumot.Year
+import com.doradsoft.ulpan.tzitzit.DawnRound
+import com.doradsoft.ulpan.tzitzit.Garment
+import com.doradsoft.ulpan.tzitzit.HangRound
+import com.doradsoft.ulpan.tzitzit.InspectRound
+import com.doradsoft.ulpan.tzitzit.State as FringeState
+import com.doradsoft.ulpan.tzitzit.SumRound
+import com.doradsoft.ulpan.tzitzit.ThirdRound
+import com.doradsoft.ulpan.tzitzit.ThreadRound
+import com.doradsoft.ulpan.tzitzit.TieRound
+import com.doradsoft.ulpan.tzitzit.Winding
 import com.doradsoft.ulpan.weather.DressRound
 import com.doradsoft.ulpan.weather.Sky
 import com.doradsoft.ulpan.weather.ThermoRound
@@ -162,34 +192,6 @@ import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.cursiveLetters
 import com.doradsoft.ulpan.writing.cursiveOutline
 import com.doradsoft.ulpan.writing.cursivePool
-import com.doradsoft.ulpan.terumot.Basket
-import com.doradsoft.ulpan.terumot.CountRound
-import com.doradsoft.ulpan.terumot.GiveRound
-import com.doradsoft.ulpan.terumot.Gift
-import com.doradsoft.ulpan.terumot.KitchenRound
-import com.doradsoft.ulpan.terumot.Kind
-import com.doradsoft.ulpan.terumot.WheelRound as HarvestWheelRound
-import com.doradsoft.ulpan.terumot.Year
-import com.doradsoft.ulpan.terumot.Taker
-import com.doradsoft.ulpan.terumot.Share
-import com.doradsoft.ulpan.tefillin.Day as TefillinDay
-import com.doradsoft.ulpan.tefillin.DaysRound
-import com.doradsoft.ulpan.tefillin.DressRound as TefillinDress
-import com.doradsoft.ulpan.tefillin.HeadRound
-import com.doradsoft.ulpan.tefillin.Match
-import com.doradsoft.ulpan.tefillin.MatchRound
-import com.doradsoft.ulpan.tefillin.UndressRound
-import com.doradsoft.ulpan.tefillin.WindRound
-import com.doradsoft.ulpan.tzitzit.DawnRound
-import com.doradsoft.ulpan.tzitzit.Garment
-import com.doradsoft.ulpan.tzitzit.HangRound
-import com.doradsoft.ulpan.tzitzit.InspectRound
-import com.doradsoft.ulpan.tzitzit.State as FringeState
-import com.doradsoft.ulpan.tzitzit.SumRound
-import com.doradsoft.ulpan.tzitzit.ThirdRound
-import com.doradsoft.ulpan.tzitzit.ThreadRound
-import com.doradsoft.ulpan.tzitzit.TieRound
-import com.doradsoft.ulpan.tzitzit.Winding
 import kotlin.math.abs
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -412,6 +414,20 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aReelOfNumbersPrintsEveryOrder() {
+        val machine = ReelRound(orders.filter { it.picture == "egg" }, Random(1))
+        ui.setContent { ChallengeRounds(Game.GENDER_NUMBERS, {}, Difficulty.BIG) { _, _ -> listOf(machine) } }
+        for (i in machine.orders.indices) {
+            while (machine.reel[machine.shown] != machine.order.answer) {
+                ui.onNodeWithTag("down").performClick()
+                ui.waitForIdle()
+            }
+            ui.onNodeWithTag("print").performClick()
+            ui.waitForIdle()
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

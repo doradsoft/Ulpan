@@ -40,6 +40,7 @@ import com.doradsoft.ulpan.afterblessing.tableRounds
 import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.friends.friendsRounds
+import com.doradsoft.ulpan.grammar.grammarRounds
 import com.doradsoft.ulpan.hanukkiah.hanukkiahRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.melachot.melachotRounds
@@ -278,6 +279,7 @@ fun Ulpan() {
                     Game.KOSHER_SIGNS -> key(level) { ChallengeRounds(current, home, level, ::signRounds) }
                     Game.OPPOSITES -> key(level) { ChallengeRounds(current, home, level, ::oppositeRounds) }
                     Game.SYNONYMS -> key(level) { ChallengeRounds(current, home, level, ::synonymRounds) }
+                    Game.GENDER_NUMBERS -> key(level) { ChallengeRounds(current, home, level, ::grammarRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -310,7 +312,7 @@ fun Ulpan() {
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.PLURALS,
                     Game.ANIMAL_HOMES,
-                    Game.GENDER_NUMBERS, Game.WORD_ROOTS,
+                    Game.WORD_ROOTS,
                     Game.MOON_PHASES,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
                     Game.MATCHSTICKS, Game.SYMMETRY ->
