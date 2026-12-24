@@ -28,7 +28,6 @@ struct Quiz {
         case "tefillin": "כיצד מניחים תפילין?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
         case "animal_homes": "היכן גר בעל החיים?"
-        case "shabbat_havdalah": "מה הסדר בשבת ובהבדלה?"
         case "shabbat_melachot": "מה הדין בשמירת שבת?"
         case "terumot": "מה הדין בתרומות ומעשרות?"
         case "hanukkiah": "כיצד מדליקים חנוכייה?"

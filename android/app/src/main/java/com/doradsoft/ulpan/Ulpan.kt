@@ -41,6 +41,7 @@ import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
+import com.doradsoft.ulpan.sabbath.sabbathRounds
 import com.doradsoft.ulpan.science.CircuitScreen
 import com.doradsoft.ulpan.science.ClassificationScreen
 import com.doradsoft.ulpan.science.LogicGatesScreen
@@ -256,6 +257,7 @@ fun Ulpan() {
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
+                    Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -290,7 +292,7 @@ fun Ulpan() {
                     Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
                     Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
-                    Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+                    Game.SHABBAT_MELACHOT,
                     Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,

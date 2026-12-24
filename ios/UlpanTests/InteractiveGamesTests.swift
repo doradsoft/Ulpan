@@ -164,6 +164,46 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheSabbathTableCanBeFinished() {
+        var words = SabbathThing.allCases.map(\.rawValue) + SabbathAct.allCases.flatMap { [$0.name, $0.words] } + SabbathEvening.allCases.map(\.title)
+        words += SabbathMeal.allCases.map(\.rawValue) + SabbathSpice.allCases.map(\.rawValue) + SabbathSpice.blessings
+        words += [SabbathEvening.noSpices, SabbathEvening.noNeed, SabbathTable.question, SabbathTable.notHere, SabbathTable.peace, SabbathTable.goodWeek, SabbathTable.goodHoliday]
+        words += [SabbathActs.question, SabbathActs.wordsQuestion, SabbathLoaves.question, SabbathLoaves.done, SabbathLoaves.whole, SabbathLoaves.broken, SabbathLoaves.needWhole]
+        words += [SabbathSmells.question, SabbathSmells.done, SabbathSmells.sepharad, SabbathSmells.ofAshkenaz]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        var pictures = SabbathThing.allCases.map(\.picture) + SabbathAct.allCases.map(\.picture) + SabbathSpot.allCases.map(\.done) + SabbathSpot.allCases.compactMap(\.idle)
+        pictures += SabbathMeal.allCases.map(\.picture) + SabbathSpice.allCases.map(\.picture) + ["challah_cut"]
+        for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in SabbathTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .table(var round):
+                        if round.things.contains(.cover) { XCTAssertEqual(round.put(.cover, on: .challot), false) }
+                        for thing in SabbathThing.allCases where round.things.contains(thing) { last = round.put(thing, on: thing.spot) }
+                    case .acts(var round):
+                        for act in round.evening.acts {
+                            if let extra = round.evening.extra { XCTAssertEqual(round.act(extra), false) }
+                            last = round.act(act)
+                        }
+                    case .loaves(var round):
+                        for loaf in round.loaves.indices {
+                            let result = round.serve(loaf, round.next)
+                            if round.loaves[loaf] { last = result } else { XCTAssertEqual(result, false) }
+                        }
+                    case .smells(var round):
+                        for spice in round.cards {
+                            XCTAssertEqual(round.put(spice, on: (round.shelf(spice) + 1) % 3), false)
+                            last = round.put(spice, on: round.shelf(spice))
+                        }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testTheDayAndTheSiddurCanBeFinished() {
         var words = DayPart.allCases.map(\.rawValue) + Deed.allCases.map(\.rawValue) + PrayerExtra.allCases.map(\.rawValue) + SpecialDay.allCases.map(\.rawValue)
         words += AmidahSlip.allCases.map(\.rawValue) + AmidahDay.allCases.map(\.rawValue) + AmidahPages.blessings

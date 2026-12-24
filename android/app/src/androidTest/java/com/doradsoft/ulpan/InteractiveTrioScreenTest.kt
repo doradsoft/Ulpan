@@ -97,6 +97,14 @@ import com.doradsoft.ulpan.road.SignOrder
 import com.doradsoft.ulpan.road.SignRound
 import com.doradsoft.ulpan.road.SignSymbol
 import com.doradsoft.ulpan.road.Spot
+import com.doradsoft.ulpan.sabbath.Act
+import com.doradsoft.ulpan.sabbath.ActsRound
+import com.doradsoft.ulpan.sabbath.Evening
+import com.doradsoft.ulpan.sabbath.MealsRound
+import com.doradsoft.ulpan.sabbath.SetRound
+import com.doradsoft.ulpan.sabbath.Spice
+import com.doradsoft.ulpan.sabbath.SpiceRound
+import com.doradsoft.ulpan.sabbath.Thing
 import com.doradsoft.ulpan.shopping.Food
 import com.doradsoft.ulpan.shopping.MealRound
 import com.doradsoft.ulpan.shopping.Need
@@ -310,6 +318,39 @@ class InteractiveTrioScreenTest {
         drag("bite-BREAD", "boy")
         tap("bite-WATER")
         drag("bite-CHICKEN", "boy")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theSabbathTableIsSetLitAndServed() {
+        val table = SetRound(listOf(Thing.COVER, Thing.CHALLOT, Thing.CUP))
+        val evening = ActsRound(Evening.YAKNEHAZ, false, Random(1))
+        val meals = MealsRound(Random(1))
+        val smells = SpiceRound(false, Random(1))
+        val shown = mutableStateOf<Challenge>(table)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.SHABBAT_HAVDALAH, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        drag("thing-CHALLOT", "spot-CHALLOT")
+        drag("thing-COVER", "spot-CHALLOT")
+        tap("thing-CUP")
+        tap("spot-CUP")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = evening }
+        drag("act-HOLIDAY_WINE", "room")
+        tap("act-SPICES")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        for (act in Evening.YAKNEHAZ.acts.drop(1)) tap("act-$act")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = meals }
+        for ((i, loaf) in meals.loaves.indices.filter { meals.loaves[it] }.withIndex()) if (i == 0) drag("loaf-$loaf", "meal-THIRD") else tap("loaf-$loaf")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = smells }
+        for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
