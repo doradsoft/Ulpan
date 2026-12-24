@@ -28,7 +28,6 @@ struct Quiz {
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
         case "animal_homes": "היכן גר בעל החיים?"
         case "shabbat_melachot": "מה הדין בשמירת שבת?"
-        case "hanukkiah": "כיצד מדליקים חנוכייה?"
         case "bein_adam": "כיצד נוהגים בין אדם לחברו?"
         case "gender_numbers": "מה הצורה התקנית בעברית?"
         case "word_roots": "מה השורש או הבניין?"

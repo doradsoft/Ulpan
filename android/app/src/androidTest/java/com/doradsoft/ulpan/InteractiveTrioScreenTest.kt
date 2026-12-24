@@ -65,6 +65,12 @@ import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
+import com.doradsoft.ulpan.hanukkiah.DoorRound
+import com.doradsoft.ulpan.hanukkiah.ForgeRound
+import com.doradsoft.ulpan.hanukkiah.LightRound
+import com.doradsoft.ulpan.hanukkiah.Meeting
+import com.doradsoft.ulpan.hanukkiah.MeetingRound
+import com.doradsoft.ulpan.hanukkiah.OilRound
 import com.doradsoft.ulpan.kosher.Custom
 import com.doradsoft.ulpan.kosher.GatherRound
 import com.doradsoft.ulpan.kosher.RinseRound
@@ -368,6 +374,65 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aHanukkiahIsForgedFilledAndLit() {
+        val light = LightRound(3, ordered = true, bless = true)
+        val forge = ForgeRound(listOf(2, 2, 2, 2, 2, 2, 2, 3, 2))
+        val door = DoorRound()
+        val friday = MeetingRound(Meeting.FRIDAY, false)
+        val oil = OilRound(false, 2)
+        val shown = mutableStateOf<Challenge>(light)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.HANUKKIAH, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun middle(tag: String) = ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+        fun drag(tag: String, to: String) {
+            val way = middle(to) - middle(tag)
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        drag("candle-card", "cup-0")
+        for (i in 1..2) tap("cup-$i")
+        tap("shamash")
+        tap("words-LIGHT")
+        tap("words-MIRACLES")
+        // The shamash goes over the candles from the new one to the first.
+        val corner = ui.onNodeWithTag("window").fetchSemanticsNode().boundsInRoot.topLeft
+        val stops = listOf(middle("shamash"), middle("cup-2"), middle("cup-1"), middle("cup-0")).map { it - corner }
+        ui.onNodeWithTag("window").performTouchInput {
+            down(stops[0])
+            for (i in 1..3) for (step in 1..10) moveTo(stops[i - 1] + (stops[i] - stops[i - 1]) * (step / 10f))
+            up()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = forge }
+        ui.onNodeWithTag("arm-4").performTouchInput { swipe(center, center - Offset(0f, 80.dp.toPx()), 400) }
+        ui.runOnIdle { assertTrue(forge.heights[4] > 2) }
+        while (forge.heights[7] != 2) tap("arm-7")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = door }
+        drag("hanukkiah-card", "spot-false-LOW")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = friday }
+        drag("match-card", "thing-HANUKKIAH")
+        tap("thing-SHABBAT")
+        tap("thing-KIDDUSH")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = oil }
+        ui.onNodeWithTag("times").assertExists()
+        ui.mainClock.autoAdvance = false
+        for (cup in 0..1) {
+            ui.onNodeWithTag("cup-$cup").performTouchInput { down(center) }
+            ui.waitForIdle()
+            // A cup of a weekday is full after a little more than a second.
+            repeat(10) { if (oil.levels[cup] < oil.need) ui.mainClock.advanceTimeBy(200) }
+            ui.onNodeWithTag("cup-$cup").performTouchInput { up() }
+            ui.waitForIdle()
+            ui.mainClock.advanceTimeByFrame()
+        }
+        ui.mainClock.autoAdvance = true
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

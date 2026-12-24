@@ -204,6 +204,43 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryHanukkiahCanBeLit() {
+        var words = HanukkahLighting.nights + HanukkahBlessing.allCases.map(\.rawValue) + HanukkahFlame.allCases.map(\.rawValue) + HanukkahEvening.allCases.map(\.rawValue)
+        words += [HanukkahLighting.question, HanukkahLighting.tooMany, HanukkahLighting.missing, HanukkahLighting.fromRight, HanukkahLighting.fromNew, HanukkahLighting.withShamash]
+        words += [HanukkahLighting.shamash, HanukkahLighting.candle, HanukkahLighting.done, HanukkahLighting.whichWords, HanukkahLighting.firstNight]
+        words += [HanukkahForge.question, HanukkahForge.done, HanukkahDoor.question, HanukkahDoor.done, HanukkahDoor.opposite, HanukkahDoor.higher, HanukkahDoor.lower]
+        words += [HanukkahMeeting.question, HanukkahMeeting.match, HanukkahOil.question, HanukkahOil.done, HanukkahOil.spilled, HanukkahOil.olive, HanukkahOil.friday, HanukkahOil.weekday]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in HanukkahFlame.allCases.map(\.picture) + ["match", "family", "mezuzah"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in Level.allCases {
+            for _ in 0..<30 {
+                for task in HanukkahTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .light(var round):
+                        XCTAssertEqual(round.take(), false)
+                        for i in 0..<round.night { XCTAssertNil(round.place(i)) }
+                        XCTAssertEqual(round.place(round.night), false)
+                        XCTAssertNil(round.take())
+                        while round.blessing { XCTAssertNil(round.say(HanukkahBlessing.allCases[round.said])) }
+                        for i in (0..<round.night).reversed() { last = round.light(i) }
+                    case .forge(var round):
+                        XCTAssertNil(round.rest())
+                        for slot in 0..<9 { round.move(slot, to: slot == 4 ? 3 : 2) }
+                        last = round.rest()
+                    case .door: last = HanukkahDoor.goal == HanukkahSpot(right: false, height: .low)
+                    case .meeting(var round):
+                        XCTAssertEqual(round.act(round.evening.order[1]), false)
+                        for thing in round.evening.order { last = round.act(thing) }
+                    case .oil(var round):
+                        for cup in round.levels.indices { while round.levels[cup] < round.need, last == nil { last = round.pour(cup, 0.05) } }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryMezuzahCanBeFixed() {
         var words = MezuzahRoom.allCases.map(\.rawValue) + MezuzahPassage.allCases.map(\.rawValue) + MezuzahTilt.allCases.flatMap { [$0.rawValue, $0.miss] }
         words += [MezuzahFixing.question, MezuzahFixing.done, MezuzahFixing.rightSide, MezuzahFixing.fromLintel, MezuzahFixing.higher, MezuzahFixing.upperThird]

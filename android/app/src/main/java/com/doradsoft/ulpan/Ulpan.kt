@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.afterblessing.tableRounds
 import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.hanukkiah.hanukkiahRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.mezuzah.mezuzahRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
@@ -262,6 +263,7 @@ fun Ulpan() {
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
                     Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
+                    Game.HANUKKIAH -> key(level) { ChallengeRounds(current, home, level, ::hanukkiahRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -297,7 +299,7 @@ fun Ulpan() {
                     Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
                     Game.SHABBAT_MELACHOT,
-                    Game.HANUKKIAH, Game.BEIN_ADAM,
+                    Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
