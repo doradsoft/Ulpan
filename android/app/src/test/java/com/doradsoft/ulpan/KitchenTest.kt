@@ -5,6 +5,7 @@ import com.doradsoft.ulpan.kitchen.Liquid
 import com.doradsoft.ulpan.kitchen.Powder
 import com.doradsoft.ulpan.kitchen.SCALE
 import com.doradsoft.ulpan.kitchen.ScaleRound
+import com.doradsoft.ulpan.kitchen.SpoonRound
 import com.doradsoft.ulpan.kitchen.grams
 import com.doradsoft.ulpan.kitchen.kitchenRounds
 import com.doradsoft.ulpan.kitchen.milliliters
@@ -35,6 +36,14 @@ class KitchenTest {
                     var done: Boolean? = null
                     while (done == null) done = round.add(if (round.target - round.inside >= 100) 100 else 50)
                     assertEquals(true, done)
+                } else if (round is SpoonRound) {
+                    assertEquals(false, round.mix())
+                    assertEquals("פחות מדי", round.missReading.text)
+                    repeat(round.target + 1) { round.add(1) }
+                    assertEquals(false, round.mix())
+                    assertEquals("יותר מדי", round.missReading.text)
+                    round.add(-1)
+                    assertEquals(true, round.mix())
                 }
             }
         }

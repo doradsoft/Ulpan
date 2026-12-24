@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan
 
+import com.doradsoft.ulpan.money.BalanceRound
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
@@ -16,7 +17,7 @@ import org.junit.Test
 class MoneyTest {
     @Test fun everyDealCanBePaidFromItsDrawer() {
         for (level in Difficulty.entries) for (seed in 0..300) {
-            for (round in moneyRounds(level, Random(seed))) {
+            for (round in moneyRounds(level, Random(seed)).filterIsInstance<MoneyRound>()) {
                 assertTrue(round.target > 0)
                 round.readings + round.autoReadings
                 for (item in round.goods) assertTrue(item.id, File("src/main/assets/objects/${item.picture}.webp").exists())
@@ -32,6 +33,20 @@ class MoneyTest {
                 assertTrue("$level ${round.task} ${round.tray}", round.tray.size <= 9)
             }
         }
+    }
+
+    @Test fun theHeavierHeapIsNotTheOneWithMorePieces() {
+        val rounds = (0..200).map { BalanceRound.deal(Random(it)) }
+        for (round in rounds) {
+            assertTrue(round.sums[round.target] - round.sums[1 - round.target] in 100..1500)
+            assertEquals(false, round.choose(1 - round.target))
+            assertEquals(moneyReading(round.sums[1 - round.target]), round.missReading)
+            assertEquals(true, round.choose(round.target))
+        }
+        // Counting the pieces does not help.
+        val more = rounds.count { listOf(it.left, it.right)[it.target].size > 2 }
+        assertTrue("$more", more in 50..150)
+        assertEquals(5, moneyRounds(Difficulty.BIG, Random(1)).size)
     }
 
     @Test fun machineTakesOnlyItsOwnCoin() {

@@ -60,7 +60,7 @@ private val bigGoods = listOf("book", "umbrella", "hammer", "socks", "drum", "sc
 private val largeGoods = listOf("coat", "glasses", "drum", "umbrella", "clock", "pants")
 private val toys = listOf("balloon", "drum", "car", "rocket", "boat", "bell", "train", "crown", "elephant", "duck", "ring")
 
-internal fun moneyRounds(level: Difficulty, random: Random): List<MoneyRound> {
+internal fun moneyRounds(level: Difficulty, random: Random): List<Challenge> {
     fun pick(from: List<String>, prices: List<Int>) = from.shuffled(random).zip(prices, ::Goods)
     return when (level) {
         Difficulty.BABY -> {
@@ -85,13 +85,12 @@ internal fun moneyRounds(level: Difficulty, random: Random): List<MoneyRound> {
             val pay = (21..98).filter { it % 10 != 0 }.random(random) * 100
             val item = pick(bigGoods, listOf(half, pay))
             val drawer = listOf(50, 100, 200, 500, 1000, 2000, 5000)
-            val change = listOf(2000 to (11..18), 5000 to (21..44), 10_000 to (52..89)).shuffled(random).take(2).sortedBy { it.first }
+            val change = listOf(2000 to (11..18), 5000 to (21..44), 10_000 to (52..89)).random(random)
             listOf(MoneyRound(MoneyTask.PAY, item.take(1), 0, drawer.take(5)),
-                MoneyRound(MoneyTask.BREAK, emptyList(), listOf(100, 2000, 5000, 10_000).random(random), drawer)) +
-                change.map { (paid, prices) ->
-                    val price = prices.filter { it % 10 != 0 }.random(random) * 100
-                    MoneyRound(MoneyTask.CHANGE, pick(bigGoods - item.map { it.id }.toSet(), listOf(price)), paid, drawer.dropLast(1))
-                } + MoneyRound(MoneyTask.PAY, item.drop(1), 0, drawer)
+                MoneyRound(MoneyTask.BREAK, emptyList(), listOf(100, 2000, 5000, 10_000).random(random), drawer),
+                BalanceRound.deal(random),
+                MoneyRound(MoneyTask.CHANGE, pick(bigGoods - item.map { it.id }.toSet(), listOf(change.second.filter { it % 10 != 0 }.random(random) * 100)), change.first, drawer.dropLast(1)),
+                MoneyRound(MoneyTask.PAY, item.drop(1), 0, drawer))
         }
         Difficulty.TEEN -> {
             fun agorot(shekels: IntRange) = shekels.random(random) * 100 + listOf(10, 20, 30, 40, 60, 70, 80, 90).random(random)
@@ -106,7 +105,7 @@ internal fun moneyRounds(level: Difficulty, random: Random): List<MoneyRound> {
                 MoneyRound(MoneyTask.CHANGE, pair, 5000, drawer),
                 MoneyRound(MoneyTask.CHANGE, bag, 10_000, drawer))
         }
-    }.map { round -> round.also { it.counts = level == Difficulty.LITTLE || level == Difficulty.BIG } }
+    }.onEach { if (it is MoneyRound) it.counts = level == Difficulty.LITTLE || level == Difficulty.BIG }
 }
 
 /** [paid] is what the customer gave, or the money to break. [drawer] holds the pieces the player can use, without limit. */

@@ -5,6 +5,8 @@ import com.doradsoft.ulpan.length.LengthRound
 import com.doradsoft.ulpan.length.LengthTask
 import com.doradsoft.ulpan.length.Measured
 import com.doradsoft.ulpan.length.RULER
+import com.doradsoft.ulpan.length.SizeRound
+import com.doradsoft.ulpan.length.Sized
 import com.doradsoft.ulpan.length.Tool
 import com.doradsoft.ulpan.length.lengthReading
 import com.doradsoft.ulpan.length.lengthRounds
@@ -18,7 +20,7 @@ import org.junit.Test
 class LengthTest {
     @Test fun everyRibbonFitsTheRulersAndTheScissors() {
         for (level in Difficulty.entries.drop(1)) for (seed in 0..300) {
-            for (round in lengthRounds(level, Random(seed)).map { it as LengthRound }) {
+            for (round in lengthRounds(level, Random(seed)).filterIsInstance<LengthRound>()) {
                 round.autoReadings + round.readings + round.completionReading
                 assertEquals(0, round.target % round.step)
                 for (thing in round.things) assertTrue(round.shift + thing.length <= RULER)
@@ -29,6 +31,17 @@ class LengthTest {
                 assertNull(round.wrong)
                 assertTrue(round.snip())
             }
+        }
+    }
+
+    @Test fun aWrongLabelMakesAThingGiantOrTiny() {
+        for (seed in 0..50) {
+            val round = lengthRounds(Difficulty.TEEN, Random(seed)).filterIsInstance<SizeRound>().single()
+            assertEquals(false, round.put(Sized.BUS, Sized.ANT))
+            assertEquals("ענק!", round.missReading?.text)
+            assertEquals(false, round.put(Sized.ANT, Sized.BUS))
+            assertEquals("זעיר!", round.missReading?.text)
+            assertEquals(listOf(null, null, null, true), round.things.map { round.put(it, it) })
         }
     }
 

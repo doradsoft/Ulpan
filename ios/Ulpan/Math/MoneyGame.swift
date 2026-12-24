@@ -177,12 +177,12 @@ struct Sale {
             let items = pick(bigGoods, [Int.random(in: 3...9) * 100 + 50, uneven(21...98)])
             let drawer = [50, 100, 200, 500, 1000, 2000, 5000]
             let left = bigGoods.filter { id in !items.contains { $0.id == id } }
-            let change = [(2000, 11...18), (5000, 21...44), (10_000, 52...89)].shuffled().prefix(2).sorted { $0.0 < $1.0 }
+            let change = [(2000, 11...18), (5000, 21...44), (10_000, 52...89)].randomElement()!
             sales = [
                 Sale(.pay, [items[0]], drawer: Array(drawer.prefix(5))),
                 Sale(.breakUp, [], paid: [100, 2000, 5000, 10_000].randomElement()!, drawer: drawer),
             ]
-            sales += change.map { Sale(.change, pick(left, [uneven($0.1)]), paid: $0.0, drawer: Array(drawer.dropLast())) }
+            sales.append(Sale(.change, pick(left, [uneven(change.1)]), paid: change.0, drawer: Array(drawer.dropLast())))
             sales.append(Sale(.pay, [items[1]], drawer: drawer))
         case .teen:
             func agorot(_ range: ClosedRange<Int>) -> Int {
@@ -205,22 +205,42 @@ struct Sale {
     }
 }
 
+enum MoneyStep {
+    case sale(Sale), balance(Balance)
+
+    var signature: String {
+        switch self {
+        case .sale(let sale): sale.signature
+        case .balance(let round): "\(round.heaps)"
+        }
+    }
+
+    static func deal(level: Level) -> [MoneyStep] {
+        var steps = Sale.deal(level: level).map { MoneyStep.sale($0) }
+        if level == .big { steps.insert(.balance(.deal()), at: 2) }
+        return steps
+    }
+}
+
 struct MoneyGame: View {
     @ObservedObject var s: GameSession
-    @State private var sales = [Sale]()
+    @State private var steps = [MoneyStep]()
 
     var body: some View {
         ZStack {
-            if sales.indices.contains(s.stage) {
-                Shop(s: s, sale: sales[s.stage], total: sales.count).id(s.stage)
+            if steps.indices.contains(s.stage) {
+                switch steps[s.stage] {
+                case .sale(let sale): Shop(s: s, sale: sale, total: steps.count).id(s.stage)
+                case .balance(let round): BalanceBoard(s: s, round: round, total: steps.count).id(s.stage)
+                }
             }
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
         .onAppear {
-            if sales.isEmpty {
-                sales = DealHistory.dealFresh(key: "SHEKELS:\(s.level.rawValue)",
+            if steps.isEmpty {
+                steps = DealHistory.dealFresh(key: "SHEKELS:\(s.level.rawValue)",
                                               signature: { $0.map(\.signature).joined(separator: ";") }) {
-                    Sale.deal(level: s.level)
+                    MoneyStep.deal(level: s.level)
                 }
             }
         }

@@ -2,13 +2,14 @@ import SwiftUI
 
 /// One round of the weather game. Keep in sync with Compose.
 enum WeatherTask {
-    case dress(Outfit), thermo(Thermo), plan(WeekPlan)
+    case dress(Outfit), thermo(Thermo), plan(WeekPlan), iceCream(IceCream)
 
     var key: String {
         switch self {
         case .dress(let round): "\(round.sky):\(round.tray.map(\.rawValue).sorted())"
         case .thermo(let round): "\(round.question):\(round.target):\(round.start)"
         case .plan(let round): "\(round.plans.map(\.rawValue))"
+        case .iceCream(let round): "\(round.degrees)"
         }
     }
 
@@ -34,7 +35,7 @@ enum WeatherTask {
         default:
             let skies = [dress(.rain, 3, 2), dress(.snow, 3, 2), dress(.wind, 2, 3), dress(.sun, 3, 2)].shuffled()
             let zones = Thermo.zoneRounds().map { WeatherTask.thermo($0) }
-            return [skies[0], zones[0], skies[1], zones[1], skies[2]]
+            return [skies[0], zones[0], .iceCream(.deal()), skies[1], zones[1]]
         }
     }
 }
@@ -63,6 +64,7 @@ struct WeatherGame: View {
         case .dress(let round): DressBoard(s: s, round: round, total: rounds.count).environment(\.layoutDirection, .leftToRight)
         case .thermo(let round): ThermoBoard(s: s, round: round, total: rounds.count).environment(\.layoutDirection, .leftToRight)
         case .plan(let round): PlanBoard(s: s, round: round, total: rounds.count).environment(\.layoutDirection, .leftToRight)
+        case .iceCream(let round): IceCreamBoard(s: s, round: round, total: rounds.count).environment(\.layoutDirection, .leftToRight)
         }
     }
 }
@@ -387,7 +389,7 @@ private struct DressBoard: View {
 }
 
 /// The sky, the ground and everything that falls or flies.
-private enum Outdoors {
+enum Outdoors {
     typealias Paint = (red: CGFloat, green: CGFloat, blue: CGFloat)
 
     static func paint(_ hex: Int) -> Paint { (CGFloat(hex >> 16 & 255) / 255, CGFloat(hex >> 8 & 255) / 255, CGFloat(hex & 255) / 255) }

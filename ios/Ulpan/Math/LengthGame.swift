@@ -43,8 +43,11 @@ enum Length {
         return Reading(text(mm), whole + rest)
     }
 
+    static func meters(_ n: Int) -> Reading { Reading("\(n)\u{a0}מטרים", maleCount(n, one: "mˈeteʁ", many: "mˈetʁim")) }
+
     /// The reading of a length that `text` wrote.
     static func reading(of text: String) -> Reading? {
+        if text.hasSuffix("\u{a0}מטרים"), let n = Int(text.dropLast(6)) { return meters(n) }
         let small = text.hasSuffix("מ״מ")
         guard small || text.hasSuffix("ס״מ") else { return nil }
         let parts = text.prefix { $0.isNumber || $0 == "." }.split(separator: ".").map { Int($0) }
@@ -156,13 +159,18 @@ struct LengthGame: View {
     @ObservedObject var s: GameSession
     @State private var ribbons = [Ribbon]()
     @State private var bridges = [Bridge]()
+    /// TEEN puts sizes back on things after its first ribbon.
+    @State private var sizes = Sizes()
 
     var body: some View {
         ZStack {
             if bridges.indices.contains(s.stage) {
                 StreamView(s: s, bridge: bridges[s.stage], total: bridges.count).id(s.stage)
-            } else if ribbons.indices.contains(s.stage) {
-                Workshop(s: s, ribbon: ribbons[s.stage], total: ribbons.count).id(s.stage)
+            } else if s.level == .teen && s.stage == 1 && !ribbons.isEmpty {
+                SizeBoard(s: s, round: sizes, total: ribbons.count + 1).id(s.stage)
+            } else {
+                let extra = s.level == .teen ? 1 : 0, index = s.stage - (s.stage > 0 ? extra : 0)
+                if ribbons.indices.contains(index) { Workshop(s: s, ribbon: ribbons[index], total: ribbons.count + extra).id(s.stage) }
             }
         }
         // Lengths run from left to right, like the numbers on a ruler.

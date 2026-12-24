@@ -90,6 +90,8 @@ private val honorSorting = Sorting(Reading("כי|בוד או מו|רא?", "ki|b�
 private val speechSorting = Sorting(Reading("אי|זה די|בור זה?", "ʔˈej|ze di|bˈuʁ zˈe"), "רמב״ם דעות ז׳, בבא מציעא נ״ח", Reading("שומ|רים על ה|ל|שון!", "ʃom|ʁˈim ʔˈal ha|la|ʃˈon"), notThere)
 private val tellSorting = Sorting(Reading("ל|ס|פר ל|מו|רה?", "le|sa|pˈeʁ la|mo|ʁˈe"), "חפץ חיים: רק כדי למנוע נזק", inPlace, notThere)
 
+private val wasteSorting = Sorting(Reading("בל תש|חית: מה א|סור?", "bˈal taʃ|χˈit mˈa ʔa|sˈuʁ"), "רמב״ם מלכים ו׳ ח׳–י׳: אסור להשחית לחינם", inPlace, notThere)
+
 private fun sort(sorting: Sorting, places: List<Thing>, cards: List<List<Thing>>, random: Random) = SortRound(sorting, places, cards.flatMapIndexed { i, things -> things.map { it to i } }.shuffled(random))
 
 internal fun lost(random: Random) = sort(lostSorting, listOf(Thing(Reading("מכ|רי|זים", "maχ|ʁi|zˈim"), "megaphone"), Thing(Reading("מו|תר ל|ק|חת", "mu|tˈaʁ la|kˈa|χat"), "hand")), listOf(listOf(namedWallet, namedBook, ribbonKey), listOf(streetCoin, streetCandy)), random)
@@ -119,6 +121,15 @@ internal fun telling(random: Random) = sort(
     ), random,
 )
 
+/** What may be cut, torn or thrown away, and what is wasted for nothing. */
+internal fun waste(random: Random) = sort(
+    wasteSorting, listOf(Thing(Reading("א|סור", "ʔa|sˈuʁ"), "sign_bad"), Thing(Reading("מו|תר", "mu|tˈaʁ"), "sign_ok")),
+    listOf(
+        listOf(Thing(Reading("לז|רוק או|כל טוב", "liz|ʁˈok ʔˈo|χel tˈov"), "bread"), Thing(Reading("לק|רו|ע ב|גד", "lik|ʁˈo|a bˈe|ɡed"), "pants"), Thing(Reading("לש|בור כ|לים ב|כ|עס", "liʃ|bˈoʁ ke|lˈim be|χˈa|ʔas"), "shards")),
+        listOf(Thing(Reading("לג|זום ע|נ|פים", "liɡ|zˈom ʔa|na|fˈim"), "branches"), Thing(Reading("לכ|רות עץ סרק", "liχ|ʁˈot ʔˈets sʁˈak"), "tree_bare")),
+    ), random,
+)
+
 internal fun friendsRounds(level: Difficulty, random: Random): List<Challenge> = when (level) {
     Difficulty.BABY -> listOf(Story.TEDDY, Story.BAGS, Story.GUEST, Story.CHARITY).shuffled(random).take(3).map(::StoryRound)
     Difficulty.LITTLE -> (listOf(Story.BUS, Story.CHAIR) + listOf(Story.TEDDY, Story.BAGS, Story.GUEST, Story.CHARITY).shuffled(random).take(2)).shuffled(random).map(::StoryRound)
@@ -128,5 +139,5 @@ internal fun friendsRounds(level: Difficulty, random: Random): List<Challenge> =
         fun talk(from: Int) = TalkRound((bad.drop(from).take(3).map { Saying(it, false) } + good.drop(from / 3 * 2).take(3).map { Saying(it, true) }).shuffled(random))
         listOf(lost(random), talk(0), honor(random), talk(3))
     }
-    Difficulty.TEEN -> listOf(LadderRound.deal(random), speech(random), duty(random), telling(random))
+    Difficulty.TEEN -> listOf(LadderRound.deal(random), speech(random), waste(random), duty(random), telling(random))
 }

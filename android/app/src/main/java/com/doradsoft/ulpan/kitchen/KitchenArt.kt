@@ -4,7 +4,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -189,3 +188,34 @@ internal fun DrawScope.scoop(share: Float, powder: Color) {
 internal const val FULL = 0.88f
 /** The dial goes round once for a kilogram. */
 internal const val SCALE = 1000
+
+/** A whisk that leans by [angle], in degrees. */
+internal fun DrawScope.whisk(at: Offset, tall: Float, angle: Float) = rotate(angle, at) {
+    drawLine(Color(0xFFB57A48), at + Offset(0f, -tall / 2), at, tall * 0.1f, StrokeCap.Round)
+    for (part in listOf(0.18f, 0.36f)) drawOval(Color(0xFF8A96A3), at + Offset(-tall * part / 2, -tall * 0.04f), Size(tall * part, tall * 0.5f), style = Stroke(tall * 0.03f))
+}
+
+/** A bowl where every spoon stays a heap of its own, until the whisk goes round and there is a dough. The last heap falls by [drop]. */
+internal fun DrawScope.spoonBowl(count: Int, drop: Float, turn: Float, powder: Color) {
+    val wide = minOf(size.width * 0.86f, size.height * 1.05f)
+    val rim = Offset(size.width / 2, size.height * 0.56f)
+    drawArc(Color(0xFF3F8FB5), 0f, 180f, true, rim - Offset(wide / 2, wide * 0.36f), Size(wide, wide * 0.72f))
+    drawOval(Color(0xFF2F6F8F), rim - Offset(wide / 2, wide * 0.17f), Size(wide, wide * 0.34f))
+    drawOval(Color(0xFFDCEFF6), rim - Offset(wide * 0.46f, wide * 0.145f), Size(wide * 0.92f, wide * 0.29f))
+    val r = wide * 0.085f
+    if (turn < 1) for (i in 0 until count) {
+        val column = i % 4
+        val at = rim + Offset(wide * (column - 1.5f) * 0.2f, wide * if (i < 4) -0.035f else 0.075f)
+        val high = if (i == count - 1) (1 - drop) * size.height * 0.4f else 0f
+        for ((color, grow) in listOf(Color(0xFFB9A98C) to 1.12f, powder to 1f)) {
+            val wing = r * grow
+            drawArc(color, 180f, 180f, true, at - Offset(wing, wing + high), Size(wing * 2, wing * 2), alpha = 1 - turn)
+            drawArc(color, 0f, 180f, true, at - Offset(wing, wing * 0.3f + high), Size(wing * 2, wing * 0.6f), alpha = 1 - turn)
+        }
+    }
+    if (turn > 0) {
+        drawOval(Color(0xFFF1D9A6), rim - Offset(wide * 0.4f, wide * 0.115f), Size(wide * 0.8f, wide * 0.23f), alpha = turn)
+        val way = turn * 6 * PI.toFloat()
+        whisk(rim + Offset(kotlin.math.cos(way) * wide * 0.2f, sin(way) * wide * 0.05f - wide * 0.12f), wide * 0.5f, 14f)
+    }
+}

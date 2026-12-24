@@ -88,10 +88,10 @@ final class InteractiveGamesTests: XCTestCase {
                      Thermo.boilQuestion, Thermo.bodyQuestion, Thermo.noonQuestion, Thermo.nightQuestion, Thermo.morning, Thermo.nightBefore, Thermo.noon,
                      Thermo.warmed, Thermo.cooled, Thermo.grandfather, Thermo.fahrenheitWord, Thermo.celsius, Thermo.frozen, Thermo.boils, Thermo.feelsCold,
                      Thermo.feelsMild, Thermo.feelsHot, Thermo.warmer, Thermo.colder] + WeekPlan.dayNames + Outing.allCases.map(\.name)
-            + Wear.allCases.map(\.name) + WeatherSky.allCases.flatMap { [$0.name, $0.complaint] }
+            + Wear.allCases.map(\.name) + WeatherSky.allCases.flatMap { [$0.name, $0.complaint] } + [IceCream.question, IceCream.name, IceCream.melted]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         let pictures = Wear.allCases.flatMap { [$0.layer, $0.item] } + Outing.allCases.flatMap { [$0.picture, $0.sky] }
-            + ["child", "child_happy", "child_calm", "child_cold", "child_hot", "tree_green", "tree_bare", "tree_snow", "snowman", "flower", "pot", "blanket", "umbrella"]
+            + ["child", "child_happy", "child_calm", "child_cold", "child_hot", "tree_green", "tree_bare", "tree_snow", "snowman", "flower", "pot", "blanket", "umbrella", "icecream"]
         for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
         for degree in -15...110 {
             XCTAssertEqual(Celsius.reading(of: Celsius.degrees(degree).text), Celsius.degrees(degree))
@@ -117,6 +117,8 @@ final class InteractiveGamesTests: XCTestCase {
                         }
                         XCTAssertEqual(round.put(round.plans[0], day: 1), false)
                         XCTAssertEqual(round.plans.enumerated().map { round.put($1, day: $0) }.last, true)
+                    case .iceCream(let round):
+                        XCTAssertGreaterThanOrEqual(round.degrees[1 - round.target] - round.degrees[round.target], 9)
                     }
                 }
             }
@@ -169,10 +171,11 @@ final class InteractiveGamesTests: XCTestCase {
         words += SabbathMeal.allCases.map(\.rawValue) + SabbathSpice.allCases.map(\.rawValue) + SabbathSpice.blessings
         words += [SabbathEvening.noSpices, SabbathEvening.noNeed, SabbathTable.question, SabbathTable.notHere, SabbathTable.peace, SabbathTable.goodWeek, SabbathTable.goodHoliday]
         words += [SabbathActs.question, SabbathActs.wordsQuestion, SabbathLoaves.question, SabbathLoaves.done, SabbathLoaves.whole, SabbathLoaves.broken, SabbathLoaves.needWhole]
+        words += SabbathServed.allCases.map(\.rawValue) + [SabbathPlace.question, SabbathPlace.done, SabbathPlace.noMeal, SabbathPlace.cup]
         words += [SabbathSmells.question, SabbathSmells.done, SabbathSmells.sepharad, SabbathSmells.ofAshkenaz]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         var pictures = SabbathThing.allCases.map(\.picture) + SabbathAct.allCases.map(\.picture) + SabbathSpot.allCases.map(\.done) + SabbathSpot.allCases.compactMap(\.idle)
-        pictures += SabbathMeal.allCases.map(\.picture) + SabbathSpice.allCases.map(\.picture) + ["challah_cut"]
+        pictures += SabbathMeal.allCases.map(\.picture) + SabbathSpice.allCases.map(\.picture) + ["challah_cut"] + SabbathServed.allCases.compactMap(\.picture)
         for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
         for level in [Level.baby, .little, .big, .teen] {
             for _ in 0..<30 {
@@ -197,6 +200,8 @@ final class InteractiveGamesTests: XCTestCase {
                             XCTAssertEqual(round.put(spice, on: (round.shelf(spice) + 1) % 3), false)
                             last = round.put(spice, on: round.shelf(spice))
                         }
+                    case .place(var round):
+                        for table in round.tables { if table.meal { last = round.put(table) } else { XCTAssertEqual(round.put(table), false) } }
                     }
                     XCTAssertEqual(last, true)
                 }
@@ -549,7 +554,7 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryFriendsRoundCanBeFinished() {
-        let sorts = [FriendsSort.lost(), FriendsSort.duty(), FriendsSort.honor(), FriendsSort.speech(), FriendsSort.telling()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
+        let sorts = [FriendsSort.lost(), FriendsSort.duty(), FriendsSort.honor(), FriendsSort.speech(), FriendsSort.waste(), FriendsSort.telling()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
         var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + FriendsTalk.harm + FriendsTalk.kind + FriendsLadder.steps
         words += [FriendsStory.done, FriendsTalk.question, FriendsTalk.done, FriendsTalk.kindWords, FriendsLadder.question, FriendsLadder.done, FriendsLadder.other]
         words += FriendsStory.all.flatMap { [$0.question, $0.miss] + $0.movers.map(\.name) }
@@ -1226,7 +1231,7 @@ final class InteractiveGamesTests: XCTestCase {
 
     func testEveryRecipeCanBeMeasured() {
         let texts = [Kitchen.fillToTop, Kitchen.pourToLine, Kitchen.emptyCup, Kitchen.pourRecipe, Kitchen.weighRecipe, Kitchen.tooMuch,
-                     Kitchen.bowlToo, Kitchen.already, Kitchen.forTwo, Kitchen.makeFour, Kitchen.makeOne]
+                     Kitchen.bowlToo, Kitchen.already, Kitchen.forTwo, Kitchen.makeFour, Kitchen.makeOne, Spoons.question, Spoons.mixWord, Spoons.back, Spoons.tooLittle] + Spoons.names
         for text in texts + Kitchen.quarters + Kitchen.liters.values + Kitchen.kilos.values + Kitchen.liquids.map(\.label) + Kitchen.powders.map(\.label) {
             XCTAssertNotNil(Reading.lookup(text), text)
         }
@@ -1245,6 +1250,13 @@ final class InteractiveGamesTests: XCTestCase {
                         XCTAssertLessThanOrEqual(scale.bowl + scale.target, Kitchen.scale)
                         scale.reset()
                         while done == nil { done = scale.add(scale.target - scale.inside >= 100 ? 100 : 50) }
+                    case .spoons(var spoons):
+                        spoons.add(-1)
+                        for _ in 0..<spoons.target {
+                            XCTAssertFalse(spoons.ready)
+                            spoons.add(1)
+                        }
+                        done = spoons.ready
                     }
                     XCTAssertEqual(done, true)
                 }
@@ -1275,6 +1287,16 @@ final class InteractiveGamesTests: XCTestCase {
                 }
             }
         }
+        for text in Sized.allCases.map(\.name) + [Sizes.question, Sizes.giant, Sizes.tiny] { XCTAssertNotNil(Reading.lookup(text), text) }
+        for thing in Sized.allCases {
+            XCTAssertNotNil(Art.load(thing.picture), thing.picture)
+            XCTAssertEqual(Length.reading(of: thing.tag.text), thing.tag)
+        }
+        for _ in 0..<30 {
+            var sizes = Sizes()
+            XCTAssertEqual(sizes.put(sizes.things[0], on: sizes.things[1]), false)
+            XCTAssertEqual(sizes.things.map { sizes.put($0, on: $0) }, [nil, nil, nil, true])
+        }
         for (mm, small) in [(60, false), (45, false), (73, false), (73, true), (110, false)] {
             XCTAssertEqual(Length.reading(of: Length.text(mm, small: small)), Length.reading(mm, small: small))
         }
@@ -1300,6 +1322,12 @@ final class InteractiveGamesTests: XCTestCase {
                 }
             }
         }
+        XCTAssertNotNil(Reading.lookup(Balance.question))
+        for _ in 0..<60 {
+            let balance = Balance.deal()
+            XCTAssertGreaterThanOrEqual(balance.sums[balance.target] - balance.sums[1 - balance.target], 100)
+        }
+        XCTAssertEqual(MoneyStep.deal(level: .big).count, 5)
         var least = Sale(.fewest, [Goods(id: "coat", price: 7300)], drawer: Money.cash)
         for piece in [5000, 1000, 1000, 200] { XCTAssertNil(least.put(piece)) }
         XCTAssertEqual(least.put(100), false)

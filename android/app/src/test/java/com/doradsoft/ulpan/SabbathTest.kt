@@ -5,6 +5,7 @@ import com.doradsoft.ulpan.sabbath.ActsRound
 import com.doradsoft.ulpan.sabbath.Evening
 import com.doradsoft.ulpan.sabbath.Meal
 import com.doradsoft.ulpan.sabbath.MealsRound
+import com.doradsoft.ulpan.sabbath.PlaceRound
 import com.doradsoft.ulpan.sabbath.SetRound
 import com.doradsoft.ulpan.sabbath.Spice
 import com.doradsoft.ulpan.sabbath.SpiceRound
@@ -45,6 +46,7 @@ class SabbathTest {
                     assertEquals(false, round.put(spice, if (round.ashkenaz) 0 else (spice.ordinal + 1) % 3))
                     last = round.put(spice, round.shelf(spice))
                 }
+                is PlaceRound -> for (table in round.tables) if (table.meal) last = round.put(table) else assertEquals(false, round.put(table))
                 else -> error(round)
             }
             assertEquals(true, last)

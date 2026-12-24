@@ -267,7 +267,7 @@ struct SabbathSmells {
 }
 
 enum SabbathTask {
-    case table(SabbathTable), acts(SabbathActs), loaves(SabbathLoaves), smells(SabbathSmells)
+    case table(SabbathTable), acts(SabbathActs), loaves(SabbathLoaves), smells(SabbathSmells), place(SabbathPlace)
 
     var key: String {
         switch self {
@@ -275,6 +275,7 @@ enum SabbathTask {
         case .acts(let round): "\(round.evening)\(round.cards)"
         case .loaves(let round): "\(round.loaves)"
         case .smells(let round): "\(round.ashkenaz)\(round.cards)"
+        case .place(let round): "\(round.tables)"
         }
     }
 
@@ -291,7 +292,7 @@ enum SabbathTask {
         case .teen:
             let first = Bool.random()
             func candles(_ ashkenaz: Bool) -> SabbathTask { acts(ashkenaz ? .ashkenaz : .sepharad) }
-            return [candles(first), .smells(SabbathSmells(ashkenaz: !first)), acts(.yaknehaz), candles(!first), .smells(SabbathSmells(ashkenaz: first))]
+            return [candles(first), .smells(SabbathSmells(ashkenaz: !first)), .place(SabbathPlace()), acts(.yaknehaz), candles(!first), .smells(SabbathSmells(ashkenaz: first))]
         }
     }
 }
@@ -322,6 +323,7 @@ struct SabbathGame: View {
         case .acts(let round): SabbathActsBoard(s: s, round: round, total: rounds.count)
         case .loaves(let round): SabbathLoavesBoard(s: s, round: round, total: rounds.count)
         case .smells(let round): SabbathSmellsBoard(s: s, round: round, total: rounds.count)
+        case .place(let round): SabbathPlaceBoard(s: s, round: round, total: rounds.count)
         }
     }
 }

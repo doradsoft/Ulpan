@@ -45,6 +45,7 @@ import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.weather.rememberSceneClock
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -329,7 +330,8 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
                 val time = clock.floatValue - began
                 val turn = (time / 2.4f).toInt()
                 val way = time / 2.4f - turn
-                val picture = pictures.getValue(apart?.picture?.takeIf { turn == 0 } ?: if (turn % 2 == 0) "object_package" else "object_pizza_box")
+                val jar = turn == 0 && apart?.picture == "object_jar"
+                val picture = pictures.getValue(if (jar) "object_jar_open" else apart?.picture?.takeIf { turn == 0 } ?: if (turn % 2 == 0) "object_package" else "object_pizza_box")
                 val h = size.height
                 val top = h * 0.74f
                 val r = h * 0.27f
@@ -338,17 +340,27 @@ internal class RecyclingRound(val bins: List<Bin>, val dealt: List<Thing>) : Cha
                 drawRect(Color(0xFFD8A873), Offset(0f, top), Size(size.width, h * 0.05f))
                 // The blades go down through the middle, and the halves fall apart.
                 val side = h * 0.56f
+                val broad = side * minOf(1f, picture.width.toFloat() / picture.height)
+                val tall = broad * picture.height / picture.width
                 val middle = size.width - h * 1.28f
                 val gap = ((way - 0.55f) / 0.2f).coerceIn(0f, 1f) * h * 0.17f
                 val shown = ((1 - way) / 0.12f).coerceIn(0f, 1f)
                 for (half in 0..1) drawImage(picture, IntOffset(picture.width / 2 * half, 0), IntSize(picture.width / 2, picture.height),
-                    IntOffset((middle - side / 2 + side / 2 * half + if (half == 0) -gap else gap).toInt(), (top + h * 0.03f - side).toInt()), IntSize((side / 2).toInt() + 1, side.toInt()), alpha = shown)
+                    IntOffset((middle - broad / 2 + broad / 2 * half + if (jar) 0f else if (half == 0) -gap else gap).toInt(), (top + h * 0.03f - tall).toInt()), IntSize((broad / 2).toInt() + 1, tall.toInt()), alpha = shown)
+                // The lid of a jar is turned until it comes off.
+                if (jar) {
+                    val lid = pictures.getValue("object_jar_lid")
+                    val off = ((way - 0.4f) / 0.35f).coerceIn(0f, 1f)
+                    val wide = side * 0.6f * if (off == 0f) 0.93f + 0.07f * cos(way * 40f) else 1f
+                    drawImage(lid, IntOffset.Zero, IntSize(lid.width, lid.height), IntOffset((middle - wide / 2 - off * side * 0.62f).toInt(), (top + h * 0.03f - side * (1.2f + 0.14f * sin(off * 3.14f) - 0.8f * off * off)).toInt()),
+                        IntSize(wide.toInt(), (side * 0.6f * lid.height / lid.width).toInt()), alpha = shown)
+                }
                 val blades = pictures.getValue("object_scissors")
                 val cut = (way / 0.55f).coerceAtMost(1f)
                 val wide = h * 0.36f
                 val snip = 0.75f + 0.25f * sin(time * 16)
-                if (way < 0.62f) drawImage(blades, IntOffset.Zero, IntSize(blades.width, blades.height),
-                    IntOffset((middle - wide * snip / 2).toInt(), (top - side - wide * 0.7f + cut * side * 0.75f).toInt()), IntSize((wide * snip).toInt(), wide.toInt()))
+                if (way < 0.62f && !jar) drawImage(blades, IntOffset.Zero, IntSize(blades.width, blades.height),
+                    IntOffset((middle - wide * snip / 2).toInt(), (top - side - wide * 0.5f + cut * side * 0.75f).toInt()), IntSize((wide * snip).toInt(), wide.toInt()))
             }
             Text(Bin.HELPER.reading.text + "!", Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp), color = Color.White, fontFamily = Body,
                 fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 21.sp, maxLines = 1)

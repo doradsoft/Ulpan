@@ -2,9 +2,10 @@ package com.doradsoft.ulpan
 
 import com.doradsoft.ulpan.weather.DressRound
 import com.doradsoft.ulpan.weather.ForecastRound
+import com.doradsoft.ulpan.weather.IceCreamRound
 import com.doradsoft.ulpan.weather.Sky
-import com.doradsoft.ulpan.weather.Wear
 import com.doradsoft.ulpan.weather.ThermoRound
+import com.doradsoft.ulpan.weather.Wear
 import com.doradsoft.ulpan.weather.degrees
 import com.doradsoft.ulpan.weather.fahrenheit
 import com.doradsoft.ulpan.weather.weatherRounds
@@ -31,6 +32,11 @@ class WeatherTest {
                 for ((day, forecast) in round.days.withIndex()) assertEquals(listOf(round.plans[day]), round.plans.filter { it.fits(forecast) })
                 assertEquals(false, round.put(round.plans[0], 1))
                 assertEquals(true, round.plans.withIndex().map { (day, plan) -> round.put(plan, day) }.last())
+            }
+            is IceCreamRound -> {
+                assertTrue(round.degrees[1 - round.target] - round.degrees[round.target] >= 9)
+                assertEquals(false, round.put(1 - round.target))
+                assertEquals(true, round.put(round.target))
             }
             else -> error(round)
         }

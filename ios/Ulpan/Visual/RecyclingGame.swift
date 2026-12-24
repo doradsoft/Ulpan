@@ -521,7 +521,8 @@ private struct Workbench: View {
             GeometryReader { area in
                 let w = area.size.width, h = area.size.height, time = CGFloat(max(0, moment.date.timeIntervalSince(began)))
                 let turn = Int(time / 2.4), way = time / 2.4 - CGFloat(turn), fresh = turn == 0 && apart != nil
-                let name = fresh ? apart?.picture ?? "object_package" : turn % 2 == 0 ? "object_package" : "object_pizza_box"
+                let jar = fresh && apart?.picture == "object_jar"
+                let name = jar ? "object_jar_open" : fresh ? apart?.picture ?? "object_package" : turn % 2 == 0 ? "object_package" : "object_pizza_box"
                 let top = h * 0.74, r = h * 0.27, side = h * 0.56, middle = w - h * 1.28
                 let gap = min(1, max(0, (way - 0.55) / 0.2)) * h * 0.17, shown = min(1, max(0, (1 - way) / 0.12))
                 let blade = h * 0.36, cut = min(1, way / 0.55), snip = 0.75 + 0.25 * sin(time * 16)
@@ -532,16 +533,24 @@ private struct Workbench: View {
                     Color(hex: "B98452").frame(width: w, height: h - top).offset(y: top)
                     Color(hex: "D8A873").frame(width: w, height: h * 0.05).offset(y: top)
                     if let image = Art.load(name) {
+                        let broad = side * min(1, image.size.width / image.size.height), tall = broad * image.size.height / image.size.width
                         ForEach(0..<2, id: \.self) { half in
-                            Image(uiImage: image).resizable().frame(width: side, height: side)
-                                .mask(alignment: half == 0 ? .leading : .trailing) { Rectangle().frame(width: side / 2) }
-                                .position(x: middle + (half == 0 ? -gap : gap), y: top + h * 0.03 - side / 2)
+                            Image(uiImage: image).resizable().frame(width: broad, height: tall)
+                                .mask(alignment: half == 0 ? .leading : .trailing) { Rectangle().frame(width: broad / 2) }
+                                .position(x: middle + (jar ? 0 : half == 0 ? -gap : gap), y: top + h * 0.03 - tall / 2)
                         }
                         .opacity(shown)
                     }
-                    if way < 0.62, let image = Art.load("object_scissors") {
+                    // The lid of a jar is turned until it comes off.
+                    if jar, let lid = Art.load("object_jar_lid") {
+                        let tall = side * 0.6 * lid.size.height / lid.size.width, off = min(1, max(0, (way - 0.4) / 0.35))
+                        let wide = side * 0.6 * (off == 0 ? 0.93 + 0.07 * cos(way * 40) : 1), up = side * (1.2 + 0.14 * sin(off * .pi) - 0.8 * off * off)
+                        Image(uiImage: lid).resizable().frame(width: wide, height: tall)
+                            .position(x: middle - off * side * 0.62, y: top + h * 0.03 - up + tall / 2).opacity(shown)
+                    }
+                    if way < 0.62, !jar, let image = Art.load("object_scissors") {
                         Image(uiImage: image).resizable().frame(width: blade * snip, height: blade)
-                            .position(x: middle, y: top - side - blade * 0.2 + cut * side * 0.75)
+                            .position(x: middle, y: top - side + cut * side * 0.75)
                     }
                     Text(WastePlace.helper.name + "!").font(.custom("Assistant-ExtraLight", size: 17).weight(.heavy)).foregroundStyle(.white)
                         .position(x: w / 2, y: h * 0.89)

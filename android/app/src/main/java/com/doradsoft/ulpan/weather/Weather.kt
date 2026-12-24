@@ -100,7 +100,7 @@ internal fun weatherRounds(level: Difficulty, random: Random): List<Challenge> {
         Difficulty.LITTLE -> {
             val skies = listOf(dress(Sky.RAIN, 3, 2), dress(Sky.SNOW, 3, 2), dress(Sky.WIND, 2, 3), dress(Sky.SUN, 3, 2)).shuffled(random)
             val zones = ThermoRound.zones(random)
-            listOf(skies[0], zones[0], skies[1], zones[1], skies[2])
+            listOf(skies[0], zones[0], IceCreamRound.deal(random), skies[1], zones[1])
         }
         Difficulty.BIG -> {
             val morning = pick(8..16)

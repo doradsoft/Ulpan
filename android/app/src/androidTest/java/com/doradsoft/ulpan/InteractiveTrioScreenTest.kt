@@ -8,37 +8,17 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
-import com.doradsoft.ulpan.boards.Aim
-import com.doradsoft.ulpan.boards.BoardRound
-import com.doradsoft.ulpan.boards.CHESS_START
-import com.doradsoft.ulpan.boards.Chess
-import com.doradsoft.ulpan.boards.sudokuRounds
-import com.doradsoft.ulpan.mirrors.FoldRound
-import com.doradsoft.ulpan.mirrors.PaintRound
-import com.doradsoft.ulpan.mirrors.Paper
-import com.doradsoft.ulpan.mirrors.Way
-import com.doradsoft.ulpan.mirrors.squares
-import com.doradsoft.ulpan.sticks.Exercise
-import com.doradsoft.ulpan.sticks.StickRound
-import com.doradsoft.ulpan.sticks.Task as StickTask
-import com.doradsoft.ulpan.squares.Magic
-import com.doradsoft.ulpan.squares.SquareRound
-import com.doradsoft.ulpan.hanoi.HanoiRound
-import com.doradsoft.ulpan.hanoi.Towers
-import com.doradsoft.ulpan.river.Crossing
-import com.doradsoft.ulpan.river.FAR
-import com.doradsoft.ulpan.river.Kind as RiverKind
-import com.doradsoft.ulpan.river.Passenger
-import com.doradsoft.ulpan.river.RiverRound
-import com.doradsoft.ulpan.river.Rule as RiverRule
-import com.doradsoft.ulpan.homes.Animal
-import com.doradsoft.ulpan.homes.HomeRound
 import com.doradsoft.ulpan.afterblessing.Card
 import com.doradsoft.ulpan.afterblessing.Food as Dish
 import com.doradsoft.ulpan.afterblessing.Plate
 import com.doradsoft.ulpan.afterblessing.TableRound
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
+import com.doradsoft.ulpan.boards.Aim
+import com.doradsoft.ulpan.boards.BoardRound
+import com.doradsoft.ulpan.boards.CHESS_START
+import com.doradsoft.ulpan.boards.Chess
+import com.doradsoft.ulpan.boards.sudokuRounds
 import com.doradsoft.ulpan.clock.DayTime
 import com.doradsoft.ulpan.clock.DialRound
 import com.doradsoft.ulpan.clock.FixClockRound
@@ -72,16 +52,21 @@ import com.doradsoft.ulpan.friends.TalkRound
 import com.doradsoft.ulpan.friends.friendsRounds
 import com.doradsoft.ulpan.grammar.ReelRound
 import com.doradsoft.ulpan.grammar.orders
+import com.doradsoft.ulpan.hanoi.HanoiRound
+import com.doradsoft.ulpan.hanoi.Towers
 import com.doradsoft.ulpan.hanukkiah.DoorRound
 import com.doradsoft.ulpan.hanukkiah.ForgeRound
 import com.doradsoft.ulpan.hanukkiah.LightRound
 import com.doradsoft.ulpan.hanukkiah.Meeting
 import com.doradsoft.ulpan.hanukkiah.MeetingRound
 import com.doradsoft.ulpan.hanukkiah.OilRound
+import com.doradsoft.ulpan.homes.Animal
+import com.doradsoft.ulpan.homes.HomeRound
 import com.doradsoft.ulpan.kitchen.CupRound
 import com.doradsoft.ulpan.kitchen.Liquid
 import com.doradsoft.ulpan.kitchen.Powder
 import com.doradsoft.ulpan.kitchen.ScaleRound
+import com.doradsoft.ulpan.kitchen.SpoonRound
 import com.doradsoft.ulpan.kitchen.grams
 import com.doradsoft.ulpan.kitchen.kitchenRounds
 import com.doradsoft.ulpan.kosher.Custom
@@ -96,6 +81,8 @@ import com.doradsoft.ulpan.length.BridgeRound
 import com.doradsoft.ulpan.length.LengthRound
 import com.doradsoft.ulpan.length.LengthTask
 import com.doradsoft.ulpan.length.Measured
+import com.doradsoft.ulpan.length.SizeRound
+import com.doradsoft.ulpan.length.Sized
 import com.doradsoft.ulpan.length.Tool
 import com.doradsoft.ulpan.melachot.BorerRound
 import com.doradsoft.ulpan.melachot.Deed as FridayDeed
@@ -108,6 +95,12 @@ import com.doradsoft.ulpan.mezuzah.HouseRound
 import com.doradsoft.ulpan.mezuzah.Room as MezuzahRoom
 import com.doradsoft.ulpan.mezuzah.ScrollRound
 import com.doradsoft.ulpan.mezuzah.Tilt
+import com.doradsoft.ulpan.mirrors.FoldRound
+import com.doradsoft.ulpan.mirrors.PaintRound
+import com.doradsoft.ulpan.mirrors.Paper
+import com.doradsoft.ulpan.mirrors.Way
+import com.doradsoft.ulpan.mirrors.squares
+import com.doradsoft.ulpan.money.BalanceRound
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
@@ -146,6 +139,12 @@ import com.doradsoft.ulpan.recycling.RecyclingRound
 import com.doradsoft.ulpan.recycling.things
 import com.doradsoft.ulpan.rhymes.RhymeRound
 import com.doradsoft.ulpan.rhymes.rhymeRounds
+import com.doradsoft.ulpan.river.Crossing
+import com.doradsoft.ulpan.river.FAR
+import com.doradsoft.ulpan.river.Kind as RiverKind
+import com.doradsoft.ulpan.river.Passenger
+import com.doradsoft.ulpan.river.RiverRound
+import com.doradsoft.ulpan.river.Rule as RiverRule
 import com.doradsoft.ulpan.road.CrossRound
 import com.doradsoft.ulpan.road.Junction
 import com.doradsoft.ulpan.road.PressRound
@@ -162,6 +161,7 @@ import com.doradsoft.ulpan.sabbath.Act
 import com.doradsoft.ulpan.sabbath.ActsRound
 import com.doradsoft.ulpan.sabbath.Evening
 import com.doradsoft.ulpan.sabbath.MealsRound
+import com.doradsoft.ulpan.sabbath.PlaceRound
 import com.doradsoft.ulpan.sabbath.SetRound
 import com.doradsoft.ulpan.sabbath.Spice
 import com.doradsoft.ulpan.sabbath.SpiceRound
@@ -177,6 +177,11 @@ import com.doradsoft.ulpan.signs.Creature
 import com.doradsoft.ulpan.signs.Egg
 import com.doradsoft.ulpan.signs.EggRound
 import com.doradsoft.ulpan.signs.InspectRound as AnimalRound
+import com.doradsoft.ulpan.squares.Magic
+import com.doradsoft.ulpan.squares.SquareRound
+import com.doradsoft.ulpan.sticks.Exercise
+import com.doradsoft.ulpan.sticks.StickRound
+import com.doradsoft.ulpan.sticks.Task as StickTask
 import com.doradsoft.ulpan.synonyms.PathRound
 import com.doradsoft.ulpan.synonyms.synonymRounds
 import com.doradsoft.ulpan.tefillin.Day as TefillinDay
@@ -208,6 +213,7 @@ import com.doradsoft.ulpan.tzitzit.ThreadRound
 import com.doradsoft.ulpan.tzitzit.TieRound
 import com.doradsoft.ulpan.tzitzit.Winding
 import com.doradsoft.ulpan.weather.DressRound
+import com.doradsoft.ulpan.weather.IceCreamRound
 import com.doradsoft.ulpan.weather.Sky
 import com.doradsoft.ulpan.weather.ThermoRound
 import com.doradsoft.ulpan.weather.Wear
@@ -1298,6 +1304,62 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("help-spoon").performTouchInput { click() }
         ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("help-flashlight").performTouchInput { swipe(center, center - Offset(0f, 200.dp.toPx())) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theLockedBalanceIsLetGo() {
+        val round = BalanceRound(listOf(5000), listOf(1000, 1000, 500, 200, 100))
+        ui.setContent {
+            ChallengeRounds(Game.SHEKELS, {}, Difficulty.BIG) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("pan-1").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("pan-0").performTouchInput { click() }
+        ui.onNodeWithText("₪50").assertExists()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun sizesGoBackToTheirThings() {
+        val round = SizeRound(listOf(Sized.ANT, Sized.PENCIL, Sized.DOOR, Sized.BUS), listOf(Sized.BUS, Sized.ANT, Sized.DOOR, Sized.PENCIL))
+        ui.setContent {
+            ChallengeRounds(Game.LENGTH_MEASURE, {}, Difficulty.TEEN) { _, _ -> listOf(round) }
+        }
+        ui.onNodeWithTag("tag-ANT").performTouchInput { click() }
+        ui.onNodeWithTag("size-BUS").performTouchInput { click() }
+        ui.onNodeWithText("נסו שוב").assertExists()
+        for (thing in round.things) {
+            ui.onNodeWithTag("tag-$thing").performTouchInput { click() }
+            ui.onNodeWithTag("size-$thing").performTouchInput { click() }
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun iceCreamCupAndSpoonsGoToTheirPlaces() {
+        val ice = IceCreamRound(listOf(30, 5))
+        val kiddush = PlaceRound(Random(1))
+        val spoons = SpoonRound(Powder.SUGAR, 2)
+        ui.setContent {
+            ChallengeRounds(Game.WEATHER, {}, Difficulty.LITTLE) { _, _ -> listOf(ice, kiddush, spoons) }
+        }
+        fun drag(from: String, to: String) {
+            val target = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center
+            val start = ui.onNodeWithTag(from).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(from).performTouchInput { swipe(center, center + target - start, 400) }
+        }
+        drag("icecream", "yard-0")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        drag("icecream", "yard-1")
+        ui.onNodeWithTag("next-round").performClick()
+        drag("cup", "table-FRUIT")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        drag("cup", "table-CAKE")
+        drag("cup", "table-BREAD")
+        ui.onNodeWithTag("next-round").performClick()
+        ui.onNodeWithTag("spoon").performClick()
+        ui.onNodeWithTag("mix").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("spoon").performClick()
+        ui.onNodeWithTag("mix").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

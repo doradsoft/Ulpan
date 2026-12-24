@@ -33,11 +33,13 @@ enum Kitchen {
     enum Step {
         case cup(Cup)
         case weigh(Weighing)
+        case spoons(Spoons)
 
         var signature: String {
             switch self {
             case .cup(let cup): "\(cup.liquid):\(cup.target)"
             case .weigh(let scale): "\(scale.powder):\(scale.target)"
+            case .spoons(let round): "\(round.powder)=\(round.target)"
             }
         }
     }
@@ -56,9 +58,11 @@ enum Kitchen {
                 .cup(Cup(pourToLine, liquid: wet[2], marks: 8, target: [3, 5, 6].randomElement()!, line: true)),
             ]
         case .little:
-            return ([2] + [1, 3, 4].shuffled()).enumerated().map { i, target in
-                .cup(Cup(pourRecipe, liquid: wet[i], marks: 4, target: target, recipe: [wetLabel(i) + say(quarters[target])]))
+            var steps = ([2] + [1, 3, 4].shuffled().prefix(2)).enumerated().map { i, target in
+                Step.cup(Cup(pourRecipe, liquid: wet[i], marks: 4, target: target, recipe: [wetLabel(i) + say(quarters[target])]))
             }
+            steps.insert(.spoons(Spoons(powder: dry[0], target: Int.random(in: 2...6))), at: 1)
+            return steps
         case .big:
             let pours = Array((2...9).shuffled().prefix(2))
             let first = step(5...12), there = step(3...8), second = there + step(3...8)
@@ -170,6 +174,7 @@ struct KitchenGame: View {
                 switch steps[s.stage] {
                 case .cup(let cup): CupBoard(s: s, cup: cup, total: steps.count).id(s.stage)
                 case .weigh(let scale): ScaleBoard(s: s, scale: scale, total: steps.count).id(s.stage)
+                case .spoons(let round): SpoonBoard(s: s, spoons: round, total: steps.count).id(s.stage)
                 }
             }
         }
@@ -603,5 +608,155 @@ private enum KitchenArt {
         cup.addLine(to: CGPoint(x: x + w * 0.68, y: y + h * 0.5))
         cup.addCurve(to: CGPoint(x: x, y: y + h * 0.5), control1: CGPoint(x: x + w * 0.68, y: y + h * 1.03), control2: CGPoint(x: x, y: y + h * 1.03))
         ctx.fill(cup, with: .color(Color(hex: "AAB5C0")))
+    }
+}
+
+// MARK: - Spoons
+
+/// The recipe asks for spoons. The player counts them into the bowl, and mixes when there are enough.
+struct Spoons {
+    static let question = "הוסיפו כפות לפי המתכון", mixWord = "ערבבו", back = "החזרת כף", tooLittle = "פחות מדי"
+    static let names = ["קערה ריקה", "כף אחת", "שתי כפות", "שלוש כפות", "ארבע כפות", "חמש כפות", "שש כפות", "שבע כפות", "שמונה כפות"]
+
+    let powder, target: Int
+    /// How many spoons are in the bowl.
+    private(set) var count = 0
+
+    init(powder: Int, target: Int) {
+        self.powder = powder
+        self.target = target
+    }
+
+    var recipe: Reading { Kitchen.say(Kitchen.powders[powder].label) + Kitchen.say(Self.names[target]) }
+    var ready: Bool { count == target }
+    mutating func add(_ spoon: Int) { count = min(max(count + spoon, 0), Self.names.count - 1) }
+}
+
+private struct SpoonBoard: View {
+    @ObservedObject var s: GameSession
+    @State var spoons: Spoons
+    let total: Int
+    @State private var fall: CGFloat = 1
+    @State private var turn: CGFloat = 0
+
+    var body: some View {
+        KitchenFrame(s: s, recipe: [spoons.recipe]) {
+            Color.clear.modifier(BowlDrawing(fall: fall, turn: turn, count: s.solved ? spoons.target : spoons.count, powder: Kitchen.powders[spoons.powder].color))
+                .accessibilityElement().accessibilityLabel(String(Kitchen.powders[spoons.powder].label.dropLast()))
+                .accessibilityValue(Spoons.names[spoons.count]).accessibilityIdentifier("bowl")
+        } controls: {
+            Button { move(1) } label: {
+                ControlFace(name: "כף", lit: s.hint && spoons.count < spoons.target) {
+                    Canvas { ctx, size in KitchenArt.scoop(size, 0.8, "E9E0CE", in: &ctx) }
+                }
+            }
+            .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.names[1]) })).accessibilityIdentifier("spoon")
+            Button { move(-1) } label: {
+                ControlFace(name: Spoons.back, lit: s.hint && spoons.count > spoons.target) {
+                    Canvas { ctx, size in KitchenArt.scoop(size, 0.8, "FFFFFF", in: &ctx) }
+                }
+            }
+            .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.back) })).accessibilityIdentifier("spoon-back")
+            Button(action: mix) {
+                ControlFace(name: Spoons.mixWord, lit: s.hint && spoons.ready) {
+                    Canvas { ctx, size in KitchenArt.whisk(CGPoint(x: size.width / 2, y: size.height / 2), size.height * 0.9, 0, in: ctx) }
+                }
+            }
+            .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.mixWord) })).accessibilityIdentifier("mix")
+        }
+        .onAppear {
+            s.begin(total: total, question: Spoons.question, source: "כשיש מספיק כפות, מערבבים", hint: true, narration: [spoons.recipe])
+            if s.solved { turn = 1 }
+        }
+    }
+
+    private func move(_ spoon: Int) {
+        guard !s.solved else { return }
+        s.dismissHint()
+        spoons.add(spoon)
+        if spoon > 0 {
+            fall = 0
+            withAnimation(.easeIn(duration: 0.38)) { fall = 1 }
+        }
+        s.reader.preview(Spoons.names[spoons.count])
+    }
+
+    private func mix() {
+        guard !s.solved else { return }
+        s.dismissHint()
+        if spoons.ready { withAnimation(.easeInOut(duration: 1.8)) { turn = 1 } }
+        s.answer(spoons.ready, completionName: Spoons.names[spoons.target], missName: spoons.count > spoons.target ? Kitchen.tooMuch : Spoons.tooLittle)
+    }
+}
+
+/// Every spoon stays a heap of its own, until the whisk goes round and there is a dough.
+private struct BowlDrawing: ViewModifier, Animatable {
+    var fall, turn: CGFloat
+    let count: Int
+    let powder: String
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(fall, turn) }
+        set {
+            fall = newValue.first
+            turn = newValue.second
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            Canvas { ctx, size in
+                KitchenArt.wall(size, counter: size.height * 0.8, in: &ctx)
+                KitchenArt.spoonBowl(size, count: count, drop: fall, turn: turn, powder: powder, in: ctx)
+            }
+        }
+    }
+}
+
+private extension KitchenArt {
+    private static func oval(_ at: CGPoint, _ wide: CGFloat, _ tall: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: at.x - wide / 2, y: at.y - tall / 2, width: wide, height: tall))
+    }
+
+    /// The lower or the upper half of an oval.
+    private static func half(_ at: CGPoint, _ rx: CGFloat, _ ry: CGFloat, upper: Bool) -> Path {
+        var path = Path()
+        path.addArc(center: .zero, radius: 1, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: upper)
+        path.closeSubpath()
+        return path.applying(CGAffineTransform(translationX: at.x, y: at.y).scaledBy(x: rx, y: ry))
+    }
+
+    /// A whisk that leans by `angle`, in degrees.
+    static func whisk(_ at: CGPoint, _ tall: CGFloat, _ angle: Double, in context: GraphicsContext) {
+        var ctx = context
+        ctx.translateBy(x: at.x, y: at.y)
+        ctx.rotate(by: .degrees(angle))
+        var handle = Path()
+        handle.move(to: CGPoint(x: 0, y: -tall / 2))
+        handle.addLine(to: .zero)
+        ctx.stroke(handle, with: .color(Color(hex: "B57A48")), style: StrokeStyle(lineWidth: tall * 0.1, lineCap: .round))
+        for part in [CGFloat(0.18), 0.36] { ctx.stroke(oval(CGPoint(x: 0, y: tall * 0.21), tall * part, tall * 0.5), with: .color(Color(hex: "8A96A3")), lineWidth: tall * 0.03) }
+    }
+
+    static func spoonBowl(_ size: CGSize, count: Int, drop: CGFloat, turn: CGFloat, powder: String, in ctx: GraphicsContext) {
+        let wide = min(size.width * 0.86, size.height * 1.05), rim = CGPoint(x: size.width / 2, y: size.height * 0.56), r = wide * 0.085
+        ctx.fill(half(rim, wide / 2, wide * 0.36, upper: false), with: .color(Color(hex: "3F8FB5")))
+        ctx.fill(oval(rim, wide, wide * 0.34), with: .color(Color(hex: "2F6F8F")))
+        ctx.fill(oval(rim, wide * 0.92, wide * 0.29), with: .color(Color(hex: "DCEFF6")))
+        if turn < 1 {
+            for i in 0..<count {
+                let high = i == count - 1 ? (1 - drop) * size.height * 0.4 : 0
+                let at = CGPoint(x: rim.x + wide * (CGFloat(i % 4) - 1.5) * 0.2, y: rim.y + wide * (i < 4 ? -0.035 : 0.075) - high)
+                for (color, grow) in [("B9A98C", CGFloat(1.12)), (powder, 1)] {
+                    let shade = GraphicsContext.Shading.color(Color(hex: color).opacity(Double(1 - turn)))
+                    ctx.fill(half(at, r * grow, r * grow, upper: true), with: shade)
+                    ctx.fill(half(at, r * grow, r * 0.3 * grow, upper: false), with: shade)
+                }
+            }
+        }
+        if turn > 0 {
+            ctx.fill(oval(rim, wide * 0.8, wide * 0.23), with: .color(Color(hex: "F1D9A6").opacity(Double(turn))))
+            let way = turn * 6 * .pi
+            whisk(CGPoint(x: rim.x + cos(way) * wide * 0.2, y: rim.y + sin(way) * wide * 0.05 - wide * 0.12), wide * 0.5, 14, in: ctx)
+        }
     }
 }

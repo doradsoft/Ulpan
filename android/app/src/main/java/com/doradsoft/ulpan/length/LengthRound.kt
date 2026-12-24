@@ -112,6 +112,7 @@ internal fun lengthRounds(level: Difficulty, random: Random): List<Challenge> {
             val gap = orders(21..45, 1, odd = true)
             fun shift() = (12..34).random(random)
             listOf(LengthRound(LengthTask.ORDER, emptyList(), orders(31..119, 1, odd = true), 1),
+                SizeRound.deal(random),
                 LengthRound(LengthTask.MATCH, listOf(Measured(tools[0], first)), first, 1, shift = shift()),
                 // The start of this ruler broke off, so its marks have to be subtracted.
                 LengthRound(LengthTask.MATCH, listOf(Measured(tools[1], second)), second, 1, shift = shift(), firstMark = (3..7).random(random)),

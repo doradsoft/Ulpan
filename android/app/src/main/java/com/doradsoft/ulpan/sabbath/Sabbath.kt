@@ -93,7 +93,7 @@ internal fun sabbathRounds(level: Difficulty, random: Random): List<Challenge> {
         Difficulty.TEEN -> {
             val customs = listOf(false, true).shuffled(random)
             fun candles(ashkenaz: Boolean) = acts(if (ashkenaz) Evening.ASHKENAZ else Evening.SEPHARAD)
-            listOf(candles(customs[0]), SpiceRound(customs[1], random), acts(Evening.YAKNEHAZ), candles(customs[1]), SpiceRound(customs[0], random))
+            listOf(candles(customs[0]), SpiceRound(customs[1], random), PlaceRound(random), acts(Evening.YAKNEHAZ), candles(customs[1]), SpiceRound(customs[0], random))
         }
     }
 }

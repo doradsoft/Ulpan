@@ -14,10 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -74,6 +77,14 @@ private val liters = mapOf(250 to Reading("ר|בע לי|טר", "ʁˈe|vaʔ lˈi|
 private val kilos = mapOf(250 to Reading("ר|בע קי|לו", "ʁˈe|vaʔ kˈi|lo"), 500 to Reading("ח|צי קי|לו", "χa|tsˈi kˈi|lo"),
     750 to Reading("שלו|שת רב|עי קי|לו", "ʃlˈo|ʃet ʁiv|ʔˈej kˈi|lo"))
 
+private val spoonRecipe = Reading("הו|סי|פו כ|פות ל|פי ה|מת|כון", "ho|sˈi|fu ka|pˈot le|fˈi ha|mat|kˈon")
+private val mixWord = Reading("ער|ב|בו", "ʔaʁ|be|vˈu")
+private val backWord = Reading("הח|ז|רת כף", "haχ|za|ʁˈat kˈaf")
+private val tooLittle = Reading("פ|חות מ|די", "pa|χˈot mi|dˈaj")
+internal val spoons = listOf(Reading("ק|ע|רה רי|קה", "ke|ʔa|ʁˈa ʁe|kˈa"), Reading("כף א|חת", "kˈaf ʔa|χˈat"), Reading("שתי כ|פות", "ʃtˈej ka|pˈot"),
+    Reading("ש|לוש כ|פות", "ʃa|lˈoʃ ka|pˈot"), Reading("אר|בע כ|פות", "ʔˈaʁ|ba ka|pˈot"), Reading("ח|מש כ|פות", "χa|mˈeʃ ka|pˈot"),
+    Reading("שש כ|פות", "ʃˈeʃ ka|pˈot"), Reading("ש|בע כ|פות", "ʃˈe|va ka|pˈot"), Reading("שמו|נה כ|פות", "ʃmˈo|ne ka|pˈot"))
+
 internal fun milliliters(n: Int) = Reading("$n\u00a0מ״ל", if (n == 0) "ʔˈefes,milalˈiteʁ" else maleCount(n, "milalˈiteʁ", "milalˈiteʁ"))
 internal fun grams(n: Int) = Reading("$n\u00a0גרם", if (n == 0) "ʔˈefes,ɡʁˈam" else maleCount(n, "ɡʁˈam", "ɡʁˈam"))
 
@@ -88,8 +99,11 @@ internal fun kitchenRounds(level: Difficulty, random: Random): List<Challenge> {
             CupRound(emptyCup, liquids[0], 8, 0, start = 8),
             CupRound(pourToLine, liquids[2], 8, listOf(3, 5, 6).random(random), line = true),
         )
-        Difficulty.LITTLE -> (listOf(2) + listOf(1, 3, 4).shuffled(random)).mapIndexed { i, target ->
-            CupRound(pourRecipe, liquids[i], 4, target, recipe = listOf(liquids[i].label + quarters[target]))
+        Difficulty.LITTLE -> {
+            val cups = (listOf(2) + listOf(1, 3, 4).shuffled(random).take(2)).mapIndexed { i, target ->
+                CupRound(pourRecipe, liquids[i], 4, target, recipe = listOf(liquids[i].label + quarters[target]))
+            }
+            listOf(cups[0], SpoonRound(powders[0], (2..6).random(random)), cups[1], cups[2])
         }
         Difficulty.BIG -> {
             val pours = (2..9).shuffled(random).take(2)
@@ -304,12 +318,12 @@ private fun Modifier.hold(start: () -> Unit, end: () -> Unit, tap: () -> Unit) =
     onClick { tap(); true }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.sink() {
+private fun DrawScope.sink() {
     val w = size.width
     val h = size.height
-    drawArc(Color(0xFF8A96A3), 180f, 180f, false, Offset(w * 0.3f, h * 0.04f), Size(w * 0.34f, h * 0.4f), style = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.09f))
+    drawArc(Color(0xFF8A96A3), 180f, 180f, false, Offset(w * 0.3f, h * 0.04f), Size(w * 0.34f, h * 0.4f), style = Stroke(w * 0.09f))
     drawLine(Color(0xFF8A96A3), Offset(w * 0.64f, h * 0.24f), Offset(w * 0.64f, h * 0.58f), w * 0.09f)
-    drawRoundRect(Color(0xFFC3CCD5), Offset(w * 0.04f, h * 0.56f), Size(w * 0.92f, h * 0.36f), androidx.compose.ui.geometry.CornerRadius(h * 0.12f))
+    drawRoundRect(Color(0xFFC3CCD5), Offset(w * 0.04f, h * 0.56f), Size(w * 0.92f, h * 0.36f), CornerRadius(h * 0.12f))
     drawOval(Color(0xFF6B7783), Offset(w * 0.12f, h * 0.6f), Size(w * 0.76f, h * 0.16f))
 }
 
@@ -396,4 +410,69 @@ internal class ScaleRound(
     }
 
     internal companion object { val SCOOPS = listOf(50, 100) }
+}
+
+/** The recipe asks for spoons. The player counts them into the bowl, and mixes when there are enough. */
+internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
+    private val recipe = listOf(powder.label + spoons[target])
+    override val question = spoonRecipe
+    override val source = "כשיש מספיק כפות, מערבבים"
+    override val autoReadings get() = recipe
+    override val readings get() = spoons + mixWord + backWord + tooLittle + tooMuch
+    override val completionReading get() = spoons[target]
+    override val missReading get() = if (count > target) tooMuch else tooLittle
+    override val varietyKey get() = "$powder:$target"
+    override val hint = TimedHint(5000)
+    override val minimumHeight = 520.dp
+
+    /** How many spoons are in the bowl. */
+    internal var count by mutableIntStateOf(0)
+        private set
+
+    internal fun add(spoon: Int) {
+        hint.dismiss()
+        count = (count + spoon).coerceIn(0, spoons.lastIndex)
+    }
+
+    internal fun mix(): Boolean {
+        hint.dismiss()
+        return count == target
+    }
+
+    @Composable
+    override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        val drop = remember { Animatable(1f) }
+        val turn = remember { Animatable(0f) }
+        LaunchedEffect(count) {
+            if (count > 0 && !solved) {
+                drop.snapTo(0f)
+                drop.animateTo(1f, tween(380))
+            }
+        }
+        LaunchedEffect(solved) { if (solved) turn.animateTo(1f, tween(1800)) }
+        val shown = if (solved) target else count
+        Kitchen(recipe, reader, solved, { modifier ->
+            Canvas(modifier.clip(RoundedCornerShape(24.dp)).testTag("bowl").semantics {
+                contentDescription = powder.label.text.dropLast(1)
+                stateDescription = spoons[shown].text
+            }) {
+                kitchen(size.height * 0.8f)
+                spoonBowl(shown, drop.value, turn.value, powder.color)
+            }
+        }) {
+            fun move(spoon: Int) {
+                add(spoon)
+                reader.preview(spoons[count])
+            }
+            Control("spoon", "כף", hint.visible && count < target, Modifier.answerClick(onPreview = { reader.preview(spoons[1]) }) { move(1) }) {
+                Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.8f, Color(0xFFE9E0CE)) }
+            }
+            Control("spoon-back", "החזרת כף", hint.visible && count > target, Modifier.answerClick(onPreview = { reader.preview(backWord) }) { move(-1) }) {
+                Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.8f, Color.White) }
+            }
+            Control("mix", "ערבבו", hint.visible && count == target, Modifier.answerClick(onPreview = { reader.preview(mixWord) }) { answer(mix()) }) {
+                Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) { whisk(center, size.height * 0.9f, 0f) }
+            }
+        }
+    }
 }

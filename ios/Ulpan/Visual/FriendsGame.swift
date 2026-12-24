@@ -152,6 +152,14 @@ enum FriendsSort {
              [MelachotThing("לשון הרע"), MelachotThing("רכילות"), MelachotThing("אונאת דברים")], (0..<3).map { i in FriendsTalk.harm[i * 2..<i * 2 + 2].map { MelachotThing($0) } })
     }
 
+    /// What may be cut, torn or thrown away, and what is wasted for nothing.
+    static func waste() -> MelachotSort {
+        sort(MelachotSorting(question: "בל תשחית: מה אסור?", source: "רמב״ם מלכים ו׳ ח׳–י׳: אסור להשחית לחינם", done: inPlace, miss: notThere),
+             [MelachotThing("אסור", "sign_bad"), MelachotThing("מותר", "sign_ok")],
+             [[MelachotThing("לזרוק אוכל טוב", "bread"), MelachotThing("לקרוע בגד", "pants"), MelachotThing("לשבור כלים בכעס", "shards")],
+              [MelachotThing("לגזום ענפים", "branches"), MelachotThing("לכרות עץ סרק", "tree_bare")]])
+    }
+
     static func telling() -> MelachotSort {
         sort(MelachotSorting(question: "לספר למורה?", source: "חפץ חיים: רק כדי למנוע נזק", done: inPlace, miss: notThere),
              [MelachotThing("מספרים", "megaphone"), MelachotThing("לא מספרים", "hush")],
@@ -179,7 +187,7 @@ enum FriendsTask {
         case .big:
             let bad = FriendsTalk.harm.shuffled(), good = FriendsTalk.kind.shuffled()
             return [.sort(FriendsSort.lost()), .talk(FriendsTalk(Array(bad[0..<3] + good[0..<3]))), .sort(FriendsSort.honor()), .talk(FriendsTalk(Array(bad[3..<6] + good[2..<5])))]
-        case .teen: return [.ladder(FriendsLadder()), .sort(FriendsSort.speech()), .sort(FriendsSort.duty()), .sort(FriendsSort.telling())]
+        case .teen: return [.ladder(FriendsLadder()), .sort(FriendsSort.speech()), .sort(FriendsSort.waste()), .sort(FriendsSort.duty()), .sort(FriendsSort.telling())]
         }
     }
 }
