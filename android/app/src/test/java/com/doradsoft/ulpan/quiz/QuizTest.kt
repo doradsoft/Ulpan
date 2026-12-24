@@ -21,7 +21,7 @@ class QuizTest {
             
             
             
-            Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
+            Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
             for (level in game.levels) {
@@ -104,10 +104,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("שבע חציות", answerFor(Game.RIVER_CROSSING, "g_wgc_7_moves", Difficulty.BIG))
-        assertEquals("אחת עשרה חציות", answerFor(Game.RIVER_CROSSING, "t_3s_3w_moves", Difficulty.TEEN))
-        assertEquals("שבע עשרה דקות", answerFor(Game.RIVER_CROSSING, "t_bridge_1_2_5_10", Difficulty.TEEN))
-        assertEquals("שמונה עשרה דקות", answerFor(Game.RIVER_CROSSING, "t_bridge_1_3_6_8", Difficulty.TEEN))
         assertEquals("שבעה צעדים", answerFor(Game.TOWER_OF_HANOI, "l_3_rings_moves", Difficulty.LITTLE))
         assertEquals("חמישה עשר צעדים", answerFor(Game.TOWER_OF_HANOI, "g_4_rings_moves", Difficulty.BIG))
         assertEquals("שלושים ואחד צעדים", answerFor(Game.TOWER_OF_HANOI, "t_5_rings_moves", Difficulty.TEEN))

@@ -159,6 +159,7 @@ struct VisualGame: View {
         case "SYNONYMS": SynonymsGame(s: s)
         case "MOON_PHASES": MoonGame(s: s)
         case "ANIMAL_HOMES": HomesGame(s: s)
+        case "RIVER_CROSSING": RiverGame(s: s)
         case "WORD_ROOTS": RootsGame(s: s)
         case "PLURALS": PluralsGame(s: s)
         case "GENDER_NUMBERS": GenderGame(s: s)

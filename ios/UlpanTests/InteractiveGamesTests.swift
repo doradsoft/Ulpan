@@ -204,6 +204,32 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheHintBringsEveryoneOver() {
+        for text in RiverKind.allCases.map(\.name) + RiverRule.allCases.flatMap({ [$0.question, $0.miss] }) + [RiverTrip.done, "שוט!", "לאי!", "לגדה!", "קדימה!", "צעד אחורה", "מהתחלה", "מי משיט?"] { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in RiverKind.allCases.map(\.picture) + ["flashlight", "boat"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertEqual(RiverDeal.wolves(3, seats: 2).best, 11)
+        XCTAssertEqual(RiverDeal.wolves(4, seats: 3).best, 9)
+        XCTAssertFalse(RiverDeal.wolves(4, seats: 2).solvable)
+        XCTAssertEqual(RiverDeal.lantern([1, 2, 5, 10]).limit, 17)
+        XCTAssertFalse(RiverDeal.meal(RiverDeal.islands[0], seats: 2).solvable)
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<6 {
+                for var trip in RiverDeal.deal(level: level) {
+                    var last: Bool?, cost = 0
+                    while last != true, let step = trip.next {
+                        for i in step.crew where !trip.aboard.contains(i) { XCTAssertTrue(trip.board(i)) }
+                        cost += trip.crossing.cost(step.crew)
+                        last = trip.sail(step.to)
+                        XCTAssertNotEqual(last, false)
+                        if last == false { break }
+                    }
+                    XCTAssertEqual(last, true)
+                    XCTAssertEqual(cost, trip.crossing.best)
+                }
+            }
+        }
+    }
+
     func testEveryAnimalComesHome() {
         let animals = HomeAnimal.young + HomeAnimal.farm + HomeAnimal.wild + HomeAnimal.builders, things = HomeLand.lands.flatMap { [$0.0] + $0.1 }
         XCTAssertEqual(Set(animals.map(\.home)), Set(HomeDwelling.allCases))

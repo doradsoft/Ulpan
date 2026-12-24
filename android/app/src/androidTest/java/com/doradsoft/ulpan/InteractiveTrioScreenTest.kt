@@ -8,6 +8,12 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.river.Crossing
+import com.doradsoft.ulpan.river.FAR
+import com.doradsoft.ulpan.river.Kind as RiverKind
+import com.doradsoft.ulpan.river.Passenger
+import com.doradsoft.ulpan.river.RiverRound
+import com.doradsoft.ulpan.river.Rule as RiverRule
 import com.doradsoft.ulpan.homes.Animal
 import com.doradsoft.ulpan.homes.HomeRound
 import com.doradsoft.ulpan.afterblessing.Card
@@ -427,6 +433,24 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theFarmerSailsEveryoneOver() {
+        val who = listOf(RiverKind.FARMER, RiverKind.CAT, RiverKind.MOUSE, RiverKind.CHEESE).map { Passenger(it) }
+        val round = RiverRound(Crossing(RiverRule.EATEN, who, 3, eats = listOf(RiverKind.CAT to RiverKind.MOUSE, RiverKind.MOUSE to RiverKind.CHEESE)))
+        ui.setContent { ChallengeRounds(Game.RIVER_CROSSING, {}, Difficulty.LITTLE) { _, _ -> listOf(round) } }
+        ui.onNodeWithTag("sail-$FAR").performClick()
+        ui.runOnIdle { assertEquals(0, round.progressValue) }
+        for (step in 1..3) {
+            val (crew, to) = checkNotNull(round.next())
+            for (i in crew) if (i !in round.aboard) ui.onNodeWithTag("rider-$i").performClick()
+            ui.onNodeWithTag("sail-$to").performClick()
+            ui.waitForIdle()
+            ui.mainClock.advanceTimeBy(1500)
+            ui.waitForIdle()
+            ui.runOnIdle { assertEquals(step, round.progressValue) }
+        }
+        ui.waitUntil(5_000) { ui.onAllNodesWithTag("replay-rounds").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun anAnimalGoesIntoItsHome() {
