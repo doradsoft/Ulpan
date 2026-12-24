@@ -122,7 +122,8 @@ internal class SkyRound(val wishes: List<Wish>, val orbit: Boolean, private val 
         val done = solved || there
         LaunchedEffect(there) {
             if (there && !solved) {
-                delay(2200)
+                // A long note needs more time to be read.
+                delay(if (wish.note.length > 40) 4500 else 2200)
                 next()
             }
         }

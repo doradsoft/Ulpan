@@ -346,7 +346,7 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryMoonComesToItsPlace() {
-        let wishes = [MoonWish.shapes, MoonWish.thin, MoonWish.full, MoonWish.quarters, MoonWish.dates, MoonWish.eclipses, MoonWish.blessings].flatMap { $0 } + [MoonWish.lap], growing = MoonTask.growing
+        let wishes = [MoonWish.shapes, MoonWish.thin, MoonWish.full, MoonWish.quarters, MoonWish.dates, MoonWish.eclipses, MoonWish.blessings].flatMap { $0 } + [MoonWish.lap, MoonWish.everyone], growing = MoonTask.growing
         let words = wishes.map(\.name) + MoonOrder.month.map(MoonOrder.name) + [MoonSky.lovely, MoonOrder.question, MoonOrder.otherDay, MoonOrder.done, growing.question, growing.done, growing.miss, "מתמלא", "מתמעט"]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         for name in MoonOrder.month.map(MoonOrder.picture) + ["earth", "sun", "house"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
