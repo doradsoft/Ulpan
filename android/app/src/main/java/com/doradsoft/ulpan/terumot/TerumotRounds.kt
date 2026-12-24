@@ -274,7 +274,8 @@ internal class CountRound(val shares: List<Share>) : Challenge {
     override val question = countQuestion
     override val source = "העבירו אצבע על הפירות"
     override val autoReadings get() = listOf(shares[0].name, shares[0].part)
-    override val readings get() = listOf(now.name, now.part, now.taker.reading)
+    // The same all along, so that the voice is not started again in the middle of the round.
+    override val readings = shares.map { it.name + it.part } + shares.map { it.taker.reading }
     override val completionReading get() = allGiven
     override val missReading get() = tooMany
     override val varietyKey get() = shares.joinToString { "${it.need}/${it.total}" }

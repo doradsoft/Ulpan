@@ -56,7 +56,7 @@ struct FriendsStory {
         before: [FriendsActor("kid_boy", 0.32, 0.96, 0.68), FriendsActor("tzedaka_box", 0.74, 0.96, 0.36)], thought: "coin",
         still: [FriendsActor("kid_boy", 0.16, 0.96, 0.66), FriendsActor("tzedaka_box", 0.8, 0.96, 0.42)], movers: [FriendsMover(name: "מטבע", actor: FriendsActor("coin", 0.36, 0.95, 0.17)), FriendsMover(name: "אבן", actor: FriendsActor("stone", 0.52, 0.96, 0.17))],
         targets: [FriendsActor("tzedaka_box", 0.8, 0.96, 0.42)],
-        after: [FriendsActor("kid_boy_wave", 0.16, 0.96, 0.66), FriendsActor("tzedaka_box", 0.8, 0.96, 0.42), FriendsActor("coin", 0.8, 0.56, 0.15), FriendsActor("stone", 0.52, 0.96, 0.17)],
+        after: [FriendsActor("kid_boy_wave", 0.16, 0.96, 0.66), FriendsActor("coin", 0.8, 0.63, 0.15), FriendsActor("tzedaka_box", 0.8, 0.96, 0.42), FriendsActor("stone", 0.52, 0.96, 0.17)],
         end: [FriendsActor("kid_boy_wave", 0.36, 0.96, 0.68), FriendsActor("tzedaka_box", 0.76, 0.96, 0.36)]
     )
     static let bus = FriendsStory(

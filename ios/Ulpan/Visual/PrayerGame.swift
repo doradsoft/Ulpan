@@ -676,7 +676,7 @@ private struct SiddurPackBoard: View {
         }
         .coordinateSpace(name: "pack")
         .onAppear {
-            s.begin(total: total, question: SiddurPack.question, source: "מה מוסיפים היום? זה יום רגיל, בלי מועד נוסף", hint: true, narration: [say(round.day.rawValue)])
+            s.begin(total: total, question: SiddurPack.question, source: "מה מוסיפים היום? אין היום מועד נוסף", hint: true, narration: [say(round.day.rawValue)])
             s.onNumber = { if round.cards.indices.contains($0) { give(round.cards[$0]) } }
         }
     }

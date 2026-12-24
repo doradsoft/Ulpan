@@ -77,7 +77,7 @@ enum KosherWare: CaseIterable {
         case .skewer: ("skewer", "שיפוד", .fire)
         case .clay: ("clay_pot", "סיר חרס", .broken)
         case .rice: ("rice_bowl", "אורז מסיר בשרי נקי", .pareve)
-        case .pasta: ("spaghetti", "אטריות מסיר חלבי", .pareve)
+        case .pasta: ("noodles", "אטריות מסיר חלבי", .pareve)
         }
     }
 

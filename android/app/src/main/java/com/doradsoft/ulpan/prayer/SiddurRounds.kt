@@ -166,7 +166,7 @@ internal fun DrawScope.openBook() {
 internal class PackRound(val day: SpecialDay, random: Random) : Challenge {
     val cards = Extra.entries.shuffled(random)
     override val question = packQuestion
-    override val source = "מה מוסיפים היום? זה יום רגיל, בלי מועד נוסף"
+    override val source = "מה מוסיפים היום? אין היום מועד נוסף"
     override val autoReadings get() = listOf(day.reading)
     override val readings get() = cards.map { it.reading }
     override val completionReading get() = siddurReady

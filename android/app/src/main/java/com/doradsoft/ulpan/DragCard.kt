@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,7 +55,13 @@ internal fun <T> DragCard(
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val pop = remember { Animatable(0.7f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 340f)) }
-    fun under() = places.entries.firstOrNull { (_, area) -> area.contains(bounds.center + drag) }?.key
+    val near = with(LocalDensity.current) { 24.dp.toPx() }
+
+    /** The place under the middle of the card, or one that it nearly touches. */
+    fun under(): T? {
+        val at = bounds.center + drag
+        return (places.entries.firstOrNull { (_, area) -> area.contains(at) } ?: places.entries.firstOrNull { (_, area) -> area.inflate(near).contains(at) })?.key
+    }
     val drop by rememberUpdatedState(onDrop)
     val shape = RoundedCornerShape(18.dp)
     Box(

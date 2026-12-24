@@ -87,6 +87,8 @@ class BoardReader<K : Any>(
                     pending.remove(reading)
                     if (requested?.let { it !in clips } == true) yield()
                 }
+                // The voice stays for readings that were not prepared, such as sums, because loading it again takes seconds.
+                if (!isArm32) awaitCancellation()
             } finally {
                 warming = null
             }

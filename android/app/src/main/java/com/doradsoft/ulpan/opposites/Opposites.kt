@@ -126,9 +126,10 @@ internal enum class Scene(val a: Reading, val b: Reading, val from: Look, val to
     STRONG(
         Reading("ח|זק", "χa|zˈak"), Reading("ח|לש", "χa|lˈaʃ"), Look(0xFFFFD9A8, 0xFFFFF3E0, 0xFFB98A5E), Look(0xFFD5DBE3, 0xFFF1F4F7, 0xFFB98A5E), 0f, 1f,
         listOf(
-            Layer("kid_boy_wave", Pose(0.5f, 0.95f, 0.66f), Pose(0.5f, 0.95f, 0.66f, alpha = 0f)),
+            // The bar rests on the shoulders, behind the head.
+            Layer("barbell", Pose(0.5f, 0.55f, 0.17f), Pose(0.5f, 0.98f, 0.17f)),
+            Layer("kid_boy_lift", Pose(0.5f, 0.95f, 0.66f), Pose(0.5f, 0.95f, 0.66f, alpha = 0f)),
             Layer("kid_boy", Pose(0.5f, 0.95f, 0.66f, alpha = 0f), Pose(0.5f, 0.95f, 0.66f)),
-            Layer("barbell", Pose(0.5f, 0.32f, 0.17f), Pose(0.5f, 0.98f, 0.17f)),
         ),
     ),;
 

@@ -47,7 +47,7 @@ internal enum class Story(
         listOf(Actor("kid_boy", 0.32f, 0.96f, 0.68f), Actor("tzedaka_box", 0.74f, 0.96f, 0.36f)), "coin",
         listOf(Actor("kid_boy", 0.16f, 0.96f, 0.66f), Actor("tzedaka_box", 0.8f, 0.96f, 0.42f)), listOf(Mover(Reading("מט|ב|ע", "mat|bˈe|ʔa"), Actor("coin", 0.36f, 0.95f, 0.17f)), Mover(Reading("א|בן", "ʔˈe|ven"), Actor("stone", 0.52f, 0.96f, 0.17f))),
         listOf(Actor("tzedaka_box", 0.8f, 0.96f, 0.42f)),
-        listOf(Actor("kid_boy_wave", 0.16f, 0.96f, 0.66f), Actor("tzedaka_box", 0.8f, 0.96f, 0.42f), Actor("coin", 0.8f, 0.56f, 0.15f), Actor("stone", 0.52f, 0.96f, 0.17f)), listOf(Actor("kid_boy_wave", 0.36f, 0.96f, 0.68f), Actor("tzedaka_box", 0.76f, 0.96f, 0.36f)),
+        listOf(Actor("kid_boy_wave", 0.16f, 0.96f, 0.66f), Actor("coin", 0.8f, 0.63f, 0.15f), Actor("tzedaka_box", 0.8f, 0.96f, 0.42f), Actor("stone", 0.52f, 0.96f, 0.17f)), listOf(Actor("kid_boy_wave", 0.36f, 0.96f, 0.68f), Actor("tzedaka_box", 0.76f, 0.96f, 0.36f)),
     ),
     BUS(
         Backdrop.BUS, Reading("מי י|קום?", "mˈi ja|kˈum"), "מפני שיבה תקום, ויקרא י״ט", Reading("ל|ס|בא ק|שה ל|ע|מוד", "le|sˈa|ba ka|ʃˈe la|ʔa|mˈod"),

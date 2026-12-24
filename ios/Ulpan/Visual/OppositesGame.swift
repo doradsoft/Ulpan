@@ -136,9 +136,10 @@ enum OppositeView: CaseIterable {
             ])
         case .strong:
             OppositeScene(a: "חזק", b: "חלש", from: OppositeLook("FFD9A8", "FFF3E0", "B98A5E"), to: OppositeLook("D5DBE3", "F1F4F7", "B98A5E"), axis: CGVector(dx: 0, dy: 1), layers: [
-                OppositeLayer("kid_boy_wave", OppositePose(0.5, 0.95, 0.66), OppositePose(0.5, 0.95, 0.66, alpha: 0)),
+                // The bar rests on the shoulders, behind the head.
+                OppositeLayer("barbell", OppositePose(0.5, 0.55, 0.17), OppositePose(0.5, 0.98, 0.17)),
+                OppositeLayer("kid_boy_lift", OppositePose(0.5, 0.95, 0.66), OppositePose(0.5, 0.95, 0.66, alpha: 0)),
                 OppositeLayer("kid_boy", OppositePose(0.5, 0.95, 0.66, alpha: 0), OppositePose(0.5, 0.95, 0.66)),
-                OppositeLayer("barbell", OppositePose(0.5, 0.32, 0.17), OppositePose(0.5, 0.98, 0.17)),
             ])
         }
     }

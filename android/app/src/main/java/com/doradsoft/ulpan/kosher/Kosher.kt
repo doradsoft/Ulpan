@@ -60,7 +60,7 @@ internal enum class Ware(val picture: String, val reading: Reading, val zone: Zo
     SKEWER("skewer", Reading("שי|פוד", "ʃi|pˈud"), Zone.FIRE, burnt),
     CLAY("clay_pot", Reading("סיר ח|רס", "sˈiʁ χˈe|ʁes"), Zone.BROKEN, clay),
     RICE("rice_bowl", Reading("או|רז מ|סיר ב|ש|רי נ|קי", "ʔˈo|ʁez mi|sˈiʁ be|sa|ʁˈi na|kˈi"), Zone.PAREVE, ofNeither, badge = "pot_meat"),
-    PASTA("spaghetti", Reading("א|ט|רי|ות מ|סיר ח|ל|בי", "ʔi|ta|ʁi|jˈot mi|sˈiʁ χa|la|vˈi"), Zone.PAREVE, ofNeither, badge = "pot_dairy"),
+    PASTA("noodles", Reading("א|ט|רי|ות מ|סיר ח|ל|בי", "ʔi|ta|ʁi|jˈot mi|sˈiʁ χa|la|vˈi"), Zone.PAREVE, ofNeither, badge = "pot_dairy"),
 }
 
 internal val mixed = Reading("ב|שר ו|ח|לב לא י|חד", "ba|sˈaʁ ve|χa|lˈav lˈo jˈa|χad")

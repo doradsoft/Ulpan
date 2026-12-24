@@ -45,7 +45,7 @@ internal val orders = listOf(
     Order(7, true, "fork_meat", null, Reading("מז|ל|גות", "maz|le|ɡˈot"), Group.TEN),
     Order(9, true, "chair_kid", null, Reading("כיס|אות", "kis|ʔˈot"), Group.TEN),
     Order(4, true, "window", null, Reading("ח|לו|נות", "χa|lo|nˈot"), Group.TEN),
-    Order(3, false, "glass_juice", null, Reading("כו|סות", "ko|sˈot"), Group.TEN),
+    Order(3, false, "glass_full", null, Reading("כו|סות", "ko|sˈot"), Group.TEN),
     Order(6, false, "egg", null, Reading("בי|צים", "be|tsˈim"), Group.TEN),
     Order(7, false, "stone", null, Reading("א|ב|נים", "ʔa|va|nˈim"), Group.TEN),
     Order(9, false, "spoon", null, Reading("כ|פות", "ka|pˈot"), Group.TEN),
@@ -84,7 +84,7 @@ internal val simpleFemale = listOf(
     Thing(Reading("סו|כר|ייה", "su|kaʁ|jˈa"), "candy", Reading("סו|כר|ייה קט|נה", "su|kaʁ|jˈa kta|nˈa")),
 )
 internal val trickyMale = listOf(
-    Thing(Reading("ג|רב", "ɡˈe|ʁev"), "socks", Reading("ג|רב ח|דש", "ɡˈe|ʁev χa|dˈaʃ")),
+    Thing(Reading("ג|רב", "ɡˈe|ʁev"), "sock", Reading("ג|רב ח|דש", "ɡˈe|ʁev χa|dˈaʃ")),
     Thing(Reading("מז|לג", "maz|lˈeɡ"), "fork_meat", Reading("מז|לג נ|קי", "maz|lˈeɡ na|kˈi")),
     Thing(Reading("מש|ק|פי|ים", "miʃ|ka|fˈa|jim"), "glasses", Reading("מש|ק|פי|ים ח|ד|שים", "miʃ|ka|fˈa|jim χa|da|ʃˈim")),
     Thing(Reading("מכ|נ|סי|ים", "miχ|na|sˈa|jim"), "pants", Reading("מכ|נ|סי|ים א|רו|כים", "miχ|na|sˈa|jim ʔa|ʁu|kˈim")),
@@ -92,7 +92,7 @@ internal val trickyMale = listOf(
     Thing(Reading("צו|מת", "tsˈo|met"), "place_junction", Reading("צו|מת מר|כ|זי", "tsˈo|met meʁ|ka|zˈi")),
 )
 internal val trickyFemale = listOf(
-    Thing(Reading("כוס", "kˈos"), "glass_juice", Reading("כוס מ|ל|אה", "kˈos me|le|ʔˈa")),
+    Thing(Reading("כוס", "kˈos"), "glass_full", Reading("כוס מ|ל|אה", "kˈos me|le|ʔˈa")),
     Thing(Reading("ע|ין", "ʔˈa|jin"), "eye", Reading("ע|ין פקו|חה", "ʔˈa|jin pku|χˈa")),
     Thing(Reading("יד", "jˈad"), "hand", Reading("יד י|מ|נית", "jˈad je|ma|nˈit")),
     Thing(Reading("א|בן", "ʔˈe|ven"), "stone", Reading("א|בן כב|דה", "ʔˈe|ven kve|dˈa")),

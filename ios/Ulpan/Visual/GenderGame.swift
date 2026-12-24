@@ -143,14 +143,14 @@ enum GenderTask {
         MelachotThing("סוכרייה", "candy", said: "סוכרייה קטנה"),
     ]]
     static let tricky = [[
-        MelachotThing("גרב", "socks", said: "גרב חדש"),
+        MelachotThing("גרב", "sock", said: "גרב חדש"),
         MelachotThing("מזלג", "fork_meat", said: "מזלג נקי"),
         MelachotThing("משקפיים", "glasses", said: "משקפיים חדשים"),
         MelachotThing("מכנסיים", "pants", said: "מכנסיים ארוכים"),
         MelachotThing("אופניים", "bicycle", said: "אופניים מהירים"),
         MelachotThing("צומת", "place_junction", said: "צומת מרכזי")
     ], [
-        MelachotThing("כוס", "glass_juice", said: "כוס מלאה"),
+        MelachotThing("כוס", "glass_full", said: "כוס מלאה"),
         MelachotThing("עין", "eye", said: "עין פקוחה"),
         MelachotThing("יד", "hand", said: "יד ימנית"),
         MelachotThing("אבן", "stone", said: "אבן כבדה"),
