@@ -48,6 +48,7 @@ import com.doradsoft.ulpan.mezuzah.mezuzahRounds
 import com.doradsoft.ulpan.opposites.oppositeRounds
 import com.doradsoft.ulpan.plurals.pluralRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
+import com.doradsoft.ulpan.roots.rootRounds
 import com.doradsoft.ulpan.sabbath.sabbathRounds
 import com.doradsoft.ulpan.science.CircuitScreen
 import com.doradsoft.ulpan.science.ClassificationScreen
@@ -282,6 +283,7 @@ fun Ulpan() {
                     Game.SYNONYMS -> key(level) { ChallengeRounds(current, home, level, ::synonymRounds) }
                     Game.GENDER_NUMBERS -> key(level) { ChallengeRounds(current, home, level, ::grammarRounds) }
                     Game.PLURALS -> key(level) { ChallengeRounds(current, home, level, ::pluralRounds) }
+                    Game.WORD_ROOTS -> key(level) { ChallengeRounds(current, home, level, ::rootRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -314,7 +316,7 @@ fun Ulpan() {
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, 
                     Game.ANIMAL_HOMES,
-                    Game.WORD_ROOTS,
+                    
                     Game.MOON_PHASES,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
                     Game.MATCHSTICKS, Game.SYMMETRY ->

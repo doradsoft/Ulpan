@@ -204,6 +204,41 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryRootGrowsItsTree() {
+        let roots = RootFamily.all
+        var words = roots.flatMap { $0.openings.map(\.word) + $0.family + $0.strays } + RootBinyan.allCases.flatMap { [$0.rawValue] + $0.verbs } + Array(RootFamily.names.values)
+        words += [RootTree.findRoot, RootTree.findFamily, RootTree.notInRoot, RootTree.otherRoot, RootTree.blooms, RootStreet.question, RootStreet.otherBuilding, RootStreet.everyoneHome]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for root in roots {
+            XCTAssertEqual(root.names.count, root.letters.count)
+            for opening in root.openings { XCTAssertEqual(opening.word.count, opening.pattern.count, opening.word) }
+        }
+        for level in [Level.big, .teen] {
+            for _ in 0..<30 {
+                for task in RootTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .tree(var round):
+                        for _ in round.root.openings {
+                            for i in round.opening.letters.indices where !round.grown {
+                                if round.opening.place(i) == nil { XCTAssertEqual(round.tap(i), false) }
+                            }
+                            let opened = round.opened
+                            for i in round.opening.letters.indices where round.opened == opened && !round.grown && round.opening.place(i) != nil { XCTAssertNil(round.tap(i)) }
+                        }
+                        XCTAssertTrue(round.grown)
+                        for (i, card) in round.cards.enumerated() {
+                            if round.root.family.contains(card) { last = round.hang(i) } else { XCTAssertEqual(round.hang(i), false) }
+                        }
+                    case .street(var round):
+                        for (i, verb) in round.verbs.enumerated() { last = round.enter(i, verb.binyan) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryPluralCanBeMade() {
         var words = PluralSpell.all.flatMap(\.parts).flatMap { [$0.one, $0.many] } + PluralThings.all.flatMap { [$0.one, $0.many] } + PluralEnding.allCases.map(\.rawValue) + [PluralBubbles.done]
         words += [PluralMagic.question, PluralMagic.otherEnding, PluralMagic.onlyTwo, PluralMagic.moreThanTwo, PluralMagic.two, PluralMagic.many, PluralMagic.done]

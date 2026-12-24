@@ -130,6 +130,9 @@ import com.doradsoft.ulpan.road.SignOrder
 import com.doradsoft.ulpan.road.SignRound
 import com.doradsoft.ulpan.road.SignSymbol
 import com.doradsoft.ulpan.road.Spot
+import com.doradsoft.ulpan.roots.StreetRound
+import com.doradsoft.ulpan.roots.TreeRound
+import com.doradsoft.ulpan.roots.roots
 import com.doradsoft.ulpan.sabbath.Act
 import com.doradsoft.ulpan.sabbath.ActsRound
 import com.doradsoft.ulpan.sabbath.Evening
@@ -418,6 +421,28 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aTreeGrowsFromItsRootAndVerbsGoHome() {
+        val tree = TreeRound(roots.first { it.letters == "נתנ" }, Random(1))
+        val street = StreetRound(Random(1))
+        val shown = mutableStateOf<Challenge>(tree)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.WORD_ROOTS, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun drag(card: Int, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("card-$card").fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag("card-$card").performTouchInput { swipe(center, center + way, 400) }
+        }
+        while (!tree.grown) {
+            ui.onNodeWithTag("letter-${tree.opening.pattern.indices.first { i -> tree.opening.place(i)?.let { it !in tree.fallen } == true }}").performClick()
+            ui.waitForIdle()
+        }
+        for (word in tree.root.family) drag(tree.cards.indexOf(word), "tree")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = street }
+        for ((i, verb) in street.verbs.withIndex()) drag(i, "building-${verb.first.ordinal}")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

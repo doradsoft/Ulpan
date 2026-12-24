@@ -157,6 +157,7 @@ struct VisualGame: View {
         case "KOSHER_SIGNS": SignsGame(s: s)
         case "OPPOSITES": OppositesGame(s: s)
         case "SYNONYMS": SynonymsGame(s: s)
+        case "WORD_ROOTS": RootsGame(s: s)
         case "PLURALS": PluralsGame(s: s)
         case "GENDER_NUMBERS": GenderGame(s: s)
         case "TERUMOT": TerumotGame(s: s)

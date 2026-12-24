@@ -19,7 +19,7 @@ class QuizTest {
             Game.ANIMAL_HOMES,
             
             
-            Game.WORD_ROOTS,
+            
             Game.MOON_PHASES,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
@@ -106,17 +106,6 @@ class QuizTest {
         checkAnswer(Game.ANIMAL_HOMES, "g_cattle", "רפת")
         checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
         checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")
-    }
-
-    @Test fun hebrewGrammarAndPhonemeBanksFollowAcademyRules() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            return stage.answer
-        }
-        assertEquals("נ ת ן", answerFor(Game.WORD_ROOTS, "t_ntn", Difficulty.TEEN))
-        assertEquals("בניין התפעל", answerFor(Game.WORD_ROOTS, "t_hitpael", Difficulty.TEEN))
     }
 
     @Test fun timeWeatherAndMoonBanksPreserveScienceAndHalacha() {
