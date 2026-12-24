@@ -297,7 +297,7 @@ private struct ShopBoard: View {
         .coordinateSpace(name: "shop")
         .onAppear {
             s.begin(total: total, question: ShopTrip.question, source: "משווים את המחיר לאותה כמות. תרגיל לימודי, לא ייעוץ צרכני", hint: true,
-                    narration: round.list.map(\.reading) + [budgetReading])
+                    narration: [budgetReading])
             s.onNumber = { buy($0) }
         }
     }

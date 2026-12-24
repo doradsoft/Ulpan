@@ -38,9 +38,10 @@ class EmotionTest {
     private fun solve(round: FaceRound): Boolean? {
         val emotion = round.emotion
         var last: Boolean? = null
-        while (round.face.brows !in emotion.brows) last = round.turn(Part.BROWS)
-        while (round.face.eyes !in emotion.eyes) last = round.turn(Part.EYES)
-        while (round.face.mouth !in emotion.mouth) last = round.turn(Part.MOUTH)
+        if (round.body != null) assertEquals(emotion, round.body.shows[0])
+        while (last == null && round.face.brows !in emotion.brows) last = round.turn(Part.BROWS)
+        while (last == null && round.face.eyes !in emotion.eyes) last = round.turn(Part.EYES)
+        while (last == null && round.face.mouth !in emotion.mouth) last = round.turn(Part.MOUTH)
         return last
     }
 

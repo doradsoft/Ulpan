@@ -138,7 +138,6 @@ internal class ShopsRound(val rates: List<Rate>, val shops: List<Shop>) : Challe
 
 private val rateQuestion = Reading("ה|זי|זו את ה|ש|ער", "ha|zˈi|zu ʔˈet ha|ʃˈa|ʔaʁ")
 private val shouldCost = Reading("צרי|כה ל|ע|לות", "tsʁi|χˈa la|ʔa|lˈot")
-private val bagCosts = Reading("ה|מז|וו|דה עו|לה", "ha|miz|va|dˈa ʔo|lˈa")
 private val stronger = Reading("ה|ש|קל הת|ח|זק!", "ha|ʃˈe|kel hit|χa|zˈek")
 private val weaker = Reading("ה|ש|קל נ|ח|לש!", "ha|ʃˈe|kel ne|χe|lˈaʃ")
 
@@ -146,7 +145,7 @@ private val weaker = Reading("ה|ש|קל נ|ח|לש!", "ha|ʃˈe|kel ne|χe|lˈa
 internal class RateRound(val start: Int, val target: Int) : Challenge {
     override val question = rateQuestion
     override val source = if (target < start) "פחות שקלים לדולר: השקל חזק יותר" else "יותר שקלים לדולר: השקל חלש יותר"
-    override val autoReadings get() = listOf(bagCosts + Currency.DOLLAR.amount(100), shouldCost + moneyReading(target * 100))
+    override val autoReadings get() = listOf(shouldCost + moneyReading(target * 100))
     override val readings get() = emptyList<Reading>()
     override val completionReading get() = if (target < start) stronger else weaker
     override val varietyKey get() = "$start:$target"

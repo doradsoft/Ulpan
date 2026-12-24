@@ -47,6 +47,8 @@ struct Emotion: Equatable {
     let eyes: [Eyes]
     let mouth: [Mouth]
     let story, picture: String
+    /// How red the cheeks are.
+    var blush = 0.0
 
     static func == (a: Emotion, b: Emotion) -> Bool { a.id == b.id }
 
@@ -84,9 +86,22 @@ struct Emotion: Equatable {
                                     mouth: [.line, .frown], story: "הדגם שוב התפרק", picture: "rocket")
     static let calm = Emotion(id: "calm", label: "רגוע", request: "הראו פנים רגועות", brows: [.flat], eyes: [.smiling, .heavy, .open],
                               mouth: [.gentle], story: "אני יושב מול הים", picture: "beach")
+    static let bored = Emotion(id: "bored", label: "משועמם", request: "הראו פנים משועממות", brows: [.flat, .worried], eyes: [.heavy],
+                               mouth: [.line, .frown], story: "מחכים ומחכים בתור", picture: "clock")
+    static let excited = Emotion(id: "excited", label: "מתרגש", request: "הראו פנים מתרגשות", brows: [.raised], eyes: [.wide],
+                                 mouth: [.smile, .gentle, .round], story: "מחר יוצאים לטיול", picture: "suitcase")
+    static let shy = Emotion(id: "shy", label: "מתבייש", request: "הראו פנים מתביישות", brows: [.worried], eyes: [.heavy],
+                             mouth: [.gentle, .line], story: "אני צריך לדבר מול כולם", picture: "megaphone", blush: 1)
+    static let embarrassed = Emotion(id: "embarrassed", label: "נבוך", request: "הראו פנים נבוכות", brows: [.raised, .worried], eyes: [.wide, .open],
+                                     mouth: [.line], story: "יש לי חור בגרב", picture: "sock", blush: 1)
+    static let grateful = Emotion(id: "grateful", label: "אסיר תודה", request: "הראו פנים של תודה", brows: [.flat, .raised, .worried],
+                                  eyes: [.smiling, .open], mouth: [.smile, .gentle], story: "עזרו לי לסחוב את הסל", picture: "basket")
+    static let jealous = Emotion(id: "jealous", label: "מקנא", request: "הראו פנים מקנאות", brows: [.angry, .worried], eyes: [.open, .heavy],
+                                 mouth: [.line, .frown], story: "לחבר שלי יש עפיפון", picture: "kite")
 
     static let simple = [happy, sad, angry, surprised]
-    static let every = simple + [afraid, tired, worried, disappointed, proud, frustrated, calm]
+    static let every = simple + [afraid, tired, worried, disappointed, proud, frustrated, calm,
+                                 bored, excited, shy, embarrassed, grateful, jealous]
 }
 
 enum MoodPart: Int, CaseIterable {
@@ -109,29 +124,56 @@ struct Trouble {
         Trouble(id: "dark", emotion: .afraid, story: "חשוך כאן", help: "flashlight"),
         Trouble(id: "rain", emotion: .disappointed, story: "אני נרטב בגשם", help: "umbrella"),
         Trouble(id: "lost", emotion: .worried, story: "איבדתי את המפתח שלי", help: "key", alsoHelps: "flashlight"),
-        Trouble(id: "bored", emotion: .tired, story: "משעמם לי", help: "book"),
+        Trouble(id: "bored", emotion: .bored, story: "משעמם לי", help: "book"),
     ]
     static let names = ["icecream": "גלידה", "bandage": "פלסטר", "ball": "כדור", "flashlight": "פנס", "umbrella": "מטרייה", "key": "מפתח",
                         "book": "ספר", "hammer": "פטיש", "scissors": "מספריים", "ladder": "סולם", "spoon": "כף"]
     static let useless = ["hammer", "scissors", "ladder", "spoon", "key", "bandage", "umbrella", "flashlight"]
 }
 
+/// What a body says without a face. The first feeling is the one that is named. Keep in sync with Compose.
+struct Stance {
+    let id: String
+    let shows: [Emotion]
+    /// The elbow and the hand of the right arm, measured from its shoulder.
+    let elbow, hand: CGPoint
+    /// How far the head sinks between the shoulders, and how far the knees bend.
+    let sink, crouch: CGFloat
+
+    static let question = "הראו את הפנים שלו"
+    static let jumps = Stance(id: "jumps", shows: [.happy, .excited, .proud, .grateful],
+                              elbow: CGPoint(x: 0.62, y: -0.5), hand: CGPoint(x: 0.85, y: -1.35), sink: 0, crouch: 0)
+    static let droops = Stance(id: "droops", shows: [.sad, .disappointed],
+                               elbow: CGPoint(x: 0.08, y: 0.8), hand: CGPoint(x: -0.02, y: 1.6), sink: 0.62, crouch: 0.12)
+    static let stamps = Stance(id: "stamps", shows: [.angry, .frustrated],
+                               elbow: CGPoint(x: 0.72, y: 0.5), hand: CGPoint(x: 0.5, y: 1.15), sink: 0.12, crouch: 0)
+    static let hides = Stance(id: "hides", shows: [.afraid, .worried],
+                              elbow: CGPoint(x: 0.72, y: -0.2), hand: CGPoint(x: -0.05, y: -0.85), sink: 0.45, crouch: 0.75)
+    static let every = [jumps, droops, stamps, hides]
+}
+
 /// The player shapes a face, and the round ends by itself when it shows the asked emotion.
 /// With `cycle`, for BABY, the whole face changes at once.
+/// With `stance`, the boy is seen from behind, and only his posture tells what he feels.
 struct FaceTask {
     let emotion: Emotion
     let kid: Int
     let cycle: [Emotion]
+    let stance: Stance?
     private(set) var face: Face
 
-    init(_ emotion: Emotion, kid: Int, whole: Bool = false) {
+    init(_ emotion: Emotion, kid: Int, whole: Bool = false, stance: Stance? = nil) {
         self.emotion = emotion
         self.kid = kid
+        self.stance = stance
         cycle = whole ? Emotion.simple.shuffled() : []
         face = Emotion.simple.filter { $0 != emotion }.randomElement()!.face
         // The face starts at least two parts away from the request.
         if !whole { repeat { face = .random() } while emotion.wrong(face).count < 2 }
     }
+
+    /// A posture may show more than one feeling, and each of them is right.
+    var right: Bool { (stance?.shows ?? [emotion]).contains { $0.wrong(face).isEmpty } }
 
     /// What the whole face shows now.
     var shown: Emotion? { cycle.first { $0.face == face } }
@@ -148,7 +190,7 @@ struct FaceTask {
             case .mouth: face.mouth = next(Mouth.allCases, face.mouth)
             }
         }
-        return emotion.wrong(face).isEmpty
+        return right
     }
 }
 
@@ -170,7 +212,7 @@ enum EmotionStep {
 
     var signature: String {
         switch self {
-        case .face(let task): task.emotion.id
+        case .face(let task): task.stance.map { "body-\($0.id)" } ?? task.emotion.id
         case .help(let task): task.trouble.id
         }
     }
@@ -181,13 +223,14 @@ enum EmotionStep {
             return Emotion.simple.shuffled().enumerated().map { .face(FaceTask($1, kid: kids[$0], whole: true)) }
         }
         if level == .little {
-            let asked = (Emotion.simple + [.afraid, .tired]).shuffled()
+            let asked = (Emotion.simple + [.afraid, .tired, .bored, .excited, .shy, .proud]).shuffled()
             return [.face(FaceTask(asked[0], kid: kids[0])), .face(FaceTask(asked[1], kid: kids[1])), .help(HelpTask(troubles[0], kid: kids[2], size: 3)),
                     .face(FaceTask(asked[2], kid: kids[3])), .help(HelpTask(troubles[1], kid: kids[0], size: 3))]
         }
-        let asked = [Emotion.worried, .disappointed, .proud, .frustrated, .calm, .afraid].shuffled()
-        return [.face(FaceTask(asked[0], kid: kids[0])), .help(HelpTask(troubles[0], kid: kids[1], size: 5)), .face(FaceTask(asked[1], kid: kids[2])),
-                .help(HelpTask(troubles[1], kid: kids[3], size: 5)), .face(FaceTask(asked[2], kid: kids[0]))]
+        let asked = [Emotion.worried, .disappointed, .proud, .frustrated, .calm, .embarrassed, .grateful, .jealous].shuffled()
+        let stance = Stance.every.randomElement()!
+        return [.face(FaceTask(asked[0], kid: kids[0])), .face(FaceTask(stance.shows[0], kid: kids[1], stance: stance)),
+                .help(HelpTask(troubles[0], kid: kids[2], size: 5)), .face(FaceTask(asked[1], kid: kids[3])), .help(HelpTask(troubles[1], kid: kids[0], size: 5))]
     }
 }
 
@@ -247,15 +290,19 @@ private struct FaceBoard: View {
     @State private var steps = 0
 
     var body: some View {
-        let face = s.solved && !task.emotion.wrong(task.face).isEmpty ? task.emotion.face : task.face
+        let face = s.solved && !task.right ? task.emotion.face : task.face
         VStack(spacing: 8) {
-            Bubble(s: s, story: task.emotion.story, picture: task.emotion.picture)
+            if let stance = task.stance {
+                Standing(kid: task.kid, stance: stance).frame(maxHeight: .infinity)
+            } else {
+                Bubble(s: s, story: task.emotion.story, picture: task.emotion.picture)
+            }
             GeometryReader { area in
                 let r = min(area.size.height * 0.36, area.size.width * 0.34)
                 ZStack {
                     Color(hex: "FCE4E1")
                     Circle().fill(Color(hex: "FFF6EE")).frame(width: r * 3, height: r * 3)
-                    Boy(kid: task.kid, pose: face.pose, r: r).animation(.spring(response: 0.4, dampingFraction: 0.55), value: face)
+                    Boy(kid: task.kid, pose: face.pose, r: r, blush: task.stance == nil ? task.emotion.blush : 0).animation(.spring(response: 0.4, dampingFraction: 0.55), value: face)
                         .accessibilityHidden(true)
                     if !s.solved {
                         if task.cycle.isEmpty {
@@ -273,9 +320,9 @@ private struct FaceBoard: View {
         }
         .padding(.vertical, 4)
         .onAppear {
-            s.begin(total: total, question: task.emotion.request,
-                    source: task.cycle.isEmpty ? "הקישו על הגבות, על העיניים ועל הפה" : "הקישו על הפנים כדי לשנות אותן",
-                    hint: true, narration: [Reading.lookup(task.emotion.story)].compactMap { $0 })
+            s.begin(total: total, question: task.stance == nil ? task.emotion.request : Stance.question,
+                    source: task.stance != nil ? "הגוף שלו מראה מה הוא מרגיש" : task.cycle.isEmpty ? "הקישו על הגבות, על העיניים ועל הפה" : "הקישו על הפנים כדי לשנות אותן",
+                    hint: true, narration: task.stance == nil ? [Reading.lookup(task.emotion.story)].compactMap { $0 } : [])
             s.onNumber = { index in
                 if let part = MoodPart(rawValue: index) { move(part, 1) }
             }
@@ -318,6 +365,78 @@ private struct FaceBoard: View {
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(slide), preview: { s.reader.preview(whole ? "הפנים" : part.name) }))
         .accessibilityLabel(whole ? "הפנים" : part.name).accessibilityIdentifier("part-\(part)")
+    }
+}
+
+/// The boy stands with his back to the player and moves as he feels.
+private struct Standing: View {
+    let kid: Int
+    let stance: Stance
+    @State private var began = Date()
+
+    var body: some View {
+        TimelineView(.animation) { clock in
+            Canvas { ctx, size in draw(clock.date.timeIntervalSince(began), size, in: &ctx) }
+        }
+        .background(Color(hex: "DDEBF3"))
+        .clipShape(RoundedRectangle(cornerRadius: 28))
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ time: Double, _ size: CGSize, in ctx: inout GraphicsContext) {
+        let child = Child.all[kid]
+        let shirt = Color(hex: child.shirt), skin = Color(hex: child.skin)
+        let r = min(size.height / 7.4, size.width / 6), floor = size.height - r * 0.75
+        let jump: CGFloat = stance.id == "jumps" ? 0.75 * abs(sin(time * .pi * 1.3)) : 0
+        let stamp: CGFloat = stance.id == "stamps" ? max(0, sin(time * .pi * 2.4)) : 0
+        let fist: CGFloat = stance.id == "stamps" ? sin(time * 24) * 0.03 : 0
+        let tremble: CGFloat = stance.id == "hides" ? sin(time * 42) * 0.045 : 0
+        let sigh: CGFloat = stance.id == "droops" ? sin(time * 1.6) * 0.05 : 0
+        // Everything is measured in head sizes from the floor under the boy, and up is negative.
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: size.width / 2 + r * (x + tremble), y: floor + r * y) }
+        func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect { CGRect(origin: p(x, y), size: CGSize(width: r * w, height: r * h)) }
+        func disc(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ color: Color) {
+            ctx.fill(Path(ellipseIn: box(x - radius, y - radius, radius * 2, radius * 2)), with: .color(color))
+        }
+        func limb(_ color: Color, _ width: CGFloat, _ points: [CGPoint]) {
+            var path = Path()
+            path.addLines(points)
+            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: r * width, lineCap: .round, lineJoin: .round))
+        }
+        ctx.fill(Path(CGRect(x: 0, y: floor - r * 0.35, width: size.width, height: size.height)), with: .color(Color(hex: "E5CFA9")))
+        ctx.fill(Path(ellipseIn: box(-1.1 + jump * 0.4, -0.14, 2.2 - jump * 0.8, 0.36)), with: .color(.black.opacity(0.14)))
+
+        let hip = -jump - (1.75 - stance.crouch), shoulder = hip - 1.75 + sigh
+        for side: CGFloat in [-1, 1] {
+            let foot = -jump - (side > 0 ? stamp * 0.6 : 0)
+            limb(Color(hex: "3F4C6B"), 0.5, [p(side * 0.36, hip), p(side * (0.42 + stance.crouch * 0.55), (hip + foot) / 2), p(side * 0.42, foot - 0.15)])
+            ctx.fill(Path(roundedRect: box(side * 0.42 - 0.3, foot - 0.18, 0.6, 0.3), cornerRadius: r * 0.14), with: .color(Color(hex: "2E2622")))
+        }
+        if stance.id == "stamps", stamp == 0 {
+            for side: CGFloat in [-1, 1] { limb(Color(hex: "B08B5A"), 0.09, [p(0.42 + side * 0.5, 0), p(0.42 + side * 0.8, -0.22)]) }
+        }
+        ctx.fill(Path(roundedRect: box(-0.8, shoulder - 0.2, 1.6, hip - shoulder + 0.45), cornerRadius: r * 0.45), with: .color(shirt))
+
+        let head = shoulder - (1.12 - stance.sink)
+        ctx.fill(Path(roundedRect: box(-0.22, head, 0.44, shoulder - head + 0.05), cornerRadius: r * 0.1), with: .color(skin))
+        for side: CGFloat in [-1, 1] { disc(side * 0.88, head + 0.08, 0.18, skin) }
+        disc(0, head, 0.9, Color(hex: child.hair))
+        // A bowed head hides most of the kippah, and only its edge is seen.
+        let cap = Path(ellipseIn: box(-0.56, head - 0.92, 1.12, stance.id == "droops" ? 0.34 : 0.72))
+        ctx.fill(cap, with: .color(Color(hex: child.cap)))
+        ctx.stroke(cap, with: .color(.black.opacity(0.18)), lineWidth: r * 0.03)
+
+        for side: CGFloat in [-1, 1] {
+            func at(_ point: CGPoint) -> CGPoint { p(side * (0.66 + point.x), shoulder + 0.08 + point.y + fist) }
+            limb(shirt, 0.4, [p(side * 0.66, shoulder + 0.08), at(stance.elbow)])
+            limb(skin, 0.3, [at(stance.elbow), at(stance.hand)])
+            disc(side * (0.66 + stance.hand.x), shoulder + 0.08 + stance.hand.y + fist, stance.id == "stamps" ? 0.26 : 0.21, skin)
+            if stance.id == "hides" {
+                for step: CGFloat in [0, 0.3] {
+                    limb(Color(hex: "7F9BB0"), 0.07, [p(side * (1.75 + step), head - 0.3), p(side * (1.85 + step), head), p(side * (1.75 + step), head + 0.3)])
+                }
+            }
+        }
     }
 }
 
@@ -438,6 +557,7 @@ struct Boy: View, Animatable {
     let kid: Int
     var pose: Pose
     let r: CGFloat
+    var blush = 0.0
 
     typealias Two = AnimatablePair<CGFloat, CGFloat>
     var animatableData: AnimatablePair<Two, AnimatablePair<Two, Two>> {
@@ -497,7 +617,7 @@ struct Boy: View, Animatable {
         }
         for side: CGFloat in [-1, 1] {
             ctx.fill(Path(ellipseIn: box(side * 0.58 - 0.17, 0.3, 0.34, 0.22)),
-                     with: .color(Color(hex: "E8705E").opacity(0.16 + 0.2 * Double(max(0, pose.curve)))))
+                     with: .color(Color(hex: "E8705E").opacity(0.16 + 0.2 * Double(max(0, pose.curve)) + 0.45 * blush)))
             let eye = CGPoint(x: side * 0.38, y: 0.02)
             if pose.bend > 0.5 {
                 ctx.stroke(curve(p(eye.x - 0.17, eye.y + 0.06), p(eye.x, eye.y - 0.2), p(eye.x + 0.17, eye.y + 0.06)), with: .color(line), style: pen(0.07))

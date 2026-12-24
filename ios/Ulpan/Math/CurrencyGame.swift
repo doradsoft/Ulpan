@@ -725,7 +725,7 @@ private struct WorldShopsBoard: View {
 
 /// A bag costs 100 dollars. The player moves the rate until the bag costs the wanted shekels, and sees when the shekel gets stronger.
 struct RateMove {
-    static let question = "הזיזו את השער", shouldCost = "צריכה לעלות", bagCosts = "המזוודה עולה", stronger = "השקל התחזק!", weaker = "השקל נחלש!"
+    static let question = "הזיזו את השער", shouldCost = "צריכה לעלות", stronger = "השקל התחזק!", weaker = "השקל נחלש!"
     static let low = 300, high = 430
 
     let start, target: Int
@@ -780,7 +780,7 @@ private struct RateMoveBoard: View {
         .onAppear {
             s.begin(total: total, question: RateMove.question,
                     source: round.target < round.start ? "פחות שקלים לדולר: השקל חזק יותר" : "יותר שקלים לדולר: השקל חלש יותר", hint: true,
-                    narration: [say(RateMove.bagCosts) + WorldMoney.dollar.amount(100), wish])
+                    narration: [wish])
         }
     }
 

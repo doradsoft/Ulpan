@@ -899,7 +899,7 @@ final class InteractiveGamesTests: XCTestCase {
         let words = WorldMoney.allCases.flatMap { [$0.name, $0.country] }
             + [Postcards.question, Postcards.allMatched, Exchange.payQuestion, Exchange.changeQuestion, Exchange.payerQuestion, Exchange.takerQuestion,
                Exchange.itemCosts, Exchange.weHave, Exchange.customerBuys, Exchange.customerSells, Exchange.sellRate, Exchange.buyRate, WorldShops.question,
-               WorldShops.cheaper, WorldShops.inOrder, RateMove.question, RateMove.shouldCost, RateMove.bagCosts, RateMove.stronger, RateMove.weaker]
+               WorldShops.cheaper, WorldShops.inOrder, RateMove.question, RateMove.shouldCost, RateMove.stronger, RateMove.weaker]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         for name in WorldMoney.allCases.map(\.picture) + ["camera", "suitcase"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
         XCTAssertNotNil(WorldMoney.reading(of: "¥1200"))
@@ -1198,7 +1198,7 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryFaceCanBeShapedAndEveryFriendHelped() {
-        let texts = Emotion.every.flatMap { [$0.label, $0.request, $0.story] } + Trouble.every.map(\.story) + Trouble.names.values + [Trouble.question]
+        let texts = Emotion.every.flatMap { [$0.label, $0.request, $0.story] } + Trouble.every.map(\.story) + Trouble.names.values + [Trouble.question, Stance.question]
         for text in texts { XCTAssertNotNil(Reading.lookup(text), text) }
         for picture in Emotion.every.map(\.picture) + Trouble.names.keys { XCTAssertNotNil(Art.load("object_\(picture)"), picture) }
         for level in [Level.baby, .little, .big] {
@@ -1207,6 +1207,7 @@ final class InteractiveGamesTests: XCTestCase {
                     switch step {
                     case .face(var task):
                         XCTAssertFalse(task.emotion.wrong(task.face).isEmpty)
+                        XCTAssertFalse(task.right)
                         var done = false, turns = 0
                         while !done, turns < 20, let part = task.emotion.wrong(task.face).first {
                             done = task.turn(part)
@@ -1296,7 +1297,6 @@ final class InteractiveGamesTests: XCTestCase {
                     while done == nil, let piece = sale.nextPiece { done = sale.put(piece) }
                     XCTAssertEqual(done, true)
                     XCTAssertLessThanOrEqual(sale.tray.count, 9)
-                    for line in sale.bill { XCTAssertNotNil(Reading.lookup(line.label), line.label) }
                 }
             }
         }

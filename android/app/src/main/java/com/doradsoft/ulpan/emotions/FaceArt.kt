@@ -31,7 +31,7 @@ internal val children = listOf(
 )
 
 /** A boy with a kippah. His head is centered at [at], and [r] is its radius. */
-internal fun DrawScope.boy(child: Child, pose: Pose, at: Offset, r: Float) {
+internal fun DrawScope.boy(child: Child, pose: Pose, at: Offset, r: Float, blush: Float = 0f) {
     fun p(x: Float, y: Float) = at + Offset(r * x, r * y)
     val line = Color(0xFF3A2A22)
     // Shoulders and neck.
@@ -58,7 +58,7 @@ internal fun DrawScope.boy(child: Child, pose: Pose, at: Offset, r: Float) {
     }
     drawArc(child.cap, 180f, 180f, true, p(-0.62f, -1.2f), Size(r * 1.24f, r * 0.84f))
     drawArc(Color.Black.copy(alpha = 0.18f), 180f, 180f, false, p(-0.62f, -1.2f), Size(r * 1.24f, r * 0.84f), style = Stroke(r * 0.03f))
-    for (side in listOf(-1f, 1f)) drawOval(Color(0xFFE8705E).copy(alpha = 0.16f + 0.2f * maxOf(0f, pose.curve)),
+    for (side in listOf(-1f, 1f)) drawOval(Color(0xFFE8705E).copy(alpha = 0.16f + 0.2f * maxOf(0f, pose.curve) + 0.45f * blush),
         p(side * 0.58f - 0.17f, 0.3f), Size(r * 0.34f, r * 0.22f))
 
     for (side in listOf(-1f, 1f)) {

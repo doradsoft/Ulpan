@@ -57,7 +57,7 @@ internal class ShopRound(val list: List<Need>, val packs: List<Pack>) : Challeng
 
     override val question = shopQuestion
     override val source = "משווים את המחיר לאותה כמות. תרגיל לימודי, לא ייעוץ צרכני"
-    override val autoReadings get() = list.map { it.reading } + (budgetWord + moneyReading(budget))
+    override val autoReadings get() = listOf(budgetWord + moneyReading(budget))
     override val readings get() = packs.map { it.reading }
     override val completionReading get() = inBudget
     override val missReading get() = payLess

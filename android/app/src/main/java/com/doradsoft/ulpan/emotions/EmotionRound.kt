@@ -51,6 +51,8 @@ internal data class Face(val brows: Brows, val eyes: Eyes, val mouth: Mouth) {
 /** The first choice of every part draws the emotion, and the others show it as well. */
 internal enum class Emotion(
     val label: Reading, val request: Reading, val brows: List<Brows>, val eyes: List<Eyes>, val mouth: List<Mouth>, val story: Reading, val picture: String,
+    /** How red the cheeks are. */
+    val blush: Float = 0f,
 ) {
     HAPPY(Reading("ש|מ|ח", "sa|mˈe|aχ"), Reading("ה|ראו פ|נים שמ|חות", "ha|ʁʔˈu pa|nˈim sme|χˈot"),
         listOf(Brows.RAISED, Brows.FLAT), listOf(Eyes.SMILING, Eyes.OPEN, Eyes.WIDE), listOf(Mouth.SMILE, Mouth.GENTLE),
@@ -84,7 +86,25 @@ internal enum class Emotion(
         Reading("ה|ד|גם שוב הת|פ|רק", "ha|dˈe|ɡem ʃˈuv hit|pa|ʁˈek"), "rocket"),
     CALM(Reading("ר|גו|ע", "ʁa|ɡˈu|a"), Reading("ה|ראו פ|נים ר|גו|עות", "ha|ʁʔˈu pa|nˈim ʁe|ɡu|ʔˈot"),
         listOf(Brows.FLAT), listOf(Eyes.SMILING, Eyes.HEAVY, Eyes.OPEN), listOf(Mouth.GENTLE),
-        Reading("א|ני יו|שב מול ה|ים", "ʔa|nˈi jo|ʃˈev mˈul ha|jˈam"), "beach");
+        Reading("א|ני יו|שב מול ה|ים", "ʔa|nˈi jo|ʃˈev mˈul ha|jˈam"), "beach"),
+    BORED(Reading("מ|שו|ע|מם", "me|ʃu|ʔa|mˈam"), Reading("ה|ראו פ|נים מ|שו|ע|מ|מות", "ha|ʁʔˈu pa|nˈim me|ʃu|ʔa|ma|mˈot"),
+        listOf(Brows.FLAT, Brows.WORRIED), listOf(Eyes.HEAVY), listOf(Mouth.LINE, Mouth.FROWN),
+        Reading("מ|ח|כים ו|מ|ח|כים ב|תור", "me|χa|kˈim u|me|χa|kˈim ba|tˈoʁ"), "clock"),
+    EXCITED(Reading("מת|ר|גש", "mit|ʁa|ɡˈeʃ"), Reading("ה|ראו פ|נים מת|רג|שות", "ha|ʁʔˈu pa|nˈim mit|ʁaɡ|ʃˈot"),
+        listOf(Brows.RAISED), listOf(Eyes.WIDE), listOf(Mouth.SMILE, Mouth.GENTLE, Mouth.ROUND),
+        Reading("מ|חר יו|צאים ל|טי|ול", "ma|χˈaʁ jo|tsʔˈim le|ti|jˈul"), "suitcase"),
+    SHY(Reading("מת|ב|ייש", "mit|ba|jˈeʃ"), Reading("ה|ראו פ|נים מת|ביי|שות", "ha|ʁʔˈu pa|nˈim mit|baj|ʃˈot"),
+        listOf(Brows.WORRIED), listOf(Eyes.HEAVY), listOf(Mouth.GENTLE, Mouth.LINE),
+        Reading("א|ני צ|ריך ל|ד|בר מול כו|לם", "ʔa|nˈi tsa|ʁˈiχ le|da|bˈeʁ mˈul ku|lˈam"), "megaphone", blush = 1f),
+    EMBARRASSED(Reading("נ|בוך", "na|vˈoχ"), Reading("ה|ראו פ|נים נ|בו|כות", "ha|ʁʔˈu pa|nˈim ne|vo|χˈot"),
+        listOf(Brows.RAISED, Brows.WORRIED), listOf(Eyes.WIDE, Eyes.OPEN), listOf(Mouth.LINE),
+        Reading("יש לי חור ב|ג|רב", "jˈeʃ lˈi χˈoʁ ba|ɡˈe|ʁev"), "sock", blush = 1f),
+    GRATEFUL(Reading("א|סיר תו|דה", "ʔa|sˈiʁ to|dˈa"), Reading("ה|ראו פ|נים של תו|דה", "ha|ʁʔˈu pa|nˈim ʃˈel to|dˈa"),
+        listOf(Brows.FLAT, Brows.RAISED, Brows.WORRIED), listOf(Eyes.SMILING, Eyes.OPEN), listOf(Mouth.SMILE, Mouth.GENTLE),
+        Reading("עז|רו לי לס|חוב את ה|סל", "ʔaz|ʁˈu lˈi lis|χˈov ʔˈet ha|sˈal"), "basket"),
+    JEALOUS(Reading("מ|ק|נא", "me|ka|nˈe"), Reading("ה|ראו פ|נים מ|קנ|אות", "ha|ʁʔˈu pa|nˈim me|kan|ʔˈot"),
+        listOf(Brows.ANGRY, Brows.WORRIED), listOf(Eyes.OPEN, Eyes.HEAVY), listOf(Mouth.LINE, Mouth.FROWN),
+        Reading("ל|ח|בר ש|לי יש ע|פי|פון", "la|χa|vˈeʁ ʃe|lˈi jˈeʃ ʔa|fi|fˈon"), "kite");
 
     val face get() = Face(brows[0], eyes[0], mouth[0])
     fun fits(face: Face) = face.brows in brows && face.eyes in eyes && face.mouth in mouth
@@ -106,7 +126,7 @@ internal enum class Trouble(val emotion: Emotion, val story: Reading, val help: 
     DARK(Emotion.AFRAID, Reading("ח|שוך כאן", "χa|ʃˈuχ kˈan"), "flashlight"),
     RAIN(Emotion.DISAPPOINTED, Reading("א|ני נר|טב ב|ג|שם", "ʔa|nˈi niʁ|tˈav ba|ɡˈe|ʃem"), "umbrella"),
     LOST(Emotion.WORRIED, Reading("אי|בד|תי את ה|מפ|ת|ח ש|לי", "ʔi|bˈad|ti ʔˈet ha|maf|tˈe|aχ ʃe|lˈi"), "key", alsoHelps = "flashlight"),
-    BORED(Emotion.TIRED, Reading("מ|ש|ע|מם לי", "me|ʃa|ʔa|mˈem lˈi"), "book"),
+    BORED(Emotion.BORED, Reading("מ|ש|ע|מם לי", "me|ʃa|ʔa|mˈem lˈi"), "book"),
 }
 
 internal val things = mapOf(
@@ -134,18 +154,20 @@ internal fun emotionRounds(level: Difficulty, random: Random): List<Challenge> {
         }.first { listOf(it.brows in emotion.brows, it.eyes in emotion.eyes, it.mouth in emotion.mouth).count { right -> !right } >= 2 }
         return FaceRound(emotion, kids[kid], start, if (whole) simple.shuffled(random) else emptyList())
     }
+    fun body(body: Stance, kid: Int) = face(body.shows[0], kid).let { FaceRound(it.emotion, kids[kid], it.face, emptyList(), body) }
     fun help(trouble: Trouble, kid: Int, size: Int) = HelpRound(trouble, kids[kid],
         ((useless - trouble.help - trouble.alsoHelps).shuffled(random).take(size - 1) + trouble.help).shuffled(random))
     val troubles = Trouble.entries.shuffled(random)
     return when (level) {
         Difficulty.BABY -> simple.shuffled(random).mapIndexed { i, emotion -> face(emotion, i, whole = true) }
         Difficulty.LITTLE -> {
-            val asked = (simple + Emotion.AFRAID + Emotion.TIRED).shuffled(random)
+            val asked = (simple + listOf(Emotion.AFRAID, Emotion.TIRED, Emotion.BORED, Emotion.EXCITED, Emotion.SHY, Emotion.PROUD)).shuffled(random)
             listOf(face(asked[0], 0), face(asked[1], 1), help(troubles[0], 2, 3), face(asked[2], 3), help(troubles[1], 0, 3))
         }
         else -> {
-            val asked = listOf(Emotion.WORRIED, Emotion.DISAPPOINTED, Emotion.PROUD, Emotion.FRUSTRATED, Emotion.CALM, Emotion.AFRAID).shuffled(random)
-            listOf(face(asked[0], 0), help(troubles[0], 1, 5), face(asked[1], 2), help(troubles[1], 3, 5), face(asked[2], 0))
+            val asked = listOf(Emotion.WORRIED, Emotion.DISAPPOINTED, Emotion.PROUD, Emotion.FRUSTRATED, Emotion.CALM,
+                Emotion.EMBARRASSED, Emotion.GRATEFUL, Emotion.JEALOUS).shuffled(random)
+            listOf(face(asked[0], 0), body(Stance.entries.random(random), 1), help(troubles[0], 2, 5), face(asked[1], 3), help(troubles[1], 0, 5))
         }
     }
 }
@@ -178,16 +200,17 @@ private fun moving(target: Pose): Pose {
 /**
  * The player shapes a face with the fingers, and the round ends by itself when it shows the asked emotion.
  * With [cycle], for BABY, the whole face changes at once and says what it shows.
+ * With [body], the boy is seen from behind, and only his posture tells what he feels.
  */
-internal class FaceRound(val emotion: Emotion, private val kid: Int, start: Face, val cycle: List<Emotion>) : Challenge {
-    override val question = emotion.request
-    override val source = if (cycle.isEmpty()) "הקישו על הגבות, על העיניים ועל הפה" else "הקישו על הפנים כדי לשנות אותן"
-    override val autoReadings = listOf(emotion.story)
+internal class FaceRound(val emotion: Emotion, private val kid: Int, start: Face, val cycle: List<Emotion>, val body: Stance? = null) : Challenge {
+    override val question = if (body == null) emotion.request else hisFace
+    override val source = if (body != null) "הגוף שלו מראה מה הוא מרגיש" else if (cycle.isEmpty()) "הקישו על הגבות, על העיניים ועל הפה" else "הקישו על הפנים כדי לשנות אותן"
+    override val autoReadings = if (body == null) listOf(emotion.story) else emptyList()
     override val readings get() = cycle.map { it.label }
     override val completionReading get() = emotion.label
-    override val varietyKey get() = emotion.name
+    override val varietyKey get() = body?.let { "body-$it" } ?: emotion.name
     override val hint = TimedHint(4200)
-    override val minimumHeight = 520.dp
+    override val minimumHeight = if (body == null) 520.dp else 600.dp
 
     internal var face by mutableStateOf(start)
         private set
@@ -202,8 +225,11 @@ internal class FaceRound(val emotion: Emotion, private val kid: Int, start: Face
             Part.EYES -> face.copy(eyes = Eyes.entries.next(face.eyes, way))
             Part.MOUTH -> face.copy(mouth = Mouth.entries.next(face.mouth, way))
         }
-        return true.takeIf { emotion.fits(face) }
+        return true.takeIf { right }
     }
+
+    /** A posture may show more than one feeling, and each of them is right. */
+    private val right get() = body?.shows?.any { it.fits(face) } ?: emotion.fits(face)
 
     private fun wrong(part: Part) = when (part) {
         Part.BROWS -> face.brows !in emotion.brows
@@ -215,13 +241,13 @@ internal class FaceRound(val emotion: Emotion, private val kid: Int, start: Face
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        val pose = moving(if (solved && !emotion.fits(face)) emotion.face.pose else face.pose)
+        val pose = moving(if (solved && !right) emotion.face.pose else face.pose)
         fun move(part: Part, way: Int) {
             val done = turn(part, way)
             if (done != null) answer(done) else if (cycle.isNotEmpty()) reader.preview(cycle.first { it.face == face }.label)
         }
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-            Bubble(emotion.story, emotion.picture, reader)
+            if (body == null) Bubble(emotion.story, emotion.picture, reader) else Standing(children[kid], body, Modifier.fillMaxWidth().weight(0.62f))
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(28.dp)).background(Color(0xFFFCE4E1)).testTag("mirror").semantics {
                 stateDescription = "${face.brows.name.lowercase()} ${face.eyes.name.lowercase()} ${face.mouth.name.lowercase()}"
             }, Alignment.Center) {
@@ -229,7 +255,7 @@ internal class FaceRound(val emotion: Emotion, private val kid: Int, start: Face
                 val top = maxHeight * 0.5f
                 Canvas(Modifier.fillMaxSize()) {
                     drawCircle(Color(0xFFFFF6EE), r.toPx() * 1.5f, Offset(size.width / 2, top.toPx()))
-                    boy(children[kid], pose, Offset(size.width / 2, top.toPx()), r.toPx())
+                    boy(children[kid], pose, Offset(size.width / 2, top.toPx()), r.toPx(), if (body == null) emotion.blush else 0f)
                 }
                 if (!solved) for ((part, y, high) in listOf(Triple(Part.BROWS, -0.42f, 0.42f), Triple(Part.EYES, 0.03f, 0.44f), Triple(Part.MOUTH, 0.58f, 0.6f))) {
                     val whole = cycle.isNotEmpty()
@@ -347,4 +373,5 @@ internal class HelpRound(val trouble: Trouble, private val kid: Int, val tray: L
     }
 }
 
+private val hisFace = Reading("ה|ראו את ה|פ|נים ש|לו", "ha|ʁʔˈu ʔˈet ha|pa|nˈim ʃe|lˈo")
 private val helpQuestion = Reading("מה י|ע|זור לו?", "mˈa ja|ʔa|zˈoʁ lˈo")
