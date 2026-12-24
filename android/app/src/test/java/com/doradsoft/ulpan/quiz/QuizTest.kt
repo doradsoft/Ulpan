@@ -13,16 +13,7 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, 
-            
-            
-            
-            
-            
-            
-            
-            
-            Game.SYMMETRY)) {
+            Game.DOT_PUZZLES, Game.CAPITALS)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -94,18 +85,5 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
-    }
-
-    @Test fun matchsticksSymmetryAndRhymesBanksVerifyEquationsAxesAndEndings() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            assertTrue(stage.choices.all { it.toIntOrNull() == null })
-            return stage.answer
-        }
-        assertEquals("שני צירי סימטריה", answerFor(Game.SYMMETRY, "g_rect_axes", Difficulty.BIG))
-        assertEquals("אפס צירי מראה וסימטריה סיבובית של מאה ושמונים מעלות", answerFor(Game.SYMMETRY, "t_parallelogram", Difficulty.TEEN))
-        assertEquals("מינוס שלוש, פסיק שתיים", answerFor(Game.SYMMETRY, "t_coord_y_axis", Difficulty.TEEN))
     }
 }

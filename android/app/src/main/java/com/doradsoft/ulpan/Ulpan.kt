@@ -47,6 +47,7 @@ import com.doradsoft.ulpan.homes.homeRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.melachot.melachotRounds
 import com.doradsoft.ulpan.mezuzah.mezuzahRounds
+import com.doradsoft.ulpan.mirrors.mirrorRounds
 import com.doradsoft.ulpan.moon.moonRounds
 import com.doradsoft.ulpan.opposites.oppositeRounds
 import com.doradsoft.ulpan.plurals.pluralRounds
@@ -296,6 +297,7 @@ fun Ulpan() {
                     Game.TOWER_OF_HANOI -> key(level) { ChallengeRounds(current, home, level, ::hanoiRounds) }
                     Game.MAGIC_SQUARES -> key(level) { ChallengeRounds(current, home, level, ::squareRounds) }
                     Game.MATCHSTICKS -> key(level) { ChallengeRounds(current, home, level, ::stickRounds) }
+                    Game.SYMMETRY -> key(level) { ChallengeRounds(current, home, level, ::mirrorRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -326,12 +328,7 @@ fun Ulpan() {
                         key(level) { ProblemsScreen(current, home, level) }
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-                    Game.DOT_PUZZLES, Game.CAPITALS, 
-                    
-                    
-                    
-                    
-                    Game.SYMMETRY ->
+                    Game.DOT_PUZZLES, Game.CAPITALS ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }

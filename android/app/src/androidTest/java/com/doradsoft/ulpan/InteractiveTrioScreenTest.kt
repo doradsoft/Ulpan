@@ -8,6 +8,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.mirrors.FoldRound
+import com.doradsoft.ulpan.mirrors.PaintRound
+import com.doradsoft.ulpan.mirrors.Paper
+import com.doradsoft.ulpan.mirrors.Way
+import com.doradsoft.ulpan.mirrors.squares
 import com.doradsoft.ulpan.sticks.Exercise
 import com.doradsoft.ulpan.sticks.StickRound
 import com.doradsoft.ulpan.sticks.Task as StickTask
@@ -439,6 +444,34 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aPictureIsPaintedInTheMirrorAndAPaperIsFolded() {
+        val mosaic = squares(Way.SIDE, listOf("ry..yr", "rr..rr")) { x, y -> minOf(x, 5 - x) to y }
+        val painted = PaintRound(mosaic)
+        val folded = FoldRound(Paper("rhombus", listOf(Offset(0f, -1f), Offset(0.5f, 0f), Offset(0f, 1f), Offset(-0.5f, 0f)), listOf(0f, 90f)), true, 90f)
+        ui.setContent { ChallengeRounds(Game.SYMMETRY, {}, Difficulty.TEEN) { _, _ -> listOf(painted, folded) } }
+        fun stroke(vararg cells: Int) = ui.onNodeWithTag("mosaic").performTouchInput {
+            val (unit, corner) = painted.spread(width.toFloat(), height.toFloat())
+            fun middle(cell: Int) = Offset(cell % 6 + 0.5f, cell / 6 + 0.5f) * unit + corner
+            down(middle(cells[0]))
+            for (cell in cells.drop(1)) moveTo(middle(cell))
+            up()
+        }
+        stroke(5, 11, 10)
+        ui.runOnIdle { assertEquals(3, painted.put.size) }
+        ui.onNodeWithTag("pot-y").performClick()
+        stroke(4)
+        ui.onNodeWithTag("next-round").performClick()
+        ui.onNodeWithTag("fold").performClick()
+        ui.waitUntil(5000) { folded.found.size == 1 }
+        ui.mainClock.advanceTimeBy(2000)
+        ui.onNodeWithTag("paper").performTouchInput { click(Offset(width * 0.9f, height / 2f)) }
+        ui.onNodeWithTag("fold").performClick()
+        ui.waitUntil(5000) { folded.found.size == 2 }
+        ui.mainClock.advanceTimeBy(2000)
+        ui.onNodeWithTag("no-more").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

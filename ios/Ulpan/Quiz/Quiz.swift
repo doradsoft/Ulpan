@@ -23,7 +23,6 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
-        case "symmetry": "מה הסימטרייה הנכונה?"
         default: preconditionFailure(key)
         }
     }

@@ -204,6 +204,42 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheHintCompletesEveryMirror() {
+        for text in MirrorTwin.allCases.map(\.name) + MirrorPaint.allCases.map(\.name) + [MirrorHalf.question, MirrorHalf.miss, MirrorMosaic.miss, MirrorMosaic.done, MirrorMosaic.turns, MirrorFold.foldIt, MirrorFold.noMore, MirrorFold.matches, MirrorFold.miss, MirrorFold.foundAll] {
+            XCTAssertNotNil(Reading.lookup(text), text)
+        }
+        for level in Level.allCases {
+            for _ in 0..<8 {
+                for task in MirrorTask.deal(level: level) {
+                    switch task {
+                    case .half(let round):
+                        XCTAssertEqual(round.pieces.filter { $0 == MirrorPiece(twin: round.twin) }.count, 1)
+                        XCTAssertEqual(Set(round.pieces).count, round.pieces.count)
+                    case .paint(var mosaic):
+                        XCTAssertNotNil(Reading.lookup(mosaic.question), mosaic.question)
+                        XCTAssertTrue(mosaic.cells.indices.allSatisfy { mosaic.want[mosaic.twins[$0]] == mosaic.want[$0] })
+                        var last: Bool?
+                        while last == nil, let cell = mosaic.next, let paint = mosaic.want[cell] {
+                            mosaic.brush = paint
+                            mosaic.begin(cell)
+                            mosaic.touch(cell)
+                            last = mosaic.finish()
+                        }
+                        XCTAssertEqual(last, true, mosaic.question)
+                    case .fold(var round):
+                        XCTAssertNotNil(Reading.lookup(round.question), round.question)
+                        while let axis = round.next {
+                            round.angle = axis
+                            XCTAssertNotEqual(round.fold(), false)
+                        }
+                        XCTAssertTrue(round.finished)
+                        XCTAssertTrue(round.all || round.found.count == 1)
+                    }
+                }
+            }
+        }
+    }
+
     func testTheHintSolvesEveryStickPuzzle() {
         let words = [StickTask.miss, StickTask.fix, StickTask.turn, StickTask.removeTwo, StickTask.trueNow, StickTask.exactly, StickTask.swims] + StickTask.orders + Array(StickTask.squareGoals.values) + Array(StickTask.triangleGoals.values)
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
