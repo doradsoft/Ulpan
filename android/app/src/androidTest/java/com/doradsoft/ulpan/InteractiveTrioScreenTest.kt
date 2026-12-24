@@ -436,9 +436,10 @@ class InteractiveTrioScreenTest {
         }
         // The sun is on the right, so the full moon is on the left.
         ui.onNodeWithTag("orbit").performScrollTo().performTouchInput { swipe(Offset(width * 0.44f, height * 0.12f), Offset(width * 0.12f, height * 0.5f), 400) }
+        ui.waitForIdle()
         ui.mainClock.advanceTimeBy(2500)
         ui.waitUntil(10_000) { sky.at == 1 }
-        while (sky.way() > 0.9f) ui.onNodeWithTag("later").performClick()
+        while (!sky.there) ui.onNodeWithTag("later").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = order }
         for (day in order.days) {
