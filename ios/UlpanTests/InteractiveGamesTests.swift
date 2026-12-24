@@ -204,6 +204,58 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryTzitzitCanBeMade() {
+        var words = TzitzitGarment.allCases.flatMap { [$0.rawValue, $0.reason] } + TzitzitWinding.allCases.map(\.rawValue) + TzitzitPart.allCases.map(\.rawValue) + TzitzitWrap.allCases.map(\.rawValue)
+        words += [TzitzitLine.question, TzitzitLine.done, TzitzitLine.tzitzit, TzitzitThreads.question, TzitzitThreads.done, TzitzitThreads.thread, TzitzitThreads.tooMany, TzitzitThreads.missing, TzitzitThreads.knot]
+        words += [TzitzitTying.question, TzitzitTying.done, TzitzitTying.missing, TzitzitSum.question, TzitzitSum.done, TzitzitSum.notCounted]
+        words += [TzitzitDawn.question, TzitzitDawn.whichWords, TzitzitDawn.done, TzitzitDawn.bless, TzitzitDawn.dark, TzitzitCheck.question, TzitzitCheck.fit, TzitzitCheck.done]
+        words += [TzitzitThird.question, TzitzitThird.done, TzitzitThird.shorter, TzitzitThird.longer]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for garment in TzitzitGarment.allCases { XCTAssertNotNil(Art.load("object_\(garment.picture)"), garment.picture) }
+        XCTAssertEqual(TzitzitWinding.allCases.map { $0.turns.reduce(0, +) }, [39, 26])
+        XCTAssertEqual(TzitzitPart.allCases.filter(\.counts).reduce(0) { $0 + $1.number }, 613)
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in TzitzitTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .line(var round):
+                        for garment in round.garments where !garment.needs { XCTAssertEqual(round.hang(TzitzitCorner(garment: garment, index: 0)), false) }
+                        for garment in round.garments where garment.needs { for i in 0..<4 { last = round.hang(TzitzitCorner(garment: garment, index: i)) } }
+                    case .threads(var round):
+                        XCTAssertFalse(round.tie())
+                        for _ in 0..<4 { XCTAssertNil(round.put()) }
+                        XCTAssertEqual(round.put(), false)
+                        last = round.tie()
+                    case .tying(var round):
+                        XCTAssertEqual(round.tie(), false)
+                        while last == nil {
+                            for _ in 0..<round.need { XCTAssertNil(round.wind()) }
+                            last = round.tie()
+                        }
+                    case .sum(var round):
+                        XCTAssertEqual(round.add(.corners), false)
+                        for part in TzitzitPart.allCases where part.counts { last = round.add(part) }
+                    case .dawn(var round):
+                        XCTAssertEqual(round.bless(), false)
+                        round.rise(0.6)
+                        XCTAssertNil(round.bless())
+                        XCTAssertEqual(round.give(.katan, to: .gadol), false)
+                        for wrap in TzitzitWrap.allCases { last = round.give(wrap, to: wrap) }
+                    case .check(var round):
+                        XCTAssertTrue(round.corners.contains(.short))
+                        for (i, state) in round.corners.enumerated() where !state.fit { last = round.pick(i) }
+                    case .third(var round):
+                        XCTAssertFalse(round.rest())
+                        round.pull(to: 0.33)
+                        last = round.rest()
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryHanukkiahCanBeLit() {
         var words = HanukkahLighting.nights + HanukkahBlessing.allCases.map(\.rawValue) + HanukkahFlame.allCases.map(\.rawValue) + HanukkahEvening.allCases.map(\.rawValue)
         words += [HanukkahLighting.question, HanukkahLighting.tooMany, HanukkahLighting.missing, HanukkahLighting.fromRight, HanukkahLighting.fromNew, HanukkahLighting.withShamash]

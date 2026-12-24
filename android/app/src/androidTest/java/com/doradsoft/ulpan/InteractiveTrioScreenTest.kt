@@ -152,6 +152,16 @@ import com.doradsoft.ulpan.terumot.WheelRound as HarvestWheelRound
 import com.doradsoft.ulpan.terumot.Year
 import com.doradsoft.ulpan.terumot.Taker
 import com.doradsoft.ulpan.terumot.Share
+import com.doradsoft.ulpan.tzitzit.DawnRound
+import com.doradsoft.ulpan.tzitzit.Garment
+import com.doradsoft.ulpan.tzitzit.HangRound
+import com.doradsoft.ulpan.tzitzit.InspectRound
+import com.doradsoft.ulpan.tzitzit.State as FringeState
+import com.doradsoft.ulpan.tzitzit.SumRound
+import com.doradsoft.ulpan.tzitzit.ThirdRound
+import com.doradsoft.ulpan.tzitzit.ThreadRound
+import com.doradsoft.ulpan.tzitzit.TieRound
+import com.doradsoft.ulpan.tzitzit.Winding
 import kotlin.math.abs
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -375,6 +385,63 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aTzitzitIsHungWoundAndChecked() {
+        val line = HangRound(listOf(Garment.KATAN, Garment.SCARF))
+        val threads = ThreadRound()
+        val tie = TieRound(Winding.SEPHARAD, 3, 4)
+        val sum = SumRound(Random(1))
+        val dawn = DawnRound(false)
+        val check = InspectRound(listOf(FringeState.WHOLE, FringeState.TORN, FringeState.SHORT, FringeState.FAR))
+        val third = ThirdRound(true)
+        val shown = mutableStateOf<Challenge>(line)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.TZITZIT, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
+        for (i in 0..2) drag("tassel-card", "corner-KATAN-$i")
+        tap("corner-KATAN-3")
+        over()
+        ui.runOnIdle { shown.value = threads }
+        drag("string-card", "corner")
+        repeat(3) { tap("string-card") }
+        tap("tie")
+        over()
+        ui.runOnIdle { shown.value = tie }
+        // Five passes of the finger over the strings.
+        ui.onNodeWithTag("strings").performTouchInput {
+            down(Offset(centerX - 90.dp.toPx(), centerY))
+            for (pass in 1..5) for (step in 1..10) moveTo(Offset(centerX + (if (pass % 2 == 1) -90 + step * 18 else 90 - step * 18).dp.toPx(), centerY))
+            up()
+        }
+        ui.runOnIdle { assertEquals(5, tie.turns) }
+        tap("tie")
+        over()
+        ui.runOnIdle { shown.value = sum }
+        drag("part-WORD", "sum")
+        tap("part-STRINGS")
+        tap("part-KNOTS")
+        over()
+        ui.runOnIdle { shown.value = dawn }
+        ui.onNodeWithTag("sky").performTouchInput { swipe(Offset(centerX, height * 0.9f), Offset(centerX, height * 0.3f), 400) }
+        tap("bless")
+        drag("words-KATAN", "wrap-KATAN")
+        tap("words-GADOL")
+        tap("wrap-GADOL")
+        over()
+        ui.runOnIdle { shown.value = check }
+        tap("corner-1")
+        tap("corner-3")
+        over()
+        ui.runOnIdle { shown.value = third }
+        ui.onNodeWithTag("third").performTouchInput { swipe(center, center - Offset(0f, height * 0.82f * 0.39f + 18.dp.toPx()), 600) }
+        over()
     }
 
     @Test fun aHanukkiahIsForgedFilledAndLit() {

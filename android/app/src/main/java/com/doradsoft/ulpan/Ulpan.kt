@@ -98,6 +98,7 @@ import com.doradsoft.ulpan.geometry.AnglesScreen
 import com.doradsoft.ulpan.geometry.MarkAnglesScreen
 import com.doradsoft.ulpan.geometry.TrianglesScreen
 import com.doradsoft.ulpan.terumot.terumotRounds
+import com.doradsoft.ulpan.tzitzit.tzitzitRounds
 import com.doradsoft.ulpan.week.weekRounds
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.TraceScreen
@@ -264,6 +265,7 @@ fun Ulpan() {
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
                     Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
                     Game.HANUKKIAH -> key(level) { ChallengeRounds(current, home, level, ::hanukkiahRounds) }
+                    Game.TZITZIT -> key(level) { ChallengeRounds(current, home, level, ::tzitzitRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -295,7 +297,7 @@ fun Ulpan() {
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-                    Game.TZITZIT, Game.TEFILLIN,
+                    Game.TEFILLIN,
                     Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
                     Game.SHABBAT_MELACHOT,
