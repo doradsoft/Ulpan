@@ -27,29 +27,29 @@ struct MoonWish {
 
     func fits(_ age: CGFloat) -> Bool { days.contains { abs(Self.way(from: age, to: $0)) <= slack } }
 
-    static let shapes = [
+    static let shapes: [MoonWish] = [
         MoonWish("ירח מלא", [14.75], 1.3),
         MoonWish("חצי ירח", [7.4, 22.1], 1.2),
         MoonWish("חרמש דק", [3, 26.5], 1.5),
         MoonWish("שמים בלי ירח", [0], 1),
     ]
-    static let thin = [
+    static let thin: [MoonWish] = [
         .date("ראש חודש", 1, "א׳ בחודש: חרמש דק מאוד"),
         .date("ראש השנה", 1, "א׳ בתשרי: בכסה ליום חגנו"),
     ]
-    static let full = [
+    static let full: [MoonWish] = [
         .date("ליל הסדר", 15, "ט״ו בניסן: ירח מלא"),
         .date("סוכות", 15, "ט״ו בתשרי: ירח מלא"),
         .date("ט״ו בשבט", 15, "ט״ו בשבט: ירח מלא"),
         .date("ט״ו באב", 15, "ט״ו באב: ירח מלא"),
     ]
-    static let quarters = [
+    static let quarters: [MoonWish] = [
         MoonWish("מולד", [0], 0.9, "הירח בין השמש לארץ, ולא רואים אותו"),
         MoonWish("רבע ראשון", [7.4], 0.9, "הצד הימני מואר"),
         MoonWish("ירח מלא", [14.75], 0.9, "הארץ בין השמש לירח"),
         MoonWish("רבע אחרון", [22.1], 0.9, "הצד השמאלי מואר"),
     ]
-    static let dates = [
+    static let dates: [MoonWish] = [
         .date("ראש השנה", 1, "א׳ בתשרי"),
         .date("יום הכיפורים", 10, "י׳ בתשרי"),
         .date("ליל הסדר", 15, "ט״ו בניסן"),
@@ -57,11 +57,11 @@ struct MoonWish {
         .date("נר ראשון של חנוכה", 25, "כ״ה בכסלו"),
         .date("שבועות", 6, "ו׳ בסיוון"),
     ]
-    static let eclipses = [
+    static let eclipses: [MoonWish] = [
         MoonWish("ליקוי חמה", [0], 0.7, "רק במולד, כשהירח בדיוק בין השמש לארץ", .solar),
         MoonWish("ליקוי לבנה", [14.75], 0.7, "רק בירח מלא, כשהארץ בדיוק בין השמש לירח", .lunar),
     ]
-    static let blessings = [
+    static let blessings: [MoonWish] = [
         MoonWish("קידוש לבנה: בלדי", [1.2], 0.9, "רמב״ם: מיד כשרואים אותה"),
         MoonWish("קידוש לבנה: אשכנזים", [3.5], 0.7, "משנה ברורה: אחרי 3 ימים מהמולד"),
         MoonWish("קידוש לבנה: ספרדים", [7.5], 0.7, "שולחן ערוך: אחרי 7 ימים מהמולד"),
