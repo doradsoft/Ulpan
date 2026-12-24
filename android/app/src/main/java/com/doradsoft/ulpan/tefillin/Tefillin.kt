@@ -3,14 +3,13 @@ package com.doradsoft.ulpan.tefillin
 import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.speech.Reading
-import com.doradsoft.ulpan.speech.plus
 import kotlin.random.Random
 
 /** What is put on, in this order. Keep everything here in sync with SwiftUI. */
-internal enum class Piece(val reading: Reading, val picture: String) {
-    TALLIT(Reading("ט|לית", "ta|lˈit"), "garment_gadol"),
-    YAD(Reading("של יד", "ʃˈel jˈad"), "tefillin_yad"),
-    ROSH(Reading("של ראש", "ʃˈel ʁˈoʃ"), "tefillin_rosh"),
+internal enum class Piece(val reading: Reading, val before: Reading, val picture: String) {
+    TALLIT(Reading("ט|לית", "ta|lˈit"), Reading("קו|דם ט|לית", "kˈo|dem ta|lˈit"), "garment_gadol"),
+    YAD(Reading("של יד", "ʃˈel jˈad"), Reading("קו|דם של יד", "kˈo|dem ʃˈel jˈad"), "tefillin_yad"),
+    ROSH(Reading("של ראש", "ʃˈel ʁˈoʃ"), Reading("קו|דם של ראש", "kˈo|dem ʃˈel ʁˈoʃ"), "tefillin_rosh"),
 }
 
 /** A place on the body. The writing hand is the strong one. The places are parts of the picture, from its top left. */
@@ -78,5 +77,3 @@ internal fun tefillinRounds(level: Difficulty, random: Random): List<Challenge> 
 
 internal val putOn = Reading("מ|ני|חים תפי|לין", "me|ni|χˈim tfi|lˈin")
 internal val takeOff = Reading("חול|צים תפי|לין", "χol|tsˈim tfi|lˈin")
-internal val first = Reading("קו|דם", "kˈo|dem")
-internal fun before(piece: Piece) = first + piece.reading

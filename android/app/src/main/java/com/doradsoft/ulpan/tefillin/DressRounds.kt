@@ -77,7 +77,7 @@ internal class DressRound(val lefty: Boolean, val tallit: Boolean) : Challenge {
     override val question = putOn
     override val source = "על היד שלא כותבים בה, ובראש היכן שמתחיל השיער"
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = pieces.map { it.reading } + pieces.dropLast(1).map(::before) + listOf(weakHand, higher, onTheHead, onTheArm, onTheBody, noTalk, whatsUp)
+    override val readings get() = pieces.map { it.reading } + pieces.dropLast(1).map { it.before } + listOf(weakHand, higher, onTheHead, onTheArm, onTheBody, noTalk, whatsUp)
     override val completionReading get() = ready
     override val missReading get() = missed
     override val varietyKey get() = "dress$lefty$tallit"
@@ -104,7 +104,7 @@ internal class DressRound(val lefty: Boolean, val tallit: Boolean) : Challenge {
         val wanted = next
         if (piece in worn || wanted == null) return null
         hint.dismiss()
-        if (piece != wanted) return miss(before(wanted))
+        if (piece != wanted) return miss(wanted.before)
         val fault = when (piece) {
             Piece.TALLIT -> if (spot == Spot.CHEST || spot == Spot.STRONG_ARM || spot == Spot.WEAK_ARM) null else onTheBody
             Piece.YAD -> when (spot) {
@@ -177,9 +177,9 @@ internal class UndressRound(val lefty: Boolean, val tallit: Boolean) : Challenge
     override val question = takeOff
     override val source = "של ראש אף פעם לא נשארות לבד"
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = pieces.map { it.reading } + pieces.drop(1).map(::before)
+    override val readings get() = pieces.map { it.reading } + pieces.drop(1).map { it.before }
     override val completionReading get() = inTheBag
-    override val missReading get() = worn.lastOrNull()?.let(::before)
+    override val missReading get() = worn.lastOrNull()?.let({ it.before })
     override val varietyKey get() = "undress$lefty$tallit"
     override val hint = TimedHint(6000)
     override val minimumHeight = 560.dp
