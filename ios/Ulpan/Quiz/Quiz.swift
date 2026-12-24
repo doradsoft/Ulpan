@@ -23,7 +23,6 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
-        case "mezuzah": "כיצד קובעים מזוזה?"
         case "tzitzit": "מה הדין במצוות ציצית?"
         case "tefillin": "כיצד מניחים תפילין?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"

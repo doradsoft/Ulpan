@@ -14,7 +14,7 @@ class QuizTest {
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-            Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
+            Game.TZITZIT, Game.TEFILLIN,
             Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
             Game.SHABBAT_MELACHOT,
@@ -103,8 +103,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("באלכסון שראשה נוטה כלפי פנים הבית", answerFor(Game.MEZUZAH, "t_ashkenaz_angle", Difficulty.TEEN))
-        assertEquals("זקופה ומאונכת לאורך המשקוף", answerFor(Game.MEZUZAH, "t_sephardi_angle", Difficulty.TEEN))
         assertEquals("שבע, שמונה, אחת עשרה, שלוש עשרה", answerFor(Game.TZITZIT, "t_ashkenaz_windings", Difficulty.TEEN))
         assertEquals("עשר, חמש, שש, חמש", answerFor(Game.TZITZIT, "t_sephardi_windings", Difficulty.TEEN))
         assertEquals("ברכה אחת להניח תפילין על שתיהן", answerFor(Game.TEFILLIN, "t_sephardi_blessing", Difficulty.TEEN))

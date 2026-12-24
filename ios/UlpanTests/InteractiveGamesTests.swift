@@ -204,6 +204,48 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryMezuzahCanBeFixed() {
+        var words = MezuzahRoom.allCases.map(\.rawValue) + MezuzahPassage.allCases.map(\.rawValue) + MezuzahTilt.allCases.flatMap { [$0.rawValue, $0.miss] }
+        words += [MezuzahFixing.question, MezuzahFixing.done, MezuzahFixing.rightSide, MezuzahFixing.fromLintel, MezuzahFixing.higher, MezuzahFixing.upperThird]
+        words += [MezuzahHouse.question, MezuzahHouse.noNeed, MezuzahHouse.ready, MezuzahHinges.question, MezuzahHinges.miss]
+        words += [MezuzahScroll.question, MezuzahScroll.inTefillin, MezuzahScroll.rollIt, MezuzahScroll.done]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in MezuzahRoom.allCases.map(\.picture) + ["mezuzah", "scroll_rolled", "boy_back_0"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        // From inside, the right of whoever enters is on the left.
+        var door = MezuzahFixing(inside: true, look: 0)
+        XCTAssertEqual(door.put(MezuzahPlace(right: true, height: .third)), false)
+        XCTAssertEqual(door.put(MezuzahPlace(right: false, height: .edge)), false)
+        XCTAssertEqual(door.put(MezuzahPlace(right: false, height: .third)), true)
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in MezuzahTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .fix(var round):
+                        last = round.put(round.goal)
+                        while last == nil { last = round.turn(-15) }
+                    case .house(var round):
+                        for room in round.rooms where !room.needs { XCTAssertEqual(round.fix(room), false) }
+                        for room in round.needs { last = round.fix(room) }
+                    case .scroll(var round):
+                        XCTAssertEqual(round.write(.vehaya), false)
+                        XCTAssertNil(round.write(.shema))
+                        XCTAssertEqual(round.write(.kadesh), false)
+                        XCTAssertNil(round.write(.vehaya))
+                        XCTAssertNil(round.roll(to: 0.5))
+                        last = round.roll(to: 1)
+                    case .hinges(var round):
+                        for door in round.doors {
+                            XCTAssertEqual(round.fix(right: !door.opensUp), false)
+                            last = round.fix(right: door.opensUp)
+                        }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryHarvestCanBeSeparated() {
         var words = HarvestTaker.allCases.map(\.rawValue) + HarvestGift.allCases.map(\.rawValue) + HarvestKind.allCases.map(\.rawValue) + HarvestYear.allCases.map(\.rawValue)
         words += HarvestShare.eyes.flatMap { [$0.name, $0.part] } + [HarvestShare.first(10).part] + KitchenDeed.allCases.map(\.rawValue) + KitchenBasket.allCases.flatMap { [$0.rawValue, $0.reason] }

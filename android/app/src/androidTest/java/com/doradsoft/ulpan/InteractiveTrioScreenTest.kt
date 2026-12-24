@@ -73,6 +73,13 @@ import com.doradsoft.ulpan.kosher.SortRound
 import com.doradsoft.ulpan.kosher.WaitRound
 import com.doradsoft.ulpan.kosher.Ware
 import com.doradsoft.ulpan.kosher.Zone
+import com.doradsoft.ulpan.mezuzah.FixRound
+import com.doradsoft.ulpan.mezuzah.Hinge
+import com.doradsoft.ulpan.mezuzah.HingeRound
+import com.doradsoft.ulpan.mezuzah.HouseRound
+import com.doradsoft.ulpan.mezuzah.Room as MezuzahRoom
+import com.doradsoft.ulpan.mezuzah.ScrollRound
+import com.doradsoft.ulpan.mezuzah.Tilt
 import com.doradsoft.ulpan.prayer.AmidahDay
 import com.doradsoft.ulpan.prayer.AmidahRound
 import com.doradsoft.ulpan.prayer.DayPart
@@ -361,6 +368,43 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aMezuzahIsWrittenRolledAndFixed() {
+        val door = FixRound(true, null, 0)
+        val tilted = FixRound(false, Tilt.ASHKENAZ, 1)
+        val house = HouseRound(listOf(MezuzahRoom.LIVING, MezuzahRoom.BATH, MezuzahRoom.ENTRANCE, MezuzahRoom.KITCHEN))
+        val scroll = ScrollRound(Random(1))
+        val hinge = HingeRound(listOf(Hinge(true, false), Hinge(false, false)))
+        val shown = mutableStateOf<Challenge>(door)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.MEZUZAH, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        drag("mezuzah-card", "place-false-THIRD")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = tilted }
+        tap("place-true-THIRD")
+        repeat(2) { tap("turn-left") }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = house }
+        for (room in house.needs) drag("mezuzah-card", "room-$room")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = scroll }
+        drag("passage-SHEMA", "parchment")
+        tap("passage-VEHAYA")
+        ui.onNodeWithTag("parchment").performTouchInput { swipe(Offset(width * 0.05f, centerY), Offset(width * 0.98f, centerY), 400) }
+        ui.runOnIdle { assertTrue(scroll.rolled > 0.8f) }
+        tap("parchment")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = hinge }
+        drag("mezuzah-card", "post-true")
+        tap("post-false")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

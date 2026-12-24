@@ -40,6 +40,7 @@ import com.doradsoft.ulpan.afterblessing.tableRounds
 import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
+import com.doradsoft.ulpan.mezuzah.mezuzahRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
 import com.doradsoft.ulpan.sabbath.sabbathRounds
 import com.doradsoft.ulpan.science.CircuitScreen
@@ -260,6 +261,7 @@ fun Ulpan() {
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
+                    Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -291,7 +293,7 @@ fun Ulpan() {
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-                    Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
+                    Game.TZITZIT, Game.TEFILLIN,
                     Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
                     Game.SHABBAT_MELACHOT,
