@@ -172,7 +172,8 @@ enum GenderTask {
 
     static func deal(level: Level) -> [GenderTask] {
         func sort(_ things: [[MelachotThing]]) -> GenderTask {
-            .sort(MelachotSort(sorting: sorting, places: Array(places.prefix(things.count)), cards: things.enumerated().flatMap { i, some in some.map { MelachotCard(thing: $0, place: i) } }.shuffled()))
+            let cards = things.indices.flatMap { i in things[i].map { MelachotCard(thing: $0, place: i) } }
+            return .sort(MelachotSort(sorting, Array(places.prefix(things.count)), cards.shuffled()))
         }
         if level == .teen { return [.reel(ReelMachine(.teens, 4)), sort(tricky.map { Array($0.shuffled().prefix(2)) }), .reel(ReelMachine(.plain, 4)), .reel(ReelMachine(.teens, 3)), .reel(ReelMachine(.plain, 4))] }
         let things = (level == .big ? Array(tricky.prefix(2)) : simple).map { $0.shuffled() }, group: ReelGroup = level == .big ? .ten : .few
