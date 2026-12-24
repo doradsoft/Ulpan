@@ -13,7 +13,7 @@ class QuizTest {
 
     @Test fun uniqueGroupsAndSingleAnswerSurviveRestorationAtEverySupportedLevel() {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-            Game.DOT_PUZZLES, Game.CAPITALS, Game.PLURALS,
+            Game.DOT_PUZZLES, Game.CAPITALS, 
             
             
             Game.ANIMAL_HOMES,

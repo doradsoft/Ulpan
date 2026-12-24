@@ -204,6 +204,32 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryPluralCanBeMade() {
+        var words = PluralSpell.all.flatMap(\.parts).flatMap { [$0.one, $0.many] } + PluralThings.all.flatMap { [$0.one, $0.many] } + PluralEnding.allCases.map(\.rawValue) + [PluralBubbles.done]
+        words += [PluralMagic.question, PluralMagic.otherEnding, PluralMagic.onlyTwo, PluralMagic.moreThanTwo, PluralMagic.two, PluralMagic.many, PluralMagic.done]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in PluralSpell.all.map(\.picture) + PluralThings.all.map(\.picture) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big] {
+            for _ in 0..<30 {
+                for task in PluralTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .magic(var round):
+                        repeat {
+                            for (i, part) in round.spell.parts.enumerated() {
+                                for ending in PluralEnding.allCases where ending != part.ending { XCTAssertEqual(round.put(ending, on: i), false) }
+                                last = round.put(part.ending, on: i)
+                            }
+                        } while round.next()
+                    case .bubbles(var round):
+                        while round.popped < round.calls.count { last = round.pop(round.call) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryNumberCanBePrinted() {
         let things = (GenderTask.simple + GenderTask.tricky).flatMap { $0 } + GenderTask.places, orders = ReelOrder.all, sorting = GenderTask.sorting
         var words = things.flatMap { [$0.name, $0.said].compactMap { $0 } } + orders.flatMap(\.parts) + Array(ReelOrder.male.values) + Array(ReelOrder.female.values)

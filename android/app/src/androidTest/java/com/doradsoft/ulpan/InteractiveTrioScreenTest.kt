@@ -102,6 +102,10 @@ import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
+import com.doradsoft.ulpan.plurals.BubbleRound
+import com.doradsoft.ulpan.plurals.SpellRound
+import com.doradsoft.ulpan.plurals.floating
+import com.doradsoft.ulpan.plurals.timeTwo
 import com.doradsoft.ulpan.prayer.AmidahDay
 import com.doradsoft.ulpan.prayer.AmidahRound
 import com.doradsoft.ulpan.prayer.DayPart
@@ -414,6 +418,25 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun anEndingMultipliesAndBubblesPop() {
+        val spell = SpellRound(timeTwo.take(2))
+        val bubbles = BubbleRound(floating.take(2), Random(1))
+        val shown = mutableStateOf<Challenge>(spell)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.PLURALS, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
+        }
+        for (i in spell.spells.indices) {
+            ui.waitUntil(10_000) { spell.at == i && !spell.multiplied }
+            val card = "ending-${spell.spell.parts[0].ending.name}"
+            val way = ui.onNodeWithTag("word-0").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(card).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(card).performTouchInput { swipe(center, center + way, 400) }
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = bubbles }
+        for (i in bubbles.calls) ui.onNodeWithTag("bubble-$i").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
