@@ -341,7 +341,7 @@ private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> so
 
 private func say(_ text: String) -> Reading { Reading.lookup(text) ?? Reading(text, "") }
 
-private struct SabbathFace: View {
+struct SabbathFace: View {
     let picture: String?
     let name: String
 

@@ -204,6 +204,52 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryHarvestCanBeSeparated() {
+        var words = HarvestTaker.allCases.map(\.rawValue) + HarvestGift.allCases.map(\.rawValue) + HarvestKind.allCases.map(\.rawValue) + HarvestYear.allCases.map(\.rawValue)
+        words += HarvestShare.eyes.flatMap { [$0.name, $0.part] } + [HarvestShare.first(10).part] + KitchenDeed.allCases.map(\.rawValue) + KitchenBasket.allCases.flatMap { [$0.rawValue, $0.reason] }
+        words += HarvestDuty.allCases.map(\.rawValue) + Produce.allCases.flatMap { [$0.rawValue, $0.reason] }
+        words += [HarvestGiving.question, HarvestGiving.notTheirs, HarvestGiving.done, HarvestWheel.question, HarvestWheel.otherYear, HarvestWheel.done, HarvestCount.question, HarvestCount.tooMany]
+        words += [KitchenSeparation.question, KitchenSeparation.ready, ProduceField.question]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        var pictures = HarvestTaker.allCases.map(\.picture) + HarvestKind.allCases.map(\.picture) + KitchenDeed.allCases.map(\.picture)
+        pictures += Produce.allCases.map(\.picture)
+        for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertEqual(HarvestShare.eyes.map { $0.total / $0.need }, [40, 50, 60])
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in HarvestTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .give(var round):
+                        if round.ordered { XCTAssertEqual(round.give(.first, to: .levi), false) }
+                        for gift in round.gifts { last = round.give(gift, to: gift.taker) }
+                    case .wheel(var round):
+                        for year in HarvestYear.allCases {
+                            XCTAssertEqual(round.paint(year, round.cards.first { $0 != year.kind }!), false)
+                            last = round.paint(year, year.kind)
+                        }
+                    case .count(var round):
+                        for share in round.shares {
+                            for i in 0...share.need { round.mark(i) }
+                            XCTAssertEqual(round.rest(), false)
+                            for i in 0..<share.need { round.mark(i) }
+                            last = round.rest()
+                        }
+                    case .kitchen(var round):
+                        XCTAssertEqual(round.act(round.basket.extra), false)
+                        for deed in round.basket.deeds { last = round.act(deed) }
+                    case .field(var round):
+                        for one in round.produce {
+                            XCTAssertEqual(round.put(one, HarvestDuty.allCases.first { $0 != one.duty }!), false)
+                            last = round.put(one, one.duty)
+                        }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testTheDayAndTheSiddurCanBeFinished() {
         var words = DayPart.allCases.map(\.rawValue) + Deed.allCases.map(\.rawValue) + PrayerExtra.allCases.map(\.rawValue) + SpecialDay.allCases.map(\.rawValue)
         words += AmidahSlip.allCases.map(\.rawValue) + AmidahDay.allCases.map(\.rawValue) + AmidahPages.blessings

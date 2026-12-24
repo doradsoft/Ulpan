@@ -95,6 +95,7 @@ import com.doradsoft.ulpan.colors.ColorsScreen
 import com.doradsoft.ulpan.geometry.AnglesScreen
 import com.doradsoft.ulpan.geometry.MarkAnglesScreen
 import com.doradsoft.ulpan.geometry.TrianglesScreen
+import com.doradsoft.ulpan.terumot.terumotRounds
 import com.doradsoft.ulpan.week.weekRounds
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.TraceScreen
@@ -258,6 +259,7 @@ fun Ulpan() {
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
+                    Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -293,7 +295,7 @@ fun Ulpan() {
                     Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
                     Game.SHABBAT_MELACHOT,
-                    Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
+                    Game.HANUKKIAH, Game.BEIN_ADAM,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,

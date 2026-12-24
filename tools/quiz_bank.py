@@ -1397,56 +1397,7 @@ def shabbat_and_prayer(previews):
 
 def mitzvot_chesed_banks(previews):
     choice_ipa = {
-        # TERUMOT (#79)
-        'לכהן': 'lakohEn',
         'ללוי': 'lalEvI',
-        'לעני': 'la' + "'" + 'anI',
-        'נאכל בטהרה בירושלים': 'ne' + "'" + 'exAl betohorA birusalAyim',
-        'תרומה גדולה, מעשר ראשון, תרומת מעשר, מעשר שני או עני': 'trumA gdolA, ma' + "'" + 'asEr riSOn, trumAt ma' + "'" + 'asEr, ma' + "'" + 'asEr SenI O anI',
-        'מעשר עני קודם לתרומה גדולה': 'ma' + "'" + 'asEr anI kOdem litrumA gdolA',
-        'תרומת מעשר לפני מעשר ראשון': 'trumAt ma' + "'" + 'asEr lifnEy ma' + "'" + 'asEr riSOn',
-        'טבל': 'tEvel',
-        'חולין מתוקנים': 'xulIn metukanIm',
-        'הפקר': 'hefkEr',
-        'פירות וירקות שגדלו בארץ ישראל': 'perOt virakOt SegadlU be' + "'" + 'Erec yisra' + "'" + 'El',
-        'פירות שגדלו בחוץ לארץ': 'perOt SegadlU bexUc la' + "'" + 'Arec',
-        'רק אבנים מהשדה': 'rAk avanIm mehasadE',
-        'מעשר שני': 'ma' + "'" + 'asEr SenI',
-        'מעשר עני': 'ma' + "'" + 'asEr anI',
-        'פטורים מתרומות ומעשרות כי הם הפקר': 'pturIm mitrumOt uma' + "'" + 'asrOt kI hEm hefkEr',
-        'תרומה גדולה בלבד': 'trumA gdolA bilvAd',
-        'חתיכה שהיא קצת יותר מאחד ממאה ועוטפים בכבוד': 'xatixA SehI kcAt yotEr me' + "'" + 'exAd meme' + "'" + 'A ve' + "'" + 'otfIm bexavOd',
-        'מחצית מהסלסילה ואוכלים אותה': 'maxacIt mehasalsilA ve' + "'" + 'oxlIm otA',
-        'זורקים את כל הפירות לפח': 'zorkIm Et kOl haperOt lapAx',
-        'אין צורך להפריש דבר היום': 'Eyn cOrex lehafriS davAr hayOm',
-        'עשירית, אחד מעשרה': 'asirIt, exAd me' + "'" + 'asarA',
-        'חצי, אחד משניים': 'xacI, exAd miSnAyim',
-        'רבע, אחד מארבעה': 'rEva, exAd me' + "'" + 'arba' + "'" + 'A',
-        'שליש, אחד משלושה': 'SlIS, exAd miSloSA',
-        'תרומת מעשר, עשירית מן המעשר': 'trumAt ma' + "'" + 'asEr, asirIt min hama' + "'" + 'asEr',
-        'מעשר שני לירושלים': 'ma' + "'" + 'asEr SenI lirusalAyim',
-        'אסור לאכול עד שמפרישים': 'asUr le' + "'" + 'exOl Ad SemafrisIm',
-        'מותר לאכול מיד בלי הפרשה': 'mutAr le' + "'" + 'exOl miyAd blI hafraSA',
-        'בברכה על טבל ודאי ובלי ברכה על ספק דמאי': 'bivraxA al tEvel vada' + "'" + 'I uvlI braxA al safEk demAy',
-        'בברכה גם על דמאי וגם על ספק': 'bivraxA gAm al demAy vegAm al safEk',
-        'לעולם אין מברכים על ההפרשה': 'le' + "'" + 'olAm Eyn mevarxIm al hahafraSA',
-        'מברכים רק בחוץ לארץ': 'mevarxIm rAk bexUc la' + "'" + 'Arec',
-        'פודים אותו על מטבע שווה פרוטה': 'podIm otO al matbE' + "'" + 'a SavE prutA',
-        'נותנים אותו ללוי': 'notnIm otO lalevI',
-        'זורקים אותו לים': 'zorkIm otO layAm',
-        'אוכלים אותו בלי פדיון': 'oxlIm otO blI pidyOn',
-        'עין יפה אחד מארבעים, בינונית חמישים, רעה שישים': 'Ayin yafA exAd me' + "'" + 'arba' + "'" + 'Im, beynonIt xamiSIm, ra' + "'" + 'A SiSIm',
-        'עשירית מן התבואה': 'asirIt min hatvu' + "'" + 'A',
-        'חצי מן היבול': 'xacI min hayevUl',
-        'רבע מן התבואה': 'rEva min hatvu' + "'" + 'A',
-        'חיטה אחת פוטרת את כל הכרי': 'xitA axAt potEret Et kOl hakrI',
-        'חייבים בדיוק חמישים אחוז': 'xayavIm bediyUk xamiSIm axUz',
-        'עשרים קילוגרם לפחות': 'esrIm kilogrAm lefaxOt',
-        'רק יבול של שנת שמיטה': 'rAk yevUl Sel SnAt SmitA',
-        'כי בזמננו כולנו טמאי מתים ותרומה נאכלת בטהרה': 'kI bizmanEnu kulAnu tme' + "'" + 'Ey metIm utrumA ne' + "'" + 'exElet betohorA',
-        'כי התרומה אינה ראויה למאכל אדם': 'kI hatrumA eynA re' + "'" + 'uyA lema' + "'" + 'axAl adAm',
-        'כי אין כהנים בזמננו': 'kI Eyn kohanIm bizmanEnu',
-        'רק בגלל עלות המשלוח': 'rAk biglAl alUt hamiSlOax',
         # HANUKKIAH (#81)
         'נר אחד ושמש': 'nEr exAd veSamAS',
         'שני נרות ושמש': 'SnEy nerOt veSamAS',
@@ -1569,85 +1520,6 @@ def mitzvot_chesed_banks(previews):
         for c in (ans, *others):
             assert c in choice_ipa, f'Missing IPA for choice: {c}'
             previews[c] = choice_ipa[c]
-
-    # 1. TERUMOT (#79) — משנה תרומות, רמב"ם, שו"ע יו"ד של"א
-    tr_little = [
-        ('l_terumah_kohen', 'למי נותנים את התרומה הגדולה?', 'lemI notnIm Et hatrumA hagdolA?', 'במדבר י״ח: תרומה גדולה ניתנת לכהן.',
-         'לכהן', ['ללוי', 'לעני']),
-        ('l_maaser1_levi', 'למי נותנים את המעשר הראשון?', 'lemI notnIm Et hama' + "'" + 'asEr hariSOn?', 'במדבר י״ח כ״א: מעשר ראשון ניתן ללוי.',
-         'ללוי', ['לכהן', 'לעני']),
-        ('l_terumat_maaser', 'למי נותן הלוי את תרומת המעשר?', 'lemI notEn halevI Et trumAt hama' + "'" + 'asEr?', 'במדבר י״ח כ״ו: הלוי מפריש עשירית ממעשרו ונותן לכהן.',
-         'לכהן', ['לעני', 'נאכל בטהרה בירושלים']),
-        ('l_maaser_ani', 'למי נותנים את מעשר העני?', 'lemI notnIm Et ma' + "'" + 'asEr ha' + "'" + 'anI?', 'דברים י״ד כ״ט: מעשר עני ניתן לעניים.',
-         'לעני', ['לכהן', 'ללוי']),
-        ('l_maaser_sheni', 'מה עשו עם מעשר שני בזמן בית המקדש?', 'mA asU Im ma' + "'" + 'asEr SenI bizmAn bEyt hamikdAS?', 'דברים י״ד כ״ג: העלו אותו ואכלו אותו בטהרה בירושלים.',
-         'נאכל בטהרה בירושלים', ['לכהן', 'ללוי']),
-        ('l_order', 'מהו סדר ההפרשה הנכון של תרומות ומעשרות?', 'mAhu sEder hahafraSA hanaxOn Sel trumOt uma' + "'" + 'asrOt?', 'רמב״ם תרומות ג׳ כ״ג: תרומה גדולה ← מעשר ראשון ← תרומת מעשר ← מעשר שני או עני.',
-         'תרומה גדולה, מעשר ראשון, תרומת מעשר, מעשר שני או עני', ['מעשר עני קודם לתרומה גדולה', 'תרומת מעשר לפני מעשר ראשון']),
-        ('l_tevel', 'איך נקראים פירות ארץ ישראל לפני שהפרישו מהם תרומות ומעשרות?', 'Eyx nikra' + "'" + 'Im perOt Erec yisra' + "'" + 'El lifnEy SehifrISu mehEm trumOt uma' + "'" + 'asrOt?', 'פירות החייבים בתרומות ומעשרות שטרם הופרשו נקראים טבל.',
-         'טבל', ['חולין מתוקנים', 'הפקר']),
-        ('l_israel', 'אילו פירות חייבים בתרומות ומעשרות?', 'Eylu perOt xayavIm bitrumOt uma' + "'" + 'asrOt?', 'תרומות ומעשרות הן ממצוות התלויות בארץ — בפירות וירקות שגדלו בארץ ישראל.',
-         'פירות וירקות שגדלו בארץ ישראל', ['פירות שגדלו בחוץ לארץ', 'רק אבנים מהשדה']),
-        ('l_tevel_rule', 'האם מותר לאכול פירות טבל לפני ההפרשה?', 'ha' + "'" + 'Im mutAr le' + "'" + 'exOl perOt tEvel lifnEy hahafraSA?', 'אסור לאכול פירות טבל עד שמפרישים מהם תרומות ומעשרות כדת.',
-         'אסור לאכול עד שמפרישים', ['מותר לאכול מיד בלי הפרשה', 'הפקר']),
-        ('l_tenth', 'איזה חלק מן הפירות הוא מעשר ראשון?', 'Eyze xElek min haperOt hU ma' + "'" + 'asEr riSOn?', 'מעשר פירושו עשירית — אחד מעשרה.',
-         'עשירית, אחד מעשרה', ['חצי, אחד משניים', 'רבע, אחד מארבעה']),
-    ]
-    for grp, text, sound, clue, ans, others in tr_little:
-        register(ans, others)
-        add('terumot', '1', grp, 'terumot', text, sound, clue, ans, others)
-
-    tr_big = [
-        ('g_years_1245', 'איזה מעשר נוהג בשנים הראשונה, השנייה, הרביעית והחמישית למחזור השמיטה?', 'Eyze ma' + "'" + 'asEr nohEg baSanIm hariSonA, haSniyA, harevi' + "'" + 'It vehaxamiSIt lemaxzOr haSmitA?', 'רמב״ם מתנות עניים ו׳ ד׳: בשנים א׳, ב׳, ד׳, ה׳ מפרישים מעשר שני.',
-         'מעשר שני', ['מעשר עני', 'פטורים מתרומות ומעשרות כי הם הפקר', 'תרומה גדולה בלבד']),
-        ('g_years_36', 'איזה מעשר נוהג בשנה השלישית ובשנה השישית למחזור השמיטה?', 'Eyze ma' + "'" + 'asEr nohEg baSanA haSliSIt uvaSanA haSiSIt lemaxzOr haSmitA?', 'דברים י״ד כ״ח: בשנים ג׳ ו־ו׳ מפרישים מעשר עני.',
-         'מעשר עני', ['מעשר שני', 'פטורים מתרומות ומעשרות כי הם הפקר', 'תרומה גדולה בלבד']),
-        ('g_year_7', 'מה דין פירות שגדלו בשנה השביעית לעניין תרומות ומעשרות?', 'mA dIn perOt SegadlU baSanA haSvi' + "'" + 'It le' + "'" + 'inyAn trumOt uma' + "'" + 'asrOt?', 'רמב״ם שמיטה ד׳ כ״ד: פירות שביעית הם הפקר ולכן פטורים מתרומות ומעשרות.',
-         'פטורים מתרומות ומעשרות כי הם הפקר', ['מעשר שני', 'מעשר עני', 'תרומה גדולה בלבד']),
-        ('g_kitchen_piece', 'מה מפרישים בפועל במטבח היום עבור תרומה גדולה ותרומת מעשר?', 'mA mafriSIm befo' + "'" + 'Al bamitbAx hayOm avUr trumA gdolA utrumAt ma' + "'" + 'asEr?', 'יו״ד של״א: מפרישים חתיכה אחת שהיא קצת יותר מאחד ממאה (1%+) ועוטפים בכבוד בלי לאוכלה.',
-         'חתיכה שהיא קצת יותר מאחד ממאה ועוטפים בכבוד', ['מחצית מהסלסילה ואוכלים אותה', 'זורקים את כל הפירות לפח', 'אין צורך להפריש דבר היום']),
-        ('g_maaser_calc', 'מאה תפוזים מחייבים הפרשת מעשר ראשון, מה שיעור המעשר?', 'me' + "'" + 'A tapuzIm mexayvIm hafraSAt ma' + "'" + 'asEr riSOn, mA Si' + "'" + 'Ur hama' + "'" + 'asEr?', 'מעשר הוא עשירית — אחד מעשרה (כלומר עשרה תפוזים מתוך מאה).',
-         'עשירית, אחד מעשרה', ['חצי, אחד משניים', 'רבע, אחד מארבעה', 'שליש, אחד משלושה']),
-        ('g_levi_gives', 'מה נותן הלוי לכהן מתוך המעשר הראשון שקיבל?', 'mA notEn halevI lakohEn mitOx hama' + "'" + 'asEr hariSOn SekibEl?', 'במדבר י״ח כ״ו: תרומת מעשר — עשירית מן המעשר הראשון (אחד ממאה מהכול).',
-         'תרומת מעשר, עשירית מן המעשר', ['מעשר שני לירושלים', 'מעשר עני', 'תרומה גדולה בלבד']),
-        ('g_order_big', 'מהו סדר ההפרשה המדויק בפירות ארץ ישראל?', 'mAhu sEder hahafraSA hameduyAk beferOt Erec yisra' + "'" + 'El?', 'תרומה גדולה ← מעשר ראשון ← תרומת מעשר ← מעשר שני או עני.',
-         'תרומה גדולה, מעשר ראשון, תרומת מעשר, מעשר שני או עני', ['מעשר עני קודם לתרומה גדולה', 'תרומת מעשר לפני מעשר ראשון', 'אין צורך להפריש דבר היום']),
-        ('g_tevel_big', 'איך נקרא יבול מארץ ישראל לפני שהופרשו ממנו תרומות ומעשרות?', 'Eyx nikrA yevUl me' + "'" + 'Erec yisra' + "'" + 'El lifnEy SehufreSU mimEnu trumOt uma' + "'" + 'asrOt?', 'יבול שטרם הופרשו ממנו תרומות ומעשרות נקרא טבל.',
-         'טבל', ['חולין מתוקנים', 'הפקר', 'מעשר שני']),
-        ('g_maaser_sheni_place', 'היכן נאכל מעשר שני בזמן שבית המקדש היה קיים?', 'heyxAn ne' + "'" + 'exAl ma' + "'" + 'asEr SenI bizmAn SebEyt hamikdAS hayA kayAm?', 'מעשר שני הועלה לירושלים ונאכל בה בטהרה (דברים י״ד).',
-         'נאכל בטהרה בירושלים', ['לכהן', 'ללוי', 'לעני']),
-        ('g_israel_big', 'על אילו גידולים חלה חובת הפרשת תרומות ומעשרות?', 'al Eylu gidulIm xalA xovAt hafraSAt trumOt uma' + "'" + 'asrOt?', 'רק על גידולים שגדלו בארץ ישראל (גידולי חוץ לארץ פטורים).',
-         'פירות וירקות שגדלו בארץ ישראל', ['פירות שגדלו בחוץ לארץ', 'רק אבנים מהשדה', 'אין צורך להפריש דבר היום']),
-    ]
-    for grp, text, sound, clue, ans, others in tr_big:
-        register(ans, others)
-        add('terumot', '2', grp, 'terumot', text, sound, clue, ans, others)
-
-    tr_teen = [
-        ('t_tevel_demai', 'מהו ההבדל בברכה בין הפרשה מטבל ודאי לבין הפרשה מדמאי או ספק?', 'mAhu hahevdEl babraxA bEyn hafraSA mitEvel vada' + "'" + 'I levEyn hafraSA midemAy O safEk?', 'שו״ע יו״ד של״א: על טבל ודאי מברכים להפריש תרומות ומעשרות, ועל דמאי או ספק מפרישים בלי ברכה.',
-         'בברכה על טבל ודאי ובלי ברכה על ספק דמאי', ['בברכה גם על דמאי וגם על ספק', 'לעולם אין מברכים על ההפרשה', 'מברכים רק בחוץ לארץ']),
-        ('t_pidyon', 'כיצד מתקנים היום את קדושת מעשר שני בשנות המעשר השני?', 'keycAd metaknIm hayOm Et kduSAt ma' + "'" + 'asEr SenI biSnOt hama' + "'" + 'asEr haSenI?', 'יו״ד של״א קל״ה: מחללים ופודים את מעשר שני על מטבע מיוחד בשווה פרוטה.',
-         'פודים אותו על מטבע שווה פרוטה', ['נותנים אותו ללוי', 'זורקים אותו לים', 'אוכלים אותו בלי פדיון']),
-        ('t_measures', 'מהם שלושת השיעורים שנתנו חכמים לתרומה גדולה בזמן המקדש?', 'mahEm SlOSet haSi' + "'" + 'urIm SenatnU xaxamIm litrumA gdolA bizmAn hamikdAS?', 'משנה תרומות ד׳ ג׳: עין יפה אחד מארבעים, בינונית אחד מחמישים, עין רעה אחד משישים.',
-         'עין יפה אחד מארבעים, בינונית חמישים, רעה שישים', ['עשירית מן התבואה', 'חצי מן היבול', 'רבע מן התבואה']),
-        ('t_torah_min', 'מהו שיעור תרומה גדולה מן התורה לפי חז״ל?', 'mAhu Si' + "'" + 'Ur trumA gdolA min hatorA lefI xazAl?', 'קידושין נ״ח ע״ב: מן התורה אין לה שיעור — חיטה אחת פוטרת את כל הכרי.',
-         'חיטה אחת פוטרת את כל הכרי', ['חייבים בדיוק חמישים אחוז', 'עשרים קילוגרם לפחות', 'רק יבול של שנת שמיטה']),
-        ('t_why_not_eat', 'מדוע בזמננו אין אוכלים את התרומה הגדולה אלא עוטפים אותה בכבוד?', 'madU' + "'" + 'a bizmanEnu Eyn oxlIm Et hatrumA hagdolA Ela otfIm otA bexavOd?', 'יו״ד של״א י״ט: תרומה נאכלת רק לכהנים טהורים, ובזמננו כולנו טמאי מתים.',
-         'כי בזמננו כולנו טמאי מתים ותרומה נאכלת בטהרה', ['כי התרומה אינה ראויה למאכל אדם', 'כי אין כהנים בזמננו', 'רק בגלל עלות המשלוח']),
-        ('t_shmita_exempt', 'מדוע פירות שביעית שגדלו בהיתר פטורים מתרומות ומעשרות?', 'madU' + "'" + 'a perOt Svi' + "'" + 'It SegadlU behetEr pturIm mitrumOt uma' + "'" + 'asrOt?', 'פירות שביעית הם הפקר מן התורה, והפקר פטור מתרומות ומעשרות.',
-         'פטורים מתרומות ומעשרות כי הם הפקר', ['בברכה גם על דמאי וגם על ספק', 'פודים אותו על מטבע שווה פרוטה', 'עשירית מן התבואה']),
-        ('t_terumat_maaser_frac', 'מהו חלק תרומת המעשר שמופרש מתוך המעשר הראשון?', 'mAhu xElek trumAt hama' + "'" + 'asEr SemufrAS mitOx hama' + "'" + 'asEr hariSOn?', 'תרומת מעשר היא עשירית מן המעשר (כלומר אחד ממאה מהיבול הכולל) וניתנת לכהן.',
-         'תרומת מעשר, עשירית מן המעשר', ['חצי מן היבול', 'רבע מן התבואה', 'חיטה אחת פוטרת את כל הכרי']),
-        ('t_years_36_teen', 'איזה מעשר מפרישים לאחר מעשר ראשון בשנים השלישית והשישית לשמיטה?', 'Eyze ma' + "'" + 'asEr mafriSIm le' + "'" + 'axAr ma' + "'" + 'asEr riSOn baSanIm haSliSIt vehaSiSIt laSmitA?', 'בשנים ג׳ ו־ו׳ למחזור השמיטה מפרישים מעשר עני.',
-         'מעשר עני', ['מעשר שני', 'תרומה גדולה בלבד', 'פטורים מתרומות ומעשרות כי הם הפקר']),
-        ('t_years_1245_teen', 'איזה מעשר מפרישים ופודים על מטבע בשנים הראשונה, השנייה, הרביעית והחמישית?', 'Eyze ma' + "'" + 'asEr mafriSIm ufodIm al matbE' + "'" + 'a baSanIm hariSonA, haSniyA, harevi' + "'" + 'It vehaxamiSIt?', 'בשנים א׳, ב׳, ד׳, ה׳ מפרישים מעשר שני ופודים אותו על מטבע.',
-         'מעשר שני', ['מעשר עני', 'תרומה גדולה בלבד', 'פטורים מתרומות ומעשרות כי הם הפקר']),
-        ('t_kitchen_teen', 'איזו כמות מפרישים בפועל במטבח עבור התרומות היום?', 'Eyzo kamUt mafriSIm befo' + "'" + 'Al bamitbAx avUr hatrumOt hayOm?', 'קצת יותר מאחד ממאה (מעל 1% עבור תרומה גדולה + תרומת מעשר) ועוטפים בכבוד.',
-         'חתיכה שהיא קצת יותר מאחד ממאה ועוטפים בכבוד', ['מחצית מהסלסילה ואוכלים אותה', 'זורקים את כל הפירות לפח', 'אין צורך להפריש דבר היום']),
-    ]
-    for grp, text, sound, clue, ans, others in tr_teen:
-        register(ans, others)
-        add('terumot', '3', grp, 'terumot', text, sound, clue, ans, others)
 
     # 2. HANUKKIAH (#81) — שו"ע או"ח תרע"א–תרפ"א
     hn_baby = [

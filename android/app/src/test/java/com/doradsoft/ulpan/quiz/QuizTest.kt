@@ -18,7 +18,7 @@ class QuizTest {
             Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
             Game.SHABBAT_MELACHOT,
-            Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
+            Game.HANUKKIAH, Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.MOON_PHASES,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
@@ -154,8 +154,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("בברכה על טבל ודאי ובלי ברכה על ספק דמאי", answerFor(Game.TERUMOT, "t_tevel_demai", Difficulty.TEEN))
-        assertEquals("חיטה אחת פוטרת את כל הכרי", answerFor(Game.TERUMOT, "t_torah_min", Difficulty.TEEN))
         assertEquals("קודם נרות חנוכה ואחר כך נרות שבת", answerFor(Game.HANUKKIAH, "t_erev_shabbat", Difficulty.TEEN))
         assertEquals("נר אחד לבית, מוסיף והולך לכל המשפחה", answerFor(Game.HANUKKIAH, "t_sephardi_house", Difficulty.TEEN))
         assertEquals("כל אחד מבני הבית מדליק חנוכייה משלו", answerFor(Game.HANUKKIAH, "t_ashkenazi_house", Difficulty.TEEN))

@@ -129,6 +129,16 @@ import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.cursiveLetters
 import com.doradsoft.ulpan.writing.cursiveOutline
 import com.doradsoft.ulpan.writing.cursivePool
+import com.doradsoft.ulpan.terumot.Basket
+import com.doradsoft.ulpan.terumot.CountRound
+import com.doradsoft.ulpan.terumot.GiveRound
+import com.doradsoft.ulpan.terumot.Gift
+import com.doradsoft.ulpan.terumot.KitchenRound
+import com.doradsoft.ulpan.terumot.Kind
+import com.doradsoft.ulpan.terumot.WheelRound as HarvestWheelRound
+import com.doradsoft.ulpan.terumot.Year
+import com.doradsoft.ulpan.terumot.Taker
+import com.doradsoft.ulpan.terumot.Share
 import kotlin.math.abs
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -351,6 +361,40 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aHarvestIsCountedGivenAndSeparated() {
+        val give = GiveRound(Gift.SECOND, false, Random(1))
+        val wheel = HarvestWheelRound(Random(1))
+        val count = CountRound(listOf(Share(20, 2, Gift.FIRST.reading, Gift.FIRST.reading, Taker.LEVI), Share(100, 10, Gift.FIRST.reading, Gift.FIRST.reading, Taker.LEVI)))
+        val kitchen = KitchenRound(Basket.DOUBT, Random(1))
+        val shown = mutableStateOf<Challenge>(give)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.TERUMOT, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        for (gift in give.gifts) drag("gift-$gift", "taker-${gift.taker}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = wheel }
+        drag("kind-FREE", "year-SEVEN")
+        for (year in Year.entries - Year.SEVEN) {
+            tap("kind-${year.kind}")
+            tap("year-$year")
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = count }
+        // Two fruits, and then a quick finger over a whole row of ten.
+        ui.onNodeWithTag("crate").performTouchInput { swipe(Offset(width * 0.05f, height * 0.25f), Offset(width * 0.15f, height * 0.25f), 200) }
+        ui.runOnIdle { assertEquals(1, count.at) }
+        ui.onNodeWithTag("crate").performTouchInput { swipe(Offset(width * 0.05f, height * 0.25f), Offset(width * 0.95f, height * 0.25f), 60) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = kitchen }
+        for (deed in Basket.DOUBT.deeds) tap("deed-$deed")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

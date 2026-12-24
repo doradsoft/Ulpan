@@ -28,7 +28,6 @@ internal data class Quiz(
         "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
         "shabbat_melachot" -> Reading("מה ה|דין בש|מי|רת ש|בת?", "mˈa ha|dˈin biʃ|mi|ʁˈat ʃa|bˈat")
-        "terumot" -> Reading("מה ה|דין בת|רו|מות ו|מ|עש|רות?", "mˈa ha|dˈin bit|ʁu|mˈot u|ma|ʔas|ʁˈot")
         "hanukkiah" -> Reading("כי|צד מד|לי|קים ח|נו|כי|יה?", "kej|tsˈad mad|li|kˈim χa|nu|ki|jˈa")
         "bein_adam" -> Reading("כי|צד נו|ה|גים בין א|דם ל|ח|ב|רו?", "kej|tsˈad no|ha|ɡˈim bˈejn ʔa|dˈam la|χa|ve|ʁˈo")
         "gender_numbers" -> Reading("מה ה|צו|רה ה|תק|נית ב|עב|רית?", "mˈa ha|tsu|ʁˈa ha|tik|nˈit be|ʔiv|ʁˈit")
