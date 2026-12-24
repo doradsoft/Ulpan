@@ -8,6 +8,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.boards.Aim
+import com.doradsoft.ulpan.boards.BoardRound
+import com.doradsoft.ulpan.boards.CHESS_START
+import com.doradsoft.ulpan.boards.Chess
+import com.doradsoft.ulpan.boards.sudokuRounds
 import com.doradsoft.ulpan.mirrors.FoldRound
 import com.doradsoft.ulpan.mirrors.PaintRound
 import com.doradsoft.ulpan.mirrors.Paper
@@ -116,13 +121,10 @@ import com.doradsoft.ulpan.opposites.Story as OppositeStory
 import com.doradsoft.ulpan.opposites.TurnRound
 import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.STEER_STEP
-import com.doradsoft.ulpan.patterns.checkersRounds
-import com.doradsoft.ulpan.patterns.chessRounds
 import com.doradsoft.ulpan.patterns.directionOddRounds
 import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
 import com.doradsoft.ulpan.patterns.pegSolitaireRounds
-import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.plurals.BubbleRound
@@ -1523,26 +1525,33 @@ class InteractiveTrioScreenTest {
         assertEquals(cursiveLetters.size, shapes.toSet().size)
     }
 
-    @Test fun chessAndSudokuRenderBoardsAndAcceptCorrectMoves() {
-        val chess = chessRounds(Difficulty.LITTLE, Random(21)).first()
-        ui.setContent {
-            ChallengeRounds(Game.CHESS, {}, Difficulty.LITTLE) { _, _ -> listOf(chess) }
-        }
-        ui.onNodeWithTag("chess-board").assertIsDisplayed()
-        ui.onNodeWithTag("chess-${chess.puzzle.solutionTo.col}-${chess.puzzle.solutionTo.row}").performClick()
+    @Test fun theComputerAnswersInChessAndAMoveIsTakenBack() {
+        val round = BoardRound(Aim.GAME, Chess.of(CHESS_START, rights = 15))
+        ui.setContent { ChallengeRounds(Game.CHESS, {}, Difficulty.BIG) { _, _ -> listOf(round) } }
+        ui.onNodeWithTag("board").performTouchInput { click(Offset(width * 4.5f / 8, height * 6.5f / 8)) }
+        ui.onNodeWithTag("board").performTouchInput { click(Offset(width * 4.5f / 8, height * 4.5f / 8)) }
+        ui.waitUntil(8000) { round.made == 2 }
+        ui.onNodeWithTag("board").performTouchInput { swipe(Offset(width * 3.5f / 8, height * 6.5f / 8), Offset(width * 3.5f / 8, height * 5.5f / 8), 400) }
+        ui.waitForIdle()
+        ui.waitUntil(8000) { round.made == 4 }
+        ui.onNodeWithTag("undo").performClick()
+        ui.runOnIdle { assertEquals(2, round.made) }
+    }
+
+    @Test fun aMateEndsAChessPuzzle() {
+        val round = BoardRound(Aim.MATE_IN_ONE, Chess.of("8/5K1k/3Q2p1/8/8/8/8/8"))
+        ui.setContent { ChallengeRounds(Game.CHESS, {}, Difficulty.BIG) { _, _ -> listOf(round) } }
+        val move = round.advice()!!
+        for (square in listOf(move.from, move.to)) ui.onNodeWithTag("board").performTouchInput { click(Offset(width * (square % 8 + 0.5f) / 8, height * (square / 8 + 0.5f) / 8)) }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun sudokuSolvesFourByFourBoardViaKeypad() {
-        val sudoku = sudokuRounds(Difficulty.LITTLE, Random(22)).first()
-        ui.setContent {
-            ChallengeRounds(Game.SUDOKU, {}, Difficulty.LITTLE) { _, _ -> listOf(sudoku) }
-        }
-        ui.onNodeWithTag("sudoku-board").assertIsDisplayed()
-        val blanks = sudoku.puzzle.givens.count { it == 0 }
-        repeat(blanks) {
-            val digit = sudoku.puzzle.solution[sudoku.activeCell()]
-            ui.onNodeWithTag("sudoku-key-$digit").performClick()
+    @Test fun sudokuIsFilledWithTheKeys() {
+        val round = sudokuRounds(Difficulty.LITTLE, Random(22)).first()
+        ui.setContent { ChallengeRounds(Game.SUDOKU, {}, Difficulty.LITTLE) { _, _ -> listOf(round) } }
+        for (cell in round.clues.indices.filter { round.clues[it] == 0 }) {
+            ui.onNodeWithTag("cell-$cell").performClick()
+            ui.onNodeWithTag("key-${round.full[cell]}").performClick()
         }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }

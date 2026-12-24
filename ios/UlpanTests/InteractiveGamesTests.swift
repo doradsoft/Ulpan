@@ -1509,30 +1509,64 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
-    func testBoardGamesHaveValidMovesCapturesPegSolutionsAndSudokuUniqueness() {
-        for q in ["בצעו את המהלך המתאים בשחמט", "בצעו את ההכאה בדמקה",
-                  "קפצו מעל גולות עד שתישאר אחת", "השלימו את הסודוקו בלי חזרות"] {
-            XCTAssertNotNil(Reading.lookup(q), q)
-        }
+    func testChessHasExactlyTheLegalMoves() {
+        func count(_ position: any BoardPosition, _ depth: Int) -> Int { depth == 0 ? 1 : position.moves.reduce(0) { $0 + count(position.after($1), depth - 1) } }
+        XCTAssertEqual(count(ChessPosition(ChessPosition.start, rights: 15), 2), 400)
+        XCTAssertEqual(count(ChessPosition("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R", rights: 15), 2), 2039)
+        XCTAssertEqual(count(ChessPosition("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8"), 3), 2812)
+        XCTAssertEqual(count(ChessPosition("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1", rights: 12), 2), 264)
+    }
+
+    func testTheHintFinishesEveryBoardPuzzle() {
+        let words = [BoardPlay.playChess, BoardPlay.playCheckers, BoardPlay.gatherStars, BoardPlay.racePawns, BoardPlay.mateInOne, BoardPlay.mateInTwo, BoardPlay.eatAll, BoardPlay.allStars, BoardPlay.youWon,
+                     BoardPlay.nobodyWon, BoardPlay.mate, BoardPlay.ateAll, BoardPlay.computerWon, BoardPlay.notYet, BoardPlay.checked, BoardPlay.checkersMan, BoardPlay.checkersQueen] + ChessMan.allCases.map(\.name)
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for man in ChessMan.allCases { for color in ["white", "black"] { XCTAssertNotNil(Art.load("object_chess_\(color)_\(man.picture)")) } }
         for level in [Level.little, .big, .teen] {
-            for p in ChessPuzzle.deal(level: level) {
-                XCTAssertTrue(p.legalMoves(from: p.solutionFrom).contains(p.solutionTo))
+            for _ in 0..<3 {
+                for var play in BoardPlay.chess(level: level) + BoardPlay.checkers(level: level) where !play.against {
+                    var last: Bool?
+                    for _ in 0..<60 where last == nil {
+                        guard let move = play.now.player ? play.advice() : play.reply(seconds: 0.3) else { break }
+                        last = play.make(move)
+                    }
+                    XCTAssertEqual(last, true, play.signature)
+                }
             }
-            for p in CheckersPuzzle.deal(level: level) {
-                let white = p.initial.first { $0.white }!.at
-                XCTAssertFalse(CheckersPuzzle.captures(in: p.initial, from: white).isEmpty)
+        }
+        var game = BoardPlay(.game, ChessPosition(ChessPosition.start, rights: 15), depth: 1)
+        XCTAssertNil(game.make(game.now.moves[0]))
+        XCTAssertNotNil(game.reply())
+        game.undo(all: false)
+        XCTAssertEqual(game.made, 0)
+    }
+
+    func testTheHintFillsEverySudoku() {
+        let words = [SudokuTask.numbers, SudokuTask.animals, SudokuTask.miss, SudokuTask.done, SudokuTask.erase, SudokuTask.pencil] + SudokuTask.friends.map(\.name)
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for level in [Level.little, .big, .teen] {
+            for var task in SudokuTask.deal(level: level) {
+                XCTAssertEqual(task.grid.ways(task.clues), 1)
+                XCTAssertTrue(task.clashing.isEmpty)
+                var last: Bool?
+                for _ in task.grid.cells where last == nil {
+                    task.chosen = task.next
+                    last = task.write(task.full[task.chosen])
+                }
+                XCTAssertEqual(last, true)
             }
+        }
+    }
+
+    func testPegSolitaireCanAlwaysBeSolved() {
+        XCTAssertNotNil(Reading.lookup("קפצו מעל גולות עד שתישאר אחת"))
+        for level in [Level.little, .big, .teen] {
             let (pegs, jumps) = PegBoard.generate(targetPegs: level == .teen ? 10 : (level == .big ? 7 : 4))
             var cur = pegs
             for j in jumps {
                 cur.remove(j.from); cur.remove(j.over); cur.insert(j.to)
             }
             XCTAssertEqual(cur.count, 1)
-            let s = SudokuPuzzle.generate(level: level)
-            let full = Set(1...s.size)
-            for r in 0..<s.size {
-                XCTAssertEqual(Set((0..<s.size).map { s.solution[r * s.size + $0] }), full)
-            }
         }
     }
 

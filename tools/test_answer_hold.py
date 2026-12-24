@@ -4,7 +4,7 @@ from pathlib import Path
 
 SOURCES = Path(__file__).resolve().parents[1] / "android/app/src/main/java"
 # Older boards whose plain taps only read something, move a piece or turn a page.
-EXEMPT = {"BoardGamesRounds", "ClockHandsRound", "ClockRound", "HebrewCalendarRound", "LogicGatesScreen",
+EXEMPT = {"PegSolitaireRound", "ClockHandsRound", "ClockRound", "HebrewCalendarRound", "LogicGatesScreen",
           "NumberLogicScreen", "PaintRound", "ProblemsScreen", "QuizScreen", "SeriesScreen", "ShelfScreen",
           "TemperatureRound", "Typing"}
 
