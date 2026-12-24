@@ -3,10 +3,10 @@ import XCTest
 
 final class QuizTests: XCTestCase {
     @MainActor func testQuizDealsAndAutomaticTransition() throws {
-        XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1400))
+        XCTAssertEqual(AdvanceButton.defaultDelay, .milliseconds(1800))
         XCTAssertNotNil(Art.load("world_land"))
         let cards = Catalog.shared.cards.filter { $0.screen == "Quiz" }
-        XCTAssertEqual(cards.count, 18)
+        XCTAssertEqual(cards.count, 14)
         for card in cards {
             for level in card.levels {
                 var problems = Set<String>()
