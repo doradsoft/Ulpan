@@ -204,6 +204,35 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryMoonComesToItsPlace() {
+        let wishes = [MoonWish.shapes, MoonWish.thin, MoonWish.full, MoonWish.quarters, MoonWish.dates, MoonWish.eclipses, MoonWish.blessings].flatMap { $0 } + [MoonWish.lap], growing = MoonTask.growing
+        let words = wishes.map(\.name) + MoonOrder.month.map(MoonOrder.name) + [MoonSky.lovely, MoonOrder.question, MoonOrder.otherDay, MoonOrder.done, growing.question, growing.done, growing.miss, "מתמלא", "מתמעט"]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in MoonOrder.month.map(MoonOrder.picture) + ["earth", "sun", "house"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in MoonTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .sky(var round):
+                        repeat {
+                            XCTAssertNil(round.rest(), round.wish.name)
+                            round.move(round.way)
+                            last = round.rest()
+                            XCTAssertTrue(round.there, round.wish.name)
+                        } while round.next()
+                    case .order(var round):
+                        XCTAssertEqual(round.put(round.days[0], on: round.days[1]), false)
+                        for day in round.days { last = round.put(day, on: day) }
+                    case .sort(var round):
+                        for (i, card) in round.cards.enumerated() { last = round.put(i, in: card.place) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryRootGrowsItsTree() {
         let roots = RootFamily.all
         var words = roots.flatMap { $0.openings.map(\.word) + $0.family + $0.strays } + RootBinyan.allCases.flatMap { [$0.rawValue] + $0.verbs } + Array(RootFamily.names.values)

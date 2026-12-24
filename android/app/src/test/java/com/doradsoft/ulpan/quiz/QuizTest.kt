@@ -20,7 +20,7 @@ class QuizTest {
             
             
             
-            Game.MOON_PHASES,
+            
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
             Game.MATCHSTICKS, Game.SYMMETRY)) {
             val source = rows(game)
@@ -107,21 +107,6 @@ class QuizTest {
         checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
         checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")
     }
-
-    @Test fun timeWeatherAndMoonBanksPreserveScienceAndHalacha() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            return stage.answer
-        }
-        assertEquals("רק במולד הלבנה בראש חודש", answerFor(Game.MOON_PHASES, "t_solar_eclipse", Difficulty.TEEN))
-        assertEquals("רק בירח מלא בטו בחודש", answerFor(Game.MOON_PHASES, "t_lunar_eclipse", Difficulty.TEEN))
-        assertEquals("אחרי שבעה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_sephardi", Difficulty.TEEN))
-        assertEquals("אחרי שלושה ימים מהמולד", answerFor(Game.MOON_PHASES, "t_kl_ashkenaz", Difficulty.TEEN))
-        assertEquals("מיד כשנראית הלבנה ונהנים מאורה", answerFor(Game.MOON_PHASES, "t_kl_yemen", Difficulty.TEEN))
-    }
-
 
     @Test fun classicPuzzleBanksVerifyOptimalMovesAndMagicSums() {
         fun answerFor(game: Game, group: String, level: Difficulty): String {

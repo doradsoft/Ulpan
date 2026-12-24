@@ -86,6 +86,9 @@ import com.doradsoft.ulpan.mezuzah.Tilt
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
+import com.doradsoft.ulpan.moon.OrderRound as MoonOrderRound
+import com.doradsoft.ulpan.moon.SkyRound as MoonSkyRound
+import com.doradsoft.ulpan.moon.quarters
 import com.doradsoft.ulpan.opposites.MirrorRound
 import com.doradsoft.ulpan.opposites.Scene as OppositeScene
 import com.doradsoft.ulpan.opposites.Side
@@ -421,6 +424,27 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theMoonIsDraggedAroundTheEarthAndHungOnItsDays() {
+        val sky = MoonSkyRound(listOf(quarters[2], quarters[0]), orbit = true)
+        val order = MoonOrderRound(listOf(3, 15, 27), Random(1))
+        val shown = mutableStateOf<Challenge>(sky)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.MOON_PHASES, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
+        }
+        // The sun is on the right, so the full moon is on the left.
+        ui.onNodeWithTag("orbit").performScrollTo().performTouchInput { swipe(Offset(width * 0.44f, height * 0.12f), Offset(width * 0.12f, height * 0.5f), 400) }
+        ui.mainClock.advanceTimeBy(2500)
+        ui.waitUntil(10_000) { sky.at == 1 }
+        while (sky.way() > 0.9f) ui.onNodeWithTag("later").performClick()
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = order }
+        for (day in order.days) {
+            val way = ui.onNodeWithTag("day-$day").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("moon-$day").fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag("moon-$day").performTouchInput { swipe(center, center + way, 400) }
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

@@ -24,7 +24,6 @@ struct Quiz {
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
         case "animal_homes": "היכן גר בעל החיים?"
-        case "moon_phases": "מה מופע הירח?"
         case "river_crossing": "כיצד חוצים את הנהר?"
         case "tower_of_hanoi": "מה הצעד במגדלי האנוי?"
         case "magic_squares": "איזה מספר משלים את ריבוע הקסם?"
