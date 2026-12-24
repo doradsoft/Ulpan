@@ -22,7 +22,6 @@ internal data class Quiz(
         "opposite" -> Reading("מה ה|ה|פך?", "mˈa ha|hˈe|feχ")
         "synonym" -> Reading("אי|זו מי|לה נר|ד|פת?", "ʔˈej|zo mi|lˈa niʁ|dˈe|fet")
         "plural" -> Reading("מה צו|רת ה|רי|בוי או ה|זו|גי?", "mˈa tsu|ʁˈat ha|ʁi|bˈuj ʔo ha|zu|ɡˈi")
-        "tower_of_hanoi" -> Reading("מה ה|צ|עד ב|מג|ד|לי הא|נוי?", "mˈa ha|tsˈa|ʔad be|miɡ|de|lˈej ha|nˈoj")
         "magic_squares" -> Reading("אי|זה מס|פר מש|לים את רי|בו|ע ה|ק|סם?", "ʔˈej|ze mis|pˈaʁ maʃ|lˈim ʔˈet ʁi|bˈu|a ha|kˈe|sem")
         "matchsticks" -> Reading("אי|זה מ|קל מ|זי|זים או מ|סי|רים?", "ʔˈej|ze ma|kˈel me|zi|zˈim ʔˈo me|si|ʁˈim")
         "symmetry" -> Reading("מה ה|סי|מט|רי|יה ה|נ|כו|נה?", "mˈa ha|si|mˈet|ʁi|ja ha|ne|χo|nˈa")

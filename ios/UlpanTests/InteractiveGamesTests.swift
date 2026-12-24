@@ -204,6 +204,23 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheHintBuildsEveryTower() {
+        for text in HanoiRing.allCases.map(\.name) + [HanoiToy.done, HanoiToy.largeOnSmall, HanoiToy.onlyNeighbor, HanoiToy.onFlag, HanoiToy.byNeighbors] { XCTAssertNotNil(Reading.lookup(text), text) }
+        XCTAssertNotNil(Art.load("object_flag"))
+        XCTAssertEqual(HanoiTowers([0, 0, 0, 0, 0], goal: 2).best, 31)
+        XCTAssertEqual(HanoiTowers([0, 0, 0], goal: 2, neighbors: true).best, 26)
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<10 {
+                for var toy in HanoiToy.deal(level: level) {
+                    var last: Bool?
+                    while last == nil, let step = toy.next { last = toy.move(step.ring, to: step.after[step.ring]) }
+                    XCTAssertEqual(last, true)
+                    XCTAssertEqual(toy.made, toy.towers.best)
+                }
+            }
+        }
+    }
+
     func testTheHintBringsEveryoneOver() {
         for text in RiverKind.allCases.map(\.name) + RiverRule.allCases.flatMap({ [$0.question, $0.miss] }) + [RiverTrip.done, "שוט!", "לאי!", "לגדה!", "קדימה!", "צעד אחורה", "מהתחלה", "מי משיט?"] { XCTAssertNotNil(Reading.lookup(text), text) }
         for name in RiverKind.allCases.map(\.picture) + ["flashlight", "boat"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }

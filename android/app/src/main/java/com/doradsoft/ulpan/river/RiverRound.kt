@@ -35,6 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.prayer.Line
+import com.doradsoft.ulpan.puzzles.Command
+import com.doradsoft.ulpan.puzzles.back
+import com.doradsoft.ulpan.puzzles.restart
+import com.doradsoft.ulpan.puzzles.rtl
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
@@ -48,8 +52,6 @@ private val sailAway = Reading("שוט!", "ʃˈut")
 private val toIsland = Reading("לאי!", "laʔˈi")
 private val toBank = Reading("לג|דה!", "laɡa|dˈa")
 private val walk = Reading("ק|די|מה!", "ka|dˈi|ma")
-private val back = Reading("צ|עד א|חו|רה", "tsˈa|ʔad ʔa|χˈo|ʁa")
-private val restart = Reading("מ|הת|ח|לה", "me|hat|χa|lˈa")
 private val whoRows = Reading("מי מ|שיט?", "mˈi me|ʃˈit")
 
 internal val Rule.question get() = when (this) {
@@ -65,9 +67,6 @@ internal val Rule.miss get() = when (this) {
     Rule.WOLVES -> Reading("יש כאן רוב לז|א|בים!", "jˈeʃ kˈan ʁˈov laze|ʔe|vˈim")
     Rule.LANTERN -> Reading("נג|מר הז|מן!", "niɡ|mˈaʁ haz|mˈan")
 }
-
-/** The board is laid out from the left, and its texts are read from the right. */
-private fun rtl(text: String) = "\u2067$text\u2069"
 
 /** Everyone has to cross. A crossing that goes wrong is shown, and then it is as if it was not made. */
 internal class RiverRound(val crossing: Crossing) : Challenge {
@@ -134,7 +133,7 @@ internal class RiverRound(val crossing: Crossing) : Challenge {
         trouble = crossing.trouble(after, to)
         if (trouble != null || !crossing.mayCross(aboard) || rule == Rule.LANTERN && time > crossing.limit) {
             attempt++
-            if (rule == Rule.LANTERN) restart()
+            if (rule == Rule.LANTERN) startOver()
             return false
         }
         steps = steps + Step(after, to, time)
@@ -148,7 +147,7 @@ internal class RiverRound(val crossing: Crossing) : Challenge {
         aboard = crew()
     }
 
-    internal fun restart() {
+    internal fun startOver() {
         steps = steps.take(1)
         aboard = crew()
     }
@@ -243,23 +242,14 @@ internal class RiverRound(val crossing: Crossing) : Challenge {
                     for (to in (if (crossing.island) listOf(NEAR, ISLAND, FAR) else listOf(NEAR, FAR)).filter { it != boat }) {
                         val name = if (rule == Rule.LANTERN) walk else if (!crossing.island) sailAway else if (to == ISLAND) toIsland else toBank
                         val ready = help?.second == to && help.first.toSet() == aboard.toSet()
-                        Command(name, if (to > boat) "▲" else "▼", if (ready) Color(0xFFFFC23C) else Color(0xFF9FDCC0), rowed, Modifier.weight(1.6f).offset(if (attempt > 0) (shake.value * 8).dp else 0.dp).testTag("sail-$to"), reader) { go(to) }
+                        Command(name, if (ready) Color(0xFFFFC23C) else Color(0xFF9FDCC0), rowed, Modifier.weight(1.6f).offset(if (attempt > 0) (shake.value * 8).dp else 0.dp).testTag("sail-$to"), reader, if (to > boat) "▲" else "▼") { go(to) }
                     }
-                    Command(back, "", Color(0xFFE6E0F5), steps.size > 1, Modifier.weight(1f).testTag("undo"), reader) { if (riding.isEmpty()) undo() }
-                    Command(restart, "", if (lost) Color(0xFFFFC23C) else Color(0xFFE6E0F5), steps.size > 1, Modifier.weight(1f).testTag("restart"), reader) { if (riding.isEmpty()) restart() }
+                    Command(back, Color(0xFFE6E0F5), steps.size > 1, Modifier.weight(1f).testTag("undo"), reader) { if (riding.isEmpty()) undo() }
+                    Command(restart, if (lost) Color(0xFFFFC23C) else Color(0xFFE6E0F5), steps.size > 1, Modifier.weight(1f).testTag("restart"), reader) { if (riding.isEmpty()) startOver() }
                 }
             }
         }
     }
-
-    @Composable
-    private fun Command(name: Reading, sign: String, color: Color, ready: Boolean, modifier: Modifier, reader: BoardReader<Reading>, act: () -> Unit) =
-        Box(modifier.fillMaxSize().alpha(if (ready) 1f else 0.5f).background(color, RoundedCornerShape(18.dp)).answerClick(onPreview = { reader.preview(name) }, onClick = act), Alignment.Center) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (sign.isNotEmpty()) Line(sign, 18.sp, lines = 1)
-                Line(rtl(name.text), if (sign.isEmpty()) 15.sp else 22.sp, lines = 2)
-            }
-        }
 
     /** What is not allowed, in pictures, and how many crossings were made. */
     @Composable

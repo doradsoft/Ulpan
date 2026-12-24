@@ -275,7 +275,8 @@ private struct HomeLandBoard: View {
         if let result = round.enter(guest, home) {
             if !result {
                 missed = guest
-                withAnimation(.linear(duration: 0.4)) { shake += 1 }
+                shake = 1
+                withAnimation(.linear(duration: 0.9)) { shake = 0 }
             }
             s.answer(result, completionName: HomeLand.done, missName: HomeLand.miss)
         } else {

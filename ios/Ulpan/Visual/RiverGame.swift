@@ -564,7 +564,8 @@ private struct RiverBoard: View {
         if after.sail(to) == false {
             trip = after
             misses += 1
-            withAnimation(.linear(duration: 0.4)) { shake += 1 }
+            shake = 1
+            withAnimation(.linear(duration: 0.9)) { shake = 0 }
             s.answer(false, completionName: nil, missName: rule.miss)
         } else {
             riding = crew
@@ -670,17 +671,31 @@ private struct RiverBoard: View {
                 let ready = help.map { $0.to == to && Set($0.crew) == Set(trip.aboard) } ?? false
                 command(name, to > trip.boat ? "▲" : "▼", ready ? "FFC23C" : "9FDCC0", trip.rowed, "sail-\(to)") { go(to) }.modifier(Shake(amount: shake))
             }
-            command("צעד אחורה", "", "E6E0F5", trip.made > 0, "undo") { trip.undo() }
-            command("מהתחלה", "", lost ? "FFC23C" : "E6E0F5", trip.made > 0, "restart") { trip.restart() }
+            command(PuzzleCommand.back, "", "E6E0F5", trip.made > 0, "undo") { trip.undo() }
+            command(PuzzleCommand.restart, "", lost ? "FFC23C" : "E6E0F5", trip.made > 0, "restart") { trip.restart() }
         }
         .frame(height: 60)
     }
 
     private func command(_ name: String, _ sign: String, _ color: String, _ ready: Bool, _ id: String, act: @escaping () -> Void) -> some View {
-        Button {
+        PuzzleCommand(s: s, name: name, sign: sign, color: color, ready: ready, id: id) {
             guard riding.isEmpty else { return }
             withAnimation(.easeInOut(duration: 0.35)) { act() }
-        } label: {
+        }
+    }
+}
+
+/// A large button under a puzzle. A `sign` shows which way it goes, and makes the button the main one.
+struct PuzzleCommand: View {
+    static let back = "צעד אחורה", restart = "מהתחלה"
+
+    @ObservedObject var s: GameSession
+    let name: String
+    var sign = "", color = "E6E0F5"
+    let ready: Bool, id: String, act: () -> Void
+
+    var body: some View {
+        Button(action: act) {
             HStack(spacing: 6) {
                 if !sign.isEmpty { label(sign, 18).lineLimit(1) }
                 label(name, sign.isEmpty ? 15 : 22).lineLimit(2)

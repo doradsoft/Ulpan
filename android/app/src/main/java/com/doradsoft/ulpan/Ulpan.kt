@@ -41,6 +41,7 @@ import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.friends.friendsRounds
 import com.doradsoft.ulpan.grammar.grammarRounds
+import com.doradsoft.ulpan.hanoi.hanoiRounds
 import com.doradsoft.ulpan.hanukkiah.hanukkiahRounds
 import com.doradsoft.ulpan.homes.homeRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
@@ -290,6 +291,7 @@ fun Ulpan() {
                     Game.MOON_PHASES -> key(level) { ChallengeRounds(current, home, level, ::moonRounds) }
                     Game.ANIMAL_HOMES -> key(level) { ChallengeRounds(current, home, level, ::homeRounds) }
                     Game.RIVER_CROSSING -> key(level) { ChallengeRounds(current, home, level, ::riverRounds) }
+                    Game.TOWER_OF_HANOI -> key(level) { ChallengeRounds(current, home, level, ::hanoiRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -324,7 +326,7 @@ fun Ulpan() {
                     
                     
                     
-                    Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
+                    Game.MAGIC_SQUARES,
                     Game.MATCHSTICKS, Game.SYMMETRY ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }

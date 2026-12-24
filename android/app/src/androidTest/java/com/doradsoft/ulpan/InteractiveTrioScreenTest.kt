@@ -8,6 +8,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.hanoi.HanoiRound
+import com.doradsoft.ulpan.hanoi.Towers
 import com.doradsoft.ulpan.river.Crossing
 import com.doradsoft.ulpan.river.FAR
 import com.doradsoft.ulpan.river.Kind as RiverKind
@@ -432,6 +434,19 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aTowerIsBuiltWithTapsAndDrags() {
+        val round = HanoiRound(Towers(listOf(0, 0), 2))
+        ui.setContent { ChallengeRounds(Game.TOWER_OF_HANOI, {}, Difficulty.BABY) { _, _ -> listOf(round) } }
+        ui.onNodeWithTag("peg-0").performClick()
+        ui.onNodeWithTag("peg-1").performClick()
+        ui.runOnIdle { assertEquals(listOf(1, 0), round.at) }
+        ui.onNodeWithTag("towers").performTouchInput { swipe(Offset(width * 0.17f, height * 0.6f), Offset(width * 0.83f, height * 0.5f), 400) }
+        ui.runOnIdle { assertEquals(listOf(1, 2), round.at) }
+        ui.onNodeWithTag("peg-1").performClick()
+        ui.onNodeWithTag("peg-2").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
