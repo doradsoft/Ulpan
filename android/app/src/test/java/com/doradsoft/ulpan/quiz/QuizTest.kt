@@ -17,7 +17,7 @@ class QuizTest {
             
             Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
-            Game.SHABBAT_MELACHOT,
+            
             Game.BEIN_ADAM,
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.MOON_PHASES,
@@ -136,8 +136,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("אוכל מתוך פסולת, ביד ולאלתר", answerFor(Game.SHABBAT_MELACHOT, "g_borer", Difficulty.BIG))
-        assertEquals("שתיהן אסורות מדאורייתא", answerFor(Game.SHABBAT_MELACHOT, "t_av_toladah", Difficulty.TEEN))
     }
 
     @Test fun mitzvotAndChesedBanksPreserveSourcesAndCustoms() {

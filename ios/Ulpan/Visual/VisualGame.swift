@@ -152,6 +152,7 @@ struct VisualGame: View {
         case "HANUKKIAH": HanukkahGame(s: s)
         case "TZITZIT": TzitzitGame(s: s)
         case "TEFILLIN": TefillinGame(s: s)
+        case "SHABBAT_MELACHOT": MelachotGame(s: s)
         case "TERUMOT": TerumotGame(s: s)
         case "SHABBAT_HAVDALAH": SabbathGame(s: s)
         case "EMOTIONS": EmotionGame(s: s)

@@ -51,6 +51,10 @@ import com.doradsoft.ulpan.length.LengthRound
 import com.doradsoft.ulpan.length.LengthTask
 import com.doradsoft.ulpan.length.Measured
 import com.doradsoft.ulpan.length.Tool
+import com.doradsoft.ulpan.melachot.BorerRound
+import com.doradsoft.ulpan.melachot.Deed as FridayDeed
+import com.doradsoft.ulpan.melachot.EveRound
+import com.doradsoft.ulpan.melachot.vessels
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
@@ -393,6 +397,37 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun fridayEndsWithCandlesAndMelachotAreSorted() {
+        val eve = EveRound(listOf(FridayDeed.SOUP, FridayDeed.BOOK, FridayDeed.CAR))
+        val borer = BorerRound(Random(2))
+        val sort = vessels(Random(1))
+        val shown = mutableStateOf<Challenge>(eve)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.SHABBAT_MELACHOT, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
+        tap("deed-SOUP")
+        tap("deed-CAR")
+        over()
+        ui.runOnIdle { shown.value = borer }
+        repeat(2) { tap("choose-true") }
+        val food = borer.bowl.indices.filter { borer.bowl[it] }
+        for (i in food.dropLast(1)) drag("bowl-$i", "plate")
+        tap("bowl-${food.last()}")
+        over()
+        ui.runOnIdle { shown.value = sort }
+        for ((i, card) in sort.cards.withIndex()) if (i == 0) {
+            tap("card-0")
+            tap("place-${card.second}")
+        } else if (i !in sort.placed) drag("card-$i", "place-${sort.cards.indices.first { it !in sort.placed && sort.cards[it].first == card.first }.let { sort.cards[it].second }}")
+        over()
     }
 
     @Test fun tefillinArePutOnWoundAndTakenOff() {

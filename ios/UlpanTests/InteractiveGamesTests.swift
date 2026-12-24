@@ -204,6 +204,37 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryMelachotRoundCanBeFinished() {
+        var words = MelachotDeed.allCases.map(\.rawValue) + MelachotSorting.allCases.flatMap { [$0.question, $0.done, $0.miss] } + MelachotSort.allFamilies.flatMap { $0 } + MelachotSort.allNames.map { $0.1 }
+        words += [MelachotEve.question, MelachotEve.done, MelachotEve.waits, MelachotBorer.done, MelachotBorer.beforeMeal, MelachotBorer.forLater, MelachotBorer.byHand, MelachotBorer.bySieve, MelachotBorer.strawberry, MelachotBorer.leaf]
+        words += MelachotBorer.questions + MelachotBorer.misses
+        var things = MelachotSort.movable + MelachotSort.still + MelachotSort.allNames.map { $0.0 } + MelachotSort.allKinds.flatMap { $0 }
+        for sort in [MelachotSort.moving(), .kinds(), .vessels(), .families()] { things += sort.places + sort.cards.map(\.thing) }
+        words += things.map(\.name)
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in MelachotDeed.allCases.map(\.picture) + things.compactMap(\.picture) + ["strawberry", "leaves", "hand", "sieve", "challah", "moon", "plate_dairy"] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertEqual(MelachotSort.allFamilies.map(\.count), [11, 13, 9, 6])
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in MelachotTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .eve(var round):
+                        XCTAssertTrue(round.deeds.contains { !$0.early })
+                        for deed in round.deeds { if deed.early { last = round.finish(deed) } else { XCTAssertEqual(round.finish(deed), false) } }
+                    case .sort(var round):
+                        for (i, card) in round.cards.enumerated() { last = round.put(i, in: card.place) }
+                    case .borer(var round):
+                        XCTAssertEqual(round.choose(false), false)
+                        for _ in 0..<2 { XCTAssertNil(round.choose(true)) }
+                        for (i, food) in round.bowl.enumerated() { if food { last = round.take(i) } else { XCTAssertEqual(round.take(i), false) } }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryTefillinCanBePutOn() {
         var words = TefillinPiece.allCases.flatMap { [$0.rawValue, $0.before] } + TefillinDay.allCases.map(\.rawValue) + TefillinSet.allCases.flatMap { [$0.question, $0.done, $0.title ?? $0.done] + $0.cards }
         words += [TefillinDress.question, TefillinDress.done, TefillinDress.weakHand, TefillinDress.higher, TefillinDress.head, TefillinDress.arm, TefillinDress.body, TefillinDress.noTalk, TefillinDress.whatsUp]
