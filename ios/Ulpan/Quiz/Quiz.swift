@@ -23,7 +23,6 @@ struct Quiz {
         case "opposite": "מה ההפך?"
         case "synonym": "איזו מילה נרדפת?"
         case "plural": "מה צורת הריבוי או הזוגי?"
-        case "tefillin": "כיצד מניחים תפילין?"
         case "kosher_signs": "מה דין הכשרות לפי הסימנים?"
         case "animal_homes": "היכן גר בעל החיים?"
         case "shabbat_melachot": "מה הדין בשמירת שבת?"

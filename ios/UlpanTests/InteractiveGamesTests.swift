@@ -204,6 +204,50 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryTefillinCanBePutOn() {
+        var words = TefillinPiece.allCases.flatMap { [$0.rawValue, $0.before] } + TefillinDay.allCases.map(\.rawValue) + TefillinSet.allCases.flatMap { [$0.question, $0.done, $0.title ?? $0.done] + $0.cards }
+        words += [TefillinDress.question, TefillinDress.done, TefillinDress.weakHand, TefillinDress.higher, TefillinDress.head, TefillinDress.arm, TefillinDress.body, TefillinDress.noTalk, TefillinDress.whatsUp]
+        words += [TefillinUndress.question, TefillinUndress.done, TefillinWind.question, TefillinWind.done, TefillinWind.inOrder, TefillinMatch.notHere, TefillinMatch.rightSide, TefillinMatch.leftSide]
+        words += [TefillinHead.question, TefillinHead.done, TefillinHead.backward, TefillinHead.forward, TefillinHead.higher, TefillinHead.lower, TefillinHead.house, TefillinHead.knot, TefillinDays.question, TefillinDays.done, TefillinDays.sign]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for name in TefillinPiece.allCases.flatMap({ [$0.picture, "tefillin_\($0)_worn"] }) + ["tefillin_boy", "tefillin_profile", "tefillin_bag", "shin_3", "shin_4", "clean_boy", "pencil"] {
+            XCTAssertNotNil(Art.load("object_\(name)"), name)
+        }
+        for level in [Level.big, .teen] {
+            for _ in 0..<30 {
+                for task in TefillinTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .dress(var round):
+                        for piece in round.pieces {
+                            XCTAssertNotNil(round.put(piece, on: piece == .rosh ? .brow : .strongHand))
+                            XCTAssertNil(round.put(piece, on: piece == .rosh ? .hair : piece == .yad ? .weakArm : .chest))
+                        }
+                        last = round.next == nil
+                    case .undress(var round):
+                        XCTAssertEqual(round.take(.yad), false)
+                        for piece in round.pieces.reversed() { last = round.take(piece) }
+                    case .wind(var round):
+                        XCTAssertEqual(round.wind(0.9), false)
+                        for i in 0..<TefillinWind.turns { last = round.wind((CGFloat(i) + 0.5) / CGFloat(TefillinWind.turns)) }
+                    case .head(var round):
+                        for knot in [true, false] {
+                            XCTAssertNotNil(round.rest(knot: knot))
+                            round.slide(knot: knot, to: 0.5)
+                            XCTAssertNil(round.rest(knot: knot))
+                        }
+                        last = round.solved
+                    case .match(var round):
+                        for (card, slots) in round.set.right.enumerated() { if let slot = slots.first(where: { round.placed[$0] == nil }) { last = round.put(card, in: slot) } }
+                    case .days(var round):
+                        for day in round.days where day.worn { last = round.stamp(day) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryTzitzitCanBeMade() {
         var words = TzitzitGarment.allCases.flatMap { [$0.rawValue, $0.reason] } + TzitzitWinding.allCases.map(\.rawValue) + TzitzitPart.allCases.map(\.rawValue) + TzitzitWrap.allCases.map(\.rawValue)
         words += [TzitzitLine.question, TzitzitLine.done, TzitzitLine.tzitzit, TzitzitThreads.question, TzitzitThreads.done, TzitzitThreads.thread, TzitzitThreads.tooMany, TzitzitThreads.missing, TzitzitThreads.knot]

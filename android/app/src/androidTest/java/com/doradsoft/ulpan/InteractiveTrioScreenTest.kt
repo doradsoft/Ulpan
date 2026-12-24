@@ -152,6 +152,14 @@ import com.doradsoft.ulpan.terumot.WheelRound as HarvestWheelRound
 import com.doradsoft.ulpan.terumot.Year
 import com.doradsoft.ulpan.terumot.Taker
 import com.doradsoft.ulpan.terumot.Share
+import com.doradsoft.ulpan.tefillin.Day as TefillinDay
+import com.doradsoft.ulpan.tefillin.DaysRound
+import com.doradsoft.ulpan.tefillin.DressRound as TefillinDress
+import com.doradsoft.ulpan.tefillin.HeadRound
+import com.doradsoft.ulpan.tefillin.Match
+import com.doradsoft.ulpan.tefillin.MatchRound
+import com.doradsoft.ulpan.tefillin.UndressRound
+import com.doradsoft.ulpan.tefillin.WindRound
 import com.doradsoft.ulpan.tzitzit.DawnRound
 import com.doradsoft.ulpan.tzitzit.Garment
 import com.doradsoft.ulpan.tzitzit.HangRound
@@ -385,6 +393,65 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun tefillinArePutOnWoundAndTakenOff() {
+        val dress = TefillinDress(lefty = true, tallit = true)
+        val wind = WindRound(false)
+        val head = HeadRound(Random(1))
+        val rooms = MatchRound(Match.ROOMS, Random(1))
+        val shin = MatchRound(Match.SHIN, Random(1))
+        val days = DaysRound(listOf(TefillinDay.SHABBAT, TefillinDay.PURIM, TefillinDay.HANUKKAH, TefillinDay.KIPPUR))
+        val undress = UndressRound(lefty = false, tallit = false)
+        val shown = mutableStateOf<Challenge>(dress)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.TEFILLIN, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
+        drag("piece-TALLIT", "spot-CHEST")
+        drag("piece-YAD", "spot-WEAK_ARM")
+        ui.onNodeWithTag("friend").assertExists()
+        tap("piece-ROSH")
+        tap("spot-HAIR")
+        over()
+        ui.runOnIdle { shown.value = wind }
+        ui.onNodeWithTag("arm").performTouchInput {
+            down(Offset(width * 0.18f, centerY - 90.dp.toPx()))
+            for (pass in 1..4) for (step in 1..10) moveTo(Offset(width * (0.12f + 0.089f * pass), centerY + (if (pass % 2 == 1) -90 + step * 18 else 90 - step * 18).dp.toPx()))
+            up()
+        }
+        ui.runOnIdle { assertEquals(4, wind.turns) }
+        repeat(3) { tap("arm") }
+        over()
+        ui.runOnIdle { shown.value = head }
+        ui.onNodeWithTag("head").performTouchInput {
+            val k = width / 400f
+            swipe(Offset(if (head.box < 0.5f) 98f else 300f, if (head.box < 0.5f) 145f else 55f) * k, Offset(155f, 45f) * k, 500)
+            swipe(Offset(if (head.tied < 0.5f) 344f else 325f, if (head.tied < 0.5f) 125f else 365f) * k, Offset(330f, 252f) * k, 500)
+        }
+        over()
+        ui.runOnIdle { shown.value = rooms }
+        drag("card-0", "slot-4")
+        for (i in 1..4) drag("card-$i", "slot-${i - 1}")
+        over()
+        ui.runOnIdle { shown.value = shin }
+        drag("card-0", "slot-0")
+        tap("card-1")
+        tap("slot-1")
+        over()
+        ui.runOnIdle { shown.value = days }
+        tap("day-PURIM")
+        tap("day-HANUKKAH")
+        over()
+        ui.runOnIdle { shown.value = undress }
+        drag("worn-ROSH", "bag")
+        tap("worn-YAD")
+        over()
     }
 
     @Test fun aTzitzitIsHungWoundAndChecked() {
