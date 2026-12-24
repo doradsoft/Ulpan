@@ -96,15 +96,6 @@ class QuizTest {
         }
     }
 
-    @Test fun mitzvahObjectBanksPreserveCustomsAndHalachicDetails() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            return stage.answer
-        }
-    }
-
     @Test fun halachaAndKashrutBanksPreserveHalachicDistinctions() {
         fun checkAnswer(game: Game, id: String, expected: String) {
             val row = rows(game).single { it[1] == id }
@@ -127,24 +118,6 @@ class QuizTest {
         checkAnswer(Game.ANIMAL_HOMES, "g_cattle", "רפת")
         checkAnswer(Game.ANIMAL_HOMES, "g_flock", "דיר")
         checkAnswer(Game.ANIMAL_HOMES, "g_pigeons", "שובך")
-    }
-
-    @Test fun shabbatAndPrayerBanksPreserveCustomsAndSources() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            return stage.answer
-        }
-    }
-
-    @Test fun mitzvotAndChesedBanksPreserveSourcesAndCustoms() {
-        fun answerFor(game: Game, group: String, level: Difficulty): String {
-            val row = rows(game).single { it[1] == group }
-            val stage = quizDeal(listOf(row), level, Random(0)).single()
-            assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
-            return stage.answer
-        }
     }
 
     @Test fun hebrewGrammarAndPhonemeBanksFollowAcademyRules() {
