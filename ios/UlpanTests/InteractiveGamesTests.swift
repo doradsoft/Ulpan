@@ -204,8 +204,40 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryFriendsRoundCanBeFinished() {
+        let sorts = [FriendsSort.lost(), FriendsSort.duty(), FriendsSort.honor(), FriendsSort.speech(), FriendsSort.telling()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
+        var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + FriendsTalk.harm + FriendsTalk.kind + FriendsLadder.steps
+        words += [FriendsStory.done, FriendsTalk.question, FriendsTalk.done, FriendsTalk.kindWords, FriendsLadder.question, FriendsLadder.done, FriendsLadder.other]
+        words += FriendsStory.all.flatMap { [$0.question, $0.miss] + $0.movers.map(\.name) }
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        var pictures = things.compactMap(\.picture) + FriendsStory.all.map(\.thought) + ["kid_boy", "kid_boy_wave", "kid_friend"]
+        for story in FriendsStory.all { pictures += (story.before + story.still + story.targets + story.after + story.end + story.movers.map(\.actor)).map(\.picture) }
+        for name in Set(pictures) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in FriendsTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .story(let story): last = !story.movers.isEmpty && !story.targets.isEmpty
+                    case .talk(var round):
+                        for i in round.sayings.indices { if round.good(i) { XCTAssertEqual(round.burst(i), false) } else { last = round.burst(i) } }
+                    case .ladder(var round):
+                        for step in round.missing {
+                            XCTAssertEqual(round.put(step, at: (step + 1) % 8), false)
+                            last = round.put(step, at: step)
+                        }
+                        XCTAssertEqual(round.climbed, 8)
+                    case .sort(var round):
+                        for (i, card) in round.cards.enumerated() { last = round.put(i, in: card.place) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryMelachotRoundCanBeFinished() {
-        var words = MelachotDeed.allCases.map(\.rawValue) + MelachotSorting.allCases.flatMap { [$0.question, $0.done, $0.miss] } + MelachotSort.allFamilies.flatMap { $0 } + MelachotSort.allNames.map { $0.1 }
+        var words = MelachotDeed.allCases.map(\.rawValue) + [MelachotSorting.names, .moving, .kinds, .vessels, .families].flatMap { [$0.question, $0.done, $0.miss] } + MelachotSort.allFamilies.flatMap { $0 } + MelachotSort.allNames.map { $0.1 }
         words += [MelachotEve.question, MelachotEve.done, MelachotEve.waits, MelachotBorer.done, MelachotBorer.beforeMeal, MelachotBorer.forLater, MelachotBorer.byHand, MelachotBorer.bySieve, MelachotBorer.strawberry, MelachotBorer.leaf]
         words += MelachotBorer.questions + MelachotBorer.misses
         var things = MelachotSort.movable + MelachotSort.still + MelachotSort.allNames.map { $0.0 } + MelachotSort.allKinds.flatMap { $0 }

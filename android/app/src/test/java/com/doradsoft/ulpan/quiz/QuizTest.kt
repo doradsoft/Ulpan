@@ -18,7 +18,7 @@ class QuizTest {
             Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
             
-            Game.BEIN_ADAM,
+            
             Game.GENDER_NUMBERS, Game.WORD_ROOTS,
             Game.MOON_PHASES,
             Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
@@ -145,8 +145,6 @@ class QuizTest {
             assertTrue(stage.matches(stage.choices.indexOf(stage.answer)) == true)
             return stage.answer
         }
-        assertEquals("העמדת עני על רגליו בהלוואה או שותפות", answerFor(Game.BEIN_ADAM, "t_rambam_top", Difficulty.TEEN))
-        assertEquals("מותר ואף חובה לספר כדי להציל מסכנה או נזק", answerFor(Game.BEIN_ADAM, "t_toeles", Difficulty.TEEN))
     }
 
     @Test fun hebrewGrammarAndPhonemeBanksFollowAcademyRules() {

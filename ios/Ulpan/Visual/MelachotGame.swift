@@ -57,36 +57,15 @@ struct MelachotCard: Hashable {
     let place: Int
 }
 
-/// Which kind of sorting it is, with its words.
-enum MelachotSorting: CaseIterable {
-    case names, moving, kinds, vessels, families
+/// The words of one kind of sorting.
+struct MelachotSorting {
+    let question: String, source: String, done: String, miss: String
 
-    var question: String {
-        switch self {
-        case .names: "איזו מלאכה זו?"
-        case .moving: "מה מותר להזיז?"
-        case .kinds: "איזה מוקצה?"
-        case .vessels, .families: "מה הולך לאן?"
-        }
-    }
-    var source: String {
-        switch self {
-        case .names: "משנה שבת ז׳ ב׳"
-        case .moving: "בשבת לא מזיזים מוקצה"
-        case .kinds: "שולחן ערוך אורח חיים ש״ח"
-        case .vessels: "משנה שבת ג׳ ה׳: תבלינים רק לקערה"
-        case .families: "11, 13, 9 ו־6 מלאכות. יחד ל״ט"
-        }
-    }
-    var done: String { self == .names ? "כל הכבוד!" : self == .families ? "כמו במשכן!" : "הכול במקום!" }
-    var miss: String {
-        switch self {
-        case .names: "מלאכה אחרת"
-        case .moving, .vessels: "לא לשם"
-        case .kinds: "מוקצה אחר"
-        case .families: "קבוצה אחרת"
-        }
-    }
+    static let names = MelachotSorting(question: "איזו מלאכה זו?", source: "משנה שבת ז׳ ב׳", done: "כל הכבוד!", miss: "מלאכה אחרת")
+    static let moving = MelachotSorting(question: "מה מותר להזיז?", source: "בשבת לא מזיזים מוקצה", done: "הכול במקום!", miss: "לא לשם")
+    static let kinds = MelachotSorting(question: "איזה מוקצה?", source: "שולחן ערוך אורח חיים ש״ח", done: "הכול במקום!", miss: "מוקצה אחר")
+    static let vessels = MelachotSorting(question: "מה הולך לאן?", source: "משנה שבת ג׳ ה׳: תבלינים רק לקערה", done: "הכול במקום!", miss: "לא לשם")
+    static let families = MelachotSorting(question: "מה הולך לאן?", source: "11, 13, 9 ו־6 מלאכות. יחד ל״ט", done: "כמו במשכן!", miss: "קבוצה אחרת")
 }
 
 /// Every card goes to its place, and a place may hold many cards.
@@ -377,7 +356,7 @@ private struct MelachotEveBoard: View {
 
 // MARK: - Sorting
 
-private struct MelachotSortBoard: View {
+struct MelachotSortBoard: View {
     @ObservedObject var s: GameSession
     @State var round: MelachotSort
     let total: Int
@@ -388,7 +367,8 @@ private struct MelachotSortBoard: View {
     @State private var frames = [Int: CGRect]()
 
     var body: some View {
-        let pictured = round.cards.contains { $0.thing.picture != nil }
+        // Whole sentences take two lines.
+        let pictured = round.cards.contains { $0.thing.picture != nil }, long = round.cards.contains { $0.thing.name.count > 13 }
         VStack(spacing: 10) {
             GeometryReader { area in
                 let count = round.places.count, columns = area.size.width > 620 || count < 4 ? count : 2
@@ -399,7 +379,7 @@ private struct MelachotSortBoard: View {
                 }
             }
             if !s.solved {
-                PrayerHand(s: s, cards: Array(round.cards.indices), height: pictured ? 92 : 58, narrow: round.cards.count > 4 ? 3 : 2, space: "sort", name: { round.cards[$0].thing.name }, shown: { !round.placed.contains($0) }, lit: { picked == $0 },
+                PrayerHand(s: s, cards: Array(round.cards.indices), height: pictured ? 92 : long ? 72 : 58, narrow: round.cards.count > 4 ? 3 : 2, space: "sort", name: { round.cards[$0].thing.name }, shown: { !round.placed.contains($0) }, lit: { picked == $0 },
                            shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) }, drop: { card, point in if let place = under(point) { put(card, place) } }, tap: { card in
                     picked = card
                     s.reader.preview(round.cards[card].thing.name)
@@ -407,7 +387,7 @@ private struct MelachotSortBoard: View {
                     let thing = round.cards[card].thing
                     VStack(spacing: 0) {
                         if let picture = thing.picture { art(picture).frame(height: 52) }
-                        label(thing.name, thing.picture == nil ? 19 : 16).lineLimit(1)
+                        label(thing.name, long || thing.picture != nil ? 16 : 19).lineLimit(long && !pictured ? 2 : 1)
                     }
                 }
                 .zIndex(1)
@@ -452,7 +432,7 @@ private struct MelachotSortBoard: View {
 
     @ViewBuilder private func chip(_ thing: MelachotThing) -> some View {
         if let picture = thing.picture { art(picture).padding(5).frame(width: 52, height: 52).background(.white, in: RoundedRectangle(cornerRadius: 12)) } else {
-            label(thing.name, 17).lineLimit(1).padding(.horizontal, 9).padding(.vertical, 5).background(.white, in: RoundedRectangle(cornerRadius: 12))
+            label(thing.name, 17).lineLimit(2).padding(.horizontal, 9).padding(.vertical, 5).background(.white, in: RoundedRectangle(cornerRadius: 12))
         }
     }
 }

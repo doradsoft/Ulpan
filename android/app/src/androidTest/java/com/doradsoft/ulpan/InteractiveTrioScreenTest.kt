@@ -40,6 +40,11 @@ import com.doradsoft.ulpan.emotions.HelpRound
 import com.doradsoft.ulpan.emotions.Trouble
 import com.doradsoft.ulpan.feeding.Diet
 import com.doradsoft.ulpan.feeding.feedingRounds
+import com.doradsoft.ulpan.friends.LadderRound
+import com.doradsoft.ulpan.friends.Story as Comic
+import com.doradsoft.ulpan.friends.StoryRound
+import com.doradsoft.ulpan.friends.TalkRound
+import com.doradsoft.ulpan.friends.friendsRounds
 import com.doradsoft.ulpan.kitchen.CupRound
 import com.doradsoft.ulpan.kitchen.Liquid
 import com.doradsoft.ulpan.kitchen.Powder
@@ -397,6 +402,37 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aComicIsFinishedWordsAreBurstAndALadderIsBuilt() {
+        val ladder = LadderRound(listOf(5, 2, 7, 0))
+        val talk = friendsRounds(Difficulty.BIG, Random(1))[1] as TalkRound
+        val shown = mutableStateOf<Challenge>(ladder)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.BEIN_ADAM, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
+        for (step in listOf(5, 2, 7)) drag("step-$step", "rung-$step")
+        tap("step-0")
+        tap("rung-0")
+        over()
+        ui.runOnIdle { shown.value = talk }
+        for ((i, saying) in talk.sayings.withIndex()) if (!saying.good) tap("saying-$i")
+        over()
+        for (story in Comic.entries) {
+            ui.runOnIdle { shown.value = StoryRound(story) }
+            drag("mover-0", "target-0")
+            over()
+        }
+        ui.runOnIdle { shown.value = StoryRound(Comic.GUEST) }
+        tap("mover-0")
+        tap("target-0")
+        over()
     }
 
     @Test fun fridayEndsWithCandlesAndMelachotAreSorted() {

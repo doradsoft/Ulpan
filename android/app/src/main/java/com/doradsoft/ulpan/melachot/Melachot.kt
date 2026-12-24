@@ -26,18 +26,19 @@ internal enum class Deed(val reading: Reading, val picture: String, val early: B
 /** A card or a place, with an optional picture. */
 internal data class Thing(val reading: Reading, val picture: String? = null)
 
-/** Which kind of sorting it is, with its words. */
-internal enum class Sorting(val question: Reading, val source: String, val done: Reading, val miss: Reading) {
-    NAMES(Reading("אי|זו מ|ל|אכה זו?", "ʔˈej|zo me|la|χˈa zˈo"), "משנה שבת ז׳ ב׳", Reading("כל ה|כ|בוד!", "kˈol ha|ka|vˈod"), Reading("מ|ל|אכה א|ח|רת", "me|la|χˈa ʔa|χˈe|ʁet")),
-    MOVING(Reading("מה מו|תר ל|ה|זיז?", "mˈa mu|tˈaʁ le|ha|zˈiz"), "בשבת לא מזיזים מוקצה", allInPlace, notThere),
-    KINDS(Reading("אי|זה מוק|צה?", "ʔˈej|ze muk|tsˈe"), "שולחן ערוך אורח חיים ש״ח", allInPlace, Reading("מוק|צה א|חר", "muk|tsˈe ʔa|χˈeʁ")),
-    VESSELS(whatWhere, "משנה שבת ג׳ ה׳: תבלינים רק לקערה", allInPlace, notThere),
-    FAMILIES(whatWhere, "11, 13, 9 ו־6 מלאכות. יחד ל״ט", Reading("כמו ב|מש|כן!", "kmˈo ba|miʃ|kˈan"), Reading("קבו|צה א|ח|רת", "kvu|tsˈa ʔa|χˈe|ʁet")),
+/** The words of one kind of sorting. */
+internal data class Sorting(val question: Reading, val source: String, val done: Reading, val miss: Reading) {
+    companion object {
+        private val allInPlace = Reading("ה|כול ב|מ|קום!", "ha|kˈol ba|ma|kˈom")
+        private val notThere = Reading("לא לשם", "lˈo leʃˈam")
+        private val whatWhere = Reading("מה הו|לך ל|אן?", "mˈa ho|lˈeχ le|ʔˈan")
+        val NAMES = Sorting(Reading("אי|זו מ|ל|אכה זו?", "ʔˈej|zo me|la|χˈa zˈo"), "משנה שבת ז׳ ב׳", Reading("כל ה|כ|בוד!", "kˈol ha|ka|vˈod"), Reading("מ|ל|אכה א|ח|רת", "me|la|χˈa ʔa|χˈe|ʁet"))
+        val MOVING = Sorting(Reading("מה מו|תר ל|ה|זיז?", "mˈa mu|tˈaʁ le|ha|zˈiz"), "בשבת לא מזיזים מוקצה", allInPlace, notThere)
+        val KINDS = Sorting(Reading("אי|זה מוק|צה?", "ʔˈej|ze muk|tsˈe"), "שולחן ערוך אורח חיים ש״ח", allInPlace, Reading("מוק|צה א|חר", "muk|tsˈe ʔa|χˈeʁ"))
+        val VESSELS = Sorting(whatWhere, "משנה שבת ג׳ ה׳: תבלינים רק לקערה", allInPlace, notThere)
+        val FAMILIES = Sorting(whatWhere, "11, 13, 9 ו־6 מלאכות. יחד ל״ט", Reading("כמו ב|מש|כן!", "kmˈo ba|miʃ|kˈan"), Reading("קבו|צה א|ח|רת", "kvu|tsˈa ʔa|χˈe|ʁet"))
+    }
 }
-
-private val allInPlace get() = Reading("ה|כול ב|מ|קום!", "ha|kˈol ba|ma|kˈom")
-private val notThere get() = Reading("לא לשם", "lˈo leʃˈam")
-private val whatWhere get() = Reading("מה הו|לך ל|אן?", "mˈa ho|lˈeχ le|ʔˈan")
 
 /** A deed of today and the melacha it belongs to. */
 private val names = listOf(

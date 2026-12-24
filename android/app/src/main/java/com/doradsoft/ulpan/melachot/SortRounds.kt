@@ -54,7 +54,7 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
     override val readings get() = (places + cards.map { it.first }).map { it.reading }.distinct() + sorting.miss
     override val completionReading get() = sorting.done
     override val missReading get() = sorting.miss
-    override val varietyKey get() = "$sorting${cards.map { it.first.reading.text }}"
+    override val varietyKey get() = "${question.text}${cards.map { it.first.reading.text }}"
     override val hint = TimedHint(6000)
     override val minimumHeight = 580.dp
     override val progressValue get() = placed.size
@@ -91,6 +91,9 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
         fun act(result: Boolean?) {
             if (!solved) result?.let(answer)
         }
+        val pictured = cards.any { it.first.picture != null }
+        // Whole sentences take two lines.
+        val long = cards.any { it.first.reading.text.length > 13 }
         val colors = listOf(0xFFFFF0C2, 0xFFD9ECFB, 0xFFF9D9DF, 0xFFDDF0D3)
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -112,7 +115,7 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
                                         val here = cards[card].first
                                         val picture = here.picture
                                         if (picture != null) Image(pictures.getValue(picture), here.reading.text, Modifier.size(52.dp).background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(here.reading) }) { reader.preview(here.reading) }.padding(5.dp))
-                                        else Line(here.reading.text, 17.sp, Modifier.background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(here.reading) }) { reader.preview(here.reading) }.padding(horizontal = 9.dp, vertical = 5.dp), lines = 1)
+                                        else Line(here.reading.text, 17.sp, Modifier.background(Color.White, RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(here.reading) }) { reader.preview(here.reading) }.padding(horizontal = 9.dp, vertical = 5.dp))
                                     }
                                 }
                             }
@@ -120,7 +123,7 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
                     }
                 }
             }
-            if (!solved) Hand(cards.indices.toList(), { it !in placed }, if (cards.any { it.first.picture != null }) 92.dp else 58.dp, if (cards.size > 4) 3 else 2) { card, modifier ->
+            if (!solved) Hand(cards.indices.toList(), { it !in placed }, if (pictured) 92.dp else if (long) 72.dp else 58.dp, if (cards.size > 4) 3 else 2) { card, modifier ->
                 val thing = cards[card].first
                 DragCard("card-$card", thing.reading, picked == card, if (missed == card) shake.value else 0f, frames, reader, { over = it }, { act(put(card, it)) }, {
                     picked = card
@@ -128,7 +131,7 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
                 }, modifier) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         thing.picture?.let { Image(pictures.getValue(it), null, Modifier.height(54.dp)) }
-                        Line(thing.reading.text, if (thing.picture == null) 19.sp else 16.sp, lines = 1)
+                        Line(thing.reading.text, if (long) 16.sp else if (thing.picture == null) 19.sp else 16.sp, lines = if (long && !pictured) 2 else 1)
                     }
                 }
             }
