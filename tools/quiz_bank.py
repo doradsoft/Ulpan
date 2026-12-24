@@ -430,50 +430,6 @@ def answer_readings(previews):
     assert choices == previews.keys(), previews.keys() - choices
 
 
-def synonyms(previews):
-    levels_data = [
-        ('1', [
-            ("גדול/gadOl", "ענק/anAk", 'שתי מילים שמתארות גודל רב'),
-            ("קטן/katAn", "זעיר/za'Ir", 'שתי מילים שמתארות גודל קטן מאוד'),
-            ("יפה/yafE", "נאה/na'E", 'שתי מילים שמתארות מראה יפה'),
-            ("שמח/samEax", "עליז/alIz", 'שתי מילים שמתארות שמחה'),
-            ("מהר/mahEr", "בזריזות/bizrizUt", 'שתי מילים שמתארות פעולה מהירה'),
-            ("אהב/ahAv", "חיבב/xibEv", 'שתי מילים שמתארות אהבה וחיבה'),
-            ("ביקש/bikES", "דרש/darAS", 'שתי מילים שמתארות פנייה ובקשה'),
-            ("סיפר/sipEr", "הגיד/higId", 'שתי מילים שמתארות אמירה וסיפור'),
-        ]),
-        ('2', [
-            ("ירח/yarEax", "לבנה/levanA", 'כך נקרא הירח גם במקורות'),
-            ("שמש/SEmeS", "חמה/xamA", 'שם מקראי וחז״לי לשמש'),
-            ("בית/bAyit", "מעון/ma'On", 'מקום מגורים ומשכן'),
-            ("דרך/dErex", "נתיב/natIv", 'שביל ומסלול הליכה'),
-            ("שקט/SEket", "דממה/dmamA", 'שלווה ללא רעש'),
-            ("מתנה/matanA", "תשורה/tSurA", 'שי הניתן לאדם'),
-            ("גשם/gESem", "מטר/matAr", 'מי גשמים היורדים מן השמים'),
-            ("מלך/mElex", "שליט/SalIt", 'מי שמולך ומושל במדינה'),
-        ]),
-        ('3', [
-            ("להתחיל/lehatxIl", "להחל/lehaxEl", 'פועל במשלב גבוה לפתיחת פעולה'),
-            ("להסכים/lehaskIm", "להיאות/lehe'Ot", 'פועל במשלב גבוה להבעת הסכמה'),
-            ("כמעט/kim'At", "כפסע/kefEsa", 'ביטוי ספרותי למרחק זעיר מדבר'),
-            ("להסתכל/lehistakEl", "להתבונן/lehitbonEn", 'הבטה מעמיקה ותשומת לב'),
-            ("להסתיר/lehastIr", "להצפין/lehacpIn", 'החבאה ושמירה במקום נסתר'),
-            ("להפסיק/lehafsIk", "לחדול/laxdOl", 'פועל מקראי להפסקת פעולה'),
-            ("להגדיל/lehagdIl", "להעצים/leha'acIm", 'חיזוק והגדלה של עוצמה'),
-            ("לדבר/ledabEr", "לשוחח/lesoxEax", 'ניהול שיחה ודיבור'),
-        ]),
-    ]
-    for lvl, entries in levels_data:
-        parsed = [(term(a), term(b), clue) for a, b, clue in entries]
-        all_words = [w for pair in parsed for w in (pair[0], pair[1])]
-        for w, sound in all_words:
-            previews[w] = sound
-        for idx, ((a, sa), (b, sb), clue) in enumerate(parsed):
-            pool = [w for w, _ in all_words if w not in (a, b)]
-            add('synonyms', lvl, f'syn_{lvl}_{idx}', 'synonym', a, sa, clue, b, list(dict.fromkeys(pool)))
-            add('synonyms', lvl, f'syn_{lvl}_{idx}', 'synonym', b, sb, clue, a, list(dict.fromkeys(pool)))
-
-
 def plurals(previews):
     # Academy of the Hebrew Language standard singular, dual and plural forms.
     levels_data = [
@@ -2044,7 +2000,6 @@ def main():
     endings()
     reading()
     counters()
-    synonyms(previews)
     plurals(previews)
     nature_banks(previews)
     hebrew_grammar(previews)

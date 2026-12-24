@@ -100,6 +100,7 @@ import com.doradsoft.ulpan.colors.ColorsScreen
 import com.doradsoft.ulpan.geometry.AnglesScreen
 import com.doradsoft.ulpan.geometry.MarkAnglesScreen
 import com.doradsoft.ulpan.geometry.TrianglesScreen
+import com.doradsoft.ulpan.synonyms.synonymRounds
 import com.doradsoft.ulpan.tefillin.tefillinRounds
 import com.doradsoft.ulpan.terumot.terumotRounds
 import com.doradsoft.ulpan.tzitzit.tzitzitRounds
@@ -276,6 +277,7 @@ fun Ulpan() {
                     Game.BEIN_ADAM -> key(level) { ChallengeRounds(current, home, level, ::friendsRounds) }
                     Game.KOSHER_SIGNS -> key(level) { ChallengeRounds(current, home, level, ::signRounds) }
                     Game.OPPOSITES -> key(level) { ChallengeRounds(current, home, level, ::oppositeRounds) }
+                    Game.SYNONYMS -> key(level) { ChallengeRounds(current, home, level, ::synonymRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -306,7 +308,7 @@ fun Ulpan() {
                         key(level) { ProblemsScreen(current, home, level) }
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-                    Game.DOT_PUZZLES, Game.CAPITALS, Game.SYNONYMS, Game.PLURALS,
+                    Game.DOT_PUZZLES, Game.CAPITALS, Game.PLURALS,
                     Game.ANIMAL_HOMES,
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,

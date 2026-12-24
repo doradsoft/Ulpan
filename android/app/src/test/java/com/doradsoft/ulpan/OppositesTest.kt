@@ -26,7 +26,7 @@ class OppositesTest {
                     last = round.turn(0.5f)
                 }
                 is MirrorRound -> for (pair in round.pairs.indices) last = round.put(round.cards.indexOf(Side(pair, false)), round.cards.indexOf(Side(pair, true)))
-                is StoryRound -> for ((i, bit) in round.story.bits.withIndex()) last = round.put(round.words.indexOf(bit.to), i)
+                is StoryRound -> for ((i, bit) in round.bits.withIndex()) last = round.put(round.words.indexOf(bit.to), i)
             }
             assertEquals("$level $seed $round", true, last)
         }
@@ -38,7 +38,7 @@ class OppositesTest {
             assertEquals(words.size, words.toSet().size)
         }
         for (story in Story.entries) for (seed in 0..50) {
-            val words = StoryRound(story, Random(seed)).words
+            val words = story.round(Random(seed)).words
             assertEquals(words.size, words.toSet().size)
         }
     }

@@ -156,6 +156,7 @@ struct VisualGame: View {
         case "BEIN_ADAM": FriendsGame(s: s)
         case "KOSHER_SIGNS": SignsGame(s: s)
         case "OPPOSITES": OppositesGame(s: s)
+        case "SYNONYMS": SynonymsGame(s: s)
         case "TERUMOT": TerumotGame(s: s)
         case "SHABBAT_HAVDALAH": SabbathGame(s: s)
         case "EMOTIONS": EmotionGame(s: s)

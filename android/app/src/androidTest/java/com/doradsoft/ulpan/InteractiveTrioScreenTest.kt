@@ -8,11 +8,12 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.synonyms.PathRound
+import com.doradsoft.ulpan.synonyms.synonymRounds
 import com.doradsoft.ulpan.opposites.MirrorRound
 import com.doradsoft.ulpan.opposites.Scene as OppositeScene
 import com.doradsoft.ulpan.opposites.Side
 import com.doradsoft.ulpan.opposites.Story as OppositeStory
-import com.doradsoft.ulpan.opposites.StoryRound as OppositeRound
 import com.doradsoft.ulpan.opposites.TurnRound
 import com.doradsoft.ulpan.signs.Creature
 import com.doradsoft.ulpan.signs.Egg
@@ -414,10 +415,21 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
+    @Test fun aBridgeOfWordsIsBuilt() {
+        val bridge = synonymRounds(Difficulty.LITTLE, Random(1))[0] as PathRound
+        ui.setContent { ChallengeRounds(Game.SYNONYMS, {}, Difficulty.LITTLE) { _, _ -> listOf(bridge) } }
+        for ((i, step) in bridge.steps.withIndex()) {
+            val card = "card-${bridge.cards.indexOf(step.card)}"
+            val way = ui.onNodeWithTag("step-$i").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(card).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(card).performTouchInput { swipe(center, center + way, 400) }
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
     @Test fun aPictureTurnsAndWordsFindTheirOpposites() {
         val turn = TurnRound(OppositeScene.DAY, back = false)
         val mirror = MirrorRound(listOf(OppositeScene.BIG.pair, OppositeScene.UP.pair), Random(1))
-        val story = OppositeRound(OppositeStory.KING, Random(1))
+        val story = OppositeStory.KING.round(Random(1))
         val shown = mutableStateOf<Challenge>(turn)
         ui.setContent {
             key(shown.value) { ChallengeRounds(Game.OPPOSITES, {}, Difficulty.BIG) { _, _ -> listOf(shown.value) } }
@@ -434,7 +446,7 @@ class InteractiveTrioScreenTest {
         for (second in listOf(true, false)) ui.onNodeWithTag("side-${mirror.cards.indexOf(Side(1, second))}").performTouchInput { click() }
         over()
         ui.runOnIdle { shown.value = story }
-        for ((i, bit) in story.story.bits.withIndex()) drag("word-${story.words.indexOf(bit.to)}", "bit-$i")
+        for ((i, bit) in story.bits.withIndex()) drag("word-${story.words.indexOf(bit.to)}", "bit-$i")
         over()
     }
 

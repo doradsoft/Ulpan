@@ -203,7 +203,12 @@ internal enum class Story(val bits: List<Bit>, val deep: Boolean) {
             Bit(Reading("ה|ד|עה", "ha|de|ʔˈa"), Reading("או|בייק|טי|בית", "ʔo|bjek|tˈi|vit"), Reading("סו|בייק|טי|בית", "su|bjek|tˈi|vit")),
             Bit(Reading("ו|ה|ת|ח|זית", "ve|ha|ta|χa|zˈit"), Reading("אופ|טי|מית", "ʔop|tˈi|mit"), Reading("פ|סי|מית", "pe|sˈi|mit")),
         ), true,
-    ),
+    );
+
+    fun round(random: Random): StoryRound {
+        val others = entries.filter { it != this && it.deep == deep }.flatMap { it.bits }.map { it.to }.filter { word -> bits.none { it.to == word || it.from == word } }
+        return StoryRound(bits, (bits.map { it.to } + others.shuffled(random).take(if (deep) 2 else 1)).shuffled(random), oppositeTale)
+    }
 }
 
 internal fun oppositeRounds(level: Difficulty, random: Random): List<Challenge> {
@@ -221,7 +226,7 @@ internal fun oppositeRounds(level: Difficulty, random: Random): List<Challenge> 
         else -> {
             val words = (if (level == Difficulty.BIG) traits else ideas).shuffled(random)
             val stories = Story.entries.filter { it.deep == (level == Difficulty.TEEN) }.shuffled(random)
-            listOf(MirrorRound(words.take(4), random), StoryRound(stories[0], random), MirrorRound(words.drop(4), random), StoryRound(stories[1], random))
+            listOf(MirrorRound(words.take(4), random), stories[0].round(random), MirrorRound(words.drop(4), random), stories[1].round(random))
         }
     }
 }

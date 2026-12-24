@@ -234,26 +234,36 @@ struct OppositeMirror {
     }
 }
 
-/// A story with words that wait for their opposites.
-struct OppositeTelling {
-    static let question = "הופכים את הסיפור", done = "הסיפור התהפך!"
+/// What is asked and said around a story.
+struct OppositeTale {
+    let question: String, source: String, done: String, miss: String
+}
 
-    let story: OppositeStory, words: [String]
+/// A story whose marked words wait for the right ones out of `words`.
+struct OppositeTelling {
+    static let opposites = OppositeTale(question: "הופכים את הסיפור", source: "שמים על כל מילה מודגשת את ההפך שלה", done: "הסיפור התהפך!", miss: OppositeMirror.miss)
+
+    let tale: OppositeTale, bits: [OppositeBit], words: [String]
     private(set) var turned = Set<Int>()
 
-    init(_ story: OppositeStory) {
-        self.story = story
-        let others = OppositeStory.allCases.filter { $0 != story && $0.deep == story.deep }.flatMap(\.bits).map(\.to).filter { word in !story.bits.contains { $0.to == word || $0.from == word } }
-        words = (story.bits.map(\.to) + others.shuffled().prefix(story.deep ? 2 : 1)).shuffled()
+    init(_ tale: OppositeTale, bits: [OppositeBit], spare: [String]) {
+        self.tale = tale
+        self.bits = bits
+        words = (bits.map(\.to) + spare).shuffled()
     }
 
-    func used(_ word: Int) -> Bool { turned.contains { story.bits[$0].to == words[word] } }
+    init(_ story: OppositeStory) {
+        let bits = story.bits, others = OppositeStory.allCases.filter { $0 != story && $0.deep == story.deep }.flatMap(\.bits).map(\.to).filter { word in !bits.contains { $0.to == word || $0.from == word } }
+        self.init(Self.opposites, bits: bits, spare: Array(others.shuffled().prefix(story.deep ? 2 : 1)))
+    }
+
+    func used(_ word: Int) -> Bool { turned.contains { bits[$0].to == words[word] } }
 
     mutating func put(_ word: Int, on bit: Int) -> Bool? {
         guard !turned.contains(bit), !used(word) else { return nil }
-        guard story.bits[bit].to == words[word] else { return false }
+        guard bits[bit].to == words[word] else { return false }
         turned.insert(bit)
-        return turned.count == story.bits.count ? true : nil
+        return turned.count == bits.count ? true : nil
     }
 }
 
@@ -264,7 +274,7 @@ enum OppositeTask {
         switch self {
         case .turn(let round): "\(round.view)\(round.back)"
         case .mirror(let round): round.cards.map(round.name).joined(separator: ",")
-        case .story(let round): "\(round.story)\(round.words)"
+        case .story(let round): "\(round.bits[0].text)\(round.words)"
         }
     }
 
@@ -543,7 +553,7 @@ private struct OppositeMirrorBoard: View {
 
 // MARK: - The story
 
-private struct OppositeStoryBoard: View {
+struct OppositeStoryBoard: View {
     @ObservedObject var s: GameSession
     @State var round: OppositeTelling
     let total: Int
@@ -553,13 +563,13 @@ private struct OppositeStoryBoard: View {
     @State private var shake: CGFloat = 0
     @State private var frames = [Int: CGRect]()
 
-    private var waiting: OppositeBit? { round.story.bits.indices.first { !round.turned.contains($0) }.map { round.story.bits[$0] } }
+    private var waiting: OppositeBit? { round.bits.indices.first { !round.turned.contains($0) }.map { round.bits[$0] } }
 
     var body: some View {
         VStack(spacing: 12) {
             VStack(spacing: 0) {
-                ForEach(round.story.bits.indices, id: \.self) { i in
-                    let bit = round.story.bits[i]
+                ForEach(round.bits.indices, id: \.self) { i in
+                    let bit = round.bits[i]
                     HStack(spacing: 10) {
                         word(i)
                         Button { s.reader.preview(bit.text) } label: { label(bit.text, 28).lineLimit(1) }.buttonStyle(AnswerStyle(preview: { s.reader.preview(bit.text) })).accessibilityLabel(bit.text)
@@ -581,11 +591,11 @@ private struct OppositeStoryBoard: View {
             }
         }
         .coordinateSpace(name: "story")
-        .onAppear { s.begin(total: total, question: OppositeTelling.question, source: "שמים על כל מילה מודגשת את ההפך שלה", hint: true, narration: round.story.bits.flatMap { [say($0.text), say($0.from)] }) }
+        .onAppear { s.begin(total: total, question: round.tale.question, source: round.tale.source, hint: true, narration: round.bits.flatMap { [say($0.text), say($0.from)] }) }
     }
 
     private func word(_ i: Int) -> some View {
-        let bit = round.story.bits[i], turned = s.solved || round.turned.contains(i), text = turned ? bit.to : bit.from
+        let bit = round.bits[i], turned = s.solved || round.turned.contains(i), text = turned ? bit.to : bit.from
         return Button { if let picked, !turned { put(picked, i) } else { s.reader.preview(text) } } label: {
             OppositeFlip(part: turned ? 1 : 0) { plate(bit.from, over == i || (s.hint && waiting?.from == bit.from) ? glow : Color(hex: "D9ECFB")) } back: { plate(bit.to, Color(hex: "BFE3B4")) }.animation(.easeInOut(duration: 0.6), value: turned)
         }
@@ -606,6 +616,6 @@ private struct OppositeStoryBoard: View {
             shake = 1
             withAnimation(.linear(duration: 0.9)) { shake = 0 }
         }
-        if let result { s.answer(result, completionName: result ? OppositeTelling.done : nil, missName: OppositeMirror.miss) }
+        if let result { s.answer(result, completionName: result ? round.tale.done : nil, missName: round.tale.miss) }
     }
 }

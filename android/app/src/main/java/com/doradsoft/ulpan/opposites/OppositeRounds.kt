@@ -223,16 +223,20 @@ internal class MirrorRound(val pairs: List<Contrast>, random: Random) : Challeng
     }
 }
 
-/** A story with words that wait for their opposites. */
-internal class StoryRound(val story: Story, random: Random) : Challenge {
-    val words = (story.bits.map { it.to } + Story.entries.filter { it != story && it.deep == story.deep }.flatMap { it.bits }.map { it.to }.filter { word -> story.bits.none { it.to == word || it.from == word } }.shuffled(random).take(if (story.deep) 2 else 1)).shuffled(random)
-    override val question = storyQuestion
-    override val source = "שמים על כל מילה מודגשת את ההפך שלה"
-    override val autoReadings = story.bits.flatMap { listOf(it.text, it.from) }
-    override val readings get() = autoReadings + words + notOpposite
-    override val completionReading get() = storyTurned
-    override val missReading get() = notOpposite
-    override val varietyKey get() = "$story$words"
+/** What is asked and said around a story. */
+internal data class Tale(val question: Reading, val source: String, val done: Reading, val miss: Reading)
+
+internal val oppositeTale = Tale(storyQuestion, "שמים על כל מילה מודגשת את ההפך שלה", storyTurned, notOpposite)
+
+/** A story whose marked words wait for the right ones out of [words]. */
+internal class StoryRound(val bits: List<Bit>, val words: List<Reading>, private val tale: Tale) : Challenge {
+    override val question get() = tale.question
+    override val source get() = tale.source
+    override val autoReadings = bits.flatMap { listOf(it.text, it.from) }
+    override val readings get() = autoReadings + words + tale.miss
+    override val completionReading get() = tale.done
+    override val missReading get() = tale.miss
+    override val varietyKey get() = "${bits.first().text.text}${words.map { it.text }}"
     override val hint = TimedHint(6000)
     override val minimumHeight = 560.dp
     override val progressValue get() = turned.size
@@ -243,15 +247,15 @@ internal class StoryRound(val story: Story, random: Random) : Challenge {
     private var attempt by mutableIntStateOf(0)
 
     internal fun put(word: Int, bit: Int): Boolean? {
-        if (bit in turned || words[word] in turned.map { story.bits[it].to }) return null
+        if (bit in turned || words[word] in turned.map { bits[it].to }) return null
         hint.dismiss()
-        if (story.bits[bit].to != words[word]) {
+        if (bits[bit].to != words[word]) {
             missed = word
             attempt++
             return false
         }
         turned = turned + bit
-        return if (turned.size == story.bits.size) true else null
+        return if (turned.size == bits.size) true else null
     }
 
     @Composable
@@ -264,7 +268,7 @@ internal class StoryRound(val story: Story, random: Random) : Challenge {
         fun act(word: Int, bit: Int) {
             if (!solved) put(word, bit)?.let(answer)
         }
-        val waiting = story.bits.indices.firstOrNull { it !in turned }
+        val waiting = bits.indices.firstOrNull { it !in turned }
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(12.dp)) {
             Column(
                 Modifier.fillMaxWidth().weight(1f).graphicsLayer {
@@ -273,7 +277,7 @@ internal class StoryRound(val story: Story, random: Random) : Challenge {
                 }.background(Brush.verticalGradient(listOf(Color(0xFFFFF6DC), Color(0xFFFFE6B0))), RoundedCornerShape(24.dp)).border(4.dp, Color(0xFFE0B65E), RoundedCornerShape(24.dp)).padding(16.dp),
                 Arrangement.SpaceEvenly, Alignment.CenterHorizontally,
             ) {
-                for ((i, bit) in story.bits.withIndex()) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                for ((i, bit) in bits.withIndex()) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Line(bit.text.text, 28.sp, Modifier.answerClick(onPreview = { reader.preview(bit.text) }) { reader.preview(bit.text) }, lines = 1)
                     val turn by animateFloatAsState(if (solved || i in turned) 1f else 0f, tween(600), label = "word")
                     val word = if (turn > 0.5f) bit.to else bit.from
@@ -287,8 +291,8 @@ internal class StoryRound(val story: Story, random: Random) : Challenge {
                     ) { Line(word.text, 28.sp, lines = 1) }
                 }
             }
-            if (!solved) Hand(words.indices.toList(), { words[it] !in turned.map { bit -> story.bits[bit].to } }, 64.dp, 2) { word, modifier ->
-                DragCard("word-$word", words[word], picked == word || hint.visible && waiting != null && story.bits[waiting].to == words[word], if (missed == word) shake.value else 0f, frames, reader, { over = it }, { act(word, it) }, {
+            if (!solved) Hand(words.indices.toList(), { words[it] !in turned.map { bit -> bits[bit].to } }, 64.dp, 2) { word, modifier ->
+                DragCard("word-$word", words[word], picked == word || hint.visible && waiting != null && bits[waiting].to == words[word], if (missed == word) shake.value else 0f, frames, reader, { over = it }, { act(word, it) }, {
                     picked = word
                     reader.preview(words[word])
                 }, modifier) { Line(words[word].text, 23.sp, lines = 1) }

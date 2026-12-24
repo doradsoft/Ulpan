@@ -204,9 +204,34 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryBridgeOfWordsCanBeCrossed() {
+        let twins = SynonymTwins.daily + SynonymTwins.rich + SynonymTwins.high, bits = SynonymStory.allCases.flatMap(\.bits), tale = SynonymStory.tale
+        var words = twins.flatMap { [$0.word, $0.twin] } + bits.flatMap { [$0.text, $0.from, $0.to] } + SynonymStrength.allCases.flatMap { [$0.question] + $0.words }
+        words += [tale.question, tale.done, tale.miss, SynonymPath.bridge, SynonymPath.across, SynonymPath.ontoTop, SynonymPath.notThere]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in SynonymTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .path(var round):
+                        for (i, step) in round.steps.enumerated() {
+                            if let other = round.cards.indices.first(where: { !round.used($0) && round.cards[$0] != step.card }) { XCTAssertEqual(round.put(other, on: i), false) }
+                            last = round.cards.firstIndex(of: step.card).flatMap { round.put($0, on: i) }
+                            XCTAssertEqual(round.walked, i + 1)
+                        }
+                    case .story(var round):
+                        for (i, bit) in round.bits.enumerated() { last = round.words.firstIndex(of: bit.to).flatMap { round.put($0, on: i) } }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryOppositeCanBeTurned() {
         let pairs = OppositeView.allCases.map(\.pair) + OppositePair.traits + OppositePair.ideas, bits = OppositeStory.allCases.flatMap(\.bits)
-        let words = pairs.flatMap { [$0.a, $0.b] } + bits.flatMap { [$0.text, $0.from, $0.to] } + [OppositeTurn.question, OppositeMirror.question, OppositeMirror.done, OppositeMirror.miss, OppositeTelling.question, OppositeTelling.done]
+        let words = pairs.flatMap { [$0.a, $0.b] } + bits.flatMap { [$0.text, $0.from, $0.to] } + [OppositeTurn.question, OppositeMirror.question, OppositeMirror.done, OppositeMirror.miss, OppositeTelling.opposites.question, OppositeTelling.opposites.done]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         for name in Set(OppositeView.allCases.flatMap { $0.scene.layers.map(\.picture) } + ["hand"]) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
         for level in [Level.baby, .little, .big, .teen] {
@@ -224,7 +249,7 @@ final class InteractiveGamesTests: XCTestCase {
                             last = round.put(cards[0], onto: cards[1])
                         }
                     case .story(var round):
-                        for (i, bit) in round.story.bits.enumerated() { last = round.words.firstIndex(of: bit.to).flatMap { round.put($0, on: i) } }
+                        for (i, bit) in round.bits.enumerated() { last = round.words.firstIndex(of: bit.to).flatMap { round.put($0, on: i) } }
                     }
                     XCTAssertEqual(last, true)
                 }
