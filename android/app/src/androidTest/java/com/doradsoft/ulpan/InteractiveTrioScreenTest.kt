@@ -8,6 +8,9 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.sticks.Exercise
+import com.doradsoft.ulpan.sticks.StickRound
+import com.doradsoft.ulpan.sticks.Task as StickTask
 import com.doradsoft.ulpan.squares.Magic
 import com.doradsoft.ulpan.squares.SquareRound
 import com.doradsoft.ulpan.hanoi.HanoiRound
@@ -436,6 +439,23 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aStickMendsAnExercise() {
+        val field = Exercise(listOf(1, 1, 1), times = false)
+        val round = StickRound(StickTask(field, field.write(listOf(6, 4, 4), minus = false), field.write(listOf(0, 4, 4), minus = false), 1))
+        ui.setContent { ChallengeRounds(Game.MATCHSTICKS, {}, Difficulty.LITTLE) { _, _ -> listOf(round) } }
+        fun drag(from: Int, to: Int) = ui.onNodeWithTag("sticks").performTouchInput {
+            val (unit, corner, tall) = round.spread(width.toFloat(), height.toFloat(), 120.dp.toPx())
+            fun middle(place: Int) = field.shape(tall)[place].let { Offset((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2) * unit + corner }
+            swipe(middle(from), middle(to), 400)
+        }
+        // The middle of the 6 goes first to a wrong place, and then to its upper right.
+        drag(6, 7)
+        ui.runOnIdle { assertEquals(1, round.moved) }
+        ui.onNodeWithTag("undo").performClick()
+        drag(6, 1)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

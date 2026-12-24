@@ -22,7 +22,7 @@ class QuizTest {
             
             
             
-            Game.MATCHSTICKS, Game.SYMMETRY)) {
+            Game.SYMMETRY)) {
             val source = rows(game)
             for (level in game.levels) {
                 val starts = mutableSetOf<String>()
@@ -104,10 +104,6 @@ class QuizTest {
             assertTrue(stage.choices.all { it.toIntOrNull() == null })
             return stage.answer
         }
-        assertEquals("שש פחות שלוש שווה שלוש", answerFor(Game.MATCHSTICKS, "l_fix_9_3_3", Difficulty.LITTLE))
-        assertEquals("תשע פחות ארבע שווה חמש", answerFor(Game.MATCHSTICKS, "t_2move_5_4_3", Difficulty.TEEN))
-        assertEquals("אפס ועוד תשע שווה תשע", answerFor(Game.MATCHSTICKS, "t_2remove_8_8_9", Difficulty.TEEN))
-        assertEquals("בונים פירמידה תלת ממדית של ארבעה משולשים", answerFor(Game.MATCHSTICKS, "t_6sticks_4tri", Difficulty.TEEN))
         assertEquals("שני צירי סימטריה", answerFor(Game.SYMMETRY, "g_rect_axes", Difficulty.BIG))
         assertEquals("אפס צירי מראה וסימטריה סיבובית של מאה ושמונים מעלות", answerFor(Game.SYMMETRY, "t_parallelogram", Difficulty.TEEN))
         assertEquals("מינוס שלוש, פסיק שתיים", answerFor(Game.SYMMETRY, "t_coord_y_axis", Difficulty.TEEN))

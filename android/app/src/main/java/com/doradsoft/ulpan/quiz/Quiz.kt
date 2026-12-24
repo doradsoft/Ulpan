@@ -22,7 +22,6 @@ internal data class Quiz(
         "opposite" -> Reading("מה ה|ה|פך?", "mˈa ha|hˈe|feχ")
         "synonym" -> Reading("אי|זו מי|לה נר|ד|פת?", "ʔˈej|zo mi|lˈa niʁ|dˈe|fet")
         "plural" -> Reading("מה צו|רת ה|רי|בוי או ה|זו|גי?", "mˈa tsu|ʁˈat ha|ʁi|bˈuj ʔo ha|zu|ɡˈi")
-        "matchsticks" -> Reading("אי|זה מ|קל מ|זי|זים או מ|סי|רים?", "ʔˈej|ze ma|kˈel me|zi|zˈim ʔˈo me|si|ʁˈim")
         "symmetry" -> Reading("מה ה|סי|מט|רי|יה ה|נ|כו|נה?", "mˈa ha|si|mˈet|ʁi|ja ha|ne|χo|nˈa")
         else -> error(key)
     }

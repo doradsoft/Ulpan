@@ -108,6 +108,7 @@ import com.doradsoft.ulpan.geometry.AnglesScreen
 import com.doradsoft.ulpan.geometry.MarkAnglesScreen
 import com.doradsoft.ulpan.geometry.TrianglesScreen
 import com.doradsoft.ulpan.squares.squareRounds
+import com.doradsoft.ulpan.sticks.stickRounds
 import com.doradsoft.ulpan.synonyms.synonymRounds
 import com.doradsoft.ulpan.tefillin.tefillinRounds
 import com.doradsoft.ulpan.terumot.terumotRounds
@@ -294,6 +295,7 @@ fun Ulpan() {
                     Game.RIVER_CROSSING -> key(level) { ChallengeRounds(current, home, level, ::riverRounds) }
                     Game.TOWER_OF_HANOI -> key(level) { ChallengeRounds(current, home, level, ::hanoiRounds) }
                     Game.MAGIC_SQUARES -> key(level) { ChallengeRounds(current, home, level, ::squareRounds) }
+                    Game.MATCHSTICKS -> key(level) { ChallengeRounds(current, home, level, ::stickRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -329,7 +331,7 @@ fun Ulpan() {
                     
                     
                     
-                    Game.MATCHSTICKS, Game.SYMMETRY ->
+                    Game.SYMMETRY ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }

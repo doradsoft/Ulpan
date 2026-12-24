@@ -204,6 +204,26 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheHintSolvesEveryStickPuzzle() {
+        let words = [StickTask.miss, StickTask.fix, StickTask.turn, StickTask.removeTwo, StickTask.trueNow, StickTask.exactly, StickTask.swims] + StickTask.orders + Array(StickTask.squareGoals.values) + Array(StickTask.triangleGoals.values)
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<5 {
+                for var task in StickTask.deal(level: level) {
+                    XCTAssertFalse(task.field.right(task.start))
+                    XCTAssertFalse(task.question.isEmpty)
+                    var last: Bool?
+                    for _ in 0..<task.moves where last != true {
+                        let next = task.next
+                        guard let stick = next.stick, task.lift(stick) else { break }
+                        last = task.lay(task.removes ? StickTask.away : next.place ?? 0)
+                    }
+                    XCTAssertEqual(last, true, "\(task.question) \(task.start) \(task.goal)")
+                }
+            }
+        }
+    }
+
     func testTheHintFillsEverySquare() {
         for text in [SquareBoard.question, SquareBoard.done, SquareBoard.miss, SquareBoard.magicSum, SquareBoard.erase] { XCTAssertNotNil(Reading.lookup(text), text) }
         for level in [Level.little, .big, .teen] {
