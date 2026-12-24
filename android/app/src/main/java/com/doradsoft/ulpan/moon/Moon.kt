@@ -92,7 +92,10 @@ internal fun moonRounds(level: Difficulty, random: Random): List<Challenge> {
     fun mixed(wishes: List<Wish>) = wishes.shuffled(random)
 
     /** The place of [everyone] is wide, so the next wish must not be right there as well. */
-    fun blessed(wishes: List<Wish>) = listOf(everyone) + mixed(wishes).sortedBy { abs(it.days[0] - everyone.days[0]) <= it.slack + everyone.slack }
+    fun blessed(wishes: List<Wish>): List<Wish> {
+        val next = mixed(wishes).first { abs(it.days[0] - everyone.days[0]) > it.slack + everyone.slack }
+        return listOf(everyone, next) + mixed(wishes - next)
+    }
     return when (level) {
         Difficulty.BABY -> listOf(SkyRound(mixed(shapes).take(3), orbit = false, shown = true), SkyRound(mixed(shapes), orbit = false, shown = true), SkyRound(mixed(shapes), orbit = false, shown = true))
         Difficulty.LITTLE -> {

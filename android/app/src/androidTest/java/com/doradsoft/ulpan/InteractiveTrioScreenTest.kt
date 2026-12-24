@@ -111,6 +111,7 @@ import com.doradsoft.ulpan.mezuzah.Tilt
 import com.doradsoft.ulpan.money.Goods
 import com.doradsoft.ulpan.money.MoneyRound
 import com.doradsoft.ulpan.money.MoneyTask
+import com.doradsoft.ulpan.moon.blessings
 import com.doradsoft.ulpan.moon.OrderRound as MoonOrderRound
 import com.doradsoft.ulpan.moon.SkyRound as MoonSkyRound
 import com.doradsoft.ulpan.moon.quarters
@@ -574,6 +575,15 @@ class InteractiveTrioScreenTest {
             val way = ui.onNodeWithTag("day-$day").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("moon-$day").fetchSemanticsNode().boundsInRoot.center
             ui.onNodeWithTag("moon-$day").performTouchInput { swipe(center, center + way, 400) }
         }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aLongNoteOfTheMoonStaysBeforeTheRoundEnds() {
+        val sky = MoonSkyRound(listOf(blessings[2]), orbit = true)
+        ui.setContent { ChallengeRounds(Game.MOON_PHASES, {}, Difficulty.TEEN) { _, _ -> listOf(sky) } }
+        while (!sky.there) ui.onNodeWithTag("earlier").performClick()
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        ui.mainClock.advanceTimeBy(2600)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

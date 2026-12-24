@@ -120,15 +120,18 @@ internal class SkyRound(val wishes: List<Wish>, val orbit: Boolean, private val 
         val moon = pictures.getValue("moon_full")
         val clock = rememberSceneClock()
         val done = solved || there
+
+        // A long note needs more time to be read, also before the round ends.
+        val long = wish.note.length > 40
+        val say by rememberUpdatedState(answer)
         LaunchedEffect(there) {
             if (there && !solved) {
-                // A long note needs more time to be read.
-                delay(if (wish.note.length > 40) 4500 else 2200)
-                next()
+                delay(if (long) if (at == wishes.lastIndex) 2500 else 4500 else 2200)
+                if (!next() && long) say(true)
             }
         }
         fun stop() {
-            if (!solved) rest()?.let(answer)
+            if (!solved) rest()?.let { if (!long) answer(it) }
         }
         fun step(by: Int) {
             if (done) return
