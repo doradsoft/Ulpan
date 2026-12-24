@@ -204,6 +204,36 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testEveryKosherSignCanBeFound() {
+        let sorts = [GlassSort.oneSign(), GlassSort.birds(), GlassSort.products()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
+        var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + GlassSign.allCases.flatMap { [$0.name, $0.said(true), $0.said(false)] }
+        words += GlassCreature.allCases.flatMap { [$0.rawValue, GlassInspect($0).question, GlassInspect($0).done] } + GlassEgg.allCases.compactMap(\.fault)
+        words += [GlassInspect.more, GlassInspect.allHere, GlassInspect.kosher, GlassInspect.notKosher, GlassInspect.eaten, GlassInspect.notEaten, GlassEggs.question, GlassEggs.done]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        let pictures = things.compactMap(\.picture) + GlassCreature.allCases.flatMap { [$0.picture] + $0.marks.map(\.closeup) } + GlassEgg.allCases.flatMap { [$0.picture, "\($0.picture)_in"] } + ["scroll_rolled"]
+        for name in Set(pictures) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        XCTAssertEqual(Set(GlassCreature.allCases.filter(\.good)), [.cow, .sheep, .goat, .deer, .carp, .salmon, .tilapia, .slice, .rooster])
+        for level in [Level.little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in GlassTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .inspect(var round):
+                        XCTAssertEqual(round.press(round.creature.good), GlassInspect.more)
+                        for mark in round.creature.marks { round.find(mark.sign) }
+                        XCTAssertNotNil(round.press(!round.creature.good))
+                        last = round.press(round.creature.good) == nil
+                    case .eggs(var round):
+                        for (i, egg) in round.eggs.enumerated() { if egg == .good { last = round.take(i) } else { XCTAssertEqual(round.take(i), false) } }
+                    case .sort(var round):
+                        for (i, card) in round.cards.enumerated() { last = round.put(i, in: card.place) }
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testEveryFriendsRoundCanBeFinished() {
         let sorts = [FriendsSort.lost(), FriendsSort.duty(), FriendsSort.honor(), FriendsSort.speech(), FriendsSort.telling()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
         var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + FriendsTalk.harm + FriendsTalk.kind + FriendsLadder.steps

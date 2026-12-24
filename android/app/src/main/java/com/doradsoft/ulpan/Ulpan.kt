@@ -125,6 +125,7 @@ import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
 import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
 import com.doradsoft.ulpan.niqqud.niqqudWordRounds
 import com.doradsoft.ulpan.shopping.shoppingRounds
+import com.doradsoft.ulpan.signs.signRounds
 import com.doradsoft.ulpan.weather.weatherRounds
 
 internal class GameOptions(
@@ -272,6 +273,7 @@ fun Ulpan() {
                     Game.TEFILLIN -> key(level) { ChallengeRounds(current, home, level, ::tefillinRounds) }
                     Game.SHABBAT_MELACHOT -> key(level) { ChallengeRounds(current, home, level, ::melachotRounds) }
                     Game.BEIN_ADAM -> key(level) { ChallengeRounds(current, home, level, ::friendsRounds) }
+                    Game.KOSHER_SIGNS -> key(level) { ChallengeRounds(current, home, level, ::signRounds) }
                     Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
                     Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
                     Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
@@ -303,11 +305,7 @@ fun Ulpan() {
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-                    
-                    Game.KOSHER_SIGNS,
                     Game.ANIMAL_HOMES,
-                    
-                    
                     Game.GENDER_NUMBERS, Game.WORD_ROOTS,
                     Game.MOON_PHASES,
                     Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,

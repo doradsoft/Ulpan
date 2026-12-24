@@ -15,7 +15,7 @@ class QuizTest {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
             
-            Game.KOSHER_SIGNS,
+            
             Game.ANIMAL_HOMES,
             
             
@@ -94,18 +94,6 @@ class QuizTest {
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }
-    }
-
-    @Test fun halachaAndKashrutBanksPreserveHalachicDistinctions() {
-        fun checkAnswer(game: Game, id: String, expected: String) {
-            val row = rows(game).single { it[1] == id }
-            val stage = quizDeal(listOf(row), Difficulty.entries[row[0].toInt()], Random(0)).single()
-            assertEquals("$game/$id", expected, stage.answer)
-            assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
-        }
-        checkAnswer(Game.KOSHER_SIGNS, "big_pig", "מפריס פרסה ואינו מעלה גרה")
-        checkAnswer(Game.KOSHER_SIGNS, "big_camel", "מעלה גרה ואינו מפריס פרסה")
-        checkAnswer(Game.KOSHER_SIGNS, "teen_honey", "אינו מיוצר מגוף הדבורה אלא מצוף")
     }
 
     @Test fun animalBanksPreserveScienceAccuracy() {

@@ -22,7 +22,6 @@ internal data class Quiz(
         "opposite" -> Reading("מה ה|ה|פך?", "mˈa ha|hˈe|feχ")
         "synonym" -> Reading("אי|זו מי|לה נר|ד|פת?", "ʔˈej|zo mi|lˈa niʁ|dˈe|fet")
         "plural" -> Reading("מה צו|רת ה|רי|בוי או ה|זו|גי?", "mˈa tsu|ʁˈat ha|ʁi|bˈuj ʔo ha|zu|ɡˈi")
-        "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
         "gender_numbers" -> Reading("מה ה|צו|רה ה|תק|נית ב|עב|רית?", "mˈa ha|tsu|ʁˈa ha|tik|nˈit be|ʔiv|ʁˈit")
         "word_roots" -> Reading("מה ה|שו|רש או ה|בנ|יין?", "mˈa ha|ʃˈo|ʁeʃ ʔˈo ha|bin|jˈan")

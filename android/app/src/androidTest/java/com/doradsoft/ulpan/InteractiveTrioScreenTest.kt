@@ -8,6 +8,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.signs.Creature
+import com.doradsoft.ulpan.signs.Egg
+import com.doradsoft.ulpan.signs.EggRound
+import com.doradsoft.ulpan.signs.InspectRound as AnimalRound
 import com.doradsoft.ulpan.afterblessing.Card
 import com.doradsoft.ulpan.afterblessing.Food as Dish
 import com.doradsoft.ulpan.afterblessing.Plate
@@ -402,6 +406,29 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { shown.value = smells }
         for (spice in Spice.entries) drag("spice-$spice", "shelf-${smells.shelf(spice)}")
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aGlassFindsSignsAndAStampEndsIt() {
+        val eggs = EggRound(listOf(Egg.GOOD, Egg.SWAPPED, Egg.ROUND, Egg.GOOD, Egg.SHARP, Egg.SWAPPED))
+        val animal = AnimalRound(Creature.PIG)
+        val shown = mutableStateOf<Challenge>(animal)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.KOSHER_SIGNS, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
+        // The glass goes over the whole scene, line by line.
+        ui.onNodeWithTag("glass").performTouchInput {
+            down(Offset(width / 2f, 2f))
+            for (line in 0..24) for (i in 0..16) moveTo(Offset(width * (if (line % 2 == 0) i else 16 - i) / 16f, height * line / 24f))
+            up()
+        }
+        ui.runOnIdle { assertEquals(2, animal.found.size) }
+        val way = ui.onNodeWithTag("glass").fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag("stamp-false").fetchSemanticsNode().boundsInRoot.center
+        ui.onNodeWithTag("stamp-false").performTouchInput { swipe(center, center + way, 400) }
+        over()
+        ui.runOnIdle { shown.value = eggs }
+        for (i in listOf(0, 3)) ui.onNodeWithTag("egg-$i").performTouchInput { click() }
+        over()
     }
 
     @Test fun aComicIsFinishedWordsAreBurstAndALadderIsBuilt() {
