@@ -25,7 +25,6 @@ internal data class Quiz(
         "mezuzah" -> Reading("כי|צד קוב|עים מ|זו|זה?", "kej|tsˈad kov|ʔˈim me|zu|zˈa")
         "tzitzit" -> Reading("מה ה|דין ב|מצ|וות צי|צית?", "mˈa ha|dˈin be|mits|vˈat tsi|tsˈit")
         "tefillin" -> Reading("כי|צד מ|ני|חים ת|פי|לין?", "kej|tsˈad me|ni|χˈim te|fi|lˈin")
-        "kosher_kitchen" -> Reading("מה ה|דין ב|מט|בח ה|כ|שר?", "mˈa ha|dˈin ba|mit|bˈaχ ha|ka|ʃˈeʁ")
         "kosher_signs" -> Reading("מה דין ה|כש|רות ל|פי ה|סי|מ|נים?", "mˈa dˈin ha|kaʃ|ʁˈut le|fˈi ha|si|ma|nˈim")
         "animal_homes" -> Reading("הי|כן גר ב|על ה|ח|יים?", "hej|χˈan ɡˈaʁ bˈa|ʔal ha|χa|jˈim")
         "shabbat_havdalah" -> Reading("מה ה|ס|דר ב|ש|בת ו|ב|הב|ד|לה?", "mˈa ha|sˈe|deʁ be|ʃa|bˈat u|ve|hav|da|lˈa")

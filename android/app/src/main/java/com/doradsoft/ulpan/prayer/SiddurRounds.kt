@@ -209,7 +209,7 @@ internal class PackRound(val day: SpecialDay, random: Random) : Challenge {
         }
         val inside = if (solved) day.extras.toList() else packed
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).testTag("siddur").onGloballyPositioned { places[Unit] = it.boundsInRoot() }, Alignment.Center) {
+            Box(Modifier.fillMaxWidth().weight(1f).testTag("siddur").onGloballyPositioned { places[Unit] = it.boundsInRoot() }, Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     openBook()
                     if (over) drawRoundRect(Color(0xFFE79D13), size = size, cornerRadius = CornerRadius(18.dp.toPx()), style = Stroke(5.dp.toPx()))

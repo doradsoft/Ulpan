@@ -65,6 +65,14 @@ import com.doradsoft.ulpan.patterns.pegSolitaireRounds
 import com.doradsoft.ulpan.patterns.sudokuRounds
 import com.doradsoft.ulpan.phonemes.TrainRound
 import com.doradsoft.ulpan.phonemes.trainRounds
+import com.doradsoft.ulpan.kosher.Custom
+import com.doradsoft.ulpan.kosher.GatherRound
+import com.doradsoft.ulpan.kosher.RinseRound
+import com.doradsoft.ulpan.kosher.Setting
+import com.doradsoft.ulpan.kosher.SortRound
+import com.doradsoft.ulpan.kosher.WaitRound
+import com.doradsoft.ulpan.kosher.Ware
+import com.doradsoft.ulpan.kosher.Zone
 import com.doradsoft.ulpan.prayer.AmidahDay
 import com.doradsoft.ulpan.prayer.AmidahRound
 import com.doradsoft.ulpan.prayer.DayPart
@@ -265,6 +273,43 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("mover-YELLOW").performTouchInput { click() }
         ui.onNodeWithTag("rule").assertExists()
         for (mover in listOf("BLUE", "RED", "YELLOW")) ui.onNodeWithTag("mover-$mover").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun theKosherKitchenIsSortedServedAndWaitsForMilk() {
+        val sort = SortRound(listOf(Ware.STEAK, Ware.MILK), listOf(Zone.MEAT, Zone.DAIRY))
+        val meal = GatherRound(Setting.BY_SHULCHAN_ARUCH, listOf(Ware.RICE, Ware.STEAK, Ware.CHEESE))
+        val wait = WaitRound(Custom.THREE, 720, 60)
+        val rinse = RinseRound(Random(1))
+        val shown = mutableStateOf<Challenge>(sort)
+        ui.setContent {
+            key(shown.value) { ChallengeRounds(Game.KOSHER_KITCHEN, {}, Difficulty.TEEN) { _, _ -> listOf(shown.value) } }
+        }
+        fun tap(tag: String) = ui.onNodeWithTag(tag).performTouchInput { click() }
+        fun drag(tag: String, to: String) {
+            val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
+        }
+        drag("ware-STEAK", "zone-MEAT")
+        tap("ware-MILK")
+        tap("zone-DAIRY")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = meal }
+        drag("ware-RICE", "table")
+        tap("ware-CHEESE")
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = wait }
+        // From twelve to a quarter turn later, which is three hours.
+        ui.onNodeWithTag("dial").performTouchInput {
+            down(Offset(centerX, height * 0.2f))
+            for (step in 1..18) moveTo(center + Offset(kotlin.math.sin(step * Math.PI / 36).toFloat(), -kotlin.math.cos(step * Math.PI / 36).toFloat()) * (width * 0.3f))
+            up()
+        }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.runOnIdle { shown.value = rinse }
+        drag("bite-BREAD", "boy")
+        tap("bite-WATER")
+        drag("bite-CHICKEN", "boy")
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

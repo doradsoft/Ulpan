@@ -123,6 +123,47 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testTheKosherKitchenCanBeFinished() {
+        var words = KosherZone.allCases.map(\.rawValue) + KosherWare.allCases.flatMap { [$0.name, $0.reason] } + KosherMeal.allCases.map(\.rawValue)
+        words += WaitCustom.allCases.map(\.rawValue) + MouthBite.allCases.map(\.rawValue)
+        words += [KosherMeal.mixed, KosherMeal.remaNo, KosherSort.sortQuestion, KosherSort.kasherQuestion, KosherSort.tidy, KosherGather.serveQuestion, KosherGather.toolQuestion]
+        words += [KosherGather.served, MilkWait.question, MilkWait.ate, MilkWait.notYet, MilkWait.sooner, MilkWait.open, MouthRinse.question, MouthRinse.first]
+        for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
+        var pictures = KosherWare.allCases.map(\.picture) + KosherWare.allCases.compactMap(\.badge) + KosherMeal.allCases.map(\.picture)
+        pictures += KosherZone.allCases.compactMap(\.picture) + MouthBite.allCases.map(\.picture) + ["milk_boy", "clean_boy"]
+        for name in pictures { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        for level in [Level.baby, .little, .big, .teen] {
+            for _ in 0..<30 {
+                for task in KosherTask.deal(level: level) {
+                    var last: Bool?
+                    switch task {
+                    case .sort(var round):
+                        for ware in round.wares {
+                            XCTAssertEqual(round.put(ware, in: round.zones.first { $0 != ware.zone }!), false)
+                            last = round.put(ware, in: ware.zone)
+                        }
+                    case .gather(var round):
+                        XCTAssertFalse(round.wares.contains(.fish))
+                        XCTAssertGreaterThanOrEqual(round.needed.count, 3)
+                        for ware in round.wares where !round.needed.contains(ware) { XCTAssertEqual(round.put(ware), false) }
+                        for ware in round.needed { last = round.put(ware) }
+                    case .wait(var round):
+                        round.turn(to: round.goal + round.step)
+                        XCTAssertFalse(round.ready)
+                        round.turn(to: round.goal + 4)
+                        last = round.ready
+                    case .rinse(var round):
+                        XCTAssertEqual(round.give(.chicken), false)
+                        XCTAssertNil(round.give(.water))
+                        XCTAssertNil(round.give(.bread))
+                        last = round.give(.chicken)
+                    }
+                    XCTAssertEqual(last, true)
+                }
+            }
+        }
+    }
+
     func testTheDayAndTheSiddurCanBeFinished() {
         var words = DayPart.allCases.map(\.rawValue) + Deed.allCases.map(\.rawValue) + PrayerExtra.allCases.map(\.rawValue) + SpecialDay.allCases.map(\.rawValue)
         words += AmidahSlip.allCases.map(\.rawValue) + AmidahDay.allCases.map(\.rawValue) + AmidahPages.blessings

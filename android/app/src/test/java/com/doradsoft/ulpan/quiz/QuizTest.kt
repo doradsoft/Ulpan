@@ -15,7 +15,7 @@ class QuizTest {
         for (game in listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
             Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
             Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
-            Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
+            Game.KOSHER_SIGNS,
             Game.ANIMAL_HOMES,
             Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
             Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
@@ -119,9 +119,6 @@ class QuizTest {
             assertEquals("$game/$id", expected, stage.answer)
             assertTrue("$game/$id match", stage.matches(stage.choices.indexOf(expected)) == true)
         }
-        checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_sa", "מותר לאוכלו עם חלב")
-        checkAnswer(Game.KOSHER_KITCHEN, "teen_nat_rema", "אין אוכלים לכתחילה עם חלב")
-        checkAnswer(Game.KOSHER_KITCHEN, "teen_earthenware", "אין לו תקנה בהגעלה")
         checkAnswer(Game.KOSHER_SIGNS, "big_pig", "מפריס פרסה ואינו מעלה גרה")
         checkAnswer(Game.KOSHER_SIGNS, "big_camel", "מעלה גרה ואינו מפריס פרסה")
         checkAnswer(Game.KOSHER_SIGNS, "teen_honey", "אינו מיוצר מגוף הדבורה אלא מצוף")

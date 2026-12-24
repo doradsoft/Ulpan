@@ -459,7 +459,7 @@ private struct SkyBoard: View {
 // MARK: - Cards that are dragged
 
 /// The cards that wait below a board. A used card leaves its place empty. `drop` gets the place under the finger.
-private struct PrayerHand<Card: Hashable, Face: View>: View {
+struct PrayerHand<Card: Hashable, Face: View>: View {
     @ObservedObject var s: GameSession
     let cards: [Card]
     let height: CGFloat
@@ -514,7 +514,7 @@ private struct PrayerHand<Card: Hashable, Face: View>: View {
 }
 
 /// Remembers where a place is on the board of the coordinate space `space`.
-private struct Placed: ViewModifier {
+struct Placed: ViewModifier {
     let space: String
     let keep: (CGRect) -> Void
 

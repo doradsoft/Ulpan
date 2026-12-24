@@ -276,7 +276,7 @@ private fun Gauge(plate: Plate, bites: Int) {
 
 /** When every bite was taken. The green part is the time of the measure, and it starts on the right. */
 @Composable
-private fun Times(plate: Plate, bites: Int) = BoxWithConstraints(Modifier.fillMaxWidth().height(32.dp)) {
+private fun Times(plate: Plate, bites: Int) = Box(Modifier.fillMaxWidth().height(32.dp)) {
     Small((if (plate.drink) Card.QUARTER_TIME else Card.OLIVE_TIME).reading.text, Modifier.align(Alignment.TopStart))
     Canvas(Modifier.fillMaxSize()) {
         val y = 24.dp.toPx()
