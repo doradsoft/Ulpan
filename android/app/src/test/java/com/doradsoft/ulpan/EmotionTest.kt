@@ -21,7 +21,7 @@ class EmotionTest {
             for (round in emotionRounds(level, Random(seed))) {
                 assertTrue((round.autoReadings + round.readings + listOfNotNull(round.completionReading)).all { it.ipa.isNotBlank() })
                 if (round is FaceRound) {
-                    assertFalse(round.emotion.fits(round.face))
+                    assertFalse((round.body?.shows ?: listOf(round.emotion)).any { it.fits(round.face) })
                     if (round.cycle.isEmpty()) assertEquals(true, solve(round))
                     else assertEquals(true, (1..3).firstNotNullOfOrNull { round.turn(Part.EYES) })
                 } else if (round is HelpRound) {

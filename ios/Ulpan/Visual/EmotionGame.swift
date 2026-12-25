@@ -168,8 +168,13 @@ struct FaceTask {
         self.stance = stance
         cycle = whole ? Emotion.simple.shuffled() : []
         face = Emotion.simple.filter { $0 != emotion }.randomElement()!.face
-        // The face starts at least two parts away from the request.
-        if !whole { repeat { face = .random() } while emotion.wrong(face).count < 2 }
+        // The face starts at least two parts away from the request, and from every feeling that fits the posture.
+        if !whole {
+            let shows = stance?.shows ?? [emotion]
+            var start = Face.random()
+            while shows.contains(where: { $0.wrong(start).count < 2 }) { start = .random() }
+            face = start
+        }
     }
 
     /// A posture may show more than one feeling, and each of them is right.

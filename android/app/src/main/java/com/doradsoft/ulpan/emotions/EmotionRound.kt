@@ -149,14 +149,14 @@ private val useless = listOf("hammer", "scissors", "ladder", "spoon", "key", "ba
 
 internal fun emotionRounds(level: Difficulty, random: Random): List<Challenge> {
     val kids = children.indices.shuffled(random)
-    fun face(emotion: Emotion, kid: Int, whole: Boolean = false): FaceRound {
-        // The face starts at least two parts away from the request.
+    fun face(emotion: Emotion, kid: Int, whole: Boolean = false, shows: List<Emotion> = listOf(emotion)): FaceRound {
+        // The face starts at least two parts away from the request, and from every feeling that fits the posture.
         val start = if (whole) (simple - emotion).random(random).face else generateSequence {
             Face(Brows.entries.random(random), Eyes.entries.random(random), Mouth.entries.random(random))
-        }.first { listOf(it.brows in emotion.brows, it.eyes in emotion.eyes, it.mouth in emotion.mouth).count { right -> !right } >= 2 }
+        }.first { face -> shows.all { listOf(face.brows in it.brows, face.eyes in it.eyes, face.mouth in it.mouth).count { right -> !right } >= 2 } }
         return FaceRound(emotion, kids[kid], start, if (whole) simple.shuffled(random) else emptyList())
     }
-    fun body(body: Stance, kid: Int) = face(body.shows[0], kid).let { FaceRound(it.emotion, kids[kid], it.face, emptyList(), body) }
+    fun body(body: Stance, kid: Int) = face(body.shows[0], kid, shows = body.shows).let { FaceRound(it.emotion, kids[kid], it.face, emptyList(), body) }
     fun help(trouble: Trouble, kid: Int, size: Int) = HelpRound(trouble, kids[kid],
         ((useless - trouble.help - trouble.alsoHelps).shuffled(random).take(size - 1) + trouble.help).shuffled(random))
     val troubles = Trouble.entries.shuffled(random)
