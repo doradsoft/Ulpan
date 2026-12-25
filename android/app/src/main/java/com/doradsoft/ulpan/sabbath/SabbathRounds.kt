@@ -202,8 +202,9 @@ internal class SetRound(val things: List<Thing>) : Challenge {
             Room(havdalah, havdalah, solved, false, Modifier.fillMaxWidth().weight(1f)) {
                 for (spot in spots) {
                     val lit = over == spot || next?.spot == spot
+                    val name = things.first { it.spot == spot }.reading
                     Box(Modifier.weight(spot.wide, fill = false).widthIn(max = 150.dp * spot.wide).fillMaxSize().onGloballyPositioned { places[spot] = it.boundsInRoot() }.background(if (lit) Color(0x66FFC23C) else Color.Transparent, RoundedCornerShape(14.dp))
-                        .answerClick(onPreview = {}) { picked?.let { give(it, spot) } }.testTag("spot-$spot"), Alignment.BottomCenter) {
+                        .answerClick(onPreview = { reader.preview(name) }) { picked?.let { give(it, spot) } ?: reader.preview(name) }.testTag("spot-$spot"), Alignment.BottomCenter) {
                         if (spot == Spot.CHALLOT) Loaves(pictures, Thing.CHALLOT in inside, Thing.COVER in inside, false)
                         else (things.first { it.spot == spot } in inside).let { there -> Prop(spot, pictures.getValue(if (solved) spot.done else spot.idle!!), there, !there) }
                     }

@@ -92,9 +92,10 @@ internal class MatchRound(val match: Match, random: Random) : Challenge {
         @Composable
         fun Slot(slot: Int, modifier: Modifier, empty: Color = Color(0xFF4A4D59)) {
             val card = placed[slot] ?: if (solved) match.right.indexOfFirst { slot in it } else null
+            val name = card?.let { match.cards[it] } ?: if (match == Match.ROOMS && slot == 4) Piece.YAD.reading else if (match == Match.SHIN) if (slot == 0) rightSide else leftSide else placeNames[slot]
             val lit = card == null && (over == slot || hint.visible && picked?.let { slot in match.right[it] } == true)
             Box(modifier.clip(RoundedCornerShape(10.dp)).background(if (card != null) parchment else if (lit) Color(0xFFFFC23C) else empty).onGloballyPositioned { places[slot] = it.boundsInRoot() }
-                .answerClick(onPreview = { card?.let { reader.preview(match.cards[it]) } }) { if (card != null) reader.preview(match.cards[card]) else picked?.let { act(put(it, slot)) } }.testTag("slot-$slot"), Alignment.Center) { if (card != null) Face(card, 17) }
+                .answerClick(onPreview = { reader.preview(name) }) { picked?.takeIf { card == null }?.let { act(put(it, slot)) } ?: reader.preview(name) }.testTag("slot-$slot"), Alignment.Center) { if (card != null) Face(card, 17) }
         }
 
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {

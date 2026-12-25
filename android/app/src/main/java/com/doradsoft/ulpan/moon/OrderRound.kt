@@ -47,7 +47,7 @@ internal class OrderRound(val days: List<Int>, random: Random) : Challenge {
     override val question = whenIsIt
     override val source = "הירח מתמלא עד ט״ו בחודש, ואז מתמעט"
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = days.map(::moonName).distinct() + otherDay
+    override val readings get() = days.map(::moonName).distinct() + days.map(moonDates::getValue) + otherDay
     override val completionReading get() = wholeMonth
     override val missReading get() = otherDay
     override val varietyKey get() = cards.joinToString()
@@ -98,10 +98,11 @@ internal class OrderRound(val days: List<Int>, random: Random) : Challenge {
                     }
                     for ((i, day) in days.withIndex()) {
                         val there = solved || day in placed
+                        fun tell() = reader.preview(if (there) moonDates.getValue(day) + moonName(day) else moonDates.getValue(day))
                         Column(Modifier.offset(x(i) - side / 2, y(i) - side / 2).width(side), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(
                                 Modifier.size(side).onGloballyPositioned { frames[day] = it.boundsInRoot() }.clip(CircleShape).background(if (over == day || hint.visible && picked == day) Color(0xFFFFC23C) else Color(0x33FFFFFF)).border(3.dp, Color(0xFFAEB9EC), CircleShape)
-                                    .answerClick(onPreview = { if (there) reader.preview(moonName(day)) }) { picked?.takeIf { !there }?.let { act(it, day) } ?: if (there) reader.preview(moonName(day)) else Unit }.testTag("day-$day"),
+                                    .answerClick(onPreview = { tell() }) { picked?.takeIf { !there }?.let { act(it, day) } ?: tell() }.testTag("day-$day"),
                                 Alignment.Center,
                             ) { if (there) Image(pictures.getValue(moonPicture(day)), null, Modifier.fillMaxSize().padding(3.dp)) }
                             Line(moonDays.getValue(day), 20.sp, color = Color.White, lines = 1)

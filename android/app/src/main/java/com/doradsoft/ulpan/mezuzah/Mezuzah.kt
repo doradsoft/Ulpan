@@ -6,7 +6,9 @@ import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
 /** A height on a doorpost, as a [part] of it from the top. */
-internal enum class Height(val part: Float) { EDGE(0.09f), THIRD(0.27f), MIDDLE(0.3f), LOW(0.34f) }
+internal enum class Height(val part: Float, val reading: Reading) {
+    EDGE(0.09f, Reading("ל|יד ה|מש|קוף", "le|jˈad ha|maʃ|kˈof")), THIRD(0.27f, Reading("ה|שליש ה|על|יון", "ha|ʃlˈiʃ ha|ʔel|jˈon")), MIDDLE(0.3f, Reading("ב|אמ|צע", "ba|ʔˈem|tsa")), LOW(0.34f, Reading("ל|מ|טה", "le|mˈa|ta"))
+}
 
 /** A place on one of the doorposts, as the player sees them. */
 internal data class Place(val right: Boolean, val height: Height)

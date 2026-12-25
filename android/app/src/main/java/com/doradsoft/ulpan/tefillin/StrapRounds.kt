@@ -42,9 +42,6 @@ import kotlin.math.atan2
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val windQuestion = Reading("ש|בע כרי|כות", "ʃˈe|va kʁi|χˈot")
-private val wound = Reading("ש|בע כרי|כות!", "ʃˈe|va kʁi|χˈot")
-private val nextTo = Reading("ל|פי ה|ס|דר", "le|fˈi ha|sˈe|deʁ")
 private val headQuestion = Reading("אי|פה ה|ב|ית ו|ה|ק|שר?", "ʔˈej|fo ha|bˈa|jit ve|ha|kˈe|ʃeʁ")
 private val exactly = Reading("ב|די|וק ב|מ|קום!", "be|di|jˈuk ba|ma|kˈom")
 private val backward = Reading("א|חו|רה יו|תר", "ʔa|χˈo|ʁa jo|tˈeʁ")
@@ -55,115 +52,99 @@ private val house = Reading("ה|ב|ית", "ha|bˈa|jit")
 private val knot = Reading("ה|ק|שר", "ha|kˈe|ʃeʁ")
 private val strap = Color(0xFF17181D)
 
-/** The strap goes around the forearm seven times, from the elbow to the wrist. [mirrored] has the hand at the left. */
-internal class WindRound(val mirrored: Boolean) : Challenge {
-    override val question = windQuestion
-    override val source = "כך נהוג. העבירו אצבע למעלה ולמטה, מהמרפק אל כף היד"
-    override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = listOf(nextTo)
-    override val completionReading get() = wound
-    override val missReading get() = nextTo
-    override val varietyKey get() = "wind$mirrored"
-    override val hint = TimedHint(6000)
-    override val minimumHeight = 480.dp
-    override val progressValue get() = turns
+/** The turns around the forearm, from the elbow to the wrist. */
+internal const val TURNS = 7
 
-    internal var turns by mutableIntStateOf(0)
-        private set
-    private var attempt by mutableIntStateOf(0)
+/** The turns around the hand. Their shape is a matter of custom, so every one of them is good. */
+internal const val HAND_TURNS = 3
+private const val FROM = 0.14f
+private const val LONG = 0.62f
 
-    /** A pass over the arm at [place], which goes from 0 at the elbow to 1 at the wrist. A turn far from the last one has to wait. */
-    internal fun wind(place: Float): Boolean? {
-        hint.dismiss()
-        if (place * TURNS - turns !in -0.6f..2.2f) {
-            attempt++
-            return false
-        }
-        turns++
-        return if (turns == TURNS) true else null
-    }
-
-    @Composable
-    override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        val shake = rememberShake(attempt)
-        var finger by remember { mutableStateOf<Offset?>(null) }
-        val now = if (solved) TURNS else turns
-        fun act(result: Boolean?) {
-            if (!solved) result?.let(answer)
-        }
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF8FD3F4), Color(0xFFFFE7B8))))
-                .teaches("strap", !solved, 0.5f to 0.25f, 0.5f to 0.75f, 0.5f to 0.25f)) {
-                Canvas(Modifier.fillMaxSize().graphicsLayer {
-                    scaleX = if (mirrored) -1f else 1f
-                    translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value
-                }.pointerInput(solved) {
-                    if (solved) return@pointerInput
-                    var side = 0
-                    detectDragGestures(onDragStart = {
-                        finger = it
-                        side = if (it.y < size.height / 2) -1 else 1
-                    }, onDragCancel = { finger = null }, onDragEnd = { finger = null }) { change, _ ->
-                        change.consume()
-                        finger = change.position
-                        val away = change.position.y - size.height / 2
-                        if (abs(away) > 16.dp.toPx() && (if (away < 0) -1 else 1) != side) {
-                            side = -side
-                            act(wind((change.position.x / size.width - FROM) / LONG))
-                        }
-                    }
-                }.answerClick(enabled = !solved, onPreview = {}) { act(wind((turns + 0.5f) / TURNS)) }.testTag("arm").semantics { contentDescription = "$turns" }) {
-                    val thick = minOf(size.height * 0.24f, size.width * 0.26f)
-                    val skin = Color(0xFFF1C27D)
-                    val edge = Color(0xFFE0AE68)
-                    val palm = Offset(size.width * 0.86f, center.y)
-                    for ((color, grow) in listOf(edge to 5.dp.toPx(), skin to 0f)) {
-                        for (i in 0..3) {
-                            val y = center.y + (i - 1.5f) * thick * 0.2f
-                            drawLine(color, Offset(palm.x, y), Offset(size.width * (0.965f - abs(i - 1.3f) * 0.012f), y), thick * 0.17f + grow, StrokeCap.Round)
-                        }
-                        drawLine(color, palm - Offset(0f, thick * 0.2f), palm + Offset(-thick * 0.05f, -thick * 0.62f), thick * 0.2f + grow, StrokeCap.Round)
-                        drawOval(color, Offset(palm.x - thick * 0.42f - grow / 2, center.y - thick * 0.42f - grow / 2), Size(thick * 0.72f + grow, thick * 0.84f + grow))
-                        drawPath(Path().apply {
-                            moveTo(-20f, center.y - thick * 0.58f - grow / 2)
-                            quadraticTo(size.width * 0.4f, center.y - thick * 0.56f - grow / 2, palm.x, center.y - thick * 0.34f - grow / 2)
-                            lineTo(palm.x, center.y + thick * 0.34f + grow / 2)
-                            quadraticTo(size.width * 0.4f, center.y + thick * 0.56f + grow / 2, -20f, center.y + thick * 0.58f + grow / 2)
-                            close()
-                        }, color)
-                    }
-                    drawLine(edge, Offset(size.width * 0.07f, center.y - thick * 0.2f), Offset(size.width * 0.07f, center.y + thick * 0.2f), 5.dp.toPx(), StrokeCap.Round)
-                    fun x(i: Float) = size.width * (FROM + LONG * (i + 0.5f) / TURNS)
-                    fun half(i: Float) = thick * (0.55f - 0.03f * i)
-                    val lean = size.width * 0.018f
-                    val wide = minOf(size.width * 0.034f, 24.dp.toPx())
-                    drawLine(strap, Offset(0f, center.y - thick * 0.3f), Offset(x(0f) - lean, center.y - half(0f)), wide, StrokeCap.Round)
-                    for (i in 0 until TURNS) {
-                        val f = i.toFloat()
-                        val turn = Path().apply {
-                            moveTo(x(f) - lean, center.y - half(f))
-                            quadraticTo(x(f) + lean * 1.6f, center.y, x(f) + lean, center.y + half(f))
-                        }
-                        if (i < now) drawPath(turn, strap, style = Stroke(wide, cap = StrokeCap.Round))
-                        else drawPath(turn, Color(if (i == now && !solved) 0xCCFFFFFF else 0x44FFFFFF), style = Stroke(wide * if (hint.visible && i == now) 0.9f else 0.45f, cap = StrokeCap.Round))
-                    }
-                    if (!solved) {
-                        val last = (now - 1).toFloat()
-                        val from = if (now == 0) Offset(x(0f) - lean, center.y - half(0f)) else Offset(x(last) + lean, center.y + half(last))
-                        val end = finger ?: Offset(x(now.toFloat()), center.y + thick * if (now % 2 == 0) -1.2f else 1.2f)
-                        drawLine(strap, from, end, wide * 0.8f, StrokeCap.Round)
-                        drawCircle(Color(0xFFFFD35A), wide * 0.8f, end)
-                    }
+/**
+ * A forearm with [turns] of the strap around it, and [hand] of them around the hand, which is null before its time. A pass of the finger
+ * over the arm is a turn. It tells its place, from 0 at the elbow to 1 at the wrist, or null for a tap. [mirrored] has the hand at the left.
+ */
+@Composable
+internal fun ArmScene(turns: Int, hand: Int?, mirrored: Boolean, lit: Boolean, shake: () -> Float, preview: () -> Unit, turn: (Float?) -> Unit) {
+    var finger by remember { mutableStateOf<Offset?>(null) }
+    val onTurn by rememberUpdatedState(turn)
+    val near by animateFloatAsState(if (hand != null) 1f else 0f, tween(700), label = "near")
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF8FD3F4), Color(0xFFFFE7B8))))
+        .teaches("strap", true, 0.5f to 0.25f, 0.5f to 0.75f, 0.5f to 0.25f)) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer {
+            val grow = 1f + 0.7f * near
+            scaleX = if (mirrored) -grow else grow
+            scaleY = grow
+            // The hand comes to the middle.
+            translationX = (if (mirrored) 0.36f else -0.36f) * size.width * near * grow + sin(shake() * 22f) * 8.dp.toPx() * shake()
+        }.pointerInput(hand != null) {
+            var side = 0
+            detectDragGestures(onDragStart = {
+                finger = it
+                side = if (it.y < size.height / 2) -1 else 1
+            }, onDragCancel = { finger = null }, onDragEnd = { finger = null }) { change, _ ->
+                change.consume()
+                finger = change.position
+                val away = change.position.y - size.height / 2
+                if (abs(away) > 16.dp.toPx() && (if (away < 0) -1 else 1) != side) {
+                    side = -side
+                    onTurn((change.position.x / size.width - FROM) / LONG)
                 }
-                Box(Modifier.align(Alignment.TopCenter).padding(12.dp).size(72.dp).background(if (solved) Color(0xFF6FB65A) else Color.White, CircleShape), Alignment.Center) { Line("$now", 36.sp, lines = 1) }
+            }
+        }.answerClick(onPreview = preview) { turn(null) }.testTag("arm").semantics { contentDescription = "${hand ?: turns}" }) {
+            val thick = minOf(size.height * 0.24f, size.width * 0.26f)
+            val skin = Color(0xFFF1C27D)
+            val edge = Color(0xFFE0AE68)
+            val palm = Offset(size.width * 0.86f, center.y)
+            for ((color, grow) in listOf(edge to 5.dp.toPx(), skin to 0f)) {
+                for (i in 0..3) {
+                    val y = center.y + (i - 1.5f) * thick * 0.2f
+                    drawLine(color, Offset(palm.x, y), Offset(size.width * (0.965f - abs(i - 1.3f) * 0.012f), y), thick * 0.17f + grow, StrokeCap.Round)
+                }
+                drawLine(color, palm - Offset(0f, thick * 0.2f), palm + Offset(-thick * 0.05f, -thick * 0.62f), thick * 0.2f + grow, StrokeCap.Round)
+                drawOval(color, Offset(palm.x - thick * 0.42f - grow / 2, center.y - thick * 0.42f - grow / 2), Size(thick * 0.72f + grow, thick * 0.84f + grow))
+                drawPath(Path().apply {
+                    moveTo(-20f, center.y - thick * 0.58f - grow / 2)
+                    quadraticTo(size.width * 0.4f, center.y - thick * 0.56f - grow / 2, palm.x, center.y - thick * 0.34f - grow / 2)
+                    lineTo(palm.x, center.y + thick * 0.34f + grow / 2)
+                    quadraticTo(size.width * 0.4f, center.y + thick * 0.56f + grow / 2, -20f, center.y + thick * 0.58f + grow / 2)
+                    close()
+                }, color)
+            }
+            drawLine(edge, Offset(size.width * 0.07f, center.y - thick * 0.2f), Offset(size.width * 0.07f, center.y + thick * 0.2f), 5.dp.toPx(), StrokeCap.Round)
+            fun x(i: Float) = size.width * (FROM + LONG * (i + 0.5f) / TURNS)
+            fun half(i: Float) = thick * (0.55f - 0.03f * i)
+            val lean = size.width * 0.018f
+            val wide = minOf(size.width * 0.034f, 24.dp.toPx())
+            drawLine(strap, Offset(0f, center.y - thick * 0.3f), Offset(x(0f) - lean, center.y - half(0f)), wide, StrokeCap.Round)
+            for (i in 0 until TURNS) {
+                val f = i.toFloat()
+                val line = Path().apply {
+                    moveTo(x(f) - lean, center.y - half(f))
+                    quadraticTo(x(f) + lean * 1.6f, center.y, x(f) + lean, center.y + half(f))
+                }
+                if (i < turns) drawPath(line, strap, style = Stroke(wide, cap = StrokeCap.Round))
+                else drawPath(line, Color(if (i == turns) 0xCCFFFFFF else 0x44FFFFFF), style = Stroke(wide * if (lit && i == turns) 0.9f else 0.45f, cap = StrokeCap.Round))
+            }
+            // From the wrist and around the palm.
+            val last = (TURNS - 1).toFloat()
+            fun top(i: Int) = palm + Offset(thick * (-0.2f + 0.2f * i), -thick * (0.4f - 0.02f * i * i))
+            fun low(i: Int) = palm + Offset(thick * (-0.12f + 0.2f * i), thick * (0.4f - 0.02f * i * i))
+            val wrist = Offset(x(last) + lean, center.y + half(last))
+            if (hand != null) for (i in 0 until hand) {
+                if (i == 0) drawLine(strap, wrist, low(0), wide * 0.8f, StrokeCap.Round)
+                drawLine(strap, low(i), top(i), wide * 0.8f, StrokeCap.Round)
+            }
+            if (turns < TURNS || hand != null && hand < HAND_TURNS) {
+                val done = (turns - 1).toFloat()
+                val from = if (hand != null) if (hand == 0) wrist else top(hand - 1) else if (turns == 0) Offset(x(0f) - lean, center.y - half(0f)) else Offset(x(done) + lean, center.y + half(done))
+                val count = hand ?: turns
+                val end = finger ?: Offset(if (hand != null) palm.x else x(turns.toFloat()), center.y + thick * if (count % 2 == 0) -1.1f else 1.1f)
+                drawLine(strap, from, end, wide * 0.8f, StrokeCap.Round)
+                drawCircle(Color(0xFFFFD35A), wide * 0.8f, end)
             }
         }
-    }
-
-    companion object {
-        const val TURNS = 7
-        const val FROM = 0.14f
-        const val LONG = 0.62f
+        if (hand == null) Box(Modifier.align(Alignment.TopCenter).padding(12.dp).size(72.dp).background(if (turns == TURNS) Color(0xFF6FB65A) else Color.White, CircleShape), Alignment.Center) { Line("$turns", 36.sp, lines = 1) }
     }
 }
 

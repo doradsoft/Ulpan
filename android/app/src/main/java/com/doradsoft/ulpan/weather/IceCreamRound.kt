@@ -41,6 +41,7 @@ import kotlin.random.Random
 
 private val colderQuestion = Reading("אי|פה קר יו|תר?", "ʔˈej|fo kˈaʁ jo|tˈeʁ")
 private val iceCream = Reading("גלי|דה", "ɡli|dˈa")
+private val thermometer = Reading("מד|חום", "mad|χˈom")
 private val melted = Reading("ה|גלי|דה נ|מ|סה", "ha|ɡli|dˈa na|mˈa|sa")
 
 /** Two thermometers without numbers. The ice cream goes to the colder place, and in the warmer one it melts. Keep in sync with SwiftUI. */
@@ -49,7 +50,7 @@ internal class IceCreamRound(val degrees: List<Int>) : Challenge {
     override val question = colderQuestion
     override val source = "שימו את הגלידה במקום שבו היא לא תימס"
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = listOf(iceCream)
+    override val readings get() = listOf(iceCream, thermometer)
     override val completionReading get() = null
     override val missReading get() = melted
     override val varietyKey get() = "$degrees"
@@ -93,7 +94,7 @@ internal class IceCreamRound(val degrees: List<Int>) : Challenge {
                         val lit = over == place || hint.visible && place == target
                         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().onGloballyPositioned { places[place] = it.boundsInRoot() }.clip(RoundedCornerShape(24.dp))
                             .border(if (lit) 6.dp else 0.dp, if (lit) Color(0xFFE79D13) else Color.Transparent, RoundedCornerShape(24.dp))
-                            .answerClick(onPreview = {}) { give(place) }.testTag("yard-$place")
+                            .answerClick(onPreview = { reader.preview(thermometer) }) { give(place) }.testTag("yard-$place")
                             .semantics { contentDescription = "מדחום"; stateDescription = degrees(degree).text }) {
                             Canvas(Modifier.fillMaxSize()) {
                                 // Only the thermometers tell the weather until the ice cream has its place.

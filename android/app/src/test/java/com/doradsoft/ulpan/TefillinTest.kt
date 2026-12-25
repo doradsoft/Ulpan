@@ -9,7 +9,7 @@ import com.doradsoft.ulpan.tefillin.MatchRound
 import com.doradsoft.ulpan.tefillin.Piece
 import com.doradsoft.ulpan.tefillin.Spot
 import com.doradsoft.ulpan.tefillin.UndressRound
-import com.doradsoft.ulpan.tefillin.WindRound
+import com.doradsoft.ulpan.tefillin.TURNS
 import com.doradsoft.ulpan.tefillin.tefillinRounds
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -23,9 +23,11 @@ class TefillinTest {
         for (level in Game.TEFILLIN.levels) for (seed in 0..200) for (round in tefillinRounds(level, Random(seed))) {
             var last: Boolean? = null
             when (round) {
-                is DressRound -> for (piece in round.pieces) last = round.put(piece, when (piece) { Piece.TALLIT -> Spot.CHEST; Piece.YAD -> Spot.WEAK_ARM; Piece.ROSH -> Spot.HAIR })
+                is DressRound -> for (piece in round.pieces) {
+                    assertNull(round.put(piece, when (piece) { Piece.TALLIT -> Spot.CHEST; Piece.YAD -> Spot.WEAK_ARM; Piece.ROSH -> Spot.HAIR }))
+                    while (last == null && (round.winding || round.handing)) last = round.wind(null)
+                }
                 is UndressRound -> for (piece in round.pieces.reversed()) last = round.take(piece)
-                is WindRound -> while (last == null) last = round.wind((round.turns + 0.5f) / WindRound.TURNS)
                 is HeadRound -> for (knot in listOf(true, false)) {
                     assertEquals(false, round.rest(knot))
                     round.slide(knot, 0.5f)
@@ -44,10 +46,19 @@ class TefillinTest {
         for (spot in Spot.entries) if (spot != Spot.WEAK_ARM) assertEquals(false, round.put(Piece.YAD, spot))
         assertFalse(round.disturbed)
         assertNull(round.put(Piece.YAD, Spot.WEAK_ARM))
+        // The seven turns come before the head.
+        assertFalse(round.disturbed)
+        assertNull(round.put(Piece.ROSH, Spot.HAIR))
+        assertEquals(listOf(Piece.YAD), round.worn)
+        repeat(TURNS) { assertNull(round.wind((it + 0.5f) / TURNS)) }
         assertTrue(round.disturbed)
         assertFalse(round.talk())
         assertEquals(false, round.put(Piece.ROSH, Spot.BROW))
-        assertEquals(true, round.put(Piece.ROSH, Spot.HAIR))
+        assertNull(round.put(Piece.ROSH, Spot.HAIR))
+        // Every turn of the hand is good.
+        assertNull(round.wind(-3f))
+        assertNull(round.wind(5f))
+        assertEquals(true, round.wind(null))
     }
 
     @Test fun theHeadComesOffFirst() {
@@ -63,7 +74,8 @@ class TefillinTest {
     }
 
     @Test fun aFarTurnHasToWait() {
-        val round = WindRound(false)
+        val round = DressRound(lefty = false, tallit = false)
+        round.put(Piece.YAD, Spot.WEAK_ARM)
         assertEquals(false, round.wind(0.9f))
         assertNull(round.wind(0.1f))
         assertEquals(1, round.turns)

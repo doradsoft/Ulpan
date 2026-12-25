@@ -17,7 +17,9 @@ internal enum class Blessing(val reading: Reading) {
 }
 
 /** A height beside the door in טפחים: under three, up to ten, and above ten. */
-internal enum class Level(val part: Float) { HIGH(0.45f), LOW(0.36f), FLOOR(0.19f) }
+internal enum class Level(val part: Float, val reading: Reading) {
+    HIGH(0.45f, Reading("מ|על ע|ש|רה טפ|חים", "me|ʔˈal ʔa|sa|ʁˈa tfa|χˈim")), LOW(0.36f, Reading("בין שלו|שה ל|ע|ש|רה טפ|חים", "bˈejn ʃlo|ʃˈa la|ʔa|sa|ʁˈa tfa|χˈim")), FLOOR(0.19f, Reading("ל|מ|טה משלו|שה טפ|חים", "le|mˈa|ta miʃlo|ʃˈa tfa|χˈim"))
+}
 
 /** A place beside the door, as whoever comes in sees it. */
 internal data class Spot(val right: Boolean, val level: Level)

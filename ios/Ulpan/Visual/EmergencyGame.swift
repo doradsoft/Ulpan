@@ -23,13 +23,13 @@ enum EmergencyTask {
         case .teen:
             // The same home, once in a siren and once in an earthquake: the door of the protected room is the difference.
             let home = [shelter([.homeSiren]), shelter([.highQuake])].shuffled()
-            return [call([.gas, .wire], talk: true), home[0], call([.lamp, .abroad]), home[1],
+            return [call([.gas, .wire], talk: true), home[0], call([.lamp, .bin, .abroad]), home[1],
                     shelter([.streetQuake, .tableQuake, .stairsQuake]), shelter([.innerSiren, .fieldSiren])]
         case .big:
-            return [call([.burning, .hurt, .sick, .thief], talk: true, choose: true), shelter([.stairsSiren]), call([.dark, .wire, .shelter]),
-                    shelter([.groundQuake, .highQuake]), call([.homework, .ball], choose: true), shelter([.innerSiren, .fieldSiren])]
+            return [call([.burning, .hurt, .sick, .snake, .thief, .wallet], talk: true, choose: true), shelter([.stairsSiren]), call([.dark, .wire, .shelter]),
+                    shelter([.groundQuake, .highQuake]), call([.homework, .ball, .teddy], choose: true), shelter([.innerSiren, .fieldSiren])]
         default:
-            let basic = [call([.burning]), call([.hurt, .sick]), call([.thief, .bag])].shuffled()
+            let basic = [call([.burning]), call([.hurt, .sick, .snake]), call([.thief, .wallet, .bag])].shuffled()
             return [basic[0], shelter([.homeSiren]), basic[1], shelter([.stairsSiren]), basic[2]]
         }
     }
@@ -100,7 +100,7 @@ enum HelpLine: String, CaseIterable {
 
 /// Something that happened.
 enum Mishap: CaseIterable {
-    case burning, hurt, sick, thief, bag, dark, wire, shelter, lamp, gas, abroad, homework, ball
+    case burning, hurt, sick, thief, wallet, snake, bag, dark, wire, shelter, lamp, bin, gas, abroad, homework, ball, teddy
 
     var story: String {
         switch self {
@@ -108,15 +108,19 @@ enum Mishap: CaseIterable {
         case .hurt: "מישהו נפצע"
         case .sick: "סבא לא מרגיש טוב"
         case .thief: "גנבו לי את האופניים"
+        case .wallet: "גנבו לי את הארנק"
+        case .snake: "נחש הכיש מישהו"
         case .bag: "מצאנו חפץ חשוד"
         case .dark: "אין חשמל בכל הרחוב"
         case .wire: "חוט חשמל נפל לכביש"
         case .shelter: "איפה המקלט הקרוב?"
         case .lamp: "פנס הרחוב לא דולק"
+        case .bin: "הפח ברחוב מלא"
         case .gas: "יש ריח חזק של גז"
         case .abroad: "אנחנו בחוץ לארץ וצריך עזרה"
         case .homework: "לא הבנתי את שיעורי הבית"
         case .ball: "הכדור נתקע על העץ"
+        case .teddy: "לא מצאתי את הדובי"
         }
     }
 
@@ -126,15 +130,19 @@ enum Mishap: CaseIterable {
         case .hurt: "bandage"
         case .sick: "sick_man"
         case .thief: "bicycle"
+        case .wallet: "wallet"
+        case .snake: "snake"
         case .bag: "bag"
         case .dark: "dark_street"
         case .wire: "fallen_wire"
         case .shelter: "room_mamad"
         case .lamp: "street_lamp"
+        case .bin: "bin_green"
         case .gas: "gas"
         case .abroad: "airplane"
         case .homework: "notebook"
         case .ball: "ball"
+        case .teddy: "teddy"
         }
     }
 
@@ -142,14 +150,14 @@ enum Mishap: CaseIterable {
     var lines: [HelpLine] {
         switch self {
         case .burning, .gas: [.fire]
-        case .hurt, .sick: [.ambulance, .rescue]
-        case .thief, .bag: [.police]
+        case .hurt, .sick, .snake: [.ambulance, .rescue]
+        case .thief, .wallet, .bag: [.police]
         case .dark: [.power]
         case .wire: [.power, .fire, .police]
         case .shelter: [.homeFront, .city]
-        case .lamp: [.city]
+        case .lamp, .bin: [.city]
         case .abroad: [.abroad]
-        case .homework, .ball: []
+        case .homework, .ball, .teddy: []
         }
     }
 }

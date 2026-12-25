@@ -54,7 +54,7 @@ private val opposite = Reading("מול ה|מ|זו|זה", "mˈul ha|me|zu|zˈa")
 private val higher = Reading("ג|בו|ה יו|תר", "ɡa|vˈo|a jo|tˈeʁ")
 private val lower = Reading("נ|מוך יו|תר", "na|mˈuχ jo|tˈeʁ")
 private val meetingQuestion = Reading("מה עו|שים קו|דם?", "mˈa ʔo|sˈim kˈo|dem")
-private val happyHanukkah = Reading("חג ח|נו|כה ש|מ|ח!", "χˈaɡ χa|nu|kˈa sa|mˈe|aχ")
+private val happyHanukkah = Reading("ח|נו|כה ש|מ|ח!", "χa|nu|kˈa sa|mˈe|aχ")
 private val match = Reading("גפ|רור", "ɡaf|ʁˈuʁ")
 private val before = Reading("קו|דם", "kˈo|dem")
 private val oilQuestion = Reading("כ|מה ש|מן צ|ריך?", "kˈa|ma ʃˈe|men tsa|ʁˈiχ")
@@ -134,7 +134,7 @@ internal class DoorRound : Challenge {
                                     val spot = Spot(part, level)
                                     val lit = over == spot || hint.visible && !solved && spot == goal
                                     Box(Modifier.fillMaxWidth().weight(level.part).onGloballyPositioned { places[spot] = it.boundsInRoot() }.background(if (lit) Color(0x99FFC23C) else Color(0x22FFFFFF)).border(1.dp, Color(0x66FFFFFF))
-                                        .answerClick(enabled = !solved, onPreview = {}) { give(spot) }.testTag("spot-$part-$level"))
+                                        .answerClick(enabled = !solved, onPreview = { reader.preview(level.reading) }) { give(spot) }.testTag("spot-$part-$level"))
                                 }
                             }
                             // The ruler of the wall is beside the door.

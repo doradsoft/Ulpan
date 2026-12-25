@@ -109,7 +109,7 @@ internal class OrderRound(val steps: List<Step>, private val book: Boolean, rand
                     Row(Modifier.fillMaxWidth().weight(1f).onGloballyPositioned { places[i] = it.boundsInRoot() }
                         .background(if (book) Brush.horizontalGradient(listOf(Color(0xFFFFFAEB), Color(0xFFF3E6C6))) else Brush.horizontalGradient(listOf(light.second, light.first)))
                         .border(if (lit) 4.dp else 1.dp, if (lit) Color(0xFFE79D13) else Color(0x22000000))
-                        .answerClick(onPreview = { if (done) reader.preview(step.reading) }) { if (picked >= 0) give(picked, i) else if (done) reader.preview(step.reading) }
+                        .answerClick(onPreview = { reader.preview(if (done) step.reading else placeNames[i]) }) { if (picked >= 0) give(picked, i) else reader.preview(if (done) step.reading else placeNames[i]) }
                         .padding(horizontal = 12.dp, vertical = 4.dp).testTag("place-$i"), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                         Line("${i + 1}", 22.sp, Modifier.background(Color(0xFFFFE36B), RoundedCornerShape(50)).padding(horizontal = 11.dp, vertical = 2.dp))
                         if (done) {

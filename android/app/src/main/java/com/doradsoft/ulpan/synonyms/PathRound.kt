@@ -127,7 +127,7 @@ internal class PathRound(override val question: Reading, val steps: List<Step>, 
                             Modifier.offset(left(i) + 2.dp, top(i)).size(each - 4.dp, plank).onGloballyPositioned { frames[i] = it.boundsInRoot() }
                                 .background(if (there) Color(0xFFC98B5A) else if (over == i || hint.visible && i == waiting) Color(0xFFFFC23C) else Color(0x99FFFFFF), RoundedCornerShape(12.dp))
                                 .border(3.dp, if (there) Color(0xFF8A5A34) else Color(0xFFB9C8D0), RoundedCornerShape(12.dp))
-                                .answerClick(onPreview = { if (there) reader.preview(step.card) }) { picked?.takeIf { !there }?.let { act(it, i) } ?: if (there) reader.preview(step.card) else Unit }.testTag("step-$i"),
+                                .answerClick(onPreview = { (if (there) step.card else step.word)?.let(reader::preview) }) { picked?.takeIf { !there }?.let { act(it, i) } ?: (if (there) step.card else step.word)?.let(reader::preview) }.testTag("step-$i"),
                             Alignment.Center,
                         ) {
                             if (there) Line(step.card.text, 17.sp, Modifier.graphicsLayer {

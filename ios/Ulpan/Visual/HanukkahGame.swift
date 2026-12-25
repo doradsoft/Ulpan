@@ -13,7 +13,7 @@ enum HanukkahBlessing: String, CaseIterable {
 struct HanukkahLighting {
     static let nights = ["לילה ראשון", "לילה שני", "לילה שלישי", "לילה רביעי", "לילה חמישי", "לילה שישי", "לילה שביעי", "לילה שמיני"]
     static let question = "מדליקים נרות!", tooMany = "יותר מדיי", missing = "חסר נר", fromSide = "מתחילים מהצד", fromNew = "מתחילים מהנר החדש", withShamash = "מדליקים עם השמש"
-    static let shamash = "שמש", candle = "נר", done = "חג חנוכה שמח!", whichWords = "איזו ברכה עכשיו?", firstNight = "רק בלילה הראשון"
+    static let shamash = "שמש", candle = "נר", done = "חנוכה שמח!", whichWords = "איזו ברכה עכשיו?", firstNight = "רק בלילה הראשון"
 
     let night: Int
     var ordered = true, bless = false

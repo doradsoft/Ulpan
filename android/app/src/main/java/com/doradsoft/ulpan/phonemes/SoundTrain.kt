@@ -47,6 +47,7 @@ import com.doradsoft.ulpan.pictures.pictureWords
 import com.doradsoft.ulpan.science.illustration
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.SilentAnswer
 import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.writing.letterName
 import kotlin.math.PI
@@ -253,7 +254,7 @@ internal class TrainRound(
                         Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(left, ground - unit * 1.1f).size(unit, unit * 1.2f)
                             .onGloballyPositioned { wagons[wagon] = it.boundsInRoot() }
                             .answerClick(enabled = !solved && !rule.inOrder,
-                                onPreview = signReadings.getOrNull(wagon)?.let { { reader.preview(it) } }) {
+                                onPreview = signReadings.getOrNull(wagon)?.let { { reader.preview(it) } } ?: SilentAnswer) {
                                 val word = picked
                                 if (word != null && wagon !in loaded) give(word, wagon) else signReadings.getOrNull(wagon)?.let(reader::preview)
                             }.testTag("wagon-$wagon").semantics { contentDescription = signs[wagon].ifEmpty { "קרון ${wagon + 1}" } },
@@ -300,6 +301,7 @@ internal class TrainRound(
         give: (PictureWord, Int) -> Unit,
     ) {
         val shake = remember { Animatable(0f) }
+        val pairs = LocalPairs.current
         LaunchedEffect(attempt) {
             if (attempt > 0) {
                 shake.snapTo(1f)
@@ -316,6 +318,9 @@ internal class TrainRound(
                 var held by remember { mutableStateOf(false) }
                 var bounds by remember { mutableStateOf(Rect.Zero) }
                 val gone = word in loaded.values
+                fun under() = wagons.entries.minByOrNull { (_, area) -> kotlin.math.abs(area.center.x - bounds.center.x - drag.x) }?.key
+                var over by remember { mutableStateOf<Int?>(null) }
+                JoinsPlaces(wagons, over, word)
                 val lit = word == hinted || word == picked
                 Box(
                     Modifier.weight(1f, fill = false).widthIn(max = 124.dp).aspectRatio(1f).zIndex(if (held) 1f else 0f)
@@ -323,28 +328,32 @@ internal class TrainRound(
                         .testTag("cargo-${word.id}").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.2f).pointerInput(word) {
                             detectDragGestures(onDragStart = {
                                 held = true
+                                pairs?.begin()
                                 reader.preview(word.reading)
-                            }, onDragCancel = { held = false; drag = Offset.Zero }, onDragEnd = {
-                                val at = bounds.center + drag
+                            }, onDragCancel = { held = false; drag = Offset.Zero; over = null }, onDragEnd = {
                                 val thrown = drag.y < -size.height * 0.4f
                                 held = false
+                                val wagon = under()
                                 drag = Offset.Zero
-                                val wagon = wagons.entries.minByOrNull { (_, area) -> kotlin.math.abs(area.center.x - at.x) }
-                                if (thrown && word !in loaded.values && wagon != null) give(word, wagon.key)
+                                over = null
+                                if (thrown && word !in loaded.values && wagon != null) pairs?.drop(wagon, wagons[wagon], word) { give(word, it) } ?: give(word, wagon)
                             }) { change, move ->
                                 change.consume()
                                 drag += move
+                                over = if (drag.y < -size.height * 0.4f) under() else null
                             }
                         }.graphicsLayer {
                             translationX = if (missed == word) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
                             alpha = if (gone) 0f else 1f
                         }.background(Color.White, RoundedCornerShape(18.dp))
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
-                        .answerClick(enabled = !gone, onPreview = { reader.preview(word.reading) }) {
-                            if (rule.inOrder) give(word, 0) else {
+                        .answerClick(enabled = !gone, onPreview = { reader.preview(word.reading) }, card = word) {
+                            fun tap() {
+                                if (rule.inOrder) return give(word, 0)
                                 pick(word)
                                 reader.preview(word.reading)
                             }
+                            pairs?.tap(wagons, { reader.preview(word.reading) }, { give(word, it) }, ::tap) ?: tap()
                         }.semantics { contentDescription = word.reading.text },
                     contentAlignment = Alignment.Center,
                 ) {

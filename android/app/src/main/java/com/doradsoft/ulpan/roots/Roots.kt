@@ -87,6 +87,41 @@ internal val roots = listOf(
         listOf(Reading("מז|כ|רת", "maz|kˈe|ʁet"), Reading("אז|כ|רה", "ʔaz|ka|ʁˈa"), Reading("תז|כו|רת", "tiz|kˈo|ʁet")), listOf(Reading("זכו|כית", "zχu|χˈit"), Reading("כ|רית", "ka|ʁˈit")),
     ),
     Root(
+        "גדל", false,
+        listOf(Opening(Reading("מג|דל", "miɡ|dˈal"), "-012")),
+        listOf(Reading("ג|דול", "ɡa|dˈol"), Reading("גדי|לה", "ɡdi|lˈa"), Reading("הג|ד|לה", "haɡ|da|lˈa")), listOf(Reading("ד|גל", "dˈe|ɡel"), Reading("גלי|דה", "ɡli|dˈa")),
+    ),
+    Root(
+        "חבר", false,
+        listOf(Opening(Reading("מח|ב|רת", "maχ|bˈe|ʁet"), "-012-")),
+        listOf(Reading("ח|בר", "χa|vˈeʁ"), Reading("חי|בור", "χi|bˈuʁ"), Reading("חב|רה", "χev|ʁˈa")), listOf(Reading("ב|חור", "ba|χˈuʁ"), Reading("ח|רב", "χˈe|ʁev")),
+    ),
+    Root(
+        "פתח", false,
+        listOf(Opening(Reading("מפ|ת|ח", "maf|tˈe|aχ"), "-012")),
+        listOf(Reading("פתי|חה", "pti|χˈa"), Reading("פ|תו|ח", "pa|tˈu|aχ"), Reading("לפ|תו|ח", "lif|tˈo|aχ")), listOf(Reading("ת|פו|ח", "ta|pˈu|aχ"), Reading("פ|חות", "pa|χˈot")),
+    ),
+    Root(
+        "בשל", false,
+        listOf(Opening(Reading("תב|שיל", "tav|ʃˈil"), "-01-2")),
+        listOf(Reading("בי|שול", "bi|ʃˈul"), Reading("ל|ב|של", "le|va|ʃˈel"), Reading("מ|ב|ש|לת", "me|va|ʃˈe|let")), listOf(Reading("שביל", "ʃvˈil"), Reading("ל|בוש", "le|vˈuʃ")),
+    ),
+    Root(
+        "סדר", false,
+        listOf(Opening(Reading("סי|דור", "si|dˈuʁ"), "0-1-2")),
+        listOf(Reading("ס|דר", "sˈe|deʁ"), Reading("מ|סו|דר", "me|su|dˈaʁ"), Reading("ל|ס|דר", "le|sa|dˈeʁ")), listOf(Reading("ס|רט", "sˈe|ʁet"), Reading("ד|רך", "dˈe|ʁeχ")),
+    ),
+    Root(
+        "רקד", false,
+        listOf(Opening(Reading("רי|קוד", "ʁi|kˈud"), "0-1-2")),
+        listOf(Reading("רק|דן", "ʁak|dˈan"), Reading("לר|קוד", "liʁ|kˈod"), Reading("רוק|דים", "ʁok|dˈim")), listOf(Reading("ק|רוב", "ka|ʁˈov"), Reading("י|רוק", "ja|ʁˈok")),
+    ),
+    Root(
+        "עבד", false,
+        listOf(Opening(Reading("מע|ב|דה", "maʔ|ba|dˈa"), "-012-")),
+        listOf(Reading("ע|בו|דה", "ʔa|vo|dˈa"), Reading("עו|בד", "ʔo|vˈed"), Reading("עי|בוד", "ʔi|bˈud")), listOf(Reading("ב|גד", "bˈe|ɡed"), Reading("ע|רב", "ʔˈe|ʁev")),
+    ),
+    Root(
         "נתנ", true,
         listOf(Opening(Reading("מ|ת|נה", "ma|ta|nˈa"), "-12-"), Opening(Reading("נתי|נה", "nti|nˈa"), "01-2-")),
         listOf(Reading("נו|תן", "no|tˈen"), Reading("מ|תן", "ma|tˈan"), Reading("נ|תון", "na|tˈun")), listOf(Reading("ת|נור", "ta|nˈuʁ"), Reading("ני|תו|ח", "ni|tˈu|aχ")),

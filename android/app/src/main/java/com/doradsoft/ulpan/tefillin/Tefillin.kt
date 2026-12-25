@@ -13,14 +13,14 @@ internal enum class Piece(val reading: Reading, val before: Reading, val picture
 }
 
 /** A place on the body. The writing hand is the strong one. The places are parts of the picture, from its top left. */
-internal enum class Spot(val x: Float, val y: Float, val width: Float, val height: Float) {
-    HAIR(0.5f, 0.13f, 0.4f, 0.15f),
-    BROW(0.5f, 0.27f, 0.4f, 0.13f),
-    CHEST(0.5f, 0.7f, 0.42f, 0.5f),
-    STRONG_ARM(0.2f, 0.58f, 0.2f, 0.24f),
-    STRONG_HAND(0.17f, 0.86f, 0.24f, 0.28f),
-    WEAK_ARM(0.8f, 0.58f, 0.2f, 0.24f),
-    WEAK_HAND(0.83f, 0.86f, 0.24f, 0.28f),
+internal enum class Spot(val x: Float, val y: Float, val width: Float, val height: Float, val reading: Reading) {
+    HAIR(0.5f, 0.13f, 0.4f, 0.15f, Reading("ש|יער", "se|ʔˈaʁ")),
+    BROW(0.5f, 0.27f, 0.4f, 0.13f, Reading("מ|צח", "mˈe|tsaχ")),
+    CHEST(0.5f, 0.7f, 0.42f, 0.5f, Reading("גוף", "ɡˈuf")),
+    STRONG_ARM(0.2f, 0.58f, 0.2f, 0.24f, Reading("ה|יד ש|כו|ת|בת", "ha|jˈad ʃe|ko|tˈe|vet")),
+    STRONG_HAND(0.17f, 0.86f, 0.24f, 0.28f, Reading("ה|יד ש|כו|ת|בת", "ha|jˈad ʃe|ko|tˈe|vet")),
+    WEAK_ARM(0.8f, 0.58f, 0.2f, 0.24f, Reading("ה|יד הש|ני|יה", "ha|jˈad haʃ|ni|jˈa")),
+    WEAK_HAND(0.83f, 0.86f, 0.24f, 0.28f, Reading("ה|יד הש|ני|יה", "ha|jˈad haʃ|ni|jˈa")),
 }
 
 /** A set of cards and places. [right] gives for every card the places it may go to, and a card without places stays in the hand. */
@@ -66,7 +66,7 @@ internal enum class Day(val reading: Reading, val worn: Boolean) {
 internal fun tefillinRounds(level: Difficulty, random: Random): List<Challenge> = when (level) {
     Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG -> {
         val lefty = random.nextBoolean()
-        listOf(DressRound(lefty, tallit = false), HeadRound(random), WindRound(!lefty), MatchRound(Match.ROOMS, random), UndressRound(!lefty, tallit = false))
+        listOf(DressRound(lefty, tallit = false), HeadRound(random), MatchRound(Match.ROOMS, random), UndressRound(!lefty, tallit = false))
     }
     Difficulty.TEEN -> {
         val orders = listOf(Match.RASHI, Match.TAM).shuffled(random)

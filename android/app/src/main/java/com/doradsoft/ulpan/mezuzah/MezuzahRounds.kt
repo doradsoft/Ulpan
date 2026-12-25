@@ -50,6 +50,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+private val doorpost = Reading("מ|זו|זת ה|פ|תח", "me|zu|zˈat ha|pˈe|taχ")
 private val theMezuzah = Reading("מ|זו|זה", "me|zu|zˈa")
 private val fixQuestion = Reading("קב|עו את ה|מ|זו|זה", "kiv|ʔˈu ʔˈet ha|me|zu|zˈa")
 private val fixed = Reading("ה|מ|זו|זה ב|מ|קום!", "ha|me|zu|zˈa ba|ma|kˈom")
@@ -148,7 +149,7 @@ internal class FixRound(val inside: Boolean, val tilt: Tilt?, val look: Int) : C
                                             val place = Place(part, height)
                                             val lit = over == place || hint.visible && !there && place == goal
                                             Box(Modifier.fillMaxWidth().weight(height.part).onGloballyPositioned { places[place] = it.boundsInRoot() }.background(if (lit) Color(0x99FFC23C) else Color.Transparent)
-                                                .answerClick(onPreview = {}) { give(place) }.testTag("place-$part-$height"))
+                                                .answerClick(onPreview = { reader.preview(height.reading) }) { give(place) }.testTag("place-$part-$height"))
                                         }
                                     }
                                     if (there && part == goal.right) Image(pictures.getValue("mezuzah"), null, Modifier.offset(y = maxHeight * 0.14f).fillMaxWidth().height(maxHeight * 0.22f).graphicsLayer { rotationZ = shown }.testTag("mezuzah"))
@@ -466,7 +467,7 @@ internal class HingeRound(val doors: List<Hinge>) : Challenge {
                             val side = 86.dp
                             val lit = over == right || hint.visible && door.opensUp == right
                             Box(Modifier.absoluteOffset(x = if (right) maxWidth / 2 + gap / 2 - 6.dp else maxWidth / 2 - gap / 2 + 6.dp - side, y = middle - side / 2).size(side).onGloballyPositioned { places[right] = it.boundsInRoot() }
-                                .clip(CircleShape).background(if (lit) Color(0xCCFFC23C) else Color(0x88FFFFFF)).border(3.dp, Color(0xFFE79D13), CircleShape).answerClick(onPreview = {}) { give(right) }.testTag("post-$right"), Alignment.Center) {
+                                .clip(CircleShape).background(if (lit) Color(0xCCFFC23C) else Color(0x88FFFFFF)).border(3.dp, Color(0xFFE79D13), CircleShape).answerClick(onPreview = { reader.preview(doorpost) }) { give(right) }.testTag("post-$right"), Alignment.Center) {
                                 if (solved && door.opensUp == right) Image(pictures.getValue("mezuzah"), null, Modifier.fillMaxSize().padding(8.dp))
                             }
                         }

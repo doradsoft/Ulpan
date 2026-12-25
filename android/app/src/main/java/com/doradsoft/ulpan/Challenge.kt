@@ -87,6 +87,7 @@ internal fun ChallengeRounds(
         var solved by rememberSaveable { mutableStateOf(false) }
         // One state for the whole round, because the boards may keep an older checkAnswer.
         var mistakes by rememberSaveable { mutableIntStateOf(0) }
+        var answers by remember { mutableIntStateOf(0) }
         val progress = round.progressValue
         var lastProgress by rememberSaveable { mutableIntStateOf(progress) }
         LaunchedEffect(progress) {
@@ -112,12 +113,15 @@ internal fun ChallengeRounds(
 
         fun checkAnswer(correct: Boolean) {
             if (solved) return
+            answers++
             if (!correct) mistakes++
             solved = correct
             reader.read(if (correct) round.completionReading else round.missReading, if (correct) null else retry,
                 applause = Applause.forCompletion(correct, last))
         }
 
+        val pairs = remember(reader) { Pairs(reader) { Triple(round.progressValue, answers, solved) } }
+        LaunchedEffect(progress, solved) { pairs.chosen = null }
         val boardIndex = index
         val boardSeed = seed
         fun advance() {
@@ -158,7 +162,7 @@ internal fun ChallengeRounds(
                         } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
                     }
                     Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Taught(teacher, Modifier.fillMaxSize()) { round.Play(solved, reader, ::checkAnswer) }
+                        Taught(teacher, Modifier.fillMaxSize()) { Paired(pairs) { round.Play(solved, reader, ::checkAnswer) } }
                     }
                     // A completed painting keeps its caption above the next-round button.
                     if (solved && caption != null) {

@@ -41,19 +41,19 @@ import com.doradsoft.ulpan.speech.answerClick
 import kotlin.random.Random
 
 /** Israeli road signs, each with a drawn place that needs it. Keep in sync with SwiftUI. */
-internal enum class RoadSign(val reading: Reading, val picture: String, val place: String) {
-    CROSSWALK(crosswalkName, "sign_crosswalk", "place_crosswalk"),
-    CHILDREN(Reading("ז|הי|רות, י|ל|דים", "ze|hi|ʁˈut je|la|dˈim"), "sign_children", "place_school"),
-    STOP(Reading("ע|צור", "ʔa|tsˈoʁ"), "sign_stop", "place_junction"),
-    BIKE_PATH(Reading("שביל או|פ|נ|יים", "ʃvˈil ʔo|fa|nˈa|jim"), "sign_bike_path", "place_bike_path"),
-    RAILWAY(Reading("פ|סי ר|כ|בת", "pa|sˈej ʁa|kˈe|vet"), "sign_railway", "place_railway"),
-    LIGHT(Reading("רמ|זור ל|פ|ני|נו", "ʁam|zˈoʁ le|fa|nˈej|nu"), "sign_light", "place_lights"),
-    BUMP(Reading("פס ה|א|טה", "pˈas ha|ʔa|tˈa"), "sign_bump", "place_bump"),
-    PARKING(Reading("ח|נ|יה", "χa|na|jˈa"), "sign_parking", "place_car_park"),
-    NO_ENTRY(Reading("אין כני|סה", "ʔˈejn kni|sˈa"), "sign_no_entry", "place_one_way"),
-    ROUNDABOUT(Reading("מ|ע|גל תנו|עה", "ma|ʔa|ɡˈal tnu|ʔˈa"), "sign_roundabout", "place_roundabout"),
-    DEAD_END(Reading("ד|רך ל|לא מו|צא", "dˈe|ʁeχ le|lˈo mo|tsˈa"), "sign_dead_end", "place_dead_end"),
-    NO_STOPPING(Reading("אין ע|צי|רה", "ʔˈejn ʔa|tsi|ʁˈa"), "sign_no_stopping", "place_curb"),
+internal enum class RoadSign(val reading: Reading, val picture: String, val place: String, val street: Reading) {
+    CROSSWALK(crosswalkName, "sign_crosswalk", "place_crosswalk", Reading("פ|סים ל|ב|נים", "pa|sˈim le|va|nˈim")),
+    CHILDREN(Reading("ז|הי|רות, י|ל|דים", "ze|hi|ʁˈut je|la|dˈim"), "sign_children", "place_school", Reading("י|ל|דים ל|יד בית ס|פר", "je|la|dˈim le|jˈad bˈejt sˈe|feʁ")),
+    STOP(Reading("ע|צור", "ʔa|tsˈoʁ"), "sign_stop", "place_junction", Reading("קו ל|בן לפ|ני צו|מת", "kˈav la|vˈan lif|nˈej tsˈo|met")),
+    BIKE_PATH(Reading("שביל או|פ|נ|יים", "ʃvˈil ʔo|fa|nˈa|jim"), "sign_bike_path", "place_bike_path", Reading("שביל א|דום", "ʃvˈil ʔa|dˈom")),
+    RAILWAY(Reading("פ|סי ר|כ|בת", "pa|sˈej ʁa|kˈe|vet"), "sign_railway", "place_railway", Reading("כביש ש|חו|צה מ|סי|לה", "kvˈiʃ ʃe|χo|tsˈe me|si|lˈa")),
+    LIGHT(Reading("רמ|זור ל|פ|ני|נו", "ʁam|zˈoʁ le|fa|nˈej|nu"), "sign_light", "place_lights", Reading("צו|מת עם רמ|זו|רים", "tsˈo|met ʔˈim ʁam|zo|ʁˈim")),
+    BUMP(Reading("פס ה|א|טה", "pˈas ha|ʔa|tˈa"), "sign_bump", "place_bump", Reading("פס בו|לט ב|כביש", "pˈas bo|lˈet ba|kvˈiʃ")),
+    PARKING(Reading("ח|נ|יה", "χa|na|jˈa"), "sign_parking", "place_car_park", Reading("מ|כו|ני|ות ב|שו|רה", "me|χo|ni|jˈot be|ʃu|ʁˈa")),
+    NO_ENTRY(Reading("אין כני|סה", "ʔˈejn kni|sˈa"), "sign_no_entry", "place_one_way", Reading("מ|כו|ני|ות ב|אות מו|ל|נו", "me|χo|ni|jˈot ba|ʔˈot mu|lˈe|nu")),
+    ROUNDABOUT(Reading("מ|ע|גל תנו|עה", "ma|ʔa|ɡˈal tnu|ʔˈa"), "sign_roundabout", "place_roundabout", Reading("כי|כר", "ki|kˈaʁ")),
+    DEAD_END(Reading("ד|רך ל|לא מו|צא", "dˈe|ʁeχ le|lˈo mo|tsˈa"), "sign_dead_end", "place_dead_end", Reading("קיר ב|סוף ה|ד|רך", "kˈiʁ be|sˈof ha|dˈe|ʁeχ")),
+    NO_STOPPING(Reading("אין ע|צי|רה", "ʔˈejn ʔa|tsi|ʁˈa"), "sign_no_stopping", "place_curb", Reading("מד|ר|כה א|דו|מה ל|ב|נה", "mid|ʁa|χˈa ʔa|du|mˈa le|va|nˈa")),
 }
 
 private val putQuestion = Reading("ה|צי|בו את ה|תמ|רו|רים", "ha|tsˈi|vu ʔˈet ha|tam|ʁu|ʁˈim")
@@ -62,7 +62,7 @@ private val putQuestion = Reading("ה|צי|בו את ה|תמ|רו|רים", "ha|t
 internal class SignRound(val signs: List<RoadSign>, val tray: List<RoadSign>) : Challenge {
     override val question = putQuestion
     override val source = "התבוננו ברחובות: מה הנהגים צריכים לדעת כאן?"
-    override val readings get() = signs.map { it.reading }
+    override val readings get() = signs.flatMap { listOf(it.reading, it.street) }
     override val completionReading get() = last?.reading
     override val missReading get() = missed?.reading
     override val varietyKey get() = signs.joinToString(",")
@@ -125,7 +125,7 @@ internal class SignRound(val signs: List<RoadSign>, val tray: List<RoadSign>) : 
                         for (place in row) Street(place, pictures, solved || place in placed, over == place || hinted == place || picked != null && place !in placed,
                             Modifier.size(minOf(height * 1.6f, (this@BoxWithConstraints.maxWidth - 8.dp * (columns - 1)) / columns), height)
                                 .onGloballyPositioned { places[place] = it.boundsInRoot() }
-                                .answerClick(enabled = !solved && place !in placed, onPreview = {}) { picked?.let { give(it, place) } })
+                                .answerClick(enabled = !solved && place !in placed, onPreview = { reader.preview(place.street) }) { picked?.let { give(it, place) } ?: reader.preview(place.street) })
                     }
                 }
             }

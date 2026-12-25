@@ -122,7 +122,7 @@ internal class StoryRound(val story: Story) : Challenge {
     override val question get() = story.question
     override val source get() = story.source
     override val autoReadings get() = emptyList<Reading>()
-    override val readings get() = story.movers.map { it.reading } + story.miss
+    override val readings get() = story.movers.map { it.reading } + story.targets.map { actorNames.getValue(it.picture) }.distinct() + story.miss
     override val completionReading get() = thanks
     override val missReading get() = story.miss
     override val varietyKey get() = "$story"
@@ -178,7 +178,7 @@ internal class StoryRound(val story: Story) : Challenge {
                 for ((i, target) in story.targets.withIndex()) {
                     val lit = over == i || hint.visible && i == 0
                     Box(standing(target, pictures.getValue(target.picture)).background(if (lit) Color(0x88FFC23C) else Color.Transparent, RoundedCornerShape(20.dp)).onGloballyPositioned { places[i] = it.boundsInRoot() }
-                        .answerClick(onPreview = {}) { picked?.let { give(it, i) } }.testTag("target-$i"))
+                        .answerClick(onPreview = { reader.preview(actorNames.getValue(target.picture)) }) { picked?.let { give(it, i) } ?: reader.preview(actorNames.getValue(target.picture)) }.testTag("target-$i"))
                 }
                 for ((i, mover) in story.movers.withIndex()) {
                     val picture = pictures.getValue(mover.actor.picture)
@@ -218,25 +218,34 @@ private fun Carried(tag: String, reading: Reading, picture: ImageBitmap, lit: Bo
     var drag by remember { mutableStateOf(Offset.Zero) }
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val onDrop by rememberUpdatedState(drop)
+    val pairs = LocalPairs.current
+    var over by remember { mutableStateOf<Int?>(null) }
+    JoinsPlaces(places, over, tag)
     fun under() = places.entries.firstOrNull { it.value.contains(bounds.center + drag) }?.key
     Box(modifier.zIndex(if (drag == Offset.Zero) 0f else 2f).onGloballyPositioned { bounds = it.boundsInRoot() }.teaches("card") { size ->
         val middle = Offset(size.width / 2, size.height / 2)
         val goal = places.values.fold(Offset.Zero) { sum, area -> sum + area.center } / places.size.coerceAtLeast(1).toFloat()
         if (places.isEmpty()) emptyList() else listOf(middle, middle + (goal - bounds.center) * 0.6f)
     }.pointerInput(tag) {
-        detectDragGestures(onDragStart = { preview() }, onDragCancel = {
+        detectDragGestures(onDragStart = {
+            pairs?.begin()
+            preview()
+        }, onDragCancel = {
             drag = Offset.Zero
+            over = null
             hover(null)
         }, onDragEnd = {
-            under()?.let(onDrop)
+            under()?.let { pairs?.drop(it, places[it], tag, onDrop) ?: onDrop(it) }
             drag = Offset.Zero
+            over = null
             hover(null)
         }) { change, move ->
             change.consume()
             drag += move
-            hover(under())
+            over = under()
+            hover(over)
         }
-    }.answerClick(onPreview = preview, onClick = tap).semantics { contentDescription = reading.text }.testTag(tag)) {
+    }.answerClick(onPreview = preview, card = tag) { pairs?.tap(places, preview, drop, tap) ?: tap() }.semantics { contentDescription = reading.text }.testTag(tag)) {
         Image(picture, null, Modifier.fillMaxSize().graphicsLayer {
             translationX = drag.x + sin(shake * 22f) * 10.dp.toPx() * shake
             translationY = drag.y
@@ -375,9 +384,10 @@ internal class LadderRound(val missing: List<Int>) : Challenge {
                     Column(Modifier.fillMaxSize().padding(start = room, top = rung * 0.3f, bottom = rung * 0.3f)) {
                         for (step in steps.indices) {
                             val here = solved || there(step)
+                            val name = if (here) steps[step] else placeNames[step]
                             val lit = !here && (over == step || hint.visible && picked == step)
                             Box(Modifier.fillMaxWidth().weight(1f).padding(vertical = 3.dp, horizontal = 6.dp).background(if (here) Color(if (step in missing) 0xFFF2C94C else 0xFFE0A54B) else if (lit) Color(0xFFFFC23C) else Color(0x66FFFFFF), RoundedCornerShape(10.dp)).onGloballyPositioned { places[step] = it.boundsInRoot() }
-                                .answerClick(onPreview = { if (here) reader.preview(steps[step]) }) { if (here) reader.preview(steps[step]) else picked?.let { act(put(it, step)) } }.testTag("rung-$step"), Alignment.Center) {
+                                .answerClick(onPreview = { reader.preview(name) }) { picked?.takeIf { !here }?.let { act(put(it, step)) } ?: reader.preview(name) }.testTag("rung-$step"), Alignment.Center) {
                                 Line(if (here) steps[step].text else "", 17.sp, lines = 1)
                             }
                         }

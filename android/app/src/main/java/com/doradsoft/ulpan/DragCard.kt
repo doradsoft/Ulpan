@@ -82,6 +82,9 @@ internal fun <T> DragCard(
     }
     val drop by rememberUpdatedState(onDrop)
     val shape = RoundedCornerShape(18.dp)
+    val pairs = LocalPairs.current
+    var over by remember { mutableStateOf<T?>(null) }
+    JoinsPlaces(places, over, tag)
     Box(
         // The gesture is outside the layer, so that the larger card still keeps up with the finger.
         modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.testTag(tag)
@@ -93,21 +96,25 @@ internal fun <T> DragCard(
             }.pointerInput(tag) {
             detectDragGestures(onDragStart = {
                 held = true
+                pairs?.begin()
                 reader.preview(reading)
             }, onDragCancel = {
                 held = false
                 drag = Offset.Zero
+                over = null
                 hover(null)
             }, onDragEnd = {
                 val place = under()
                 held = false
                 drag = Offset.Zero
+                over = null
                 hover(null)
-                if (place != null) drop(place)
+                if (place != null) pairs?.drop(place, places[place], tag, drop) ?: drop(place)
             }) { change, move ->
                 change.consume()
                 drag += move
-                hover(under())
+                over = under()
+                hover(over)
             }
         }.graphicsLayer {
             translationX = (if (words) drag.x else 0f) + sin(shake * 22f) * 10.dp.toPx() * shake
@@ -115,7 +122,9 @@ internal fun <T> DragCard(
             scaleX = pop.value * if (held && words) 1.12f else 1f
             scaleY = scaleX
         }.then(if (words) Modifier.clip(shape) else Modifier).background(paper, shape).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), shape)
-            .answerClick(onPreview = { reader.preview(reading) }, onClick = onTap).semantics { contentDescription = reading.text },
+            .answerClick(onPreview = { reader.preview(reading) }, card = tag) {
+                pairs?.tap(places, { reader.preview(reading) }, onDrop, onTap) ?: onTap()
+            }.semantics { contentDescription = reading.text },
         contentAlignment = Alignment.Center,
     ) {
         if (words) content() else CompositionLocalProvider(LocalDragged provides { drag }) {

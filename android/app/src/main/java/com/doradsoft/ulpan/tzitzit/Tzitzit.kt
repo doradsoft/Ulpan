@@ -46,10 +46,9 @@ internal fun tzitzitRounds(level: Difficulty, random: Random): List<Challenge> =
         val rest = listOf(Garment.SCARF, Garment.CAPE, Garment.SHIRT).shuffled(random)
         listOf(HangRound(listOf(Garment.KATAN, rest[0]).shuffled(random)), ThreadRound(), HangRound(listOf(Garment.GADOL, Garment.KATAN, rest[1], rest[2]).shuffled(random)))
     }
-    Difficulty.BIG -> listOf(DawnRound(random.nextBoolean()), TieRound(Winding.ASHKENAZ, 0, 2), SumRound(random))
+    Difficulty.BIG -> listOf(DawnRound(random.nextBoolean()), TieRound(Winding.ASHKENAZ, 0, 2), TekheletRound(teen = false), SumRound(random))
     Difficulty.TEEN -> {
-        val first = random.nextBoolean()
-        listOf(InspectRound.deal(random), if (first) TieRound(Winding.SEPHARAD, 0, 4) else TieRound(Winding.ASHKENAZ, 2, 4), ThirdRound(random.nextBoolean()),
-            InspectRound.deal(random), if (first) TieRound(Winding.ASHKENAZ, 2, 4) else TieRound(Winding.SEPHARAD, 0, 4))
+        val white = if (random.nextBoolean()) TieRound(Winding.SEPHARAD, 0, 4) else TieRound(Winding.ASHKENAZ, 2, 4)
+        listOf(InspectRound.deal(random), white, ThirdRound(random.nextBoolean()), InspectRound.deal(random), TekheletRound(teen = true))
     }
 }

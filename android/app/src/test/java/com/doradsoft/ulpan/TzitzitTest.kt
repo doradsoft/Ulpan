@@ -8,6 +8,8 @@ import com.doradsoft.ulpan.tzitzit.InspectRound
 import com.doradsoft.ulpan.tzitzit.Part
 import com.doradsoft.ulpan.tzitzit.State
 import com.doradsoft.ulpan.tzitzit.SumRound
+import com.doradsoft.ulpan.tzitzit.Tekhelet
+import com.doradsoft.ulpan.tzitzit.TekheletRound
 import com.doradsoft.ulpan.tzitzit.ThirdRound
 import com.doradsoft.ulpan.tzitzit.ThreadRound
 import com.doradsoft.ulpan.tzitzit.TieRound
@@ -43,6 +45,13 @@ class TzitzitTest {
                     while (round.turns < need) assertNull(round.wind())
                     last = round.tie()
                 }
+                is TekheletRound -> {
+                    round.choose(Tekhelet.entries[seed % 4])
+                    while (last == null) {
+                        assertEquals(false, round.wind(!round.next!!))
+                        last = round.wind(round.next!!)
+                    }
+                }
                 is SumRound -> for (part in Part.entries.filter { it.counts }) last = round.add(part)
                 is DawnRound -> {
                     assertEquals(false, round.bless())
@@ -65,6 +74,15 @@ class TzitzitTest {
         assertEquals(39, Winding.ASHKENAZ.turns.sum())
         assertEquals(26, Winding.SEPHARAD.turns.sum())
         assertEquals(613, Part.entries.filter { it.counts }.sumOf { it.number })
+    }
+
+    @Test fun theWaysOfTekhelet() {
+        fun way(it: Tekhelet) = it.groups.joinToString("|") { group -> group.joinToString("") { blue -> if (blue) "ת" else "ל" } }
+        assertEquals("לתת|תתת|תתת|תתת|תתת|תתת|תתל", way(Tekhelet.RAMBAM))
+        assertEquals("לתלתלתל|לתלתלתל|לתלתלתל|לתלתלתל", way(Tekhelet.RAAVAD))
+        assertEquals("לללתתת|לללתתת|לללתתת|ללל", way(Tekhelet.TOSAFOT))
+        assertEquals("לללתתתלללתתת|לללתתתלללתתת|לללתתתלללתתת|ללל", way(Tekhelet.GRA))
+        assertEquals(listOf(1, 2, 4, 2), Tekhelet.entries.map { it.ends })
     }
 
     @Test fun oneTurnTooManyOpensTheGroupAgain() {

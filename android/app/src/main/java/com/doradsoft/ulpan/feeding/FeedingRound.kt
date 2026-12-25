@@ -252,12 +252,16 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
         line: List<Guest>, pictures: Map<String, ImageBitmap>, hinted: Guest?, tables: Map<Diet, Rect>, shake: Float,
         reader: BoardReader<Reading>, give: (Guest, Diet) -> Unit,
     ) {
+        val pairs = LocalPairs.current
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
             for (guest in line) {
                 var drag by remember { mutableStateOf(Offset.Zero) }
                 var held by remember { mutableStateOf(false) }
                 var bounds by remember { mutableStateOf(Rect.Zero) }
                 val gone = guest in seated
+                fun under() = tables.entries.minByOrNull { (_, area) -> (area.center - bounds.center - drag).getDistanceSquared() }?.key
+                var over by remember { mutableStateOf<Diet?>(null) }
+                JoinsPlaces(tables, over, guest)
                 val lit = guest == hinted || guest == picked
                 Box(
                     Modifier.weight(1f, fill = false).widthIn(max = if (line.size < tray.size) 88.dp else 116.dp).aspectRatio(1f).zIndex(if (held) 1f else 0f)
@@ -265,17 +269,19 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
                         .testTag("guest-${guest.id}").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.2f).pointerInput(guest) {
                             detectDragGestures(onDragStart = {
                                 held = true
+                                pairs?.begin()
                                 if (!masked) reader.preview(guest.reading)
-                            }, onDragCancel = { held = false; drag = Offset.Zero }, onDragEnd = {
-                                val at = bounds.center + drag
+                            }, onDragCancel = { held = false; drag = Offset.Zero; over = null }, onDragEnd = {
                                 val thrown = drag.y < -size.height * 0.4f
                                 held = false
+                                val table = under()
                                 drag = Offset.Zero
-                                val table = tables.entries.minByOrNull { (_, area) -> (area.center - at).getDistanceSquared() }
-                                if (thrown && guest !in seated && table != null) give(guest, table.key)
+                                over = null
+                                if (thrown && guest !in seated && table != null) pairs?.drop(table, tables[table], guest) { give(guest, it) } ?: give(guest, table)
                             }) { change, move ->
                                 change.consume()
                                 drag += move
+                                over = if (drag.y < -size.height * 0.4f) under() else null
                             }
                         }.graphicsLayer {
                             translationX = if (missed == guest) sin(shake * 22f) * 10.dp.toPx() * shake else 0f
@@ -283,9 +289,15 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
                         }.background(Color.White, RoundedCornerShape(18.dp))
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
                         // Naming a hidden guest would give its table away.
-                        .answerClick(enabled = !gone, onPreview = if (masked) ConsumeAnswerHold else ({ reader.preview(guest.reading) })) {
-                            pick(guest)
-                            if (!masked) reader.preview(guest.reading)
+                        .answerClick(enabled = !gone, onPreview = if (masked) ConsumeAnswerHold else ({ reader.preview(guest.reading) }), card = guest) {
+                            fun read() {
+                                if (!masked) reader.preview(guest.reading)
+                            }
+                            fun tap() {
+                                pick(guest)
+                                read()
+                            }
+                            pairs?.tap(tables, ::read, { give(guest, it) }, ::tap) ?: tap()
                         }.semantics { contentDescription = if (masked) "אורח מסתורי ${tray.indexOf(guest) + 1}" else guest.reading.text },
                     contentAlignment = Alignment.Center,
                 ) {

@@ -1,11 +1,12 @@
 package com.doradsoft.ulpan.afterblessing
 
+import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.plus
 import kotlin.random.Random
 
-/** What the player puts next to a plate: a blessing, or the name of a measure or of its time. Volumes are never named. */
+/** What the player puts in the booklet or next to a plate: a blessing, or the name of a measure or of its time. Volumes are never named. */
 internal enum class Card(val reading: Reading, val pictures: List<String> = emptyList()) {
     HAMAZON(Reading("בר|כת ה|מ|זון", "biʁ|kˈat ha|ma|zˈon"), listOf("bread")),
     MEEIN(Reading("מ|עין ש|לוש", "me|ʔˈejn ʃa|lˈoʃ"), listOf("cake", "wine", "grapes")),
@@ -20,6 +21,8 @@ internal enum class Card(val reading: Reading, val pictures: List<String> = empt
     QUARTER_TIME(Reading("כ|די שתי|ית ר|בי|עית", "ke|dˈej ʃti|jˈat ʁe|vi|ʔˈit"));
 
     val measure get() = this >= OLIVE
+    /** Parts of one blessing, which are said together. */
+    val threefold get() = this in setOf(MEEIN, MICHYA, GEFEN, ETZ)
 }
 
 private val loaf = Reading("ל|חם הוא פת", "lˈe|χem hˈu pˈat")
@@ -59,95 +62,103 @@ internal enum class Food(val picture: String, val reading: Reading, val card: Ca
 private val lessSolid = Reading("פ|חות מ|כ|ז|ית", "pa|χˈot mi|ke|zˈa|jit")
 private val lessLiquid = Reading("פ|חות מ|ר|בי|עית", "pa|χˈot me|ʁe|vi|ʔˈit")
 private val tooSlow = Reading("ע|בר יו|תר מ|די זמן", "ʔa|vˈaʁ jo|tˈeʁ mi|dˈaj zmˈan")
+private val enough = Reading("הוא א|כל שי|עור", "hˈu ʔa|χˈal ʃi|ʔˈuʁ")
 private val mealCovers = Reading("בר|כת ה|מ|זון פו|ט|רת ה|כול", "biʁ|kˈat ha|ma|zˈon po|tˈe|ʁet ha|kˈol")
 private val treeCovers = Reading("על ה|עץ כו|לל כל פ|רי עץ", "ʔˈal ha|ʔˈets ko|lˈel kˈol pe|ʁˈi ʔˈets")
+private val vineCovers = Reading("על ה|ג|פן פו|טר מש|קים", "ʔˈal ha|ɡˈe|fen po|tˈeʁ maʃ|kˈim")
 private val thisIsFood = Reading("זה מ|א|כל", "zˈe ma|ʔa|χˈal")
 private val thisIsDrink = Reading("זה מש|קה", "zˈe maʃ|kˈe")
-private val inMeal = Reading("סעו|דת ל|חם", "seʔu|dˈat lˈe|χem")
 
-/**
- * Somebody's plate. [little] stops before the measure, and [slow] spreads the bites over a longer time than its measure allows.
- * In a [meal] everything is eaten together with bread. [names] asks for the names of the measures and not for the blessing.
- */
-internal class Plate(val foods: List<Food>, val little: Boolean = false, val slow: Boolean = false, val meal: Boolean = false, val names: Boolean = false) {
-    val drink get() = foods[0].liquid != null
-    val bites get() = if (names) 0 else if (little) 1 else 3
-    val label get() = if (meal) reading.text else foods.joinToString(" + ") { it.reading.text }
-    val reading get() = (if (meal) listOf(inMeal) else foods.map { it.reading }).reduce(Reading::plus)
-
-    /** All that belongs here. One blessing of the three kinds joins its parts, and "על העץ" is also for other fruits of a tree. */
-    fun answer(level: Difficulty): Set<Card> {
-        if (names) return if (level == Difficulty.TEEN) if (drink) setOf(Card.QUARTER, Card.QUARTER_TIME) else setOf(Card.OLIVE, Card.OLIVE_TIME)
-            else setOf(if (drink) Card.QUARTER else Card.OLIVE)
-        if (little || slow) return setOf(Card.NONE)
-        if (meal) return setOf(Card.HAMAZON)
-        val tree = foods.any { it.card == Card.ETZ }
-        return foods.filterNot { tree && it.tree }.map { if (level == Difficulty.LITTLE && it.card in setOf(Card.MICHYA, Card.GEFEN, Card.ETZ)) Card.MEEIN else it.card }.toSet()
-    }
-
-    /** Why [card] does not belong here, after [placed] were already put. */
-    fun reason(level: Difficulty, card: Card, placed: Set<Card>): Reading = when {
-        names -> if (drink) thisIsDrink else thisIsFood
-        little -> if (drink) lessLiquid else lessSolid
-        slow -> tooSlow
-        meal -> mealCovers
-        card == Card.NEFASHOT && foods.any { it.tree } && foods.any { it.card == Card.ETZ } -> treeCovers
-        else -> foods.first { level == Difficulty.LITTLE || it.card !in placed }.reason
-    }
+/** A part of a meal. [little] stops before the measure, and [slow] spreads the bites over a longer time than its measure allows. */
+internal data class Part(val food: Food, val little: Boolean = false, val slow: Boolean = false) {
+    val drink get() = food.liquid != null
+    val bites get() = if (little) 1 else 3
+    val counts get() = !little && !slow
+    val lacking get() = if (slow) tooSlow else if (drink) lessLiquid else lessSolid
 }
 
-private val crumbs = listOf(Food.BREAD, Food.PITA, Food.CAKE, Food.APPLE, Food.CUCUMBER, Food.PEAR, Food.WATER, Food.MILK, Food.JUICE)
-private val lingering = listOf(Food.APPLE, Food.CUCUMBER, Food.CAKE, Food.WATER, Food.MILK)
-private fun of(card: Card) = Food.entries.filter { it.card == card }
+private fun Card.at(level: Difficulty) = if (level == Difficulty.LITTLE && threefold) Card.MEEIN else this
 
-internal fun tableRounds(level: Difficulty, random: Random): List<TableRound> {
-    fun pick(vararg cards: Card): List<Food> {
-        val used = mutableSetOf<Food>()
-        return cards.map { card -> of(card).filter { it !in used && it != Food.RICE }.random(random).also(used::add) }
+/** All that is said after the whole meal. Whatever is not less than its measure gets one blessing together with all that is like it. */
+internal fun blessings(level: Difficulty, meal: List<Part>): Set<Card> {
+    val cards = meal.filter { it.counts }.map { it.food }
+    if (cards.isEmpty()) return setOf(Card.NONE)
+    if (cards.any { it.card == Card.HAMAZON }) return setOf(Card.HAMAZON)
+    val tree = cards.any { it.card == Card.ETZ }
+    val vine = cards.any { it.card == Card.GEFEN }
+    return cards.filterNot { tree && it.tree || vine && it.liquid != null && it.card == Card.NEFASHOT }.map { it.card.at(level) }.toSet()
+}
+
+/** Why [card] is not said after the [meal], when [placed] were already chosen. */
+internal fun reason(level: Difficulty, meal: List<Part>, card: Card, placed: Set<Card>): Reading {
+    val right = blessings(level, meal)
+    if (card == Card.NONE) return enough
+    if (Card.HAMAZON in right) return mealCovers
+    meal.firstOrNull { !it.counts && it.food.card.at(level) == card }?.let { return it.lacking }
+    if (Card.NONE in right) return meal[0].lacking
+    if (card == Card.NEFASHOT) {
+        if (meal.any { it.food.tree }) return treeCovers
+        if (meal.any { it.drink && it.food.card == card }) return vineCovers
     }
-    fun table(plates: List<Plate>, vararg cards: Card) = TableRound(level, plates.shuffled(random), cards.toList())
+    val food = meal.filter { it.counts }.map { it.food }.first { val own = it.card.at(level); own in right && own !in placed }
+    return if (meal.size == 1) food.reason else food.reading + food.reason
+}
+
+/** The name of the measure of [food], and in [TEEN][Difficulty.TEEN] also of its time. */
+internal fun measures(level: Difficulty, food: Food): Set<Card> =
+    listOfNotNull(if (food.liquid != null) Card.QUARTER else Card.OLIVE, (if (food.liquid != null) Card.QUARTER_TIME else Card.OLIVE_TIME).takeIf { level == Difficulty.TEEN }).toSet()
+
+internal fun measureReason(food: Food) = if (food.liquid != null) thisIsDrink else thisIsFood
+
+/** Eaten with bread, as a part of its meal. */
+private val sides = listOf(Food.EGG, Food.CUCUMBER, Food.TOMATO, Food.WATER)
+private fun of(card: Card) = Food.entries.filter { it.card == card && it != Food.RICE }
+
+/** Meals on whose blessings the sources agree. Cake with a fruit or a vegetable, and dates with a vegetable, are left out on purpose. */
+internal fun tableRounds(level: Difficulty, random: Random): List<Challenge> {
+    fun one(card: Card) = of(card).random(random)
+    fun many(card: Card, count: Int) = of(card).shuffled(random).take(count)
+    fun meal(vararg foods: Food) = foods.map { Part(it) }
+    fun table(parts: List<Part>, vararg cards: Card) = TableRound(level, parts.shuffled(random), cards.toList())
     val three = arrayOf(Card.MICHYA, Card.GEFEN, Card.ETZ)
     return when (level) {
         Difficulty.BABY, Difficulty.LITTLE -> {
             val cards = arrayOf(Card.HAMAZON, Card.MEEIN, Card.NEFASHOT)
-            val meein = three.toList().shuffled(random)
+            val kinds = three.toList().shuffled(random)
             listOf(
-                table(pick(Card.HAMAZON, Card.NEFASHOT).map { Plate(listOf(it)) }, *cards),
-                table(pick(Card.HAMAZON, meein[0], Card.NEFASHOT).map { Plate(listOf(it)) }, *cards),
-                table(pick(meein[1], meein[2], Card.NEFASHOT, listOf(Card.HAMAZON, Card.NEFASHOT).random(random)).map { Plate(listOf(it)) }, *cards),
-            )
+                table(meal(one(Card.HAMAZON), sides.random(random)), *cards),
+                table(many(Card.NEFASHOT, 2).map { Part(it) }, *cards),
+                table(meal(one(kinds[0]), one(kinds[1])), *cards),
+                table(meal(one(kinds[2])), *cards),
+            ).shuffled(random)
         }
         Difficulty.BIG -> {
             val all = arrayOf(Card.HAMAZON, *three, Card.NEFASHOT)
-            val tree = listOf(Food.APPLE, Food.PEAR, Food.ORANGE, Food.BANANA).random(random)
-            val solid = pick(Card.HAMAZON, Card.ETZ, Card.NEFASHOT).filter { it.liquid == null }.shuffled(random).take(2)
-            val less = crumbs.shuffled(random)
+            val solid = listOf(one(Card.HAMAZON), one(Card.ETZ), one(Card.MICHYA)).shuffled(random).take(2)
+            val kinds = three.toList().shuffled(random)
+            val less = listOf(Food.WATER, Food.CUCUMBER).random(random)
             listOf(
-                table((pick(Card.ETZ, listOf(Card.MICHYA, Card.GEFEN, Card.HAMAZON).random(random), Card.ETZ) + tree).map { Plate(listOf(it)) }, *all),
-                table((solid + listOf(Food.WATER, Food.MILK, Food.JUICE).shuffled(random).take(4 - solid.size)).map { Plate(listOf(it), names = true) }, Card.OLIVE, Card.QUARTER),
-                table(listOf(Plate(listOf(less[0]), little = true)) + pick(Card.GEFEN, Card.ETZ).map { Plate(listOf(it)) }, *all, Card.NONE),
-                table(listOf(Plate(listOf(less.first { it.liquid == null && it != less[0] }), little = true), Plate(listOf(less.first { it.liquid != null && it != less[0] }), little = true)) +
-                    pick(Card.MICHYA, Card.HAMAZON).map { Plate(listOf(it)) }, *all, Card.NONE),
+                table(meal(one(kinds[0]), one(kinds[1])), *all),
+                table(meal(one(Card.ETZ), listOf(Food.APPLE, Food.PEAR, Food.ORANGE).random(random)), *all),
+                MeasureRound(level, (solid + listOf(Food.WATER, Food.MILK, Food.JUICE).shuffled(random).take(2)).shuffled(random), listOf(Card.OLIVE, Card.QUARTER)),
+                table(listOf(Part(one(Card.MICHYA)), Part(less, little = true)), *all, Card.NONE),
+                if (random.nextBoolean()) table(listOf(Part(Food.CUCUMBER, little = true), Part(Food.WATER, little = true)), *all, Card.NONE)
+                else table(meal(one(Card.HAMAZON), Food.JUICE, sides.random(random)), *all, Card.NONE),
+                table(meal(one(kinds[2]), Food.EGG), *all),
             )
         }
         Difficulty.TEEN -> {
             val all = arrayOf(Card.HAMAZON, *three, Card.NEFASHOT, Card.NONE)
-            val slow = lingering.shuffled(random)
-            val together = listOf(
-                Plate(listOf(Food.BREAD, listOf(Food.APPLE, Food.EGG, Food.CUCUMBER).random(random)), meal = true),
-                Plate(listOf(Food.DATES, Food.CUCUMBER)),
-                Plate(listOf(Food.CAKE, Food.JUICE)),
-                Plate(listOf(Food.CAKE, Food.EGG)),
-                Plate(listOf(Food.FIGS, Food.OLIVES)),
-                Plate(listOf(Food.COOKIE, Food.GRAPES)),
-            ).shuffled(random)
-            val covered = Plate(listOf(listOf(Food.DATES, Food.FIGS, Food.GRAPES).random(random), listOf(Food.APPLE, Food.PEAR, Food.ORANGE).random(random)))
+            val tree = listOf(Food.APPLE, Food.PEAR, Food.ORANGE).random(random)
+            val slow = listOf(Food.APPLE, Food.CUCUMBER, Food.WATER, Food.MILK).shuffled(random)
             listOf(
-                table(listOf(Plate(listOf(pick(Card.ETZ)[0]), names = true), Plate(listOf(Food.WATER), names = true)), Card.OLIVE, Card.QUARTER, Card.OLIVE_TIME, Card.QUARTER_TIME),
-                table(listOf(Plate(listOf(slow[0]), slow = true), Plate(listOf(slow[1])), Plate(listOf(Food.RICE))), *all),
-                table(together.take(2) + covered, *all),
-                table(listOf(Plate(listOf(slow[2]), slow = true), Plate(listOf(slow[3]), little = true)) + pick(Card.ETZ, Card.HAMAZON).map { Plate(listOf(it)) }, *all),
-                table(together.drop(2).take(3), *all),
+                MeasureRound(level, listOf(one(Card.ETZ), Food.WATER).shuffled(random), listOf(Card.OLIVE, Card.QUARTER, Card.OLIVE_TIME, Card.QUARTER_TIME)),
+                table(meal(Food.RICE, listOf(Food.CUCUMBER, Food.EGG, Food.TOMATO).random(random)), *all),
+                // The juice is first, because it does not surely cover what was drunk before it.
+                TableRound(level, meal(Food.JUICE, listOf(Food.WATER, Food.MILK).random(random), Food.EGG), all.toList()),
+                if (random.nextBoolean()) table(listOf(Part(slow[0], slow = true)), *all) else table(listOf(Part(one(Card.MICHYA)), Part(listOf(Food.WATER, Food.MILK, Food.CUCUMBER).random(random), slow = true)), *all),
+                table(meal(one(Card.MICHYA), one(Card.ETZ), tree), *all),
+                if (random.nextBoolean()) table(meal(one(Card.MICHYA), Food.JUICE, one(Card.ETZ), Food.EGG), *all) else table(meal(one(Card.HAMAZON), Food.JUICE, Food.EGG, Food.CUCUMBER), *all),
             )
         }
     }

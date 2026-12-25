@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.afterblessing.Card
 import com.doradsoft.ulpan.afterblessing.Food as Dish
-import com.doradsoft.ulpan.afterblessing.Plate
+import com.doradsoft.ulpan.afterblessing.Part
 import com.doradsoft.ulpan.afterblessing.TableRound
 import com.doradsoft.ulpan.anatomy.FacePart
 import com.doradsoft.ulpan.anatomy.facePartRounds
@@ -191,7 +191,6 @@ import com.doradsoft.ulpan.tefillin.HeadRound
 import com.doradsoft.ulpan.tefillin.Match
 import com.doradsoft.ulpan.tefillin.MatchRound
 import com.doradsoft.ulpan.tefillin.UndressRound
-import com.doradsoft.ulpan.tefillin.WindRound
 import com.doradsoft.ulpan.terumot.Basket
 import com.doradsoft.ulpan.terumot.CountRound
 import com.doradsoft.ulpan.terumot.Gift
@@ -759,7 +758,6 @@ class InteractiveTrioScreenTest {
 
     @Test fun tefillinArePutOnWoundAndTakenOff() {
         val dress = TefillinDress(lefty = true, tallit = true)
-        val wind = WindRound(false)
         val head = HeadRound(Random(1))
         val rooms = MatchRound(Match.ROOMS, Random(1))
         val shin = MatchRound(Match.SHIN, Random(1))
@@ -777,17 +775,17 @@ class InteractiveTrioScreenTest {
         fun over() = ui.onNodeWithTag("replay-rounds").assertExists()
         drag("piece-TALLIT", "spot-CHEST")
         drag("piece-YAD", "spot-WEAK_ARM")
+        // He writes with his left hand, so the arm is mirrored, and the canvas with it.
+        ui.onNodeWithTag("arm").performTouchInput {
+            down(Offset(width * 0.82f, centerY - 90.dp.toPx()))
+            for (pass in 1..4) for (step in 1..10) moveTo(Offset(width * (0.88f - 0.089f * pass), centerY + (if (pass % 2 == 1) -90 + step * 18 else 90 - step * 18).dp.toPx()))
+            up()
+        }
+        ui.runOnIdle { assertEquals(4, dress.turns) }
+        repeat(3) { tap("arm") }
         ui.onNodeWithTag("friend").assertExists()
         tap("piece-ROSH")
         tap("spot-HAIR")
-        over()
-        ui.runOnIdle { shown.value = wind }
-        ui.onNodeWithTag("arm").performTouchInput {
-            down(Offset(width * 0.18f, centerY - 90.dp.toPx()))
-            for (pass in 1..4) for (step in 1..10) moveTo(Offset(width * (0.12f + 0.089f * pass), centerY + (if (pass % 2 == 1) -90 + step * 18 else 90 - step * 18).dp.toPx()))
-            up()
-        }
-        ui.runOnIdle { assertEquals(4, wind.turns) }
         repeat(3) { tap("arm") }
         over()
         ui.runOnIdle { shown.value = head }
@@ -1035,22 +1033,32 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun theTableIsEatenAndThenBlessed() {
-        val table = TableRound(Difficulty.TEEN, listOf(Plate(listOf(Dish.DATES, Dish.APPLE)), Plate(listOf(Dish.WATER), little = true)), listOf(Card.ETZ, Card.NEFASHOT, Card.NONE))
+    @Test fun theMealIsEatenAndThenBlessed() {
+        val table = TableRound(Difficulty.TEEN, listOf(Part(Dish.DATES), Part(Dish.EGG), Part(Dish.WATER, little = true)), listOf(Card.ETZ, Card.NEFASHOT, Card.NONE))
         ui.setContent { ChallengeRounds(Game.AFTER_BLESSING, {}, Difficulty.TEEN) { _, _ -> listOf(table) } }
         fun drag(tag: String, to: String) {
             val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
             ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
         }
-        drag("card-ETZ", "plate-0")
-        ui.runOnIdle { assertTrue(table.placed[0].isEmpty()) }
-        repeat(3) { ui.onNodeWithTag("plate-0").performTouchInput { click() } }
-        ui.onNodeWithTag("plate-1").performTouchInput { click() }
-        drag("card-NEFASHOT", "plate-0")
+        ui.waitUntil(20_000) { table.eating == null }
+        ui.onNodeWithTag("food-0").assertExists()
+        drag("card-NONE", "booklet")
         ui.onNodeWithText("נסו שוב").assertExists()
-        drag("card-ETZ", "plate-0")
-        ui.onNodeWithTag("card-NONE").performTouchInput { click() }
-        ui.onNodeWithTag("plate-1").performTouchInput { click() }
+        drag("card-NEFASHOT", "booklet")
+        ui.onNodeWithTag("placed-NEFASHOT", useUnmergedTree = true).assertExists()
+        ui.onNodeWithTag("card-ETZ").performTouchInput { click() }
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test fun aPlaceMayBeTappedBeforeItsCard() {
+        val order = MoonOrderRound(listOf(3, 15, 27), Random(1))
+        ui.setContent { ChallengeRounds(Game.MOON_PHASES, {}, Difficulty.LITTLE) { _, _ -> listOf(order) } }
+        for (day in order.days) {
+            ui.onNodeWithTag("day-$day").performTouchInput { click() }
+            ui.runOnIdle { assertTrue(day !in order.placed) }
+            ui.onNodeWithTag("moon-$day").performTouchInput { click() }
+            ui.runOnIdle { assertTrue(day in order.placed) }
+        }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

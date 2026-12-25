@@ -21,16 +21,21 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Challenge
+import com.doradsoft.ulpan.JoinsPlaces
+import com.doradsoft.ulpan.LocalPairs
 import com.doradsoft.ulpan.Teal
 import com.doradsoft.ulpan.matching.DropMatchingGame
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.ConsumeAnswerHold
+import com.doradsoft.ulpan.speech.SilentAnswer
 import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.answerDragCancelled
 import com.doradsoft.ulpan.speech.Reading
@@ -106,12 +111,17 @@ private fun <T : Any, D : Any> DropBoard(
         val enabled = !solved && flight == null
         val hover = drag?.let { layout.lane(it.point) }
         val shape = RoundedCornerShape(18.dp)
+        val pairs = LocalPairs.current
+        var corner by remember { mutableStateOf(Offset.Zero) }
+        val places = layout.targets.withIndex().associate { (i, rect) -> i to rect.translate(corner) }
+        JoinsPlaces(places, hover, drag?.piece)
+        val latest by rememberUpdatedState(places)
         val guide = if (game.hint?.visible == true && enabled)
             state.first ?: game.pieces.indices.firstOrNull { it !in state.matched } else null
         fun release(piece: Int, target: Int, at: Offset) {
             if (!enabled || piece in state.matched) return
             game.hint?.dismiss()
-            reader.stop()
+            pairs?.joined()
             val landing = layout.targets[target].center
             val start = Offset(at.x, minOf(at.y, landing.y - layout.height * .16f))
             flight = Flight(piece, target, start)
@@ -132,7 +142,7 @@ private fun <T : Any, D : Any> DropBoard(
             flight = null
         }
 
-        Box(Modifier.fillMaxSize().pointerInput(layout, state, enabled) {
+        Box(Modifier.fillMaxSize().onGloballyPositioned { corner = it.positionInRoot() }.pointerInput(layout, state, enabled) {
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -145,10 +155,16 @@ private fun <T : Any, D : Any> DropBoard(
                         if (answerDragCancelled(down, change, drag != null)) break
                         if (drag != null || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                             change.consume()
+                            if (drag == null) {
+                                pairs?.begin()
+                                if (game.labelled) game.reading(game.pieces[piece])?.let { reader.read(it) }
+                            }
                             drag = Drag(piece, change.position)
                         }
                         if (change.pressed) continue
-                        if (drag != null) layout.lane(change.position)?.let { release(piece, it, change.position) }
+                        if (drag != null) layout.lane(change.position)?.let { lane ->
+                            pairs?.drop(lane, latest[lane], piece) { release(piece, it, change.position) } ?: release(piece, lane, change.position)
+                        }
                         break
                     }
                 } finally {
@@ -173,9 +189,16 @@ private fun <T : Any, D : Any> DropBoard(
                         if (placed) stateDescription = "הושלם"
                     }.answerClick(enabled = enabled && !placed,
                         onPreview = if (game.labelled && reading != null) ({ reader.read(reading) }) else ConsumeAnswerHold,
+                        card = index,
                     ) {
-                        state = if (active) state.copy(first = null) else game.pickFirst(state, index)
-                        reading?.let { reader.read(it) }
+                        fun read() {
+                            reading?.let { reader.read(it) }
+                        }
+                        fun tap() {
+                            state = if (active) state.copy(first = null) else game.pickFirst(state, index)
+                            read()
+                        }
+                        pairs?.tap(places, ::read, { release(index, it, layout.pieces[index].center) }, ::tap) ?: tap()
                     }, contentAlignment = Alignment.Center) {
                     if (placed) BoardText("✓", color = Teal) else if (!moving) game.Piece(item)
                 }
@@ -197,8 +220,8 @@ private fun <T : Any, D : Any> DropBoard(
                     .testTag("drop-target-$index").semantics {
                         contentDescription = game.targetName(target)
                         stateDescription = "הונחו ${occupants.size}"
-                    }.answerClick(enabled = enabled && (state.first != null || speakTarget != null),
-                        onPreview = speakTarget ?: ConsumeAnswerHold,
+                    }.answerClick(enabled = enabled,
+                        onPreview = speakTarget ?: SilentAnswer,
                     ) {
                         val piece = state.first
                         if (piece == null) speakTarget?.invoke()

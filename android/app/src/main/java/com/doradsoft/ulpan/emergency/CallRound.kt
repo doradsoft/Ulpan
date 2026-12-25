@@ -55,15 +55,19 @@ internal enum class Mishap(val story: Reading, val picture: String, vararg val s
     HURT(Reading("מי|ש|הו נפ|צע", "mˈi|ʃe|hu nif|tsˈa"), "bandage", Service.AMBULANCE, Service.RESCUE),
     SICK(Reading("ס|בא לא מר|גיש טוב", "sˈa|ba lˈo maʁ|ɡˈiʃ tˈov"), "sick_man", Service.AMBULANCE, Service.RESCUE),
     THIEF(Reading("גנ|בו לי את ה|או|פ|נ|יים", "ɡan|vˈu lˈi ʔˈet ha|ʔo|fa|nˈa|jim"), "bicycle", Service.POLICE),
+    WALLET(Reading("גנ|בו לי את ה|אר|נק", "ɡan|vˈu lˈi ʔˈet ha|ʔaʁ|nˈak"), "wallet", Service.POLICE),
+    SNAKE(Reading("נ|חש ה|כיש מי|ש|הו", "na|χˈaʃ hi|kˈiʃ mˈi|ʃe|hu"), "snake", Service.AMBULANCE, Service.RESCUE),
     BAG(Reading("מ|צ|אנו ח|פץ ח|שוד", "ma|tsˈa|nu χˈe|fets χa|ʃˈud"), "bag", Service.POLICE),
     DARK(Reading("אין חש|מל ב|כל ה|ר|חוב", "ʔˈejn χaʃ|mˈal be|χˈol ha|ʁe|χˈov"), "dark_street", Service.POWER),
     WIRE(Reading("חוט חש|מל נ|פל ל|כביש", "χˈut χaʃ|mˈal na|fˈal la|kvˈiʃ"), "fallen_wire", Service.POWER, Service.FIRE, Service.POLICE),
     SHELTER(Reading("אי|פה ה|מק|לט ה|ק|רוב?", "ʔˈej|fo ha|mik|lˈat ha|ka|ʁˈov"), "room_mamad", Service.HOME_FRONT, Service.CITY),
     LAMP(Reading("פ|נס ה|ר|חוב לא דו|לק", "pa|nˈas ha|ʁe|χˈov lˈo do|lˈek"), "street_lamp", Service.CITY),
+    BIN(Reading("ה|פח ב|ר|חוב מ|לא", "ha|pˈaχ ba|ʁe|χˈov ma|lˈe"), "bin_green", Service.CITY),
     GAS(Reading("יש רי|ח ח|זק של גז", "jˈeʃ ʁˈe|aχ χa|zˈak ʃˈel ɡˈaz"), "gas", Service.FIRE),
     ABROAD(Reading("א|נח|נו ב|חוץ ל|א|רץ ו|צ|ריך עז|רה", "ʔa|nˈaχ|nu be|χˈuts la|ʔˈa|ʁets ve|tsa|ʁˈiχ ʔez|ʁˈa"), "airplane", Service.ABROAD),
     HOMEWORK(Reading("לא ה|בנ|תי את שי|עו|רי ה|ב|ית", "lˈo he|vˈan|ti ʔˈet ʃi|ʔu|ʁˈej ha|bˈa|jit"), "notebook"),
     BALL(Reading("ה|כ|דור נת|קע על ה|עץ", "ha|ka|dˈuʁ nit|kˈa ʔˈal ha|ʔˈets"), "ball"),
+    TEDDY(Reading("לא מ|צ|אתי את ה|דו|בי", "lˈo ma|tsˈa|ti ʔˈet ha|dˈu|bi"), "teddy"),
 }
 
 /** What can be told to the one who answers. The street and what happened are needed. */
@@ -92,19 +96,19 @@ internal fun emergencyRounds(level: Difficulty, random: kotlin.random.Random): L
     fun shelter(scene: Scene) = ShelterRound(scene, scene.rooms.shuffled(random))
     return when (level) {
         Difficulty.LITTLE -> {
-            val basic = listOf(calls(Mishap.BURNING, count = 1), calls(Mishap.HURT, Mishap.SICK, count = 1), calls(Mishap.THIEF, Mishap.BAG, count = 1)).flatten().shuffled(random)
+            val basic = listOf(calls(Mishap.BURNING, count = 1), calls(Mishap.HURT, Mishap.SICK, Mishap.SNAKE, count = 1), calls(Mishap.THIEF, Mishap.WALLET, Mishap.BAG, count = 1)).flatten().shuffled(random)
             listOf(basic[0], shelter(Scene.HOME_SIREN), basic[1], shelter(Scene.STAIRS_SIREN), basic[2])
         }
         Difficulty.BIG -> {
-            val real = calls(Mishap.BURNING, Mishap.HURT, Mishap.SICK, Mishap.THIEF, count = 1, talk = true, choose = true)
-            val small = calls(Mishap.HOMEWORK, Mishap.BALL, count = 1, choose = true)
+            val real = calls(Mishap.BURNING, Mishap.HURT, Mishap.SICK, Mishap.SNAKE, Mishap.THIEF, Mishap.WALLET, count = 1, talk = true, choose = true)
+            val small = calls(Mishap.HOMEWORK, Mishap.BALL, Mishap.TEDDY, count = 1, choose = true)
             val more = calls(Mishap.DARK, Mishap.WIRE, Mishap.SHELTER, count = 1)
             listOf(real[0], shelter(Scene.STAIRS_SIREN), more[0], shelter(listOf(Scene.GROUND_QUAKE, Scene.HIGH_QUAKE).random(random)), small[0], shelter(listOf(Scene.INNER_SIREN, Scene.FIELD_SIREN).random(random)))
         }
         else -> {
             // The same home, once in a siren and once in an earthquake: the door of the protected room is the difference.
             val home = listOf(shelter(Scene.HOME_SIREN), shelter(Scene.HIGH_QUAKE)).shuffled(random)
-            listOf(calls(Mishap.GAS, Mishap.WIRE, count = 1, talk = true)[0], home[0], calls(Mishap.LAMP, Mishap.ABROAD, count = 1)[0], home[1],
+            listOf(calls(Mishap.GAS, Mishap.WIRE, count = 1, talk = true)[0], home[0], calls(Mishap.LAMP, Mishap.BIN, Mishap.ABROAD, count = 1)[0], home[1],
                 shelter(listOf(Scene.STREET_QUAKE, Scene.TABLE_QUAKE, Scene.STAIRS_QUAKE).random(random)), shelter(listOf(Scene.INNER_SIREN, Scene.FIELD_SIREN).random(random)))
         }
     }

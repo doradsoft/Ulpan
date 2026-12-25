@@ -64,6 +64,11 @@ internal val kiddush = Wish(Reading("קי|דוש לב|נה", "ki|dˈuʃ leva|nˈ
 
 /** The days of the moons that are put in order, and their pictures. */
 internal val moonDays = mapOf(3 to "ג׳", 7 to "ז׳", 11 to "י״א", 15 to "ט״ו", 18 to "י״ח", 22 to "כ״ב", 27 to "כ״ז")
+/** How the days of [moonDays] are read. */
+internal val moonDates = mapOf(
+    3 to Reading("ג׳ בחודש", "ɡˈimel baχˈodeʃ"), 7 to Reading("ז׳ בחודש", "zˈajin baχˈodeʃ"), 11 to Reading("י״א בחודש", "judʔˈalef baχˈodeʃ"), 15 to Reading("ט״ו בחודש", "tetvˈav baχˈodeʃ"),
+    18 to Reading("י״ח בחודש", "judχˈet baχˈodeʃ"), 22 to Reading("כ״ב בחודש", "kafbˈet baχˈodeʃ"), 27 to Reading("כ״ז בחודש", "kafzˈajin baχˈodeʃ"),
+)
 internal fun moonPicture(day: Int) = if (day == 15) "moon_full" else "moon_$day"
 private val waxing = Reading("מת|מ|לא", "mit|ma|lˈe")
 private val waning = Reading("מת|מ|עט", "mit|ma|ʔˈet")
