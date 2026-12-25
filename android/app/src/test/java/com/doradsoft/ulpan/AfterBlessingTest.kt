@@ -13,9 +13,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
 import org.junit.Test
 
 class AfterBlessingTest {
+    companion object {
+        /** The foods are used before anything else of their file, which once left an empty food in the bread meals. */
+        @BeforeClass @JvmStatic fun foodsComeFirst() = assertEquals("bread", Food.BREAD.picture)
+    }
+
     @Test fun everyTableCanBeFinished() {
         for (level in Game.AFTER_BLESSING.levels) for (seed in 0..200) for (round in tableRounds(level, Random(seed))) {
             var last: Boolean? = null
