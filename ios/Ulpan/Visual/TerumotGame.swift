@@ -610,6 +610,7 @@ private struct HarvestCountBoard: View {
             }
         }
         .frame(width: cell * CGFloat(columns), height: cell * CGFloat(rows)).contentShape(Rectangle())
+        .teaches("crate", !s.solved) { size in [0.5, 2.5].map { CGPoint(x: size.width * $0 / CGFloat(columns), y: size.height / CGFloat(rows) / 2) } }
         .gesture(DragGesture(minimumDistance: 0).onChanged { move in
             guard !s.solved else { return }
             s.dismissHint()

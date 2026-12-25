@@ -156,7 +156,7 @@ private fun Street(light: Float, pictures: Map<String, ImageBitmap>, clock: Floa
 
 /**
  * The night's candles are put in, in any order, in the cups of one side. The shamash is taken, and it lights them from the new one on, which is
- * the innermost: או״ח תרע״ו ה׳ puts them in on the right and lights to the right, and the ט״ז there puts them in on the left and lights to the left. The player
+ * the innermost: או״ח תרע״ו ה׳ puts them in on the right and lights to the right, and the לבוש and the ט״ז there put them in on the left and light to the left. The player
  * chooses by the side, and is the one who counts: the shamash is taken only when there are enough. Without [ordered] a candle goes to its place by
  * itself. With [bless] the blessings come first.
  */

@@ -344,7 +344,8 @@ internal class CountRound(val shares: List<Share>) : Challenge {
                 val cell = minOf((maxWidth - 20.dp) / columns, (maxHeight - 20.dp) / rows, 90.dp)
                 Box(Modifier.background(Color(0xFF8A5B36), RoundedCornerShape(18.dp)).padding(10.dp)) {
                     // The finger counts from the left, and the fruits do not care.
-                    Canvas(Modifier.size(cell * columns, cell * rows).testTag("crate").semantics { contentDescription = "${share.total}" }.pointerInput(solved, at) {
+                    Canvas(Modifier.size(cell * columns, cell * rows).testTag("crate").semantics { contentDescription = "${share.total}" }
+                        .teaches("crate", !solved) { size -> listOf(0.5f, 2.5f).map { Offset(size.width * it / columns, size.height / rows / 2) } }.pointerInput(solved, at) {
                         if (solved) return@pointerInput
                         fun fruit(p: Offset) = if (p.x < 0 || p.y < 0 || p.x >= size.width || p.y >= size.height) -1 else (p.y / size.height * rows).toInt() * columns + (p.x / size.width * columns).toInt()
                         awaitEachGesture {
