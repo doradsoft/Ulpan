@@ -1,0 +1,81 @@
+name: Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  spec:
+    name: Cross-platform specification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check native implementations against spec.md
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          python3 tools/spec_sync.py --base "$BASE_SHA"
+
+  build-and-test:
+    name: Build SSG export, unit tests & multi-form-factor E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - name: Install Bun
+        run: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.2.5"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile || bun install
+
+      - name: Export shared curriculum & art assets
+        working-directory: web
+        run: node scripts/prepare.mjs
+
+      - name: Typecheck, Biome lint & unit parity tests
+        working-directory: web
+        run: |
+          bun x tsc --noEmit
+          bun x biome check src tests
+          bun test tests/unit
+
+      - name: Build static SSG export & pre-compress (.gz + .br)
+        working-directory: web
+        run: bun run build
+
+      - name: Install Playwright Chromium
+        working-directory: web
+        run: bun x playwright install --with-deps chromium
+
+      - name: Run multi-form-factor Playwright E2E (COOP/COEP + strict CSP)
+        working-directory: web
+        run: bun x playwright test
+
+      - name: Upload static site artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-web-static
+          path: web/out
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true

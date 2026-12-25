@@ -1,0 +1,33 @@
+{
+  "name": "ulpan-web",
+  "version": "0.14.0",
+  "private": true,
+  "scripts": {
+    "prepare:assets": "node scripts/prepare.mjs",
+    "predev": "node scripts/prepare.mjs",
+    "dev": "next dev -p 3040",
+    "prebuild": "node scripts/prepare.mjs",
+    "build": "next build",
+    "postbuild": "node scripts/postbuild.mjs",
+    "lint": "biome check src",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "bun test tests/unit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.0.0",
+    "onnxruntime-web": "^1.21.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@biomejs/biome": "^1.9.4",
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "sharp": "^0.34.5",
+    "typescript": "^5.8.2"
+  }
+}

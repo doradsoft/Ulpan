@@ -1,0 +1,583 @@
+"use client";
+
+import { AdvanceButton } from "@/components/AdvanceButton";
+import { SpokenText } from "@/components/SpokenText";
+import { StudyUnitModal } from "@/components/StudyUnitModal";
+import { pickSupportedLevel } from "@/core/catalog";
+import { Reading } from "@/core/reading";
+import { useUlpanSession } from "@/core/sessionContext";
+import type {
+  AgeGuidance,
+  CardMeta,
+  Level,
+  StudyUnitEntry,
+} from "@/core/types";
+import {
+  type HebrewCurriculumJson,
+  loadGeneratedJson,
+} from "@/games/clientData";
+import { type EngineFamily, GAME_ENGINE_REGISTRY } from "@/games/registry";
+import type { GameEngineProps, StageConfig } from "@/games/types";
+import { unlockWebAudio, useBoardReader } from "@/speech/WebBoardReader";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+const LoadingBoard = () => (
+  <div
+    style={{
+      minHeight: 260,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontWeight: 700,
+      color: "var(--teal)",
+    }}
+  >
+    מכין את הלוח...
+  </div>
+);
+
+const ENGINE_COMPONENTS: Record<
+  EngineFamily,
+  React.ComponentType<GameEngineProps>
+> = {
+  quiz: dynamic(() => import("@/games/engines/QuizEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  lineMatching: dynamic(() => import("@/games/engines/LineMatchingEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  sequences: dynamic(() => import("@/games/engines/SequencesEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  dropClassification: dynamic(
+    () => import("@/games/engines/DropClassificationEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
+  continents: dynamic(() => import("@/games/engines/ContinentsEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  patterns: dynamic(() => import("@/games/engines/PatternsEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  numberLogic: dynamic(() => import("@/games/engines/NumberLogicEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  storyProblems: dynamic(() => import("@/games/engines/StoryProblemsEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  additionFractions: dynamic(
+    () => import("@/games/engines/AdditionFractionsEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
+  articulation: dynamic(() => import("@/games/engines/ArticulationEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  paintSizeTemp: dynamic(() => import("@/games/engines/PaintSizeTempEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  sacredTimelines: dynamic(
+    () => import("@/games/engines/SacredTimelinesEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
+  placementElements: dynamic(
+    () => import("@/games/engines/PlacementElementsEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
+  memory: dynamic(() => import("@/games/engines/MemoryEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  typing: dynamic(() => import("@/games/engines/TypingEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  logicGates: dynamic(() => import("@/games/engines/LogicGatesEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+};
+
+// Warm core Hebrew reading dictionary on client module evaluation (bible-on-site #3972 pattern)
+if (typeof window !== "undefined") {
+  loadGeneratedJson<HebrewCurriculumJson>("hebrew.json").catch(() => {});
+}
+
+export function GameShellClient({
+  card,
+  ages,
+  studyUnit,
+}: {
+  card: CardMeta;
+  ages: AgeGuidance[];
+  studyUnit: StudyUnitEntry | null;
+}) {
+  const router = useRouter();
+  const {
+    filter,
+    level: sessionLevel,
+    setLevel: setSessionLevel,
+    soundOn,
+    setSoundOn,
+    today: liveToday,
+    markPlayed,
+    returnSeriesId,
+  } = useUlpanSession();
+
+  // Freeze Hebrew date on game entry across replays & level changes (spec.md)
+  const [frozenToday] = useState(() => liveToday);
+  const [activeLevel, setActiveLevel] = useState<Level>(() =>
+    pickSupportedLevel(card, sessionLevel, filter.age),
+  );
+  const [stage, setStage] = useState(0);
+  const [dealNonce, setDealNonce] = useState(0);
+  const [solved, setSolved] = useState(false);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [retryNotice, setRetryNotice] = useState(false);
+  const [hintActive, setHintActive] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(false);
+  const [stageCfg, setStageCfg] = useState<StageConfig>({
+    total: 1,
+    question: card.subtitle,
+    hasHint: false,
+  });
+  const [vocab, setVocab] = useState<{
+    readings?: Record<string, [string, string]>;
+    answers?: Record<string, [string, string]>;
+  }>({});
+
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoReadKeyRef = useRef<string>("");
+
+  useEffect(() => {
+    markPlayed(card.id);
+    loadGeneratedJson<HebrewCurriculumJson>("hebrew.json")
+      .then((heb) => setVocab({ readings: heb.readings, answers: heb.answers }))
+      .catch(() => {});
+  }, [card.id, markPlayed]);
+
+  const warmPrompts = useMemo(() => {
+    const list: Reading[] = [];
+    if (stageCfg.questionReading) list.push(stageCfg.questionReading);
+    if (stageCfg.narration) list.push(...stageCfg.narration);
+    return list;
+  }, [stageCfg.narration, stageCfg.questionReading]);
+
+  const reader = useBoardReader(soundOn, activeLevel, vocab, warmPrompts);
+
+  const goBack = useCallback(() => {
+    reader.stop();
+    if (returnSeriesId) {
+      router.push(`/series/${returnSeriesId.toLowerCase()}/`);
+    } else {
+      router.push("/");
+    }
+  }, [reader, returnSeriesId, router]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (studyOpen) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        goBack();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goBack, studyOpen]);
+
+  const dismissHint = useCallback(() => {
+    if (hintTimerRef.current !== null) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+    setHintActive(false);
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    if (retryTimerRef.current !== null) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    dismissHint();
+  }, [dismissHint]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  const changeLevel = (next: Level) => {
+    if (!card.levels.includes(next) || next === activeLevel) return;
+    unlockWebAudio();
+    clearTimers();
+    reader.stop();
+    setActiveLevel(next);
+    setSessionLevel(next);
+    setStage(0);
+    setSolved(false);
+    setExplanation(null);
+    setRetryNotice(false);
+    setDealNonce((n) => n + 1);
+  };
+
+  const configureStage = useCallback((cfg: StageConfig) => {
+    setStageCfg(cfg);
+  }, []);
+
+  // Auto-read each new playable question once when foregrounded (never on resize or solved revisit)
+  useEffect(() => {
+    if (solved || !soundOn || !stageCfg.question) return;
+    const hasVocab =
+      Boolean(vocab.readings) || Boolean(stageCfg.questionReading);
+    if (!hasVocab) return;
+
+    const readKey = `${card.id}:${activeLevel}:${dealNonce}:${stage}:${stageCfg.question}`;
+    if (autoReadKeyRef.current === readKey) return;
+    autoReadKeyRef.current = readKey;
+
+    const qReading =
+      stageCfg.questionReading ?? reader.resolveReading(stageCfg.question);
+    const followUps = stageCfg.narration ?? [];
+    if (qReading) {
+      reader.speakReading(qReading, { followUps });
+    } else if (followUps.length > 0) {
+      reader.speakReading(followUps[0], { followUps: followUps.slice(1) });
+    }
+  }, [
+    activeLevel,
+    card.id,
+    dealNonce,
+    reader,
+    solved,
+    soundOn,
+    stage,
+    stageCfg.narration,
+    stageCfg.question,
+    stageCfg.questionReading,
+    vocab.readings,
+  ]);
+
+  const replayPrompt = () => {
+    unlockWebAudio();
+    const qReading =
+      stageCfg.questionReading ?? reader.resolveReading(stageCfg.question);
+    const followUps = stageCfg.narration ?? [];
+    if (qReading) {
+      reader.speakReading(qReading, { followUps });
+    } else if (followUps.length > 0) {
+      reader.speakReading(followUps[0], { followUps: followUps.slice(1) });
+    }
+  };
+
+  const triggerHint = () => {
+    if (solved || !stageCfg.hasHint) return;
+    dismissHint();
+    setHintActive(true);
+    hintTimerRef.current = setTimeout(() => {
+      setHintActive(false);
+    }, stageCfg.hintDurationMs ?? 4200);
+  };
+
+  const submitAnswer = useCallback(
+    (
+      correct: boolean,
+      options?: {
+        explanation?: string;
+        completionSpeech?: Reading | string | null;
+      },
+    ) => {
+      unlockWebAudio();
+      dismissHint();
+      if (!correct) {
+        if (retryTimerRef.current !== null) clearTimeout(retryTimerRef.current);
+        setRetryNotice(true);
+        reader.playRetry();
+        retryTimerRef.current = setTimeout(() => {
+          setRetryNotice(false);
+        }, 3500);
+        return;
+      }
+      if (solved) return;
+      if (retryTimerRef.current !== null) clearTimeout(retryTimerRef.current);
+      setRetryNotice(false);
+      setSolved(true);
+      setExplanation(options?.explanation ?? null);
+
+      const isFinal = stage + 1 >= stageCfg.total;
+      const applauseKind: "STAGE" | "GAME" = isFinal ? "GAME" : "STAGE";
+      const speech = options?.completionSpeech;
+      if (speech instanceof Reading) {
+        reader.speakReading(speech, { applause: applauseKind });
+      } else if (typeof speech === "string" && speech.length > 0) {
+        reader.speakText(speech, { applause: applauseKind });
+      } else {
+        reader.playApplauseOnly(applauseKind);
+      }
+    },
+    [dismissHint, reader, solved, stage, stageCfg.total],
+  );
+
+  const handleAdvance = useCallback(() => {
+    unlockWebAudio();
+    clearTimers();
+    reader.stop();
+    setSolved(false);
+    setExplanation(null);
+    setRetryNotice(false);
+    if (stage + 1 < stageCfg.total) {
+      setStage((s) => s + 1);
+    } else {
+      setStage(0);
+      setDealNonce((n) => n + 1);
+    }
+  }, [clearTimers, reader, stage, stageCfg.total]);
+
+  const family = GAME_ENGINE_REGISTRY[card.id];
+  const EngineComponent = family ? ENGINE_COMPONENTS[family] : null;
+  const isFinalStage = stage + 1 >= stageCfg.total;
+
+  return (
+    <main className="game-shell" data-testid={`game-screen-${card.id}`}>
+      {/* Game Toolbar (spec.md: home logo, title, progress, difficulty, optional study, optional hint, sound) */}
+      <header className="game-toolbar">
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className="icon-pill-btn"
+            data-testid="game-home"
+            aria-label="חזרה למסך הבית"
+            onClick={goBack}
+          >
+            <img
+              src="/generated/art/ulpan.webp"
+              alt=""
+              width={26}
+              height={26}
+            />
+            <span>אולפן</span>
+          </button>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "clamp(1.05rem, 3.2vw, 1.38rem)",
+              fontWeight: 800,
+            }}
+          >
+            {card.title}
+          </h1>
+          <span
+            data-testid="game-progress"
+            style={{
+              background: "var(--paper-warm)",
+              padding: "4px 10px",
+              borderRadius: 999,
+              fontSize: "0.9rem",
+              fontWeight: 800,
+              color: "var(--teal)",
+            }}
+          >
+            {card.progress} {stage + 1} מתוך {Math.max(1, stageCfg.total)}
+          </span>
+        </div>
+
+        <div className="toolbar-group">
+          {/* Difficulty Selector exposing disabled stops visually & to ARIA */}
+          <div
+            role="radiogroup"
+            aria-label="רמת קושי"
+            style={{ display: "inline-flex", gap: 4 }}
+          >
+            {ages.map((age, idx) => {
+              const lvl = idx as Level;
+              const supported = card.levels.includes(lvl);
+              const selected = activeLevel === lvl;
+              return (
+                <button
+                  key={age.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-disabled={!supported}
+                  disabled={!supported}
+                  data-testid={`level-stop-${lvl}`}
+                  className={`icon-pill-btn ${selected ? "icon-pill-btn--active" : ""}`}
+                  style={{ minWidth: 40, paddingInline: 8 }}
+                  onClick={() => changeLevel(lvl)}
+                >
+                  {age.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {studyUnit && (
+            <button
+              type="button"
+              className="icon-pill-btn"
+              data-testid="study-button"
+              onClick={() => {
+                reader.stop();
+                setStudyOpen(true);
+              }}
+            >
+              <span aria-hidden="true">📖</span>
+              <span>לימוד</span>
+            </button>
+          )}
+
+          {stageCfg.hasHint && (
+            <button
+              type="button"
+              className={`icon-pill-btn ${hintActive ? "icon-pill-btn--active" : ""}`}
+              data-testid="hint-button"
+              disabled={solved}
+              onClick={triggerHint}
+            >
+              <span aria-hidden="true">💡</span>
+              <span>רמז</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="icon-pill-btn"
+            data-testid="sound-toggle"
+            aria-pressed={soundOn}
+            aria-label={soundOn ? "השתקת קול" : "הפעלת קול"}
+            onClick={() => {
+              if (!soundOn) unlockWebAudio();
+              setSoundOn(!soundOn);
+            }}
+          >
+            <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Question Banner (tap anywhere on banner or speaker button to replay) */}
+      <section className="question-banner">
+        <p
+          className="question-text spoken-control"
+          data-testid="game-question"
+          onClick={replayPrompt}
+        >
+          <SpokenText
+            text={stageCfg.question}
+            highlight={reader.highlightFor(stageCfg.question)}
+          />
+        </p>
+        <button
+          type="button"
+          className="icon-pill-btn"
+          data-testid="replay-question"
+          aria-label="השמעת השאלה מחדש"
+          onClick={replayPrompt}
+        >
+          🔊
+        </button>
+      </section>
+
+      {/* Interactive Game Board */}
+      <section className="game-board-area">
+        {EngineComponent ? (
+          <EngineComponent
+            card={card}
+            level={activeLevel}
+            today={frozenToday}
+            stage={stage}
+            dealNonce={dealNonce}
+            solved={solved}
+            hintActive={hintActive}
+            reader={reader}
+            configureStage={configureStage}
+            submitAnswer={submitAnswer}
+            dismissHint={dismissHint}
+          />
+        ) : null}
+      </section>
+
+      {/* Reserved Fixed-Height Feedback Footer (zero vertical board shift!) */}
+      <footer
+        className={`feedback-footer ${
+          solved
+            ? "feedback-footer--solved"
+            : retryNotice
+              ? "feedback-footer--retry"
+              : ""
+        }`}
+        aria-live="polite"
+        data-testid="feedback-footer"
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {solved ? (
+            <strong style={{ color: "var(--teal)", fontSize: "1.08rem" }}>
+              {explanation ??
+                (isFinalStage
+                  ? "יישר כוח! השלמתם את כל השלבים"
+                  : "כל הכבוד! תשובה נכונה")}
+            </strong>
+          ) : retryNotice ? (
+            <strong style={{ color: "var(--error-edge)", fontSize: "1.08rem" }}>
+              נסו שוב
+            </strong>
+          ) : (
+            <span style={{ fontSize: "0.95rem", color: "var(--ink)" }}>
+              {stageCfg.source ?? card.subtitle}
+            </span>
+          )}
+          {soundOn && reader.failed && (
+            <span
+              style={{
+                fontSize: "0.84rem",
+                color: "var(--ink)",
+                opacity: 0.85,
+              }}
+            >
+              ההקראה אינה זמינה
+            </span>
+          )}
+        </div>
+
+        {solved && (
+          <AdvanceButton
+            key={`${card.id}-${activeLevel}-${dealNonce}-${stage}`}
+            isFinalStage={isFinalStage}
+            paused={studyOpen}
+            label={stageCfg.advanceLabel}
+            onAdvance={handleAdvance}
+          />
+        )}
+      </footer>
+
+      {studyOpen && studyUnit && (
+        <StudyUnitModal
+          gameId={card.id}
+          unit={studyUnit}
+          onClose={() => setStudyOpen(false)}
+        />
+      )}
+    </main>
+  );
+}

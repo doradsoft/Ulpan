@@ -1,0 +1,242 @@
+import { type Page, expect, test } from "@playwright/test";
+import { GAME_ENGINE_REGISTRY } from "../../src/games/registry";
+
+function attachStrictGuards(page: Page) {
+  const errors: string[] = [];
+  const externalRequests: string[] = [];
+
+  page.on("pageerror", (err) => {
+    errors.push(`PageError: ${err.message}`);
+  });
+
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      errors.push(`ConsoleError: ${msg.text()}`);
+    }
+  });
+
+  page.on("response", (resp) => {
+    if (resp.status() >= 400) {
+      errors.push(`HTTP ${resp.status()}: ${resp.url()}`);
+    }
+  });
+
+  page.on("request", (req) => {
+    const url = req.url();
+    if (
+      !url.startsWith("http://127.0.0.1:") &&
+      !url.startsWith("http://localhost:") &&
+      !url.startsWith("data:") &&
+      !url.startsWith("blob:")
+    ) {
+      externalRequests.push(url);
+    }
+  });
+
+  return {
+    assertClean() {
+      expect(
+        externalRequests,
+        "Zero external third-party requests allowed",
+      ).toEqual([]);
+      expect(errors, "Zero console or page/CSP errors allowed").toEqual([]);
+    },
+  };
+}
+
+async function assertZeroHorizontalOverflow(page: Page, contextLabel: string) {
+  const overflow = await page.evaluate(() => {
+    const doc = document.documentElement;
+    return doc.scrollWidth - doc.clientWidth;
+  });
+  expect(
+    overflow,
+    `Horizontal overflow on ${contextLabel}`,
+  ).toBeLessThanOrEqual(1);
+}
+
+const FORM_FACTORS = [
+  { name: "Foldable Cover (280x653)", width: 280, height: 653 },
+  { name: "Mobile Portrait (390x844)", width: 390, height: 844 },
+  { name: "Mobile Landscape (844x390)", width: 844, height: 390 },
+  { name: "Foldable Near-Square (717x512)", width: 717, height: 512 },
+  { name: "Tablet (1024x768)", width: 1024, height: 768 },
+  { name: "Desktop (1440x900)", width: 1440, height: 900 },
+];
+
+test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => {
+  for (const vp of FORM_FACTORS) {
+    test(`Home renders cleanly with zero overflow & COOP/COEP isolation on ${vp.name}`, async ({
+      page,
+    }) => {
+      const guards = attachStrictGuards(page);
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/");
+
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      await expect(page.locator("html")).toHaveAttribute("lang", "he");
+
+      const isolated = await page.evaluate(() => window.crossOriginIsolated);
+      expect(isolated).toBe(true);
+
+      await expect(page.locator("h1")).toContainText("אולפן");
+      const cardCount = await page.locator(".library-card").count();
+      expect(cardCount).toBeGreaterThan(20);
+
+      await assertZeroHorizontalOverflow(page, vp.name);
+      guards.assertClean();
+    });
+  }
+
+  test("Seasonal filter, age filter, series page, privacy & credits routes work without errors", async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    // Toggle seasonal filter (מעגל השנה)
+    const seasonBtn = page.getByTestId("filter-seasonal");
+    await seasonBtn.click();
+    await expect(seasonBtn).toHaveAttribute("aria-pressed", "true");
+    await seasonBtn.click();
+    await expect(seasonBtn).toHaveAttribute("aria-pressed", "false");
+
+    // Navigate to a Series SSG page
+    await page.goto("/series/fractions_journey/");
+    await expect(page.locator("h1")).toBeVisible();
+    expect(await page.locator(".library-card").count()).toBeGreaterThanOrEqual(
+      2,
+    );
+    await assertZeroHorizontalOverflow(page, "Series fractions_journey");
+
+    // Verify SSG Privacy & Credits pages and SEO endpoints
+    await page.goto("/privacy/");
+    await expect(page.locator("body")).toContainText("פרטיות");
+    await page.goto("/credits/");
+    await expect(page.locator("body")).toContainText("מקורות");
+
+    const llmsResp = await page.request.get("/llms.txt");
+    expect(llmsResp.status()).toBe(200);
+    expect(await llmsResp.text()).toContain("אולפן");
+
+    const sitemapResp = await page.request.get("/sitemap.xml");
+    expect(sitemapResp.status()).toBe(200);
+    expect(await sitemapResp.text()).toContain("/game/gates/");
+
+    guards.assertClean();
+  });
+});
+
+const ALL_IMPLEMENTED_SLUGS = Object.keys(GAME_ENGINE_REGISTRY).map((id) =>
+  id.toLowerCase(),
+);
+
+test.describe("All 58 Implemented Games Launch, StudyUnit & Foldable Resize Preservation", () => {
+  test("Every single implemented game (58/58) launches with an immediate nonempty Hebrew question, zero 404s & zero overflow", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const guards = attachStrictGuards(page);
+    await page.setViewportSize({ width: 1024, height: 768 });
+
+    for (const slug of ALL_IMPLEMENTED_SLUGS) {
+      await page.goto(`/game/${slug}/`);
+      const q = page.getByTestId("game-question");
+      await expect(q, `Question visible for ${slug}`).toBeVisible({
+        timeout: 10_000,
+      });
+      const text = (await q.innerText()).trim();
+      expect(text.length, `Nonempty Hebrew prompt for ${slug}`).toBeGreaterThan(
+        2,
+      );
+      await assertZeroHorizontalOverflow(page, `/game/${slug}/`);
+    }
+
+    guards.assertClean();
+  });
+
+  test("Dynamic fold/unfold resize preserves active game deal & StudyUnit modal opens cleanly", async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    // Start on Foldable Cover (280x653)
+    await page.setViewportSize({ width: 280, height: 653 });
+    await page.goto("/game/gates/");
+
+    const q = page.getByTestId("game-question");
+    await expect(q).toBeVisible();
+    const promptBeforeUnfold = await q.innerText();
+    await assertZeroHorizontalOverflow(page, "gates on Foldable Cover 280x653");
+
+    // Unfold to Foldable Inner / Tablet width (840x840) — active deal & prompt must not reset
+    await page.setViewportSize({ width: 840, height: 840 });
+    await expect(q).toHaveText(promptBeforeUnfold);
+    await assertZeroHorizontalOverflow(page, "gates unfolded 840x840");
+
+    // Open StudyUnit (`לימוד`) modal if present on GATES
+    const studyBtn = page.getByRole("button", { name: /לימוד/ });
+    if ((await studyBtn.count()) > 0) {
+      await studyBtn.first().click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+
+    guards.assertClean();
+  });
+
+  test("Local Hebrew neural voice worker (/noa-worker.mjs + noa.onnx WASM) synthesizes waveform & syllable spans under strict CSP + COOP/COEP", async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.goto("/");
+
+    const result = await page.evaluate(async () => {
+      return await new Promise<{
+        sampleCount: number;
+        spanCount: number;
+        error?: string;
+      }>((resolve) => {
+        const w = new Worker("/noa-worker.mjs", { type: "module" });
+        w.onmessage = (ev) => {
+          const d = ev.data;
+          w.terminate();
+          resolve({
+            sampleCount: d.samples ? d.samples.length : 0,
+            spanCount: Array.isArray(d.spans) ? d.spans.length : 0,
+            error: d.error,
+          });
+        };
+        w.onerror = (err) => {
+          w.terminate();
+          resolve({
+            sampleCount: 0,
+            spanCount: 0,
+            error: err.message || "Worker error",
+          });
+        };
+        w.postMessage({
+          type: "synthesize",
+          requestId: 1,
+          text: "שלום",
+          ipa: "ʃalˈom",
+          syllables: [
+            { start: 0, end: 2 },
+            { start: 2, end: 4 },
+          ],
+          sounds: [
+            { start: 0, end: 2 },
+            { start: 2, end: 6 },
+          ],
+        });
+      });
+    });
+
+    expect(result.error).toBeUndefined();
+    expect(result.sampleCount).toBeGreaterThan(5000);
+    expect(result.spanCount).toBe(2);
+    guards.assertClean();
+  });
+});

@@ -13,3 +13,13 @@ keystore.properties
 captures/
 __pycache__/
 .DS_Store
+web/node_modules/
+web/.next/
+web/out/
+web/public/generated/
+web/.playwright-report/
+web/playwright-report/
+web/test-results/
+web/.coverage/
+web/next-env.d.ts
+*.tsbuildinfo

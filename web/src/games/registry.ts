@@ -1,0 +1,113 @@
+export type EngineFamily =
+  | "quiz"
+  | "lineMatching"
+  | "sequences"
+  | "dropClassification"
+  | "continents"
+  | "patterns"
+  | "numberLogic"
+  | "storyProblems"
+  | "additionFractions"
+  | "articulation"
+  | "paintSizeTemp"
+  | "sacredTimelines"
+  | "placementElements"
+  | "memory"
+  | "typing"
+  | "logicGates";
+
+export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
+  // 1. Quiz Engine (6)
+  WORD_RELATIONS: "quiz",
+  COMPLETE_SENTENCE: "quiz",
+  NEXT_SENTENCE: "quiz",
+  PASSAGES: "quiz",
+  DOT_PUZZLES: "quiz",
+  CAPITALS: "quiz",
+
+  // 2. Line Matching Engine (8)
+  GATES: "lineMatching",
+  BLESSINGS: "lineMatching",
+  FRACTIONS: "lineMatching",
+  NUMBERS: "lineMatching",
+  COLORS: "lineMatching",
+  TRIANGLES: "lineMatching",
+  ANGLES: "lineMatching",
+  NIQQUD_NAMES: "lineMatching",
+
+  // 3. Sequences Engine (2)
+  SYMBOL_SERIES: "sequences",
+  ARITHMETIC_SERIES: "sequences",
+
+  // 4. Drop & Classification Engine (10)
+  PLATES: "dropClassification",
+  ARK: "dropClassification",
+  ROLES: "dropClassification",
+  HORMONES: "dropClassification",
+  STATES: "dropClassification",
+  MAGNETS: "dropClassification",
+  DOMAINS: "dropClassification",
+  KINGDOMS: "dropClassification",
+  PHYLA: "dropClassification",
+  CLASSES: "dropClassification",
+
+  // 5. Continents (1)
+  CONTINENTS: "continents",
+
+  // 6. Visual Reasoning Patterns (6)
+  ODD_ONE: "patterns",
+  MOTION_PATTERNS: "patterns",
+  VISUAL_MATRIX: "patterns",
+  SHAPE_ANALOGY: "patterns",
+  PATTERN_PATCH: "patterns",
+  PAPER_FOLDING: "patterns",
+
+  // 7. Number Logic (4)
+  NUMBER_FIGURES: "numberLogic",
+  PICTURE_EQUATIONS: "numberLogic",
+  HIDDEN_DIGIT: "numberLogic",
+  INEQUALITIES: "numberLogic",
+
+  // 8. Story Problems (3)
+  WORD_PROBLEMS: "storyProblems",
+  TRAVEL: "storyProblems",
+  ELECTRIC_POWER: "storyProblems",
+
+  // 9. Addition & Fractions Bespoke (4)
+  ADDITION: "additionFractions",
+  SLICES: "additionFractions",
+  BASKET: "additionFractions",
+  SCALES: "additionFractions",
+
+  // 10. Articulation (1)
+  ARTICULATION: "articulation",
+
+  // 11. Paint Mixing, Animal Size Compare & Thermal States (3)
+  MIX_COLORS: "paintSizeTemp",
+  SIZE_COMPARE: "paintSizeTemp",
+  TEMPERATURE: "paintSizeTemp",
+
+  // 12. Sacred Regions, Tribal Banners & Rabbinic Timelines (4)
+  CAMPS: "sacredTimelines",
+  TRIBES: "sacredTimelines",
+  FIRST_ZION: "sacredTimelines",
+  CHIEF_RABBIS: "sacredTimelines",
+
+  // 13. Periodic Table Elements, Refuge Cities & Compass (3)
+  ELEMENTS: "placementElements",
+  REFUGE: "placementElements",
+  COMPASS: "placementElements",
+
+  // 14. Memory (1–4 local multiplayer) (1)
+  MEMORY: "memory",
+
+  // 15. Hebrew Typing with Prefix Lock (1)
+  TYPING: "typing",
+
+  // 16. Digital Logic Gates Simulation (1)
+  LOGIC_GATES: "logicGates",
+};
+
+export const IMPLEMENTED_GAME_IDS = new Set<string>(
+  Object.keys(GAME_ENGINE_REGISTRY),
+);

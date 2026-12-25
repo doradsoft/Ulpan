@@ -1,0 +1,35 @@
+import type { HebrewDay } from "@/core/hebrewCalendar";
+import type { Reading } from "@/core/reading";
+import type { CardMeta, Level } from "@/core/types";
+import type { BoardReaderController } from "@/speech/WebBoardReader";
+
+export interface StageConfig {
+  total: number;
+  question: string;
+  questionReading?: Reading | null;
+  narration?: Reading[];
+  source?: string;
+  hasHint?: boolean;
+  hintDurationMs?: number;
+  advanceLabel?: string;
+}
+
+export interface GameEngineProps {
+  card: CardMeta;
+  level: Level;
+  today: HebrewDay;
+  stage: number;
+  dealNonce: number;
+  solved: boolean;
+  hintActive: boolean;
+  reader: BoardReaderController;
+  configureStage: (config: StageConfig) => void;
+  submitAnswer: (
+    correct: boolean,
+    options?: {
+      explanation?: string;
+      completionSpeech?: Reading | string | null;
+    },
+  ) => void;
+  dismissHint: () => void;
+}
