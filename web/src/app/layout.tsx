@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { bodyFont, headingFont } from "./fonts";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ulpan.dorad.fyi";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ulpan.games";
 
 export const viewport: Viewport = {
   width: "device-width",

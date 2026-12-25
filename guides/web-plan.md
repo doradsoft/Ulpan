@@ -1,6 +1,6 @@
 # Ulpan Web Platform Plan (3rd Platform)
 
-> **Status:** Wave 0 + Wave 1/2 initial implementation built on branch `web-platform` (based on `origin/claude/project-thread-m6nu1d`, **136 lessons, 39 topics, 28 series**), featuring **58 live full-parity games across 16 engine families**, Next.js 16 static SSG export (`web/out/`), local `noa.onnx` Web Worker speech, content-addressed offline PWA caching, and drop-in Nginx configuration ([`web/deploy/nginx-ulpan.conf`](../web/deploy/nginx-ulpan.conf)) for the shared `dorad.fyi` host on AWS `il-central-1`.
+> **Status:** Wave 0 + Wave 1/2 initial implementation built on branch `web-platform` (based on `origin/claude/project-thread-m6nu1d`, **136 lessons, 39 topics, 28 series**), featuring **58 live full-parity games across 16 engine families**, Next.js 16 static SSG export (`web/out/`), local `noa.onnx` Web Worker speech, content-addressed offline PWA caching, and drop-in Nginx configuration ([`web/deploy/nginx-ulpan.conf`](../web/deploy/nginx-ulpan.conf)) for **`https://ulpan.games`** on the shared `dorad.fyi` host on AWS `il-central-1`.
 > *(Note: Section 2 below records the initial 113-lesson audit on `a8ebf39`; `tools/web_export.py` automatically exports all 136 lessons, 39 topics, 28 series, 65 vector SVG logos, and 295 WebP assets from `claude/project-thread-m6nu1d`.)*
 > **Scope:** Adding a full-parity **Website / PWA** alongside native Android (Kotlin/Compose) and iOS (SwiftUI), engineered across **mobile, foldable, tablet, and desktop** form factors.
 
