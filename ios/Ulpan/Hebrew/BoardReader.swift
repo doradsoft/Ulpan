@@ -15,6 +15,15 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private var player: AVAudioPlayer?
     private var playback: Task<Void, Never>?
     private var preparation: Task<Void, Never>?
+    /// The names that are read before an answer that waits for them.
+    private var waiting: Task<Void, Never>?
+    /// Names that wait for the one that is read now.
+    private var following = [Reading]()
+    private var requested: Reading?
+    private var polite = false
+    /// Whether an answer waits for the names that are read now.
+    private var patient = false
+    private var turn = 0
 
     override init() {
         super.init()
@@ -37,7 +46,13 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
     }
 
-    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) }
+    /// Phrases that a game puts together, such as an amount or a time.
+    private func composed(_ text: String) -> Reading? {
+        Money.reading(of: text) ?? Length.reading(of: text) ?? Kitchen.reading(of: text) ?? WeekStep.reading(of: text) ?? DayTime.reading(of: text)
+            ?? TimeLength.reading(of: text) ?? Celsius.reading(of: text) ?? WorldMoney.reading(of: text) ?? TableMeal.reading(of: text)
+    }
+
+    func reading(_ text: String) -> Reading? { vocabulary[text] ?? Reading.lookup(text) ?? composed(text) }
 
     func highlight(for reading: Reading) -> Range<String.Index>? {
         guard active == reading, let syllable, reading.spans.indices.contains(syllable) else { return nil }
@@ -64,6 +79,11 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     func stop() {
         playback?.cancel()
         playback = nil
+        waiting?.cancel()
+        waiting = nil
+        following.removeAll()
+        requested = nil
+        patient = false
         player?.stop()
         player = nil
         fallback = nil
@@ -72,6 +92,17 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         syllable = nil
         failed = false
     }
+
+    /// What `act` reads waits for what is read now, so that both names of a pair are heard, one after the other.
+    func politely(_ act: () -> Void) {
+        let before = polite
+        polite = true
+        act()
+        polite = before
+    }
+
+    /// The names that wait are not needed any more.
+    func forget() { following.removeAll() }
 
     func say(_ text: String) {
         guard !text.isEmpty else { return }
@@ -82,15 +113,18 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     func preview(_ text: String) {
         guard soundOn, !text.isEmpty else { return }
-        read(vocabulary[text] ?? answerReading(text) ?? Reading(text, ""))
+        read(vocabulary[text] ?? answerReading(text) ?? composed(text) ?? Reading(text, ""))
     }
 
     func read(_ reading: Reading, followedBy: [Reading] = []) {
         play([reading] + followedBy)
     }
 
-    func retry() {
-        play([Reading("נ|סו שוב", "na|sˈu ʃˈuv")], cue: "uh_oh")
+    /// Speaks the name of the wrong pick first, so that the player hears what was picked.
+    func retry(after name: String? = nil) {
+        let again = Reading("נ|סו שוב", "na|sˈu ʃˈuv")
+        guard let name else { return play([again], cue: "uh_oh") }
+        play([reading(name) ?? Reading(name, ""), again], cue: "uh_oh", cueBefore: 1)
     }
 
     func applaud(last: Bool, after name: String? = nil) {
@@ -98,16 +132,40 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play(words, after: "applause", brief: !last)
     }
 
-    private func play(_ readings: [Reading], cue: String? = nil, after: String? = nil, brief: Bool = false) {
+    private func play(_ readings: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false) {
         guard soundOn else { return }
-        stop()
+        let name = cue == nil && after == nil
+        func short(_ all: [Reading]) -> Bool { all.reduce(0) { $0 + $1.spans.count } <= 10 }
+        if polite, name, playback != nil {
+            for reading in readings where reading != requested && !following.contains(reading) { following.append(reading) }
+            // An answer does not wait for whole sentences.
+            patient = short(following + [requested].compactMap { $0 })
+            return
+        }
+        let before = patient && !name ? playback : nil
+        if before == nil { stop() }
+        waiting = before
+        patient = polite && name && short(readings)
+        if name { requested = readings.first }
+        turn += 1
+        let mine = turn
         playback = Task { [weak self] in
+            await before?.value
             guard let self, !Task.isCancelled else { return }
-            if let cue, let clip = SpeechClip.recording(cue, brief: brief) {
-                await playPCM(clip)
-            }
-            for reading in readings {
+            var queue = readings, index = -1
+            while true {
+                if queue.isEmpty {
+                    guard name, !following.isEmpty else { break }
+                    queue.append(following.removeFirst())
+                }
+                let reading = queue.removeFirst()
+                index += 1
+                requested = reading
                 guard !Task.isCancelled else { return }
+                if index == cueBefore, let cue, let clip = SpeechClip.recording(cue, brief: brief) {
+                    await playPCM(clip)
+                    guard !Task.isCancelled else { return }
+                }
                 let clip = await engine.clip(reading)
                 guard !Task.isCancelled else { return }
                 active = reading
@@ -122,6 +180,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             }
             if !Task.isCancelled, let after, let clip = SpeechClip.recording(after, brief: brief) {
                 await playPCM(clip)
+            }
+            if turn == mine {
+                playback = nil
+                requested = nil
             }
         }
     }

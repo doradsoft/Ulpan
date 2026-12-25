@@ -55,7 +55,7 @@ internal data class ClockTime(val minutes: Int) {
 }
 
 // Preserve the app's numeral syllables and word boundaries when adding prefixes.
-private fun clockNumber(value: Int): Pair<String, String> {
+internal fun clockNumber(value: Int): Pair<String, String> {
     val n = numberReading(value)
     fun marked(word: String, spans: List<IntRange>) = buildString {
         for (range in spans) {

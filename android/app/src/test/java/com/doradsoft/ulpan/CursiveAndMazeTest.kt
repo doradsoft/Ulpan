@@ -4,6 +4,7 @@ import com.doradsoft.ulpan.patterns.MazeDir
 import com.doradsoft.ulpan.patterns.MazeGrid
 import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
+import com.doradsoft.ulpan.writing.CURSIVE_DECK
 import com.doradsoft.ulpan.writing.CursiveMatchGame
 import com.doradsoft.ulpan.writing.cursiveLetters
 import com.doradsoft.ulpan.writing.cursivePool
@@ -18,19 +19,14 @@ class CursiveAndMazeTest {
         assertEquals(27, cursiveLetters.size)
         assertEquals(traceLetters.map { it.letter }.toSet(), cursiveLetters.map { it.letter }.toSet())
         for (letter in cursiveLetters) {
-            assertTrue(letter.strokes.isNotEmpty())
-            assertTrue(letter.strokes.all { it.size >= 2 })
             assertTrue(letter.reading.text.isNotBlank())
         }
-        for (level in listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)) {
-            val pool = cursivePool(level)
-            assertEquals(pool.size, pool.map { it.letter }.toSet().size)
-            val game = CursiveMatchGame(level)
-            assertEquals(if (level == Difficulty.LITTLE) 3 else 4, game.boardSize)
-            assertTrue(pool.size >= game.boardSize * 3)
-        }
-        assertTrue(cursivePool(Difficulty.TEEN).any { it.letter == 'ם' })
-        assertTrue(cursivePool(Difficulty.LITTLE).none { it.letter == 'ם' })
+        // Matching letterforms is a beginner's skill, so the game stops at LITTLE (#124).
+        assertEquals(setOf(Difficulty.LITTLE), Game.CURSIVE_MATCH.levels)
+        assertEquals(20, cursivePool.size)
+        assertTrue(cursivePool.none { it.letter in "ךםןףץוי" })
+        assertEquals(3, CursiveMatchGame().boardSize)
+        assertEquals(0, CURSIVE_DECK % 3)
     }
 
     @Test

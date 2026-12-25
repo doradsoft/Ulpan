@@ -8,6 +8,8 @@ struct HebrewGame: View {
         case "TYPING": TypingGame(s: s)
         case "TRACE": TraceGame(s: s)
         case "CIPHER": CipherGame(s: s)
+        case "PHONEMES": SoundTrainGame(s: s)
+        case "RHYMES": RhymeGame(s: s)
         case "CURSIVE_MATCH": CursiveMatchGame(s: s)
         case "ARTICULATION": ArticulationGame(s: s, reader: s.reader)
         default: NiqqudGame(s: s)
@@ -166,6 +168,8 @@ private struct TypingBoard: View {
             HebrewField(text: Binding(get: { draft }, set: {
                 draft = $0
                 rejected = false
+                // A word that is typed to its end needs no button.
+                if progress.typed == lesson.word { submit() }
             }),
                         word: lesson.word, solved: s.solved, submit: submit)
                 .frame(height: 50)

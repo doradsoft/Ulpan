@@ -29,7 +29,8 @@ enum class Subcategory(val category: Category, val label: String) {
     GEOMETRY(Category.MATH, "הנדסה"),
     ALGEBRA(Category.MATH, "אלגברה"),
     TIME(Category.DAILY_LIFE, "מדידת זמן"),
-    SAFETY(Category.DAILY_LIFE, "בטיחות וסביבה"),
+    SAFETY(Category.DAILY_LIFE, "בטיחות"),
+    ENVIRONMENT(Category.DAILY_LIFE, "איכות הסביבה"),
     ECONOMICS(Category.DAILY_LIFE, "כלכלה וצרכנות"),
     MEASUREMENTS(Category.DAILY_LIFE, "מדידות"),
     EMOTIONS(Category.DAILY_LIFE, "רגשות וחברה"),
@@ -346,14 +347,14 @@ enum class Game(
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.MISHPATIM, Parasha.KI_TISA, Parasha.REEH)),
     KOSHER_SIGNS("סימני כשרות", "בודקים פרסות, קשקשים וסימני כשרות בבעלי חיים", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TANAKH, Subcategory.HALACHA), parashot = setOf(Parasha.SHEMINI, Parasha.REEH)),
-    CREATION("מעשה בראשית", "מה ברא ה׳ בכל יום מימי הבריאה?", "סבב", allLevels,
+    CREATION("מעשה בראשית", "בונים את העולם יום אחר יום", "יום", allLevels - Difficulty.TEEN,
         setOf(Subcategory.TANAKH), parashot = setOf(Parasha.BERESHIT)),
-    ANIMAL_DIET("תזונת בעלי חיים", "אוכלי צמחים, אוכלי בשר ואוכלי כול", "סבב", allLevels - Difficulty.BABY,
+    ANIMAL_DIET("תזונת בעלי חיים", "מושיבים כל חיה ליד השולחן שמגיש את האוכל שלה", "סבב", setOf(Difficulty.LITTLE, Difficulty.BIG),
         setOf(Subcategory.TAXONOMY)),
     ANIMAL_HOMES("החיה וביתה", "מחזירים כל בעל חיים אל ביתו ובית גידולו", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.TAXONOMY)),
     RECYCLING("פחי המיחזור", "ממיינים פסולת, גזם וגניזה לפי הכללים בישראל", "סבב", allLevels,
-        setOf(Subcategory.SAFETY)),
+        setOf(Subcategory.ENVIRONMENT)),
     ROAD_SAFETY("זהירות בדרכים", "מזהים תמרורי ישראל וחוצים את הכביש בבטחה", "סבב", allLevels,
         setOf(Subcategory.SAFETY)),
     EMERGENCY("חירום והצלה", "יודעים למי מתקשרים ואיך פועלים בבטחה בחירום", "סבב", allLevels - Difficulty.BABY,
@@ -374,11 +375,11 @@ enum class Game(
         setOf(Subcategory.READING)),
     WORD_ROOTS("שורשים ומשפחות מילים", "מגלים את השורש המשותף, גזרות ושבעת הבניינים", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING)),
-    PHONEMES("צליל פותח וסוגר", "מזהים באיזה צליל ואות מתחילה ונגמרת כל מילה", "סבב", allLevels - Difficulty.TEEN,
+    PHONEMES("צליל פותח וסוגר", "מעלים תמונות לרכבת לפי הצליל הראשון והאחרון", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.READING)),
     WEEKDAYS("ימי השבוע", "מסדרים את השבוע ויודעים מה בא קודם ואחרי", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.TIME)),
-    WEATHER("מזג אוויר ומדחום", "קוראים מדחום, מזהים עונות ומתאימים לבוש", "סבב", allLevels,
+    WEATHER("מזג אוויר ומדחום", "מתלבשים לפי מזג האוויר ומשנים אותו במדחום", "סבב", allLevels,
         setOf(Subcategory.PHYSICS)),
     MOON_PHASES("מופעי הירח", "עוקבים אחרי הירח לאורך החודש העברי", "סבב", allLevels,
         setOf(Subcategory.PHYSICS), parashot = setOf(Parasha.BO)),
@@ -394,7 +395,7 @@ enum class Game(
         setOf(Subcategory.TIME)),
     ANALOG_DURATION("משך זמן · מחוגים", "רואים על השעון כמה זמן עבר ומתי מסיימים", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
-    LENGTH_MEASURE("מדידת אורך", "מודדים בסרגל, קוראים שנתות וממירים יחידות", "סבב", allLevels,
+    LENGTH_MEASURE("מדידת אורך", "מודדים בסרגל וגוזרים סרטים בדיוק באורך", "סבב", allLevels,
         setOf(Subcategory.MEASUREMENTS)),
     KITCHEN_MEASURE("מדידה במטבח", "מודדים נוזלים ומצרכים למתכון בכוס ובמשקל", "סבב", allLevels,
         setOf(Subcategory.MEASUREMENTS)),
@@ -410,27 +411,27 @@ enum class Game(
         setOf(Subcategory.PUZZLES)),
     SYMMETRY("השלמת סימטריה", "משלימים את הצד החסר ומזהים צירי סימטריה", "סבב", allLevels,
         setOf(Subcategory.VISUAL_PERCEPTION)),
-    RHYMES("חרוזים", "מוצאים זוגות מילים שמתחרזות לפי הצליל הסופי", "סבב", allLevels - Difficulty.TEEN,
+    RHYMES("חרוזים", "משחילים על חוט מילים שמתחרזות", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.READING)),
-    FACE_PARTS("איברי הפנים", "מצביעים על כל איבר בפנים לפי השם שנשמע", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
+    FACE_PARTS("איברי הפנים", "מצביעים על כל איבר בפנים לפי השם שנשמע", "סבב", setOf(Difficulty.BABY),
         setOf(Subcategory.ANATOMY)),
-    DIRECTION_ODD("כיוון שונה", "מוצאים את הפריט שפונה לכיוון אחר מהשאר", "סבב", allLevels,
+    DIRECTION_ODD("כיוון שונה", "מוצאים מי פונה לכיוון אחר מהשאר", "סבב", setOf(Difficulty.BABY, Difficulty.LITTLE),
         setOf(Subcategory.VISUAL_PERCEPTION)),
-    CIPHER("כתב סתרים", "מגלים את המשפט הנסתר בעזרת מקרא הסמלים", "סבב", allLevels - Difficulty.BABY,
+    CIPHER("כתב סתרים", "מפענחים אמרות מפרקי אבות שכתובות בחיות", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING, Subcategory.PUZZLES)),
-    CURSIVE_MATCH("דפוס וכתב יד", "מחברים בקו כל אות בדפוס לצורתה בכתב יד", "לוח", allLevels - Difficulty.BABY,
+    CURSIVE_MATCH("דפוס וכתב יד", "מחברים בקו כל אות בדפוס לצורתה בכתב יד", "לוח", setOf(Difficulty.LITTLE),
         setOf(Subcategory.READING)),
     MAZE("מבוך", "מוצאים את הדרך מההתחלה אל היציאה בלי לחצות קירות", "לוח", allLevels,
         setOf(Subcategory.PUZZLES)),
     GYRO_MAZE("מבוך בג׳ירוסקופ", "מטים את המכשיר כדי לגלגל את הכדור דרך המבוך ליעד", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
-    CHESS("שחמט", "מתרגלים תנועת כלים, הכאות ומט במהלך אחד ללא צלבים", "לוח", allLevels - Difficulty.BABY,
+    CHESS("שחמט", "אוספים כוכבים, נותנים מט ומשחקים נגד המחשב", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
-    CHECKERS("דמקה", "קופצים באלכסון, מבצעים הכאות כפולות ומכתירים מלכה", "לוח", allLevels - Difficulty.BABY,
+    CHECKERS("דמקה", "אוכלים בשרשרת, מכתירים מלכה ומשחקים נגד המחשב", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
     PEG_SOLITAIRE("מחשבת", "קופצים מעל גולות עד שתישאר גולה אחת בלבד", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
-    SUDOKU("סודוקו", "משלימים את לוח המספרים בלי חזרות בשורה, בטור ובריבוע", "לוח", allLevels - Difficulty.BABY,
+    SUDOKU("סודוקו", "כל מספר פעם אחת בכל שורה, בכל טור ובכל ריבוע", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME));
@@ -463,7 +464,7 @@ enum class GameSeries(
     BLESSINGS_SERIES("ברכות הנהנין ואחרונה", "מברכים לפני ואחרי האכילה והשתייה", listOf(Game.BLESSINGS, Game.AFTER_BLESSING)),
     KASHRUT_SERIES("כשרות והמטבח הכשר", "סימני כשרות בבעלי חיים והפרדת בשר וחלב", listOf(Game.KOSHER_SIGNS, Game.KOSHER_KITCHEN)),
     ANIMAL_WORLD("עולם בעלי החיים", "בתי החיות, בתי גידול ותזונה בטבע", listOf(Game.ANIMAL_HOMES, Game.ANIMAL_DIET)),
-    DAILY_SAFETY("בטיחות וסביבה בישראל", "פחי המיחזור, זהירות בדרכים וחירום והצלה", listOf(Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY)),
+    DAILY_SAFETY("בטיחות בישראל", "זהירות בדרכים וחירום והצלה", listOf(Game.ROAD_SAFETY, Game.EMERGENCY)),
     SHABBAT_PRAYER("שבת ותפילה", "סדר התפילה והיום, שבת והבדלה ול״ט מלאכות", listOf(Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT)),
     MITZVOT_LIFE("מצוות ודרך ארץ", "תרומות ומעשרות, הדלקת חנוכייה ובין אדם לחברו", listOf(Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)),
     HEBREW_GRAMMAR("לשון וצלילי העברית", "צליל פותח וסוגר, חרוזים, זכר ונקבה ושורשים", listOf(Game.PHONEMES, Game.RHYMES, Game.GENDER_NUMBERS, Game.WORD_ROOTS)),
@@ -516,6 +517,12 @@ internal fun groupRowItems(games: List<Game>): List<LibraryItem> {
     }
 }
 
+/** Games offered by a review build (-PreviewGames), or null to offer the whole catalog. */
+internal fun parseReviewGames(names: String): Set<Game>? =
+    names.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map(Game::valueOf).toSet().ifEmpty { null }
+
+internal val reviewGames: Set<Game>? = parseReviewGames(BuildConfig.REVIEW_GAMES)
+
 internal data class GameFilter(
     val seasonal: Boolean = false,
     val selected: Boolean = false, // Ages and calendar stay active when categories are off.
@@ -526,8 +533,8 @@ internal data class GameFilter(
     fun levelsFor(game: Game): Set<Difficulty> =
         if (age == null) game.levels else setOfNotNull(age.takeIf { it in game.levels })
 
-    fun games(today: HebrewDay): List<Game> = Game.entries.filter { game ->
-        (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
+    fun games(today: HebrewDay, review: Set<Game>? = reviewGames): List<Game> = Game.entries.filter { game ->
+        (review == null || game in review) && (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
             (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
             levelsFor(game).isNotEmpty()
     }

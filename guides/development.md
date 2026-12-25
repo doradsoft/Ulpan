@@ -69,6 +69,12 @@ adb -s localhost:6520 install -r app/build/outputs/apk/debug/app-x86_64-debug.ap
 adb -s localhost:6520 shell am start -n com.doradsoft.ulpan/.MainActivity
 ```
 
+To review particular minigames, build with only those on Home. List their `Game` names, separated by commas. Without the property the app offers every game. Don't set it for a release.
+
+```sh
+./gradlew assembleDebug -PdevAbi=x86_64 -PreviewGames=CURSIVE_MATCH
+```
+
 Check both mouse modes, number keys, Enter and resizing. Google Play distribution requires signing, enabling the PC form factor in Play Console and following [Google’s playability process](https://developer.android.com/games/playgames/checklist).
 
 ## Project layout

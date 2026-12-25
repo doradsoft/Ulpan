@@ -12,9 +12,14 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import com.doradsoft.ulpan.NamedElement
+import com.doradsoft.ulpan.NamedLink
 
 // Picture-only alternatives must not announce the answer or advertise a reading action.
 internal val ConsumeAnswerHold: () -> Unit = {}
+
+// A place without a name of its own. It can still be tapped before its card.
+internal val SilentAnswer: () -> Unit = {}
 
 // These boards process drags before the child sees the touch. Once the finger has
 // stayed still for a long press, releasing over another card must not connect them.
@@ -30,10 +35,14 @@ internal fun Modifier.answerClick(
     onPreview: (() -> Unit)? = null,
     onClickLabel: String? = null,
     role: Role = Role.Button,
+    card: Any? = null,
     onClick: () -> Unit,
 ): Modifier {
-    if (onPreview == null || onPreview === ConsumeAnswerHold) {
-        val target = if (!enabled || onPreview == null) this else pointerInput(Unit) {
+    val link = NamedLink()
+    val click = { link.node?.click(onClick) ?: onClick() }
+    if (onPreview == null || onPreview === ConsumeAnswerHold || onPreview === SilentAnswer) {
+        val named = if (onPreview === SilentAnswer) then(NamedElement(card, link, onPreview)) else this
+        val target = if (!enabled || onPreview == null) named else named.pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
                 if (awaitLongPressOrCancellation(down.id) != null) {
@@ -45,17 +54,18 @@ internal fun Modifier.answerClick(
             }
         }
         return if (interactionSource == null) target.clickable(
-            enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick,
+            enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = click,
         )
-        else target.clickable(interactionSource, null, enabled, onClickLabel, role, onClick)
+        else target.clickable(interactionSource, null, enabled, onClickLabel, role, click)
     }
     val label = "הקראת האפשרות"
-    return if (interactionSource == null) combinedClickable(
+    val named = then(NamedElement(card, link, onPreview))
+    return if (interactionSource == null) named.combinedClickable(
         enabled = enabled, role = role, onClickLabel = onClickLabel,
-        onLongClickLabel = label, onLongClick = onPreview, onClick = onClick,
-    ) else combinedClickable(
+        onLongClickLabel = label, onLongClick = onPreview, onClick = click,
+    ) else named.combinedClickable(
         interactionSource = interactionSource, indication = null,
         enabled = enabled, role = role, onClickLabel = onClickLabel,
-        onLongClickLabel = label, onLongClick = onPreview, onClick = onClick,
+        onLongClickLabel = label, onLongClick = onPreview, onClick = click,
     )
 }

@@ -76,6 +76,10 @@ final class GameSession: ObservableObject {
     let today: HebrewDay
     let roundID: UUID
     let reader: BoardReader
+    /// Shows with a hand what can be dragged.
+    let teacher: Teacher
+    /// Joins cards with places.
+    let pairs: Pairs
 
     @Published var players = LocalPlayers()
     @Published private(set) var boardID = UUID()
@@ -99,18 +103,21 @@ final class GameSession: ObservableObject {
     private var retryTask: Task<Void, Never>?
     private var hintTask: Task<Void, Never>?
 
-    init(lesson: Lesson, level: Level, today: HebrewDay, reader: BoardReader, roundID: UUID = UUID()) {
+    init(lesson: Lesson, level: Level, today: HebrewDay, reader: BoardReader, roundID: UUID = UUID(), teacher: Teacher? = nil) {
         self.lesson = lesson
         self.level = level
         self.today = today
         self.reader = reader
         self.roundID = roundID
+        self.teacher = teacher ?? Teacher()
+        pairs = Pairs(reader: reader)
         reader.useVocabulary(for: lesson, level: level)
+        pairs.quiet = { [weak self] in self?.dismissHint() }
     }
 
     func restarted(at nextLevel: Level?) -> GameSession {
         let next = GameSession(lesson: lesson, level: nextLevel ?? level, today: today, reader: reader,
-                               roundID: nextLevel == nil ? UUID() : roundID)
+                               roundID: nextLevel == nil ? UUID() : roundID, teacher: nextLevel == nil ? teacher : nil)
         next.players = players
         return next
     }
@@ -123,6 +130,7 @@ final class GameSession: ObservableObject {
     func begin(total: Int, question: String, source: String = "", hint: Bool = false, narration: [Reading] = []) {
         reader.stop()
         dismissHint()
+        pairs.begin()
         retryTask?.cancel()
         retrying = false
         boardID = UUID()
@@ -134,6 +142,19 @@ final class GameSession: ObservableObject {
         self.hasHint = hint
         self.narration = narration
         if !solved { repeatPrompt() }
+    }
+
+    /// Changes the question inside a round, after the name of the last pick.
+    func ask(_ question: String, source: String, after name: String) {
+        self.question = question
+        self.source = source
+        say([name, question])
+    }
+
+    func ask(_ question: String, source: String) {
+        self.question = question
+        self.source = source
+        say(question)
     }
 
     func repeatPrompt() {
@@ -153,16 +174,18 @@ final class GameSession: ObservableObject {
         answer(correct, completionName: nil)
     }
 
-    func answer(_ correct: Bool, completionName: String?) {
+    /// `completionName` is spoken after a right answer, and `missName` before "try again".
+    func answer(_ correct: Bool, completionName: String?, missName: String? = nil) {
         guard !solved else { return }
         dismissHint()
+        pairs.answers += 1
         retryTask?.cancel()
         retrying = !correct
         if correct {
             solved = true
             reader.applaud(last: next == nil, after: completionName)
         } else {
-            reader.retry()
+            reader.retry(after: missName)
             retryTask = Task { [weak self] in
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
                 self?.retrying = false

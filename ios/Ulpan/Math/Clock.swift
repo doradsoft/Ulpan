@@ -212,6 +212,7 @@ private struct ClockBoard: View {
             if setting { s.onEnter = { if !s.solved { s.answer(time == lesson.target) } } }
             if lesson.mode == .read { s.onNumber = { check($0) } }
         }
+        .onRest(time, enabled: setting && !s.solved && time == lesson.target) { if !s.solved { s.answer(true) } }
     }
 
     private func visibleNumber(_ mark: Int) -> Bool {

@@ -57,7 +57,9 @@ class ClockScreenTest {
             swipe(center - Offset(0f, width * .4f), center + Offset(width * .4f, 0f), 300)
         }
         face("3:15")
-        node("check").performClick()
+        // The right time needs no button once the hands rest on it.
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        ui.mainClock.advanceTimeBy(1000)
         node("request").assert(hasStateDescription("נכון"))
         ui.onNodeWithTag("replay-rounds").performClick()
         face(read.target.digital)

@@ -12,6 +12,8 @@ plugins {
 
 val impact = providers.gradleProperty("ulpanImpact").orNull == "true"
 val jacocoVersion = "0.8.14"
+// Comma-separated Game names for a review build. Empty, the default, offers every game.
+val reviewGames = providers.gradleProperty("reviewGames").getOrElse("")
 
 val promptAssets = layout.buildDirectory.dir("generated/noaPrompts").get().asFile
 val unpackPrompts by tasks.registering(Sync::class) {
@@ -32,9 +34,13 @@ android {
         versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
         versionName = "0.13.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "REVIEW_GAMES", "\"$reviewGames\"")
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     if (impact) {
         buildTypes.getByName("debug").enableAndroidTestCoverage = true
         testCoverage.jacocoVersion = jacocoVersion
@@ -89,6 +95,7 @@ abstract class ImpactMap : DefaultTask() {
         fun read(bytes: ByteArray) {
             val reader = ClassReader(bytes)
             val name = reader.className
+            if (name.endsWith("/BuildConfig")) return // Generated, with no source file to cover
             reader.accept(object : ClassVisitor(Opcodes.ASM9) {
                 override fun visitSource(source: String?, debug: String?) {
                     if (source != null) classes[name] = name.substringBeforeLast('/') + "/" + source

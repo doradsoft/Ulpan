@@ -79,6 +79,7 @@ internal class BasketChallenge(val total: Int, val part: Fraction, val artSeed: 
         // One bit per fruit keeps the exact selection through activity recreation.
         var selection by rememberSaveable(total, part.key) { mutableIntStateOf(0) }
         val count = selection.countOneBits()
+        OnRest(selection, !solved && correct(count)) { answer(true) }
         val fruits = @Composable { modifier: Modifier ->
             BasketGrid(total, selection, !solved, artSeed, modifier) { index ->
                 if (!solved) selection = selection xor (1 shl index)

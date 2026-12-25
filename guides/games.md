@@ -188,7 +188,7 @@ Choose **שברים**. Match the part of each cake that remains to the written f
 
 ### סל הרימונים
 
-Choose **סל הרימונים**. Tap the requested fraction of the pomegranates for משלוח מנות and press **בדיקה**. For instance, one third of six means two fruits. Tap again to remove a fruit from the selection. The game draws on [Deuteronomy 8:8](https://he.wikisource.org/wiki/דברים_ח_ח).
+Choose **סל הרימונים**. Tap the requested fraction of the pomegranates for משלוח מנות. The right number is accepted by itself after a moment, and **בדיקה** tells whether another one is right. For instance, one third of six means two fruits. Tap again to remove a fruit from the selection. The game draws on [Deuteronomy 8:8](https://he.wikisource.org/wiki/דברים_ח_ח).
 
 ### מאזני שברים
 
@@ -198,7 +198,7 @@ The basket and scales games each have five randomized challenges. The scales dra
 
 ### מילות השבוע
 
-Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. Each correct letter locks with a green check. A wrong letter stays marked in red until you press Backspace. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. On iPhone and iPad, use the system keyboard’s globe key. Available languages depend on the keyboard and its settings. Press **בדיקה**, the keyboard’s Done action or **Enter** to check your work. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
+Copy five words with the device’s Hebrew keyboard. Listen to the whole word and then its spelling. Tap the speaker to replay both or a letter to hear its name. Each correct letter locks with a green check. A wrong letter stays marked in red until you press Backspace. The text field requests Hebrew from the keyboard. Tap **שפה** to open the Android keyboard picker. On iPhone and iPad, use the system keyboard’s globe key. Available languages depend on the keyboard and its settings. The whole word is accepted by itself. **בדיקה**, the keyboard’s Done action or **Enter** check what you typed so far. Niqqud and cantillation are optional. Final letters count. Words come from the upcoming reading and seasonal topics, including both parts of a double reading.
 
 ### אותיות ומילים
 
@@ -230,7 +230,7 @@ The sets follow the [Hebrew Academy's table](https://hebrew-academy.org.il/wp-co
 
 ### כותבים ניקוד
 
-Listen to the name and draw the missing mark by hand. At קטנים follow the dashed lines and tap the centers of the rings. These guides are lighter at גדולים and disappear at נוער. Tap once for each dot and drag for a line. Press **בדיקה** to check your drawing. The order of your strokes is up to you. **ביטול קו** undoes one mark and **ניקוי** clears the drawing. **רמז** shows the model for four seconds. A game asks for five different signs.
+Listen to the name and draw the missing mark by hand. At קטנים follow the dashed lines and tap the centers of the rings. These guides are lighter at גדולים and disappear at נוער. Tap once for each dot and drag for a line. A right drawing is accepted by itself, and **בדיקה** checks any other one. The order of your strokes is up to you. **ביטול קו** undoes one mark and **ניקוי** clears the drawing. **רמז** shows the model for four seconds. A game asks for five different signs.
 
 ### מנקדים מילים
 
@@ -278,7 +278,7 @@ Use the player button to play solo or share one device with two to four players.
 
 ### פרוסות של עוגה
 
-Drag slices from the pile into the divided cake mold. The denominator tells you how many slots there are. Fill as many as the numerator, then press **בדיקה**. Tap a filled slot to return its slice or use the minus button to undo. You can also tap the pile to add the next slice or tap an empty slot to fill it.
+Drag slices from the pile into the divided cake mold. The denominator tells you how many slots there are. Fill as many as the numerator. The right number is accepted by itself after a moment, and **בדיקה** tells whether another one is right. Tap a filled slot to return its slice or use the minus button to undo. You can also tap the pile to add the next slice or tap an empty slot to fill it.
 
 ### עולם הצבעים
 
@@ -315,7 +315,7 @@ The map illustrates the regions in [יהושע כ׳ ז׳–ח׳](https://mechon-
 
 ### מה השעה?
 
-Open **יום-יום → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons and check your answer. Watch the short hand move between hours as the minutes advance.
+Open **יום-יום → מדידת זמן**. Each of the four sets starts with reading the clock, then setting it, then building part of it. The short green hand shows the hour. The long orange hand shows minutes. Move the hands or use the adjustment buttons. The right time is accepted by itself after a moment, and **בדיקה** checks any other one. Watch the short hand move between hours as the minutes advance.
 
 In rounds 3 and 9, fill the spaces on the clock face. On the hour dial, 12 goes at the top. On the minute dial, start at 00 at the top and count clockwise in fives. The youngest players practice hours twice. In rounds 6 and 12, place the two loose hands to show the requested time.
 

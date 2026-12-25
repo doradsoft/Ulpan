@@ -35,7 +35,6 @@ class NiqqudScreenTest {
             swipe(Offset(width * .33f, height * .69f), Offset(width * .67f, height * .69f), 300)
             swipe(Offset(width * .50f, height * .69f), Offset(width * .50f, height * .85f), 300)
         }
-        submit.performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
@@ -60,8 +59,8 @@ class NiqqudScreenTest {
         ui.onNodeWithTag("niqqud-undo").performClick()
         submit.assertIsNotEnabled()
         pad.performTouchInput { click(Offset(.5f * width, .75f * height)) }
+        ui.onNodeWithTag("replay-rounds").assertExists()
         restore.emulateSavedInstanceStateRestore()
-        submit.performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

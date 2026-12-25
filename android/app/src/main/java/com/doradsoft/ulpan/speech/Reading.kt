@@ -16,6 +16,12 @@ class Reading(spelling: String, pronunciation: String, val cue: String? = null) 
         return if (level >= Difficulty.BIG) words.first { syllable.first in it } else syllable
     }
 
+    // A round may build its readings again whenever it draws. Equal ones share a prepared clip, and do not restart the voice.
+    override fun equals(other: Any?) = other is Reading && text == other.text && ipa == other.ipa && cue == other.cue &&
+        syllables == other.syllables && sounds == other.sounds
+
+    override fun hashCode() = 31 * text.hashCode() + ipa.hashCode()
+
     init {
         require(syllables.isNotEmpty() && syllables.size == sounds.size)
     }
@@ -39,3 +45,15 @@ class Reading(spelling: String, pronunciation: String, val cue: String? = null) 
 class SpeechClip(val pcm: ShortArray, val spans: List<IntRange>) {
     fun syllableAt(sample: Int): Int? = spans.indexOfFirst { sample in it }.takeIf { it >= 0 }
 }
+
+private fun marked(text: String, parts: List<IntRange>) = parts.withIndex().joinToString("") { (i, part) ->
+    (if (i == 0) "" else if (parts[i - 1].last + 1 == part.first) "|" else " ") + text.substring(part)
+}
+
+/** One phrase after another, as a single line that is read and highlighted together. */
+internal operator fun Reading.plus(next: Reading): Reading =
+    Reading("${marked(text, syllables)} ${marked(next.text, next.syllables)}", "${marked(ipa, sounds)} ${marked(next.ipa, next.sounds)}")
+
+/** The phrase with one more syllable at its start, such as ב before a time. */
+internal fun Reading.after(letter: String, sound: String): Reading =
+    Reading("$letter|${marked(text, syllables)}", "$sound|${marked(ipa, sounds)}")

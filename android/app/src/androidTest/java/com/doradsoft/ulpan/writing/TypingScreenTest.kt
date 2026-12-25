@@ -51,7 +51,7 @@ class TypingScreenTest {
                 ui.onNodeWithText("נסו שוב").assertDoesNotExist()
                 val incomplete = word.dropLast(1)
                 field().performTextInput(incomplete)
-                field().performImeAction()
+                check.performClick()
                 ui.onNodeWithText("נסו שוב").assertExists()
                 ui.onNodeWithTag("next-round").assertDoesNotExist()
                 ui.activityRule.scenario.recreate()
@@ -63,13 +63,7 @@ class TypingScreenTest {
             } else {
                 field().performTextInput(word)
             }
-            check.assertIsEnabled()
-            when (index) {
-                1 -> field().performKeyInput { pressKey(Key.Enter) }
-                2 -> field().performKeyInput { pressKey(Key.NumPadEnter) }
-                3 -> check.performClick()
-                else -> field().performImeAction()
-            }
+            // The whole word is right without a button.
             check.assertIsNotEnabled()
             card().assertIsNotEnabled()
             if (index == 4) {
@@ -149,11 +143,10 @@ class TypingScreenTest {
         field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
         letter(2).assert(hasStateDescription("נכון"))
         letter(3).assert(hasStateDescription("טרם הוקלד"))
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
         field().performTextInput("ים")
         assertEquals(round.word, input())
         for (i in round.word.indices) letter(i).assert(hasStateDescription("נכון"))
-        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
-        ui.onNodeWithTag("typing-check").assertIsEnabled().performClick()
         ui.onNodeWithTag("replay-rounds").assertIsEnabled()
     }
 

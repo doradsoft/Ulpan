@@ -90,7 +90,7 @@ internal enum class FacePart(
         "פה",
         Reading("הי|כן ה|פה?", "hej|χˈan ha|pˈe"),
         Reading("פה", "pˈe"),
-        listOf(FaceZone(200f, 328f, 58f, 30f)),
+        listOf(FaceZone(200f, 325f, 58f, 22f)),
     );
 
     fun hit(x: Float, y: Float, pad: Float = 1f): Boolean = zones.any { it.contains(x, y, pad) }
@@ -122,16 +122,12 @@ internal fun faceHitPart(x: Float, y: Float, target: FacePart): FacePart? {
         ?.first
 }
 
+/** Five parts, for toddlers only. The first is one that every toddler knows. */
+@Suppress("UNUSED_PARAMETER")
 internal fun facePartRounds(level: Difficulty, random: Random): List<FacePartsRound> {
     val palette = facePalettes[random.nextInt(facePalettes.size)]
-    val all = FacePart.entries.shuffled(random)
-    val selected = if (level == Difficulty.BABY) {
-        val core = listOf(FacePart.EYES, FacePart.NOSE, FacePart.MOUTH, FacePart.EARS).shuffled(random).first()
-        listOf(core) + all.filter { it != core }.take(4)
-    } else {
-        all
-    }
-    return selected.map { FacePartsRound(it, palette) }
+    val core = listOf(FacePart.EYES, FacePart.NOSE, FacePart.MOUTH, FacePart.EARS).random(random)
+    return (listOf(core) + (FacePart.entries - core).shuffled(random).take(4)).map { FacePartsRound(it, palette) }
 }
 
 internal class FacePartsRound(
@@ -218,7 +214,7 @@ internal class FacePartsRound(
                 }
             }
             Text(
-                if (solved) target.label else if (hint.visible) "חפשו את הסימון המוזהב: ${target.label}" else source,
+                if (solved) target.label else if (hint.visible) "חפשו את הסימון המוזהב: ${target.label}" else " ",
                 color = Teal,
                 fontFamily = Body,
                 fontWeight = FontWeight.Bold,

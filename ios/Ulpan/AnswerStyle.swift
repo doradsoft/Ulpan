@@ -13,10 +13,30 @@ struct AnswerStyle: PrimitiveButtonStyle {
 
     static var hold: LongPressGesture { LongPressGesture(minimumDuration: 0.5, maximumDistance: 8) }
 
-    @ViewBuilder func makeBody(configuration: Configuration) -> some View {
-        let hold = Self.hold
+    func makeBody(configuration: Configuration) -> some View { AnswerBody(configuration: configuration, drag: drag, preview: preview) }
+}
+
+/// Without a `drag` it can be the place of a card, and tells its name to the pairs of the board.
+private struct AnswerBody: View {
+    let configuration: PrimitiveButtonStyleConfiguration
+    let drag: AnyGesture<DragGesture.Value>?
+    let preview: (() -> Void)?
+    @Environment(\.pairs) private var pairs
+    @State private var id = UUID()
+    @State private var name = Pairs.Name()
+
+    private func click() {
+        if let pairs, let preview, drag == nil {
+            pairs.tapped(id, read: preview) { configuration.trigger() }
+        } else {
+            configuration.trigger()
+        }
+    }
+
+    var body: some View {
+        let hold = AnswerStyle.hold
             .onEnded { _ in preview?() }
-        let tap = TapGesture().onEnded { configuration.trigger() }
+        let tap = TapGesture().onEnded { click() }
         let label = configuration.label.contentShape(Rectangle())
 
         Group {
@@ -28,8 +48,17 @@ struct AnswerStyle: PrimitiveButtonStyle {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { configuration.trigger() }
+        .accessibilityAction { click() }
         .modifier(PreviewAction(preview: preview))
+        .background(GeometryReader { area in tell(area.frame(in: .global)) })
+    }
+
+    private func tell(_ frame: CGRect) -> some View {
+        if let preview { name.read = preview }
+        name.screen = frame
+        return Color.clear
+            .onAppear { if preview != nil, drag == nil { pairs?.keep(id, name) } }
+            .onDisappear { pairs?.forget(id) }
     }
 }
 

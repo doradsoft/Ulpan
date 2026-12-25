@@ -1,989 +1,333 @@
 import SwiftUI
 
-struct BoardSquare: Hashable {
-    let col, row: Int
-    var inBounds8: Bool { col >= 0 && col < 8 && row >= 0 && row < 8 }
-}
-
-// MARK: - 1. Chess (שחמט — strictly NO crosses anywhere, including King's crown!)
-
-enum ChessPieceKind: String {
-    case king, queen, rook, bishop, knight, pawn
-}
-
-struct ChessPiece {
-    let kind: ChessPieceKind
-    let white: Bool
-    let at: BoardSquare
-}
-
-struct ChessPuzzle {
-    let pieces: [ChessPiece]
-    let target: BoardSquare?
-    let solutionFrom, solutionTo: BoardSquare
-    let clue: String
-
-    func piece(at sq: BoardSquare) -> ChessPiece? { pieces.first { $0.at == sq } }
-
-    func legalMoves(from: BoardSquare) -> [BoardSquare] {
-        guard let mover = piece(at: from) else { return [] }
-        var result = [BoardSquare]()
-        func slide(_ dc: Int, _ dr: Int) {
-            var c = from.col + dc, r = from.row + dr
-            while c >= 0 && c < 8 && r >= 0 && r < 8 {
-                let sq = BoardSquare(col: c, row: r)
-                if let occ = piece(at: sq) {
-                    if occ.white != mover.white { result.append(sq) }
-                    break
-                }
-                result.append(sq)
-                c += dc; r += dr
-            }
-        }
-        switch mover.kind {
-        case .rook: slide(1, 0); slide(-1, 0); slide(0, 1); slide(0, -1)
-        case .bishop: slide(1, 1); slide(1, -1); slide(-1, 1); slide(-1, -1)
-        case .queen:
-            slide(1, 0); slide(-1, 0); slide(0, 1); slide(0, -1)
-            slide(1, 1); slide(1, -1); slide(-1, 1); slide(-1, -1)
-        case .knight:
-            for (dc, dr) in [(1,2),(2,1),(-1,2),(-2,1),(1,-2),(2,-1),(-1,-2),(-2,-1)] {
-                let sq = BoardSquare(col: from.col + dc, row: from.row + dr)
-                if sq.inBounds8 && piece(at: sq)?.white != mover.white { result.append(sq) }
-            }
-        case .king:
-            for dc in -1...1 {
-                for dr in -1...1 where dc != 0 || dr != 0 {
-                    let sq = BoardSquare(col: from.col + dc, row: from.row + dr)
-                    if sq.inBounds8 && piece(at: sq)?.white != mover.white { result.append(sq) }
-                }
-            }
-        case .pawn:
-            let dir = mover.white ? -1 : 1
-            let fwd = BoardSquare(col: from.col, row: from.row + dir)
-            if fwd.inBounds8 && piece(at: fwd) == nil { result.append(fwd) }
-            for dc in [-1, 1] {
-                let diag = BoardSquare(col: from.col + dc, row: from.row + dir)
-                if diag.inBounds8 && piece(at: diag)?.white == !mover.white { result.append(diag) }
-            }
-        }
-        return result
-    }
-
-    static func deal(level: Level) -> [ChessPuzzle] {
-        let pool: [ChessPuzzle] = switch level {
-        case .baby, .little:
-            [
-                ChessPuzzle(pieces: [ChessPiece(kind: .rook, white: true, at: BoardSquare(col: 1, row: 5))],
-                            target: BoardSquare(col: 6, row: 5), solutionFrom: BoardSquare(col: 1, row: 5),
-                            solutionTo: BoardSquare(col: 6, row: 5), clue: "הצריח נע בקו ישר לאורך השורה או הטור"),
-                ChessPuzzle(pieces: [ChessPiece(kind: .bishop, white: true, at: BoardSquare(col: 2, row: 6))],
-                            target: BoardSquare(col: 6, row: 2), solutionFrom: BoardSquare(col: 2, row: 6),
-                            solutionTo: BoardSquare(col: 6, row: 2), clue: "הרץ נע באלכסון לאורך משבצות באותו צבע"),
-                ChessPuzzle(pieces: [ChessPiece(kind: .knight, white: true, at: BoardSquare(col: 3, row: 5))],
-                            target: BoardSquare(col: 4, row: 3), solutionFrom: BoardSquare(col: 3, row: 5),
-                            solutionTo: BoardSquare(col: 4, row: 3), clue: "הפרש קופץ בצורת האות ר׳ — שתי משבצות ואחת הצידה"),
-                ChessPuzzle(pieces: [ChessPiece(kind: .queen, white: true, at: BoardSquare(col: 1, row: 6))],
-                            target: BoardSquare(col: 5, row: 2), solutionFrom: BoardSquare(col: 1, row: 6),
-                            solutionTo: BoardSquare(col: 5, row: 2), clue: "המלכה נעה ישר או באלכסון כמה משבצות שרוצים"),
-                ChessPuzzle(pieces: [ChessPiece(kind: .king, white: true, at: BoardSquare(col: 4, row: 4))],
-                            target: BoardSquare(col: 5, row: 3), solutionFrom: BoardSquare(col: 4, row: 4),
-                            solutionTo: BoardSquare(col: 5, row: 3), clue: "המלך צועד משבצת אחת לכל כיוון"),
-                ChessPuzzle(pieces: [ChessPiece(kind: .pawn, white: true, at: BoardSquare(col: 4, row: 5))],
-                            target: BoardSquare(col: 4, row: 4), solutionFrom: BoardSquare(col: 4, row: 5),
-                            solutionTo: BoardSquare(col: 4, row: 4), clue: "הרגלי מתקדם משבצת אחת קדימה"),
-                ChessPuzzle(pieces: [ChessPiece(kind: .rook, white: true, at: BoardSquare(col: 5, row: 7))],
-                            target: BoardSquare(col: 5, row: 1), solutionFrom: BoardSquare(col: 5, row: 7),
-                            solutionTo: BoardSquare(col: 5, row: 1), clue: "הצריח עולה ישר לאורך הטור"),
-            ]
-        case .big:
-            [
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .rook, white: true, at: BoardSquare(col: 2, row: 6)),
-                    ChessPiece(kind: .knight, white: false, at: BoardSquare(col: 2, row: 2)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 7, row: 0)),
-                ], target: nil, solutionFrom: BoardSquare(col: 2, row: 6), solutionTo: BoardSquare(col: 2, row: 2),
-                   clue: "הכו עם הצריח את הפרש החשוף לאורך הטור"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .bishop, white: true, at: BoardSquare(col: 1, row: 6)),
-                    ChessPiece(kind: .rook, white: false, at: BoardSquare(col: 5, row: 2)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 0, row: 0)),
-                ], target: nil, solutionFrom: BoardSquare(col: 1, row: 6), solutionTo: BoardSquare(col: 5, row: 2),
-                   clue: "הכו עם הרץ את הצריח באלכסון הפתוח"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .knight, white: true, at: BoardSquare(col: 4, row: 5)),
-                    ChessPiece(kind: .queen, white: false, at: BoardSquare(col: 5, row: 3)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 0, row: 0)),
-                ], target: nil, solutionFrom: BoardSquare(col: 4, row: 5), solutionTo: BoardSquare(col: 5, row: 3),
-                   clue: "קפצו עם הפרש כדי להכות את המלכה"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .pawn, white: true, at: BoardSquare(col: 3, row: 4)),
-                    ChessPiece(kind: .bishop, white: false, at: BoardSquare(col: 4, row: 3)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 0, row: 0)),
-                ], target: nil, solutionFrom: BoardSquare(col: 3, row: 4), solutionTo: BoardSquare(col: 4, row: 3),
-                   clue: "הרגלי מכה משבצת אחת באלכסון קדימה"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .queen, white: true, at: BoardSquare(col: 2, row: 5)),
-                    ChessPiece(kind: .rook, white: false, at: BoardSquare(col: 6, row: 5)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 0, row: 0)),
-                ], target: nil, solutionFrom: BoardSquare(col: 2, row: 5), solutionTo: BoardSquare(col: 6, row: 5),
-                   clue: "הכו עם המלכה את הצריח בשורה החמישית"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 4, row: 4)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 3, row: 3)),
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 7, row: 0)),
-                ], target: nil, solutionFrom: BoardSquare(col: 4, row: 4), solutionTo: BoardSquare(col: 3, row: 3),
-                   clue: "המלך יכול להכות כלי בלתי מוגן שצמוד אליו"),
-            ]
-        case .teen:
-            [
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 6, row: 0)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 5, row: 1)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 6, row: 1)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 7, row: 1)),
-                    ChessPiece(kind: .rook, white: true, at: BoardSquare(col: 3, row: 5)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                ], target: nil, solutionFrom: BoardSquare(col: 3, row: 5), solutionTo: BoardSquare(col: 3, row: 0),
-                   clue: "מט שורה אחורית — הצריח עולה לשורה העליונה"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 4, row: 0)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 4, row: 2)),
-                    ChessPiece(kind: .queen, white: true, at: BoardSquare(col: 1, row: 1)),
-                ], target: nil, solutionFrom: BoardSquare(col: 1, row: 1), solutionTo: BoardSquare(col: 4, row: 1),
-                   clue: "מט בעזרת המלך — המלכה צמודה למלך היריב ומוגנת"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 3, row: 0)),
-                    ChessPiece(kind: .rook, white: true, at: BoardSquare(col: 7, row: 1)),
-                    ChessPiece(kind: .rook, white: true, at: BoardSquare(col: 0, row: 5)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                ], target: nil, solutionFrom: BoardSquare(col: 0, row: 5), solutionTo: BoardSquare(col: 0, row: 0),
-                   clue: "מט מדרגות בשני צריחים — צריח אחד סוגר את השורה השנייה והשני נותן מט"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 7, row: 0)),
-                    ChessPiece(kind: .rook, white: false, at: BoardSquare(col: 6, row: 0)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 6, row: 1)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 7, row: 1)),
-                    ChessPiece(kind: .knight, white: true, at: BoardSquare(col: 4, row: 3)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                ], target: nil, solutionFrom: BoardSquare(col: 4, row: 3), solutionTo: BoardSquare(col: 5, row: 1),
-                   clue: "מט חנק — הפרש נותן שח למלך שחסום בכליו"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 6, row: 0)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 5, row: 1)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 7, row: 1)),
-                    ChessPiece(kind: .bishop, white: true, at: BoardSquare(col: 3, row: 4)),
-                    ChessPiece(kind: .queen, white: true, at: BoardSquare(col: 6, row: 4)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                ], target: nil, solutionFrom: BoardSquare(col: 6, row: 4), solutionTo: BoardSquare(col: 6, row: 1),
-                   clue: "המלכה עולה למשבצת המוגנת על ידי הרץ ונותנת מט"),
-                ChessPuzzle(pieces: [
-                    ChessPiece(kind: .king, white: false, at: BoardSquare(col: 1, row: 0)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 0, row: 1)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 1, row: 1)),
-                    ChessPiece(kind: .pawn, white: false, at: BoardSquare(col: 2, row: 1)),
-                    ChessPiece(kind: .queen, white: true, at: BoardSquare(col: 5, row: 4)),
-                    ChessPiece(kind: .king, white: true, at: BoardSquare(col: 6, row: 7)),
-                ], target: nil, solutionFrom: BoardSquare(col: 5, row: 4), solutionTo: BoardSquare(col: 5, row: 0),
-                   clue: "המלכה תוקפת את השורה האחורית למט מיידי"),
-            ]
-        }
-        return Array(pool.shuffled().prefix(5)).map { p in
-            guard Bool.random() else { return p }
-            func flip(_ sq: BoardSquare) -> BoardSquare { BoardSquare(col: 7 - sq.col, row: sq.row) }
-            return ChessPuzzle(pieces: p.pieces.map { ChessPiece(kind: $0.kind, white: $0.white, at: flip($0.at)) },
-                               target: p.target.map(flip), solutionFrom: flip(p.solutionFrom),
-                               solutionTo: flip(p.solutionTo), clue: p.clue)
-        }
-    }
-}
-
 struct ChessGame: View {
     @ObservedObject var s: GameSession
-    @State private var puzzles = [ChessPuzzle]()
-
-    var body: some View {
-        ZStack {
-            if puzzles.indices.contains(s.stage) {
-                ChessBoardView(s: s, puzzle: puzzles[s.stage], total: puzzles.count).id(s.stage)
-            }
-        }
-        .frame(maxWidth: 940, maxHeight: .infinity)
-        .onAppear {
-            if puzzles.isEmpty {
-                puzzles = DealHistory.dealFresh(key: "CHESS:\(s.level.rawValue)",
-                                                signature: { "\($0[0].solutionFrom.col),\($0[0].solutionTo.row)" }) {
-                    ChessPuzzle.deal(level: s.level)
-                }
-            }
-        }
-    }
-}
-
-private struct ChessBoardView: View {
-    @ObservedObject var s: GameSession
-    let puzzle: ChessPuzzle
-    let total: Int
-    @State private var selected: BoardSquare?
-    @State private var wrongSq: BoardSquare?
-    @State private var attempt = 0
-
-    var body: some View {
-        let legal: Set<BoardSquare> = (!s.solved && selected != nil && s.level.rawValue <= Level.big.rawValue)
-            ? Set(puzzle.legalMoves(from: selected!)) : []
-        VStack(spacing: 8) {
-            Text(s.solved ? "מהלך מצוין! \(puzzle.clue)" : (s.hint ? puzzle.clue : "בחרו כלי לבן והזיזו אותו למשבצת המתאימה"))
-                .font(.headline).foregroundStyle(Color.tealGame).multilineTextAlignment(.center)
-            GeometryReader { geo in
-                let side = min(geo.size.width, geo.size.height, 440)
-                VStack(spacing: 0) {
-                    ForEach(0..<8, id: \.self) { r in
-                        HStack(spacing: 0) {
-                            ForEach(0..<8, id: \.self) { c in
-                                let sq = BoardSquare(col: c, row: r)
-                                let dark = (c + r) % 2 == 1
-                                let isSel = !s.solved && selected == sq
-                                let isHint = s.hint && !s.solved && (sq == puzzle.solutionFrom || (s.level == .little && sq == puzzle.solutionTo))
-                                let bg: Color = wrongSq == sq ? Color(hex: "FFB5A7")
-                                    : (isSel || isHint) ? Color(hex: "FFE599")
-                                    : (s.solved && sq == puzzle.solutionTo) ? Color(hex: "A7E9C4")
-                                    : dark ? Color(hex: "9AC0B4") : Color(hex: "FFF8E8")
-                                let shown: ChessPiece? = if s.solved && sq == puzzle.solutionFrom { nil }
-                                    else if s.solved && sq == puzzle.solutionTo {
-                                        puzzle.piece(at: puzzle.solutionFrom).map { ChessPiece(kind: $0.kind, white: $0.white, at: sq) }
-                                    } else { puzzle.piece(at: sq) }
-                                Button { tap(sq) } label: {
-                                    ZStack {
-                                        bg
-                                        Canvas { ctx, size in
-                                            if !s.solved && puzzle.target == sq {
-                                                drawMiniStar(in: &ctx, center: CGPoint(x: size.width / 2, y: size.height / 2),
-                                                             radius: min(size.width, size.height) * 0.36, color: Color(hex: "E9B44C"))
-                                            }
-                                            if legal.contains(sq) && shown == nil {
-                                                let rad = min(size.width, size.height) * 0.18
-                                                ctx.fill(Path(ellipseIn: CGRect(x: size.width / 2 - rad, y: size.height / 2 - rad, width: rad * 2, height: rad * 2)),
-                                                         with: .color(Color.tealGame.opacity(0.35)))
-                                            }
-                                            if let shown {
-                                                drawCrossFreeChessPiece(in: &ctx, size: size, piece: shown)
-                                            }
-                                        }
-                                        .padding(2)
-                                    }
-                                }
-                                .buttonStyle(.plain).disabled(s.solved)
-                                .accessibilityIdentifier("chess-\(c)-\(r)")
-                            }
-                        }
-                    }
-                }
-                .environment(\.layoutDirection, .leftToRight)
-                .frame(width: side, height: side)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.ink, lineWidth: 2))
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                .accessibilityIdentifier("chess-board")
-            }
-        }
-        .onAppear {
-            if s.level.rawValue <= Level.little.rawValue { selected = puzzle.solutionFrom }
-            s.begin(total: total, question: "בצעו את המהלך המתאים בשחמט", source: puzzle.clue, hint: true)
-        }
-        .task(id: attempt) {
-            guard wrongSq != nil else { return }
-            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
-            wrongSq = nil
-        }
-    }
-
-    private func tap(_ sq: BoardSquare) {
-        guard !s.solved else { return }
-        if let piece = puzzle.piece(at: sq), piece.white {
-            selected = (selected == sq) ? nil : sq
-            return
-        }
-        guard let from = selected else { return }
-        if from == puzzle.solutionFrom && sq == puzzle.solutionTo {
-            wrongSq = nil
-            s.answer(true)
-        } else {
-            wrongSq = sq
-            attempt += 1
-            s.answer(false)
-        }
-    }
-}
-
-private func drawCrossFreeChessPiece(in ctx: inout GraphicsContext, size: CGSize, piece: ChessPiece) {
-    let s = min(size.width, size.height)
-    let cx = size.width / 2, cy = size.height / 2, r = s * 0.42
-    let fill = piece.white ? Color(hex: "FFFCF4") : Color(hex: "23373B")
-    let edge = piece.white ? Color(hex: "1A3A3A") : Color(hex: "E9C46A")
-    let stroke = StrokeStyle(lineWidth: s * 0.06, lineCap: .round, lineJoin: .round)
-
-    var base = Path()
-    base.move(to: CGPoint(x: cx - r * 0.78, y: cy + r * 0.85))
-    base.addLine(to: CGPoint(x: cx + r * 0.78, y: cy + r * 0.85))
-    base.addLine(to: CGPoint(x: cx + r * 0.62, y: cy + r * 0.56))
-    base.addLine(to: CGPoint(x: cx - r * 0.62, y: cy + r * 0.56))
-    base.closeSubpath()
-
-    switch piece.kind {
-    case .king:
-        // Royal 3-point pearl crown — strictly ZERO crosses!
-        var body = Path()
-        body.move(to: CGPoint(x: cx - r * 0.54, y: cy + r * 0.56))
-        body.addLine(to: CGPoint(x: cx - r * 0.70, y: cy - r * 0.25))
-        body.addLine(to: CGPoint(x: cx - r * 0.28, y: cy + r * 0.02))
-        body.addLine(to: CGPoint(x: cx, y: cy - r * 0.48))
-        body.addLine(to: CGPoint(x: cx + r * 0.28, y: cy + r * 0.02))
-        body.addLine(to: CGPoint(x: cx + r * 0.70, y: cy - r * 0.25))
-        body.addLine(to: CGPoint(x: cx + r * 0.54, y: cy + r * 0.56))
-        body.closeSubpath()
-        ctx.fill(body, with: .color(fill)); ctx.stroke(body, with: .color(edge), style: stroke)
-        ctx.fill(base, with: .color(fill)); ctx.stroke(base, with: .color(edge), style: stroke)
-        let jewel = Color(hex: "E9B44C")
-        for (px, py, rad) in [(-r * 0.70, -r * 0.34, r * 0.16), (0, -r * 0.60, r * 0.20), (r * 0.70, -r * 0.34, r * 0.16)] {
-            ctx.fill(Path(ellipseIn: CGRect(x: cx + px - rad, y: cy + py - rad, width: rad * 2, height: rad * 2)), with: .color(jewel))
-        }
-    case .queen:
-        var body = Path()
-        body.move(to: CGPoint(x: cx - r * 0.56, y: cy + r * 0.56))
-        body.addLine(to: CGPoint(x: cx - r * 0.76, y: cy - r * 0.34))
-        body.addLine(to: CGPoint(x: cx - r * 0.38, y: cy + r * 0.04))
-        body.addLine(to: CGPoint(x: cx - r * 0.20, y: cy - r * 0.44))
-        body.addLine(to: CGPoint(x: cx, y: cy + r * 0.02))
-        body.addLine(to: CGPoint(x: cx + r * 0.20, y: cy - r * 0.44))
-        body.addLine(to: CGPoint(x: cx + r * 0.38, y: cy + r * 0.04))
-        body.addLine(to: CGPoint(x: cx + r * 0.76, y: cy - r * 0.34))
-        body.addLine(to: CGPoint(x: cx + r * 0.56, y: cy + r * 0.56))
-        body.closeSubpath()
-        ctx.fill(body, with: .color(fill)); ctx.stroke(body, with: .color(edge), style: stroke)
-        ctx.fill(base, with: .color(fill)); ctx.stroke(base, with: .color(edge), style: stroke)
-    case .rook:
-        var body = Path()
-        body.move(to: CGPoint(x: cx - r * 0.56, y: cy + r * 0.56))
-        body.addLine(to: CGPoint(x: cx - r * 0.56, y: cy - r * 0.56))
-        body.addLine(to: CGPoint(x: cx - r * 0.28, y: cy - r * 0.56))
-        body.addLine(to: CGPoint(x: cx - r * 0.28, y: cy - r * 0.34))
-        body.addLine(to: CGPoint(x: cx - r * 0.12, y: cy - r * 0.34))
-        body.addLine(to: CGPoint(x: cx - r * 0.12, y: cy - r * 0.56))
-        body.addLine(to: CGPoint(x: cx + r * 0.12, y: cy - r * 0.56))
-        body.addLine(to: CGPoint(x: cx + r * 0.12, y: cy - r * 0.34))
-        body.addLine(to: CGPoint(x: cx + r * 0.28, y: cy - r * 0.34))
-        body.addLine(to: CGPoint(x: cx + r * 0.28, y: cy - r * 0.56))
-        body.addLine(to: CGPoint(x: cx + r * 0.56, y: cy - r * 0.56))
-        body.addLine(to: CGPoint(x: cx + r * 0.56, y: cy + r * 0.56))
-        body.closeSubpath()
-        ctx.fill(body, with: .color(fill)); ctx.stroke(body, with: .color(edge), style: stroke)
-        ctx.fill(base, with: .color(fill)); ctx.stroke(base, with: .color(edge), style: stroke)
-    case .bishop:
-        var body = Path()
-        body.move(to: CGPoint(x: cx, y: cy - r * 0.62))
-        body.addCurve(to: CGPoint(x: cx + r * 0.42, y: cy + r * 0.56),
-                      control1: CGPoint(x: cx + r * 0.56, y: cy - r * 0.20),
-                      control2: CGPoint(x: cx + r * 0.52, y: cy + r * 0.32))
-        body.addLine(to: CGPoint(x: cx - r * 0.42, y: cy + r * 0.56))
-        body.addCurve(to: CGPoint(x: cx, y: cy - r * 0.62),
-                      control1: CGPoint(x: cx - r * 0.52, y: cy + r * 0.32),
-                      control2: CGPoint(x: cx - r * 0.56, y: cy - r * 0.20))
-        body.closeSubpath()
-        ctx.fill(body, with: .color(fill)); ctx.stroke(body, with: .color(edge), style: stroke)
-        let tip = Path(ellipseIn: CGRect(x: cx - r * 0.15, y: cy - r * 0.89, width: r * 0.30, height: r * 0.30))
-        ctx.fill(tip, with: .color(fill)); ctx.stroke(tip, with: .color(edge), style: stroke)
-        ctx.fill(base, with: .color(fill)); ctx.stroke(base, with: .color(edge), style: stroke)
-    case .knight:
-        var horse = Path()
-        horse.move(to: CGPoint(x: cx - r * 0.46, y: cy + r * 0.56))
-        horse.addLine(to: CGPoint(x: cx - r * 0.32, y: cy + r * 0.04))
-        horse.addLine(to: CGPoint(x: cx - r * 0.66, y: cy - r * 0.10))
-        horse.addLine(to: CGPoint(x: cx - r * 0.24, y: cy - r * 0.62))
-        horse.addLine(to: CGPoint(x: cx + r * 0.08, y: cy - r * 0.72))
-        horse.addLine(to: CGPoint(x: cx + r * 0.48, y: cy - r * 0.34))
-        horse.addLine(to: CGPoint(x: cx + r * 0.54, y: cy + r * 0.56))
-        horse.closeSubpath()
-        ctx.fill(horse, with: .color(fill)); ctx.stroke(horse, with: .color(edge), style: stroke)
-        ctx.fill(base, with: .color(fill)); ctx.stroke(base, with: .color(edge), style: stroke)
-    case .pawn:
-        var stem = Path()
-        stem.move(to: CGPoint(x: cx - r * 0.42, y: cy + r * 0.56))
-        stem.addLine(to: CGPoint(x: cx - r * 0.18, y: cy - r * 0.08))
-        stem.addLine(to: CGPoint(x: cx + r * 0.18, y: cy - r * 0.08))
-        stem.addLine(to: CGPoint(x: cx + r * 0.42, y: cy + r * 0.56))
-        stem.closeSubpath()
-        ctx.fill(stem, with: .color(fill)); ctx.stroke(stem, with: .color(edge), style: stroke)
-        let head = Path(ellipseIn: CGRect(x: cx - r * 0.32, y: cy - r * 0.66, width: r * 0.64, height: r * 0.64))
-        ctx.fill(head, with: .color(fill)); ctx.stroke(head, with: .color(edge), style: stroke)
-        ctx.fill(base, with: .color(fill)); ctx.stroke(base, with: .color(edge), style: stroke)
-    }
-}
-
-// MARK: - 2. Checkers (דמקה)
-
-struct CheckerPiece {
-    let at: BoardSquare
-    let white: Bool
-    let king: Bool
-    init(at: BoardSquare, white: Bool, king: Bool = false) {
-        self.at = at; self.white = white; self.king = king
-    }
-}
-
-struct CheckersPuzzle {
-    let initial: [CheckerPiece]
-    let clue: String
-
-    static func captures(in pieces: [CheckerPiece], from: BoardSquare) -> [(BoardSquare, BoardSquare)] {
-        guard let mover = pieces.first(where: { $0.at == from }) else { return [] }
-        let dirs = mover.king ? [(-1,-1),(1,-1),(-1,1),(1,1)] : (mover.white ? [(-1,-1),(1,-1)] : [(-1,1),(1,1)])
-        return dirs.compactMap { dc, dr in
-            let mid = BoardSquare(col: from.col + dc, row: from.row + dr)
-            let land = BoardSquare(col: from.col + dc * 2, row: from.row + dr * 2)
-            guard land.inBounds8,
-                  pieces.contains(where: { $0.at == mid && $0.white != mover.white }),
-                  !pieces.contains(where: { $0.at == land }) else { return nil }
-            return (land, mid)
-        }
-    }
-
-    static func deal(level: Level) -> [CheckersPuzzle] {
-        let pool: [CheckersPuzzle] = switch level {
-        case .baby, .little:
-            [
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 2, row: 5), white: true), CheckerPiece(at: BoardSquare(col: 3, row: 4), white: false)],
-                               clue: "קפצו באלכסון מעל הכלי האדום כדי להכות אותו"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 5, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 4, row: 5), white: false)],
-                               clue: "דלגו משבצת אחת באלכסון מעל היריב"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 3, row: 4), white: true), CheckerPiece(at: BoardSquare(col: 4, row: 3), white: false)],
-                               clue: "בחרו את הכלי וקפצו מעל היריב באלכסון"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 4, row: 5), white: true), CheckerPiece(at: BoardSquare(col: 3, row: 4), white: false)],
-                               clue: "הכאה באלכסון קדימה מעל היריב"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 1, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 2, row: 5), white: false)],
-                               clue: "דלגו מעל הכלי האדום למשבצת הפנויה שמאחוריו"),
-            ]
-        case .big:
-            [
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 1, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 2, row: 5), white: false), CheckerPiece(at: BoardSquare(col: 4, row: 3), white: false)],
-                               clue: "הכאה כפולה — המשיכו לקפוץ באותו כלי"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 5, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 4, row: 5), white: false), CheckerPiece(at: BoardSquare(col: 2, row: 3), white: false)],
-                               clue: "בצעו שתי הכאות רצופות באלכסון"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 2, row: 5), white: true), CheckerPiece(at: BoardSquare(col: 3, row: 4), white: false), CheckerPiece(at: BoardSquare(col: 3, row: 2), white: false)],
-                               clue: "קפצו ימינה ואחר כך שמאלה בהכאה כפולה"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 4, row: 5), white: true), CheckerPiece(at: BoardSquare(col: 3, row: 4), white: false), CheckerPiece(at: BoardSquare(col: 3, row: 2), white: false)],
-                               clue: "שתי הכאות ברצף עד השורה העליונה להכתרה למלכה"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 3, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 4, row: 5), white: false), CheckerPiece(at: BoardSquare(col: 4, row: 3), white: false)],
-                               clue: "קפצו מעל שני הכלים בזיגזג"),
-            ]
-        case .teen:
-            [
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 1, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 2, row: 5), white: false), CheckerPiece(at: BoardSquare(col: 4, row: 3), white: false), CheckerPiece(at: BoardSquare(col: 4, row: 1), white: false)],
-                               clue: "הכאה משולשת עד להכתרה בשורה העליונה"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 2, row: 1), white: true, king: true), CheckerPiece(at: BoardSquare(col: 3, row: 2), white: false), CheckerPiece(at: BoardSquare(col: 5, row: 4), white: false), CheckerPiece(at: BoardSquare(col: 5, row: 6), white: false)],
-                               clue: "מלכה יכולה להכות גם אחורה וגם קדימה — נקו את כל הכלים"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 6, row: 1), white: true, king: true), CheckerPiece(at: BoardSquare(col: 5, row: 2), white: false), CheckerPiece(at: BoardSquare(col: 3, row: 4), white: false), CheckerPiece(at: BoardSquare(col: 3, row: 6), white: false)],
-                               clue: "שרשרת של שלוש הכאות עם המלכה"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 5, row: 6), white: true), CheckerPiece(at: BoardSquare(col: 4, row: 5), white: false), CheckerPiece(at: BoardSquare(col: 2, row: 3), white: false), CheckerPiece(at: BoardSquare(col: 2, row: 1), white: false)],
-                               clue: "שלוש קפיצות רצופות באלכסון"),
-                CheckersPuzzle(initial: [CheckerPiece(at: BoardSquare(col: 1, row: 2), white: true, king: true), CheckerPiece(at: BoardSquare(col: 2, row: 3), white: false), CheckerPiece(at: BoardSquare(col: 4, row: 5), white: false), CheckerPiece(at: BoardSquare(col: 6, row: 5), white: false)],
-                               clue: "המלכה קופצת מטה ומעלה כדי לאסוף את שלושת הכלים"),
-            ]
-        }
-        return Array(pool.shuffled().prefix(5)).map { p in
-            guard Bool.random() else { return p }
-            return CheckersPuzzle(initial: p.initial.map { CheckerPiece(at: BoardSquare(col: 7 - $0.at.col, row: $0.at.row), white: $0.white, king: $0.king) }, clue: p.clue)
-        }
-    }
+    var body: some View { BoardRounds(s: s, key: "CHESS") { BoardPlay.chess(level: s.level) } }
 }
 
 struct CheckersGame: View {
     @ObservedObject var s: GameSession
-    @State private var puzzles = [CheckersPuzzle]()
+    var body: some View { BoardRounds(s: s, key: "CHECKERS") { BoardPlay.checkers(level: s.level) } }
+}
+
+private struct BoardRounds: View {
+    @ObservedObject var s: GameSession
+    let key: String, deal: () -> [BoardPlay]
+    @State private var rounds = [BoardPlay]()
 
     var body: some View {
         ZStack {
-            if puzzles.indices.contains(s.stage) {
-                CheckersBoardView(s: s, puzzle: puzzles[s.stage], total: puzzles.count).id(s.stage)
-            }
+            if rounds.indices.contains(s.stage) { BoardTable(s: s, play: rounds[s.stage], total: rounds.count).id(s.stage).environment(\.layoutDirection, .leftToRight) }
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
+        .padding(.vertical, 4)
         .onAppear {
-            if puzzles.isEmpty {
-                puzzles = DealHistory.dealFresh(key: "CHECKERS:\(s.level.rawValue)",
-                                                signature: { "\($0[0].initial[0].at.col),\($0[0].initial.count)" }) {
-                    CheckersPuzzle.deal(level: s.level)
-                }
-            }
+            if rounds.isEmpty { rounds = DealHistory.dealFresh(key: "\(key):\(s.level.rawValue)", signature: { $0.map(\.signature).joined(separator: ";") }, build: deal) }
         }
     }
 }
 
-private struct CheckersBoardView: View {
+private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
+    Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).multilineTextAlignment(.center).minimumScaleFactor(0.6).environment(\.layoutDirection, .rightToLeft)
+}
+
+private func moment(_ date: Date) -> Double { date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000) }
+
+private func chessPicture(_ piece: Int) -> UIImage? {
+    ChessMan(rawValue: abs(piece)).flatMap { Art.load("object_chess_\(piece > 0 ? "white" : "black")_\($0.picture)") }
+}
+
+private func circle(_ at: CGPoint, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2)) }
+
+/// A wooden man, or a queen with a crown.
+private func disc(_ ctx: GraphicsContext, _ at: CGPoint, _ wide: CGFloat, _ kind: Int) {
+    let r = wide / 2, color = Color(hex: kind > 0 ? "FFF4DC" : "7A2E3A"), edge = Color(hex: kind > 0 ? "A69F8F" : "4F1E26")
+    let high = abs(kind) == 2 ? r * 0.3 : r * 0.16, top = CGPoint(x: at.x, y: at.y - high * 0.5)
+    ctx.fill(circle(CGPoint(x: at.x, y: at.y + r * 0.22), r), with: .color(.black.opacity(0.27)))
+    ctx.fill(circle(CGPoint(x: at.x, y: at.y + high * 0.5), r), with: .color(edge))
+    ctx.fill(circle(top, r), with: .color(color))
+    for ring in [0.82, 0.58] { ctx.stroke(circle(top, r * ring), with: .color(edge.opacity(0.45)), lineWidth: r * 0.06) }
+    guard abs(kind) == 2 else { return }
+    let corners: [(CGFloat, CGFloat)] = [(-0.46, 0.34), (-0.52, -0.24), (-0.22, 0.04), (0, -0.4), (0.22, 0.04), (0.52, -0.24), (0.46, 0.34)]
+    var crown = Path()
+    crown.addLines(corners.map { CGPoint(x: top.x + $0.0 * r, y: top.y + $0.1 * r) })
+    crown.closeSubpath()
+    ctx.fill(crown, with: .color(Color(hex: "F2B632")))
+}
+
+private struct BoardTable: View {
     @ObservedObject var s: GameSession
-    let puzzle: CheckersPuzzle
+    @State var play: BoardPlay
     let total: Int
-    @State private var pieces: [CheckerPiece]
-    @State private var selected: BoardSquare?
-    @State private var wrongSq: BoardSquare?
-    @State private var attempt = 0
+    @State private var chosen: Int?
+    /// Where the touch began and where it is, once it moves far enough to be a drag.
+    @State private var began: CGPoint?
+    @State private var finger: CGPoint?
+    @State private var holding: Task<Void, Never>?
+    @State private var held = false
+    @State private var crowning = [BoardMove]()
+    @State private var advised: BoardMove?
+    @State private var moved = Date.distantPast
+    @State private var pictures = [Int: UIImage]()
 
-    init(s: GameSession, puzzle: CheckersPuzzle, total: Int) {
-        self.s = s; self.puzzle = puzzle; self.total = total
-        _pieces = State(initialValue: puzzle.initial)
-        _selected = State(initialValue: puzzle.initial.first { $0.white }?.at)
+    private var mine: Bool { !s.solved && !play.lost && play.now.player }
+    private var from: Int? { mine ? chosen.flatMap { play.now.cells[$0] > 0 ? $0 : nil } : nil }
+    private var steps: [BoardMove] {
+        guard let from else { return [] }
+        return play.now.moves.filter { $0.from == from }
     }
 
     var body: some View {
-        let targets = (!s.solved && selected != nil) ? Set(CheckersPuzzle.captures(in: pieces, from: selected!).map(\.0)) : Set<BoardSquare>()
         VStack(spacing: 8) {
-            Text(s.solved ? "הכאה מושלמת!" : puzzle.clue)
-                .font(.headline).foregroundStyle(Color.tealGame).multilineTextAlignment(.center)
-            GeometryReader { geo in
-                let side = min(geo.size.width, geo.size.height, 440)
-                VStack(spacing: 0) {
-                    ForEach(0..<8, id: \.self) { r in
-                        HStack(spacing: 0) {
-                            ForEach(0..<8, id: \.self) { c in
-                                let sq = BoardSquare(col: c, row: r)
-                                let dark = (c + r) % 2 == 1
-                                let bg: Color = wrongSq == sq ? Color(hex: "FFB5A7")
-                                    : ((!s.solved && selected == sq) || (s.hint && targets.contains(sq))) ? Color(hex: "FFE599")
-                                    : dark ? Color(hex: "9C5E3C") : Color(hex: "FFF5E4")
-                                let piece = pieces.first { $0.at == sq }
-                                Button { tap(sq) } label: {
-                                    ZStack {
-                                        bg
-                                        Canvas { ctx, size in
-                                            let cx = size.width / 2, cy = size.height / 2
-                                            if targets.contains(sq) && !s.solved {
-                                                let rad = min(size.width, size.height) * 0.22
-                                                ctx.fill(Path(ellipseIn: CGRect(x: cx - rad, y: cy - rad, width: rad * 2, height: rad * 2)),
-                                                         with: .color(Color(hex: "FFD166").opacity(0.65)))
-                                            }
-                                            if let piece {
-                                                let rad = min(size.width, size.height) * 0.40
-                                                let rim = piece.white ? Color.ink : Color(hex: "7A281A")
-                                                let base = piece.white ? Color.tealGame : Color(hex: "D95D39")
-                                                ctx.fill(Path(ellipseIn: CGRect(x: cx - rad, y: cy - rad, width: rad * 2, height: rad * 2)), with: .color(rim))
-                                                let ir = rad * 0.85
-                                                ctx.fill(Path(ellipseIn: CGRect(x: cx - ir, y: cy - ir, width: ir * 2, height: ir * 2)), with: .color(base))
-                                                if piece.king {
-                                                    let cr = rad * 0.55
-                                                    var crown = Path()
-                                                    crown.move(to: CGPoint(x: cx - cr, y: cy + cr * 0.5))
-                                                    crown.addLine(to: CGPoint(x: cx - cr, y: cy - cr * 0.4))
-                                                    crown.addLine(to: CGPoint(x: cx - cr * 0.4, y: cy))
-                                                    crown.addLine(to: CGPoint(x: cx, y: cy - cr * 0.65))
-                                                    crown.addLine(to: CGPoint(x: cx + cr * 0.4, y: cy))
-                                                    crown.addLine(to: CGPoint(x: cx + cr, y: cy - cr * 0.4))
-                                                    crown.addLine(to: CGPoint(x: cx + cr, y: cy + cr * 0.5))
-                                                    crown.closeSubpath()
-                                                    ctx.fill(crown, with: .color(Color(hex: "FFD166")))
-                                                }
-                                            }
-                                        }
-                                        .padding(2)
-                                    }
-                                }
-                                .buttonStyle(.plain).disabled(s.solved)
-                                .accessibilityIdentifier("checkers-\(c)-\(r)")
-                            }
-                        }
-                    }
+            HStack(spacing: 10) {
+                if !status.isEmpty {
+                    label(status, 18).lineLimit(1).padding(.horizontal, 14).padding(.vertical, 5)
+                        .background(Color(hex: play.check != nil ? "FFD0C4" : "E3F1FB"), in: RoundedRectangle(cornerRadius: 14)).accessibilityIdentifier("turn")
                 }
-                .environment(\.layoutDirection, .leftToRight)
+                if play.aim == .game { captured }
+            }
+            .frame(height: 38)
+            GeometryReader { area in
+                let side = min(area.size.width, area.size.height, 620)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16).fill(LinearGradient(colors: [Color(hex: "8A5A36"), Color(hex: "5E3A20")], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    board(side * 0.95)
+                    if !crowning.isEmpty { crowns(side) }
+                }
                 .frame(width: side, height: side)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(hex: "6B3D24"), lineWidth: 2))
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                .accessibilityIdentifier("checkers-board")
-            }
-        }
-        .onAppear {
-            s.begin(total: total, question: "בצעו את ההכאה בדמקה", source: puzzle.clue, hint: true)
-        }
-        .task(id: attempt) {
-            guard wrongSq != nil else { return }
-            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
-            wrongSq = nil
-        }
-    }
-
-    private func tap(_ sq: BoardSquare) {
-        guard !s.solved else { return }
-        if pieces.contains(where: { $0.at == sq && $0.white }) { selected = sq; return }
-        guard let from = selected else { return }
-        let caps = CheckersPuzzle.captures(in: pieces, from: from)
-        guard let match = caps.first(where: { $0.0 == sq }),
-              let mover = pieces.first(where: { $0.at == from }) else {
-            wrongSq = sq; attempt += 1; s.answer(false); return
-        }
-        s.dismissHint()
-        pieces = pieces.filter { $0.at != from && $0.at != match.1 } +
-            [CheckerPiece(at: sq, white: true, king: mover.king || sq.row == 0)]
-        selected = sq
-        wrongSq = nil
-        if !pieces.contains(where: { !$0.white }) { s.answer(true) }
-    }
-}
-
-// MARK: - 3. Peg Solitaire (מחשבת)
-
-struct PegJump: Equatable {
-    let from, over, to: BoardSquare
-}
-
-enum PegBoard {
-    static func isValidHole(_ col: Int, _ row: Int) -> Bool {
-        guard col >= 0 && col <= 6 && row >= 0 && row <= 6 else { return false }
-        return !((col < 2 || col > 4) && (row < 2 || row > 4))
-    }
-
-    static func validJumps(pegs: Set<BoardSquare>) -> [PegJump] {
-        var result = [PegJump]()
-        for from in pegs {
-            for (dc, dr) in [(0,-1),(1,0),(0,1),(-1,0)] {
-                let over = BoardSquare(col: from.col + dc, row: from.row + dr)
-                let to = BoardSquare(col: from.col + dc * 2, row: from.row + dr * 2)
-                if isValidHole(to.col, to.row) && pegs.contains(over) && !pegs.contains(to) {
-                    result.append(PegJump(from: from, over: over, to: to))
-                }
-            }
-        }
-        return result
-    }
-
-    static func generate(targetPegs: Int) -> (Set<BoardSquare>, [PegJump]) {
-        var pegs: Set<BoardSquare> = [BoardSquare(col: 3, row: 3)]
-        var rev = [PegJump]()
-        var attempts = 0
-        while pegs.count < targetPegs && attempts < 200 {
-            attempts += 1
-            var cands = [PegJump]()
-            for land in pegs {
-                for (dc, dr) in [(0,-1),(1,0),(0,1),(-1,0)] {
-                    let over = BoardSquare(col: land.col + dc, row: land.row + dr)
-                    let from = BoardSquare(col: land.col + dc * 2, row: land.row + dr * 2)
-                    if isValidHole(over.col, over.row) && isValidHole(from.col, from.row) &&
-                        !pegs.contains(over) && !pegs.contains(from) {
-                        cands.append(PegJump(from: from, over: over, to: land))
-                    }
-                }
-            }
-            guard let chosen = cands.randomElement() else { break }
-            pegs.remove(chosen.to); pegs.insert(chosen.from); pegs.insert(chosen.over)
-            rev.append(chosen)
-        }
-        return (pegs, rev.reversed())
-    }
-}
-
-struct PegSolitaireGame: View {
-    @ObservedObject var s: GameSession
-    @State private var boards = [(Set<BoardSquare>, [PegJump])]()
-
-    var body: some View {
-        ZStack {
-            if boards.indices.contains(s.stage) {
-                PegSolitaireBoardView(s: s, initialPegs: boards[s.stage].0, solution: boards[s.stage].1, total: boards.count)
-                    .id(s.stage)
-            }
-        }
-        .frame(maxWidth: 940, maxHeight: .infinity)
-        .onAppear {
-            if boards.isEmpty {
-                let count = s.level == .teen ? 10 : (s.level == .big ? 7 : 4)
-                boards = (0..<3).map { _ in PegBoard.generate(targetPegs: count) }
-            }
-        }
-    }
-}
-
-private struct PegSolitaireBoardView: View {
-    @ObservedObject var s: GameSession
-    let initialPegs: Set<BoardSquare>
-    let solution: [PegJump]
-    let total: Int
-    @State private var pegs: Set<BoardSquare>
-    @State private var history = [Set<BoardSquare>]()
-    @State private var selected: BoardSquare?
-
-    init(s: GameSession, initialPegs: Set<BoardSquare>, solution: [PegJump], total: Int) {
-        self.s = s; self.initialPegs = initialPegs; self.solution = solution; self.total = total
-        _pegs = State(initialValue: initialPegs)
-    }
-
-    var body: some View {
-        let valid = PegBoard.validJumps(pegs: pegs)
-        let hintJump: PegJump? = s.hint ? (solution.first { valid.contains($0) } ?? valid.first) : nil
-        let stuck = !s.solved && pegs.count > 1 && valid.isEmpty
-        VStack(spacing: 8) {
-            Text(s.solved ? "נשארה גולה אחת! כל הכבוד!" : (stuck ? "אין עוד מהלכים — לחצו ביטול צעד או מההתחלה" : "נותרו \(pegs.count) גולות"))
-                .font(.headline).foregroundStyle(stuck ? Color(hex: "B52F1E") : Color.tealGame)
-            GeometryReader { geo in
-                let side = min(geo.size.width, geo.size.height, 400)
-                VStack(spacing: 0) {
-                    ForEach(0..<7, id: \.self) { r in
-                        HStack(spacing: 0) {
-                            ForEach(0..<7, id: \.self) { c in
-                                let sq = BoardSquare(col: c, row: r)
-                                if !PegBoard.isValidHole(c, r) {
-                                    Color.clear
-                                } else {
-                                    let hasPeg = pegs.contains(sq)
-                                    let isSel = !s.solved && selected == sq
-                                    let isTarget = !s.solved && selected != nil && valid.contains { $0.from == selected && $0.to == sq }
-                                    let isHint = hintJump != nil && (sq == hintJump!.from || sq == hintJump!.to)
-                                    Button { tap(sq, valid: valid) } label: {
-                                        Canvas { ctx, size in
-                                            let cx = size.width / 2, cy = size.height / 2
-                                            let rad = min(size.width, size.height) * 0.38
-                                            let holeColor = isHint ? Color(hex: "FFE599") : isTarget ? Color(hex: "CCF1DF") : Color(hex: "D7C8AE")
-                                            ctx.fill(Path(ellipseIn: CGRect(x: cx - rad, y: cy - rad, width: rad * 2, height: rad * 2)), with: .color(holeColor))
-                                            if hasPeg {
-                                                let pr = rad * 0.88
-                                                ctx.fill(Path(ellipseIn: CGRect(x: cx - pr, y: cy - pr, width: pr * 2, height: pr * 2)),
-                                                         with: .color(isSel ? Color(hex: "D95D39") : Color.tealGame))
-                                            }
-                                        }
-                                        .padding(2)
-                                    }
-                                    .buttonStyle(.plain).disabled(s.solved)
-                                    .accessibilityIdentifier("peg-\(c)-\(r)")
-                                }
-                            }
-                        }
-                    }
-                }
-                .environment(\.layoutDirection, .leftToRight)
-                .padding(16)
-                .frame(width: side, height: side)
-                .background(Color(hex: "F7EEDB"), in: Circle())
-                .overlay(Circle().stroke(Color(hex: "8ABB7E"), lineWidth: 2))
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                .accessibilityIdentifier("peg-board")
+                .position(x: area.size.width / 2, y: area.size.height / 2)
             }
             if !s.solved {
-                HStack(spacing: 12) {
-                    Tile("ביטול צעד") {
-                        guard let prev = history.popLast() else { return }
-                        pegs = prev; selected = nil
-                    }.frame(width: 126).disabled(history.isEmpty)
-                    Tile("מההתחלה") {
-                        pegs = initialPegs; history = []; selected = nil
-                    }.frame(width: 126).disabled(history.isEmpty)
+                HStack(spacing: 8) {
+                    let ready = play.made > 0 && (play.now.player || play.lost)
+                    PuzzleCommand(s: s, name: PuzzleCommand.back, color: play.lost && play.against ? "FFE08A" : "E6E0F5", ready: ready, id: "undo") { if ready { undo(all: false) } }
+                    PuzzleCommand(s: s, name: PuzzleCommand.restart, ready: ready, id: "restart") { if ready { undo(all: true) } }
                 }
+                .frame(maxWidth: 620).frame(height: 50)
             }
         }
         .onAppear {
-            s.begin(total: total, question: "קפצו מעל גולות עד שתישאר אחת",
-                    source: "בחרו גולה וקפצו מעל גולה שכנה אל גומה ריקה", hint: true)
+            if play.chess { for man in ChessMan.allCases { for kind in [man.rawValue, -man.rawValue] { pictures[kind] = chessPicture(kind) } } }
+            if play.aim == .stars { chosen = play.now.cells.firstIndex { $0 > 0 } }
+            s.begin(total: total, question: play.question, source: play.source, hint: true)
+        }
+        .task(id: play.made) { await respond() }
+        .task(id: s.hint ? play.made : -1) { await advise() }
+    }
+
+    private var status: String {
+        if s.solved { return "" }
+        if play.aim == .stars { return "עוד \(play.stars.count)" }
+        if play.lost, play.against { return "אפשר לחזור צעד אחורה" }
+        if !play.now.player, !play.lost { return "המחשב חושב" }
+        if play.check != nil { return "שח! מצילים את המלך" }
+        if !play.chess, play.now.moves.contains(where: { $0.taken >= 0 }) { return "חייבים לאכול" }
+        return "התור שלכם"
+    }
+
+    /// What the player took.
+    private var captured: some View {
+        let before = play.first.cells, now = play.now.cells
+        let taken: [Int] = play.chess
+            ? (1...5).flatMap { kind in Array(repeating: -kind, count: max(0, before.filter { $0 == -kind }.count - now.filter { $0 == -kind }.count)) }
+            : Array(repeating: -1, count: before.filter { $0 < 0 }.count - now.filter { $0 < 0 }.count)
+        return HStack(spacing: -9) {
+            ForEach(taken.indices, id: \.self) { i in
+                if let picture = pictures[taken[i]] { Image(uiImage: picture).resizable().scaledToFit().frame(width: 24, height: 24) } else {
+                    Canvas { ctx, size in disc(ctx, CGPoint(x: size.width / 2, y: size.height / 2), size.width * 0.9, -1) }.frame(width: 24, height: 24)
+                }
+            }
         }
     }
 
-    private func tap(_ sq: BoardSquare, valid: [PegJump]) {
-        guard !s.solved else { return }
-        if pegs.contains(sq) { selected = (selected == sq) ? nil : sq; return }
-        guard let from = selected else { return }
-        guard let jump = valid.first(where: { $0.from == from && $0.to == sq }) else { s.answer(false); return }
+    /// The pieces that a pawn can become.
+    private func crowns(_ side: CGFloat) -> some View {
+        HStack(spacing: 6) {
+            ForEach(crowning, id: \.self) { move in
+                let man = ChessMan(rawValue: move.becomes) ?? .queen
+                Button { act(move) } label: {
+                    ZStack { if let picture = pictures[move.becomes] { Image(uiImage: picture).resizable().scaledToFit() } }
+                        .frame(width: side * 0.17, height: side * 0.17).background(Color(hex: "E3F1FB"), in: RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview(man.name) })).accessibilityLabel(man.name).accessibilityIdentifier("crown-\(man.picture)")
+            }
+        }
+        .padding(8).background(.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    // MARK: Playing
+
+    private func act(_ move: BoardMove) {
+        chosen = nil
+        crowning = []
         s.dismissHint()
-        history.append(pegs)
-        pegs.remove(jump.from); pegs.remove(jump.over); pegs.insert(jump.to)
-        selected = nil
-        if pegs.count == 1 { s.answer(true) }
-    }
-}
-
-// MARK: - 4. Sudoku (סודוקו)
-
-struct SudokuPuzzle {
-    let size, boxCols, boxRows: Int
-    let solution, givens: [Int]
-
-    private static let base4 = [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1]
-    private static let base6 = [
-        1,2,3,4,5,6, 4,5,6,1,2,3, 2,3,1,5,6,4,
-        5,6,4,2,3,1, 3,1,2,6,4,5, 6,4,5,3,1,2,
-    ]
-    private static let base9 = [
-        5,3,4,6,7,8,9,1,2, 6,7,2,1,9,5,3,4,8, 1,9,8,3,4,2,5,6,7,
-        8,5,9,7,6,1,4,2,3, 4,2,6,8,5,3,7,9,1, 7,1,3,9,2,4,8,5,6,
-        9,6,1,5,3,7,2,8,4, 2,8,7,4,1,9,6,3,5, 3,4,5,2,8,6,1,7,9,
-    ]
-
-    static func generate(level: Level) -> SudokuPuzzle {
-        let (n, bc, br, src, blanks): (Int, Int, Int, [Int], Int) = switch level {
-        case .baby, .little: (4, 2, 2, base4, 5)
-        case .big: (6, 3, 2, base6, 10)
-        case .teen: (9, 3, 3, base9, 18)
-        }
-        let digits = Array(1...n).shuffled()
-        let rows = Array(0..<(n / br)).shuffled().flatMap { b in Array(0..<br).shuffled().map { b * br + $0 } }
-        let cols = Array(0..<(n / bc)).shuffled().flatMap { s in Array(0..<bc).shuffled().map { s * bc + $0 } }
-        var sol = Array(repeating: 0, count: n * n)
-        for r in 0..<n {
-            for c in 0..<n {
-                sol[r * n + c] = digits[src[rows[r] * n + cols[c]] - 1]
-            }
-        }
-        var givens = sol
-        for i in Array(0..<(n * n)).shuffled().prefix(blanks) { givens[i] = 0 }
-        return SudokuPuzzle(size: n, boxCols: bc, boxRows: br, solution: sol, givens: givens)
-    }
-}
-
-struct SudokuGame: View {
-    @ObservedObject var s: GameSession
-    @State private var puzzles = [SudokuPuzzle]()
-
-    var body: some View {
-        ZStack {
-            if puzzles.indices.contains(s.stage) {
-                SudokuBoardView(s: s, puzzle: puzzles[s.stage], total: puzzles.count).id(s.stage)
-            }
-        }
-        .frame(maxWidth: 940, maxHeight: .infinity)
-        .onAppear {
-            if puzzles.isEmpty {
-                puzzles = (0..<2).map { _ in SudokuPuzzle.generate(level: s.level) }
-            }
-        }
-    }
-}
-
-private struct SudokuBoardView: View {
-    @ObservedObject var s: GameSession
-    let puzzle: SudokuPuzzle
-    let total: Int
-    @State private var entries: [Int]
-    @State private var selected: Int
-    @State private var wrongDigit: Int?
-    @State private var attempt = 0
-
-    init(s: GameSession, puzzle: SudokuPuzzle, total: Int) {
-        self.s = s; self.puzzle = puzzle; self.total = total
-        _entries = State(initialValue: puzzle.givens)
-        _selected = State(initialValue: puzzle.givens.firstIndex(of: 0) ?? 0)
+        moved = Date()
+        let result = play.make(move)
+        if let answer = result { s.answer(answer, completionName: play.done, missName: play.miss) } else if play.now.player, !play.against { chosen = move.to }
     }
 
-    var body: some View {
-        let n = puzzle.size
-        VStack(spacing: 8) {
-            GeometryReader { geo in
-                let side = min(geo.size.width, geo.size.height, 400)
-                ZStack {
-                    VStack(spacing: 0) {
-                        ForEach(0..<n, id: \.self) { r in
-                            HStack(spacing: 0) {
-                                ForEach(0..<n, id: \.self) { c in
-                                    let idx = r * n + c
-                                    let given = puzzle.givens[idx] != 0
-                                    let val = s.solved ? puzzle.solution[idx] : entries[idx]
-                                    let isSel = !s.solved && idx == selected
-                                    let bg: Color = (s.hint && isSel) ? Color(hex: "FFE599")
-                                        : isSel ? Color(hex: "FFF2C6")
-                                        : given ? Color(hex: "EDF4F7")
-                                        : val != 0 ? Color(hex: "CCF1DF") : .white
-                                    Button {
-                                        if !s.solved && !given && entries[idx] == 0 { selected = idx }
-                                    } label: {
-                                        ZStack {
-                                            bg
-                                            if val != 0 {
-                                                Text(String(val))
-                                                    .font(.system(size: n <= 4 ? 26 : (n <= 6 ? 21 : 17), weight: given ? .heavy : .bold))
-                                                    .foregroundStyle(given ? Color.ink : Color.tealGame)
-                                            }
-                                        }
-                                        .overlay(Rectangle().stroke(Color(hex: "B5C7D3"), lineWidth: 0.5))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("sudoku-\(c)-\(r)")
-                                }
-                            }
-                        }
-                    }
-                    Canvas { ctx, size in
-                        let cw = size.width / CGFloat(n), ch = size.height / CGFloat(n)
-                        var lines = Path()
-                        var c = puzzle.boxCols
-                        while c < n { lines.move(to: CGPoint(x: CGFloat(c) * cw, y: 0)); lines.addLine(to: CGPoint(x: CGFloat(c) * cw, y: size.height)); c += puzzle.boxCols }
-                        var r = puzzle.boxRows
-                        while r < n { lines.move(to: CGPoint(x: 0, y: CGFloat(r) * ch)); lines.addLine(to: CGPoint(x: size.width, y: CGFloat(r) * ch)); r += puzzle.boxRows }
-                        ctx.stroke(lines, with: .color(Color.ink), lineWidth: 2.5)
-                    }.allowsHitTesting(false)
-                }
-                .environment(\.layoutDirection, .leftToRight)
-                .frame(width: side, height: side)
-                .overlay(Rectangle().stroke(Color.ink, lineWidth: 2.5))
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
-                .accessibilityIdentifier("sudoku-board")
-            }
-            if s.hint && !s.solved && puzzle.solution.indices.contains(selected) {
-                Text("רמז: נסו את הספרה \(puzzle.solution[selected]) במשבצת המסומנת")
-                    .font(.subheadline.bold()).foregroundStyle(Color(hex: "9C6615"))
-            }
-            HStack(spacing: n >= 9 ? 4 : 8) {
-                ForEach(1...n, id: \.self) { d in
-                    let wrong = wrongDigit == d
-                    let shape = RoundedRectangle(cornerRadius: 12)
-                    Button { pick(d) } label: {
-                        ZStack {
-                            shape.fill(wrong ? Color(hex: "B52F1E") : Color.tealGame).offset(y: 3)
-                            shape.fill(wrong ? Color(hex: "FFD7CD") : .white)
-                            shape.stroke(wrong ? Color(hex: "B52F1E") : Color.tealGame)
-                            Text(String(d)).font(.system(size: n >= 9 ? 17 : 21, weight: .heavy)).foregroundStyle(Color.ink)
-                        }
-                    }
-                    .frame(width: n >= 9 ? 36 : 50, height: 46)
-                    .buttonStyle(AnswerStyle()).disabled(s.solved)
-                    .accessibilityIdentifier("sudoku-key-\(d)")
-                }
-            }
-            .environment(\.layoutDirection, .leftToRight)
-        }
-        .onAppear {
-            s.begin(total: total, question: "השלימו את הסודוקו בלי חזרות",
-                    source: "בכל שורה, טור וריבוע פנימי כל ספרה מופיעה פעם אחת בלבד", hint: true)
-            s.onNumber = { idx in
-                let d = idx + 1
-                if d >= 1 && d <= n { pick(d) }
-            }
-        }
-        .task(id: attempt) {
-            guard wrongDigit != nil else { return }
-            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
-            wrongDigit = nil
-        }
-    }
-
-    private func pick(_ digit: Int) {
-        guard !s.solved, entries.indices.contains(selected), entries[selected] == 0 else { return }
+    private func undo(all: Bool) {
         s.dismissHint()
-        if puzzle.solution[selected] != digit {
-            wrongDigit = digit; attempt += 1; s.answer(false); return
+        chosen = nil
+        crowning = []
+        play.undo(all: all)
+        if play.aim == .stars { chosen = play.now.cells.firstIndex { $0 > 0 } }
+    }
+
+    /// Goes to a square with the chosen piece, or chooses the piece that stands there.
+    private func touch(_ square: Int) {
+        guard mine, crowning.isEmpty else { return }
+        let here = steps.filter { $0.to == square }
+        if here.count == 1 { act(here[0]) } else if !here.isEmpty { crowning = here } else {
+            chosen = play.now.cells[square] > 0 && square != from ? square : nil
+            s.dismissHint()
         }
-        entries[selected] = digit
-        wrongDigit = nil
-        if let next = entries.firstIndex(of: 0) {
-            selected = next
-        } else {
-            s.answer(true)
+    }
+
+    /// The computer plays its turn. A puzzle that failed begins again. A game that was lost waits for the player, who can go back.
+    private func respond() async {
+        if play.lost, !play.against {
+            do { try await Task.sleep(for: .seconds(1.7)) } catch { return }
+            undo(all: true)
+            return
         }
+        guard !s.solved, !play.lost, !play.now.player, !play.now.moves.isEmpty else { return }
+        do { try await Task.sleep(for: .seconds(0.5)) } catch { return }
+        let current = play
+        let reply = await Task.detached(priority: .userInitiated) { current.reply() }.value
+        guard !Task.isCancelled, let move = reply else { return }
+        moved = Date()
+        let result = play.make(move)
+        if let answer = result { s.answer(answer, completionName: play.done, missName: play.miss) } else if play.check != nil { s.reader.preview(BoardPlay.checked) }
+    }
+
+    private func advise() async {
+        advised = nil
+        guard s.hint, mine else { return }
+        let current = play
+        _ = current.now.moves
+        let move = await Task.detached(priority: .userInitiated) { current.advice() }.value
+        if !Task.isCancelled { advised = move }
+    }
+
+    // MARK: The board
+
+    private func square(_ point: CGPoint, _ wide: CGFloat) -> Int {
+        let side = play.now.side
+        func part(_ value: CGFloat) -> Int { min(side - 1, max(0, Int(value / wide * CGFloat(side)))) }
+        return part(point.y) * side + part(point.x)
+    }
+
+    /// One gesture for a tap, a drag and a long press, because each of them needs its square.
+    private func gesture(_ wide: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0).onChanged { value in
+            if began != value.startLocation {
+                began = value.startLocation
+                finger = nil
+                held = false
+                holding?.cancel()
+                let name = play.name(square(value.startLocation, wide))
+                holding = Task {
+                    do { try await Task.sleep(for: .seconds(0.5)) } catch { return }
+                    held = true
+                    if let name { s.reader.preview(name) }
+                }
+            }
+            guard !held, hypot(value.translation.width, value.translation.height) > 8 else { return }
+            holding?.cancel()
+            if finger == nil {
+                let start = square(value.startLocation, wide)
+                guard mine, crowning.isEmpty, play.now.cells[start] > 0 else { return }
+                chosen = start
+            }
+            finger = value.location
+        }.onEnded { value in
+            holding?.cancel()
+            began = nil
+            if finger != nil {
+                finger = nil
+                let end = square(value.location, wide)
+                if end != chosen { touch(end) }
+            } else if !held, hypot(value.translation.width, value.translation.height) <= 8 { touch(square(value.location, wide)) }
+        }
+    }
+
+    private func board(_ wide: CGFloat) -> some View {
+        let play = play, from = from, steps = steps, advised = advised, finger = finger, solved = s.solved, mine = mine, moved = moved, pictures = pictures
+        return TimelineView(.animation(minimumInterval: 1 / 30)) { time in
+            Canvas { ctx, size in
+                BoardPicture(play: play, from: from, steps: steps, advised: advised, finger: finger, solved: solved, mine: mine, slide: max(0, 1 - time.date.timeIntervalSince(moved) / 0.28), pictures: pictures)
+                    .draw(ctx, size.width, moment(time.date))
+            }
+        }
+        .frame(width: wide, height: wide).clipShape(RoundedRectangle(cornerRadius: 6)).contentShape(Rectangle()).gesture(gesture(wide))
+        .accessibilityElement().accessibilityLabel(play.question).accessibilityIdentifier("board")
     }
 }
 
-private func drawMiniStar(in ctx: inout GraphicsContext, center: CGPoint, radius: CGFloat, color: Color) {
-    var p = Path()
-    for i in 0..<10 {
-        let r = i.isMultiple(of: 2) ? radius : radius * 0.45
-        let a = -Double.pi / 2 + Double(i) * Double.pi / 5
-        let pt = CGPoint(x: center.x + r * CGFloat(cos(a)), y: center.y + r * CGFloat(sin(a)))
-        if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+/// Everything that is drawn on the squares.
+private struct BoardPicture {
+    let play: BoardPlay, from: Int?, steps: [BoardMove], advised: BoardMove?, finger: CGPoint?, solved: Bool, mine: Bool, slide: Double, pictures: [Int: UIImage]
+
+    func draw(_ ctx: GraphicsContext, _ wide: CGFloat, _ time: Double) {
+        let now = play.now, side = now.side, cell = wide / CGFloat(side)
+        func middle(_ square: Int) -> CGPoint { CGPoint(x: (CGFloat(square % side) + 0.5) * cell, y: (CGFloat(square / side) + 0.5) * cell) }
+        func tile(_ square: Int, _ part: CGFloat = 1) -> Path {
+            let at = middle(square), size = cell * part
+            return Path(CGRect(x: at.x - size / 2, y: at.y - size / 2, width: size, height: size))
+        }
+        for square in 0..<side * side { ctx.fill(tile(square), with: .color(Color(hex: (square % side + square / side) % 2 == 0 ? "F1DDB9" : "B78560"))) }
+        if let last = play.last {
+            ctx.fill(tile(last.from), with: .color(Color(hex: "F7D34C").opacity(0.4)))
+            ctx.fill(tile(last.to), with: .color(Color(hex: "F7D34C").opacity(0.53)))
+        }
+        if let check = play.check {
+            let red = Color(hex: "E5332A")
+            ctx.fill(circle(middle(check), cell * 0.62), with: .radialGradient(Gradient(colors: [red, red.opacity(0)]), center: middle(check), startRadius: 0, endRadius: cell * 0.62))
+        }
+        if let from { ctx.fill(tile(from), with: .color(Color(hex: "57B8A5").opacity(0.6))) }
+        for star in play.stars { draw(star: middle(star), cell * (0.3 + 0.03 * sin(time * 3 + Double(star))), ctx) }
+        let green = Color(hex: "2E8B7B").opacity(0.69)
+        for square in Set(steps.map(\.to)) {
+            if steps.contains(where: { $0.to == square && $0.taken >= 0 }) { ctx.stroke(circle(middle(square), cell * 0.44), with: .color(green), lineWidth: cell * 0.08) } else { ctx.fill(circle(middle(square), cell * 0.15), with: .color(green)) }
+        }
+        // Whoever can take must take, so those pieces are marked.
+        if !play.chess, mine, from == nil {
+            for square in Set(now.moves.filter { $0.taken >= 0 }.map(\.from)) { ctx.stroke(circle(middle(square), cell * 0.47), with: .color(Color(hex: "57B8A5")), lineWidth: cell * 0.06) }
+        }
+        if let advised {
+            for square in [advised.from, advised.to] { ctx.stroke(tile(square, 0.92), with: .color(Color(hex: "FFC23C").opacity(0.75 + 0.25 * sin(time * 6))), lineWidth: cell * 0.08) }
+        }
+        let held = finger == nil ? nil : from
+        for (square, kind) in now.cells.enumerated() where kind != 0 && square != held {
+            var at = middle(square), large: CGFloat = 1
+            if let last = play.last, last.to == square {
+                let start = middle(last.from)
+                at.x += (start.x - at.x) * slide
+                at.y += (start.y - at.y) * slide
+                if !play.chess || abs(kind) == ChessMan.knight.rawValue { large += 0.18 * sin(slide * .pi) }
+            }
+            if solved, kind > 0 { at.y -= abs(sin(time * 4 + Double(square % side) * 0.7)) * cell * 0.1 }
+            draw(kind, at, cell, large, ctx)
+        }
+        if let held, let finger { draw(now.cells[held], CGPoint(x: finger.x, y: finger.y - cell * 0.25), cell, 1.25, ctx) }
     }
-    p.closeSubpath()
-    ctx.fill(p, with: .color(color))
+
+    private func draw(_ kind: Int, _ at: CGPoint, _ cell: CGFloat, _ large: CGFloat, _ ctx: GraphicsContext) {
+        guard play.chess else { return disc(ctx, at, cell * 0.8 * large, kind) }
+        let wide = cell * 0.96 * large
+        ctx.fill(Path(ellipseIn: CGRect(x: at.x - wide * 0.3, y: at.y + wide * 0.34, width: wide * 0.6, height: wide * 0.14)), with: .color(.black.opacity(0.27)))
+        if let picture = pictures[kind] { ctx.draw(Image(uiImage: picture), in: CGRect(x: at.x - wide / 2, y: at.y - wide / 2, width: wide, height: wide)) }
+    }
+
+    private func draw(star at: CGPoint, _ r: CGFloat, _ ctx: GraphicsContext) {
+        var path = Path()
+        path.addLines((0..<10).map { i in
+            let turn = Double(i) * .pi / 5, far = i % 2 == 0 ? r : r * 0.48
+            return CGPoint(x: at.x + sin(turn) * far, y: at.y - cos(turn) * far)
+        })
+        path.closeSubpath()
+        ctx.fill(path, with: .color(Color(hex: "FFC928")))
+        ctx.stroke(path, with: .color(Color(hex: "B97A12")), lineWidth: r * 0.12)
+    }
 }

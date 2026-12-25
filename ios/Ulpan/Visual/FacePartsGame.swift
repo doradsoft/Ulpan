@@ -49,7 +49,7 @@ enum FacePart: String, CaseIterable {
         case .ears: [FaceZone(cx: 58, cy: 224, rx: 32, ry: 48), FaceZone(cx: 342, cy: 224, rx: 32, ry: 48)]
         case .nose: [FaceZone(cx: 200, cy: 250, rx: 30, ry: 32)]
         case .cheeks: [FaceZone(cx: 112, cy: 278, rx: 40, ry: 28), FaceZone(cx: 288, cy: 278, rx: 40, ry: 28)]
-        case .mouth: [FaceZone(cx: 200, cy: 328, rx: 58, ry: 30)]
+        case .mouth: [FaceZone(cx: 200, cy: 325, rx: 58, ry: 22)]
         }
     }
 
@@ -69,14 +69,11 @@ enum FacePart: String, CaseIterable {
         return best?.0
     }
 
-    static func deal(level: Level) -> [FacePart] {
-        let all = allCases.shuffled()
-        if level == .baby {
-            let core: [FacePart] = [.eyes, .nose, .mouth, .ears]
-            let first = core.randomElement() ?? .eyes
-            return [first] + all.filter { $0 != first }.prefix(4)
-        }
-        return all
+    /// Five parts, for toddlers only. The first is one that every toddler knows.
+    static func deal() -> [FacePart] {
+        let core: [FacePart] = [.eyes, .nose, .mouth, .ears]
+        let first = core.randomElement() ?? .eyes
+        return [first] + allCases.shuffled().filter { $0 != first }.prefix(4)
     }
 }
 
@@ -108,7 +105,7 @@ struct FacePartsGame: View {
                 palette = FacePalette.all.randomElement() ?? FacePalette.all[0]
                 targets = DealHistory.dealFresh(key: "FACE_PARTS:\(s.level.rawValue)",
                                                 signature: { $0.map(\.rawValue).joined(separator: ",") }) {
-                    FacePart.deal(level: s.level)
+                    FacePart.deal()
                 }
             }
         }
@@ -151,7 +148,7 @@ private struct FacePartsBoard: View {
                 .accessibilityLabel("איור פנים לזיהוי \(target.label)")
                 .accessibilityIdentifier("face-canvas")
             }
-            Text(s.solved ? target.label : (s.hint ? "חפשו את הסימון המוזהב: \(target.label)" : "געו באיבר המבוקש על גבי הפנים"))
+            Text(s.solved ? target.label : (s.hint ? "חפשו את הסימון המוזהב: \(target.label)" : " "))
                 .font(s.solved ? .title2.bold() : .headline)
                 .foregroundStyle(Color.tealGame)
                 .multilineTextAlignment(.center)

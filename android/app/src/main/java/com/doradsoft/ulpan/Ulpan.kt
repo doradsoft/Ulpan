@@ -36,67 +36,109 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.addition.AdditionScreen
+import com.doradsoft.ulpan.afterblessing.tableRounds
 import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
-import com.doradsoft.ulpan.science.CircuitScreen
-import com.doradsoft.ulpan.science.ClassificationScreen
-import com.doradsoft.ulpan.science.LogicGatesScreen
-import com.doradsoft.ulpan.sequences.SeriesScreen
+import com.doradsoft.ulpan.articulation.articulationRounds
+import com.doradsoft.ulpan.blessings.BlessingsScreen
+import com.doradsoft.ulpan.boards.checkersRounds
+import com.doradsoft.ulpan.boards.chessRounds
+import com.doradsoft.ulpan.boards.sudokuRounds
+import com.doradsoft.ulpan.clock.clockLessons
+import com.doradsoft.ulpan.clock.dialRounds
+import com.doradsoft.ulpan.clock.digitalRounds
+import com.doradsoft.ulpan.clock.hebrewCalendarRounds
+import com.doradsoft.ulpan.clock.journeyRounds
+import com.doradsoft.ulpan.colors.ColorsScreen
+import com.doradsoft.ulpan.compass.compassRounds
+import com.doradsoft.ulpan.counting.NumbersScreen
+import com.doradsoft.ulpan.creation.creationRounds
+import com.doradsoft.ulpan.currency.currencyRounds
+import com.doradsoft.ulpan.emergency.emergencyRounds
+import com.doradsoft.ulpan.emotions.emotionRounds
+import com.doradsoft.ulpan.feeding.feedingRounds
+import com.doradsoft.ulpan.fractions.FractionsScreen
+import com.doradsoft.ulpan.fractions.basketRounds
+import com.doradsoft.ulpan.fractions.scalesRounds
+import com.doradsoft.ulpan.fractions.sliceRounds
+import com.doradsoft.ulpan.friends.friendsRounds
+import com.doradsoft.ulpan.gates.GatesScreen
+import com.doradsoft.ulpan.geometry.AnglesScreen
+import com.doradsoft.ulpan.geometry.MarkAnglesScreen
+import com.doradsoft.ulpan.geometry.TrianglesScreen
+import com.doradsoft.ulpan.grammar.grammarRounds
+import com.doradsoft.ulpan.hanoi.hanoiRounds
+import com.doradsoft.ulpan.hanukkiah.hanukkiahRounds
+import com.doradsoft.ulpan.homes.homeRounds
+import com.doradsoft.ulpan.jigsaw.jigsawRounds
+import com.doradsoft.ulpan.kitchen.kitchenRounds
+import com.doradsoft.ulpan.kosher.kosherRounds
+import com.doradsoft.ulpan.length.lengthRounds
+import com.doradsoft.ulpan.melachot.melachotRounds
+import com.doradsoft.ulpan.memory.MemoryScreen
+import com.doradsoft.ulpan.mezuzah.mezuzahRounds
+import com.doradsoft.ulpan.mirrors.mirrorRounds
+import com.doradsoft.ulpan.money.moneyRounds
+import com.doradsoft.ulpan.moon.moonRounds
+import com.doradsoft.ulpan.moving.ShelfScreen
+import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
+import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
+import com.doradsoft.ulpan.niqqud.niqqudWordRounds
 import com.doradsoft.ulpan.numberlogic.NumberLogicScreen
-import com.doradsoft.ulpan.problems.ProblemsScreen
+import com.doradsoft.ulpan.opposites.oppositeRounds
 import com.doradsoft.ulpan.patterns.PatternScreen
-import com.doradsoft.ulpan.patterns.checkersRounds
-import com.doradsoft.ulpan.patterns.chessRounds
 import com.doradsoft.ulpan.patterns.directionOddRounds
 import com.doradsoft.ulpan.patterns.gyroMazeRounds
 import com.doradsoft.ulpan.patterns.mazeRounds
 import com.doradsoft.ulpan.patterns.pegSolitaireRounds
-import com.doradsoft.ulpan.patterns.sudokuRounds
-import com.doradsoft.ulpan.quiz.ContinentScreen
-import com.doradsoft.ulpan.quiz.QuizScreen
-import com.doradsoft.ulpan.science.PaintScreen
-import com.doradsoft.ulpan.science.ElementScreen
-import com.doradsoft.ulpan.science.TemperatureScreen
-import com.doradsoft.ulpan.fractions.FractionsScreen
-import com.doradsoft.ulpan.addition.AdditionScreen
-import com.doradsoft.ulpan.blessings.BlessingsScreen
-import com.doradsoft.ulpan.pictures.pictureRounds
-import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.perception.animalSilhouetteRounds
-import com.doradsoft.ulpan.clock.clockLessons
-import com.doradsoft.ulpan.clock.hebrewCalendarRounds
-import com.doradsoft.ulpan.compass.compassRounds
-import com.doradsoft.ulpan.refuge.refugeRounds
-import com.doradsoft.ulpan.perception.rolesRounds
-import com.doradsoft.ulpan.memory.MemoryScreen
-import com.doradsoft.ulpan.moving.ShelfScreen
 import com.doradsoft.ulpan.perception.arkRounds
 import com.doradsoft.ulpan.perception.plateRounds
+import com.doradsoft.ulpan.perception.rolesRounds
 import com.doradsoft.ulpan.perception.sizeRounds
-import com.doradsoft.ulpan.counting.NumbersScreen
-import com.doradsoft.ulpan.colors.ColorsScreen
-import com.doradsoft.ulpan.geometry.AnglesScreen
-import com.doradsoft.ulpan.geometry.MarkAnglesScreen
-import com.doradsoft.ulpan.geometry.TrianglesScreen
+import com.doradsoft.ulpan.phonemes.trainRounds
+import com.doradsoft.ulpan.pictures.pictureRounds
+import com.doradsoft.ulpan.plurals.pluralRounds
+import com.doradsoft.ulpan.prayer.prayerRounds
+import com.doradsoft.ulpan.problems.ProblemsScreen
+import com.doradsoft.ulpan.quiz.ContinentScreen
+import com.doradsoft.ulpan.quiz.QuizScreen
+import com.doradsoft.ulpan.recycling.recyclingRounds
+import com.doradsoft.ulpan.refuge.refugeRounds
+import com.doradsoft.ulpan.rhymes.rhymeRounds
+import com.doradsoft.ulpan.river.riverRounds
+import com.doradsoft.ulpan.road.roadRounds
+import com.doradsoft.ulpan.roots.rootRounds
+import com.doradsoft.ulpan.sabbath.sabbathRounds
+import com.doradsoft.ulpan.sanctity.AppointmentScreen
+import com.doradsoft.ulpan.sanctity.campRounds
+import com.doradsoft.ulpan.sanctity.sanctityRounds
+import com.doradsoft.ulpan.sanctity.tribeRounds
+import com.doradsoft.ulpan.science.CircuitScreen
+import com.doradsoft.ulpan.science.ClassificationScreen
+import com.doradsoft.ulpan.science.ElementScreen
+import com.doradsoft.ulpan.science.LogicGatesScreen
+import com.doradsoft.ulpan.science.PaintScreen
+import com.doradsoft.ulpan.science.TemperatureScreen
+import com.doradsoft.ulpan.sequences.SeriesScreen
+import com.doradsoft.ulpan.shopping.shoppingRounds
+import com.doradsoft.ulpan.signs.signRounds
+import com.doradsoft.ulpan.squares.squareRounds
+
+import com.doradsoft.ulpan.sticks.stickRounds
+import com.doradsoft.ulpan.synonyms.synonymRounds
+import com.doradsoft.ulpan.tefillin.tefillinRounds
+import com.doradsoft.ulpan.temple.TempleScreen
+import com.doradsoft.ulpan.terumot.terumotRounds
+import com.doradsoft.ulpan.tour.TourScreen
+import com.doradsoft.ulpan.tzitzit.tzitzitRounds
+import com.doradsoft.ulpan.weather.weatherRounds
+import com.doradsoft.ulpan.week.weekRounds
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
 import com.doradsoft.ulpan.writing.TraceScreen
 import com.doradsoft.ulpan.writing.cipherRounds
 import com.doradsoft.ulpan.writing.typingRounds
-import com.doradsoft.ulpan.fractions.basketRounds
-import com.doradsoft.ulpan.fractions.scalesRounds
-import com.doradsoft.ulpan.fractions.sliceRounds
-import com.doradsoft.ulpan.gates.GatesScreen
-import com.doradsoft.ulpan.temple.TempleScreen
-import com.doradsoft.ulpan.tour.TourScreen
-
-import com.doradsoft.ulpan.sanctity.sanctityRounds
-import com.doradsoft.ulpan.sanctity.AppointmentScreen
-import com.doradsoft.ulpan.sanctity.campRounds
-import com.doradsoft.ulpan.sanctity.tribeRounds
-import com.doradsoft.ulpan.articulation.articulationRounds
-import com.doradsoft.ulpan.niqqud.NiqqudNamesScreen
-import com.doradsoft.ulpan.niqqud.niqqudDrawingRounds
-import com.doradsoft.ulpan.niqqud.niqqudWordRounds
 
 internal class GameOptions(
     val difficulty: Difficulty,
@@ -225,8 +267,50 @@ fun Ulpan() {
                     }
                     Game.FACE_PARTS -> key(level) { ChallengeRounds(current, home, level, ::facePartRounds) }
                     Game.DIRECTION_ODD -> key(level) { ChallengeRounds(current, home, level, ::directionOddRounds) }
+                    Game.CREATION -> key(level) { ChallengeRounds(current, home, level, ::creationRounds) }
+                    Game.ANIMAL_DIET -> key(level) { ChallengeRounds(current, home, level, ::feedingRounds) }
+                    Game.DIGITAL_DURATION -> key(level) { ChallengeRounds(current, home, level, ::journeyRounds) }
+                    Game.ROAD_SAFETY -> key(level) { ChallengeRounds(current, home, level, ::roadRounds) }
+                    Game.WEATHER -> key(level) { ChallengeRounds(current, home, level, ::weatherRounds) }
+                    Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
+                    Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
+                    Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
+                    Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
+                    Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
+                    Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
+                    Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
+                    Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
+                    Game.HANUKKIAH -> key(level) { ChallengeRounds(current, home, level, ::hanukkiahRounds) }
+                    Game.TZITZIT -> key(level) { ChallengeRounds(current, home, level, ::tzitzitRounds) }
+                    Game.TEFILLIN -> key(level) { ChallengeRounds(current, home, level, ::tefillinRounds) }
+                    Game.SHABBAT_MELACHOT -> key(level) { ChallengeRounds(current, home, level, ::melachotRounds) }
+                    Game.BEIN_ADAM -> key(level) { ChallengeRounds(current, home, level, ::friendsRounds) }
+                    Game.KOSHER_SIGNS -> key(level) { ChallengeRounds(current, home, level, ::signRounds) }
+                    Game.OPPOSITES -> key(level) { ChallengeRounds(current, home, level, ::oppositeRounds) }
+                    Game.SYNONYMS -> key(level) { ChallengeRounds(current, home, level, ::synonymRounds) }
+                    Game.GENDER_NUMBERS -> key(level) { ChallengeRounds(current, home, level, ::grammarRounds) }
+                    Game.PLURALS -> key(level) { ChallengeRounds(current, home, level, ::pluralRounds) }
+                    Game.WORD_ROOTS -> key(level) { ChallengeRounds(current, home, level, ::rootRounds) }
+                    Game.MOON_PHASES -> key(level) { ChallengeRounds(current, home, level, ::moonRounds) }
+                    Game.ANIMAL_HOMES -> key(level) { ChallengeRounds(current, home, level, ::homeRounds) }
+                    Game.RIVER_CROSSING -> key(level) { ChallengeRounds(current, home, level, ::riverRounds) }
+                    Game.TOWER_OF_HANOI -> key(level) { ChallengeRounds(current, home, level, ::hanoiRounds) }
+                    Game.MAGIC_SQUARES -> key(level) { ChallengeRounds(current, home, level, ::squareRounds) }
+                    Game.MATCHSTICKS -> key(level) { ChallengeRounds(current, home, level, ::stickRounds) }
+                    Game.SYMMETRY -> key(level) { ChallengeRounds(current, home, level, ::mirrorRounds) }
+                    Game.CURRENCY -> key(level) { ChallengeRounds(current, home, level, ::currencyRounds) }
+                    Game.RECYCLING -> key(level) { ChallengeRounds(current, home, level, ::recyclingRounds) }
+                    Game.ANALOG_DURATION -> key(level) { ChallengeRounds(current, home, level, ::dialRounds) }
+                    Game.DIGITAL_CLOCK -> key(level) { ChallengeRounds(current, home, level, ::digitalRounds) }
+                    Game.WEEKDAYS -> key(level) { ChallengeRounds(current, home, level, ::weekRounds) }
+                    Game.EMOTIONS -> key(level) { ChallengeRounds(current, home, level, ::emotionRounds) }
+                    Game.KITCHEN_MEASURE -> key(level) { ChallengeRounds(current, home, level, ::kitchenRounds) }
+                    Game.LENGTH_MEASURE -> key(level) { ChallengeRounds(current, home, level, ::lengthRounds) }
+                    Game.SHEKELS -> key(level) { ChallengeRounds(current, home, level, ::moneyRounds) }
+                    Game.PHONEMES -> key(level) { ChallengeRounds(current, home, level, ::trainRounds) }
+                    Game.RHYMES -> key(level) { ChallengeRounds(current, home, level, ::rhymeRounds) }
                     Game.CIPHER -> key(level) { ChallengeRounds(current, home, level, ::cipherRounds) }
-                    Game.CURSIVE_MATCH -> key(level) { CursiveMatchScreen(home, level) }
+                    Game.CURSIVE_MATCH -> key(level) { CursiveMatchScreen(home) }
                     Game.MAZE -> key(level) { ChallengeRounds(current, home, level, ::mazeRounds) }
                     Game.GYRO_MAZE -> key(level) { ChallengeRounds(current, home, level, ::gyroMazeRounds) }
                     Game.CHESS -> key(level) { ChallengeRounds(current, home, level, ::chessRounds) }
@@ -244,20 +328,7 @@ fun Ulpan() {
                         key(level) { ProblemsScreen(current, home, level) }
                     Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-                    Game.DOT_PUZZLES, Game.CAPITALS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS,
-                    Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
-                    Game.AFTER_BLESSING, Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS,
-                    Game.CREATION, Game.ANIMAL_DIET, Game.ANIMAL_HOMES,
-                    Game.RECYCLING, Game.ROAD_SAFETY, Game.EMERGENCY,
-                    Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
-                    Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM,
-                    Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES,
-                    Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES,
-                    Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY,
-                    Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION,
-                    Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS,
-                    Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES,
-                    Game.MATCHSTICKS, Game.SYMMETRY, Game.RHYMES ->
+                    Game.DOT_PUZZLES, Game.CAPITALS ->
                         key(level) { QuizScreen(current, home, level) }
                     Game.CIRCUIT -> key(level) { CircuitScreen(home, level) }
                     Game.LOGIC_GATES -> key(level) { LogicGatesScreen(home, level) }
@@ -284,7 +355,7 @@ private fun InfoDialog(page: InfoPage, close: () -> Unit) {
         val text = assets.open(page.asset).bufferedReader().use { it.readText() }
         if (page == InfoPage.CREDITS) buildList {
             add("" to listOf(text))
-            for (name in listOf("Assistant.txt", "FrankRuhlLibre.txt", "onnxruntime-LICENSE")) {
+            for (name in listOf("Assistant.txt", "FrankRuhlLibre.txt", "GveretLevin.txt", "NotoEmoji.txt", "onnxruntime-LICENSE")) {
                 val license = assets.open("licenses/$name").bufferedReader().use { it.readText() }
                 add(name.substringBefore('.') to listOf(license))
             }

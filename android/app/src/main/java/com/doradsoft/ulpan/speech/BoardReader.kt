@@ -35,6 +35,11 @@ class BoardReader<K : Any>(
     private var warming: NoaVoice? = null
     private val previewClips = mutableMapOf<String, SpeechClip>()
     private var playback: Job? = null
+    /** Names that wait for the one that is read now. */
+    private val following = ArrayDeque<Reading>()
+    private var polite = false
+    /** Whether an answer waits for the names that are read now. */
+    private var patient = false
     private var requested by mutableStateOf<Reading?>(null)
     var active by mutableStateOf<K?>(null)
         private set
@@ -87,6 +92,8 @@ class BoardReader<K : Any>(
                     pending.remove(reading)
                     if (requested?.let { it !in clips } == true) yield()
                 }
+                // The voice stays for readings that were not prepared, such as sums, because loading it again takes seconds.
+                if (!isArm32) awaitCancellation()
             } finally {
                 warming = null
             }
@@ -94,6 +101,20 @@ class BoardReader<K : Any>(
     }
 
     internal fun preview(reading: Reading) = playSequence(null, listOf(reading), null)
+
+    /** What [act] reads waits for what is read now, so that both names of a pair are heard, one after the other. */
+    internal fun politely(act: () -> Unit) {
+        val before = polite
+        polite = true
+        try {
+            act()
+        } finally {
+            polite = before
+        }
+    }
+
+    /** The names that wait are not needed any more. */
+    internal fun forget() = following.clear()
 
     internal fun preview(text: String) {
         if (!soundOn) return
@@ -139,14 +160,32 @@ class BoardReader<K : Any>(
 
     private fun playSequence(key: K?, followUps: List<Reading>, applause: Applause?) {
         if (!soundOn) return
-        stop()
+        val name = key == null && applause == null
+        val now = playback?.takeIf { it.isActive }
+        if (polite && name && now != null) {
+            for (reading in followUps) if (reading != requested && reading !in following) following += reading
+            // An answer does not wait for whole sentences.
+            patient = (following + listOfNotNull(requested)).sumOf { it.syllables.size } <= 10
+            return
+        }
+        val before = now?.takeIf { patient && !name }
+        if (before == null) stop()
+        patient = polite && name && followUps.sumOf { it.syllables.size } <= 10
         playback = scope.launch {
+            try {
+                before?.join()
+            } catch (e: CancellationException) {
+                before?.cancel()
+                throw e
+            }
             // Give immediate feedback even when the player advances during a long gate name.
             if (applause == Applause.STAGE) applaud(applause)
             active = key
-            readings[key]?.let { speak(it) }
+            // A name that was not prepared, such as a sum, is still read.
+            (readings[key] ?: key as? Reading)?.let { speak(it) }
             active = null
             for (reading in followUps) speak(reading)
+            while (true) speak(following.removeFirstOrNull() ?: break)
             requested = null
             if (applause == Applause.GAME) applaud(applause)
         }
@@ -190,6 +229,8 @@ class BoardReader<K : Any>(
 
     internal fun stop() {
         playback?.cancel()
+        following.clear()
+        patient = false
         requested = null
         active = null
         syllable = null

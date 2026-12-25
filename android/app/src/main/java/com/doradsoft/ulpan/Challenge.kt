@@ -29,6 +29,8 @@ internal interface Challenge {
     val question: Reading
     val readings: List<Reading> get() = emptyList()
     val completionReading: Reading? get() = null
+    /** The name of a wrong pick, spoken before "try again" so that the player hears what was picked. */
+    val missReading: Reading? get() = null
     val autoReadings: List<Reading> get() = emptyList()
     val source: String
     val varietyKey: String get() = "${question.text}|$source|${readings.joinToString(",") { it.text }}"
@@ -63,6 +65,7 @@ internal fun ChallengeRounds(
     ).first
     var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
     var index by rememberSaveable { mutableIntStateOf(0) }
+    val teacher = remember(game, difficulty) { Teacher() }
     val rounds = remember(game, difficulty, seed) { deal(difficulty, Random(seed)) }
     key(seed, index) {
         val round = rounds[index]
@@ -82,15 +85,27 @@ internal fun ChallengeRounds(
         val step = index % phaseSize + 1
         val endOfPhase = steps != null && step == phaseSize
         var solved by rememberSaveable { mutableStateOf(false) }
-        var mistakes by rememberSaveable(round.progressValue) { mutableIntStateOf(0) }
+        // One state for the whole round, because the boards may keep an older checkAnswer.
+        var mistakes by rememberSaveable { mutableIntStateOf(0) }
+        var answers by remember { mutableIntStateOf(0) }
+        val progress = round.progressValue
+        var lastProgress by rememberSaveable { mutableIntStateOf(progress) }
+        LaunchedEffect(progress) {
+            if (progress != lastProgress) mistakes = 0
+            lastProgress = progress
+        }
         LaunchedEffect(mistakes) {
             if (mistakes > 0) {
                 delay(3500)
                 mistakes = 0
             }
         }
-        val reader = rememberBoardReader(round.readings.associateWith { it },
-            listOf(round.question, retry) + round.autoReadings)
+        // A question may change inside a round. The reader keeps its prepared clips when it does.
+        val opening = remember { round.question }
+        // What is said after an answer is prepared with the rest, so that it does not come late.
+        val outcomes = remember { listOfNotNull(round.missReading, round.completionReading) }
+        val reader = rememberBoardReader((round.readings + outcomes).associateWith { it },
+            listOf(opening, retry) + round.autoReadings)
         var studying by rememberSaveable { mutableStateOf(false) }
         if (studying) StudyUnit(game) { studying = false }
         AutoReadQuestion(reader, round.question, key = index, ready = !solved && !studying && mistakes == 0,
@@ -98,12 +113,15 @@ internal fun ChallengeRounds(
 
         fun checkAnswer(correct: Boolean) {
             if (solved) return
+            answers++
             if (!correct) mistakes++
             solved = correct
-            reader.read(if (correct) round.completionReading else null, if (correct) null else retry,
+            reader.read(if (correct) round.completionReading else round.missReading, if (correct) null else retry,
                 applause = Applause.forCompletion(correct, last))
         }
 
+        val pairs = remember(reader) { Pairs(reader) { Triple(round.progressValue, answers, solved) } }
+        LaunchedEffect(progress, solved) { pairs.chosen = null }
         val boardIndex = index
         val boardSeed = seed
         fun advance() {
@@ -144,7 +162,7 @@ internal fun ChallengeRounds(
                         } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
                     }
                     Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        round.Play(solved, reader, ::checkAnswer)
+                        Taught(teacher, Modifier.fillMaxSize()) { Paired(pairs) { round.Play(solved, reader, ::checkAnswer) } }
                     }
                     // A completed painting keeps its caption above the next-round button.
                     if (solved && caption != null) {

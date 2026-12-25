@@ -313,6 +313,7 @@ struct FractionGame: View {
             }
             Tile("בדיקה") { confirm(part, total: total) }.disabled(chosen.isEmpty || s.solved)
         }
+        .onRest(chosen, enabled: !s.solved && chosen.count * part.d == part.n * total) { confirm(part, total: total) }
     }
 
     private func basket(_ total: Int, _ part: CakePart, artSeed: Int) -> some View {

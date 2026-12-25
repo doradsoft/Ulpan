@@ -1,0 +1,357 @@
+package com.doradsoft.ulpan.money
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.emotions.Emotion
+import com.doradsoft.ulpan.emotions.boy
+import com.doradsoft.ulpan.emotions.children
+import com.doradsoft.ulpan.science.illustration
+import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.answerClick
+import com.doradsoft.ulpan.speech.plus
+import kotlin.math.sin
+import kotlin.random.Random
+
+internal enum class MoneyTask(val question: Reading, val source: String) {
+    /** The machine of BABY takes the one coin with its number. */
+    MACHINE(Reading("אי|זה מט|ב|ע מת|אים ל|מס|פר?", "ʔˈej|ze mat|bˈe|a mat|ʔˈim la|mis|pˈaʁ"), "הכניסו מטבע וקבלו הפתעה"),
+    PAY(Reading("של|מו ב|דיוק את ה|מ|חיר", "ʃal|mˈu be|dijˈuk ʔˈet ha|me|χˈiʁ"), "הקישו על מטבע במגש כדי להחזיר אותו לקופה"),
+    BREAK(Reading("פר|טו ל|כ|סף ק|טן", "piʁ|tˈu le|χˈe|sef ka|tˈan"), "אותו סכום, ביותר מטבעות"),
+    CHANGE(Reading("הח|זי|רו ל|ל|קו|ח עו|דף", "haχ|zˈi|ʁu la|la|kˈo|aχ ʔˈo|def"), "כמה כסף צריך לחזור אליו?"),
+    FEWEST(Reading("של|מו ב|כ|מה ש|פ|חות מט|ב|עות ו|שט|רות", "ʃal|mˈu be|χa|mˈa ʃe|pa|χˈot mat|be|ʔˈot u|ʃta|ʁˈot"), "התחילו מהגדולים"),
+}
+
+/** Something on the counter, with its price in agorot. */
+internal class Goods(val id: String, val price: Int) {
+    val picture get() = "object_$id"
+}
+
+private val fewerPieces = Reading("אפ|שר ב|פ|חות", "ʔef|ʃˈaʁ be|fa|χˈot")
+
+private val littleGoods = listOf("apple", "candy", "pencil", "cookie", "balloon", "banana", "lemon", "strawberry", "egg", "flower", "carrot")
+private val bigGoods = listOf("book", "umbrella", "hammer", "socks", "drum", "scissors", "bell", "jug", "bouquet", "pants", "corn", "grapes")
+private val largeGoods = listOf("coat", "glasses", "drum", "umbrella", "clock", "pants")
+private val toys = listOf("balloon", "drum", "car", "rocket", "boat", "bell", "train", "crown", "elephant", "duck", "ring")
+
+internal fun moneyRounds(level: Difficulty, random: Random): List<Challenge> {
+    fun pick(from: List<String>, prices: List<Int>) = from.shuffled(random).zip(prices, ::Goods)
+    return when (level) {
+        Difficulty.BABY -> {
+            val gifts = toys.shuffled(random)
+            listOf(100, 200, 500, 1000).shuffled(random).mapIndexed { i, coin ->
+                val others = (listOf(100, 200, 500, 1000) - coin).shuffled(random).take(minOf(i + 1, 3))
+                MoneyRound(MoneyTask.MACHINE, listOf(Goods(gifts[i], coin)), 0, (others + coin).shuffled(random))
+            }
+        }
+        Difficulty.LITTLE -> {
+            // Sums that no single coin pays.
+            val sums = listOf(300, 400, 600, 700, 800, 900).shuffled(random).take(3)
+            val items = pick(littleGoods, sums)
+            val drawer = listOf(100, 200, 500, 1000)
+            listOf(MoneyRound(MoneyTask.PAY, items.take(1), 0, drawer.take(3)),
+                MoneyRound(MoneyTask.BREAK, emptyList(), listOf(200, 500, 1000).random(random), drawer.take(3)),
+                MoneyRound(MoneyTask.PAY, items.subList(1, 2), 0, drawer),
+                MoneyRound(MoneyTask.CHANGE, pick(littleGoods - items.map { it.id }.toSet(), listOf((3..9).random(random) * 100)), 1000, drawer.take(3)))
+        }
+        Difficulty.BIG -> {
+            val half = (3..9).random(random) * 100 + 50
+            val pay = (21..98).filter { it % 10 != 0 }.random(random) * 100
+            val item = pick(bigGoods, listOf(half, pay))
+            val drawer = listOf(50, 100, 200, 500, 1000, 2000, 5000)
+            val change = listOf(2000 to (11..18), 5000 to (21..44), 10_000 to (52..89)).random(random)
+            listOf(MoneyRound(MoneyTask.PAY, item.take(1), 0, drawer.take(5)),
+                MoneyRound(MoneyTask.BREAK, emptyList(), listOf(100, 2000, 5000, 10_000).random(random), drawer),
+                BalanceRound.deal(random),
+                MoneyRound(MoneyTask.CHANGE, pick(bigGoods - item.map { it.id }.toSet(), listOf(change.second.filter { it % 10 != 0 }.random(random) * 100)), change.first, drawer.dropLast(1)),
+                MoneyRound(MoneyTask.PAY, item.drop(1), 0, drawer))
+        }
+        Difficulty.TEEN -> {
+            fun agorot(shekels: IntRange) = shekels.random(random) * 100 + listOf(10, 20, 30, 40, 60, 70, 80, 90).random(random)
+            val drawer = cash.dropLast(1)
+            val names = bigGoods.shuffled(random)
+            val pair = listOf(Goods(names[0], agorot(12..18)), Goods(names[1], agorot(5..19)))
+            val bag = listOf(Goods(names[2], (12..19).random(random) * 100), Goods(names[3], (15..29).random(random) * 100),
+                Goods(names[4], (11..24).random(random) * 100 + 50))
+            val exact = (71..199).filter { it % 10 != 0 && fewest(it * 100).size in 4..6 }.random(random) * 100
+            listOf(MoneyRound(MoneyTask.CHANGE, listOf(Goods(names[5], agorot(2..8))), 1000, drawer.take(6)),
+                MoneyRound(MoneyTask.FEWEST, listOf(Goods(largeGoods.shuffled(random).first { it !in names.take(6) }, exact)), 0, cash),
+                MoneyRound(MoneyTask.CHANGE, pair, 5000, drawer),
+                MoneyRound(MoneyTask.CHANGE, bag, 10_000, drawer))
+        }
+    }.onEach { if (it is MoneyRound) it.counts = level == Difficulty.LITTLE || level == Difficulty.BIG }
+}
+
+/** [paid] is what the customer gave, or the money to break. [drawer] holds the pieces the player can use, without limit. */
+internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid: Int, drawer: List<Int>) : Challenge {
+    val drawer = if (task == MoneyTask.BREAK) drawer.filter { it < paid } else drawer
+    val price = goods.sumOf { it.price }
+    /** What the tray has to hold. */
+    val target = when (task) {
+        MoneyTask.BREAK -> paid
+        MoneyTask.CHANGE -> paid - price
+        else -> price
+    }
+    /** Whether the sum on the tray is always shown. It also shows when the tray holds too much. */
+    internal var counts = false
+
+    override val question = task.question
+    override val source = task.source
+    override val autoReadings = listOf(moneyReading(target))
+    override val readings get() = drawer.map(::moneyReading)
+    override val completionReading get() = moneyReading(target)
+    override val missReading get() = missed?.let(::moneyReading) ?: fewerPieces.takeIf { task == MoneyTask.FEWEST }
+    override val varietyKey get() = "$task:$paid:${goods.joinToString(",") { "${it.id}${it.price}" }}"
+    override val hint = TimedHint(6000)
+    override val minimumHeight = if (task == MoneyTask.MACHINE) 520.dp else 600.dp
+
+    internal var tray by mutableStateOf(emptyList<Int>())
+        private set
+    private var missed by mutableStateOf<Int?>(null)
+    private var attempt by mutableIntStateOf(0)
+
+    val sum get() = tray.sum()
+
+    /** Puts a piece on the tray. The machine answers false for another coin than its own. */
+    internal fun put(value: Int): Boolean? {
+        if (value !in drawer || tray.size >= TRAY_ROOM) return null
+        hint.dismiss()
+        if (task == MoneyTask.MACHINE) {
+            if (tray.isNotEmpty()) return null
+            if (value != target) {
+                missed = value
+                attempt++
+                return false
+            }
+            missed = null
+        }
+        tray = tray + value
+        return settled()
+    }
+
+    internal fun takeBack(place: Int): Boolean? {
+        if (place !in tray.indices) return null
+        hint.dismiss()
+        tray = tray.filterIndexed { i, _ -> i != place }
+        return settled()
+    }
+
+    /** The round ends by itself on the right sum. Every combination counts, except when the task asks for the fewest pieces. */
+    private fun settled(): Boolean? {
+        if (sum != target) return null
+        val right = task != MoneyTask.FEWEST || tray.size == fewest(target).size
+        if (!right) attempt++
+        return right
+    }
+
+    /** The next piece of the shortest way to the target, or null when the tray holds too much. */
+    internal val nextPiece: Int?
+        get() {
+            val rest = target - sum
+            return drawer.filter { it <= rest }.maxOrNull()
+        }
+
+    override fun onNumber(index: Int): Boolean? = drawer.getOrNull(index)?.let(::put)
+
+    @Composable
+    override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        val assets = LocalContext.current.assets
+        val pictures = remember {
+            val names = goods.map { it.picture } + if (task == MoneyTask.MACHINE) toys.map { "object_$it" } else emptyList()
+            names.distinct().associateWith { checkNotNull(assets.illustration(it)) { it } }
+        }
+        val shake = remember { Animatable(0f) }
+        LaunchedEffect(attempt) {
+            if (attempt > 0) {
+                shake.snapTo(1f)
+                shake.animateTo(0f, tween(500))
+            }
+        }
+        fun insert(value: Int) {
+            val before = tray.size
+            val result = put(value)
+            if (result == null && tray.size > before) reader.preview(moneyReading(value))
+            result?.let(answer)
+        }
+        val next = if (hint.visible) (if (task == MoneyTask.MACHINE) target else nextPiece) else null
+        Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
+            if (task == MoneyTask.MACHINE) {
+                Machine(pictures, solved, next != null, Modifier.weight(1f))
+            } else {
+                Counter(pictures, solved, reader, Modifier.weight(1.2f))
+                Tray(solved, reader, shake.value, Modifier.weight(0.75f)) { place -> takeBack(place)?.let(answer) }
+            }
+            if (!solved) Drawer(next, shake.value, reader, ::insert)
+        }
+    }
+
+    @Composable
+    private fun Machine(pictures: Map<String, ImageBitmap>, solved: Boolean, lit: Boolean, modifier: Modifier) {
+        val fall = remember { Animatable(if (solved) 1f else 0f) }
+        LaunchedEffect(solved) { if (solved) fall.animateTo(1f, tween(900, easing = BounceEasing)) }
+        BoxWithConstraints(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0xFFFFF1D6)).testTag("machine"), Alignment.Center) {
+            val height = minOf(maxHeight, maxWidth * 1.35f) * 0.97f
+            val width = height * 0.72f
+            Box(Modifier.size(width, height)) {
+                Canvas(Modifier.fillMaxSize()) { machine(lit) }
+                val spots = listOf(-0.22f to 0.36f, 0.0f to 0.41f, 0.22f to 0.36f, -0.12f to 0.25f, 0.12f to 0.25f)
+                val inside = remember { toys.map { "object_$it" }.filter { it != goods[0].picture }.shuffled(Random(target)).take(spots.size) }
+                for ((spot, toy) in spots.zip(inside)) Image(pictures.getValue(toy), null,
+                    Modifier.align(Alignment.TopCenter).absoluteOffset(width * spot.first, height * spot.second - width * 0.1f).size(width * 0.2f))
+                Text("${target / 100}", Modifier.align(Alignment.TopCenter).absoluteOffset(-width * 0.06f, height * 0.575f)
+                    .background(Paper, RoundedCornerShape(12.dp)).padding(horizontal = width * 0.07f), color = Ink, fontFamily = Body,
+                    fontWeight = FontWeight.ExtraBold, fontSize = (width.value * 0.2f).sp, lineHeight = (width.value * 0.24f).sp)
+                if (solved) Image(pictures.getValue(goods[0].picture), null, Modifier.align(Alignment.TopCenter)
+                    .offset(0.dp, height * (0.4f + 0.36f * fall.value)).size(width * 0.34f))
+            }
+        }
+    }
+
+    /** The deal is played and not told: the goods wear their prices, and the customer lays his money on the counter. */
+    @Composable
+    private fun Counter(pictures: Map<String, ImageBitmap>, solved: Boolean, reader: BoardReader<Reading>, modifier: Modifier) {
+        val pay = remember { Animatable(if (solved) 1f else 0f) }
+        LaunchedEffect(Unit) { pay.animateTo(1f, tween(700, delayMillis = 900, easing = FastOutSlowInEasing)) }
+        val kid = remember { Random(target + paid).nextInt(children.size) }
+        BoxWithConstraints(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).testTag("counter")) {
+            Canvas(Modifier.fillMaxSize()) {
+                shop()
+                val r = minOf(size.height * 0.16f, size.width * 0.115f)
+                boy(children[kid], if (solved) Emotion.HAPPY.face.pose else Emotion.CALM.face.pose.copy(open = 1f), Offset(size.width - r * 1.45f, size.height * 0.84f - r * 1.75f), r)
+                counterTop()
+            }
+            val groups = goods.size + if (paid > 0) 1 else 0
+            val side = minOf(maxHeight * 0.5f, (maxWidth - 84.dp) / groups * 0.8f, 150.dp)
+            Row(Modifier.fillMaxSize().padding(start = 84.dp, bottom = maxHeight * 0.06f), Arrangement.SpaceEvenly, Alignment.Bottom) {
+                for (item in goods) {
+                    Column(Modifier.answerClick(onPreview = { reader.preview(moneyReading(item.price)) }) { reader.preview(moneyReading(item.price)) }
+                        .testTag("goods-${item.id}"), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Tag(moneyText(item.price))
+                        Image(pictures.getValue(item.picture), null, Modifier.size(side))
+                    }
+                }
+                if (paid > 0) MoneyPiece(paid, side * 0.74f, Modifier.padding(vertical = side * 0.12f).graphicsLayer {
+                    // From his hand to the counter.
+                    translationX = (1 - pay.value) * 110.dp.toPx()
+                    translationY = -(1 - pay.value) * 70.dp.toPx()
+                    alpha = (pay.value * 4).coerceAtMost(1f)
+                }.answerClick(onPreview = { reader.preview(moneyReading(paid)) }) { reader.preview(moneyReading(paid)) }.testTag("paid"))
+            }
+        }
+    }
+
+    @Composable
+    private fun Tag(text: String, modifier: Modifier = Modifier, color: Color = Ink) {
+        Text(text, modifier.background(Paper, RoundedCornerShape(10.dp)).border(2.dp, Color(0xFFE79D13), RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 2.dp), color = color, fontFamily = Body, fontWeight = FontWeight.Bold,
+            fontSize = 22.sp, maxLines = 1)
+    }
+
+    /** The money that the player hands over. A tap puts a piece back. */
+    @Composable
+    private fun Tray(solved: Boolean, reader: BoardReader<Reading>, shake: Float, modifier: Modifier, back: (Int) -> Unit) {
+        val pieces = if (solved && tray.isEmpty()) fewest(target) else tray
+        BoxWithConstraints(modifier.fillMaxWidth().graphicsLayer { translationX = sin(shake * 22f) * 8.dp.toPx() * shake }
+            .background(Color(0xFF8A5B36), RoundedCornerShape(22.dp)).padding(5.dp).background(Color(0xFF2F6F62), RoundedCornerShape(18.dp))
+            .testTag("tray"), Alignment.Center) {
+            val unit = minOf(maxHeight * (if (pieces.size > 4) 0.42f else 0.7f), if (maxWidth < 500.dp) 64.dp else 84.dp)
+            if (pieces.isEmpty()) Text("העבירו לכאן כסף", color = Color(0xFFB9DDD2), fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            FlowRow(Modifier.padding(horizontal = 8.dp).padding(start = if (task == MoneyTask.CHANGE) 66.dp else 0.dp, end = 76.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+                pieces.forEachIndexed { place, value ->
+                    val drop = remember(place, value) { Animatable(if (solved) 1f else 0.5f) }
+                    LaunchedEffect(place, value) { drop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 380f)) }
+                    Box(Modifier.graphicsLayer { scaleX = drop.value; scaleY = drop.value }
+                        .answerClick(enabled = !solved, onPreview = { reader.preview(moneyReading(value)) }) { back(place) }
+                        .testTag("placed-$place").semantics { contentDescription = moneyText(value) }) { MoneyPiece(value, unit) }
+                }
+            }
+            // The change that the customer waits for.
+            if (task == MoneyTask.CHANGE) Tag(moneyText(target), Modifier.align(Alignment.TopStart).padding(8.dp)
+                .answerClick(onPreview = { reader.preview(moneyReading(target)) }) { reader.preview(moneyReading(target)) }.testTag("change"), Color(0xFFB53A24))
+            if (pieces.isNotEmpty() && (solved || counts || sum > target)) Text(moneyText(pieces.sum()), Modifier.align(Alignment.CenterEnd)
+                .padding(end = 8.dp).background(Paper, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp).testTag("tray-sum"),
+                color = if (sum > target) Color(0xFFB53A24) else Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1)
+        }
+    }
+
+    /** The till. A tap or a drag upwards moves a piece from its compartment. */
+    @Composable
+    private fun Drawer(next: Int?, shake: Float, reader: BoardReader<Reading>, insert: (Int) -> Unit) {
+        Column(Modifier.fillMaxWidth().zIndex(1f).background(Color(0xFF5B6673), RoundedCornerShape(20.dp)).padding(8.dp),
+            Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+            BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.Center) {
+                val columns = if (drawer.size > 5 && maxWidth < 560.dp) (drawer.size + 1) / 2 else drawer.size
+                val cell = minOf((maxWidth - 6.dp * (columns - 1)) / columns, 104.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    for (line in drawer.chunked(columns)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (value in line) Compartment(value, cell, value == next, if (value == missed) shake else 0f, reader, insert)
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Compartment(value: Int, cell: Dp, lit: Boolean, shake: Float, reader: BoardReader<Reading>, insert: (Int) -> Unit) {
+        var drag by remember { mutableStateOf(Offset.Zero) }
+        var held by remember { mutableStateOf(false) }
+        val height = minOf(cell, 82.dp) * 0.86f
+        Box(
+            Modifier.size(cell, height).zIndex(if (held) 1f else 0f)
+                .background(Color(0xFF3F4955), RoundedCornerShape(12.dp))
+                .border(if (lit) 4.dp else 1.dp, if (lit) Color(0xFFFFC94A) else Color(0xFF7C8896), RoundedCornerShape(12.dp))
+                .testTag("cash-$value").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.5f).pointerInput(value) {
+                    detectDragGestures(onDragStart = {
+                        held = true
+                        reader.preview(moneyReading(value))
+                    }, onDragCancel = { held = false; drag = Offset.Zero }, onDragEnd = {
+                        val moved = drag.y < -size.height * 0.5f
+                        held = false
+                        drag = Offset.Zero
+                        if (moved) insert(value)
+                    }) { change, move ->
+                        change.consume()
+                        drag += move
+                    }
+                }.answerClick(onPreview = { reader.preview(moneyReading(value)) }) { insert(value) }
+                .semantics { contentDescription = moneyText(value) },
+            Alignment.Center,
+        ) {
+            // The next one in the compartment stays behind while a piece is dragged.
+            val unit = minOf(cell * (if (value in notes) 0.55f else 0.8f), height * 0.92f)
+            MoneyPiece(value, unit)
+            if (held) MoneyPiece(value, unit * 1.12f, Modifier.graphicsLayer { translationX = drag.x; translationY = drag.y })
+            else if (shake > 0) MoneyPiece(value, unit, Modifier.graphicsLayer { translationX = sin(shake * 22f) * 10.dp.toPx() * shake })
+        }
+    }
+}
+
+private const val TRAY_ROOM = 12
+private val BounceEasing = Easing { t -> if (t < 0.7f) (t / 0.7f) * (t / 0.7f) else 1f - 0.18f * sin((t - 0.7f) / 0.3f * Math.PI.toFloat()) }

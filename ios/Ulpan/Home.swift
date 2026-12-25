@@ -743,7 +743,7 @@ private struct LibraryInfo: View {
         guard let url = Bundle.main.url(forResource: credits ? "gates" : "index", withExtension: credits ? "txt" : "html"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         if credits {
-            let licenses = ["Assistant.txt", "FrankRuhlLibre.txt", "onnxruntime-LICENSE"]
+            let licenses = ["Assistant.txt", "FrankRuhlLibre.txt", "GveretLevin.txt", "NotoEmoji.txt", "onnxruntime-LICENSE"]
             return [("", text)] + licenses.compactMap { name -> (String, String)? in
                 guard let file = Bundle.main.url(forResource: name, withExtension: nil),
                       let license = try? String(contentsOf: file, encoding: .utf8) else { return nil }

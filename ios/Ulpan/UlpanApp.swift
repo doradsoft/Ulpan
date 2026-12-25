@@ -81,7 +81,7 @@ struct GameScreen: View {
             VStack(spacing: compact ? 2 : 6) {
                 toolbar
                 prompt.frame(height: compact ? 28 : 40)
-                board.frame(maxWidth: .infinity, maxHeight: .infinity)
+                Taught(teacher: s.teacher) { Paired(pairs: s.pairs) { board } }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("board-" + s.id)
                 footer.frame(height: compact ? 44 : 60)
