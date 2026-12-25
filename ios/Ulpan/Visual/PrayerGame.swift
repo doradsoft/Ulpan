@@ -469,6 +469,8 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
     let height: CGFloat
     var narrow = 2
     var words = false
+    /// The cards stay after they were used.
+    var endless = false
     var paper: (Card) -> Color = { _ in .white }
     let space: String
     let name: (Card) -> String
@@ -493,22 +495,29 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
         }
         .frame(maxWidth: .infinity)
         .background(GeometryReader { area in Color.clear.onAppear { width = area.size.width }.onChange(of: area.size.width) { _, new in width = new } })
+        .modifier(HasCards(single: cards.count == 1) { cards.flatMap { [shown($0), lit($0)] } })
     }
 
     private func card(_ card: Card) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18), visible = shown(card), bright = lit(card), moves = held == card
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named(space)).onChanged { move in
-            if held != card { s.reader.preview(name(card)) }
+            if held != card {
+                s.pairs.lift()
+                s.reader.preview(name(card))
+            }
             held = card
             drag = move.translation
             hover(move.location)
+            s.pairs.over(space, move.location)
         }.onEnded { move in
             held = nil
             drag = .zero
             hover(nil)
-            drop(card, move.location)
+            s.pairs.drop(space, move.location) { drop(card, move.location) }
         }
-        return Button { tap(card) } label: {
+        return Button {
+            s.pairs.tap(space, endless: endless, read: { s.reader.preview(name(card)) }, drop: { drop(card, $0) }, otherwise: { tap(card) })
+        } label: {
             face(card).environment(\.carry, moves && !words ? drag : .zero).padding(4).frame(maxWidth: .infinity, maxHeight: .infinity)
                 .carried(moves && !words, drag).background(paper(card), in: shape)
                 .overlay(shape.strokeBorder(Color(hex: bright ? "E79D13" : "DFD5BF"), lineWidth: bright ? 5 : 2))
@@ -521,18 +530,6 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
         .modifier(Shake(amount: shake(card))).carried(moves && words, drag).zIndex(moves ? 1 : 0)
         .opacity(visible ? 1 : 0).allowsHitTesting(visible).accessibilityHidden(!visible)
         .accessibilityLabel(name(card)).accessibilityIdentifier("card-\(card)")
-    }
-}
-
-/// Remembers where a place is on the board of the coordinate space `space`.
-struct Placed: ViewModifier {
-    let space: String
-    let keep: (CGRect) -> Void
-
-    func body(content: Content) -> some View {
-        content.background(GeometryReader { area in
-            Color.clear.onAppear { keep(area.frame(in: .named(space))) }.onChange(of: area.frame(in: .named(space))) { _, frame in keep(frame) }
-        })
     }
 }
 
@@ -602,7 +599,7 @@ private struct PrayerOrderBoard: View {
     private func place(_ i: Int) -> some View {
         let step = round.steps[i], done = s.solved || round.placed.contains(i), lit = over == i || next == i || (picked != nil && !done)
         let hours: CGFloat = round.steps.last?.picture == "bed_prayer" ? 0.95 : 0.38, sky = SkyColors(CGFloat(i) / CGFloat(round.steps.count - 1) * hours)
-        return Button { if let picked { give(picked, i) } else if done { s.reader.preview(step.name) } } label: {
+        return Button { if let picked { give(picked, i) } else { s.reader.preview(done ? step.name : Pairs.placeNames[i]) } } label: {
             HStack(spacing: 12) {
                 if done {
                     VStack(spacing: 0) {
@@ -618,7 +615,7 @@ private struct PrayerOrderBoard: View {
             .background(LinearGradient(colors: round.book ? [Color(hex: "F3E6C6"), Color(hex: "FFFAEB")] : [sky.low, sky.top], startPoint: .leading, endPoint: .trailing))
             .overlay(Rectangle().strokeBorder(lit ? Color(hex: "E79D13") : Color.black.opacity(0.13), lineWidth: lit ? 4 : 1))
         }
-        .buttonStyle(AnswerStyle(preview: { if done { s.reader.preview(step.name) } })).modifier(Placed(space: "order") { frames[i] = $0 })
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(done ? step.name : Pairs.placeNames[i]) })).modifier(Placed(space: "order") { frames[i] = $0 })
         .accessibilityLabel(done ? step.name : "\(i + 1)").accessibilityIdentifier("place-\(i)")
     }
 }

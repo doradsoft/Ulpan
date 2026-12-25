@@ -125,6 +125,7 @@ struct MoonSky {
 struct MoonOrder {
     static let question = "מתי הירח כזה?", otherDay = "ביום אחר", done = "חודש שלם!"
     static let labels = [3: "ג׳", 7: "ז׳", 11: "י״א", 15: "ט״ו", 18: "י״ח", 22: "כ״ב", 27: "כ״ז"]
+    static let dates = labels.mapValues { "\($0) בחודש" }
     static let month = labels.keys.sorted()
 
     let days: [Int], cards: [Int]
@@ -481,7 +482,7 @@ private struct MoonOrderBoard: View {
 
     private func place(_ day: Int, _ side: CGFloat) -> some View {
         let there = s.solved || round.placed.contains(day), lit = over == day || (s.hint && picked == day)
-        return Button { if let picked, !there { put(picked, day) } else if there { s.reader.preview(MoonOrder.name(day)) } } label: {
+        return Button { if let picked, !there { put(picked, day) } else { tell(day, there) } } label: {
             ZStack {
                 Circle().fill(lit ? Color(hex: "FFC23C") : .white.opacity(0.2))
                 if there { art(MoonOrder.picture(day)).padding(3).transition(.scale) }
@@ -489,11 +490,13 @@ private struct MoonOrderBoard: View {
             }
             .frame(width: side, height: side)
         }
-        .buttonStyle(AnswerStyle(preview: { if there { s.reader.preview(MoonOrder.name(day)) } })).modifier(Placed(space: "moon") { frames[day] = $0 }).animation(.spring(response: 0.4, dampingFraction: 0.5), value: there)
+        .buttonStyle(AnswerStyle(preview: { tell(day, there) })).modifier(Placed(space: "moon") { frames[day] = $0 }).animation(.spring(response: 0.4, dampingFraction: 0.5), value: there)
         .accessibilityLabel(MoonOrder.labels[day] ?? "").accessibilityValue(there ? MoonOrder.name(day) : "").accessibilityIdentifier("day-\(day)")
     }
 
     private func under(_ point: CGPoint) -> Int? { frames.first { $0.value.contains(point) }?.key }
+
+    private func tell(_ day: Int, _ there: Bool) { s.say([MoonOrder.dates[day] ?? ""] + (there ? [MoonOrder.name(day)] : [])) }
 
     private func put(_ card: Int, _ day: Int) {
         guard !s.solved else { return }

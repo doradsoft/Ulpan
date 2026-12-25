@@ -200,6 +200,7 @@ private struct TrainStation: View {
     @State private var shake: CGFloat = 0
     @State private var leftAt: Date?
     @State private var stage = CGSize.zero
+    @State private var wagons = [Int: CGRect]()
 
     private static let finals: [String: String] = ["ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"]
 
@@ -224,7 +225,7 @@ private struct TrainStation: View {
                 .clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved { platform.zIndex(1) }
         }
-        .coordinateSpace(name: "station")
+        .coordinateSpace(name: "station").modifier(HasCards { train.tray.flatMap { [train.gone($0), train.picked == $0] } })
         // The engine stands on the right, where Hebrew words start, on both platforms.
         .environment(\.layoutDirection, .leftToRight)
         .padding(.vertical, 4)
@@ -312,7 +313,7 @@ private struct TrainStation: View {
                 } label: {
                     Color.clear.frame(width: unit, height: unit * 1.2).contentShape(Rectangle())
                 }
-                .buttonStyle(AnswerStyle(preview: { hear(wagon) })).disabled(s.solved || train.rule.inOrder)
+                .buttonStyle(AnswerStyle(preview: { hear(wagon) })).modifier(Placed(space: "station") { wagons[wagon] = $0 }).disabled(s.solved || train.rule.inOrder)
                 .accessibilityLabel(train.signs[wagon].isEmpty ? "קרון \(wagon + 1)" : train.signs[wagon])
                 .accessibilityIdentifier("wagon-\(wagon)")
                 .position(x: middle, y: ground - unit * 0.5)
@@ -371,25 +372,33 @@ private struct TrainStation: View {
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(hex: "C9AE80"), lineWidth: 2).allowsHitTesting(false))
     }
 
+    /// The nearest wagon, with its middle.
+    private func under(_ point: CGPoint) -> (wagon: Int, middle: CGPoint)? {
+        wagons.min { abs($0.value.midX - point.x) < abs($1.value.midX - point.x) }.map { (wagon: $0.key, middle: CGPoint(x: $0.value.midX, y: $0.value.midY)) }
+    }
+
     private func card(_ word: PictureWord, side: CGFloat) -> some View {
         let gone = train.gone(word), lit = word == train.picked || word == hint?.word
         let shape = RoundedRectangle(cornerRadius: 18)
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("station")).onChanged { value in
-            if held != word { s.reader.preview(word.name) }
+            if held != word {
+                s.pairs.lift()
+                s.reader.preview(word.name)
+            }
             held = word
             drag = value.translation
+            let at = value.translation.height < -side * 0.4 ? under(value.location) : nil
+            s.pairs.over("station", at?.middle ?? .zero)
         }.onEnded { value in
             held = nil
             drag = .zero
             guard value.translation.height < -side * 0.4 else { return }
             // Any height above the platform is good enough. The nearest wagon gets the picture.
-            let unit = wagonWidth(stage), start = trainStart(stage)
-            let wagon = train.order.indices.min {
-                abs(start - unit * (CGFloat($0) + 1.5) - value.location.x) < abs(start - unit * (CGFloat($1) + 1.5) - value.location.x)
-            }
-            if let wagon { give(word, wagon) }
+            if let at = under(value.location) { s.pairs.drop("station", at.middle) { give(word, at.wagon) } }
         }
-        return Button { tap(word) } label: {
+        return Button {
+            s.pairs.tap("station", read: { s.reader.preview(word.name) }, drop: { point in if let at = under(point) { give(word, at.wagon) } }, otherwise: { tap(word) })
+        } label: {
             ZStack {
                 shape.fill(.white)
                 if let picture = Art.load(word.picture) {

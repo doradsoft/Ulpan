@@ -428,6 +428,12 @@ enum RoadSign: Int, CaseIterable {
          "דרך ללא מוצא", "אין עצירה"][rawValue]
     }
 
+    /// What is seen on the street that needs the sign.
+    var street: String {
+        ["פסים לבנים", "ילדים ליד בית ספר", "קו לבן לפני צומת", "שביל אדום", "כביש שחוצה מסילה", "צומת עם רמזורים", "פס בולט בכביש", "מכוניות בשורה",
+         "מכוניות באות מולנו", "כיכר", "קיר בסוף הדרך", "מדרכה אדומה לבנה"][rawValue]
+    }
+
     var picture: String {
         ["sign_crosswalk", "sign_children", "sign_stop", "sign_bike_path", "sign_railway", "sign_light", "sign_bump", "sign_parking", "sign_no_entry",
          "sign_roundabout", "sign_dead_end", "sign_no_stopping"][rawValue]
@@ -494,7 +500,7 @@ private struct SignBoard: View {
             GeometryReader { area in streets(area.size) }
             if !s.solved { tray.zIndex(1) }
         }
-        .coordinateSpace(name: "signs")
+        .coordinateSpace(name: "signs").modifier(HasCards { round.tray.flatMap { [round.placed.contains($0), round.picked == $0] } })
         .onPreferenceChange(StreetFrames.self) { frames = $0 }
         .onAppear {
             s.begin(total: total, question: SignStreets.question, source: "התבוננו ברחובות: מה הנהגים צריכים לדעת כאן?", hint: true)
@@ -546,7 +552,7 @@ private struct SignBoard: View {
     private func street(_ place: RoadSign, _ size: CGSize) -> some View {
         let full = s.solved || round.placed.contains(place), side = size.height * 0.5
         let lit = !full && (over == place || hinted == place || round.picked != nil)
-        return Button { if let sign = round.picked { give(sign, place) } } label: {
+        return Button { if let sign = round.picked { give(sign, place) } else { s.reader.preview(place.street) } } label: {
             ZStack {
                 if let image = Art.load("object_\(place.place)") { Image(uiImage: image).resizable().scaledToFill().frame(width: size.width, height: size.height) }
                 ZStack(alignment: .top) {
@@ -565,9 +571,9 @@ private struct SignBoard: View {
             }
             .frame(width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 18)).contentShape(Rectangle())
         }
-        .buttonStyle(AnswerStyle()).disabled(full)
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(place.street) })).disabled(full).modifier(Placed(space: "signs") { _ in })
         .background(GeometryReader { area in Color.clear.preference(key: StreetFrames.self, value: [place: area.frame(in: .named("signs"))]) })
-        .accessibilityLabel(full ? place.name : "רחוב בלי תמרור").accessibilityIdentifier("street-\(place.rawValue)")
+        .accessibilityLabel(full ? place.name : place.street).accessibilityIdentifier("street-\(place.rawValue)")
     }
 
     private var tray: some View {
@@ -589,17 +595,23 @@ private struct SignBoard: View {
         let gone = round.placed.contains(sign), lit = sign == round.picked || sign == hinted, shape = RoundedRectangle(cornerRadius: 18)
         func under(_ point: CGPoint) -> RoadSign? { frames.first { $0.value.contains(point) }?.key }
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("signs")).onChanged { value in
-            if held != sign { s.reader.preview(sign.name) }
+            if held != sign {
+                s.pairs.lift()
+                s.reader.preview(sign.name)
+            }
             held = sign
             drag = value.translation
             over = under(value.location)
+            s.pairs.over("signs", value.location)
         }.onEnded { value in
             held = nil
             drag = .zero
             over = nil
-            if let place = under(value.location) { give(sign, place) }
+            if let place = under(value.location) { s.pairs.drop("signs", value.location) { give(sign, place) } }
         }
-        return Button { pick(sign) } label: {
+        return Button {
+            s.pairs.tap("signs", read: { s.reader.preview(sign.name) }, drop: { point in if let place = under(point) { give(sign, place) } }, otherwise: { pick(sign) })
+        } label: {
             ZStack {
                 shape.fill(.white)
                 art(sign.picture, side * 0.84).carried(held == sign, drag)

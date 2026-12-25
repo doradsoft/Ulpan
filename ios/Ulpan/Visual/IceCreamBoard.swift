@@ -87,7 +87,7 @@ struct IceCreamBoard: View {
             }
             .clipShape(shape).overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color.clear, lineWidth: 6))
         }
-        .buttonStyle(AnswerStyle(preview: {})).modifier(Placed(space: "icecream") { frames[place] = $0 })
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview("מדחום") })).modifier(Placed(space: "icecream") { frames[place] = $0 })
         .accessibilityLabel("מדחום").accessibilityValue(Celsius.degrees(degree).text).accessibilityIdentifier("yard-\(place)")
     }
 

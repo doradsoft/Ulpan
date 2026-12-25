@@ -559,7 +559,7 @@ private struct MealBoard: View {
                 fridge.zIndex(1)
             }
         }
-        .coordinateSpace(name: "meals")
+        .coordinateSpace(name: "meals").modifier(HasCards { round.foods.flatMap { [round.waits($0), picked == $0] } })
         .onAppear {
             let more = round.foods.count > round.plan.count
             s.begin(total: total, question: MealPlan.question,
@@ -598,10 +598,7 @@ private struct MealBoard: View {
             .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : food != nil ? "3FA35B" : "B8D4E3"), lineWidth: lit ? 4 : 2))
         }
         .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) }))
-        .background(GeometryReader { area in
-            Color.clear.onAppear { frames[day] = area.frame(in: .named("meals")) }
-                .onChange(of: area.frame(in: .named("meals"))) { _, frame in frames[day] = frame }
-        })
+        .modifier(Placed(space: "meals") { frames[day] = $0 })
         .accessibilityLabel(name).accessibilityIdentifier("day-\(day)")
     }
 
@@ -630,21 +627,29 @@ private struct MealBoard: View {
         let shape = RoundedRectangle(cornerRadius: 18), gone = !round.waits(food)
         let lit = !s.solved && (picked == food || (s.hint && round.step?.food == food))
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("meals")).onChanged { value in
-            if held != food { s.reader.preview(food.reading) }
+            if held != food {
+                s.pairs.lift()
+                s.reader.preview(food.reading)
+            }
             held = food
             drag = value.translation
             over = frames.first { $0.value.contains(value.location) }?.key
+            s.pairs.over("meals", value.location)
         }.onEnded { value in
             held = nil
             drag = .zero
             over = nil
-            if let day = frames.first(where: { $0.value.contains(value.location) })?.key { give(food, day) }
+            if let day = frames.first(where: { $0.value.contains(value.location) })?.key { s.pairs.drop("meals", value.location) { give(food, day) } }
         }
         return Button {
             guard !s.solved else { return }
-            s.dismissHint()
-            picked = picked == food ? nil : food
-            s.reader.preview(food.reading)
+            s.pairs.tap("meals", read: { s.reader.preview(food.reading) }, drop: { point in
+                if let day = frames.first(where: { $0.value.contains(point) })?.key { give(food, day) }
+            }, otherwise: {
+                s.dismissHint()
+                picked = picked == food ? nil : food
+                s.reader.preview(food.reading)
+            })
         } label: {
             VStack(spacing: 2) {
                 art(food.product.picture).frame(maxWidth: .infinity, maxHeight: .infinity).carried(held == food, drag).zIndex(1)

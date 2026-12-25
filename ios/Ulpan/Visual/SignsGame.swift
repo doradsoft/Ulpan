@@ -426,7 +426,7 @@ private struct GlassInspectBoard: View {
             .clipShape(RoundedRectangle(cornerRadius: 24)).modifier(Placed(space: "signs") { scene = $0 })
             checks
             if !s.solved {
-                PrayerHand(s: s, cards: [true, false], height: 84, space: "signs", name: { round.stamp($0) }, shown: { _ in true }, lit: { s.hint && round.known && $0 == creature.good }, shake: { _ in shake },
+                PrayerHand(s: s, cards: [true, false], height: 84, endless: true, space: "signs", name: { round.stamp($0) }, shown: { _ in true }, lit: { s.hint && round.known && $0 == creature.good }, shake: { _ in shake },
                            hover: { point in over = point.map { scene.contains($0) } ?? false }, drop: { good, point in if scene.contains(point) { press(good) } }, tap: { press($0) }) { good in imprint(good, 26).rotationEffect(.degrees(-5)) }
                     .zIndex(1)
             }

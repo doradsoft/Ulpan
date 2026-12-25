@@ -4,6 +4,15 @@ import SwiftUI
 enum MezuzahHeight: CaseIterable {
     case edge, third, middle, low
 
+    var name: String {
+        switch self {
+        case .edge: "ליד המשקוף"
+        case .third: "השליש העליון"
+        case .middle: "באמצע"
+        case .low: "למטה"
+        }
+    }
+
     var part: CGFloat {
         switch self {
         case .edge: 0.09
@@ -351,8 +360,8 @@ private struct MezuzahFixingBoard: View {
             VStack(spacing: 0) {
                 ForEach(MezuzahHeight.allCases, id: \.self) { height in
                     let place = MezuzahPlace(right: right, height: height), lit = over == place || (s.hint && !there && place == round.goal)
-                    (lit ? Color(hex: "FFC23C").opacity(0.6) : Color.clear).frame(height: high * height.part).contentShape(Rectangle()).onTapGesture { give(place) }
-                        .modifier(Placed(space: "door") { frames[place] = $0 }).accessibilityElement().accessibilityIdentifier("place-\(right)-\(height)")
+                    Button { give(place) } label: { (lit ? Color(hex: "FFC23C").opacity(0.6) : Color.clear).frame(height: high * height.part).contentShape(Rectangle()) }
+                        .buttonStyle(AnswerStyle(preview: { s.reader.preview(height.name) })).modifier(Placed(space: "door") { frames[place] = $0 }).accessibilityLabel(height.name).accessibilityIdentifier("place-\(right)-\(height)")
                 }
             }
             if there, right == round.goal.right {
@@ -696,7 +705,7 @@ private struct MezuzahHingesBoard: View {
             }
             .frame(width: 86, height: 86)
         }
-        .buttonStyle(AnswerStyle(preview: {})).modifier(Placed(space: "hinge") { frames[right] = $0 })
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview("מזוזת הפתח") })).modifier(Placed(space: "hinge") { frames[right] = $0 })
         .accessibilityLabel(right ? "ימין" : "שמאל").accessibilityIdentifier("post-\(right)")
     }
 

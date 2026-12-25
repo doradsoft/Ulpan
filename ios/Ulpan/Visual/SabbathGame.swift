@@ -520,18 +520,20 @@ private struct SabbathTableBoard: View {
     private func place(_ spot: SabbathSpot) -> some View {
         let inside = s.solved ? round.things : round.placed, lit = over == spot || next?.spot == spot
         let there = round.things.first { $0.spot == spot && $0 != .cover }.map { inside.contains($0) } ?? false
-        return ZStack(alignment: .bottom) {
-            RoundedRectangle(cornerRadius: 14).fill(lit ? Color(hex: "FFC23C").opacity(0.4) : Color.clear)
-            if spot == .challot {
-                SabbathLoavesPile(loaves: there, cover: inside.contains(.cover))
-            } else if there {
-                SabbathProp(spot: spot, picture: s.solved ? spot.done : spot.idle ?? spot.done, used: 1)
-            } else {
-                outline(spot.idle ?? spot.done)
+        let name = round.things.first { $0.spot == spot }?.rawValue ?? ""
+        return Button { if let picked { give(picked, spot) } else { s.reader.preview(name) } } label: {
+            ZStack(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: 14).fill(lit ? Color(hex: "FFC23C").opacity(0.4) : Color.clear)
+                if spot == .challot {
+                    SabbathLoavesPile(loaves: there, cover: inside.contains(.cover))
+                } else if there {
+                    SabbathProp(spot: spot, picture: s.solved ? spot.done : spot.idle ?? spot.done, used: 1)
+                } else {
+                    outline(spot.idle ?? spot.done)
+                }
             }
         }
-        .contentShape(Rectangle()).onTapGesture { if let picked { give(picked, spot) } }
-        .modifier(Placed(space: "sabbath") { frames[spot] = $0 }).accessibilityElement(children: .ignore).accessibilityIdentifier("spot-\(spot)")
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) })).modifier(Placed(space: "sabbath") { frames[spot] = $0 }).accessibilityLabel(name).accessibilityIdentifier("spot-\(spot)")
     }
 }
 

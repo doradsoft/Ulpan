@@ -518,18 +518,22 @@ private struct OppositeMirrorBoard: View {
         } else {
             let shape = RoundedRectangle(cornerRadius: 18), next = round.pairs.indices.first { !gone.contains($0) }, bright = picked == i || over == i || (s.hint && side.pair == next)
             let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("mirror")).onChanged { move in
-                if held != i { s.reader.preview(name) }
+                if held != i {
+                    s.pairs.lift()
+                    s.reader.preview(name)
+                }
                 held = i
                 drag = move.translation
                 over = under(move.location, i)
+                s.pairs.over("mirror", move.location, card: i)
             }.onEnded { move in
                 held = nil
                 drag = .zero
                 over = nil
-                if let other = under(move.location, i) { put(i, other) }
+                if let other = under(move.location, i) { s.pairs.drop("mirror", move.location, card: i) { put(i, other) } }
             }
             Button { tap(i) } label: { face(side, 25).background(.white, in: shape).overlay(shape.strokeBorder(Color(hex: bright ? "E79D13" : "DFD5BF"), lineWidth: bright ? 5 : 2)) }
-                .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name) })).modifier(Placed(space: "mirror") { frames[i] = $0 })
+                .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name) })).modifier(Placed(space: "mirror", card: Pairs.Card(key: i) { s.reader.preview(name) }) { frames[i] = $0 })
                 .teaches("card", !s.solved, (0.5, 0.5), (0.5, 1.2)).scaleEffect(held == i ? 1.08 : 1).modifier(Shake(amount: missed == i ? shake : 0)).offset(held == i ? drag : .zero).zIndex(held == i ? 1 : 0).accessibilityLabel(name).accessibilityIdentifier("side-\(i)")
         }
     }
@@ -537,7 +541,12 @@ private struct OppositeMirrorBoard: View {
     private func under(_ point: CGPoint, _ card: Int) -> Int? { round.cards.indices.first { $0 != card && !gone.contains(round.cards[$0].pair) && frames[$0]?.contains(point) == true } }
 
     private func tap(_ card: Int) {
-        if let first = picked, first != card { return put(first, card) }
+        if let first = picked, first != card {
+            return s.reader.politely {
+                s.reader.preview(round.name(round.cards[card]))
+                put(first, card)
+            }
+        }
         picked = card
         s.reader.preview(round.name(round.cards[card]))
     }

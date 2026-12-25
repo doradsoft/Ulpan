@@ -560,10 +560,11 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryFriendsRoundCanBeFinished() {
-        let sorts = [FriendsSort.lost(), FriendsSort.duty(), FriendsSort.honor(), FriendsSort.speech(), FriendsSort.waste(), FriendsSort.telling()], things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
-        var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + FriendsTalk.harm + FriendsTalk.kind + FriendsLadder.steps
+        let sorts = (0..<20).flatMap { _ in [FriendsSort.lost(), FriendsSort.duty(), FriendsSort.honor(), FriendsSort.speech(), FriendsSort.waste(), FriendsSort.telling(), FriendsSort.keepers()] }, things = sorts.flatMap { $0.places + $0.cards.map(\.thing) }
+        var words = things.map(\.name) + sorts.flatMap { [$0.sorting.question, $0.sorting.done, $0.sorting.miss] } + FriendsTalk.harm.flatMap { $0 } + FriendsTalk.kind + FriendsLadder.steps + Pairs.placeNames
         words += [FriendsStory.done, FriendsTalk.question, FriendsTalk.done, FriendsTalk.kindWords, FriendsLadder.question, FriendsLadder.done, FriendsLadder.other]
-        words += FriendsStory.all.flatMap { [$0.question, $0.miss] + $0.movers.map(\.name) }
+        words += FriendsStory.all.flatMap { [$0.question, $0.miss] + $0.movers.map(\.name) } + Array(FriendsActor.names.values)
+        for target in FriendsStory.all.flatMap(\.targets) { XCTAssertNotNil(FriendsActor.names[target.picture], target.picture) }
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         var pictures = things.compactMap(\.picture) + FriendsStory.all.map(\.thought) + ["kid_boy", "kid_boy_wave", "kid_friend"]
         for story in FriendsStory.all { pictures += (story.before + story.still + story.targets + story.after + story.end + story.movers.map(\.actor)).map(\.picture) }
@@ -625,7 +626,8 @@ final class InteractiveGamesTests: XCTestCase {
     func testEveryTefillinCanBePutOn() {
         var words = TefillinPiece.allCases.flatMap { [$0.rawValue, $0.before] } + TefillinDay.allCases.map(\.rawValue) + TefillinSet.allCases.flatMap { [$0.question, $0.done, $0.title ?? $0.done] + $0.cards }
         words += [TefillinDress.question, TefillinDress.done, TefillinDress.weakHand, TefillinDress.higher, TefillinDress.head, TefillinDress.arm, TefillinDress.body, TefillinDress.noTalk, TefillinDress.whatsUp]
-        words += [TefillinUndress.question, TefillinUndress.done, TefillinWind.question, TefillinWind.done, TefillinWind.inOrder, TefillinMatch.notHere, TefillinMatch.rightSide, TefillinMatch.leftSide]
+            + [TefillinDress.windQuestion, TefillinDress.handQuestion, TefillinDress.inOrder] + TefillinSpot.allCases.map(\.name)
+        words += [TefillinUndress.question, TefillinUndress.done, TefillinMatch.notHere, TefillinMatch.rightSide, TefillinMatch.leftSide]
         words += [TefillinHead.question, TefillinHead.done, TefillinHead.backward, TefillinHead.forward, TefillinHead.higher, TefillinHead.lower, TefillinHead.house, TefillinHead.knot, TefillinDays.question, TefillinDays.done, TefillinDays.sign]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         for name in TefillinPiece.allCases.flatMap({ [$0.picture, "tefillin_\($0)_worn"] }) + ["tefillin_boy", "tefillin_profile", "tefillin_bag", "shin_3", "shin_4", "clean_boy", "pencil"] {
@@ -640,14 +642,20 @@ final class InteractiveGamesTests: XCTestCase {
                         for piece in round.pieces {
                             XCTAssertNotNil(round.put(piece, on: piece == .rosh ? .brow : .strongHand))
                             XCTAssertNil(round.put(piece, on: piece == .rosh ? .hair : piece == .yad ? .weakArm : .chest))
+                            guard piece == .yad else { continue }
+                            // The head waits for the seven turns.
+                            XCTAssertNil(round.put(.rosh, on: .hair))
+                            XCTAssertFalse(round.worn.contains(.rosh))
+                            XCTAssertFalse(round.wind(0.9))
+                            for i in 0..<TefillinDress.allTurns { XCTAssertTrue(round.wind((CGFloat(i) + 0.5) / CGFloat(TefillinDress.allTurns))) }
+                            XCTAssertTrue(round.disturbed)
                         }
-                        last = round.next == nil
+                        XCTAssertFalse(round.done)
+                        while round.handing { XCTAssertTrue(round.wind(nil)) }
+                        last = round.done
                     case .undress(var round):
                         XCTAssertEqual(round.take(.yad), false)
                         for piece in round.pieces.reversed() { last = round.take(piece) }
-                    case .wind(var round):
-                        XCTAssertEqual(round.wind(0.9), false)
-                        for i in 0..<TefillinWind.turns { last = round.wind((CGFloat(i) + 0.5) / CGFloat(TefillinWind.turns)) }
                     case .head(var round):
                         for knot in [true, false] {
                             XCTAssertNotNil(round.rest(knot: knot))
@@ -671,10 +679,27 @@ final class InteractiveGamesTests: XCTestCase {
         words += [TzitzitLine.question, TzitzitLine.done, TzitzitLine.tzitzit, TzitzitThreads.question, TzitzitThreads.done, TzitzitThreads.thread, TzitzitThreads.tooMany, TzitzitThreads.missing, TzitzitThreads.knot]
         words += [TzitzitTying.question, TzitzitTying.done, TzitzitTying.missing, TzitzitSum.question, TzitzitSum.done, TzitzitSum.notCounted]
         words += [TzitzitDawn.question, TzitzitDawn.whichWords, TzitzitDawn.done, TzitzitDawn.bless, TzitzitDawn.dark, TzitzitCheck.question, TzitzitCheck.fit, TzitzitCheck.done]
-        words += [TzitzitThird.question, TzitzitThird.done, TzitzitThird.shorter, TzitzitThird.longer]
+        words += [TzitzitThird.question, TzitzitThird.done, TzitzitThird.shorter, TzitzitThird.longer] + TekheletWay.allCases.map(\.rawValue)
+        words += [Tekhelet.whose, Tekhelet.question, Tekhelet.nowWhite, Tekhelet.nowBlue, Tekhelet.white, Tekhelet.blue, Tekhelet.done]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
         for garment in TzitzitGarment.allCases { XCTAssertNotNil(Art.load("object_\(garment.picture)"), garment.picture) }
         XCTAssertEqual(TzitzitWinding.allCases.map { $0.turns.reduce(0, +) }, [39, 26])
+        XCTAssertEqual(TekheletWay.allCases.map(\.turns.count), [21, 28, 21, 39])
+        XCTAssertEqual(TekheletWay.allCases.map(\.ends), [1, 2, 4, 2])
+        for way in TekheletWay.allCases {
+            XCTAssertEqual([way.turns.first, way.turns.last], [false, false])
+            for teen in [false, true] {
+                var round = Tekhelet(teen: teen), last: Bool?
+                XCTAssertNil(round.next)
+                round.choose(way)
+                while let next = round.next {
+                    XCTAssertEqual(round.wind(tinted: !next), false)
+                    last = round.wind(tinted: next)
+                }
+                XCTAssertEqual(last, true)
+                XCTAssertEqual(teen, round.count == way.turns.count)
+            }
+        }
         XCTAssertEqual(TzitzitPart.allCases.filter(\.counts).reduce(0) { $0 + $1.number }, 613)
         for level in [Level.little, .big, .teen] {
             for _ in 0..<30 {
@@ -711,6 +736,9 @@ final class InteractiveGamesTests: XCTestCase {
                         XCTAssertFalse(round.rest())
                         round.pull(to: 0.33)
                         last = round.rest()
+                    case .tekhelet(var round):
+                        round.choose(.rambam)
+                        while let next = round.next { last = round.wind(tinted: next) }
                     }
                     XCTAssertEqual(last, true)
                 }

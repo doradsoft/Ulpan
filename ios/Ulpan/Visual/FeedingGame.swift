@@ -175,7 +175,7 @@ private struct Restaurant: View {
     @State private var drag = CGSize.zero
     @State private var missed: Guest?
     @State private var shake: CGFloat = 0
-    @State private var stage = CGRect.zero
+    @State private var tables = [Diet: CGRect]()
 
     private var hinted: Guest? {
         guard s.hint else { return nil }
@@ -184,15 +184,11 @@ private struct Restaurant: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            GeometryReader { area in
-                scene(area.size)
-                    .onAppear { stage = area.frame(in: .named("restaurant")) }
-                    .onChange(of: area.size) { stage = area.frame(in: .named("restaurant")) }
-            }
+            GeometryReader { area in scene(area.size) }
             .clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved { queue.zIndex(1) }
         }
-        .coordinateSpace(name: "restaurant")
+        .coordinateSpace(name: "restaurant").modifier(HasCards { sitting.tray.flatMap { [sitting.seated.contains($0), sitting.picked == $0] } })
         // The tables stand in the same places on both platforms.
         .environment(\.layoutDirection, .leftToRight)
         .padding(.vertical, 4)
@@ -254,7 +250,7 @@ private struct Restaurant: View {
                 } label: {
                     Color.clear.frame(width: place.area.width, height: place.area.height).contentShape(Rectangle())
                 }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(diet.name) })).disabled(s.solved)
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview(diet.name) })).modifier(Placed(space: "restaurant") { tables[diet] = $0 }).disabled(s.solved)
                 .accessibilityLabel(diet.name).accessibilityIdentifier("table-\(diet.rawValue)")
                 .position(x: place.area.midX, y: place.area.midY)
             }
@@ -324,24 +320,33 @@ private struct Restaurant: View {
         }
     }
 
+    /// The nearest table, with its middle.
+    private func under(_ point: CGPoint) -> (diet: Diet, middle: CGPoint)? {
+        tables.min { hypot($0.value.midX - point.x, $0.value.midY - point.y) < hypot($1.value.midX - point.x, $1.value.midY - point.y) }
+            .map { (diet: $0.key, middle: CGPoint(x: $0.value.midX, y: $0.value.midY)) }
+    }
+
     private func card(_ guest: Guest, side: CGFloat) -> some View {
         let gone = sitting.seated.contains(guest), lit = guest == sitting.picked || guest == hinted
         let shape = RoundedRectangle(cornerRadius: 18)
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("restaurant")).onChanged { value in
-            if held != guest && !sitting.masked { s.reader.preview(guest.name) }
+            if held != guest {
+                s.pairs.lift()
+                if !sitting.masked { s.reader.preview(guest.name) }
+            }
             held = guest
             drag = value.translation
+            let at = value.translation.height < -side * 0.4 ? under(value.location) : nil
+            s.pairs.over("restaurant", at?.middle ?? .zero)
         }.onEnded { value in
             held = nil
             drag = .zero
             guard value.translation.height < -side * 0.4 else { return }
-            let at = CGPoint(x: value.location.x - stage.minX, y: value.location.y - stage.minY)
-            let nearest = TablePlace.all(in: stage.size).min {
-                hypot($0.value.area.midX - at.x, $0.value.area.midY - at.y) < hypot($1.value.area.midX - at.x, $1.value.area.midY - at.y)
-            }
-            if let nearest { give(guest, nearest.key) }
+            if let at = under(value.location) { s.pairs.drop("restaurant", at.middle) { give(guest, at.diet) } }
         }
-        return Button { pick(guest) } label: {
+        return Button {
+            s.pairs.tap("restaurant", read: { if !sitting.masked { s.reader.preview(guest.name) } }, drop: { point in if let at = under(point) { give(guest, at.diet) } }, otherwise: { pick(guest) })
+        } label: {
             ZStack {
                 shape.fill(.white)
                 if sitting.masked {

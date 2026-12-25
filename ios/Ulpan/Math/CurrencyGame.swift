@@ -319,7 +319,7 @@ private struct PostcardBoard: View {
                 }
             }
         }
-        .coordinateSpace(name: "postcards")
+        .coordinateSpace(name: "postcards").modifier(HasCards { round.notes.flatMap { [round.matched.contains($0), picked == $0] } })
         .onAppear {
             s.begin(total: total, question: Postcards.question, source: round.codes ? "בכל העולם כותבים את אותן שלוש אותיות" : "לכל מטבע יש סימן", hint: true)
         }
@@ -375,31 +375,36 @@ private struct PostcardBoard: View {
             .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : done ? "3FA35B" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(preview: { s.reader.preview(money.country) }))
-        .background(GeometryReader { area in
-            Color.clear.onAppear { frames[money] = area.frame(in: .named("postcards")) }
-                .onChange(of: area.frame(in: .named("postcards"))) { _, frame in frames[money] = frame }
-        })
+        .modifier(Placed(space: "postcards") { frames[money] = $0 })
         .accessibilityLabel(money.country).accessibilityIdentifier("card-\(money.rawValue)")
     }
 
     private func note(_ money: WorldMoney, _ width: CGFloat) -> some View {
         let gone = round.matched.contains(money), lit = picked == money || next == money, shape = RoundedRectangle(cornerRadius: 18)
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("postcards")).onChanged { value in
-            if held != money { s.reader.preview(money.name) }
+            if held != money {
+                s.pairs.lift()
+                s.reader.preview(money.name)
+            }
             held = money
             drag = value.translation
             over = frames.first { $0.value.contains(value.location) }?.key
+            s.pairs.over("postcards", value.location)
         }.onEnded { value in
             held = nil
             drag = .zero
             over = nil
-            if let card = frames.first(where: { $0.value.contains(value.location) })?.key { give(money, card) }
+            if let card = frames.first(where: { $0.value.contains(value.location) })?.key { s.pairs.drop("postcards", value.location) { give(money, card) } }
         }
         return Button {
             guard !s.solved else { return }
-            s.dismissHint()
-            picked = picked == money ? nil : money
-            s.reader.preview(money.name)
+            s.pairs.tap("postcards", read: { s.reader.preview(money.name) }, drop: { point in
+                if let card = frames.first(where: { $0.value.contains(point) })?.key { give(money, card) }
+            }, otherwise: {
+                s.dismissHint()
+                picked = picked == money ? nil : money
+                s.reader.preview(money.name)
+            })
         } label: {
             ForeignNote(money: money, text: round.label(money), width: width * 0.88).frame(width: width, height: width * 0.66).carried(held == money, drag).background(.white, in: shape)
                 .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))

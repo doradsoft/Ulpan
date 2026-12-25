@@ -209,7 +209,7 @@ struct TzitzitThird {
 }
 
 enum TzitzitTask {
-    case line(TzitzitLine), threads(TzitzitThreads), tying(TzitzitTying), sum(TzitzitSum), dawn(TzitzitDawn), check(TzitzitCheck), third(TzitzitThird)
+    case line(TzitzitLine), threads(TzitzitThreads), tying(TzitzitTying), sum(TzitzitSum), dawn(TzitzitDawn), check(TzitzitCheck), third(TzitzitThird), tekhelet(Tekhelet)
 
     var key: String {
         switch self {
@@ -220,6 +220,7 @@ enum TzitzitTask {
         case .dawn(let round): "\(round.wraps)"
         case .check(let round): "\(round.corners)"
         case .third(let round): "\(round.part)"
+        case .tekhelet: "tekhelet"
         }
     }
 
@@ -228,10 +229,10 @@ enum TzitzitTask {
         case .baby, .little:
             let rest = [TzitzitGarment.scarf, .cape, .shirt].shuffled()
             return [.line(TzitzitLine([.katan, rest[0]])), .threads(TzitzitThreads()), .line(TzitzitLine([.gadol, .katan, rest[1], rest[2]]))]
-        case .big: return [.dawn(TzitzitDawn()), .tying(TzitzitTying(.ashkenaz, from: 0, to: 2)), .sum(TzitzitSum())]
+        case .big: return [.dawn(TzitzitDawn()), .tying(TzitzitTying(.ashkenaz, from: 0, to: 2)), .tekhelet(Tekhelet(teen: false)), .sum(TzitzitSum())]
         case .teen:
-            let ties = [TzitzitTask.tying(TzitzitTying(.sepharad, from: 0, to: 4)), .tying(TzitzitTying(.ashkenaz, from: 2, to: 4))].shuffled()
-            return [.check(TzitzitCheck()), ties[0], .third(TzitzitThird()), .check(TzitzitCheck()), ties[1]]
+            let white = Bool.random() ? TzitzitTying(.sepharad, from: 0, to: 4) : TzitzitTying(.ashkenaz, from: 2, to: 4)
+            return [.check(TzitzitCheck()), .tying(white), .third(TzitzitThird()), .check(TzitzitCheck()), .tekhelet(Tekhelet(teen: true))]
         }
     }
 }
@@ -265,6 +266,7 @@ struct TzitzitGame: View {
         case .dawn(let round): TzitzitDawnBoard(s: s, round: round, total: rounds.count)
         case .check(let round): TzitzitCheckBoard(s: s, round: round, total: rounds.count)
         case .third(let round): TzitzitThirdBoard(s: s, round: round, total: rounds.count)
+        case .tekhelet(let round): TekheletBoard(s: s, round: round, total: rounds.count)
         }
     }
 }
@@ -283,7 +285,7 @@ private func moment(_ date: Date) -> Double { date.timeIntervalSinceReferenceDat
 private let sky = LinearGradient(colors: [Color(hex: "7FA9DC"), Color(hex: "5B7FB8")], startPoint: .top, endPoint: .bottom)
 
 /// Draws strings, knots and cloth.
-private enum TzitzitArt {
+enum TzitzitArt {
     static let light = Color(hex: "FFFDF4"), shade = Color(hex: "B4AA94")
 
     static func string(_ path: Path, _ width: CGFloat, _ color: Color = light, in ctx: inout GraphicsContext) {

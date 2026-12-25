@@ -112,6 +112,8 @@ struct HanukkahForge {
 enum HanukkahHeight: CaseIterable {
     case high, low, floor
 
+    var name: String { self == .high ? "מעל עשרה טפחים" : self == .low ? "בין שלושה לעשרה טפחים" : "למטה משלושה טפחים" }
+
     var part: CGFloat { self == .high ? 0.45 : self == .low ? 0.36 : 0.19 }
 }
 
@@ -692,8 +694,10 @@ private struct HanukkahDoorBoard: View {
             VStack(spacing: 0) {
                 ForEach(HanukkahHeight.allCases, id: \.self) { height in
                     let spot = HanukkahSpot(right: right, height: height), lit = over == spot || (s.hint && !s.solved && spot == HanukkahDoor.goal)
-                    (lit ? Color(hex: "FFC23C").opacity(0.6) : Color.white.opacity(0.13)).border(.white.opacity(0.4), width: 1).frame(height: high * height.part).contentShape(Rectangle())
-                        .onTapGesture { give(spot) }.modifier(Placed(space: "house") { frames[spot] = $0 }).accessibilityElement().accessibilityIdentifier("spot-\(right)-\(height)")
+                    Button { give(spot) } label: {
+                        (lit ? Color(hex: "FFC23C").opacity(0.6) : Color.white.opacity(0.13)).border(.white.opacity(0.4), width: 1).frame(height: high * height.part).contentShape(Rectangle())
+                    }
+                    .buttonStyle(AnswerStyle(preview: { s.reader.preview(height.name) })).modifier(Placed(space: "house") { frames[spot] = $0 }).accessibilityLabel(height.name).accessibilityIdentifier("spot-\(right)-\(height)")
                 }
             }
             // The ruler of the wall is beside the door.

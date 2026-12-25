@@ -218,7 +218,7 @@ private struct DropPlay: View {
                 ForEach(page.items.indices, id: \.self) { i in piece(i, layout) }
             }
             .frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
-            .coordinateSpace(name: "table")
+            .coordinateSpace(name: "table").modifier(HasCards { page.items.indices.flatMap { [placed.contains($0), selection == $0, flight?.piece == $0] } })
             .disabled(flight != nil || s.solved)
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -271,16 +271,23 @@ private struct DropPlay: View {
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("table"))
             .onChanged { value in
                 guard !completed, flight == nil else { return }
+                if drag == nil {
+                    s.pairs.lift()
+                    if page.setting == nil { s.reader.preview(item.name) }
+                }
                 selection = i
                 drag = value.location
+                s.pairs.over("table", value.location)
             }
             .onEnded { value in
                 drag = nil
-                if let target = layout.lane(value.location) { release(i, into: target, from: value.location, layout: layout) }
+                if let target = layout.lane(value.location) { s.pairs.drop("table", value.location) { release(i, into: target, from: value.location, layout: layout) } }
             }
         return Button {
-            selection = active ? nil : i
-            s.say(item.name)
+            s.pairs.tap("table", read: { s.say(item.name) }, drop: { point in if let target = layout.lane(point) { release(i, into: target, from: origin, layout: layout) } }, otherwise: {
+                selection = active ? nil : i
+                s.say(item.name)
+            })
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 12).fill(active || guide == i ? Color.yellow.opacity(0.24) : .white)
@@ -388,7 +395,7 @@ private struct DropPlay: View {
                 }
             }.frame(width: box.width, height: box.height)
         }
-        .buttonStyle(AnswerStyle(preview: page.setting == nil ? { s.reader.preview(goal) } : nil))
+        .buttonStyle(AnswerStyle(preview: { if page.setting == nil { s.reader.preview(goal) } })).modifier(Placed(space: "table") { _ in })
         .accessibilityLabel(title).accessibilityValue("הונחו \(occupants.count)")
         .position(x: box.midX, y: box.midY)
     }

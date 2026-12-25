@@ -532,7 +532,7 @@ private struct MirrorHalfBoard: View {
             }
             .background(night).clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: round.pieces, height: 128, narrow: round.pieces.count, space: "mirror", name: \.twin.name, shown: { _ in true }, lit: { s.hint && $0 == fits }, shake: { _ in 0 },
+                PrayerHand(s: s, cards: round.pieces, height: 128, narrow: round.pieces.count, endless: true, space: "mirror", name: \.twin.name, shown: { _ in true }, lit: { s.hint && $0 == fits }, shake: { _ in 0 },
                            hover: { point in over = point.map { place.contains($0) } ?? false }, drop: { piece, point in if place.contains(point) { put(piece) } }, tap: put) { piece in
                     MirrorHalfArt(twin: piece.twin, side: 108, right: true, mirrored: piece.mirrored)
                 }

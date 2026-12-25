@@ -24,14 +24,34 @@ enum TefillinSpot: CaseIterable {
         }
         return CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height)
     }
+
+    var name: String {
+        switch self {
+        case .hair: "שיער"
+        case .brow: "מצח"
+        case .chest: "גוף"
+        case .strongArm, .strongHand: "היד שכותבת"
+        case .weakArm, .weakHand: "היד השנייה"
+        }
+    }
 }
 
-/// Everything is put on in its order and in its place, and nothing is said between the arm and the head.
+/// Everything is put on in its order and in its place: the arm and its seven turns, the head, and then the turns of the hand.
+/// Nothing is said between the arm and the head.
 struct TefillinDress {
     static let question = "מניחים תפילין", done = "בוקר טוב!", weakHand = "על היד החלשה", higher = "גבוה יותר", head = "על הראש", arm = "על הזרוע", body = "על הגוף", noTalk = "לא מדברים עכשיו", whatsUp = "מה נשמע?"
+    static let source = "על היד שלא כותבים בה, ובראש היכן שמתחיל השיער"
+    static let windQuestion = "שבע כריכות", handQuestion = "כורכים על כף היד", inOrder = "לפי הסדר"
+    /// The turns around the forearm, from the elbow to the wrist, and the turns around the hand. The shape of those is a matter of custom, so every one of them is good.
+    static let allTurns = 7, handTurns = 3
 
     let lefty: Bool, pieces: [TefillinPiece]
     private(set) var worn = [TefillinPiece]()
+    private(set) var turns = 0, hand = 0
+
+    var winding: Bool { worn.contains(.yad) && turns < Self.allTurns }
+    var handing: Bool { worn.contains(.rosh) && hand < Self.handTurns }
+    var done: Bool { hand == Self.handTurns }
 
     init(lefty: Bool, tallit: Bool) {
         self.lefty = lefty
@@ -41,11 +61,11 @@ struct TefillinDress {
     var next: TefillinPiece? { worn.count < pieces.count ? pieces[worn.count] : nil }
 
     /// Somebody talks to the boy after the arm and before the head.
-    var disturbed: Bool { worn.last == .yad }
+    var disturbed: Bool { worn.last == .yad && !winding }
 
     /// Puts it on, or tells what is wrong.
     mutating func put(_ piece: TefillinPiece, on spot: TefillinSpot) -> String? {
-        guard let next, !worn.contains(piece) else { return nil }
+        guard let next, !worn.contains(piece), !winding else { return nil }
         guard piece == next else { return next.before }
         let fault: String?
         switch piece {
@@ -61,6 +81,17 @@ struct TefillinDress {
         }
         if fault == nil { worn.append(piece) }
         return fault
+    }
+
+    /// A pass over the arm at `place`, which goes from 0 at the elbow to 1 at the wrist, or a tap. A turn far from the last one has to wait.
+    mutating func wind(_ place: CGFloat?) -> Bool {
+        if handing {
+            hand += 1
+        } else if winding {
+            if let place, !(-0.6...2.2).contains(place * CGFloat(Self.allTurns) - CGFloat(turns)) { return false }
+            turns += 1
+        }
+        return true
     }
 }
 
@@ -82,24 +113,6 @@ struct TefillinUndress {
         guard piece == worn.last else { return false }
         worn.removeLast()
         return worn.isEmpty ? true : nil
-    }
-}
-
-/// The strap goes around the forearm seven times, from the elbow to the wrist.
-struct TefillinWind {
-    static let question = "שבע כריכות", done = "שבע כריכות!", inOrder = "לפי הסדר"
-    static let turns = 7
-
-    let mirrored: Bool
-    private(set) var count = 0
-
-    init(mirrored: Bool) { self.mirrored = mirrored }
-
-    /// A pass over the arm at `place`, from 0 at the elbow to 1 at the wrist. A turn far from the last one has to wait.
-    mutating func wind(_ place: CGFloat) -> Bool? {
-        guard (-0.6...2.2).contains(place * CGFloat(Self.turns) - CGFloat(count)) else { return false }
-        count += 1
-        return count == Self.turns ? true : nil
     }
 }
 
@@ -191,6 +204,14 @@ enum TefillinSet: CaseIterable {
         case .shin: ["שלשה ראשים", "ארבעה ראשים"]
         }
     }
+    /// How a place is called before its card comes.
+    func slot(_ i: Int) -> String {
+        switch self {
+        case .rooms where i == 4: TefillinPiece.yad.rawValue
+        case .shin: i == 0 ? "ימין" : "שמאל"
+        default: Pairs.placeNames[i]
+        }
+    }
     /// The places where every card may go to. A card without places stays in the hand.
     var right: [Set<Int>] {
         switch self {
@@ -259,13 +280,12 @@ struct TefillinDays {
 }
 
 enum TefillinTask {
-    case dress(TefillinDress), undress(TefillinUndress), wind(TefillinWind), head(TefillinHead), match(TefillinMatch), days(TefillinDays)
+    case dress(TefillinDress), undress(TefillinUndress), head(TefillinHead), match(TefillinMatch), days(TefillinDays)
 
     var key: String {
         switch self {
         case .dress(let round): "dress\(round.lefty)"
         case .undress(let round): "undress\(round.lefty)"
-        case .wind(let round): "wind\(round.mirrored)"
         case .head(let round): "\(round.box)\(round.tied)"
         case .match(let round): "\(round.set)\(round.order)"
         case .days(let round): "\(round.days)"
@@ -275,7 +295,7 @@ enum TefillinTask {
     static func deal(level: Level) -> [TefillinTask] {
         guard level == .teen else {
             let lefty = Bool.random()
-            return [.dress(TefillinDress(lefty: lefty, tallit: false)), .head(TefillinHead()), .wind(TefillinWind(mirrored: !lefty)), .match(TefillinMatch(.rooms)), .undress(TefillinUndress(lefty: !lefty, tallit: false))]
+            return [.dress(TefillinDress(lefty: lefty, tallit: false)), .head(TefillinHead()), .match(TefillinMatch(.rooms)), .undress(TefillinUndress(lefty: !lefty, tallit: false))]
         }
         let orders: [TefillinSet] = Bool.random() ? [.rashi, .tam] : [.tam, .rashi]
         return [.dress(TefillinDress(lefty: Int.random(in: 0..<3) > 0, tallit: true)), .match(TefillinMatch(orders[0])), .match(TefillinMatch(Bool.random() ? .ashkenaz : .sepharad)),
@@ -307,7 +327,6 @@ struct TefillinGame: View {
         switch task {
         case .dress(let round): TefillinDressBoard(s: s, round: round, total: rounds.count)
         case .undress(let round): TefillinUndressBoard(s: s, round: round, total: rounds.count)
-        case .wind(let round): TefillinWindBoard(s: s, round: round, total: rounds.count)
         case .head(let round): TefillinHeadBoard(s: s, round: round, total: rounds.count)
         case .match(let round): TefillinMatchBoard(s: s, round: round, total: rounds.count)
         case .days(let round): TefillinDaysBoard(s: s, round: round, total: rounds.count)
@@ -335,6 +354,7 @@ private let leather = Color(hex: "17181D"), parchment = Color(hex: "FFF3D0"), gl
 private struct TefillinBoy<Cover: View>: View {
     let lefty: Bool
     let worn: [TefillinPiece]
+    var turns = 0, hand = 0
     @ViewBuilder let cover: (CGSize) -> Cover
 
     var body: some View {
@@ -343,6 +363,12 @@ private struct TefillinBoy<Cover: View>: View {
                 ZStack(alignment: .topLeading) {
                     art("tefillin_boy")
                     ForEach(TefillinPiece.allCases.filter(worn.contains), id: \.self) { art("tefillin_\($0)_worn") }
+                    Canvas { ctx, size in
+                        for y in (0..<turns).map({ 0.72 + CGFloat($0) * 0.0245 }) + (0..<hand).map({ 0.9 + CGFloat($0) * 0.021 }) {
+                            let strap = Path { $0.addLines([CGPoint(x: size.width * (0.86 - 0.17 * y), y: size.height * (0.004 + y)), CGPoint(x: size.width * (1.02 - 0.2 * y), y: size.height * (y - 0.004))]) }
+                            ctx.stroke(strap, with: .color(leather), style: StrokeStyle(lineWidth: size.height * 0.013, lineCap: .round))
+                        }
+                    }
                     art("pencil").frame(width: area.size.width * 0.2, height: area.size.width * 0.2).offset(x: area.size.width * 0.06, y: area.size.height * 0.8)
                 }
                 .scaleEffect(x: lefty ? -1 : 1)
@@ -371,17 +397,16 @@ private struct TefillinDressBoard: View {
     var body: some View {
         VStack(spacing: 10) {
             ZStack(alignment: .topLeading) {
-                TefillinBoy(lefty: round.lefty, worn: s.solved ? round.pieces : round.worn) { size in
-                    ForEach(TefillinSpot.allCases, id: \.self) { spot in
-                        let frame = TefillinBoy<EmptyView>.frame(spot, round.lefty, size)
-                        Button { if let picked, !round.worn.contains(picked) { put(picked, spot) } } label: {
-                            RoundedRectangle(cornerRadius: 18).fill(lit(spot) ? glow.opacity(0.53) : Color.white.opacity(0.001))
-                        }
-                        .buttonStyle(AnswerStyle(preview: {})).frame(width: frame.width, height: frame.height).modifier(Placed(space: "dress") { frames[spot] = $0 })
-                        .position(x: frame.midX, y: frame.midY).accessibilityLabel("\(spot)").accessibilityIdentifier("spot-\(spot)")
+                if !s.solved && (round.winding || round.handing) {
+                    TefillinArm(turns: round.turns, hand: round.handing ? round.hand : nil, mirrored: round.lefty, lit: s.hint, preview: { s.reader.preview(s.question) }, turn: wind)
+                        .modifier(Shake(amount: shake))
+                } else {
+                    let turns = s.solved ? TefillinDress.allTurns : round.turns, hand = s.solved ? TefillinDress.handTurns : round.hand
+                    TefillinBoy(lefty: round.lefty, worn: s.solved ? round.pieces : round.worn, turns: turns, hand: hand) { size in
+                        ForEach(TefillinSpot.allCases, id: \.self) { spot in place(spot, size) }
                     }
+                    .padding(.top, 8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
-                .padding(.top, 8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 if round.disturbed && !s.solved {
                     Button(action: talk) {
                         VStack(spacing: 2) {
@@ -393,8 +418,9 @@ private struct TefillinDressBoard: View {
                     .buttonStyle(AnswerStyle(preview: { s.reader.preview(TefillinDress.whatsUp) })).padding(8).accessibilityLabel(TefillinDress.whatsUp).accessibilityIdentifier("friend")
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(morning).clipShape(RoundedRectangle(cornerRadius: 24))
-            if !s.solved {
+            if !s.solved && !round.winding && !round.handing {
                 PrayerHand(s: s, cards: round.pieces, height: 104, narrow: 3, space: "dress", name: { $0.rawValue }, shown: { !round.worn.contains($0) }, lit: { picked == $0 || (s.hint && $0 == round.next) },
                            shake: { $0 == round.next ? shake : 0 }, hover: { point in over = point.flatMap(under) }, drop: { piece, point in if let spot = under(point) { put(piece, spot) } }, tap: { piece in
                     picked = piece
@@ -409,7 +435,16 @@ private struct TefillinDressBoard: View {
             }
         }
         .coordinateSpace(name: "dress")
-        .onAppear { s.begin(total: total, question: TefillinDress.question, source: "על היד שלא כותבים בה, ובראש היכן שמתחיל השיער", hint: true) }
+        .onAppear { s.begin(total: total, question: TefillinDress.question, source: TefillinDress.source, hint: true) }
+    }
+
+    private func place(_ spot: TefillinSpot, _ size: CGSize) -> some View {
+        let frame = TefillinBoy<EmptyView>.frame(spot, round.lefty, size)
+        return Button { if let picked, !round.worn.contains(picked) { put(picked, spot) } else { s.reader.preview(spot.name) } } label: {
+            RoundedRectangle(cornerRadius: 18).fill(lit(spot) ? glow.opacity(0.53) : Color.white.opacity(0.001))
+        }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(spot.name) })).frame(width: frame.width, height: frame.height).modifier(Placed(space: "dress") { frames[spot] = $0 })
+        .position(x: frame.midX, y: frame.midY).accessibilityLabel(spot.name).accessibilityIdentifier("spot-\(spot)")
     }
 
     private func lit(_ spot: TefillinSpot) -> Bool {
@@ -423,7 +458,25 @@ private struct TefillinDressBoard: View {
     private func put(_ piece: TefillinPiece, _ spot: TefillinSpot) {
         guard !s.solved else { return }
         s.dismissHint()
-        if let fault = round.put(piece, on: spot) { miss(fault) } else if round.next == nil { s.answer(true, completionName: TefillinDress.done, missName: TefillinDress.done) }
+        let before = round.worn.count
+        if let fault = round.put(piece, on: spot) { return miss(fault) }
+        guard round.worn.count > before else { return }
+        picked = nil
+        ask(after: piece.rawValue)
+    }
+
+    private func wind(_ place: CGFloat?) {
+        guard !s.solved else { return }
+        s.dismissHint()
+        guard round.wind(place) else { return miss(TefillinDress.inOrder) }
+        if round.done { s.answer(true, completionName: TefillinDress.done) } else if round.disturbed { ask(after: nil) }
+    }
+
+    /// The question changes with what the boy does.
+    private func ask(after name: String?) {
+        s.question = round.winding ? TefillinDress.windQuestion : round.handing ? TefillinDress.handQuestion : TefillinDress.question
+        let source = round.winding ? "כך נהוג. העבירו אצבע למעלה ולמטה, מהמרפק אל כף היד" : round.handing ? "הכריכות על כף היד הן לפי המנהג, וכל כריכה טובה" : TefillinDress.source
+        if let name { s.ask(s.question, source: source, after: name) } else { s.ask(s.question, source: source) }
     }
 
     private func talk() {
@@ -508,53 +561,55 @@ private struct TefillinUndressBoard: View {
 
 // MARK: - The strap
 
-private struct TefillinWindBoard: View {
-    @ObservedObject var s: GameSession
-    @State var round: TefillinWind
-    let total: Int
-    @State private var shake: CGFloat = 0
+/// A forearm with `turns` of the strap around it, and `hand` of them around the hand, which is nil before its time. A pass of the finger
+/// over the arm is a turn. It tells its place, from 0 at the elbow to 1 at the wrist, or nil for a tap. `mirrored` has the hand at the left.
+private struct TefillinArm: View {
+    let turns: Int, hand: Int?
+    let mirrored: Bool, lit: Bool
+    let preview: () -> Void
+    let turn: (CGFloat?) -> Void
     @State private var finger: CGPoint?
     @State private var side: CGFloat = 0
 
     private let from: CGFloat = 0.14, long: CGFloat = 0.62
 
+    /// The hand comes to the middle and grows for its turns.
+    private var grow: CGFloat { hand == nil ? 1 : 1.7 }
+    private func shift(_ size: CGSize) -> CGFloat { hand == nil ? 0 : (mirrored ? 0.36 : -0.36) * size.width * grow }
+
+    /// A point of the screen on the drawing.
+    private func inside(_ point: CGPoint, _ size: CGSize) -> CGPoint {
+        let x = (point.x - shift(size) - size.width / 2) / grow
+        return CGPoint(x: size.width / 2 + (mirrored ? -x : x), y: size.height / 2 + (point.y - size.height / 2) / grow)
+    }
+
     var body: some View {
         GeometryReader { area in
             ZStack(alignment: .top) {
-                Canvas { ctx, size in draw(size, in: &ctx) }.scaleEffect(x: round.mirrored ? -1 : 1).modifier(Shake(amount: shake)).contentShape(Rectangle())
-                    .teaches("strap", !s.solved, (0.5, 0.25), (0.5, 0.75), (0.5, 0.25))
+                Canvas { ctx, size in draw(size, in: &ctx) }.scaleEffect(x: mirrored ? -grow : grow, y: grow).offset(x: shift(area.size)).animation(.easeInOut(duration: 0.7), value: hand == nil)
+                    .frame(width: area.size.width, height: area.size.height).contentShape(Rectangle())
+                    .teaches("strap", true, (0.5, 0.25), (0.5, 0.75), (0.5, 0.25))
                     .gesture(DragGesture(minimumDistance: 0).onChanged { move in
-                        guard !s.solved, hypot(move.translation.width, move.translation.height) > 8 else { return }
+                        guard hypot(move.translation.width, move.translation.height) > 8 else { return }
                         if finger == nil { side = move.startLocation.y < area.size.height / 2 ? -1 : 1 }
-                        let x = round.mirrored ? area.size.width - move.location.x : move.location.x, away = move.location.y - area.size.height / 2
-                        finger = CGPoint(x: x, y: move.location.y)
+                        let point = inside(move.location, area.size), away = point.y - area.size.height / 2
+                        finger = point
                         if abs(away) > 16, (away < 0 ? -1 : 1) != side {
                             side = -side
-                            wind((x / area.size.width - from) / long)
+                            turn((point.x / area.size.width - from) / long)
                         }
                     }.onEnded { _ in
-                        if finger == nil { next() }
+                        if finger == nil { turn(nil) }
                         finger = nil
                     })
-                    .accessibilityElement().accessibilityLabel(TefillinWind.question).accessibilityValue("\(round.count)").accessibilityAction { next() }.accessibilityIdentifier("arm")
-                label("\(round.count)", 36, s.solved ? .white : .ink).frame(width: 72, height: 72).background(s.solved ? Color(hex: "6FB65A") : .white, in: Circle()).padding(12).allowsHitTesting(false)
+                    .accessibilityElement().accessibilityLabel(TefillinDress.windQuestion).accessibilityValue("\(hand ?? turns)").accessibilityAction { turn(nil) }
+                    .accessibilityAction(named: Text("הקראה")) { preview() }.accessibilityIdentifier("arm")
+                if hand == nil {
+                    let all = turns == TefillinDress.allTurns
+                    label("\(turns)", 36, all ? .white : .ink).frame(width: 72, height: 72).background(all ? Color(hex: "6FB65A") : .white, in: Circle()).padding(12).allowsHitTesting(false)
+                }
             }
         }
-        .background(morning).clipShape(RoundedRectangle(cornerRadius: 24))
-        .onAppear { s.begin(total: total, question: TefillinWind.question, source: "כך נהוג. העבירו אצבע למעלה ולמטה, מהמרפק אל כף היד", hint: true) }
-    }
-
-    private func next() { wind((CGFloat(round.count) + 0.5) / CGFloat(TefillinWind.turns)) }
-
-    private func wind(_ place: CGFloat) {
-        guard !s.solved else { return }
-        s.dismissHint()
-        let result = round.wind(place)
-        if result == false {
-            shake = 1
-            withAnimation(.linear(duration: 0.9)) { shake = 0 }
-        }
-        if let result { s.answer(result, completionName: result ? TefillinWind.done : nil, missName: TefillinWind.inOrder) }
     }
 
     private func draw(_ size: CGSize, in ctx: inout GraphicsContext) {
@@ -578,21 +633,30 @@ private struct TefillinWindBoard: View {
             }, with: .color(color))
         }
         line(CGPoint(x: size.width * 0.07, y: middle - thick * 0.2), CGPoint(x: size.width * 0.07, y: middle + thick * 0.2), 5, edge)
-        let turns = TefillinWind.turns, now = round.count, lean = size.width * 0.018, wide = min(size.width * 0.034, 24)
-        func x(_ i: Int) -> CGFloat { size.width * (from + long * (CGFloat(i) + 0.5) / CGFloat(turns)) }
+        let all = TefillinDress.allTurns, lean = size.width * 0.018, wide = min(size.width * 0.034, 24)
+        func x(_ i: Int) -> CGFloat { size.width * (from + long * (CGFloat(i) + 0.5) / CGFloat(all)) }
         func half(_ i: Int) -> CGFloat { thick * (0.55 - 0.03 * CGFloat(i)) }
         line(CGPoint(x: 0, y: middle - thick * 0.3), CGPoint(x: x(0) - lean, y: middle - half(0)), wide, leather)
-        for i in 0..<turns {
+        for i in 0..<all {
             let turn = Path { path in
                 path.move(to: CGPoint(x: x(i) - lean, y: middle - half(i)))
                 path.addQuadCurve(to: CGPoint(x: x(i) + lean, y: middle + half(i)), control: CGPoint(x: x(i) + lean * 1.6, y: middle))
             }
-            let color = i < now ? leather : Color.white.opacity(i == now ? 0.8 : 0.27), part: CGFloat = i < now ? 1 : s.hint && i == now ? 0.9 : 0.45
+            let color = i < turns ? leather : Color.white.opacity(i == turns ? 0.8 : 0.27), part: CGFloat = i < turns ? 1 : lit && i == turns ? 0.9 : 0.45
             ctx.stroke(turn, with: .color(color), style: StrokeStyle(lineWidth: wide * part, lineCap: .round))
         }
-        guard !s.solved, now < turns else { return }
-        let start = now == 0 ? CGPoint(x: x(0) - lean, y: middle - half(0)) : CGPoint(x: x(now - 1) + lean, y: middle + half(now - 1))
-        let end = finger ?? CGPoint(x: x(now), y: middle + thick * (now % 2 == 0 ? -1.2 : 1.2))
+        // From the wrist and around the palm.
+        func top(_ i: Int) -> CGPoint { CGPoint(x: palm + thick * (-0.2 + 0.2 * CGFloat(i)), y: middle - thick * (0.4 - 0.02 * CGFloat(i * i))) }
+        func low(_ i: Int) -> CGPoint { CGPoint(x: palm + thick * (-0.12 + 0.2 * CGFloat(i)), y: middle + thick * (0.4 - 0.02 * CGFloat(i * i))) }
+        let wrist = CGPoint(x: x(all - 1) + lean, y: middle + half(all - 1)), count = hand ?? turns
+        for i in 0..<(hand ?? 0) {
+            if i == 0 { line(wrist, low(0), wide * 0.8, leather) }
+            line(low(i), top(i), wide * 0.8, leather)
+        }
+        guard hand != nil || turns < all else { return }
+        let start: CGPoint
+        if let hand { start = hand == 0 ? wrist : top(hand - 1) } else { start = turns == 0 ? CGPoint(x: x(0) - lean, y: middle - half(0)) : CGPoint(x: x(turns - 1) + lean, y: middle + half(turns - 1)) }
+        let end = finger ?? CGPoint(x: hand != nil ? palm : x(turns), y: middle + thick * (count % 2 == 0 ? -1.1 : 1.1))
         line(start, end, wide * 0.8, leather)
         ctx.fill(Path(ellipseIn: CGRect(x: end.x - wide * 0.8, y: end.y - wide * 0.8, width: wide * 1.6, height: wide * 1.6)), with: .color(Color(hex: "FFD35A")))
     }
@@ -739,16 +803,16 @@ private struct TefillinMatchBoard: View {
     }
 
     private func slot(_ slot: Int, empty: Color = Color(hex: "4A4D59")) -> some View {
-        let card = round.placed[slot], bright = card == nil && (over == slot || (s.hint && picked.map { round.set.right[$0].contains(slot) } == true))
+        let card = round.placed[slot], name = card.map { round.set.cards[$0] } ?? round.set.slot(slot), bright = card == nil && (over == slot || (s.hint && picked.map { round.set.right[$0].contains(slot) } == true))
         return Button {
-            if let card { s.reader.preview(round.set.cards[card]) } else if let picked { put(picked, slot) }
+            if card == nil, let picked { put(picked, slot) } else { s.reader.preview(name) }
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 10).fill(card != nil ? parchment : bright ? glow : empty)
                 if let card { face(card, 17) }
             }
         }
-        .buttonStyle(AnswerStyle(preview: { if let card { s.reader.preview(round.set.cards[card]) } })).modifier(Placed(space: "match") { frames[slot] = $0 })
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) })).modifier(Placed(space: "match") { frames[slot] = $0 })
         .accessibilityLabel(card.map { round.set.cards[$0] } ?? "\(slot + 1)").accessibilityIdentifier("slot-\(slot)")
     }
 

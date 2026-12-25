@@ -322,7 +322,7 @@ private struct PluralMagicBoard: View {
             HStack(spacing: 10) { ForEach(Array(spell.parts.indices.reversed()), id: \.self) { word($0) } }.frame(height: 74)
             if !s.solved {
                 let endings = PluralEnding.allCases
-                PrayerHand(s: s, cards: Array(endings.indices), height: 62, narrow: 3, words: true, space: "magic", name: { endings[$0].rawValue }, shown: { _ in true }, lit: { card in picked == endings[card] || (s.hint && waiting.map { spell.parts[$0].ending } == endings[card]) }, shake: { wrong == endings[$0] ? shake : 0 },
+                PrayerHand(s: s, cards: Array(endings.indices), height: 62, narrow: 3, words: true, endless: true, space: "magic", name: { endings[$0].rawValue }, shown: { _ in true }, lit: { card in picked == endings[card] || (s.hint && waiting.map { spell.parts[$0].ending } == endings[card]) }, shake: { wrong == endings[$0] ? shake : 0 },
                            hover: { point in over = point.flatMap(under) }, drop: { card, point in if let part = under(point) { put(endings[card], part) } }, tap: { card in
                     picked = endings[card]
                     s.reader.preview(endings[card].rawValue)

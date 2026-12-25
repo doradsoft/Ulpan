@@ -239,12 +239,12 @@ private struct SynonymPathBoard: View {
 
     @ViewBuilder private func step(_ i: Int, _ plan: SynonymPlan) -> some View {
         let step = round.steps[i], there = s.solved || round.placed.contains(i), shape = RoundedRectangle(cornerRadius: 12), lit = over == i || (s.hint && i == waiting)
-        Button { if let picked, !there { put(picked, i) } else if there { s.reader.preview(step.card) } } label: {
+        Button { if let picked, !there { put(picked, i) } else if let name = there ? step.card : step.word { s.reader.preview(name) } } label: {
             ZStack { if there { label(step.card, 17, .white).lineLimit(1).padding(.horizontal, 3).transition(.scale(scale: 0.6)) } }
                 .frame(width: max(1, plan.each - 4), height: plan.plank).background(there ? Color(hex: "C98B5A") : lit ? Color(hex: "FFC23C") : .white.opacity(0.6), in: shape)
                 .overlay(shape.strokeBorder(Color(hex: there ? "8A5A34" : "B9C8D0"), lineWidth: 3))
         }
-        .buttonStyle(AnswerStyle(preview: { if there { s.reader.preview(step.card) } })).modifier(Placed(space: "path") { frames[i] = $0 })
+        .buttonStyle(AnswerStyle(preview: { if let name = there ? step.card : step.word { s.reader.preview(name) } })).modifier(Placed(space: "path") { frames[i] = $0 })
         .position(x: plan.middle(i), y: plan.top(i) + plan.plank / 2).animation(.spring(response: 0.4, dampingFraction: 0.5), value: there)
         .accessibilityLabel(there ? step.card : "\(i + 1)").accessibilityIdentifier("step-\(i)")
         if let word = step.word {
