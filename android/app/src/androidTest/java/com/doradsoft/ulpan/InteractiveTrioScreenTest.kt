@@ -1356,10 +1356,13 @@ class InteractiveTrioScreenTest {
         drag("cup", "table-BREAD")
         ui.onNodeWithTag("next-round").performClick()
         ui.onNodeWithTag("spoon").performClick()
-        ui.onNodeWithTag("mix").performClick()
-        ui.onNodeWithText("נסו שוב").assertExists()
         ui.onNodeWithTag("spoon").performClick()
-        ui.onNodeWithTag("mix").performClick()
+        ui.onNodeWithTag("spoon").performClick()
+        ui.onNodeWithText("נסו שוב").assertExists()
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        // The bowl mixes by itself once the player stops at the right number.
+        ui.onNodeWithTag("spoon-back").performClick()
+        ui.mainClock.advanceTimeBy(1000)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
@@ -1403,10 +1406,13 @@ class InteractiveTrioScreenTest {
         ui.runOnIdle { assertTrue("${round.rulerAt}", round.rulerAt in 10..24) }
         ui.onNodeWithTag("ribbon").performTouchInput { swipe(centerLeft, center, 400) }
         ui.runOnIdle { assertEquals(70, round.cut) }
-        ui.onNodeWithTag("cut").performClick()
-        ui.onNodeWithText("נסו שוב").assertExists()
+        // A wrong ribbon is laid beside the thing, and a right one is cut without a button.
+        ui.mainClock.advanceTimeBy(1000)
+        ui.runOnIdle { assertEquals(70, round.wrong) }
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
         ui.onNodeWithTag("cut-less").performClick()
-        ui.onNodeWithTag("cut").performClick()
+        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        ui.mainClock.advanceTimeBy(1000)
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

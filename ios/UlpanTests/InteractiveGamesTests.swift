@@ -1231,7 +1231,7 @@ final class InteractiveGamesTests: XCTestCase {
 
     func testEveryRecipeCanBeMeasured() {
         let texts = [Kitchen.fillToTop, Kitchen.pourToLine, Kitchen.emptyCup, Kitchen.pourRecipe, Kitchen.weighRecipe, Kitchen.tooMuch,
-                     Kitchen.bowlToo, Kitchen.already, Kitchen.forTwo, Kitchen.makeFour, Kitchen.makeOne, Spoons.question, Spoons.mixWord, Spoons.back, Spoons.tooLittle] + Spoons.names
+                     Kitchen.bowlToo, Kitchen.already, Kitchen.forTwo, Kitchen.makeFour, Kitchen.makeOne, Spoons.question, Spoons.back] + Spoons.names
         for text in texts + Kitchen.quarters + Kitchen.liters.values + Kitchen.kilos.values + Kitchen.liquids.map(\.label) + Kitchen.powders.map(\.label) {
             XCTAssertNotNil(Reading.lookup(text), text)
         }
@@ -1251,12 +1251,13 @@ final class InteractiveGamesTests: XCTestCase {
                         scale.reset()
                         while done == nil { done = scale.add(scale.target - scale.inside >= 100 ? 100 : 50) }
                     case .spoons(var spoons):
-                        spoons.add(-1)
+                        XCTAssertNil(spoons.add(-1))
                         for _ in 0..<spoons.target {
                             XCTAssertFalse(spoons.ready)
-                            spoons.add(1)
+                            XCTAssertNil(spoons.add(1))
                         }
                         done = spoons.ready
+                        XCTAssertEqual(spoons.add(1), false)
                     }
                     XCTAssertEqual(done, true)
                 }
@@ -1280,10 +1281,11 @@ final class InteractiveGamesTests: XCTestCase {
                 for var ribbon in Ribbon.deal(level: level) {
                     for thing in ribbon.things { XCTAssertLessThanOrEqual(ribbon.shift + thing.length, Length.ruler) }
                     ribbon.moveCut(ribbon.target + 3 * ribbon.step)
-                    XCTAssertFalse(ribbon.snip())
+                    XCTAssertNil(ribbon.settle())
+                    XCTAssertNotNil(ribbon.told)
                     XCTAssertNotNil(ribbon.wrong)
                     ribbon.moveCut(ribbon.target)
-                    XCTAssertTrue(ribbon.snip())
+                    XCTAssertEqual(ribbon.settle(), true)
                 }
             }
         }

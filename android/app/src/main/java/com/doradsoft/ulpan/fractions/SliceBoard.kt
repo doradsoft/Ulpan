@@ -44,6 +44,7 @@ internal fun SliceBoard(
     flavor: Int = 0,
 ) {
     var cake by rememberSaveable(part.key) { mutableStateOf(SliceCake(part.denominator)) }
+    OnRest(cake.filled, !solved && cake.matches(part)) { answer(true) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val stage = @Composable { modifier: Modifier ->
             SliceStage(cake, solved, baseAngle, flavor, modifier) { cake = it }

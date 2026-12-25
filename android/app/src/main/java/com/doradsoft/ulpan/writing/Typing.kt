@@ -186,6 +186,8 @@ internal class TypingRound(model: WritingWord) : Challenge {
             rejected = typed != word
             answer(!rejected)
         }
+        // A word that is typed to its end needs no button.
+        LaunchedEffect(progress.typed) { if (progress.typed == word) submit() }
         LaunchedEffect(Unit) { if (!solved) focus.requestFocus() }
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val compact = maxHeight < 225.dp

@@ -78,9 +78,7 @@ private val kilos = mapOf(250 to Reading("ר|בע קי|לו", "ʁˈe|vaʔ kˈi|l
     750 to Reading("שלו|שת רב|עי קי|לו", "ʃlˈo|ʃet ʁiv|ʔˈej kˈi|lo"))
 
 private val spoonRecipe = Reading("הו|סי|פו כ|פות ל|פי ה|מת|כון", "ho|sˈi|fu ka|pˈot le|fˈi ha|mat|kˈon")
-private val mixWord = Reading("ער|ב|בו", "ʔaʁ|be|vˈu")
 private val backWord = Reading("הח|ז|רת כף", "haχ|za|ʁˈat kˈaf")
-private val tooLittle = Reading("פ|חות מ|די", "pa|χˈot mi|dˈaj")
 internal val spoons = listOf(Reading("ק|ע|רה רי|קה", "ke|ʔa|ʁˈa ʁe|kˈa"), Reading("כף א|חת", "kˈaf ʔa|χˈat"), Reading("שתי כ|פות", "ʃtˈej ka|pˈot"),
     Reading("ש|לוש כ|פות", "ʃa|lˈoʃ ka|pˈot"), Reading("אר|בע כ|פות", "ʔˈaʁ|ba ka|pˈot"), Reading("ח|מש כ|פות", "χa|mˈeʃ ka|pˈot"),
     Reading("שש כ|פות", "ʃˈeʃ ka|pˈot"), Reading("ש|בע כ|פות", "ʃˈe|va ka|pˈot"), Reading("שמו|נה כ|פות", "ʃmˈo|ne ka|pˈot"))
@@ -412,15 +410,15 @@ internal class ScaleRound(
     internal companion object { val SCOOPS = listOf(50, 100) }
 }
 
-/** The recipe asks for spoons. The player counts them into the bowl, and mixes when there are enough. */
+/** The recipe asks for spoons. The player counts them into the bowl, and it mixes by itself once he stops at the right number. */
 internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
     private val recipe = listOf(powder.label + spoons[target])
     override val question = spoonRecipe
-    override val source = "כשיש מספיק כפות, מערבבים"
+    override val source = "סופרים כפות ועוצרים, והבצק מתערבב"
     override val autoReadings get() = recipe
-    override val readings get() = spoons + mixWord + backWord + tooLittle + tooMuch
+    override val readings get() = spoons + backWord + tooMuch
     override val completionReading get() = spoons[target]
-    override val missReading get() = if (count > target) tooMuch else tooLittle
+    override val missReading get() = tooMuch
     override val varietyKey get() = "$powder:$target"
     override val hint = TimedHint(5000)
     override val minimumHeight = 520.dp
@@ -429,14 +427,13 @@ internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
     internal var count by mutableIntStateOf(0)
         private set
 
-    internal fun add(spoon: Int) {
+    internal val ready get() = count == target
+
+    /** Only a spoon too many is a miss. */
+    internal fun add(spoon: Int): Boolean? {
         hint.dismiss()
         count = (count + spoon).coerceIn(0, spoons.lastIndex)
-    }
-
-    internal fun mix(): Boolean {
-        hint.dismiss()
-        return count == target
+        return if (spoon > 0 && count > target) false else null
     }
 
     @Composable
@@ -450,6 +447,7 @@ internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
             }
         }
         LaunchedEffect(solved) { if (solved) turn.animateTo(1f, tween(1800)) }
+        OnRest(count, !solved && ready) { answer(true) }
         val shown = if (solved) target else count
         Kitchen(recipe, reader, solved, { modifier ->
             Canvas(modifier.clip(RoundedCornerShape(24.dp)).testTag("bowl").semantics {
@@ -461,17 +459,13 @@ internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
             }
         }) {
             fun move(spoon: Int) {
-                add(spoon)
-                reader.preview(spoons[count])
+                add(spoon)?.let(answer) ?: reader.preview(spoons[count])
             }
             Control("spoon", "כף", hint.visible && count < target, Modifier.answerClick(onPreview = { reader.preview(spoons[1]) }) { move(1) }) {
                 Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.8f, Color(0xFFE9E0CE)) }
             }
             Control("spoon-back", "החזרת כף", hint.visible && count > target, Modifier.answerClick(onPreview = { reader.preview(backWord) }) { move(-1) }) {
                 Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.8f, Color.White) }
-            }
-            Control("mix", "ערבבו", hint.visible && count == target, Modifier.answerClick(onPreview = { reader.preview(mixWord) }) { answer(mix()) }) {
-                Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) { whisk(center, size.height * 0.9f, 0f) }
             }
         }
     }

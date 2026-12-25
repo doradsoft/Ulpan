@@ -168,6 +168,8 @@ private struct TypingBoard: View {
             HebrewField(text: Binding(get: { draft }, set: {
                 draft = $0
                 rejected = false
+                // A word that is typed to its end needs no button.
+                if progress.typed == lesson.word { submit() }
             }),
                         word: lesson.word, solved: s.solved, submit: submit)
                 .frame(height: 50)

@@ -12,7 +12,6 @@ import com.doradsoft.ulpan.length.lengthReading
 import com.doradsoft.ulpan.length.lengthRounds
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,11 +24,11 @@ class LengthTest {
                 assertEquals(0, round.target % round.step)
                 for (thing in round.things) assertTrue(round.shift + thing.length <= RULER)
                 round.moveCut(round.target + 3 * round.step)
-                assertFalse(round.snip())
-                assertEquals("ארוך מדי", round.missReading?.text)
+                assertNull(round.settle())
+                if (round.order == null) assertEquals("ארוך מדי", round.told?.text) else assertEquals(lengthReading(round.cut, small = round.step == 1), round.told)
                 round.moveCut(round.target)
                 assertNull(round.wrong)
-                assertTrue(round.snip())
+                assertEquals(true, round.settle())
             }
         }
     }
@@ -59,10 +58,10 @@ class LengthTest {
         match.moveRuler(18)
         assertEquals(20, match.rulerAt)
         match.moveCut(64)
-        assertTrue(match.snip())
+        assertEquals(true, match.settle())
         val order = LengthRound(LengthTask.ORDER, emptyList(), 63, 1)
         order.moveCut(64)
-        assertFalse(order.snip())
+        assertNull(order.settle())
         assertEquals("63\u00a0מ״מ", order.order?.text)
     }
 

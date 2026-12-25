@@ -81,6 +81,8 @@ internal class NiqqudDrawing(val mark: Mark, private val level: Difficulty) : Ch
         var live by remember { mutableStateOf<Stroke>(emptyList()) }
         var wrong by rememberSaveable { mutableStateOf(false) }
         val active = !solved && ink.isNotEmpty() && live.isEmpty()
+        // A finished sign needs no button.
+        LaunchedEffect(ink) { if (!solved && mark.accepts(ink)) answer(true) }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Pressable(Modifier.height(48.dp), Color(0xFFFFEDC9), Color(0xFFDFBB75),
                 onClick = { reader.read(mark.label) }) {

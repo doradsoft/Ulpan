@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -134,7 +136,6 @@ internal class LengthRound(
     override val autoReadings get() = listOfNotNull(order)
     override val readings get() = listOf(tooShort, tooLong)
     override val completionReading get() = lengthReading(target)
-    override val missReading get() = wrong?.let { if (it < target) tooShort else tooLong }
     override val varietyKey get() = "$task:$target:$firstMark:${things.joinToString(",") { "${it.tool}${it.length}" }}"
     override val hint = TimedHint(6000)
     override val minimumHeight = 520.dp
@@ -164,27 +165,30 @@ internal class LengthRound(
     }
 
     /** A millimeter more or less is still a good measurement, but an order is cut exactly. */
-    internal fun snip(): Boolean {
-        hint.dismiss()
+    private fun fits(): Boolean {
         val slack = if (step == 1 && task != LengthTask.ORDER) 1 else 0
-        val right = abs(cut - target) <= slack
-        wrong = if (right) null else cut
-        return right
+        return abs(cut - target) <= slack
     }
+
+    /** The scissors rest. They cut a right ribbon by themselves, and a wrong one is laid beside the thing without a miss. */
+    internal fun settle(): Boolean? {
+        wrong = if (fits()) null else cut
+        return if (wrong == null) true else null
+    }
+
+    /** What is said about a wrong ribbon. An order is not told more than what was measured. */
+    internal val told get() = wrong?.let { if (order != null) lengthReading(it, small = step == 1) else if (it < target) tooShort else tooLong }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         val shown = if (solved) target else cut
+        OnRest(cut, !solved) { settle()?.let(answer) ?: told?.let(reader::preview) }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
                 if (order != null) Ticket(order, solved, reader, Modifier.weight(0.8f)) else Bench(solved, reader, Modifier.weight(1.15f))
                 Board(shown, solved, Modifier.weight(1f))
-                if (!solved) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                if (!solved) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(60.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                     Nudge("−", "קצת פחות", "cut-less") { moveCut(cut - step) }
-                    Pressable(Modifier.width(150.dp), Teal, Ink, tag = "cut", onClick = { answer(snip()) }) {
-                        Text("גזרו", Modifier.fillMaxWidth().padding(vertical = 9.dp), color = Color.White, fontFamily = Body,
-                            fontWeight = FontWeight.Bold, fontSize = 20.sp, textAlign = TextAlign.Center)
-                    }
                     Nudge("+", "קצת יותר", "cut-more") { moveCut(cut + step) }
                 }
             }
@@ -313,7 +317,7 @@ internal class LengthRound(
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.bow(at: Offset, side: Float) {
+private fun DrawScope.bow(at: Offset, side: Float) {
     for (way in listOf(-1f, 1f)) {
         drawOval(Color(0xFFD94F7A), at + Offset(if (way < 0) -side * 1.1f else 0.1f * side, -side * 0.45f), Size(side, side * 0.8f))
         drawLine(Color(0xFFD94F7A), at, at + Offset(way * side * 0.7f, side * 1.2f), side * 0.25f)
@@ -392,7 +396,7 @@ internal class BridgeRound(val planks: List<Float>, private val place: Int) : Ch
     }
 
     @Composable
-    private fun Plank(index: Int, width: androidx.compose.ui.unit.Dp, answer: (Boolean) -> Unit) {
+    private fun Plank(index: Int, width: Dp, answer: (Boolean) -> Unit) {
         var drag by remember { mutableStateOf(Offset.Zero) }
         val lit = hint.visible && index == target
         Box(

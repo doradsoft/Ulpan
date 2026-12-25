@@ -98,11 +98,20 @@ struct Ribbon {
         rulerAt = abs(mm - shift) <= 2 ? shift : min(max(mm, 0), 45)
     }
 
+    /// The scissors rest. They cut a right ribbon by themselves, and a wrong one is laid beside the thing without a miss.
     /// A millimeter more or less is still a good measurement, but an order is cut exactly.
-    mutating func snip() -> Bool {
+    mutating func settle() -> Bool? {
         let right = abs(cut - target) <= (step == 1 && task != .order ? 1 : 0)
         wrong = right ? nil : cut
-        return right
+        return right ? true : nil
+    }
+
+    /// What is said about a wrong ribbon. An order is not told more than what was measured.
+    var told: Reading? {
+        guard let wrong else { return nil }
+        if task == .order { return Length.reading(wrong, small: step == 1) }
+        let text = wrong < target ? Length.tooShort : Length.tooLong
+        return Reading.lookup(text) ?? Reading(text, "")
     }
 
     static func deal(level: Level) -> [Ribbon] {
@@ -215,8 +224,8 @@ private struct Workshop: View {
         .onAppear {
             s.begin(total: total, question: ribbon.task.question, source: ribbon.source, hint: true,
                     narration: [ribbon.order].compactMap { $0 })
-            s.onEnter = snip
         }
+        .onRest(ribbon.cut, enabled: !s.solved, settled: settle)
     }
 
     private func move(to mm: Int) {
@@ -226,20 +235,18 @@ private struct Workshop: View {
         if ribbon.cut != before { s.dismissHint() }
     }
 
-    private func snip() {
+    private func settle() {
         guard !s.solved else { return }
-        let right = ribbon.snip()
-        s.answer(right, completionName: Length.text(ribbon.target), missName: ribbon.cut < ribbon.target ? Length.tooShort : Length.tooLong)
+        if ribbon.settle() == true {
+            s.answer(true, completionName: Length.text(ribbon.target))
+        } else if let told = ribbon.told {
+            s.reader.preview(told)
+        }
     }
 
     private var buttons: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 60) {
             nudge("−", "קצת פחות", "cut-less") { move(to: ribbon.cut - ribbon.step) }
-            Button(action: snip) {
-                Text("גזרו").font(.custom("Assistant-ExtraLight", size: 20).weight(.bold)).foregroundStyle(.white)
-                    .frame(width: 150, height: 44).background(Color.tealGame, in: RoundedRectangle(cornerRadius: 18))
-            }
-            .buttonStyle(.plain).accessibilityIdentifier("cut")
             nudge("+", "קצת יותר", "cut-more") { move(to: ribbon.cut + ribbon.step) }
         }
         .frame(maxWidth: .infinity)

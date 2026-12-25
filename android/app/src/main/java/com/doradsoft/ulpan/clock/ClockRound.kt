@@ -67,6 +67,7 @@ internal class ClockRound(
             hint.dismiss()
             draft = it.minutes
         }
+        OnRest(draft, setting && !solved && time == target) { answer(true) }
         LaunchedEffect(wrong) {
             if (wrong >= 0) {
                 delay(1000)

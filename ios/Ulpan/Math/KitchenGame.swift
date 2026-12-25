@@ -613,9 +613,9 @@ private enum KitchenArt {
 
 // MARK: - Spoons
 
-/// The recipe asks for spoons. The player counts them into the bowl, and mixes when there are enough.
+/// The recipe asks for spoons. The player counts them into the bowl, and it mixes by itself once he stops at the right number.
 struct Spoons {
-    static let question = "הוסיפו כפות לפי המתכון", mixWord = "ערבבו", back = "החזרת כף", tooLittle = "פחות מדי"
+    static let question = "הוסיפו כפות לפי המתכון", back = "החזרת כף"
     static let names = ["קערה ריקה", "כף אחת", "שתי כפות", "שלוש כפות", "ארבע כפות", "חמש כפות", "שש כפות", "שבע כפות", "שמונה כפות"]
 
     let powder, target: Int
@@ -629,7 +629,12 @@ struct Spoons {
 
     var recipe: Reading { Kitchen.say(Kitchen.powders[powder].label) + Kitchen.say(Self.names[target]) }
     var ready: Bool { count == target }
-    mutating func add(_ spoon: Int) { count = min(max(count + spoon, 0), Self.names.count - 1) }
+
+    /// Only a spoon too many is a miss.
+    mutating func add(_ spoon: Int) -> Bool? {
+        count = min(max(count + spoon, 0), Self.names.count - 1)
+        return spoon > 0 && count > target ? false : nil
+    }
 }
 
 private struct SpoonBoard: View {
@@ -657,35 +662,29 @@ private struct SpoonBoard: View {
                 }
             }
             .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.back) })).accessibilityIdentifier("spoon-back")
-            Button(action: mix) {
-                ControlFace(name: Spoons.mixWord, lit: s.hint && spoons.ready) {
-                    Canvas { ctx, size in KitchenArt.whisk(CGPoint(x: size.width / 2, y: size.height / 2), size.height * 0.9, 0, in: ctx) }
-                }
-            }
-            .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.mixWord) })).accessibilityIdentifier("mix")
         }
         .onAppear {
-            s.begin(total: total, question: Spoons.question, source: "כשיש מספיק כפות, מערבבים", hint: true, narration: [spoons.recipe])
+            s.begin(total: total, question: Spoons.question, source: "סופרים כפות ועוצרים, והבצק מתערבב", hint: true, narration: [spoons.recipe])
             if s.solved { turn = 1 }
         }
+        .onRest(spoons.count, enabled: !s.solved && spoons.ready, settled: mix)
     }
 
     private func move(_ spoon: Int) {
         guard !s.solved else { return }
         s.dismissHint()
-        spoons.add(spoon)
+        let result = spoons.add(spoon)
         if spoon > 0 {
             fall = 0
             withAnimation(.easeIn(duration: 0.38)) { fall = 1 }
         }
-        s.reader.preview(Spoons.names[spoons.count])
+        if let result { s.answer(result, completionName: nil, missName: Kitchen.tooMuch) } else { s.reader.preview(Spoons.names[spoons.count]) }
     }
 
     private func mix() {
-        guard !s.solved else { return }
-        s.dismissHint()
-        if spoons.ready { withAnimation(.easeInOut(duration: 1.8)) { turn = 1 } }
-        s.answer(spoons.ready, completionName: Spoons.names[spoons.target], missName: spoons.count > spoons.target ? Kitchen.tooMuch : Spoons.tooLittle)
+        guard !s.solved, spoons.ready else { return }
+        withAnimation(.easeInOut(duration: 1.8)) { turn = 1 }
+        s.answer(true, completionName: Spoons.names[spoons.target])
     }
 }
 

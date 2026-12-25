@@ -37,13 +37,15 @@ class KitchenTest {
                     while (done == null) done = round.add(if (round.target - round.inside >= 100) 100 else 50)
                     assertEquals(true, done)
                 } else if (round is SpoonRound) {
-                    assertEquals(false, round.mix())
-                    assertEquals("פחות מדי", round.missReading.text)
-                    repeat(round.target + 1) { round.add(1) }
-                    assertEquals(false, round.mix())
+                    repeat(round.target) {
+                        assertTrue(!round.ready)
+                        assertNull(round.add(1))
+                    }
+                    assertTrue(round.ready)
+                    assertEquals(false, round.add(1))
                     assertEquals("יותר מדי", round.missReading.text)
-                    round.add(-1)
-                    assertEquals(true, round.mix())
+                    assertNull(round.add(-1))
+                    assertTrue(round.ready)
                 }
             }
         }

@@ -167,6 +167,8 @@ private struct DrawSign: View {
                 }
             }.frame(height: 48).disabled(ink.isEmpty || !live.isEmpty || s.solved)
         }.frame(maxWidth: 480)
+            // A finished sign needs no button.
+            .onChange(of: ink) { if !s.solved && sign.accepts(ink) { s.answer(true) } }
             .onAppear {
                 s.begin(total: 5, question: "ציירו את סימן הניקוד",
                         source: "געו פעם אחת לנקודה, והחליקו כדי לצייר קו", hint: true, narration: [sign.label])
