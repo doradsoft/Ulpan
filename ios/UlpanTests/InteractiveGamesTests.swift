@@ -932,26 +932,44 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
-    func testEveryPlateHasItsLastBlessing() {
+    func testEveryMealHasItsLastBlessing() {
         let words = TableCard.allCases.map(\.rawValue) + TableFood.allCases.flatMap { [$0.rawValue, $0.reason] }
-            + [TablePlate.inMeal, TablePlate.lessSolid, TablePlate.lessLiquid, TablePlate.tooSlow, TablePlate.mealCovers, TablePlate.treeCovers, TablePlate.thisIsFood,
-               TablePlate.thisIsDrink, BlessingTable.question, BlessingTable.namesQuestion, BlessingTable.eatFirst, BlessingTable.allBlessed, BlessingTable.allNamed]
+            + [TablePart.lessSolid, TablePart.lessLiquid, TablePart.tooSlow, TableMeal.question, TableMeal.last, TableMeal.done, TableMeal.enough, TableMeal.mealCovers,
+               TableMeal.treeCovers, TableMeal.vineCovers, TableMeasures.question, TableMeasures.done, TableMeasures.isFood, TableMeasures.isDrink]
         for text in words { XCTAssertNotNil(Reading.lookup(text), text) }
-        for name in TableFood.allCases.filter({ $0.liquid == nil }).map(\.picture) + TableCard.allCases.flatMap(\.pictures) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
-        XCTAssertEqual(TablePlate(foods: [.dates, .apple]).answer(.teen), [.etz])
-        XCTAssertEqual(TablePlate(foods: [.dates, .cucumber]).answer(.teen), [.etz, .nefashot])
-        XCTAssertEqual(TablePlate(foods: [.rice]).answer(.teen), [.nefashot])
+        for food in TableFood.allCases { XCTAssertNotNil(TableMeal.reading(of: "\(food.rawValue) \(food.reason)")) }
+        for name in ["kid_boy"] + TableFood.allCases.filter({ $0.liquid == nil }).map(\.picture) + TableCard.allCases.flatMap(\.pictures) { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        func right(_ foods: TableFood...) -> [TableCard] { TableMeal(.teen, foods.map { TablePart(food: $0) }, []).right }
+        XCTAssertEqual(right(.dates, .apple), [.etz])
+        XCTAssertEqual(right(.dates, .egg), [.etz, .nefashot])
+        XCTAssertEqual(right(.rice), [.nefashot])
+        XCTAssertEqual(right(.juice, .water), [.gefen])
+        XCTAssertEqual(right(.bread, .juice, .egg), [.hamazon])
+        XCTAssertEqual(TableMeal(.teen, [TablePart(food: .apple, slow: true)], []).right, [.nothing])
+        XCTAssertEqual(TableMeal(.teen, [TablePart(food: .cake), TablePart(food: .water, little: true)], []).right, [.michya])
+        XCTAssertEqual(TableMeal(.little, [TablePart(food: .grapes), TablePart(food: .cake)], []).right, [.meein])
+        var meal = TableMeal(.big, [TablePart(food: .cake), TablePart(food: .water, little: true)], [])
+        for _ in 0..<5 { meal.bite() }
+        XCTAssertEqual(meal.eaten, [3, 1])
         for level in [Level.little, .big, .teen] {
             for _ in 0..<40 {
-                for var table in BlessingTable.deal(level) {
+                for task in TableTask.deal(level) {
                     var last: Bool?
-                    for (i, plate) in table.plates.enumerated() {
-                        let answer = plate.answer(level)
-                        if plate.bites > 0 { XCTAssertNil(table.put(answer[0], on: i)) }
-                        for _ in 0..<plate.bites { table.eat(i) }
-                        XCTAssertTrue(Set(answer).isSubset(of: table.cards))
-                        if let wrong = table.cards.first(where: { !answer.contains($0) }) { XCTAssertEqual(table.put(wrong, on: i), false) }
-                        for card in answer { last = table.put(card, on: i) }
+                    switch task {
+                    case .meal(var round):
+                        XCTAssertTrue(Set(round.right).isSubset(of: round.cards))
+                        for card in round.cards where !round.right.contains(card) {
+                            XCTAssertEqual(round.put(card), false)
+                            let why = round.reason(card)
+                            XCTAssertNotNil(Reading.lookup(why) ?? TableMeal.reading(of: why), why)
+                        }
+                        for card in round.right.shuffled() { last = round.put(card) }
+                    case .measures(var round):
+                        for (i, food) in round.foods.enumerated() {
+                            let right = food.measures(level)
+                            if let wrong = round.cards.first(where: { !right.contains($0) }) { XCTAssertEqual(round.put(wrong, on: i), false) }
+                            for card in right { last = round.put(card, on: i) }
+                        }
                     }
                     XCTAssertEqual(last, true)
                 }

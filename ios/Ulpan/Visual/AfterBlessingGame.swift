@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the player puts next to a plate: a blessing, or the name of a measure or of its time. Volumes are never named. Keep in sync with Compose.
+/// What the player puts in the booklet or next to a plate: a blessing, or the name of a measure or of its time. Volumes are never named. Keep in sync with Compose.
 enum TableCard: String, CaseIterable {
     case hamazon = "ברכת המזון", meein = "מעין שלוש", michya = "על המחיה", gefen = "על הגפן", etz = "על העץ", nefashot = "בורא נפשות", nothing = "לא מברכים"
     case olive = "כזית", quarter = "רביעית", oliveTime = "כדי אכילת פרס", quarterTime = "כדי שתיית רביעית"
@@ -17,7 +17,12 @@ enum TableCard: String, CaseIterable {
         }
     }
 
-    static let threefold: [TableCard] = [.michya, .gefen, .etz]
+    static let three: [TableCard] = [.michya, .gefen, .etz]
+    static let blessings: [TableCard] = [.hamazon] + three + [.nefashot]
+    /// Parts of one blessing, which are said together.
+    var threefold: Bool { self == .meein || Self.three.contains(self) }
+    /// Little children call all the three kinds by one name.
+    func at(_ level: Level) -> TableCard { level == .little && threefold ? .meein : self }
 }
 
 enum TableFood: String, CaseIterable {
@@ -86,131 +91,180 @@ enum TableFood: String, CaseIterable {
         }
     }
 
+    var drink: Bool { liquid != nil }
+
+    /// The name of its measure, and for the oldest also of the time of it.
+    func measures(_ level: Level) -> [TableCard] {
+        let measure: TableCard = drink ? .quarter : .olive
+        return level == .teen ? [measure, drink ? .quarterTime : .oliveTime] : [measure]
+    }
+
     /// A fruit that "על העץ" also covers after a fruit of the seven species.
     var tree: Bool { [.apple, .pear, .orange].contains(self) }
 }
 
-/// Somebody's plate. `little` stops before the measure, and `slow` spreads the bites over a longer time than its measure allows.
-/// In a `meal` everything is eaten together with bread. `names` asks for the names of the measures and not for the blessing.
-struct TablePlate {
-    static let inMeal = "סעודת לחם", lessSolid = "פחות מכזית", lessLiquid = "פחות מרביעית", tooSlow = "עבר יותר מדי זמן"
-    static let mealCovers = "ברכת המזון פוטרת הכול", treeCovers = "על העץ כולל כל פרי עץ", thisIsFood = "זה מאכל", thisIsDrink = "זה משקה"
+/// A part of a meal. `little` stops before the measure, and `slow` spreads the bites over a longer time than its measure allows.
+struct TablePart {
+    static let lessSolid = "פחות מכזית", lessLiquid = "פחות מרביעית", tooSlow = "עבר יותר מדי זמן"
 
-    let foods: [TableFood]
-    var little = false, slow = false, meal = false, names = false
+    let food: TableFood
+    var little = false, slow = false
 
-    var drink: Bool { foods[0].liquid != nil }
-    var bites: Int { names ? 0 : little ? 1 : 3 }
-    var label: String { meal ? Self.inMeal : foods.map(\.rawValue).joined(separator: " + ") }
-    var reading: Reading { meal ? say(Self.inMeal) : foods.dropFirst().reduce(say(foods[0].rawValue)) { $0 + say($1.rawValue) } }
+    var bites: Int { little ? 1 : 3 }
+    var counts: Bool { !little && !slow }
+    var lacking: String { slow ? Self.tooSlow : food.drink ? Self.lessLiquid : Self.lessSolid }
+}
 
-    /// All that belongs here, in the order of the cards. One blessing of the three kinds joins its parts.
-    func answer(_ level: Level) -> [TableCard] {
-        if names {
-            let measure: TableCard = drink ? .quarter : .olive
-            return level == .teen ? [measure, drink ? .quarterTime : .oliveTime] : [measure]
-        }
-        if little || slow { return [.nothing] }
-        if meal { return [.hamazon] }
-        let tree = foods.contains { $0.card == .etz }
-        let cards = foods.filter { !(tree && $0.tree) }.map { level == .little && TableCard.threefold.contains($0.card) ? TableCard.meein : $0.card }
-        return TableCard.allCases.filter(cards.contains)
+/// The game decides what a boy eats and drinks and shows it, and then the player puts all that he says after the whole meal in his booklet.
+struct TableMeal {
+    static let question = "מה מברכים?", last = "ברכה אחרונה", done = "ברכנו על הכול!"
+    static let enough = "הוא אכל שיעור", mealCovers = "ברכת המזון פוטרת הכול", treeCovers = "על העץ כולל כל פרי עץ", vineCovers = "על הגפן פוטר משקים"
+
+    let level: Level
+    let parts: [TablePart]
+    let cards: [TableCard]
+    private(set) var eaten: [Int]
+    private(set) var placed = [TableCard]()
+
+    init(_ level: Level, _ parts: [TablePart], _ cards: [TableCard]) {
+        self.level = level
+        self.parts = parts
+        self.cards = cards
+        eaten = parts.map { _ in 0 }
     }
 
-    /// Why `card` does not belong here, after `placed` were already put.
-    func reason(_ level: Level, _ card: TableCard, placed: [TableCard]) -> Reading {
-        if names { return say(drink ? Self.thisIsDrink : Self.thisIsFood) }
-        if little { return say(drink ? Self.lessLiquid : Self.lessSolid) }
-        if slow { return say(Self.tooSlow) }
-        if meal { return say(Self.mealCovers) }
-        if card == .nefashot, foods.contains(where: { $0.card == .etz }), foods.contains(where: { $0.tree }) {
-            return say(Self.treeCovers)
+    /// The gauge shows when something is less than the measure, and the time when something was eaten slowly.
+    var timed: Bool { parts.contains(where: \.slow) }
+    var measured: Bool { timed || parts.contains(where: \.little) }
+    var source: String { timed ? "ברכה על כל הסעודה, לפי השיעור והזמן" : measured ? "ברכה על כל הסעודה, לפי השיעור" : "ברכה אחרונה על כל הסעודה יחד" }
+    var key: String { parts.map { "\($0.food.rawValue)\($0.little)\($0.slow)" }.sorted().joined(separator: ",") }
+
+    /// All that is said after the whole meal, in the order of the cards. Whatever is not less than its measure gets one blessing together with all that is like it.
+    var right: [TableCard] {
+        let foods = parts.filter(\.counts).map(\.food)
+        if foods.isEmpty { return [.nothing] }
+        if foods.contains(where: { $0.card == .hamazon }) { return [.hamazon] }
+        let tree = foods.contains { $0.card == .etz }, vine = foods.contains { $0.card == .gefen }
+        let said = foods.filter { !(tree && $0.tree) && !(vine && $0.drink && $0.card == .nefashot) }.map { $0.card.at(level) }
+        return TableCard.allCases.filter(said.contains)
+    }
+
+    /// What is eaten now, or nil after the meal.
+    var eating: Int? { parts.indices.first { eaten[$0] < parts[$0].bites } }
+
+    mutating func bite() { if let eating { eaten[eating] += 1 } }
+
+    /// Whoever already knows the blessing does not have to wait for the meal to end.
+    mutating func put(_ card: TableCard) -> Bool? {
+        eaten = parts.map(\.bites)
+        guard !placed.contains(card) else { return nil }
+        guard right.contains(card) else { return false }
+        placed.append(card)
+        return placed.count == right.count ? true : nil
+    }
+
+    /// Why `card` is not said after this meal.
+    func reason(_ card: TableCard) -> String {
+        let right = self.right
+        if card == .nothing { return Self.enough }
+        if right.contains(.hamazon) { return Self.mealCovers }
+        if let part = parts.first(where: { !$0.counts && $0.food.card.at(level) == card }) { return part.lacking }
+        if right.contains(.nothing) { return parts[0].lacking }
+        if card == .nefashot {
+            if parts.contains(where: { $0.food.tree }) { return Self.treeCovers }
+            if parts.contains(where: { $0.food.drink && $0.food.card == card }) { return Self.vineCovers }
         }
-        return say((foods.first { level == .little || !placed.contains($0.card) } ?? foods[0]).reason)
+        let missing = parts.first { $0.counts && right.contains($0.food.card.at(level)) && !placed.contains($0.food.card.at(level)) } ?? parts[0]
+        return parts.count == 1 ? missing.food.reason : Self.told(missing.food)
+    }
+
+    private static func told(_ food: TableFood) -> String { "\(food.rawValue) \(food.reason)" }
+
+    /// A food and its reason, as one line.
+    static func reading(of text: String) -> Reading? {
+        guard let food = TableFood.allCases.first(where: { told($0) == text }), let name = Reading.lookup(food.rawValue), let reason = Reading.lookup(food.reason) else { return nil }
+        return name + reason
     }
 }
 
-/// A table after a meal. The player eats what is on the plates, and then puts the right last blessing next to each.
-struct BlessingTable {
-    static let question = "אוכלים, ואז מברכים", namesQuestion = "מה השיעור?", eatFirst = "קודם אוכלים"
-    static let allBlessed = "ברכנו על הכול!", allNamed = "אלה השיעורים!"
+/// Foods and drinks that wait for the names of their measures.
+struct TableMeasures {
+    static let question = "מה השיעור?", done = "אלה השיעורים!", isFood = "זה מאכל", isDrink = "זה משקה"
 
     let level: Level
-    let plates: [TablePlate]
+    let foods: [TableFood]
     let cards: [TableCard]
-    private(set) var eaten: [Int]
     private(set) var placed: [[TableCard]]
 
-    init(_ level: Level, _ plates: [TablePlate], _ cards: [TableCard]) {
+    init(_ level: Level, _ foods: [TableFood], _ cards: [TableCard]) {
         self.level = level
-        self.plates = plates
+        self.foods = foods
         self.cards = cards
-        eaten = plates.map { _ in 0 }
-        placed = plates.map { _ in [] }
+        placed = foods.map { _ in [] }
     }
 
-    var names: Bool { plates[0].names }
-    /// The gauge shows when some plates have less than the measure, and the time when some were eaten slowly.
-    var timed: Bool { plates.contains { $0.slow } }
-    var measured: Bool { timed || plates.contains { $0.little } }
-    var source: String {
-        names ? "הניחו ליד כל צלחת וכוס את שם השיעור" : timed ? "אכלו הכול, ובדקו את השיעור ואת הזמן"
-            : measured ? "אכלו הכול, ובדקו אם הגיעו לשיעור" : "אכלו שיעור שלם, ואז הניחו ברכה ליד הצלחת"
+    func done(_ i: Int) -> Bool { placed[i].count == foods[i].measures(level).count }
+    func reason(_ i: Int) -> String { foods[i].drink ? Self.isDrink : Self.isFood }
+
+    mutating func put(_ card: TableCard, on i: Int) -> Bool? {
+        guard !placed[i].contains(card) else { return nil }
+        guard foods[i].measures(level).contains(card) else { return false }
+        placed[i].append(card)
+        return foods.indices.allSatisfy(done) ? true : nil
     }
-    var key: String { plates.map { "\($0.foods.map(\.rawValue))\($0.little)\($0.slow)" }.sorted().joined(separator: ",") }
+}
 
-    func finished(_ plate: Int) -> Bool { eaten[plate] >= plates[plate].bites }
-    func done(_ plate: Int) -> Bool { Set(placed[plate]) == Set(plates[plate].answer(level)) }
+enum TableTask {
+    case meal(TableMeal), measures(TableMeasures)
 
-    mutating func eat(_ plate: Int) { if !finished(plate) { eaten[plate] += 1 } }
-
-    /// Returns nil also when the plate still has something to eat.
-    mutating func put(_ card: TableCard, on plate: Int) -> Bool? {
-        guard finished(plate), !done(plate), !placed[plate].contains(card) else { return nil }
-        guard plates[plate].answer(level).contains(card) else { return false }
-        placed[plate].append(card)
-        return plates.indices.allSatisfy(done) ? true : nil
-    }
-
-    static func deal(_ level: Level) -> [BlessingTable] {
-        func pick(_ cards: [TableCard]) -> [TableFood] {
-            var used = [TableFood]()
-            for card in cards { used.append(TableFood.allCases.filter { $0.card == card && $0 != .rice && !used.contains($0) }.randomElement()!) }
-            return used
+    var key: String {
+        switch self {
+        case .meal(let round): round.key
+        case .measures(let round): round.foods.map(\.rawValue).sorted().joined(separator: ",")
         }
-        func whole(_ foods: [TableFood]) -> [TablePlate] { foods.map { TablePlate(foods: [$0]) } }
-        func table(_ plates: [TablePlate], _ cards: [TableCard]) -> BlessingTable { BlessingTable(level, plates.shuffled(), cards) }
-        let three = TableCard.threefold, all = [.hamazon] + three + [.nefashot]
+    }
+
+    /// Meals on whose blessings the sources agree. Cake with a fruit or a vegetable, and dates with a vegetable, are left out on purpose.
+    static func deal(_ level: Level) -> [TableTask] {
+        func many(_ card: TableCard, _ count: Int) -> [TableFood] { Array(TableFood.allCases.filter { $0.card == card && $0 != .rice }.shuffled().prefix(count)) }
+        func one(_ card: TableCard) -> TableFood { many(card, 1)[0] }
+        func oneOf(_ foods: TableFood...) -> TableFood { foods.randomElement()! }
+        func whole(_ foods: [TableFood]) -> [TablePart] { foods.map { TablePart(food: $0) } }
+        func table(_ parts: [TablePart], _ cards: [TableCard]) -> TableTask { .meal(TableMeal(level, parts.shuffled(), cards)) }
+        // Eaten with bread, as a part of its meal.
+        let side = oneOf(.egg, .cucumber, .tomato, .water), tree = oneOf(.apple, .pear, .orange), kinds = TableCard.three.shuffled(), all = TableCard.blessings
         switch level {
         case .baby, .little:
-            let cards: [TableCard] = [.hamazon, .meein, .nefashot], kinds = three.shuffled()
-            return [table(whole(pick([.hamazon, .nefashot])), cards), table(whole(pick([.hamazon, kinds[0], .nefashot])), cards),
-                    table(whole(pick([kinds[1], kinds[2], .nefashot, Bool.random() ? .hamazon : .nefashot])), cards)]
-        case .big:
-            let fruit: TableFood = [.apple, .pear, .orange, .banana].randomElement()!
-            let solid = Array(pick([.hamazon, .etz, .nefashot]).filter { $0.liquid == nil }.shuffled().prefix(2))
-            let drinks = [TableFood.water, .milk, .juice].shuffled().prefix(4 - solid.count)
-            let less = [TableFood.bread, .pita, .cake, .apple, .cucumber, .pear, .water, .milk, .juice].shuffled(), rest = less.dropFirst()
+            let cards: [TableCard] = [.hamazon, .meein, .nefashot]
             return [
-                table(whole(pick([.etz, [.michya, .gefen, .hamazon].randomElement()!, .etz]) + [fruit]), all),
-                table((solid + drinks).map { TablePlate(foods: [$0], names: true) }, [.olive, .quarter]),
-                table([TablePlate(foods: [less[0]], little: true)] + whole(pick([.gefen, .etz])), all + [.nothing]),
-                table([TablePlate(foods: [rest.first { $0.liquid == nil }!], little: true), TablePlate(foods: [rest.first { $0.liquid != nil }!], little: true)]
-                    + whole(pick([.michya, .hamazon])), all + [.nothing]),
+                table(whole([one(.hamazon), side]), cards),
+                table(whole(many(.nefashot, 2)), cards),
+                table(whole([one(kinds[0]), one(kinds[1])]), cards),
+                table(whole([one(kinds[2])]), cards),
+            ].shuffled()
+        case .big:
+            let solid = [one(.hamazon), one(.etz), one(.michya)].shuffled().prefix(2), drinks = [TableFood.water, .milk, .juice].shuffled().prefix(2)
+            let nothing = [TablePart(food: .cucumber, little: true), TablePart(food: .water, little: true)]
+            return [
+                table(whole([one(kinds[0]), one(kinds[1])]), all),
+                table(whole([one(.etz), tree]), all),
+                .measures(TableMeasures(level, (solid + drinks).shuffled(), [.olive, .quarter])),
+                table([TablePart(food: one(.michya)), TablePart(food: oneOf(.water, .cucumber), little: true)], all + [.nothing]),
+                table(Bool.random() ? nothing : whole([one(.hamazon), .juice, side]), all + [.nothing]),
+                table(whole([one(kinds[2]), .egg]), all),
             ]
         case .teen:
-            let slow = [TableFood.apple, .cucumber, .cake, .water, .milk].shuffled()
-            let together = [
-                TablePlate(foods: [.bread, [.apple, .egg, .cucumber].randomElement()!], meal: true), TablePlate(foods: [.dates, .cucumber]),
-                TablePlate(foods: [.cake, .juice]), TablePlate(foods: [.cake, .egg]), TablePlate(foods: [.figs, .olives]), TablePlate(foods: [.cookie, .grapes]),
-            ].shuffled()
-            let covered = TablePlate(foods: [[.dates, .figs, .grapes].randomElement()!, [.apple, .pear, .orange].randomElement()!])
+            let cards = all + [.nothing]
+            let slow = Bool.random() ? [TablePart(food: oneOf(.apple, .cucumber, .water, .milk), slow: true)]
+                : [TablePart(food: one(.michya)), TablePart(food: oneOf(.water, .milk, .cucumber), slow: true)]
             return [
-                table([TablePlate(foods: pick([.etz]), names: true), TablePlate(foods: [.water], names: true)], [.olive, .quarter, .oliveTime, .quarterTime]),
-                table([TablePlate(foods: [slow[0]], slow: true)] + whole([slow[1], .rice]), all + [.nothing]),
-                table(Array(together.prefix(2)) + [covered], all + [.nothing]),
-                table([TablePlate(foods: [slow[2]], slow: true), TablePlate(foods: [slow[3]], little: true)] + whole(pick([.etz, .hamazon])), all + [.nothing]),
-                table(Array(together[2..<5]), all + [.nothing]),
+                .measures(TableMeasures(level, [one(.etz), .water].shuffled(), [.olive, .quarter, .oliveTime, .quarterTime])),
+                table(whole([.rice, oneOf(.cucumber, .egg, .tomato)]), cards),
+                // The juice is first, because it does not surely cover what was drunk before it.
+                .meal(TableMeal(level, whole([.juice, oneOf(.water, .milk), .egg]), cards)),
+                table(slow, cards),
+                table(whole([one(.michya), one(.etz), tree]), cards),
+                table(whole(Bool.random() ? [one(.michya), .juice, one(.etz), .egg] : [one(.hamazon), .juice, .egg, .cucumber]), cards),
             ]
         }
     }
@@ -218,20 +272,28 @@ struct BlessingTable {
 
 struct AfterBlessingGame: View {
     @ObservedObject var s: GameSession
-    @State private var tables = [BlessingTable]()
+    @State private var rounds = [TableTask]()
 
     var body: some View {
         ZStack {
-            if tables.indices.contains(s.stage) { TableBoard(s: s, round: tables[s.stage], total: tables.count).id(s.stage).environment(\.layoutDirection, .leftToRight) }
+            if rounds.indices.contains(s.stage) { board(rounds[s.stage]).id(s.stage).environment(\.layoutDirection, .leftToRight) }
         }
         .frame(maxWidth: 940, maxHeight: .infinity)
         .padding(.vertical, 4)
         .onAppear {
-            if tables.isEmpty {
-                tables = DealHistory.dealFresh(key: "AFTER_BLESSING:\(s.level.rawValue)", signature: { $0.map(\.key).joined(separator: ";") }) {
-                    BlessingTable.deal(s.level)
+            if rounds.isEmpty {
+                rounds = DealHistory.dealFresh(key: "AFTER_BLESSING:\(s.level.rawValue)", signature: { $0.map(\.key).joined(separator: ";") }) {
+                    TableTask.deal(s.level)
                 }
             }
+        }
+    }
+
+    // Dragging needs left to right, so the boards put their rows in the Hebrew order by themselves.
+    @ViewBuilder private func board(_ task: TableTask) -> some View {
+        switch task {
+        case .meal(let round): TableMealBoard(s: s, round: round, total: rounds.count)
+        case .measures(let round): TableMeasuresBoard(s: s, round: round, total: rounds.count)
         }
     }
 }
@@ -244,137 +306,24 @@ private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> so
     Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).environment(\.layoutDirection, .rightToLeft)
 }
 
-private func say(_ text: String) -> Reading { Reading.lookup(text) ?? Reading(text, "") }
-
-// Dragging needs left to right, so the board puts its rows in the Hebrew order by itself.
-private struct TableBoard: View {
-    @ObservedObject var s: GameSession
-    @State var round: BlessingTable
-    let total: Int
-    @State private var picked: TableCard?
-    @State private var held: TableCard?
-    @State private var over: Int?
-    @State private var missed: Int?
-    @State private var drag = CGSize.zero
-    @State private var shake: CGFloat = 0
-    @State private var frames = [Int: CGRect]()
-
-    private var nextPlate: Int? { s.hint && !s.solved ? round.plates.indices.first { !round.done($0) } : nil }
-    private var nextCard: TableCard? {
-        guard let plate = nextPlate, round.finished(plate) else { return nil }
-        return round.plates[plate].answer(round.level).first { !round.placed[plate].contains($0) }
-    }
+/// A plate or a glass, with `bites` taken from it. The food itself, or the whole glass, is a part of the way `away` to a `mouth`.
+private struct TableDish: View {
+    let food: TableFood
+    let bites: Int
+    let side: CGFloat
+    var away: CGFloat = 0
+    var mouth = CGSize.zero
 
     var body: some View {
-        GeometryReader { area in
-            let wide = area.size.width > 620
-            VStack(spacing: 10) {
-                GeometryReader { space in
-                    plates(CGSize(width: max(1, space.size.width - 16), height: max(1, space.size.height - 16)), wide).frame(width: space.size.width, height: space.size.height)
+        ZStack {
+            if let liquid = food.liquid {
+                ZStack {
+                    DrinkGlass().fill(Color(hex: "EAF4F9"))
+                    Color(hex: liquid).frame(height: side).offset(y: side * (0.9 - 0.72 * (1 - CGFloat(bites) / 3))).opacity(bites < 3 ? 1 : 0).animation(.linear(duration: 0.4), value: bites).clipShape(DrinkGlass())
+                    DrinkGlass().stroke(Color(hex: "9DB6C4"), style: StrokeStyle(lineWidth: side * 0.025, lineJoin: .round))
                 }
-                .background(Color(hex: "C98F5A"), in: RoundedRectangle(cornerRadius: 24))
-                if !s.solved { hand(area.size.width, wide).zIndex(1) }
-            }
-        }
-        .coordinateSpace(name: "table")
-        .onAppear {
-            s.begin(total: total, question: round.names ? BlessingTable.namesQuestion : BlessingTable.question, source: round.source, hint: true)
-            s.onNumber = { if round.cards.indices.contains($0) { pick(round.cards[$0]) } }
-        }
-    }
-
-    private func pick(_ card: TableCard) {
-        guard !s.solved else { return }
-        s.dismissHint()
-        picked = picked == card ? nil : card
-        s.reader.preview(card.rawValue)
-    }
-
-    private func give(_ card: TableCard, _ plate: Int) {
-        guard !s.solved else { return }
-        s.dismissHint()
-        picked = nil
-        guard round.finished(plate) else { return s.reader.preview(BlessingTable.eatFirst) }
-        let before = round.placed[plate], result = round.put(card, on: plate)
-        if result == false {
-            missed = plate
-            shake = 1
-            withAnimation(.linear(duration: 0.9)) { shake = 0 }
-        }
-        if let result {
-            s.answer(result, completionName: result ? (round.names ? BlessingTable.allNamed : BlessingTable.allBlessed) : nil,
-                     missName: result ? nil : round.plates[plate].reason(round.level, card, placed: before).text)
-        } else {
-            s.reader.preview(card.rawValue)
-        }
-    }
-
-    private func plates(_ size: CGSize, _ wide: Bool) -> some View {
-        let count = round.plates.count, columns = wide || count == 2 ? count : 2
-        let rows = stride(from: 0, to: count, by: columns).map { Array($0..<min($0 + columns, count)) }
-        let width = max(1, min((size.width - 8 * CGFloat(columns - 1)) / CGFloat(columns), 270))
-        let height = max(1, min((size.height - 8 * CGFloat(rows.count - 1)) / CGFloat(rows.count), width * 1.8))
-        return VStack(spacing: 8) {
-            ForEach(rows, id: \.self) { row in
-                HStack(spacing: 8) { ForEach(row.reversed(), id: \.self) { plate($0, width, height) } }
-            }
-        }
-    }
-
-    private func plate(_ i: Int, _ width: CGFloat, _ height: CGFloat) -> some View {
-        let plate = round.plates[i], full = s.solved || round.done(i), bites = s.solved ? plate.bites : round.eaten[i], shape = RoundedRectangle(cornerRadius: 18)
-        let lit = over == i || nextPlate == i || (picked != nil && !full && round.finished(i))
-        return Button {
-            if let picked { return give(picked, i) }
-            if !s.solved {
-                s.dismissHint()
-                withAnimation(.easeOut(duration: 0.4)) { round.eat(i) }
-            }
-            s.reader.preview(plate.reading)
-        } label: {
-            VStack(spacing: 4) {
-                dishes(plate, bites).frame(maxWidth: .infinity, maxHeight: .infinity)
-                label(plate.label, 18).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-                if round.measured { gauge(plate, bites) }
-                if round.timed { times(plate, bites) }
-                ForEach(s.solved ? plate.answer(round.level) : round.placed[i], id: \.self) { card in
-                    label(card.rawValue, 17, .white).lineLimit(1).minimumScaleFactor(0.7).padding(.vertical, 2).frame(maxWidth: .infinity)
-                        .background(Color(hex: "3FA35B"), in: RoundedRectangle(cornerRadius: 8))
-                }
-            }
-            .padding(8).frame(width: width, height: height).background(Color(hex: full ? "E6F5E4" : "FFF8E8"), in: shape)
-            .overlay(shape.strokeBorder(Color(hex: full ? "3FA35B" : lit ? "E79D13" : "E3CFA4"), lineWidth: lit || full ? 5 : 2))
-        }
-        .buttonStyle(AnswerStyle(preview: { s.reader.preview(plate.reading) })).modifier(Shake(amount: missed == i ? shake : 0))
-        .background(GeometryReader { area in
-            Color.clear.onAppear { frames[i] = area.frame(in: .named("table")) }
-                .onChange(of: area.frame(in: .named("table"))) { _, frame in frames[i] = frame }
-        })
-        .accessibilityLabel(plate.label).accessibilityIdentifier("plate-\(i)")
-    }
-
-    private func dishes(_ plate: TablePlate, _ bites: Int) -> some View {
-        GeometryReader { area in
-            let one = plate.foods.count == 1, side = max(1, min(area.size.height, area.size.width / (one ? 1 : 1.75)))
-            ZStack {
-                ForEach(Array(plate.foods.enumerated()), id: \.offset) { i, food in
-                    dish(food, bites, side - 4).offset(x: one ? 0 : (area.size.width - side) / 2 * (i == 0 ? 1 : -1))
-                }
-            }
-            .frame(width: area.size.width, height: area.size.height)
-        }
-    }
-
-    @ViewBuilder private func dish(_ food: TableFood, _ bites: Int, _ side: CGFloat) -> some View {
-        if let liquid = food.liquid {
-            ZStack {
-                DrinkGlass().fill(Color(hex: "EAF4F9"))
-                Color(hex: liquid).frame(height: side).offset(y: side * (0.9 - 0.72 * (1 - CGFloat(bites) / 3))).opacity(bites < 3 ? 1 : 0).clipShape(DrinkGlass())
-                DrinkGlass().stroke(Color(hex: "9DB6C4"), style: StrokeStyle(lineWidth: side * 0.025, lineJoin: .round))
-            }
-            .frame(width: side, height: side)
-        } else {
-            ZStack {
+                .rotationEffect(.degrees(28 * away)).scaleEffect(1 - 0.58 * away).offset(x: mouth.width * away, y: mouth.height * away)
+            } else {
                 PlateArt()
                 if bites >= 3 {
                     Canvas { ctx, size in
@@ -386,94 +335,283 @@ private struct TableBoard: View {
                 } else {
                     art(food.picture).frame(width: side * 0.68, height: side * 0.68)
                         .overlay { Bitten(bites: bites).fill(.black).blendMode(.destinationOut) }.compositingGroup()
+                        .scaleEffect(1 - 0.58 * away).offset(x: mouth.width * away, y: mouth.height * away)
                 }
             }
-            .frame(width: side, height: side)
+        }
+        .frame(width: side, height: side)
+    }
+}
+
+/// A blessing card with pictures of what it is said for.
+private struct TableFace: View {
+    let card: TableCard
+
+    var body: some View {
+        VStack(spacing: 2) {
+            if !card.pictures.isEmpty {
+                HStack(spacing: 4) { ForEach(card.pictures, id: \.self) { art($0).frame(maxWidth: 46) } }
+            } else if card == .nothing {
+                PlateArt().aspectRatio(1, contentMode: .fit).overlay {
+                    GeometryReader { area in
+                        Path { path in
+                            path.move(to: CGPoint(x: area.size.width * 0.15, y: area.size.height * 0.85))
+                            path.addLine(to: CGPoint(x: area.size.width * 0.85, y: area.size.height * 0.15))
+                        }
+                        .stroke(Color(hex: "C0392B"), style: StrokeStyle(lineWidth: area.size.width * 0.09, lineCap: .round))
+                    }
+                }
+            }
+            label(card.rawValue, 17).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).staysOnCard()
+        }
+    }
+}
+
+private struct TableMealBoard: View {
+    @ObservedObject var s: GameSession
+    @State var round: TableMeal
+    let total: Int
+    /// The part of the way of a bite to the mouth.
+    @State private var flight: CGFloat = 0
+    @State private var missed: TableCard?
+    @State private var over = false
+    @State private var shake: CGFloat = 0
+    @State private var booklet = CGRect.zero
+
+    private var next: TableCard? { s.hint && !s.solved && round.eating == nil ? round.right.first { !round.placed.contains($0) } : nil }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            GeometryReader { area in scene(area.size) }
+                .background(LinearGradient(colors: [Color(hex: "FFF3D9"), Color(hex: "F6DDB4")], startPoint: .top, endPoint: .bottom)).clipShape(RoundedRectangle(cornerRadius: 24))
+            if !s.solved {
+                PrayerHand(s: s, cards: round.cards, height: 82, narrow: 3, space: "table", name: { $0.rawValue }, shown: { !round.placed.contains($0) }, lit: { next == $0 }, shake: { missed == $0 ? shake : 0 },
+                           hover: { point in over = point.map(booklet.contains) ?? false }, drop: { card, point in if booklet.contains(point) { give(card) } }, tap: give) { TableFace(card: $0) }
+                    .zIndex(1)
+            }
+        }
+        .coordinateSpace(name: "table")
+        .onAppear {
+            s.begin(total: total, question: TableMeal.question, source: round.source, hint: true)
+            s.onNumber = { if round.cards.indices.contains($0) { give(round.cards[$0]) } }
+        }
+        .task { await eat() }
+    }
+
+    /// The boy eats by himself, one bite after another.
+    private func eat() async {
+        guard await wait(700) else { return }
+        while !s.solved, let now = round.eating {
+            withAnimation(.easeInOut(duration: 0.38)) { flight = 1 }
+            guard await wait(380) else { return }
+            round.bite()
+            guard await wait(260) else { return }
+            withAnimation(.easeInOut(duration: 0.3)) { flight = 0 }
+            guard await wait(round.parts[now].slow ? 1200 : 420) else { return }
         }
     }
 
-    /// How much was eaten, against the measure. It fills from the right.
-    private func gauge(_ plate: TablePlate, _ bites: Int) -> some View {
-        let mark: CGFloat = 0.62, part = (plate.little ? 0.36 : 0.3) * CGFloat(bites)
-        return GeometryReader { area in
+    private func wait(_ time: Int) async -> Bool {
+        do { try await Task.sleep(for: .milliseconds(time)) } catch { return false }
+        return true
+    }
+
+    private func give(_ card: TableCard) {
+        guard !s.solved else { return }
+        s.dismissHint()
+        let why = round.reason(card), result = round.put(card)
+        if result == false {
+            missed = card
+            shake = 1
+            withAnimation(.linear(duration: 0.9)) { shake = 0 }
+        }
+        if let result {
+            s.answer(result, completionName: result ? TableMeal.done : nil, missName: result ? nil : why)
+        } else {
+            s.reader.preview(card.rawValue)
+        }
+    }
+
+    private func scene(_ size: CGSize) -> some View {
+        let table = size.height * (round.measured ? 0.46 : 0.52), boy = max(1, min(table * 1.5, size.width * 0.8)), half = boy * 240 / 420 / 2, middle = half + 6
+        let count = CGFloat(round.parts.count), each = min(size.width / count, 230), start = (size.width - each * count) / 2
+        let extra: CGFloat = 34 + (round.measured ? 34 : 0) + (round.timed ? 32 : 0), side = max(1, min(each - 12, size.height - table - extra - 6))
+        let mouth = CGPoint(x: middle, y: table - boy * 0.3), now = s.solved ? nil : round.eating
+        return ZStack(alignment: .topLeading) {
+            art("kid_boy").frame(width: half * 2, height: boy).offset(x: middle - half, y: table - boy * 0.62)
+            Color(hex: "C98F5A").frame(height: max(0, size.height - table)).overlay(alignment: .top) { Color(hex: "E0AC78").frame(height: 9) }.offset(y: table)
+            pages(size.width, table, middle * 2)
+            ForEach(round.parts.indices, id: \.self) { i in
+                // The first food is on the right.
+                let x = start + each * (count - 1 - CGFloat(i))
+                dish(i, side, now == i ? flight : 0, CGSize(width: mouth.x - x - each / 2, height: mouth.y - table - 4 - side / 2))
+                    .padding(.horizontal, 6).frame(width: each, height: max(1, size.height - table - 4), alignment: .top).offset(x: x, y: table + 4).zIndex(now == i ? 1 : 0)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    private func dish(_ i: Int, _ side: CGFloat, _ away: CGFloat, _ mouth: CGSize) -> some View {
+        let part = round.parts[i], bites = s.solved ? part.bites : round.eaten[i], name = part.food.rawValue
+        return Button { s.reader.preview(name) } label: {
+            VStack(spacing: 0) {
+                TableDish(food: part.food, bites: bites, side: side, away: away, mouth: mouth)
+                label(name, 18, .white).lineLimit(1).minimumScaleFactor(0.6)
+                if round.measured { TableGauge(part: part, bites: bites) }
+                if round.timed { TableTimes(part: part, bites: bites) }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) })).accessibilityLabel(name).accessibilityIdentifier("food-\(i)")
+    }
+
+    /// The booklet of blessings on the wall. All the parts of one blessing are on one green page.
+    private func pages(_ wide: CGFloat, _ high: CGFloat, _ start: CGFloat) -> some View {
+        let width = max(1, min(wide - start - 14, 380)), cards = s.solved ? round.right : TableCard.allCases.filter(round.placed.contains)
+        let groups = [cards.filter(\.threefold), cards.filter { !$0.threefold }].filter { !$0.isEmpty }
+        return Button { s.reader.preview(TableMeal.last) } label: {
+            VStack(spacing: 5) {
+                label(TableMeal.last, 18, Color(hex: "2F4F8A")).lineLimit(1)
+                ForEach(groups, id: \.self) { page in
+                    VStack(spacing: 0) { ForEach(page, id: \.self) { label($0.rawValue, 18, .white).lineLimit(1).minimumScaleFactor(0.6) } }
+                        .padding(.horizontal, 4).padding(.vertical, 3).frame(maxWidth: .infinity).background(Color(hex: "3FA35B"), in: RoundedRectangle(cornerRadius: 10))
+                }
+                if !s.solved {
+                    label("?", 20, Color(hex: "B39F6C")).frame(maxWidth: .infinity, maxHeight: 54)
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(hex: "CDBB8E"), lineWidth: 2))
+                }
+            }
+            .padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).background(Color(hex: "FFFAEB"), in: RoundedRectangle(cornerRadius: 13))
+            .padding(6).background(Color(hex: over || next != nil ? "FFC23C" : "2F4F8A"), in: RoundedRectangle(cornerRadius: 18))
+        }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(TableMeal.last) })).frame(width: width, height: max(1, high - 20)).modifier(Placed(space: "table") { booklet = $0 })
+        .offset(x: start + (wide - start - width) / 2, y: 10).accessibilityLabel(TableMeal.last).accessibilityIdentifier("booklet")
+    }
+}
+
+private struct TableMeasuresBoard: View {
+    @ObservedObject var s: GameSession
+    @State var round: TableMeasures
+    let total: Int
+    @State private var picked: TableCard?
+    @State private var over: Int?
+    @State private var missed: Int?
+    @State private var shake: CGFloat = 0
+    @State private var frames = [Int: CGRect]()
+
+    private var waiting: Int? { s.hint && !s.solved ? round.foods.indices.first { !round.done($0) } : nil }
+    private var next: TableCard? { waiting.flatMap { i in round.foods[i].measures(round.level).first { !round.placed[i].contains($0) } } }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            GeometryReader { area in plates(CGSize(width: max(1, area.size.width - 16), height: max(1, area.size.height - 16))).frame(width: area.size.width, height: area.size.height) }
+                .background(Color(hex: "C98F5A"), in: RoundedRectangle(cornerRadius: 24))
+            if !s.solved {
+                PrayerHand(s: s, cards: round.cards, height: 58, words: true, endless: true, space: "measures", name: { $0.rawValue }, shown: { _ in true }, lit: { picked == $0 || next == $0 }, shake: { _ in 0 },
+                           hover: { point in over = point.flatMap(under) }, drop: { card, point in if let i = under(point) { give(card, i) } }, tap: { card in
+                    s.dismissHint()
+                    picked = picked == card ? nil : card
+                    s.reader.preview(card.rawValue)
+                }) { label($0.rawValue, 17).lineLimit(1).minimumScaleFactor(0.7) }
+                .zIndex(1)
+            }
+        }
+        .coordinateSpace(name: "measures")
+        .onAppear { s.begin(total: total, question: TableMeasures.question, source: "הניחו ליד כל מאכל ומשקה את שם השיעור", hint: true) }
+    }
+
+    private func under(_ point: CGPoint) -> Int? { frames.first { $0.value.contains(point) }?.key }
+
+    private func give(_ card: TableCard, _ i: Int) {
+        guard !s.solved else { return }
+        s.dismissHint()
+        picked = nil
+        let result = round.put(card, on: i)
+        if result == false {
+            missed = i
+            shake = 1
+            withAnimation(.linear(duration: 0.9)) { shake = 0 }
+        }
+        if let result {
+            s.answer(result, completionName: result ? TableMeasures.done : nil, missName: result ? nil : round.reason(i))
+        } else {
+            s.reader.preview(card.rawValue)
+        }
+    }
+
+    private func plates(_ size: CGSize) -> some View {
+        let count = round.foods.count, columns = size.width > 604 || count == 2 ? count : 2
+        let rows = stride(from: 0, to: count, by: columns).map { Array($0..<min($0 + columns, count)) }
+        let width = max(1, min((size.width - 8 * CGFloat(columns - 1)) / CGFloat(columns), 270))
+        let height = max(1, min((size.height - 8 * CGFloat(rows.count - 1)) / CGFloat(rows.count), width * 1.4))
+        return VStack(spacing: 8) {
+            ForEach(rows, id: \.self) { row in
+                HStack(spacing: 8) { ForEach(row.reversed(), id: \.self) { plate($0, width, height) } }
+            }
+        }
+    }
+
+    private func plate(_ i: Int, _ width: CGFloat, _ height: CGFloat) -> some View {
+        let food = round.foods[i], full = s.solved || round.done(i), shape = RoundedRectangle(cornerRadius: 18), lit = over == i || waiting == i
+        return Button { if let picked { give(picked, i) } else { s.reader.preview(food.rawValue) } } label: {
+            VStack(spacing: 4) {
+                GeometryReader { area in
+                    TableDish(food: food, bites: 0, side: max(1, min(area.size.width, area.size.height))).frame(width: area.size.width, height: area.size.height)
+                }
+                label(food.rawValue, 18).lineLimit(1).minimumScaleFactor(0.7)
+                ForEach(s.solved ? food.measures(round.level) : round.placed[i], id: \.self) { card in
+                    label(card.rawValue, 17, .white).lineLimit(1).minimumScaleFactor(0.7).padding(.vertical, 2).frame(maxWidth: .infinity)
+                        .background(Color(hex: "3FA35B"), in: RoundedRectangle(cornerRadius: 8))
+                }
+            }
+            .padding(8).frame(width: width, height: height).background(Color(hex: full ? "E6F5E4" : "FFF8E8"), in: shape)
+            .overlay(shape.strokeBorder(Color(hex: full ? "3FA35B" : lit ? "E79D13" : "E3CFA4"), lineWidth: lit || full ? 5 : 2))
+        }
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(food.rawValue) })).modifier(Placed(space: "measures") { frames[i] = $0 })
+        .modifier(Shake(amount: missed == i ? shake : 0)).accessibilityLabel(food.rawValue).accessibilityIdentifier("plate-\(i)")
+    }
+}
+
+/// How much was eaten, against the measure. It fills from the right.
+private struct TableGauge: View {
+    let part: TablePart
+    let bites: Int
+
+    var body: some View {
+        let mark: CGFloat = 0.62, much = (part.little ? 0.36 : 0.3) * CGFloat(bites)
+        GeometryReader { area in
             let w = area.size.width
             ZStack(alignment: .topLeading) {
-                label((plate.drink ? TableCard.quarter : .olive).rawValue, 14).fixedSize().position(x: w * (1 - mark), y: 8)
+                label((part.food.drink ? TableCard.quarter : .olive).rawValue, 14).fixedSize().position(x: w * (1 - mark), y: 8)
                 Capsule().fill(Color(hex: "E3DCCB")).frame(width: w, height: 12).offset(y: 19)
-                Capsule().fill(Color(hex: part < mark ? "E79D13" : "3FA35B")).frame(width: w * part, height: 12).offset(x: w * (1 - part), y: 19)
+                Capsule().fill(Color(hex: much < mark ? "E79D13" : "3FA35B")).frame(width: w * much, height: 12).offset(x: w * (1 - much), y: 19)
                 Rectangle().fill(Color.ink).frame(width: 3, height: 17).offset(x: w * (1 - mark) - 1.5, y: 16)
             }
         }
-        .frame(height: 34).accessibilityElement().accessibilityLabel(part < mark ? "פחות מהשיעור" : "שיעור שלם")
+        .frame(height: 34).animation(.linear(duration: 0.4), value: bites).accessibilityElement().accessibilityLabel(much < mark ? "פחות מהשיעור" : "שיעור שלם")
     }
+}
 
-    /// When every bite was taken. The green part is the time of the measure, and it starts on the right.
-    private func times(_ plate: TablePlate, _ bites: Int) -> some View {
+/// When every bite was taken. The green part is the time of the measure, and it starts on the right.
+private struct TableTimes: View {
+    let part: TablePart
+    let bites: Int
+
+    var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
-            label((plate.drink ? TableCard.quarterTime : .oliveTime).rawValue, 14).lineLimit(1).minimumScaleFactor(0.7)
+            label((part.food.drink ? TableCard.quarterTime : .oliveTime).rawValue, 14).lineLimit(1).minimumScaleFactor(0.7)
             Canvas { ctx, size in
                 let w = size.width, y = size.height / 2
                 ctx.fill(Path(roundedRect: CGRect(x: 0, y: y - 1.5, width: w, height: 3), cornerRadius: 1.5), with: .color(Color(hex: "C9BFA8")))
                 ctx.fill(Path(roundedRect: CGRect(x: w * 0.64, y: y - 7, width: w * 0.36, height: 14), cornerRadius: 5), with: .color(Color(hex: "B9E2B4")))
-                for time in (plate.slow ? [0.04, 0.52, 0.94] : [0.04, 0.16, 0.28] as [CGFloat]).prefix(bites) {
+                let times: [CGFloat] = part.slow ? [0.04, 0.52, 0.94] : [0.04, 0.16, 0.28]
+                for time in times.prefix(bites) {
                     ctx.fill(Path(ellipseIn: CGRect(x: w * (1 - time) - 5, y: y - 5, width: 10, height: 10)), with: .color(Color(hex: "B5542E")))
                 }
             }
             .frame(height: 15)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    private func hand(_ space: CGFloat, _ wide: Bool) -> some View {
-        let count = round.cards.count, columns = wide ? count : count == 4 ? 2 : min(count, 3)
-        let width = max(1, min((space - 8 * CGFloat(columns - 1)) / CGFloat(columns), 190)), height: CGFloat = round.names ? 58 : count <= 3 ? 96 : 82
-        let rows = stride(from: 0, to: count, by: columns).map { Array(round.cards[$0..<min($0 + columns, count)]) }
-        return VStack(spacing: 8) {
-            ForEach(rows, id: \.self) { row in
-                HStack(spacing: 8) { ForEach(row.reversed(), id: \.self) { booklet($0, width, height) } }.zIndex(row.contains { $0 == held } ? 1 : 0)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    /// A blessing card with pictures of what it is said for.
-    private func booklet(_ card: TableCard, _ width: CGFloat, _ height: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18), lit = picked == card || nextCard == card
-        let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("table")).onChanged { move in
-            if held != card { s.reader.preview(card.rawValue) }
-            held = card
-            drag = move.translation
-            over = frames.first { $0.value.contains(move.location) }?.key
-        }.onEnded { move in
-            held = nil
-            drag = .zero
-            over = nil
-            if let plate = frames.first(where: { $0.value.contains(move.location) })?.key { give(card, plate) }
-        }
-        return Button { pick(card) } label: {
-            VStack(spacing: 2) {
-                if !card.pictures.isEmpty {
-                    HStack(spacing: 4) { ForEach(card.pictures.reversed(), id: \.self) { art($0).frame(maxWidth: 46) } }.carried(held == card, drag)
-                } else if card == .nothing {
-                    PlateArt().aspectRatio(1, contentMode: .fit).overlay {
-                        GeometryReader { area in
-                            Path { path in
-                                path.move(to: CGPoint(x: area.size.width * 0.15, y: area.size.height * 0.85))
-                                path.addLine(to: CGPoint(x: area.size.width * 0.85, y: area.size.height * 0.15))
-                            }
-                            .stroke(Color(hex: "C0392B"), style: StrokeStyle(lineWidth: area.size.width * 0.09, lineCap: .round))
-                        }
-                    }
-                    .carried(held == card, drag)
-                }
-                label(card.rawValue, 17).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 4).padding(.vertical, 5).frame(width: width, height: height).background(.white, in: shape)
-            .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
-        }
-        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(card.rawValue) }))
-        .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2)).carried(held == card && card.pictures.isEmpty && card != .nothing, drag).zIndex(held == card ? 1 : 0)
-        .accessibilityLabel(card.rawValue).accessibilityIdentifier("card-\(card)")
     }
 }
 
