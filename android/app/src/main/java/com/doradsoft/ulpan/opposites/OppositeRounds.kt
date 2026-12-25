@@ -95,7 +95,11 @@ internal class TurnRound(val scene: Scene, val back: Boolean) : Challenge {
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
-                Canvas(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).pointerInput(solved) {
+                Canvas(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).teaches("scene", !solved) { size ->
+                    val middle = Offset(size.width / 2, size.height / 2)
+                    val way = Offset(dx, dy) * (minOf(size.width, size.height) * 0.25f)
+                    listOf(middle - way, middle + way)
+                }.pointerInput(solved) {
                     if (!solved) detectDragGestures { change, move ->
                         change.consume()
                         act((move.x * dx + move.y * dy) / (minOf(size.width, size.height) * 0.6f))
@@ -192,7 +196,7 @@ internal class MirrorRound(val pairs: List<Contrast>, random: Random) : Challeng
                                     picked = card
                                     reader.preview(reading)
                                 } else act(first, card)
-                            }, Modifier.weight(1f).fillMaxHeight().onGloballyPositioned { frames[card] = it.boundsInRoot() }) { Face(side, pictures, if (pictured) 24 else 26) }
+                            }, Modifier.weight(1f).fillMaxHeight().onGloballyPositioned { frames[card] = it.boundsInRoot() }, words = true) { Face(side, pictures, if (pictured) 24 else 26) }
                         }
                         repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                     }
@@ -295,7 +299,7 @@ internal class StoryRound(val bits: List<Bit>, val words: List<Reading>, private
                 DragCard("word-$word", words[word], picked == word || hint.visible && waiting != null && bits[waiting].to == words[word], if (missed == word) shake.value else 0f, frames, reader, { over = it }, { act(word, it) }, {
                     picked = word
                     reader.preview(words[word])
-                }, modifier) { Line(words[word].text, 23.sp, lines = 1) }
+                }, modifier, words = true) { Line(words[word].text, 23.sp, lines = 1) }
             }
         }
     }

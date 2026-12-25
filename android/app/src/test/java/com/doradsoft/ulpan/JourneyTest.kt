@@ -15,12 +15,11 @@ class JourneyTest {
     @Test fun everyJourneyCanBeFinished() {
         for (level in listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)) for (seed in 0..200) {
             for (round in journeyRounds(level, Random(seed)).map { it as JourneyRound }) {
-                round.lines.map { it.reading } + round.completionReading
+                assertTrue(round.passing.isNotEmpty() && round.completionReading.text.isNotEmpty())
                 assertEquals(round.story.lengths.size, round.lengths.size)
                 assertTrue(round.from <= round.start && round.end <= round.to)
                 // The marks of the line stay far enough from each other for a finger.
                 assertTrue("${round.to - round.from}", (round.to - round.from) / round.step <= if (level == Difficulty.TEEN) 36 else 20)
-                assertEquals(1, round.lines.count { it.value == null } - if (round.missing == Missing.LENGTH) round.lengths.size - 1 else 0)
                 if (round.missing == Missing.LENGTH) {
                     var done: Boolean? = null
                     // The arrows of the hint lead to the length.
@@ -33,6 +32,14 @@ class JourneyTest {
                 }
             }
         }
+    }
+
+    @Test fun theStoryIsToldInShortSentences() {
+        val round = JourneyRound(Missing.END, Story.TRAIN, 8 * 60 + 45, listOf(30), 15, false)
+        assertEquals("מתי הרכבת תגיע?", round.question.text)
+        assertEquals(listOf("הרכבת יוצאת ברבע לתשע", "נוסעת חצי שעה"), round.autoReadings.map { it.text })
+        // ב takes a hirik before a silent syllable.
+        assertTrue(JourneyRound(Missing.END, Story.TRAIN, 8 * 60, listOf(30), 15, false).autoReadings[0].ipa.contains(" biʃmˈone"))
     }
 
     @Test fun midnightAndLengthsAreSpoken() {

@@ -550,6 +550,11 @@ private struct StickBoard: View {
         }
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
+        .teaches("stick", !s.solved) { _ in
+            guard let place = task.at.first(where: { $0 != StickTask.away }) else { return [] }
+            let seg = spread.shape[place], from = spread.at(CGPoint(x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2))
+            return [from, CGPoint(x: from.x + spread.unit * 0.8, y: from.y - spread.unit * 0.8)]
+        }
         .gesture(DragGesture(minimumDistance: 6).onChanged { move in
             guard !s.solved else { return }
             if finger == nil {

@@ -453,7 +453,7 @@ private struct TableBoard: View {
         return Button { pick(card) } label: {
             VStack(spacing: 2) {
                 if !card.pictures.isEmpty {
-                    HStack(spacing: 4) { ForEach(card.pictures.reversed(), id: \.self) { art($0).frame(maxWidth: 46) } }
+                    HStack(spacing: 4) { ForEach(card.pictures.reversed(), id: \.self) { art($0).frame(maxWidth: 46) } }.carried(held == card, drag)
                 } else if card == .nothing {
                     PlateArt().aspectRatio(1, contentMode: .fit).overlay {
                         GeometryReader { area in
@@ -464,6 +464,7 @@ private struct TableBoard: View {
                             .stroke(Color(hex: "C0392B"), style: StrokeStyle(lineWidth: area.size.width * 0.09, lineCap: .round))
                         }
                     }
+                    .carried(held == card, drag)
                 }
                 label(card.rawValue, 17).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
             }
@@ -471,7 +472,7 @@ private struct TableBoard: View {
             .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(card.rawValue) }))
-        .scaleEffect(held == card ? 1.12 : 1).offset(held == card ? drag : .zero).zIndex(held == card ? 1 : 0)
+        .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2)).carried(held == card && card.pictures.isEmpty && card != .nothing, drag).zIndex(held == card ? 1 : 0)
         .accessibilityLabel(card.rawValue).accessibilityIdentifier("card-\(card)")
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.drawText
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.tan
 
 /** A tiled wall over a marble counter. Keep all drawings in sync with SwiftUI. */
 internal fun DrawScope.kitchen(counter: Float) {
@@ -46,11 +47,12 @@ private fun glass(area: Rect) = Path().apply {
     close()
 }
 
-/** A clear cup. [level] is from 0 to 1, and [labels] name some of the [marks]. [flow] is the time while something is poured. */
+/** A clear cup. When it is held at a [tilt] in degrees, its liquid stays level. [level] is from 0 to 1, and [labels] name some of the [marks]. [flow] is the time while something is poured. */
 internal fun DrawScope.cup(
     area: Rect, level: Float, liquid: Color, marks: Int, labels: Map<Int, String>, line: Int?, lit: Boolean, wave: Float,
-    text: TextMeasurer, style: TextStyle,
+    text: TextMeasurer, style: TextStyle, tilt: Float = 0f,
 ) {
+    val slope = tan(-tilt * PI.toFloat() / 180)
     val shape = glass(area)
     val room = area.height * FULL
     fun height(share: Float) = area.bottom - room * share
@@ -62,13 +64,13 @@ internal fun DrawScope.cup(
         val swell = area.height * 0.012f
         val surface = Path().apply {
             moveTo(area.left, area.bottom)
-            lineTo(area.left, top)
-            for (i in 0..12) lineTo(area.left + area.width * i / 12, top + sin(wave * 9f + i * 0.9f) * swell * (if (wave == 0f) 0f else 1f))
+            lineTo(area.left, top - area.width * 0.5f * slope)
+            for (i in 0..12) lineTo(area.left + area.width * i / 12, top + area.width * (i / 12f - 0.5f) * slope + sin(wave * 9f + i * 0.9f) * swell * (if (wave == 0f) 0f else 1f))
             lineTo(area.right, area.bottom)
             close()
         }
         drawPath(surface, liquid)
-        drawRect(Color.White.copy(alpha = 0.25f), Offset(area.left, top), Size(area.width, swell * 2))
+        if (tilt == 0f) drawRect(Color.White.copy(alpha = 0.25f), Offset(area.left, top), Size(area.width, swell * 2))
     }
     for (mark in 1..marks) {
         val label = labels[mark]
@@ -94,10 +96,10 @@ internal fun DrawScope.cup(
     drawPath(shape, if (lit) Color(0xFFFFB92E) else Color(0xFF8DB4C1), style = Stroke(area.width * (if (lit) 0.035f else 0.022f)))
 }
 
-/** The jug tips over the cup and its liquid runs down to [surface]. */
-internal fun DrawScope.jug(lip: Offset, side: Float, liquid: Color, surface: Float?) {
-    if (surface != null) drawLine(liquid, lip + Offset(0f, side * 0.02f), Offset(lip.x, surface), side * 0.09f, StrokeCap.Round)
-    rotate(if (surface != null) -62f else -8f, lip) {
+/** The jug turns on its [lip] by [tip], from 0 to 1, and its liquid runs down to [surface] with the [stream] from 0 to 1. */
+internal fun DrawScope.jug(lip: Offset, side: Float, liquid: Color, tip: Float, stream: Float, surface: Float) {
+    if (stream > 0) drawLine(liquid, lip + Offset(0f, side * 0.02f), Offset(lip.x, surface), side * (0.03f + 0.08f * stream), StrokeCap.Round)
+    rotate(-8f - JUG_TURN * tip, lip) {
         val body = Path().apply {
             moveTo(lip.x, lip.y)
             lineTo(lip.x + side * 0.14f, lip.y + side * 0.1f)
@@ -116,6 +118,17 @@ internal fun DrawScope.jug(lip: Offset, side: Float, liquid: Color, surface: Flo
             close()
         }, Color.White.copy(alpha = 0.55f))
     }
+}
+
+/** What the cup is emptied into, with the middle of its rim at [rim]. */
+internal fun DrawScope.basin(rim: Offset, wide: Float) {
+    drawPath(Path().apply {
+        moveTo(rim.x - wide / 2, rim.y)
+        lineTo(rim.x + wide / 2, rim.y)
+        cubicTo(rim.x + wide * 0.42f, rim.y + wide * 0.34f, rim.x - wide * 0.42f, rim.y + wide * 0.34f, rim.x - wide / 2, rim.y)
+        close()
+    }, Color(0xFFC3CCD5))
+    drawOval(Color(0xFF6B7783), rim - Offset(wide / 2, wide * 0.07f), Size(wide, wide * 0.14f))
 }
 
 /** A kitchen scale with a bowl on it. [shown] is what the needle tells and [heap] how full the bowl is, from 0 to 1. */
@@ -219,3 +232,6 @@ internal fun DrawScope.spoonBowl(count: Int, drop: Float, turn: Float, powder: C
         whisk(rim + Offset(kotlin.math.cos(way) * wide * 0.2f, sin(way) * wide * 0.05f - wide * 0.12f), wide * 0.5f, 14f)
     }
 }
+
+/** How far a jug turns until it is empty, in degrees. */
+internal const val JUG_TURN = 62f

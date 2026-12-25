@@ -520,13 +520,13 @@ private struct HelpBoard: View {
             if value.translation.height < -50 { give(thing) }
         }
         return Button { give(thing) } label: {
-            picture(thing).padding(12).frame(maxWidth: 112, maxHeight: 112).aspectRatio(1, contentMode: .fit)
+            picture(thing).padding(12).frame(maxWidth: 112, maxHeight: 112).aspectRatio(1, contentMode: .fit).carried(held == thing, drag)
                 .background(.white, in: shape)
                 .overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color(hex: "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name) }))
-        .modifier(Shake(amount: missed == thing ? shake : 0))
-        .offset(held == thing ? drag : .zero).zIndex(held == thing ? 1 : 0)
+        .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2))
+        .modifier(Shake(amount: missed == thing ? shake : 0)).zIndex(held == thing ? 1 : 0)
         .accessibilityLabel(name).accessibilityIdentifier("help-\(thing)")
     }
 }

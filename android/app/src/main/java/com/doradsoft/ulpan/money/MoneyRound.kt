@@ -327,7 +327,7 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
             Modifier.size(cell, height).zIndex(if (held) 1f else 0f)
                 .background(Color(0xFF3F4955), RoundedCornerShape(12.dp))
                 .border(if (lit) 4.dp else 1.dp, if (lit) Color(0xFFFFC94A) else Color(0xFF7C8896), RoundedCornerShape(12.dp))
-                .testTag("cash-$value").pointerInput(value) {
+                .testTag("cash-$value").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.5f).pointerInput(value) {
                     detectDragGestures(onDragStart = {
                         held = true
                         reader.preview(moneyReading(value))

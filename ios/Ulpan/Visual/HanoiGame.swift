@@ -342,6 +342,10 @@ private struct HanoiBoard: View {
         }
         .frame(width: scene.wide, height: scene.tall)
         .contentShape(Rectangle())
+        .teaches("ring", !s.solved) { size in
+            let x = scene.middle(toy.at[0]), to = x < size.width / 2 ? x + size.width * 0.3 : x - size.width * 0.3
+            return [CGPoint(x: x, y: size.height * 0.7), CGPoint(x: x, y: size.height * 0.35), CGPoint(x: to, y: size.height * 0.35)]
+        }
         .highPriorityGesture(DragGesture(minimumDistance: 8).onChanged { move in
             guard !s.solved else { return }
             if finger == nil, !lift(scene.peg(move.startLocation.x)) { return }

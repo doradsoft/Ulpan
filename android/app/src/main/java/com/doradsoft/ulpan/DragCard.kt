@@ -8,10 +8,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -44,11 +46,27 @@ internal fun rememberShake(attempt: Int): Animatable<Float, *> {
     return shake
 }
 
-/** A white card that is dragged onto one of [places], or tapped. [hover] tells which place is under it on the way. */
+/** How far the thing on a card was dragged, for its name to stay on the card. */
+private val LocalDragged = compositionLocalOf<() -> Offset> { { Offset.Zero } }
+
+/** The name on a [DragCard] stays where it is when its picture is dragged. */
+internal fun Modifier.staysOnCard(): Modifier = composed {
+    val dragged = LocalDragged.current
+    graphicsLayer {
+        translationX = -dragged().x
+        translationY = -dragged().y
+    }
+}
+
+/**
+ * Something that is dragged onto one of [places], or tapped. [hover] tells which place is under it on the way. Only the thing itself
+ * moves, and its white card and its name stay. A card of [words] is the thing itself, and moves whole. Keep in sync with SwiftUI.
+ */
 @Composable
 internal fun <T> DragCard(
     tag: String, reading: Reading, lit: Boolean, shake: Float, places: Map<T, Rect>, reader: BoardReader<Reading>, hover: (T?) -> Unit,
-    onDrop: (T) -> Unit, onTap: () -> Unit, modifier: Modifier, content: @Composable BoxScope.() -> Unit,
+    onDrop: (T) -> Unit, onTap: () -> Unit, modifier: Modifier, words: Boolean = false, paper: Color = Color.White,
+    content: @Composable BoxScope.() -> Unit,
 ) {
     var drag by remember { mutableStateOf(Offset.Zero) }
     var held by remember { mutableStateOf(false) }
@@ -66,7 +84,13 @@ internal fun <T> DragCard(
     val shape = RoundedCornerShape(18.dp)
     Box(
         // The gesture is outside the layer, so that the larger card still keeps up with the finger.
-        modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.testTag(tag).pointerInput(tag) {
+        modifier.zIndex(if (held) 1f else 0f).onGloballyPositioned { bounds = it.boundsInRoot() }.testTag(tag)
+            // The hand shows that a card can be dragged, and stops half way, so that it does not tell where to.
+            .teaches("card") { size ->
+                val middle = Offset(size.width / 2, size.height / 2)
+                val goal = places.values.takeIf { it.isNotEmpty() }?.let { all -> all.fold(Offset.Zero) { sum, area -> sum + area.center } / all.size.toFloat() }
+                if (goal == null) emptyList() else listOf(middle, middle + (goal - bounds.center) * 0.6f)
+            }.pointerInput(tag) {
             detectDragGestures(onDragStart = {
                 held = true
                 reader.preview(reading)
@@ -86,12 +110,19 @@ internal fun <T> DragCard(
                 hover(under())
             }
         }.graphicsLayer {
-            translationX = drag.x + sin(shake * 22f) * 10.dp.toPx() * shake
-            translationY = drag.y
-            scaleX = pop.value * if (held) 1.12f else 1f
+            translationX = (if (words) drag.x else 0f) + sin(shake * 22f) * 10.dp.toPx() * shake
+            translationY = if (words) drag.y else 0f
+            scaleX = pop.value * if (held && words) 1.12f else 1f
             scaleY = scaleX
-        }.clip(shape).background(Color.White).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), shape)
+        }.then(if (words) Modifier.clip(shape) else Modifier).background(paper, shape).border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), shape)
             .answerClick(onPreview = { reader.preview(reading) }, onClick = onTap).semantics { contentDescription = reading.text },
-        contentAlignment = Alignment.Center, content = content,
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        if (words) content() else CompositionLocalProvider(LocalDragged provides { drag }) {
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                translationX = drag.x
+                translationY = drag.y
+            }, Alignment.Center, content = content)
+        }
+    }
 }

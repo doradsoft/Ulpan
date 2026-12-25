@@ -350,6 +350,10 @@ private struct Workshop: View {
             let shown = s.solved ? ribbon.target : ribbon.cut
             Canvas { ctx, size in drawBoard(size, mm: mm, shown: shown, in: &ctx) }
                 .contentShape(Rectangle())
+                .teaches("scissors", !s.solved) { size in
+                    let at = CGPoint(x: edge + CGFloat(shown) * mm, y: size.height * 0.4)
+                    return [at, CGPoint(x: at.x + size.width * 0.2, y: at.y), CGPoint(x: at.x - size.width * 0.1, y: at.y)]
+                }
                 .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                     move(to: Int(((value.location.x - edge) / mm).rounded()))
                 })
@@ -479,7 +483,7 @@ private struct StreamView: View {
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(lit ? Color(hex: "E79D13") : .clear, lineWidth: 4))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement)))
-        .offset(held == index ? drag : .zero).zIndex(held == index ? 1 : 0)
+        .teaches("card", !s.solved, (0.5, 0.5), (0.5, -2)).offset(held == index ? drag : .zero).zIndex(held == index ? 1 : 0)
         .accessibilityLabel("קרש \(index + 1)").accessibilityIdentifier("plank-\(index)")
     }
 }

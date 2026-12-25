@@ -330,7 +330,7 @@ private struct WareFace: View {
             .frame(maxHeight: .infinity)
             label(ware.name, 14).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).padding(.horizontal, ware.package ? 6 : 0)
                 .background(ware.package ? Color(hex: "FFF3C4") : Color.clear, in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ware.package ? Color(hex: "C9A94B") : Color.clear, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(ware.package ? Color(hex: "C9A94B") : Color.clear, lineWidth: 1)).staysOnCard()
         }
     }
 }
@@ -646,6 +646,7 @@ private struct MilkWaitBoard: View {
     private func dial(_ side: CGFloat) -> some View {
         MilkDial(start: round.start, waited: shown, solved: s.solved, goal: s.hint && !s.solved ? round.goal : nil).frame(width: side, height: side)
             .contentShape(Circle())
+            .teaches("dial", !s.solved) { size in Teacher.around(CGPoint(x: size.width / 2, y: size.height / 2), size.width * 0.36, from: -90, to: 30) }
             .gesture(DragGesture(minimumDistance: 0).onChanged { move in
                 guard !s.solved else { return }
                 if spin == nil {
@@ -807,7 +808,7 @@ private struct MouthRinseBoard: View {
                            drop: { bite, point in if frame.contains(point) { give(bite) } }, tap: give) { bite in
                     VStack(spacing: 0) {
                         art(bite.picture).frame(maxHeight: .infinity)
-                        label(bite.rawValue, 16).lineLimit(1).minimumScaleFactor(0.7)
+                        label(bite.rawValue, 16).lineLimit(1).minimumScaleFactor(0.7).staysOnCard()
                     }
                 }
                 .zIndex(1)

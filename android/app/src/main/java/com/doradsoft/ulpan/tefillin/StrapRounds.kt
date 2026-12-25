@@ -92,7 +92,8 @@ internal class WindRound(val mirrored: Boolean) : Challenge {
             if (!solved) result?.let(answer)
         }
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF8FD3F4), Color(0xFFFFE7B8))))) {
+            Box(Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF8FD3F4), Color(0xFFFFE7B8))))
+                .teaches("strap", !solved, 0.5f to 0.25f, 0.5f to 0.75f, 0.5f to 0.25f)) {
                 Canvas(Modifier.fillMaxSize().graphicsLayer {
                     scaleX = if (mirrored) -1f else 1f
                     translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value
@@ -231,7 +232,9 @@ internal class HeadRound(random: Random) : Challenge {
             Box(Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF8FD3F4), Color(0xFFFFE7B8)))), Alignment.BottomCenter) {
                 Box(Modifier.padding(top = 44.dp).aspectRatio(400f / 420f)) {
                     Image(pictures.getValue("tefillin_profile"), null, Modifier.fillMaxSize())
-                    Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value }.pointerInput(solved) {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value }.teaches("head", !solved) { size ->
+                        listOf(box, (box + 0.15f).coerceAtMost(1f), (box - 0.15f).coerceAtLeast(0f), box).map { top.at(it) * (size.width / 400f) }
+                    }.pointerInput(solved) {
                         if (solved) return@pointerInput
                         val k = size.width / 400f
                         detectDragGestures(onDragStart = {

@@ -376,7 +376,7 @@ private struct HarvestGivingBoard: View {
                            drop: { gift, point in if let taker = under(point) { give(gift, taker) } }, tap: pick) { gift in
                     VStack(spacing: 0) {
                         FruitHeap(picture: "orange", count: gift.size)
-                        label(gift.rawValue, 17).lineLimit(1).minimumScaleFactor(0.7)
+                        label(gift.rawValue, 17).lineLimit(1).minimumScaleFactor(0.7).staysOnCard()
                     }
                 }
                 .zIndex(1)
@@ -471,14 +471,14 @@ private struct HarvestWheelBoard: View {
                 .frame(width: side, height: side).position(x: area.size.width / 2, y: area.size.height / 2)
             }
             if !s.solved {
-                PrayerHand(s: s, cards: round.cards, height: 112, narrow: 3, space: "wheel", name: \.rawValue, shown: { round.left($0) > 0 },
+                PrayerHand(s: s, cards: round.cards, height: 112, narrow: 3, paper: { Color(hex: $0.hex).opacity(0.45) }, space: "wheel", name: \.rawValue, shown: { round.left($0) > 0 },
                            lit: { brush == $0 || next == $0 }, shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) },
                            drop: { kind, point in if let year = under(point) { paint(year, kind) } }, tap: pick) { kind in
                     VStack(spacing: 0) {
                         art(kind.picture).frame(maxHeight: .infinity)
-                        label(kind.rawValue, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                        label(kind.rawValue, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).staysOnCard()
                     }
-                    .padding(4).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(hex: kind.hex).opacity(0.45), in: RoundedRectangle(cornerRadius: 14))
+                    .padding(4)
                 }
                 .zIndex(1)
             }
@@ -773,7 +773,7 @@ private struct ProduceFieldBoard: View {
                            drop: { one, point in if let duty = under(point) { give(one, duty) } }, tap: pick) { one in
                     VStack(spacing: 0) {
                         art(one.picture).frame(maxHeight: .infinity)
-                        label(one.rawValue, 15).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                        label(one.rawValue, 15).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).staysOnCard()
                     }
                 }
                 .zIndex(1)

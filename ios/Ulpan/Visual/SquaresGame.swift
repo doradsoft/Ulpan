@@ -278,7 +278,7 @@ private struct SquareView: View {
     // MARK: The tray and the keys
 
     private var stones: some View {
-        PrayerHand(s: s, cards: Array(board.tray.indices), height: 60, narrow: board.tray.count > 6 ? 4 : min(board.tray.count, 5), space: "squares", name: { "\(board.tray[$0])" }, shown: { stone in !board.put.values.contains(stone) },
+        PrayerHand(s: s, cards: Array(board.tray.indices), height: 60, narrow: board.tray.count > 6 ? 4 : min(board.tray.count, 5), words: true, space: "squares", name: { "\(board.tray[$0])" }, shown: { stone in !board.put.values.contains(stone) },
                    lit: { picked == $0 || needed == board.tray[$0] }, shake: { _ in 0 }, hover: { point in over = point.flatMap(under) },
                    drop: { stone, point in if let cell = under(point) { drop(stone, cell) } }, tap: { stone in
             guard !s.solved else { return }

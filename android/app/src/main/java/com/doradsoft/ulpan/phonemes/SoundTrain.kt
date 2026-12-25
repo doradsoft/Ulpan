@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -37,6 +37,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -50,6 +51,7 @@ import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.writing.letterName
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -318,7 +320,7 @@ internal class TrainRound(
                 Box(
                     Modifier.weight(1f, fill = false).widthIn(max = 124.dp).aspectRatio(1f).zIndex(if (held) 1f else 0f)
                         .onGloballyPositioned { bounds = it.boundsInRoot() }
-                        .testTag("cargo-${word.id}").pointerInput(word) {
+                        .testTag("cargo-${word.id}").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.2f).pointerInput(word) {
                             detectDragGestures(onDragStart = {
                                 held = true
                                 reader.preview(word.reading)
@@ -334,12 +336,9 @@ internal class TrainRound(
                                 drag += move
                             }
                         }.graphicsLayer {
-                            translationX = drag.x + if (missed == word) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
-                            translationY = drag.y
+                            translationX = if (missed == word) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
                             alpha = if (gone) 0f else 1f
-                            scaleX = if (held) 1.12f else 1f
-                            scaleY = scaleX
-                        }.clip(RoundedCornerShape(18.dp)).background(Color.White)
+                        }.background(Color.White, RoundedCornerShape(18.dp))
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
                         .answerClick(enabled = !gone, onPreview = { reader.preview(word.reading) }) {
                             if (rule.inOrder) give(word, 0) else {
@@ -349,7 +348,7 @@ internal class TrainRound(
                         }.semantics { contentDescription = word.reading.text },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(pictures.getValue(word), null, Modifier.fillMaxSize(0.76f))
+                    Image(pictures.getValue(word), null, Modifier.fillMaxSize(0.76f).offset { IntOffset(drag.x.roundToInt(), drag.y.roundToInt()) })
                 }
             }
         }
@@ -405,7 +404,7 @@ private fun DrawScope.wagon(left: Float, ground: Float, unit: Float, index: Int,
     drawLine(Color(0xFF3B424C), Offset(left - unit * 0.06f, ground - radius * 2), Offset(left + unit * 1.06f, ground - radius * 2), unit * 0.05f)
     drawRoundRect(paints[index % paints.size], body.topLeft, body.size, CornerRadius(unit * 0.07f))
     drawRoundRect(Color.White.copy(alpha = 0.3f), body.topLeft, Size(body.width, unit * 0.07f), CornerRadius(unit * 0.04f))
-    if (lit) drawRoundRect(Color(0xFFFFC94A), body.topLeft, body.size, CornerRadius(unit * 0.07f), style = androidx.compose.ui.graphics.drawscope.Stroke(unit * 0.05f))
+    if (lit) drawRoundRect(Color(0xFFFFC94A), body.topLeft, body.size, CornerRadius(unit * 0.07f), style = Stroke(unit * 0.05f))
     for (x in listOf(0.27f, 0.73f)) wheel(Offset(left + unit * x, ground - radius), radius, turn(roll, radius))
 }
 

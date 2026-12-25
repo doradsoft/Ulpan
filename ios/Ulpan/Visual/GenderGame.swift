@@ -296,7 +296,7 @@ private struct ReelBoard: View {
                 steps = now
             }
         }.onEnded { _ in steps = 0 }), preview: { s.reader.preview(word) }))
-        .modifier(Shake(amount: shake)).accessibilityLabel(word).accessibilityIdentifier("reel")
+        .teaches("reel", !s.solved, (0.5, 0.8), (0.5, 0.2)).modifier(Shake(amount: shake)).accessibilityLabel(word).accessibilityIdentifier("reel")
     }
 
     private func arrow(_ sign: String, _ by: Int, _ id: String) -> some View {

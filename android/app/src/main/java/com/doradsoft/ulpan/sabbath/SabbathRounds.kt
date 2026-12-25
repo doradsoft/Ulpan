@@ -132,7 +132,7 @@ private fun Loaves(pictures: Map<String, ImageBitmap>, loaves: Boolean, cover: B
 
 @Composable
 internal fun <T> ThingCard(tag: String, picture: String?, reading: Reading, pictures: Map<String, ImageBitmap>, lit: Boolean, shake: Float, places: Map<T, Rect>, reader: BoardReader<Reading>, hover: (T?) -> Unit, onDrop: (T) -> Unit,
-    onTap: () -> Unit, modifier: Modifier) = DragCard(tag, reading, lit, shake, places, reader, hover, onDrop, onTap, modifier) {
+    onTap: () -> Unit, modifier: Modifier) = DragCard(tag, reading, lit, shake, places, reader, hover, onDrop, onTap, modifier, words = picture == null) {
     Column(Modifier.fillMaxSize().padding(4.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         if (picture != null) Image(pictures.getValue(picture), null, Modifier.weight(1f))
         Line(reading.text, if (picture == null) 20.sp else 16.sp, lines = if (picture == null) 3 else 1)

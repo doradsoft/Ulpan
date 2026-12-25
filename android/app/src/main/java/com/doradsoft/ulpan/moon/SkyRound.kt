@@ -169,7 +169,7 @@ internal class SkyRound(val wishes: List<Wish>, val orbit: Boolean, private val 
 
     @Composable
     private fun Window(pictures: Map<String, ImageBitmap>, done: Boolean, stop: () -> Unit) {
-        BoxWithConstraints(Modifier.fillMaxSize().pointerInput(done) {
+        BoxWithConstraints(Modifier.fillMaxSize().teaches("moon", !done, 0.65f to 0.45f, 0.3f to 0.45f, 0.65f to 0.45f).pointerInput(done) {
             if (!done) detectDragGestures(onDragEnd = stop, onDragCancel = stop) { change, drag ->
                 change.consume()
                 move(-drag.x / size.width * MONTH * 0.7f)
@@ -214,7 +214,9 @@ internal class SkyRound(val wishes: List<Wish>, val orbit: Boolean, private val 
 
     /** From above the north: the sun is on the right, and the moon goes against the clock. */
     @Composable
-    private fun Orbit(pictures: Map<String, ImageBitmap>, done: Boolean, stop: () -> Unit, modifier: Modifier) = Canvas(modifier.pointerInput(done) {
+    private fun Orbit(pictures: Map<String, ImageBitmap>, done: Boolean, stop: () -> Unit, modifier: Modifier) = Canvas(modifier.teaches("orbit", !done) { size ->
+        around(Offset(size.width * 0.44f, size.height / 2), minOf(size.width * 0.34f, size.height * 0.4f), -360 * age / MONTH, -360 * age / MONTH - 80)
+    }.pointerInput(done) {
         if (done) return@pointerInput
         fun follow(at: Offset) {
             val turn = -atan2(at.y - size.height / 2f, at.x - size.width * 0.44f) / (2 * PI.toFloat()) * MONTH

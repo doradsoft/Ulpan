@@ -7,15 +7,19 @@ enum HanukkahBlessing: String, CaseIterable {
     var place: Int { Self.allCases.firstIndex(of: self)! }
 }
 
-/// The night's candles are put in from the right, the shamash is taken, and it lights them from the new one on.
+/// The night's candles are put in, in any order, in the cups of one side. The shamash is taken, and it lights them from the new one on, which is
+/// the innermost: או״ח תרע״ו ה׳ puts them in on the right and lights to the right, and the ט״ז there puts them in on the left and lights to the left.
+/// The player chooses by the side. Without `ordered` a candle goes to its place by itself.
 struct HanukkahLighting {
     static let nights = ["לילה ראשון", "לילה שני", "לילה שלישי", "לילה רביעי", "לילה חמישי", "לילה שישי", "לילה שביעי", "לילה שמיני"]
-    static let question = "מדליקים נרות!", tooMany = "יותר מדיי", missing = "חסר נר", fromRight = "מניחים מימין לשמאל", fromNew = "מתחילים מהנר החדש", withShamash = "מדליקים עם השמש"
+    static let question = "מדליקים נרות!", tooMany = "יותר מדיי", missing = "חסר נר", fromSide = "מתחילים מהצד", fromNew = "מתחילים מהנר החדש", withShamash = "מדליקים עם השמש"
     static let shamash = "שמש", candle = "נר", done = "חג חנוכה שמח!", whichWords = "איזו ברכה עכשיו?", firstNight = "רק בלילה הראשון"
 
     let night: Int
     var ordered = true, bless = false
-    private(set) var placed = 0, lit = 0, said = 0
+    /// The cups that have a candle and the ones that burn, where 0 is the rightmost cup.
+    private(set) var cups = [Int](), burning = [Int]()
+    private(set) var said = 0
     private(set) var held = false
     private(set) var miss: String?
 
@@ -26,22 +30,29 @@ struct HanukkahLighting {
     }
 
     var name: String { Self.nights[night - 1] }
+    var placed: Int { cups.count }
+    var lit: Int { burning.count }
+    /// The two customs, each as the order of lighting. On the eighth night both have the same cups.
+    private var customs: [[Int]] { [Array((0..<night).reversed()), Array(8 - night..<8)] }
+    /// What the player did fits these.
+    private var open: [[Int]] { customs.filter { Set(cups).isSubset(of: $0) && Array($0.prefix(lit)) == burning } }
+    /// All the cups of the night, for the side that the player chose.
+    var row: [Int] { open.first ?? customs[0] }
     var blessing: Bool { held && bless && said < (night == 1 ? 3 : 2) }
     /// The place that a hint shows.
-    var next: Int? { !held && placed < night ? placed : held && !blessing ? placed - lit - 1 : nil }
+    var next: Int? { !held && placed < night ? row.reversed().first { !cups.contains($0) } : held && !blessing && lit < night ? row[lit] : nil }
 
     private mutating func wrong(_ why: String) -> Bool {
         miss = why
         return false
     }
 
-    /// Puts a candle in a place, where 0 is the rightmost.
+    /// Puts a candle in a cup, where 0 is the rightmost.
     mutating func place(_ at: Int) -> Bool? {
-        guard !held else { return nil }
+        guard !held, !(ordered && cups.contains(at)) else { return nil }
         if placed == night { return wrong(Self.tooMany) }
-        if ordered, at < placed { return nil }
-        if ordered, at != placed { return wrong(Self.fromRight) }
-        placed += 1
+        if ordered, !customs.contains(where: { Set(cups + [at]).isSubset(of: $0) }) { return wrong(Self.fromSide) }
+        cups.append(ordered ? at : placed)
         return nil
     }
 
@@ -60,12 +71,12 @@ struct HanukkahLighting {
         return nil
     }
 
-    /// Lights the candle in a place. The newest is the leftmost.
+    /// Lights the candle in a cup, from the newest one on.
     mutating func light(_ at: Int) -> Bool? {
-        guard !blessing, at < placed - lit else { return nil }
+        guard !blessing, cups.contains(at), !burning.contains(at) else { return nil }
         guard held else { return placed < night ? nil : wrong(Self.withShamash) }
-        if ordered, at != placed - lit - 1 { return wrong(Self.fromNew) }
-        lit += 1
+        if ordered, !open.contains(where: { $0[lit] == at }) { return wrong(Self.fromNew) }
+        burning.append(at)
         return lit == night ? true : nil
     }
 }
@@ -482,7 +493,7 @@ private struct HanukkahLightBoard: View {
 
     private func begin() {
         s.begin(total: total, question: round.blessing ? HanukkahLighting.whichWords : HanukkahLighting.question,
-                source: round.ordered ? "מניחים מימין לשמאל, מדליקים משמאל לימין" : "בכל לילה מוסיפים נר", hint: true, narration: round.held ? [] : [say(round.name)])
+                source: round.ordered ? "מתחילים להדליק מהנר החדש. מניחים מימין, ויש שמניחים משמאל" : "בכל לילה מוסיפים נר", hint: true, narration: round.held ? [] : [say(round.name)])
     }
 
     /// Does something in the round, and answers when it is over or wrong.
@@ -520,7 +531,7 @@ private struct HanukkahLightBoard: View {
             let lit = round.lit
             act { $0.light(now) }
             // One mistake is enough until the finger is lifted.
-            if round.lit == lit, now < round.placed - round.lit {
+            if round.lit == lit, round.cups.contains(now), !round.burning.contains(now) {
                 carrying = false
                 finger = nil
             }
@@ -537,7 +548,7 @@ private struct HanukkahLightBoard: View {
         if abs(at.x - shape.home.x) < shape.slot * 0.5, at.y < shape.top {
             if round.held { s.reader.preview(HanukkahLighting.shamash) } else { act { $0.take() } }
         } else if let place = near(shape, at) {
-            if round.held || place < round.placed { act { $0.light(place) } } else { put(place) }
+            if round.held || round.cups.contains(place) { act { $0.light(place) } } else { put(place) }
         }
     }
 
@@ -545,11 +556,12 @@ private struct HanukkahLightBoard: View {
         func glow(_ at: CGPoint, _ r: CGFloat) { ctx.fill(Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2)), with: .color(Color(hex: "FFC23C").opacity(0.67))) }
         shape.body(in: &ctx) { $0 == 4 ? shape.rise : 0 }
         for at in [s.hint && !s.solved ? round.next : nil, over].compactMap({ $0 }) { glow(CGPoint(x: shape.x(HanukkahShape.slot(of: at)), y: shape.top - shape.slot * 0.3), shape.slot * 0.5) }
-        let many = s.solved ? round.night : round.placed, burning = s.solved ? round.night : round.lit
-        for i in 0..<many {
+        // A solved board that is opened again shows the whole row.
+        let cups = s.solved && round.lit < round.night ? round.row : round.cups, burning = s.solved ? cups : round.burning
+        for i in cups {
             let at = CGPoint(x: shape.x(HanukkahShape.slot(of: i)), y: shape.top)
             shape.wax(at, Color(hex: waxes[i % 4]), in: &ctx)
-            if i >= many - burning { shape.flame(CGPoint(x: at.x, y: at.y - shape.tall), shape.slot * 0.85, clock, in: &ctx) }
+            if burning.contains(i) { shape.flame(CGPoint(x: at.x, y: at.y - shape.tall), shape.slot * 0.85, clock, in: &ctx) }
         }
         // The shamash burns in its place, floats when it is taken, and follows the finger.
         var at = shape.home
@@ -577,6 +589,7 @@ private struct HanukkahForgeBoard: View {
                 }
                 ForEach(0..<9, id: \.self) { slot in
                     Color.clear.contentShape(Rectangle()).frame(width: shape.slot, height: max(1, shape.top + shape.slot))
+                        .teaches("arm", slot == 1 && !s.solved, (0.5, 0.8), (0.5, 0.5), (0.5, 0.8))
                         .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                             guard !s.solved else { return }
                             let start = from ?? round.heights[slot]

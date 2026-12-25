@@ -111,7 +111,10 @@ internal class SkyRound(val deeds: List<Deed>, val times: List<DayPart>) : Chall
         val done = if (solved) deeds.size else at
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).testTag("sky").semantics { contentDescription = times.minBy { abs(it.at - goal) }.reading.text }
-                .pointerInput(solved) {
+                .teaches("sky", !solved) { size ->
+                    val x = 1 - hour
+                    listOf(Offset(size.width * x, size.height * 0.35f), Offset(size.width * if (x > 0.5f) x - 0.35f else x + 0.35f, size.height * 0.35f))
+                }.pointerInput(solved) {
                     if (!solved) detectDragGestures(onDragStart = { held = true }, onDragCancel = { held = false }, onDragEnd = {
                         held = false
                         settle(rest())
@@ -178,5 +181,5 @@ private fun DrawScope.heaven(t: Float, glow: Float, goal: Float?) {
 }
 
 @Composable
-internal fun Line(text: String, size: TextUnit, modifier: Modifier = Modifier, color: Color = Ink, lines: Int = 2) = Text(text, modifier, color = color, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
+internal fun Line(text: String, size: TextUnit, modifier: Modifier = Modifier, color: Color = Ink, lines: Int = 2) = Text(text, modifier.staysOnCard(), color = color, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
     fontSize = size, lineHeight = size * 1.2f, textAlign = TextAlign.Center, maxLines = lines)

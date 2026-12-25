@@ -192,6 +192,7 @@ private struct FlockBoard: View {
                 }
                 if mission.steering {
                     Color.clear.contentShape(Rectangle())
+                        .teaches("steer") { size in Teacher.around(centers[mission.wave.stray], min(size.width, size.height) * 0.16, from: -60, to: 40) }
                         .gesture(DragGesture(minimumDistance: 4).onChanged { value in
                             let center = centers[mission.wave.stray]
                             let angle = atan2(value.location.y - center.y, value.location.x - center.x)

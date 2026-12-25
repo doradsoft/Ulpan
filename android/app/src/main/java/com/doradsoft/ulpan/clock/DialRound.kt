@@ -3,13 +3,10 @@ package com.doradsoft.ulpan.clock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,12 +32,8 @@ import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
-import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.abs
 import kotlin.random.Random
-
-private val turnOn = Reading("סוב|בו את המ|חוג עד ה|סוף", "sov|vˈu ʔˈet ham|χˈoɡ ʔˈad ha|sˈof")
-private val turnBack = Reading("סוב|בו את המ|חוג א|חו|רה", "sov|vˈu ʔˈet ham|χˈoɡ ʔa|χˈo|ʁa")
 
 internal fun dialRounds(level: Difficulty, random: Random): List<Challenge> {
     if (level != Difficulty.TEEN) return journeyRounds(level, random).map { DialRound(it as JourneyRound) }
@@ -59,16 +52,14 @@ internal fun dialRounds(level: Difficulty, random: Random): List<Challenge> {
  * the first to the time of the second. Keep in sync with SwiftUI.
  */
 internal class DialRound(val trip: JourneyRound) : Challenge by trip {
-    override val question = when (trip.missing) {
-        Missing.END -> turnOn
-        Missing.START -> turnBack
-        Missing.LENGTH -> trip.question
-    }
+    /** The clocks of a length are for the player to read. */
+    override val autoReadings = if (trip.missing == Missing.LENGTH) emptyList() else trip.autoReadings
     override val source = when (trip.missing) {
         Missing.LENGTH -> "סובבו את המחוג משעת ההתחלה עד השעה שבשעון הסיום"
-        else -> "הפרוסה הצבעונית מראה כמה זמן עבר"
+        Missing.END -> "סובבו את המחוג קדימה. הפרוסה מראה כמה זמן עבר"
+        Missing.START -> "סובבו את המחוג אחורה. הפרוסה מראה כמה זמן עובר"
     }
-    override val minimumHeight = 580.dp
+    override val minimumHeight = 640.dp
 
     /** The hand was let go. Too much is a miss, and too little waits for more. */
     internal fun letGo(): Boolean? {
@@ -85,35 +76,19 @@ internal class DialRound(val trip: JourneyRound) : Challenge by trip {
                 Dial(solved, reader, answer, minOf(this@BoxWithConstraints.maxHeight, this@BoxWithConstraints.maxWidth * 0.52f))
             } else Column(Modifier.fillMaxSize(), Arrangement.SpaceEvenly, Alignment.CenterHorizontally) {
                 Card(solved, reader)
-                Dial(solved, reader, answer, minOf(this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight - if (trip.missing == Missing.LENGTH) 200.dp else 140.dp))
+                Dial(solved, reader, answer, minOf(this@BoxWithConstraints.maxWidth, this@BoxWithConstraints.maxHeight - if (trip.missing == Missing.LENGTH) 256.dp else 190.dp))
             }
         }
     }
 
+    /** The two pictures of the story. A length lies between two clocks and is counted, and other times are only words. */
     @Composable
     private fun Card(solved: Boolean, reader: BoardReader<Reading>) {
-        if (trip.missing == Missing.LENGTH) Between(solved, reader) else trip.Lines(solved, reader, words = true)
-    }
-
-    /** The clock of the start, the time that has passed so far, and the clock of the end. */
-    @Composable
-    private fun Between(solved: Boolean, reader: BoardReader<Reading>) {
-        val shape = RoundedCornerShape(18.dp)
-        val passed = (if (solved) trip.end else trip.at) - trip.start
-        Row(Modifier.widthIn(max = 460.dp).fillMaxWidth().background(Paper, shape).border(2.dp, Color(0xFFE79D13), shape).padding(8.dp).testTag("between"),
-            verticalAlignment = Alignment.CenterVertically) {
-            for (i in 0..2) if (i == 1) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (passed > 0) lengthOfTime(passed).text else "?", Modifier.testTag("passed"), color = Color(0xFFB53A24), fontFamily = Body, fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (passed > 0) 18.sp else 34.sp, lineHeight = if (passed > 0) 21.sp else 38.sp, textAlign = TextAlign.Center, maxLines = 3)
-                Text("←", color = Color(0xFFE79D13), fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 32.sp)
-            } else {
-                val line = if (i == 0) trip.lines.first() else trip.lines.last()
-                Column(Modifier.weight(1.25f).answerClick(onPreview = { reader.preview(line.reading) }) { reader.preview(line.reading) }.testTag("between-$i"),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(line.label.text, color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 2)
-                    ClockFace(ClockTime((if (i == 0) trip.start else trip.end).mod(720)), trip.step, setting = false, hint = false, guide = null, Modifier.size(116.dp)) {}
-                }
-            }
+        val passed = trip.at - trip.start
+        trip.Strip(solved, reader, if (passed > 0) lengthOfTime(passed) else null) { minutes ->
+            if (trip.missing == Missing.LENGTH) ClockFace(ClockTime(minutes.mod(720)), trip.step, setting = false, hint = false, guide = null, Modifier.size(104.dp)) {}
+            else Text(DayTime(minutes.mod(1440), false).reading().text, Modifier.widthIn(max = 130.dp).heightIn(min = 42.dp), color = Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 
@@ -126,7 +101,10 @@ internal class DialRound(val trip: JourneyRound) : Challenge by trip {
             textAlign = android.graphics.Paint.Align.CENTER
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         } }
-        Canvas(Modifier.size(side).testTag("dial").semantics { stateDescription = ClockTime(now.mod(720)).digital }.pointerInput(solved) {
+        Canvas(Modifier.size(side).testTag("dial").semantics { stateDescription = ClockTime(now.mod(720)).digital }.teaches("hand", !solved) { size ->
+            val angle = trip.anchor.mod(60) * 6f - 90
+            around(Offset(size.width / 2, size.height / 2), size.width * 0.34f, angle, angle + if (trip.goal > trip.anchor) 75 else -75)
+        }.pointerInput(solved) {
             if (solved) return@pointerInput
             awaitEachGesture {
                 val centre = Offset(size.width / 2f, size.height / 2f)

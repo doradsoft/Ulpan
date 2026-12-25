@@ -149,7 +149,7 @@ internal class SizeRound(val things: List<Sized>, val tags: List<Sized>) : Chall
                 DragCard("tag-$tag", tag.tag, picked == tag || next == tag, if (missed?.first == tag) shake.value else 0f, places, reader, { over = it }, { give(tag, it) }, {
                     pick(tag)
                     reader.preview(tag.tag)
-                }, modifier) { Line(tag.tag.text, 22.sp, lines = 1) }
+                }, modifier, words = true) { Line(tag.tag.text, 22.sp, lines = 1) }
             }
         }
     }

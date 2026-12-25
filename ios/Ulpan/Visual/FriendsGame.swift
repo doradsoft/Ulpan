@@ -405,7 +405,7 @@ private struct FriendsStoryBoard: View {
         } label: {
             art(mover.actor.picture).background(bright ? glow.opacity(0.4) : Color.white.opacity(0.001), in: RoundedRectangle(cornerRadius: 16))
         }
-        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(mover.name) })).frame(width: frame.width, height: frame.height).scaleEffect(held == i ? 1.1 : 1).modifier(Shake(amount: i == 0 ? shake : 0))
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(mover.name) })).frame(width: frame.width, height: frame.height).teaches("card", !s.solved, (0.5, 0.5), (0.5 + (size.width * 0.5 - frame.midX) / max(1, frame.width), 0.3)).scaleEffect(held == i ? 1.1 : 1).modifier(Shake(amount: i == 0 ? shake : 0))
         .offset(held == i ? drag : .zero).position(x: frame.midX, y: frame.midY).zIndex(held == i ? 2 : 1).accessibilityLabel(mover.name).accessibilityIdentifier("mover-\(i)")
     }
 
@@ -501,7 +501,7 @@ private struct FriendsLadderBoard: View {
             }
             .background(LinearGradient(colors: [Color(hex: "8FD3F4"), Color(hex: "E3F6FD")], startPoint: .top, endPoint: .bottom)).clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: round.missing, height: 58, space: "ladder", name: { FriendsLadder.steps[$0] }, shown: { !round.placed.contains($0) }, lit: { picked == $0 }, shake: { missed == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: round.missing, height: 58, words: true, space: "ladder", name: { FriendsLadder.steps[$0] }, shown: { !round.placed.contains($0) }, lit: { picked == $0 }, shake: { missed == $0 ? shake : 0 },
                            hover: { point in over = point.flatMap(under) }, drop: { card, point in if let place = under(point) { put(card, place) } }, tap: { card in
                     picked = card
                     s.reader.preview(FriendsLadder.steps[card])

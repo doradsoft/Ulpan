@@ -337,14 +337,13 @@ private struct DressBoard: View {
         return Button { give(item) } label: {
             ZStack {
                 shape.fill(.white)
-                art(item.item, side * 0.84)
+                art(item.item, side * 0.84).carried(held == item, drag)
             }
             .frame(width: side, height: side).overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(item.name) }))
-        .scaleEffect(held == item ? 1.12 : 1)
-        .modifier(Shake(amount: missed == item ? shake : 0))
-        .offset(held == item ? drag : .zero).zIndex(held == item ? 1 : 0)
+        .teaches("card", !s.solved && item == round.tray.first { !round.worn.contains($0) }, (0.5, 0.4), (0.5, -1.2))
+        .modifier(Shake(amount: missed == item ? shake : 0)).zIndex(held == item ? 1 : 0)
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .accessibilityHidden(gone).accessibilityLabel(item.name).accessibilityIdentifier("wear-\(item.rawValue)")
     }
@@ -591,6 +590,7 @@ private struct ThermoBoard: View {
                     Color.clear.modifier(ThermoScale(round: round, shown: CGFloat(shown), lit: s.hint && !s.solved))
                         .animation(.easeOut(duration: 0.12), value: shown)
                         .contentShape(Rectangle())
+                        .teaches("thermometer", !s.solved, (0.5, 0.65), (0.5, 0.35), (0.5, 0.65))
                         .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                             guard !s.solved else { return }
                             s.dismissHint()
@@ -1092,14 +1092,13 @@ private struct PlanBoard: View {
         return Button { pick(plan) } label: {
             ZStack {
                 shape.fill(.white)
-                art(plan.picture, side * 0.8)
+                art(plan.picture, side * 0.8).carried(held == plan, drag)
             }
             .frame(width: side, height: side).overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(plan.name) }))
-        .scaleEffect(held == plan ? 1.12 : 1)
-        .modifier(Shake(amount: missed == plan ? shake : 0))
-        .offset(held == plan ? drag : .zero).zIndex(held == plan ? 1 : 0)
+        .teaches("card", !s.solved && plan == round.tray.first { !round.placed.contains($0) }, (0.5, 0.4), (0.5, -1.2))
+        .modifier(Shake(amount: missed == plan ? shake : 0)).zIndex(held == plan ? 1 : 0)
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .accessibilityHidden(gone).accessibilityLabel(plan.name).accessibilityIdentifier("plan-\(plan.rawValue)")
     }

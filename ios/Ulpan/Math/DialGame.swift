@@ -4,15 +4,16 @@ import SwiftUI
 /// dial is a quarter of an hour, and a second hour lies in an inner ring. A length lies between two clocks, and the hand turns from
 /// the first to the time of the second. Keep in sync with Compose.
 extension Journey {
-    var dialQuestion: String {
+    var dialSource: String {
         switch missing {
-        case .end: "סובבו את המחוג עד הסוף"
-        case .start: "סובבו את המחוג אחורה"
-        case .length: missing.question
+        case .length: "סובבו את המחוג משעת ההתחלה עד השעה שבשעון הסיום"
+        case .end: "סובבו את המחוג קדימה. הפרוסה מראה כמה זמן עבר"
+        case .start: "סובבו את המחוג אחורה. הפרוסה מראה כמה זמן עובר"
         }
     }
 
-    var dialSource: String { missing == .length ? "סובבו את המחוג משעת ההתחלה עד השעה שבשעון הסיום" : "הפרוסה הצבעונית מראה כמה זמן עבר" }
+    /// The clocks of a length are for the player to read.
+    var dialNarration: [Reading] { missing == .length ? [] : narration }
 
     /// The hand was let go. Too much is a miss, and too little waits for more.
     func letGo() -> Bool? {
@@ -79,7 +80,7 @@ private struct DialBoard: View {
                 VStack(spacing: 0) {
                     card
                     Spacer(minLength: 0)
-                    dial(max(1, min(size.width, size.height - (round.missing == .length ? 200 : 140))))
+                    dial(max(1, min(size.width, size.height - (round.missing == .length ? 256 : 190))))
                     Spacer(minLength: 0)
                 }
                 .frame(width: size.width, height: size.height)
@@ -87,8 +88,8 @@ private struct DialBoard: View {
         }
         .padding(.vertical, 4)
         .onAppear {
-            s.begin(total: total, question: round.dialQuestion, source: round.dialSource, hint: true,
-                    narration: round.narration)
+            s.begin(total: total, question: round.question, source: round.dialSource, hint: true,
+                    narration: round.dialNarration)
         }
     }
 
@@ -97,38 +98,17 @@ private struct DialBoard: View {
         s.answer(result, completionName: round.answer.text)
     }
 
-    @ViewBuilder private var card: some View {
-        if round.missing == .length { between } else { StoryCard(s: s, round: round, words: true) }
-    }
-
-    /// The clock of the start, the time that has passed so far, and the clock of the end.
-    private var between: some View {
-        let lines = round.lines, passed = now - round.start, shape = RoundedRectangle(cornerRadius: 18)
-        return HStack(spacing: 4) {
-            small(lines[0], round.start, "between-0")
-            VStack(spacing: 2) {
-                Text(passed > 0 ? TimeLength.reading(passed).text : "?")
-                    .font(.custom("Assistant-ExtraLight", size: passed > 0 ? 18 : 34).weight(.heavy)).foregroundStyle(Color(hex: "B53A24"))
-                    .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).accessibilityIdentifier("passed")
-                Text("←").font(.system(size: 30, weight: .bold)).foregroundStyle(Color(hex: "E79D13"))
-            }
-            .frame(maxWidth: .infinity)
-            small(lines[lines.count - 1], round.end, "between-2")
-        }
-        .padding(8).frame(maxWidth: 460)
-        .background(Color.paper, in: shape).overlay(shape.stroke(Color(hex: "E79D13"), lineWidth: 2))
-    }
-
-    private func small(_ line: Journey.Line, _ minutes: Int, _ id: String) -> some View {
-        Button { s.reader.preview(line.reading) } label: {
-            VStack(spacing: 2) {
-                Text(line.label.text).font(.custom("Assistant-ExtraLight", size: 17).weight(.bold)).foregroundStyle(Color.ink)
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-                Dial(round: round, place: CGFloat(minutes), solved: false, hint: false, plain: true).frame(width: 116, height: 116)
-                    .environment(\.layoutDirection, .leftToRight)
+    /// The two pictures of the story. A length lies between two clocks and is counted, and other times are only words.
+    private var card: some View {
+        let passed = now - round.start
+        return StoryStrip(s: s, round: round, passed: passed > 0 ? TimeLength.reading(passed) : nil, ltr: false) { minutes in
+            if round.missing == .length {
+                Dial(round: round, place: CGFloat(minutes), solved: false, hint: false, plain: true).frame(width: 104, height: 104)
+            } else {
+                Text(DayTime(minutes: (minutes % 1440 + 1440) % 1440, full: false).reading.text).font(.custom("Assistant-ExtraLight", size: 18).weight(.heavy))
+                    .foregroundStyle(Color.ink).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: 130, minHeight: 42)
             }
         }
-        .buttonStyle(AnswerStyle(preview: { s.reader.preview(line.reading) })).accessibilityIdentifier(id)
     }
 
     private func dial(_ side: CGFloat) -> some View {
@@ -136,6 +116,10 @@ private struct DialBoard: View {
             .animation(.easeInOut(duration: 0.06), value: now)
             .frame(width: side, height: side)
             .contentShape(Circle())
+            .teaches("hand", !s.solved) { size in
+                let angle = CGFloat(round.anchor % 60 * 6 - 90)
+                return Teacher.around(CGPoint(x: size.width / 2, y: size.height / 2), size.width * 0.34, from: angle, to: angle + (round.goal > round.anchor ? 75 : -75))
+            }
             .gesture(DragGesture(minimumDistance: 0).onChanged { value in
                 guard !s.solved else { return }
                 s.dismissHint()

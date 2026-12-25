@@ -279,7 +279,10 @@ internal class LengthRound(
             Canvas(Modifier.fillMaxSize().testTag("ribbon").semantics {
                 contentDescription = "סרט"
                 stateDescription = lengthReading(shown).text
-            }.then(if (solved) Modifier else Modifier.pointerInput(Unit) {
+            }.then(if (solved) Modifier else Modifier.teaches("scissors") { size ->
+                val at = Offset((size.width - RULER * mm) / 2 + shown * mm, size.height * 0.4f)
+                listOf(at, at + Offset(size.width * 0.2f, 0f), at - Offset(size.width * 0.1f, 0f))
+            }.pointerInput(Unit) {
                 awaitEachGesture {
                     fun follow(x: Float) = moveCut(((x - EDGE.toPx()) / mm).roundToInt())
                     val down = awaitFirstDown()
@@ -401,7 +404,7 @@ internal class BridgeRound(val planks: List<Float>, private val place: Int) : Ch
         val lit = hint.visible && index == target
         Box(
             Modifier.width(width + 16.dp).height(52.dp).zIndex(if (drag == Offset.Zero) 0f else 1f)
-                .graphicsLayer { translationX = drag.x; translationY = drag.y }.testTag("plank-$index").pointerInput(index) {
+                .graphicsLayer { translationX = drag.x; translationY = drag.y }.testTag("plank-$index").teaches("card", true, 0.5f to 0.5f, 0.5f to -2f).pointerInput(index) {
                     detectDragGestures(onDragCancel = { drag = Offset.Zero }, onDragEnd = {
                         val thrown = drag.y < -size.height
                         drag = Offset.Zero

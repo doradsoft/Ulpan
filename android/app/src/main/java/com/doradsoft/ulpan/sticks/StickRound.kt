@@ -180,7 +180,10 @@ internal class StickRound(val task: Task) : Challenge {
                         if (task.removes) lay(AWAY)?.let(answer) else if (place == null || place == at[stick]) held = null else lay(place)?.let(answer)
                     }
                     Box(
-                        Modifier.fillMaxSize().pointerInput(solved, unit) {
+                        Modifier.fillMaxSize().teaches("stick", !solved) {
+                            val start = shape[at.first { it != AWAY }].middle()
+                            listOf(start, start + Offset(unit, -unit) * 0.8f)
+                        }.pointerInput(solved, unit) {
                             if (!solved) detectTapGestures { point ->
                                 val touched = stick(point)
                                 if (task.removes) {

@@ -111,7 +111,7 @@ internal class StreetRound(random: Random) : Challenge {
                     DragCard("card-$i", verbs[i].second, picked == i || hinted == i, if (wrong == i) shake.value else 0f, frames, reader, { over = it }, { act(i, it) }, {
                         picked = i
                         reader.preview(verbs[i].second)
-                    }, modifier) { Line(verbs[i].second.text, 19.sp, lines = 1) }
+                    }, modifier, words = true) { Line(verbs[i].second.text, 19.sp, lines = 1) }
                 }
             }
         }

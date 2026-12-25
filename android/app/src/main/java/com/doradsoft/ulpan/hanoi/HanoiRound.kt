@@ -115,7 +115,10 @@ internal class HanoiRound(val towers: Towers) : Challenge {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
                 BoxWithConstraints(
-                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).pointerInput(solved) {
+                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).teaches("ring", !solved) { size ->
+                        val x = ((0 until PEGS).first { towers.top(at, it) != null } + 0.5f) / PEGS
+                        listOf(Offset(size.width * x, size.height * 0.7f), Offset(size.width * x, size.height * 0.35f), Offset(size.width * if (x < 0.5f) x + 0.3f else x - 0.3f, size.height * 0.35f))
+                    }.pointerInput(solved) {
                         if (!solved) detectDragGestures(
                             onDragStart = { start ->
                                 if (lift((start.x / size.width * PEGS).toInt().coerceIn(0, PEGS - 1)) != null) finger = start

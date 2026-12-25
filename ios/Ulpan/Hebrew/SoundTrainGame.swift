@@ -393,16 +393,15 @@ private struct TrainStation: View {
             ZStack {
                 shape.fill(.white)
                 if let picture = Art.load(word.picture) {
-                    Image(uiImage: picture).resizable().scaledToFit().frame(width: side * 0.76, height: side * 0.76)
+                    Image(uiImage: picture).resizable().scaledToFit().frame(width: side * 0.76, height: side * 0.76).carried(held == word, drag)
                 }
             }
             .frame(width: side, height: side)
             .overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color(hex: "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(word.name) }))
-        .scaleEffect(held == word ? 1.12 : 1)
+        .teaches("card", !s.solved && word == train.tray.first { !train.gone($0) }, (0.5, 0.4), (0.5, -1.2))
         .modifier(CargoShake(amount: missed == word ? shake : 0))
-        .offset(held == word ? drag : .zero)
         .zIndex(held == word ? 1 : 0)
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .accessibilityLabel(word.name)

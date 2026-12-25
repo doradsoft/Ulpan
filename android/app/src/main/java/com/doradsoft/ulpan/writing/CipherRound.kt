@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -249,6 +248,7 @@ internal class WheelRound(val saying: CipherSaying, val keys: List<Int>) : Chall
             Box(Modifier.size(side), contentAlignment = Alignment.Center) {
                 Canvas(
                     Modifier.fillMaxSize().testTag("cipher-wheel").semantics { contentDescription = "גלגל הצופן" }
+                        .teaches("wheel", !done) { size -> around(Offset(size.width / 2, size.height / 2), size.width * 0.44f, -70f, 0f) }
                         .pointerInput(done) {
                             if (done) return@pointerInput
                             detectDragGestures(onDragEnd = { held = null }, onDragCancel = { held = null }) { change, move ->

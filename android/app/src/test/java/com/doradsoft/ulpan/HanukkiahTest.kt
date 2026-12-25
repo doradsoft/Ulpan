@@ -25,7 +25,7 @@ class HanukkiahTest {
                 is LightRound -> {
                     assertEquals(false, round.take())
                     repeat(round.night) { assertNull(round.place(it)) }
-                    assertEquals(false, round.place(round.night))
+                    if (round.night < 8) assertEquals(false, round.place(round.night))
                     assertNull(round.take())
                     while (round.blessing) assertNull(round.say(Blessing.entries[round.said]))
                     for (i in round.night - 1 downTo 0) last = round.light(i)
@@ -43,17 +43,34 @@ class HanukkiahTest {
         }
     }
 
-    /** They are put in from the right and lit from the left (או״ח תרע״ו ה׳), and only by the shamash. */
-    @Test fun theOrderIsKept() {
-        val round = LightRound(3, ordered = true, bless = false)
-        assertEquals(false, round.place(7))
-        repeat(3) { round.place(it) }
-        assertEquals(false, round.light(2))
-        round.take()
-        assertEquals(false, round.light(0))
-        assertNull(round.light(2))
-        assertNull(round.light(1))
-        assertEquals(true, round.light(0))
+    /** They are put in on one side in any order, and are lit from the new one on (או״ח תרע״ו ה׳, and the ט״ז there from the other side). */
+    @Test fun bothCustomsAreKept() {
+        for ((cups, lights) in listOf(listOf(1, 0, 2) to listOf(2, 1, 0), listOf(6, 7, 5) to listOf(5, 6, 7))) {
+            val round = LightRound(3, ordered = true, bless = false)
+            assertEquals(false, round.place(3))
+            assertNull(round.place(cups[0]))
+            // The other side does not go with the side that was chosen.
+            assertEquals(false, round.place(7 - cups[0]))
+            cups.drop(1).forEach { assertNull(round.place(it)) }
+            assertEquals(false, round.light(lights[0]))
+            round.take()
+            assertEquals(false, round.light(lights[2]))
+            assertNull(round.light(lights[0]))
+            assertNull(round.light(lights[1]))
+            assertEquals(true, round.light(lights[2]))
+        }
+    }
+
+    @Test fun theEighthNightIsLitFromEitherSide() {
+        for (lights in listOf((0..7).toList(), (7 downTo 0).toList())) {
+            val round = LightRound(8, ordered = true, bless = false)
+            for (cup in listOf(3, 0, 7, 1, 6, 2, 5, 4)) assertNull(round.place(cup))
+            round.take()
+            assertNull(round.light(lights[0]))
+            assertEquals(false, round.light(lights[7]))
+            for (cup in lights.drop(1).dropLast(1)) assertNull(round.light(cup))
+            assertEquals(true, round.light(lights[7]))
+        }
     }
 
     @Test fun babiesPutACandleAnywhere() {
@@ -63,7 +80,7 @@ class HanukkiahTest {
         assertEquals(2, round.placed)
         round.take()
         assertNull(round.light(0))
-        assertEquals(true, round.light(0))
+        assertEquals(true, round.light(1))
     }
 
     @Test fun sheheheyanuIsForTheFirstNightOnly() {

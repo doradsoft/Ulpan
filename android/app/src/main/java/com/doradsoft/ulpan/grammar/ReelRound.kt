@@ -142,7 +142,7 @@ internal class ReelRound(val orders: List<Order>, random: Random) : Challenge {
                             Turn("▲", "up", Modifier.fillMaxWidth()) { spin(-1) }
                             BoxWithConstraints(
                                 Modifier.fillMaxWidth().weight(1f).graphicsLayer { translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value }.clip(RoundedCornerShape(14.dp)).background(Color.White)
-                                    .border(4.dp, if (hint.visible && reel[now] == order.answer) Color(0xFF5FAE4B) else Color(0xFF3F4757), RoundedCornerShape(14.dp)).pointerInput(done, solved) {
+                                    .border(4.dp, if (hint.visible && reel[now] == order.answer) Color(0xFF5FAE4B) else Color(0xFF3F4757), RoundedCornerShape(14.dp)).teaches("reel", !solved, 0.5f to 0.8f, 0.5f to 0.2f).pointerInput(done, solved) {
                                         if (solved) return@pointerInput
                                         var left = 0f
                                         detectVerticalDragGestures(onDragStart = { left = 0f }) { change, move ->

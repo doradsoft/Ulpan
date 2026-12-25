@@ -250,7 +250,7 @@ private struct HomeLandBoard: View {
                            drop: { guest, point in if let home = under(point) { enter(guest, home) } }, tap: pick) { guest in
                     VStack(spacing: 0) {
                         art(guest.picture).frame(height: 56)
-                        label(guest.name, 15).lineLimit(1)
+                        label(guest.name, 15).lineLimit(1).staysOnCard()
                     }
                 }
                 .zIndex(1)

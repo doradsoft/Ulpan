@@ -402,8 +402,9 @@ private struct ShopBoard: View {
                 }
                 GeometryReader { area in
                     art(pack.picture).frame(width: area.size.width * scale, height: area.size.height * scale, alignment: .bottom)
-                        .frame(width: area.size.width, height: area.size.height, alignment: .bottom)
+                        .frame(width: area.size.width, height: area.size.height, alignment: .bottom).carried(held == i, drag)
                 }
+                .zIndex(1)
                 VStack(spacing: 0) {
                     label(Money.text(pack.price), 22)
                     if s.solved {
@@ -418,7 +419,7 @@ private struct ShopBoard: View {
             .overlay(shape.strokeBorder(Color(hex: chosen ? "3FA35B" : lit ? "E79D13" : "DFD5BF"), lineWidth: chosen || lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(pack.reading) }))
-        .scaleEffect(held == i ? 1.12 : 1).offset(held == i ? drag : .zero).zIndex(held == i ? 1 : 0).allowsHitTesting(!s.solved)
+        .teaches("card", !s.solved && i == 0, (0.5, 0.4), (0.5, 1.6)).zIndex(held == i ? 1 : 0).allowsHitTesting(!s.solved)
         .accessibilityLabel(pack.reading.text).accessibilityIdentifier("pack-\(i)")
     }
 
@@ -646,7 +647,7 @@ private struct MealBoard: View {
             s.reader.preview(food.reading)
         } label: {
             VStack(spacing: 2) {
-                art(food.product.picture).frame(maxWidth: .infinity, maxHeight: .infinity)
+                art(food.product.picture).frame(maxWidth: .infinity, maxHeight: .infinity).carried(held == food, drag).zIndex(1)
                 label("\(MealPlan.until)\n\(MealPlan.dayNames[food.last])", 15).multilineTextAlignment(.center).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity).background(Color(hex: "FFE36B"), in: RoundedRectangle(cornerRadius: 8))
             }
@@ -654,7 +655,7 @@ private struct MealBoard: View {
             .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(food.reading) }))
-        .scaleEffect(held == food ? 1.12 : 1).modifier(Shake(amount: wrong == food ? shake : 0)).offset(held == food ? drag : .zero)
+        .teaches("card", !s.solved && !gone, (0.5, 0.4), (0.5, -1.2)).modifier(Shake(amount: wrong == food ? shake : 0))
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone).accessibilityHidden(gone)
         .accessibilityLabel(food.reading.text).accessibilityIdentifier("food-\(round.foods.firstIndex(of: food) ?? 0)")
     }

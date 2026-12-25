@@ -602,14 +602,13 @@ private struct SignBoard: View {
         return Button { pick(sign) } label: {
             ZStack {
                 shape.fill(.white)
-                art(sign.picture, side * 0.84)
+                art(sign.picture, side * 0.84).carried(held == sign, drag)
             }
             .frame(width: side, height: side).overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(sign.name) }))
-        .scaleEffect(held == sign ? 1.12 : 1)
-        .modifier(Shake(amount: missed == sign ? shake : 0))
-        .offset(held == sign ? drag : .zero).zIndex(held == sign ? 1 : 0)
+        .teaches("card", !s.solved && sign == round.tray.first { !round.placed.contains($0) }, (0.5, 0.4), (0.5, -1.2))
+        .modifier(Shake(amount: missed == sign ? shake : 0)).zIndex(held == sign ? 1 : 0)
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .accessibilityHidden(gone).accessibilityLabel(sign.name).accessibilityIdentifier("sign-\(sign.rawValue)")
     }

@@ -1366,22 +1366,33 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
-    @Test fun cupFillsWhileTheJugIsHeld() {
+    @Test fun jugAndCupPourWhenTheyAreTilted() {
         val round = CupRound(kitchenRounds(Difficulty.LITTLE, Random(1)).first().question, Liquid.WATER, 4, 2)
         ui.setContent {
             ChallengeRounds(Game.KITCHEN_MEASURE, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
         }
         ui.mainClock.autoAdvance = false
-        val jug = ui.onNodeWithTag("pour")
-        jug.performTouchInput { down(center) }
-        ui.mainClock.advanceTimeBy(3700)
-        jug.performTouchInput { up() }
-        ui.mainClock.advanceTimeBy(300)
+        val cup = ui.onNodeWithTag("cup")
+        // The jug stands at the right end of the rim of the cup.
+        fun tilt(from: Offset, by: Float, until: (Float) -> Boolean) {
+            cup.performTouchInput {
+                down(from)
+                moveBy(Offset(by, 0f))
+            }
+            var frames = 0
+            while (!until(round.level) && frames++ < 400) ui.mainClock.advanceTimeByFrame()
+            cup.performTouchInput { up() }
+            ui.mainClock.advanceTimeBy(300)
+        }
+        val size = cup.fetchSemanticsNode().size
+        val tall = minOf(size.height * 0.68f, size.width * 0.74f)
+        val side = minOf(size.height * 0.3f, size.width * 0.4f)
+        val lip = Offset(size.width / 2 + tall * 0.78f * 0.22f, size.height * 0.94f - tall - side * 0.12f)
+        tilt(lip + Offset(side * 0.4f, side * 0.4f), -side) { it > 0.68f }
         ui.runOnIdle { assertEquals(0.75f, round.level) }
         ui.onNodeWithText("נסו שוב").assertExists()
-        // The sink takes one mark at a tap, and the right amount ends the round.
-        ui.onNodeWithTag("pour-out").performTouchInput { click() }
-        ui.mainClock.advanceTimeBy(300)
+        // A cup that leans pours out down to its rim.
+        tilt(Offset(size.width / 2f, size.height * 0.94f - tall / 2), tall * 0.6f * 55 / 78) { it < 0.52f }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

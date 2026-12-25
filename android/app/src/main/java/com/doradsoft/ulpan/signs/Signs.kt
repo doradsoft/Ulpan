@@ -108,11 +108,11 @@ internal fun signRounds(level: Difficulty, random: Random): List<Challenge> = wh
         val bad = listOf(Creature.HORSE, Creature.DOG, Creature.ELEPHANT, Creature.CAT).shuffled(random)
         val land = listOf(good[0], bad[0], if (random.nextBoolean()) good[1] else bad[1]).shuffled(random)
         val sea = listOf(listOf(Creature.CARP, Creature.SALMON, Creature.TILAPIA).random(random), listOf(Creature.SHARK, Creature.OCTOPUS, Creature.CRAB).random(random)).shuffled(random)
-        listOf(land[0], sea[0], land[1], sea[1], land[2]).map(::InspectRound)
+        listOf(land[0], sea[0], land[1], sea[1], land[2]).map { InspectRound(it, stars = true) }
     }
     Difficulty.BIG -> {
         val two = listOf(Creature.PIG, listOf(Creature.CAMEL, Creature.HYRAX, Creature.RABBIT).random(random)).shuffled(random)
-        listOf(InspectRound(two[0]), birds(random), InspectRound(Creature.SLICE), InspectRound(two[1]), oneSign(random))
+        listOf(InspectRound(two[0], stars = true), birds(random), InspectRound(Creature.SLICE), InspectRound(two[1]), oneSign(random))
     }
     Difficulty.TEEN -> {
         val three = listOf(Creature.ROOSTER, Creature.STRANGER, Creature.EAGLE).shuffled(random)

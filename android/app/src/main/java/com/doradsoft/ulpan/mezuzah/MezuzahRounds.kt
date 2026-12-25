@@ -364,6 +364,7 @@ internal class ScrollRound(random: Random) : Challenge {
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
             Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).background(Color(0xFF7A5233)).border(if (over) 5.dp else 0.dp, if (over) Color(0xFFFFC23C) else Color.Transparent, RoundedCornerShape(24.dp))
                 .onGloballyPositioned { places[Unit] = it.boundsInRoot() }.testTag("parchment")
+                .teaches("roll", !solved && full, 0.2f to 0.5f, 0.7f to 0.5f)
                 .pointerInput(solved, full) { if (!solved && full) detectTapGestures { roll(0.25f)?.let(answer) } }
                 .pointerInput(solved, full) { if (!solved && full) detectHorizontalDragGestures { change, by -> change.consume(); roll(by / size.width)?.let(answer) } }, Alignment.Center) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -399,7 +400,7 @@ internal class ScrollRound(random: Random) : Challenge {
                 if (full) Line(rollIt.text, 24.sp, Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).answerClick(onPreview = { reader.preview(rollIt) }) { reader.preview(rollIt) }.padding(14.dp).testTag("roll-it"), lines = 1)
                 else Hand(cards.indices.toList(), { cards[it] !in written }, 72.dp, 2) { i, modifier ->
                     val passage = cards[i]
-                    DragCard("passage-$passage", passage.reading, hint.visible && passage.ordinal == written.size, if (missed == passage) shake.value else 0f, places, reader, { over = it != null }, { give(passage) }, { give(passage) }, modifier) {
+                    DragCard("passage-$passage", passage.reading, hint.visible && passage.ordinal == written.size, if (missed == passage) shake.value else 0f, places, reader, { over = it != null }, { give(passage) }, { give(passage) }, modifier, words = true) {
                         Box(Modifier.fillMaxSize().padding(6.dp), Alignment.Center) { Line("${passage.reading.text}…", 20.sp) }
                     }
                 }

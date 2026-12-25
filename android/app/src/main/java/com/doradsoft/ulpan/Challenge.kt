@@ -65,6 +65,7 @@ internal fun ChallengeRounds(
     ).first
     var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
     var index by rememberSaveable { mutableIntStateOf(0) }
+    val teacher = remember(game, difficulty) { Teacher() }
     val rounds = remember(game, difficulty, seed) { deal(difficulty, Random(seed)) }
     key(seed, index) {
         val round = rounds[index]
@@ -157,7 +158,7 @@ internal fun ChallengeRounds(
                         } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
                     }
                     Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        round.Play(solved, reader, ::checkAnswer)
+                        Taught(teacher, Modifier.fillMaxSize()) { round.Play(solved, reader, ::checkAnswer) }
                     }
                     // A completed painting keeps its caption above the next-round button.
                     if (solved && caption != null) {

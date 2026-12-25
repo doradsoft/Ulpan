@@ -428,7 +428,7 @@ internal class FoldRound(val paper: Paper, val all: Boolean, start: Float) : Cha
             Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
                 if (all) Line(rtl("קווי מראה: ${found.size}"), 19.sp, Modifier.align(Alignment.CenterHorizontally).background(Color(0xFFE3F1FB), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 6.dp), lines = 1)
                 Canvas(
-                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).background(night).pointerInput(solved, folding) {
+                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).background(night).teaches("paper", !solved) { size -> around(Offset(size.width / 2, size.height / 2), minOf(size.width, size.height) * 0.36f, -30f, 40f) }.pointerInput(solved, folding) {
                         if (!solved && !folding) awaitEachGesture {
                             val down = awaitFirstDown()
                             fun turnTo(point: Offset) {

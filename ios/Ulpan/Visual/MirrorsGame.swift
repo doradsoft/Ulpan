@@ -757,6 +757,7 @@ private struct MirrorFoldBoard: View {
             GeometryReader { area in
                 MirrorSheet(round: round, met: met, solved: s.solved, folding: folding, help: s.hint && !s.solved, fold: fold)
                     .contentShape(Rectangle())
+                    .teaches("paper", !s.solved) { size in Teacher.around(CGPoint(x: size.width / 2, y: size.height / 2), min(size.width, size.height) * 0.36, from: -30, to: 40) }
                     .gesture(DragGesture(minimumDistance: 0).onChanged { move in
                         let x = move.location.x - area.size.width / 2, y = move.location.y - area.size.height / 2
                         guard !s.solved, !folding, hypot(x, y) > 24 else { return }

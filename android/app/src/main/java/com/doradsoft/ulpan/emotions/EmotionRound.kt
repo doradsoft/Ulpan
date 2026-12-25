@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -37,6 +38,7 @@ import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -351,9 +353,8 @@ internal class HelpRound(val trouble: Trouble, private val kid: Int, val tray: L
                     val lit = hint.visible && thing == trouble.help
                     val name = things.getValue(thing)
                     Box(Modifier.weight(1f, fill = false).widthIn(max = 112.dp).aspectRatio(1f).zIndex(if (drag == Offset.Zero) 0f else 1f).graphicsLayer {
-                        translationX = drag.x + if (missed == thing) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
-                        translationY = drag.y
-                    }.testTag("help-$thing").pointerInput(thing) {
+                        translationX = if (missed == thing) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
+                    }.testTag("help-$thing").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.2f).pointerInput(thing) {
                         detectDragGestures(onDragCancel = { drag = Offset.Zero }, onDragEnd = {
                             val thrown = drag.y < -size.height * 0.5f
                             drag = Offset.Zero
@@ -362,10 +363,10 @@ internal class HelpRound(val trouble: Trouble, private val kid: Int, val tray: L
                             change.consume()
                             drag += move
                         }
-                    }.clip(RoundedCornerShape(18.dp)).background(Color.White)
+                    }.background(Color.White, RoundedCornerShape(18.dp))
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
                         .answerClick(onPreview = { reader.preview(name) }) { answer(give(thing)) }.semantics { contentDescription = name.text }, Alignment.Center) {
-                        Image(pictures.getValue(thing), null, Modifier.fillMaxSize(0.76f))
+                        Image(pictures.getValue(thing), null, Modifier.fillMaxSize(0.76f).offset { IntOffset(drag.x.roundToInt(), drag.y.roundToInt()) })
                     }
                 }
             }

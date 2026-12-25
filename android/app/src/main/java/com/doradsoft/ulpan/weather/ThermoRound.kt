@@ -21,10 +21,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -152,7 +153,7 @@ internal class ThermoRound(
                     Canvas(Modifier.width(if (both) 150.dp else 112.dp).fillMaxHeight().testTag("thermometer").semantics {
                         contentDescription = "מדחום"
                         stateDescription = degrees(value).text
-                    }.pointerInput(solved) {
+                    }.teaches("thermometer", !solved, 0.5f to 0.65f, 0.5f to 0.35f, 0.5f to 0.65f).pointerInput(solved) {
                         if (!solved) awaitEachGesture {
                             fun follow(at: Offset) = move(degreeAt(at.y, size.height.toFloat()))
                             val down = awaitFirstDown()
@@ -231,7 +232,7 @@ internal class ThermoRound(
         // Two arrows say that the liquid can be dragged.
         val grip = if (lit) Color(0xFFE79D13) else Color(0xFF6B7783)
         drawRoundRect(grip, Offset(middle - tube * 0.75f, y(shown) - 4.dp.toPx()), Size(tube * 1.5f, 8.dp.toPx()), CornerRadius(4.dp.toPx()))
-        if (lit) drawRoundRect(grip, size = size, cornerRadius = CornerRadius(24.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
+        if (lit) drawRoundRect(grip, size = size, cornerRadius = CornerRadius(24.dp.toPx()), style = Stroke(4.dp.toPx()))
     }
 
     private fun DrawScope.arrow(color: Color, at: Offset, way: Int) {
@@ -267,11 +268,11 @@ internal class ThermoRound(
         if (left > 0.05f) picture("snowman", w * 0.8f, h * 0.82f, minOf(h * 0.26f, w * 0.34f), Modifier.graphicsLayer {
             scaleY = left
             scaleX = 0.7f + 0.3f * left
-            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+            transformOrigin = TransformOrigin(0.5f, 1f)
         })
         if (temperature > 14) for (x in listOf(0.72f, 0.9f)) picture("flower", w * x, h * 0.8f, h * 0.09f, Modifier.graphicsLayer {
             rotationZ = if (temperature > 34) 60f else sin(clock + x * 9) * 5
-            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+            transformOrigin = TransformOrigin(0.5f, 1f)
         })
         val degree = temperature.roundToInt()
         val worn = when {
@@ -298,10 +299,10 @@ internal class ThermoRound(
             drawOval(Color(0xFF6FA9D2), corner, Size(area.width * part, area.height * part))
             val ring = clock * 0.4f % 1f
             drawOval(Color.White.copy(alpha = (1 - ring) * 0.7f), at + Offset(area.width * (0.5f - 0.3f * ring * part), area.height * (0.5f - 0.3f * ring * part)),
-                Size(area.width * 0.6f * ring * part, area.height * 0.6f * ring * part), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                Size(area.width * 0.6f * ring * part, area.height * 0.6f * ring * part), style = Stroke(2.dp.toPx()))
         } else {
             drawOval(Color(0xFFD9F0FB), at, area)
-            drawOval(Color(0xFF9CCBE6), at, area, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            drawOval(Color(0xFF9CCBE6), at, area, style = Stroke(3.dp.toPx()))
             for ((x, y, long) in listOf(Triple(0.25f, 0.35f, 0.2f), Triple(0.5f, 0.6f, 0.26f), Triple(0.62f, 0.25f, 0.14f)))
                 drawLine(Color.White, at + Offset(area.width * x, area.height * y), at + Offset(area.width * (x + long), area.height * (y - 0.16f)), 3.dp.toPx(), StrokeCap.Round)
         }

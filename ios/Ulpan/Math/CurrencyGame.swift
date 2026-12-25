@@ -401,11 +401,11 @@ private struct PostcardBoard: View {
             picked = picked == money ? nil : money
             s.reader.preview(money.name)
         } label: {
-            ForeignNote(money: money, text: round.label(money), width: width * 0.88).frame(width: width, height: width * 0.66).background(.white, in: shape)
+            ForeignNote(money: money, text: round.label(money), width: width * 0.88).frame(width: width, height: width * 0.66).carried(held == money, drag).background(.white, in: shape)
                 .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(money.name) }))
-        .scaleEffect(held == money ? 1.12 : 1).modifier(Shake(amount: missed == money ? shake : 0)).offset(held == money ? drag : .zero)
+        .teaches("card", !s.solved && !gone, (0.5, 0.4), (0.5, -1.2)).modifier(Shake(amount: missed == money ? shake : 0))
         .zIndex(held == money ? 1 : 0).opacity(gone ? 0 : 1).allowsHitTesting(!gone).accessibilityHidden(gone)
         .accessibilityLabel(money.name).accessibilityIdentifier("note-\(money.rawValue)")
     }
@@ -594,11 +594,11 @@ private struct ExchangeBoard: View {
             if trayFrame.contains(move.location) { pay(value) }
         }
         return Button { pay(value) } label: {
-            WorldPiece(money: round.money, value: value, width: min(width * 0.84, 92)).frame(width: width, height: min(width * 0.72, 70)).background(.white, in: shape)
+            WorldPiece(money: round.money, value: value, width: min(width * 0.84, 92)).frame(width: width, height: min(width * 0.72, 70)).carried(held == value, drag).background(.white, in: shape)
                 .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(reading) }))
-        .scaleEffect(held == value ? 1.12 : 1).offset(held == value ? drag : .zero).zIndex(held == value ? 1 : 0)
+        .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2)).zIndex(held == value ? 1 : 0)
         .accessibilityLabel(reading.text).accessibilityIdentifier("cash-\(value)")
     }
 }
@@ -819,6 +819,10 @@ private struct RateMoveBoard: View {
                     .frame(width: 40, height: 40).position(x: edge + wide * RateMove.part(rate), y: middle)
             }
             .contentShape(Rectangle())
+            .teaches("rate", !s.solved) { _ in
+                let from = CGPoint(x: edge + wide * RateMove.part(round.start), y: middle)
+                return [from, CGPoint(x: from.x + wide * 0.18, y: middle), CGPoint(x: from.x - wide * 0.12, y: middle)]
+            }
             .gesture(DragGesture(minimumDistance: 2).onChanged { value in
                 guard !s.solved else { return }
                 s.dismissHint()

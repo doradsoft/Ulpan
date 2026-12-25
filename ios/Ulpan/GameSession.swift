@@ -76,6 +76,8 @@ final class GameSession: ObservableObject {
     let today: HebrewDay
     let roundID: UUID
     let reader: BoardReader
+    /// Shows with a hand what can be dragged.
+    let teacher: Teacher
 
     @Published var players = LocalPlayers()
     @Published private(set) var boardID = UUID()
@@ -99,18 +101,19 @@ final class GameSession: ObservableObject {
     private var retryTask: Task<Void, Never>?
     private var hintTask: Task<Void, Never>?
 
-    init(lesson: Lesson, level: Level, today: HebrewDay, reader: BoardReader, roundID: UUID = UUID()) {
+    init(lesson: Lesson, level: Level, today: HebrewDay, reader: BoardReader, roundID: UUID = UUID(), teacher: Teacher? = nil) {
         self.lesson = lesson
         self.level = level
         self.today = today
         self.reader = reader
         self.roundID = roundID
+        self.teacher = teacher ?? Teacher()
         reader.useVocabulary(for: lesson, level: level)
     }
 
     func restarted(at nextLevel: Level?) -> GameSession {
         let next = GameSession(lesson: lesson, level: nextLevel ?? level, today: today, reader: reader,
-                               roundID: nextLevel == nil ? UUID() : roundID)
+                               roundID: nextLevel == nil ? UUID() : roundID, teacher: nextLevel == nil ? teacher : nil)
         next.players = players
         return next
     }

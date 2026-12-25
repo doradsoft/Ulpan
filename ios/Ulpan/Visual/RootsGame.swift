@@ -287,7 +287,7 @@ private struct RootTreeBoard: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 24)).modifier(Placed(space: "tree") { frame = $0 })
             if whole && !s.solved {
-                PrayerHand(s: s, cards: Array(round.cards.indices), height: 58, narrow: 3, space: "tree", name: { round.cards[$0] }, shown: { !round.placed.contains($0) }, lit: { picked == $0 || (s.hint && root.family.contains(round.cards[$0])) }, shake: { wrong == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: Array(round.cards.indices), height: 58, narrow: 3, words: true, space: "tree", name: { round.cards[$0] }, shown: { !round.placed.contains($0) }, lit: { picked == $0 || (s.hint && root.family.contains(round.cards[$0])) }, shake: { wrong == $0 ? shake : 0 },
                            hover: { point in over = point.map { frame.contains($0) } == true }, drop: { card, point in if frame.contains(point) { hang(card) } }, tap: { card in
                     picked = card
                     s.reader.preview(round.cards[card])
@@ -398,7 +398,7 @@ private struct RootStreetBoard: View {
             }
             .background(LinearGradient(colors: [Color(hex: "39406F"), Color(hex: "E79A7C")], startPoint: .top, endPoint: .bottom)).clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: Array(round.verbs.indices), height: 54, narrow: 4, space: "street", name: { round.verbs[$0].word }, shown: { !round.home.contains($0) }, lit: { picked == $0 || hinted == $0 }, shake: { wrong == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: Array(round.verbs.indices), height: 54, narrow: 4, words: true, space: "street", name: { round.verbs[$0].word }, shown: { !round.home.contains($0) }, lit: { picked == $0 || hinted == $0 }, shake: { wrong == $0 ? shake : 0 },
                            hover: { point in over = point.flatMap(under) }, drop: { card, point in if let building = under(point) { enter(card, building) } }, tap: { card in
                     picked = card
                     s.reader.preview(round.verbs[card].word)

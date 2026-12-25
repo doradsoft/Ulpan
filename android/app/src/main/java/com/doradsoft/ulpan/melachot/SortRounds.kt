@@ -135,7 +135,7 @@ internal class SortRound(val sorting: Sorting, val places: List<Thing>, val card
                 DragCard("card-$card", thing.reading, picked == card, if (missed == card) shake.value else 0f, frames, reader, { over = it }, { act(put(card, it)) }, {
                     picked = card
                     reader.preview(thing.reading)
-                }, modifier) {
+                }, modifier, words = thing.picture == null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         thing.picture?.let { Image(pictures.getValue(it), null, Modifier.height(54.dp)) }
                         Line(thing.reading.text, if (long) 16.sp else if (thing.picture == null) 19.sp else 16.sp, lines = if (long && !pictured) 2 else 1)

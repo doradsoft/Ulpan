@@ -68,7 +68,7 @@ struct SizeBoard: View {
                 }
             }
             if !s.solved {
-                PrayerHand(s: s, cards: round.tags, height: 58, space: "sizes", name: \.tag.text, shown: { !round.placed.contains($0) },
+                PrayerHand(s: s, cards: round.tags, height: 58, words: true, space: "sizes", name: \.tag.text, shown: { !round.placed.contains($0) },
                            lit: { picked == $0 || next == $0 }, shake: { missed?.tag == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) },
                            drop: { tag, point in if let thing = under(point) { give(tag, thing) } }, tap: pick) { label($0.tag.text, 22) }
                     .zIndex(1)

@@ -59,9 +59,15 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryJourneyCanBeFinished() {
-        let texts = Story.every.flatMap { [$0.start, $0.end] + $0.lengths } + TimeLength.words.values + [Missing.end, .start, .length].map(\.question) + Array(Journey.signs.values)
+        let texts = Story.every.flatMap { [$0.start.name, $0.end.name] + $0.lengths + Array($0.asks.values) } + TimeLength.words.values + Array(Journey.signs.values)
         for text in texts { XCTAssertNotNil(Reading.lookup(text), text) }
-        for story in Story.every { XCTAssertNotNil(Art.load("object_\(story.picture)"), story.picture) }
+        for story in Story.every {
+            for name in [story.picture, story.start.back, story.start.front, story.end.back, story.end.front] { XCTAssertNotNil(Art.load("object_\(name)"), name) }
+        }
+        let trip = Journey(.end, .train, 8 * 60 + 45, [30], step: 15)
+        XCTAssertEqual(trip.narration.map(\.text), ["הרכבת יוצאת ברבע לתשע", "נוסעת חצי שעה"])
+        // ב takes a hirik before a silent syllable.
+        XCTAssertTrue(Journey(.end, .train, 8 * 60, [30], step: 15).narration[0].ipa.contains(" biʃmˈone"))
         for minutes in [25, 80, 135] { XCTAssertEqual(TimeLength.reading(of: TimeLength.reading(minutes).text), TimeLength.reading(minutes)) }
         XCTAssertEqual(Journey(.end, .train, 23 * 60 + 40, [35], step: 5, full: true).answer.text, "שתים עשרה ורבע בלילה")
         for level in [Level.little, .big, .teen] {
@@ -712,9 +718,34 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    /// They are put in on one side in any order, and are lit from the new one on (או״ח תרע״ו ה׳, and the ט״ז there from the other side).
+    func testBothCustomsOfTheHanukkiahAreKept() {
+        for (cups, lights) in [([1, 0, 2], [2, 1, 0]), ([6, 7, 5], [5, 6, 7])] {
+            var round = HanukkahLighting(night: 3)
+            XCTAssertEqual(round.place(3), false)
+            XCTAssertNil(round.place(cups[0]))
+            // The other side does not go with the side that was chosen.
+            XCTAssertEqual(round.place(7 - cups[0]), false)
+            for cup in cups.dropFirst() { XCTAssertNil(round.place(cup)) }
+            XCTAssertNil(round.take())
+            XCTAssertEqual(round.light(lights[2]), false)
+            XCTAssertNil(round.light(lights[0]))
+            XCTAssertNil(round.light(lights[1]))
+            XCTAssertEqual(round.light(lights[2]), true)
+        }
+        // On the eighth night both sides are full, and the lighting begins at either end.
+        for lights in [Array(0..<8), Array((0..<8).reversed())] {
+            var round = HanukkahLighting(night: 8)
+            for cup in [3, 0, 7, 1, 6, 2, 5, 4] { XCTAssertNil(round.place(cup)) }
+            XCTAssertNil(round.take())
+            for cup in lights.dropLast() { XCTAssertNil(round.light(cup)) }
+            XCTAssertEqual(round.light(lights[7]), true)
+        }
+    }
+
     func testEveryHanukkiahCanBeLit() {
         var words = HanukkahLighting.nights + HanukkahBlessing.allCases.map(\.rawValue) + HanukkahFlame.allCases.map(\.rawValue) + HanukkahEvening.allCases.map(\.rawValue)
-        words += [HanukkahLighting.question, HanukkahLighting.tooMany, HanukkahLighting.missing, HanukkahLighting.fromRight, HanukkahLighting.fromNew, HanukkahLighting.withShamash]
+        words += [HanukkahLighting.question, HanukkahLighting.tooMany, HanukkahLighting.missing, HanukkahLighting.fromSide, HanukkahLighting.fromNew, HanukkahLighting.withShamash]
         words += [HanukkahLighting.shamash, HanukkahLighting.candle, HanukkahLighting.done, HanukkahLighting.whichWords, HanukkahLighting.firstNight]
         words += [HanukkahForge.question, HanukkahForge.done, HanukkahDoor.question, HanukkahDoor.done, HanukkahDoor.opposite, HanukkahDoor.higher, HanukkahDoor.lower]
         words += [HanukkahMeeting.question, HanukkahMeeting.match, HanukkahOil.question, HanukkahOil.done, HanukkahOil.spilled, HanukkahOil.olive, HanukkahOil.friday, HanukkahOil.weekday]
@@ -1125,13 +1156,12 @@ final class InteractiveGamesTests: XCTestCase {
     }
 
     func testEveryDialCanBeTurned() {
-        for missing in [Missing.end, .start, .length] {
-            XCTAssertNotNil(Reading.lookup(Journey(missing, .train, 540, [30], step: 30).dialQuestion))
-        }
         for level in [Level.little, .big, .teen] {
             for _ in 0..<60 {
                 for var round in Journey.dealDial(level: level) {
                     XCTAssertTrue(round.from < round.goal && round.goal < round.to)
+                    XCTAssertEqual(round.dialNarration.isEmpty, round.missing == .length)
+                    XCTAssertNotNil(Reading.lookup(round.question), round.question)
                     let way = round.missing == .start ? -1 : 1
                     XCTAssertNil(round.letGo())
                     round.hold(CGFloat(round.goal + way * round.step))

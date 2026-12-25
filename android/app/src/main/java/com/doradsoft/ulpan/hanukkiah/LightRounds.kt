@@ -30,8 +30,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +55,7 @@ import kotlin.random.Random
 private val lightQuestion = Reading("מד|לי|קים נ|רות!", "mad|li|kˈim ne|ʁˈot")
 private val tooMany = Reading("יו|תר מ|דיי", "jo|tˈeʁ mi|dˈaj")
 private val missing = Reading("ח|סר נר", "χa|sˈeʁ nˈeʁ")
-private val fromRight = Reading("מ|ני|חים מ|י|מין לש|מאל", "me|ni|χˈim mi|ja|mˈin lis|mˈol")
+private val fromSide = Reading("מת|חי|לים מ|ה|צד", "mat|χi|lˈim me|ha|tsˈad")
 private val fromNew = Reading("מת|חי|לים מ|ה|נר ה|ח|דש", "mat|χi|lˈim me|ha|nˈeʁ ha|χa|dˈaʃ")
 private val withShamash = Reading("מד|לי|קים עם ה|ש|מש", "mad|li|kˈim ʔˈim ha|ʃa|mˈaʃ")
 private val shamash = Reading("ש|מש", "ʃa|mˈaʃ")
@@ -155,14 +155,16 @@ private fun Street(light: Float, pictures: Map<String, ImageBitmap>, clock: Floa
 }
 
 /**
- * The night's candles are put in from the right, the shamash is taken, and it lights them from the new one on. The player is the one who counts:
- * the shamash is taken only when there are enough. Without [ordered] a candle goes to its place by itself. With [bless] the blessings come first.
+ * The night's candles are put in, in any order, in the cups of one side. The shamash is taken, and it lights them from the new one on, which is
+ * the innermost: או״ח תרע״ו ה׳ puts them in on the right and lights to the right, and the ט״ז there puts them in on the left and lights to the left. The player
+ * chooses by the side, and is the one who counts: the shamash is taken only when there are enough. Without [ordered] a candle goes to its place by
+ * itself. With [bless] the blessings come first.
  */
 internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boolean) : Challenge {
     override val question get() = if (blessing) whichWords else lightQuestion
-    override val source = if (ordered) "מניחים מימין לשמאל, מדליקים משמאל לימין" else "בכל לילה מוסיפים נר"
+    override val source = if (ordered) "מתחילים להדליק מהנר החדש. מניחים מימין, ויש שמניחים משמאל" else "בכל לילה מוסיפים נר"
     override val autoReadings get() = listOf(nights[night - 1])
-    override val readings get() = listOf(nights[night - 1], candle, shamash, tooMany, missing, withShamash, fromNew, fromRight) + if (bless) Blessing.entries.map { it.reading } + firstNight else emptyList()
+    override val readings get() = listOf(nights[night - 1], candle, shamash, tooMany, missing, withShamash, fromNew, fromSide) + if (bless) Blessing.entries.map { it.reading } + firstNight else emptyList()
     override val completionReading get() = happyHanukkah
     override val missReading get() = missed
     override val varietyKey get() = "$night"
@@ -170,10 +172,20 @@ internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boole
     override val minimumHeight = 560.dp
     override val progressValue get() = placed + lit + said + if (held) 1 else 0
 
-    internal var placed by mutableIntStateOf(0)
+    /** The cups that have a candle and the ones that burn, where 0 is the rightmost cup. */
+    internal var cups by mutableStateOf(emptyList<Int>())
         private set
-    internal var lit by mutableIntStateOf(0)
+    internal var burning by mutableStateOf(emptyList<Int>())
         private set
+    internal val placed get() = cups.size
+    internal val lit get() = burning.size
+
+    /** The two customs, each as the order of lighting. On the eighth night both have the same cups. */
+    private val customs = listOf((night - 1 downTo 0).toList(), (8 - night..7).toList())
+    /** What the player did fits these. */
+    private val open get() = customs.filter { it.containsAll(cups) && it.take(lit) == burning }
+    /** All the cups of the night, for the side that the player chose. */
+    internal val row get() = (open.firstOrNull() ?: customs[0])
     internal var said by mutableIntStateOf(0)
         private set
     internal var held by mutableStateOf(false)
@@ -189,14 +201,13 @@ internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boole
         return false
     }
 
-    /** Puts a candle in a place, where 0 is the rightmost. */
+    /** Puts a candle in a cup, where 0 is the rightmost. */
     internal fun place(at: Int): Boolean? {
-        if (held) return null
+        if (held || ordered && at in cups) return null
         hint.dismiss()
         if (placed == night) return miss(tooMany)
-        if (ordered && at < placed) return null
-        if (ordered && at != placed) return miss(fromRight)
-        placed++
+        if (ordered && customs.none { it.containsAll(cups + at) }) return miss(fromSide)
+        cups = cups + if (ordered) at else placed
         return null
     }
 
@@ -217,13 +228,13 @@ internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boole
         return null
     }
 
-    /** Lights the candle in a place. The newest is the leftmost. */
+    /** Lights the candle in a cup, from the newest one on. */
     internal fun light(at: Int): Boolean? {
-        if (at >= placed || blessing || at >= placed - lit) return null
+        if (at !in cups || at in burning || blessing) return null
         hint.dismiss()
         if (!held) return if (placed < night) null else miss(withShamash)
-        if (ordered && at != placed - lit - 1) return miss(fromNew)
-        lit++
+        if (ordered && open.none { it[lit] == at }) return miss(fromNew)
+        burning = burning + at
         return if (lit == night) true else null
     }
 
@@ -238,9 +249,9 @@ internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boole
         val step = LocalDensity.current.density
         var over by remember { mutableStateOf<Int?>(null) }
         var finger by remember { mutableStateOf<Offset?>(null) }
-        val many = if (solved) night else placed
-        val burning = if (solved) night else lit
-        val glow by animateFloatAsState(burning / 8f, tween(900), label = "glow")
+        val full = if (solved && lit < night) row else cups
+        val fires = if (solved) full else burning
+        val glow by animateFloatAsState(fires.size / 8f, tween(900), label = "glow")
         fun act(result: Boolean?) {
             if (!solved) result?.let(answer)
         }
@@ -283,15 +294,15 @@ internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boole
                             body(shape) { if (it == 4) shape.rise else 0f }
                             val next = when {
                                 solved || !hint.visible -> null
-                                !held && placed < night -> placed
-                                held && !blessing -> placed - lit - 1
+                                !held && placed < night -> row.reversed().first { it !in cups }
+                                held && !blessing -> row[lit]
                                 else -> null
                             }
                             for (at in listOfNotNull(next, over)) drawCircle(Color(0xAAFFC23C), shape.slot * 0.5f, Offset(shape.x(slotOf(at)), shape.top - shape.slot * 0.3f))
-                            for (i in 0 until many) {
+                            for (i in full) {
                                 val at = Offset(shape.x(slotOf(i)), shape.top)
                                 wax(at, shape, waxes[i % 4])
-                                if (i >= many - burning) flame(at - Offset(0f, shape.tall), shape.slot * 0.85f, clock.floatValue)
+                                if (i in fires) flame(at - Offset(0f, shape.tall), shape.slot * 0.85f, clock.floatValue)
                             }
                             // The shamash burns in its place, floats when it is taken, and follows the finger.
                             val at = finger?.let { it + Offset(0f, shape.tall * 0.4f) } ?: if (held && !solved) home - Offset(0f, shape.slot * (0.35f + 0.08f * sin(clock.floatValue * 3))) else home
@@ -304,7 +315,7 @@ internal class LightRound(val night: Int, val ordered: Boolean, val bless: Boole
                             val top = with(LocalDensity.current) { shape.top.toDp() }
                             val whole = with(LocalDensity.current) { shape.area.width.toDp() }
                             for (i in 0..7) Box(Modifier.offset(x = whole / 2 + slot * (slotOf(i) - 4.5f), y = top - slot * 2).size(slot, slot * 3).onGloballyPositioned { places[i] = it.boundsInRoot() }
-                                .answerClick(onPreview = { reader.preview(candle) }) { if (held || i < placed) act(light(i)) else act(place(i)) }.testTag("cup-$i"))
+                                .answerClick(onPreview = { reader.preview(candle) }) { if (held || i in cups) act(light(i)) else act(place(i)) }.testTag("cup-$i"))
                             Box(Modifier.offset(x = whole / 2 - slot / 2, y = top - slot * 3.2f).size(slot, slot * 3.2f).answerClick(onPreview = { reader.preview(shamash) }) { if (!held) act(take()) else reader.preview(shamash) }.testTag("shamash"))
                         }
                     }
@@ -378,7 +389,7 @@ internal class ForgeRound(start: List<Int>) : Challenge {
                     }
                 }
                 if (!solved) with(density) {
-                    for (slot in 0..8) Box(Modifier.offset(x = (shape.x(slot) - shape.slot / 2).toDp(), y = 0.dp).size(shape.slot.toDp(), (shape.top + shape.slot).toDp()).testTag("arm-$slot").pointerInput(slot, unit) {
+                    for (slot in 0..8) Box(Modifier.offset(x = (shape.x(slot) - shape.slot / 2).toDp(), y = 0.dp).size(shape.slot.toDp(), (shape.top + shape.slot).toDp()).testTag("arm-$slot").teaches("arm", slot == 1, 0.5f to 0.8f, 0.5f to 0.5f, 0.5f to 0.8f).pointerInput(slot, unit) {
                         var way = 0f
                         var from = 0
                         detectVerticalDragGestures(onDragStart = {

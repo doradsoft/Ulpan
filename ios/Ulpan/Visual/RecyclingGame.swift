@@ -492,7 +492,7 @@ private struct YardBoard: View {
         return Button { pick(thing) } label: {
             ZStack(alignment: .bottomLeading) {
                 shape.fill(.white)
-                picture(thing.picture, side * 0.8).frame(width: side, height: side)
+                picture(thing.picture, side * 0.8).frame(width: side, height: side).carried(held == thing, drag)
                 if !thing.parts.isEmpty {
                     picture("object_scissors", side * 0.24).padding(3)
                         .background(Color(hex: "FFE08A"), in: RoundedRectangle(cornerRadius: 10)).padding(3)
@@ -502,9 +502,8 @@ private struct YardBoard: View {
             .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(thing.name) }))
-        .scaleEffect(held == thing ? 1.12 : 1)
+        .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2))
         .modifier(Shake(amount: missed == thing ? shake : 0))
-        .offset(held == thing ? drag : .zero)
         .zIndex(held == thing ? 1 : 0)
         .id(thing.id).transition(.scale(scale: 0.7))
         .accessibilityLabel(thing.name).accessibilityIdentifier("thing-\(thing.id)")

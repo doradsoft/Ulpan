@@ -522,7 +522,7 @@ private struct Shop: View {
             .overlay(shape.strokeBorder(lit ? Color(hex: "FFC94A") : Color(hex: "7C8896"), lineWidth: lit ? 4 : 1).allowsHitTesting(false))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(Money.reading(value)) }))
-        .zIndex(held == value ? 1 : 0)
+        .teaches("card", !s.solved, (0.5, 0.5), (0.5, -1.5)).zIndex(held == value ? 1 : 0)
         .accessibilityLabel(Money.text(value)).accessibilityIdentifier("cash-\(value)")
     }
 }

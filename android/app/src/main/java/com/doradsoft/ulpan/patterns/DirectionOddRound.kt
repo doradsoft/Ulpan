@@ -239,7 +239,7 @@ internal class DirectionOddRound(val flyer: Flyer, val plan: FlockPlan, val wave
             }
             if (steering) {
                 val (x, y) = centers[wave.stray]
-                Box(Modifier.fillMaxSize().testTag("flock-dial").pointerInput(waveIndex) {
+                Box(Modifier.fillMaxSize().testTag("flock-dial").teaches("steer") { size -> around(Offset(size.width * (x / maxWidth), size.height * (y / maxHeight)), minOf(size.width, size.height) * 0.16f, -60f, 40f) }.pointerInput(waveIndex) {
                     detectDragGestures(onDragEnd = { rejoin()?.let(answer) }) { change, _ ->
                         change.consume()
                         aim(atan2(change.position.y - y.toPx(), change.position.x - x.toPx()) * 180f / PI.toFloat())

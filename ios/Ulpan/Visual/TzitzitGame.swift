@@ -383,7 +383,7 @@ private struct TzitzitLineBoard: View {
             }
             .background(LinearGradient(colors: [Color(hex: "8FD3F4"), Color(hex: "E3F6FD")], startPoint: .top, endPoint: .bottom)).clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: [0], height: 106, narrow: 3, space: "line", name: { _ in TzitzitLine.tzitzit }, shown: { _ in true }, lit: { _ in false }, shake: { _ in shake },
+                PrayerHand(s: s, cards: [0], height: 106, narrow: 3, paper: { _ in Color(hex: "7FA9DC") }, space: "line", name: { _ in TzitzitLine.tzitzit }, shown: { _ in true }, lit: { _ in false }, shake: { _ in shake },
                            hover: { point in over = point.flatMap(under) }, drop: { _, point in if let corner = under(point) { give(corner) } }, tap: { _ in s.reader.preview(TzitzitLine.tzitzit) }) { _ in
                     Canvas { ctx, size in TzitzitArt.tassel(CGPoint(x: size.width / 2, y: size.height * 0.08), size.height * 0.86, in: &ctx) }.background(Color(hex: "7FA9DC"))
                 }
@@ -482,7 +482,7 @@ private struct TzitzitThreadsBoard: View {
                         if !right { wobble() }
                         s.answer(right, completionName: right ? TzitzitThreads.done : nil, missName: TzitzitThreads.missing)
                     }
-                    PrayerHand(s: s, cards: [0], height: 100, narrow: 1, space: "threads", name: { _ in TzitzitThreads.thread }, shown: { _ in true }, lit: { _ in false }, shake: { _ in shake },
+                    PrayerHand(s: s, cards: [0], height: 100, narrow: 1, paper: { _ in Color(hex: "7FA9DC") }, space: "threads", name: { _ in TzitzitThreads.thread }, shown: { _ in true }, lit: { _ in false }, shake: { _ in shake },
                                hover: { point in over = point.map { frame.contains($0) } ?? false }, drop: { _, point in if frame.contains(point) { put() } }, tap: { _ in put() }) { _ in
                         Canvas { ctx, size in
                             for i in 0..<6 {
@@ -565,6 +565,7 @@ private struct TzitzitTyingBoard: View {
             GeometryReader { area in
                 ZStack(alignment: .leading) {
                     Canvas { ctx, size in draw(size, in: &ctx) }.modifier(Shake(amount: shake)).contentShape(Rectangle())
+                        .teaches("wind", !s.solved, (0.25, 0.5), (0.75, 0.5), (0.25, 0.5))
                         .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                             guard !s.solved, hypot(drag.translation.width, drag.translation.height) > 8 else { return }
                             if finger == nil { side = drag.startLocation.x < area.size.width / 2 ? -1 : 1 }
@@ -669,7 +670,7 @@ private struct TzitzitSumBoard: View {
             .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(over ? Color(hex: "E79D13") : Color.clear, lineWidth: 5)).modifier(Placed(space: "sum") { frame = $0 })
             .accessibilityElement(children: .contain).accessibilityIdentifier("sum")
             if !s.solved {
-                PrayerHand(s: s, cards: round.parts, height: 74, narrow: 3, space: "sum", name: \.rawValue, shown: { !round.found.contains($0) }, lit: { s.hint && $0.counts }, shake: { missed == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: round.parts, height: 74, narrow: 3, words: true, space: "sum", name: \.rawValue, shown: { !round.found.contains($0) }, lit: { s.hint && $0.counts }, shake: { missed == $0 ? shake : 0 },
                            hover: { point in over = point.map { frame.contains($0) } ?? false }, drop: { part, point in if frame.contains(point) { give(part) } }, tap: give) { part in
                     VStack(spacing: 0) {
                         label("\(part.number)", 26)
@@ -717,6 +718,7 @@ private struct TzitzitDawnBoard: View {
             GeometryReader { area in
                 ZStack {
                     TimelineView(.animation(minimumInterval: 1 / 30)) { time in Canvas { ctx, size in draw(size, moment(time.date), in: &ctx) } }.contentShape(Rectangle())
+                        .teaches("sun", !round.morning && !s.solved, (0.8, 0.88), (0.8, 0.4))
                         .gesture(DragGesture(minimumDistance: 4).onChanged { drag in
                             guard !s.solved, !round.morning else { return }
                             s.dismissHint()
@@ -730,7 +732,7 @@ private struct TzitzitDawnBoard: View {
             .clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
                 if round.morning {
-                    PrayerHand(s: s, cards: TzitzitWrap.allCases, height: 84, narrow: 2, space: "dawn", name: \.rawValue, shown: { !round.given.contains($0) }, lit: { picked == $0 }, shake: { _ in shake },
+                    PrayerHand(s: s, cards: TzitzitWrap.allCases, height: 84, narrow: 2, words: true, space: "dawn", name: \.rawValue, shown: { !round.given.contains($0) }, lit: { picked == $0 }, shake: { _ in shake },
                                hover: { point in over = point.flatMap(under) }, drop: { words, point in if let wrap = under(point) { give(words, wrap) } }, tap: { words in
                                    picked = words
                                    s.reader.preview(words.rawValue)
@@ -894,6 +896,11 @@ private struct TzitzitThirdBoard: View {
     var body: some View {
         GeometryReader { area in
             TimelineView(.animation(minimumInterval: 1 / 30, paused: !s.solved)) { time in Canvas { ctx, size in draw(size, moment(time.date), in: &ctx) } }.contentShape(Rectangle())
+                .teaches("third", !s.solved) { size in
+                    let wide = min(size.height * 0.06, size.width * 0.12)
+                    let at = CGPoint(x: size.width / 2 + wide * 2.4, y: size.height * (0.12 + Self.long * CGFloat(round.part)) + wide * 0.3)
+                    return [at, CGPoint(x: at.x, y: at.y + size.height * 0.1), CGPoint(x: at.x, y: at.y - size.height * 0.1)]
+                }
                 .gesture(DragGesture(minimumDistance: 4).onChanged { drag in
                     guard !s.solved else { return }
                     s.dismissHint()

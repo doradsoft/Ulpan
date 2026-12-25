@@ -159,7 +159,7 @@ internal class PathRound(override val question: Reading, val steps: List<Step>, 
                 DragCard("card-$card", cards[card], picked == card || hint.visible && waiting != null && steps[waiting].card == cards[card], if (missed == card) shake.value else 0f, frames, reader, { over = it }, { act(card, it) }, {
                     picked = card
                     reader.preview(cards[card])
-                }, modifier) { Line(cards[card].text, 22.sp, lines = 1) }
+                }, modifier, words = true) { Line(cards[card].text, 22.sp, lines = 1) }
             }
         }
     }

@@ -110,6 +110,7 @@ internal class WaitRound(val custom: Custom, val start: Int, private val step: I
                 val both = Modifier.fillMaxSize()
                 @Composable
                 fun face() = Dial(start, shown, solved, if (hint.visible && !solved) custom.hours * 60 else null, Modifier.size(dial).testTag("dial").semantics { contentDescription = clock(start + shown).reading().text }
+                    .teaches("dial", !solved) { size -> around(Offset(size.width / 2, size.height / 2), size.width * 0.36f, -90f, 30f) }
                     .pointerInput(solved) {
                         if (!solved) detectDragGestures(onDragStart = { spin = waited.toFloat() }, onDragEnd = {
                             if (waited > 0) if (check()) answer(true) else answer(false)

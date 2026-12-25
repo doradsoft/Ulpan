@@ -310,6 +310,7 @@ private struct WheelBoard: View {
                 }
             }
             Color.clear.contentShape(Circle())
+                .teaches("wheel", !done) { size in Teacher.around(CGPoint(x: size.width / 2, y: size.height / 2), size.width * 0.44, from: -70, to: 0) }
                 .gesture(DragGesture(minimumDistance: 2).onChanged { value in
                     guard !done else { return }
                     let angle = atan2(value.location.y - radius, value.location.x - radius) * 180 / .pi

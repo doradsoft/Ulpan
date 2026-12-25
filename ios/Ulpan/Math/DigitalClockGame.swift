@@ -78,6 +78,9 @@ struct DayTime: Hashable {
         return words + (Reading.lookup(part) ?? Reading(part, ""))
     }
 
+    /// The words after "in", as in ברבע לתשע.
+    var moment: Reading { reading.after("ב", minute <= 30 && [2, 8, 12].contains((hour + 11) % 12 + 1) ? "bi" : "be") }
+
     private static let spoken: [String: Reading] = {
         var all = [String: Reading]()
         for minutes in stride(from: 0, to: 1440, by: 5) {

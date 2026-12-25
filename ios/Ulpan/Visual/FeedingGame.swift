@@ -345,18 +345,17 @@ private struct Restaurant: View {
             ZStack {
                 shape.fill(.white)
                 if sitting.masked {
-                    Canvas { ctx, size in FeedingArt.mouth(guest.diet, size, in: &ctx) }
+                    Canvas { ctx, size in FeedingArt.mouth(guest.diet, size, in: &ctx) }.carried(held == guest, drag)
                 } else {
-                    picture(guest.picture, side * 0.78)
+                    picture(guest.picture, side * 0.78).carried(held == guest, drag)
                 }
             }
             .frame(width: side, height: side)
             .overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color(hex: "DFD5BF"), lineWidth: lit ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { if !sitting.masked { s.reader.preview(guest.name) } }))
-        .scaleEffect(held == guest ? 1.12 : 1)
+        .teaches("card", !s.solved && guest == sitting.tray.first { !sitting.seated.contains($0) }, (0.5, 0.4), (0.5, -1.2))
         .modifier(GuestShake(amount: missed == guest ? shake : 0))
-        .offset(held == guest ? drag : .zero)
         .zIndex(held == guest ? 1 : 0)
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .accessibilityLabel(sitting.masked ? "אורח מסתורי \((sitting.tray.firstIndex(of: guest) ?? 0) + 1)" : guest.name)

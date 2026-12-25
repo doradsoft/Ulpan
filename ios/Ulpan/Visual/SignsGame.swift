@@ -120,9 +120,14 @@ struct GlassInspect {
     static let reach: CGFloat = 0.13
 
     let creature: GlassCreature
+    /// Small stars twinkle where a sign waits.
+    let stars: Bool
     private(set) var found = Set<GlassSign>()
 
-    init(_ creature: GlassCreature) { self.creature = creature }
+    init(_ creature: GlassCreature, stars: Bool = false) {
+        self.creature = creature
+        self.stars = stars
+    }
 
     var question: String { creature == .slice ? "רק נתח. הדג כשר?" : "בודקים סימנים" }
     var done: String { creature == .slice ? Self.finToo : stamp(creature.good) }
@@ -217,16 +222,16 @@ enum GlassTask {
     }
 
     static func deal(level: Level) -> [GlassTask] {
-        func inspect(_ creature: GlassCreature) -> GlassTask { .inspect(GlassInspect(creature)) }
+        func inspect(_ creature: GlassCreature, stars: Bool = false) -> GlassTask { .inspect(GlassInspect(creature, stars: stars)) }
         switch level {
         case .baby, .little:
             let good = [GlassCreature.cow, .sheep, .goat, .deer].shuffled(), bad = [GlassCreature.horse, .dog, .elephant, .cat].shuffled()
             let land = [good[0], bad[0], Bool.random() ? good[1] : bad[1]].shuffled()
             let sea = [[GlassCreature.carp, .salmon, .tilapia].shuffled()[0], [GlassCreature.shark, .octopus, .crab].shuffled()[0]].shuffled()
-            return [land[0], sea[0], land[1], sea[1], land[2]].map(inspect)
+            return [land[0], sea[0], land[1], sea[1], land[2]].map { inspect($0, stars: true) }
         case .big:
             let two = [GlassCreature.pig, [GlassCreature.camel, .hyrax, .rabbit].shuffled()[0]].shuffled()
-            return [inspect(two[0]), .sort(GlassSort.birds()), inspect(.slice), inspect(two[1]), .sort(GlassSort.oneSign())]
+            return [inspect(two[0], stars: true), .sort(GlassSort.birds()), inspect(.slice), inspect(two[1]), .sort(GlassSort.oneSign())]
         case .teen:
             let three = [GlassCreature.rooster, .stranger, .eagle].shuffled()
             return [inspect(three[0]), .eggs(GlassEggs()), inspect(three[1]), .sort(GlassSort.products()), inspect(three[2])]
@@ -301,6 +306,27 @@ private enum GlassDrawing {
         }
     }
 
+    /// A small star that twinkles where a sign waits.
+    static func star(_ middle: CGPoint, _ radius: CGFloat, _ alpha: Double, in context: GraphicsContext) {
+        var ctx = context
+        ctx.opacity = alpha
+        let star = Path { path in
+            path.addLines((0..<10).map { i in
+                let angle = CGFloat(i * 36 - 90) * .pi / 180, far = radius * (i % 2 == 0 ? 1 : 0.48)
+                return CGPoint(x: middle.x + cos(angle) * far, y: middle.y + sin(angle) * far)
+            })
+            path.closeSubpath()
+        }
+        ctx.stroke(star, with: .color(Color(hex: "B57A00")), style: StrokeStyle(lineWidth: radius * 0.35, lineJoin: .round))
+        ctx.fill(star, with: .color(Color(hex: "FFE27A")))
+    }
+
+    /// The way of the glass when it shows that it moves, from its place and back to it.
+    static func tour(_ glass: CGPoint, _ size: CGSize) -> [CGPoint] {
+        let from = CGPoint(x: size.width * glass.x, y: size.height * glass.y), high = CGPoint(x: size.width * 0.5, y: size.height * 0.36)
+        return [from, high, CGPoint(x: size.width * (0.5 + (0.5 - glass.x) * 0.6), y: size.height * 0.6), high, from]
+    }
+
     /// The glass itself. `through` draws what is under it, inside its circle.
     static func glass(_ middle: CGPoint, _ size: CGSize, in ctx: GraphicsContext, through: (GraphicsContext, CGFloat) -> Void) {
         let radius = min(110, max(56, min(size.width, size.height) * 0.2))
@@ -363,6 +389,7 @@ private struct GlassInspectBoard: View {
     @ObservedObject var s: GameSession
     @State var round: GlassInspect
     let total: Int
+    @Environment(\.teacher) private var teacher
     /// The middle of the glass, in parts of the scene.
     @State private var glass = CGPoint(x: 0.22, y: 0.2)
     @State private var near: GlassMark?
@@ -378,8 +405,10 @@ private struct GlassInspectBoard: View {
     var body: some View {
         VStack(spacing: 8) {
             GeometryReader { area in
-                TimelineView(.animation(minimumInterval: 1 / 30)) { time in Canvas { ctx, size in draw(size, time.date, in: ctx) } }
+                TimelineView(.animation(minimumInterval: 1 / 30)) { time in Canvas { ctx, size in draw(size, time.date, area.frame(in: .global).origin, in: ctx) } }
                     .contentShape(Rectangle())
+                    // At first the glass moves by itself with a hand, and comes back.
+                    .teaches("glass", !s.solved) { GlassDrawing.tour(glass, $0) }
                     .gesture(DragGesture(minimumDistance: 0).onChanged { move($0.location, area.size) })
                     .accessibilityElement().accessibilityLabel(creature.rawValue).accessibilityIdentifier("glass")
             }
@@ -463,10 +492,12 @@ private struct GlassInspectBoard: View {
         near = here
     }
 
-    private func draw(_ size: CGSize, _ date: Date, in ctx: GraphicsContext) {
+    /// `corner` is where the scene is on the screen.
+    private func draw(_ size: CGSize, _ date: Date, _ corner: CGPoint, in ctx: GraphicsContext) {
         draw(scene: size, date, in: ctx)
         guard !s.solved else { return }
-        let middle = CGPoint(x: glass.x * size.width, y: glass.y * size.height)
+        let shown = teacher?.finger("glass", date)
+        let middle = shown.map { CGPoint(x: $0.x - corner.x, y: $0.y - corner.y) } ?? CGPoint(x: glass.x * size.width, y: glass.y * size.height)
         GlassDrawing.glass(middle, size, in: ctx) { inside, radius in
             if let near {
                 let time = max(0, date.timeIntervalSince(since)), half = radius * CGFloat(1 - 0.6 * exp(-9 * time) * cos(14 * time))
@@ -488,6 +519,10 @@ private struct GlassInspectBoard: View {
             }
             if round.found.contains(mark.sign) { GlassDrawing.verdict(middle, 13, mark.present, in: ctx) }
             else if s.hint && !s.solved { ctx.stroke(GlassDrawing.circle(middle, 22 + 5 * CGFloat(sin(clock * 5))), with: .color(glow), lineWidth: 5) }
+            else if round.stars && !s.solved {
+                let beat = CGFloat(sin(clock * 4 + Double(mark.x) * 9))
+                GlassDrawing.star(middle, 11 + 3 * beat, 0.75 + 0.25 * Double(beat), in: ctx)
+            }
         }
     }
 
@@ -509,6 +544,7 @@ private struct GlassEggsBoard: View {
     @State var round: GlassEggs
     let total: Int
     @State private var glass = CGPoint(x: 0.8, y: 0.5)
+    @Environment(\.teacher) private var teacher
     @State private var shake: CGFloat = 0
 
     private var moved: [Int] { s.solved ? round.eggs.indices.filter { round.eggs[$0] == .good } : round.taken }
@@ -517,12 +553,13 @@ private struct GlassEggsBoard: View {
         VStack(spacing: 10) {
             GeometryReader { area in
                 ZStack {
-                    Canvas { ctx, size in
+                    TimelineView(.animation(minimumInterval: 1 / 30, paused: s.solved)) { time in Canvas { ctx, size in
                         draw(size, open: false, in: ctx)
                         guard !s.solved else { return }
-                        let middle = CGPoint(x: glass.x * size.width, y: glass.y * size.height)
+                        let corner = area.frame(in: .global).origin
+                        let middle = teacher?.finger("glass", time.date).map { CGPoint(x: $0.x - corner.x, y: $0.y - corner.y) } ?? CGPoint(x: glass.x * size.width, y: glass.y * size.height)
                         GlassDrawing.glass(middle, size, in: ctx) { inside, _ in draw(size, open: true, in: GlassDrawing.larger(inside, middle, by: 1.15)) }
-                    }
+                    } }
                     .modifier(Shake(amount: shake)).accessibilityHidden(true)
                     // Under the finger there is an egg to tap, and a longer way moves the glass.
                     if !s.solved {
@@ -532,6 +569,7 @@ private struct GlassEggsBoard: View {
                     }
                 }
                 .contentShape(Rectangle())
+                .teaches("glass", !s.solved) { GlassDrawing.tour(glass, $0) }
                 .simultaneousGesture(DragGesture(minimumDistance: 6).onChanged { move in
                     guard area.size.width > 0, area.size.height > 0 else { return }
                     s.dismissHint()

@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -38,6 +39,7 @@ import com.doradsoft.ulpan.speech.ConsumeAnswerHold
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -260,7 +262,7 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
                 Box(
                     Modifier.weight(1f, fill = false).widthIn(max = if (line.size < tray.size) 88.dp else 116.dp).aspectRatio(1f).zIndex(if (held) 1f else 0f)
                         .onGloballyPositioned { bounds = it.boundsInRoot() }
-                        .testTag("guest-${guest.id}").pointerInput(guest) {
+                        .testTag("guest-${guest.id}").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.2f).pointerInput(guest) {
                             detectDragGestures(onDragStart = {
                                 held = true
                                 if (!masked) reader.preview(guest.reading)
@@ -276,12 +278,9 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
                                 drag += move
                             }
                         }.graphicsLayer {
-                            translationX = drag.x + if (missed == guest) sin(shake * 22f) * 10.dp.toPx() * shake else 0f
-                            translationY = drag.y
+                            translationX = if (missed == guest) sin(shake * 22f) * 10.dp.toPx() * shake else 0f
                             alpha = if (gone) 0f else 1f
-                            scaleX = if (held) 1.12f else 1f
-                            scaleY = scaleX
-                        }.clip(RoundedCornerShape(18.dp)).background(Color.White)
+                        }.background(Color.White, RoundedCornerShape(18.dp))
                         .border(if (lit) 5.dp else 2.dp, if (lit) Color(0xFFE79D13) else Color(0xFFDFD5BF), RoundedCornerShape(18.dp))
                         // Naming a hidden guest would give its table away.
                         .answerClick(enabled = !gone, onPreview = if (masked) ConsumeAnswerHold else ({ reader.preview(guest.reading) })) {
@@ -290,8 +289,8 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
                         }.semantics { contentDescription = if (masked) "אורח מסתורי ${tray.indexOf(guest) + 1}" else guest.reading.text },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (masked) Canvas(Modifier.fillMaxSize()) { mouth(guest.diet) }
-                    else Image(pictures.getValue(guest.picture), null, Modifier.fillMaxSize(0.78f))
+                    if (masked) Canvas(Modifier.fillMaxSize().offset { IntOffset(drag.x.roundToInt(), drag.y.roundToInt()) }) { mouth(guest.diet) }
+                    else Image(pictures.getValue(guest.picture), null, Modifier.fillMaxSize(0.78f).offset { IntOffset(drag.x.roundToInt(), drag.y.roundToInt()) })
                 }
             }
         }

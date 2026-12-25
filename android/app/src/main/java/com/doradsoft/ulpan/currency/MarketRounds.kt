@@ -201,7 +201,10 @@ internal class RateRound(val start: Int, val target: Int) : Challenge {
                         Box(Modifier.fillMaxSize(), Alignment.Center) { Text(if (by > 0) "+" else "−", color = Color.White, fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp) }
                     }
                     Step(-10)
-                    Canvas(Modifier.weight(1f).fillMaxHeight().testTag("rate").semantics { contentDescription = moneyText(rate) }.pointerInput(Unit) {
+                    Canvas(Modifier.weight(1f).fillMaxHeight().testTag("rate").semantics { contentDescription = moneyText(rate) }.teaches("rate", !solved) { size ->
+                        val at = Offset(size.width * (0.05f + 0.9f * (rate - LOW) / (HIGH - LOW)), size.height / 2)
+                        listOf(at, at + Offset(size.width * 0.15f, 0f), at - Offset(size.width * 0.15f, 0f))
+                    }.pointerInput(Unit) {
                         detectDragGestures(onDragEnd = { latest() }) { change, _ ->
                             change.consume()
                             if (!frozen) move(LOW + ((change.position.x - 20.dp.toPx()) / (size.width - 40.dp.toPx()) * (HIGH - LOW)).roundToInt())

@@ -235,7 +235,10 @@ private fun DragHandle(tag: String, piece: Piece, pictures: Map<String, ImageBit
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val onTake by rememberUpdatedState(take)
     fun inside() = places[Unit]?.overlaps(bounds.translate(drag)) == true
-    Box(modifier.zIndex(if (drag == Offset.Zero) 0f else 2f).onGloballyPositioned { bounds = it.boundsInRoot() }.pointerInput(piece) {
+    Box(modifier.zIndex(if (drag == Offset.Zero) 0f else 2f).onGloballyPositioned { bounds = it.boundsInRoot() }.teaches("card") { size ->
+        val middle = Offset(size.width / 2, size.height / 2)
+        places[Unit]?.let { listOf(middle, middle + (it.center - bounds.center) * 0.6f) }.orEmpty()
+    }.pointerInput(piece) {
         detectDragGestures(onDragCancel = {
             drag = Offset.Zero
             hover(false)

@@ -90,7 +90,8 @@ enum Kitchen {
     }
 }
 
-/// A liquid is poured while the jug is held, and it settles on the nearest of the `marks` when it is let go.
+/// The jug itself is tipped to pour, and the cup itself is tilted to pour out, both as far as the finger turns them. The liquid settles on the
+/// nearest of the `marks` when it is let go.
 /// The round ends by itself on the `target` mark. `ml` is the size of the whole cup, or 0 for a cup of quarters.
 struct Cup {
     let question: String
@@ -194,6 +195,8 @@ struct KitchenGame: View {
 private struct KitchenFrame<Scene: View, Controls: View>: View {
     @ObservedObject var s: GameSession
     let recipe: [Reading]
+    /// Whether there is something under the counter.
+    var controlled = true
     @ViewBuilder let scene: () -> Scene
     @ViewBuilder let controls: () -> Controls
 
@@ -209,8 +212,8 @@ private struct KitchenFrame<Scene: View, Controls: View>: View {
                     if !recipe.isEmpty { card.frame(maxWidth: .infinity).background(paper) }
                     scene().clipShape(RoundedRectangle(cornerRadius: 24))
                 }
-                if !s.solved {
-                    HStack(spacing: 10) { controls() }.frame(height: 84).frame(maxWidth: .infinity)
+                if !s.solved && controlled {
+                    HStack(spacing: 10) { controls() }.frame(height: 84).frame(maxWidth: .infinity).zIndex(1)
                 }
             }
         }
@@ -256,41 +259,139 @@ private struct ControlFace<Art: View>: View {
     }
 }
 
+/// A scoop that is dragged up to the bowl, or tapped. The card stays in its place.
+private struct ScoopCard: View {
+    @ObservedObject var s: GameSession
+    let name: String
+    let reading: Reading
+    let lit: Bool
+    let powder: String
+    let big: CGFloat
+    let give: () -> Void
+    @State private var drag: CGSize?
+
+    var body: some View {
+        let movement = DragGesture(minimumDistance: 6).onChanged { move in
+            if drag == nil { s.reader.preview(reading) }
+            drag = move.translation
+        }.onEnded { move in
+            drag = nil
+            if move.translation.height < -50 { give() }
+        }
+        return Button(action: give) {
+            ControlFace(name: name, lit: lit) { Canvas { ctx, size in KitchenArt.scoop(size, big, powder, in: &ctx) }.carried(drag != nil, drag ?? .zero) }
+        }
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(reading) }))
+        .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2)).zIndex(drag == nil ? 0 : 1).accessibilityLabel(name)
+    }
+}
+
+/// Where the cup and the jug stand on the counter.
+private struct CupPlan {
+    static let cupWide: CGFloat = 0.78, mostLean: CGFloat = 78
+
+    let size: CGSize
+
+    var cup: CGRect {
+        let tall = min(size.height * 0.68, size.width * 0.74)
+        return CGRect(x: size.width / 2 - tall * Self.cupWide / 2, y: size.height * 0.94 - tall, width: tall * Self.cupWide, height: tall)
+    }
+    var side: CGFloat { min(size.height * 0.3, size.width * 0.4) }
+    /// The jug turns around its lip.
+    var lip: CGPoint { CGPoint(x: cup.minX + cup.width * 0.72, y: cup.minY - side * 0.12) }
+    var jug: CGRect { CGRect(x: lip.x - side * 0.2, y: lip.y - side * 0.3, width: side * 1.3, height: side * 1.3) }
+
+    /// The liquid that stays in a cup that leans so many degrees, from 0 to 1.
+    static func left(_ lean: CGFloat) -> CGFloat {
+        abs(lean) >= mostLean - 4 ? 0 : min(1, max(0, (1 - tan(abs(lean) * .pi / 180) * cupWide / 2) / Kitchen.full))
+    }
+
+    /// How much runs out of a tipped jug, from 0 to 1.
+    static func stream(_ tip: CGFloat) -> CGFloat { min(1, max(0, (tip - 0.3) / 0.7)) }
+}
+
 private struct CupBoard: View {
     @ObservedObject var s: GameSession
     @State var cup: Cup
     let total: Int
-    /// 1 pours in, and -1 pours out.
-    @State private var flow = 0
-    @State private var pressed: Date?
+    /// What is held: 1 for the jug, and -1 for the cup.
+    @State private var held = 0
+    /// Nothing is held any more until the finger is lifted.
+    @State private var spent = false
+    /// How far the jug is tipped, from 0 to 1, and how the cup leans, in degrees to the right.
+    @State private var tip: CGFloat = 0
+    @State private var lean: CGFloat = 0
 
-    private static let pourSeconds: CGFloat = 4.5
+    private static let pourSeconds: CGFloat = 3, emptySeconds: CGFloat = 2.5
     private let clock = Timer.publish(every: 1 / 60, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        KitchenFrame(s: s, recipe: cup.recipe) {
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: flow == 0)) { time in
-                Canvas { ctx, size in draw(size, wave: flow == 0 ? 0 : time.date.timeIntervalSinceReferenceDate, in: &ctx) }
+        KitchenFrame(s: s, recipe: cup.recipe, controlled: false) {
+            GeometryReader { area in
+                let plan = CupPlan(size: area.size), runs = change != 0
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: !runs)) { time in
+                    Color.clear.modifier(CupDrawing(cup: cup, solved: s.solved, hint: s.hint, runs: runs, wave: runs ? time.date.timeIntervalSinceReferenceDate : 0, tip: tip, lean: lean))
+                }
+                .contentShape(Rectangle())
+                .teaches(cup.level * CGFloat(cup.marks) > CGFloat(cup.target) ? "empty" : "pour", !s.solved) { _ in
+                    if cup.level * CGFloat(cup.marks) > CGFloat(cup.target) {
+                        return [CGPoint(x: plan.cup.midX, y: plan.cup.midY), CGPoint(x: plan.cup.midX - plan.cup.width * 0.3, y: plan.cup.midY)]
+                    }
+                    return Teacher.around(plan.lip, plan.side * 0.58, from: 44, to: -20)
+                }
+                .gesture(DragGesture(minimumDistance: 0).onChanged { follow($0, plan) }.onEnded { _ in
+                    if held != 0 { letGo() }
+                    spent = false
+                })
             }
             .accessibilityElement().accessibilityLabel(String(Kitchen.liquids[cup.liquid].label.dropLast()))
-            .accessibilityValue(cup.amount(cup.mark) ?? "\(Int(cup.level * 100))%").accessibilityIdentifier("cup")
-        } controls: {
-            control("pour", "מזגו", 1) { ctx, size in
-                KitchenArt.jug(CGPoint(x: size.width / 2 - size.height * 0.4, y: size.height * 0.1), size.height, Kitchen.liquids[cup.liquid].color, nil, in: &ctx)
-            }
-            control("pour-out", "שפכו", -1) { ctx, size in KitchenArt.sink(size, in: &ctx) }
-        }
+            .accessibilityValue(cup.amount(cup.mark) ?? "\(Int(cup.level * 100))%")
+            // A screen reader pours one mark at a time.
+            .accessibilityAction(named: Text("מזגו")) { mark(1) }.accessibilityAction(named: Text("שפכו")) { mark(-1) }
+            .accessibilityIdentifier("cup")
+        } controls: { EmptyView() }
         .onReceive(clock) { _ in
-            guard flow != 0, !s.solved else { return }
-            if cup.pour(CGFloat(flow) / 60 / Self.pourSeconds) { letGo(flow) }
+            let some = change
+            guard some != 0, !s.solved else { return }
+            if cup.pour(some) { letGo() }
         }
         .onAppear {
-            s.begin(total: total, question: cup.question, source: "החזיקו את הקנקן כדי למזוג", hint: true, narration: cup.recipe)
+            s.begin(total: total, question: cup.question, source: "מטים את הקנקן כדי למזוג, ואת הכוס כדי לשפוך", hint: true, narration: cup.recipe)
         }
     }
 
-    private func letGo(_ way: Int) {
-        flow = 0
+    /// What runs in or out in one tick of the clock.
+    private var change: CGFloat {
+        if held > 0 { return CupPlan.stream(tip) / 60 / Self.pourSeconds }
+        if held < 0 { return -min(max(0, cup.level - CupPlan.left(lean)), 1 / 60 / Self.emptySeconds) }
+        return 0
+    }
+
+    private func follow(_ move: DragGesture.Value, _ plan: CupPlan) {
+        guard !s.solved, !spent else { return }
+        let start = move.startLocation, by = move.location.x - start.x
+        if held == 0 {
+            if plan.jug.contains(start) { held = 1 } else if plan.cup.insetBy(dx: -20, dy: -20).contains(start) { held = -1 } else { return }
+            s.dismissHint()
+        }
+        if held > 0 {
+            // The jug turns with the finger around its lip, and also tips to a plain drag towards the cup.
+            func angle(_ point: CGPoint) -> CGFloat { atan2(point.y - plan.lip.y, point.x - plan.lip.x) * 180 / .pi }
+            let turn = (angle(start) - angle(move.location) + 540).truncatingRemainder(dividingBy: 360) - 180
+            tip = min(1, max(0, turn / KitchenArt.jugTurn, -by / (plan.side * 0.7)))
+        } else {
+            lean = min(CupPlan.mostLean, max(-CupPlan.mostLean, by / (plan.cup.height * 0.6) * CupPlan.mostLean))
+        }
+    }
+
+    private func letGo() {
+        let way = held
+        held = 0
+        spent = true
+        withAnimation(.easeOut(duration: 0.3)) {
+            tip = 0
+            lean = 0
+        }
         guard !s.solved else { return }
         if let right = cup.settle(pouring: way > 0) {
             s.answer(right, completionName: cup.recipe.isEmpty ? nil : cup.amount(cup.target), missName: Kitchen.tooMuch)
@@ -299,57 +400,67 @@ private struct CupBoard: View {
         }
     }
 
-    /// A short tap pours one mark, also for a screen reader.
-    private func tap(_ way: Int) {
+    private func mark(_ way: Int) {
         guard !s.solved else { return }
         s.dismissHint()
+        held = way
         _ = cup.pour(CGFloat(way) / CGFloat(cup.marks))
-        letGo(way)
+        letGo()
+        spent = false
+    }
+}
+
+/// The cup and the jug, which go back smoothly when they are let go.
+private struct CupDrawing: ViewModifier, Animatable {
+    let cup: Cup
+    let solved, hint, runs: Bool
+    let wave: Double
+    var tip, lean: CGFloat
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(tip, lean) }
+        set {
+            tip = newValue.first
+            lean = newValue.second
+        }
     }
 
-    private func control(_ id: String, _ name: String, _ way: Int, art: @escaping (inout GraphicsContext, CGSize) -> Void) -> some View {
-        let need = cup.target - cup.mark
-        return ControlFace(name: name, lit: s.hint && need * way > 0) { Canvas { ctx, size in art(&ctx, size) } }
-            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in
-                guard pressed == nil, !s.solved else { return }
-                let now = Date()
-                pressed = now
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(180))
-                    if pressed == now {
-                        s.dismissHint()
-                        flow = way
-                    }
-                }
-            }.onEnded { _ in
-                let held = flow != 0, began = pressed != nil
-                pressed = nil
-                if held { letGo(way) } else if began { tap(way) }
-            })
-            .accessibilityElement().accessibilityLabel(name).accessibilityAddTraits(.isButton)
-            .accessibilityAction { tap(way) }.accessibilityIdentifier(id)
-    }
+    func body(content: Content) -> some View { content.overlay { Canvas { ctx, size in draw(size, in: &ctx) } } }
 
-    private func draw(_ size: CGSize, wave: Double, in ctx: inout GraphicsContext) {
-        let shown = s.solved ? CGFloat(cup.target) / CGFloat(cup.marks) : cup.level
-        let tall = min(size.height * 0.68, size.width * 0.85), wide = tall * 0.78, bottom = size.height * 0.94
+    private func draw(_ size: CGSize, in ctx: inout GraphicsContext) {
+        let plan = CupPlan(size: size), area = plan.cup, side = plan.side, shown = solved ? CGFloat(cup.target) / CGFloat(cup.marks) : cup.level
+        let color = Kitchen.liquids[cup.liquid].color
         KitchenArt.wall(size, counter: size.height * 0.8, in: &ctx)
-        let area = CGRect(x: (size.width - wide) / 2, y: bottom - tall, width: wide, height: tall)
-        ctx.fill(Path(ellipseIn: CGRect(x: area.minX, y: bottom - tall * 0.02, width: wide, height: tall * 0.05)), with: .color(Color(hex: "402A10").opacity(0.2)))
         var labels = [Int: String]()
         for mark in 1...cup.marks {
             let ml = cup.ml / cup.marks * mark
             if cup.ml > 0 { if ml % 100 == 0 { labels[mark] = "\(ml) מ״ל" } }
             else if cup.marks == 4 { labels[mark] = ["¼ כוס", "½ כוס", "¾ כוס", "1 כוס"][mark - 1] }
         }
-        let color = Kitchen.liquids[cup.liquid].color
-        let font = min(30, max(12, tall * (cup.ml == 1000 ? 0.05 : 0.062)))
-        KitchenArt.cup(area, level: shown, liquid: color, marks: cup.line || !labels.isEmpty ? cup.marks : 1, labels: labels,
-                       line: cup.line ? cup.target : nil, lit: s.hint, wave: wave, font: font, in: &ctx)
-        let side = min(size.height * 0.3, size.width * 0.34)
-        if flow >= 0 {
-            KitchenArt.jug(CGPoint(x: area.minX + wide * 0.72, y: area.minY - side * 0.12), side, color,
-                           flow > 0 ? area.maxY - area.height * Kitchen.full * shown : nil, in: &ctx)
+        let lifted = abs(lean) / CupPlan.mostLean * area.height * 0.12
+        if abs(lean) > 1 {
+            // The rim that the liquid runs over, and the basin under it.
+            let turn = lean * .pi / 180, x = (lean > 0 ? 1 : -1) * area.width / 2, y = -area.height / 2
+            let rim = CGPoint(x: area.midX + x * cos(turn) - y * sin(turn), y: area.midY + x * sin(turn) + y * cos(turn) - lifted)
+            let middle = min(size.width - area.width * 0.32, max(area.width * 0.32, rim.x + (lean > 0 ? 1 : -1) * area.width * 0.06))
+            let basin = CGPoint(x: middle, y: size.height * 0.9)
+            if runs {
+                ctx.stroke(Path { $0.addLines([rim, CGPoint(x: rim.x, y: basin.y)]) }, with: .color(Color(hex: color)), style: StrokeStyle(lineWidth: side * 0.1, lineCap: .round))
+            }
+            KitchenArt.basin(basin, area.width * 0.6, in: &ctx)
+        } else {
+            ctx.fill(Path(ellipseIn: CGRect(x: area.minX, y: area.maxY - area.height * 0.02, width: area.width, height: area.height * 0.05)), with: .color(Color(hex: "402A10").opacity(0.2)))
+        }
+        ctx.drawLayer { layer in
+            layer.translateBy(x: area.midX, y: area.midY - lifted)
+            layer.rotate(by: .degrees(Double(lean)))
+            layer.translateBy(x: -area.midX, y: -area.midY)
+            KitchenArt.cup(area, level: shown, liquid: color, marks: cup.line || !labels.isEmpty ? cup.marks : 1, labels: labels, line: cup.line ? cup.target : nil, lit: hint,
+                           wave: wave, font: min(30, max(12, area.height * (cup.ml == 1000 ? 0.05 : 0.062))), tilt: lean, in: &layer)
+        }
+        // The jug makes room for a cup that is emptied.
+        if abs(lean) < 1 {
+            KitchenArt.jug(plan.lip, side, color, tip: tip, stream: runs ? CupPlan.stream(tip) : 0, surface: area.maxY - area.height * Kitchen.full * shown, in: &ctx)
         }
     }
 }
@@ -370,19 +481,11 @@ private struct ScaleBoard: View {
             let rest = scale.target - scale.inside
             ForEach(Kitchen.scoops, id: \.self) { weight in
                 let next = Kitchen.scoops.last { $0 <= rest } == weight && (scale.bowl == 0 || scale.tare > 0)
-                Button { add(weight) } label: {
-                    ControlFace(name: Kitchen.grams(weight).text, lit: s.hint && next) {
-                        Canvas { ctx, size in KitchenArt.scoop(size, weight == 50 ? 0.62 : 0.95, "E9E0CE", in: &ctx) }
-                    }
-                }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(Kitchen.grams(weight)) })).accessibilityIdentifier("scoop-\(weight)")
+                ScoopCard(s: s, name: Kitchen.grams(weight).text, reading: Kitchen.grams(weight), lit: s.hint && next, powder: Kitchen.powders[scale.powder].color,
+                          big: weight == 50 ? 0.62 : 0.95) { add(weight) }.accessibilityIdentifier("scoop-\(weight)")
             }
-            Button { add(-50) } label: {
-                ControlFace(name: "הוציאו 50", lit: s.hint && rest < 0) {
-                    Canvas { ctx, size in KitchenArt.scoop(size, 0.62, "F1EFEA", in: &ctx) }
-                }
-            }
-            .buttonStyle(AnswerStyle(preview: { s.reader.preview("הוציאו חמישים גרם") })).accessibilityIdentifier("scoop-out")
+            ScoopCard(s: s, name: "הוציאו 50", reading: Kitchen.say("הוציאו חמישים גרם"), lit: s.hint && rest < 0, powder: "F1EFEA", big: 0.62) { add(-50) }
+                .accessibilityIdentifier("scoop-out")
             if scale.bowl > 0 {
                 Button {
                     s.dismissHint()
@@ -480,10 +583,10 @@ private enum KitchenArt {
         ctx.fill(Path(CGRect(x: 0, y: counter, width: size.width, height: (size.height - counter) * 0.3)), with: .color(Color(hex: "F4EEE6")))
     }
 
-    /// A clear cup. `level` is from 0 to 1, and `labels` name some of the `marks`.
+    /// A clear cup. When it is held at a `tilt` in degrees, its liquid stays level. `level` is from 0 to 1, and `labels` name some of the `marks`.
     static func cup(_ area: CGRect, level: CGFloat, liquid: String, marks: Int, labels: [Int: String], line target: Int?, lit: Bool, wave: Double,
-                    font: CGFloat, in ctx: inout GraphicsContext) {
-        let w = area.width, h = area.height, slope = w * 0.06
+                    font: CGFloat, tilt: CGFloat = 0, in ctx: inout GraphicsContext) {
+        let w = area.width, h = area.height, slope = w * 0.06, flat = tan(-tilt * .pi / 180)
         let shape = polygon([CGPoint(x: area.minX, y: area.minY), CGPoint(x: area.maxX, y: area.minY),
                              CGPoint(x: area.maxX - slope, y: area.maxY), CGPoint(x: area.minX + slope, y: area.maxY)])
         func height(_ share: CGFloat) -> CGFloat { area.maxY - h * Kitchen.full * share }
@@ -494,13 +597,13 @@ private enum KitchenArt {
             var surface = [CGPoint(x: area.minX, y: area.maxY)]
             for i in 0...12 {
                 let lift = CGFloat(sin(wave * 9 + Double(i) * 0.9)) * swell
-                surface.append(CGPoint(x: area.minX + w * CGFloat(i) / 12, y: top + lift))
+                surface.append(CGPoint(x: area.minX + w * CGFloat(i) / 12, y: top + w * (CGFloat(i) / 12 - 0.5) * flat + lift))
             }
             surface.append(CGPoint(x: area.maxX, y: area.maxY))
             ctx.drawLayer { layer in
                 layer.clip(to: shape)
                 layer.fill(polygon(surface), with: .color(Color(hex: liquid)))
-                layer.fill(Path(CGRect(x: area.minX, y: top, width: w, height: h * 0.024)), with: .color(.white.opacity(0.25)))
+                if tilt == 0 { layer.fill(Path(CGRect(x: area.minX, y: top, width: w, height: h * 0.024)), with: .color(.white.opacity(0.25))) }
             }
         }
         for mark in 1...marks {
@@ -520,14 +623,17 @@ private enum KitchenArt {
         ctx.stroke(shape, with: .color(Color(hex: lit ? "FFB92E" : "8DB4C1")), lineWidth: w * (lit ? 0.035 : 0.022))
     }
 
-    /// The jug tips over the cup and its liquid runs down to `surface`.
-    static func jug(_ lip: CGPoint, _ side: CGFloat, _ liquid: String, _ surface: CGFloat?, in ctx: inout GraphicsContext) {
-        if let surface {
-            line(CGPoint(x: lip.x, y: lip.y + side * 0.02), CGPoint(x: lip.x, y: surface), liquid, side * 0.09, round: true, in: &ctx)
+    /// How far a jug turns until it is empty, in degrees.
+    static let jugTurn: CGFloat = 62
+
+    /// The jug turns on its `lip` by `tip`, from 0 to 1, and its liquid runs down to `surface` with the `stream` from 0 to 1.
+    static func jug(_ lip: CGPoint, _ side: CGFloat, _ liquid: String, tip: CGFloat, stream: CGFloat, surface: CGFloat, in ctx: inout GraphicsContext) {
+        if stream > 0 {
+            line(CGPoint(x: lip.x, y: lip.y + side * 0.02), CGPoint(x: lip.x, y: surface), liquid, side * (0.03 + 0.08 * stream), round: true, in: &ctx)
         }
         ctx.drawLayer { layer in
             layer.translateBy(x: lip.x, y: lip.y)
-            layer.rotate(by: .degrees(surface == nil ? -8 : -62))
+            layer.rotate(by: .degrees(Double(-8 - jugTurn * tip)))
             func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: side * x, y: side * y) }
             handle(CGRect(x: side * 0.5, y: side * 0.16, width: side * 0.36, height: side * 0.46), "4A7FB5", side * 0.07, in: &layer)
             layer.fill(polygon([at(0, 0), at(0.14, 0.1), at(0.08, 0.8), at(0.72, 0.8), at(0.66, 0)]), with: .color(Color(hex: "6FA3D8")))
@@ -535,17 +641,14 @@ private enum KitchenArt {
         }
     }
 
-    static func sink(_ size: CGSize, in ctx: inout GraphicsContext) {
-        let side = min(size.width, size.height), left = (size.width - side) / 2
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: left + side * x, y: side * y) }
-        var tap = Path()
-        tap.move(to: at(0.3, 0.24))
-        tap.addCurve(to: at(0.64, 0.24), control1: at(0.3, -0.03), control2: at(0.64, -0.03))
-        tap.addLine(to: at(0.64, 0.58))
-        ctx.stroke(tap, with: .color(Color(hex: "8A96A3")), lineWidth: side * 0.09)
-        ctx.fill(Path(roundedRect: CGRect(x: left + side * 0.04, y: side * 0.56, width: side * 0.92, height: side * 0.36), cornerRadius: side * 0.12),
-                 with: .color(Color(hex: "C3CCD5")))
-        ctx.fill(Path(ellipseIn: CGRect(x: left + side * 0.12, y: side * 0.6, width: side * 0.76, height: side * 0.16)), with: .color(Color(hex: "6B7783")))
+    /// What the cup is emptied into, with the middle of its rim at `rim`.
+    static func basin(_ rim: CGPoint, _ wide: CGFloat, in ctx: inout GraphicsContext) {
+        ctx.fill(Path { path in
+            path.move(to: CGPoint(x: rim.x - wide / 2, y: rim.y))
+            path.addLine(to: CGPoint(x: rim.x + wide / 2, y: rim.y))
+            path.addCurve(to: CGPoint(x: rim.x - wide / 2, y: rim.y), control1: CGPoint(x: rim.x + wide * 0.42, y: rim.y + wide * 0.34), control2: CGPoint(x: rim.x - wide * 0.42, y: rim.y + wide * 0.34))
+        }, with: .color(Color(hex: "C3CCD5")))
+        ctx.fill(Path(ellipseIn: CGRect(x: rim.x - wide / 2, y: rim.y - wide * 0.07, width: wide, height: wide * 0.14)), with: .color(Color(hex: "6B7783")))
     }
 
     /// The needle stands up at zero and goes round once for the whole scale.
@@ -650,18 +753,10 @@ private struct SpoonBoard: View {
                 .accessibilityElement().accessibilityLabel(String(Kitchen.powders[spoons.powder].label.dropLast()))
                 .accessibilityValue(Spoons.names[spoons.count]).accessibilityIdentifier("bowl")
         } controls: {
-            Button { move(1) } label: {
-                ControlFace(name: "כף", lit: s.hint && spoons.count < spoons.target) {
-                    Canvas { ctx, size in KitchenArt.scoop(size, 0.8, "E9E0CE", in: &ctx) }
-                }
-            }
-            .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.names[1]) })).accessibilityIdentifier("spoon")
-            Button { move(-1) } label: {
-                ControlFace(name: Spoons.back, lit: s.hint && spoons.count > spoons.target) {
-                    Canvas { ctx, size in KitchenArt.scoop(size, 0.8, "FFFFFF", in: &ctx) }
-                }
-            }
-            .buttonStyle(AnswerStyle(preview: { s.reader.preview(Spoons.back) })).accessibilityIdentifier("spoon-back")
+            ScoopCard(s: s, name: "כף", reading: Kitchen.say(Spoons.names[1]), lit: s.hint && spoons.count < spoons.target, powder: Kitchen.powders[spoons.powder].color, big: 0.8) { move(1) }
+                .accessibilityIdentifier("spoon")
+            ScoopCard(s: s, name: Spoons.back, reading: Kitchen.say(Spoons.back), lit: s.hint && spoons.count > spoons.target, powder: "FFFFFF", big: 0.8) { move(-1) }
+                .accessibilityIdentifier("spoon-back")
         }
         .onAppear {
             s.begin(total: total, question: Spoons.question, source: "סופרים כפות ועוצרים, והבצק מתערבב", hint: true, narration: [spoons.recipe])

@@ -212,7 +212,7 @@ internal class BuildWeekRound(val tray: List<Day>) : Challenge {
                 Cabin(day, side, hint.visible && day.ordinal == hung, Modifier.zIndex(if (drag == Offset.Zero) 0f else 1f).graphicsLayer {
                     translationX = drag.x + if (missed == day) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
                     translationY = drag.y
-                }.testTag("day-${day.name}").pointerInput(day) {
+                }.testTag("day-${day.name}").teaches("card", true, 0.5f to 0.5f, 0.6f to -1.2f).pointerInput(day) {
                     detectDragGestures(onDragCancel = { drag = Offset.Zero }, onDragEnd = {
                         val thrown = drag.getDistance() > size.width * 0.8f
                         drag = Offset.Zero

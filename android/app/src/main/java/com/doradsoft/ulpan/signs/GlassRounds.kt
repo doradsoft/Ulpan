@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +50,8 @@ import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.plus
 import com.doradsoft.ulpan.weather.rememberPictures
 import com.doradsoft.ulpan.weather.rememberSceneClock
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
@@ -66,8 +70,8 @@ private val yolkOutside = Reading("ה|חל|מון ב|חוץ", "ha|χel|mˈon ba|
 private val green = Color(0xFF5FAE4B)
 private val red = Color(0xFFD9544A)
 
-/** The glass goes over the animal and finds its signs, and then the animal is stamped. */
-internal class InspectRound(val creature: Creature) : Challenge {
+/** The glass goes over the animal and finds its signs, and then the animal is stamped. With [stars] small stars twinkle where a sign waits. */
+internal class InspectRound(val creature: Creature, val stars: Boolean = false) : Challenge {
     override val question = if (creature == Creature.SLICE) onlySlice else whichSigns
     override val source = when (creature.home) {
         Home.LAND -> "ויקרא י״א: מפרסת פרסה, שוסעת שסע ומעלת גרה"
@@ -164,6 +168,7 @@ internal class InspectRound(val creature: Creature) : Challenge {
                             val middle = at(mark, frame)
                             if (mark.sign in found) verdict(middle, 13.dp.toPx(), mark.present)
                             else if (hint.visible && !solved) drawCircle(Color(0xFFFFC23C), (22 + 5 * sin(clock.floatValue * 5)).dp.toPx(), middle, style = Stroke(5.dp.toPx()))
+                            else if (stars && !solved) star(middle, (11 + 3 * sin(clock.floatValue * 4 + mark.x * 9)).dp.toPx(), 0.75f + 0.25f * sin(clock.floatValue * 4 + mark.x * 9))
                         }
                     }) { middle, radius ->
                         near?.let { mark ->
@@ -220,7 +225,13 @@ internal class InspectRound(val creature: Creature) : Challenge {
 @Composable
 private fun Glass(at: Offset, enabled: Boolean, onMove: (Offset, Size) -> Unit, modifier: Modifier, scene: DrawScope.() -> Unit, content: @Composable BoxScope.() -> Unit = {}, through: DrawScope.(Offset, Float) -> Boolean) {
     val move by rememberUpdatedState(onMove)
-    Box(modifier.pointerInput(enabled) {
+    val teacher = LocalTeacher.current
+    var corner by remember { mutableStateOf(Offset.Zero) }
+    // At first the glass moves by itself with a hand, and comes back.
+    Box(modifier.onGloballyPositioned { corner = it.positionInRoot() }.teaches("glass", enabled) { size ->
+        val from = Offset(size.width * at.x, size.height * at.y)
+        listOf(from, Offset(size.width * 0.5f, size.height * 0.36f), Offset(size.width * (0.5f + (0.5f - at.x) * 0.6f), size.height * 0.6f), Offset(size.width * 0.5f, size.height * 0.36f), from)
+    }.pointerInput(enabled) {
         if (enabled) detectTapGestures { move(it, Size(size.width.toFloat(), size.height.toFloat())) }
     }.pointerInput(enabled) {
         if (enabled) detectDragGestures(onDragStart = { move(it, Size(size.width.toFloat(), size.height.toFloat())) }) { change, _ ->
@@ -232,7 +243,7 @@ private fun Glass(at: Offset, enabled: Boolean, onMove: (Offset, Size) -> Unit, 
             scene()
             if (enabled) {
                 val radius = (size.minDimension * 0.2f).coerceIn(56.dp.toPx(), 110.dp.toPx())
-                val middle = Offset(at.x * size.width, at.y * size.height)
+                val middle = teacher?.finger("glass")?.minus(corner) ?: Offset(at.x * size.width, at.y * size.height)
                 drawLine(Color(0xFF8A5A34), middle + Offset(radius * 0.7f, radius * 0.7f), middle + Offset(radius * 1.45f, radius * 1.45f), radius * 0.24f, StrokeCap.Round)
                 clipPath(Path().apply { addOval(Rect(middle, radius)) }) {
                     if (!through(middle, radius)) scale(1.6f, middle) { scene() }
@@ -247,6 +258,19 @@ private fun Glass(at: Offset, enabled: Boolean, onMove: (Offset, Size) -> Unit, 
 
 private fun DrawScope.put(picture: ImageBitmap, frame: Rect) =
     drawImage(picture, dstOffset = IntOffset(frame.left.roundToInt(), frame.top.roundToInt()), dstSize = IntSize(frame.width.roundToInt(), frame.height.roundToInt()))
+
+private fun DrawScope.star(middle: Offset, radius: Float, alpha: Float) {
+    val star = Path().apply {
+        for (i in 0..9) {
+            val angle = (i * 36 - 90) * PI.toFloat() / 180
+            val at = middle + Offset(cos(angle), sin(angle)) * (radius * if (i % 2 == 0) 1f else 0.48f)
+            if (i == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y)
+        }
+        close()
+    }
+    drawPath(star, Color(0xFFB57A00), alpha, Stroke(radius * 0.35f, join = StrokeJoin.Round))
+    drawPath(star, Color(0xFFFFE27A), alpha)
+}
 
 /** A green V or a red X. */
 private fun DrawScope.verdict(middle: Offset, radius: Float, good: Boolean) {

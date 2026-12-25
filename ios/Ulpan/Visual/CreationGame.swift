@@ -292,7 +292,7 @@ private struct CreationBoard: View {
                 Canvas { ctx, size in
                     WorldArt(size: size, drift: 0).draw(item, at: CGPoint(x: size.width / 2, y: size.height / 2), side: size.width, in: &ctx)
                 }
-                .frame(width: side * 0.62, height: side * 0.62)
+                .frame(width: side * 0.62, height: side * 0.62).carried(held == item, drag)
                 Text(item.name).font(.callout.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(6).frame(width: side)
@@ -300,9 +300,8 @@ private struct CreationBoard: View {
             .overlay(shape.stroke(lit ? Color(hex: "FFC94A") : Color(hex: "6C8CC4"), lineWidth: lit ? 4 : 1.5))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(item.name) }))
-        .scaleEffect(held == item ? 1.12 : 1)
+        .teaches("card", !s.solved && item == day.tray.first { !day.placed.contains($0) }, (0.5, 0.4), (0.5, -1.2))
         .modifier(CardShake(amount: miss == item ? shake : 0))
-        .offset(held == item ? drag : .zero)
         .zIndex(held == item ? 1 : 0)
         .opacity(gone ? 0 : 1).allowsHitTesting(!gone)
         .environment(\.layoutDirection, .rightToLeft)

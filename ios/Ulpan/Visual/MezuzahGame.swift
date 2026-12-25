@@ -536,6 +536,7 @@ private struct MezuzahScrollBoard: View {
             GeometryReader { area in sheet(CGSize(width: max(1, area.size.width - 44), height: max(1, area.size.height - 44))).padding(22) }
                 .background(Color(hex: "7A5233"), in: RoundedRectangle(cornerRadius: 24)).overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(over ? Color(hex: "FFC23C") : Color.clear, lineWidth: 5))
                 .contentShape(Rectangle())
+                .teaches("roll", round.full && !s.solved, (0.2, 0.5), (0.7, 0.5))
                 .gesture(DragGesture(minimumDistance: 0).onChanged { move in
                     guard round.full, !s.solved else { return }
                     let start = from ?? round.rolled
@@ -552,7 +553,7 @@ private struct MezuzahScrollBoard: View {
                     Button { s.reader.preview(MezuzahScroll.rollIt) } label: { label(MezuzahScroll.rollIt, 24).padding(14).frame(maxWidth: .infinity).background(.white, in: RoundedRectangle(cornerRadius: 16)) }
                         .buttonStyle(AnswerStyle(preview: { s.reader.preview(MezuzahScroll.rollIt) })).accessibilityIdentifier("roll-it")
                 } else {
-                    PrayerHand(s: s, cards: round.cards, height: 72, narrow: 2, space: "scroll", name: \.rawValue, shown: { !round.written.contains($0) },
+                    PrayerHand(s: s, cards: round.cards, height: 72, narrow: 2, words: true, space: "scroll", name: \.rawValue, shown: { !round.written.contains($0) },
                                lit: { s.hint && round.next == $0 }, shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.map { frame.contains($0) } ?? false },
                                drop: { passage, point in if frame.contains(point) { give(passage) } }, tap: give) { passage in
                         label("\(passage.rawValue)…", 20).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).padding(4)

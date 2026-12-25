@@ -666,12 +666,12 @@ private struct ShelterBoard: View {
             Button { s.reader.preview(ShelterSearch.whereQuestion) } label: {
                 ZStack {
                     shape.fill(.white)
-                    art("family", 88)
+                    art("family", 88).carried(held, drag)
                 }
                 .frame(width: 96, height: 96).overlay(shape.strokeBorder(Color(hex: s.hint ? "E79D13" : "DFD5BF"), lineWidth: s.hint ? 5 : 2))
             }
             .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(ShelterSearch.whereQuestion) }))
-            .scaleEffect(held ? 1.12 : 1).modifier(Shake(amount: shake)).offset(drag)
+            .teaches("card", !s.solved, (0.5, 0.4), (0.5, -1.2)).modifier(Shake(amount: shake))
             .accessibilityLabel("משפחה").accessibilityIdentifier("family")
         }
     }

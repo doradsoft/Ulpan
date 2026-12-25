@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -257,8 +258,8 @@ internal class WheelRound(random: Random) : Challenge {
             }
             if (!solved) Hand(cards.indices.toList(), { left(cards[it]) > 0 }, 112.dp, 3) { i, modifier ->
                 val kind = cards[i]
-                DragCard("kind-$kind", kind.reading, brush == kind || next == kind, if (missed == kind) shake.value else 0f, places, reader, { over = it }, { put(it, kind) }, { pick(kind); reader.preview(kind.reading) }, modifier) {
-                    Column(Modifier.fillMaxSize().background(Color(kind.color).copy(alpha = 0.45f)).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                DragCard("kind-$kind", kind.reading, brush == kind || next == kind, if (missed == kind) shake.value else 0f, places, reader, { over = it }, { put(it, kind) }, { pick(kind); reader.preview(kind.reading) }, modifier, paper = lerp(Color.White, Color(kind.color), 0.45f)) {
+                    Column(Modifier.fillMaxSize().padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Image(pictures.getValue(kind.picture), null, Modifier.weight(1f))
                         Line(kind.reading.text, 16.sp)
                     }

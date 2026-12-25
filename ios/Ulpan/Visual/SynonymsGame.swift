@@ -225,7 +225,7 @@ private struct SynonymPathBoard: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: Array(round.cards.indices), height: 60, space: "path", name: { round.cards[$0] }, shown: { !round.used($0) }, lit: { picked == $0 || (s.hint && waiting.map { round.steps[$0].card } == round.cards[$0]) }, shake: { missed == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: Array(round.cards.indices), height: 60, words: true, space: "path", name: { round.cards[$0] }, shown: { !round.used($0) }, lit: { picked == $0 || (s.hint && waiting.map { round.steps[$0].card } == round.cards[$0]) }, shake: { missed == $0 ? shake : 0 },
                            hover: { point in over = point.flatMap(under) }, drop: { card, point in if let step = under(point) { put(card, step) } }, tap: { card in
                     picked = card
                     s.reader.preview(round.cards[card])

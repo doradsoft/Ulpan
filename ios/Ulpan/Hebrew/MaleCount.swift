@@ -24,6 +24,11 @@ func maleCount(_ n: Int, one: String, many: String) -> String {
     return parts.joined(separator: ",") + ",\(many)"
 }
 
+extension Reading {
+    /// The phrase with one more syllable at its start, such as ב before a time.
+    func after(_ letter: String, _ sound: String) -> Reading { Reading("\(letter)|\(spelling)", "\(sound)|\(pronunciation)") }
+}
+
 /// One phrase after another, as a single line that is read together.
 func + (first: Reading, next: Reading) -> Reading {
     Reading("\(first.spelling) \(next.spelling)", "\(first.pronunciation) \(next.pronunciation)")

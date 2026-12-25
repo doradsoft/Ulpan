@@ -192,7 +192,7 @@ internal class HangRound(val garments: List<Garment>) : Challenge {
                 }
             }
             if (!solved) Hand(listOf(0), { true }, 110.dp, 3) { _, modifier ->
-                DragCard("tassel-card", tzitzit, false, shake.value, places, reader, { over = it }, { give(it) }, {}, modifier) { Canvas(Modifier.fillMaxSize().background(Color(0xFF7FA9DC)).padding(8.dp)) { tassel(Offset(size.width / 2, size.height * 0.05f), size.height * 0.92f) } }
+                DragCard("tassel-card", tzitzit, false, shake.value, places, reader, { over = it }, { give(it) }, {}, modifier, paper = Color(0xFF7FA9DC)) { Canvas(Modifier.fillMaxSize().padding(8.dp)) { tassel(Offset(size.width / 2, size.height * 0.05f), size.height * 0.92f) } }
             }
         }
     }
@@ -280,8 +280,8 @@ internal class ThreadRound : Challenge {
                         Canvas(Modifier.fillMaxSize().padding(bottom = 26.dp)) { tieSign() }
                         Line(knot.text, 20.sp, Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp), lines = 1)
                     }
-                    DragCard("string-card", thread, false, shake.value, places, reader, { over = it != null }, { act(put()) }, { act(put()) }, Modifier.width(150.dp).fillMaxHeight()) {
-                        Canvas(Modifier.fillMaxSize().background(Color(0xFF7FA9DC)).padding(14.dp)) {
+                    DragCard("string-card", thread, false, shake.value, places, reader, { over = it != null }, { act(put()) }, { act(put()) }, Modifier.width(150.dp).fillMaxHeight(), paper = Color(0xFF7FA9DC)) {
+                        Canvas(Modifier.fillMaxSize().padding(14.dp)) {
                             for (i in 0..5) for ((color, line) in listOf(stringShade to 7f, stringColor to 5f)) drawLine(color, Offset(size.width * (i + 0.5f) / 6, 0f), Offset(size.width * (i + 0.5f) / 6, size.height), line.dp.toPx(), StrokeCap.Round)
                         }
                     }
@@ -359,7 +359,7 @@ internal class TieRound(val winding: Winding, val from: Int, val to: Int) : Chal
                     Line(winding.title.text, 20.sp, color = Color.White, lines = 1)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF7FA9DC), Color(0xFF5B7FB8))))) {
-                    Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value }.pointerInput(solved) {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { translationX = sin(shake.value * 22f) * 8.dp.toPx() * shake.value }.teaches("wind", !solved, 0.25f to 0.5f, 0.75f to 0.5f, 0.25f to 0.5f).pointerInput(solved) {
                         if (solved) return@pointerInput
                         var side = 0
                         detectDragGestures(onDragStart = {

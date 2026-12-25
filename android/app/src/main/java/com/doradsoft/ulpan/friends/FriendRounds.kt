@@ -219,7 +219,11 @@ private fun Carried(tag: String, reading: Reading, picture: ImageBitmap, lit: Bo
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val onDrop by rememberUpdatedState(drop)
     fun under() = places.entries.firstOrNull { it.value.contains(bounds.center + drag) }?.key
-    Box(modifier.zIndex(if (drag == Offset.Zero) 0f else 2f).onGloballyPositioned { bounds = it.boundsInRoot() }.pointerInput(tag) {
+    Box(modifier.zIndex(if (drag == Offset.Zero) 0f else 2f).onGloballyPositioned { bounds = it.boundsInRoot() }.teaches("card") { size ->
+        val middle = Offset(size.width / 2, size.height / 2)
+        val goal = places.values.fold(Offset.Zero) { sum, area -> sum + area.center } / places.size.coerceAtLeast(1).toFloat()
+        if (places.isEmpty()) emptyList() else listOf(middle, middle + (goal - bounds.center) * 0.6f)
+    }.pointerInput(tag) {
         detectDragGestures(onDragStart = { preview() }, onDragCancel = {
             drag = Offset.Zero
             hover(null)
@@ -385,7 +389,7 @@ internal class LadderRound(val missing: List<Int>) : Challenge {
                     DragCard("step-$step", steps[step], picked == step, if (missed == step) shake.value else 0f, places, reader, { over = it }, { act(put(step, it)) }, {
                         picked = step
                         reader.preview(steps[step])
-                    }, modifier) { Line(steps[step].text, 16.sp) }
+                    }, modifier, words = true) { Line(steps[step].text, 16.sp) }
                 }
             }
         }

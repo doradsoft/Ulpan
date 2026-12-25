@@ -304,6 +304,7 @@ private struct BuildBoard: View {
             }
             Button { hang(day) } label: { Cabin(day: day, side: side, lit: s.hint && day.rawValue == week.hung) }
                 .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(day.label) }))
+                .teaches("card", !s.solved, (0.5, 0.5), (0.5, -1.2))
                 .modifier(Shake(amount: missed == day ? shake : 0))
                 .offset(held == day ? drag : .zero).zIndex(held == day ? 1 : 0)
                 .accessibilityLabel(day.label).accessibilityIdentifier("day-\(day)")

@@ -402,7 +402,7 @@ private struct TefillinDressBoard: View {
                 }) { piece in
                     VStack(spacing: 0) {
                         art(piece.picture)
-                        label(piece.rawValue, 18).lineLimit(1)
+                        label(piece.rawValue, 18).lineLimit(1).staysOnCard()
                     }
                 }
                 .zIndex(1)
@@ -522,6 +522,7 @@ private struct TefillinWindBoard: View {
         GeometryReader { area in
             ZStack(alignment: .top) {
                 Canvas { ctx, size in draw(size, in: &ctx) }.scaleEffect(x: round.mirrored ? -1 : 1).modifier(Shake(amount: shake)).contentShape(Rectangle())
+                    .teaches("strap", !s.solved, (0.5, 0.25), (0.5, 0.75), (0.5, 0.25))
                     .gesture(DragGesture(minimumDistance: 0).onChanged { move in
                         guard !s.solved, hypot(move.translation.width, move.translation.height) > 8 else { return }
                         if finger == nil { side = move.startLocation.y < area.size.height / 2 ? -1 : 1 }
@@ -612,6 +613,9 @@ private struct TefillinHeadBoard: View {
             ZStack(alignment: .topLeading) {
                 art("tefillin_profile")
                 Canvas { ctx, _ in draw(k, in: &ctx) }.modifier(Shake(amount: shake)).contentShape(Rectangle())
+                    .teaches("head", !s.solved) { _ in
+                        [round.box, min(1, round.box + 0.15), max(0, round.box - 0.15), round.box].map { TefillinHead.at(TefillinHead.top, $0) }.map { CGPoint(x: $0.x * k, y: $0.y * k) }
+                    }
                     .gesture(DragGesture(minimumDistance: 2).onChanged { move in
                         guard !s.solved else { return }
                         s.dismissHint()
@@ -704,7 +708,7 @@ private struct TefillinMatchBoard: View {
             }
             .padding(12).background(blue).clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: round.order, height: round.set == .shin ? 104 : 76, narrow: round.order.count == 5 ? 3 : 2, space: "match", name: { round.set.cards[$0] }, shown: { !round.placed.values.contains($0) }, lit: { picked == $0 },
+                PrayerHand(s: s, cards: round.order, height: round.set == .shin ? 104 : 76, narrow: round.order.count == 5 ? 3 : 2, words: true, space: "match", name: { round.set.cards[$0] }, shown: { !round.placed.values.contains($0) }, lit: { picked == $0 },
                            shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) }, drop: { card, point in if let slot = under(point) { put(card, slot) } }, tap: { card in
                     picked = card
                     s.reader.preview(round.set.cards[card])

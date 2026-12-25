@@ -128,7 +128,7 @@ internal class SumRound(random: Random) : Challenge {
             }
             if (!solved) Hand(parts.indices.toList(), { parts[it] !in found }, 78.dp, 3) { i, modifier ->
                 val part = parts[i]
-                DragCard("part-$part", part.reading, hint.visible && part.counts, if (missed == part) shake.value else 0f, places, reader, { over = it != null }, { give(part) }, { give(part) }, modifier) {
+                DragCard("part-$part", part.reading, hint.visible && part.counts, if (missed == part) shake.value else 0f, places, reader, { over = it != null }, { give(part) }, { give(part) }, modifier, words = true) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Line("${part.number}", 26.sp, lines = 1)
                         Line(part.reading.text, 17.sp, lines = 1)
@@ -206,7 +206,7 @@ internal class DawnRound(val mirrored: Boolean) : Challenge {
         }
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(10.dp)) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).pointerInput(Unit) {
+                Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).teaches("sun", !morning && !solved, 0.8f to 0.88f, 0.8f to 0.4f).pointerInput(Unit) {
                     detectVerticalDragGestures { change, move ->
                         change.consume()
                         rise(-move / size.height * 1.3f)
@@ -256,7 +256,7 @@ internal class DawnRound(val mirrored: Boolean) : Challenge {
                     DragCard("words-$words", words.blessing, picked == words, shake.value, places, reader, { over = it }, { act(give(words, it)) }, {
                         picked = words
                         reader.preview(words.blessing)
-                    }, modifier) { Line(words.blessing.text, 20.sp, Modifier.padding(6.dp)) }
+                    }, modifier, words = true) { Line(words.blessing.text, 20.sp, Modifier.padding(6.dp)) }
                 }
             }
         }
@@ -367,7 +367,11 @@ internal class ThirdRound(val long: Boolean) : Challenge {
         val shown by animateFloatAsState(if (solved) 1 / 3f else part, tween(if (solved) 300 else 1), label = "part")
         val clock = rememberSceneClock()
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Canvas(Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF7FA9DC), Color(0xFF5B7FB8)))).pointerInput(solved) {
+            Canvas(Modifier.fillMaxSize().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(Color(0xFF7FA9DC), Color(0xFF5B7FB8)))).teaches("third", !solved) { size ->
+                val wide = minOf(size.height * 0.06f, size.width * 0.12f)
+                val at = Offset(size.width / 2 + wide * 2.4f, size.height * (0.12f + LONG * part) + wide * 0.3f)
+                listOf(at, at + Offset(0f, size.height * 0.1f), at - Offset(0f, size.height * 0.1f))
+            }.pointerInput(solved) {
                 if (!solved) detectVerticalDragGestures(onDragEnd = { answer(rest()) }) { change, move ->
                     change.consume()
                     pull(move / size.height / LONG)

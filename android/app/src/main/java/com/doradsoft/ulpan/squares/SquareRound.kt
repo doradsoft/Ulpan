@@ -184,7 +184,7 @@ internal class SquareRound(val magic: Magic) : Challenge {
                     DragCard("stone-$i", number, picked == i || help != null && magic.tray[i] == magic.solution[help] && help !in put, 0f, frames, reader, { over = it }, { drop(i, it) }, {
                         picked = if (picked == i) null else i
                         reader.preview(number)
-                    }, modifier) { Line(written(magic.tray[i]), 28.sp, lines = 1) }
+                    }, modifier, words = true) { Line(written(magic.tray[i]), 28.sp, lines = 1) }
                 }
                 if (!solved && typed) for (row in listOf(listOf(1, 2, 3, 4, 5, 6), listOf(7, 8, 9, 0, null))) Row(Modifier.fillMaxWidth().height(54.dp), Arrangement.spacedBy(8.dp)) {
                     for (digit in row) Key(digit, Modifier.weight(if (digit == null) 2f else 1f), reader) { type(digit)?.let(answer) }

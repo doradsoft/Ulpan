@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -36,6 +36,7 @@ import com.doradsoft.ulpan.speech.LoopingSong
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -251,7 +252,7 @@ internal class CreationRound(
                             result?.let(answer)
                         }
                         Column(
-                            Modifier.width(card).zIndex(if (held) 1f else 0f).testTag("creation-${item.name}").pointerInput(item) {
+                            Modifier.width(card).zIndex(if (held) 1f else 0f).testTag("creation-${item.name}").teaches("card", true, 0.5f to 0.4f, 0.5f to -1.2f).pointerInput(item) {
                                 detectDragGestures(onDragStart = { held = true }, onDragCancel = { held = false; drag = Offset.Zero },
                                     onDragEnd = {
                                         // Anything released above its card has been thrown into the world.
@@ -264,19 +265,16 @@ internal class CreationRound(
                                     drag += move
                                 }
                             }.graphicsLayer {
-                                translationX = drag.x + if (miss == item) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
-                                translationY = drag.y
+                                translationX = if (miss == item) sin(shake.value * 22f) * 10.dp.toPx() * shake.value else 0f
                                 alpha = if (gone) 0f else 1f
-                                scaleX = if (held) 1.12f else 1f
-                                scaleY = scaleX
-                            }.clip(RoundedCornerShape(18.dp))
-                                .background(Brush.verticalGradient(listOf(Color(0xFF25406B), Color(0xFF16284A))))
+                            }
+                                .background(Brush.verticalGradient(listOf(Color(0xFF25406B), Color(0xFF16284A))), RoundedCornerShape(18.dp))
                                 .border(if (lit) 4.dp else 1.5.dp, if (lit) Color(0xFFFFC94A) else Color(0xFF6C8CC4), RoundedCornerShape(18.dp))
                                 .answerClick(enabled = !gone, onPreview = { reader.preview(item.reading) }) { choose() }
                                 .semantics { contentDescription = item.reading.text }.padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Canvas(Modifier.size(minOf(card * 0.62f, 78.dp))) { drawCreation(item, center, size.width, pictures, drift) }
+                            Canvas(Modifier.size(minOf(card * 0.62f, 78.dp)).offset { IntOffset(drag.x.roundToInt(), drag.y.roundToInt()) }) { drawCreation(item, center, size.width, pictures, drift) }
                             Text(item.reading.text, color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
                     }

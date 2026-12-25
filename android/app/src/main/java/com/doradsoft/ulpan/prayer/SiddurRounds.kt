@@ -125,7 +125,7 @@ internal class OrderRound(val steps: List<Step>, private val book: Boolean, rand
             if (!solved) Hand(cards, { it !in placed }, if (book) 62.dp else 104.dp, if (book) 2 else 3) { step, modifier ->
                 val item = steps[step]
                 DragCard("step-$step", item.reading, picked == step || next == step, if (missed == step) shake.value else 0f, places, reader, { over = it }, { give(step, it) },
-                    { pick(step); reader.preview(item.reading) }, modifier) {
+                    { pick(step); reader.preview(item.reading) }, modifier, words = item.picture == null) {
                     Column(Modifier.padding(4.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                         item.picture?.let { Image(pictures.getValue(it), null, Modifier.weight(1f)) }
                         Line(item.reading.text, 16.sp)
@@ -233,7 +233,7 @@ internal class PackRound(val day: SpecialDay, random: Random) : Challenge {
             }
             if (!solved) Hand(cards.indices.toList(), { cards[it] !in packed }, 66.dp, 2) { i, modifier ->
                 val extra = cards[i]
-                DragCard("page-$extra", extra.reading, hint.visible && extra in day.extras, if (missed == extra) shake.value else 0f, places, reader, { over = it != null }, { give(extra) }, { give(extra) }, modifier) {
+                DragCard("page-$extra", extra.reading, hint.visible && extra in day.extras, if (missed == extra) shake.value else 0f, places, reader, { over = it != null }, { give(extra) }, { give(extra) }, modifier, words = true) {
                     Line(extra.reading.text, 19.sp)
                 }
             }
@@ -341,7 +341,7 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
             if (!solved) Hand(slips.indices.toList(), { slips[it] !in placed }, 52.dp, 2) { i, modifier ->
                 val slip = slips[i]
                 DragCard("slip-$slip", slip.reading, picked == slip || next == slip, if (missed == slip) shake.value else 0f, places, reader, { over = it }, { give(slip, it) },
-                    { pick(slip); reader.preview(slip.reading) }, modifier) { Line(slip.reading.text, 16.sp, Modifier.padding(horizontal = 4.dp)) }
+                    { pick(slip); reader.preview(slip.reading) }, modifier, words = true) { Line(slip.reading.text, 16.sp, Modifier.padding(horizontal = 4.dp)) }
             }
         }
     }

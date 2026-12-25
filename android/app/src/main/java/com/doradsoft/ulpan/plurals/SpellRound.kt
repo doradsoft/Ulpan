@@ -176,7 +176,7 @@ internal class SpellRound(val spells: List<Spell>) : Challenge {
                     DragCard("ending-${ending.name}", ending.reading, picked == ending || hint.visible && waiting != null && spell.parts[waiting].ending == ending, if (wrong == ending) shake.value else 0f, frames, reader, { over = it }, { act(ending, it) }, {
                         picked = ending
                         reader.preview(ending.reading)
-                    }, modifier) { Line("־${ending.reading.text}", 26.sp, lines = 1) }
+                    }, modifier, words = true) { Line("־${ending.reading.text}", 26.sp, lines = 1) }
                 }
             }
         }

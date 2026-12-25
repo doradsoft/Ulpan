@@ -40,6 +40,7 @@ import com.doradsoft.ulpan.emotions.boy
 import com.doradsoft.ulpan.emotions.children
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.after
 import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.plus
 import kotlin.math.PI
@@ -90,6 +91,9 @@ internal data class DayTime(val minutes: Int, val full: Boolean) {
     fun turnHour(by: Int): DayTime = if (full) copy(minutes = (minutes + by * 60).mod(1440))
         else copy(minutes = 360 + (minutes - 360 + by * 60).mod(720))
     fun turnMinute(by: Int) = copy(minutes = hour * 60 + (minute + by).mod(60))
+
+    /** The words after "in", as in ברבע לתשע. */
+    fun moment(): Reading = reading().after("ב", if (minute <= 30 && (hour + 11) % 12 + 1 in setOf(2, 8, 12)) "bi" else "be")
 
     /** Twelve-hour words, with the part of the day on a clock of 24 hours. */
     fun reading(part: Boolean = full): Reading {

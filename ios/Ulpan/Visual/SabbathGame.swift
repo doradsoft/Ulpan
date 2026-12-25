@@ -350,7 +350,7 @@ struct SabbathFace: View {
     var body: some View {
         VStack(spacing: 0) {
             if let picture { art(picture).frame(maxHeight: .infinity) }
-            label(name, picture == nil ? 20 : 16).lineLimit(picture == nil ? 3 : 1).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+            label(name, picture == nil ? 20 : 16).lineLimit(picture == nil ? 3 : 1).minimumScaleFactor(0.7).multilineTextAlignment(.center).staysOnCard()
         }
     }
 }
@@ -562,7 +562,7 @@ private struct SabbathActsBoard: View {
                 .modifier(Placed(space: "acts") { frame = $0 }).accessibilityElement(children: .contain).accessibilityIdentifier("room")
             if !s.solved {
                 steps
-                PrayerHand(s: s, cards: round.cards, height: round.words ? 84 : 100, narrow: round.words || round.cards.count == 4 ? 2 : 3, space: "acts", name: round.name, shown: { !past.contains($0) },
+                PrayerHand(s: s, cards: round.cards, height: round.words ? 84 : 100, narrow: round.words || round.cards.count == 4 ? 2 : 3, words: round.words, space: "acts", name: round.name, shown: { !past.contains($0) },
                            lit: { next == $0 }, shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.map { frame.contains($0) } ?? false },
                            drop: { act, point in if frame.contains(point) { give(act) } }, tap: give) { SabbathFace(picture: round.words ? nil : $0.picture, name: round.name($0)) }
                     .zIndex(1)

@@ -344,6 +344,7 @@ private struct MoonSkyBoard: View {
             }
         }
         .contentShape(Rectangle())
+        .teaches("moon", !done, (0.65, 0.45), (0.3, 0.45), (0.65, 0.45))
         .gesture(DragGesture(minimumDistance: 4).onChanged { move in
             guard !done else { return }
             round.move(-(move.translation.width - last) / max(1, size.width) * MoonWish.month * 0.7)
@@ -423,6 +424,10 @@ private struct MoonSkyBoard: View {
             art("moon_full").overlay(dark.fill(Color(hex: "0E1433").opacity(0.87))).frame(width: r * 2, height: r * 2).overlay(Circle().stroke(done ? Color(hex: "FFD35A") : .white, lineWidth: 3).padding(-r * 0.15)).position(at)
         }
         .contentShape(Rectangle())
+        .teaches("orbit", !done) { _ in
+            let age = -360 * CGFloat(round.age) / CGFloat(MoonWish.month)
+            return Teacher.around(mid, ring, from: age, to: age - 80)
+        }
         .gesture(DragGesture(minimumDistance: 0).onChanged { move in
             guard !done else { return }
             let turn = -atan2(move.location.y - mid.y, move.location.x - mid.x) / (2 * .pi) * MoonWish.month
@@ -462,11 +467,11 @@ private struct MoonOrderBoard: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 24))
             if !s.solved {
-                PrayerHand(s: s, cards: round.cards, height: 78, narrow: 4, space: "moon", name: { MoonOrder.name($0) }, shown: { !round.placed.contains($0) }, lit: { picked == $0 }, shake: { wrong == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: round.cards, height: 78, narrow: 4, paper: { _ in night }, space: "moon", name: { MoonOrder.name($0) }, shown: { !round.placed.contains($0) }, lit: { picked == $0 }, shake: { wrong == $0 ? shake : 0 },
                            hover: { point in over = point.flatMap(under) }, drop: { card, point in if let day = under(point) { put(card, day) } }, tap: { card in
                     picked = card
                     s.reader.preview(MoonOrder.name(card))
-                }) { card in art(MoonOrder.picture(card)).padding(5).frame(width: 68, height: 68).background(night, in: RoundedRectangle(cornerRadius: 14)) }
+                }) { card in art(MoonOrder.picture(card)).padding(5).frame(width: 68, height: 68) }
                 .zIndex(1)
             }
         }

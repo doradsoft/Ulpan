@@ -402,6 +402,10 @@ private struct SkyBoard: View {
                     }
                 }
                 .contentShape(Rectangle())
+                .teaches("sky", !s.solved) { size in
+                    let x = 1 - CGFloat(hour), y = size.height * 0.35
+                    return [CGPoint(x: size.width * x, y: y), CGPoint(x: size.width * (x > 0.5 ? x - 0.35 : x + 0.35), y: y)]
+                }
                 .gesture(DragGesture(minimumDistance: 4).onChanged { value in
                     guard !s.solved else { return }
                     s.dismissHint()
@@ -458,12 +462,14 @@ private struct SkyBoard: View {
 
 // MARK: - Cards that are dragged
 
-/// The cards that wait below a board. A used card leaves its place empty. `drop` gets the place under the finger.
+/// The cards that wait below a board. A used card leaves its place empty. Only the face of a card is dragged, and a card of `words` moves whole. `drop` gets the place under the finger.
 struct PrayerHand<Card: Hashable, Face: View>: View {
     @ObservedObject var s: GameSession
     let cards: [Card]
     let height: CGFloat
     var narrow = 2
+    var words = false
+    var paper: (Card) -> Color = { _ in .white }
     let space: String
     let name: (Card) -> String
     let shown: (Card) -> Bool
@@ -490,7 +496,7 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
     }
 
     private func card(_ card: Card) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18), visible = shown(card), bright = lit(card)
+        let shape = RoundedRectangle(cornerRadius: 18), visible = shown(card), bright = lit(card), moves = held == card
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named(space)).onChanged { move in
             if held != card { s.reader.preview(name(card)) }
             held = card
@@ -503,11 +509,16 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
             drop(card, move.location)
         }
         return Button { tap(card) } label: {
-            face(card).padding(4).frame(maxWidth: .infinity, maxHeight: .infinity).background(.white, in: shape)
+            face(card).environment(\.carry, moves && !words ? drag : .zero).padding(4).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .carried(moves && !words, drag).background(paper(card), in: shape)
                 .overlay(shape.strokeBorder(Color(hex: bright ? "E79D13" : "DFD5BF"), lineWidth: bright ? 5 : 2))
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name(card)) }))
-        .scaleEffect(held == card ? 1.12 : 1).modifier(Shake(amount: shake(card))).offset(held == card ? drag : .zero).zIndex(held == card ? 1 : 0)
+        .teaches("card", visible && !s.solved && card == cards.first(where: shown)) { size in
+            let middle = CGPoint(x: size.width / 2, y: size.height * 0.4)
+            return [middle, CGPoint(x: middle.x, y: middle.y - 150)]
+        }
+        .modifier(Shake(amount: shake(card))).carried(moves && words, drag).zIndex(moves ? 1 : 0)
         .opacity(visible ? 1 : 0).allowsHitTesting(visible).accessibilityHidden(!visible)
         .accessibilityLabel(name(card)).accessibilityIdentifier("card-\(card)")
     }
@@ -544,12 +555,12 @@ private struct PrayerOrderBoard: View {
             VStack(spacing: 0) { ForEach(round.steps.indices, id: \.self) { place($0) } }
                 .padding(round.book ? 8 : 0).background(Color(hex: round.book ? "2F4F8A" : "FFFFFF")).clipShape(RoundedRectangle(cornerRadius: 22))
             if !s.solved {
-                PrayerHand(s: s, cards: round.cards, height: round.book ? 62 : 104, narrow: round.book ? 2 : 3, space: "order", name: { round.steps[$0].name }, shown: { !round.placed.contains($0) },
+                PrayerHand(s: s, cards: round.cards, height: round.book ? 62 : 104, narrow: round.book ? 2 : 3, words: round.steps[0].picture == nil, space: "order", name: { round.steps[$0].name }, shown: { !round.placed.contains($0) },
                            lit: { picked == $0 || next == $0 }, shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) },
                            drop: { card, point in if let place = under(point) { give(card, place) } }, tap: pick) { step in
                     VStack(spacing: 0) {
                         if let picture = round.steps[step].picture { art(picture) }
-                        label(round.steps[step].name, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                        label(round.steps[step].name, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).staysOnCard()
                     }
                 }
                 .zIndex(1)
@@ -666,7 +677,7 @@ private struct SiddurPackBoard: View {
             }
             .modifier(Placed(space: "pack") { frame = $0 }).accessibilityElement(children: .contain).accessibilityIdentifier("siddur")
             if !s.solved {
-                PrayerHand(s: s, cards: round.cards, height: 66, space: "pack", name: \.rawValue, shown: { !round.packed.contains($0) },
+                PrayerHand(s: s, cards: round.cards, height: 66, words: true, space: "pack", name: \.rawValue, shown: { !round.packed.contains($0) },
                            lit: { s.hint && round.day.extras.contains($0) }, shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.map { frame.contains($0) } ?? false },
                            drop: { extra, point in if frame.contains(point) { give(extra) } }, tap: give) { extra in
                     label(extra.rawValue, 19).lineLimit(2).minimumScaleFactor(0.7)
@@ -727,7 +738,7 @@ private struct AmidahBoard: View {
                 .padding(12)
             }
             if !s.solved {
-                PrayerHand(s: s, cards: round.slips, height: 52, space: "amidah", name: \.rawValue, shown: { round.placed[$0] == nil }, lit: { picked == $0 || next == $0 },
+                PrayerHand(s: s, cards: round.slips, height: 52, words: true, space: "amidah", name: \.rawValue, shown: { round.placed[$0] == nil }, lit: { picked == $0 || next == $0 },
                            shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) },
                            drop: { slip, point in if let blessing = under(point) { give(slip, blessing) } }, tap: pick) { slip in
                     label(slip.rawValue, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)

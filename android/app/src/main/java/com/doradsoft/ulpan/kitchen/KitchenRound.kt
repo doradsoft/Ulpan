@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -14,19 +13,21 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -35,13 +36,21 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.prayer.Line
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.answerClick
 import com.doradsoft.ulpan.speech.maleCount
 import com.doradsoft.ulpan.speech.plus
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.tan
 import kotlin.random.Random
 
 internal enum class Liquid(val label: Reading, val color: Color) {
@@ -130,10 +139,10 @@ internal fun kitchenRounds(level: Difficulty, random: Random): List<Challenge> {
     }
 }
 
-/** The frame that both tools share: the recipe beside the counter, and the controls under it. */
+/** The frame that all tools share: the recipe beside the counter, and the spoons under it. */
 @Composable
 private fun Kitchen(
-    recipe: List<Reading>, reader: BoardReader<Reading>, solved: Boolean, scene: @Composable (Modifier) -> Unit, controls: @Composable RowScope.() -> Unit,
+    recipe: List<Reading>, reader: BoardReader<Reading>, solved: Boolean, scene: @Composable (Modifier) -> Unit, controls: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -145,7 +154,7 @@ private fun Kitchen(
                 scene(Modifier.weight(1f).fillMaxWidth())
             }
         }
-        if (!solved) Row(Modifier.fillMaxWidth().height(84.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), content = controls)
+        if (!solved && controls != null) Row(Modifier.fillMaxWidth().height(92.dp).zIndex(1f), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), content = controls)
     }
 }
 
@@ -172,15 +181,26 @@ private fun RowScope.Control(tag: String, name: String, lit: Boolean, modifier: 
     }
 }
 
+/** A spoon that is dragged to the bowl, or tapped. */
+@Composable
+private fun RowScope.Scoop(tag: String, name: String, reading: Reading, lit: Boolean, bowl: Map<Unit, Rect>, reader: BoardReader<Reading>, full: Color, big: Float, give: () -> Unit) =
+    DragCard(tag, reading, lit, 0f, bowl, reader, {}, { give() }, give, Modifier.weight(1f, fill = false).widthIn(max = 150.dp).fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Canvas(Modifier.weight(1f).aspectRatio(1.3f)) { scoop(big, full) }
+            Line(name, 17.sp, lines = 1)
+        }
+    }
+
 /**
- * A liquid is poured while the jug is held, and it settles on the nearest of the [marks] when it is let go.
+ * The jug itself is tipped to pour, and the cup itself is tilted to pour out, both as far as the finger turns them. The liquid settles on the
+ * nearest of the [marks] when it is let go.
  * The round ends by itself on the [target] mark. [ml] is the size of the whole cup, or 0 for a cup of quarters.
  */
 internal class CupRound(
     override val question: Reading, val liquid: Liquid, val marks: Int, val target: Int, val start: Int = 0, val ml: Int = 0,
     val line: Boolean = false, val recipe: List<Reading> = emptyList(),
 ) : Challenge {
-    override val source = "החזיקו את הקנקן כדי למזוג"
+    override val source = "מטים את הקנקן כדי למזוג, ואת הכוס כדי לשפוך"
     override val autoReadings get() = recipe
     override val readings get() = listOf(tooMuch)
     override val completionReading get() = if (recipe.isEmpty()) null else amount(target)
@@ -216,53 +236,100 @@ internal class CupRound(
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        // 1 pours in, and -1 pours out.
-        var flow by remember { mutableIntStateOf(0) }
+        // What is held: 1 for the jug, -1 for the cup.
+        var held by remember { mutableIntStateOf(0) }
+        // How far the jug is tipped, from 0 to 1, and how the cup leans, in degrees to the right.
+        var tip by remember { mutableFloatStateOf(0f) }
+        var lean by remember { mutableFloatStateOf(0f) }
         var wave by remember { mutableFloatStateOf(0f) }
         val latest by rememberUpdatedState(answer)
-        fun letGo(way: Int) {
-            flow = 0
+        fun letGo() {
+            val way = held
+            held = 0
+            tip = 0f
+            lean = 0f
             val poured = (level * marks).roundToInt()
             val result = settle(pouring = way > 0)
             if (result != null) latest(result) else amount(poured)?.let(reader::preview)
         }
-        LaunchedEffect(flow, solved) {
-            if (solved) flow = 0
-            if (flow == 0) {
-                wave = 0f
-                return@LaunchedEffect
-            }
+        LaunchedEffect(held, solved) {
+            wave = 0f
+            if (solved) held = 0
+            if (held == 0) return@LaunchedEffect
             var last = withFrameNanos { it }
             while (true) {
                 val now = withFrameNanos { it }
                 val passed = (now - last) / 1e9f
                 last = now
+                val change = if (held > 0) stream(tip) * passed / POUR_SECONDS else -minOf((level - left(lean)).coerceAtLeast(0f), passed / EMPTY_SECONDS)
+                if (change == 0f) continue
                 wave += passed
-                if (pour(flow * passed / POUR_SECONDS)) {
-                    letGo(flow)
+                if (pour(change)) {
+                    letGo()
                     break
                 }
             }
         }
-        val shown = if (solved) target / marks.toFloat() else level
-        Kitchen(recipe, reader, solved, { modifier -> Cup(shown, flow, wave, modifier) }) {
-            // A short tap pours one mark, also for a screen reader.
-            fun tap(way: Int) {
-                pour(way / marks.toFloat())
-                letGo(way)
-            }
-            val need = target / marks.toFloat() - level
-            Control("pour", "מזגו", hint.visible && need > 0, Modifier.hold({ flow = 1 }, { letGo(1) }) { tap(1) }) {
-                Canvas(Modifier.fillMaxHeight().aspectRatio(1.2f)) { jug(Offset(size.width * 0.2f, size.height * 0.1f), size.height, liquid.color, null) }
-            }
-            Control("pour-out", "שפכו", hint.visible && need < 0, Modifier.hold({ flow = -1 }, { letGo(-1) }) { tap(-1) }) {
-                Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) { sink() }
-            }
+        // A screen reader pours one mark at a time.
+        fun mark(way: Int) {
+            held = way
+            pour(way / marks.toFloat())
+            letGo()
         }
+        val shown = if (solved) target / marks.toFloat() else level
+        Kitchen(recipe, reader, solved, { modifier ->
+            Cup(shown, tip, lean, wave, modifier.semantics {
+                customActions = listOf(CustomAccessibilityAction("מזגו") { mark(1); true }, CustomAccessibilityAction("שפכו") { mark(-1); true })
+            }.pointerInput(solved) {
+                if (!solved) awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val area = Size(size.width.toFloat(), size.height.toFloat())
+                    val lip = lip(area)
+                    val side = side(area)
+                    val start = down.position
+                    val way = if (Rect(lip - Offset(side * 0.2f, side * 0.3f), Size(side * 1.3f, side * 1.3f)).contains(start)) 1 else if (cupArea(area).inflate(20.dp.toPx()).contains(start)) -1 else return@awaitEachGesture
+                    down.consume()
+                    hint.dismiss()
+                    held = way
+                    do {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        change.consume()
+                        val by = change.position - start
+                        // The jug turns with the finger around its lip, and also tips to a plain drag towards the cup.
+                        if (way > 0) tip = maxOf(turn(start - lip, change.position - lip) / JUG_TURN, -by.x / (side * 0.7f)).coerceIn(0f, 1f)
+                        else lean = (by.x / (cupArea(area).height * 0.6f) * MOST_LEAN).coerceIn(-MOST_LEAN, MOST_LEAN)
+                    } while (change.pressed && held != 0)
+                    if (held != 0) letGo()
+                }
+            }.teaches(if (start > target) "empty" else "pour", !solved) { area ->
+                if (start > target) cupArea(area).center.let { listOf(it, it + Offset(-area.width * 0.3f, 0f)) }
+                else {
+                    val lip = lip(area)
+                    val from = Offset(side(area) * 0.42f, side(area) * 0.4f)
+                    (0..8).map { lip + from.turned(-it * 8f) }
+                }
+            })
+        })
     }
 
+    /** The liquid that stays in a cup that leans so many degrees, from 0 to 1. */
+    private fun left(lean: Float) = if (abs(lean) >= MOST_LEAN - 4) 0f else ((1 - tan(abs(lean) * PI.toFloat() / 180) * CUP_WIDE / 2) / FULL).coerceIn(0f, 1f)
+
+    /** How much runs out of a tipped jug, from 0 to 1. */
+    private fun stream(tip: Float) = ((tip - 0.3f) / 0.7f).coerceIn(0f, 1f)
+
+    private fun cupArea(size: Size): Rect {
+        val tall = minOf(size.height * 0.68f, size.width * 0.74f)
+        return Rect(Offset(size.width * 0.5f - tall * CUP_WIDE / 2, size.height * 0.94f - tall), Size(tall * CUP_WIDE, tall))
+    }
+
+    private fun side(size: Size) = minOf(size.height * 0.3f, size.width * 0.4f)
+    private fun lip(size: Size) = cupArea(size).let { Offset(it.left + it.width * 0.72f, it.top - side(size) * 0.12f) }
+
     @Composable
-    private fun Cup(shown: Float, flow: Int, wave: Float, modifier: Modifier) {
+    private fun Cup(shown: Float, tip: Float, lean: Float, wave: Float, modifier: Modifier) {
+        val tipped by animateFloatAsState(tip, tween(if (tip == 0f) 300 else 60), label = "tip")
+        val leans by animateFloatAsState(lean, tween(if (lean == 0f) 300 else 60), label = "lean")
         val text = rememberTextMeasurer()
         val labels = (1..marks).mapNotNull { mark ->
             val label = when {
@@ -276,53 +343,50 @@ internal class CupRound(
             contentDescription = liquid.label.text.dropLast(1)
             stateDescription = amount((shown * marks).roundToInt())?.text ?: "${(shown * 100).roundToInt()}%"
         }) {
-            val height = minOf(maxHeight * 0.68f, maxWidth * 0.85f)
+            val height = minOf(maxHeight * 0.68f, maxWidth * 0.74f)
             val style = TextStyle(color = Color(0xFF23505E), fontFamily = Body, fontWeight = FontWeight.Bold,
                 fontSize = (height.value * (if (ml == 1000) 0.05f else 0.062f)).coerceIn(12f, 30f).sp)
             Canvas(Modifier.fillMaxSize()) {
-                val tall = height.toPx()
-                val wide = tall * 0.78f
-                val bottom = size.height * 0.94f
                 kitchen(size.height * 0.8f)
-                val area = Rect(Offset(size.width * 0.5f - wide / 2, bottom - tall), Size(wide, tall))
-                drawOval(Color(0x33402A10), Offset(area.left, bottom - tall * 0.02f), Size(wide, tall * 0.05f))
-                val surface = area.bottom - area.height * FULL * shown
-                val side = minOf(size.height * 0.3f, size.width * 0.34f)
-                cup(area, shown, liquid.color, if (line || labels.isNotEmpty()) marks else 1, labels, if (line) target else null, hint.visible, wave, text, style)
-                if (flow >= 0) jug(Offset(area.left + wide * 0.72f, area.top - side * 0.12f), side, liquid.color, if (flow > 0) surface else null)
+                val area = cupArea(size)
+                val side = side(size)
+                val lifted = abs(leans) / MOST_LEAN * area.height * 0.12f
+                val rim = area.center + Offset(if (leans > 0) area.width / 2 else -area.width / 2, -area.height / 2).turned(leans) - Offset(0f, lifted)
+                val runs = lean != 0f && shown > left(lean)
+                if (abs(leans) > 1f) {
+                    val basin = Offset((rim.x + (if (leans > 0) 1 else -1) * area.width * 0.06f).coerceIn(area.width * 0.32f, size.width - area.width * 0.32f), size.height * 0.9f)
+                    if (runs) drawLine(liquid.color, rim, Offset(rim.x, basin.y), side * 0.1f, StrokeCap.Round)
+                    basin(basin, area.width * 0.6f)
+                } else drawOval(Color(0x33402A10), Offset(area.left, area.bottom - area.height * 0.02f), Size(area.width, area.height * 0.05f))
+                translate(top = -lifted) {
+                    rotate(leans, area.center) {
+                        cup(area, shown, liquid.color, if (line || labels.isNotEmpty()) marks else 1, labels, if (line) target else null, hint.visible, wave, text, style, leans)
+                    }
+                }
+                // The jug makes room for a cup that is emptied.
+                if (abs(leans) < 1f) jug(lip(size), side, liquid.color, tipped, if (tip > 0) stream(tip) else 0f, area.bottom - area.height * FULL * shown)
             }
         }
     }
 
-    private companion object { const val POUR_SECONDS = 4.5f }
-}
-
-/** Runs [start] while a finger is down and [end] when it leaves. A tap shorter than a moment runs [tap] instead. */
-private fun Modifier.hold(start: () -> Unit, end: () -> Unit, tap: () -> Unit) = pointerInput(Unit) {
-    awaitEachGesture {
-        awaitFirstDown().consume()
-        val quick = withTimeoutOrNull(180) { waitForUpOrCancellation() ?: Unit }
-        if (quick != null) tap() else {
-            start()
-            do {
-                val event = awaitPointerEvent()
-                event.changes.forEach { it.consume() }
-            } while (event.changes.any { it.pressed })
-            end()
-        }
+    private companion object {
+        const val POUR_SECONDS = 3f
+        const val EMPTY_SECONDS = 2.5f
+        const val MOST_LEAN = 78f
+        const val CUP_WIDE = 0.78f
     }
-}.semantics(mergeDescendants = true) {
-    role = Role.Button
-    onClick { tap(); true }
 }
 
-private fun DrawScope.sink() {
-    val w = size.width
-    val h = size.height
-    drawArc(Color(0xFF8A96A3), 180f, 180f, false, Offset(w * 0.3f, h * 0.04f), Size(w * 0.34f, h * 0.4f), style = Stroke(w * 0.09f))
-    drawLine(Color(0xFF8A96A3), Offset(w * 0.64f, h * 0.24f), Offset(w * 0.64f, h * 0.58f), w * 0.09f)
-    drawRoundRect(Color(0xFFC3CCD5), Offset(w * 0.04f, h * 0.56f), Size(w * 0.92f, h * 0.36f), CornerRadius(h * 0.12f))
-    drawOval(Color(0xFF6B7783), Offset(w * 0.12f, h * 0.6f), Size(w * 0.76f, h * 0.16f))
+/** This vector after a turn, in degrees clockwise. */
+private fun Offset.turned(degrees: Float): Offset {
+    val angle = degrees * PI.toFloat() / 180
+    return Offset(x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
+}
+
+/** How far a finger turned against the clock from [from] to [to], in degrees. */
+private fun turn(from: Offset, to: Offset): Float {
+    val by = (atan2(from.y, from.x) - atan2(to.y, to.x)) * 180 / PI.toFloat()
+    return (by + 540).mod(360f) - 180
 }
 
 /**
@@ -374,8 +438,9 @@ internal class ScaleRound(
         val needle by animateFloatAsState(if (solved && inside != target) target.toFloat() else shown.toFloat(), spring(dampingRatio = 0.45f, stiffness = 90f), label = "needle")
         val heap by animateFloatAsState((if (solved) target else inside) / 850f, spring(stiffness = 300f), label = "heap")
         val text = rememberTextMeasurer()
+        val places = remember { mutableStateMapOf<Unit, Rect>() }
         Kitchen(recipe, reader, solved, { modifier ->
-            BoxWithConstraints(modifier.clip(RoundedCornerShape(24.dp)).testTag("scale").semantics {
+            BoxWithConstraints(modifier.onGloballyPositioned { places[Unit] = it.boundsInRoot() }.clip(RoundedCornerShape(24.dp)).testTag("scale").semantics {
                 contentDescription = "משקל"
                 stateDescription = grams(shown.coerceAtLeast(0)).text
             }) {
@@ -390,15 +455,10 @@ internal class ScaleRound(
         }) {
             val rest = target - inside
             for (weight in SCOOPS) {
-                val add = { add(weight)?.let(answer); Unit }
-                Control("scoop-$weight", grams(weight).text, hint.visible && rest >= weight && SCOOPS.none { it > weight && it <= rest } && (bowl == 0 || tare > 0),
-                    Modifier.answerClick(onPreview = { reader.preview(grams(weight)) }, onClick = add)) {
-                    Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(if (weight == 50) 0.62f else 0.95f, Color(0xFFE9E0CE)) }
-                }
+                Scoop("scoop-$weight", grams(weight).text, grams(weight), hint.visible && rest >= weight && SCOOPS.none { it > weight && it <= rest } && (bowl == 0 || tare > 0),
+                    places, reader, powder.color, if (weight == 50) 0.62f else 0.95f) { add(weight)?.let(answer) }
             }
-            Control("scoop-out", "הוציאו 50", hint.visible && rest < 0, Modifier.answerClick(onPreview = { reader.preview(takeOut) }) { add(-50)?.let(answer) }) {
-                Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.62f, Color(0xFFF1EFEA)) }
-            }
+            Scoop("scoop-out", "הוציאו 50", takeOut, hint.visible && rest < 0, places, reader, Color(0xFFF1EFEA), 0.62f) { add(-50)?.let(answer) }
             if (bowl > 0) Control("tare", "איפוס", hint.visible && tare == 0, Modifier.answerClick(onPreview = { reader.preview(resetWord) }, onClick = ::reset)) {
                 Box(Modifier.size(42.dp).background(Color(0xFF39434E), RoundedCornerShape(10.dp)), Alignment.Center) {
                     Text("0", color = Color(0xFF9CF2C4), fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
@@ -449,8 +509,9 @@ internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
         LaunchedEffect(solved) { if (solved) turn.animateTo(1f, tween(1800)) }
         OnRest(count, !solved && ready) { answer(true) }
         val shown = if (solved) target else count
+        val places = remember { mutableStateMapOf<Unit, Rect>() }
         Kitchen(recipe, reader, solved, { modifier ->
-            Canvas(modifier.clip(RoundedCornerShape(24.dp)).testTag("bowl").semantics {
+            Canvas(modifier.onGloballyPositioned { places[Unit] = it.boundsInRoot() }.clip(RoundedCornerShape(24.dp)).testTag("bowl").semantics {
                 contentDescription = powder.label.text.dropLast(1)
                 stateDescription = spoons[shown].text
             }) {
@@ -461,12 +522,8 @@ internal class SpoonRound(val powder: Powder, val target: Int) : Challenge {
             fun move(spoon: Int) {
                 add(spoon)?.let(answer) ?: reader.preview(spoons[count])
             }
-            Control("spoon", "כף", hint.visible && count < target, Modifier.answerClick(onPreview = { reader.preview(spoons[1]) }) { move(1) }) {
-                Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.8f, Color(0xFFE9E0CE)) }
-            }
-            Control("spoon-back", "החזרת כף", hint.visible && count > target, Modifier.answerClick(onPreview = { reader.preview(backWord) }) { move(-1) }) {
-                Canvas(Modifier.fillMaxHeight().aspectRatio(1.3f)) { scoop(0.8f, Color.White) }
-            }
+            Scoop("spoon", "כף", spoons[1], hint.visible && count < target, places, reader, powder.color, 0.8f) { move(1) }
+            Scoop("spoon-back", "החזרת כף", backWord, hint.visible && count > target, places, reader, Color.White, 0.8f) { move(-1) }
         }
     }
 }

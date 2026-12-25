@@ -46,10 +46,14 @@ class SpeechClip(val pcm: ShortArray, val spans: List<IntRange>) {
     fun syllableAt(sample: Int): Int? = spans.indexOfFirst { sample in it }.takeIf { it >= 0 }
 }
 
-/** One phrase after another, as a single line that is read and highlighted together. */
-internal operator fun Reading.plus(next: Reading): Reading {
-    fun marked(text: String, parts: List<IntRange>) = parts.withIndex().joinToString("") { (i, part) ->
-        (if (i == 0) "" else if (parts[i - 1].last + 1 == part.first) "|" else " ") + text.substring(part)
-    }
-    return Reading("${marked(text, syllables)} ${marked(next.text, next.syllables)}", "${marked(ipa, sounds)} ${marked(next.ipa, next.sounds)}")
+private fun marked(text: String, parts: List<IntRange>) = parts.withIndex().joinToString("") { (i, part) ->
+    (if (i == 0) "" else if (parts[i - 1].last + 1 == part.first) "|" else " ") + text.substring(part)
 }
+
+/** One phrase after another, as a single line that is read and highlighted together. */
+internal operator fun Reading.plus(next: Reading): Reading =
+    Reading("${marked(text, syllables)} ${marked(next.text, next.syllables)}", "${marked(ipa, sounds)} ${marked(next.ipa, next.sounds)}")
+
+/** The phrase with one more syllable at its start, such as ב before a time. */
+internal fun Reading.after(letter: String, sound: String): Reading =
+    Reading("$letter|${marked(text, syllables)}", "$sound|${marked(ipa, sounds)}")

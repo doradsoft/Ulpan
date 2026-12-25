@@ -143,7 +143,7 @@ internal class MatchRound(val match: Match, random: Random) : Challenge {
                 DragCard("card-$card", match.cards[card], picked == card, if (missed == card) shake.value else 0f, places, reader, { over = it }, { act(put(card, it)) }, {
                     picked = card
                     reader.preview(match.cards[card])
-                }, modifier) { Box(Modifier.fillMaxSize().background(parchment), Alignment.Center) { Face(card, 19) } }
+                }, modifier, words = true) { Box(Modifier.fillMaxSize().background(parchment), Alignment.Center) { Face(card, 19) } }
             }
         }
     }

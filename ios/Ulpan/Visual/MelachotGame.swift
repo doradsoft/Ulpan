@@ -382,7 +382,7 @@ struct MelachotSortBoard: View {
                 }
             }
             if !s.solved {
-                PrayerHand(s: s, cards: Array(round.cards.indices), height: pictured ? 92 : long ? 72 : 58, narrow: round.cards.count > 4 ? 3 : 2, space: "sort", name: { round.cards[$0].thing.name }, shown: { !round.placed.contains($0) }, lit: { picked == $0 },
+                PrayerHand(s: s, cards: Array(round.cards.indices), height: pictured ? 92 : long ? 72 : 58, narrow: round.cards.count > 4 ? 3 : 2, words: !pictured, space: "sort", name: { round.cards[$0].thing.name }, shown: { !round.placed.contains($0) }, lit: { picked == $0 },
                            shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) }, drop: { card, point in if let place = under(point) { put(card, place) } }, tap: { card in
                     picked = card
                     s.reader.preview(round.cards[card].thing.name)
@@ -390,7 +390,7 @@ struct MelachotSortBoard: View {
                     let thing = round.cards[card].thing
                     VStack(spacing: 0) {
                         if let picture = thing.picture { art(picture).frame(height: 52) }
-                        label(thing.name, long || thing.picture != nil ? 16 : 19).lineLimit(long && !pictured ? 2 : 1)
+                        label(thing.name, long || thing.picture != nil ? 16 : 19).lineLimit(long && !pictured ? 2 : 1).staysOnCard()
                     }
                 }
                 .zIndex(1)
@@ -537,7 +537,7 @@ private struct MelachotBorerBoard: View {
                 art(fruit ? "strawberry" : "leaves").padding(5).frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: 16).fill(s.hint && fruit && round.step == 2 ? Color(hex: "FFC23C") : Color.white.opacity(0.001)))
             }
-            .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name) })).offset(held == index ? drag : .zero).zIndex(held == index ? 1 : 0)
+            .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name) })).teaches("card", !s.solved && round.step == 2 && fruit, (0.5, 0.5), (0.5, -1.2)).offset(held == index ? drag : .zero).zIndex(held == index ? 1 : 0)
             .accessibilityLabel(name).accessibilityIdentifier("bowl-\(index)")
         }
     }

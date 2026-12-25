@@ -412,6 +412,10 @@ private struct OppositeTurnBoard: View {
                 }.onEnded { _ in last = .zero }
                 Button { withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { turn(0.34) } } label: { OppositeDrawing(scene: round.view.scene, part: round.back ? 1 - done : done) }
                     .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(round.from) })).accessibilityLabel(round.from).accessibilityIdentifier("scene")
+                    .teaches("scene", !s.solved) { size in
+                        let middle = CGPoint(x: size.width / 2, y: size.height / 2), far = square * 0.25
+                        return [CGPoint(x: middle.x - dx * far, y: middle.y - dy * far), CGPoint(x: middle.x + dx * far, y: middle.y + dy * far)]
+                    }
                     .overlay {
                         if s.hint && !s.solved {
                             TimelineView(.animation(minimumInterval: 1 / 30)) { time in
@@ -526,7 +530,7 @@ private struct OppositeMirrorBoard: View {
             }
             Button { tap(i) } label: { face(side, 25).background(.white, in: shape).overlay(shape.strokeBorder(Color(hex: bright ? "E79D13" : "DFD5BF"), lineWidth: bright ? 5 : 2)) }
                 .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(name) })).modifier(Placed(space: "mirror") { frames[i] = $0 })
-                .scaleEffect(held == i ? 1.08 : 1).modifier(Shake(amount: missed == i ? shake : 0)).offset(held == i ? drag : .zero).zIndex(held == i ? 1 : 0).accessibilityLabel(name).accessibilityIdentifier("side-\(i)")
+                .teaches("card", !s.solved, (0.5, 0.5), (0.5, 1.2)).scaleEffect(held == i ? 1.08 : 1).modifier(Shake(amount: missed == i ? shake : 0)).offset(held == i ? drag : .zero).zIndex(held == i ? 1 : 0).accessibilityLabel(name).accessibilityIdentifier("side-\(i)")
         }
     }
 
@@ -583,7 +587,7 @@ struct OppositeStoryBoard: View {
             .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Color(hex: "E0B65E"), lineWidth: 4).allowsHitTesting(false))
             .rotation3DEffect(.degrees(s.solved ? 360 : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.3).animation(.easeInOut(duration: 1.1), value: s.solved)
             if !s.solved {
-                PrayerHand(s: s, cards: Array(round.words.indices), height: 64, space: "story", name: { round.words[$0] }, shown: { !round.used($0) }, lit: { picked == $0 || (s.hint && waiting?.to == round.words[$0]) }, shake: { missed == $0 ? shake : 0 },
+                PrayerHand(s: s, cards: Array(round.words.indices), height: 64, words: true, space: "story", name: { round.words[$0] }, shown: { !round.used($0) }, lit: { picked == $0 || (s.hint && waiting?.to == round.words[$0]) }, shake: { missed == $0 ? shake : 0 },
                            hover: { point in over = point.flatMap(under) }, drop: { word, point in if let bit = under(point) { put(word, bit) } }, tap: { word in
                     picked = word
                     s.reader.preview(round.words[word])

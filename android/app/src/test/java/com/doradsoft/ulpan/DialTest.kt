@@ -15,7 +15,7 @@ class DialTest {
             val rounds = dialRounds(level, Random(seed)).map { it as DialRound }
             assertEquals(5, rounds.size)
             for (round in rounds) with(round.trip) {
-                lines.map { it.reading } + round.completionReading
+                assertTrue(round.autoReadings.size == if (missing == Missing.LENGTH) 0 else 1 + passing.size)
                 // There is always room to go too far.
                 assertTrue(from < goal && goal < to)
                 val way = if (missing == Missing.START) -1 else 1

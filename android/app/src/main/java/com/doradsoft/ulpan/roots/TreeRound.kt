@@ -209,7 +209,7 @@ internal class TreeRound(val root: Root, random: Random) : Challenge {
                     DragCard("card-$i", cards[i], picked == i || hint.visible && cards[i] in root.family, if (wrong == i) shake.value else 0f, frames, reader, { over = it != null }, { card(i) }, {
                         picked = i
                         reader.preview(cards[i])
-                    }, modifier) { Line(cards[i].text, 21.sp, lines = 1) }
+                    }, modifier, words = true) { Line(cards[i].text, 21.sp, lines = 1) }
                 }
             }
         }
