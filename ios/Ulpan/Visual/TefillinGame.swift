@@ -124,10 +124,10 @@ struct TefillinHead {
     static let top = [(98, 150), (102, 112), (116, 80), (140, 54), (174, 34), (214, 27), (256, 32), (296, 52), (326, 84)].map { CGPoint(x: $0.0, y: $0.1) }
 
     /// From the back of the head down the neck.
-    static let nape = [(344, 116), (350, 156), (347, 200), (336, 240), (318, 272), (314, 304), (320, 340), (326, 372)].map { CGPoint(x: $0.0, y: $0.1) }
+    static let nape = [(344, 116), (350, 156), (347, 200), (336, 240), (318, 270), (304, 304), (312, 338), (326, 372)].map { CGPoint(x: $0.0, y: $0.1) }
 
-    /// The box is all behind the first hair and before the soft place of a baby's head, and the knot is where the skull ends.
-    static let boxPlace: ClosedRange<CGFloat> = 0.33...0.58, knotPlace: ClosedRange<CGFloat> = 0.42...0.66
+    /// The box is all behind the first hair and before the soft place of a baby's head, and all of the knot is where the skull ends, over the hollow.
+    static let boxPlace: ClosedRange<CGFloat> = 0.33...0.58, knotPlace: ClosedRange<CGFloat> = 0.31...0.47
 
     private(set) var box: CGFloat = Bool.random() ? 0.04 : 0.85
     private(set) var tied: CGFloat = Bool.random() ? 0.05 : 0.97
@@ -698,7 +698,7 @@ private struct TefillinHeadBoard: View {
         }
         .aspectRatio(400 / 420, contentMode: .fit)
         .padding(.top, 44).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).background(morning).clipShape(RoundedRectangle(cornerRadius: 24))
-        .onAppear { s.begin(total: total, question: TefillinHead.question, source: "הבית מהמקום שמתחיל בו השיער, והקשר בסוף הגולגולת", hint: true) }
+        .onAppear { s.begin(total: total, question: TefillinHead.question, source: "הבית מהמקום שמתחיל בו השיער, והקשר בסוף הגולגולת, מעל הגומה", hint: true) }
     }
 
     private func name(_ text: String) -> some View {

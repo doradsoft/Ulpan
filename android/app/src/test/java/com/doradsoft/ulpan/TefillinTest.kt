@@ -30,7 +30,7 @@ class TefillinTest {
                 is UndressRound -> for (piece in round.pieces.reversed()) last = round.take(piece)
                 is HeadRound -> for (knot in listOf(true, false)) {
                     assertEquals(false, round.rest(knot))
-                    round.slide(knot, 0.5f)
+                    round.slide(knot, if (knot) 0.4f else 0.5f)
                     last = round.rest(knot)
                 }
                 is MatchRound -> for (slot in 0 until round.match.slots) last = round.put(round.match.right.indices.first { slot in round.match.right[it] && it !in round.placed.values }, slot)

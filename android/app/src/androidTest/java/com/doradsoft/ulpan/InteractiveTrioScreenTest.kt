@@ -792,7 +792,7 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("head").performTouchInput {
             val k = width / 400f
             swipe(Offset(if (head.box < 0.5f) 98f else 300f, if (head.box < 0.5f) 145f else 55f) * k, Offset(155f, 45f) * k, 500)
-            swipe(Offset(if (head.tied < 0.5f) 344f else 325f, if (head.tied < 0.5f) 125f else 365f) * k, Offset(330f, 252f) * k, 500)
+            swipe(Offset(if (head.tied < 0.5f) 344f else 325f, if (head.tied < 0.5f) 125f else 365f) * k, Offset(341f, 224f) * k, 500)
         }
         over()
         ui.runOnIdle { shown.value = rooms }
@@ -1040,7 +1040,8 @@ class InteractiveTrioScreenTest {
             val way = ui.onNodeWithTag(to).fetchSemanticsNode().boundsInRoot.center - ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
             ui.onNodeWithTag(tag).performTouchInput { swipe(center, center + way, 400) }
         }
-        ui.waitUntil(20_000) { table.eating == null }
+        // The time of the board and not of the device, which may draw it slowly.
+        ui.mainClock.advanceTimeUntil(20_000) { table.eating == null }
         ui.onNodeWithTag("food-0").assertExists()
         drag("card-NONE", "booklet")
         ui.onNodeWithText("נסו שוב").assertExists()

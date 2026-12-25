@@ -18,7 +18,9 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ObserverModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.speech.BoardReader
@@ -123,18 +125,22 @@ internal fun <T> JoinsPlaces(places: Map<T, Rect>, over: T?, card: Any?) {
 }
 
 /** Something that can be tapped and tells its name. A [card] is not a place by itself. */
-internal class NamedNode(var card: Any?, var read: () -> Unit) : Modifier.Node(), CompositionLocalConsumerModifierNode, GlobalPositionAwareModifierNode {
+internal class NamedNode(var card: Any?, var read: () -> Unit) : Modifier.Node(), CompositionLocalConsumerModifierNode, ObserverModifierNode, GlobalPositionAwareModifierNode {
     private var at: LayoutCoordinates? = null
     private var pairs: Pairs? = null
     val area get() = at?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
 
-    override fun onAttach() {
-        pairs = currentValueOf(LocalPairs)?.also { it.named += this }
-    }
+    override fun onAttach() = onObservedReadsChanged()
 
-    override fun onDetach() {
+    override fun onObservedReadsChanged() = observeReads { join(currentValueOf(LocalPairs)) }
+
+    override fun onDetach() = join(null)
+
+    private fun join(next: Pairs?) {
+        if (next === pairs) return
         pairs?.named?.remove(this)
-        pairs = null
+        pairs = next
+        next?.named?.add(this)
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {

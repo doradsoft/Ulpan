@@ -160,7 +160,7 @@ private fun List<Offset>.nearest(point: Offset): Float = (0..100).map { it / 100
 /** The box slides over the head and the knot slides down its back, until both are in their places. */
 internal class HeadRound(random: Random) : Challenge {
     override val question = headQuestion
-    override val source = "הבית מהמקום שמתחיל בו השיער, והקשר בסוף הגולגולת"
+    override val source = "הבית מהמקום שמתחיל בו השיער, והקשר בסוף הגולגולת, מעל הגומה"
     override val autoReadings get() = emptyList<Reading>()
     override val readings get() = listOf(house, knot, backward, forward, upper, lower)
     override val completionReading get() = exactly
@@ -269,10 +269,10 @@ internal class HeadRound(random: Random) : Challenge {
         private val top = listOf(Offset(98f, 150f), Offset(102f, 112f), Offset(116f, 80f), Offset(140f, 54f), Offset(174f, 34f), Offset(214f, 27f), Offset(256f, 32f), Offset(296f, 52f), Offset(326f, 84f))
 
         /** From the back of the head down the neck. */
-        private val nape = listOf(Offset(344f, 116f), Offset(350f, 156f), Offset(347f, 200f), Offset(336f, 240f), Offset(318f, 272f), Offset(314f, 304f), Offset(320f, 340f), Offset(326f, 372f))
+        private val nape = listOf(Offset(344f, 116f), Offset(350f, 156f), Offset(347f, 200f), Offset(336f, 240f), Offset(318f, 270f), Offset(304f, 304f), Offset(312f, 338f), Offset(326f, 372f))
 
-        /** The box is all behind the first hair and before the soft place of a baby's head, and the knot is where the skull ends. */
+        /** The box is all behind the first hair and before the soft place of a baby's head, and all of the knot is where the skull ends, over the hollow. */
         val BOX = 0.33f..0.58f
-        val KNOT = 0.42f..0.66f
+        val KNOT = 0.31f..0.47f
     }
 }

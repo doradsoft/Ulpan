@@ -659,7 +659,7 @@ final class InteractiveGamesTests: XCTestCase {
                     case .head(var round):
                         for knot in [true, false] {
                             XCTAssertNotNil(round.rest(knot: knot))
-                            round.slide(knot: knot, to: 0.5)
+                            round.slide(knot: knot, to: knot ? 0.4 : 0.5)
                             XCTAssertNil(round.rest(knot: knot))
                         }
                         last = round.solved
