@@ -600,6 +600,8 @@ Each of the 136 cards must render its first board with a nonempty question on bo
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 
+Platform exception (Android) In ברכה אחרונה the foods and the list of what is eaten with bread are in one file, and a list that was made too early held empty foods and closed the game. Swift makes such lists on first use. Verify that every table can be dealt after a food was used first.
+
 Platform exception (iOS) Treat the landscape as decorative even where SwiftUI scales its image beyond the clipped frame. A single tap anywhere inside the enabled משחקים button must start a game. Verify on iPad and iPhone after changing the calendar and age filters. The game must expose the home and sound controls and preserve the selected age on return.
 
 ## Logic gates · שערים לוגיים

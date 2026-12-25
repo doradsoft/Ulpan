@@ -206,10 +206,10 @@ class HomeTest {
         ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
-        ui.onNode(
+        ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(
             hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or
                 hasText(Game.SANCTITY.title) or hasText(Game.AFTER_BLESSING.title)
-        ).assertExists()
+        ))
         ui.onNodeWithContentDescription("לאולפן").performClick()
         ui.libraryCard(Subcategory.MISHNA, Game.BLESSINGS).performClick()
         ui.onNodeWithText(Game.BLESSINGS.title).assertIsDisplayed()

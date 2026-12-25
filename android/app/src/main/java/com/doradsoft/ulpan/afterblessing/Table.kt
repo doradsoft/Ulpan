@@ -111,7 +111,7 @@ internal fun measures(level: Difficulty, food: Food): Set<Card> =
 internal fun measureReason(food: Food) = if (food.liquid != null) thisIsDrink else thisIsFood
 
 /** Eaten with bread, as a part of its meal. */
-private val sides = listOf(Food.EGG, Food.CUCUMBER, Food.TOMATO, Food.WATER)
+private val sides get() = listOf(Food.EGG, Food.CUCUMBER, Food.TOMATO, Food.WATER)
 private fun of(card: Card) = Food.entries.filter { it.card == card && it != Food.RICE }
 
 /** Meals on whose blessings the sources agree. Cake with a fruit or a vegetable, and dates with a vegetable, are left out on purpose. */
