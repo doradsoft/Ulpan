@@ -13,8 +13,8 @@ Ulpan (**אולפן**) already ships two native clients — Android (phones, tab
 The Web platform **must** preserve every product invariant defined in [`AGENTS.md`](../AGENTS.md) and [`spec.md`](../spec.md):
 
 1. **Torah & Rabbinic Accuracy:** Strictly Orthodox Judaism (`תורה שבכתב` and `תורה שבעל פה`), verified against primary sources, preserving all period/custom/opinion qualifications, illustration details (e.g., `ברכת כהנים` finger spacing and hand elevation), Hebrew vocalization/spelling, and contextual IPA pronunciation. No slogans in the UI.
-2. **Zero Accounts, Zero Ads, Zero Tracking, Zero Third-Party Runtime Calls:**
-   - No sign-in, cookies, analytics, telemetry, error-reporting beacons, or third-party CDNs (including **no Google Fonts CDN** — serve bundled `Assistant` and `Frank Ruhl Libre` self-hosted).
+2. **Zero Accounts, Zero Ads, Zero Tracking, One Third-Party Runtime Call:**
+   - The only outside service is Google Analytics, for the anonymous events under Play counts in `spec.md`. Google's tag runs without cookies or stored identifiers, with ads and Google signals off, and only in builds with `NEXT_PUBLIC_GA_ID`. No sign-in, cookies, error-reporting beacons, or third-party CDNs (including **no Google Fonts CDN** — serve bundled `Assistant` and `Frank Ruhl Libre` self-hosted).
    - Local multiplayer player names in `MEMORY` stay strictly in memory (never written to `localStorage`, `sessionStorage`, `IndexedDB`, or URLs), matching `spec.md`.
 3. **Offline-First After First Visit (PWA):**
    - Once visited/cached, all gameplay, Hebrew calendar/parasha calculations, `study.json` units, fonts, artwork, sound effects, and local Hebrew voice synthesis (`noa.onnx`) work completely offline.
@@ -529,15 +529,15 @@ To push maximum work and storage onto the client and minimize recurring AWS egre
 
 ### 7.3 Security, Privacy & Legal Compliance
 
-1. **Strict Content Security Policy (Mechanically Enforcing Zero Tracking):**
+1. **Strict Content Security Policy (Limiting Outside Calls to Google Analytics):**
    ```http
-   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com; worker-src 'self'; style-src 'self'; img-src 'self' data: blob: https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
    Cross-Origin-Opener-Policy: same-origin
    Cross-Origin-Embedder-Policy: require-corp
    Referrer-Policy: no-referrer
    Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
    ```
-   - `connect-src 'self'` guarantees zero third-party beacons, CDNs, or analytics.
+   - `connect-src` allows no beacon or CDN other than Google Analytics.
    - `Permissions-Policy` explicitly disables camera, microphone, and geolocation, matching `docs/index.html` ("אינה מקליטה קול ואינה ניגשת למיקרופון או למצלמה ... אינה משתמשת ב־GPS").
 2. **Privacy Policy & Credits Parity:**
    - Update [`docs/index.html`](../docs/index.html) (`התקדמות ואיפוס`) to explain browser cache / offline PWA storage clearing alongside Android and iOS.

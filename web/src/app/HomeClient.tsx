@@ -6,6 +6,7 @@ import {
   InfoDialog,
   OfflinePackDialog,
 } from "@/components/InfoAndOfflineModals";
+import { visit } from "@/core/analytics";
 import {
   DEFAULT_FILTER,
   type PictureCalendarUnion,
@@ -273,6 +274,8 @@ export function HomeClient({
     return () => window.removeEventListener("resize", check);
   }, []);
 
+  useEffect(() => visit().library(null), []);
+
   // Restore vertical scroll position on return to Home (spec.md)
   useEffect(() => {
     if (homeScrollY > 0) {
@@ -314,6 +317,7 @@ export function HomeClient({
     const chosen = DealHistory.pickRandomGame(eligibleCards);
     if (chosen) {
       navigateFromHome(`/game/${chosen.id.toLowerCase()}/`, null);
+      visit().opening("random");
     }
   }, [eligibleCards, navigateFromHome]);
 
@@ -583,9 +587,10 @@ export function HomeClient({
                   playedIds={playedIds}
                   savedPage={carouselPages[topic.id] ?? 0}
                   onSavePage={setCarouselPage}
-                  onOpenGame={(card) =>
-                    navigateFromHome(`/game/${card.id.toLowerCase()}/`, null)
-                  }
+                  onOpenGame={(card) => {
+                    navigateFromHome(`/game/${card.id.toLowerCase()}/`, null);
+                    visit().opening("home");
+                  }}
                   onOpenSeries={(series) =>
                     navigateFromHome(
                       `/series/${series.id.toLowerCase()}/`,
