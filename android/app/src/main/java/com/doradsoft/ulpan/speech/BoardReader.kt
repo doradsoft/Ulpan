@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.speech
 
+import com.doradsoft.ulpan.Analytics
 import android.content.res.AssetManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -150,6 +151,7 @@ class BoardReader<K : Any>(
     }
 
     fun read(key: K?, followUp: Reading? = null, applause: Applause? = null) {
+        if (applause != null) Analytics.visit.board(last = applause == Applause.GAME)
         playSequence(key, listOfNotNull(followUp), applause)
     }
 

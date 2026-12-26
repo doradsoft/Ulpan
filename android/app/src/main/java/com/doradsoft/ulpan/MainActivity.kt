@@ -14,10 +14,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.BLACK)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        Analytics.begin(this)
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Ulpan()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Analytics.visit.resume()
+    }
+
+    override fun onStop() {
+        Analytics.visit.pause()
+        super.onStop()
     }
 }

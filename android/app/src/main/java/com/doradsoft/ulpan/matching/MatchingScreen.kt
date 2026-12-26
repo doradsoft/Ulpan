@@ -119,6 +119,7 @@ internal fun <T> MatchingScreen(
         ready = !studying && state.matched.isEmpty() && state.first == null && state.second == null)
     fun submit(next: MatchState, tapped: Endpoint?) {
         if (tapped != null && tapped !in cards) return
+        if (next !== state && next.mismatch) Analytics.visit.mistake()
         // Let the tapped card finish speaking before asking for its partner.
         val prompt = when {
             next === state -> null

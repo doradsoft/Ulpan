@@ -1,0 +1,62 @@
+package com.doradsoft.ulpan
+
+import android.content.Context
+import android.os.Build
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * Sends anonymous play events to Google Analytics without its SDK. Call from the main thread.
+ * Builds without a key, including debug and pull request builds, send nothing.
+ */
+internal object Analytics {
+    val enabled get() = BuildConfig.GA_ID.isNotEmpty() && BuildConfig.GA_SECRET.isNotEmpty()
+
+    private var device = "mobile"
+    private val sender by lazy {
+        Executors.newSingleThreadExecutor { work -> Thread(work, "analytics").apply { isDaemon = true } }
+    }
+    val visit by lazy { Visit(BuildConfig.VERSION_NAME, device, Build.VERSION.RELEASE.orEmpty(), send = ::send) }
+
+    /** Tells phones, tablets and PCs apart. It is read once, before the first event. */
+    fun begin(context: Context) {
+        device = when {
+            context.packageManager.hasSystemFeature("android.hardware.type.pc") ||
+                context.packageManager.hasSystemFeature("com.google.android.play.feature.HPE_EXPERIENCE") -> "desktop"
+            context.resources.configuration.smallestScreenWidthDp >= 600 -> "tablet"
+            else -> "mobile"
+        }
+    }
+
+    private fun send(body: String) {
+        if (!enabled) return
+        sender.execute {
+            try {
+                post(body.toByteArray())
+            } catch (_: IOException) {
+                // Offline play is normal. Drop the event instead of storing it on the device.
+            }
+        }
+    }
+
+    private fun post(body: ByteArray) {
+        val url = "https://www.google-analytics.com/mp/collect" +
+            "?measurement_id=${BuildConfig.GA_ID}&api_secret=${BuildConfig.GA_SECRET}"
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json")
+            // The default value names the device model and Android build.
+            connection.setRequestProperty("User-Agent", "Ulpan")
+            connection.outputStream.use { it.write(body) }
+            connection.responseCode
+        } finally {
+            connection.disconnect()
+        }
+    }
+}

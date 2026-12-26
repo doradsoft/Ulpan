@@ -163,11 +163,15 @@ fun Ulpan() {
     val homeState = rememberSaveableStateHolder()
     val home = { game = null }
     val leaveSeries = { activeSeries = null }
-    val launchGame: (Game) -> Unit = { chosen ->
+    fun launchGame(chosen: Game, from: String) {
         val supported = filter.levelsFor(chosen)
         level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
         if (chosen.name !in playedNames) playedNames = playedNames + chosen.name
         game = chosen
+        Analytics.visit.start(chosen, level, from)
+    }
+    LaunchedEffect(game == null, activeSeries) {
+        if (game == null) Analytics.visit.library(activeSeries)
     }
     BackHandler(enabled = game != null || activeSeries != null) {
         if (game != null) home() else leaveSeries()
@@ -190,7 +194,8 @@ fun Ulpan() {
                         update = { filter = it },
                         played = played,
                         openSeries = { activeSeries = it },
-                        open = launchGame,
+                        open = { launchGame(it, "home") },
+                        openRandom = { launchGame(it, "random") },
                     )
                 }
             } else {
@@ -198,7 +203,7 @@ fun Ulpan() {
                 val eligible = remember(filter, today) { filter.games(today).toSet() }
                 val seriesGames = remember(series, eligible) { series.games.filter { it in eligible } }
                 if (seriesGames.size >= 2) {
-                    SeriesScreen(series, seriesGames, played, onBack = leaveSeries, open = launchGame)
+                    SeriesScreen(series, seriesGames, played, onBack = leaveSeries, open = { launchGame(it, "series") })
                 } else {
                     SideEffect { activeSeries = null }
                 }
@@ -206,7 +211,12 @@ fun Ulpan() {
         } else {
             // Freeze the reading for this session, even if midnight passes during a game.
             val today = rememberSaveable { HebrewDay.today() }
-            val options = GameOptions(level, { if (it in current.levels) level = it }, soundOn, { soundOn = it })
+            val options = GameOptions(level, {
+                if (it in current.levels) {
+                    level = it
+                    Analytics.visit.level(it)
+                }
+            }, soundOn, { soundOn = it })
             CompositionLocalProvider(LocalGameOptions provides options) {
                 when (current) {
                     Game.GATES -> key(level) { GatesScreen(home, level) }
@@ -424,8 +434,14 @@ fun GameHeader(game: Game, board: Int, total: Int, onHome: () -> Unit,
                         GameTitle(game, small)
                         if (small) GameProgress(game, board, total, completed, onStep == null)
                     }
-                    if (onStudy != null) StudyButton(onStudy)
-                    if (onHint != null) HintButton(hintVisible, hintEnabled, onHint)
+                    if (onStudy != null) StudyButton {
+                        Analytics.visit.study()
+                        onStudy()
+                    }
+                    if (onHint != null) HintButton(hintVisible, hintEnabled) {
+                        if (!hintVisible) Analytics.visit.hint()
+                        onHint()
+                    }
                     // Keep the picker in the same composition when a PC window is resized.
                     GameControls(game, options.difficulty, options.setDifficulty, options.soundOn, options.setSound)
                 }

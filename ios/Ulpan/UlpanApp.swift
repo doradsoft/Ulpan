@@ -37,6 +37,7 @@ struct LibraryRoot: View {
                 }, restart: { nextLevel in
                     s.leave()
                     level = nextLevel ?? s.level
+                    Analytics.visit.level(level)
                     session = s.restarted(at: nextLevel)
                 })
                 .id(ObjectIdentifier(s))
@@ -44,6 +45,8 @@ struct LibraryRoot: View {
         }
         .onChange(of: phase) { _, value in
             if value != .active { reader.stop() }
+            if value == .background { Analytics.visit.pause() }
+            if value == .active { Analytics.visit.resume() }
         }
         #if DEBUG && targetEnvironment(simulator)
         .task {
@@ -167,6 +170,7 @@ struct GameScreen: View {
                     reader.stop()
                     s.dismissHint()
                     studying = true
+                    Analytics.visit.study()
                 } label: {
                     VStack(spacing: 0) {
                         Image(systemName: "book.fill").font(.headline)

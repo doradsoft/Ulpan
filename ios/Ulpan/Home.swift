@@ -23,18 +23,19 @@ struct Home: View {
     private var active: Bool { enabled && phase == .active && sheet == nil && activeSeries == nil }
     private var games: [Lesson] { filter.games(on: today) }
 
-    private func launch(_ game: Lesson) {
+    private func launch(_ game: Lesson, from source: String) {
         // Scene phase gates timers and keyboard shortcuts. A tap can arrive
         // before SwiftUI reports the transition back to the active phase.
         guard enabled && sheet == nil else { return }
         let choice = filter.level(for: game, preferred: level)
         level = choice
         played.insert(game.id)
+        Analytics.visit.start(game.id, level: choice, from: source)
         open(game, choice, today)
     }
 
     private func play() {
-        if let game = DealHistory.pickGame(games) { launch(game) }
+        if let game = DealHistory.pickGame(games) { launch(game, from: "random") }
     }
 
     private var summary: String {
@@ -105,8 +106,12 @@ struct Home: View {
             .accessibilityHidden(showingSeries)
 
             if showingSeries, let series = activeSeries {
-                SeriesView(series: series, games: activeSeriesGames, played: played, close: { activeSeries = nil }, launch: launch)
+                SeriesView(series: series, games: activeSeriesGames, played: played, close: { activeSeries = nil },
+                           launch: { launch($0, from: "series") })
             }
+        }
+        .onChange(of: enabled ? (showingSeries ? activeSeries?.id ?? "" : "") : nil, initial: true) { _, series in
+            if let series { Analytics.visit.library(series: series.isEmpty ? nil : series) }
         }
         .foregroundStyle(Color.ink)
         .background(Color.paper.ignoresSafeArea())
@@ -148,7 +153,7 @@ struct Home: View {
                     let cards = available.filter { $0.topics.contains(topic.id) }
                     let items = filter.rowItems(for: cards)
                     LibraryRow(topic: topic, items: items, played: played, width: width, wide: wide,
-                               active: active, launch: launch, openSeries: { activeSeries = $0 })
+                               active: active, launch: { launch($0, from: "home") }, openSeries: { activeSeries = $0 })
                         .id(topic.id + items.map(\.id).joined(separator: ","))
                 }
             }

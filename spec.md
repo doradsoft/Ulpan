@@ -12,7 +12,7 @@ This is the shared product specification for the native Android and iOS apps. Th
 
 ## Shared experience
 
-- Run offline without accounts, tracking, ads or network permission. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy and terms of use (including educational-purpose and non-advisory disclaimers for halacha, health, road safety, emergency, finance/consumer topics and local Israeli regulations). A player can open מקורות וקריינות or מדיניות פרטיות ותנאי שימוש from home, read scrollable selectable text and close the dialog.
+- Run offline without accounts, tracking or ads. The network carries only the anonymous play counts described under Play counts. Ship local speech, audio, fonts, illustrations, credits and the Hebrew privacy policy and terms of use (including educational-purpose and non-advisory disclaimers for halacha, health, road safety, emergency, finance/consumer topics and local Israeli regulations). A player can open מקורות וקריינות or מדיניות פרטיות ותנאי שימוש from home, read scrollable selectable text and close the dialog.
 - Credits include the font and runtime licenses and a source for unrestricted copies of the licensed assets. Preserve attribution and share-alike terms on adapted maps. Bundle runtime notices for the version actually used on each platform.
 - Use warm paper, deep teal text, pastel cards, high contrast success and retry states, the אולפן mark, Frank Ruhl Libre headings and Assistant body. Honor safe areas and right-to-left reading order. Keep numbers, fractions, clock dials, geographic directions, photos and plans in physical orientation.
 - Start at home. Show the landscape, logo and large משחקים action. Below it, show מעגל השנה, קטגוריות נבחרות and a single-choice radio group with הכל (unrestricted) and פעוטות, קטנים, גדולים and נוער. The category dialog supports expandable topics, tri-state parent selection, counts, unavailable topics and cancellation. לשינוי edits an active selection.
@@ -348,6 +348,31 @@ The two chronological placement games in הסטוריה / היישוב היהו�
 * Show a [documented portrait](guides/portraits.md) beside each corresponding name when available. Leave space for the full name without guessing faces.
 
 Test chronological ordering and disjoint rows across many deals, names and pronunciation for both members, date cutoffs, lookup of image resources, study view, drag and tap.
+
+## Play counts
+
+Store builds send anonymous events to Google Analytics, enough to see what children play, for how long and where they get stuck. All platforms use the same names.
+
+| Event | Sent when | Details |
+| --- | --- | --- |
+| `page_view` | Home, a series or a game opens | `page_title` (`Home`, `Series/ID` or `Game/ID`), `page_location` on ulpan.games |
+| `game_start` | A game opens, or another round begins with the first action | `game`, `level`, `opened_from` (`home`, `series`, `random` or `replay`) |
+| `board_finish` | A board other than the last is completed | `game`, `level` and the totals |
+| `game_finish` | The last board is completed | `game`, `level` and the totals |
+| `game_leave` | The player leaves an unfinished round | `game`, `level` and the totals |
+| `level_change` | The player changes the level inside a game | `game`, new `level` |
+| `hint_use` | A hint is used | `game`, `level`, `board` |
+| `study_open` | The study view opens | `game`, `level` |
+
+The totals of a round are `boards`, `mistakes`, `hints` and `seconds`. A level change starts them again. Time in the background never counts. Every event also carries `source_platform` (`Android` or `iOS`), `app_version`, the engagement time and a random visit number that lives in memory and changes on every launch.
+
+Platform exception (iOS) Apple's rules for children's apps exclude device information, so iOS sends none. Android also sends the device type (`mobile`, `tablet` or `desktop`) and the Android version.
+
+Never add an answer, a player name, a device, advertising or account identifier, a location or any value stored between launches. Do not add an analytics SDK, because the audience includes children. Deny advertising use in every event and replace the default User-Agent, which names the device.
+
+Send in the background and drop the event on any failure. Play never waits for the network, and nothing is queued on the device. Builds without a key send nothing, which includes debug, test, review and pull request builds. Keep the [privacy policy](docs/index.html) and the store declarations in the [Google Play](guides/google-play.md) and [iOS](guides/ios.md) guides in step with any change here.
+
+Acceptance: tests on each platform check the events of a full round, a round left early, replay, a level change, time in the background, the complete list of fields and that two launches have different visit numbers. In airplane mode, open and finish a game without delay or an error message.
 
 ## Review builds
 
