@@ -2,6 +2,7 @@
 
 import { DealHistory } from "@/core/dealHistory";
 import { type HebrewDay, shuffleArray } from "@/core/hebrewCalendar";
+import { Reading, spokenNumber } from "@/core/reading";
 import type { Level } from "@/core/types";
 import {
   type HebrewCurriculumJson,
@@ -19,115 +20,88 @@ interface AdditionRound {
   itemName: string;
   source: string;
   choices: number[];
+  palette: number;
 }
 
-function makeAdditionDistractors(sum: number, count: number): number[] {
-  const offsets =
-    sum <= 30
-      ? [-3, -2, -1, 1, 2, 3]
-      : [-100, -30, -20, -11, -10, -9, -2, -1, 1, 2, 9, 10, 11, 20, 30, 100];
-  const out = [sum];
-  for (const off of shuffleArray(offsets)) {
-    const cand = sum + off;
-    if (cand > 0 && !out.includes(cand)) {
-      out.push(cand);
-      if (out.length === count) break;
-    }
-  }
-  let k = 1;
-  while (out.length < count) {
-    if (!out.includes(sum + k)) out.push(sum + k);
-    k += 1;
-  }
-  return shuffleArray(out);
-}
+const sumQuestion = new Reading("מה ה|סכום?", "mˈa ha|sχˈum");
+const countQuestion = new Reading("כ|מה יש ב|י|חד?", "kˈa|ma jˈeʃ be|jˈa|χad");
 
-function dealAddition(
+export function dealAddition(
   level: Level,
   numericMode: boolean,
   today: HebrewDay,
   heb: HebrewCurriculumJson,
 ): AdditionRound[] {
-  const topicKeys = [
+  const keys = [
     ...heb.occasions.filter((o) => today.occasions.has(o)),
     ...today.parashot,
   ];
-  const activeKey = topicKeys[0] ?? "FALLBACK";
-  const resolvedKey =
-    activeKey === "HIGH_HOLIDAYS" && today.month === 0 && today.day > 2
-      ? "TESHUVA"
-      : activeKey;
-  const topic = heb.topics[resolvedKey] ?? heb.topics.FALLBACK;
-  const objects = shuffleArray(topic.items);
-
-  const choiceCount = level === 0 ? 2 : level === 1 ? 3 : 4;
-  if (level === 0) {
-    const babyPairs = shuffleArray<[number, number]>([
-      [1, 1],
-      [1, 2],
-      [1, 3],
-      [2, 2],
-      [1, 4],
-      [2, 3],
-    ]).slice(0, 5);
-    return babyPairs.map(([x, y], idx) => {
-      const [a, b] = Math.random() < 0.5 ? [x, y] : [y, x];
-      const obj = objects[idx % objects.length];
-      return {
-        a,
-        b,
-        symbol: obj.symbol,
-        itemName: obj.item,
-        source: topic.source,
-        choices: makeAdditionDistractors(a + b, choiceCount),
-      };
-    });
-  }
-
-  const usedTotals = new Set<number>();
-  return Array.from({ length: 5 }, (_, idx) => {
-    let a = 1;
-    let b = 1;
-    for (let tries = 0; tries < 40; tries += 1) {
-      if (level === 1) {
-        const tot = 4 + Math.floor(Math.random() * 7);
-        a = 1 + Math.floor(Math.random() * Math.min(7, tot - 1));
-        b = tot - a;
-      } else if (level === 2) {
-        if (numericMode) {
-          const tot = 20 + Math.floor(Math.random() * 80);
-          a = 10 + Math.floor(Math.random() * (tot - 19));
-          b = tot - a;
-        } else {
-          const tot = 11 + Math.floor(Math.random() * 8);
-          a =
-            Math.max(1, tot - 10) +
-            Math.floor(
-              Math.random() *
-                (Math.min(10, tot - 1) - Math.max(1, tot - 10) + 1),
-            );
-          b = tot - a;
-        }
-      } else if (numericMode) {
-        const tot = 200 + Math.floor(Math.random() * 799);
-        a = 100 + Math.floor(Math.random() * (tot - 199));
-        b = tot - a;
-      } else {
-        const tot = 19 + Math.floor(Math.random() * 12);
-        a = Math.max(4, tot - 15) + Math.floor(Math.random() * 6);
-        b = Math.max(4, tot - a);
-      }
-      if (!usedTotals.has(a + b)) break;
+  const queues = (keys.length ? keys : ["FALLBACK"]).map((key) => {
+    const topic =
+      heb.topics[
+        key === "HIGH_HOLIDAYS" && today.month === 0 && today.day > 2
+          ? "TESHUVA"
+          : key
+      ] ?? heb.topics.FALLBACK;
+    return shuffleArray(topic.items).map((item) => ({
+      ...item,
+      source: topic.source,
+    }));
+  });
+  const objects = new Map<string, (typeof queues)[number][number]>();
+  while (objects.size < 5 && queues.some((q) => q.length)) {
+    for (const queue of queues) {
+      let next = queue.pop();
+      while (next && objects.has(next.symbol)) next = queue.pop();
+      if (next) objects.set(next.symbol, next);
     }
-    usedTotals.add(a + b);
-    const obj = objects[idx % objects.length];
+  }
+  const picks = [...objects.values()];
+  const [minSum, maxSum, minOperand, maxOperand] = [
+    [2, 5, 1, 4],
+    [4, 10, 1, 7],
+    numericMode ? [20, 99, 10, 89] : [11, 18, 1, 10],
+    numericMode ? [200, 999, 100, 899] : [19, 30, 4, 15],
+  ][level];
+  const pairs =
+    level === 0
+      ? shuffleArray([
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [2, 2],
+          [1, 4],
+          [2, 3],
+        ])
+          .slice(0, 5)
+          .map(([a, b]) => (Math.random() < 0.5 ? [a, b] : [b, a]))
+      : shuffleArray(
+          Array.from({ length: maxSum - minSum + 1 }, (_, i) => minSum + i),
+        )
+          .slice(0, 5)
+          .map((sum) => {
+            const low = Math.max(minOperand, sum - maxOperand);
+            const high = Math.min(maxOperand, sum - minOperand);
+            const a = low + Math.floor(Math.random() * (high - low + 1));
+            return [a, sum - a];
+          });
+  const palettes = shuffleArray([0, 1, 2, 3]);
+  const steps = maxSum <= 30 ? [1, 2, 3] : [1, 2, 9, 10, 11, 20, 30, 100];
+  return pairs.map(([a, b], i) => {
+    const sum = a + b;
+    const distractors = steps
+      .flatMap((d) => [sum - d, sum + d])
+      .filter((value) => value >= 1 && value <= maxSum);
+    const wrong = shuffleArray(distractors).slice(0, Math.min(3, level + 1));
+    const obj = picks[i % picks.length];
     return {
       a,
       b,
       symbol: obj.symbol,
       itemName: obj.item,
-      source: topic.source,
-      choices: makeAdditionDistractors(a + b, choiceCount),
+      source: obj.source,
+      palette: palettes[i % 4],
+      choices: shuffleArray([...wrong, sum]),
     };
   });
 }
@@ -151,16 +125,16 @@ export default function AdditionFractionsEngine({
   reader,
   configureStage,
   submitAnswer,
+  restartGame,
 }: GameEngineProps) {
   const [numericMode, setNumericMode] = useState(false);
-  const [modeNonce, setModeNonce] = useState(0);
   const [addRounds, setAddRounds] = useState<AdditionRound[]>([]);
   const [fracRounds, setFracRounds] = useState<FractionTarget[]>([]);
 
   // Interactive states for SLICES, BASKET, ADDITION
   const [filledSlots, setFilledSlots] = useState<number[]>([]);
   const [selectedFruits, setSelectedFruits] = useState<Set<number>>(new Set());
-  const [showCounts, setShowCounts] = useState(false);
+  const [showCounts, setShowCounts] = useState([false, false]);
   const [wrongChoice, setWrongChoice] = useState<number | null>(null);
 
   useEffect(() => {
@@ -169,7 +143,13 @@ export default function AdditionFractionsEngine({
       loadGeneratedJson<HebrewCurriculumJson>("hebrew.json")
         .then((heb) => {
           if (!active) return;
-          setAddRounds(dealAddition(level, numericMode, today, heb));
+          setAddRounds(
+            DealHistory.dealFresh<AdditionRound[]>(
+              `ADDITION:${level}:${numericMode}`,
+              (rounds) => `${rounds[0].a}+${rounds[0].b}/${rounds[0].symbol}`,
+              () => dealAddition(level, numericMode, today, heb),
+            ),
+          );
         })
         .catch(() => {});
     } else {
@@ -223,7 +203,7 @@ export default function AdditionFractionsEngine({
     return () => {
       active = false;
     };
-  }, [card.id, dealNonce, level, modeNonce, numericMode, today]);
+  }, [card.id, dealNonce, level, numericMode, today]);
 
   const curAdd = addRounds[stage];
   const curFrac = fracRounds[stage];
@@ -231,16 +211,17 @@ export default function AdditionFractionsEngine({
   useEffect(() => {
     setFilledSlots([]);
     setSelectedFruits(new Set());
-    setShowCounts(false);
+    setShowCounts([false, false]);
     setWrongChoice(null);
 
     if (card.id === "ADDITION" && curAdd) {
       configureStage({
         total: addRounds.length,
-        question: numericMode
-          ? `כמה זה ${curAdd.a} ועוד ${curAdd.b}?`
-          : `כמה ${curAdd.itemName} יש בסך הכל?`,
-        source: curAdd.source,
+        question: (numericMode ? sumQuestion : countQuestion).text,
+        questionReading: numericMode ? sumQuestion : countQuestion,
+        source: numericMode
+          ? "לחצו על מספר כדי לשמוע אותו"
+          : `${curAdd.itemName} · ${curAdd.source} · לחצו על קבוצה כדי לגלות כמה יש בה`,
         hasHint: false,
       });
     } else if (card.id === "SLICES" && curFrac) {
@@ -282,7 +263,7 @@ export default function AdditionFractionsEngine({
         return;
       }
       setWrongChoice(null);
-      submitAnswer(true, { completionSpeech: String(val) });
+      submitAnswer(true, { completionSpeech: spokenNumber(val) });
     },
     [curAdd, solved, submitAnswer],
   );
@@ -304,133 +285,81 @@ export default function AdditionFractionsEngine({
   if (card.id === "ADDITION") {
     if (!curAdd) return null;
     return (
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-          width: "100%",
-          maxWidth: 880,
-          marginInline: "auto",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "center", gap: 8 }}>
-          <button
-            type="button"
-            className={`chip-btn ${!numericMode ? "chip-btn--active" : ""}`}
-            onClick={() => {
-              if (numericMode) {
-                setNumericMode(false);
-                setModeNonce((n) => n + 1);
-              }
-            }}
-          >
-            פריטים
-          </button>
-          <button
-            type="button"
-            className={`chip-btn ${numericMode ? "chip-btn--active" : ""}`}
-            onClick={() => {
-              if (!numericMode) {
-                setNumericMode(true);
-                setModeNonce((n) => n + 1);
-              }
-            }}
-          >
-            מספרים
-          </button>
-        </div>
-
-        <div
-          className="physical-ltr"
-          style={{
-            background: "#FFFFFF",
-            border: "2px solid var(--border-warm)",
-            borderRadius: 22,
-            padding: 18,
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 16,
-          }}
-        >
-          {[curAdd.a, curAdd.b].map((operand, idx) => (
-            <div
-              key={idx}
-              style={{ display: "flex", alignItems: "center", gap: 16 }}
+      <div className="addition-board">
+        <div className="addition-mode">
+          {["פריטים", "מספרים"].map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={numericMode === (i === 1)}
+              onClick={() => {
+                if (numericMode === (i === 1)) return;
+                setNumericMode(i === 1);
+                restartGame();
+              }}
             >
-              {idx === 1 && (
-                <span style={{ fontSize: "2.2rem", fontWeight: 900 }}>+</span>
-              )}
-              <button
-                type="button"
-                className="spoken-control"
-                onClick={() => {
-                  setShowCounts((v) => !v);
-                  reader.speakText(String(operand));
-                }}
-                style={{
-                  background: "var(--paper)",
-                  border: "2px solid var(--teal)",
-                  borderRadius: 18,
-                  padding: "14px 18px",
-                  minWidth: 120,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                {numericMode ? (
-                  <span
-                    style={{
-                      fontSize: "2.3rem",
-                      fontWeight: 900,
-                      color: "var(--teal)",
-                    }}
-                  >
-                    {operand}
-                  </span>
-                ) : (
-                  <>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        justifyContent: "center",
-                        gap: 4,
-                        maxWidth: 180,
-                        fontSize: "1.65rem",
-                      }}
+              {name}
+            </button>
+          ))}
+        </div>
+        <div
+          className="addition-equation"
+          dir="ltr"
+          data-palette={curAdd.palette}
+          data-numbers={numericMode}
+        >
+          {[curAdd.a, curAdd.b].map((operand, idx) => {
+            const visible = numericMode || showCounts[idx] || solved;
+            const columns = Math.ceil(
+              Math.sqrt(Math.max(curAdd.a, curAdd.b) * 0.75),
+            );
+            return (
+              <div key={idx}>
+                <button
+                  className="spoken-control"
+                  type="button"
+                  data-testid={`addend-${idx}`}
+                  aria-label={
+                    visible ? String(operand) : `${curAdd.itemName}, ${operand}`
+                  }
+                  onClick={() => {
+                    if (!numericMode && !solved)
+                      setShowCounts((prev) =>
+                        prev.map((v, i) => (i === idx ? !v : v)),
+                      );
+                    if (numericMode || solved || !visible)
+                      reader.speakReading(spokenNumber(operand));
+                  }}
+                >
+                  {visible ? (
+                    operand
+                  ) : (
+                    <span
+                      className="addition-objects"
+                      style={
+                        {
+                          "--columns": columns,
+                          "--rows": Math.ceil(
+                            Math.max(curAdd.a, curAdd.b) / columns,
+                          ),
+                        } as React.CSSProperties
+                      }
                     >
                       {Array.from({ length: operand }, (_, k) => (
                         <span key={k}>{curAdd.symbol}</span>
                       ))}
-                    </div>
-                    {(showCounts || solved) && (
-                      <strong style={{ color: "var(--teal)" }}>
-                        {operand}
-                      </strong>
-                    )}
-                  </>
-                )}
-              </button>
-            </div>
-          ))}
-          <span style={{ fontSize: "2.2rem", fontWeight: 900 }}>=</span>
-          <span
-            style={{
-              fontSize: "2.3rem",
-              fontWeight: 900,
-              color: "var(--teal)",
-            }}
-          >
+                    </span>
+                  )}
+                </button>
+                <span>{idx === 0 ? "+" : "="}</span>
+              </div>
+            );
+          })}
+          <strong data-testid="addition-result" data-solved={solved}>
             {solved ? curAdd.a + curAdd.b : "?"}
-          </span>
+          </strong>
         </div>
-
-        <div className="choice-grid">
+        <div className="addition-choices">
           {curAdd.choices.map((val, idx) => (
             <ChoiceButton
               key={`${val}-${idx}`}
@@ -442,7 +371,7 @@ export default function AdditionFractionsEngine({
               wrong={!solved && wrongChoice === idx}
               testId={`addition-choice-${idx}`}
               onSelect={() => pickAdd(idx)}
-              onPreview={() => reader.speakText(String(val))}
+              onPreview={() => reader.speakReading(spokenNumber(val))}
             >
               {level === 0 ? (
                 <CountableNumberView value={val} />

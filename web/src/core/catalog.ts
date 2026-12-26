@@ -181,13 +181,15 @@ export function buildHomeSections(
 }
 
 /** Exact Home carousel slot formula from spec.md & Home.kt. */
-export function computeCarouselLayout(usableWidthPx: number): {
+export function computeCarouselLayout(
+  usableWidthPx: number,
+  wide = usableWidthPx >= 820,
+): {
   wide: boolean;
   gap: number;
   slots: number;
   cardWidth: number;
 } {
-  const wide = usableWidthPx >= 820;
   const gap = wide ? 16 : 10;
   const minCard = wide ? 210 : 156;
   const slots = Math.max(

@@ -6,6 +6,7 @@ import {
   InfoDialog,
   OfflinePackDialog,
 } from "@/components/InfoAndOfflineModals";
+import { AgeOptions } from "@/components/NativeControls";
 import { visit } from "@/core/analytics";
 import {
   DEFAULT_FILTER,
@@ -19,7 +20,6 @@ import { useUlpanSession } from "@/core/sessionContext";
 import type {
   CardMeta,
   CatalogData,
-  Level,
   LibraryRowItem,
   SeriesMeta,
   TopicMeta,
@@ -28,10 +28,18 @@ import { IMPLEMENTED_GAME_IDS } from "@/games/registry";
 import { unlockWebAudio } from "@/speech/WebBoardReader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 function TopicCarousel({
   topic,
+  paused,
   items,
   vectorSet,
   playedIds,
@@ -41,6 +49,7 @@ function TopicCarousel({
   onOpenSeries,
 }: {
   topic: TopicMeta;
+  paused: boolean;
   items: LibraryRowItem[];
   vectorSet: ReadonlySet<string>;
   playedIds: ReadonlySet<string>;
@@ -50,46 +59,83 @@ function TopicCarousel({
   onOpenSeries: (series: SeriesMeta) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [usableWidth, setUsableWidth] = useState(880);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState({ width: 880, wide: true });
+  const [dragging, setDragging] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const update = () => setUsableWidth(el.clientWidth || window.innerWidth);
+    const update = () =>
+      setLayout({ width: el.clientWidth, wide: window.innerWidth >= 820 });
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const { gap, slots, cardWidth } = useMemo(
-    () => computeCarouselLayout(usableWidth),
-    [usableWidth],
+  const { gap, slots, cardWidth } = computeCarouselLayout(
+    layout.width,
+    layout.wide,
   );
   const lastStart = Math.max(0, items.length - slots);
   const activePage = Math.min(savedPage, lastStart);
 
-  // 8.5s idle auto-advance respecting hover, focus, visibility, and prefers-reduced-motion (spec.md)
-  useEffect(() => {
-    if (lastStart <= 0 || hovering || focused) return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+  const stride = cardWidth + gap;
 
-    const timer = window.setTimeout(() => {
-      if (document.visibilityState === "visible") {
-        onSavePage(topic.id, (activePage + 1) % (lastStart + 1));
+  // Restore the saved starting card when the library mounts or the device rotates.
+  useLayoutEffect(() => {
+    if (trackRef.current) trackRef.current.scrollLeft = -activePage * stride;
+  }, [stride, lastStart]);
+
+  const goToPage = useCallback(
+    (page: number) => {
+      onSavePage(topic.id, page);
+      trackRef.current?.scrollTo({
+        left: -page * stride,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    },
+    [onSavePage, topic.id, stride],
+  );
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || lastStart === 0) return;
+    let timeout: number;
+    const onScroll = () => {
+      window.clearTimeout(timeout);
+      timeout = window.setTimeout(() => {
+        onSavePage(
+          topic.id,
+          Math.min(lastStart, Math.round(Math.abs(track.scrollLeft) / stride)),
+        );
+      }, 150);
+    };
+    track.addEventListener("scroll", onScroll);
+    return () => {
+      track.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timeout);
+    };
+  }, [lastStart, stride, topic.id, onSavePage]);
+
+  useEffect(() => {
+    if (lastStart <= 0 || hovering || focused || dragging || paused) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !reduced.matches && document.hasFocus()) {
+        goToPage((activePage + 1) % (lastStart + 1));
       }
     }, 8500);
-    return () => window.clearTimeout(timer);
-  }, [activePage, focused, hovering, lastStart, onSavePage, topic.id]);
+    return () => window.clearInterval(timer);
+  }, [activePage, focused, hovering, dragging, paused, lastStart, goToPage]);
 
-  const visibleItems = items.slice(activePage, activePage + slots);
   const buttonCount = lastStart + 1;
-  const buttonsThatFit = Math.max(1, Math.floor(usableWidth / 42));
+  const buttonsThatFit = Math.max(1, Math.floor(layout.width / 40));
   const buttonRows = Math.ceil(buttonCount / buttonsThatFit);
   const maxPerRow = Math.ceil(buttonCount / buttonRows);
 
@@ -98,8 +144,14 @@ function TopicCarousel({
       ref={containerRef}
       className="carousel-block"
       data-testid={`carousel-${topic.id}`}
-      onPointerEnter={() => setHovering(true)}
-      onPointerLeave={() => setHovering(false)}
+      onPointerEnter={(e) => setHovering(e.pointerType === "mouse")}
+      onPointerDown={() => setDragging(true)}
+      onPointerUp={() => setDragging(false)}
+      onPointerCancel={() => setDragging(false)}
+      onPointerLeave={() => {
+        setHovering(false);
+        setDragging(false);
+      }}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -116,7 +168,7 @@ function TopicCarousel({
               buttonRows > 1
                 ? {
                     width: "100%",
-                    maxWidth: `${maxPerRow * 42}px`,
+                    maxWidth: `${maxPerRow * 40}px`,
                     marginInline: "auto",
                   }
                 : undefined
@@ -127,11 +179,11 @@ function TopicCarousel({
                 key={idx}
                 type="button"
                 className="page-dot-btn"
-                aria-label={`${topic.name} עמוד ${idx + 1}`}
+                aria-label={`${topic.name} עמוד ${idx + 1} מתוך ${buttonCount}`}
                 aria-current={idx === activePage ? "true" : undefined}
-                onClick={() => onSavePage(topic.id, idx)}
+                onClick={() => goToPage(idx)}
               >
-                <span className="page-dot-pill">{idx + 1}</span>
+                <span className="page-dot-pill" />
               </button>
             ))}
           </div>
@@ -139,10 +191,11 @@ function TopicCarousel({
       </div>
 
       <div
+        ref={trackRef}
         className="carousel-track"
         style={{ "--carousel-gap": `${gap}px` } as React.CSSProperties}
       >
-        {visibleItems.map((item) => {
+        {items.map((item) => {
           if (item.kind === "series") {
             const s = item.series;
             const playedInSeries = item.matchingGames.filter((g) =>
@@ -161,19 +214,22 @@ function TopicCarousel({
                     "--card-edge": `#${s.edge}`,
                   } as React.CSSProperties
                 }
-                onClick={(e) => {
+                prefetch={false}
+                onNavigate={(e) => {
                   e.preventDefault();
                   onOpenSeries(s);
                 }}
               >
                 <span className="series-count-badge">
-                  {item.matchingGames.length} משחקים
+                  סדרה ·{" "}
+                  {playedInSeries > 0 ? (
+                    <bdi dir="ltr">
+                      {playedInSeries}/{item.matchingGames.length}
+                    </bdi>
+                  ) : (
+                    `${item.matchingGames.length} משחקים`
+                  )}
                 </span>
-                {playedInSeries > 0 && (
-                  <span className="played-badge" title="שוחק בסבב זה">
-                    ✓
-                  </span>
-                )}
                 <ArtImage
                   stem={s.art}
                   className="library-card-art"
@@ -201,16 +257,12 @@ function TopicCarousel({
                   "--card-edge": `#${c.edge}`,
                 } as React.CSSProperties
               }
-              onClick={(e) => {
+              prefetch={false}
+              onNavigate={(e) => {
                 e.preventDefault();
                 onOpenGame(c);
               }}
             >
-              {playedIds.has(c.id) && (
-                <span className="played-badge" title="שוחק בסבב זה">
-                  ✓
-                </span>
-              )}
               <ArtImage
                 stem={c.art}
                 className="library-card-art"
@@ -260,31 +312,23 @@ export function HomeClient({
   const [infoModal, setInfoModal] = useState<
     "credits" | "privacy" | "offline" | null
   >(null);
-  const [wideHero, setWideHero] = useState(false);
 
   const vectorSet = useMemo(() => {
     registerVectorLogoStems(vectorStems);
     return new Set(vectorStems);
   }, [vectorStems]);
 
-  useEffect(() => {
-    const check = () => setWideHero(window.innerWidth >= 820);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
   useEffect(() => visit().library(null), []);
 
   // Restore vertical scroll position on return to Home (spec.md)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (homeScrollY > 0) {
       window.scrollTo({
         top: homeScrollY,
         behavior: "instant" as ScrollBehavior,
       });
     }
-  }, [homeScrollY]);
+  }, []);
 
   const eligibleCards = useMemo(
     () =>
@@ -350,151 +394,109 @@ export function HomeClient({
     filter.selectedTopics.length > 0 &&
     filter.selectedTopics.some((id) => langTopicIds.has(id));
 
-  const playButton = (overHero: boolean) => (
-    <button
-      type="button"
-      className={`play-random-btn ${overHero ? "play-random-btn--over-hero" : ""}`}
-      data-testid="play-random"
-      disabled={eligibleCards.length === 0}
-      onClick={playRandom}
-    >
-      <span
-        style={{
-          width: 34,
-          height: 34,
-          borderRadius: "50%",
-          background: eligibleCards.length > 0 ? "var(--gold)" : "var(--paper)",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flex: "none",
-        }}
-        aria-hidden="true"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24">
-          <path d="M8 5l11 7-11 7z" fill="#133F39" />
-        </svg>
-      </span>
-      <span>משחקים</span>
-    </button>
-  );
+  const selectedNames = [
+    ...new Set(catalog.topics.map((t) => t.category)),
+  ].flatMap((category) => {
+    const topics = catalog.topics.filter((t) => t.category === category);
+    const chosen = topics.filter((t) => filter.selectedTopics.includes(t.id));
+    return chosen.length === topics.length
+      ? [category]
+      : chosen.map((t) => t.name);
+  });
 
   return (
     <main className="home-container" data-testid="library">
-      {/* Hero */}
-      {wideHero ? (
-        <header className="home-hero">
-          <div className="home-hero-side">
-            <div className="home-brand">
-              <img src="/generated/art/ulpan.webp" alt="" />
-              <h1>אולפן</h1>
-            </div>
-            {playButton(false)}
-          </div>
-          <div className="home-landscape-box">
-            <img
-              src="/generated/art/landscape.webp"
-              alt=""
-              aria-hidden="true"
-              className="home-landscape-img"
-            />
-          </div>
-        </header>
-      ) : (
-        <header className="home-hero">
-          <div className="home-brand">
-            <img src="/generated/art/ulpan.webp" alt="" />
-            <h1>אולפן</h1>
-          </div>
-          <div className="home-landscape-box">
-            <img
-              src="/generated/art/landscape.webp"
-              alt=""
-              aria-hidden="true"
-              className="home-landscape-img"
-            />
-            {playButton(true)}
-          </div>
-        </header>
-      )}
+      <header className="home-hero">
+        <div className="home-brand">
+          <img src="/generated/art/ulpan.webp" alt="" />
+          <h1>אולפן</h1>
+        </div>
+        <img
+          src="/generated/art/landscape.webp"
+          alt=""
+          className="home-landscape-img"
+          fetchPriority="high"
+        />
+        <button
+          type="button"
+          className="play-random-btn"
+          data-testid="play-random"
+          disabled={eligibleCards.length === 0}
+          onClick={playRandom}
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="var(--gold)" />
+            <path d="M12 8L24 16L12 24Z" fill="var(--ink)" />
+          </svg>
+          משחקים
+        </button>
+        <nav className="native-links" aria-label="הורדת אולפן">
+          <a
+            href="https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="אולפן ב־Google Play לאנדרואיד ולמחשב"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 2.1v19.8L13 12zM4.4 1.2l9.7 9.7 3-3L5.6 1.4q-.6-.4-1.2-.2M4.4 22.8l9.7-9.7 3 3-11.5 6.5q-.6.4-1.2.2M15.2 12l3.2 3.2 3.2-1.8q1.6-1.4 0-2.8l-3.2-1.8z" />
+            </svg>
+            <bdi>Google Play</bdi>
+          </a>
+          <a
+            href="https://apps.apple.com/il/app/id6849685047"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="אולפן ב־App Store לאייפון ולאייפד"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.9 1c.2 2.4-1.9 5.1-4.5 5.1C12.2 3.8 14.4 1.2 16.9 1ZM20.8 8.5c-4 2.5-3.4 7.1.5 8.7-1.1 3-3.1 5.8-5 5.8-1.4 0-2.2-.9-4-.9s-2.6.9-3.9.9c-2.7-.1-6.1-6-6.1-10.5 0-3.8 2.5-6.3 5.6-6.3 1.6 0 3 .9 4.2.9s2.8-1 4.5-1c1.8 0 3.2.9 4.2 2.4Z" />
+            </svg>
+            <bdi>App Store</bdi>
+          </a>
+        </nav>
+      </header>
 
-      {/* Filter Bar */}
       <section className="filter-bar" aria-label="סינון משחקים">
         <div className="filter-top-row">
-          <button
-            type="button"
-            className="chip-btn"
-            data-testid="filter-seasonal"
-            aria-pressed={filter.seasonal}
-            onClick={() => setFilter((f) => ({ ...f, seasonal: !f.seasonal }))}
-          >
+          <label>
+            <input
+              type="checkbox"
+              data-testid="filter-seasonal"
+              checked={filter.seasonal}
+              onChange={() =>
+                setFilter((f) => ({ ...f, seasonal: !f.seasonal }))
+              }
+            />
             מעגל השנה
-          </button>
-
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              data-testid="filter-categories"
+              checked={selectedNames.length > 0}
+              onChange={() =>
+                selectedNames.length
+                  ? setFilter((f) => ({ ...f, selectedTopics: [] }))
+                  : setChoosingCategories(true)
+              }
+            />
+            קטגוריות נבחרות
+          </label>
+        </div>
+        {selectedNames.length > 0 && (
           <button
+            className="edit-topics"
             type="button"
-            className={`chip-btn ${filter.selectedTopics.length > 0 ? "chip-btn--active" : ""}`}
-            data-testid="filter-categories"
             onClick={() => setChoosingCategories(true)}
           >
-            <span>
-              קטגוריות נבחרות
-              {filter.selectedTopics.length > 0
-                ? ` (${filter.selectedTopics.length})`
-                : ""}
-            </span>
+            {selectedNames.join(" · ")} <strong>לשינוי ›</strong>
           </button>
-
-          {filter.selectedTopics.length > 0 && (
-            <button
-              type="button"
-              className="chip-btn"
-              onClick={() => setChoosingCategories(true)}
-            >
-              לשינוי
-            </button>
-          )}
-        </div>
-
-        <div
-          className="age-radio-row"
-          role="radiogroup"
-          aria-label="קבוצת גיל מומלצת"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={filter.age === null}
-            className="chip-btn"
-            data-testid="age-all"
-            onClick={() => setFilter((f) => ({ ...f, age: null }))}
-          >
-            הכל
-          </button>
-          {catalog.ages.map((age, idx) => {
-            const lvl = idx as Level;
-            return (
-              <button
-                key={age.label}
-                type="button"
-                role="radio"
-                aria-checked={filter.age === lvl}
-                aria-label={`${age.label} (${age.description})`}
-                className="chip-btn"
-                data-testid={`age-${lvl}`}
-                onClick={() => setFilter((f) => ({ ...f, age: lvl }))}
-              >
-                <span>{age.label}</span>
-                <span
-                  className="physical-ltr"
-                  style={{ fontSize: "0.82rem", opacity: 0.88 }}
-                >
-                  {age.range}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        )}
+        <AgeOptions
+          ages={catalog.ages}
+          level={filter.age}
+          choose={(age) => setFilter((f) => ({ ...f, age }))}
+        />
       </section>
 
       {/* Hebrew Calendar Summary */}
@@ -574,13 +576,14 @@ export function HomeClient({
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 14,
+                gap: 8,
                 marginTop: 8,
               }}
             >
               {section.rows.map(({ topic, items }) => (
                 <TopicCarousel
                   key={topic.id}
+                  paused={choosingCategories || infoModal !== null}
                   topic={topic}
                   items={items}
                   vectorSet={vectorSet}

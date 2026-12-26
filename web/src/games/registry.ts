@@ -17,7 +17,12 @@ export type EngineFamily =
   | "logicGates"
   | "shelvesCircuitSanctity"
   | "visualToursAnatomyPaintings"
-  | "hebrewSuite";
+  | "hebrewSuite"
+  | "clocksMeasuresMoney"
+  | "puzzlesMazesBoards"
+  | "mitzvot"
+  | "world"
+  | "wordsAndOrder";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   // 1. Quiz Engine (6)
@@ -143,6 +148,63 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   PHONEMES: "hebrewSuite",
   RHYMES: "hebrewSuite",
   CIPHER: "hebrewSuite",
+
+  // 20. Clocks, Durations, Measures, Money, Shopping, Currency & Hebrew Calendar (10)
+  CLOCK: "clocksMeasuresMoney",
+  DIGITAL_CLOCK: "clocksMeasuresMoney",
+  DIGITAL_DURATION: "clocksMeasuresMoney",
+  ANALOG_DURATION: "clocksMeasuresMoney",
+  LENGTH_MEASURE: "clocksMeasuresMoney",
+  KITCHEN_MEASURE: "clocksMeasuresMoney",
+  SHEKELS: "clocksMeasuresMoney",
+  SMART_SHOPPING: "clocksMeasuresMoney",
+  CURRENCY: "clocksMeasuresMoney",
+  HEBREW_CALENDAR: "clocksMeasuresMoney",
+
+  // 21. Puzzles, Mazes, Chess, Checkers, Peg Solitaire & Sudoku (12)
+  DIRECTION_ODD: "puzzlesMazesBoards",
+  RIVER_CROSSING: "puzzlesMazesBoards",
+  TOWER_OF_HANOI: "puzzlesMazesBoards",
+  MAGIC_SQUARES: "puzzlesMazesBoards",
+  MATCHSTICKS: "puzzlesMazesBoards",
+  SYMMETRY: "puzzlesMazesBoards",
+  MAZE: "puzzlesMazesBoards",
+  GYRO_MAZE: "puzzlesMazesBoards",
+  CHESS: "puzzlesMazesBoards",
+  CHECKERS: "puzzlesMazesBoards",
+  PEG_SOLITAIRE: "puzzlesMazesBoards",
+  SUDOKU: "puzzlesMazesBoards",
+
+  ANIMAL_DIET: "world",
+  ANIMAL_HOMES: "world",
+  RECYCLING: "world",
+  ROAD_SAFETY: "world",
+  EMERGENCY: "world",
+  WEATHER: "world",
+  MOON_PHASES: "world",
+  EMOTIONS: "world",
+  FACE_PARTS: "world",
+  WEEKDAYS: "world",
+
+  MEZUZAH: "mitzvot",
+  TZITZIT: "mitzvot",
+  TEFILLIN: "mitzvot",
+  AFTER_BLESSING: "mitzvot",
+  KOSHER_KITCHEN: "mitzvot",
+  KOSHER_SIGNS: "mitzvot",
+  TERUMOT: "mitzvot",
+  HANUKKIAH: "mitzvot",
+
+  OPPOSITES: "wordsAndOrder",
+  SYNONYMS: "wordsAndOrder",
+  PLURALS: "wordsAndOrder",
+  GENDER_NUMBERS: "wordsAndOrder",
+  WORD_ROOTS: "wordsAndOrder",
+  CREATION: "wordsAndOrder",
+  PRAYER_ORDER: "wordsAndOrder",
+  SHABBAT_HAVDALAH: "wordsAndOrder",
+  SHABBAT_MELACHOT: "wordsAndOrder",
+  BEIN_ADAM: "wordsAndOrder",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(

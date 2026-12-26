@@ -31,5 +31,6 @@ export interface GameEngineProps {
       completionSpeech?: Reading | string | null;
     },
   ) => void;
+  restartGame: () => void;
   dismissHint: () => void;
 }

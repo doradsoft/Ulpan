@@ -98,9 +98,10 @@ test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => 
     // Toggle seasonal filter (מעגל השנה)
     const seasonBtn = page.getByTestId("filter-seasonal");
     await seasonBtn.click();
-    await expect(seasonBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(seasonBtn).toBeChecked();
+    await expect(page.getByTestId("calendar-summary")).toBeVisible();
     await seasonBtn.click();
-    await expect(seasonBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(seasonBtn).not.toBeChecked();
 
     // Navigate to a Series SSG page
     await page.goto("/series/fractions_journey/");
@@ -132,29 +133,45 @@ const ALL_IMPLEMENTED_SLUGS = Object.keys(GAME_ENGINE_REGISTRY).map((id) =>
   id.toLowerCase(),
 );
 
-test.describe("All 58 Implemented Games Launch, StudyUnit & Foldable Resize Preservation", () => {
-  test("Every single implemented game (58/58) launches with an immediate nonempty Hebrew question, zero 404s & zero overflow", async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    const guards = attachStrictGuards(page);
-    await page.setViewportSize({ width: 1024, height: 768 });
+const SHARD_COUNT = 4;
 
-    for (const slug of ALL_IMPLEMENTED_SLUGS) {
-      await page.goto(`/game/${slug}/`);
-      const q = page.getByTestId("game-question");
-      await expect(q, `Question visible for ${slug}`).toBeVisible({
-        timeout: 10_000,
-      });
-      const text = (await q.innerText()).trim();
-      expect(text.length, `Nonempty Hebrew prompt for ${slug}`).toBeGreaterThan(
-        2,
-      );
-      await assertZeroHorizontalOverflow(page, `/game/${slug}/`);
-    }
+test.describe(`All ${ALL_IMPLEMENTED_SLUGS.length} Implemented Games Launch, StudyUnit & Foldable Resize Preservation`, () => {
+  for (let shard = 0; shard < SHARD_COUNT; shard++) {
+    const slugs = ALL_IMPLEMENTED_SLUGS.filter(
+      (_, idx) => idx % SHARD_COUNT === shard,
+    );
+    test(`Implemented games shard ${shard + 1}/${SHARD_COUNT} (${slugs.length} games) launch with nonempty Hebrew question, zero 404s & zero overflow`, async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      const guards = attachStrictGuards(page);
+      await page.setViewportSize({ width: 1024, height: 768 });
 
-    guards.assertClean();
-  });
+      for (const slug of slugs) {
+        await page.goto(`/game/${slug}/`);
+        const q = page.getByTestId("game-question");
+        await expect(q, `Question visible for ${slug}`).toBeVisible({
+          timeout: 10_000,
+        });
+        const text = (await q.innerText()).trim();
+        expect(
+          text.length,
+          `Nonempty Hebrew prompt for ${slug}`,
+        ).toBeGreaterThan(2);
+        await expect(
+          page.locator(".game-board-area > *").first(),
+          `Board for ${slug}`,
+        ).toBeVisible();
+        await assertZeroHorizontalOverflow(page, `/game/${slug}/`);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(q).toBeVisible();
+        await assertZeroHorizontalOverflow(page, `phone /game/${slug}/`);
+        await page.setViewportSize({ width: 1024, height: 768 });
+      }
+
+      guards.assertClean();
+    });
+  }
 
   test("Dynamic fold/unfold resize preserves active game deal & StudyUnit modal opens cleanly", async ({
     page,
