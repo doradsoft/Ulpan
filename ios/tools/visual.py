@@ -84,7 +84,7 @@ def library():
     for scene, body in cases("pictures/PictureRound", "PictureScene"):
         key = re.search(r"\b(chapter\d+|\w+Details)\b", body)[1]
         captions = words(body)
-        width, height = (800, 450) if key.startswith("chapter") else (750, 500)
+        width, height = (800, 450) if key.startswith(("chapter", "shemot")) else (750, 500)
         frame = frames[scene]
         detail, = [d for d in tables[key] if d["name"] == frame["name"]]
         for axis, bound in (("x", width), ("y", height)):
@@ -141,7 +141,7 @@ def library():
     result = dict(scenes=scenes, animals=animals, roles=roles, settings=settings, foods=foods, tour=tour,
                   temple=temple, cities=cities, anatomy=anatomy())
     counts = {k: len(v) for k, v in result.items()}
-    if counts != dict(scenes=15, animals=14, roles=15, settings=7, foods=17,
+    if counts != dict(scenes=35, animals=14, roles=15, settings=7, foods=17,
                       tour=8, temple=13, cities=6, anatomy=5):
         raise ValueError(f"Check the visual curriculum against spec.md, parsed {counts}")
     return result
