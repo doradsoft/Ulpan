@@ -7,6 +7,7 @@ import {
   OfflinePackDialog,
 } from "@/components/InfoAndOfflineModals";
 import { AgeOptions } from "@/components/NativeControls";
+import { visit } from "@/core/analytics";
 import {
   DEFAULT_FILTER,
   type PictureCalendarUnion,
@@ -317,6 +318,8 @@ export function HomeClient({
     return new Set(vectorStems);
   }, [vectorStems]);
 
+  useEffect(() => visit().library(null), []);
+
   // Restore vertical scroll position on return to Home (spec.md)
   useLayoutEffect(() => {
     if (homeScrollY > 0) {
@@ -358,6 +361,7 @@ export function HomeClient({
     const chosen = DealHistory.pickRandomGame(eligibleCards);
     if (chosen) {
       navigateFromHome(`/game/${chosen.id.toLowerCase()}/`, null);
+      visit().opening("random");
     }
   }, [eligibleCards, navigateFromHome]);
 
@@ -586,9 +590,10 @@ export function HomeClient({
                   playedIds={playedIds}
                   savedPage={carouselPages[topic.id] ?? 0}
                   onSavePage={setCarouselPage}
-                  onOpenGame={(card) =>
-                    navigateFromHome(`/game/${card.id.toLowerCase()}/`, null)
-                  }
+                  onOpenGame={(card) => {
+                    navigateFromHome(`/game/${card.id.toLowerCase()}/`, null);
+                    visit().opening("home");
+                  }}
                   onOpenSeries={(series) =>
                     navigateFromHome(
                       `/series/${series.id.toLowerCase()}/`,

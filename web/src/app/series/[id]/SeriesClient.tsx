@@ -2,6 +2,7 @@
 
 import { ArtImage, registerVectorLogoStems } from "@/components/ArtImage";
 import { HomeButton } from "@/components/NativeControls";
+import { visit } from "@/core/analytics";
 import { type PictureCalendarUnion, filterEligibleCards } from "@/core/catalog";
 import { useUlpanSession } from "@/core/sessionContext";
 import type { CardMeta, CatalogData, SeriesMeta } from "@/core/types";
@@ -51,6 +52,8 @@ export function SeriesClient({
       .filter((c): c is CardMeta => Boolean(c));
   }, [catalog, filter, picturesUnion, series.games, today]);
 
+  useEffect(() => visit().library(series.id), [series.id]);
+
   const goHome = useCallback(() => {
     setReturnSeriesId(null);
     router.push("/");
@@ -70,6 +73,7 @@ export function SeriesClient({
   const openGame = (card: CardMeta) => {
     unlockWebAudio();
     setReturnSeriesId(series.id);
+    visit().opening("series");
     router.push(`/game/${card.id.toLowerCase()}/`);
   };
 

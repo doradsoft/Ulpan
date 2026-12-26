@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "אולפן · Ulpan",
     short_name: "אולפן",
     description:
-      "משחקי למידה בעברית עם קריינות מקומית במכשיר, ללא חשבון וללא מעקב.",
+      "משחקי למידה בעברית עם קריינות מקומית במכשיר, ללא חשבון וללא פרסומות.",
     start_url: "/",
     display: "standalone",
     dir: "rtl",

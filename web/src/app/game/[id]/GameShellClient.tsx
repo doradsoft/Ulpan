@@ -8,6 +8,7 @@ import {
 } from "@/components/NativeControls";
 import { SpokenText } from "@/components/SpokenText";
 import { StudyUnitModal } from "@/components/StudyUnitModal";
+import { visit } from "@/core/analytics";
 import { pickSupportedLevel } from "@/core/catalog";
 import { Reading } from "@/core/reading";
 import { useUlpanSession } from "@/core/sessionContext";
@@ -233,6 +234,11 @@ export function GameShellClient({
       .catch(() => {});
   }, [card.id, markPlayed]);
 
+  useEffect(() => {
+    visit().start(card.id, activeLevel);
+    visit().level(activeLevel);
+  }, [card.id, activeLevel]);
+
   const warmPrompts = useMemo(() => {
     const list: Reading[] = [];
     if (stageCfg.questionReading) list.push(stageCfg.questionReading);
@@ -360,6 +366,7 @@ export function GameShellClient({
 
   const triggerHint = () => {
     if (solved || !stageCfg.hasHint) return;
+    visit().hint();
     dismissHint();
     setHintActive(true);
     hintTimerRef.current = setTimeout(() => {
@@ -380,6 +387,7 @@ export function GameShellClient({
       if (!correct) {
         if (retryTimerRef.current !== null) clearTimeout(retryTimerRef.current);
         setRetryNotice(true);
+        visit().mistake();
         reader.playRetry();
         retryTimerRef.current = setTimeout(() => {
           setRetryNotice(false);
@@ -393,6 +401,7 @@ export function GameShellClient({
       setExplanation(options?.explanation ?? null);
 
       const isFinal = stage + 1 >= stageCfg.total;
+      visit().board(isFinal);
       const applauseKind: "STAGE" | "GAME" = isFinal ? "GAME" : "STAGE";
       const speech = options?.completionSpeech;
       if (speech instanceof Reading) {
@@ -446,6 +455,7 @@ export function GameShellClient({
               data-testid="study-button"
               onClick={() => {
                 reader.stop();
+                visit().study();
                 setStudyOpen(true);
               }}
             >
