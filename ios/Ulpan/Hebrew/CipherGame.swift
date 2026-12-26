@@ -498,7 +498,7 @@ private struct SecretLetter: View {
         let cell = min(maxCell, (width - 28) / longest - 3)
         let shape = RoundedRectangle(cornerRadius: 20)
         VStack(spacing: 4) {
-            CipherWrapLayout(hSpacing: cell * 0.45, vSpacing: 8) {
+            CenteredWrap(hSpacing: cell * 0.45, vSpacing: 8) {
                 ForEach(saying.slots, id: \.lowerBound) { word in
                     HStack(spacing: 3) {
                         ForEach(word, id: \.self) { slotView($0, cell: cell) }
@@ -548,7 +548,8 @@ private struct SecretLetter: View {
     }
 }
 
-private struct CipherWrapLayout: Layout {
+/// Rows of whole items, each row in the middle.
+struct CenteredWrap: Layout {
     let hSpacing: CGFloat
     let vSpacing: CGFloat
 

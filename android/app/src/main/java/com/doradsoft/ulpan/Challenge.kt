@@ -149,7 +149,7 @@ internal fun ChallengeRounds(
                 .height(maxHeight.coerceAtLeast(round.minimumHeightFor(maxWidth))).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, phase, phaseCount, onHome,
-                    onStudy = if (game.hasStudyUnit) ({ reader.stop(); studying = true }) else null,
+                    onStudy = { reader.stop(); studying = true },
                     onHint = hint?.let { it::toggle }, hintVisible = hint?.visible == true, hintEnabled = !solved)
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally) {

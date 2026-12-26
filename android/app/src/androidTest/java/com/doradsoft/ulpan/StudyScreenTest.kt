@@ -1,5 +1,8 @@
 package com.doradsoft.ulpan
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.doradsoft.ulpan.blessings.BlessingsScreen
@@ -102,5 +105,15 @@ class StudyScreenTest {
         label("דגל מחנה ראובן")
         close()
         ui.onNodeWithTag("study").assertIsDisplayed()
+    }
+
+    @Test fun everyUnitDrawsItsCards() {
+        var game by mutableStateOf(Game.entries.first())
+        ui.setContent { StudyUnit(game) {} }
+        for (next in Game.entries) {
+            game = next
+            ui.waitForIdle()
+            ui.onNodeWithTag("study-unit").assertIsDisplayed()
+        }
     }
 }
