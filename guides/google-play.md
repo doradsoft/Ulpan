@@ -20,7 +20,8 @@ The app sends the anonymous events described in [spec.md](../spec.md#play-counts
 
 Keep **App content** in Play Console in step with the app.
 
-* **Data safety** Data is collected and encrypted in transit. Declare only App activity, App interactions, for the purpose Analytics. It is collected, not shared (Google Analytics processes it for DoradSoft), not ephemeral and required. The device type and Android version are not identifiers and have no data type of their own in the form. There is no account, and a deletion request cannot be matched to a player.
+* **Data safety** Data is collected and encrypted in transit. Under App activity, declare App interactions and Other actions (which covers gameplay), for the purpose Analytics. They are collected, not shared, not ephemeral and required. "Not shared" holds only while **Google products & services** is off under Data sharing settings in the Google Analytics account, so that Google processes the data only for DoradSoft. The device type and Android version are not identifiers and have no data type of their own in the form. There is no account, and a deletion request cannot be matched to a player.
+* **Google Analytics** Keep Google signals off, ads personalization disallowed in every region and event data retention at 14 months, as the privacy policy states.
 * **Advertising ID** Not used. The app has no `AD_ID` permission, and the Families policy forbids sending it for children.
 * **Ads** None. **Target audience** All age groups, following the Families policy.
 
