@@ -145,6 +145,7 @@ internal class GameOptions(
     val setDifficulty: (Difficulty) -> Unit,
     val soundOn: Boolean,
     val setSound: (Boolean) -> Unit,
+    val finished: () -> Unit = {},
 )
 
 internal val LocalGameOptions = compositionLocalOf { GameOptions(Difficulty.BIG, {}, true, {}) }
@@ -160,6 +161,7 @@ fun Ulpan() {
     var filter by rememberSaveable { mutableStateOf(GameFilter()) }
     var level by rememberSaveable { mutableStateOf(Difficulty.BIG) }
     var soundOn by rememberSaveable { mutableStateOf(true) }
+    var finished by rememberSaveable { mutableStateOf(false) }
     val homeState = rememberSaveableStateHolder()
     val home = { game = null }
     val leaveSeries = { activeSeries = null }
@@ -168,6 +170,8 @@ fun Ulpan() {
         level = level.takeIf { it in supported } ?: supported.minBy { kotlin.math.abs(it.ordinal - level.ordinal) }
         if (chosen.name !in playedNames) playedNames = playedNames + chosen.name
         game = chosen
+        finished = false
+        Analytics.gameStart(chosen, level)
     }
     BackHandler(enabled = game != null || activeSeries != null) {
         if (game != null) home() else leaveSeries()
@@ -206,7 +210,12 @@ fun Ulpan() {
         } else {
             // Freeze the reading for this session, even if midnight passes during a game.
             val today = rememberSaveable { HebrewDay.today() }
-            val options = GameOptions(level, { if (it in current.levels) level = it }, soundOn, { soundOn = it })
+            val options = GameOptions(level, { if (it in current.levels) level = it }, soundOn, { soundOn = it }) {
+                if (!finished) {
+                    finished = true
+                    Analytics.gameFinish(current, level)
+                }
+            }
             CompositionLocalProvider(LocalGameOptions provides options) {
                 when (current) {
                     Game.GATES -> key(level) { GatesScreen(home, level) }

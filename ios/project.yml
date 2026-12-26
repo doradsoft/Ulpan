@@ -17,6 +17,9 @@ settings:
     MARKETING_VERSION: "0.13.0"
     CURRENT_PROJECT_VERSION: "1"
     SUPPORTS_MACCATALYST: NO
+    # Only the TestFlight workflow sets these. Without them the app sends no analytics.
+    GA_ID: ""
+    GA_SECRET: ""
 
 targets:
   Ulpan:
@@ -44,6 +47,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
+        UlpanAnalyticsID: "$(GA_ID)"
+        UlpanAnalyticsSecret: "$(GA_SECRET)"
         UIAppFonts: [assistant.ttf, frankruhllibre.ttf, gveretlevin.ttf]
         UILaunchScreen: {}
         UIApplicationSceneManifest:

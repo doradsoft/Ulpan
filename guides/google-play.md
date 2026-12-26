@@ -14,6 +14,16 @@ The [Hebrew privacy policy and terms of use](https://doradsoft.github.io/Ulpan/)
 * The repository variable `PLAY_WORKLOAD_IDENTITY_PROVIDER` enables deployment. Restrict Google Cloud federation to the repository and owner IDs, the Android workflow on `main`, push and manual runs, and the `google-play-internal` environment. Grant its service account only app information and testing releases for Ulpan.
 * Restrict the GitHub environment to `main`. Its variables are `PLAY_SERVICE_ACCOUNT` and `PLAY_UPLOAD_SHA256` (certificate SHA-256 in hex without separators). Its secrets are `PLAY_UPLOAD_KEY_BASE64` (PKCS12, alias `ulpan`) and `PLAY_UPLOAD_PASSWORD`. The [signing script](../tools/sign_aab.sh) checks the certificate before signing and verifies the signed bundle. Google Play holds the app signing key.
 
+## Play counts and declarations
+
+The app sends the anonymous events described in [spec.md](../spec.md#play-counts) to Google Analytics. The workflow reads the repository variable `GA_ID` (the measurement ID) and the secret `GA_SECRET` (a Measurement Protocol API secret). Without both, the app sends nothing. The secret ships inside the app, so treat it as an abuse limit rather than a credential. If someone sends false events, create a new one in Google Analytics and release a build.
+
+Keep **App content** in Play Console in step with the app.
+
+* **Data safety** Data is collected and encrypted in transit. Declare only App activity, App interactions, for the purpose Analytics. It is collected, not shared (Google Analytics processes it for DoradSoft), not ephemeral and required. There is no account, and a deletion request cannot be matched to a player.
+* **Advertising ID** Not used. The app has no `AD_ID` permission, and the Families policy forbids sending it for children.
+* **Ads** None. **Target audience** All age groups, following the Families policy.
+
 ## Test the uploader
 
 Run the uploader tests without credentials from the repository root with Python 3.11 or later.

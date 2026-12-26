@@ -254,6 +254,9 @@ jobs:
 
       - name: Build the main commit's app bundle
         working-directory: android
+        env:
+          GA_ID: ${{ vars.GA_ID }}
+          GA_SECRET: ${{ secrets.GA_SECRET }}
         run: |
           code=$(git rev-list --first-parent --count HEAD)
           if (( code <= 5 )); then

@@ -12,6 +12,9 @@ plugins {
 
 val impact = providers.gradleProperty("ulpanImpact").orNull == "true"
 val jacocoVersion = "0.8.14"
+// Only the Play workflow sets these. Without them the app sends no analytics.
+val gaId = providers.environmentVariable("GA_ID").getOrElse("")
+val gaSecret = providers.environmentVariable("GA_SECRET").getOrElse("")
 // Comma-separated Game names for a review build. Empty, the default, offers every game.
 val reviewGames = providers.gradleProperty("reviewGames").getOrElse("")
 
@@ -35,6 +38,8 @@ android {
         versionName = "0.13.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "REVIEW_GAMES", "\"$reviewGames\"")
+        buildConfigField("String", "GA_ID", "\"$gaId\"")
+        buildConfigField("String", "GA_SECRET", "\"$gaSecret\"")
     }
 
     buildFeatures {

@@ -19,6 +19,7 @@ struct LibraryRoot: View {
     @StateObject private var reader = BoardReader()
     @State private var level = Level.big
     @State private var session: GameSession?
+    @State private var finished = false
 
     var body: some View {
         ZStack {
@@ -26,6 +27,8 @@ struct LibraryRoot: View {
             Home(level: $level) { lesson, age, today in
                 level = age
                 session = GameSession(lesson: lesson, level: age, today: today, reader: reader)
+                finished = false
+                Analytics.gameStart(lesson.id, level: age)
             }
             .opacity(session == nil ? 1 : 0)
             .disabled(session != nil).accessibilityHidden(session != nil)
@@ -38,6 +41,10 @@ struct LibraryRoot: View {
                     s.leave()
                     level = nextLevel ?? s.level
                     session = s.restarted(at: nextLevel)
+                }, completed: {
+                    guard !finished else { return }
+                    finished = true
+                    Analytics.gameFinish(s.id, level: s.level)
                 })
                 .id(ObjectIdentifier(s))
             }
@@ -70,6 +77,7 @@ struct GameScreen: View {
     @ObservedObject var reader: BoardReader
     let exit: () -> Void
     let restart: (Level?) -> Void
+    var completed: () -> Void = {}
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosing = false
     @State private var studying = false
@@ -93,6 +101,7 @@ struct GameScreen: View {
         .focusable(s.id != "TYPING" || s.solved)
         .onChange(of: s.solved) { _, solved in
             if s.id == "TYPING" { focused = solved }
+            if solved && s.next == nil { completed() }
         }
         .focusEffectDisabled()
         .focused($focused)

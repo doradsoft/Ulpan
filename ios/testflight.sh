@@ -44,7 +44,8 @@ printf '%s' "$APP_STORE_CONNECT_API_KEY_BASE64" | base64 -D > "$auth"
 unset APP_STORE_CONNECT_API_KEY_BASE64
 archive="$tmp/Ulpan.xcarchive"
 xcodebuild archive -workspace ios/Ulpan.xcworkspace -scheme Ulpan -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$archive" CURRENT_PROJECT_VERSION="$code"
+  -destination 'generic/platform=iOS' -archivePath "$archive" CURRENT_PROJECT_VERSION="$code" \
+  GA_ID="${GA_ID:-}" GA_SECRET="${GA_SECRET:-}"
 app="$archive/Products/Applications/Ulpan.app"
 codesign --verify --deep --strict "$app"
 python3 ios/tools/verify_sdk.py "$app"
