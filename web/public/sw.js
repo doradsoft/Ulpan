@@ -1,71 +1,90 @@
-/* Content-addressed manifest-diffing Service Worker for Ulpan Web (PWA).
- * Preserves unchanged noa.onnx (~20 MB) and WebP artwork across app deploys
- * to eliminate redundant AWS bandwidth while keeping full offline playability.
- */
+/* The static export gives this worker a new revision when the catalog changes.
+ * Refresh the shell and any saved games, retaining unchanged artwork and voice. */
 const SHELL_CACHE = "ulpan-shell";
 const ROUTES_CACHE = "ulpan-routes";
 const VOICE_CACHE = "ulpan-voice";
 const MEDIA_CACHE = "ulpan-media";
 const HASH_META_CACHE = "ulpan-meta";
+const STAGING_CACHE = "ulpan-updating";
+
+function bucketForPath(pathname) {
+  if (pathname.includes("/audio/noa.") || pathname.includes("/generated/ort/")) {
+    return VOICE_CACHE;
+  }
+  if (pathname.startsWith("/generated/")) return MEDIA_CACHE;
+  if (pathname.startsWith("/_next/static/") || pathname === "/index.html") return SHELL_CACHE;
+  return ROUTES_CACHE;
+}
+
+function canonicalPath(pathname) {
+  return pathname.endsWith("/") ? pathname + "index.html" : pathname;
+}
+
+async function fresh(url) {
+  // Stable generated URLs can still be immutable in the browser HTTP cache.
+  const response = await fetch(url, { cache: "reload" });
+  if (!response.ok) throw new Error(`Missing offline resource: ${url}`);
+  return response;
+}
 
 async function syncShellAndDiffCaches() {
-  try {
-    const [swRes, assetRes] = await Promise.all([
-      fetch("/sw-manifest.json", { cache: "no-cache" }),
-      fetch("/generated/asset-manifest.json", { cache: "no-cache" }),
-    ]);
-    if (!swRes.ok || !assetRes.ok) return;
-    const swManifest = await swRes.json();
-    const assetManifest = await assetRes.json();
+  const [manifest, assets] = await Promise.all(
+    ["/sw-manifest.json", "/generated/asset-manifest.json"].map(async (url) =>
+      (await fresh(url)).json(),
+    ),
+  );
+  const meta = await caches.open(HASH_META_CACHE);
+  const prev = await meta.match("/__hashes__");
+  const previous = prev ? await prev.json() : {};
+  const next = { ...manifest.shell, ...manifest.routes };
+  for (const [rel, hash] of Object.entries(assets)) next[`/generated/${rel}`] = hash;
 
-    const metaCache = await caches.open(HASH_META_CACHE);
-    const prevRes = await metaCache.match("/__hashes__");
-    const prevHashes = prevRes ? await prevRes.json() : {};
-    const nextHashes = {
-      ...swManifest.shell,
-      ...swManifest.routes,
-    };
-    for (const [rel, hash] of Object.entries(assetManifest)) {
-      nextHashes[`/generated/${rel}`] = hash;
-    }
-
-    // 1. Precache only new or changed App Shell URLs
-    const shellCache = await caches.open(SHELL_CACHE);
-    const shellUrls = Object.keys(swManifest.shell || {});
-    await Promise.all(
-      shellUrls.map(async (url) => {
-        const hit = await shellCache.match(url);
-        if (!hit || prevHashes[url] !== nextHashes[url]) {
-          const resp = await fetch(url, { cache: "no-cache" });
-          if (!resp.ok) throw new Error(`Missing shell resource: ${url}`);
-          await shellCache.put(url, resp);
-        }
-      }),
-    );
-
-    // 2. Evict ONLY obsolete or changed entries across caches (never wipe unchanged noa.onnx / WebPs!)
-    for (const cacheName of [SHELL_CACHE, ROUTES_CACHE, VOICE_CACHE, MEDIA_CACHE]) {
-      const cache = await caches.open(cacheName);
-      const requests = await cache.keys();
-      for (const req of requests) {
-        const pathname = new URL(req.url).pathname;
-        // Changed shell entries have already been replaced above.
-        if (cacheName === SHELL_CACHE && swManifest.shell[pathname]) continue;
-        const expected = nextHashes[pathname];
-        if (!expected || (prevHashes[pathname] && prevHashes[pathname] !== expected)) {
-          await cache.delete(req);
-        }
+  const buckets = new Map();
+  const saved = new Set();
+  const wanted = new Set(Object.keys(manifest.shell));
+  const obsolete = [];
+  for (const name of [SHELL_CACHE, ROUTES_CACHE, VOICE_CACHE, MEDIA_CACHE]) {
+    const cache = await caches.open(name);
+    buckets.set(name, cache);
+    for (const request of await cache.keys()) {
+      const pathname = new URL(request.url).pathname;
+      const url = canonicalPath(pathname);
+      if (next[url]) wanted.add(url);
+      if (!next[url] || url !== pathname || bucketForPath(url) !== name) {
+        obsolete.push([cache, request]);
+      } else {
+        saved.add(url);
       }
     }
+  }
 
-    await metaCache.put(
-      "/__hashes__",
-      new Response(JSON.stringify(nextHashes), {
-        headers: { "content-type": "application/json" },
-      }),
-    );
-  } catch {
-    // Offline or first dev run without sw-manifest.json
+  // Older complete packs predate the explicit download marker.
+  const games = Object.keys(previous).filter((url) =>
+    url.startsWith("/game/") && url.endsWith("/index.html"),
+  );
+  if (await meta.match("/__offline_pack__") ||
+      (games.length > 0 && games.every((url) => saved.has(url)))) {
+    for (const url of Object.keys(next)) wanted.add(url);
+  }
+
+  // A failed install must leave the last working export intact. Stage changed
+  // responses first and let the browser retry this worker on the next visit.
+  const changes = [...wanted].filter((url) => !saved.has(url) || previous[url] !== next[url]);
+  await caches.delete(STAGING_CACHE);
+  const staging = await caches.open(STAGING_CACHE);
+  try {
+    for (let i = 0; i < changes.length; i += 8) {
+      await Promise.all(changes.slice(i, i + 8).map(async (url) =>
+        staging.put(url, await fresh(url)),
+      ));
+    }
+    for (const url of changes) {
+      await buckets.get(bucketForPath(url)).put(url, await staging.match(url));
+    }
+    for (const [cache, req] of obsolete) await cache.delete(req);
+    await meta.put("/__hashes__", new Response(JSON.stringify(next)));
+  } finally {
+    await caches.delete(STAGING_CACHE);
   }
 }
 
@@ -74,21 +93,8 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(syncShellAndDiffCaches().then(() => self.clients.claim()));
+  event.waitUntil(self.clients.claim());
 });
-
-function bucketForPath(pathname) {
-  if (pathname.includes("/audio/noa.") || pathname.includes("/generated/ort/")) {
-    return VOICE_CACHE;
-  }
-  if (pathname.startsWith("/generated/")) {
-    return MEDIA_CACHE;
-  }
-  if (pathname.startsWith("/_next/static/") || pathname === "/" || pathname === "/index.html") {
-    return SHELL_CACHE;
-  }
-  return ROUTES_CACHE;
-}
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -98,37 +104,21 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname === "/sw.js" || url.pathname === "/sw-manifest.json" ||
       url.pathname === "/generated/asset-manifest.json") return;
 
-  event.respondWith(
-    (async () => {
-      const bucket = bucketForPath(url.pathname);
-      const cache = await caches.open(bucket);
-      const cached = await cache.match(url.pathname);
-      if (cached) return cached;
-
-      // Also check trailing-slash index.html equivalent for static SSG routes
-      if (req.mode === "navigate" && !url.pathname.endsWith(".html")) {
-        const indexUrl = url.pathname.endsWith("/")
-          ? `${url.pathname}index.html`
-          : `${url.pathname}/index.html`;
-        const navHit =
-          (await cache.match(indexUrl)) || (await (await caches.open(SHELL_CACHE)).match(indexUrl));
-        if (navHit) return navHit;
+  event.respondWith((async () => {
+    const path = canonicalPath(url.pathname);
+    const cache = await caches.open(bucketForPath(path));
+    const cached = await cache.match(path);
+    if (cached) return cached;
+    try {
+      const resp = await fetch(req);
+      if (resp.ok) await cache.put(path, resp.clone());
+      return resp;
+    } catch (err) {
+      if (req.mode === "navigate") {
+        const fallback = await (await caches.open(SHELL_CACHE)).match("/index.html");
+        if (fallback) return fallback;
       }
-
-      try {
-        const resp = await fetch(req);
-        if (resp.ok) {
-          await cache.put(url.pathname, resp.clone());
-        }
-        return resp;
-      } catch (err) {
-        if (req.mode === "navigate") {
-          const shell = await caches.open(SHELL_CACHE);
-          const homeFallback = (await shell.match("/index.html")) || (await shell.match("/"));
-          if (homeFallback) return homeFallback;
-        }
-        throw err;
-      }
-    })(),
-  );
+      throw err;
+    }
+  })());
 });

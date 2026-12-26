@@ -184,6 +184,8 @@ export function OfflinePackDialog({ onClose }: { onClose: () => void }) {
           }
         }),
       );
+      const meta = await caches.open("ulpan-meta");
+      await meta.put("/__offline_pack__", new Response("complete"));
       setStatus("done");
     } catch {
       setStatus("error");
