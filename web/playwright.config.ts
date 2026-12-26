@@ -21,10 +21,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node tests/e2e/serve-out.mjs`,
+    command: "node tests/e2e/serve-out.mjs",
     url: `http://127.0.0.1:${PORT}/`,
     env: { PORT: String(PORT) },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 20_000,
   },
 });
