@@ -23,12 +23,14 @@ export function ArtImage({
   stem,
   alt = "",
   className,
+  style,
   vectorStems,
   eager = false,
 }: {
   stem: string;
   alt?: string;
   className?: string;
+  style?: React.CSSProperties;
   vectorStems?: ReadonlySet<string>;
   eager?: boolean;
 }) {
@@ -43,6 +45,7 @@ export function ArtImage({
       alt={alt}
       aria-hidden={alt === "" ? true : undefined}
       className={className}
+      style={style}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       draggable={false}

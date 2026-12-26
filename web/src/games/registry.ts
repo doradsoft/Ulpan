@@ -14,7 +14,10 @@ export type EngineFamily =
   | "placementElements"
   | "memory"
   | "typing"
-  | "logicGates";
+  | "logicGates"
+  | "shelvesCircuitSanctity"
+  | "visualToursAnatomyPaintings"
+  | "hebrewSuite";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   // 1. Quiz Engine (6)
@@ -106,6 +109,40 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
 
   // 16. Digital Logic Gates Simulation (1)
   LOGIC_GATES: "logicGates",
+
+  // 17. Moving Shelves, Mark Angles, Circuit & Sanctity (10)
+  SHELF_NUMBERS: "shelvesCircuitSanctity",
+  SHELF_COLORS: "shelvesCircuitSanctity",
+  SHELF_SHAPES: "shelvesCircuitSanctity",
+  SHELF_ADD: "shelvesCircuitSanctity",
+  SHELF_SUBTRACT: "shelvesCircuitSanctity",
+  SHELF_MULTIPLY: "shelvesCircuitSanctity",
+  SHELF_POWER: "shelvesCircuitSanctity",
+  MARK_ANGLES: "shelvesCircuitSanctity",
+  CIRCUIT: "shelvesCircuitSanctity",
+  SANCTITY: "shelvesCircuitSanctity",
+
+  // 18. Tours, Paintings, Jigsaw, Silhouettes & Anatomy Cutouts (11)
+  TOUR: "visualToursAnatomyPaintings",
+  TEMPLE: "visualToursAnatomyPaintings",
+  DIFFERENCE: "visualToursAnatomyPaintings",
+  HIDDEN: "visualToursAnatomyPaintings",
+  JIGSAW: "visualToursAnatomyPaintings",
+  ANIMAL_SILHOUETTES: "visualToursAnatomyPaintings",
+  CIRCULATION: "visualToursAnatomyPaintings",
+  DIGESTION: "visualToursAnatomyPaintings",
+  NERVES: "visualToursAnatomyPaintings",
+  RESPIRATION: "visualToursAnatomyPaintings",
+  SKELETON: "visualToursAnatomyPaintings",
+
+  // 19. Hebrew Writing, Niqqud, Cursive, Phonemes, Rhymes & Cipher (7)
+  TRACE: "hebrewSuite",
+  NIQQUD_DRAW: "hebrewSuite",
+  NIQQUD_WORDS: "hebrewSuite",
+  CURSIVE_MATCH: "hebrewSuite",
+  PHONEMES: "hebrewSuite",
+  RHYMES: "hebrewSuite",
+  CIPHER: "hebrewSuite",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(

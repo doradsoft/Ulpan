@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "GveretLevin";
+  src: url("/generated/fonts/gveretlevin.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #fffaf1;
   --paper-warm: #f7ebd7;

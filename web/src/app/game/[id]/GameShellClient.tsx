@@ -119,6 +119,24 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  shelvesCircuitSanctity: dynamic(
+    () => import("@/games/engines/ShelvesCircuitSanctityEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
+  visualToursAnatomyPaintings: dynamic(
+    () => import("@/games/engines/VisualToursAnatomyPaintingsEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
+  hebrewSuite: dynamic(() => import("@/games/engines/HebrewSuiteEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
 };
 
 // Warm core Hebrew reading dictionary on client module evaluation (bible-on-site #3972 pattern)

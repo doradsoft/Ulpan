@@ -6,6 +6,7 @@ declare module "bun:test" {
     toEqual(expected: unknown): void;
     toThrow(): void;
     toBeGreaterThan(expected: number): void;
+    toBeGreaterThanOrEqual(expected: number): void;
     toBeLessThanOrEqual(expected: number): void;
     toBeCloseTo(expected: number, precision?: number): void;
     toContain(expected: unknown): void;

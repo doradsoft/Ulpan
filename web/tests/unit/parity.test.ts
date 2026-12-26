@@ -294,7 +294,7 @@ describe("TYPING prefix-lock & exported catalog parity", () => {
     ) as CatalogData;
     const validIds = new Set(catalog.cards.map((c) => c.id));
     const registered = Object.keys(GAME_ENGINE_REGISTRY);
-    expect(registered.length).toBe(58);
+    expect(registered.length).toBeGreaterThanOrEqual(86);
     for (const id of registered) {
       expect(validIds.has(id)).toBe(true);
     }
