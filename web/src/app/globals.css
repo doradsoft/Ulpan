@@ -428,6 +428,22 @@ select {
   color: #ffffff;
 }
 
+.publisher-credit {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.publisher-credit a {
+  display: inline-block;
+  line-height: 40px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.publisher-credit a:hover {
+  color: var(--ink);
+}
+
 .calendar-summary {
   text-align: center;
   font-size: 1.05rem;

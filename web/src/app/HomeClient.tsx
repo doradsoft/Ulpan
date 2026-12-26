@@ -643,6 +643,16 @@ export function HomeClient({
         >
           שמירה למשחק אופליין
         </button>
+        <small className="publisher-credit" dir="ltr" lang="en">
+          © 2026{" "}
+          <a
+            href="https://dorad.fyi/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            DoradSoft
+          </a>
+        </small>
       </footer>
 
       {choosingCategories && (

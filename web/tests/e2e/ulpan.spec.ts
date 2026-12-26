@@ -83,6 +83,18 @@ test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => 
       const cardCount = await page.locator(".library-card").count();
       expect(cardCount).toBeGreaterThan(20);
 
+      const credit = page.locator("footer").getByRole("link", {
+        name: "DoradSoft",
+        exact: true,
+      });
+      await expect(credit).toHaveAttribute("href", "https://dorad.fyi/");
+      const notice = page.locator("footer small");
+      await expect(notice).toHaveText("© 2026 DoradSoft");
+      await expect(notice).toHaveCSS("direction", "ltr");
+      await page.getByTestId("open-offline").focus();
+      await page.keyboard.press("Tab");
+      await expect(credit).toBeFocused();
+      await expect(credit).toBeInViewport();
       await assertZeroHorizontalOverflow(page, vp.name);
       guards.assertClean();
     });
