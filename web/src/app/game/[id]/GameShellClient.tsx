@@ -137,6 +137,13 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  clocksMeasuresMoney: dynamic(
+    () => import("@/games/engines/ClocksMeasuresMoneyEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
 };
 
 // Warm core Hebrew reading dictionary on client module evaluation (bible-on-site #3972 pattern)

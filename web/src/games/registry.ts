@@ -17,7 +17,8 @@ export type EngineFamily =
   | "logicGates"
   | "shelvesCircuitSanctity"
   | "visualToursAnatomyPaintings"
-  | "hebrewSuite";
+  | "hebrewSuite"
+  | "clocksMeasuresMoney";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   // 1. Quiz Engine (6)
@@ -143,6 +144,18 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   PHONEMES: "hebrewSuite",
   RHYMES: "hebrewSuite",
   CIPHER: "hebrewSuite",
+
+  // 20. Clocks, Durations, Measures, Money, Shopping, Currency & Hebrew Calendar (10)
+  CLOCK: "clocksMeasuresMoney",
+  DIGITAL_CLOCK: "clocksMeasuresMoney",
+  DIGITAL_DURATION: "clocksMeasuresMoney",
+  ANALOG_DURATION: "clocksMeasuresMoney",
+  LENGTH_MEASURE: "clocksMeasuresMoney",
+  KITCHEN_MEASURE: "clocksMeasuresMoney",
+  SHEKELS: "clocksMeasuresMoney",
+  SMART_SHOPPING: "clocksMeasuresMoney",
+  CURRENCY: "clocksMeasuresMoney",
+  HEBREW_CALENDAR: "clocksMeasuresMoney",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(
