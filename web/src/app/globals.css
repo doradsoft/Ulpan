@@ -440,6 +440,9 @@ select {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.publisher-credit span {
+  margin-inline: 0.4rem;
+}
 .publisher-credit a:hover {
   color: var(--ink);
 }
