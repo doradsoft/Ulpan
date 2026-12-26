@@ -31,8 +31,7 @@ class AnalyticsTest {
     }
 
     @Test
-    fun testBuildsHaveNoKey() {
-        assertEquals("", BuildConfig.GA_ID)
-        assertEquals("", BuildConfig.GA_SECRET)
+    fun testBuildsSendNothing() {
+        assertFalse(Analytics.enabled)
     }
 }

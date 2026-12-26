@@ -12,6 +12,8 @@ import kotlin.random.Random
  * Builds without a key, including debug and pull request builds, send nothing.
  */
 internal object Analytics {
+    val enabled get() = BuildConfig.GA_ID.isNotEmpty() && BuildConfig.GA_SECRET.isNotEmpty()
+
     private val visit = Visit()
     private val sender by lazy {
         Executors.newSingleThreadExecutor { work -> Thread(work, "analytics").apply { isDaemon = true } }
@@ -21,7 +23,7 @@ internal object Analytics {
     fun gameFinish(game: Game, level: Difficulty) = send("game_finish", game, level)
 
     private fun send(event: String, game: Game, level: Difficulty) {
-        if (BuildConfig.GA_ID.isEmpty() || BuildConfig.GA_SECRET.isEmpty()) return
+        if (!enabled) return
         val body = visit.body(event, game, level).toByteArray()
         sender.execute {
             try {
