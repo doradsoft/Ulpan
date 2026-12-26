@@ -133,7 +133,7 @@ Enable **מעגל השנה** to show games that match either the date or the wee
 | מוצאות האותיות | — | — |
 | שלושת המחנות | — | במדבר, נשא |
 | דגלי השבטים | — | במדבר, בהעלותך, מסעי |
-| מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
+| מראות התורה, אוצרות הפרשה, סיפורי התורה, זוגות מהתורה | סוכות, פסח, שבועות | כל פרשות ספר בראשית, שמות, וארא, בא, בשלח, יתרו, במדבר, ואתחנן, עקב, כי תבוא |
 | גבוהים ונמוכים, חיות ובהמות | — | בראשית, נח |
 | מאכלים וכלים | — | וירא |
 | תיבת נח | — | נח, שמיני, ראה |
@@ -266,13 +266,13 @@ Find each close-up in the original painting. Tap a clue to hear its name. Press 
 
 Drag the interlocking pieces from the tray onto the board or tap a piece and then its place. Tap **רמז** to see the painting and where the selected piece goes. Higher levels have more pieces and a fainter guide. Every replay shuffles the tray and varies the cuts.
 
-Spot the differences, hidden details and jigsaw draw three scenes per play from fifteen illustrations. Twelve come from [תנ״ך על הפרק](https://תנך.co.il/), one per Torah portion in Genesis. The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Rotation preserves your progress.
+Spot the differences, hidden details and jigsaw draw three scenes per play from 35 illustrations. [תנ״ך על הפרק](https://תנך.co.il/) supplies one painting per Torah portion in Genesis and one per chapter from [שמות א׳](https://תנך.co.il/929/51) through [שמות כ׳](https://תנך.co.il/929/70). The other three show Noah’s ark, the camp at Mount Sinai and the first fruits. Scenes related to the upcoming reading or holiday come first. Rotation preserves your progress.
 
-Tap the caption under a Genesis illustration to read its caption. The captions come from תנ״ך על הפרק, with Genesis 41:3 selected for the scene on the bank of the Nile. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
+Tap the title below an illustration from Genesis or Exodus to read the full caption. The captions come from תנ״ך על הפרק, with Genesis 41:3 selected for the scene on the bank of the Nile. Its vowel marks, cantillation and commentary are available offline. The **רמז** button next to the difficulty control shows a hint for the current picture. Tap it again to hide the hint early.
 
 ### זוגות מהתורה
 
-Open **לוגיקה → זכרון**. Turn over two cards to find matching objects. Each card shows a single detail from a painting. You see and hear its name. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched detail to see the whole painting and read its caption. Complete three shuffled boards to finish. Each board favors pictures related to the weekly reading and the season. When several paintings fit, the two-pair boards rotate them and reserve one pair for another story.
+Open **לוגיקה → זכרון**. Turn over two cards to find matching objects. Each card shows a single detail from a painting. You see and hear its name. A pair stays face up. Different pictures turn back over after a moment. Each attempt counts as one move. Tap a matched detail to see the whole painting and read its caption. Complete three shuffled boards to finish. The first board favors the weekly reading and the season, leaving room for a pair from another story. Each pair has a distinct name on its board. The next two boards use fresh paintings, up to 30 paintings per game.
 
 Use the player button to play solo or share one device with two to four players. A match scores a point and keeps the turn. After a miss, wait for the cards to turn over before the next player picks. Tap a player's score to name them. Clear the field to restore the numbered label. Names last for the session, including replays and difficulty changes. Scores carry across the three boards. The player with the highest total starts the next board. If several players lead, start at the next board's usual rotating seat and choose the first tied leader in turn order. Tied leaders share the final win. Only Memory supports group play. The [turn model](../android/app/src/main/java/com/doradsoft/ulpan/multiplayer) separates moves and validation from the local UI. No account or network is involved.
 

@@ -39,18 +39,23 @@ struct LocalMemoryMatch {
     static func boards(_ level: Level, today: HebrewDay) -> [[MemorySubject]] {
         let pairs = [2, 4, 6, 10][level.rawValue]
         var stock = VisualLibrary.shared.scenes.shuffled()
-        var usedCrops = Set<String>()
-        func subject(for scene: VisualLibrary.Scene) -> MemorySubject {
-            let candidates = scene.memorySubjects().shuffled()
-            let picked = candidates.first { !usedCrops.contains("\(scene.id):\($0.name)") } ?? candidates[0]
-            let sub = MemorySubject(scene: scene, crop: picked)
-            usedCrops.insert(sub.id)
-            return sub
-        }
+        var usedNames = Set<String>()
         return (0..<3).map { board in
             let featured = board == 0 ? Array(stock.filter { $0.matches(today) }.prefix(pairs - 1)) : []
-            let rotated = Array(stock.filter { s in !featured.contains(where: { $0.id == s.id }) }.prefix(pairs - featured.count))
-            let chosen = (featured + rotated).map(subject)
+            let rest = stock.filter { s in !featured.contains(where: { $0.id == s.id }) }
+            let fill = board == 0 ? rest.sorted { !$0.matches(today) && $1.matches(today) } : rest
+            let scenes = featured + Array(fill.prefix(pairs - featured.count))
+            let reserved = Set(scenes.map(\.memory.name))
+            var boardNames = Set<String>()
+            let chosen = scenes.map { scene in
+                let candidates = scene.memorySubjects().filter {
+                    ($0.name == scene.memory.name || !reserved.contains($0.name)) && !boardNames.contains($0.name)
+                }.shuffled()
+                let crop = candidates.first { !usedNames.contains($0.name) } ?? candidates.first ?? scene.memory
+                boardNames.insert(crop.name)
+                usedNames.insert(crop.name)
+                return MemorySubject(scene: scene, crop: crop)
+            }
             let ids = Set(chosen.map(\.scene.id))
             stock.removeAll { ids.contains($0.id) }
             stock += chosen.map(\.scene).shuffled()
@@ -100,12 +105,12 @@ extension VisualLibrary.Scene {
         var result = [memory]
         var names = Set([memory.name])
         for detail in details {
-            let rx = max(detail.rx, width * 0.12)
-            let ry = max(detail.ry, height * 0.14)
-            guard detail.x - rx >= 0, detail.x + rx <= width,
-                  detail.y - ry >= 0, detail.y + ry <= height,
-                  names.insert(detail.name).inserted else { continue }
-            result.append(VisualLibrary.Detail(x: detail.x, y: detail.y, rx: rx, ry: ry,
+            guard names.insert(detail.name).inserted else { continue }
+            let rx = min(max(detail.rx, 40), floor(width / 5))
+            let ry = min(max(detail.ry, 36), floor(height / 4))
+            let x = min(max(detail.x, rx), width - rx)
+            let y = min(max(detail.y, ry), height - ry)
+            result.append(VisualLibrary.Detail(x: x, y: y, rx: rx, ry: ry,
                                                name: detail.name, edit: detail.edit, hue: detail.hue, args: detail.args))
         }
         return result
