@@ -95,37 +95,64 @@ export function lookupReading(
   return null;
 }
 
-const SPOKEN_DIGITS: Array<[string, string]> = [
-  ["א|פס", "ʔˈe|fes"],
+// NumberReading.kt reads detached numerals independently of the pictured noun.
+type SpokenPart = [string, string];
+const units: SpokenPart[] = [
   ["א|חת", "ʔa|χˈat"],
-  ["ש|תיים", "ʃtˈa|jim"],
+  ["שת|יים", "ʃtˈa|jim"],
   ["ש|לוש", "ʃa|lˈoʃ"],
-  ["אר|בע", "ʔaʁ|bˈa"],
+  ["אר|בע", "ʔˈaʁ|ba"],
   ["ח|מש", "χa|mˈeʃ"],
   ["שש", "ʃˈeʃ"],
   ["ש|בע", "ʃˈe|va"],
-  ["ש|מו|נה", "ʃmo|nˈe"],
+  ["שמו|נה", "ʃmˈo|ne"],
   ["ת|שע", "tˈe|ʃa"],
+];
+const tens: SpokenPart[] = [
   ["ע|שר", "ʔˈe|seʁ"],
-  ["א|חת עש|רה", "ʔa|χˈat ʔes|ʁˈe"],
-  ["ש|תים עש|רה", "ʃtˈejm ʔes|ʁˈe"],
+  ["עש|רים", "ʔes|ʁˈim"],
+  ["שלו|שים", "ʃlo|ʃˈim"],
+  ["אר|ב|עים", "ʔaʁ|ba|ʔˈim"],
+  ["ח|מי|שים", "χa|mi|ʃˈim"],
+  ["שי|שים", "ʃi|ʃˈim"],
+  ["שב|עים", "ʃiv|ʔˈim"],
+  ["שמו|נים", "ʃmo|nˈim"],
+  ["תש|עים", "tiʃ|ʔˈim"],
 ];
 
-export function spokenNumber(
-  n: number,
-  readingsMap?: Record<string, [string, string]>,
-  answersMap?: Record<string, [string, string]>,
-): Reading {
-  const str = String(n);
-  const found = lookupReading(str, readingsMap, answersMap);
-  if (found) return found;
-  if (n >= 0 && n < SPOKEN_DIGITS.length) {
-    const [sp, ip] = SPOKEN_DIGITS[n];
-    return new Reading(str, ip.replace(/\|/g, ""));
-  }
+function compoundUnit(digit: number): SpokenPart {
+  if (digit === 2) return ["שתים", "ʃtˈejm"];
+  if (digit === 3) return ["שלוש", "ʃlˈoʃ"];
+  return units[digit - 1];
+}
+
+export function spokenNumber(n: number): Reading {
+  if (!Number.isInteger(n) || Math.abs(n) > 999)
+    throw new RangeError("Numeral outside the lesson range");
+  if (n === 0) return new Reading("א|פס", "ʔˈe|fes");
   if (n < 0) {
-    const pos = spokenNumber(-n, readingsMap, answersMap);
-    return new Reading(str, `mˈinus ${pos.ipa}`);
+    const pos = spokenNumber(-n);
+    return new Reading(`מינוס ${pos.spelling}`, `mˈinus ${pos.pronunciation}`);
   }
-  return new Reading(str, SPOKEN_DIGITS[0][1].replace(/\|/g, ""));
+  const parts: SpokenPart[] = [];
+  const hundreds = Math.floor(n / 100);
+  if (hundreds === 1) parts.push(["מ|אה", "me|ʔˈa"]);
+  if (hundreds === 2) parts.push(["מא|ת|יים", "ma|tˈa|jim"]);
+  if (hundreds > 2) parts.push(compoundUnit(hundreds), ["מ|אות", "me|ʔˈot"]);
+  const append = ([word, ipa]: SpokenPart, last: boolean) => {
+    parts.push(parts.length && last ? [`ו|${word}`, `ve|${ipa}`] : [word, ipa]);
+  };
+  const rest = n % 100;
+  const digit = n % 10;
+  if (rest >= 11 && rest <= 19) {
+    append(compoundUnit(digit), true);
+    parts.push(["עש|רה", "ʔes|ʁˈe"]);
+  } else {
+    if (rest >= 10) append(tens[Math.floor(rest / 10) - 1], digit === 0);
+    if (digit) append(units[digit - 1], true);
+  }
+  return new Reading(
+    parts.map((p) => p[0]).join(" "),
+    parts.map((p) => p[1]).join(" "),
+  );
 }

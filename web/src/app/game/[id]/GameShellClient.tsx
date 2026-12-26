@@ -1,6 +1,11 @@
 "use client";
 
 import { AdvanceButton } from "@/components/AdvanceButton";
+import {
+  AgeIcon,
+  DifficultyPicker,
+  HomeButton,
+} from "@/components/NativeControls";
 import { SpokenText } from "@/components/SpokenText";
 import { StudyUnitModal } from "@/components/StudyUnitModal";
 import { pickSupportedLevel } from "@/core/catalog";
@@ -43,6 +48,21 @@ const ENGINE_COMPONENTS: Record<
   EngineFamily,
   React.ComponentType<GameEngineProps>
 > = {
+  world: dynamic(
+    () => import("@/games/engines/WorldEngine").then((m) => m.WorldEngine),
+    { ssr: false, loading: LoadingBoard },
+  ),
+  mitzvot: dynamic(
+    () => import("@/games/engines/MitzvotEngine").then((m) => m.MitzvotEngine),
+    { ssr: false, loading: LoadingBoard },
+  ),
+  wordsAndOrder: dynamic(
+    () =>
+      import("@/games/engines/WordsAndOrderEngine").then(
+        (m) => m.WordsAndOrderEngine,
+      ),
+    { ssr: false, loading: LoadingBoard },
+  ),
   quiz: dynamic(() => import("@/games/engines/QuizEngine"), {
     ssr: false,
     loading: LoadingBoard,
@@ -190,10 +210,11 @@ export function GameShellClient({
   const [explanation, setExplanation] = useState<string | null>(null);
   const [retryNotice, setRetryNotice] = useState(false);
   const [hintActive, setHintActive] = useState(false);
+  const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [studyOpen, setStudyOpen] = useState(false);
   const [stageCfg, setStageCfg] = useState<StageConfig>({
     total: 1,
-    question: card.subtitle,
+    question: "",
     hasHint: false,
   });
   const [vocab, setVocab] = useState<{
@@ -232,7 +253,7 @@ export function GameShellClient({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (studyOpen) return;
+      if (studyOpen || difficultyOpen) return;
       if (e.key === "Escape") {
         e.preventDefault();
         goBack();
@@ -240,7 +261,17 @@ export function GameShellClient({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goBack, studyOpen]);
+  }, [goBack, studyOpen, difficultyOpen]);
+
+  // Engines listen for game shortcuts on window. Modal keystrokes belong to the dialog.
+  useEffect(() => {
+    if (!studyOpen && !difficultyOpen) return;
+    const guard = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") event.stopPropagation();
+    };
+    document.addEventListener("keydown", guard);
+    return () => document.removeEventListener("keydown", guard);
+  }, [studyOpen, difficultyOpen]);
 
   const dismissHint = useCallback(() => {
     if (hintTimerRef.current !== null) {
@@ -260,18 +291,22 @@ export function GameShellClient({
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
-  const changeLevel = (next: Level) => {
-    if (!card.levels.includes(next) || next === activeLevel) return;
+  const restartGame = () => {
     unlockWebAudio();
     clearTimers();
     reader.stop();
-    setActiveLevel(next);
-    setSessionLevel(next);
     setStage(0);
     setSolved(false);
     setExplanation(null);
     setRetryNotice(false);
     setDealNonce((n) => n + 1);
+  };
+
+  const changeLevel = (next: Level) => {
+    if (!card.levels.includes(next) || next === activeLevel) return;
+    setActiveLevel(next);
+    setSessionLevel(next);
+    restartGame();
   };
 
   const configureStage = useCallback((cfg: StageConfig) => {
@@ -387,114 +422,91 @@ export function GameShellClient({
   }, [clearTimers, reader, stage, stageCfg.total]);
 
   const family = GAME_ENGINE_REGISTRY[card.id];
-  const EngineComponent = family ? ENGINE_COMPONENTS[family] : null;
+  const EngineComponent = ENGINE_COMPONENTS[family];
   const isFinalStage = stage + 1 >= stageCfg.total;
 
   return (
     <main className="game-shell" data-testid={`game-screen-${card.id}`}>
-      {/* Game Toolbar (spec.md: home logo, title, progress, difficulty, optional study, optional hint, sound) */}
       <header className="game-toolbar">
-        <div className="toolbar-group">
-          <button
-            type="button"
-            className="icon-pill-btn"
-            data-testid="game-home"
-            aria-label="חזרה למסך הבית"
-            onClick={goBack}
-          >
-            <img
-              src="/generated/art/ulpan.webp"
-              alt=""
-              width={26}
-              height={26}
-            />
-            <span>אולפן</span>
-          </button>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "clamp(1.05rem, 3.2vw, 1.38rem)",
-              fontWeight: 800,
-            }}
-          >
-            {card.title}
-          </h1>
-          <span
-            data-testid="game-progress"
-            style={{
-              background: "var(--paper-warm)",
-              padding: "4px 10px",
-              borderRadius: 999,
-              fontSize: "0.9rem",
-              fontWeight: 800,
-              color: "var(--teal)",
-            }}
-          >
-            {card.progress} {stage + 1} מתוך {Math.max(1, stageCfg.total)}
+        <HomeButton onClick={goBack} returnToSeries={!!returnSeriesId} />
+        <div className="game-progress" data-testid="game-progress">
+          {card.progress} {stage + 1} מתוך {Math.max(1, stageCfg.total)}
+          <span className="stage-segments" aria-hidden="true">
+            {Array.from({ length: stageCfg.total }, (_, i) => (
+              <span key={i} data-active={i <= stage} />
+            ))}
           </span>
         </div>
-
+        <h1>{card.title}</h1>
         <div className="toolbar-group">
-          {/* Difficulty Selector exposing disabled stops visually & to ARIA */}
-          <div
-            role="radiogroup"
-            aria-label="רמת קושי"
-            style={{ display: "inline-flex", gap: 4 }}
-          >
-            {ages.map((age, idx) => {
-              const lvl = idx as Level;
-              const supported = card.levels.includes(lvl);
-              const selected = activeLevel === lvl;
-              return (
-                <button
-                  key={age.label}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-disabled={!supported}
-                  disabled={!supported}
-                  data-testid={`level-stop-${lvl}`}
-                  className={`icon-pill-btn ${selected ? "icon-pill-btn--active" : ""}`}
-                  style={{ minWidth: 40, paddingInline: 8 }}
-                  onClick={() => changeLevel(lvl)}
-                >
-                  {age.label}
-                </button>
-              );
-            })}
-          </div>
-
           {studyUnit && (
             <button
               type="button"
-              className="icon-pill-btn"
+              className="game-icon"
               data-testid="study-button"
               onClick={() => {
                 reader.stop();
                 setStudyOpen(true);
               }}
             >
-              <span aria-hidden="true">📖</span>
-              <span>לימוד</span>
+              <svg viewBox="0 0 22 20" aria-hidden="true">
+                <path
+                  d="M11 5Q6 2 1 3V16Q6 15 11 18Q16 15 21 16V3Q16 2 11 5V18"
+                  fill="white"
+                  stroke="var(--teal)"
+                  strokeWidth="1.7"
+                />
+              </svg>
+              לימוד
             </button>
           )}
-
           {stageCfg.hasHint && (
             <button
               type="button"
-              className={`icon-pill-btn ${hintActive ? "icon-pill-btn--active" : ""}`}
+              className="game-icon game-icon--hint"
               data-testid="hint-button"
+              aria-pressed={hintActive}
               disabled={solved}
               onClick={triggerHint}
             >
-              <span aria-hidden="true">💡</span>
-              <span>רמז</span>
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="7.5" r="6.2" />
+                <path d="M8 16H12 M8 19H12" />
+              </svg>
+              רמז
             </button>
           )}
-
           <button
             type="button"
-            className="icon-pill-btn"
+            className="game-icon game-icon--level"
+            data-testid="difficulty-button"
+            aria-label={`רמת קושי, ${ages[activeLevel].label}`}
+            aria-haspopup="dialog"
+            aria-expanded={difficultyOpen}
+            onClick={() => setDifficultyOpen(true)}
+          >
+            <AgeIcon level={activeLevel} />
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              className="settings-overlay"
+            >
+              <circle cx="8" cy="8" r="8" fill="var(--teal)" />
+              <path d="M3 6H13M3 10H13" stroke="white" />
+              <circle cx="6" cy="6" r="1.6" fill="white" />
+              <circle cx="10" cy="10" r="1.6" fill="white" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="game-icon game-icon--sound"
             data-testid="sound-toggle"
             aria-pressed={soundOn}
             aria-label={soundOn ? "השתקת קול" : "הפעלת קול"}
@@ -503,51 +515,65 @@ export function GameShellClient({
               setSoundOn(!soundOn);
             }}
           >
-            <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M1 8H6L12 3V21L6 16H1Z" fill="currentColor" />
+              <path
+                d={
+                  soundOn
+                    ? "M16 8Q20 12 16 16 M19 5Q26 12 19 19"
+                    : "M16 9L22 15M16 15L22 9"
+                }
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
           </button>
         </div>
       </header>
-
-      {/* Question Banner (tap anywhere on banner or speaker button to replay) */}
-      <section className="question-banner">
-        <p
-          className="question-text spoken-control"
-          data-testid="game-question"
-          onClick={replayPrompt}
-        >
-          <SpokenText
-            text={stageCfg.question}
-            highlight={reader.highlightFor(stageCfg.question)}
-          />
-        </p>
+      {difficultyOpen && (
+        <DifficultyPicker
+          ages={ages}
+          level={activeLevel}
+          levels={card.levels}
+          choose={changeLevel}
+          close={() => setDifficultyOpen(false)}
+        />
+      )}
+      {stageCfg.question && (
         <button
           type="button"
-          className="icon-pill-btn"
+          className="question-text spoken-control"
           data-testid="replay-question"
-          aria-label="השמעת השאלה מחדש"
           onClick={replayPrompt}
+          title="השמעת השאלה מחדש"
         >
-          🔊
+          <span data-testid="game-question">
+            <SpokenText
+              text={stageCfg.question}
+              highlight={reader.highlightFor(stageCfg.question)}
+            />
+          </span>
         </button>
-      </section>
+      )}
 
       {/* Interactive Game Board */}
       <section className="game-board-area">
-        {EngineComponent ? (
-          <EngineComponent
-            card={card}
-            level={activeLevel}
-            today={frozenToday}
-            stage={stage}
-            dealNonce={dealNonce}
-            solved={solved}
-            hintActive={hintActive}
-            reader={reader}
-            configureStage={configureStage}
-            submitAnswer={submitAnswer}
-            dismissHint={dismissHint}
-          />
-        ) : null}
+        <EngineComponent
+          card={card}
+          level={activeLevel}
+          today={frozenToday}
+          stage={stage}
+          dealNonce={dealNonce}
+          solved={solved}
+          hintActive={hintActive}
+          reader={reader}
+          configureStage={configureStage}
+          submitAnswer={submitAnswer}
+          restartGame={restartGame}
+          dismissHint={dismissHint}
+        />
       </section>
 
       {/* Reserved Fixed-Height Feedback Footer (zero vertical board shift!) */}
@@ -596,7 +622,7 @@ export function GameShellClient({
           <AdvanceButton
             key={`${card.id}-${activeLevel}-${dealNonce}-${stage}`}
             isFinalStage={isFinalStage}
-            paused={studyOpen}
+            paused={studyOpen || difficultyOpen}
             label={stageCfg.advanceLabel}
             onAdvance={handleAdvance}
           />

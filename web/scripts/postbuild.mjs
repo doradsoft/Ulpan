@@ -66,6 +66,16 @@ function main() {
     (f) => !f.endsWith(".gz") && !f.endsWith(".br") && path.basename(f) !== "sw-manifest.json",
   );
 
+  // A changed export must also change the worker script. Otherwise browsers
+  // retain the previous game's HTML and never discover new catalog routes.
+  const revision = sha8(Buffer.concat([
+    fs.readFileSync(path.join(outDir, "index.html")),
+    fs.readFileSync(path.join(outDir, "generated", "asset-manifest.json")),
+    fs.readFileSync(path.join(outDir, "sitemap.xml")),
+  ]));
+  const worker = fs.readFileSync(path.join(__dirname, "..", "public", "sw.js"), "utf8");
+  fs.writeFileSync(path.join(outDir, "sw.js"), `// Ulpan export ${revision}\n${worker}`);
+
   const shell = {};
   const routes = {};
   let compressedCount = 0;

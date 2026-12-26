@@ -1,8 +1,12 @@
 # Ulpan Web Platform Plan (3rd Platform)
 
-> **Status:** Wave 0 + Wave 1/2 initial implementation built on branch `web-platform` (based on `origin/claude/project-thread-m6nu1d`, **136 lessons, 39 topics, 28 series**), featuring **58 live full-parity games across 16 engine families**, Next.js 16 static SSG export (`web/out/`), local `noa.onnx` Web Worker speech, content-addressed offline PWA caching, and drop-in Nginx configuration ([`web/deploy/nginx-ulpan.conf`](../web/deploy/nginx-ulpan.conf)) for **`https://ulpan.games`** on the shared `dorad.fyi` host on AWS `il-central-1`.
-> *(Note: Section 2 below records the initial 113-lesson audit on `a8ebf39`; `tools/web_export.py` automatically exports all 136 lessons, 39 topics, 28 series, 65 vector SVG logos, and 295 WebP assets from `claude/project-thread-m6nu1d`.)*
-> **Scope:** Adding a full-parity **Website / PWA** alongside native Android (Kotlin/Compose) and iOS (SwiftUI), engineered across **mobile, foldable, tablet, and desktop** form factors.
+The website exports all 136 games, 39 topics and 28 series in the shared catalog. The [specification](../spec.md) defines the player experience. The original planning estimates below describe earlier snapshots.
+
+## Verify the website
+
+From the repository root run `python tools/spec_sync.py`. In `web/`, run `bun install --frozen-lockfile`, `bun run build`, `bun x biome check src tests`, `bun test tests/unit` and `bun x playwright test`. Install Chromium with `bun x playwright install chromium` on a new machine. The build exports Android artwork, the Hebrew speech model, and shared lesson banks, including the Swift data read by `tools/web_words.py` and `tools/web_world.py`.
+
+Every catalog ID must have a registered engine and appear in a home row or series. The browser suite waits for the game's question and its board, checks phone and tablet sizes, and exercises scoring, hints and navigation on representative boards. A launch check alone does not validate every stage. For manual checks use `bun run dev`. To check offline behavior use the built export with `node tests/e2e/serve-out.mjs` on port 3140.
 
 ---
 

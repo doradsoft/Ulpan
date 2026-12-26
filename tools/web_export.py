@@ -69,6 +69,13 @@ def export_web(out_dir: Path) -> None:
             json.dumps(ios_sacred.data(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
         )
 
+        # Native mini-games keep their illustrated scene and question banks in Swift.
+        for bank in ("words", "world"):
+            module = load_module(f"web_{bank}", f"tools/web_{bank}.py")
+            (data_dir / f"{bank}.json").write_text(
+                json.dumps(module.data(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+            )
+
         # 2. Direct shared JSON / TSV / TXT curriculum & pattern banks
         assets = MAIN / "assets"
         for ext in ("*.json", "*.tsv", "*.txt"):

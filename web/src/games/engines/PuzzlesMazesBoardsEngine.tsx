@@ -686,16 +686,7 @@ function dealRiverPuzzles(level: Level): RiverPuzzle[] {
 }
 
 function RiverCrossingGame(props: GameEngineProps) {
-  const {
-    level,
-    stage,
-    dealNonce,
-    solved,
-    hintActive,
-    configureStage,
-    submitAnswer,
-    dismissHint,
-  } = props;
+  const { level, stage, dealNonce } = props;
 
   const puzzles = useMemo(
     () =>
@@ -707,26 +698,33 @@ function RiverCrossingGame(props: GameEngineProps) {
     [level, dealNonce],
   );
 
-  const puzzle = puzzles[stage] ?? puzzles[0];
+  return (
+    <RiverCrossingBoard
+      key={[level, dealNonce, stage].join("-")}
+      props={props}
+      puzzle={puzzles[stage] ?? puzzles[0]}
+      total={puzzles.length}
+    />
+  );
+}
+
+function RiverCrossingBoard({
+  props,
+  puzzle,
+  total,
+}: { props: GameEngineProps; puzzle: RiverPuzzle; total: number }) {
+  const { solved, hintActive, configureStage, submitAnswer, dismissHint } =
+    props;
+
   const [steps, setSteps] = useState<
     { at: number[]; boat: number; used: number }[]
-  >([]);
-  const [aboard, setAboard] = useState<number[]>([]);
-
+  >(() => [
+    { at: new Array<number>(puzzle.who.length).fill(0), boat: 0, used: 0 },
+  ]);
+  const [aboard, setAboard] = useState<number[]>(
+    puzzle.rule === "eaten" ? [0] : [],
+  );
   useEffect(() => {
-    if (!puzzle) return;
-    setSteps([
-      {
-        at: new Array<number>(puzzle.who.length).fill(0),
-        boat: 0,
-        used: 0,
-      },
-    ]);
-    setAboard(puzzle.rule === "eaten" ? [0] : []);
-  }, [puzzle]);
-
-  useEffect(() => {
-    if (!puzzle) return;
     const qMap: Record<RiverRule, string> = {
       eaten: "מעבירים את כולם ואף אחד לא נאכל!",
       weight: "מעבירים את כולם והסירה לא שוקעת!",
@@ -740,14 +738,13 @@ function RiverCrossingGame(props: GameEngineProps) {
       lantern: "חוצים עד שניים יחד עם הפנס, בקצב של האיטי מביניהם",
     };
     configureStage({
-      total: puzzles.length,
+      total,
       question: qMap[puzzle.rule],
       source: sMap[puzzle.rule],
       hasHint: true,
     });
-  }, [puzzle, puzzles.length, configureStage]);
+  }, [puzzle, total, configureStage]);
 
-  if (!puzzle || steps.length === 0) return null;
   const cur = steps[steps.length - 1]!;
   const fixedCrew = puzzle.rule === "eaten" ? [0] : [];
 
@@ -1122,16 +1119,7 @@ function dealHanoiRounds(level: Level): HanoiRound[] {
 }
 
 function TowerOfHanoiGame(props: GameEngineProps) {
-  const {
-    level,
-    stage,
-    dealNonce,
-    solved,
-    hintActive,
-    configureStage,
-    submitAnswer,
-    dismissHint,
-  } = props;
+  const { level, stage, dealNonce } = props;
 
   const rounds = useMemo(
     () =>
@@ -1143,20 +1131,30 @@ function TowerOfHanoiGame(props: GameEngineProps) {
     [level, dealNonce],
   );
 
-  const round = rounds[stage] ?? rounds[0];
-  const [history, setHistory] = useState<number[][]>([]);
+  return (
+    <TowerOfHanoiBoard
+      key={[level, dealNonce, stage].join("-")}
+      props={props}
+      round={rounds[stage] ?? rounds[0]}
+      total={rounds.length}
+    />
+  );
+}
+
+function TowerOfHanoiBoard({
+  props,
+  round,
+  total,
+}: { props: GameEngineProps; round: HanoiRound; total: number }) {
+  const { solved, hintActive, configureStage, submitAnswer, dismissHint } =
+    props;
+
+  const [history, setHistory] = useState<number[][]>([round.start]);
   const [selectedPeg, setSelectedPeg] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!round) return;
-    setHistory([round.start]);
-    setSelectedPeg(null);
-  }, [round]);
-
-  useEffect(() => {
-    if (!round) return;
     configureStage({
-      total: rounds.length,
+      total,
       question: round.neighbors
         ? "בונים מגדל בעמוד הדגל — רק מעמוד לשכן!"
         : "בונים מגדל בעמוד עם הדגל!",
@@ -1165,9 +1163,8 @@ function TowerOfHanoiGame(props: GameEngineProps) {
         : "מעבירים טבעת אחת בכל פעם, ולא מניחים גדולה על קטנה",
       hasHint: true,
     });
-  }, [round, rounds.length, configureStage]);
+  }, [round, total, configureStage]);
 
-  if (!round || history.length === 0) return null;
   const cur = history[history.length - 1]!;
   const ringCount = cur.length;
 

@@ -19,7 +19,10 @@ export type EngineFamily =
   | "visualToursAnatomyPaintings"
   | "hebrewSuite"
   | "clocksMeasuresMoney"
-  | "puzzlesMazesBoards";
+  | "puzzlesMazesBoards"
+  | "mitzvot"
+  | "world"
+  | "wordsAndOrder";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   // 1. Quiz Engine (6)
@@ -171,6 +174,37 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   CHECKERS: "puzzlesMazesBoards",
   PEG_SOLITAIRE: "puzzlesMazesBoards",
   SUDOKU: "puzzlesMazesBoards",
+
+  ANIMAL_DIET: "world",
+  ANIMAL_HOMES: "world",
+  RECYCLING: "world",
+  ROAD_SAFETY: "world",
+  EMERGENCY: "world",
+  WEATHER: "world",
+  MOON_PHASES: "world",
+  EMOTIONS: "world",
+  FACE_PARTS: "world",
+  WEEKDAYS: "world",
+
+  MEZUZAH: "mitzvot",
+  TZITZIT: "mitzvot",
+  TEFILLIN: "mitzvot",
+  AFTER_BLESSING: "mitzvot",
+  KOSHER_KITCHEN: "mitzvot",
+  KOSHER_SIGNS: "mitzvot",
+  TERUMOT: "mitzvot",
+  HANUKKIAH: "mitzvot",
+
+  OPPOSITES: "wordsAndOrder",
+  SYNONYMS: "wordsAndOrder",
+  PLURALS: "wordsAndOrder",
+  GENDER_NUMBERS: "wordsAndOrder",
+  WORD_ROOTS: "wordsAndOrder",
+  CREATION: "wordsAndOrder",
+  PRAYER_ORDER: "wordsAndOrder",
+  SHABBAT_HAVDALAH: "wordsAndOrder",
+  SHABBAT_MELACHOT: "wordsAndOrder",
+  BEIN_ADAM: "wordsAndOrder",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(

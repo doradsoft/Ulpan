@@ -132,18 +132,16 @@ export function OfflinePackDialog({ onClose }: { onClose: () => void }) {
       setStatus("downloading");
       await navigator.storage?.persist?.().catch(() => {});
       const [assetRes, swRes] = await Promise.all([
-        fetch("/generated/asset-manifest.json"),
-        fetch("/sw-manifest.json").catch(() => null),
+        fetch("/generated/asset-manifest.json", { cache: "no-cache" }),
+        fetch("/sw-manifest.json", { cache: "no-cache" }),
       ]);
-      const assets = assetRes.ok
-        ? ((await assetRes.json()) as Record<string, string>)
-        : {};
-      const swData = swRes?.ok
-        ? ((await swRes.json()) as {
-            shell: Record<string, string>;
-            routes: Record<string, string>;
-          })
-        : { shell: {}, routes: {} };
+      if (!assetRes.ok || !swRes.ok)
+        throw new Error("Offline manifest unavailable");
+      const assets = (await assetRes.json()) as Record<string, string>;
+      const swData = (await swRes.json()) as {
+        shell: Record<string, string>;
+        routes: Record<string, string>;
+      };
 
       const urls = [
         ...Object.keys(swData.shell),
@@ -153,6 +151,7 @@ export function OfflinePackDialog({ onClose }: { onClose: () => void }) {
       const unique = Array.from(new Set(urls));
       setProgress({ done: 0, total: unique.length });
 
+      const shellCache = await caches.open("ulpan-shell");
       const voiceCache = await caches.open("ulpan-voice");
       const mediaCache = await caches.open("ulpan-media");
       const routeCache = await caches.open("ulpan-routes");
@@ -166,21 +165,27 @@ export function OfflinePackDialog({ onClose }: { onClose: () => void }) {
             const url = unique[cursor];
             cursor += 1;
             const targetCache =
-              url.includes("/audio/noa.") || url.includes("/ort/")
-                ? voiceCache
-                : url.startsWith("/generated/")
-                  ? mediaCache
-                  : routeCache;
+              url.startsWith("/_next/") || url === "/index.html"
+                ? shellCache
+                : url.includes("/audio/noa.") || url.includes("/ort/")
+                  ? voiceCache
+                  : url.startsWith("/generated/")
+                    ? mediaCache
+                    : routeCache;
             const hit = await targetCache.match(url);
             if (!hit) {
               const res = await fetch(url);
-              if (res.ok) await targetCache.put(url, res);
+              if (!res.ok)
+                throw new Error(`Offline resource unavailable: ${url}`);
+              await targetCache.put(url, res);
             }
             done += 1;
             setProgress({ done, total: unique.length });
           }
         }),
       );
+      const meta = await caches.open("ulpan-meta");
+      await meta.put("/__offline_pack__", new Response("complete"));
       setStatus("done");
     } catch {
       setStatus("error");
@@ -224,8 +229,7 @@ export function OfflinePackDialog({ onClose }: { onClose: () => void }) {
         >
           <p style={{ margin: 0, lineHeight: 1.6 }}>
             אפשר להוריד מראש למכשיר את כל האיורים, דפי המשחקים ומודל הקול העברי
-            (כ־45 מ״ב) כדי לשחק ללא חיבור לאינטרנט וללא הורדה חוזרת בביקורים
-            הבאים.
+            כדי לשחק ללא חיבור לאינטרנט וללא הורדה חוזרת בביקורים הבאים.
           </p>
           {quotaMb !== null && (
             <div

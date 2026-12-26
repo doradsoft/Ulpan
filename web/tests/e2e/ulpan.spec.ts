@@ -98,9 +98,10 @@ test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => 
     // Toggle seasonal filter (מעגל השנה)
     const seasonBtn = page.getByTestId("filter-seasonal");
     await seasonBtn.click();
-    await expect(seasonBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(seasonBtn).toBeChecked();
+    await expect(page.getByTestId("calendar-summary")).toBeVisible();
     await seasonBtn.click();
-    await expect(seasonBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(seasonBtn).not.toBeChecked();
 
     // Navigate to a Series SSG page
     await page.goto("/series/fractions_journey/");
@@ -157,7 +158,15 @@ test.describe(`All ${ALL_IMPLEMENTED_SLUGS.length} Implemented Games Launch, Stu
           text.length,
           `Nonempty Hebrew prompt for ${slug}`,
         ).toBeGreaterThan(2);
+        await expect(
+          page.locator(".game-board-area > *").first(),
+          `Board for ${slug}`,
+        ).toBeVisible();
         await assertZeroHorizontalOverflow(page, `/game/${slug}/`);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(q).toBeVisible();
+        await assertZeroHorizontalOverflow(page, `phone /game/${slug}/`);
+        await page.setViewportSize({ width: 1024, height: 768 });
       }
 
       guards.assertClean();
