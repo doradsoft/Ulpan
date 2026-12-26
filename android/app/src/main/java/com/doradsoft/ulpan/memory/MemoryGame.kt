@@ -57,15 +57,22 @@ internal fun dealMemoryGames(level: Difficulty, random: Random, today: HebrewDay
         // Prioritize today's seasonal/parasha paintings on the opening board, then rotate unseen paintings.
         val featured = if (boardIndex == 0) scenes.filter { it.matches(today) }.take(pairs - 1)
             else emptyList()
-        val chosen = featured + scenes.filterNot { it in featured }.take(pairs - featured.size)
+        val rest = scenes.filterNot { it in featured }
+        val fill = if (boardIndex == 0) rest.sortedBy { it.matches(today) } else rest
+        val chosen = featured + fill.take(pairs - featured.size)
         scenes.removeAll(chosen)
         scenes.addAll(chosen)
         val boardNames = mutableSetOf<String>()
+        // An extra clue from one painting can be another painting's primary object.
+        val reserved = chosen.map { it.memorySubject.name.text }.toSet()
         val pickedSubjects = chosen.associateWith { scene ->
-            val candidates = scene.memorySubjects().shuffled(random)
+            val primary = scene.memorySubject
+            val candidates = scene.memorySubjects().filter {
+                it.name.text == primary.name.text || it.name.text !in reserved
+            }.shuffled(random)
             val pick = candidates.firstOrNull { it.name.text !in boardNames && it.name.text !in usedNames }
                 ?: candidates.firstOrNull { it.name.text !in boardNames }
-                ?: scene.memorySubject
+                ?: primary
             boardNames += pick.name.text
             usedNames += pick.name.text
             pick

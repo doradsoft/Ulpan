@@ -17,7 +17,7 @@ class MemoryGameTest {
     fun eachPaintingHasDistinctSpokenObjectsAndEachFrameContainsItsClue() {
         val scenes = PictureScene.entries
         val names = scenes.map { it.memorySubject.name }
-        assertEquals(15, names.map { it.text }.distinct().size)
+        assertEquals(scenes.size, names.map { it.text }.distinct().size)
         for (scene in scenes) {
             val subjects = scene.memorySubjects()
             assertTrue(scene.name, subjects.size >= 2)
@@ -83,6 +83,19 @@ class MemoryGameTest {
                 assertTrue(board.deck.groupingBy { it }.eachCount().values.all { it == 2 })
             }
             assertEquals(minOf(pairs * 3, PictureScene.entries.size), boards.flatMap { it.deck }.distinct().size)
+        }
+    }
+
+    @Test
+    fun pesachKeepsRoomForOtherSubjectsAndEveryPairHasItsOwnSpokenName() {
+        val day = HebrewDay(HebrewCalendar.NISAN, 15)
+        for (seed in 0..40) {
+            val boards = dealMemoryGames(Difficulty.TEEN, Random(seed), day)
+            assertEquals(9, boards.first().deck.distinct().count { it.matches(day) })
+            assertEquals(30, boards.flatMap { it.deck }.distinct().size)
+            for (board in boards) {
+                assertEquals(10, board.subjects.values.map { it.name.text }.distinct().size)
+            }
         }
     }
 

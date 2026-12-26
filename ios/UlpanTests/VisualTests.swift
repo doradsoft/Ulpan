@@ -91,8 +91,15 @@ final class VisualTests: XCTestCase {
 
     func testSceneDetailsAndPatchGeometry() throws {
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 9, day: 6))
-        XCTAssertEqual(Set(book.paintings(day).prefix(2).map(\.image)), ["scene_camp", "scene_harvest"])
-        XCTAssertEqual(book.scenes.filter { !$0.caption.isEmpty }.count, 12)
+        XCTAssertTrue(book.paintings(day).prefix(3).allSatisfy { $0.matches(day) })
+        XCTAssertEqual(Set(book.scenes.filter { $0.dates.contains("SHAVUOT") }.map(\.image)),
+                       ["scene_camp", "scene_harvest", "shemot_19", "shemot_20"])
+        XCTAssertEqual(book.scenes.filter { !$0.caption.isEmpty }.count, 32)
+        let exodus = book.scenes.filter { $0.image.hasPrefix("shemot_") }
+        XCTAssertEqual(Set(exodus.map(\.image)), Set((1...20).map { "shemot_\($0)" }))
+        XCTAssertTrue(exodus.allSatisfy { !$0.caption.isEmpty && $0.width == 800 && $0.height == 450 })
+        let eagle = try XCTUnwrap(exodus.first { $0.image == "shemot_19" })
+        XCTAssertEqual(Set(eagle.portions), ["BESHALACH", "YITRO"])
         XCTAssertTrue(book.scenes.first { $0.image == "bereshit_49" }!.caption.contains("רמב\"ן"))
         for scene in book.scenes {
             for level in levels {
@@ -113,9 +120,17 @@ final class VisualTests: XCTestCase {
     }
 
     func testMemoryUsesDistinctNamedAndNarratedObjectsPerPainting() throws {
-        XCTAssertEqual(Set(book.scenes.map(\.memory.name)).count, 15)
+        XCTAssertEqual(Set(book.scenes.map(\.memory.name)).count, book.scenes.count)
         for scene in book.scenes {
             XCTAssertGreaterThanOrEqual(scene.memorySubjects().count, 2, scene.id)
+            XCTAssertEqual(Set(scene.memorySubjects().map(\.name)), Set(scene.details.map(\.name)))
+            for crop in scene.memorySubjects() {
+                XCTAssertNotNil(Reading.lookup(crop.name), crop.name)
+                XCTAssertGreaterThanOrEqual(crop.x - crop.rx, 0)
+                XCTAssertGreaterThanOrEqual(crop.y - crop.ry, 0)
+                XCTAssertLessThanOrEqual(crop.x + crop.rx, scene.width)
+                XCTAssertLessThanOrEqual(crop.y + crop.ry, scene.height)
+            }
             let object = scene.memory
             let clue = try XCTUnwrap(scene.details.first { $0.name == object.name })
             XCTAssertLessThan(abs(clue.x - object.x), object.rx)
@@ -126,6 +141,18 @@ final class VisualTests: XCTestCase {
             let image = try XCTUnwrap(scene.memoryImage())
             XCTAssertGreaterThan(image.size.width, 0)
             XCTAssertGreaterThan(image.size.height, 0)
+        }
+    }
+
+    func testPesachMemoryMixesSubjectsAndRotatesThirtyPaintings() throws {
+        let day = try XCTUnwrap(HebrewDay(year: 5786, month: 7, day: 15))
+        for _ in 0..<20 {
+            let boards = LocalMemoryMatch.boards(.teen, today: day)
+            XCTAssertEqual(boards[0].filter { $0.scene.matches(day) }.count, 18)
+            XCTAssertEqual(Set(boards.flatMap { $0.map(\.scene.id) }).count, 30)
+            for board in boards {
+                XCTAssertEqual(Set(board.map(\.crop.name)).count, 10)
+            }
         }
     }
 

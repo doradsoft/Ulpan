@@ -268,7 +268,7 @@ class GameFilterTest {
     @Test
     fun logicGamesFollowTheirReadingsAndFestivals() {
         val logic = seasonal.copy(selected = true, subcategories = Category.LOGIC.subcategories)
-        val readings = Parasha.entries.takeWhile { it != Parasha.SHEMOT } + setOf(Parasha.YITRO, Parasha.BAMIDBAR,
+        val readings = Parasha.entries.takeWhile { it != Parasha.MISHPATIM } + setOf(Parasha.BAMIDBAR,
             Parasha.VAETCHANAN, Parasha.EIKEV, Parasha.KI_TAVO)
         for (portion in Parasha.entries) {
             val date = HebrewDay(HebrewCalendar.HESHVAN, 1, setOf(portion))

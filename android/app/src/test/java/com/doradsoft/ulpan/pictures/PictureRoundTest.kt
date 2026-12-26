@@ -11,11 +11,12 @@ class PictureRoundTest {
     @Test
     fun bibleOnSiteCaptionsKeepTheVowelsCantillationAndCommentary() {
         val scenes = PictureScene.entries.filter { it.caption != null }
-        assertEquals(12, scenes.size)
-        assertEquals(12, scenes.map { it.description }.distinct().size)
+        assertEquals(32, scenes.size)
+        assertEquals(scenes.size, scenes.map { it.description }.distinct().size)
         assertEquals("אֶת־קַשְׁתִּ֕י נָתַ֖תִּי בֶּֽעָנָ֑ן", PictureScene.RAINBOW.caption)
         assertTrue(PictureScene.CAMELS.caption!!.endsWith("(רמב\"ן)"))
         assertTrue(PictureScene.DOE.caption!!.endsWith("וְתָשׁוּב לִמְעוֹנָהּ"))
+        assertTrue(PictureScene.SINAI.caption!!.endsWith("מכילתא: רואין דבר של אש יוצא מפי הגבורה"))
     }
 
     @Test
@@ -72,7 +73,6 @@ class PictureRoundTest {
     @Test
     fun matchingOccasionOrReadingLeadsAndScenesDoNotRepeat() {
         val dates = mapOf(
-            HebrewDay(HebrewCalendar.NISAN, 15) to PictureScene.CAMP,
             HebrewDay(HebrewCalendar.TISHRI, 16) to PictureScene.HARVEST,
             HebrewDay(HebrewCalendar.TEVET, 4, setOf(Parasha.VAYIGASH)) to PictureScene.GIFTS,
         )
@@ -81,6 +81,29 @@ class PictureRoundTest {
             assertEquals(expected, scenes.first())
             assertEquals(3, scenes.distinct().size)
         }
+    }
+
+    @Test
+    fun exodusPaintingsRotateWithinTheirPortionAndHoliday() {
+        val exodus = PictureScene.entries.filter { it.caption != null && " · שמות " in it.story }
+        assertEquals(20, exodus.map { it.background }.distinct().size)
+        assertTrue(exodus.all { it.aspect == 16f / 9f })
+        val portions = mapOf(Parasha.SHEMOT to 5, Parasha.VAERA to 4, Parasha.BO to 3,
+            Parasha.BESHALACH to 6, Parasha.YITRO to 3)
+        for ((portion, count) in portions) {
+            assertEquals(count, exodus.count { portion in it.readings })
+        }
+        assertEquals(setOf(Parasha.YITRO, Parasha.BESHALACH), PictureScene.EAGLE.readings)
+        val pesach = HebrewDay(HebrewCalendar.NISAN, 15)
+        val days = portions.keys.map { HebrewDay(HebrewCalendar.TEVET, 4, setOf(it)) } + pesach
+        for (day in days) {
+            val expected = PictureScene.entries.filter { it.matches(day) }.toSet()
+            val deals = List(64) { dealScenes(Random(it), day) }
+            assertTrue(deals.all { it.distinct().size == 3 })
+            assertEquals(expected, deals.flatten().toSet())
+        }
+        assertTrue(PictureScene.CAMP.matches(pesach))
+        assertTrue(PictureScene.SEA_CROSSING.matches(pesach))
     }
 
     @Test
