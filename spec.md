@@ -12,7 +12,7 @@ This is the shared product specification for Android, iOS and the Ulpan website.
 
 ## Website acceptance
 
-The website uses the complete shared catalog. Every game, including each member of a series, must open a playable board from Home and its own URL. Verify the registry against the exported catalog and launch every game. Keep native prompts, level ranges, answer rules and the specific hands-on interaction for each lesson. The web version downloads its offline resources and offers links to the native apps from Home. Show © 2026 DoradSoft on its own line in the Home footer, with the publisher name linking to [dorad.fyi](https://dorad.fyi/). Preserve the Hebrew layout, landscape, filters, card proportions and compact game controls on phone and desktop. Hovering or focusing a card must leave its entire outline visible and must never move neighboring rows.
+The website uses the complete shared catalog. Every game, including each member of a series, must open a playable board from Home and its own URL. Verify the registry against the exported catalog and launch every game. Keep native prompts, level ranges, answer rules and the specific hands-on interaction for each lesson. The web version downloads its offline resources and offers links to the native apps from Home. Show © 2026 DoradSoft on its own line in the Home footer, with the publisher name linking to [dorad.fyi](https://dorad.fyi/) and a separate [GitHub](https://github.com/doradsoft/Ulpan) link to the Ulpan repository. Preserve the Hebrew layout, landscape, filters, card proportions and compact game controls on phone and desktop. Hovering or focusing a card must leave its entire outline visible and must never move neighboring rows.
 
 ## Shared experience
 

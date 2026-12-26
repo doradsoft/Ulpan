@@ -89,12 +89,20 @@ test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => 
       });
       await expect(credit).toHaveAttribute("href", "https://dorad.fyi/");
       const notice = page.locator("footer small");
-      await expect(notice).toHaveText("© 2026 DoradSoft");
+      await expect(notice).toHaveText("© 2026 DoradSoft · GitHub");
+      const github = notice.getByRole("link", { name: "GitHub", exact: true });
+      await expect(github).toHaveAttribute(
+        "href",
+        "https://github.com/doradsoft/Ulpan",
+      );
       await expect(notice).toHaveCSS("direction", "ltr");
       await page.getByTestId("open-offline").focus();
       await page.keyboard.press("Tab");
       await expect(credit).toBeFocused();
       await expect(credit).toBeInViewport();
+      await page.keyboard.press("Tab");
+      await expect(github).toBeFocused();
+      await expect(github).toBeInViewport();
       await assertZeroHorizontalOverflow(page, vp.name);
       guards.assertClean();
     });
