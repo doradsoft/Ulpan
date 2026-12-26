@@ -9,8 +9,9 @@ import {
 } from "../../src/core/catalog";
 import { DealHistory } from "../../src/core/dealHistory";
 import { HEBREW_MONTHS_ENUM, HebrewDay } from "../../src/core/hebrewCalendar";
-import { Reading } from "../../src/core/reading";
+import { Reading, spokenNumber } from "../../src/core/reading";
 import type { CatalogData } from "../../src/core/types";
+import { dealAddition } from "../../src/games/engines/AdditionFractionsEngine";
 import { applyPrefixLockedTyping } from "../../src/games/engines/TypingEngine";
 import { GAME_ENGINE_REGISTRY } from "../../src/games/registry";
 import {
@@ -284,7 +285,7 @@ describe("TYPING prefix-lock & exported catalog parity", () => {
     expect(s5).toEqual({ draft: "שב", lockedLen: 2, hasWrongChar: false });
   });
 
-  test("every registered game ID exists in exported catalog.json", () => {
+  test("every shared lesson has a board on the web and no extra games are registered", () => {
     const catalogPath = path.resolve(
       process.cwd(),
       "public/generated/data/catalog.json",
@@ -292,11 +293,76 @@ describe("TYPING prefix-lock & exported catalog parity", () => {
     const catalog = JSON.parse(
       fs.readFileSync(catalogPath, "utf8"),
     ) as CatalogData;
-    const validIds = new Set(catalog.cards.map((c) => c.id));
-    const registered = Object.keys(GAME_ENGINE_REGISTRY);
-    expect(registered.length).toBeGreaterThanOrEqual(108);
-    for (const id of registered) {
-      expect(validIds.has(id)).toBe(true);
-    }
+    const ids = catalog.cards.map((c) => c.id).sort();
+    expect(Object.keys(GAME_ENGINE_REGISTRY).sort()).toEqual(ids);
+    const rows = buildHomeSections(catalog, catalog.cards, DEFAULT_FILTER);
+    const reachable = rows.flatMap((section) =>
+      section.rows.flatMap((row) =>
+        row.items.flatMap((item) =>
+          item.kind === "game"
+            ? [item.card.id]
+            : item.matchingGames.map((c) => c.id),
+        ),
+      ),
+    );
+    expect([...new Set(reachable)].sort()).toEqual(ids);
+  });
+});
+
+describe("Native illustrated and numeric addition", () => {
+  test("five distinct deals obey each band's operand, total and answer limits", () => {
+    const heb = JSON.parse(
+      fs.readFileSync(
+        path.resolve("public/generated/data/hebrew.json"),
+        "utf8",
+      ),
+    );
+    for (const level of [0, 1, 2, 3] as const)
+      for (const numbers of [false, true]) {
+        const [minSum, maxSum, lo, hi] = [
+          [2, 5, 1, 4],
+          [4, 10, 1, 7],
+          numbers ? [20, 99, 10, 89] : [11, 18, 1, 10],
+          numbers ? [200, 999, 100, 899] : [19, 30, 4, 15],
+        ][level];
+        for (let run = 0; run < 12; run++) {
+          const rounds = dealAddition(
+            level,
+            numbers,
+            new HebrewDay(5786, ADAR, 25),
+            heb,
+          );
+          expect(rounds.length).toBe(5);
+          expect(new Set(rounds.map((r) => r.symbol)).size).toBe(5);
+          expect(
+            new Set(
+              rounds.map(({ a, b }) =>
+                level ? a + b : [a, b].sort().join("+"),
+              ),
+            ).size,
+          ).toBe(5);
+          for (const { a, b, choices } of rounds) {
+            expect(
+              a + b >= minSum &&
+                a + b <= maxSum &&
+                Math.min(a, b) >= lo &&
+                Math.max(a, b) <= hi,
+            ).toBe(true);
+            expect(choices.filter((v) => v === a + b).length).toBe(1);
+            expect(new Set(choices).size).toBe([2, 3, 4, 4][level]);
+            expect(choices.every((v) => v >= 1 && v <= maxSum)).toBe(true);
+          }
+        }
+      }
+  });
+  test("read-along covers three-digit numerals and the compound forms", () => {
+    expect(spokenNumber(12).text).toBe("שתים עשרה");
+    expect(spokenNumber(203).text).toBe("מאתיים ושלוש");
+    expect(spokenNumber(319).text).toBe("שלוש מאות ותשע עשרה");
+    expect(spokenNumber(999).text).toBe("תשע מאות תשעים ותשע");
+    for (let i = 1; i <= 999; i++)
+      expect(spokenNumber(i).syllables.length).toBe(
+        spokenNumber(i).sounds.length,
+      );
   });
 });

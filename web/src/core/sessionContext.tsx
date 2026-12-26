@@ -75,6 +75,7 @@ export function UlpanSessionProvider({
 
   // Register Service Worker & ask for persistent client storage where available (D4 bandwidth shield)
   useEffect(() => {
+    if (process.env.NODE_ENV !== "production") return;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }

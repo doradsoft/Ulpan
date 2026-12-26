@@ -1,14 +1,18 @@
 # Ulpan · אולפן
 
-This is the shared product specification for the native Android and iOS apps. The initial baseline is Android 0.11.0, build 23. The game guide explains the controls to players. This file defines what both implementations have to do.
+This is the shared product specification for Android, iOS and the Ulpan website. The initial baseline is Android 0.11.0, build 23. The game guide explains the controls to players. This file defines what all three implementations have to do.
 
 ## Keeping the platforms together
 
-1. Start with the relevant behavior and acceptance cases here. A correction discovered on either platform also starts here.
-2. Implement the change in Kotlin and Swift and test both. A game identifier describes a lesson. Reuse interactions behind distinct cards. Never add a lesson without a request from the owner.
+1. Start with the relevant behavior and acceptance cases here. A correction discovered on any platform also starts here.
+2. Keep Kotlin, Swift and the website in sync and test the affected implementations. A game identifier describes a lesson. Reuse interactions behind distinct cards. Never add a lesson without a request from the owner.
 3. Use the same subject hierarchy, Hebrew copy, illustrations, source references, level ranges, dates, weekly portions, feedback, answer rules and round counts. Generate platform resources from the common catalog and content. Keep the Hebrew text in logical reading order.
 4. A platform-specific adaptation must preserve the learning goal. Document the reason and evidence for a divergence here. Prefer equivalent algorithms and appearance. Investigate any performance or package-size regression over 15% on comparable hardware and inputs. Treat lost answers, crashes and inaccurate scoring as defects even below that threshold.
 5. Validate the catalog and routes, run affected tests and exercise both device classes. A successful build on one platform cannot stand in for checks on the other.
+
+## Website acceptance
+
+The website uses the complete shared catalog. Every game, including each member of a series, must open a playable board from Home and its own URL. Verify the registry against the exported catalog and launch every game. Keep native prompts, level ranges, answer rules and the specific hands-on interaction for each lesson. The web version downloads its offline resources and offers links to the native apps from Home. Preserve the Hebrew layout, landscape, filters, card proportions and compact game controls on phone and desktop. Hovering or focusing a card must leave its entire outline visible and must never move neighboring rows.
 
 ## Shared experience
 

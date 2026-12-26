@@ -14,9 +14,9 @@ async function syncShellAndDiffCaches() {
       fetch("/sw-manifest.json", { cache: "no-cache" }),
       fetch("/generated/asset-manifest.json", { cache: "no-cache" }),
     ]);
-    if (!swRes.ok) return;
+    if (!swRes.ok || !assetRes.ok) return;
     const swManifest = await swRes.json();
-    const assetManifest = assetRes.ok ? await assetRes.json() : {};
+    const assetManifest = await assetRes.json();
 
     const metaCache = await caches.open(HASH_META_CACHE);
     const prevRes = await metaCache.match("/__hashes__");
@@ -37,7 +37,8 @@ async function syncShellAndDiffCaches() {
         const hit = await shellCache.match(url);
         if (!hit || prevHashes[url] !== nextHashes[url]) {
           const resp = await fetch(url, { cache: "no-cache" });
-          if (resp.ok) await shellCache.put(url, resp);
+          if (!resp.ok) throw new Error(`Missing shell resource: ${url}`);
+          await shellCache.put(url, resp);
         }
       }),
     );
@@ -48,6 +49,8 @@ async function syncShellAndDiffCaches() {
       const requests = await cache.keys();
       for (const req of requests) {
         const pathname = new URL(req.url).pathname;
+        // Changed shell entries have already been replaced above.
+        if (cacheName === SHELL_CACHE && swManifest.shell[pathname]) continue;
         const expected = nextHashes[pathname];
         if (!expected || (prevHashes[pathname] && prevHashes[pathname] !== expected)) {
           await cache.delete(req);
@@ -92,7 +95,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === "/sw.js" || url.pathname === "/sw-manifest.json") return;
+  if (url.pathname === "/sw.js" || url.pathname === "/sw-manifest.json" ||
+      url.pathname === "/generated/asset-manifest.json") return;
 
   event.respondWith(
     (async () => {

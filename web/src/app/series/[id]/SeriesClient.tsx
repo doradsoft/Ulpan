@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage, registerVectorLogoStems } from "@/components/ArtImage";
+import { HomeButton } from "@/components/NativeControls";
 import { type PictureCalendarUnion, filterEligibleCards } from "@/core/catalog";
 import { useUlpanSession } from "@/core/sessionContext";
 import type { CardMeta, CatalogData, SeriesMeta } from "@/core/types";
@@ -75,116 +76,99 @@ export function SeriesClient({
   const nextUnplayed =
     matchingGames.find((g) => !playedIds.has(g.id)) ?? matchingGames[0];
 
+  const done = matchingGames.filter((c) => playedIds.has(c.id)).length;
   return (
-    <main className="home-container" data-testid={`series-screen-${series.id}`}>
-      <header
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          background: `#${series.fill}`,
-          border: `2px solid #${series.edge}`,
-          borderRadius: 24,
-          padding: "14px 18px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <ArtImage
-            stem={series.art}
-            vectorStems={vectorSet}
-            className="library-card-art"
-          />
-          <div>
-            <div
-              style={{
-                fontSize: "0.9rem",
-                fontWeight: 800,
-                color: "var(--teal)",
-              }}
-            >
-              סדרת משחקים · {matchingGames.length} משחקים
-            </div>
-            <h1
-              style={{
-                margin: "2px 0",
-                fontSize: "clamp(1.4rem, 4.5vw, 2rem)",
-              }}
-            >
-              {series.title}
-            </h1>
-            <p style={{ margin: 0, fontSize: "1rem" }}>{series.subtitle}</p>
-          </div>
+    <main
+      className="home-container series-screen"
+      data-testid={`series-screen-${series.id}`}
+    >
+      <header className="series-header">
+        <HomeButton onClick={goHome} series />
+        <div>
+          <h1>{series.title}</h1>
+          <p>{series.subtitle}</p>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {nextUnplayed && (
-            <button
-              type="button"
-              className="chip-btn chip-btn--active"
-              data-testid="series-play-next"
-              onClick={() => openGame(nextUnplayed)}
-            >
-              {playedIds.has(nextUnplayed.id)
-                ? "שחקו מהתחלה"
-                : `המשחק הבא: ${nextUnplayed.title}`}
-            </button>
-          )}
-          <button
-            type="button"
-            className="chip-btn"
-            data-testid="series-back"
-            onClick={goHome}
-          >
-            חזרה לבית
-          </button>
-        </div>
+        <ArtImage
+          stem={series.art}
+          vectorStems={vectorSet}
+          className="series-logo"
+          eager
+        />
       </header>
-
-      <section
+      <div
+        className="series-progress"
+        data-testid="series-progress"
         style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fill, minmax(min(100%, 210px), 1fr))",
-          gap: 14,
-          marginTop: 8,
+          background: `#${series.fill}`,
+          borderColor: `#${series.edge}`,
         }}
       >
-        {matchingGames.map((c, idx) => (
-          <Link
-            key={c.id}
-            href={`/game/${c.id.toLowerCase()}/`}
-            className="library-card"
-            data-testid={`series-item-${c.id}`}
-            style={
-              {
-                width: "100%",
-                "--card-fill": `#${c.fill}`,
-                "--card-edge": `#${c.edge}`,
-              } as React.CSSProperties
-            }
-            onClick={(e) => {
-              e.preventDefault();
-              openGame(c);
-            }}
-          >
-            <span className="series-count-badge">שלב {idx + 1}</span>
-            {playedIds.has(c.id) && (
-              <span className="played-badge" title="שוחק בסבב זה">
-                ✓
-              </span>
-            )}
-            <ArtImage
-              stem={c.art}
-              vectorStems={vectorSet}
-              className="library-card-art"
+        {matchingGames.length} משחקים פתוחים בסדרה · שיחקתם {done} מתוך{" "}
+        {matchingGames.length}
+        <div aria-hidden="true">
+          {matchingGames.map((c) => (
+            <span
+              key={c.id}
+              data-played={playedIds.has(c.id)}
+              data-next={c === nextUnplayed}
             />
-            <div>
-              <h2 className="library-card-title">{c.title}</h2>
-              <p className="library-card-subtitle">{c.subtitle}</p>
-            </div>
-          </Link>
-        ))}
+          ))}
+        </div>
+      </div>
+      {nextUnplayed && (
+        <button
+          type="button"
+          className="series-play"
+          data-testid="series-play-next"
+          onClick={() => openGame(nextUnplayed)}
+        >
+          {done === 0
+            ? "התחילו בסדרה"
+            : done < matchingGames.length
+              ? "המשיכו למשחק הבא"
+              : "שחקו שוב"}
+          : {nextUnplayed.title}
+        </button>
+      )}
+      <section className="series-grid">
+        {matchingGames.map((c, idx) => {
+          const played = playedIds.has(c.id);
+          const next = c === nextUnplayed && done > 0 && !played;
+          return (
+            <Link
+              key={c.id}
+              href={`/game/${c.id.toLowerCase()}/`}
+              className="library-card"
+              data-testid={`series-item-${c.id}`}
+              style={
+                {
+                  "--card-fill": `#${c.fill}`,
+                  "--card-edge": `#${c.edge}`,
+                } as React.CSSProperties
+              }
+              onNavigate={(e) => {
+                e.preventDefault();
+                openGame(c);
+              }}
+            >
+              <span className="series-order" data-played={played}>
+                <span aria-label={played ? "שיחקתם" : undefined}>
+                  {played ? "✓" : idx + 1}
+                </span>
+                {next && <strong>הבא</strong>}
+              </span>
+              <ArtImage
+                stem={c.art}
+                vectorStems={vectorSet}
+                className="library-card-art"
+              />
+              <div>
+                <h2 className="library-card-title">{c.title}</h2>
+                <p className="library-card-subtitle">{c.subtitle}</p>
+              </div>
+            </Link>
+          );
+        })}
       </section>
     </main>
   );
