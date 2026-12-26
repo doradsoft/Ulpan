@@ -1,35 +1,42 @@
 package com.doradsoft.ulpan
 
+import android.content.Context
+import android.os.Build
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
-import kotlin.random.Random
 
 /**
- * Anonymous play counts for Google Analytics, sent without its SDK. The visit number is random, lives in
- * memory and changes on every launch, so nothing connects two visits or identifies a player or device.
+ * Sends anonymous play events to Google Analytics without its SDK. Call from the main thread.
  * Builds without a key, including debug and pull request builds, send nothing.
  */
 internal object Analytics {
     val enabled get() = BuildConfig.GA_ID.isNotEmpty() && BuildConfig.GA_SECRET.isNotEmpty()
 
-    private val visit = Visit()
+    private var device = "mobile"
     private val sender by lazy {
         Executors.newSingleThreadExecutor { work -> Thread(work, "analytics").apply { isDaemon = true } }
     }
+    val visit by lazy { Visit(BuildConfig.VERSION_NAME, device, Build.VERSION.RELEASE.orEmpty(), send = ::send) }
 
-    fun gameStart(game: Game, level: Difficulty) = send("game_start", game, level)
-    fun gameFinish(game: Game, level: Difficulty) = send("game_finish", game, level)
+    /** Tells phones, tablets and PCs apart. It is read once, before the first event. */
+    fun begin(context: Context) {
+        device = when {
+            context.packageManager.hasSystemFeature("android.hardware.type.pc") ||
+                context.packageManager.hasSystemFeature("com.google.android.play.feature.HPE_EXPERIENCE") -> "desktop"
+            context.resources.configuration.smallestScreenWidthDp >= 600 -> "tablet"
+            else -> "mobile"
+        }
+    }
 
-    private fun send(event: String, game: Game, level: Difficulty) {
+    private fun send(body: String) {
         if (!enabled) return
-        val body = visit.body(event, game, level).toByteArray()
         sender.execute {
             try {
-                post(body)
+                post(body.toByteArray())
             } catch (_: IOException) {
-                // Offline play is normal. Drop the count instead of storing it on the device.
+                // Offline play is normal. Drop the event instead of storing it on the device.
             }
         }
     }
@@ -52,15 +59,4 @@ internal object Analytics {
             connection.disconnect()
         }
     }
-}
-
-internal class Visit(random: Random = Random.Default) {
-    private val client = "${random.nextInt(1, Int.MAX_VALUE)}.${random.nextInt(1, Int.MAX_VALUE)}"
-    private val session = random.nextInt(1, Int.MAX_VALUE)
-
-    /** Every value is a fixed identifier or a number, so the JSON needs no escaping. */
-    fun body(event: String, game: Game, level: Difficulty) =
-        """{"client_id":"$client","consent":{"ad_user_data":"DENIED","ad_personalization":"DENIED"},""" +
-            """"events":[{"name":"$event","params":{"session_id":"$session","engagement_time_msec":1,""" +
-            """"app":"android","game":"${game.name}","level":"${level.name}"}}]}"""
 }

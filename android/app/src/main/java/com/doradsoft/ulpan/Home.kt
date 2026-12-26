@@ -50,6 +50,7 @@ internal fun Home(
     open: (Game) -> Unit,
     played: Set<Game> = emptySet(),
     openSeries: (GameSeries) -> Unit = {},
+    openRandom: (Game) -> Unit = open,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val today by produceState(HebrewDay.today(), lifecycle) {
@@ -61,7 +62,7 @@ internal fun Home(
         }
     }
     val games = remember(filter, today) { filter.games(today) }
-    val play: () -> Unit = { DealHistory.pickGame(games)?.let(open) }
+    val play: () -> Unit = { DealHistory.pickGame(games)?.let(openRandom) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     if (choosing) FilterDialog(filter, today, close = { choosing = false }) {
         update(it)

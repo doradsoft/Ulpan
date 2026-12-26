@@ -183,8 +183,10 @@ final class GameSession: ObservableObject {
         retrying = !correct
         if correct {
             solved = true
+            Analytics.visit.board(last: next == nil)
             reader.applaud(last: next == nil, after: completionName)
         } else {
+            Analytics.visit.mistake()
             reader.retry(after: missName)
             retryTask = Task { [weak self] in
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
@@ -205,6 +207,7 @@ final class GameSession: ObservableObject {
         guard hasHint, !solved else { return }
         if hint { dismissHint(); return }
         hint = true
+        Analytics.visit.hint()
         hintTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(4.2)) } catch { return }
             self?.hint = false

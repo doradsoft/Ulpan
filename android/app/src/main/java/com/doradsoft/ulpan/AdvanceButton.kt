@@ -36,8 +36,6 @@ internal fun AdvanceButton(
         withFrameNanos { }
         visibility.bringIntoView()
     }
-    val finished by rememberUpdatedState(LocalGameOptions.current.finished)
-    LaunchedEffect(final) { if (final) finished() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val focused = LocalWindowInfo.current.isWindowFocused
     val duration = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(

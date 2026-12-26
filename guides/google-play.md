@@ -16,11 +16,11 @@ The [Hebrew privacy policy and terms of use](https://doradsoft.github.io/Ulpan/)
 
 ## Play counts and declarations
 
-The app sends the anonymous events described in [spec.md](../spec.md#play-counts) to Google Analytics. The workflow reads the repository variable `GA_ID` (the measurement ID) and the secret `GA_SECRET` (a Measurement Protocol API secret). Without both, the app sends nothing. The secret ships inside the app, so treat it as an abuse limit rather than a credential. If someone sends false events, create a new one in Google Analytics and release a build.
+The app sends the anonymous events described in [spec.md](../spec.md#play-counts) to Google Analytics. The workflow reads the variable `GA_ID` (the measurement ID of the Android stream) and the secret `GA_SECRET` (a Measurement Protocol API secret of that stream) from the GitHub environment `google-play-internal`. Android, iOS and the website are separate streams of one Google Analytics property, and `source_platform` tells them apart in reports. Without both, the app sends nothing. The secret ships inside the app, so treat it as an abuse limit rather than a credential. If someone sends false events, create a new one in Google Analytics and release a build.
 
 Keep **App content** in Play Console in step with the app.
 
-* **Data safety** Data is collected and encrypted in transit. Declare only App activity, App interactions, for the purpose Analytics. It is collected, not shared (Google Analytics processes it for DoradSoft), not ephemeral and required. There is no account, and a deletion request cannot be matched to a player.
+* **Data safety** Data is collected and encrypted in transit. Declare only App activity, App interactions, for the purpose Analytics. It is collected, not shared (Google Analytics processes it for DoradSoft), not ephemeral and required. The device type and Android version are not identifiers and have no data type of their own in the form. There is no account, and a deletion request cannot be matched to a player.
 * **Advertising ID** Not used. The app has no `AD_ID` permission, and the Families policy forbids sending it for children.
 * **Ads** None. **Target audience** All age groups, following the Families policy.
 

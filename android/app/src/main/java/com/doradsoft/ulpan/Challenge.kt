@@ -114,7 +114,10 @@ internal fun ChallengeRounds(
         fun checkAnswer(correct: Boolean) {
             if (solved) return
             answers++
-            if (!correct) mistakes++
+            if (!correct) {
+                mistakes++
+                Analytics.visit.mistake()
+            }
             solved = correct
             reader.read(if (correct) round.completionReading else round.missReading, if (correct) null else retry,
                 applause = Applause.forCompletion(correct, last))

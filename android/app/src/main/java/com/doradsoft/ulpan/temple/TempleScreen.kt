@@ -55,6 +55,7 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
     fun pick(gate: CourtGate) {
         if (round.solved && gate != round.gate) return
         val next = round.pick(gate)
+        if (!next.solved) Analytics.visit.mistake()
         reader.read(gate, if (next.solved) gate.alias else retry,
             applause = Applause.forCompletion(!round.solved && next.solved, next.complete))
         round = next
