@@ -652,6 +652,14 @@ export function HomeClient({
           >
             DoradSoft
           </a>
+          <span aria-hidden="true"> · </span>
+          <a
+            href="https://github.com/doradsoft/Ulpan"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
         </small>
       </footer>
 
