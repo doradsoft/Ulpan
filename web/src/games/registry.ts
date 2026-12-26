@@ -18,7 +18,8 @@ export type EngineFamily =
   | "shelvesCircuitSanctity"
   | "visualToursAnatomyPaintings"
   | "hebrewSuite"
-  | "clocksMeasuresMoney";
+  | "clocksMeasuresMoney"
+  | "puzzlesMazesBoards";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   // 1. Quiz Engine (6)
@@ -156,6 +157,20 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   SMART_SHOPPING: "clocksMeasuresMoney",
   CURRENCY: "clocksMeasuresMoney",
   HEBREW_CALENDAR: "clocksMeasuresMoney",
+
+  // 21. Puzzles, Mazes, Chess, Checkers, Peg Solitaire & Sudoku (12)
+  DIRECTION_ODD: "puzzlesMazesBoards",
+  RIVER_CROSSING: "puzzlesMazesBoards",
+  TOWER_OF_HANOI: "puzzlesMazesBoards",
+  MAGIC_SQUARES: "puzzlesMazesBoards",
+  MATCHSTICKS: "puzzlesMazesBoards",
+  SYMMETRY: "puzzlesMazesBoards",
+  MAZE: "puzzlesMazesBoards",
+  GYRO_MAZE: "puzzlesMazesBoards",
+  CHESS: "puzzlesMazesBoards",
+  CHECKERS: "puzzlesMazesBoards",
+  PEG_SOLITAIRE: "puzzlesMazesBoards",
+  SUDOKU: "puzzlesMazesBoards",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(

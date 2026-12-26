@@ -144,6 +144,13 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
+  puzzlesMazesBoards: dynamic(
+    () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
 };
 
 // Warm core Hebrew reading dictionary on client module evaluation (bible-on-site #3972 pattern)
