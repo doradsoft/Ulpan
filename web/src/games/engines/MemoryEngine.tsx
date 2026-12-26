@@ -2,67 +2,14 @@
 
 import { DealHistory } from "@/core/dealHistory";
 import {
-  type HebrewDay,
-  preferMatching,
-  shuffleArray,
-} from "@/core/hebrewCalendar";
-import type { Level } from "@/core/types";
-import {
   type VisualCurriculumJson,
   loadGeneratedJson,
 } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useRef, useState } from "react";
 
-interface MemoryTile {
-  uid: string;
-  pairId: string;
-  name: string;
-  image: string;
-  story: string;
-  caption: string;
-}
-
-function dealMemoryBoards(
-  vis: VisualCurriculumJson,
-  level: Level,
-  today: HebrewDay,
-): MemoryTile[][] {
-  const pairCount = [2, 4, 6, 10][level];
-  const prioritized = preferMatching(vis.scenes, today, (s, d) =>
-    d.matches(s.dates, s.portions),
-  );
-
-  return [0, 1, 2].map((boardIdx) => {
-    const picked: Array<{
-      pairId: string;
-      name: string;
-      image: string;
-      story: string;
-      caption: string;
-    }> = [];
-    for (let i = 0; i < pairCount; i += 1) {
-      const scene = prioritized[(boardIdx * 4 + i) % prioritized.length];
-      const detailName =
-        i < vis.scenes.length
-          ? scene.memory.name
-          : (scene.details[i % scene.details.length]?.name ??
-            scene.memory.name);
-      picked.push({
-        pairId: `${scene.image}-${detailName}-${i}`,
-        name: detailName,
-        image: scene.image,
-        story: scene.story,
-        caption: scene.caption,
-      });
-    }
-    const doubled: MemoryTile[] = picked.flatMap((p) => [
-      { ...p, uid: `${p.pairId}-a` },
-      { ...p, uid: `${p.pairId}-b` },
-    ]);
-    return shuffleArray(doubled);
-  });
-}
+import { PaintingCrop, PaintingDialog } from "./Painting";
+import { type MemoryTile, dealMemoryBoards } from "./paintings";
 
 export default function MemoryEngine({
   level,
@@ -98,7 +45,7 @@ export default function MemoryEngine({
           `MEMORY:${level}`,
           (bs) =>
             bs[0]
-              .map((t) => t.name)
+              .map((t) => t.crop.name)
               .sort()
               .join(","),
           () => dealMemoryBoards(vis, level, today),
@@ -163,14 +110,14 @@ export default function MemoryEngine({
 
   const flipCard = (tile: MemoryTile) => {
     if (matchedPairs.has(tile.pairId)) {
-      reader.speakText(tile.name);
+      reader.speakText(tile.crop.name);
       setEnlargedTile(tile);
       return;
     }
     if (solved || lockedMiss || flipped.includes(tile.uid)) return;
 
     // Speak name on every new flip, including final pair, without spoiling face-down cards (spec.md)
-    reader.speakText(tile.name);
+    reader.speakText(tile.crop.name);
 
     const nextFlipped = [...flipped, tile.uid];
     setFlipped(nextFlipped);
@@ -202,7 +149,7 @@ export default function MemoryEngine({
         }
         submitAnswer(true, {
           explanation: winNote,
-          completionSpeech: tile.name,
+          completionSpeech: tile.crop.name,
         });
       }
     } else {
@@ -292,7 +239,8 @@ export default function MemoryEngine({
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-          gap: 10,
+          gridAutoRows: "1fr",
+          gap: "clamp(4px, 1.5vw, 10px)",
         }}
       >
         {current.map((tile, idx) => {
@@ -303,7 +251,7 @@ export default function MemoryEngine({
               key={tile.uid}
               type="button"
               data-testid={`memory-card-${idx}`}
-              aria-label={isOpen ? tile.name : `קלף הפוך ${idx + 1}`}
+              aria-label={isOpen ? tile.crop.name : `קלף הפוך ${idx + 1}`}
               onClick={() => flipCard(tile)}
               className="spoken-control"
               style={{
@@ -314,7 +262,7 @@ export default function MemoryEngine({
                 }`,
                 background: isOpen ? "#FFFFFF" : "var(--teal)",
                 color: isOpen ? "var(--ink)" : "#FFFFFF",
-                padding: 8,
+                padding: "6px 3px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
@@ -324,20 +272,28 @@ export default function MemoryEngine({
             >
               {isOpen ? (
                 <>
-                  <img
-                    src={`/generated/art/${tile.image}.webp`}
-                    alt=""
-                    style={{
-                      width: "100%",
-                      maxHeight: 68,
-                      objectFit: "cover",
-                      borderRadius: 10,
-                    }}
+                  <PaintingCrop
+                    scene={tile.scene}
+                    crop={tile.crop}
+                    height={current.length > 12 ? 54 : 68}
                   />
-                  <strong style={{ fontSize: "0.86rem" }}>{tile.name}</strong>
+                  <strong
+                    style={{
+                      fontSize: "0.86rem",
+                      overflowWrap: "anywhere",
+                      lineHeight: 1.12,
+                    }}
+                  >
+                    {tile.crop.name}
+                  </strong>
                 </>
               ) : (
-                <span style={{ fontSize: "1.6rem", fontWeight: 900 }}>
+                <span
+                  style={{
+                    fontSize: "clamp(0.9rem, 4.4vw, 1.6rem)",
+                    fontWeight: 900,
+                  }}
+                >
                   אולפן
                 </span>
               )}
@@ -416,48 +372,12 @@ export default function MemoryEngine({
         </div>
       )}
 
-      {/* Enlarged Painting Caption Modal after matching */}
       {enlargedTile && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={enlargedTile.story}
-          onClick={() => setEnlargedTile(null)}
-        >
-          <div
-            className="modal-card selectable-prose"
-            style={{ maxWidth: 680 }}
-          >
-            <div className="modal-header">
-              <h2 style={{ margin: 0, fontSize: "1.25rem" }}>
-                {enlargedTile.story}
-              </h2>
-              <button
-                type="button"
-                className="chip-btn chip-btn--active"
-                onClick={() => setEnlargedTile(null)}
-              >
-                סגירה
-              </button>
-            </div>
-            <div
-              className="modal-body"
-              style={{ display: "flex", flexDirection: "column", gap: 10 }}
-            >
-              <img
-                src={`/generated/art/${enlargedTile.image}.webp`}
-                alt={enlargedTile.story}
-                style={{ width: "100%", borderRadius: 14 }}
-              />
-              {enlargedTile.caption && (
-                <p style={{ margin: 0, lineHeight: 1.6 }}>
-                  {enlargedTile.caption}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
+        <PaintingDialog
+          scene={enlargedTile.scene}
+          showImage
+          close={() => setEnlargedTile(null)}
+        />
       )}
     </div>
   );

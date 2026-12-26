@@ -12,6 +12,14 @@ import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { PaintingCaption, PaintingCrop } from "./Painting";
+import {
+  type SceneData,
+  type SceneDetail,
+  clueCrop,
+  pickSeasonalScenes,
+} from "./paintings";
+
 interface AnatomyOrgan {
   art: string;
   name: string;
@@ -31,16 +39,6 @@ interface AnatomyDiagramData {
 type FullVisualJson = VisualCurriculumJson & {
   anatomy: Record<string, AnatomyDiagramData[]>;
 };
-
-type SceneData = VisualCurriculumJson["scenes"][number];
-type SceneDetail = SceneData["details"][number];
-
-function pickSeasonalScenes(scenes: SceneData[], day: HebrewDay): SceneData[] {
-  const shuffled = shuffleArray(scenes);
-  const matching = shuffled.filter((sc) => day.matches(sc.dates, sc.portions));
-  const rest = shuffled.filter((sc) => !day.matches(sc.dates, sc.portions));
-  return [...matching, ...rest].slice(0, 3);
-}
 
 /* ============================================================================
  * 1. TOUR (סיבוב שערים) & TEMPLE (שערי המקדש)
@@ -900,7 +898,6 @@ function EditedPaintingCanvas({
   useEffect(() => {
     let cancelled = false;
     const img = new Image();
-    img.src = `/generated/art/${scene.image}.webp`;
     img.onload = () => {
       if (cancelled || !canvasRef.current) return;
       const canvas = canvasRef.current;
@@ -913,6 +910,7 @@ function EditedPaintingCanvas({
         applyDetailPatchToCanvas(ctx, img, scene, d);
       }
     };
+    img.src = `/generated/art/${scene.image}.webp`;
     return () => {
       cancelled = true;
     };
@@ -924,6 +922,7 @@ function EditedPaintingCanvas({
       style={{
         width: "100%",
         height: "auto",
+        aspectRatio: `${scene.width} / ${scene.height}`,
         display: "block",
         borderRadius: 14,
       }}
@@ -1006,8 +1005,8 @@ function PictureSearchBoard({
     const normX = (e.clientX - rect.left) / Math.max(1, rect.width);
     const normY = (e.clientY - rect.top) / Math.max(1, rect.height);
     const tolerance = Math.min(
-      52,
-      Math.max(16, (18 * current.scene.width) / Math.max(1, rect.width)),
+      45,
+      Math.max(10, (14 * current.scene.width) / Math.max(1, rect.width)),
     );
 
     let hitIdx: number | null = null;
@@ -1062,6 +1061,8 @@ function PictureSearchBoard({
           <img
             src={`/generated/art/${current.scene.image}.webp`}
             alt={current.scene.alt}
+            width={current.scene.width}
+            height={current.scene.height}
             style={{ width: "100%", height: "auto", display: "block" }}
           />
         )}
@@ -1142,12 +1143,23 @@ function PictureSearchBoard({
                 className="chip-btn"
                 onClick={() => reader.speakText(d.name)}
                 style={{
+                  borderRadius: 13,
+                  padding: 6,
+                  minWidth: 62,
+                  flexDirection: "column",
                   background: done ? "#CCF0DB" : "#FFEDC1",
                   borderColor: done ? "var(--teal)" : "#E0B86B",
                 }}
               >
-                {done ? "✓ " : ""}
-                {d.name}
+                <PaintingCrop
+                  scene={current.scene}
+                  crop={clueCrop(current.scene, d)}
+                  height={50}
+                />
+                <span>
+                  {done ? "✓ " : ""}
+                  {d.name}
+                </span>
               </button>
             );
           })}
@@ -1163,9 +1175,9 @@ function PictureSearchBoard({
         }}
       >
         מצאתם {solved ? current.targets.length : found.length} מתוך{" "}
-        {current.targets.length} ·{" "}
-        {current.scene.caption || current.scene.story}
+        {current.targets.length}
       </div>
+      <PaintingCaption key={current.scene.image} scene={current.scene} />
     </div>
   );
 }
@@ -1239,7 +1251,7 @@ function JigsawBoard({
 
   if (!scene) return null;
 
-  const baseOpacity = solved || hintActive ? 1 : [0.48, 0.3, 0.15, 0][level];
+  const baseOpacity = solved || hintActive ? 1 : [0.5, 0.32, 0.15, 0][level];
   const activeCandidate =
     selectedPiece ?? tray.find((id) => !placed.includes(id)) ?? null;
 
@@ -1313,8 +1325,7 @@ function JigsawBoard({
       >
         <img
           src={`/generated/art/${scene.image}.webp`}
-          alt=""
-          aria-hidden="true"
+          alt={solved ? scene.alt : ""}
           style={{
             position: "absolute",
             inset: 0,
@@ -1375,7 +1386,7 @@ function JigsawBoard({
           className="physical-ltr"
           style={{
             display: "grid",
-            gridTemplateColumns: `repeat(${Math.min(cols + 1, 5)}, minmax(56px, 96px))`,
+            gridTemplateColumns: `repeat(${Math.min(cols + 1, 5)}, minmax(0, 96px))`,
             gap: 8,
             justifyContent: "center",
             width: "100%",
@@ -1412,6 +1423,7 @@ function JigsawBoard({
             ))}
         </div>
       )}
+      <PaintingCaption key={scene.image} scene={scene} />
     </div>
   );
 }

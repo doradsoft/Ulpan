@@ -18,7 +18,7 @@ The [shared pictures of everyday objects](../android/app/src/main/assets/objects
 
 See [the illustration prompts](../artwork.md#new-game-artwork) for the game covers, animals, foods and illustrated Torah clues created for Ulpan.
 
-The twelve Genesis paintings and their captions come from [Bible On Site](https://תנך.co.il/). For the scene at the Nile, the caption quotes the end of [Genesis 41:3](https://he.wikisource.org/wiki/קטגוריה:בראשית_מא_ג) to match the cows standing together in the painting. The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant, Frank Ruhl Libre and [Gveret Levin](https://github.com/AlefAlefAlef/gveret-levin), the handwriting font in דפוס וכתב יד, are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
+Twelve paintings from Genesis and one from each chapter of [Exodus 1–20](https://תנך.co.il/929/70), along with their Hebrew captions and descriptions, come from [Bible On Site](https://תנך.co.il/). For the scene at the Nile, the caption quotes the end of [Genesis 41:3](https://he.wikisource.org/wiki/קטגוריה:בראשית_מא_ג) to match the cows standing together in the painting. The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant, Frank Ruhl Libre and [Gveret Levin](https://github.com/AlefAlefAlef/gveret-levin), the handwriting font in דפוס וכתב יד, are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
 
 ## Offline Hebrew speech
 
