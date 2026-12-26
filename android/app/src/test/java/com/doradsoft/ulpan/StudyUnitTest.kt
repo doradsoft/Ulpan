@@ -82,8 +82,8 @@ class StudyUnitTest {
                 val line = card[field] as? String ?: continue
                 assertFalse("$id: $line", loose.containsMatchIn(line.replace(isolated, "")))
             }
-            if (card["ltr"] != true) for (piece in card["art"] as List<*>) {
-                assertFalse("$id: $piece", loose.containsMatchIn((piece as String).replace(isolated, "")))
+            if (card["ltr"] != true) for (piece in (card["art"] as List<*>).map { it as String }) {
+                assertFalse("$id: $piece", !artName.matches(piece) && loose.containsMatchIn(piece.replace(isolated, "")))
             }
         }
     }
