@@ -102,11 +102,12 @@ internal fun ReadAlongText(
 
 @Composable
 internal fun QuestionSign(reader: BoardReader<*>, question: Reading, modifier: Modifier = Modifier,
-                          followUps: List<Reading> = emptyList()) {
+                          followUps: List<Reading> = emptyList(), beforeReplay: () -> Unit = {}) {
     Row(
         modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(22.dp))
             .testTag("question-replay")
             .clickable(enabled = reader.soundOn, role = Role.Button, onClickLabel = "הקראה חוזרת") {
+                beforeReplay()
                 reader.readPrompt(question, followUps)
             }
             .padding(horizontal = 10.dp),

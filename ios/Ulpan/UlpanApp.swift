@@ -144,6 +144,7 @@ struct GameScreen: View {
         case "Science": ScienceGame(s: s)
         case "Visual": VisualGame(s: s)
         case "Hebrew": HebrewGame(s: s)
+        case "Language": LanguageGame(s: s)
         case "Sacred": SacredGame(s: s)
         default: Text("המשחק אינו זמין")
         }

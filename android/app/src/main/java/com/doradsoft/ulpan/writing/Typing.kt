@@ -263,13 +263,13 @@ internal class TypingRound(model: WritingWord) : Challenge {
 }
 
 @Composable
-private fun KeyboardLanguageButton(focus: FocusRequester, solved: Boolean) {
+internal fun KeyboardLanguageButton(focus: FocusRequester, solved: Boolean) {
     val context = LocalContext.current
     val manager = remember(context) {
         if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_INPUT_METHODS))
             context.getSystemService(InputMethodManager::class.java) else null
     } ?: return
-    // The Hebrew locale hint is advisory. The system picker keeps keyboard choice with the user.
+    // The locale hint is advisory. The system picker keeps keyboard choice with the user.
     Column(Modifier.size(56.dp, 60.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFD7EAE3))
         .testTag("typing-language").semantics { contentDescription = "החלפת שפת המקלדת" }
         .clickable(enabled = !solved, role = Role.Button) {

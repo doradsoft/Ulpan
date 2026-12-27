@@ -3,7 +3,7 @@ package com.doradsoft.ulpan.speech
 import com.doradsoft.ulpan.Difficulty
 
 /** Matching syllable boundaries in the display spelling and the voice's stressed IPA. */
-class Reading(spelling: String, pronunciation: String, val cue: String? = null) {
+class Reading(spelling: String, pronunciation: String, val cue: String? = null, val speaker: String = "noa") {
     val text = spelling.replace("|", "")
     val ipa = pronunciation.replace("|", "")
     val syllables = ranges(spelling)
@@ -18,9 +18,9 @@ class Reading(spelling: String, pronunciation: String, val cue: String? = null) 
 
     // A round may build its readings again whenever it draws. Equal ones share a prepared clip, and do not restart the voice.
     override fun equals(other: Any?) = other is Reading && text == other.text && ipa == other.ipa && cue == other.cue &&
-        syllables == other.syllables && sounds == other.sounds
+        speaker == other.speaker && syllables == other.syllables && sounds == other.sounds
 
-    override fun hashCode() = 31 * text.hashCode() + ipa.hashCode()
+    override fun hashCode() = 31 * (31 * text.hashCode() + ipa.hashCode()) + speaker.hashCode()
 
     init {
         require(syllables.isNotEmpty() && syllables.size == sounds.size)
@@ -51,9 +51,12 @@ private fun marked(text: String, parts: List<IntRange>) = parts.withIndex().join
 }
 
 /** One phrase after another, as a single line that is read and highlighted together. */
-internal operator fun Reading.plus(next: Reading): Reading =
-    Reading("${marked(text, syllables)} ${marked(next.text, next.syllables)}", "${marked(ipa, sounds)} ${marked(next.ipa, next.sounds)}")
+internal operator fun Reading.plus(next: Reading): Reading {
+    require(speaker == next.speaker)
+    return Reading("${marked(text, syllables)} ${marked(next.text, next.syllables)}",
+        "${marked(ipa, sounds)} ${marked(next.ipa, next.sounds)}", speaker = speaker)
+}
 
 /** The phrase with one more syllable at its start, such as ב before a time. */
 internal fun Reading.after(letter: String, sound: String): Reading =
-    Reading("$letter|${marked(text, syllables)}", "$sound|${marked(ipa, sounds)}")
+    Reading("$letter|${marked(text, syllables)}", "$sound|${marked(ipa, sounds)}", speaker = speaker)

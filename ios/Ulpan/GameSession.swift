@@ -145,7 +145,8 @@ final class GameSession: ObservableObject {
         return stage + 1 < total ? stage + 1 : nil
     }
 
-    func begin(total: Int, question: String, source: String = "", hint: Bool = false, narration: [Reading] = []) {
+    func begin(total: Int, question: String, source: String = "", hint: Bool = false,
+               narration: [Reading] = [], autoplay: (() -> Void)? = nil) {
         reader.stop()
         dismissHint()
         pairs.begin()
@@ -159,8 +160,11 @@ final class GameSession: ObservableObject {
         self.source = source
         self.hasHint = hint
         self.narration = narration
-        if !solved { repeatPrompt() }
+        guard !solved else { return }
+        if let autoplay { autoplay() } else { repeatPrompt() }
     }
+
+    func addReviewExercise() { total += 1 }
 
     /// Changes the question inside a round, after the name of the last pick.
     func ask(_ question: String, source: String, after name: String) {
