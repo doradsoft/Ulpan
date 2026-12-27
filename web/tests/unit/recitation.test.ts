@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { Reading } from "../../src/core/reading";
 import {
-  FAST_SPEED,
+  SLOW_SPEED,
   VOICE_SAMPLE_RATE,
-  speedUp,
+  changeSpeed,
 } from "../../src/speech/noaMath";
 
 const packs = ["adventures", "languages"].flatMap(
@@ -33,27 +33,27 @@ describe("word by word", () => {
   });
 });
 
-describe("fast speech", () => {
-  test("is shorter at the same pitch and volume", () => {
+describe("slow speech", () => {
+  test("is longer at the same pitch and volume", () => {
     const tone = Float32Array.from(
       { length: VOICE_SAMPLE_RATE },
       (_, i) => 0.8 * Math.sin((2 * Math.PI * 200 * i) / VOICE_SAMPLE_RATE),
     );
-    const fast = speedUp(tone, FAST_SPEED);
-    expect(fast.length).toBe(Math.floor(tone.length / 1.75));
+    const slow = changeSpeed(tone, SLOW_SPEED);
+    expect(slow.length).toBe(Math.floor(tone.length / 0.667));
     let rises = 0;
     let energy = 0;
-    for (let i = 1; i < fast.length; i += 1) {
-      if (fast[i - 1] < 0 && fast[i] >= 0) rises += 1;
-      energy += fast[i] ** 2;
+    for (let i = 1; i < slow.length; i += 1) {
+      if (slow[i - 1] < 0 && slow[i] >= 0) rises += 1;
+      energy += slow[i] ** 2;
     }
-    expect((rises * VOICE_SAMPLE_RATE) / fast.length).toBeCloseTo(200, -1);
-    expect(Math.sqrt(energy / fast.length)).toBeCloseTo(0.8 / Math.SQRT2, 1);
+    expect((rises * VOICE_SAMPLE_RATE) / slow.length).toBeCloseTo(200, -1);
+    expect(Math.sqrt(energy / slow.length)).toBeCloseTo(0.8 / Math.SQRT2, 1);
   });
 
   test("leaves regular speed and tiny clips untouched", () => {
     const clip = new Float32Array(800).fill(0.3);
-    expect(speedUp(clip, 1)).toBe(clip);
-    expect(speedUp(clip, FAST_SPEED)).toBe(clip);
+    expect(changeSpeed(clip, 1)).toBe(clip);
+    expect(changeSpeed(clip, SLOW_SPEED)).toBe(clip);
   });
 });

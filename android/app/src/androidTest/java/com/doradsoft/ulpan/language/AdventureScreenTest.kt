@@ -168,13 +168,13 @@ class AdventureScreenTest {
         ui.runOnIdle { actions.last().action() }
         ui.waitUntil(5_000) { lit() == words.takeLast(1) }
         ui.waitUntil(20_000) { lit().isEmpty() }
-        // At 1.75x the whole highlight for "the" can fall between two Compose
+        // The whole highlight for "the" can fall between two Compose
         // queries. Check progress across the line through its final word at
         // both replay speeds, instead of requiring that particular frame.
         repeat(2) {
             click("language-replay")
             val heard = mutableSetOf<String>()
-            ui.waitUntil(5_000) {
+            ui.waitUntil(20_000) {
                 heard += lit()
                 words.last() in heard
             }

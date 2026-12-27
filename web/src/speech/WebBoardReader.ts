@@ -6,12 +6,12 @@ import type { Level } from "../core/types";
 import { speakOnDevice } from "./localVoice";
 import type { SynthesizeResponse, WorkerRequest } from "./noa.worker";
 import {
-  FAST_SPEED,
+  SLOW_SPEED,
   type SampleSpan,
   VOICE_SAMPLE_RATE,
   buildApplauseSamples,
+  changeSpeed,
   decodeS16LeToFloat32,
-  speedUp,
   syllableIndexAtSample,
 } from "./noaMath";
 
@@ -176,7 +176,7 @@ export interface BoardReaderController {
     voice: LanguageVoice,
     followUps?: readonly string[],
   ) => void;
-  /** The prompt of a language lesson. Every further replay changes between regular speed and FAST_SPEED. */
+  /** The prompt of a language lesson. Every further replay changes between regular speed and SLOW_SPEED. */
   recite: (
     lines: readonly string[],
     voice: LanguageVoice,
@@ -381,7 +381,7 @@ export function useBoardReader(
         }
         setFailed(false);
         setActiveText(within?.text ?? reading.text);
-        const samples = speedUp(clip.samples, speed);
+        const samples = changeSpeed(clip.samples, speed);
         await playSamples(samples, token, (sample) => {
           onStart?.();
           onStart = undefined;
@@ -503,7 +503,7 @@ export function useBoardReader(
       }
       const current = recitation.current;
       // A reading that never started, such as one that the browser blocked, does not count.
-      speakPack(lines, voice, current.heard % 2 ? FAST_SPEED : 1, () => {
+      speakPack(lines, voice, current.heard % 2 ? SLOW_SPEED : 1, () => {
         current.heard += 1;
       });
     },

@@ -220,7 +220,7 @@ test("with system speech absent, the bundled model speaks English and Hebrew in 
   }
 });
 
-test("a tapped word is read by itself and the prompt alternates between regular speed and 1.75", async ({
+test("a tapped word is read by itself and the prompt alternates between regular speed and 0.667", async ({
   page,
 }) => {
   const { trace, played } = await monitorSpeech(page);
@@ -250,7 +250,7 @@ test("a tapped word is read by itself and the prompt alternates between regular 
     { speaker: "ljspeech", text: words[last].replace(".", "") },
   ]);
   const length = playback.map((clip) => clip.length);
-  expect(length[0] / length[1]).toBeCloseTo(1.75, 2);
+  expect(length[0] / length[1]).toBeCloseTo(0.667, 2);
   expect(length[2]).toBeLessThan(length[1]);
   expect(length[3]).toBe(length[0]);
   expect(length[4]).toBe(length[1]);

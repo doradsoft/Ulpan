@@ -18,7 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.doradsoft.ulpan.LocalGameOptions
-import com.doradsoft.ulpan.speech.FAST_SPEED
+import com.doradsoft.ulpan.speech.SLOW_SPEED
 import java.util.Locale
 
 internal fun installedVoice(locale: Locale, voices: Set<Voice>): Voice? = voices.filter {
@@ -70,11 +70,11 @@ internal class LanguageVoice(private val locale: Locale) {
         return true
     }
 
-    /** Every further [replay] of a prompt changes between regular speed and [FAST_SPEED]. */
+    /** Every further [replay] of a prompt changes between regular speed and [SLOW_SPEED]. */
     fun recite(text: String, replay: Boolean) {
         if (!replay || text != prompt) heard = 0
         prompt = text
-        play(text, if (heard % 2 == 1) FAST_SPEED else 1f)
+        play(text, if (heard % 2 == 1) SLOW_SPEED else 1f)
         if (pending == null && !unavailable) heard++
     }
 

@@ -59,10 +59,10 @@ class AudioLifetimeTest {
         }
     }
 
-    @Test fun fastSpeechPlaysEveryPartSoonerAndTheNextClipReturnsToRegularSpeed() = runBlocking {
+    @Test fun slowSpeechPlaysEveryPartLongerAndTheNextClipReturnsToRegularSpeed() = runBlocking {
         val tracks = mutableListOf<AudioTrack>()
         val output = GameAudio(create = { type -> newGameTrack(type).also(tracks::add) })
-        val clip = SpeechClip(ShortArray(sampleRate * 2), listOf(0 until sampleRate, sampleRate until sampleRate * 2))
+        val clip = SpeechClip(ShortArray(sampleRate * 4), listOf(0 until sampleRate * 2, sampleRate * 2 until sampleRate * 4))
         withContext(Dispatchers.Main) {
             try {
                 suspend fun length(speed: Float): Long {
@@ -73,9 +73,9 @@ class AudioLifetimeTest {
                     assertEquals(speed, tracks.single().playbackParams.speed, .01f)
                     return SystemClock.elapsedRealtime() - start
                 }
-                val fast = length(FAST_SPEED)
+                val slow = length(SLOW_SPEED)
                 val regular = length(1f)
-                assertTrue("$fast ms fast, $regular ms at regular speed", fast < regular * .8)
+                assertTrue("$slow ms slow, $regular ms at regular speed", slow > regular * 1.25)
             } finally {
                 output.releaseIfIdle()
             }
