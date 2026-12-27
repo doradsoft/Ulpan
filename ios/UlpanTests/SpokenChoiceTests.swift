@@ -44,6 +44,23 @@ final class SpokenChoiceTests: XCTestCase {
         }
     }
 
+    @MainActor func testBothSidesOfFragrancePairsCanBeReadAloud() throws {
+        let reader = BoardReader()
+        for prompt in ["חברו כל ריח לברכה שלו", "בחרו מה להריח", "מה מברכים?"] {
+            checkReading(try XCTUnwrap(reader.reading(prompt), prompt), prompt)
+        }
+        for item in VisualLibrary.shared.fragrances {
+            let pair = item.fragrancePair(level: .teen, reader: reader)
+            XCTAssertNotNil(Art.load(item.image), item.image)
+            XCTAssertEqual(pair.first.reading, item.name)
+            XCTAssertEqual(pair.second.reading, item.blessing)
+            for face in [pair.first, pair.second] {
+                XCTAssertNotNil(face.preview(using: reader), face.reading)
+                checkReading(try XCTUnwrap(reader.reading(face.reading), face.reading), face.reading)
+            }
+        }
+    }
+
     @MainActor func testTourAndClassificationAnswersHaveOfflineReadings() {
         let library = VisualLibrary.shared
         let labels = library.tour.map(\.name) + library.temple.map(\.name) + library.cities.map(\.region)

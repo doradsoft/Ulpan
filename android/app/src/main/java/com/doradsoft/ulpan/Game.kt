@@ -217,6 +217,8 @@ enum class Game(
         setOf(Subcategory.VISUAL_PERCEPTION)),
     BLESSINGS("ברכות הנהנין", "חברו כל מאכל לברכה המתאימה", "לוח", allLevels,
         setOf(Subcategory.MISHNA), parashot = setOf(Parasha.EIKEV)),
+    FRAGRANCE("ברכות הריח", "חברו כל ריח לברכה המתאימה", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.MISHNA)),
     SHELF_NUMBERS("כמה על המדף?", "מצאו את כל הקבוצות בכמות המבוקשת", ShelfMode.NUMBER, Subcategory.ARITHMETIC),
     SHELF_COLORS("פירות בצבעים", "מצאו את כל הפירות בצבע המבוקש", ShelfMode.COLOR, Subcategory.VISUAL_PERCEPTION),
     SHELF_SHAPES("עוגיות בצורות", "מצאו את כל העוגיות בצורה המבוקשת", ShelfMode.GEOMETRY, Subcategory.GEOMETRY),

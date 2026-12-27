@@ -43,7 +43,7 @@ class GameFilterTest {
         Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
         Game.TERUMOT, Game.HANUKKIAH, Game.BEIN_ADAM)
     private val tanakhGames = listOf(Game.REFUGE, Game.TRIBES, Game.KOSHER_SIGNS, Game.CREATION)
-    private val mishnaGames = listOf(Game.TEMPLE, Game.BLESSINGS, Game.SANCTITY, Game.AFTER_BLESSING)
+    private val mishnaGames = listOf(Game.TEMPLE, Game.BLESSINGS, Game.FRAGRANCE, Game.SANCTITY, Game.AFTER_BLESSING)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
@@ -126,6 +126,7 @@ class GameFilterTest {
             Game.MARK_ANGLES to setOf(Subcategory.GEOMETRY),
             Game.COLORS to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.BLESSINGS to setOf(Subcategory.MISHNA),
+            Game.FRAGRANCE to setOf(Subcategory.MISHNA),
             Game.SHELF_NUMBERS to setOf(Subcategory.ARITHMETIC),
             Game.SHELF_COLORS to setOf(Subcategory.VISUAL_PERCEPTION),
             Game.SHELF_SHAPES to setOf(Subcategory.GEOMETRY),
@@ -581,7 +582,7 @@ class GameFilterTest {
             age = Difficulty.BIG,
         )
         val games = filter.games(tevetFast)
-        assertEquals((gateGames + Game.BLESSINGS + Game.REFUGE + Game.SANCTITY + Game.AFTER_BLESSING + reading - Game.CURSIVE_MATCH).sortedBy { it.ordinal }, games)
+        assertEquals((gateGames + Game.BLESSINGS + Game.FRAGRANCE + Game.REFUGE + Game.SANCTITY + Game.AFTER_BLESSING + reading - Game.CURSIVE_MATCH).sortedBy { it.ordinal }, games)
         for (game in games) assertEquals(setOf(Difficulty.BIG), filter.levelsFor(game))
         assertEquals(places, filter.sections(games)[Category.GEOGRAPHY]?.get(Subcategory.GEOGRAPHY))
     }
@@ -592,10 +593,10 @@ class GameFilterTest {
             selected = true,
             subcategories = setOf(Subcategory.FRACTIONS, Subcategory.MISHNA, Subcategory.READING),
         )
-        assertEquals((listOf(Game.GATES, Game.TEMPLE) + fractionGames + Game.BLESSINGS + Game.SANCTITY + Game.AFTER_BLESSING + reading).sortedBy { it.ordinal }, bySubcategory.games(tevetFast))
+        assertEquals((listOf(Game.GATES, Game.TEMPLE) + fractionGames + Game.BLESSINGS + Game.FRAGRANCE + Game.SANCTITY + Game.AFTER_BLESSING + reading).sortedBy { it.ordinal }, bySubcategory.games(tevetFast))
         val younger = bySubcategory.copy(age = Difficulty.LITTLE)
         assertEquals(
-            (listOf(Game.GATES) + fractionGames + Game.BLESSINGS + Game.SANCTITY + Game.AFTER_BLESSING +
+            (listOf(Game.GATES) + fractionGames + Game.BLESSINGS + Game.FRAGRANCE + Game.SANCTITY + Game.AFTER_BLESSING +
                 listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CURSIVE_MATCH)).sortedBy { it.ordinal },
             younger.games(tevetFast),
         )
