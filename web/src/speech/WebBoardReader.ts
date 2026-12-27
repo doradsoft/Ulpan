@@ -48,7 +48,7 @@ function ensureGestureListener(): void {
   window.addEventListener("keydown", mark, { once: true, passive: true });
 }
 
-export function unlockWebAudio(): AudioContext | null {
+export async function unlockWebAudio(): Promise<AudioContext | null> {
   if (typeof window === "undefined") return null;
   userInteracted = true;
   const Ctor =
@@ -56,13 +56,18 @@ export function unlockWebAudio(): AudioContext | null {
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext;
   if (!Ctor) return null;
-  if (!sharedAudioCtx) {
-    sharedAudioCtx = new Ctor({ sampleRate: VOICE_SAMPLE_RATE });
+  try {
+    sharedAudioCtx ??= new Ctor({ sampleRate: VOICE_SAMPLE_RATE });
+    if (sharedAudioCtx.state === "suspended") {
+      // Unprompted autoplay can leave resume pending until a future gesture.
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive)
+        return null;
+      await sharedAudioCtx.resume();
+    }
+    return sharedAudioCtx;
+  } catch {
+    return null;
   }
-  if (sharedAudioCtx.state === "suspended") {
-    sharedAudioCtx.resume().catch(() => {});
-  }
-  return sharedAudioCtx;
 }
 
 function getSpeechWorker(): Worker | null {
@@ -275,21 +280,17 @@ export function useBoardReader(
   }, [soundOn, warmPrompts]);
 
   const playSamples = useCallback(
-    (
+    async (
       samples: Float32Array,
       token: number,
       onSample?: (sample: number) => void,
     ): Promise<boolean> => {
+      const current = () => tokenRef.current === token && soundRef.current;
+      if (!current()) return false;
+      const ctx = await unlockWebAudio();
+      // A new prompt, mute or navigation may have cancelled this reading.
+      if (ctx?.state !== "running" || !current()) return false;
       return new Promise((resolve) => {
-        if (tokenRef.current !== token || !soundRef.current) {
-          resolve(false);
-          return;
-        }
-        const ctx = unlockWebAudio();
-        if (!ctx || ctx.state === "suspended") {
-          resolve(false);
-          return;
-        }
         const buffer = ctx.createBuffer(1, samples.length, VOICE_SAMPLE_RATE);
         buffer.getChannelData(0).set(samples);
         const src = ctx.createBufferSource();
@@ -310,10 +311,13 @@ export function useBoardReader(
         };
 
         src.onended = () => {
-          if (activeSourceRef.current === src) activeSourceRef.current = null;
-          if (rafRef.current !== null) {
-            cancelAnimationFrame(rafRef.current);
-            rafRef.current = null;
+          // stop() can deliver this event after a replacement has started.
+          if (activeSourceRef.current === src) {
+            activeSourceRef.current = null;
+            if (rafRef.current !== null) {
+              cancelAnimationFrame(rafRef.current);
+              rafRef.current = null;
+            }
           }
           resolve(tokenRef.current === token);
         };

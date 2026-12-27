@@ -43,3 +43,71 @@ test("a generated clock instruction and its requested time play separate Hebrew 
   expect((await trace()).playback).toHaveLength(count);
   await expect(page.getByTestId("game-progress")).toHaveText(progress);
 });
+
+test("a single tap resumes suspended audio and a late resume respects mute", async ({
+  page,
+}) => {
+  const { trace } = await monitorSpeech(page);
+  await page.goto("/game/digital_clock/");
+  const target = page.getByTestId("clock-requested-time");
+  const sound = page.getByTestId("sound-toggle");
+  await target.click();
+  await expect(target.locator(".spoken-active-span")).toBeVisible({
+    timeout: 25_000,
+  });
+  // Keep synthesis and the real audio graph. Only delay browser permission
+  // to resume, after the requested clip has already been cached.
+  const suspend = () =>
+    page.evaluate(async () => {
+      const w = window as unknown as {
+        speechContext: AudioContext;
+        allowResume: () => Promise<void>;
+      };
+      const ctx = w.speechContext;
+      await ctx.suspend();
+      const gate = Promise.withResolvers<void>();
+      ctx.resume = () => gate.promise;
+      w.allowResume = async () => {
+        await AudioContext.prototype.resume.call(ctx);
+        gate.resolve();
+      };
+    });
+  const resume = () =>
+    page.evaluate(() =>
+      (window as unknown as { allowResume: () => Promise<void> }).allowResume(),
+    );
+  const before = (await trace()).playback.length;
+  await suspend();
+  await target.click();
+  await resume();
+  await expect
+    .poll(async () => (await trace()).playback.length, {
+      timeout: 3500,
+    })
+    .toBe(before + 1);
+  await suspend();
+  await target.click();
+  await sound.click();
+  await resume();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  expect((await trace()).playback).toHaveLength(before + 1);
+});
+
+test("interrupting one reading keeps the new clock instruction highlighted", async ({
+  page,
+}) => {
+  const { trace } = await monitorSpeech(page);
+  await page.goto("/game/digital_clock/");
+  const target = page.getByTestId("clock-requested-time");
+  const instruction = page.getByTestId("replay-question");
+  for (const button of [instruction, target]) {
+    await button.click();
+    await expect(button.locator(".spoken-active-span")).toBeVisible({
+      timeout: 25_000,
+    });
+  }
+  const before = (await trace()).playback.length;
+  await instruction.click();
+  await expect(instruction.locator(".spoken-active-span")).toBeVisible();
+  expect((await trace()).playback).toHaveLength(before + 1);
+});

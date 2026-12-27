@@ -22,6 +22,7 @@ export async function monitorSpeech(page: Page) {
     AudioBufferSourceNode.prototype.start = function (...args) {
       start.apply(this, args);
       if (!this.buffer) return;
+      Object.assign(window, { speechContext: this.context });
       const samples = this.buffer.getChannelData(0);
       let peak = 0;
       for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
