@@ -27,4 +27,4 @@ Open your pull request against `main`. GitHub waits for [maintainer approval](ht
 2. For game changes, try the affected difficulty and input method. Check Hebrew layout and narration offline. Update the [game guide](guides/games.md) if the controls or rules changed.
 3. Describe the change and what you tested. Link any related issue and mention any device checks you could not run. Keep local builds, signing files and test reports out of the commit.
 
-Keep the README short and in English. Put detailed instructions in `guides/`. The app bundles `docs/` as assets and GitHub Pages serves it as the [privacy site](https://doradsoft.github.io/Ulpan/).
+Write the README in English as an overview of the whole project, and update it when a platform, subject or guide is added. Put detailed instructions in `guides/`. The app bundles `docs/` as assets and GitHub Pages serves it as the [privacy site](https://doradsoft.github.io/Ulpan/).
