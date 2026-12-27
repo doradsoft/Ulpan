@@ -116,12 +116,17 @@ def library():
     settings = [dict(id=key, food=words(body)[0], vessel=words(body)[2], image=image(body) if "R.drawable" in body else None,
                      dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body))
                 for key, body in cases("perception/PlateRound", "TableSetting")]
-    blessings = "blessings/BlessingsScreen"
-    labels = {k: words(b)[0] for k, b in cases(blessings, "Blessing")}
-    foods = [dict(image=image(b), name=words(b)[0], group=re.search(r"Blessing\.(\w+)", b)[1],
-                  blessing=labels[re.search(r"Blessing\.(\w+)", b)[1]],
-                  dates=re.findall(r"Occasion\.(\w+)", b), portions=re.findall(r"Parasha\.(\w+)", b))
-             for _, b in cases(blessings, "Food")]
+    def blessing_items(path, answers, items):
+        labels = {k: words(b)[0] for k, b in cases(path, answers)}
+        result = []
+        for _, body in cases(path, items):
+            group = re.search(rf"{answers}\.(\w+)", body)[1]
+            result.append(dict(image=image(body), name=words(body)[0], group=group, blessing=labels[group],
+                               dates=re.findall(r"Occasion\.(\w+)", body), portions=re.findall(r"Parasha\.(\w+)", body)))
+        return result
+
+    foods = blessing_items("blessings/BlessingsScreen", "Blessing", "Food")
+    fragrances = blessing_items("blessings/Fragrance", "ScentBlessing", "Fragrance")
 
     gates = dict((k, words(b)[0]) for k, b in cases("gates/Gate", "Gate"))
     angles = dict(re.findall(r"Gate\.(\w+) -> (-?\d+)f", kotlin("tour/GateView")))
@@ -138,10 +143,10 @@ def library():
         west, x, y = b.rsplit(", ", 3)[1:]
         name, _, region, clue, _ = words(b)
         cities.append(dict(name=name, region=region, clue=clue, west=json.loads(west), x=int(x), y=int(y)))
-    result = dict(scenes=scenes, animals=animals, roles=roles, settings=settings, foods=foods, tour=tour,
+    result = dict(scenes=scenes, animals=animals, roles=roles, settings=settings, foods=foods, fragrances=fragrances, tour=tour,
                   temple=temple, cities=cities, anatomy=anatomy())
     counts = {k: len(v) for k, v in result.items()}
-    if counts != dict(scenes=35, animals=14, roles=15, settings=7, foods=17,
+    if counts != dict(scenes=35, animals=14, roles=15, settings=7, foods=17, fragrances=17,
                       tour=8, temple=13, cities=6, anatomy=5):
         raise ValueError(f"Check the visual curriculum against spec.md, parsed {counts}")
     return result
