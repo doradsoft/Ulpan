@@ -256,8 +256,8 @@ Play four line boards with one distinct food per first blessing. Treat each plai
 
 A separate card beside the food blessings series in תורה → משנה. Ask **חברו כל ריח לברכה שלו**. Show **ביום חול, מריחים כל פריט בנפרד כדי ליהנות מריחו**. Match each illustrated, named item to its specific blessing לכתחילה. Both sides use the same tap, hold, spoken Hebrew, hint and scoring rules as BLESSINGS.
 
-* Deal four shuffled line boards. LITTLE uses TREE (בורא עצי בשמים) and HERB (בורא עשבי בשמים) with an extra עץ or עשב clue on the plant cards. BIG removes the clues and adds FRUIT (הנותן ריח טוב בפירות). TEEN adds MIXED (בורא מיני בשמים). Each board has exactly one item and one answer per enabled group. Shuffle each pool without replacement until exhausted, avoiding consecutive repeats. Vary the examples on replay.
-* Use fragrant specimens taken specifically to smell, including whole edible fruit and an etrog outside the mitzvah. MIXED is a finely ground inseparable blend of woody and herbaceous aromatics. Show the two ingredients and the fact that they are ground. Exclude Havdalah, synthetic perfumes and uncertain species. Teach the alternate fruit wording in the study material, never as a competing answer. Follow שולחן ערוך אורח חיים רט״ז and the rulings in the guide.
+* Deal four shuffled line boards. LITTLE uses TREE (בורא עצי בשמים) and HERB (בורא עשבי בשמים) with an extra עץ or עשב clue on the plant cards. BIG keeps both groups without the clues. TEEN adds MIXED (בורא מיני בשמים). Each board has exactly one item and one answer per enabled group. Shuffle each pool without replacement until exhausted, avoiding consecutive repeats. Vary the examples on replay.
+* Use fragrant plants taken specifically to smell. Leave fruit and its scent blessing out of the game and study page. MIXED is a finely ground inseparable blend of woody and herbaceous aromatics. Show the two ingredients and the fact that they are ground. Exclude Havdalah, synthetic perfumes and uncertain species. Follow שולחן ערוך אורח חיים רט״ז and the rulings in the guide.
 
 ### Drop boards
 
@@ -389,7 +389,7 @@ Platform exception (iOS) Apple's rules for children's apps exclude device inform
 
 Never add an answer, a player name, a device, advertising or account identifier, a location or any value stored between launches. Do not add an analytics SDK, because the audience includes children. Deny advertising use in every event and replace the default User-Agent, which names the device.
 
-Send in the background and drop the event on any failure. Play never waits for the network, and nothing is queued on the device. Builds without a key send nothing, which includes debug, test, review and pull request builds. Keep the [privacy policy](docs/index.html) and the store declarations in the [Google Play](guides/google-play.md) and [iOS](guides/ios.md) guides in step with any change here.
+Send in the background and drop the event on any failure. Play never waits for the network, and nothing is queued on the device. Development never reports: a build without a key sends nothing, which includes test, review and pull request builds, and debug builds and the iOS simulator send nothing even with a key. Android also sends nothing in Firebase Test Lab, where Google Play tries every upload with a robot. Internal testing and TestFlight builds do report, because the same build goes to the store. Keep the [privacy policy](docs/index.html) and the store declarations in the [Google Play](guides/google-play.md) and [iOS](guides/ios.md) guides in step with any change here.
 
 Acceptance: tests on each platform check the events of a full round, a round left early, replay, a level change, time in the background, the complete list of fields and that two launches have different visit numbers. In airplane mode, open and finish a game without delay or an error message.
 

@@ -42,7 +42,16 @@ class FragranceScreenTest {
         ui.onNodeWithText("✓").assertDoesNotExist()
     }
 
-    @Test fun teensCanMatchAllFourBlessings() {
+    @Test fun bigMatchesPlantsWithoutTheLittleLevelClues() {
+        open(Difficulty.BIG)
+        val items = visibleItems()
+        assertEquals(2, items.size)
+        assertEquals(setOf(ScentBlessing.TREE, ScentBlessing.HERB), items.map { it.blessing }.toSet())
+        ui.onNodeWithText("עץ").assertDoesNotExist()
+        ui.onNodeWithText("עשב").assertDoesNotExist()
+    }
+
+    @Test fun teensCanMatchAllThreeBlessings() {
         open(Difficulty.TEEN)
         val items = visibleItems()
         assertEquals(ScentBlessing.entries.toSet(), items.map { it.blessing }.toSet())

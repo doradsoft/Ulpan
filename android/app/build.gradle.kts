@@ -49,6 +49,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
+        // Development and performance builds send no analytics, even when the keys are in the environment.
+        for (name in listOf("debug", "benchmark")) getByName(name) {
+            buildConfigField("String", "GA_ID", "\"\"")
+            buildConfigField("String", "GA_SECRET", "\"\"")
+        }
     }
 
     buildFeatures {
