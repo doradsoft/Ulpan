@@ -385,12 +385,12 @@ Test chronological ordering and disjoint rows across many deals, names and pronu
 
 ## Play counts
 
-Store builds send anonymous events to Google Analytics, enough to see what children play, for how long and where they get stuck. All platforms use the same names.
+Store builds and ulpan.games send anonymous events to Google Analytics, enough to see what children play, for how long and where they get stuck. All platforms use the same names.
 
 | Event | Sent when | Details |
 | --- | --- | --- |
 | `page_view` | Home, a series or a game opens | `page_title` (`Home`, `Series/ID` or `Game/ID`), `page_location` on ulpan.games |
-| `game_start` | A game opens, or another round begins with the first action | `game`, `level`, `opened_from` (`home`, `series`, `random` or `replay`) |
+| `game_start` | A game opens, or another round begins with the first action | `game`, `level`, `opened_from` (`home`, `series`, `random`, `replay` or, on the website, `link`) |
 | `board_finish` | A board other than the last is completed | `game`, `level` and the totals |
 | `game_finish` | The last board is completed | `game`, `level` and the totals |
 | `game_leave` | The player leaves an unfinished round | `game`, `level` and the totals |
@@ -398,9 +398,11 @@ Store builds send anonymous events to Google Analytics, enough to see what child
 | `hint_use` | A hint is used | `game`, `level`, `board` |
 | `study_open` | The study view opens | `game`, `level` |
 
-The totals of a round are `boards`, `mistakes`, `hints` and `seconds`. A level change starts them again. Time in the background never counts. Every event also carries `source_platform` (`Android` or `iOS`), `app_version`, the engagement time and a random visit number that lives in memory and changes on every launch.
+The totals of a round are `boards`, `mistakes`, `hints` and `seconds`. A level change starts them again. Time in the background never counts. Every event also carries `source_platform` (`Android`, `iOS` or `Web`), the engagement time and a random visit number that lives in memory and changes on every launch. The apps add `app_version`.
 
 Platform exception (iOS) Apple's rules for children's apps exclude device information, so iOS sends none. Android also sends the device type (`mobile`, `tablet` or `desktop`) and the Android version.
+
+Platform exception (Web) The website sends no device information. It never loads Google's script, because that script stores a visitor number in cookies. Its key is readable in the published page, so it belongs to the website's stream alone. Only pages opened at ulpan.games report, and never in an automated browser.
 
 Never add an answer, a player name, a device, advertising or account identifier, a location or any value stored between launches. Do not add an analytics SDK, because the audience includes children. Deny advertising use in every event and replace the default User-Agent, which names the device.
 

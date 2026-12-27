@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Visit, reports } from "../../src/core/analytics";
+import { Visit, body, reports } from "../../src/core/analytics";
 
 function record() {
   const sent: Array<{ name: string } & Record<string, string | number>> = [];
@@ -98,6 +98,33 @@ describe("anonymous play counts (Android and iOS parity)", () => {
     visit.resume();
     visit.board(true);
     expect(sent[sent.length - 1].seconds).toBe(2);
+  });
+
+  test("an event carries only the listed fields", () => {
+    const { sent, visit } = record();
+    visit.start("GATES", 2);
+    const { name, ...params } = sent[1];
+    const event = JSON.parse(body("1.2", "3", name, params));
+    expect(event.consent).toEqual({
+      ad_user_data: "DENIED",
+      ad_personalization: "DENIED",
+    });
+    expect(Object.keys(event).sort()).toEqual([
+      "client_id",
+      "consent",
+      "events",
+    ]);
+    expect(Object.keys(event.events[0].params).sort()).toEqual([
+      "engagement_time_msec",
+      "game",
+      "level",
+      "opened_from",
+      "page_location",
+      "page_title",
+      "session_id",
+      "source_platform",
+    ]);
+    expect(event.events[0].params.source_platform).toBe("Web");
   });
 
   test("only the published site reports", () => {

@@ -172,54 +172,55 @@ export class Visit {
   }
 }
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-  }
-}
-
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
+/** Anyone can read this key in the published page. It can only add events, and only to the website's stream. */
+const GA_SECRET = process.env.NEXT_PUBLIC_GA_SECRET ?? "";
 
 /** Only the published site reports. A local or preview copy, or a browser run by a test, never does. */
-export function reports(id: string, host: string, automated: boolean) {
-  return id !== "" && host === "ulpan.games" && !automated;
+export function reports(key: string, host: string, automated: boolean) {
+  return key !== "" && host === "ulpan.games" && !automated;
+}
+
+/** One event as Google Analytics receives it, the same as on Android and iOS. */
+export function body(
+  client: string,
+  session: string,
+  name: string,
+  params: Params,
+) {
+  return JSON.stringify({
+    client_id: client,
+    consent: { ad_user_data: "DENIED", ad_personalization: "DENIED" },
+    events: [
+      {
+        name,
+        params: { session_id: session, source_platform: "Web", ...params },
+      },
+    ],
+  });
 }
 
 /**
- * Google's own tag, without cookies or any other stored identifier. The visitor number is random and lasts
- * until the page is closed.
+ * Sends events without Google's script, which stores a visitor number in cookies. The visit number here is
+ * random and lasts until the page is closed.
  */
 function connect(): Send {
   if (typeof window === "undefined") return () => {};
-  if (!reports(GA_ID, window.location.hostname, navigator.webdriver))
+  const key = GA_ID && GA_SECRET;
+  if (!reports(key, window.location.hostname, navigator.webdriver))
     return () => {};
-  window.dataLayer = window.dataLayer ?? [];
-  // Google's tag reads the arguments object itself, so an array would be ignored.
-  function gtag(..._args: unknown[]) {
-    // biome-ignore lint/style/noArguments: required by gtag.js
-    window.dataLayer?.push(arguments);
-  }
-  gtag("consent", "default", {
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-    analytics_storage: "granted",
-  });
-  gtag("js", new Date());
-  const random = crypto.getRandomValues(new Uint32Array(2));
-  gtag("config", GA_ID, {
-    client_storage: "none",
-    client_id: `${random[0]}.${random[1]}`,
-    send_page_view: false,
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-    source_platform: "Web",
-  });
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-  document.head.appendChild(script);
-  return (event, params) => gtag("event", event, params);
+  const [first, second, session] = crypto.getRandomValues(new Uint32Array(3));
+  const url = `https://www.google-analytics.com/mp/collect?measurement_id=${GA_ID}&api_secret=${GA_SECRET}`;
+  return (event, params) => {
+    // The answer is unreadable and unneeded. Drop the event on any failure, such as offline play.
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      credentials: "omit",
+      keepalive: true,
+      body: body(`${first}.${second}`, String(session), event, params),
+    }).catch(() => {});
+  };
 }
 
 let shared: Visit | null = null;
