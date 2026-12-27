@@ -153,6 +153,55 @@ export function buildApplauseSamples(
   return out;
 }
 
+/** The faster of the two speeds that a repeated language prompt alternates between. */
+export const FAST_SPEED = 1.75;
+
+/**
+ * Shortens speech without raising its pitch. Each 30 ms window is taken from the
+ * place near its nominal position that best continues the previous window (WSOLA).
+ */
+export function speedUp(samples: Float32Array, speed: number): Float32Array {
+  const hop = Math.round(VOICE_SAMPLE_RATE * 0.015);
+  const reach = Math.round(VOICE_SAMPLE_RATE * 0.008);
+  const length = Math.floor(samples.length / speed);
+  if (speed === 1 || length < 4 * hop) return samples;
+  const at = (i: number) => samples[i] ?? 0;
+  const out = new Float32Array(length);
+  out.set(samples.subarray(0, hop));
+  let previous = 0;
+  for (let to = hop; to < length; to += hop) {
+    // Without a change of speed, this is what would have been heard next.
+    const natural = previous + hop;
+    const nominal = Math.round(to * speed);
+    let from = nominal;
+    let best = Number.NEGATIVE_INFINITY;
+    for (
+      let start = Math.max(0, nominal - reach);
+      start <= nominal + reach;
+      start += 2
+    ) {
+      let match = 0;
+      let energy = 1e-6;
+      for (let i = 0; i < hop; i += 3) {
+        const sample = at(start + i);
+        match += sample * at(natural + i);
+        energy += sample * sample;
+      }
+      const score = match / Math.sqrt(energy);
+      if (score > best) {
+        best = score;
+        from = start;
+      }
+    }
+    for (let i = 0; i < hop && to + i < length; i += 1) {
+      const blend = 0.5 - 0.5 * Math.cos((Math.PI * i) / hop);
+      out[to + i] = at(natural + i) * (1 - blend) + at(from + i) * blend;
+    }
+    previous = from;
+  }
+  return out;
+}
+
 export function syllableIndexAtSample(
   spans: readonly SampleSpan[],
   sample: number,

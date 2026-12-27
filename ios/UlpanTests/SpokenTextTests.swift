@@ -46,4 +46,22 @@ final class SpokenTextTests: XCTestCase {
             XCTAssertEqual(measure(line.spans.last), resting)
         }
     }
+
+    @MainActor
+    func testATappedWordIsReadWithoutPunctuationAndHighlightedInItsLine() {
+        let line = Reading("Two apples, please.", "tˈuː ˈæpəlz, plˈiːz", speaker: "ljspeech")
+        let words = line.words.indices.map(line.word)
+        XCTAssertEqual(words.map(\.text), ["Two", "apples", "please"])
+        XCTAssertEqual(words.map(\.ipa), ["tˈuː", "ˈæpəlz", "plˈiːz"])
+        XCTAssertTrue(words.allSatisfy { $0.speaker == "ljspeech" && $0.spans.count == 1 && $0.sounds.count == 1 })
+        let reader = BoardReader()
+        reader.previewWord(1, of: line)
+        XCTAssertEqual(reader.emphasis(for: line).map { String(line.text[$0]) }, "apples,")
+        XCTAssertNil(reader.emphasis(for: line.word(0)))
+        reader.stop()
+        XCTAssertNil(reader.emphasis(for: line))
+        reader.soundOn = false
+        reader.previewWord(1, of: line)
+        XCTAssertNil(reader.emphasis(for: line))
+    }
 }

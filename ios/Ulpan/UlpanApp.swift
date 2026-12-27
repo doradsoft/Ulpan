@@ -207,7 +207,7 @@ struct GameScreen: View {
     }
 
     private var prompt: some View {
-        Button { s.repeatPrompt() } label: {
+        Button { s.repeatPrompt(replay: true) } label: {
             HStack(spacing: 6) {
                 if !s.solved && reader.soundOn {
                     Image(systemName: "speaker.wave.2").font(.subheadline)

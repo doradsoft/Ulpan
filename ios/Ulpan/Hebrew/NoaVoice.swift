@@ -40,6 +40,19 @@ struct Reading: Hashable {
         return Reading(pair[0], pair[1])
     }
 
+    /// The written words, in the order of `word(_:)`.
+    var words: [Range<String.Index>] {
+        text.split(separator: " ").map { $0.startIndex..<$0.endIndex }
+    }
+
+    /// One word of the line as its own utterance, so that it is heard whole and without the line's intonation.
+    func word(_ index: Int) -> Reading {
+        func part(_ marked: String) -> String {
+            marked.split(separator: " ")[index].trimmingCharacters(in: CharacterSet(charactersIn: ".,!?;:"))
+        }
+        return Reading(part(spelling), ipa.isEmpty ? "" : part(pronunciation), speaker: speaker)
+    }
+
     // Raise each quiet hum independently, returning to unity at both word boundaries.
     func boostHums(in pcm: inout [Int16], frames: [Range<Int>]) {
         guard text.contains("___") else { return }
@@ -94,6 +107,8 @@ struct NoaInput {
 
 struct SpeechClip {
     static let rate = 22050
+    /// The faster of the two speeds that a repeated language prompt alternates between.
+    static let fastSpeed: Float = 1.75
     let pcm: Data
     let frames: [Range<Int>]
 

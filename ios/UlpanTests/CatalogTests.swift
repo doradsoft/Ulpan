@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Ulpan
 
@@ -183,6 +184,38 @@ final class CatalogTests: XCTestCase {
             XCTAssertEqual(matching.map(\.id), ["FRACTIONS", "SLICES"])
         } else {
             XCTFail("Expected FRACTIONS_JOURNEY on Shavuot")
+        }
+    }
+
+    @MainActor
+    func testHomeCardsAlignBeforeAndAfterPlayingPartOfASeries() throws {
+        let catalog = Catalog.shared
+        let game = try XCTUnwrap(catalog.cards.first { $0.id == "TRIANGLES" })
+        let series = try XCTUnwrap(catalog.series(for: "ANGLES"))
+        let matching = catalog.cards.filter { series.games.contains($0.id) }
+        let single = LibraryRowItem.single(game)
+        let stack = LibraryRowItem.series(series, matching)
+
+        for width in [CGFloat(141), 156, 210, 270] {
+            let layout = LibraryCardLayout(width: width, row: [single, stack])
+            let grid = LibraryCardLayout(width: width)
+            XCTAssertEqual(grid.headroom, 0)
+            XCTAssertEqual(LibraryCardLayout(width: width, row: [single]).artInset, grid.artInset)
+            XCTAssertEqual(layout.artSize, grid.artSize)
+            XCTAssertGreaterThanOrEqual(layout.headroom, max(layout.backRise, layout.badgeRise))
+            XCTAssertGreaterThan(layout.artInset, layout.badgeHeight - layout.badgeRise)
+
+            @MainActor func measure(_ item: LibraryRowItem, played: Set<String> = []) -> CGSize {
+                let card = LibraryCard(item: item, layout: layout, played: played)
+                    .environment(\.layoutDirection, .rightToLeft)
+                let host = UIHostingController(rootView: card)
+                return host.sizeThatFits(in: CGSize(width: width, height: 450))
+            }
+            let size = measure(single)
+            XCTAssertEqual(size.width, width, accuracy: 0.5)
+            XCTAssertGreaterThan(size.height, layout.artSize + layout.headroom + layout.artInset)
+            XCTAssertEqual(measure(stack), size)
+            XCTAssertEqual(measure(stack, played: ["ANGLES"]), size)
         }
     }
 

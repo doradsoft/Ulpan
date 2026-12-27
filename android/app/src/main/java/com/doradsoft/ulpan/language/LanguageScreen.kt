@@ -72,7 +72,7 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
         val previews = remember(exercise) {
             val pictures = exercise.pictures.map { pack.readings.getValue(it.he) }
             val tiles = exercise.tiles.mapNotNull { pack.pronunciations[it] }
-            (pictures + tiles).associateWith { it }
+            (pictures + tiles + prompt?.eachWord().orEmpty()).associateWith { it }
         }
         val reader = rememberBoardReader(previews, listOfNotNull(prompt, instruction, retry))
         val hint = remember { TimedHint(6000) }
@@ -97,13 +97,23 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                 } else pack.pronunciations[text]?.let { reader.preview(it) }
             }
         }
+        fun recite(replay: Boolean) {
+            if (!sound || studying) return
+            if (voice != null) {
+                reader.stop()
+                voice.recite(target.text, replay)
+            } else prompt?.let { reader.readPrompt(it, emptyList(), onlyIfIdle = !replay, alternate = replay) }
+        }
+        fun pronounceWord(index: Int) {
+            if (prompt == null) pronounce(target.text.split(' ')[index])
+            else if (!studying) reader.previewWord(prompt, index)
+        }
         var announced by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(voice, sound, lifecycle, studying, solved) {
             if (!announced && sound && !studying && !solved) {
                 lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
                 announced = true
-                if (prompt != null) reader.readPrompt(prompt, emptyList(), onlyIfIdle = true)
-                else pronounce(target.text)
+                recite(replay = false)
             }
         }
 
@@ -136,6 +146,7 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                 Mode.SENTENCE -> if (slot in exercise.tiles.indices && slot !in order) {
                     order = order + slot
                     incorrect = false
+                    pronounce(exercise.tiles[slot])
                 }
                 Mode.SPELL -> Unit
             }
@@ -175,7 +186,8 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                         target.text.commonPrefixWith(input.trim(), ignoreCase = true).length else null
                     val highlight = prompt?.let(reader::highlightFor) ?: letter?.let { it..it }
                     val unavailable = voice?.unavailable ?: (prompt == null || reader.failed)
-                    Target(pack, target.text.takeIf { model }, highlight, sound, unavailable) { pronounce(target.text) }
+                    Target(pack, target.text.takeIf { model }, highlight, sound, unavailable,
+                        onWord = ::pronounceWord) { recite(replay = true) }
                     when (mode) {
                         Mode.PICTURE -> Pictures(exercise, available, hint.visible, solved, wrongPicture, ::choose) {
                             voice?.stop()
@@ -209,9 +221,11 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
 
 @Composable
 private fun Target(pack: LanguagePack, model: String?, highlight: IntRange?, sound: Boolean, unavailable: Boolean,
-                   replay: () -> Unit) {
+                   onWord: (Int) -> Unit, replay: () -> Unit) {
+    val phrase = model?.takeIf { sound && ' ' in it }
     Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFFFFE8B7)).testTag("language-replay")
         .clickable(enabled = sound, role = Role.Button, onClickLabel = "האזנה ב${pack.label}", onClick = replay)
+        .wordActions(listOfNotNull(phrase)) { _, word -> onWord(word) }
         .heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (sound && !unavailable) SpeakerIcon()
@@ -221,7 +235,8 @@ private fun Target(pack: LanguagePack, model: String?, highlight: IntRange?, sou
                 .clearAndSetSemantics { text = visible },
                 maxLines = wordLines(model), autoSize = TextAutoSize.StepBased(12.sp, 29.sp),
                 style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center, textDirection = if (pack.rtl) TextDirection.Rtl else TextDirection.Ltr))
+                    textAlign = TextAlign.Center, textDirection = if (pack.rtl) TextDirection.Rtl else TextDirection.Ltr),
+                onWord = onWord.takeIf { phrase != null })
         } else Text(when {
             !sound -> "הקול מושתק · רמז יציג את הכתוב"
             unavailable -> "להצגת הכתוב לחצו על רמז"

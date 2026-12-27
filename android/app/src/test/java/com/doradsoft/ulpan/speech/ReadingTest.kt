@@ -124,4 +124,16 @@ class ReadingTest {
         }
         assertThrows(IllegalArgumentException::class.java) { Reading("ש|ער", "ʃaʔaʁ") }
     }
+
+    @Test fun wordsOfALineKeepTheirSoundsAndSpeakerWithoutPunctuation() {
+        val line = Reading("Two apples, please.", "tˈuː ˈæpəlz plˈiːz", speaker = "ljspeech")
+        val words = line.eachWord()
+        assertEquals(listOf("Two", "apples", "please"), words.map { it.text })
+        assertEquals(listOf("tˈuː", "ˈæpəlz", "plˈiːz"), words.map { it.ipa })
+        assertTrue(words.all { it.speaker == "ljspeech" })
+        assertEquals("apples,", line.text.substring(line.words[1]))
+        val hebrew = Reading("נ|סו שוב", "na|sˈu ʃˈuv").word(0)
+        assertEquals(listOf(0..0, 1..2), hebrew.syllables)
+        assertTrue(hebrew.eachWord().isEmpty())
+    }
 }

@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.doradsoft.ulpan.LocalGameOptions
+import com.doradsoft.ulpan.speech.FAST_SPEED
 import java.util.Locale
 
 internal fun installedVoice(locale: Locale, voices: Set<Voice>): Voice? = voices.filter {
@@ -32,6 +33,8 @@ internal class LanguageVoice(private val locale: Locale) {
     private var ready = false
     private var pending: String? = null
     private var utterance = 0
+    private var prompt: String? = null
+    private var heard = 0
     var unavailable by mutableStateOf(false)
         private set
 
@@ -43,7 +46,7 @@ internal class LanguageVoice(private val locale: Locale) {
                     val tts = engine ?: return@post
                     ready = status == TextToSpeech.SUCCESS && runCatching { configure(tts) }.getOrDefault(false)
                     unavailable = !ready
-                    if (ready) pending?.let(::play)
+                    if (ready) pending?.let { play(it) }
                     pending = null
                 }
             }
@@ -56,7 +59,6 @@ internal class LanguageVoice(private val locale: Locale) {
         if (tts.setVoice(voice) != TextToSpeech.SUCCESS || tts.voice?.name != voice.name) return false
         tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-        tts.setSpeechRate(.85f)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) = Unit
             override fun onDone(id: String?) = Unit
@@ -68,12 +70,21 @@ internal class LanguageVoice(private val locale: Locale) {
         return true
     }
 
-    fun play(text: String) {
+    /** Every further [replay] of a prompt changes between regular speed and [FAST_SPEED]. */
+    fun recite(text: String, replay: Boolean) {
+        if (!replay || text != prompt) heard = 0
+        prompt = text
+        play(text, if (heard % 2 == 1) FAST_SPEED else 1f)
+        if (pending == null && !unavailable) heard++
+    }
+
+    fun play(text: String, speed: Float = 1f) {
         val tts = engine ?: return
         if (!ready) {
             if (!unavailable) pending = text
             return
         }
+        tts.setSpeechRate(.85f * speed)
         val id = (++utterance).toString()
         unavailable = runCatching { tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS }
             .getOrDefault(true)

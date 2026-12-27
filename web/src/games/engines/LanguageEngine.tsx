@@ -2,6 +2,7 @@
 
 import { ArtImage } from "@/components/ArtImage";
 import { SpokenText } from "@/components/SpokenText";
+import { SpokenWords } from "@/components/SpokenWords";
 import { DealHistory } from "@/core/dealHistory";
 import { languageCards } from "@/core/languages";
 import { loadGeneratedJson } from "@/games/clientData";
@@ -117,7 +118,7 @@ type ExerciseProps = LessonProps & {
 function Exercise(props: ExerciseProps) {
   const { exercise, pack, solved, reader, level, hintActive } = props;
   const { kind, target } = exercise;
-  const { soundOn, speakLanguage } = reader;
+  const { soundOn, recite } = reader;
   const showModel = kind === "picture" || level === 2 || hintActive || solved;
   const dir = pack.rtl ? "rtl" : "ltr";
 
@@ -126,12 +127,12 @@ function Exercise(props: ExerciseProps) {
     const read = () => {
       if (document.hidden) return;
       document.removeEventListener("visibilitychange", read);
-      speakLanguage(target.text, pack);
+      recite([target.text], pack);
     };
     if (document.hidden) document.addEventListener("visibilitychange", read);
     else read();
     return () => document.removeEventListener("visibilitychange", read);
-  }, [target, pack, soundOn, speakLanguage, solved]);
+  }, [target, pack, soundOn, recite, solved]);
 
   return (
     <div className="language-exercise" data-kind={kind}>
@@ -144,13 +145,15 @@ function Exercise(props: ExerciseProps) {
             </strong>
           </>
         )}
-        <button
-          type="button"
-          className="language-replay"
-          data-testid="language-replay"
-          disabled={!soundOn}
-          onClick={() => speakLanguage(target.text, pack)}
-        >
+        <div className="language-replay" data-muted={!soundOn}>
+          <button
+            type="button"
+            className="replay-surface"
+            aria-label={`השמעה ב${pack.label}`}
+            data-testid="language-replay"
+            disabled={!soundOn}
+            onClick={() => recite([target.text], pack, true)}
+          />
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="12" fill="var(--teal)" />
             <path d="M4 10H7L11 6V18L7 14H4Z" fill="white" />
@@ -164,17 +167,14 @@ function Exercise(props: ExerciseProps) {
           </svg>
           {showModel ? (
             <bdi dir={dir} lang={pack.locale} data-testid="language-model">
-              <SpokenText
-                text={target.text}
-                highlight={reader.highlightFor(target.text)}
-              />
+              <SpokenWords line={target.text} voice={pack} reader={reader} />
             </bdi>
           ) : soundOn ? (
             `השמעה ב${pack.label}`
           ) : (
             "הקול מושתק"
           )}
-        </button>
+        </div>
       </div>
       {exercise.kind === "picture" ? (
         <Pictures {...props} exercise={exercise} />
@@ -354,9 +354,15 @@ function Sentence({
         aria-live="polite"
       >
         {order.map((i, position) => (
-          <span key={i} data-error={hintActive && position === firstError}>
+          <button
+            key={i}
+            type="button"
+            disabled={!reader.soundOn}
+            data-error={hintActive && position === firstError}
+            onClick={() => reader.speakLanguage(tiles[i], pack)}
+          >
             {tiles[i]}{" "}
-          </span>
+          </button>
         ))}
       </div>
       <div dir={dir} lang={pack.locale} className="language-tiles">
