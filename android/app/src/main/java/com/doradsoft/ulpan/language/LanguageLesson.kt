@@ -22,6 +22,7 @@ internal enum class Deck { DAILY, CONVERSATION, PARASHA }
 internal data class LanguagePack(
     val label: String, val locale: String, val rtl: Boolean, val deck: Deck,
     val entries: List<Entry>, val readings: Map<String, Reading>, val instructions: Map<Mode, Reading>,
+    val pronunciations: Map<String, Reading>,
 )
 
 internal fun loadLanguagePack(assets: AssetManager, game: Game): LanguagePack {
@@ -47,8 +48,15 @@ internal fun parseLanguagePack(root: JSONObject, id: String, card: String): Lang
     }.associateBy { it.text }
     val instructions = language.getJSONObject("instructions")
     val prompts = Mode.entries.associateWith { hebrew.getValue(instructions.getString(it.name.lowercase())) }
+    val speaker = language.optString("speaker")
+    val pronunciations = if (speaker.isEmpty()) emptyMap() else {
+        val dictionary = language.getJSONObject("pronunciations")
+        dictionary.keys().asSequence().associateWith { text ->
+            Reading(text, dictionary.getString(text), speaker = speaker)
+        }
+    }
     return LanguagePack(language.getString("label"), language.getString("locale"), language.getBoolean("rtl"),
-        type, entries, hebrew, prompts)
+        type, entries, hebrew, prompts, pronunciations)
 }
 
 internal data class Exercise(

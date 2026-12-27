@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -22,11 +23,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -44,7 +45,8 @@ import kotlinx.coroutines.flow.first
 internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, today: HebrewDay) {
     val assets = LocalContext.current.assets
     val pack = remember(game, assets) { loadLanguagePack(assets, game) }
-    val voice = rememberLanguageVoice(pack.locale)
+    // Only packs without bundled pronunciations need an installed speech engine.
+    val voice = if (pack.pronunciations.isEmpty()) rememberLanguageVoice(pack.locale) else null
     fun deal(seed: Int) = dealLesson(pack.deck, level, pack.entries, today, seed)
     fun nextSeed() = DealHistory.dealFresh("${game.name}:$level",
         signature = { rounds -> rounds.joinToString("|") { it.target.text } }, build = ::deal).first
@@ -66,8 +68,13 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
         var studying by rememberSaveable { mutableStateOf(false) }
         if (studying) StudyUnit(game) { studying = false }
         val instruction = pack.instructions.getValue(mode)
-        val reader = rememberBoardReader(exercise.pictures.map { pack.readings.getValue(it.he) }.associateWith { it },
-            listOf(instruction, retry))
+        val prompt = pack.pronunciations[target.text]
+        val previews = remember(exercise) {
+            val pictures = exercise.pictures.map { pack.readings.getValue(it.he) }
+            val tiles = exercise.tiles.mapNotNull { pack.pronunciations[it] }
+            (pictures + tiles).associateWith { it }
+        }
+        val reader = rememberBoardReader(previews, listOfNotNull(prompt, instruction, retry))
         val hint = remember { TimedHint(6000) }
         var incorrect by rememberSaveable { mutableStateOf(false) }
         var wrongPicture by rememberSaveable { mutableIntStateOf(-1) }
@@ -84,16 +91,19 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
         val sound = LocalGameOptions.current.soundOn
         fun pronounce(text: String) {
             if (sound && !studying) {
-                reader.stop()
-                voice.play(text)
+                if (voice != null) {
+                    reader.stop()
+                    voice.play(text)
+                } else pack.pronunciations[text]?.let { reader.preview(it) }
             }
         }
         var announced by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(voice, lifecycle, studying, solved) {
+        LaunchedEffect(voice, sound, lifecycle, studying, solved) {
             if (!announced && sound && !studying && !solved) {
                 lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
                 announced = true
-                pronounce(target.text)
+                if (prompt != null) reader.readPrompt(prompt, emptyList(), onlyIfIdle = true)
+                else pronounce(target.text)
             }
         }
 
@@ -105,7 +115,7 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                 if (mode == Mode.SPELL) focus.clearFocus()
                 hint.dismiss()
             }
-            voice.stop()
+            voice?.stop()
             val finished = index + 1 == main.size + progress.missed.size
             reader.read(null, if (correct) null else retry, Applause.forCompletion(correct, finished))
         }
@@ -147,10 +157,10 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                 .heightIn(min = maxHeight).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 GameHeader(game, index + 1, total, onHome, onHint = hint::toggle, hintVisible = hint.visible,
-                    hintEnabled = !solved, onStudy = { voice.stop(); reader.stop(); studying = true })
+                    hintEnabled = !solved, onStudy = { voice?.stop(); reader.stop(); studying = true })
                 if (reviewing) Text("חזרה", Modifier.testTag("language-review"), color = Teal, fontFamily = Body,
                     fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                if (!solved) QuestionSign(reader, instruction, Modifier.fillMaxWidth(), beforeReplay = voice::stop)
+                if (!solved) QuestionSign(reader, instruction, Modifier.fillMaxWidth(), beforeReplay = { voice?.stop() })
                 else Text(if (last) "יישר כוח! סיימתם את השיעור" else "כל הכבוד!",
                     Modifier.heightIn(min = 48.dp).padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     fontWeight = FontWeight.Bold, fontFamily = Body, fontSize = 22.sp, color = Teal)
@@ -163,10 +173,12 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                     val model = mode == Mode.PICTURE || level == Difficulty.BIG || hint.visible || solved
                     val letter = if (mode == Mode.SPELL && hint.visible)
                         target.text.commonPrefixWith(input.trim(), ignoreCase = true).length else null
-                    Target(pack, target.text.takeIf { model }, letter, sound, voice.unavailable) { pronounce(target.text) }
+                    val highlight = prompt?.let(reader::highlightFor) ?: letter?.let { it..it }
+                    val unavailable = voice?.unavailable ?: (prompt == null || reader.failed)
+                    Target(pack, target.text.takeIf { model }, highlight, sound, unavailable) { pronounce(target.text) }
                     when (mode) {
                         Mode.PICTURE -> Pictures(exercise, available, hint.visible, solved, wrongPicture, ::choose) {
-                            voice.stop()
+                            voice?.stop()
                             reader.preview(pack.readings.getValue(it.he))
                         }
                         Mode.SPELL -> Spelling(pack, input, solved, incorrect,
@@ -196,22 +208,21 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
 }
 
 @Composable
-private fun Target(pack: LanguagePack, model: String?, letter: Int?, sound: Boolean, unavailable: Boolean,
+private fun Target(pack: LanguagePack, model: String?, highlight: IntRange?, sound: Boolean, unavailable: Boolean,
                    replay: () -> Unit) {
     Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFFFFE8B7)).testTag("language-replay")
         .clickable(enabled = sound, role = Role.Button, onClickLabel = "האזנה ב${pack.label}", onClick = replay)
         .heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (sound && !unavailable) SpeakerIcon()
-        if (model != null) Text(buildAnnotatedString {
-            append(model)
-            if (letter != null && letter in model.indices) {
-                addStyle(SpanStyle(color = Color.White, background = Teal), letter, letter + 1)
-            }
-        }, Modifier.testTag("language-model"), color = Ink, fontFamily = Body,
-            fontWeight = FontWeight.ExtraBold, fontSize = 29.sp, textAlign = TextAlign.Center,
-            style = TextStyle(textDirection = if (pack.rtl) TextDirection.Rtl else TextDirection.Ltr))
-        else Text(when {
+        if (model != null) {
+            val visible = readAlong(model, highlight?.takeIf { it.last < model.length })
+            ReadAlongText(visible, Modifier.weight(1f, fill = false).testTag("language-model")
+                .clearAndSetSemantics { text = visible },
+                maxLines = if (' ' in model) 2 else 1, autoSize = TextAutoSize.StepBased(12.sp, 29.sp),
+                style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center, textDirection = if (pack.rtl) TextDirection.Rtl else TextDirection.Ltr))
+        } else Text(when {
             !sound -> "הקול מושתק · רמז יציג את הכתוב"
             unavailable -> "להצגת הכתוב לחצו על רמז"
             else -> "האזנה ב${pack.label}"

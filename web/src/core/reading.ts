@@ -26,23 +26,30 @@ export class Reading {
   readonly spelling: string;
   readonly pronunciation: string;
   readonly cue?: string;
+  readonly speaker: string;
   readonly syllables: CharRange[];
   readonly sounds: CharRange[];
   readonly words: CharRange[];
 
-  constructor(spelling: string, pronunciation: string, cue?: string) {
+  constructor(
+    spelling: string,
+    pronunciation: string,
+    cue?: string,
+    speaker = "noa",
+  ) {
     this.spelling = spelling;
     this.pronunciation = pronunciation;
     this.text = spelling.replace(/\|/g, "");
     this.ipa = pronunciation.replace(/\|/g, "");
     this.cue = cue;
+    this.speaker = speaker;
     this.syllables = parseMarkedRanges(spelling);
     this.sounds = parseMarkedRanges(pronunciation);
     this.words = parseMarkedRanges(this.text);
   }
 
   get key(): string {
-    return `${this.text}\u0000${this.ipa}\u0000${this.cue ?? ""}`;
+    return `${this.speaker}\u0000${this.spelling}\u0000${this.pronunciation}\u0000${this.cue ?? ""}`;
   }
 
   highlightAt(

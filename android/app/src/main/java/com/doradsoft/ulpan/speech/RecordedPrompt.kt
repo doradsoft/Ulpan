@@ -19,7 +19,8 @@ internal class RecordedPrompts(private val assets: AssetManager) {
     }
 
     suspend fun load(reading: Reading): SpeechClip? {
-        if ("___" in reading.text) return null
+        // This archive contains recordings of the Hebrew speaker only.
+        if (reading.speaker != "noa" || "___" in reading.text) return null
         return try {
             val entry = index.optJSONArray(NoaInput(reading).text) ?: return null
             val cue = reading.cue?.let { assets.readPcm(it) }

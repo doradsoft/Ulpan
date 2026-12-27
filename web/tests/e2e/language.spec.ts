@@ -168,9 +168,99 @@ test("TEEN builds a left-to-right sentence with a hint, undo and whole-answer sc
   await expect(page.getByTestId("game-progress")).toContainText("מתוך 6");
 });
 
-test("the on-device English target autoplays, replays and stops on mute and exit", async ({
+test("with system speech absent, the bundled model speaks English and Hebrew in the same game", async ({
   page,
 }) => {
+  test.setTimeout(75_000);
+  type AudioTrace = {
+    requests: { speaker: string; text: string }[];
+    playback: { peak: number; length: number; rate: number; state: string }[];
+  };
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", { value: undefined });
+    const trace: AudioTrace = { requests: [], playback: [] };
+    Object.assign(window, { audioTrace: trace });
+    // Observe the actual worker and audio graph without replacing synthesis.
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+      const msg = args[0] as { type: string; speaker: string; text: string };
+      if (msg?.type === "synthesize")
+        trace.requests.push({ speaker: msg.speaker, text: msg.text });
+      Reflect.apply(send, this, args);
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (!this.buffer) return;
+      const samples = this.buffer.getChannelData(0);
+      let peak = 0;
+      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+      trace.playback.push({
+        peak,
+        length: samples.length,
+        rate: this.buffer.sampleRate,
+        state: this.context.state,
+      });
+    };
+  });
+  const trace = () =>
+    page.evaluate(
+      () => (window as unknown as { audioTrace: AudioTrace }).audioTrace,
+    );
+  const played = (count: number) =>
+    expect
+      .poll(async () => (await trace()).playback.length, { timeout: 25_000 })
+      .toBe(count);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByTestId("age-2").click();
+  await expect(page.getByTestId("age-2")).toBeChecked();
+  await page.getByTestId("game-card-LANG_TALK").first().click();
+  const phrase = await model(page).textContent();
+  await played(1);
+  const request = { speaker: "ljspeech", text: phrase };
+  expect((await trace()).requests).toContainEqual(request);
+  // The replay reuses the clip, while the word requires fresh offline synthesis.
+  await page.context().setOffline(true);
+  await page.getByTestId("language-replay").click();
+  await played(2);
+  expect(
+    (await trace()).requests.filter((item) => item.text === phrase),
+  ).toEqual([request]);
+  const tile = page.getByTestId(/^language-tile-/).first();
+  const word = await tile.getAttribute("aria-label");
+  await tile.click({ delay: 600 });
+  await played(3);
+  expect((await trace()).requests).toContainEqual({
+    speaker: "ljspeech",
+    text: word,
+  });
+  await expect(page.getByTestId("language-answer")).toBeEmpty();
+  await page.getByTestId("replay-question").click();
+  await played(4);
+  const { requests, playback } = await trace();
+  expect(requests).toContainEqual({
+    speaker: "noa",
+    text: pack.instructions.sentence,
+  });
+  for (const clip of playback) {
+    expect(clip.rate).toBe(22050);
+    expect(clip.peak).toBeGreaterThan(0.2);
+    expect(clip.length).toBeGreaterThan(2500);
+    expect(clip.state).toBe("running");
+  }
+});
+
+test("packs without an embedded speaker can use a local device voice", async ({
+  page,
+}) => {
+  await page.route("**/generated/data/languages.json", (route) =>
+    route.fulfill({
+      json: {
+        languages: [{ ...pack, speaker: undefined, pronunciations: undefined }],
+      },
+    }),
+  );
   await page.addInitScript(() => {
     const synth = new EventTarget();
     const log: string[] = [];
@@ -212,16 +302,17 @@ test("the on-device English target autoplays, replays and stops on mute and exit
     .toEqual([expected, "stop", expected, "stop", expected, "stop"]);
 });
 
-test("the lesson stays playable without speech and TEEN can reveal spelling on request", async ({
+test("the lesson stays playable without audio and TEEN can reveal spelling on request", async ({
   page,
 }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "speechSynthesis", { value: undefined });
+    Object.defineProperty(window, "Worker", { value: undefined });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/game/lang_torah/");
-  await expect(footer(page)).toContainText("אין כרגע הקראה באנגלית");
+  await expect(footer(page)).toContainText("ההקראה אינה זמינה");
   await page.getByTestId("difficulty-button").click();
   await page.getByTestId("level-stop-3").click();
   await expect(pictures(page)).toHaveCount(4);

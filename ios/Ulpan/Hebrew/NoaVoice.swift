@@ -4,6 +4,9 @@ import onnxruntime_objc
 #endif
 
 struct Reading: Hashable {
+    // Both the playback queue and the clip cache distinguish speakers, even for identical IPA.
+    static let hebrewSpeaker = "noa"
+    let speaker: String
     let text: String
     let ipa: String
     let spelling: String
@@ -11,7 +14,8 @@ struct Reading: Hashable {
     let spans: [Range<String.Index>]
     let sounds: [Range<Int>]
 
-    init(_ spelling: String, _ pronunciation: String) {
+    init(_ spelling: String, _ pronunciation: String, speaker: String = Reading.hebrewSpeaker) {
+        self.speaker = speaker
         self.spelling = spelling
         self.pronunciation = pronunciation
         let text = spelling.replacingOccurrences(of: "|", with: "")
@@ -72,9 +76,13 @@ struct Reading: Hashable {
 struct NoaInput {
     private static let boundary = " "
     let text: String
+    let scales: [Float]
 
     init(_ reading: Reading) {
-        text = Self.boundary + reading.ipa + (reading.text.hasSuffix("?") ? "?" : ".")
+        // A boundary before the pause keeps the last consonant of single English words audible.
+        let tail = reading.speaker == "ljspeech" && !reading.ipa.contains(" ") ? Self.boundary : ""
+        text = Self.boundary + reading.ipa + tail + (reading.text.hasSuffix("?") ? "?" : ".")
+        scales = [0.45, reading.speaker == "ljspeech" ? 1.22 : 1.5, 0.35]
     }
 
     func frameIndex(_ ipaOffset: Int) -> Int {
@@ -137,6 +145,7 @@ private enum VoiceError: Error { case unavailable, badPhoneme, invalidClip }
 private final class NoaVoice {
     private struct Config: Decodable {
         let phoneme_id_map: [String: [Int64]]
+        let speaker_id_map: [String: Int64]
         let hop_length: Int
     }
 
@@ -170,7 +179,8 @@ private final class NoaVoice {
     }
 
     func render(_ reading: Reading) throws -> SpeechClip {
-        guard !reading.ipa.isEmpty, reading.sounds.count == reading.spans.count else {
+        guard let speaker = config.speaker_id_map[reading.speaker],
+              !reading.ipa.isEmpty, reading.sounds.count == reading.spans.count else {
             throw VoiceError.badPhoneme
         }
         func token(_ symbol: String) throws -> Int64 {
@@ -186,8 +196,8 @@ private final class NoaVoice {
         let inputs = try [
             "input": tensor(ids, .int64, [1, NSNumber(value: ids.count)]),
             "input_lengths": tensor([Int64(ids.count)], .int64, [1]),
-            "sid": tensor([Int64(0)], .int64, [1]),
-            "scales": tensor([Float(0.45), 1.5, 0.35], .float, [3])
+            "sid": tensor([speaker], .int64, [1]),
+            "scales": tensor(input.scales, .float, [3])
         ]
         let result = try session.run(withInputs: inputs, outputNames: ["output", "frame_ends"], runOptions: nil)
         let samples = try floats(result["output"])

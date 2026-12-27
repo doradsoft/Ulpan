@@ -198,7 +198,7 @@ The basket and scales games each have five randomized challenges. The scales dra
 
 ### English for Hebrew speakers
 
-Choose **אנגלית** as either learning language in **לימוד שפות**. English is selected by default. The other choices are available in the picker while their lessons are in preparation. You can change the level just as in other games. The speaker by the exercise plays English using an installed voice. The question button reads the Hebrew instruction. If no local English voice is available, use the written prompt or tap **רמז** to see it.
+Choose **אנגלית** as either learning language in **לימוד שפות**. English is selected by default. The other choices are available in the picker while their lessons are in preparation. You can change the level just as in other games. The speaker by the exercise plays English using the app’s offline voice, even on a device without an English voice installed. The question button reads the Hebrew instruction. Tap **רמז** for a written example.
 
 * **אנגלית בבית** introduces objects such as a cup, a ball and a pencil. Match the English word to its picture. Hold a picture to hear its name in Hebrew.
 * **הפרשה באנגלית** uses paintings from בראשית and שמות. Look for the detail named under each painting. A correct choice shows the verse reference. The game includes vocabulary from the current weekly portion when a corresponding painting is available.

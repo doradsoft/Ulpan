@@ -117,7 +117,7 @@ type ExerciseProps = LessonProps & {
 function Exercise(props: ExerciseProps) {
   const { exercise, pack, solved, reader, level, hintActive } = props;
   const { kind, target } = exercise;
-  const { soundOn, speakLocal } = reader;
+  const { soundOn, speakLanguage } = reader;
   const showModel = kind === "picture" || level === 2 || hintActive || solved;
   const dir = pack.rtl ? "rtl" : "ltr";
 
@@ -126,12 +126,12 @@ function Exercise(props: ExerciseProps) {
     const read = () => {
       if (document.hidden) return;
       document.removeEventListener("visibilitychange", read);
-      speakLocal(target.text, pack.locale);
+      speakLanguage(target.text, pack);
     };
     if (document.hidden) document.addEventListener("visibilitychange", read);
     else read();
     return () => document.removeEventListener("visibilitychange", read);
-  }, [target, pack.locale, soundOn, speakLocal, solved]);
+  }, [target, pack, soundOn, speakLanguage, solved]);
 
   return (
     <div className="language-exercise" data-kind={kind}>
@@ -149,7 +149,7 @@ function Exercise(props: ExerciseProps) {
           className="language-replay"
           data-testid="language-replay"
           disabled={!soundOn}
-          onClick={() => speakLocal(target.text, pack.locale)}
+          onClick={() => speakLanguage(target.text, pack)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="12" fill="var(--teal)" />
@@ -164,7 +164,10 @@ function Exercise(props: ExerciseProps) {
           </svg>
           {showModel ? (
             <bdi dir={dir} lang={pack.locale} data-testid="language-model">
-              {target.text}
+              <SpokenText
+                text={target.text}
+                highlight={reader.highlightFor(target.text)}
+              />
             </bdi>
           ) : soundOn ? (
             `השמעה ב${pack.label}`
@@ -365,7 +368,7 @@ function Sentence({
             selected={word === next}
             disabled={solved || order.includes(i)}
             onSelect={() => pick(i)}
-            onPreview={() => reader.speakLocal(word, pack.locale)}
+            onPreview={() => reader.speakLanguage(word, pack)}
             submitsOnTap={false}
           >
             {word}

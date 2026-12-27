@@ -284,4 +284,21 @@ final class HebrewTests: XCTestCase {
             XCTAssertTrue(clip.frames.allSatisfy { !$0.isEmpty && $0.upperBound <= clip.pcm.count / 2 })
         }
     }
+
+    func testBundledVoiceRendersEnglishWithoutSystemSpeechAndCachesBySpeaker() async throws {
+        let engine = HebrewSpeech()
+        let pack = try XCTUnwrap(LanguageLibrary.shared.languages.first { $0.id == .english })
+        let phrase = try XCTUnwrap(pack.conversation.first?.text)
+        let english = try XCTUnwrap(pack.reading(phrase))
+        let result = await engine.clip(english)
+        let clip = try XCTUnwrap(result)
+        XCTAssertFalse(clip.pcm.isEmpty)
+        XCTAssertEqual(clip.frames.count, phrase.split(separator: " ").count)
+        XCTAssertTrue(clip.frames.allSatisfy { !$0.isEmpty && $0.upperBound <= clip.pcm.count / 2 })
+        let unknown = Reading(english.text, english.ipa, speaker: "missing-voice")
+        let missing = await engine.clip(unknown)
+        XCTAssertNil(missing)
+        let replay = await engine.clip(english)
+        XCTAssertEqual(replay?.pcm, clip.pcm)
+    }
 }

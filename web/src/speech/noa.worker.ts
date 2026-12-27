@@ -6,6 +6,7 @@ export interface SynthesizeRequest {
   requestId: number;
   text: string;
   ipa: string;
+  speaker: string;
   syllables: CharRange[];
   sounds: CharRange[];
   cue?: string;
@@ -20,6 +21,7 @@ export type WorkerRequest = SynthesizeRequest | ReleaseRequest;
 export interface SynthesizeResponse {
   type: "result";
   requestId: number;
+  speaker?: string;
   samples: Float32Array | null;
   spans: SampleSpan[];
   error?: string;

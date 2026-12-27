@@ -109,11 +109,13 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         read(reading(text) ?? Reading(text, ""))
     }
 
-    /// A language lesson shares the same interruptible, local speech channel as Hebrew.
-    func say(_ text: String, locale: String) {
+    /// A pack with its own voice never depends on an installed system voice.
+    func say(_ text: String, in pack: LanguagePack) {
         guard soundOn, !text.isEmpty else { return }
+        if let reading = pack.reading(text) { return read(reading) }
         stop()
-        _ = speak(text, locale: locale)
+        guard pack.speaker == nil, pack.pronunciations == nil else { failed = true; return }
+        _ = speak(text, locale: pack.locale)
     }
 
     func preview(_ reading: Reading) { read(reading) }
@@ -178,8 +180,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 active = reading
                 if let clip {
                     await playPCM(clip)
-                } else {
+                } else if reading.speaker == Reading.hebrewSpeaker {
                     await useInstalledVoice(for: reading)
+                } else {
+                    failed = true
                 }
                 guard !Task.isCancelled else { return }
                 active = nil

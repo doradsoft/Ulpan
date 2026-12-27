@@ -1,6 +1,7 @@
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { LanguageDeck, LanguageIndexEntry } from "@/core/languages";
 import type { Level } from "@/core/types";
+import type { LanguageVoice } from "@/speech/WebBoardReader";
 
 export interface LanguageItem {
   text: string;
@@ -10,9 +11,8 @@ export interface LanguageItem {
   portion?: string;
 }
 
-export interface LanguagePack extends LanguageIndexEntry {
+export interface LanguagePack extends LanguageIndexEntry, LanguageVoice {
   instructions: Record<LanguageExercise["kind"], string>;
-  locale: string;
   rtl: boolean;
   daily: LanguageItem[];
   parasha: LanguageItem[];

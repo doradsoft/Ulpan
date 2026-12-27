@@ -7,7 +7,7 @@ import {
 } from "../../src/core/catalog";
 import { HebrewDay, PARASHA_IDS } from "../../src/core/hebrewCalendar";
 import { languageRoutes, selectedLanguage } from "../../src/core/languages";
-import { lookupReading } from "../../src/core/reading";
+import { Reading, lookupReading } from "../../src/core/reading";
 import {
   getServerCatalog,
   getServerStudyUnits,
@@ -21,6 +21,7 @@ import {
   spellingMatches,
 } from "../../src/games/engines/language";
 import { localVoice } from "../../src/speech/localVoice";
+import { buildNoaInputText, tokenizeNoaInput } from "../../src/speech/noaMath";
 
 const packs: LanguagePack[] = JSON.parse(
   readFileSync("public/generated/data/languages.json", "utf8"),
@@ -29,6 +30,31 @@ const pack = packs.find((p) => p.id === "ENGLISH")!;
 const ids = ["LANG_DAILY", "LANG_TALK", "LANG_TORAH"];
 
 describe("English pack", () => {
+  test("the bundled English voice covers every target and tile without reusing Hebrew clips", () => {
+    const model = JSON.parse(
+      readFileSync("public/generated/audio/noa.json", "utf8"),
+    );
+    expect(pack.speaker).toBe("ljspeech");
+    expect(model.speaker_id_map[pack.speaker!]).toBe(1);
+    const prompts = new Set([
+      ...pack.daily.map((item) => item.text),
+      ...pack.parasha.map((item) => item.text),
+      ...pack.conversation.flatMap(({ text }) => [text, ...text.split(" ")]),
+    ]);
+    for (const text of prompts) {
+      const ipa = pack.pronunciations?.[text];
+      if (!ipa) throw new Error(`Missing pronunciation for ${text}`);
+      const reading = new Reading(text, ipa, undefined, pack.speaker);
+      expect(reading.sounds.length).toBe(reading.words.length);
+      expect(reading.key === new Reading(text, ipa).key).toBe(false);
+      const input = buildNoaInputText(text, ipa, pack.speaker);
+      expect(input.at(-2) === " ").toBe(!ipa.includes(" "));
+      expect(
+        tokenizeNoaInput(input, model.phoneme_id_map).length,
+      ).toBeGreaterThan(4);
+    }
+  });
+
   test("additional packs resolve by their own card IDs, deck names and labels", () => {
     const other = {
       ...pack,

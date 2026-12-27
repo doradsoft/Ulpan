@@ -18,6 +18,8 @@ import com.doradsoft.ulpan.GameOptions
 import com.doradsoft.ulpan.HebrewDay
 import com.doradsoft.ulpan.LocalGameOptions
 import com.doradsoft.ulpan.Parasha
+import com.doradsoft.ulpan.speech.NoaVoice
+import com.doradsoft.ulpan.speech.sampleRate
 import java.util.Locale
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -70,8 +72,18 @@ class LanguageScreenTest {
             assertTrue(pack.entries.size >= 5)
             assertEquals(pack.entries.size, pack.entries.map { it.text }.distinct().size)
             assertEquals("אנגלית", pack.label)
-            Mode.entries.forEach { assertTrue(pack.instructions.getValue(it).text in pack.readings) }
+            Mode.entries.forEach {
+                val instruction = pack.instructions.getValue(it)
+                assertTrue(instruction.text in pack.readings)
+                assertEquals("noa", instruction.speaker)
+            }
             pack.entries.forEach { item ->
+                val spoken = if (pack.deck == Deck.CONVERSATION) item.text.split(' ') + item.text else listOf(item.text)
+                spoken.forEach { word ->
+                    val reading = pack.pronunciations.getValue(word)
+                    assertEquals("ljspeech", reading.speaker)
+                    assertEquals(word.split(' ').size, reading.sounds.size)
+                }
                 assertNotEquals(item.art, 0, context.resources.getIdentifier(item.art, "drawable", context.packageName))
                 if (game != Game.LANG_TALK) assertTrue(item.he in pack.readings)
                 if (game == Game.LANG_TORAH) {
@@ -86,18 +98,66 @@ class LanguageScreenTest {
         val data = context.assets.open("languages.json").bufferedReader().use { JSONObject(it.readText()) }
         val second = JSONObject(data.getJSONArray("languages").getJSONObject(0).toString())
         second.put("id", "ARABIC").put("label", "ערבית").put("locale", "ar-IL").put("rtl", true)
+        second.remove("speaker")
+        second.remove("pronunciations")
         second.getJSONObject("cards").put("daily", "ANOTHER_CARD")
         second.getJSONObject("instructions").put("picture", "בחרו")
         data.getJSONArray("readings").put(JSONObject().put("marked", "בח|רו").put("ipa", "baχ|ʁˈu"))
         second.getJSONArray("daily").getJSONObject(0).put("text", "كوب")
         data.getJSONArray("languages").put(second)
         val pack = parseLanguagePack(data, "ARABIC", "ANOTHER_CARD")
+        assertTrue(pack.pronunciations.isEmpty())
         assertEquals("ערבית", pack.label)
         assertEquals("ar-IL", pack.locale)
         assertTrue(pack.rtl)
         assertEquals("בחרו", pack.instructions.getValue(Mode.PICTURE).text)
         assertEquals(Deck.DAILY, pack.deck)
         assertEquals("كوب", pack.entries.first().text)
+    }
+
+    @Test fun bundledSpeakerSynthesizesWordsPhrasesAndTilesAlongsideHebrewPreviews() {
+        val daily = loadLanguagePack(context.assets, Game.LANG_DAILY)
+        val talk = loadLanguagePack(context.assets, Game.LANG_TALK)
+        val torah = loadLanguagePack(context.assets, Game.LANG_TORAH)
+        val phrase = talk.entries.first().text
+        val readings = listOf(
+            daily.pronunciations.getValue(daily.entries.first().text),
+            daily.readings.getValue(daily.entries.first().he),
+            talk.pronunciations.getValue(phrase),
+            talk.pronunciations.getValue(phrase.substringBefore(' ')),
+            torah.pronunciations.getValue(torah.entries.first().text),
+        )
+        NoaVoice(context.assets).use { voice ->
+            for (reading in readings) {
+                val clip = voice.synthesize(reading)
+                assertTrue(reading.text, clip.pcm.size > sampleRate / 8)
+                assertTrue(reading.text, clip.pcm.any { it > 1000 })
+                assertEquals(reading.sounds.size, clip.spans.size)
+                assertTrue(reading.text, clip.spans.all { !it.isEmpty() && it.first >= 0 && it.last < clip.pcm.size })
+            }
+        }
+    }
+
+    @Test fun englishStartsAndReplaysUsingTheBundledAudioTrackPlaybackClock() {
+        sound.value = true
+        val pack = show(Game.LANG_TALK, Difficulty.BIG)
+        val target = text("language-model")
+        val prompt = pack.pronunciations.getValue(target)
+        fun highlights() = ui.onNodeWithTag("language-model", useUnmergedTree = true)
+            .fetchSemanticsNode().config[SemanticsProperties.Text].single().spanStyles
+        // Only the offline AudioTrack's playback head drives the spoken-word spans.
+        fun waitForPlayback() = ui.waitUntil(30_000) {
+            highlights().any { span -> (span.start until span.end) in prompt.words }
+        }
+        waitForPlayback()
+        ui.waitUntil(10_000) { highlights().isEmpty() }
+        click("language-replay")
+        waitForPlayback()
+        sound.value = false
+        ui.waitUntil(5_000) { highlights().isEmpty() }
+        node("language-replay").assertIsNotEnabled()
+        assertEquals(target, text("language-model"))
+        node("next-round").assertDoesNotExist()
     }
 
     @Test fun littleUsesPicturesOnlyAndReviewsOneMissOnceEvenAfterAnotherError() {

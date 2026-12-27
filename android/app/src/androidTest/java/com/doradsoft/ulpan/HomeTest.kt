@@ -85,6 +85,7 @@ class HomeTest {
             Subcategory.DIGITAL_SYSTEMS, Subcategory.PHYSICS,
             Subcategory.DIRECTIONS, Subcategory.GEOGRAPHY, Subcategory.WORLD, Subcategory.ANATOMY, Subcategory.PHYSIOLOGY,
             Subcategory.MATTER, Subcategory.ATOM, Subcategory.TAXONOMY, Subcategory.LOW_VOLTAGE,
+            Subcategory.LANG_READING, Subcategory.LANG_WRITING, Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR,
         )
         assertLibrary(*rows)
         val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()

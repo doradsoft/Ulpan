@@ -24,9 +24,16 @@ struct LanguagePack: Decodable {
     let id: StudyLanguage
     let label, locale: String
     let rtl: Bool
+    let speaker: String?
+    let pronunciations: [String: String]?
     let cards: Cards
     let instructions: Instructions
     let daily, conversation, parasha: [LanguageTerm]
+
+    func reading(_ text: String) -> Reading? {
+        guard let speaker, let ipa = pronunciations?[text], !ipa.isEmpty else { return nil }
+        return Reading(text, ipa, speaker: speaker)
+    }
 
     func entries(for card: String) -> [LanguageTerm] {
         switch card {
