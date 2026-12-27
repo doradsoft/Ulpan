@@ -7,7 +7,7 @@ final class StudyTests: XCTestCase {
         let units = StudyText.units
         XCTAssertEqual(units.count, 49)
         let fragrances = try XCTUnwrap(units["FRAGRANCE"]?.cards)
-        XCTAssertEqual(fragrances.count, 4)
+        XCTAssertEqual(fragrances.count, 3)
         for card in fragrances {
             let pictures = try XCTUnwrap(card.art, card.title)
             XCTAssertFalse(pictures.isEmpty, card.title)

@@ -12,21 +12,21 @@ class FragranceTest {
         val cases = mapOf(
             "בורא עצי בשמים" to setOf("הדס", "ורד", "יסמין", "רוזמרין", "יערה"),
             "בורא עשבי בשמים" to setOf("סיגל ריחני", "יקינתון", "נרקיס בר בעל גבעול רך", "ריחן רך וחד־שנתי"),
-            "הנותן ריח טוב בפירות" to setOf("תפוח", "תפוז", "אתרוג", "אננס"),
             "בורא מיני בשמים" to setOf("ורד וסיגל", "הדס ויקינתון", "רוזמרין וסיגל", "יסמין ויקינתון")
                 .map { "$it טחונים יחד" }.toSet(),
         )
         assertEquals(cases, Fragrance.entries.groupBy { it.blessing.words.text }
             .mapValues { (_, items) -> items.map { it.label.text }.toSet() })
         assertEquals(Fragrance.entries.size, Fragrance.entries.map { it.image }.distinct().size)
-        assertEquals(listOf("עץ", "עשב", null, null), ScentBlessing.entries.map { it.clue })
+        assertEquals(listOf("עץ", "עשב", null), ScentBlessing.entries.map { it.clue })
     }
 
     @Test fun shuffledBoardsAreSolvableWithoutReusingAnyIllustration() {
         val levels = listOf(Difficulty.LITTLE, Difficulty.BIG, Difficulty.TEEN)
         assertEquals(levels.toSet(), Game.FRAGRANCE.levels)
-        for ((index, level) in levels.withIndex()) {
-            val expected = ScentBlessing.entries.take(index + 2).toSet()
+        val plants = setOf(ScentBlessing.TREE, ScentBlessing.HERB)
+        for (level in levels) {
+            val expected = if (level == Difficulty.TEEN) plants + ScentBlessing.MIXED else plants
             val openings = mutableSetOf<Set<Fragrance>>()
             val seen = mutableSetOf<Fragrance>()
             repeat(32) { seed ->

@@ -16,14 +16,17 @@ async function open(page: Page) {
   const sound = page.getByTestId("sound-toggle");
   if ((await sound.getAttribute("aria-pressed")) === "true")
     await sound.click();
-  await expect(right(page)).toHaveCount(3);
+  await expect(right(page)).toHaveCount(2);
+  await expect(left(page)).toHaveCount(2);
+  await expect(left(page).filter({ hasText: "בורא עצי בשמים" })).toBeVisible();
+  await expect(left(page).filter({ hasText: "בורא עשבי בשמים" })).toBeVisible();
 }
 
 async function level(page: Page, n: 1 | 3) {
   await page.getByTestId("difficulty-button").click();
   await expect(page.getByTestId("level-stop-0")).toBeDisabled();
   await page.getByTestId(`level-stop-${n}`).click();
-  await expect(right(page)).toHaveCount(n + 1);
+  await expect(right(page)).toHaveCount(n === 3 ? 3 : 2);
 }
 
 test("Fragrance shows the weekday context, illustrated study, and beginner plant clues", async ({
@@ -33,6 +36,9 @@ test("Fragrance shows the weekday context, illustrated study, and beginner plant
   await expect(page.getByTestId("feedback-footer")).toContainText("ביום חול");
   await expect(page.locator(".fragrance-clue")).toHaveCount(0);
   await page.getByTestId("study-button").click();
+  await expect(page.getByTestId("study-diagram").locator("strong")).toHaveCount(
+    3,
+  );
   await expect(
     page.getByTestId("study-diagram").locator("img").first(),
   ).toBeVisible();
@@ -63,9 +69,12 @@ test("Fragrance scores the illustrated specimen with its distinct blessing throu
     await expect(page.getByTestId("game-progress")).toContainText(
       `לוח ${board} מתוך 4`,
     );
-    await expect(left(page)).toHaveCount(4);
+    await expect(left(page)).toHaveCount(3);
+    await expect(
+      left(page).filter({ hasText: "בורא מיני בשמים" }),
+    ).toBeVisible();
     await expect(page.locator(".choice-tile--correct")).toHaveCount(0);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       const tile = right(page).nth(i);
       const name = await tile.locator(".spoken-word-wrap").innerText();
       const item = fragrances.find((f) => f.name === name);

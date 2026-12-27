@@ -126,7 +126,6 @@ struct VisualLibrary: Decodable {
     func fragranceBoards(_ level: Level) -> [[BlessingItem]] {
         guard level != .baby else { return [] }
         var keys = ["TREE", "HERB"]
-        if level >= .big { keys.append("FRUIT") }
         if level == .teen { keys.append("MIXED") }
         let groups = Dictionary(grouping: fragrances, by: \.group).mapValues { $0.shuffled() }
         return blessingPages(groups) { _ in keys }

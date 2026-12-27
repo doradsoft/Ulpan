@@ -19,10 +19,8 @@ export function fragranceBoards(
   rng: () => number = Math.random,
 ): Fragrance[][] {
   if (level === 0) return [];
-  const groups = (["TREE", "HERB", "FRUIT", "MIXED"] as const).slice(
-    0,
-    level + 1,
-  );
+  const groups: Fragrance["group"][] = ["TREE", "HERB"];
+  if (level === 3) groups.push("MIXED");
   const boards = Array.from({ length: 4 }, (): Fragrance[] => []);
   for (const group of groups) {
     const pool = items.filter((item) => item.group === group);

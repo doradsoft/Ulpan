@@ -87,7 +87,7 @@ export interface VisualCurriculumJson {
   fragrances: Array<{
     image: string;
     name: string;
-    group: "TREE" | "HERB" | "FRUIT" | "MIXED";
+    group: "TREE" | "HERB" | "MIXED";
     blessing: string;
   }>;
   tour: Array<{ name: string; image: string; angle: number; points: number[] }>;
