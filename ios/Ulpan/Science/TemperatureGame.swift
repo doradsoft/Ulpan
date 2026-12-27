@@ -14,8 +14,7 @@ struct TemperatureGame: View {
         .environment(\.layoutDirection, .leftToRight)
         .task(id: s.stage) {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "TEMP:\(s.level.rawValue)",
-                                               signature: { $0[0].chemical.symbol }) {
+                rounds = DealHistory.dealRounds(key: "TEMP:\(s.level.rawValue)", signature: \.chemical.symbol) {
                     Matter.shared.temperatureDeal(s.level)
                 }
             }
@@ -86,6 +85,7 @@ private struct ThermalBoard: View {
 
     private func change(_ upper: Bool, _ value: Int, drag: Bool) {
         guard !s.solved, !locked(upper) else { return }
+        s.dismissHint()
         let next = scale.move(upper, to: value, other: current(!upper), snap: drag)
         if upper { boil = next } else { melt = next }
         if next == scale.target(upper) {
@@ -104,6 +104,7 @@ private struct ThermalBoard: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel((step == 1 ? "העלאת" : "הורדת") + " נקודת ה" + dividerName(upper) + " במעלה אחת")
+                .accessibilityValue(handleValue(upper, stored(upper)))
                 .disabled(s.solved || locked(upper))
             }
         }.frame(maxWidth: 112)
@@ -138,15 +139,26 @@ private struct ThermalBoard: View {
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 1)
             .updating($movement) { value, state, _ in state = value }
+            .onChanged { _ in if s.hint { s.dismissHint() } }
             .onEnded { value in
                 change(side(value.startLocation), scale.value(at: y(value.location)), drag: true)
             })
     }
 
+    private func handleValue(_ upper: Bool, _ value: Int?) -> String {
+        let target = scale.target(upper)
+        if locked(upper) { return "\(target)°C, ננעל" }
+        if s.hint { return "יעד \(target)°C" }
+        guard let value else { return "גררו למעלה או למטה" }
+        let direction = NumericGuidance(value, target: target)
+        return "\(value)°C" + (direction.map { ", " + $0.accessibility } ?? "")
+    }
+
     private func handle(_ upper: Bool, _ value: Int?, width: CGFloat, height: CGFloat) -> some View {
         let correct = locked(upper)
-        let color: Color = correct ? .tealGame : value == nil ? .ink : Color(hex: "B43B26")
         let target = scale.target(upper)
+        let direction = NumericGuidance(value, target: target)
+        let color: Color = value == target ? .tealGame : value == nil ? .ink : Color(hex: "B43B26")
         let number = value.map { "\($0)°C" } ?? "↕"
         let label = correct ? "✓ \(target)°C" : s.hint ? "☞ \(target)°C" : number
         return ZStack(alignment: upper ? .trailing : .leading) {
@@ -154,12 +166,17 @@ private struct ThermalBoard: View {
             VStack(spacing: 1) {
                 Text(dividerName(upper))
                 Text(label).monospacedDigit()
+                if let direction, !s.hint {
+                    Text(direction.display).font(.system(size: height < 60 ? 12 : 15, weight: .heavy))
+                }
             }
-            .font(.headline).lineLimit(1).minimumScaleFactor(0.56).foregroundStyle(.white)
-            .padding(3).frame(width: width, height: height)
+            .font(height < 60 ? .caption.bold() : .headline)
+            .lineLimit(1).minimumScaleFactor(0.65).foregroundStyle(.white)
+            .padding(2).frame(width: width, height: height)
             .background(color, in: RoundedRectangle(cornerRadius: 15))
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(correct ? "ננעל" : "גררו למעלה או למטה")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(dividerName(upper))
+            .accessibilityValue(handleValue(upper, value))
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: change(upper, current(upper) + 1, drag: false)

@@ -181,8 +181,8 @@ struct SoundTrainGame: View {
         .frame(maxWidth: 940, maxHeight: .infinity)
         .onAppear {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "PHONEMES:\(s.level.rawValue)",
-                                               signature: { $0.map { $0.tray.map(\.id).joined(separator: ",") }.joined(separator: ";") }) {
+                rounds = DealHistory.dealRounds(key: "PHONEMES:\(s.level.rawValue)",
+                                               signature: { $0.tray.map(\.id).sorted().joined(separator: ",") }) {
                     SoundTrain.deal(level: s.level)
                 }
             }

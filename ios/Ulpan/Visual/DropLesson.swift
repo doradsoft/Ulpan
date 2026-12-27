@@ -13,8 +13,21 @@ struct SortingPage {
     let question, instruction, source: String
     var symbols: [String: String] = [:]
 
+    var subject: String { items.map(\.name).sorted().joined(separator: ",") }
+
     static func deal(_ game: String, _ level: Level, today: HebrewDay? = nil) -> [Self] {
-        if !["PLATES", "ARK", "ROLES"].contains(game) { return Classification.load(game).deal(level) }
+        dealer(game, level, today: today)()
+    }
+
+    static func dealer(_ game: String, _ level: Level, today: HebrewDay?) -> () -> [Self] {
+        if ["PLATES", "ARK", "ROLES"].contains(game) {
+            return { themed(game, level, today: today) }
+        }
+        let lesson = Classification.load(game)
+        return { lesson.deal(level) }
+    }
+
+    private static func themed(_ game: String, _ level: Level, today: HebrewDay?) -> [Self] {
         let books = VisualLibrary.shared
         if game == "PLATES" {
             let count = [2, 3, 4, 4][level.rawValue]
@@ -147,10 +160,10 @@ struct DropLesson: View {
             }
         }.task(id: s.stage) {
             if pages.isEmpty {
-                pages = DealHistory.dealFresh(key: "DROP:\(s.id):\(s.level.rawValue)",
-                                              signature: { $0[0].items.map(\.name).sorted().joined(separator: ",") }) {
-                    SortingPage.deal(s.id, s.level, today: s.today)
-                }
+                pages = DealHistory.dealRounds(key: "DROP:\(s.id):\(s.level.rawValue)",
+                                               signature: \.subject,
+                                               detail: { $0.targets.joined(separator: ",") },
+                                               build: SortingPage.dealer(s.id, s.level, today: s.today))
             }
             let page = pages[s.stage]
             s.begin(total: pages.count, question: page.question, source: page.source, hint: !page.symbols.isEmpty)
@@ -214,12 +227,12 @@ private struct DropPlay: View {
                 Text(s.solved ? "✓" : page.instruction)
                     .font(.headline).lineLimit(1).minimumScaleFactor(0.55).foregroundStyle(Color.tealGame)
                     .position(x: g.size.width / 2, y: g.size.height / 2)
-                ForEach(page.targets.indices, id: \.self) { i in lane(i, layout) }
+                ForEach(page.targets.indices, id: \.self) { i in lane(i, layout).disabled(s.solved) }
                 ForEach(page.items.indices, id: \.self) { i in piece(i, layout) }
             }
             .frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
             .coordinateSpace(name: "table").modifier(HasCards { page.items.indices.flatMap { [placed.contains($0), selection == $0, flight?.piece == $0] } })
-            .disabled(flight != nil || s.solved)
+            .disabled(flight != nil)
         }
         .environment(\.layoutDirection, .leftToRight)
         .task(id: flight?.id) {
@@ -267,10 +280,8 @@ private struct DropPlay: View {
         let active = selection == i
         let center = active ? position ?? drag ?? origin : origin
         let completed = placed.contains(i)
-        let sample = Matter.Sample.sorting(s.id, symbol: item.symbol, placed: completed)
-        let label = item.symbol.map { symbol in
-            sample?.label(item.name, symbol: symbol) ?? (s.id == "STATES" ? "\(item.name), \(symbol)" : item.name)
-        } ?? item.name
+        let sample = Matter.Sample.sorting(s.id, symbol: item.symbol)
+        let label = sample?.label(item.name, symbol: item.symbol ?? "") ?? item.name
         let suffix = page.setting == nil ? "" : " בגודל \((Int(item.destination) ?? 0) + 1) מתוך \(page.items.count)"
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("table"))
             .onChanged { value in
@@ -338,7 +349,7 @@ private struct DropPlay: View {
             .frame(width: box.width, height: box.height)
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: page.setting == nil ? { s.reader.preview(item.name) } : nil))
-        .disabled(completed && sample == nil)
+        .disabled(completed ? sample == nil : s.solved)
         .accessibilityLabel(label + suffix + (completed ? " הושלם " + (item.role?.source ?? "") : ""))
         .position(center).zIndex(active ? 1 : 0)
     }

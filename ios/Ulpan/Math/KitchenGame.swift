@@ -182,8 +182,7 @@ struct KitchenGame: View {
         .frame(maxWidth: 940, maxHeight: .infinity)
         .onAppear {
             if steps.isEmpty {
-                steps = DealHistory.dealFresh(key: "KITCHEN_MEASURE:\(s.level.rawValue)",
-                                              signature: { $0.map(\.signature).joined(separator: ";") }) {
+                steps = DealHistory.dealRounds(key: "KITCHEN_MEASURE:\(s.level.rawValue)", signature: \.signature) {
                     Kitchen.deal(level: s.level)
                 }
             }

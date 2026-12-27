@@ -12,6 +12,24 @@ import org.junit.Test
 class QuizScreenTest {
     @get:Rule val ui = createComposeRule()
 
+    @Test fun fillOnlyIllustratesVisibleWordsAndAllChoicesEqually() {
+        val voice = Reading("אכלתי ___.", "ʔaχˈalti mmmm")
+        val quiz = Quiz("meal", "fill", voice.text, voice, "מה אוכלים?", "תפוח",
+            listOf("ספר", "תפוח"), "-")
+        ui.setContent {
+            ChallengeRounds(Game.COMPLETE_SENTENCE, {}, Difficulty.LITTLE) { _, _ -> listOf(QuizRound(quiz)) }
+        }
+        val images = ui.onAllNodesWithTag("word-picture", useUnmergedTree = true)
+        images.assertCountEquals(2)
+        for (index in quiz.choices.indices) {
+            ui.onNode(hasTestTag("word-picture") and hasAnyAncestor(hasTestTag("quiz-choice-$index")),
+                useUnmergedTree = true).assertExists()
+        }
+        ui.onNodeWithTag("quiz-choice-1").performClick()
+        ui.onNodeWithText("אכלתי תפוח.").assertExists()
+        images.assertCountEquals(3)
+    }
+
     @Test fun fullQuestionAndCircledCountryAreAvailableBeforeAnyHint() {
         val voice = Reading("קוריאה הדרומית", "koʁˈeʔa hadʁomˈit")
         val quiz = Quiz("קוריאה הדרומית", "city", voice.text, voice, "אסיה", "סיאול",

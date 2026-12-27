@@ -190,8 +190,8 @@ struct LengthGame: View {
             if s.level == .baby {
                 bridges = Bridge.deal()
             } else {
-                ribbons = DealHistory.dealFresh(key: "LENGTH_MEASURE:\(s.level.rawValue)",
-                                                signature: { $0.map { "\($0.target)" }.joined(separator: ",") }) {
+                ribbons = DealHistory.dealRounds(key: "LENGTH_MEASURE:\(s.level.rawValue)",
+                                                signature: { "\($0.task):\($0.target)" }) {
                     Ribbon.deal(level: s.level)
                 }
             }

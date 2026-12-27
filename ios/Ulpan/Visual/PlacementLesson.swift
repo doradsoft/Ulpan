@@ -23,6 +23,18 @@ struct PlacementPage {
     let cuts: [Cut]
     var hasCutouts: Bool { kind == .anatomy || kind == .silhouette }
 
+    // Distinguish the picture or section of the table, independently of the order of loose pieces.
+    var subject: String {
+        if let block { return "table:\(block.group):\(block.period)" }
+        if let anatomy { return anatomy.base }
+        if let scene { return scene.id }
+        return "\(slots.sorted()):\(north)"
+    }
+
+    func canPlace(at index: Int, found: Set<Int>) -> Bool {
+        slots.contains(index) && !found.contains(index)
+    }
+
     init(_ kind: Kind, _ level: Level, _ ids: [Int], dial: [Int] = [], north: Int = 0,
          scene: VisualLibrary.Scene? = nil, anatomy: AnatomyDiagram? = nil, block: Matter.Block? = nil) {
         self.kind = kind
@@ -323,10 +335,8 @@ struct PlacementLesson: View {
         .sheet(item: $caption) { PaintingCaption(scene: $0) }
         .task(id: s.stage) {
             if pages.isEmpty {
-                pages = DealHistory.dealFresh(key: "PLACE:\(s.id):\(s.level.rawValue)", signature: { deal in
-                    let p = deal[0]
-                    return "\(p.scene?.id ?? p.anatomy?.base ?? ""):\(p.slots.map(String.init).joined(separator: ",")):\(p.north)"
-                }) {
+                pages = DealHistory.dealRounds(key: "PLACE:\(s.id):\(s.level.rawValue)",
+                                               signature: \.subject, detail: { "\($0.tray)" }) {
                     PlacementPage.deal(s.id, level: s.level, day: s.today)
                 }
             }
@@ -462,7 +472,7 @@ private struct PlacementPlay: View {
 
     private func target(_ i: Int, _ box: CGRect) -> some View {
         Button {
-            if let selection { place(selection, at: i) }
+            if let selection, page.canPlace(at: i, found: found) { place(selection, at: i) }
             else { targetPreview(i)?() }
         } label: {
             content(i, target: true)
@@ -515,7 +525,7 @@ private struct PlacementPlay: View {
     }
 
     private func place(_ i: Int, at target: Int) {
-        guard !s.solved, !found.contains(i), !found.contains(target), page.slots.contains(target) else { return }
+        guard !s.solved, !found.contains(i), page.canPlace(at: target, found: found) else { return }
         guard i == target else {
             wrong = target
             errorCount += 1

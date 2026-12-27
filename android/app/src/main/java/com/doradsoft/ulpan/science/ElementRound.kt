@@ -2,16 +2,21 @@ package com.doradsoft.ulpan.science
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -24,6 +29,7 @@ import com.doradsoft.ulpan.compass.CardStyle
 import com.doradsoft.ulpan.jigsaw.PuzzleLayout
 import com.doradsoft.ulpan.jigsaw.ShadowRound
 import com.doradsoft.ulpan.jigsaw.puzzleArea
+import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
@@ -42,10 +48,13 @@ internal class TableGrid(width: Float, height: Float, val block: TableBlock, dp:
     }
 }
 
+private val LocalElementReader = staticCompositionLocalOf<BoardReader<Reading>> { error("Missing board reader") }
+
 internal class ElementRound(
     private val block: TableBlock, private val level: Difficulty, random: Random,
 ) : ShadowRound(if (level == Difficulty.BIG) 3 else 5, random, "elements") {
     val missing = block.elements.indices.shuffled(random).take(count)
+    override val varietyKey = missing.map { block.elements[it].symbol }.sorted().joinToString(",")
     override val minimumHeight = 610.dp
     override val boardWidth = 880.dp
     override val question = Reading("מ|ק|מו את ה|י|סו|דות ב|טב|לה",
@@ -81,6 +90,13 @@ internal class ElementRound(
             Rect(x, y, x + cw, y + ch)
         }
         return PuzzleLayout(board, pockets, missing.map(grid::cell))
+    }
+
+    @Composable
+    override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        CompositionLocalProvider(LocalElementReader provides reader) {
+            super.Play(solved, reader, answer)
+        }
     }
 
     @Composable
@@ -141,7 +157,13 @@ private fun ElementCard(element: ElementTile, style: CardStyle, modifier: Modifi
             }, Modifier.fillMaxSize(), style.ink, 26)
         } else {
             val description = sampleArt(element.symbol).label(element.name.text, element.symbol)
-            BoxWithConstraints(Modifier.fillMaxSize().semantics(mergeDescendants = true) {
+            // The puzzle controls own the loose cards and all empty slots, even during a hint.
+            val replay = if (style == CardStyle.GIVEN || style == CardStyle.PLACED) {
+                val reader = LocalElementReader.current
+                Modifier.testTag("elements-replay-${element.symbol}")
+                    .clickable(role = Role.Button, onClickLabel = "הקראת היסוד") { reader.read(element.name) }
+            } else Modifier
+            BoxWithConstraints(replay.fillMaxSize().semantics(mergeDescendants = true) {
                 contentDescription = description
             }) {
                 // Portrait cells can be narrow or squat depending on the number of groups in the excerpt.

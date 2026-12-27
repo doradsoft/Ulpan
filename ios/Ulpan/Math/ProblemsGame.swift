@@ -14,8 +14,9 @@ struct ProblemsGame: View {
         .frame(maxWidth: 680, maxHeight: .infinity)
         .task {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "PROBLEMS:\(s.id):\(s.level.rawValue)",
-                                               signature: { $0[0].lines.map(\.text).joined(separator: "|") }) {
+                rounds = DealHistory.dealRounds(key: "PROBLEMS:\(s.id):\(s.level.rawValue)",
+                                                signature: \.subject,
+                                                detail: { $0.lines.map(\.text).joined(separator: "|") }) {
                     ProblemBook.deal(s.id, s.level)
                 }
             }
@@ -51,8 +52,8 @@ private struct ProblemBoard: View {
                     }
                     VStack(spacing: 0) {
                         if let start = problem.startingCount, let result = Int(problem.answer) {
-                            StoryCounters(result: result, start: start)
-                                .frame(width: 142, height: 44)
+                            StoryCounters(result: result, start: start, stem: problem.counterArt)
+                                .frame(width: 142, height: 56)
                         }
                         Text(problem.hint)
                             .multilineTextAlignment(.center)
@@ -106,8 +107,8 @@ private struct ProblemBoard: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .padding(.leading, little ? 5 : 26).padding(.trailing, 5)
                 if little, let value = Int(problem.choices[index]) {
-                    StoryCounters(result: value, start: value)
-                        .frame(maxWidth: 108).frame(height: 40)
+                    StoryCounters(result: value, start: value, stem: problem.counterArt)
+                        .frame(maxWidth: 120).frame(height: 48)
                         .padding(.horizontal, 6)
                 }
             }
@@ -132,12 +133,14 @@ private struct ProblemBoard: View {
 
 private struct StoryCounters: View {
     let result, start: Int
+    let stem: String?
 
     var body: some View {
-        Canvas { context, size in
+        let image = stem.flatMap(Art.load)
+        return Canvas { context, size in
             let count = max(start, result)
             let step = min(size.width / 5, size.height / 2)
-            let radius = step * 0.4
+            let radius = step * (image == nil ? 0.4 : 0.48)
             for i in 0..<count {
                 let x = size.width / 2 + (CGFloat(min(5, count) - 1) / 2 - CGFloat(i % 5)) * step
                 let y = size.height / 2 + (count <= 5 ? 0 : (CGFloat(i / 5) - 0.5) * step)
@@ -146,6 +149,11 @@ private struct StoryCounters: View {
                 let color = added ? Color(hex: "FFC044") : removed ? Color(hex: "FFD7CD") : .tealGame
                 let bounds = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
                 context.fill(Path(ellipseIn: bounds), with: .color(color))
+                if let image {
+                    let scale = radius * 1.78 / max(image.size.width, image.size.height)
+                    let w = image.size.width * scale, h = image.size.height * scale
+                    context.draw(Image(uiImage: image), in: CGRect(x: x - w / 2, y: y - h / 2, width: w, height: h))
+                }
                 if added || removed {
                     let dx = step * (added ? 0.25 : 0.29)
                     let dy: CGFloat = added ? 0 : dx
@@ -155,6 +163,7 @@ private struct StoryCounters: View {
                     mark.move(to: CGPoint(x: x + dy, y: y - dx))
                     mark.addLine(to: CGPoint(x: x - dy, y: y + dx))
                     let ink = Color(hex: added ? "76420A" : "AA3020")
+                    if image != nil { context.stroke(mark, with: .color(.white), lineWidth: step * 0.23) }
                     context.stroke(mark, with: .color(ink), lineWidth: step * 0.13)
                 }
             }
@@ -169,6 +178,8 @@ private struct SpokenStory: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            let pictures = problem.pictures
+            if !pictures.isEmpty { WordPictures(stems: pictures, side: 58) }
             ForEach(problem.lines.indices, id: \.self) { index in
                 let line = problem.lines[index]
                 let question = index == problem.lines.count - 1

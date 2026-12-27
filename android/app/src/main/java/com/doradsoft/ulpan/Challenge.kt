@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,23 +51,32 @@ internal interface Challenge {
     fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit)
 }
 
+internal fun freshChallenges(game: Game, difficulty: Difficulty, build: (Int) -> List<Challenge>) =
+    DealHistory.dealFresh(
+        key = "${game.name}:${difficulty.name}",
+        attempts = 6,
+        opening = { rounds -> rounds.first().varietyKey },
+        signature = { rounds -> rounds.joinToString(";") { it.varietyKey } },
+        build = build,
+    )
+
 @Composable
 internal fun ChallengeRounds(
     game: Game, onHome: () -> Unit, difficulty: Difficulty,
     deal: (Difficulty, Random) -> List<Challenge>,
 ) {
-    val historyKey = "${game.name}:${difficulty.name}"
-    fun nextSeed(): Int = DealHistory.dealFresh(
-        key = historyKey,
-        signature = { rounds ->
-            rounds.firstOrNull()?.varietyKey.orEmpty() + "#" + rounds.joinToString(";") { it.varietyKey }
-        },
-        build = { candidate -> deal(difficulty, Random(candidate)) },
-    ).first
-    var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
-    var index by rememberSaveable { mutableIntStateOf(0) }
+    fun build(seed: Int) = deal(difficulty, Random(seed))
+    fun nextDeal() = freshChallenges(game, difficulty, ::build)
+    // Don't regenerate the chosen boards, even if a forced opening needed several attempts.
+    // Only the seed is saved. Reconstruction must not consume another history entry.
+    val saver = Saver<Pair<Int, List<Challenge>>, Int>(
+        save = { it.first },
+        restore = { seed -> seed to build(seed) },
+    )
+    var current by rememberSaveable(game, difficulty, stateSaver = saver) { mutableStateOf(nextDeal()) }
+    var index by rememberSaveable(game, difficulty) { mutableIntStateOf(0) }
     val teacher = remember(game, difficulty) { Teacher() }
-    val rounds = remember(game, difficulty, seed) { deal(difficulty, Random(seed)) }
+    val (seed, rounds) = current
     key(seed, index) {
         val round = rounds[index]
         val hint = round.hint
@@ -126,11 +136,10 @@ internal fun ChallengeRounds(
         val pairs = remember(reader) { Pairs(reader) { Triple(round.progressValue, answers, solved) } }
         LaunchedEffect(progress, solved) { pairs.chosen = null }
         val boardIndex = index
-        val boardSeed = seed
         fun advance() {
-            if (!solved || index != boardIndex || seed != boardSeed) return
+            if (!solved || index != boardIndex || current.first != seed) return
             if (last) {
-                seed = nextSeed()
+                current = nextDeal()
                 index = 0
             } else index++
         }

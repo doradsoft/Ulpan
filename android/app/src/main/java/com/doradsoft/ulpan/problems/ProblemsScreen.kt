@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -42,6 +45,7 @@ import com.doradsoft.ulpan.speech.ReadAlongText
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.readAlong
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 @Composable
 internal fun ProblemsScreen(game: Game, home: () -> Unit, level: Difficulty) {
@@ -85,16 +89,21 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
                 miss = null
             }
         }
+        // In the counting game, use the noun in "כמה ... יש עכשיו?", never the box around it.
+        val subject = if (problem.startingCount != null) problem.lines.last().text
+            else problem.lines.joinToString(" ") { it.text }
+        val pictures = rememberWordPictures(subject).prompt
+        val counter = pictures.firstOrNull()
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Story(problem, reader)
-            if (problem.table != null && !solved) ScratchButton(problem, problem.table, reader)
+            Story(problem, reader, pictures)
+            if (problem.table != null && !solved) ScratchButton(problem, problem.table, reader, pictures)
             val start = problem.startingCount
             Column(Modifier.fillMaxWidth().height(if (start == null) 46.dp else 88.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 if (hint.visible || solved) {
-                    if (start != null) Counters(problem.answer.toInt(), start, Modifier.size(142.dp, 44.dp))
+                    if (start != null) Counters(problem.answer.toInt(), start, counter, Modifier.size(166.dp, 54.dp))
                     BasicText(problem.hint, Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2,
                         autoSize = TextAutoSize.StepBased(12.sp, 18.sp),
                         style = TextStyle(color = Teal, fontFamily = Body, fontWeight = FontWeight.Bold,
@@ -124,8 +133,8 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
                                         maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, if (start == null) 24.sp else 30.sp),
                                         style = TextStyle(color = Ink, fontFamily = Body,
                                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
-                                    if (start != null) Counters(number.toInt(), number.toInt(),
-                                        Modifier.padding(horizontal = 6.dp).size(108.dp, 40.dp))
+                                    if (start != null) Counters(number.toInt(), number.toInt(), counter,
+                                        Modifier.padding(horizontal = 3.dp).size(120.dp, 46.dp))
                                 }
                                 if (start == null || right || miss == i) Text(
                                     if (right) "✓" else if (miss == i) "×" else (i + 1).toString(),
@@ -142,10 +151,10 @@ internal class ProblemRound(private val problem: Problem) : Challenge {
     }
 }
 
-/** Groups of five. A plus marks each new dot, a cross each removed dot. */
+/** Groups of five. Keep the colored dots, plus signs and crosses legible behind and over the items. */
 @Composable
-private fun Counters(result: Int, start: Int, modifier: Modifier) {
-    Canvas(modifier) {
+private fun Counters(result: Int, start: Int, picture: ImageBitmap?, modifier: Modifier) {
+    Canvas(if (picture != null) modifier.testTag("pictured-counters") else modifier) {
         val count = maxOf(start, result)
         val step = minOf(size.width / 5, size.height / 2)
         repeat(count) { i ->
@@ -154,16 +163,31 @@ private fun Counters(result: Int, start: Int, modifier: Modifier) {
                 if (count <= 5) 0f else (i / 5 - .5f) * step)
             val added = i >= start
             val removed = i >= result
-            drawCircle(when {
+            val background = when {
                 added -> Color(0xFFFFC044)
                 removed -> Color(0xFFFFD7CD)
                 else -> Teal
-            }, step * .4f, point)
+            }
+            if (picture == null) drawCircle(background, step * .4f, point)
+            else {
+                val changed = start != result
+                if (changed) drawCircle(background, step * .48f, point)
+                val scale = step * (if (changed) .71f else .9f) / maxOf(picture.width, picture.height)
+                val width = (picture.width * scale).roundToInt()
+                val height = (picture.height * scale).roundToInt()
+                drawImage(picture, dstSize = IntSize(width, height),
+                    dstOffset = IntOffset((point.x - width / 2f).roundToInt(), (point.y - height / 2f).roundToInt()),
+                    alpha = if (removed) .42f else 1f)
+            }
             if (added || removed) {
                 val d = step * if (added) .25f else .29f
                 val ink = Color(if (added) 0xFF76420A else 0xFFAA3020)
                 val arm = Offset(d, if (added) 0f else d)
                 val cross = Offset(-arm.y, arm.x)
+                if (picture != null) {
+                    drawLine(Color.White, point - arm, point + arm, step * .23f)
+                    drawLine(Color.White, point - cross, point + cross, step * .23f)
+                }
                 drawLine(ink, point - arm, point + arm, step * .13f)
                 drawLine(ink, point - cross, point + cross, step * .13f)
             }
@@ -172,10 +196,11 @@ private fun Counters(result: Int, start: Int, modifier: Modifier) {
 }
 
 @Composable
-private fun Story(problem: Problem, reader: BoardReader<Reading>) {
+private fun Story(problem: Problem, reader: BoardReader<Reading>, pictures: List<ImageBitmap>) {
     val card = RoundedCornerShape(18.dp)
     Column(Modifier.fillMaxWidth().background(Color.White, card).border(1.dp, Color(0xFFB5D3CF), card)
         .padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        WordImages(pictures, if (problem.table != null) 52.dp else 64.dp)
         problem.lines.forEachIndexed { index, line ->
             val question = index == problem.lines.lastIndex
             val modifier = Modifier.fillMaxWidth().testTag("problem-line-$index")
@@ -189,7 +214,7 @@ private fun Story(problem: Problem, reader: BoardReader<Reading>) {
 }
 
 @Composable
-private fun ScratchButton(problem: Problem, table: ScratchTable, reader: BoardReader<Reading>) {
+private fun ScratchButton(problem: Problem, table: ScratchTable, reader: BoardReader<Reading>, pictures: List<ImageBitmap>) {
     var open by rememberSaveable { mutableStateOf(false) }
     var cells by rememberSaveable { mutableStateOf(ArrayList(List(6) { "" })) }
     Pressable(Modifier.widthIn(max = 240.dp).fillMaxWidth(), Color(0xFFFFEDC1), Color(0xFFC08B3D),
@@ -204,7 +229,7 @@ private fun ScratchButton(problem: Problem, table: ScratchTable, reader: BoardRe
                 .background(Paper, RoundedCornerShape(20.dp)).verticalScroll(rememberScrollState())
                 .padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Story(problem, reader)
+                Story(problem, reader, pictures)
                 Text("טבלת עזר · לחישוב בלבד", color = Teal, fontWeight = FontWeight.Bold,
                     fontFamily = Body, fontSize = 18.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

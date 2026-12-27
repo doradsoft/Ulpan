@@ -84,17 +84,32 @@ def judge(head, base):
     return "\n".join(lines), failures
 
 
+def missing_perfetto_frames(output):
+    # Only retry the specific failure where Android supplies no frames for a
+    # single measurement. Never retry a measured regression or a test failure.
+    return ("java.lang.IllegalStateException: Observed no expect/actual slices in trace, "
+            "please report bug and attach perfetto trace." in output
+            and f"Tests run: {len(CHECKS)},  Failures: 1" in output.splitlines()
+            and "There was 1 failure:" in output.splitlines())
+
+
 def measure(adb, name):
     subprocess.run([*adb, "install", "-r", "-d", PERF / f"{name}.apk"], check=True)
-    subprocess.run([*adb, "shell", "rm", "-rf", OUTPUT], check=True)
-    result = subprocess.run([*adb, "shell", "am", "instrument", "-w",
-                             "-e", "androidx.benchmark.suppressErrors", "EMULATOR",
-                             f"{SUITE}/androidx.test.runner.AndroidJUnitRunner"],
-                            check=True, capture_output=True, text=True, encoding="utf-8")
-    print(result.stdout, flush=True)
-    subprocess.run([*adb, "pull", OUTPUT, RESULTS / name], check=True)
-    if f"OK ({len(CHECKS)} tests)" not in result.stdout:
-        raise SystemExit(f"The {name} measurements did not finish")
+    for attempt in range(1, 4):
+        subprocess.run([*adb, "shell", "rm", "-rf", OUTPUT], check=True)
+        result = subprocess.run([*adb, "shell", "am", "instrument", "-w",
+                                 "-e", "androidx.benchmark.suppressErrors", "EMULATOR",
+                                 f"{SUITE}/androidx.test.runner.AndroidJUnitRunner"],
+                                check=True, capture_output=True, text=True, encoding="utf-8")
+        print(result.stdout, flush=True)
+        complete = f"OK ({len(CHECKS)} tests)" in result.stdout.splitlines()
+        folder = name if complete else f"{name}-incomplete-{attempt}"
+        subprocess.run([*adb, "pull", OUTPUT, RESULTS / folder], check=True)
+        if complete:
+            break
+        if attempt == 3 or not missing_perfetto_frames(result.stdout):
+            raise SystemExit(f"The {name} measurements did not finish")
+        print(f"No frame data in trace for {name}, repeating the suite on this emulator", flush=True)
     report, = (RESULTS / name).rglob("*benchmarkData.json")
     return read(json.loads(report.read_text(encoding="utf-8")))
 

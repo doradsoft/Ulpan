@@ -32,16 +32,61 @@ final class MatterTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(samples["He"]).description.contains("חסר צבע"))
     }
 
-    func testStatesKeepSamplesHiddenUntilPlacedAndMagnetsShowThemImmediately() throws {
+    func testStatesAndMagnetsShowSamplesAsSoonAsCardsAreDealt() throws {
         for id in ["MAGNETS", "STATES"] {
-            for card in Classification.load(id).groups.flatMap(\.items) {
-                let symbol = try XCTUnwrap(card.symbol)
-                let sample = try XCTUnwrap(Matter.Sample.all[symbol])
-                XCTAssertEqual(Matter.Sample.sorting(id, symbol: symbol, placed: false), id == "STATES" ? nil : sample)
-                XCTAssertEqual(Matter.Sample.sorting(id, symbol: symbol, placed: true), sample)
+            let lesson = Classification.load(id)
+            for level in [Level.little, .big, .teen] where id == "STATES" || level != .little {
+                for card in lesson.deal(level).flatMap(\.items) {
+                    let symbol = try XCTUnwrap(card.symbol)
+                    let sample = try XCTUnwrap(Matter.Sample.sorting(id, symbol: symbol))
+                    XCTAssertEqual(sample, Matter.Sample.all[symbol])
+                    XCTAssertTrue(sample.label(card.name, symbol: symbol).contains(sample.description))
+                }
             }
         }
-        XCTAssertNil(Matter.Sample.sorting("HORMONES", symbol: "Fe", placed: true))
+        XCTAssertNil(Matter.Sample.sorting("HORMONES", symbol: "Fe"))
+    }
+
+    func testNumericGuidancePreservesUnknownsAndPointsTowardTheTarget() {
+        for target in [-196, -20, 0, 100] {
+            XCTAssertNil(NumericGuidance(nil, target: target))
+            XCTAssertNil(NumericGuidance(target, target: target))
+            let low = NumericGuidance(target - 1, target: target)
+            let high = NumericGuidance(target + 1, target: target)
+            XCTAssertEqual(low?.display, "נמוך מדי ↑")
+            XCTAssertEqual(high?.display, "גבוה מדי ↓")
+            XCTAssertEqual(low?.accessibility, "נמוך מדי, הזיזו למעלה")
+            XCTAssertEqual(high?.accessibility, "גבוה מדי, הזיזו למטה")
+        }
+    }
+
+    func testWeatherGuidesOnlyChangedNumericTargetsAndResetsEachRound() {
+        var round = Thermo.change(from: 4, by: -7)
+        XCTAssertNil(round.guidance)
+        round.move(to: round.start)
+        round.settle()
+        XCTAssertNil(round.guidance)
+        round.move(to: -2)
+        XCTAssertNil(round.guidance)
+        round.settle()
+        XCTAssertEqual(round.guidance, .tooHigh)
+        round.move(to: -4)
+        XCTAssertNil(round.guidance)
+        round.settle()
+        XCTAssertEqual(round.guidance, .tooLow)
+        round.move(to: -3)
+        round.settle()
+        XCTAssertNil(round.guidance)
+        XCTAssertTrue(round.settled)
+        XCTAssertNil(Thermo.set(10).guidance)
+        for var zone in Thermo.zoneRounds() {
+            zone.move(to: -10)
+            zone.settle()
+            XCTAssertNil(zone.guidance)
+            zone.move(to: 30)
+            zone.settle()
+            XCTAssertNil(zone.guidance)
+        }
     }
 
     func testThermometerAllowsEitherDividerFirstWithNegativeOrPositiveDegrees() throws {
@@ -112,6 +157,12 @@ final class MatterTests: XCTestCase {
             XCTAssertEqual(Set(pages.compactMap { $0.block.map { "\($0.group)-\($0.period)" } }).count, 4)
             for page in pages {
                 let block = try XCTUnwrap(page.block)
+                XCTAssertEqual(page.subject, "table:\(block.group):\(block.period)")
+                let placed = try XCTUnwrap(page.slots.first)
+                XCTAssertTrue(page.canPlace(at: placed, found: []))
+                XCTAssertFalse(page.canPlace(at: placed, found: [placed]))
+                let fixed = try XCTUnwrap(block.elements.indices.first { !page.slots.contains($0) })
+                XCTAssertFalse(page.canPlace(at: fixed, found: [placed]))
                 XCTAssertNotNil(Reading.lookup(page.question))
                 XCTAssertEqual(page.kind, .elements)
                 XCTAssertEqual(page.slots.count, level == .big ? 3 : 5)

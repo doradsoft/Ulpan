@@ -106,15 +106,21 @@ internal class ThermoRound(
     internal var value by mutableIntStateOf(start)
         private set
     private var moves by mutableIntStateOf(0)
+    private var adjusted = false
+    internal var guidance by mutableStateOf<NumericGuidance?>(null)
+        private set
 
     internal fun move(to: Int) {
         hint.dismiss()
         value = to.coerceIn(place.from, place.to)
+        if (value != start) adjusted = true
+        guidance = null
     }
 
     /** The liquid was let go. The round ends by itself on the right degree, and anywhere else the player only hears where it stands. */
     internal fun settle(): Boolean? {
         moves++
+        if (adjusted && !zones && target.first == target.last) guidance = numericGuidance(value, target.first)
         return if (value in target) true else null
     }
 
@@ -123,6 +129,7 @@ internal class ThermoRound(
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         val latest by rememberUpdatedState(answer)
+        val feedback = if (solved) null else guidance
         val goal = if (solved && value !in target) target.first else value
         val shown by animateFloatAsState(goal.toFloat(), spring(stiffness = 500f), label = "liquid")
         fun letGo() {
@@ -152,7 +159,8 @@ internal class ThermoRound(
                     val lit = hint.visible && !solved
                     Canvas(Modifier.width(if (both) 150.dp else 112.dp).fillMaxHeight().testTag("thermometer").semantics {
                         contentDescription = "מדחום"
-                        stateDescription = degrees(value).text
+                        val current = degrees(value).text
+                        stateDescription = feedback?.describe(current) ?: current
                     }.teaches("thermometer", !solved, 0.5f to 0.65f, 0.5f to 0.35f, 0.5f to 0.65f).pointerInput(solved) {
                         if (!solved) awaitEachGesture {
                             fun follow(at: Offset) = move(degreeAt(at.y, size.height.toFloat()))
@@ -169,6 +177,13 @@ internal class ThermoRound(
                             letGo()
                         }
                     }) { thermometer(shown, lit, text) }
+                }
+                // Reserve space from the start so the drag scale and buttons stay put.
+                if (!zones && target.first == target.last && !solved) {
+                    Box(Modifier.fillMaxWidth().height(30.dp), contentAlignment = Alignment.Center) {
+                        if (feedback != null) Text(feedback.text, color = Ink, fontFamily = Body,
+                            fontWeight = FontWeight.Bold, fontSize = 19.sp, maxLines = 1)
+                    }
                 }
                 if (!solved) Row(Modifier.fillMaxWidth().height(58.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
                     val step = if (zones || place == Place.POT) 5 else 1

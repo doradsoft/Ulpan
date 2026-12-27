@@ -28,8 +28,9 @@ struct PaintGame: View {
         .frame(maxWidth: 760, maxHeight: .infinity).padding(.vertical, 6)
         .task(id: s.stage) {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "PAINT:\(s.level.rawValue)",
-                                               signature: { "\($0[0].colors.map(\.hex).joined(separator: ","))/\($0[0].hole)" }) {
+                rounds = DealHistory.dealRounds(key: "PAINT:\(s.level.rawValue)",
+                                                signature: { $0.colors.map(\.hex).sorted().joined(separator: ",") },
+                                                detail: { $0.target.hex }) {
                     Matter.shared.paintDeal(s.level)
                 }
             }

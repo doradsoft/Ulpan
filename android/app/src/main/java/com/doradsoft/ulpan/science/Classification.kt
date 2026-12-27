@@ -133,6 +133,8 @@ internal class ClassificationRound(
 ) : DropRound<Specimen, GroupLabel>(cards, random, Specimen::group) {
     override val minimumHeight = if (total > 4) 570.dp else 460.dp
     override val readings = cards.map { it.spoken } + targets.map { it.spoken }
+    override val varietyKey = cards.map { it.spoken.text }.sorted().joinToString(",")
+    override val replayPlaced = game == Game.STATES || game == Game.MAGNETS
     override val instruction = "גררו כל כרטיס לקבוצה שלו"
     override val hint = TimedHint(4200)
     override fun pieceName(item: Specimen) = item.spoken.text
@@ -142,13 +144,13 @@ internal class ClassificationRound(
 
     @Composable
     override fun Placed(item: Specimen) {
-        if (game == Game.STATES || game == Game.MAGNETS) SampleCard(item, placed = true)
+        if (replayPlaced) SampleCard(item, placed = true)
         else super.Placed(item)
     }
 
     @Composable
     override fun Piece(item: Specimen) {
-        if (game == Game.MAGNETS) {
+        if (replayPlaced) {
             SampleCard(item, placed = false)
             return
         }

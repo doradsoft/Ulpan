@@ -48,6 +48,8 @@ internal abstract class DropRound<T : Any, D : Any>(
 ) : DropMatchingGame<T, D>(pieces, random, destination), Challenge {
     abstract val instruction: String
     open val labelled = true
+    // Most placed pieces turn into a plain checkmark. Only a still-labelled card can replay.
+    open val replayPlaced = false
     abstract fun pieceName(item: T): String
     abstract fun targetName(target: D): String
     open fun reading(item: T): Reading? = null
@@ -188,12 +190,16 @@ private fun <T : Any, D : Any> DropBoard(
                         contentDescription = game.pieceName(item)
                         selected = active
                         if (placed) stateDescription = "הושלם"
-                    }.answerClick(enabled = enabled && !placed,
+                    }.answerClick(enabled = if (placed) game.replayPlaced && reading != null && flight == null else enabled,
                         onPreview = if (game.labelled && reading != null) ({ reader.read(reading) }) else ConsumeAnswerHold,
                         card = index,
                     ) {
                         fun read() {
                             reading?.let { reader.read(it) }
+                        }
+                        if (placed) {
+                            read()
+                            return@answerClick
                         }
                         fun tap() {
                             state = if (active) state.copy(first = null) else game.pickFirst(state, index)

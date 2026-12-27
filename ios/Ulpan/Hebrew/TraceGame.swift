@@ -94,11 +94,16 @@ struct TraceGame: View {
         .frame(maxWidth: 750)
         .onAppear {
             guard notebooks.isEmpty else { return }
-            let words = WritingWord.deal(level: s.level, today: s.today).map { TraceLesson($0.word, word: $0) }
-            let letters = HebrewLessons.shared.letters.keys.filter {
+            let words = DealHistory.dealRounds(key: "TRACE:words:\(s.level.rawValue)", signature: \.word) {
+                WritingWord.deal(level: s.level, today: s.today)
+            }
+            let pool = HebrewLessons.shared.letters.keys.filter {
                 s.level.rawValue > 1 || !"ךםןףץ".contains($0)
-            }.shuffled().prefix(5).map { TraceLesson($0) }
-            notebooks = [words, letters]
+            }
+            let letters = DealHistory.dealRounds(key: "TRACE:letters:\(s.level.rawValue)", signature: { $0 }) {
+                Array(pool.shuffled().prefix(5))
+            }
+            notebooks = [words.map { TraceLesson($0.word, word: $0) }, letters.map { TraceLesson($0) }]
         }
     }
 }
@@ -144,7 +149,7 @@ private struct TraceBoard: View {
                         tapped = nil
                         reader.read(word.whole, followedBy: [word.spelling])
                     } label: {
-                        Image(systemName: "speaker.wave.2.fill").frame(width: 42, height: 44)
+                        WordSpeaker(word: word.word)
                     }.accessibilityLabel("האזנה למילה ולאותיות")
                 }.frame(maxHeight: 66)
             }

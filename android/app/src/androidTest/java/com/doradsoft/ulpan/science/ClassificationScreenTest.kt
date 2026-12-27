@@ -67,7 +67,7 @@ class ClassificationScreenTest {
     }
 
     @Test
-    fun statesKeepAppearanceHiddenUntilEachCardIsCorrectlyClassified() {
+    fun statesTeachThroughSamplesFromDealThroughHintRetryAndPlacement() {
         val rounds = classification(assets, Game.STATES).deal(Difficulty.BIG, Random(5))
         ui.setContent {
             CompositionLocalProvider(LocalGameOptions provides GameOptions(Difficulty.BIG, {}, false, {})) {
@@ -80,17 +80,19 @@ class ClassificationScreenTest {
                 val symbol = requireNotNull(item.symbol)
                 val picture = ui.onNodeWithTag("sample-$symbol", useUnmergedTree = true)
                 val description = SampleArt.read(assets, symbol).description
-                if (index < placed) {
-                    picture.assert(hasContentDescription(description, substring = true))
-                    ui.onNodeWithTag("drop-piece-$index").assert(hasStateDescription("הושלם"))
-                } else {
-                    picture.assertDoesNotExist()
-                    ui.onNodeWithTag("drop-piece-$index").assertContentDescriptionEquals(item.spoken.text)
-                }
+                picture.assert(hasContentDescription(description, substring = true)).assertIsDisplayed()
+                val card = ui.onNodeWithTag("drop-piece-$index")
+                if (index < placed) card.assert(hasStateDescription("הושלם"))
+                else card.assert(hasContentDescription(item.spoken.text)).assertHasClickAction()
             }
         }
         fun place(index: Int, correct: Boolean) {
-            ui.onNodeWithTag("drop-piece-$index").performClick()
+            val chosen = ui.onNodeWithTag("drop-piece-$index").performClick()
+            if (index > 0) {
+                ui.onNodeWithTag("drop-piece-0").assertIsEnabled().performClick()
+                    .assert(hasStateDescription("הושלם"))
+                chosen.assertIsSelected()
+            }
             val slot = page.targets.indices.first { page.accepts(index, it) == correct }
             ui.onNodeWithTag("drop-target-$slot").performClick()
             ui.mainClock.advanceTimeBy(800)
@@ -124,7 +126,12 @@ class ClassificationScreenTest {
             ui.onNodeWithText(symbol, useUnmergedTree = true).assertIsDisplayed()
         }
         fun place(i: Int, correct: Boolean) {
-            ui.onNodeWithTag("drop-piece-$i").performClick()
+            val chosen = ui.onNodeWithTag("drop-piece-$i").performClick()
+            if (i > 0) {
+                ui.onNodeWithTag("drop-piece-0").assertIsEnabled().performClick()
+                    .assert(hasStateDescription("הושלם"))
+                chosen.assertIsSelected()
+            }
             val slot = page.targets.indices.first { page.accepts(i, it) == correct }
             ui.onNodeWithTag("drop-target-$slot").performClick()
             ui.mainClock.advanceTimeBy(800)

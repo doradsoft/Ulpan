@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.science
 
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
@@ -10,6 +11,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.speech.BoardReader
+import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.speech.rememberBoardReader
 import kotlin.random.Random
 import org.junit.Assert.*
 import org.junit.Rule
@@ -61,14 +65,43 @@ class MatterScreenTest {
             .assertTextContains("20°C", substring = true).performClick()
         ui.onAllNodesWithText("↕").assertCountEquals(2)
         node("temperature-true").performSemanticsAction(SemanticsActions.SetProgress) { it(99f) }
-        node("temperature-true").assertTextContains("99°C")
+        node("temperature-true").assertTextContains("99°C").assertTextContains("נמוך מדי ↑")
+            .assert(hasStateDescription("99°C, נמוך מדי, הזיזו למעלה"))
+        node("temperature-false").assertTextContains("↕")
+        node("temperature-false").performSemanticsAction(SemanticsActions.SetProgress) { it(-7f) }
+        node("temperature-true").performSemanticsAction(SemanticsActions.SetProgress) { it(102f) }
+        node("temperature-false").assertTextContains("-7°C").assertTextContains("נמוך מדי ↑")
+        node("temperature-true").assertTextContains("102°C").assertTextContains("גבוה מדי ↓")
+            .assert(hasStateDescription("102°C, גבוה מדי, הזיזו למטה"))
         node("temperature-true").performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
         restore.emulateSavedInstanceStateRestore()
         node("temperature-true").assert(hasStateDescription("ננעל"))
+        node("temperature-false").assertTextContains("נמוך מדי ↑")
+        ui.onNodeWithText("גבוה מדי ↓").assertDoesNotExist()
         node("replay-rounds").assertDoesNotExist()
         node("temperature-false").performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
         node("temperature-false").assert(hasStateDescription("ננעל"))
         node("replay-rounds").assertExists()
+    }
+
+    @Test fun dividerFeedbackClearsForTheNextSubstance() {
+        val first = library.samples.first { it.symbol == "H₂O" }
+        val second = library.samples.first { it.symbol != first.symbol }
+        ui.setContent {
+            CompositionLocalProvider(LocalGameOptions provides GameOptions(Difficulty.BIG, {}, false, {})) {
+                ChallengeRounds(Game.TEMPERATURE, {}, Difficulty.BIG) { _, random ->
+                    listOf(first, second).map { TemperatureRound(ThermalScale(it, random)) }
+                }
+            }
+        }
+        node("temperature-false").performSemanticsAction(SemanticsActions.SetProgress) { it(-7f) }
+        node("temperature-false").assertTextContains("נמוך מדי ↑")
+        node("temperature-false").performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+        node("temperature-true").performSemanticsAction(SemanticsActions.SetProgress) { it(100f) }
+        node("next-round").performClick()
+        ui.onAllNodesWithText("↕").assertCountEquals(2)
+        ui.onNodeWithText("נמוך מדי ↑").assertDoesNotExist()
+        ui.onNodeWithText("גבוה מדי ↓").assertDoesNotExist()
     }
 
     @Test fun paintMixturesHaveNamedResultsAndRecoverFromAWrongChoice() {
@@ -83,6 +116,38 @@ class MatterScreenTest {
         ui.onNodeWithText("נסו שוב").assertExists()
         node("mix-choice-$correct").performClick()
         node("replay-rounds").assertExists()
+    }
+
+    @Test fun fixedAndPlacedElementsReadOnlyTheirOwnNamesWithoutDisturbingAnOpenMove() {
+        val block = library.blocks.single { it.group == 8 }
+        val round = ElementRound(block, Difficulty.TEEN, Random(1))
+        val fixed = block.elements[block.elements.indices.first { it !in round.missing }]
+        val placed = block.elements[round.missing[0]]
+        var answers = 0
+        val sound = mutableStateOf(true)
+        lateinit var reader: BoardReader<Reading>
+        ui.setContent {
+            CompositionLocalProvider(LocalGameOptions provides GameOptions(Difficulty.TEEN, {}, sound.value, {})) {
+                reader = rememberBoardReader(round.readings.associateWith { it })
+                round.Play(false, reader) { answers++ }
+            }
+        }
+        node("elements-replay-${placed.symbol}").assertDoesNotExist()
+        node("elements-place-0").assertIsNotEnabled()
+        node("elements-piece-0").performClick()
+        node("elements-place-0").performClick()
+        val chosen = node("elements-piece-1").performClick()
+        for (element in listOf(fixed, placed)) {
+            node("elements-replay-${element.symbol}").performClick()
+            ui.waitUntil(30_000) { reader.highlightFor(element.name) != null || reader.failed }
+            ui.runOnIdle { assertFalse(reader.failed); assertEquals(0, answers) }
+            chosen.assertIsSelected()
+            node("elements-count").assertTextEquals("1 מתוך ${round.count}")
+        }
+        ui.runOnIdle { sound.value = false }
+        node("elements-replay-${placed.symbol}").performClick()
+        ui.runOnIdle { assertNull(reader.active); assertFalse(reader.preparing); assertEquals(0, answers) }
+        chosen.assertIsSelected()
     }
 
     @Test fun periodicTableTilesHaveIndividualNamesAndPhysicalDestinations() {

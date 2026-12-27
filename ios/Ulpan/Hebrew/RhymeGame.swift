@@ -137,8 +137,8 @@ struct RhymeGame: View {
         .frame(maxWidth: 940, maxHeight: .infinity)
         .onAppear {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "RHYMES:\(s.level.rawValue)",
-                                               signature: { $0.map { $0.beads.map(\.id).joined(separator: ",") }.joined(separator: ";") }) {
+                rounds = DealHistory.dealRounds(key: "RHYMES:\(s.level.rawValue)",
+                                               signature: { $0.beads.map(\.id).sorted().joined(separator: ",") }) {
                     RhymeBoard.deal(level: s.level)
                 }
             }

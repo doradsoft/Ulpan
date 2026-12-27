@@ -33,13 +33,12 @@ struct NiqqudGame: View {
             }
         }.onAppear {
             if s.id == "NIQQUD_DRAW", signs.isEmpty {
-                signs = DealHistory.dealFresh(key: "NIQQUD_DRAW:\(s.level.rawValue)", signature: { $0[0].rawValue }) {
+                signs = DealHistory.dealRounds(key: "NIQQUD_DRAW:\(s.level.rawValue)", signature: \.rawValue) {
                     Array(Niqqud.pool(s.level).shuffled().prefix(5))
                 }
             }
             if s.id == "NIQQUD_WORDS", words.isEmpty {
-                words = DealHistory.dealFresh(key: "NIQQUD_WORDS:\(s.level.rawValue)",
-                                              signature: { $0[0].reading.text }) {
+                words = DealHistory.dealRounds(key: "NIQQUD_WORDS:\(s.level.rawValue)", signature: \.reading.text) {
                     PointedWord.deal(s.level)
                 }
             }
@@ -203,10 +202,13 @@ private struct PointingBoard: View {
     var body: some View {
         VStack(spacing: 10) {
             Button { reader.read(board.reading) } label: {
-                Label("האזנה  ·  \(filled.count) מתוך \(board.holes.count)", systemImage: "speaker.wave.2.fill")
-                    .font(.headline).foregroundStyle(Color.tealGame)
-                    .padding(.horizontal, 12).frame(minHeight: 48)
-                    .background(.white, in: Capsule())
+                HStack(spacing: 6) {
+                    WordSpeaker(word: board.reading.text)
+                    Text("האזנה  ·  \(filled.count) מתוך \(board.holes.count)")
+                }
+                .font(.headline).foregroundStyle(Color.tealGame)
+                .padding(.horizontal, 12).frame(minHeight: 48)
+                .background(.white, in: Capsule())
             }
             HStack(spacing: 3) {
                 ForEach(board.letters.indices, id: \.self) { i in

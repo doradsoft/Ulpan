@@ -40,6 +40,38 @@ struct Art: View {
     }
 }
 
+/// The printed words and their narration already supply the accessible names.
+struct WordPictures: View {
+    let stems: [String]
+    let side: CGFloat
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(stems, id: \.self) { stem in
+                Art(stem).frame(width: side, height: side)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Share the replay button's space with the illustration so the keyboard and drawing area stay clear.
+struct WordSpeaker: View {
+    let word: String
+
+    var body: some View {
+        if let stem = WordArt.shared.pictures(in: word, limit: 1).first {
+            Art(stem).frame(width: 48, height: 48)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "speaker.wave.2.fill").font(.caption2.bold()).foregroundStyle(.white)
+                        .padding(4).background(Color.tealGame, in: Circle())
+                }
+        } else {
+            Image(systemName: "speaker.wave.2.fill").frame(width: 42, height: 44)
+        }
+    }
+}
+
 struct Tile: View {
     let title: String
     let selected: Bool

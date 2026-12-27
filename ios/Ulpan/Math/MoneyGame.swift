@@ -238,8 +238,7 @@ struct MoneyGame: View {
         .frame(maxWidth: 940, maxHeight: .infinity)
         .onAppear {
             if steps.isEmpty {
-                steps = DealHistory.dealFresh(key: "SHEKELS:\(s.level.rawValue)",
-                                              signature: { $0.map(\.signature).joined(separator: ";") }) {
+                steps = DealHistory.dealRounds(key: "SHEKELS:\(s.level.rawValue)", signature: \.signature) {
                     MoneyStep.deal(level: s.level)
                 }
             }

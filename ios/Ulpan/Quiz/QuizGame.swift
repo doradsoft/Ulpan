@@ -17,10 +17,9 @@ struct QuizGame: View {
         .frame(maxWidth: 940, maxHeight: .infinity)
         .task {
             if quizzes.isEmpty {
-                quizzes = DealHistory.dealFresh(key: "QUIZ:\(s.id):\(s.level.rawValue)",
-                                                signature: { "\($0[0].group):\($0[0].key):\($0[0].text.prefix(24))" }) {
-                    Quiz.deal(s.id, s.level)
-                }
+                quizzes = DealHistory.dealRounds(key: "QUIZ:\(s.id):\(s.level.rawValue)",
+                                                 signature: { "\($0.key):\($0.text)" },
+                                                 build: Quiz.dealer(s.id, s.level))
                 patterns = quizzes.map { _ in Int.random(in: 0..<4) }
                 globes = quizzes.map { s.level == .teen && !$0.point.isEmpty && Bool.random() }
             }
@@ -33,6 +32,7 @@ private struct QuizBoard: View {
     @ObservedObject var reader: BoardReader
     let quiz: Quiz
     let dotPattern: Int
+    let choicePictures: [String]
     @State private var miss: Int?
     @State private var attempt = 0
     @State private var globe: Bool
@@ -42,6 +42,8 @@ private struct QuizBoard: View {
         self.reader = reader
         self.quiz = quiz
         self.dotPattern = dotPattern
+        let choices = quiz.choicePictures
+        self.choicePictures = choices.allSatisfy { Art.load($0) != nil } ? choices : []
         _globe = State(initialValue: startGlobe)
     }
 
@@ -107,23 +109,24 @@ private struct QuizBoard: View {
 
     @ViewBuilder private var stimulus: some View {
         if let voice = quiz.voice {
+            let pictures = quiz.pictures(solved: s.solved)
             if let stem = quiz.art {
                 Art(stem).aspectRatio(contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: 160)
                     .padding(.vertical, 2)
             }
-            Button { reader.read(voice) } label: {
-                let size: CGFloat = quiz.text.count < 30 ? 36 : 25
-                // In the voice text a space replaces the single newline between clauses.
-                SpokenText(text: s.solved ? quiz.revealed : quiz.text,
-                           active: s.solved ? nil : reader.emphasis(for: voice),
-                           emphasis: .system(size: size * 1.15, weight: .heavy),
-                           color: Color(hex: "AC471D"))
-                    .font(.system(size: size, weight: .bold))
-                    .minimumScaleFactor(0.4).lineLimit(8).multilineTextAlignment(.center)
-                    .foregroundStyle(Color.ink)
+            if pictures.isEmpty {
+                spokenPrompt(voice, pictures: [])
                     .frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? (quiz.art == nil ? .infinity : 96) : 46)
-            }.buttonStyle(.plain).disabled(s.solved)
+            } else {
+                GeometryReader { area in
+                    ScrollView {
+                        spokenPrompt(voice, pictures: pictures, side: min(80, max(38, area.size.height * 0.3)),
+                                     minHeight: max(44, area.size.height))
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            }
             if let stem = quiz.mapArt {
                 Art(globe ? "world_land" : stem).aspectRatio(2.5, contentMode: .fit)
                     .overlay {
@@ -166,6 +169,24 @@ private struct QuizBoard: View {
         }
     }
 
+    private func spokenPrompt(_ voice: Reading, pictures: [String], side: CGFloat = 0, minHeight: CGFloat = 44) -> some View {
+        let text = s.solved ? quiz.revealed : quiz.text
+        let size: CGFloat = text.count < 30 ? 36 : (!pictures.isEmpty && text.count > 60 ? 21 : 25)
+        return Button { reader.read(voice) } label: {
+            VStack(spacing: 5) {
+                if !pictures.isEmpty { WordPictures(stems: pictures, side: side) }
+                // In the voice text a space replaces the single newline between clauses.
+                SpokenText(text: text, active: s.solved ? nil : reader.emphasis(for: voice),
+                           emphasis: .system(size: size * 1.15, weight: .heavy), color: Color(hex: "AC471D"))
+                    .font(.system(size: size, weight: .bold))
+                    .minimumScaleFactor(0.4).lineLimit(pictures.isEmpty ? 8 : nil)
+                    .multilineTextAlignment(.center).foregroundStyle(Color.ink)
+            }
+            .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).disabled(s.solved)
+    }
 
     private func option(_ i: Int) -> some View {
         let value = quiz.choices[i]
@@ -183,9 +204,14 @@ private struct QuizBoard: View {
                     if let count = Int(value) {
                         CounterDots(count: count, boundary: count, pattern: dotPattern)
                     } else {
-                        Text(value).font(.system(size: 24, weight: .bold))
-                            .lineLimit(4).minimumScaleFactor(0.4)
-                            .multilineTextAlignment(.center).foregroundStyle(Color.ink)
+                        HStack(spacing: 4) {
+                            if choicePictures.indices.contains(i) {
+                                Art(choicePictures[i]).frame(width: 34, height: 34)
+                            }
+                            Text(value).font(.system(size: 24, weight: .bold))
+                                .lineLimit(4).minimumScaleFactor(0.4)
+                                .multilineTextAlignment(.center).foregroundStyle(Color.ink)
+                        }
                     }
                 }.padding(6).padding(.leading, 16)
             }

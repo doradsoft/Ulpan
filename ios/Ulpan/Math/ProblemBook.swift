@@ -11,6 +11,17 @@ struct StoryProblem {
     let table: ScratchTable?
     var startingCount: Int? = nil
 
+    var pictures: [String] {
+        // The final question identifies the item being counted, even if the story also names a container.
+        let text = startingCount == nil ? lines.map(\.text).joined(separator: " ") : lines.last?.text ?? ""
+        return WordArt.shared.pictures(in: text)
+    }
+
+    var counterArt: String? { startingCount == nil ? nil : pictures.first }
+
+    // Changing only the numbers should not keep the same object, riders or appliances in front.
+    var subject: String { table?.rows.sorted().joined(separator: "|") ?? lines.last?.text ?? "" }
+
     func matches(_ index: Int) -> Bool? {
         choices.indices.contains(index) ? choices[index] == answer : nil
     }

@@ -12,9 +12,8 @@ struct Matter: Decodable {
             return index
         }()
 
-        // A picture of a specimen could give its state away, including to VoiceOver.
-        static func sorting(_ game: String, symbol: String?, placed: Bool) -> Sample? {
-            guard let symbol, game == "MAGNETS" || (game == "STATES" && placed) else { return nil }
+        static func sorting(_ game: String, symbol: String?) -> Sample? {
+            guard let symbol, game == "MAGNETS" || game == "STATES" else { return nil }
             return all[symbol]
         }
 

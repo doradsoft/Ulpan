@@ -42,6 +42,35 @@ class WeatherTest {
         }
     }
 
+    @Test fun guidancePointsTowardTheGoalOnlyAfterAnAdjustment() {
+        assertNull(numericGuidance(null, -3))
+        assertEquals(NumericGuidance.TOO_LOW, numericGuidance(-5, -3))
+        assertEquals(NumericGuidance.TOO_HIGH, numericGuidance(-1, -3))
+        assertNull(numericGuidance(-3, -3))
+
+        val round = ThermoRound.set(-3)
+        assertNull(round.guidance)
+        round.settle()
+        assertNull(round.guidance)
+        round.move(-8)
+        assertNull(round.guidance)
+        assertNull(round.settle())
+        assertEquals("נמוך מדי ↑", round.guidance?.text)
+        round.move(-2)
+        assertNull(round.guidance)
+        assertNull(round.settle())
+        assertEquals("גבוה מדי ↓", round.guidance?.text)
+        round.move(-3)
+        assertEquals(true, round.settle())
+        assertNull(round.guidance)
+
+        for (zone in ThermoRound.zones(Random(1))) {
+            zone.move(zone.start + 1)
+            zone.settle()
+            assertNull(zone.guidance)
+        }
+    }
+
     @Test fun clothesNeverFitAndClashAtOnce() {
         for (sky in Sky.entries) assertTrue(sky.fits.none { it in sky.clash })
     }
