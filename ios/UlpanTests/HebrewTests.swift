@@ -300,5 +300,10 @@ final class HebrewTests: XCTestCase {
         XCTAssertNil(missing)
         let replay = await engine.clip(english)
         XCTAssertEqual(replay?.pcm, clip.pcm)
+        let kitten = Reading("kitten sleeps", "kˈɪʔn\u{329} slˈiːps", speaker: english.speaker)
+        let combined = await engine.clip(kitten)
+        let secondClip = try XCTUnwrap(combined)
+        XCTAssertEqual(secondClip.frames.count, 2)
+        XCTAssertTrue(secondClip.frames.allSatisfy { !$0.isEmpty && $0.upperBound <= secondClip.pcm.count / 2 })
     }
 }

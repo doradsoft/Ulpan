@@ -99,6 +99,7 @@ final class GameSession: ObservableObject {
     var onLetter: ((Int) -> Void)?
     var onEnter: (() -> Void)?
     private var narration = [Reading]()
+    private var spokenInstructions = [Reading]()
     private var restoreSolved = false
     private var retryTask: Task<Void, Never>?
     private var hintTask: Task<Void, Never>?
@@ -142,6 +143,7 @@ final class GameSession: ObservableObject {
         self.source = source
         self.hasHint = hint
         self.narration = narration
+        spokenInstructions = []
         guard !solved else { return }
         if let autoplay { autoplay() } else { repeatPrompt() }
     }
@@ -163,9 +165,19 @@ final class GameSession: ObservableObject {
 
     func repeatPrompt() {
         guard reader.soundOn else { return }
+        if let first = spokenInstructions.first {
+            reader.read(first, followedBy: Array(spokenInstructions.dropFirst()))
+            return
+        }
         let prompt = reader.reading(question) ?? Reading(question, "")
         reader.read(prompt, followedBy: narration)
         if !narration.isEmpty { reader.prepare(narration) }
+    }
+
+    /// Some lessons display directions in Hebrew but ask the child to listen in another language.
+    func speakInstructions(_ lines: [Reading]) {
+        spokenInstructions = lines
+        repeatPrompt()
     }
 
     func say(_ text: String) { reader.say(text) }

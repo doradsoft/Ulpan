@@ -6,7 +6,7 @@ final class LanguageTests: XCTestCase {
 
     func testLanguageSelectionFiltersExactlyTheEnglishCards() {
         let day = HebrewDay.today()
-        let lessons: Set<String> = ["LANG_DAILY", "LANG_TALK", "LANG_TORAH"]
+        let lessons: Set<String> = ["LANG_DAILY", "LANG_TALK", "LANG_TORAH", "LANG_ROOM", "LANG_SHOP", "LANG_STORY"]
         var filter = LibraryFilter()
         let all = Set(filter.games(on: day).map(\.id))
         XCTAssertTrue(lessons.isSubset(of: all))
@@ -16,20 +16,22 @@ final class LanguageTests: XCTestCase {
         XCTAssertEqual(Set(filter.games(on: day).map(\.id)), all)
         filter.selected = true
         filter.topics = ["LANG_READING", "LANG_WRITING"]
-        XCTAssertEqual(Set(filter.games(on: day).map(\.id)), lessons)
+        XCTAssertEqual(Set(filter.games(on: day).map(\.id)), ["LANG_DAILY", "LANG_TALK", "LANG_TORAH", "LANG_STORY"])
         filter.age = .little
-        XCTAssertEqual(Set(filter.games(on: day).map(\.id)), ["LANG_DAILY", "LANG_TORAH"])
+        XCTAssertEqual(Set(filter.games(on: day).map(\.id)), ["LANG_DAILY", "LANG_TORAH", "LANG_STORY"])
+        filter.topics = ["LANG_VOCABULARY"]
+        XCTAssertEqual(Set(filter.games(on: day).map(\.id)), lessons.subtracting(["LANG_TALK"]))
         filter.age = .baby
         XCTAssertTrue(filter.games(on: day).isEmpty)
         filter.age = .teen
         filter.topics = ["LANG_GRAMMAR"]
-        XCTAssertEqual(filter.games(on: day).map(\.id), ["LANG_TALK"])
+        XCTAssertEqual(Set(filter.games(on: day).map(\.id)), ["LANG_TALK", "LANG_ROOM", "LANG_SHOP"])
         filter.seasonal = true
         XCTAssertTrue(filter.games(on: day).isEmpty)
     }
 
     func testBundledLanguageAndArtwork() {
-        let ids = LanguageLibrary.shared.languages.flatMap(\.cards.ids)
+        let ids = LanguageLibrary.shared.languages.flatMap(\.cards.ids) + AdventureLibrary.shared.languages.flatMap(\.cards.ids)
         XCTAssertEqual(Set(ids), Set(Catalog.shared.cards.filter { $0.screen == "Language" }.map(\.id)))
         XCTAssertEqual(Set(ids).count, ids.count)
         XCTAssertEqual(pack.label, "אנגלית")
@@ -68,7 +70,7 @@ final class LanguageTests: XCTestCase {
             XCTAssertEqual(reading.speaker, "ljspeech")
             XCTAssertEqual(reading.spans.count, reading.sounds.count, text)
             let input = NoaInput(reading)
-            XCTAssertTrue(input.text.allSatisfy { config.phoneme_id_map[String($0)]?.first != nil }, text)
+            XCTAssertTrue(input.text.unicodeScalars.allSatisfy { config.phoneme_id_map[String($0)]?.first != nil }, text)
             XCTAssertTrue(input.text.hasSuffix(text.hasSuffix("?") ? "?" : "."), text)
             XCTAssertEqual(input.text.dropLast().hasSuffix(" "), !reading.ipa.contains(" "))
             XCTAssertEqual(input.scales, [0.45, 1.22, 0.35])

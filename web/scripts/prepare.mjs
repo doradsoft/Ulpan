@@ -95,7 +95,14 @@ async function main() {
   // Home needs the available packs and routes, not every lesson and pronunciation.
   const data = path.join(generatedDir, "data");
   const { languages } = JSON.parse(fs.readFileSync(path.join(data, "languages.json"), "utf8"));
-  const index = languages.map(({ id, label, cards }) => ({ id, label, cards }));
+  const adventures = JSON.parse(fs.readFileSync(path.join(data, "adventures.json"), "utf8")).languages;
+  const index = languages.map(({ id, label, cards }) => ({
+    id, label, cards,
+    adventures: adventures.find((pack) => pack.id === id)?.cards,
+  }));
+  if (adventures.some((pack) => !index.some(({ id }) => id === pack.id))) {
+    throw new Error("An adventure pack has no matching language");
+  }
   fs.writeFileSync(path.join(data, "language-index.json"), JSON.stringify(index));
   stageOnnxRuntime();
   await generateIcons();

@@ -64,10 +64,17 @@ struct LanguageLibrary: Decodable {
     func available(to selection: LanguageSelection) -> [LanguagePack] {
         languages.filter { $0.id == selection.primary || $0.id == selection.secondary }
     }
+
+    func cardIDs(for selection: LanguageSelection) -> Set<String> {
+        let packs = available(to: selection)
+        let languages = Set(packs.map(\.id))
+        let adventures = AdventureLibrary.shared.languages.filter { languages.contains($0.id) }
+        return Set(packs.flatMap(\.cards.ids) + adventures.flatMap(\.cards.ids))
+    }
 }
 
 /// Avoid giving the model away in the initial tile order, including with repeated words.
-private func reordered<T: Equatable>(_ items: [T]) -> [T] {
+func reordered<T: Equatable>(_ items: [T]) -> [T] {
     var result = items.shuffled()
     if result == items, let first = items.first, let other = items.firstIndex(where: { $0 != first }) {
         result.swapAt(0, other)

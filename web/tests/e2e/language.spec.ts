@@ -31,7 +31,7 @@ test("English in either selector enables the same games and the same random pool
   await page.getByTestId("filter-categories").click();
   const dialog = page.getByRole("dialog");
   const languages = dialog.getByRole("checkbox", { name: /לימוד שפות/ });
-  await expect(languages).toHaveAccessibleName(/לימוד שפות.*3/);
+  await expect(languages).toHaveAccessibleName(/לימוד שפות.*6/);
   await languages.check();
   await dialog.getByRole("combobox").first().selectOption("ערבית");
   await expect(languages).toHaveAccessibleName(/לימוד שפות.*0/);
@@ -40,12 +40,12 @@ test("English in either selector enables the same games and the same random pool
   await expect(page.getByTestId("play-random")).toBeDisabled();
   await page.getByRole("button", { name: "הוספת אנגלית" }).click();
   await expect(page.getByRole("combobox").last()).toHaveValue("אנגלית");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(12);
   await page.getByTestId("age-1").click();
   await expect(page.getByTestId("game-card-LANG_TALK")).toHaveCount(0);
   await page.getByTestId("play-random").click();
-  await expect(page).toHaveURL(/\/game\/lang_(torah|daily)\/$/);
-  await expect(pictures(page)).toHaveCount(2);
+  await expect(page).toHaveURL(/\/game\/lang_(torah|daily|room|story|shop)\/$/);
+  await expect(page.getByTestId("language-replay")).toBeVisible();
 });
 
 test("LITTLE previews without scoring, requires no typing, and reviews one miss only once", async ({
@@ -168,9 +168,7 @@ test("TEEN builds a left-to-right sentence with a hint, undo and whole-answer sc
   await expect(page.getByTestId("game-progress")).toContainText("מתוך 6");
 });
 
-test("with system speech absent, the bundled model speaks English and Hebrew in the same game", async ({
-  page,
-}) => {
+async function monitorSpeech(page: Page) {
   test.setTimeout(75_000);
   type AudioTrace = {
     requests: { speaker: string; text: string }[];
@@ -211,6 +209,13 @@ test("with system speech absent, the bundled model speaks English and Hebrew in 
     expect
       .poll(async () => (await trace()).playback.length, { timeout: 25_000 })
       .toBe(count);
+  return { trace, played };
+}
+
+test("with system speech absent, the bundled model speaks English and Hebrew in the same game", async ({
+  page,
+}) => {
+  const { trace, played } = await monitorSpeech(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByTestId("age-2").click();
@@ -249,6 +254,45 @@ test("with system speech absent, the bundled model speaks English and Hebrew in 
     expect(clip.length).toBeGreaterThan(2500);
     expect(clip.state).toBe("running");
   }
+});
+
+test("the shop replays both lines offline, clarifies products and counts, and reads Hebrew guidance", async ({
+  page,
+}) => {
+  const { trace, played } = await monitorSpeech(page);
+  await page.goto("/");
+  await page.getByTestId("age-3").click();
+  await expect(page.getByTestId("age-3")).toBeChecked();
+  await page.getByTestId("game-card-LANG_SHOP").first().click();
+  const lines = page.getByTestId("adventure-lines").locator(":scope > span");
+  await expect(lines).toHaveCount(2);
+  await played(2);
+  const initial = (await lines.allTextContents()).map((text) => ({
+    text: text.trim(),
+    speaker: "ljspeech",
+  }));
+  expect((await trace()).requests).toEqual(initial);
+  await page.context().setOffline(true);
+  await page.getByTestId("language-replay").click();
+  await played(4);
+  expect((await trace()).requests).toEqual(initial);
+  await page.getByTestId("shop-which").click();
+  await played(7);
+  await page.getByTestId("shop-howMany").click();
+  await played(10);
+  await page.getByTestId("replay-question").click();
+  await played(11);
+  const { requests, playback } = await trace();
+  expect(requests).toContainEqual({ speaker: "ljspeech", text: "Which item?" });
+  expect(requests).toContainEqual({ speaker: "ljspeech", text: "How many?" });
+  expect(requests.at(-1)).toEqual({
+    speaker: "noa",
+    text: "הכינו את הסל ללקוח",
+  });
+  expect(
+    playback.every((clip) => clip.state === "running" && clip.peak > 0.1),
+  ).toBe(true);
+  await expect(page.getByTestId("shop-serve")).toBeDisabled();
 });
 
 test("packs without an embedded speaker can use a local device voice", async ({

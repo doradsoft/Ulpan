@@ -34,6 +34,8 @@ export interface GameEngineProps {
       explanation?: string;
       retryWord?: string;
       completionSpeech?: Reading | string | null;
+      /** A subtask succeeded. Clear retry feedback without advancing the board. */
+      partial?: boolean;
     },
   ) => void;
   restartGame: () => void;

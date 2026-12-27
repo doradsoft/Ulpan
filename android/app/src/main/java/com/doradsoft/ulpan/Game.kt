@@ -449,7 +449,13 @@ enum class Game(
     LANG_TALK("שיחה באנגלית", "הרכיבו משפטים קצרים משיחות יום־יום", "משפט", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING), studyLanguage = StudyLanguage.ENGLISH),
     LANG_TORAH("הפרשה באנגלית", "גלו מילים באנגלית באיורי הפרשה", "תרגיל", allLevels - Difficulty.BABY,
-        setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_READING), studyLanguage = StudyLanguage.ENGLISH);
+        setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_READING), studyLanguage = StudyLanguage.ENGLISH),
+    LANG_ROOM("החדר שלי באנגלית", "הקשיבו והניחו כל חפץ במקומו", "משימה", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR), studyLanguage = StudyLanguage.ENGLISH),
+    LANG_STORY("סיפור באנגלית", "הקשיבו לסיפור וסדרו את התמונות", "פרק", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LANG_READING, Subcategory.LANG_VOCABULARY), studyLanguage = StudyLanguage.ENGLISH),
+    LANG_SHOP("החנות שלי באנגלית", "הקשיבו ללקוחות והכינו את הסל", "לקוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR), studyLanguage = StudyLanguage.ENGLISH);
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)

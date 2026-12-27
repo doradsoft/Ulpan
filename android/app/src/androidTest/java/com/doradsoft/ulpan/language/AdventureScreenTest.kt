@@ -1,0 +1,173 @@
+package com.doradsoft.ulpan.language
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+
+class AdventureScreenTest {
+    @get:Rule val ui = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val sound = mutableStateOf(false)
+    private val restore by lazy { StateRestorationTester(ui) }
+    private fun node(tag: String) = ui.onNodeWithTag(tag)
+    private fun click(tag: String) = node(tag).performSemanticsAction(SemanticsActions.OnClick)
+    private fun line(index: Int) = ui.onNodeWithTag("adventure-line-$index", useUnmergedTree = true)
+        .fetchSemanticsNode().config[SemanticsProperties.Text].single()
+    private fun show(game: Game, level: Difficulty): AdventurePack {
+        restore.setContent {
+            CompositionLocalProvider(LocalGameOptions provides GameOptions(level, {}, sound.value, { sound.value = it }),
+                LocalLayoutDirection provides LayoutDirection.Rtl) {
+                AdventureScreen(game, {}, level)
+            }
+        }
+        return loadAdventurePack(context.assets, game)
+    }
+
+    @Test fun catalogLoadsEveryRequestAndEverySceneWithOfflineSpeechAndArt() {
+        val pack = loadAdventurePack(context.assets, Game.LANG_ROOM)
+        val words = pack.words
+        val daily = loadLanguagePack(context.assets, Game.LANG_DAILY)
+        assertTrue(words.values.all { it in daily.entries })
+        val spoken = words.values.map { it.text } + Position.entries.map { it.spoken } +
+            pack.room.map { it.text } + pack.shop.flatMap { listOf(it.text, it.which, it.howMany) } +
+            listOf("Which item?", "How many?") +
+            pack.stories.flatMap { story -> story.scenes.values.map { it.text } + story.question }
+        spoken.forEach { assertEquals(it, "ljspeech", pack.pronunciations.getValue(it).speaker) }
+        for (story in pack.stories) {
+            assertEquals(3, story.scenes.size)
+            assertTrue(story.answer in story.scenes)
+            for (entry in story.scenes.values) {
+                assertNotEquals(entry.art, 0, context.resources.getIdentifier(entry.art, "drawable", context.packageName))
+            }
+        }
+    }
+
+    @Test fun roomSupportsRealDragThenTapsWithoutLosingTheFirstPlacement() {
+        val pack = show(Game.LANG_ROOM, Difficulty.TEEN)
+        fun current() = pack.room.single { it.text == line(0).text }
+        val first = current()
+        val item = "room-item-${first.item}"
+        val destination = first.place.name.lowercase()
+        val on = node("room-place-on").fetchSemanticsNode().boundsInRoot.center
+        val under = node("room-place-under").fetchSemanticsNode().boundsInRoot.center
+        val next = node("room-place-next").fetchSemanticsNode().boundsInRoot.center
+        assertTrue(on.y < under.y && under.x < next.x)
+        node(item).performTouchInput { longClick() }
+        node("room-placed-$destination").assertDoesNotExist()
+        click("hint")
+        node("language-meaning").assertTextEquals(first.he)
+        click("hint")
+        click(item)
+        click("room-place-${Position.entries.first { it != first.place }.name.lowercase()}")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        val start = node(item).fetchSemanticsNode().boundsInRoot.center
+        val end = node("room-place-$destination").fetchSemanticsNode().boundsInRoot.center
+        ui.onRoot().performTouchInput { swipe(start, end, 350) }
+        node("room-placed-$destination").assertIsDisplayed()
+        node(item).assertDoesNotExist()
+        val second = current()
+        assertNotEquals(first.item, second.item)
+        assertNotEquals(first.place, second.place)
+        restore.emulateSavedInstanceStateRestore()
+        assertEquals(second, current())
+        node("room-placed-$destination").assertIsDisplayed().performClick()
+        click("room-item-${second.item}")
+        node("room-place-${second.place.name.lowercase()}").performTouchInput { longClick() }
+        node("next-round").assertDoesNotExist()
+        click("room-place-${second.place.name.lowercase()}")
+        node("language-meaning").assertTextEquals(second.he)
+        click("next-round")
+        node("room-placed-$destination").assertDoesNotExist()
+        node("language-meaning").assertDoesNotExist()
+        assertNotEquals(first, current())
+    }
+
+    @Test fun storyLetsTeensListenBeforeRevealingTextAndReorderAfterAnswering() {
+        val pack = show(Game.LANG_STORY, Difficulty.TEEN)
+        val story = pack.stories.single { it.question == line(0).text }
+        val items = story.scenes.keys.toList()
+        ui.onNodeWithText(story.scenes.values.first().text).assertDoesNotExist()
+        click("hint")
+        assertEquals(story.scenes.values.first().text, line(0).text)
+        node("language-meaning").assertTextContains(story.questionHe, substring = true)
+        click("hint")
+        val answer = "story-card-${story.answer}"
+        node(answer).performTouchInput { longClick() }
+        node("story-timeline").assertDoesNotExist()
+        click("story-card-${items.first { it != story.answer }}")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        click(answer)
+        node("story-timeline").assertExists()
+        node("language-check").assertIsNotEnabled()
+        items.reversed().forEach { click("story-card-$it") }
+        click("language-check")
+        ui.onNodeWithText("נסו שוב").assertExists()
+        repeat(3) { click("language-undo") }
+        click("story-card-${items[0]}")
+        restore.emulateSavedInstanceStateRestore()
+        node("story-placed-0").assertExists()
+        items.drop(1).forEach { click("story-card-$it") }
+        click("language-check")
+        node("language-meaning").assertTextEquals(story.he)
+        click("next-round")
+        node("story-timeline").assertDoesNotExist()
+        assertNotEquals(story.question, line(0).text)
+    }
+
+    @Test fun littleStoryPlaysEveryLineAndQuestionAndReplaysWithoutNeedingAnInstalledVoice() {
+        sound.value = true
+        val pack = show(Game.LANG_STORY, Difficulty.LITTLE)
+        val story = pack.stories.single { it.question == line(3).text }
+        (story.scenes.values.map { it.text } + story.question).forEachIndexed { index, text ->
+            assertEquals(text, line(index).text)
+            ui.waitUntil(30_000) { line(index).spanStyles.isNotEmpty() }
+        }
+        click("language-replay")
+        ui.waitUntil(30_000) { line(0).spanStyles.isNotEmpty() }
+        sound.value = false
+        node("language-replay").assertIsNotEnabled()
+        click("story-card-${story.answer}")
+        node("story-timeline").assertDoesNotExist()
+        node("next-round").assertExists()
+    }
+
+    @Test fun shopClarifiesBothLinesKeepsExtrasAfterAMissAndResetsAfterServing() {
+        val pack = show(Game.LANG_SHOP, Difficulty.TEEN)
+        val requests = (0..1).map { index -> pack.shop.single { it.text == line(index).text } }
+        click("shop-which")
+        node("shop-caption").assertTextEquals(requests.joinToString(" ") { it.which })
+        click("shop-how-many")
+        node("shop-caption").assertTextEquals(requests.joinToString(" ") { it.howMany })
+        val extra = requests.first().item
+        node("shop-item-$extra").performTouchInput { longClick() }
+        node("language-check").assertIsNotEnabled()
+        click("shop-item-$extra")
+        click("language-clear")
+        node("shop-count-$extra").assertDoesNotExist()
+        click("hint")
+        node("language-meaning").assertTextEquals(requests.joinToString("\n") { it.he })
+        for (line in requests.reversed()) repeat(line.count) { click("shop-item-${line.item}") }
+        restore.emulateSavedInstanceStateRestore()
+        click("shop-item-$extra")
+        click("language-check")
+        node("shop-count-$extra").assertTextEquals((requests.first().count + 1).toString())
+        ui.onNodeWithText("נסו שוב").assertExists()
+        click("language-undo")
+        click("language-check")
+        click("next-round")
+        node("shop-count-$extra").assertDoesNotExist()
+        node("language-check").assertIsNotEnabled()
+    }
+}

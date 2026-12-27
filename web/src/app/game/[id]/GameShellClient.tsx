@@ -49,6 +49,13 @@ const ENGINE_COMPONENTS: Record<
   EngineFamily,
   React.ComponentType<GameEngineProps>
 > = {
+  adventure: dynamic(
+    () => import("@/games/engines/adventures/AdventureEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
   language: dynamic(() => import("@/games/engines/LanguageEngine"), {
     ssr: false,
     loading: LoadingBoard,
@@ -396,6 +403,7 @@ export function GameShellClient({
         explanation?: string;
         retryWord?: string;
         completionSpeech?: Reading | string | null;
+        partial?: boolean;
       },
     ) => {
       unlockWebAudio();
@@ -413,6 +421,10 @@ export function GameShellClient({
       if (solved) return;
       if (retryTimerRef.current !== null) clearTimeout(retryTimerRef.current);
       setRetryNotice(false);
+      if (options?.partial) {
+        reader.stop();
+        return;
+      }
       setSolved(true);
       setExplanation(options?.explanation ?? null);
 
