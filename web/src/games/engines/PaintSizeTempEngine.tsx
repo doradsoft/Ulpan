@@ -15,9 +15,10 @@ import {
   loadGeneratedJson,
 } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChoiceButton } from "./ChoiceButton";
-import { MatterSample, SampleContext } from "./MatterSample";
+import { TemperatureBoard } from "./TemperatureBoard";
+import { type ThermalRound, thermalRound } from "./thermal";
 
 interface PaintRound {
   colors: Array<{ name: string; ipa: string; hex: string }>;
@@ -30,18 +31,6 @@ interface SizeRound {
   askTallest: boolean;
   proportional: boolean;
   answerIdx: number;
-}
-
-interface ThermalRound {
-  name: string;
-  ipa: string;
-  symbol: string;
-  melt: number;
-  boil: number;
-  low: number;
-  high: number;
-  startMelt: number;
-  startBoil: number;
 }
 
 export default function PaintSizeTempEngine({
@@ -61,12 +50,6 @@ export default function PaintSizeTempEngine({
   const [thermalRounds, setThermalRounds] = useState<ThermalRound[]>([]);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
 
-  // Thermal state
-  const [lowerVal, setLowerVal] = useState(0);
-  const [upperVal, setUpperVal] = useState(100);
-  const [lowerLocked, setLowerLocked] = useState(false);
-  const [upperLocked, setUpperLocked] = useState(false);
-
   useEffect(() => {
     let active = true;
     if (card.id === "MIX_COLORS") {
@@ -78,7 +61,11 @@ export default function PaintSizeTempEngine({
           );
           const width = level === 1 ? 2 : 4;
           const count = width + 2;
-          const chosen = shuffleArray(matter.recipes).slice(0, count);
+          const chosen = DealHistory.dealFreshRounds(
+            `MIX_COLORS:${level}`,
+            (recipe) => recipe.join("|"),
+            () => shuffleArray(matter.recipes).slice(0, count),
+          );
           const hideInputs =
             level === 2
               ? new Set(
@@ -167,34 +154,18 @@ export default function PaintSizeTempEngine({
           const water =
             matter.materials.find((m) => m.symbol === "H₂O") ??
             matter.materials[0];
-          const others = shuffleArray(
-            matter.materials.filter((m) => m.symbol !== water.symbol),
+          const others = matter.materials.filter(
+            (m) => m.symbol !== water.symbol,
           );
-          const samples =
-            level === 2
-              ? shuffleArray([water, ...others.slice(0, 2)])
-              : shuffleArray(matter.materials).slice(0, 5);
-
-          const rounds: ThermalRound[] = samples.map((s) => {
-            const spread = Math.max(20, s.boil - s.melt);
-            const low = s.melt - Math.round(spread * 0.35);
-            const high = s.boil + Math.round(spread * 0.35);
-            const span = high - low;
-            return {
-              ...s,
-              low,
-              high,
-              startMelt: low + Math.round(span * 0.2),
-              startBoil: high - Math.round(span * 0.2),
-            };
-          });
-          setThermalRounds(
-            DealHistory.dealFresh(
-              `TEMP:${level}`,
-              (rs) => rs.map((r) => r.symbol).join(","),
-              () => rounds,
-            ),
+          const samples = DealHistory.dealFreshRounds(
+            `TEMP:${level}`,
+            (s) => s.symbol,
+            () =>
+              level === 2
+                ? shuffleArray([water, ...shuffleArray(others).slice(0, 2)])
+                : shuffleArray(matter.materials).slice(0, 5),
           );
+          setThermalRounds(samples.map((sample) => thermalRound(sample)));
         })
         .catch(() => {});
     }
@@ -235,10 +206,6 @@ export default function PaintSizeTempEngine({
         hasHint: false,
       });
     } else if (card.id === "TEMPERATURE" && curTemp) {
-      setLowerVal(curTemp.startMelt);
-      setUpperVal(curTemp.startBoil);
-      setLowerLocked(false);
-      setUpperLocked(false);
       configureStage({
         total: thermalRounds.length,
         question: `כוונו את נקודות ההתכה והרתיחה של ${curTemp.name.replace(/\|/g, "")}`,
@@ -257,35 +224,6 @@ export default function PaintSizeTempEngine({
     sizeRounds.length,
     thermalRounds.length,
   ]);
-
-  const tryLockThermal = useCallback(
-    (nextLow: number, nextHigh: number) => {
-      if (!curTemp || solved) return;
-      const snapTol = Math.max(
-        1,
-        Math.round((curTemp.high - curTemp.low) * 0.02),
-      );
-      let lLocked = lowerLocked;
-      let uLocked = upperLocked;
-
-      if (!lLocked && Math.abs(nextLow - curTemp.melt) <= snapTol) {
-        setLowerVal(curTemp.melt);
-        lLocked = true;
-        setLowerLocked(true);
-      }
-      if (!uLocked && Math.abs(nextHigh - curTemp.boil) <= snapTol) {
-        setUpperVal(curTemp.boil);
-        uLocked = true;
-        setUpperLocked(true);
-      }
-      if (lLocked && uLocked) {
-        submitAnswer(true, {
-          explanation: `${curTemp.name.replace(/\|/g, "")} (${curTemp.symbol}): התכה ${curTemp.melt}°C, רתיחה ${curTemp.boil}°C`,
-        });
-      }
-    },
-    [curTemp, lowerLocked, solved, submitAnswer, upperLocked],
-  );
 
   if (card.id === "MIX_COLORS") {
     if (!curPaint) return null;
@@ -507,209 +445,15 @@ export default function PaintSizeTempEngine({
     );
   }
 
-  // TEMPERATURE (התכה ורתיחה)
   if (!curTemp) return null;
-  const cleanName = curTemp.name.replace(/\|/g, "");
-
   return (
-    <div className="dual-pane-board temperature-board">
-      <div className="temperature-display">
-        <button
-          type="button"
-          className="temperature-sample spoken-control"
-          data-testid="temperature-sample"
-          onClick={() =>
-            reader.speakReading(new Reading(curTemp.name, curTemp.ipa))
-          }
-        >
-          <MatterSample name={cleanName} symbol={curTemp.symbol} />
-          <SampleContext />
-        </button>
-        <div
-          style={{
-            width: "min(100%, 170px)",
-            borderRadius: 20,
-            overflow: "hidden",
-            border: "2.5px solid var(--ink)",
-            display: "flex",
-            flexDirection: "column",
-            textAlign: "center",
-            fontWeight: 800,
-          }}
-        >
-          <div className="temperature-phase" style={{ background: "#E0F2FE" }}>
-            גז
-          </div>
-          <div
-            style={{
-              background: upperLocked ? "var(--success-bg)" : "#FFE5AC",
-              padding: "6px 8px",
-              borderBlock: "2px solid var(--ink)",
-            }}
-          >
-            רתיחה:{" "}
-            <bdi dir="ltr">{hintActive ? curTemp.boil : upperVal} °C</bdi>{" "}
-            {upperLocked ? "✓" : ""}
-          </div>
-          <div className="temperature-phase" style={{ background: "#BAE6FD" }}>
-            נוזל
-          </div>
-          <div
-            style={{
-              background: lowerLocked ? "var(--success-bg)" : "#FFE5AC",
-              padding: "6px 8px",
-              borderBlock: "2px solid var(--ink)",
-            }}
-          >
-            התכה: <bdi dir="ltr">{hintActive ? curTemp.melt : lowerVal} °C</bdi>{" "}
-            {lowerLocked ? "✓" : ""}
-          </div>
-          <div className="temperature-phase" style={{ background: "#CBD5E1" }}>
-            מוצק
-          </div>
-        </div>
-      </div>
-
-      {/* Independent Boiling & Melting Controls with ±1 °C step buttons */}
-      <div className="temperature-controls">
-        {/* Upper divider: Boiling point */}
-        <div
-          style={{
-            background: "#FFFFFF",
-            border: `2px solid ${upperLocked ? "var(--teal)" : "var(--border-warm)"}`,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontWeight: 800,
-              marginBottom: 8,
-            }}
-          >
-            <span>גבול עליון · נקודת רתיחה</span>
-            <span className="physical-ltr">
-              {upperVal} °C {upperLocked ? "✓" : ""}
-            </span>
-          </div>
-          <div
-            className="physical-ltr"
-            style={{ display: "flex", alignItems: "center", gap: 8 }}
-          >
-            <button
-              type="button"
-              className="icon-pill-btn"
-              disabled={upperLocked || solved}
-              aria-label="הורדת נקודת רתיחה במעלה אחת"
-              onClick={() => {
-                const next = Math.max(lowerVal + 2, upperVal - 1);
-                setUpperVal(next);
-                tryLockThermal(lowerVal, next);
-              }}
-            >
-              −1°
-            </button>
-            <input
-              type="range"
-              aria-label="נקודת רתיחה"
-              data-testid="boiling-slider"
-              min={curTemp.low}
-              max={curTemp.high}
-              disabled={upperLocked || solved}
-              value={upperVal}
-              onChange={(e) => {
-                const raw = Number(e.target.value);
-                setUpperVal(Math.max(lowerVal + 2, raw));
-              }}
-              onPointerUp={() => tryLockThermal(lowerVal, upperVal)}
-              onKeyUp={() => tryLockThermal(lowerVal, upperVal)}
-              style={{ flex: 1 }}
-            />
-            <button
-              type="button"
-              className="icon-pill-btn"
-              disabled={upperLocked || solved}
-              aria-label="העלאת נקודת רתיחה במעלה אחת"
-              onClick={() => {
-                const next = Math.min(curTemp.high, upperVal + 1);
-                setUpperVal(next);
-                tryLockThermal(lowerVal, next);
-              }}
-            >
-              +1°
-            </button>
-          </div>
-        </div>
-
-        {/* Lower divider: Melting point */}
-        <div
-          style={{
-            background: "#FFFFFF",
-            border: `2px solid ${lowerLocked ? "var(--teal)" : "var(--border-warm)"}`,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontWeight: 800,
-              marginBottom: 8,
-            }}
-          >
-            <span>גבול תחתון · נקודת התכה</span>
-            <span className="physical-ltr">
-              {lowerVal} °C {lowerLocked ? "✓" : ""}
-            </span>
-          </div>
-          <div
-            className="physical-ltr"
-            style={{ display: "flex", alignItems: "center", gap: 8 }}
-          >
-            <button
-              type="button"
-              className="icon-pill-btn"
-              disabled={lowerLocked || solved}
-              aria-label="הורדת נקודת התכה במעלה אחת"
-              onClick={() => {
-                const next = Math.max(curTemp.low, lowerVal - 1);
-                setLowerVal(next);
-                tryLockThermal(next, upperVal);
-              }}
-            >
-              −1°
-            </button>
-            <input
-              type="range"
-              aria-label="נקודת התכה"
-              data-testid="melting-slider"
-              min={curTemp.low}
-              max={curTemp.high}
-              disabled={lowerLocked || solved}
-              value={lowerVal}
-              onChange={(e) => {
-                const raw = Number(e.target.value);
-                setLowerVal(Math.min(upperVal - 2, raw));
-              }}
-              onPointerUp={() => tryLockThermal(lowerVal, upperVal)}
-              onKeyUp={() => tryLockThermal(lowerVal, upperVal)}
-              style={{ flex: 1 }}
-            />
-            <button
-              type="button"
-              className="icon-pill-btn"
-              disabled={lowerLocked || solved}
-              aria-label="העלאת נקודת התכה במעלה אחת"
-              onClick={() => {
-                const next = Math.min(upperVal - 2, lowerVal + 1);
-                setLowerVal(next);
-                tryLockThermal(next, upperVal);
-              }}
-            >
-              +1°
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <TemperatureBoard
+      key={`${dealNonce}:${level}:${stage}:${curTemp.symbol}`}
+      round={curTemp}
+      hintActive={hintActive}
+      reader={reader}
+      solved={solved}
+      submitAnswer={submitAnswer}
+    />
   );
 }

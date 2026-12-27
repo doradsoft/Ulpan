@@ -175,9 +175,9 @@ export default function PlacementElementsEngine({
         .then((matter) => {
           if (!active) return;
           const vacateCount = level === 2 ? 3 : 5;
-          const chosenBlocks = DealHistory.dealFresh(
+          const chosenBlocks = DealHistory.dealFreshRounds(
             `ELEMENTS:${level}`,
-            (bs) => bs.map((b) => `${b.group}-${b.period}`).join(","),
+            (b) => `${b.group}-${b.period}`,
             () => shuffleArray(matter.blocks).slice(0, 4),
           );
 
@@ -248,11 +248,11 @@ export default function PlacementElementsEngine({
   };
 
   const placeOn = (slot: SpatialSlot, piece = activePiece) => {
-    if (solved || slot.given || placed.has(slot.id)) {
-      speakPiece(slot);
+    if (slot.given || placed.has(slot.id)) {
+      if (reader.soundOn) speakPiece(slot);
       return;
     }
-    if (!piece) return;
+    if (solved || !piece) return;
     if (piece.id !== slot.id) {
       setWrongId(slot.id);
       submitAnswer(false);

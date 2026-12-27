@@ -6,10 +6,12 @@ import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import { Reading } from "@/core/reading";
 import type { Level } from "@/core/types";
+import { answerPictures } from "@/core/wordArt";
 import { loadGeneratedText } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useState } from "react";
 import { ChoiceButton, CountableNumberView } from "./ChoiceButton";
+import { WordPictures } from "./WordPictures";
 
 interface QuizRound {
   group: string;
@@ -66,7 +68,7 @@ function revealText(q: QuizRound): string {
     .reduce((line, word) => line.replace("___", word), q.text);
 }
 
-function parseQuizDeal(rawTsv: string, level: Level): QuizRound[] {
+function quizGroups(rawTsv: string, level: Level): string[][][] {
   const rows = rawTsv
     .split(/\r?\n/)
     .filter((l) => l.trim().length > 0)
@@ -79,10 +81,13 @@ function parseQuizDeal(rawTsv: string, level: Level): QuizRound[] {
     if (!byGroup.has(g)) byGroup.set(g, []);
     byGroup.get(g)!.push(r);
   }
+  return Array.from(byGroup.values());
+}
 
+function dealQuiz(groups: string[][][], level: Level): QuizRound[] {
   const seen = new Set<string>();
   const out: QuizRound[] = [];
-  for (const group of shuffleArray(Array.from(byGroup.values()))) {
+  for (const group of shuffleArray(groups)) {
     const picked = shuffleArray(group).find((r) => {
       if (seen.has(r[3])) return false;
       seen.add(r[3]);
@@ -157,10 +162,11 @@ export default function QuizEngine({
     loadGeneratedText(file)
       .then((tsv) => {
         if (!active) return;
-        const dealt = DealHistory.dealFresh(
+        const groups = quizGroups(tsv, level);
+        const dealt = DealHistory.dealFreshRounds(
           `QUIZ:${card.id}:${level}`,
-          (rs) => rs.map((r) => r.text).join("|"),
-          () => parseQuizDeal(tsv, level),
+          (r) => r.text,
+          () => dealQuiz(groups, level),
         );
         setRounds(dealt);
       })
@@ -228,9 +234,22 @@ export default function QuizEngine({
   if (!current) return null;
 
   const displayedPrompt = solved ? revealText(current) : current.text;
+  const verbal =
+    !current.art &&
+    !current.mapArt &&
+    !current.counters.length &&
+    [
+      "WORD_RELATIONS",
+      "COMPLETE_SENTENCE",
+      "NEXT_SENTENCE",
+      "PASSAGES",
+    ].includes(card.id);
+  const pictures = verbal ? answerPictures(current.choices) : [];
 
   return (
-    <div className="dual-pane-board">
+    <div
+      className={verbal ? "dual-pane-board verbal-board" : "dual-pane-board"}
+    >
       {/* Stimulus Column */}
       <div
         style={{
@@ -306,6 +325,7 @@ export default function QuizEngine({
         {current.art && (
           <ArtImage stem={current.art} className="library-card-art" />
         )}
+        {verbal && <WordPictures text={displayedPrompt} />}
 
         {current.counters.length >= 2 ? (
           <div
@@ -400,7 +420,11 @@ export default function QuizEngine({
       </div>
 
       {/* Choices Column */}
-      <div className="choice-grid">
+      <div
+        className={
+          pictures.length ? "choice-grid pictured-answers" : "choice-grid"
+        }
+      >
         {current.choices.map((choice, idx) => {
           const isAnswer = choice === current.answer;
           return (
@@ -417,6 +441,13 @@ export default function QuizEngine({
               onSelect={() => handlePick(idx)}
               onPreview={() => reader.speakText(choice)}
             >
+              {pictures[idx] && (
+                <ArtImage
+                  stem={pictures[idx]}
+                  className="answer-picture"
+                  eager
+                />
+              )}
               {card.id === "DOT_PUZZLES" &&
               level === 0 &&
               !Number.isNaN(Number(choice)) ? (

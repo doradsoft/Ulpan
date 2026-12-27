@@ -16,17 +16,10 @@ interface SampleProps {
   name: string;
   symbol: string;
   number?: number;
-  reveal?: boolean;
 }
 
-export function MatterSample({
-  name,
-  symbol,
-  number,
-  reveal = true,
-}: SampleProps) {
-  // Keep both the image and its accessible description out of an unanswered state card.
-  const sample = reveal ? specimens[symbol] : null;
+export function MatterSample({ name, symbol, number }: SampleProps) {
+  const sample = specimens[symbol];
   return (
     <span className="matter-sample" dir="rtl" data-symbol={symbol}>
       {sample && (

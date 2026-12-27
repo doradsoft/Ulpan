@@ -383,6 +383,7 @@ export function GameShellClient({
       correct: boolean,
       options?: {
         explanation?: string;
+        retryWord?: string;
         completionSpeech?: Reading | string | null;
       },
     ) => {
@@ -392,7 +393,7 @@ export function GameShellClient({
         if (retryTimerRef.current !== null) clearTimeout(retryTimerRef.current);
         setRetryNotice(true);
         visit().mistake();
-        reader.playRetry();
+        reader.playRetry(options?.retryWord);
         retryTimerRef.current = setTimeout(() => {
           setRetryNotice(false);
         }, 3500);

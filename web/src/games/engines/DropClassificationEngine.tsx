@@ -277,13 +277,13 @@ export default function DropClassificationEngine({
     ])
       .then(([vis, book]) => {
         if (!active) return;
-        const dealt = DealHistory.dealFresh(
+        const dealt = DealHistory.dealFreshRounds(
           `DROP:${card.id}:${level}`,
-          (bs) =>
-            bs[0]?.items
+          (b) =>
+            b.items
               .map((x) => x.name)
               .sort()
-              .join(",") ?? "",
+              .join(","),
           () => dealDropBoards(card.id, level, today, vis, book),
         );
         setBoards(dealt);
@@ -413,11 +413,7 @@ export default function DropClassificationEngine({
                   />
                 )}
                 {chemistry && item.symbol ? (
-                  <MatterSample
-                    name={item.name}
-                    symbol={item.symbol}
-                    reveal={card.id !== "STATES"}
-                  />
+                  <MatterSample name={item.name} symbol={item.symbol} />
                 ) : (
                   <>
                     {item.symbol && (
@@ -567,7 +563,16 @@ export default function DropClassificationEngine({
                     }}
                   >
                     {chemistry && it.symbol ? (
-                      <MatterSample name={it.name} symbol={it.symbol} />
+                      <button
+                        type="button"
+                        className="spoken-control sample-replay"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (reader.soundOn) reader.speakText(it.name);
+                        }}
+                      >
+                        <MatterSample name={it.name} symbol={it.symbol} />
+                      </button>
                     ) : (
                       <div>
                         ✓ {it.name}

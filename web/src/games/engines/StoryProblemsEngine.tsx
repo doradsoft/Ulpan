@@ -3,9 +3,11 @@
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { Level } from "@/core/types";
+import { wordPictures } from "@/core/wordArt";
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useState } from "react";
 import { ChoiceButton } from "./ChoiceButton";
+import { ObjectCounters, WordPictures } from "./WordPictures";
 
 interface StoryRound {
   storyLines: string[];
@@ -16,6 +18,7 @@ interface StoryRound {
   source: string;
   scratchHeaders?: string[];
   scratchRows?: string[];
+  counts?: { noun: string; start: number; result: number };
 }
 
 function makePositiveOptions(
@@ -44,26 +47,52 @@ function makePositiveOptions(
   return shuffleArray(out).map(String);
 }
 
-const LITTLE_OBJECTS = ["עוגיות", "מדבקות", "גולות", "בננות", "מחברות"];
+const singular: Record<string, string> = {
+  עוגיות: "עוגייה",
+  מדבקות: "מדבקה",
+  גולות: "גולה",
+  בננות: "בננה",
+  מחברות: "מחברת",
+};
+const LITTLE_OBJECTS = Object.keys(singular);
+
+function counted(noun: string, quantity: number) {
+  return quantity === 1 ? `${singular[noun]} אחת` : `${quantity} ${noun}`;
+}
 
 function dealStories(gameId: string, level: Level): StoryRound[] {
   if (gameId === "WORD_PROBLEMS") {
     if (level === 1) {
       // LITTLE: 1 starting quantity + 1 addition or subtraction up to 10, 3 choices, 5 distinct objects (spec.md)
+      const operations = shuffleArray([
+        true,
+        false,
+        true,
+        false,
+        Math.random() < 0.5,
+      ]);
+      const totals = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
       return shuffleArray(LITTLE_OBJECTS).map((obj, idx) => {
-        const isAdd = idx % 2 === 0;
-        const result = isAdd ? 3 + (idx % 7) : 2 + (idx % 6);
+        const isAdd = operations[idx];
+        const index = totals.findIndex((n) => (isAdd ? n > 1 : n < 10));
+        const [result] = totals.splice(index, 1);
         const start = isAdd
-          ? 1 + (idx % (result - 1))
-          : result + 1 + (idx % (9 - result));
+          ? 1 + Math.floor(Math.random() * (result - 1))
+          : result + 1 + Math.floor(Math.random() * (10 - result));
         const delta = Math.abs(result - start);
         return {
           storyLines: [
-            `היו על השולחן ${start} ${obj}.`,
-            isAdd ? `הוסיפו עוד ${delta} ${obj}.` : `לקחו משם ${delta} ${obj}.`,
+            `${start === 1 ? "הייתה" : "היו"} על השולחן ${counted(obj, start)}.`,
+            `${isAdd ? "הוסיפו עוד" : "לקחו משם"} ${counted(obj, delta)}.`,
           ],
           question: `כמה ${obj} יש עכשיו?`,
-          choices: makePositiveOptions(result, [], 3),
+          counts: { noun: obj, start, result },
+          choices: shuffleArray([
+            result,
+            ...shuffleArray(
+              [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => n !== result),
+            ).slice(0, 2),
+          ]).map(String),
           answer: String(result),
           hint: isAdd ? `חברו ${start} + ${delta}` : `חסרו ${start} − ${delta}`,
           source: "בעיות מילוליות · פעולה אחת עד 10",
@@ -140,7 +169,7 @@ function dealStories(gameId: string, level: Level): StoryRound[] {
       "אלון",
     ]);
     return Array.from({ length: 5 }, (_, idx) => {
-      const r1 = names[idx * 2];
+      const r1 = names[(idx * 2) % names.length];
       const r2 = names[(idx * 2 + 1) % names.length];
       const v1 = [15, 20, 25, 30, 40][idx];
       const t1 = 2 + (idx % 3);
@@ -166,7 +195,7 @@ function dealStories(gameId: string, level: Level): StoryRound[] {
   const devices = shuffleArray([
     "קומקום",
     "מאוורר",
-    "מנורה",
+    "פנס",
     "תנור",
     "מקרר",
     "מנוע",
@@ -212,9 +241,9 @@ export default function StoryProblemsEngine({
   const [scratch, setScratch] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const dealt = DealHistory.dealFresh(
+    const dealt = DealHistory.dealFreshRounds(
       `STORY:${card.id}:${level}`,
-      (rs) => rs[0].storyLines.join("|"),
+      (r) => r.storyLines.join("|"),
       () => dealStories(card.id, level),
     );
     setRounds(dealt);
@@ -269,9 +298,12 @@ export default function StoryProblemsEngine({
   }, [choose, current, solved]);
 
   if (!current) return null;
+  const { counts } = current;
+  const stem = counts && wordPictures(counts.noun)[0];
+  const illustrationText = [...current.storyLines, current.question].join(" ");
 
   return (
-    <div className="dual-pane-board">
+    <div className="dual-pane-board story-board">
       <div
         style={{
           background: "#FFFFFF",
@@ -283,6 +315,15 @@ export default function StoryProblemsEngine({
           gap: 10,
         }}
       >
+        {counts && stem ? (
+          <ObjectCounters
+            stem={stem}
+            start={counts.start}
+            result={counts.result}
+          />
+        ) : (
+          <WordPictures text={illustrationText} />
+        )}
         {current.storyLines.map((line, i) => (
           <p
             key={i}
@@ -387,7 +428,7 @@ export default function StoryProblemsEngine({
         )}
       </div>
 
-      <div className="choice-grid">
+      <div className={stem ? "choice-grid counter-answers" : "choice-grid"}>
         {current.choices.map((ch, idx) => (
           <ChoiceButton
             key={`${ch}-${idx}`}
@@ -400,7 +441,14 @@ export default function StoryProblemsEngine({
             testId={`story-choice-${idx}`}
             onSelect={() => choose(idx)}
             onPreview={() => reader.speakText(ch)}
-          />
+          >
+            {stem ? (
+              <span className="counter-answer">
+                <strong>{ch}</strong>
+                <ObjectCounters stem={stem} result={Number(ch)} />
+              </span>
+            ) : undefined}
+          </ChoiceButton>
         ))}
       </div>
     </div>

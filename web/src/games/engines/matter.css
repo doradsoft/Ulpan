@@ -120,6 +120,14 @@
 .sorted-material .sample-label {
   font-size: clamp(0.84rem, 1.8cqi, 1rem);
 }
+.sample-replay {
+  display: grid;
+  justify-content: center;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+}
 .temperature-display {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
@@ -147,20 +155,62 @@
 .temperature-sample .sample-label {
   font-size: clamp(1.15rem, 3cqi, 1.5rem);
 }
-.temperature-phase {
-  padding: clamp(6px, 2.4cqi, 18px) 6px;
+.temperature-column {
+  width: min(100%, 172px);
+  display: grid;
+  height: clamp(178px, 32dvh, 295px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  font-weight: 800;
+}
+.temperature-column > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.temperature-boundary {
+  border-block: 2px solid var(--ink);
+  padding-block: 4px;
+  background: var(--paper-warm);
+}
+.temperature-board [data-adjusted="true"] {
+  background: var(--error-bg);
+  color: var(--error-edge);
+  border-color: var(--error-edge);
+}
+.temperature-board [data-locked="true"] {
+  background: var(--success-bg);
+  color: var(--teal);
+  border-color: var(--teal);
 }
 .temperature-controls {
   display: grid;
   gap: clamp(6px, 2.3dvh, 16px);
 }
 .temperature-controls > div {
+  background: white;
+  border: 2px solid var(--border-warm);
   border-radius: 18px;
   padding: clamp(6px, 1.8dvh, 14px);
   min-width: 0;
 }
 .temperature-board input[type="range"] {
   min-width: 0;
+  flex: 1;
+  accent-color: currentColor;
+}
+.temperature-adjust,
+.temperature-response {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.temperature-response {
+  height: 31px;
+  font-weight: 800;
+  justify-content: space-between;
 }
 @container game-stage (min-width: 720px) {
   .element-tray {
@@ -168,6 +218,15 @@
   }
 }
 @container game-stage (max-width: 519px) {
+  .temperature-column {
+    height: clamp(178px, 24dvh, 234px);
+  }
+  .temperature-controls > div {
+    padding-block: 6px;
+  }
+  .temperature-response {
+    height: 24px;
+  }
   .element-tray .matter-sample {
     flex-direction: column;
     gap: 1px;
@@ -234,7 +293,10 @@
   .temperature-sample {
     --sample-size: 84px;
   }
-  .temperature-phase {
-    padding: 6px;
+  .temperature-controls > div {
+    padding-block: 3px;
+  }
+  .temperature-response {
+    height: 22px;
   }
 }

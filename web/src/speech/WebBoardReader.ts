@@ -156,7 +156,7 @@ export interface BoardReaderController {
     text: string,
     options?: { followUps?: string[]; applause?: "STAGE" | "GAME" | null },
   ) => void;
-  playRetry: () => void;
+  playRetry: (word?: string) => void;
   playApplauseOnly: (kind: "STAGE" | "GAME") => void;
   highlightFor: (text: string) => CharRange | null;
   resolveReading: (text: string) => Reading | null;
@@ -382,9 +382,17 @@ export function useBoardReader(
     [resolveReading, runSequence],
   );
 
-  const playRetry = useCallback(() => {
-    void runSequence([RETRY_READING], null, false);
-  }, [runSequence]);
+  const playRetry = useCallback(
+    (word?: string) => {
+      const spoken = word ? resolveReading(word) : null;
+      void runSequence(
+        spoken ? [spoken, RETRY_READING] : [RETRY_READING],
+        null,
+        false,
+      );
+    },
+    [resolveReading, runSequence],
+  );
 
   const playApplauseOnly = useCallback(
     (kind: "STAGE" | "GAME") => {

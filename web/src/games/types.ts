@@ -30,6 +30,7 @@ export interface GameEngineProps {
     correct: boolean,
     options?: {
       explanation?: string;
+      retryWord?: string;
       completionSpeech?: Reading | string | null;
     },
   ) => void;
