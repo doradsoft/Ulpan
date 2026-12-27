@@ -188,11 +188,10 @@ private struct LinePage: View {
     let total: Int
     let colorOffset: Int
     @State var round: MatchingRound
-    @State private var drag: CGPoint?
+    @GestureState private var drag: TrayDrag<Endpoint>? = nil
     @State private var miss: (Endpoint, Endpoint)?
     @State private var attempt = 0
     @State private var opacity: Double = 1
-    @State private var previous: Endpoint?
 
     private var colors: [Color] { [.tealGame, .indigo, .brown, .purple, .cyan, .pink] }
 
@@ -206,10 +205,10 @@ private struct LinePage: View {
                            layout.anchor(Endpoint(first: false, slot: round.order.firstIndex(of: i)!)),
                            colors[(i + colorOffset) % colors.count])
                 }
-                if let miss {
+                if let miss, drag == nil {
                     stroke(layout.anchor(miss.0), layout.anchor(miss.1), .red).opacity(opacity)
                 }
-                if let drag, let start = round.selected { stroke(layout.anchor(start), drag, .orange) }
+                if let drag { stroke(layout.anchor(drag.id), drag.point, .orange) }
                 ForEach(pairs.indices, id: \.self) { i in
                     face(Endpoint(first: true, slot: i), layout)
                     face(Endpoint(first: false, slot: i), layout)
@@ -233,24 +232,15 @@ private struct LinePage: View {
 
     private func drawLine(from start: Endpoint, _ layout: LineLayout) -> AnyGesture<DragGesture.Value> {
         AnyGesture(DragGesture(minimumDistance: 8, coordinateSpace: .named("lines"))
-            .onChanged { value in
+            .updating($drag) { value, line, _ in
                 guard !s.solved, !round.matched.contains(round.pair(start)) else { return }
-                if drag == nil {
-                    previous = round.selected
-                    round.selected = start
-                    miss = nil
-                }
-                drag = value.location
+                line = (start, value.location)
             }.onEnded { value in
-                guard drag != nil else { return }
-                drag = nil
-                round.selected = previous
-                guard !s.solved, let end = layout.hit(value.location) else { return }
-                if start == end { select(start) }
-                else if start.first != end.first && !round.matched.contains(round.pair(end)) {
-                    round.selected = start
-                    select(end)
-                }
+                guard !s.solved, !round.matched.contains(round.pair(start)),
+                      let end = layout.hit(value.location), start.first != end.first,
+                      !round.matched.contains(round.pair(end)) else { return }
+                round.selected = start
+                select(end)
             })
     }
 
@@ -265,7 +255,7 @@ private struct LinePage: View {
         let i = round.pair(point)
         let face = point.first ? pairs[i].first : pairs[i].second
         let done = round.matched.contains(i)
-        let active = round.selected == point
+        let active = (drag?.id ?? round.selected) == point
         let tint = done ? colors[(i + colorOffset) % colors.count] : (active ? Color.orange : Color.brown.opacity(0.35))
         let rect = layout.card(point)
         let key = point.first ? "\(point.slot + 1)" : String(Array("אבגדהוזחטיכלמנסעפצקרשת")[point.slot])

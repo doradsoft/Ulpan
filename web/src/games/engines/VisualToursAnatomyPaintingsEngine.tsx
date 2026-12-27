@@ -13,6 +13,7 @@ import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PaintingCaption, PaintingCrop } from "./Painting";
+import { drag } from "./drag";
 import {
   type SceneData,
   type SceneDetail,
@@ -1255,12 +1256,12 @@ function JigsawBoard({
   const activeCandidate =
     selectedPiece ?? tray.find((id) => !placed.includes(id)) ?? null;
 
-  const placeAt = (slotIdx: number) => {
+  const placeAt = (slotIdx: number, candidate = selectedPiece) => {
     if (solved || placed.includes(slotIdx)) return;
-    const candidate = selectedPiece;
     if (candidate === null) return;
     dismissHint();
     if (candidate !== slotIdx) {
+      setSelectedPiece(candidate);
       setWrongSlot(slotIdx);
       submitAnswer(false);
       return;
@@ -1294,6 +1295,7 @@ function JigsawBoard({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -1305,7 +1307,7 @@ function JigsawBoard({
       <div style={{ fontWeight: 700, fontSize: "0.92rem" }}>
         {placed.length} / {pieceCount} ·{" "}
         {selectedPiece === null
-          ? "בחרו חלק מהמגש ואז את מקומו בתמונה"
+          ? "גררו חלק לתמונה או לחצו עליו ואז על מקומו"
           : "בחרו את המשבצת המתאימה בתמונה"}
       </div>
 
@@ -1354,6 +1356,7 @@ function JigsawBoard({
               <button
                 key={slotIdx}
                 type="button"
+                data-destination={isPlaced ? undefined : slotIdx}
                 aria-label={`שורה ${Math.floor(slotIdx / cols) + 1}, עמודה ${(slotIdx % cols) + 1}`}
                 onClick={() => placeAt(slotIdx)}
                 style={{
@@ -1399,6 +1402,7 @@ function JigsawBoard({
                 key={id}
                 type="button"
                 aria-label={`חלק ${id + 1}`}
+                {...drag((slot) => placeAt(Number(slot), id), "div")}
                 onClick={() =>
                   setSelectedPiece((prev) => (prev === id ? null : id))
                 }
@@ -1494,7 +1498,7 @@ function SilhouettesBoard({
     configureStage({
       total: 5,
       question: "למי שייך הצל?",
-      source: "אפשר ללחוץ על החיה ואז על הצללית שלה",
+      source: "גררו כל חיה לצללית שלה או לחצו על החיה ואז על הצללית",
       hasHint: true,
     });
   }, [configureStage]);
@@ -1528,17 +1532,18 @@ function SilhouettesBoard({
     configureStage({
       total: rounds.length,
       question: "למי שייך הצל?",
-      source: "אפשר ללחוץ על החיה ואז על הצללית שלה",
+      source: "גררו כל חיה לצללית שלה או לחצו על החיה ואז על הצללית",
       hasHint: true,
     });
   }, [configureStage, current, rounds.length]);
 
   if (!current || animals.length === 0) return null;
 
-  const placeAnimal = (targetId: number) => {
-    if (solved || found.includes(targetId) || selected === null) return;
+  const placeAnimal = (targetId: number, candidate = selected) => {
+    if (solved || found.includes(targetId) || candidate === null) return;
     dismissHint();
-    if (selected !== targetId) {
+    if (candidate !== targetId) {
+      setSelected(candidate);
       setWrongId(targetId);
       submitAnswer(false);
       return;
@@ -1555,9 +1560,10 @@ function SilhouettesBoard({
   };
 
   return (
-    <div className="dual-pane-board">
+    <div className="dual-pane-board" data-drop-board>
       {/* Silhouette Targets */}
       <div
+        data-drop-tolerance={0.18}
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${current.slots.length >= 6 ? 3 : 2}, minmax(0, 1fr))`,
@@ -1576,6 +1582,7 @@ function SilhouettesBoard({
               key={id}
               type="button"
               aria-label={revealed ? animals[id].name : `צללית ${k + 1}`}
+              data-destination={found.includes(id) || solved ? undefined : id}
               onClick={() => placeAnimal(id)}
               style={{
                 minHeight: 105,
@@ -1628,6 +1635,7 @@ function SilhouettesBoard({
               key={id}
               type="button"
               aria-label={animals[id].name}
+              {...drag((slot) => placeAnimal(Number(slot), id), "img")}
               onClick={() => {
                 setSelected((prev) => (prev === id ? null : id));
                 reader.speakText(animals[id].name);
@@ -1744,10 +1752,11 @@ function AnatomyCutoutsBoard({
 
   if (!current) return null;
 
-  const placeOrgan = (targetIdx: number) => {
-    if (solved || found.includes(targetIdx) || selected === null) return;
+  const placeOrgan = (targetIdx: number, candidate = selected) => {
+    if (solved || found.includes(targetIdx) || candidate === null) return;
     dismissHint();
-    if (selected !== targetIdx) {
+    if (candidate !== targetIdx) {
+      setSelected(candidate);
       setWrongOrgan(targetIdx);
       submitAnswer(false);
       return;
@@ -1765,9 +1774,10 @@ function AnatomyCutoutsBoard({
   };
 
   return (
-    <div className="dual-pane-board">
+    <div className="dual-pane-board" data-drop-board>
       {/* Unmirrored 480x620 Anatomy Body Diagram */}
       <div
+        data-drop-tolerance={0.18}
         className="physical-ltr"
         style={{
           position: "relative",
@@ -1817,6 +1827,7 @@ function AnatomyCutoutsBoard({
               key={org.art}
               type="button"
               aria-label={isPlaced ? org.name : org.position}
+              data-destination={isPlaced ? undefined : idx}
               onClick={() => placeOrgan(idx)}
               style={{
                 position: "absolute",
@@ -1866,7 +1877,7 @@ function AnatomyCutoutsBoard({
       >
         <div style={{ fontWeight: 700, textAlign: "center" }}>
           {selected === null
-            ? "בחרו איבר מהרשימה והניחו אותו במקומו בגוף"
+            ? "גררו איבר למקומו או לחצו על האיבר ואז על מקומו"
             : "לחצו על המקום המתאים באיור הגוף"}
         </div>
         <div
@@ -1884,6 +1895,7 @@ function AnatomyCutoutsBoard({
                 <button
                   key={org.art}
                   type="button"
+                  {...drag((slot) => placeOrgan(Number(slot), idx), "img")}
                   onClick={() => {
                     setSelected((prev) => (prev === idx ? null : idx));
                     reader.speakText(org.name);

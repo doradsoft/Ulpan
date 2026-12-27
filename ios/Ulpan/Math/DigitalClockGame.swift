@@ -117,6 +117,14 @@ struct ClockSetting {
         return (13...23).contains(later.hour) ? later : DayTime(minutes: target.minutes, full: true)
     }
 
+    /// Read the station sign in 24-hour time. The child still has to convert it.
+    var cardReading: Reading {
+        guard sign else { return target.reading }
+        let hour = spokenNumber(board.hour)
+        if board.minute == 0 { return hour + Reading("ב|די|וק", "be|di|jˈuk") }
+        return hour + spokenNumber(board.minute).after("ו", "ve") + Reading("ד|קות", "da|kˈot")
+    }
+
     mutating func turn(hours: Bool, _ by: Int) -> Bool {
         time = hours ? time.turnHour(by) : time.turnMinute(by * step)
         return time == target
@@ -401,10 +409,9 @@ private struct SettingBoard: View {
     @State private var moved = 0
 
     var body: some View {
-        let shown = s.solved ? round.target : round.time, words = round.target.reading
-        let question = Reading.lookup(DigitalStep.convert) ?? Reading(DigitalStep.convert, "")
+        let shown = s.solved ? round.target : round.time, words = round.cardReading
         Bedroom(s: s, minutes: round.sign ? round.board.minutes : shown.minutes, kid: round.kid, card: round.sign ? round.board.text : words.text,
-                reading: round.sign ? question : words, sign: round.sign) { side in
+                reading: words, sign: round.sign) { side in
             VStack(spacing: 6) {
                 if !s.solved { keys(side, 1) }
                 ClockCase(side: side, state: shown.text) { slot in
@@ -428,7 +435,7 @@ private struct SettingBoard: View {
             let source = round.sign ? "אחרי הצהריים מחסירים 12 מהשעה"
                 : round.target.full ? "בשעון של 24 שעות ממשיכים לספור אחרי 12" : "השעות משמאל והדקות מימין"
             s.begin(total: total, question: round.sign ? DigitalStep.convert : DigitalStep.set, source: source, hint: true,
-                    narration: round.sign ? [] : [round.target.reading])
+                    narration: [words])
         }
     }
 

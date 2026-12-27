@@ -12,6 +12,7 @@ import {
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useState } from "react";
 import { ChoiceButton, CountableNumberView } from "./ChoiceButton";
+import { drag } from "./drag";
 import { type FractionTarget, dealScales, fractionId } from "./scales";
 import { useSettledAnswer } from "./useSettledAnswer";
 
@@ -390,8 +391,12 @@ export default function AdditionFractionsEngine({
     const cx = 110;
     const cy = 110;
     const r = 92;
+    const addSlice = (slot: number) => {
+      if (solved || filledSlots.includes(slot)) return;
+      setFilledSlots((prev) => [...prev, slot]);
+    };
     return (
-      <div className="dual-pane-board">
+      <div className="dual-pane-board" data-drop-board>
         <div
           style={{
             background: "#FFFFFF",
@@ -418,6 +423,7 @@ export default function AdditionFractionsEngine({
                 <path
                   key={idx}
                   data-testid={`cake-slot-${idx}`}
+                  data-destination={solved || filled ? undefined : String(idx)}
                   d={`M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`}
                   fill={filled ? "#F59E0B" : "#FFF8EA"}
                   stroke="#133F39"
@@ -453,16 +459,16 @@ export default function AdditionFractionsEngine({
             className="choice-tile spoken-control"
             data-testid="slice-pile"
             disabled={solved || filledSlots.length >= curFrac.d}
+            {...drag((slot) => addSlice(Number(slot)), "span")}
             onClick={() => {
               const nextEmpty = Array.from(
                 { length: curFrac.d },
                 (_, i) => i,
               ).find((i) => !filledSlots.includes(i));
-              if (nextEmpty !== undefined)
-                setFilledSlots((p) => [...p, nextEmpty]);
+              if (nextEmpty !== undefined) addSlice(nextEmpty);
             }}
           >
-            🍰 הוספת פרוסה מהערימה
+            <span aria-hidden="true">🍰</span> הוספת פרוסה מהערימה
           </button>
 
           <div style={{ display: "flex", gap: 10 }}>

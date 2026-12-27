@@ -7,6 +7,7 @@ import type { Level } from "@/core/types";
 import type { GameEngineProps } from "@/games/types";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { drag } from "./drag";
 
 function randInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
@@ -804,6 +805,7 @@ function RiverCrossingBoard({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -839,6 +841,7 @@ function RiverCrossingBoard({
         return (
           <div
             key={pl}
+            data-destination={isBoatHere && !solved ? "bank" : undefined}
             style={{
               background:
                 pl === 2 ? "#DCFCE7" : pl === 1 ? "#FEF3C7" : "#F3EFE2",
@@ -891,6 +894,11 @@ function RiverCrossingBoard({
                     key={idx}
                     type="button"
                     disabled={solved || !isBoatHere}
+                    {...(!solved && isBoatHere
+                      ? drag((target) => {
+                          if (target === "boat") togglePassenger(idx);
+                        }, "img")
+                      : {})}
                     onClick={() => togglePassenger(idx)}
                     style={{
                       display: "flex",
@@ -926,6 +934,7 @@ function RiverCrossingBoard({
 
       {/* Boat Bar */}
       <div
+        data-destination={solved ? undefined : "boat"}
         style={{
           background: "#5CC0D0",
           borderRadius: 18,
@@ -961,6 +970,11 @@ function RiverCrossingBoard({
                 key={idx}
                 type="button"
                 disabled={solved || locked}
+                {...(!solved && !locked
+                  ? drag((target) => {
+                      if (target === "bank") togglePassenger(idx);
+                    }, "img")
+                  : {})}
                 onClick={() => togglePassenger(idx)}
                 style={{
                   display: "flex",
@@ -1173,18 +1187,18 @@ function TowerOfHanoiBoard({
     return hanoiBfsHint(cur, round.goal, round.neighbors).move;
   }, [hintActive, solved, cur, round.goal, round.neighbors]);
 
-  const tapPeg = (peg: number) => {
+  const tapPeg = (peg: number, from = selectedPeg) => {
     if (solved) return;
     dismissHint();
-    if (selectedPeg === null) {
+    if (from === null) {
       if (hanoiTop(cur, peg) !== null) setSelectedPeg(peg);
       return;
     }
-    if (selectedPeg === peg) {
+    if (from === peg) {
       setSelectedPeg(null);
       return;
     }
-    const ring = hanoiTop(cur, selectedPeg);
+    const ring = hanoiTop(cur, from);
     setSelectedPeg(null);
     if (ring === null) return;
     if (!hanoiMayMove(cur, ring, peg, round.neighbors)) {
@@ -1202,6 +1216,7 @@ function TowerOfHanoiBoard({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -1237,6 +1252,12 @@ function TowerOfHanoiBoard({
               key={peg}
               type="button"
               disabled={solved}
+              data-destination={solved ? undefined : String(peg)}
+              {...(!solved && ringsHere.length
+                ? drag((to) => {
+                    if (Number(to) !== peg) tapPeg(Number(to), peg);
+                  }, "[data-top-ring]")
+                : {})}
               onClick={() => tapPeg(peg)}
               style={{
                 position: "relative",
@@ -1299,6 +1320,7 @@ function TowerOfHanoiBoard({
                   return (
                     <div
                       key={r}
+                      data-top-ring={isTop ? true : undefined}
                       style={{
                         width: `${wPct}%`,
                         height: 26,
@@ -1592,6 +1614,16 @@ function MagicSquaresGame(props: GameEngineProps) {
     }
   };
 
+  const placeStone = (stone: number, cell: number) => {
+    if (solved || isTyped || !round.blanks.includes(cell)) return;
+    dismissHint();
+    const next = { ...put, [cell]: stone };
+    setPut(next);
+    setPickedStone(null);
+    setChosenCell(round.blanks.find((c) => next[c] === undefined) ?? null);
+    checkSolved(next);
+  };
+
   const hintCell = useMemo(() => {
     if (!hintActive || solved) return null;
     const wrong = round.blanks.find((c) => {
@@ -1608,6 +1640,7 @@ function MagicSquaresGame(props: GameEngineProps) {
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -1650,19 +1683,17 @@ function MagicSquaresGame(props: GameEngineProps) {
                   key={cell}
                   type="button"
                   disabled={solved || !isBlank}
+                  data-destination={
+                    !solved && !isTyped && isBlank && v === null
+                      ? String(cell)
+                      : undefined
+                  }
                   onClick={() => {
                     dismissHint();
                     if (isTyped) {
                       setChosenCell(cell);
                     } else if (pickedStone !== null) {
-                      const cleaned: Record<number, number> = {};
-                      for (const [k, st] of Object.entries(put)) {
-                        if (st !== pickedStone) cleaned[Number(k)] = st;
-                      }
-                      cleaned[cell] = pickedStone;
-                      setPut(cleaned);
-                      setPickedStone(null);
-                      checkSolved(cleaned);
+                      placeStone(pickedStone, cell);
                     } else if (put[cell] !== undefined) {
                       const copy = { ...put };
                       delete copy[cell];
@@ -1802,17 +1833,12 @@ function MagicSquaresGame(props: GameEngineProps) {
                   key={idx}
                   type="button"
                   dir="ltr"
+                  {...drag((cell) => placeStone(idx, Number(cell)))}
                   onClick={() => {
-                    dismissHint();
                     if (chosenCell !== null && put[chosenCell] === undefined) {
-                      const next = { ...put, [chosenCell]: idx };
-                      setPut(next);
-                      const nextEmpty = round.blanks.find(
-                        (c) => next[c] === undefined,
-                      );
-                      setChosenCell(nextEmpty ?? null);
-                      checkSolved(next);
+                      placeStone(idx, chosenCell);
                     } else {
+                      dismissHint();
                       setPickedStone(active ? null : idx);
                     }
                   }}
@@ -2301,7 +2327,7 @@ function MatchsticksGame(props: GameEngineProps) {
         )
       : -1;
 
-  const tapSeg = (bit: number) => {
+  const tapSeg = (bit: number, from = liftedBit) => {
     if (solved) return;
     dismissHint();
     const isOn = ((mask >>> bit) & 1) === 1;
@@ -2321,12 +2347,12 @@ function MatchsticksGame(props: GameEngineProps) {
     }
 
     // Move mode: tap an occupied stick to lift it, then tap an empty slot to place it
-    if (liftedBit === null) {
+    if (from === null) {
       if (isOn) setLiftedBit(bit);
-    } else if (liftedBit === bit) {
+    } else if (from === bit) {
       setLiftedBit(null);
     } else if (!isOn) {
-      const next = (mask & ~(1 << liftedBit)) | (1 << bit);
+      const next = (mask & ~(1 << from)) | (1 << bit);
       setLiftedBit(null);
       setMask(next);
       const diff = popcount(round.startMask & ~next);
@@ -2363,6 +2389,7 @@ function MatchsticksGame(props: GameEngineProps) {
 
       <div
         dir="ltr"
+        data-drop-board
         style={{
           width: "100%",
           maxWidth: 680,
@@ -2395,11 +2422,28 @@ function MatchsticksGame(props: GameEngineProps) {
             const isOn = ((shownMask >>> bit) & 1) === 1;
             const isLifted = liftedBit === bit;
             const isHint = bit === hintRemoveBit || bit === hintAddBit;
+            const movable = !solved && !round.removes;
+            // Give the stick its own viewport so the floating preview has
+            // the same angle and size as this segment on the board.
+            const x = Math.min(s.x1, s.x2) - 0.12;
+            const y = Math.min(s.y1, s.y2) - 0.12;
+            const w = Math.abs(s.x2 - s.x1) + 0.24;
+            const h = Math.abs(s.y2 - s.y1) + 0.24;
             return (
               <g
                 key={bit}
+                data-destination={movable && !isOn ? String(bit) : undefined}
+                {...(movable && isOn
+                  ? drag((to) => tapSeg(Number(to), bit), "svg")
+                  : {})}
                 onClick={() => tapSeg(bit)}
-                style={{ cursor: solved ? "default" : "pointer" }}
+                style={{
+                  cursor: solved
+                    ? "default"
+                    : movable && isOn
+                      ? "grab"
+                      : "pointer",
+                }}
               >
                 {/* Wide invisible hit target */}
                 <line
@@ -2432,7 +2476,13 @@ function MatchsticksGame(props: GameEngineProps) {
                 )}
                 {/* Matchstick */}
                 {isOn && (
-                  <>
+                  <svg
+                    x={x}
+                    y={y}
+                    width={w}
+                    height={h}
+                    viewBox={`${x} ${y} ${w} ${h}`}
+                  >
                     <line
                       x1={s.x1}
                       y1={s.y1}
@@ -2450,7 +2500,7 @@ function MatchsticksGame(props: GameEngineProps) {
                       r={0.11}
                       fill="#D64531"
                     />
-                  </>
+                  </svg>
                 )}
               </g>
             );
@@ -4431,10 +4481,11 @@ function StrategyBoardGame({
     applyMove,
   ]);
 
-  const legalFromChosen = useMemo(() => {
-    if (solved || !cur.pos.player || chosen === null) return [];
-    return cur.pos.moves().filter((m) => m.from === chosen);
-  }, [solved, cur.pos, chosen]);
+  const legalMoves = useMemo(
+    () => (solved || !cur.pos.player ? [] : cur.pos.moves()),
+    [solved, cur.pos],
+  );
+  const legalFromChosen = legalMoves.filter((m) => m.from === chosen);
 
   const hintMove = useMemo((): BMove | null => {
     if (!hintActive || solved || !cur.pos.player) return null;
@@ -4452,9 +4503,9 @@ function StrategyBoardGame({
     return alphaBetaBest(cur.pos, 2);
   }, [hintActive, solved, cur, spec.aim, maxTurns]);
 
-  const tapSquare = (sq: number) => {
+  const tapSquare = (sq: number, from = chosen) => {
     if (solved || !cur.pos.player || crowning.length > 0) return;
-    const matching = legalFromChosen.filter((m) => m.to === sq);
+    const matching = legalMoves.filter((m) => m.from === from && m.to === sq);
     if (matching.length === 1) {
       applyMove(matching[0]!);
     } else if (matching.length > 1) {
@@ -4472,6 +4523,7 @@ function StrategyBoardGame({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -4575,6 +4627,15 @@ function StrategyBoardGame({
               key={sq}
               type="button"
               disabled={solved}
+              data-destination={
+                pc <= 0 && legalMoves.length && !crowning.length
+                  ? String(sq)
+                  : undefined
+              }
+              {...(!crowning.length &&
+              legalMoves.some((move) => move.from === sq)
+                ? drag((to) => tapSquare(Number(to), sq), chess ? "img" : "div")
+                : {})}
               onClick={() => tapSquare(sq)}
               style={{
                 position: "relative",
@@ -4826,8 +4887,26 @@ function PegSolitaireGame(props: GameEngineProps) {
 
   const stuck = !solved && pegs.length > 1 && validJumps.length === 0;
 
+  const jumpPeg = (from: string, to: string) => {
+    const jump = validJumps.find((j) => j.from === from && j.to === to);
+    if (!jump) {
+      submitAnswer(false);
+      return;
+    }
+    dismissHint();
+    setHistory((prev) => [...prev, pegs]);
+    const next = pegs.filter((p) => p !== jump.from && p !== jump.over);
+    next.push(jump.to);
+    setPegs(next);
+    setSelected(null);
+    if (next.length === 1) {
+      submitAnswer(true, { completionSpeech: "נשארה גולה אחת!" });
+    }
+  };
+
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -4883,29 +4962,15 @@ function PegSolitaireGame(props: GameEngineProps) {
               key={idx}
               type="button"
               disabled={solved}
+              data-destination={!solved && !hasPeg ? k : undefined}
+              {...(!solved && hasPeg
+                ? drag((to) => jumpPeg(k, to), "span")
+                : {})}
               onClick={() => {
                 if (hasPeg) {
                   setSelected(selected === k ? null : k);
-                  return;
-                }
-                if (!selected) return;
-                const jump = validJumps.find(
-                  (j) => j.from === selected && j.to === k,
-                );
-                if (!jump) {
-                  submitAnswer(false);
-                  return;
-                }
-                dismissHint();
-                setHistory((prev) => [...prev, pegs]);
-                const next = pegs.filter(
-                  (p) => p !== jump.from && p !== jump.over,
-                );
-                next.push(jump.to);
-                setPegs(next);
-                setSelected(null);
-                if (next.length === 1) {
-                  submitAnswer(true, { completionSpeech: "נשארה גולה אחת!" });
+                } else if (selected) {
+                  jumpPeg(selected, k);
                 }
               }}
               style={{
@@ -5173,24 +5238,25 @@ function SudokuGame(props: GameEngineProps) {
     return single >= 0 ? single : values.indexOf(0);
   }, [hintActive, solved, values, round]);
 
-  const writeNumber = (num: number) => {
-    if (solved || round.clues[chosen] !== 0) return;
+  const writeNumber = (num: number, cell = chosen) => {
+    if (solved || round.clues[cell] !== 0) return;
     dismissHint();
+    setChosen(cell);
     if (pencil && num !== 0) {
-      if (values[chosen] !== 0) return;
-      const cur = new Set(notes[chosen] ?? []);
+      if (values[cell] !== 0) return;
+      const cur = new Set(notes[cell] ?? []);
       if (cur.has(num)) cur.delete(num);
       else cur.add(num);
-      setNotes({ ...notes, [chosen]: Array.from(cur).sort((a, b) => a - b) });
+      setNotes({ ...notes, [cell]: Array.from(cur).sort((a, b) => a - b) });
       return;
     }
 
     const next = [...values];
-    next[chosen] = next[chosen] === num ? 0 : num;
+    next[cell] = next[cell] === num ? 0 : num;
     setValues(next);
     const nextNotes = { ...notes };
-    delete nextNotes[chosen];
-    for (const p of round.around[chosen]!) {
+    delete nextNotes[cell];
+    for (const p of round.around[cell]!) {
       if (nextNotes[p]) {
         nextNotes[p] = nextNotes[p]!.filter((x) => x !== num);
       }
@@ -5207,6 +5273,7 @@ function SudokuGame(props: GameEngineProps) {
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -5243,6 +5310,11 @@ function SudokuGame(props: GameEngineProps) {
               key={cell}
               type="button"
               disabled={solved}
+              data-destination={
+                !solved && !isClue && (!pencil || !val)
+                  ? String(cell)
+                  : undefined
+              }
               onClick={() => setChosen(cell)}
               style={{
                 background: isHint
@@ -5336,12 +5408,13 @@ function SudokuGame(props: GameEngineProps) {
                 <button
                   key={num}
                   type="button"
-                  onClick={() => {
-                    if (hintCell >= 0 && chosen !== hintCell && isHintNum) {
-                      setChosen(hintCell);
-                    }
-                    writeNumber(num);
-                  }}
+                  {...drag(
+                    (cell) => writeNumber(num, Number(cell)),
+                    round.pictured ? "img" : undefined,
+                  )}
+                  onClick={() =>
+                    writeNumber(num, isHintNum ? hintCell : chosen)
+                  }
                   style={{
                     width: 52,
                     height: 52,

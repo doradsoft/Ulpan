@@ -53,6 +53,38 @@ test("Animal homes keep placed animals through a retry and a portrait to landsca
   await expect(page.getByTestId("advance-button")).toBeVisible();
 });
 
+test("the weekdays wheel sends the ordinal pronunciation to the voice on both retries and placements", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const monday: string[] = [];
+    Object.assign(window, { monday });
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+      const request = args[0] as { type: string; text: string; ipa: string };
+      if (request?.type === "synthesize" && request.text === "שני")
+        monday.push(request.ipa);
+      Reflect.apply(send, this, args);
+    };
+  });
+  for (const misplaced of [true, false]) {
+    // Fresh page and clip cache so both paths have to request synthesis.
+    await page.goto("/game/weekdays/");
+    const sound = page.getByTestId("sound-toggle");
+    if ((await sound.getAttribute("aria-pressed")) !== "true")
+      await sound.click();
+    const tray = page.locator(".world-cabins");
+    if (!misplaced) await tray.getByRole("button", { name: "ראשון" }).click();
+    await tray.getByRole("button", { name: "שני" }).click();
+    await expect(tray.locator("button")).toHaveCount(misplaced ? 7 : 5);
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { monday: string[] }).monday),
+      )
+      .toEqual(["ʃenˈi"]);
+  }
+});
+
 test("Weekdays wheel rejects a misplaced day and then accepts the complete week in Hebrew order", async ({
   page,
 }) => {

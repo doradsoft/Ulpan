@@ -105,7 +105,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                                 .firstOrNull { it.id == down.id } ?: break
                             if (answerDragCancelled(down, move, dragging != null)) break
                             if (dragging == null && (move.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                                select(mark)
+                                reader.read(mark.label)
                                 dragging = mark
                             }
                             if (dragging != null) {
@@ -187,14 +187,15 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                 Row(Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = 154.dp).weight(.85f),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (mark in board.cards) {
-                        val active = chosen == mark
+                        val active = (dragging ?: chosen) == mark
                         Pressable(Modifier.weight(1f).fillMaxHeight().onGloballyPositioned {
                             positions.cards[mark] = it.boundsInRoot()
-                        }.semantics { selected = active },
+                        },
                             if (active) honey else Color.White, if (active) amber else edge,
                             tag = "mark-${mark.name}", onPreview = { reader.read(mark.label) },
                             onClick = { select(mark) }) {
-                            Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Column(Modifier.fillMaxSize().padding(4.dp).semantics { selected = active },
+                                horizontalAlignment = Alignment.CenterHorizontally) {
                                 MarkPicture(mark, Modifier.weight(1f).fillMaxWidth(), active)
                                 ReadAlongText(readAlong(mark.label.text, reader.highlightFor(mark.label)),
                                     maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 20.sp),

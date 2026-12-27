@@ -1,6 +1,7 @@
 import { ArtImage } from "@/components/ArtImage";
 import { useState } from "react";
 import { ChoiceButton } from "../ChoiceButton";
+import { drag } from "../drag";
 import { type Activity, Prompt } from "./Prompt";
 import { basketMatches } from "./deal";
 
@@ -64,6 +65,7 @@ export function Shop(game: Activity<"shop">) {
             testId={`shop-product-${word.id}`}
             submitsOnTap={false}
             disabled={solved || full}
+            dragPiece={drag(() => change([...basket, word.id]), "img")}
             onSelect={() => change([...basket, word.id])}
             onPreview={() => reader.speakLanguage(word.text, pack)}
           >
@@ -74,6 +76,7 @@ export function Shop(game: Activity<"shop">) {
       <div
         className="shop-basket"
         data-testid="shop-basket"
+        data-destination={solved || full ? undefined : "basket"}
         data-wrong={miss}
         data-solved={solved}
         aria-live="polite"

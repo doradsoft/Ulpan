@@ -94,10 +94,12 @@ struct SacredRound {
 }
 
 struct SacredFrames {
+    private let bounds: CGRect
     let board: CGRect
     let cards, slots: [CGRect]
 
     init(_ round: SacredRound, _ size: CGSize) {
+        bounds = CGRect(origin: .zero, size: size)
         let w = size.width, h = size.height
         if !round.appointments.isEmpty {
             let gap = min(10, w / 45, h / 45)
@@ -179,6 +181,7 @@ struct SacredFrames {
     }
 
     func hit(_ p: CGPoint, piece: Int) -> Int? {
+        guard bounds.contains(p) else { return nil }
         if let i = slots.firstIndex(where: { $0.contains(p) }) { return i }
         let r = slots[piece]
         return r.insetBy(dx: -r.width * 0.18, dy: -r.height * 0.18).contains(p) ? piece : nil
@@ -442,8 +445,9 @@ private struct SacredBoard: View {
     @ObservedObject var s: GameSession
     let round: SacredRound
     @State private var placed = Set<Int>()
-    @State private var selected: Int?
-    @State private var dragging: CGPoint?
+    @State private var picked: Int?
+    @GestureState private var drag: TrayDrag<Int>? = nil
+    private var selected: Int? { drag?.id ?? picked }
     @State private var miss: Int?
     @State private var attempt = 0
 
@@ -528,18 +532,15 @@ private struct SacredBoard: View {
     }
 
     private func card(_ i: Int, _ rect: CGRect, _ frames: SacredFrames) -> some View {
-        let moving = selected == i && dragging != nil
-        let position = moving ? dragging! : CGPoint(x: rect.midX, y: rect.midY)
+        let moving = drag?.id == i
+        let position = moving ? drag!.point : CGPoint(x: rect.midX, y: rect.midY)
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("sacred-board"))
-            .onChanged { value in
-                selected = i
-                dragging = value.location
-            }.onEnded { value in
-                dragging = nil
+            .updating($drag) { value, movement, _ in movement = (i, value.location) }
+            .onEnded { value in
                 if let destination = frames.hit(value.location, piece: i) { place(i, destination) }
             }
         return Button {
-            selected = selected == i ? nil : i
+            picked = picked == i ? nil : i
             s.say(round.names[i])
         } label: { plate(i, rect, target: false) }
             .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(round.names[i]) }))
@@ -550,6 +551,7 @@ private struct SacredBoard: View {
         guard !s.solved, !placed.contains(i), !placed.contains(slot) else { return }
         s.dismissHint()
         if i != slot {
+            picked = i
             miss = slot
             attempt += 1
             s.answer(false)
@@ -557,7 +559,7 @@ private struct SacredBoard: View {
         }
         miss = nil
         placed.insert(i)
-        selected = nil
+        picked = nil
         if placed.count == round.names.count { s.answer(true) }
     }
 }

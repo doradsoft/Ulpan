@@ -48,8 +48,8 @@ internal class Pairs(private val reader: BoardReader<Reading>, private val round
     }
 
     internal fun begin() {
+        // A canceled lift must leave a destination tapped first waiting for its card.
         heard = null
-        chosen = null
     }
 
     /** Reads the name of a [place] once, after the name of the card that is held over it. */
@@ -92,6 +92,7 @@ internal class Pairs(private val reader: BoardReader<Reading>, private val round
 
     /** A card was dropped on a place. */
     internal fun <T> drop(place: T, area: Rect?, card: Any?, act: (T) -> Unit) {
+        chosen = null
         if (area != null) hear(area, card)
         reader.politely { act(place) }
     }

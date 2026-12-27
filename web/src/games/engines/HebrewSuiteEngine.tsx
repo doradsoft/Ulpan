@@ -11,10 +11,10 @@ import {
 } from "@/games/clientData";
 import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
-import { useSpokenControl } from "@/speech/useSpokenControl";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WordPictures } from "./WordPictures";
+import { drag } from "./drag";
 
 /* ============================================================================
  * SHARED PEN STROKE & PICTURE-WORD HELPERS
@@ -1304,9 +1304,26 @@ function NiqqudWordsBoard({
   if (!current || !heb) return null;
 
   const totalHoles = Object.keys(current.holes).length;
+  const placeSign = (sign: NiqqudKey, idx: number) => {
+    const expected = current.holes[idx];
+    if (solved || !expected || filled.includes(idx)) return;
+    if (sign !== expected) {
+      setWrongIdx(idx);
+      submitAnswer(false);
+      return;
+    }
+    setWrongIdx(null);
+    const next = [...filled, idx];
+    setFilled(next);
+    setChosen(null);
+    if (next.length >= totalHoles) {
+      submitAnswer(true, { completionSpeech: current.reading });
+    }
+  };
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -1348,23 +1365,10 @@ function NiqqudWordsBoard({
               <button
                 key={`cl-${idx}`}
                 type="button"
+                data-destination={isOpen ? String(idx) : undefined}
                 onClick={() => {
-                  if (!isOpen || !chosen || !expected) {
-                    reader.speakReading(current.reading);
-                    return;
-                  }
-                  if (chosen !== expected) {
-                    setWrongIdx(idx);
-                    submitAnswer(false);
-                    return;
-                  }
-                  setWrongIdx(null);
-                  const next = [...filled, idx];
-                  setFilled(next);
-                  setChosen(null);
-                  if (next.length >= totalHoles) {
-                    submitAnswer(true, { completionSpeech: current.reading });
-                  }
+                  if (isOpen && chosen) placeSign(chosen, idx);
+                  else reader.speakReading(current.reading);
                 }}
                 style={{
                   minWidth: "clamp(36px, 14cqi, 56px)",
@@ -1415,6 +1419,7 @@ function NiqqudWordsBoard({
               <button
                 key={sign}
                 type="button"
+                {...drag((idx) => placeSign(sign, Number(idx)), "svg")}
                 onClick={() => {
                   setChosen(sign);
                   setWrongIdx(null);
@@ -1544,8 +1549,31 @@ function CursiveMatchBoard({
     if (info) reader.speakReading(new Reading(info.name, info.ipa));
   };
 
+  const matchLetter = (print: string, ch: string) => {
+    if (solved || matched.includes(print) || matched.includes(ch)) return;
+    dismissHint();
+    if (print !== ch) {
+      setWrongCursive(ch);
+      submitAnswer(false);
+      return;
+    }
+    setWrongCursive(null);
+    const next = [...matched, ch];
+    setMatched(next);
+    setSelectedPrint(null);
+    if (next.length >= current.letters.length) {
+      const info = heb?.letters[ch];
+      submitAnswer(true, {
+        completionSpeech: info ? new Reading(info.name, info.ipa) : ch,
+      });
+    } else {
+      speakLetter(ch);
+    }
+  };
+
   return (
     <div
+      data-drop-board
       style={{
         display: "grid",
         gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
@@ -1569,6 +1597,7 @@ function CursiveMatchBoard({
               key={`p-${ch}`}
               type="button"
               disabled={done}
+              {...(done ? {} : drag((target) => matchLetter(ch, target)))}
               onClick={() => {
                 setSelectedPrint((prev) => (prev === ch ? null : ch));
                 setWrongCursive(null);
@@ -1616,32 +1645,10 @@ function CursiveMatchBoard({
               key={`c-${ch}`}
               type="button"
               disabled={done}
+              data-destination={done ? undefined : ch}
               onClick={() => {
-                if (solved || done) return;
-                if (!selectedPrint) {
-                  speakLetter(ch);
-                  return;
-                }
-                dismissHint();
-                if (selectedPrint !== ch) {
-                  setWrongCursive(ch);
-                  submitAnswer(false);
-                  return;
-                }
-                setWrongCursive(null);
-                const next = [...matched, ch];
-                setMatched(next);
-                setSelectedPrint(null);
-                if (next.length >= current.letters.length) {
-                  const info = heb?.letters[ch];
-                  submitAnswer(true, {
-                    completionSpeech: info
-                      ? new Reading(info.name, info.ipa)
-                      : ch,
-                  });
-                } else {
-                  speakLetter(ch);
-                }
+                if (selectedPrint) matchLetter(selectedPrint, ch);
+                else speakLetter(ch);
               }}
               style={{
                 height: 88,
@@ -2046,6 +2053,7 @@ function PhonemesTrainBoard({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -2123,6 +2131,11 @@ function PhonemesTrainBoard({
               key={`w-${idx}`}
               type="button"
               data-testid={`wagon-${idx}`}
+              data-destination={
+                !item && (!inOrder || idx === nextEmptyWagon)
+                  ? String(idx)
+                  : undefined
+              }
               onClick={() => {
                 if (item) {
                   reader.speakText(item.name);
@@ -2203,6 +2216,7 @@ function PhonemesTrainBoard({
                   key={w.id}
                   type="button"
                   aria-label={w.name}
+                  {...drag((idx) => tryLoad(w, Number(idx)), "img")}
                   onClick={() => {
                     if (inOrder) {
                       tryLoad(w, nextEmptyWagon);
@@ -2262,22 +2276,6 @@ interface RhymeGroup {
 
 function makeRhymeGroup(ending: string, ...ids: string[]): RhymeGroup {
   return { ending, words: ids.map((id) => PICTURE_WORDS[id]) };
-}
-
-function RhymeBead({
-  select,
-  preview,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  select: () => void;
-  preview: () => void;
-}) {
-  const handlers = useSpokenControl({
-    submitsOnTap: true,
-    onTap: select,
-    onPreview: preview,
-  });
-  return <button {...props} type="button" {...handlers} />;
 }
 
 const RHYME_SHORT_PAIRS: RhymeGroup[] = [
@@ -2411,21 +2409,29 @@ function RhymesBoard({
       : current.families.findIndex((_, fi) => !foundFamilies.includes(fi))
     : -1;
 
-  const tapBead = (idx: number) => {
+  const threadBead = (idx: number, from?: number) => {
     const word = current.beads[idx];
     const fam = familyOf(idx);
     if (solved || foundFamilies.includes(fam)) {
       reader.speakText(word.name);
       return;
     }
-    if (strung.includes(idx)) {
+    if (from === idx) return;
+    if (from === undefined && strung.includes(idx)) {
       reader.speakText(word.name);
       setStrung((prev) => prev.filter((x) => x !== idx));
       return;
     }
     dismissHint();
-    const next = [...strung, idx];
-    if (familyOf(next[0]) !== fam) {
+    // A drag joins its two endpoints. Either end of a partial thread
+    // can be used to add the third bead.
+    const next =
+      from === undefined
+        ? [...strung, idx]
+        : strung.includes(from) || strung.includes(idx)
+          ? [...new Set([...strung, from, idx])]
+          : [from, idx];
+    if (next.some((bead) => familyOf(bead) !== fam)) {
       setStrung([]);
       setWrongBead(idx);
       submitAnswer(false, { retryWord: word.name });
@@ -2449,6 +2455,7 @@ function RhymesBoard({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -2474,46 +2481,32 @@ function RhymesBoard({
           const isSelected = strung.includes(idx);
           const isHint = hintFamily === fam && !isDone;
           return (
-            <RhymeBead
+            <ChoiceButton
               key={w.id}
-              type="button"
-              data-testid={`rhyme-${w.id}`}
-              select={() => tapBead(idx)}
-              preview={() => reader.speakText(w.name)}
-              style={{
-                padding: 10,
-                borderRadius: 20,
-                background: isDone
-                  ? "#CCF0DB"
-                  : wrongBead === idx
-                    ? "#FFE1DC"
-                    : isSelected || isHint
-                      ? "#FFF3CD"
-                      : "#FFFFFF",
-                border: `3px solid ${
-                  isDone
-                    ? "var(--teal)"
-                    : wrongBead === idx
-                      ? "#D32F2F"
-                      : isSelected || isHint
-                        ? "#E79D13"
-                        : "#D5B98A"
-                }`,
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 6,
-              }}
+              label={w.name}
+              testId={`rhyme-${w.id}`}
+              selected={isSelected || isHint}
+              correct={isDone}
+              wrong={!isDone && wrongBead === idx}
+              destination={isDone ? undefined : String(idx)}
+              dragPiece={
+                isDone
+                  ? undefined
+                  : drag((target) => threadBead(Number(target), idx), "img")
+              }
+              onSelect={() => threadBead(idx)}
+              onPreview={() => reader.speakText(w.name)}
             >
-              <ArtImage
-                stem={w.picture}
-                style={{ width: 62, height: 62, objectFit: "contain" }}
-              />
-              <span style={{ fontWeight: 800, fontSize: "0.95rem" }}>
-                {w.name}
+              <span style={{ display: "grid", justifyItems: "center", gap: 6 }}>
+                <ArtImage
+                  stem={w.picture}
+                  style={{ width: 62, height: 62, objectFit: "contain" }}
+                />
+                <span style={{ fontWeight: 800, fontSize: "0.95rem" }}>
+                  {w.name}
+                </span>
               </span>
-            </RhymeBead>
+            </ChoiceButton>
           );
         })}
       </div>

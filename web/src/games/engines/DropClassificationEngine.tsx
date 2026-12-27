@@ -348,7 +348,7 @@ export default function DropClassificationEngine({
   return (
     <div
       className={chemistry ? "material-board" : undefined}
-      data-drop-board={chemistry || undefined}
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -376,22 +376,17 @@ export default function DropClassificationEngine({
               <button
                 key={item.id}
                 type="button"
-                draggable={!chemistry && !solved}
-                onDragStart={(e) => {
-                  setSelectedId(item.id);
-                  e.dataTransfer.setData("text/plain", item.id);
-                }}
                 data-testid={`drop-item-${item.id}`}
                 className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-                {...(chemistry
-                  ? drag((destination) => dropOn(destination, item))
-                  : {
-                      style: {
-                        flexDirection: "column" as const,
-                        padding: 10,
-                        minHeight: 112,
-                      },
-                    })}
+                {...drag(
+                  (destination) => dropOn(destination, item),
+                  "img, .physical-ltr",
+                )}
+                style={
+                  chemistry
+                    ? undefined
+                    : { flexDirection: "column", padding: 10, minHeight: 112 }
+                }
                 onClick={() => {
                   setSelectedId(item.id);
                   reader.speakText(item.name.replace(/\s*\(\d+\)$/, ""));
@@ -455,14 +450,7 @@ export default function DropClassificationEngine({
             <div
               key={target.label}
               data-testid={`drop-target-${idx}`}
-              data-destination={chemistry ? target.label : undefined}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const draggedId = e.dataTransfer.getData("text/plain");
-                const found = current.items.find((x) => x.id === draggedId);
-                dropOn(target.label, found ?? activeItem);
-              }}
+              data-destination={target.label}
               onClick={() => {
                 if (activeItem) dropOn(target.label, activeItem);
                 else reader.speakText(target.label);

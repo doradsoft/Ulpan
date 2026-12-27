@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// Kept in GestureState so a canceled drag never replaces a selection made by tapping.
+typealias TrayDrag<Item> = (id: Item, point: CGPoint)
+
 /// A single recognizer decides whether the player is listening, answering or dragging.
 /// A recognized hold always wins, including when audio is muted or the card is picture-only.
 struct AnswerStyle: PrimitiveButtonStyle {

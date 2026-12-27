@@ -190,14 +190,16 @@ private struct PointingBoard: View {
     @ObservedObject var reader: BoardReader
     let board: PointedWord
     @State private var chosen: Niqqud?
-    @State private var dragging: Niqqud?
-    @State private var cursor = CGPoint.zero
+    @GestureState private var dragging: TrayDrag<Niqqud>? = nil
     @State private var frames = [Int: CGRect]()
     @State private var filled = Set<Int>()
     @State private var wrong: Int?
 
     private let area = "niqqud-board"
-    private var hover: Int? { frames.first { $0.value.contains(cursor) }?.key }
+    private var hover: Int? {
+        guard let dragging else { return nil }
+        return frames.first { $0.value.contains(dragging.point) }?.key
+    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -226,9 +228,9 @@ private struct PointingBoard: View {
         .coordinateSpace(name: area)
         .overlay {
             if let dragging {
-                SignPicture(sign: dragging).frame(width: 68, height: 68)
+                SignPicture(sign: dragging.id).frame(width: 68, height: 68)
                     .background(.yellow.opacity(0.9), in: RoundedRectangle(cornerRadius: 14))
-                    .position(x: cursor.x, y: cursor.y - 42)
+                    .position(x: dragging.point.x, y: dragging.point.y - 42)
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
         }
@@ -280,7 +282,7 @@ private struct PointingBoard: View {
 
 
     private func card(_ sign: Niqqud) -> some View {
-        let chosen = self.chosen == sign
+        let chosen = (dragging?.id ?? self.chosen) == sign
         let label = VStack(spacing: 1) {
             SignPicture(sign: sign)
             Text(sign.label.text)
@@ -293,14 +295,12 @@ private struct PointingBoard: View {
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(chosen ? Color.orange : Color.tealGame.opacity(0.4)))
         .contentShape(Rectangle())
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named(area))
-            .onChanged { event in
-                if dragging == nil { select(sign) }
-                dragging = sign
-                cursor = event.location
+            .updating($dragging) { event, drag, _ in
+                if drag == nil { reader.read(sign.label) }
+                drag = (sign, event.location)
             }
             .onEnded { event in
                 if let i = frames.first(where: { $0.value.contains(event.location) })?.key { place(sign, on: i) }
-                dragging = nil
             }
         return Button { select(sign) } label: { label }
             .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { reader.preview(sign.label) }))

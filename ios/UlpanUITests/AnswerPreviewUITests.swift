@@ -68,6 +68,24 @@ final class AnswerPreviewUITests: XCTestCase {
         XCTAssertTrue(app.buttons["advance"].waitForExistence(timeout: 3))
     }
 
+    @MainActor func testDragAnimalDirectlyToItsShadow() {
+        let app = start("ANIMAL_SILHOUETTES")
+        let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'placement-piece-'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 25))
+        // Pin the shuffled identity before the tray changes.
+        let id = first.identifier
+        let animal = app.buttons[id]
+        let shadow = app.buttons[id.replacingOccurrences(of: "placement-piece-", with: "placement-place-")]
+        XCTAssertTrue(shadow.exists)
+        animal.press(forDuration: 0.1, thenDragTo: app.buttons["age"])
+        XCTAssertTrue(animal.exists)
+        XCTAssertTrue(app.staticTexts["גררו חלק או בחרו אותו ואת מקומו"].exists)
+        animal.press(forDuration: 0.1, thenDragTo: shadow)
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: animal)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed)
+        XCTAssertTrue(shadow.exists)
+    }
+
     @MainActor func testPreviewPreservesFirstEndpointAndDraggingStillWorks() {
         let app = start("GATES")
         let first = app.buttons["match-first-0"]

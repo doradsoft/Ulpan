@@ -8,6 +8,7 @@ import { loadGeneratedJson } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChoiceButton } from "./ChoiceButton";
+import { drag } from "./drag";
 import {
   type LanguageExercise,
   type LanguagePack,
@@ -343,10 +344,11 @@ function Sentence({
     setWrong(false);
   };
   return (
-    <div className="language-response">
+    <div className="language-response" data-drop-board>
       <div
         className="language-answer"
         data-testid="language-answer"
+        data-destination={solved ? undefined : "sentence"}
         dir={dir}
         lang={pack.locale}
         data-wrong={wrong}
@@ -367,6 +369,7 @@ function Sentence({
             testId={`language-tile-${i}`}
             selected={word === next}
             disabled={solved || order.includes(i)}
+            dragPiece={drag(() => pick(i))}
             onSelect={() => pick(i)}
             onPreview={() => reader.speakLanguage(word, pack)}
             submitsOnTap={false}

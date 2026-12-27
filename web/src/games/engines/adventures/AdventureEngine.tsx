@@ -52,7 +52,11 @@ function Adventure(props: GameEngineProps & { pack: AdventurePack }) {
   const board = boards[stage];
   const shared = { ...props, total: boards.length };
   return (
-    <div key={stage} className={`adventure adventure--${board.kind}`}>
+    <div
+      key={stage}
+      className={`adventure adventure--${board.kind}`}
+      data-drop-board
+    >
       {board.kind === "room" ? (
         <Room {...shared} board={board} />
       ) : board.kind === "shop" ? (

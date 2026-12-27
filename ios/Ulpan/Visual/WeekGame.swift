@@ -5,6 +5,10 @@ enum WeekDay: Int, CaseIterable {
     case sunday, monday, tuesday, wednesday, thursday, friday, shabbat
 
     var label: String { ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][rawValue] }
+    // The ordinal שני (Monday) and the construct number שני share their spelling.
+    var reading: Reading {
+        self == .monday ? Reading("ש|ני", "ʃe|nˈi") : Reading.lookup(label) ?? Reading(label, "")
+    }
     var asked: String { self == .shabbat ? "שבת?" : "יום \(label)?" }
     var picture: String {
         ["object_sparkles", "object_cloud", "organism_tulip", "object_sun", "object_fish", "organism_lion", "object_candle"][rawValue]

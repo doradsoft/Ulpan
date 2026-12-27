@@ -1057,7 +1057,18 @@ class InteractiveTrioScreenTest {
         for (day in order.days) {
             ui.onNodeWithTag("day-$day").performTouchInput { click() }
             ui.runOnIdle { assertTrue(day !in order.placed) }
-            ui.onNodeWithTag("moon-$day").performTouchInput { click() }
+            val moon = ui.onNodeWithTag("moon-$day")
+            if (day == order.days.first()) {
+                val from = moon.fetchSemanticsNode().boundsInRoot.center
+                val to = ui.onNodeWithTag("day-$day").fetchSemanticsNode().boundsInRoot.center
+                ui.onRoot().performTouchInput {
+                    down(from)
+                    moveTo(to)
+                    cancel()
+                }
+                ui.runOnIdle { assertTrue(day !in order.placed) }
+            }
+            moon.performTouchInput { click() }
             ui.runOnIdle { assertTrue(day in order.placed) }
         }
         ui.onNodeWithTag("replay-rounds").assertExists()
@@ -1249,6 +1260,9 @@ class InteractiveTrioScreenTest {
         ui.setContent {
             ChallengeRounds(Game.DIGITAL_CLOCK, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
         }
+        ui.onNodeWithTag("question-replay").assertHasClickAction().performTouchInput { click() }
+        ui.onNodeWithTag("time-card").assertHasClickAction().performTouchInput { click() }
+        ui.runOnIdle { assertEquals("9:00", round.time.text) }
         ui.onNodeWithTag("minute-up").performTouchInput { click() }
         ui.onNodeWithTag("hour-down").performTouchInput { click() }
         ui.runOnIdle { assertEquals("8:30", round.time.text) }

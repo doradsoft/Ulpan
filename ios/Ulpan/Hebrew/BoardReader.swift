@@ -38,6 +38,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     func useVocabulary(for lesson: Lesson, level: Level) {
         self.level = level
         vocabulary.removeAll(keepingCapacity: true)
+        if lesson.id == "WEEKDAYS" {
+            for day in WeekDay.allCases { vocabulary[day.label] = day.reading }
+        }
         if lesson.topics.contains("NIQQUD") {
             for sign in Niqqud.allCases {
                 let label = sign.label

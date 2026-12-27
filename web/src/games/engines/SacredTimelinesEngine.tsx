@@ -11,6 +11,7 @@ import {
 } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useState } from "react";
+import { drag } from "./drag";
 
 interface SacredSlotItem {
   id: string;
@@ -246,7 +247,7 @@ export default function SacredTimelinesEngine({
   };
 
   return (
-    <div className="dual-pane-board">
+    <div className="dual-pane-board" data-drop-board>
       {/* Ordered Destination Slots (schematic diagram / chronological spine) */}
       <div
         style={{
@@ -275,13 +276,7 @@ export default function SacredTimelinesEngine({
               key={exp.id}
               type="button"
               data-testid={`sacred-slot-${idx}`}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const pid = e.dataTransfer.getData("text/plain");
-                const found = remaining.find((r) => r.id === pid);
-                placeAt(idx, found ?? activePiece);
-              }}
+              data-destination={filled ? undefined : idx}
               onClick={() => {
                 if (filled) {
                   reader.speakText(filled.label.replace(/ · /g, " "));
@@ -362,11 +357,7 @@ export default function SacredTimelinesEngine({
             <button
               key={item.id}
               type="button"
-              draggable={!solved}
-              onDragStart={(e) => {
-                setSelectedId(item.id);
-                e.dataTransfer.setData("text/plain", item.id);
-              }}
+              {...drag((destination) => placeAt(Number(destination), item))}
               data-testid={`sacred-piece-${item.id}`}
               className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
               style={{ minHeight: 68, justifyContent: "center", gap: 10 }}

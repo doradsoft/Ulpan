@@ -1219,6 +1219,17 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
+    func testStationSignSpeaksThePrintedHourWithoutGivingAwayTheConversion() {
+        func station(_ minutes: Int) -> ClockSetting {
+            ClockSetting(DayTime(minutes: minutes, full: false), step: 5, kid: 0, sign: true)
+        }
+        let round = station(16 * 60 + 30)
+        XCTAssertEqual(round.board.text, "16:30")
+        XCTAssertEqual(round.cardReading.text, "שש עשרה ושלושים דקות")
+        XCTAssertEqual(round.target.reading.text, "ארבע וחצי")
+        XCTAssertEqual(station(11 * 60).cardReading.text, "עשרים ושלוש בדיוק")
+    }
+
     func testEveryDigitalClockCanBeSetAndRepaired() {
         for text in [DigitalStep.set, DigitalStep.fix, DigitalStep.convert, "בבוקר", "בצהריים", "אחר הצהריים", "בערב", "בלילה"] {
             XCTAssertNotNil(Reading.lookup(text), text)
@@ -1248,6 +1259,17 @@ final class InteractiveGamesTests: XCTestCase {
                 }
             }
         }
+    }
+
+    @MainActor func testMondayUsesTheOrdinalWithoutChangingTheCountingForm() throws {
+        let reader = BoardReader()
+        let week = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "WEEKDAYS" })
+        reader.useVocabulary(for: week, level: .little)
+        XCTAssertEqual(reader.reading("שני")?.ipa, "ʃenˈi")
+        XCTAssertEqual(MealFood(product: .apple, last: 1).reading.ipa.split(separator: " ").last, "ʃenˈi")
+        let numbers = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "GENDER_NUMBERS" })
+        reader.useVocabulary(for: numbers, level: .little)
+        XCTAssertEqual(reader.reading("שני")?.ipa, "ʃnˈej")
     }
 
     func testEveryWeekCanBeBuiltAndRidden() {

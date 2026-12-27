@@ -1,3 +1,4 @@
+import { Reading } from "@/core/reading";
 import { type PointerEvent, useState } from "react";
 import {
   Art,
@@ -11,7 +12,23 @@ import {
   useQuestion,
 } from "./shared";
 
-const days = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+// WeekRound.Day uses the ordinal שֵׁנִי. The general vocabulary also contains
+// the same unpointed spelling for the construct numeral שְׁנֵי.
+export const weekdays = [
+  ["רא|שון", "ʁi|ʃˈon"],
+  ["ש|ני", "ʃe|nˈi"],
+  ["שלי|שי", "ʃli|ʃˈi"],
+  ["ר|בי|עי", "ʁe|vi|ʔˈi"],
+  ["ח|מי|שי", "χa|mi|ʃˈi"],
+  ["שי|שי", "ʃi|ʃˈi"],
+  ["ש|בת", "ʃa|bˈat"],
+].map(([marked, ipa], i) => ({
+  label: new Reading(marked.replaceAll("|", ""), ipa.replaceAll("|", "")),
+  asked:
+    i === 6
+      ? new Reading(`${marked}?`, ipa)
+      : new Reading(`יום ${marked}?`, `jˈom ${ipa}`),
+}));
 const icons = [
   "sparkles",
   "cloud",
@@ -30,7 +47,7 @@ const colors = [
   "#AC8FE0",
   "#FFD75E",
 ];
-const ids = days.map((_, i) => i);
+const ids = weekdays.map((_, i) => i);
 const mod = (n: number) => ((n % 7) + 7) % 7;
 export function week(level: number) {
   const basic = shuffle(ids.slice(0, 6));
@@ -55,10 +72,10 @@ export function Week({
   const { today, jump, masked, tray } = round;
   const [hung, set] = useState(0);
   const prefix = `איזה יום בא ${["", "", "יומיים ", "שלושה ימים ", "ארבעה ימים "][Math.abs(jump)]}${jump > 0 ? "אחרי" : "לפני"}`;
-  const suffix = `${(today === 6 ? "" : "יום ") + days[today]}?`;
+  const suffix = weekdays[today].asked;
   useQuestion(
     p,
-    jump ? `${prefix} ${suffix}` : "הרכיבו את השבוע",
+    jump ? `${prefix} ${suffix.text}` : "הרכיבו את השבוע",
     jump ? undefined : "תלו את הימים לפי הסדר, מיום ראשון ועד שבת",
     [],
     jump ? [prefix, suffix] : [],
@@ -67,10 +84,11 @@ export function Week({
   const { ok, fail, msg } = useFeedback(p);
   function choose(day: number) {
     if (p.solved || (!jump && day < hung)) return;
-    if (day !== target) return fail(days[day]);
+    const { label } = weekdays[day];
+    if (day !== target) return fail(label);
     if (!jump) set(hung + 1);
-    ok(!!jump || hung === 6, days[day]);
-    if (!jump && hung !== 6) p.reader.speakText(days[day]);
+    ok(!!jump || hung === 6, label);
+    if (!jump && hung !== 6) p.reader.speakReading(label);
   }
   const front = jump
     ? today + (p.solved ? jump : 0)
@@ -86,7 +104,7 @@ export function Week({
         type="button"
         {...(inTray ? drag(() => choose(i)) : {})}
         disabled={blank || (!jump && !inTray)}
-        aria-label={hide ? "תא בגלגל" : days[i]}
+        aria-label={hide ? "תא בגלגל" : weekdays[i].label.text}
         data-lit={p.hintActive && target === i}
         style={{
           background: blank ? "#ffffff88" : colors[i],
@@ -102,7 +120,7 @@ export function Week({
               <Art pic={icons[i]} size={i === 6 ? "42%" : "74%"} />
               {i === 6 && <Art pic="candle" size="42%" />}
             </div>
-            {!hide && days[i]}
+            {!hide && weekdays[i].label.text}
             {p.hintActive && step >= 1 && step <= Math.abs(jump) && (
               <b>{step}</b>
             )}

@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { unlockWebAudio } from "./WebBoardReader";
 
 export interface SpokenControlOptions {
@@ -37,9 +37,11 @@ export function useSpokenControl({
     }
   }, []);
 
+  useEffect(() => clearHold, [clearHold]);
+
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
-      if (disabled || e.button !== 0) return;
+      if (disabled || !e.isPrimary || e.button !== 0) return;
       unlockWebAudio();
       heldRef.current = false;
       startPosRef.current = { x: e.clientX, y: e.clientY };
@@ -56,12 +58,13 @@ export function useSpokenControl({
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent) => {
-      if (!startPosRef.current) return;
+      if (!e.isPrimary || !startPosRef.current) return;
       const dx = e.clientX - startPosRef.current.x;
       const dy = e.clientY - startPosRef.current.y;
-      if (dx * dx + dy * dy > 100) {
+      if (dx * dx + dy * dy >= 64) {
         clearHold();
       }
+      return heldRef.current;
     },
     [clearHold],
   );
@@ -108,6 +111,8 @@ export function useSpokenControl({
     onPointerMove,
     onPointerUp,
     onPointerCancel,
+    onLostPointerCapture: onPointerCancel,
+    onBlur: clearHold,
     onClick,
     onContextMenu,
   };
