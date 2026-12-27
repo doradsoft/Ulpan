@@ -134,6 +134,8 @@ test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => 
     // Verify SSG Privacy & Credits pages and SEO endpoints
     await page.goto("/privacy/");
     await expect(page.locator("body")).toContainText("פרטיות");
+    await expect(page.locator("main")).toContainText("Google Analytics");
+    await expect(page.locator('main a[href^="mailto:"]')).toBeVisible();
     await page.goto("/credits/");
     await expect(page.locator("body")).toContainText("מקורות");
 
