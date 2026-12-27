@@ -57,4 +57,36 @@ class AudioLifetimeTest {
             }
         }
     }
+
+    @Test fun deadStreamIsReplacedOnceWithoutHighlightingAnUnstartedClip() = runBlocking {
+        val tracks = mutableListOf<AudioTrack>()
+        var writes = 0
+        val output = GameAudio(
+            create = { type ->
+                assertTrue(tracks.all { it.state == AudioTrack.STATE_UNINITIALIZED })
+                newGameTrack(type).also(tracks::add)
+            },
+            writeSamples = { track, pcm, offset ->
+                when (++writes) {
+                    1 -> 0
+                    2 -> AudioTrack.ERROR_DEAD_OBJECT
+                    else -> track.write(pcm, offset, pcm.size - offset, AudioTrack.WRITE_NON_BLOCKING)
+                }
+            },
+        )
+        withContext(Dispatchers.Main) {
+            try {
+                val short = SpeechClip(ShortArray(800), listOf(0 until 800))
+                var started = false
+                output.play(short) {
+                    assertTrue(writes >= 3)
+                    started = true
+                }
+                assertTrue(started)
+                assertEquals(2, tracks.size)
+            } finally {
+                output.releaseIfIdle()
+            }
+        }
+    }
 }
