@@ -17,15 +17,21 @@ internal object Analytics {
 
     private var testLab = false
     private var device = "mobile"
+    private var version = ""
     private val sender by lazy {
         Executors.newSingleThreadExecutor { work -> Thread(work, "analytics").apply { isDaemon = true } }
     }
-    val visit by lazy { Visit(BuildConfig.VERSION_NAME, device, Build.VERSION.RELEASE.orEmpty(), send = ::send) }
+    val visit by lazy { Visit(version, device, Build.VERSION.RELEASE.orEmpty(), send = ::send) }
 
     /** Tells phones, tablets and PCs apart, and real players from robots. It is read once, before the first event. */
     fun begin(context: Context) {
         // Google Play tries every upload with a robot in Firebase Test Lab, which sets this value.
         testLab = Settings.System.getString(context.contentResolver, "firebase.test.lab") == "true"
+        // Inlining the version would change JaCoCo's class ID on every unrelated merge.
+        if (enabled && version.isEmpty()) {
+            @Suppress("DEPRECATION") // The int overload supports our minimum API of 26.
+            version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        }
         device = when {
             context.packageManager.hasSystemFeature("android.hardware.type.pc") ||
                 context.packageManager.hasSystemFeature("com.google.android.play.feature.HPE_EXPERIENCE") -> "desktop"

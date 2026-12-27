@@ -16,6 +16,8 @@ Android, iOS and the website identify the same main commit with one display vers
 
 Use two places each for minor and patch in the build number. For example, `0.14.1` is build `1401`, `0.14.99` advances to `0.15.0` (build `1500`), and `1.0.0` is build `10000`. Keep the website's deployment identifier separate so retries can still be ordered.
 
+Platform exception (Android) Read the installed version for analytics at runtime. After a version-only increment, verify that the packaged version advances and JaCoCo can still report unchanged classes from the previous successful test run.
+
 ## Website acceptance
 
 - When the browser suspends audio, the first replay tap must wait for audio to resume and play once. Muting, leaving the board or choosing another prompt cancels the pending request. Replaying during speech must keep the new utterance highlighted. Check both controls on the digital clock.
