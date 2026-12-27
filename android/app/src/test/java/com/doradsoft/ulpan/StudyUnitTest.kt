@@ -23,7 +23,7 @@ class StudyUnitTest {
         val root = JsonReader(asset.readText()).parseValue() as Map<String, Any?>
         val expectedKeys = studyUnitGames.map { it.name }.toSet()
         assertEquals(expectedKeys, root.keys)
-        assertEquals(52, root.size)
+        assertEquals(55, root.size)
         assertTrue(root.keys.all { key -> Game.entries.any { it.name == key } })
 
         for ((id, rawUnit) in root) {
