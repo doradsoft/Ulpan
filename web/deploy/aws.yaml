@@ -1,0 +1,187 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Lets GitHub Actions publish the Ulpan website to ulpan.games on the shared dorad-web EC2 instance.
+
+# Create or update this stack (see README.md) before merging a change to it.
+# The GitHub OIDC provider, the instance and its own role already exist. They
+# are shared with dorad.fyi and are not part of this stack.
+
+Parameters:
+  InstanceId:
+    Type: String
+    Default: i-08117e8ef70db4ded
+  GitHubSubject:
+    Type: String
+    # This repository uses immutable OIDC subjects, which carry the owner and
+    # repository ids. A job with an `environment` sends another subject, which
+    # ends in environment:<name> instead of ref:<branch>.
+    Default: repo:doradsoft@5598420/Ulpan@1500995462:ref:refs/heads/main
+
+Resources:
+  # Assumed by the workflow. It can run one document on one instance.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: GitHubActionsUlpanWebDeployRole
+      Description: Publishes ulpan.games from the main branch of doradsoft/Ulpan
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/${DeployDocument}
+                  - !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${InstanceId}
+              # This action has no resource-level scope.
+              - Effect: Allow
+                Action: ssm:GetCommandInvocation
+                Resource: "*"
+
+  # Everything the workflow can do on the server. The parameters are limited to
+  # a release name and a checksum, so the role cannot run other commands.
+  DeployDocument:
+    Type: AWS::SSM::Document
+    Properties:
+      Name: ulpan-web-deploy
+      DocumentType: Command
+      TargetType: /AWS::EC2::Instance
+      UpdateMethod: NewVersion
+      Content:
+        schemaVersion: "2.2"
+        description: Installs a website release of doradsoft/Ulpan as https://ulpan.games
+        parameters:
+          Release:
+            type: String
+            description: GitHub release to install
+            allowedPattern: "^web-[0-9]{1,9}[.][0-9]{1,4}$"
+          Sha256:
+            type: String
+            description: SHA-256 of the site.tar.gz file in that release
+            allowedPattern: "^[0-9a-f]{64}$"
+        mainSteps:
+          - action: aws:runShellScript
+            name: install
+            inputs:
+              timeoutSeconds: "600"
+              runCommand:
+                - |
+                  #!/bin/bash
+                  set -euo pipefail
+
+                  release='{{ Release }}'
+                  sha256='{{ Sha256 }}'
+                  live=/var/www/ulpan.games
+                  releases=/var/www/ulpan.games-releases
+                  new="$releases/$release"
+
+                  # Publishing by hand locks the same folder.
+                  exec 9<"$releases"
+                  flock -w 120 9
+
+                  test -L "$live"
+                  previous=$(readlink -f "$live")
+                  case "$previous" in "$releases"/*) ;; *) echo "Unexpected live folder: $previous" >&2; exit 1 ;; esac
+                  if [ "$previous" = "$new" ]; then
+                    echo "$release is already live"
+                    exit 0
+                  fi
+
+                  # Never go back to the output of an earlier workflow run.
+                  current=$(basename "$previous")
+                  if [[ "$current" =~ ^web-[0-9]+[.][0-9]+$ ]] &&
+                    [ "$(printf '%s\n' "$current" "$release" | sort -V | tail -n 1)" != "$release" ]; then
+                    echo "$current is live and newer than $release" >&2
+                    exit 1
+                  fi
+
+                  # A release takes about 220 MB, and the server hosts other sites.
+                  if [ "$(df -Pm "$releases" | awk 'NR == 2 { print $4 }')" -lt 1500 ]; then
+                    echo "Less than 1500 MB free on the server" >&2
+                    exit 1
+                  fi
+
+                  work=$(mktemp -d "$releases/.web-XXXXXX")
+                  trap 'rm -rf "$work" "$live.next"' EXIT
+                  curl -fsSL --retry 5 --max-time 300 -o "$work/site.tar.gz" \
+                    "https://github.com/doradsoft/Ulpan/releases/download/$release/site.tar.gz"
+                  echo "$sha256  $work/site.tar.gz" | sha256sum -c --quiet -
+
+                  mkdir "$work/site"
+                  tar -xzf "$work/site.tar.gz" -C "$work/site" --no-same-owner
+                  rm "$work/site.tar.gz"
+                  if [ -n "$(find "$work/site" ! -type f ! -type d -print -quit)" ]; then
+                    echo "The release holds something other than files and folders" >&2
+                    exit 1
+                  fi
+                  test -s "$work/site/index.html"
+                  test -s "$work/site/sw.js"
+                  test "$(cat "$work/site/release.txt")" = "$release"
+                  (cd "$work/site" && sha256sum -c --quiet SHA256SUMS)
+
+                  # A page that is already open still asks for the previous release's
+                  # scripts. Their names hold a hash of their content. Only that
+                  # release's own files are kept, so they do not pile up.
+                  if [ -s "$previous/SHA256SUMS" ]; then
+                    sed -nE 's#^[0-9a-f]{64} [ *](\./)?(_next/static/.*)$#\2#p' "$previous/SHA256SUMS"
+                  elif [ -d "$previous/_next/static" ]; then
+                    (cd "$previous" && find _next/static -type f)
+                  fi | while IFS= read -r file; do
+                    case "/$file/" in */../*) continue ;; esac
+                    if [ -f "$previous/$file" ] && [ ! -e "$work/site/$file" ]; then
+                      mkdir -p "$work/site/$(dirname "$file")"
+                      cp -p "$previous/$file" "$work/site/$file"
+                    fi
+                  done
+
+                  chown -R ec2-user:nginx "$work/site"
+                  chmod -R u=rwX,go=rX "$work/site"
+                  touch "$work/site"
+
+                  point_to() {
+                    ln -sfn "$1" "$live.next"
+                    mv -Tf "$live.next" "$live"
+                  }
+                  answers() {
+                    curl -fsS --max-time 10 --resolve ulpan.games:443:127.0.0.1 "https://ulpan.games/$1"
+                  }
+
+                  # Left only by a run that did not finish or was rolled back.
+                  rm -rf "$new"
+                  mv -T "$work/site" "$new"
+                  point_to "$new"
+
+                  for _ in 1 2 3 4 5; do
+                    if [ "$(answers release.txt || true)" = "$release" ] &&
+                      answers '' > /dev/null && answers privacy/ > /dev/null && answers sw.js > /dev/null; then
+                      echo "$release is live"
+                      # Keep the three newest of these releases, and the previous one,
+                      # for a quick way back. Folders uploaded by hand are not touched.
+                      find "$releases" -mindepth 1 -maxdepth 1 -type d -name 'web-*' -printf '%f\n' |
+                        grep -E '^web-[0-9]+[.][0-9]+$' | sort -rV | tail -n +4 | while IFS= read -r old; do
+                          if [ "$releases/$old" != "$previous" ]; then rm -rf "${releases:?}/$old"; fi
+                        done
+                      exit 0
+                    fi
+                    sleep 2
+                  done
+
+                  point_to "$previous"
+                  echo "$release did not answer; went back to $current" >&2
+                  exit 1
+
+Outputs:
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn
