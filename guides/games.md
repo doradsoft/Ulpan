@@ -1,6 +1,6 @@
 # Playing Ulpan
 
-This guide covers all 83 games in the current source. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
+See the [catalog](../spec.md#lesson-catalog) for the full list of games. For older editions, see the [30-game guide](https://github.com/doradsoft/Ulpan/blob/dbf1157d47fb1585338c6f3c173083501b702504/guides/games.md) or the [14-game guide](https://github.com/doradsoft/Ulpan/blob/6624fb46d8f564b8dad645bc226fb5b550630542/guides/games.md).
 
 [Find a game](#find-a-game) · [Difficulty](#difficulty) · [Calendar filter](#calendar-filter) · [How to play](#how-to-play)
 
@@ -195,6 +195,16 @@ Choose **סל הרימונים**. Tap the requested fraction of the pomegranates
 Choose **מאזני שברים**. Tap a pan to hear its fraction. Choose the larger side or **שווים**. The balance tips toward the greater value or stays level for equivalent fractions. The scales draw on [Leviticus 19:36](https://he.wikisource.org/wiki/ויקרא_יט_לו) and the image of weighing deeds in [Hilchot Teshuvah 3](https://www.daat.ac.il/he-il/toshba/rambam/mada/tshuva/tshuva3.htm?printview=true).
 
 The basket and scales games each have five randomized challenges. The scales draw from 6, 15 or 45 written fractions, depending on the level. One comparison uses equivalent fractions, such as 2/3 and 4/6. Changing level deals a fresh set. The current question and selections survive rotation.
+
+### English for Hebrew speakers
+
+Choose **אנגלית** as either learning language in **לימוד שפות**. English is selected by default. The other choices are available in the picker while their lessons are in preparation. You can change the level just as in other games. The speaker by the exercise plays English using an installed voice. The question button reads the Hebrew instruction. If no local English voice is available, use the written prompt or tap **רמז** to see it.
+
+* **אנגלית בבית** introduces objects such as a cup, a ball and a pencil. Match the English word to its picture. Hold a picture to hear its name in Hebrew.
+* **הפרשה באנגלית** uses paintings from בראשית and שמות. Look for the detail named under each painting. A correct choice shows the verse reference. The game includes vocabulary from the current weekly portion when a corresponding painting is available.
+* **שיחה באנגלית** gives a short Hebrew cue. Listen and tap the English words from left to right. Undo a misplaced word and check the complete sentence.
+
+At **קטנים** the two picture games need no keyboard. **גדולים** and **נוער** also spell the words from those pictures and can play the conversation game. **גדולים** can copy the English example. **נוער** can reveal it with a hint. Any exercise that needed a second try returns once at the end, even if it took several tries to solve.
 
 ### מילות השבוע
 

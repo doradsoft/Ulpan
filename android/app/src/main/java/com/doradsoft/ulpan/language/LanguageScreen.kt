@@ -1,0 +1,299 @@
+package com.doradsoft.ulpan.language
+
+import android.annotation.SuppressLint
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.speech.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+
+@Composable
+internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, today: HebrewDay) {
+    val assets = LocalContext.current.assets
+    val pack = remember(game, assets) { loadLanguagePack(assets, game) }
+    val voice = rememberLanguageVoice(pack.locale)
+    fun deal(seed: Int) = dealLesson(pack.deck, level, pack.entries, today, seed)
+    fun nextSeed() = DealHistory.dealFresh("${game.name}:$level",
+        signature = { rounds -> rounds.joinToString("|") { it.target.text } }, build = ::deal).first
+    var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
+    var progress by rememberSaveable { mutableStateOf(LessonProgress()) }
+    val main = remember(seed) { deal(seed) }
+    val review = remember(seed, progress.missed) { progress.review(main, pack.entries, seed) }
+    val index = progress.index
+    val reviewing = index >= main.size
+    val exercise = if (reviewing) review[index - main.size] else main[index]
+    val total = main.size + review.size
+    val last = index == total - 1
+    val stageSeed = seed
+    key(seed, index) {
+        val solved = progress.solved
+        val target = exercise.target
+        val mode = exercise.mode
+        val focus = LocalFocusManager.current
+        var studying by rememberSaveable { mutableStateOf(false) }
+        if (studying) StudyUnit(game) { studying = false }
+        val instruction = pack.instructions.getValue(mode)
+        val reader = rememberBoardReader(exercise.pictures.map { pack.readings.getValue(it.he) }.associateWith { it },
+            listOf(instruction, retry))
+        val hint = remember { TimedHint(6000) }
+        var incorrect by rememberSaveable { mutableStateOf(false) }
+        var wrongPicture by rememberSaveable { mutableIntStateOf(-1) }
+        var input by rememberSaveable { mutableStateOf("") }
+        var order by rememberSaveable { mutableStateOf(emptyList<Int>()) }
+        LaunchedEffect(hint.visible) {
+            if (hint.visible) {
+                delay(hint.durationMillis)
+                hint.dismiss()
+            }
+        }
+
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        val sound = LocalGameOptions.current.soundOn
+        fun pronounce(text: String) {
+            if (sound && !studying) {
+                reader.stop()
+                voice.play(text)
+            }
+        }
+        var announced by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(voice, lifecycle, studying, solved) {
+            if (!announced && sound && !studying && !solved) {
+                lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+                announced = true
+                pronounce(target.text)
+            }
+        }
+
+        fun submit(correct: Boolean) {
+            if (progress.solved || progress.index != index || seed != stageSeed) return
+            progress = progress.answer(correct, main.size)
+            incorrect = !correct
+            if (correct) {
+                if (mode == Mode.SPELL) focus.clearFocus()
+                hint.dismiss()
+            } else Analytics.visit.mistake()
+            voice.stop()
+            val finished = index + 1 == main.size + progress.missed.size
+            reader.read(null, if (correct) null else retry, Applause.forCompletion(correct, finished))
+        }
+        fun advance() {
+            if (!progress.solved || progress.index != index || seed != stageSeed) return
+            if (last) {
+                seed = nextSeed()
+                progress = LessonProgress()
+            } else progress = progress.copy(index = index + 1, solved = false)
+        }
+        fun choose(slot: Int) {
+            if (progress.solved || studying) return
+            when (mode) {
+                Mode.PICTURE -> exercise.pictures.getOrNull(slot)?.let {
+                    wrongPicture = if (it == target) -1 else slot
+                    submit(it == target)
+                }
+                Mode.SENTENCE -> if (slot in exercise.tiles.indices && slot !in order) {
+                    order = order + slot
+                    incorrect = false
+                }
+                Mode.SPELL -> Unit
+            }
+        }
+        fun checkInput() {
+            when (mode) {
+                Mode.SPELL -> if (input.isNotBlank()) submit(exercise.matches(input))
+                Mode.SENTENCE -> if (order.size == exercise.tiles.size) submit(exercise.matches(order))
+                Mode.PICTURE -> Unit
+            }
+        }
+        val keys = if (mode == Mode.SPELL && !solved) Modifier else Modifier.gameKeys(index, onNumber = ::choose,
+            onEnter = if (solved) ::advance else ::checkInput)
+        BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.TopCenter) {
+            val compact = maxHeight < 490.dp
+            val gap = if (compact) 5.dp else 12.dp
+            val available = maxHeight
+            Column(Modifier.widthIn(max = 900.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight).padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                GameHeader(game, index + 1, total, onHome, onHint = hint::toggle, hintVisible = hint.visible,
+                    hintEnabled = !solved, onStudy = { voice.stop(); reader.stop(); studying = true })
+                if (reviewing) Text("חזרה", Modifier.testTag("language-review"), color = Teal, fontFamily = Body,
+                    fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                if (!solved) QuestionSign(reader, instruction, Modifier.fillMaxWidth(), beforeReplay = voice::stop)
+                else Text(if (last) "יישר כוח! סיימתם את השיעור" else "כל הכבוד!",
+                    Modifier.heightIn(min = 48.dp).padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    fontWeight = FontWeight.Bold, fontFamily = Body, fontSize = 22.sp, color = Teal)
+                Spacer(Modifier.weight(1f))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (mode != Mode.PICTURE) {
+                        Cue(target, if (mode == Mode.SENTENCE) 76.dp else (available * .23f).coerceIn(64.dp, 190.dp))
+                    }
+                    val model = mode == Mode.PICTURE || level == Difficulty.BIG || hint.visible || solved
+                    val letter = if (mode == Mode.SPELL && hint.visible)
+                        target.text.commonPrefixWith(input.trim(), ignoreCase = true).length else null
+                    Target(pack, target.text.takeIf { model }, letter, sound, voice.unavailable) { pronounce(target.text) }
+                    when (mode) {
+                        Mode.PICTURE -> Pictures(exercise, available, hint.visible, solved, wrongPicture, ::choose) {
+                            voice.stop()
+                            reader.preview(pack.readings.getValue(it.he))
+                        }
+                        Mode.SPELL -> Spelling(pack, input, solved, incorrect,
+                            onInput = { input = it; incorrect = false }, onCheck = ::checkInput)
+                        Mode.SENTENCE -> Sentence(pack, exercise, order, solved, incorrect, hint.visible,
+                            onPick = ::choose, onUndo = { order = order.dropLast(1); incorrect = false },
+                            onSpeak = ::pronounce, onCheck = ::checkInput)
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.widthIn(max = 430.dp).fillMaxWidth().heightIn(min = 64.dp).padding(top = gap),
+                    contentAlignment = Alignment.Center) {
+                    when {
+                        solved && !studying -> AdvanceButton(when {
+                            last -> "משחק נוסף"
+                            mode == Mode.SENTENCE -> "למשפט הבא"
+                            else -> "לתרגיל הבא"
+                        }, last, index, if (last) "replay-rounds" else "next-round", ::advance)
+                        incorrect -> RetryMessage(reader.highlightFor(retry))
+                        mode == Mode.PICTURE && sound -> Text("לחיצה ארוכה על תמונה משמיעה את שמה בעברית",
+                            color = Teal, fontFamily = Body, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Target(pack: LanguagePack, model: String?, letter: Int?, sound: Boolean, unavailable: Boolean,
+                   replay: () -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFFFFE8B7)).testTag("language-replay")
+        .clickable(enabled = sound, role = Role.Button, onClickLabel = "האזנה ב${pack.label}", onClick = replay)
+        .heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (sound && !unavailable) SpeakerIcon()
+        if (model != null) Text(buildAnnotatedString {
+            append(model)
+            if (letter != null && letter in model.indices) {
+                addStyle(SpanStyle(color = Color.White, background = Teal), letter, letter + 1)
+            }
+        }, Modifier.testTag("language-model"), color = Ink, fontFamily = Body,
+            fontWeight = FontWeight.ExtraBold, fontSize = 29.sp, textAlign = TextAlign.Center,
+            style = TextStyle(textDirection = if (pack.rtl) TextDirection.Rtl else TextDirection.Ltr))
+        else Text(when {
+            !sound -> "הקול מושתק · רמז יציג את הכתוב"
+            unavailable -> "להצגת הכתוב לחצו על רמז"
+            else -> "האזנה ב${pack.label}"
+        }, fontFamily = Body, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
+    }
+    if (sound && unavailable) Text("הקראה ב${pack.label} אינה זמינה במכשיר", color = Ink, fontFamily = Body, fontSize = 15.sp)
+}
+
+@Composable
+private fun Pictures(exercise: Exercise, available: Dp, hint: Boolean, solved: Boolean, wrong: Int,
+                     choose: (Int) -> Unit, preview: (Entry) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val count = exercise.pictures.size
+        val widePainting = exercise.target.source.isNotEmpty() && available >= 650.dp
+        val columns = if (maxWidth >= 650.dp && !widePainting) count else minOf(2, count)
+        val rows = (count + columns - 1) / columns
+        val width = ((maxWidth - 12.dp * (columns - 1)) / columns).coerceAtMost(330.dp)
+        val limit = when {
+            exercise.target.source.isNotEmpty() -> width * .63f + 38.dp
+            rows == 1 -> 310.dp
+            else -> 235.dp
+        }
+        val height = ((available - 270.dp) / rows).coerceIn(102.dp, limit.coerceAtLeast(102.dp))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            exercise.pictures.indices.chunked(columns).forEach { slots ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+                    slots.forEach { slot ->
+                        val item = exercise.pictures[slot]
+                        val reveal = (solved || hint) && item == exercise.target
+                        val fill = when {
+                            reveal -> if (solved) Color(0xFFD7F0E7) else Color(0xFFFFE8B7)
+                            wrong == slot -> Color(0xFFFFE1D9)
+                            else -> Color.White
+                        }
+                        val edge = when {
+                            reveal -> if (solved) Teal else Color(0xFFBD8118)
+                            wrong == slot -> Color(0xFFAB351D)
+                            else -> Color(0xFF9BBCBD)
+                        }
+                        Pressable(Modifier.size(width, height), fill, edge, !solved, "language-picture-$slot",
+                            onClick = { choose(slot) }, onPreview = { preview(item) }) {
+                            if (item.source.isEmpty()) Illustration(item, Modifier.fillMaxSize().padding(7.dp))
+                            else Column(Modifier.fillMaxSize().padding(7.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                Illustration(item, Modifier.fillMaxWidth().weight(1f))
+                                Text(item.he, color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
+                                    fontSize = 19.sp, textAlign = TextAlign.Center)
+                            }
+                            Text((slot + 1).toString(), Modifier.align(Alignment.TopStart).padding(8.dp)
+                                .background(Paper, RoundedCornerShape(12.dp)).padding(horizontal = 7.dp),
+                                color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (solved || hint) Text(listOf(exercise.target.he, exercise.target.source).filter { it.isNotBlank() }
+        .joinToString(" · "), Modifier.testTag("language-meaning"), color = Teal, fontFamily = Body,
+        fontWeight = FontWeight.Bold, fontSize = 21.sp, textAlign = TextAlign.Center)
+}
+
+@Composable
+private fun Cue(entry: Entry, height: Dp) {
+    BoxWithConstraints(Modifier.widthIn(max = 560.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val ratio = if (entry.source.isEmpty()) 1f else 1.3f
+        val width = minOf(height * ratio, maxWidth * .48f)
+        Row(Modifier.clip(RoundedCornerShape(22.dp)).background(Color.White)
+            .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Illustration(entry, Modifier.size(width, width / ratio))
+            Text(entry.he, Modifier.weight(1f, fill = false).testTag("language-cue"), fontFamily = Body, color = Ink,
+                fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
+@Composable
+private fun Illustration(entry: Entry, modifier: Modifier) {
+    val context = LocalContext.current
+    val art = remember(entry.art) { context.resources.getIdentifier(entry.art, "drawable", context.packageName) }
+    Image(painterResource(art), entry.he, modifier.clip(RoundedCornerShape(13.dp)),
+        contentScale = ContentScale.Fit)
+}

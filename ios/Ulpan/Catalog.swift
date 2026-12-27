@@ -77,7 +77,7 @@ struct Catalog: Decodable {
     }()
 }
 
-enum StudyLanguage: String, CaseIterable, Identifiable, Hashable {
+enum StudyLanguage: String, CaseIterable, Identifiable, Hashable, Decodable {
     case english = "ENGLISH"
     case arabic = "ARABIC"
     case french = "FRENCH"
@@ -88,6 +88,7 @@ enum StudyLanguage: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
     var label: String {
+        if let pack = LanguageLibrary.shared.languages.first(where: { $0.id == self }) { return pack.label }
         switch self {
         case .english: return "אנגלית"
         case .arabic: return "ערבית"
@@ -106,6 +107,7 @@ struct LanguageSelection: Equatable {
 
     var nativeLabel: String { "עברית" }
     var activeLanguages: [String] { [nativeLabel, primary.label] + (secondary.map { [$0.label] } ?? []) }
+    var hasLessons: Bool { !LanguageLibrary.shared.available(to: self).isEmpty }
 
     func withPrimary(_ language: StudyLanguage) -> Self {
         Self(primary: language, secondary: secondary == language ? nil : secondary)
@@ -124,7 +126,9 @@ struct LibraryFilter: Equatable {
     var languages = LanguageSelection()
 
     func games(on day: HebrewDay) -> [Lesson] {
-        Catalog.shared.cards.filter { card in
+        let languageCards = Set(LanguageLibrary.shared.available(to: languages).flatMap(\.cards.ids))
+        return Catalog.shared.cards.filter { card in
+            (card.screen != "Language" || languageCards.contains(card.id)) &&
             (!seasonal || card.matches(day)) &&
             (!selected || topics.isEmpty || card.topics.contains(where: topics.contains)) &&
             (age.map(card.levels.contains) ?? true)

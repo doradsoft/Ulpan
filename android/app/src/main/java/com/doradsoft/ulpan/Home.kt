@@ -90,33 +90,25 @@ internal fun Home(
                     if (filter.seasonal) CalendarSummary(today)
                 }
             }
-            if (languagesSelected) item("languages") {
-                LibraryItemColumn {
-                    SubjectHeading(Category.LANGUAGES, wide)
-                    Column(
-                        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        LanguagePicker(filter.languages, { update(filter.copy(languages = it)) })
-                        val pickedTopics = Category.LANGUAGES.subcategories.filter { it in filter.subcategories }
-                        Text(
-                            "תתי־קטגוריות: ${pickedTopics.joinToString(" · ") { it.label }} · משחקי השפות יתווספו בהמשך",
-                            color = Ink, fontFamily = Body, fontSize = 16.sp, textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            }
-            if (games.isEmpty() && !languagesSelected) item("empty") {
+            val missingPack = !filter.languages.hasAvailablePack
+            if (games.isEmpty() && !(languagesSelected && missingPack)) item("empty") {
                 Column(Modifier.padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("אין משחקים מתאימים לבחירה הזו", color = Ink, fontFamily = Body, fontSize = 20.sp)
                     Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter()) } }
                 }
             }
-            for ((subject, rows) in sections) {
+            for (subject in Category.entries) {
+                val rows = sections[subject]
+                val showPicker = subject == Category.LANGUAGES && (languagesSelected ||
+                    (missingPack && (!filter.selected || filter.subcategories.isEmpty())))
+                if (rows == null && !showPicker) continue
                 item("subject-${subject.name}", contentType = "subject") { SubjectHeading(subject, wide) }
-                for ((topic, items) in rows) {
+                if (showPicker) item("languages") {
+                    LanguagePicker(filter.languages, { update(filter.copy(languages = it)) },
+                        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 8.dp))
+                }
+                for ((topic, items) in rows.orEmpty()) {
                     // A row whose cards change starts again from its first page.
                     val row = "${topic.name} ${items.joinToString { it.label }}"
                     item(row, contentType = "row") {
@@ -440,6 +432,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.CHECKERS -> Triple(R.drawable.logo_checkers, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.PEG_SOLITAIRE -> Triple(R.drawable.logo_peg_solitaire, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.SUDOKU -> Triple(R.drawable.logo_sudoku, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.LANG_DAILY -> Triple(R.drawable.logo_daily_words, Color(0xFFE3F3DE), Color(0xFF79AD78))
+        Game.LANG_TALK -> Triple(R.drawable.logo_talk, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.LANG_TORAH -> Triple(R.drawable.logo_torah_words, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {

@@ -109,6 +109,13 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         read(reading(text) ?? Reading(text, ""))
     }
 
+    /// A language lesson shares the same interruptible, local speech channel as Hebrew.
+    func say(_ text: String, locale: String) {
+        guard soundOn, !text.isEmpty else { return }
+        stop()
+        _ = speak(text, locale: locale)
+    }
+
     func preview(_ reading: Reading) { read(reading) }
 
     func preview(_ text: String) {
@@ -203,17 +210,22 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         if player === audio { player = nil }
     }
 
-    // Generated questions without a supplied phonetic transcription use the installed Hebrew voice.
-    private func useInstalledVoice(for reading: Reading) async {
-        guard let voice = AVSpeechSynthesisVoice(language: "he-IL") else {
+    private func speak(_ text: String, locale: String) -> AVSpeechUtterance? {
+        guard let voice = AVSpeechSynthesisVoice(language: locale) else {
             failed = true
-            return
+            return nil
         }
-        let utterance = AVSpeechUtterance(string: reading.text)
+        let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.82
-        fallback = utterance
         system.speak(utterance)
+        return utterance
+    }
+
+    // Generated questions without a supplied phonetic transcription use the installed Hebrew voice.
+    private func useInstalledVoice(for reading: Reading) async {
+        guard let utterance = speak(reading.text, locale: "he-IL") else { return }
+        fallback = utterance
         while !Task.isCancelled && system.isSpeaking {
             try? await Task.sleep(for: .milliseconds(30))
         }

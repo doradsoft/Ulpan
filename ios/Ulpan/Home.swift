@@ -68,27 +68,14 @@ struct Home: View {
                             Text(today.label).font(.headline).foregroundStyle(Color.tealGame)
                                 .multilineTextAlignment(.center).accessibilityIdentifier("calendar-summary")
                         }
-                        let languageTopics = topicsOf("לימוד שפות")
-                        let languagesSelected = filter.selected && languageTopics.contains { filter.topics.contains($0.id) }
-                        if languagesSelected {
-                            HStack(spacing: 14) {
-                                Text("לימוד שפות")
-                                    .font(.custom("FrankRuhlLibre-Regular", size: wide ? 32 : 27).weight(.heavy))
-                                    .foregroundStyle(Color.tealGame).accessibilityAddTraits(.isHeader)
-                                Capsule().fill(Color(hex: "E6D5B8")).frame(height: 2)
-                            }.padding(.top, 12)
-                            LanguagePickerView(selection: filter.languages) { filter.languages = $0 }
-                                .frame(maxWidth: 760)
-                            let picked = languageTopics.filter { filter.topics.contains($0.id) }.map(\.name).joined(separator: " · ")
-                            Text("תתי־קטגוריות: \(picked) · משחקי השפות יתווספו בהמשך")
-                                .font(.body).multilineTextAlignment(.center)
-                        }
-                        if choices.isEmpty && !languagesSelected {
+                        let languagesSelected = filter.selected && topicsOf("לימוד שפות").contains { filter.topics.contains($0.id) }
+                        let missingPack = !filter.languages.hasLessons
+                        let showPicker = languagesSelected || (missingPack && (!filter.selected || filter.topics.isEmpty))
+                        sections(choices, width: width, wide: wide, showPicker: showPicker)
+                        if choices.isEmpty && !(languagesSelected && missingPack) {
                             Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
                             Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
                                 .frame(maxWidth: 290, minHeight: 48)
-                        } else if !choices.isEmpty {
-                            sections(choices, width: width, wide: wide)
                         }
                         HStack(spacing: 16) {
                             Button("מקורות וקריינות") { sheet = .credits }
@@ -136,19 +123,24 @@ struct Home: View {
     }
 
     @ViewBuilder
-    private func sections(_ available: [Lesson], width: CGFloat, wide: Bool) -> some View {
+    private func sections(_ available: [Lesson], width: CGFloat, wide: Bool, showPicker: Bool) -> some View {
         ForEach(subjects, id: \.self) { category in
             let topics = topicsOf(category).filter { topic in
                 (!filter.selected || filter.topics.isEmpty || filter.topics.contains(topic.id)) &&
                     available.contains { $0.topics.contains(topic.id) }
             }
-            if !topics.isEmpty {
+            let picker = showPicker && category == "לימוד שפות"
+            if !topics.isEmpty || picker {
                 HStack(spacing: 14) {
                     Text(category)
                         .font(.custom("FrankRuhlLibre-Regular", size: wide ? 32 : 27).weight(.heavy))
                         .foregroundStyle(Color.tealGame).accessibilityAddTraits(.isHeader)
                     Capsule().fill(Color(hex: "E6D5B8")).frame(height: 2)
                 }.padding(.top, 12)
+                if picker {
+                    LanguagePickerView(selection: filter.languages) { filter.languages = $0 }
+                        .frame(maxWidth: 760)
+                }
                 ForEach(topics) { topic in
                     let cards = available.filter { $0.topics.contains(topic.id) }
                     let items = filter.rowItems(for: cards)
@@ -715,6 +707,12 @@ private struct LanguagePickerView: View {
             Text("שפות פעילות: \(selection.activeLanguages.joined(separator: " · "))")
                 .font(.footnote.bold()).foregroundStyle(Color.tealGame)
                 .accessibilityIdentifier("lang-summary")
+            if !selection.hasLessons {
+                Text("כרגע אפשר ללמוד אנגלית. שיעורים בשפות נוספות יתווספו בהמשך.")
+                    .font(.subheadline)
+                Tile("לבחירת אנגלית", selected: true) { update(selection.withSecondary(.english)) }
+                    .accessibilityIdentifier("lang-choose-english")
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
