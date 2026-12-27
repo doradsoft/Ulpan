@@ -33,6 +33,7 @@
 }
 
 .adventure-replay {
+  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(6px, 2cqi, 14px);
@@ -59,7 +60,7 @@
   font-weight: inherit;
 }
 
-.adventure-replay:disabled svg,
+.adventure-replay[data-muted="true"] svg,
 .shop-clarify button:disabled,
 .adventure-actions button:disabled {
   opacity: 0.48;
@@ -257,7 +258,6 @@
 }
 
 .shop-request .adventure-replay {
-  position: relative;
   border-radius: 22px 22px 5px 22px;
   font-size: clamp(1rem, 4.5cqi, 1.5rem);
 }

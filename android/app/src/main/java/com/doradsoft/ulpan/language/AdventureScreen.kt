@@ -69,12 +69,16 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
 
         val voice = pack.pronunciations
         // Keep one reader across both parts so that the story and its individual clips are already warm.
-        val previews = remember(board) { board.previews(pack).map(voice::getValue).associateWith { it } }
+        val previews = remember(board) {
+            val steps = if (board is RoomBoard) board.instructions.indices else 0..0
+            val words = steps.flatMap(board::prompt).flatMap { voice.getValue(it).eachWord() }
+            (board.previews(pack).map(voice::getValue) + words).associateWith { it }
+        }
         val initial = remember(board) { board.prompt(0).map(voice::getValue) }
         val reader = rememberBoardReader(previews, initial + retry)
         val lines = remember(board, play.step) { board.prompt(play.step).map(voice::getValue) }
         AutoReadQuestion(reader, lines.first(), play.step, reader.soundOn && !studying && !play.solved, lines.drop(1))
-        fun replay() = reader.readPrompt(lines.first(), lines.drop(1))
+        fun replay() = reader.readPrompt(lines.first(), lines.drop(1), alternate = true)
         fun advance() {
             if (!play.solved || stage != index || seed != deal || studying) return
             if (last) {
@@ -198,7 +202,8 @@ private fun AdventurePrompt(
         maxLines = 1, autoSize = TextAutoSize.StepBased(14.sp, if (compact) 19.sp else 23.sp),
         style = TextStyle(color = Teal, fontFamily = Body, fontWeight = FontWeight.ExtraBold))
     Row(Modifier.fillMaxWidth().testTag("language-replay")
-        .clickable(enabled = reader.soundOn, onClickLabel = "הקראה חוזרת", role = Role.Button, onClick = replay),
+        .clickable(enabled = reader.soundOn, onClickLabel = "הקראה חוזרת", role = Role.Button, onClick = replay)
+        .wordActions(lines.map { it.text }.takeIf { reader.soundOn }.orEmpty()) { line, word -> reader.previewWord(lines[line], word) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
         if (shop) Image(painterResource(R.drawable.lang_customer), "הלקוח",
             Modifier.size((height * .18f).coerceIn(76.dp, 154.dp)))
@@ -226,7 +231,8 @@ private fun AdventurePrompt(
                             else -> 25.sp
                         }), style = TextStyle(color = if (question) Teal else Ink, fontFamily = Body,
                             fontWeight = if (question) FontWeight.ExtraBold else FontWeight.Bold,
-                            textAlign = TextAlign.Center, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr))
+                            textAlign = TextAlign.Center, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
+                        onWord = { word: Int -> reader.previewWord(line, word) }.takeIf { reader.soundOn })
                 }
             }
         }

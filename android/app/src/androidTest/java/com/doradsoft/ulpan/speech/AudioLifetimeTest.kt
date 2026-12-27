@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.speech
 
 import android.media.AudioAttributes
 import android.media.AudioTrack
+import android.os.SystemClock
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -52,6 +53,29 @@ class AudioLifetimeTest {
                 }
                 output.play(short) {}
                 assertEquals(2, created.size)
+            } finally {
+                output.releaseIfIdle()
+            }
+        }
+    }
+
+    @Test fun fastSpeechPlaysEveryPartSoonerAndTheNextClipReturnsToRegularSpeed() = runBlocking {
+        val tracks = mutableListOf<AudioTrack>()
+        val output = GameAudio(create = { type -> newGameTrack(type).also(tracks::add) })
+        val clip = SpeechClip(ShortArray(sampleRate * 2), listOf(0 until sampleRate, sampleRate until sampleRate * 2))
+        withContext(Dispatchers.Main) {
+            try {
+                suspend fun length(speed: Float): Long {
+                    val heard = mutableSetOf<Int?>()
+                    val start = SystemClock.elapsedRealtime()
+                    output.play(clip, speed = speed) { heard += it }
+                    assertTrue(heard.containsAll(listOf(0, 1)))
+                    assertEquals(speed, tracks.single().playbackParams.speed, .01f)
+                    return SystemClock.elapsedRealtime() - start
+                }
+                val fast = length(FAST_SPEED)
+                val regular = length(1f)
+                assertTrue("$fast ms fast, $regular ms at regular speed", fast < regular * .8)
             } finally {
                 output.releaseIfIdle()
             }

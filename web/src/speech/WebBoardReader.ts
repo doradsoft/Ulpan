@@ -6,10 +6,12 @@ import type { Level } from "../core/types";
 import { speakOnDevice } from "./localVoice";
 import type { SynthesizeResponse, WorkerRequest } from "./noa.worker";
 import {
+  FAST_SPEED,
   type SampleSpan,
   VOICE_SAMPLE_RATE,
   buildApplauseSamples,
   decodeS16LeToFloat32,
+  speedUp,
   syllableIndexAtSample,
 } from "./noaMath";
 
@@ -154,6 +156,13 @@ export const RETRY_READING = new Reading(
   "uh_oh.pcm",
 );
 
+function packReading(line: string, voice: LanguageVoice): Reading | null {
+  const ipa = voice.speaker && voice.pronunciations?.[line];
+  return typeof ipa === "string" && ipa
+    ? new Reading(line, ipa, undefined, voice.speaker)
+    : null;
+}
+
 export interface BoardReaderController {
   soundOn: boolean;
   localVoiceUnavailable: boolean;
@@ -162,6 +171,14 @@ export interface BoardReaderController {
     voice: LanguageVoice,
     followUps?: readonly string[],
   ) => void;
+  /** The prompt of a language lesson. Every further replay changes between regular speed and FAST_SPEED. */
+  recite: (
+    lines: readonly string[],
+    voice: LanguageVoice,
+    replay?: boolean,
+  ) => void;
+  /** One word of a line, highlighted in its place. */
+  speakWord: (line: string, index: number, voice: LanguageVoice) => void;
   preparing: boolean;
   failed: boolean;
   activeText: string | null;
@@ -209,6 +226,7 @@ export function useBoardReader(
   const cancelLocal = useRef<(() => void) | null>(null);
   const rafRef = useRef<number | null>(null);
   const tokenRef = useRef(0);
+  const recitation = useRef({ prompt: "", heard: 0 });
 
   const stop = useCallback(() => {
     tokenRef.current += 1;
@@ -318,10 +336,23 @@ export function useBoardReader(
       items: Reading[],
       applause: "STAGE" | "GAME" | null,
       byLetter: boolean,
+      language?: {
+        speed?: number;
+        onStart?: () => void;
+        /** The line that shows the reading, when the reading is only a word of it. */
+        within?: { text: string; range: CharRange };
+      },
     ) => {
       if (!soundRef.current) return;
       stop();
       const token = tokenRef.current;
+      const speed = language?.speed ?? 1;
+      const within = language?.within;
+      let onStart = language?.onStart;
+      if (within) {
+        setActiveText(within.text);
+        setActiveRange(within.range);
+      }
 
       if (applause === "STAGE") {
         const raw = await getApplauseRaw();
@@ -337,13 +368,19 @@ export function useBoardReader(
         if (tokenRef.current !== token) return;
         setPreparing(false);
         if (!clip) {
+          setActiveText(null);
+          setActiveRange(null);
           setFailed(true);
           continue;
         }
         setFailed(false);
-        setActiveText(reading.text);
-        await playSamples(clip.samples, token, (sample) => {
-          const sylIdx = syllableIndexAtSample(clip.spans, sample);
+        setActiveText(within?.text ?? reading.text);
+        const samples = speedUp(clip.samples, speed);
+        await playSamples(samples, token, (sample) => {
+          onStart?.();
+          onStart = undefined;
+          if (within) return;
+          const sylIdx = syllableIndexAtSample(clip.spans, sample * speed);
           const range =
             sylIdx !== null
               ? reading.highlightAt(sylIdx, levelRef.current, byLetter)
@@ -409,33 +446,79 @@ export function useBoardReader(
     [resolveReading, runSequence],
   );
 
-  const speakLanguage = useCallback(
-    (text: string, voice: LanguageVoice, followUps: readonly string[] = []) => {
+  /** Reads with the pack's own speaker, or with a voice of the device when it has none. */
+  const speakPack = useCallback(
+    (
+      lines: readonly string[],
+      voice: LanguageVoice,
+      speed = 1,
+      onStart?: () => void,
+    ) => {
       if (!soundRef.current || document.hidden) return;
       setLocalVoiceUnavailable(false);
       if (voice.speaker) {
         const queue: Reading[] = [];
-        for (const line of [text, ...followUps]) {
-          const ipa = voice.pronunciations?.[line];
-          if (typeof ipa !== "string" || !ipa) {
+        for (const line of lines) {
+          const reading = packReading(line, voice);
+          if (!reading) {
             stop();
             setLocalVoiceUnavailable(true);
             return;
           }
-          queue.push(new Reading(line, ipa, undefined, voice.speaker));
+          queue.push(reading);
         }
         unlockWebAudio();
-        speakReading(queue[0], { followUps: queue.slice(1) });
+        void runSequence(queue, null, false, { speed, onStart });
         return;
       }
       stop();
       cancelLocal.current = speakOnDevice(
-        [text, ...followUps].join(" "),
+        lines.join(" "),
         voice.locale,
         () => setLocalVoiceUnavailable(true),
+        speed,
+        onStart,
       );
     },
-    [speakReading, stop],
+    [runSequence, stop],
+  );
+
+  const speakLanguage = useCallback(
+    (text: string, voice: LanguageVoice, followUps: readonly string[] = []) =>
+      speakPack([text, ...followUps], voice),
+    [speakPack],
+  );
+
+  const recite = useCallback(
+    (lines: readonly string[], voice: LanguageVoice, replay = false) => {
+      const prompt = lines.join("\n");
+      if (!replay || recitation.current.prompt !== prompt) {
+        recitation.current = { prompt, heard: 0 };
+      }
+      const current = recitation.current;
+      // A reading that never started, such as one that the browser blocked, does not count.
+      speakPack(lines, voice, current.heard % 2 ? FAST_SPEED : 1, () => {
+        current.heard += 1;
+      });
+    },
+    [speakPack],
+  );
+
+  const speakWord = useCallback(
+    (line: string, index: number, voice: LanguageVoice) => {
+      const reading = packReading(line, voice);
+      if (!reading) {
+        speakPack([line.split(" ")[index]], voice);
+        return;
+      }
+      if (!soundRef.current || document.hidden) return;
+      setLocalVoiceUnavailable(false);
+      unlockWebAudio();
+      void runSequence([reading.word(index)], null, false, {
+        within: { text: reading.text, range: reading.words[index] },
+      });
+    },
+    [runSequence, speakPack],
   );
 
   const playRetry = useCallback(
@@ -469,6 +552,8 @@ export function useBoardReader(
     () => ({
       soundOn,
       speakLanguage,
+      recite,
+      speakWord,
       localVoiceUnavailable,
       preparing,
       failed,
@@ -485,6 +570,8 @@ export function useBoardReader(
     [
       soundOn,
       speakLanguage,
+      recite,
+      speakWord,
       localVoiceUnavailable,
       preparing,
       failed,

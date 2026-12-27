@@ -46,3 +46,42 @@ struct SpokenText: View {
         return result
     }
 }
+
+/// A line in the language being learned. Tapping a word reads only that word.
+struct SpokenWords: View {
+    let line: Reading
+    let active: Range<String.Index>?
+    let font: Font
+    let emphasis: Font
+    var color = Color(hex: "96390C")
+    let onWord: (Int) -> Void
+
+    var body: some View {
+        let words = line.words
+        if words.count < 2 {
+            SpokenText(text: line.text, active: active, emphasis: emphasis, color: color).font(font)
+        } else {
+            CenteredWrap(hSpacing: 3, vSpacing: 0) {
+                ForEach(words.indices, id: \.self) { index in
+                    let word = String(line.text[words[index]])
+                    Button { onWord(index) } label: {
+                        SpokenText(text: word, active: part(of: words[index], in: word), emphasis: emphasis, color: color)
+                            .font(font).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("spoken-word-\(index)")
+                }
+            }
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// The spoken part of the line, as positions in this word alone.
+    private func part(of word: Range<String.Index>, in label: String) -> Range<String.Index>? {
+        guard let active, active.overlaps(word) else { return nil }
+        let text = line.text, spoken = active.clamped(to: word)
+        let first = label.index(label.startIndex, offsetBy: text.distance(from: word.lowerBound, to: spoken.lowerBound))
+        let last = label.index(label.startIndex, offsetBy: text.distance(from: word.lowerBound, to: spoken.upperBound))
+        return first..<last
+    }
+}

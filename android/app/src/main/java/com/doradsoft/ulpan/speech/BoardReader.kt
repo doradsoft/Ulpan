@@ -40,6 +40,10 @@ class BoardReader<K : Any>(
     /** Whether an answer waits for the names that are read now. */
     private var patient = false
     private var requested by mutableStateOf<Reading?>(null)
+    /** The place of the word that is read by itself, in the line that shows it. */
+    private var excerpt by mutableStateOf<Pair<Reading, IntRange>?>(null)
+    /** How many times each prompt started. */
+    private val recited = mutableMapOf<List<Reading>, Int>()
     var active by mutableStateOf<K?>(null)
         private set
     private var syllable by mutableStateOf<Int?>(null)
@@ -153,12 +157,19 @@ class BoardReader<K : Any>(
         playSequence(key, listOfNotNull(followUp), applause)
     }
 
-    internal fun readPrompt(prompt: Reading, followUps: List<Reading>, onlyIfIdle: Boolean = false) {
+    /** With [alternate], every further replay changes between regular speed and [FAST_SPEED]. */
+    internal fun readPrompt(prompt: Reading, followUps: List<Reading>, onlyIfIdle: Boolean = false, alternate: Boolean = false) {
         if (onlyIfIdle && playback?.isActive == true) return
-        playSequence(null, listOf(prompt) + followUps, null)
+        val lines = listOf(prompt) + followUps
+        val heard = recited[lines] ?: 0
+        playSequence(null, lines, null, if (alternate && heard % 2 == 1) FAST_SPEED else 1f) { recited[lines] = heard + 1 }
     }
 
-    private fun playSequence(key: K?, followUps: List<Reading>, applause: Applause?) {
+    internal fun previewWord(line: Reading, index: Int) =
+        playSequence(null, listOf(line.word(index)), null, within = line to line.words[index])
+
+    private fun playSequence(key: K?, followUps: List<Reading>, applause: Applause?, speed: Float = 1f,
+                             within: Pair<Reading, IntRange>? = null, onStart: () -> Unit = {}) {
         if (!soundOn) return
         val name = key == null && applause == null
         val now = playback?.takeIf { it.isActive }
@@ -183,10 +194,12 @@ class BoardReader<K : Any>(
             // Give immediate feedback even when the player advances during a long gate name.
             if (applause == Applause.STAGE) applaud(applause)
             active = key
+            excerpt = within
             // A name that was not prepared, such as a sum, is still read.
             (readings[key] ?: key as? Reading)?.let { speak(it) }
             active = null
-            for (reading in followUps) speak(reading)
+            for (reading in followUps) speak(reading, speed, onStart)
+            excerpt = null
             while (true) speak(following.removeFirstOrNull() ?: break)
             requested = null
             if (applause == Applause.GAME) applaud(applause)
@@ -204,13 +217,14 @@ class BoardReader<K : Any>(
         }
     }
 
-    fun highlightFor(prompt: Reading): IntRange? = highlight.takeIf { requested === prompt }
+    fun highlightFor(prompt: Reading): IntRange? =
+        excerpt?.takeIf { it.first === prompt }?.second ?: highlight.takeIf { requested === prompt }
 
     // In a spelling prompt each time interval belongs to one letter, even for older readers.
     internal fun letterHighlightFor(prompt: Reading): IntRange? =
         if (requested === prompt) syllable?.let { prompt.syllables[it] } else null
 
-    private suspend fun speak(reading: Reading) {
+    private suspend fun speak(reading: Reading, speed: Float = 1f, onStart: () -> Unit = {}) {
         requested = reading
         preparing = true
         val prepared = clips[reading]
@@ -219,7 +233,10 @@ class BoardReader<K : Any>(
         failed = clip == null
         if (clip == null) return
         try {
-            gameAudio.play(clip) { index -> syllable = index }
+            gameAudio.play(clip, speed = speed) { index ->
+                onStart()
+                syllable = index
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -234,6 +251,7 @@ class BoardReader<K : Any>(
         following.clear()
         patient = false
         requested = null
+        excerpt = null
         active = null
         syllable = null
         preparing = false
