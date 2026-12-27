@@ -354,6 +354,10 @@ export function GameShellClient({
 
   const replayPrompt = () => {
     unlockWebAudio();
+    if (stageCfg.followUpQuestion) {
+      reader.speakText(stageCfg.followUpQuestion);
+      return;
+    }
     const qReading =
       stageCfg.questionReading ?? reader.resolveReading(stageCfg.question);
     const followUps = stageCfg.narration ?? [];
@@ -433,6 +437,7 @@ export function GameShellClient({
   const family = GAME_ENGINE_REGISTRY[card.id];
   const EngineComponent = ENGINE_COMPONENTS[family];
   const isFinalStage = stage + 1 >= stageCfg.total;
+  const shownQuestion = stageCfg.followUpQuestion ?? stageCfg.question;
 
   return (
     <main className="game-shell" data-testid={`game-screen-${card.id}`}>
@@ -561,8 +566,8 @@ export function GameShellClient({
         >
           <span data-testid="game-question">
             <SpokenText
-              text={stageCfg.question}
-              highlight={reader.highlightFor(stageCfg.question)}
+              text={shownQuestion}
+              highlight={reader.highlightFor(shownQuestion)}
             />
           </span>
         </button>

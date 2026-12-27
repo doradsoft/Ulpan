@@ -5,7 +5,14 @@ import XCTest
 final class StudyTests: XCTestCase {
     func testSourcesCoverTheCompleteDiagrams() throws {
         let units = StudyText.units
-        XCTAssertEqual(units.count, 48)
+        XCTAssertEqual(units.count, 49)
+        let fragrances = try XCTUnwrap(units["FRAGRANCE"]?.cards)
+        XCTAssertEqual(fragrances.count, 4)
+        for card in fragrances {
+            let pictures = try XCTUnwrap(card.art, card.title)
+            XCTAssertFalse(pictures.isEmpty, card.title)
+            for picture in pictures { XCTAssertNotNil(Art.load(picture), picture) }
+        }
         let custom: Set<String> = ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE", "FIRST_ZION", "CHIEF_RABBIS"]
         XCTAssertTrue(custom.isSubset(of: Set(units.keys)))
         XCTAssertTrue(Set(units.keys).isSubset(of: Set(Catalog.shared.cards.map(\.id))))

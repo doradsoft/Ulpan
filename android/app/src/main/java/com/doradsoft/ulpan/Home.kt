@@ -298,6 +298,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.MARK_ANGLES -> Triple(R.drawable.logo_mark_angles, Color(0xFFD7F0E7), Color(0xFF82B6A7))
         Game.COLORS -> Triple(R.drawable.logo_palette, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.BLESSINGS -> Triple(R.drawable.logo_blessings, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.FRAGRANCE -> Triple(R.drawable.logo_fragrance, Color(0xFFE3F3DE), Color(0xFF79AD78))
         Game.SHELF_NUMBERS -> Triple(R.drawable.logo_shelf_numbers, Color(0xFFDDF3F7), Color(0xFF77B4C4))
         Game.SHELF_COLORS -> Triple(R.drawable.logo_shelf_colors, Color(0xFFFFE1E7), Color(0xFFD6828C))
         Game.SHELF_SHAPES -> Triple(R.drawable.logo_shelf_shapes, Color(0xFFFFEDC1), Color(0xFFD8A751))

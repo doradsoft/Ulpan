@@ -89,6 +89,46 @@ final class VisualTests: XCTestCase {
         }
     }
 
+    func testFragranceBoardsUseTheSpecificBlessingAndExhaustEachPool() {
+        let groups = ["TREE", "HERB", "FRUIT", "MIXED"]
+        let blessings = ["בורא עצי בשמים", "בורא עשבי בשמים", "הנותן ריח טוב בפירות", "בורא מיני בשמים"]
+        XCTAssertTrue(book.fragranceBoards(.baby).isEmpty)
+        XCTAssertEqual(Set(book.fragrances.map(\.group)), Set(groups))
+        for (name, group) in [("הדס", "TREE"), ("סיגל ריחני", "HERB"), ("אתרוג", "FRUIT")] {
+            XCTAssertEqual(book.fragrances.first { $0.name == name }?.group, group)
+        }
+        XCTAssertTrue(book.fragrances.filter { $0.group == "MIXED" }.allSatisfy { $0.name.contains("טחונים יחד") })
+        for (group, blessing) in zip(groups, blessings) {
+            let pool = book.fragrances.filter { $0.group == group }
+            XCTAssertGreaterThan(Set(pool.map(\.name)).count, 1)
+            XCTAssertTrue(pool.allSatisfy { $0.blessing == blessing }, group)
+        }
+        for (level, count) in [(Level.little, 2), (.big, 3), (.teen, 4)] {
+            var openings = Set<[String]>()
+            for _ in 0..<16 {
+                let pages = book.fragranceBoards(level)
+                XCTAssertEqual(pages.count, 4)
+                openings.insert(pages[0].map(\.name).sorted())
+                for page in pages {
+                    XCTAssertEqual(page.count, count)
+                    XCTAssertEqual(Set(page.map(\.image)).count, count)
+                    XCTAssertEqual(Set(page.map(\.blessing)), Set(blessings.prefix(count)))
+                    for item in page {
+                        let clue = item.group == "TREE" ? "עץ" : "עשב"
+                        XCTAssertEqual(item.fragranceClue(level: level), level == .little ? clue : nil)
+                    }
+                }
+                for group in groups.prefix(count) {
+                    let size = book.fragrances.filter { $0.group == group }.count
+                    let names = pages.flatMap { $0 }.filter { $0.group == group }.map(\.name)
+                    XCTAssertEqual(Set(names.prefix(size)).count, min(size, 4))
+                    for (a, b) in zip(names, names.dropFirst()) { XCTAssertNotEqual(a, b) }
+                }
+            }
+            XCTAssertGreaterThan(openings.count, 1)
+        }
+    }
+
     func testSceneDetailsAndPatchGeometry() throws {
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 9, day: 6))
         XCTAssertTrue(book.paintings(day).prefix(3).allSatisfy { $0.matches(day) })

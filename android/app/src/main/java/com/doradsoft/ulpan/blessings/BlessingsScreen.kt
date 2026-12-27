@@ -147,7 +147,7 @@ internal class BlessingsGame private constructor(private val level: Difficulty, 
                         Modifier.align(Alignment.BottomStart).fillMaxSize(.32f))
                 }
             }
-            if (level >= Difficulty.BIG) Words(item.label, highlight, Modifier.fillMaxHeight(.29f))
+            if (level >= Difficulty.BIG) BlessingWords(item.label, highlight, Modifier.fillMaxHeight(.29f))
         }
     }
 
@@ -157,17 +157,17 @@ internal class BlessingsGame private constructor(private val level: Difficulty, 
         if (level <= Difficulty.LITTLE) {
             Image(painterResource(checkNotNull(answer.picture)), answer.description, Modifier.fillMaxSize().padding(8.dp))
         } else {
-            Words(answer.words, highlight, Modifier.fillMaxWidth().padding(start = 20.dp, end = 6.dp), 2)
+            BlessingWords(answer.words, highlight, Modifier.fillMaxWidth().padding(start = 20.dp, end = 6.dp), 2)
         }
     }
+}
 
-    @Composable
-    private fun Words(reading: Reading, highlight: IntRange?, modifier: Modifier, lines: Int = 1) {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            ReadAlongText(readAlong(reading.text, highlight), maxLines = lines,
-                autoSize = TextAutoSize.StepBased(10.sp, 26.sp, .5.sp),
-                style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink,
-                    textAlign = TextAlign.Center))
-        }
+@Composable
+internal fun BlessingWords(reading: Reading, highlight: IntRange?, modifier: Modifier, lines: Int = 1) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        ReadAlongText(readAlong(reading.text, highlight), maxLines = lines,
+            autoSize = TextAutoSize.StepBased(10.sp, 26.sp, .5.sp),
+            style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink,
+                textAlign = TextAlign.Center))
     }
 }

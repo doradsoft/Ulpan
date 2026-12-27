@@ -6,6 +6,8 @@ import type { BoardReaderController } from "@/speech/WebBoardReader";
 export interface StageConfig {
   total: number;
   question: string;
+  /** A selected card can ask for its partner after its own narration finishes. */
+  followUpQuestion?: string;
   questionReading?: Reading | null;
   narration?: Reading[];
   source?: string;

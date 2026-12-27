@@ -54,7 +54,7 @@ struct VisualLibrary: Decodable {
         func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
     }
 
-    struct Food: Decodable {
+    struct BlessingItem: Decodable {
         let image, name, blessing, group: String
         let dates, portions: [String]
         func matches(_ day: HebrewDay) -> Bool { day.matches(dates: dates, portions: portions) }
@@ -86,7 +86,7 @@ struct VisualLibrary: Decodable {
     let animals: [Animal]
     let roles: [Role]
     let settings: [Setting]
-    let foods: [Food]
+    let foods, fragrances: [BlessingItem]
     let tour: [Gate]
     let temple: [Arch]
     let cities: [City]
@@ -97,7 +97,7 @@ struct VisualLibrary: Decodable {
         return Array((order.filter { $0.matches(day) } + order.filter { !$0.matches(day) }).prefix(3))
     }
 
-    func blessingBoards(_ level: Level, today: HebrewDay? = nil) -> [[Food]] {
+    func blessingBoards(_ level: Level, today: HebrewDay? = nil) -> [[BlessingItem]] {
         let groups = Dictionary(grouping: foods, by: \.group).mapValues {
             $0.preferMatching(today) { $0.matches($1) }
         }
@@ -112,15 +112,33 @@ struct VisualLibrary: Decodable {
         } else {
             bigExtras = []
         }
-        var seenCount = [String: Int]()
-        return (0..<4).map { i -> [Food] in
+        return blessingPages(groups) { i in
             var keys = ["TREE", "GROUND"]
             switch level {
             case .baby, .little: break
             case .big: keys += bigExtras[i]
             case .teen: keys += ["HAMOTZI", "MEZONOT", "GEFEN", "SHEHAKOL"]
             }
-            return keys.map { key in
+            return keys
+        }
+    }
+
+    func fragranceBoards(_ level: Level) -> [[BlessingItem]] {
+        guard level != .baby else { return [] }
+        var keys = ["TREE", "HERB"]
+        if level >= .big { keys.append("FRUIT") }
+        if level == .teen { keys.append("MIXED") }
+        let groups = Dictionary(grouping: fragrances, by: \.group).mapValues { $0.shuffled() }
+        return blessingPages(groups) { _ in keys }
+    }
+
+    /// Cycle each shuffled pool independently. A short pool starts again only after
+    /// its last item, keeping adjacent boards different whenever the pool allows it.
+    private func blessingPages(_ groups: [String: [BlessingItem]],
+                               keys: (Int) -> [String]) -> [[BlessingItem]] {
+        var seenCount = [String: Int]()
+        return (0..<4).map { page in
+            keys(page).map { key in
                 let choices = groups[key]!
                 let position = seenCount[key, default: 0]
                 seenCount[key] = position + 1
@@ -179,7 +197,7 @@ struct VisualGame: View {
         case "SUDOKU": SudokuGame(s: s)
         case "HEBREW_CALENDAR": HebrewCalendarGame(s: s)
         case "GATES": gateLines
-        case "BLESSINGS": BlessingLines(s: s)
+        case "BLESSINGS", "FRAGRANCE": BlessingLines(s: s)
         case "TOUR", "TEMPLE": GateVisit(s: s)
         case "DIFFERENCE", "HIDDEN": PictureSearch(s: s)
         case "MEMORY": PictureMemory(s: s)
@@ -255,15 +273,19 @@ private enum ProduceHistory {
 
 private struct BlessingLines: View {
     @ObservedObject var s: GameSession
-    @State private var boards: [[VisualLibrary.Food]] = []
+    @State private var boards: [[VisualLibrary.BlessingItem]] = []
+    private var fragrance: Bool { s.id == "FRAGRANCE" }
 
     var body: some View {
         let tips = ["התבוננו בציור הקטן ליד כל פרי", "געו בעץ או באדמה כדי לשמוע את הברכה",
                     "מה מברכים לפני שאוכלים כל מאכל בפני עצמו?", "המג״ע א״ש · כל מאכל בפני עצמו, לפני האכילה"]
-        let prompt = LinePrompts("חברו כל מאכל לברכה שלו", chooseFirst: "בחרו את המאכל",
-                                 chooseSecond: "מה מברכים?", tip: tips[s.level.rawValue],
+        let prompt = LinePrompts(fragrance ? "חברו כל ריח לברכה שלו" : "חברו כל מאכל לברכה שלו",
+                                 chooseFirst: fragrance ? "בחרו מה להריח" : "בחרו את המאכל",
+                                 chooseSecond: "מה מברכים?",
+                                 tip: fragrance ? "ביום חול, מריחים כל פריט בנפרד כדי ליהנות מריחו" : tips[s.level.rawValue],
                                  solved: "יפה מאוד! מצאתם את הברכות המתאימות",
-                                 complete: "יישר כוח! סיימתם את כל לוחות הברכות", next: "ללוח הבא")
+                                 complete: fragrance ? "יישר כוח! סיימתם את כל לוחות הריח" : "יישר כוח! סיימתם את כל לוחות הברכות",
+                                 next: "ללוח הבא")
         ZStack {
             if !boards.isEmpty {
                 LineMatchingBoard(s: s, pages: boards.map { $0.map(pair) },
@@ -274,7 +296,15 @@ private struct BlessingLines: View {
 
     private func deal() {
         guard boards.isEmpty else { return }
-        var fresh: [[VisualLibrary.Food]]
+        if fragrance {
+            boards = DealHistory.dealFresh(key: "FRAGRANCE:\(s.level.rawValue)", signature: {
+                $0.first?.map(\.name).sorted().joined(separator: ",") ?? ""
+            }) {
+                VisualLibrary.shared.fragranceBoards(s.level)
+            }
+            return
+        }
+        var fresh: [[VisualLibrary.BlessingItem]]
         var produce: Set<String>
         repeat {
             fresh = VisualLibrary.shared.blessingBoards(s.level, today: s.today)
@@ -289,12 +319,48 @@ private struct BlessingLines: View {
         boards = fresh
     }
 
-    private func pair(_ food: VisualLibrary.Food) -> LinePair {
-        food.blessingPair(level: s.level)
+    private func pair(_ item: VisualLibrary.BlessingItem) -> LinePair {
+        fragrance ? item.fragrancePair(level: s.level, reader: s.reader) : item.blessingPair(level: s.level)
     }
 }
 
-extension VisualLibrary.Food {
+extension VisualLibrary.BlessingItem {
+    func fragranceClue(level: Level) -> String? {
+        guard level == .little else { return nil }
+        switch group {
+        case "TREE": return "עץ"
+        case "HERB": return "עשב"
+        default: return nil
+        }
+    }
+
+    @MainActor func fragrancePair(level: Level, reader: BoardReader) -> LinePair {
+        let clue = fragranceClue(level: level)
+        let face = LineFace(name, labelled: true) {
+            GeometryReader { g in
+                let label = VStack(spacing: 1) {
+                    LineReading(reader: reader, text: name, size: min(22, max(13, g.size.height * 0.28)), lines: 2)
+                    if let clue {
+                        Text(clue).font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                            .lineLimit(1).minimumScaleFactor(0.65)
+                    }
+                }
+                if g.size.width >= 130 && g.size.width > g.size.height * 1.7 {
+                    HStack(spacing: 4) {
+                        Art(image).frame(width: g.size.width * 0.37)
+                        label.frame(maxWidth: .infinity)
+                    }.frame(height: g.size.height)
+                } else {
+                    VStack(spacing: 0) {
+                        Art(image).frame(height: g.size.height * 0.57)
+                        label.frame(height: g.size.height * 0.43)
+                    }.frame(width: g.size.width)
+                }
+            }
+        }
+        return LinePair(id: image, first: face, second: LineFace(blessing))
+    }
+
     @MainActor func blessingPair(level: Level) -> LinePair {
         let visual = level == .baby || level == .little
         let tree = group == "TREE"
