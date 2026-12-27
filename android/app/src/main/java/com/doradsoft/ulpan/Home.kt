@@ -435,6 +435,9 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.LANG_DAILY -> Triple(R.drawable.logo_daily_words, Color(0xFFE3F3DE), Color(0xFF79AD78))
         Game.LANG_TALK -> Triple(R.drawable.logo_talk, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.LANG_TORAH -> Triple(R.drawable.logo_torah_words, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.LANG_ROOM -> Triple(R.drawable.logo_lang_room, Color(0xFFD7F0E7), Color(0xFF82B4A5))
+        Game.LANG_STORY -> Triple(R.drawable.logo_lang_story, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.LANG_SHOP -> Triple(R.drawable.logo_lang_shop, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {

@@ -50,6 +50,7 @@ import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
 import com.doradsoft.ulpan.clock.digitalRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
+import com.doradsoft.ulpan.language.AdventureScreen
 import com.doradsoft.ulpan.language.LanguageScreen
 import com.doradsoft.ulpan.clock.journeyRounds
 import com.doradsoft.ulpan.colors.ColorsScreen
@@ -332,6 +333,9 @@ fun Ulpan() {
                     Game.SUDOKU -> key(level) { ChallengeRounds(current, home, level, ::sudokuRounds) }
                     Game.LANG_DAILY, Game.LANG_TALK, Game.LANG_TORAH -> key(level) {
                         LanguageScreen(current, home, level, today)
+                    }
+                    Game.LANG_ROOM, Game.LANG_STORY, Game.LANG_SHOP -> key(level) {
+                        AdventureScreen(current, home, level)
                     }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,

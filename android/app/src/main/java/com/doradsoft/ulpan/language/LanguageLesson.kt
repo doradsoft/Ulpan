@@ -30,9 +30,21 @@ internal fun loadLanguagePack(assets: AssetManager, game: Game): LanguagePack {
     return parseLanguagePack(root, requireNotNull(game.studyLanguage).name, game.name)
 }
 
+internal fun JSONObject.language(id: String): JSONObject {
+    val languages = getJSONArray("languages")
+    return (0 until languages.length()).map { languages.getJSONObject(it) }.single { it.getString("id") == id }
+}
+
+internal fun JSONObject.pronunciations(): Map<String, Reading> {
+    val speaker = optString("speaker").ifEmpty { return emptyMap() }
+    val dictionary = getJSONObject("pronunciations")
+    return dictionary.keys().asSequence().associateWith { text ->
+        Reading(text, dictionary.getString(text), speaker = speaker)
+    }
+}
+
 internal fun parseLanguagePack(root: JSONObject, id: String, card: String): LanguagePack {
-    val languages = root.getJSONArray("languages")
-    val language = (0 until languages.length()).map { languages.getJSONObject(it) }.single { it.getString("id") == id }
+    val language = root.language(id)
     val cards = language.getJSONObject("cards")
     val type = Deck.entries.single { cards.optString(it.name.lowercase()) == card }
     val deck = language.getJSONArray(type.name.lowercase())
@@ -48,15 +60,8 @@ internal fun parseLanguagePack(root: JSONObject, id: String, card: String): Lang
     }.associateBy { it.text }
     val instructions = language.getJSONObject("instructions")
     val prompts = Mode.entries.associateWith { hebrew.getValue(instructions.getString(it.name.lowercase())) }
-    val speaker = language.optString("speaker")
-    val pronunciations = if (speaker.isEmpty()) emptyMap() else {
-        val dictionary = language.getJSONObject("pronunciations")
-        dictionary.keys().asSequence().associateWith { text ->
-            Reading(text, dictionary.getString(text), speaker = speaker)
-        }
-    }
     return LanguagePack(language.getString("label"), language.getString("locale"), language.getBoolean("rtl"),
-        type, entries, hebrew, prompts, pronunciations)
+        type, entries, hebrew, prompts, language.pronunciations())
 }
 
 internal data class Exercise(
@@ -70,7 +75,7 @@ internal data class Exercise(
         order.all { it in tiles.indices } && order.joinToString(" ") { tiles[it] } == target.text
 }
 
-private fun <T> List<T>.reshuffled(random: Random): List<T> {
+internal fun <T> List<T>.reshuffled(random: Random): List<T> {
     val mixed = shuffled(random)
     return if (mixed == this && size > 1) drop(1) + first() else mixed
 }

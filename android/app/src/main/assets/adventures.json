@@ -1,0 +1,1434 @@
+{
+  "languages": [
+    {
+      "id": "ENGLISH",
+      "locale": "en-US",
+      "speaker": "ljspeech",
+      "rtl": false,
+      "cards": {
+        "room": "LANG_ROOM",
+        "story": "LANG_STORY",
+        "shop": "LANG_SHOP"
+      },
+      "words": [
+        {
+          "id": "cup",
+          "text": "cup",
+          "he": "ספל",
+          "art": "lang_cup"
+        },
+        {
+          "id": "book",
+          "text": "book",
+          "he": "ספר",
+          "art": "lang_book"
+        },
+        {
+          "id": "pencil",
+          "text": "pencil",
+          "he": "עיפרון",
+          "art": "lang_pencil"
+        },
+        {
+          "id": "ball",
+          "text": "ball",
+          "he": "כדור",
+          "art": "lang_ball"
+        },
+        {
+          "id": "apple",
+          "text": "apple",
+          "he": "תפוח",
+          "art": "color_green"
+        },
+        {
+          "id": "orange",
+          "text": "orange",
+          "he": "תפוז",
+          "art": "color_orange"
+        },
+        {
+          "id": "grapes",
+          "text": "grapes",
+          "he": "ענבים",
+          "art": "color_purple"
+        },
+        {
+          "id": "lemon",
+          "text": "lemon",
+          "he": "לימון",
+          "art": "color_yellow"
+        },
+        {
+          "id": "jug",
+          "text": "jug",
+          "he": "כד",
+          "art": "color_blue"
+        },
+        {
+          "id": "feather",
+          "text": "feather",
+          "he": "נוצה",
+          "art": "color_white"
+        },
+        {
+          "id": "banana",
+          "text": "banana",
+          "he": "בננה",
+          "art": "fruit_banana"
+        },
+        {
+          "id": "pear",
+          "text": "pear",
+          "he": "אגס",
+          "art": "fruit_pear"
+        },
+        {
+          "id": "plum",
+          "text": "plum",
+          "he": "שזיף",
+          "art": "fruit_plum"
+        },
+        {
+          "id": "strawberry",
+          "text": "strawberry",
+          "he": "תות",
+          "art": "fruit_strawberry"
+        },
+        {
+          "id": "bread",
+          "text": "bread",
+          "he": "לחם",
+          "art": "food_bread"
+        },
+        {
+          "id": "milk",
+          "text": "milk",
+          "he": "חלב",
+          "art": "food_milk"
+        },
+        {
+          "id": "egg",
+          "text": "egg",
+          "he": "ביצה",
+          "art": "food_egg"
+        },
+        {
+          "id": "tomato",
+          "text": "tomato",
+          "he": "עגבנייה",
+          "art": "food_tomato"
+        },
+        {
+          "id": "cucumber",
+          "text": "cucumber",
+          "he": "מלפפון",
+          "art": "food_cucumber"
+        },
+        {
+          "id": "watermelon",
+          "text": "watermelon",
+          "he": "אבטיח",
+          "art": "food_watermelon"
+        },
+        {
+          "id": "rose",
+          "text": "rose",
+          "he": "ורד",
+          "art": "scent_rose"
+        }
+      ],
+      "room": [
+        {
+          "item": "cup",
+          "place": "on",
+          "text": "Put the blue cup on the table.",
+          "he": "הניחו את הספל הכחול על השולחן."
+        },
+        {
+          "item": "cup",
+          "place": "under",
+          "text": "Put the blue cup under the table.",
+          "he": "הניחו את הספל הכחול מתחת לשולחן."
+        },
+        {
+          "item": "cup",
+          "place": "next",
+          "text": "Put the blue cup next to the table.",
+          "he": "הניחו את הספל הכחול ליד השולחן."
+        },
+        {
+          "item": "book",
+          "place": "on",
+          "text": "Put the book on the table.",
+          "he": "הניחו את הספר על השולחן."
+        },
+        {
+          "item": "book",
+          "place": "under",
+          "text": "Put the book under the table.",
+          "he": "הניחו את הספר מתחת לשולחן."
+        },
+        {
+          "item": "book",
+          "place": "next",
+          "text": "Put the book next to the table.",
+          "he": "הניחו את הספר ליד השולחן."
+        },
+        {
+          "item": "pencil",
+          "place": "on",
+          "text": "Put the yellow pencil on the table.",
+          "he": "הניחו את העיפרון הצהוב על השולחן."
+        },
+        {
+          "item": "pencil",
+          "place": "under",
+          "text": "Put the yellow pencil under the table.",
+          "he": "הניחו את העיפרון הצהוב מתחת לשולחן."
+        },
+        {
+          "item": "pencil",
+          "place": "next",
+          "text": "Put the yellow pencil next to the table.",
+          "he": "הניחו את העיפרון הצהוב ליד השולחן."
+        },
+        {
+          "item": "ball",
+          "place": "on",
+          "text": "Put the ball on the table.",
+          "he": "הניחו את הכדור על השולחן."
+        },
+        {
+          "item": "ball",
+          "place": "under",
+          "text": "Put the ball under the table.",
+          "he": "הניחו את הכדור מתחת לשולחן."
+        },
+        {
+          "item": "ball",
+          "place": "next",
+          "text": "Put the ball next to the table.",
+          "he": "הניחו את הכדור ליד השולחן."
+        },
+        {
+          "item": "apple",
+          "place": "on",
+          "text": "Put the green apple on the table.",
+          "he": "הניחו את התפוח הירוק על השולחן."
+        },
+        {
+          "item": "apple",
+          "place": "under",
+          "text": "Put the green apple under the table.",
+          "he": "הניחו את התפוח הירוק מתחת לשולחן."
+        },
+        {
+          "item": "apple",
+          "place": "next",
+          "text": "Put the green apple next to the table.",
+          "he": "הניחו את התפוח הירוק ליד השולחן."
+        },
+        {
+          "item": "orange",
+          "place": "on",
+          "text": "Put the orange on the table.",
+          "he": "הניחו את התפוז על השולחן."
+        },
+        {
+          "item": "orange",
+          "place": "under",
+          "text": "Put the orange under the table.",
+          "he": "הניחו את התפוז מתחת לשולחן."
+        },
+        {
+          "item": "orange",
+          "place": "next",
+          "text": "Put the orange next to the table.",
+          "he": "הניחו את התפוז ליד השולחן."
+        },
+        {
+          "item": "grapes",
+          "place": "on",
+          "text": "Put the purple grapes on the table.",
+          "he": "הניחו את הענבים הסגולים על השולחן."
+        },
+        {
+          "item": "grapes",
+          "place": "under",
+          "text": "Put the purple grapes under the table.",
+          "he": "הניחו את הענבים הסגולים מתחת לשולחן."
+        },
+        {
+          "item": "grapes",
+          "place": "next",
+          "text": "Put the purple grapes next to the table.",
+          "he": "הניחו את הענבים הסגולים ליד השולחן."
+        },
+        {
+          "item": "lemon",
+          "place": "on",
+          "text": "Put the yellow lemon on the table.",
+          "he": "הניחו את הלימון הצהוב על השולחן."
+        },
+        {
+          "item": "lemon",
+          "place": "under",
+          "text": "Put the yellow lemon under the table.",
+          "he": "הניחו את הלימון הצהוב מתחת לשולחן."
+        },
+        {
+          "item": "lemon",
+          "place": "next",
+          "text": "Put the yellow lemon next to the table.",
+          "he": "הניחו את הלימון הצהוב ליד השולחן."
+        },
+        {
+          "item": "jug",
+          "place": "on",
+          "text": "Put the blue jug on the table.",
+          "he": "הניחו את הכד הכחול על השולחן."
+        },
+        {
+          "item": "jug",
+          "place": "under",
+          "text": "Put the blue jug under the table.",
+          "he": "הניחו את הכד הכחול מתחת לשולחן."
+        },
+        {
+          "item": "jug",
+          "place": "next",
+          "text": "Put the blue jug next to the table.",
+          "he": "הניחו את הכד הכחול ליד השולחן."
+        },
+        {
+          "item": "feather",
+          "place": "on",
+          "text": "Put the white feather on the table.",
+          "he": "הניחו את הנוצה הלבנה על השולחן."
+        },
+        {
+          "item": "feather",
+          "place": "under",
+          "text": "Put the white feather under the table.",
+          "he": "הניחו את הנוצה הלבנה מתחת לשולחן."
+        },
+        {
+          "item": "feather",
+          "place": "next",
+          "text": "Put the white feather next to the table.",
+          "he": "הניחו את הנוצה הלבנה ליד השולחן."
+        },
+        {
+          "item": "banana",
+          "place": "on",
+          "text": "Put the yellow banana on the table.",
+          "he": "הניחו את הבננה הצהובה על השולחן."
+        },
+        {
+          "item": "banana",
+          "place": "under",
+          "text": "Put the yellow banana under the table.",
+          "he": "הניחו את הבננה הצהובה מתחת לשולחן."
+        },
+        {
+          "item": "banana",
+          "place": "next",
+          "text": "Put the yellow banana next to the table.",
+          "he": "הניחו את הבננה הצהובה ליד השולחן."
+        },
+        {
+          "item": "pear",
+          "place": "on",
+          "text": "Put the pear on the table.",
+          "he": "הניחו את האגס על השולחן."
+        },
+        {
+          "item": "pear",
+          "place": "under",
+          "text": "Put the pear under the table.",
+          "he": "הניחו את האגס מתחת לשולחן."
+        },
+        {
+          "item": "pear",
+          "place": "next",
+          "text": "Put the pear next to the table.",
+          "he": "הניחו את האגס ליד השולחן."
+        },
+        {
+          "item": "plum",
+          "place": "on",
+          "text": "Put the purple plum on the table.",
+          "he": "הניחו את השזיף הסגול על השולחן."
+        },
+        {
+          "item": "plum",
+          "place": "under",
+          "text": "Put the purple plum under the table.",
+          "he": "הניחו את השזיף הסגול מתחת לשולחן."
+        },
+        {
+          "item": "plum",
+          "place": "next",
+          "text": "Put the purple plum next to the table.",
+          "he": "הניחו את השזיף הסגול ליד השולחן."
+        },
+        {
+          "item": "strawberry",
+          "place": "on",
+          "text": "Put the red strawberry on the table.",
+          "he": "הניחו את התות האדום על השולחן."
+        },
+        {
+          "item": "strawberry",
+          "place": "under",
+          "text": "Put the red strawberry under the table.",
+          "he": "הניחו את התות האדום מתחת לשולחן."
+        },
+        {
+          "item": "strawberry",
+          "place": "next",
+          "text": "Put the red strawberry next to the table.",
+          "he": "הניחו את התות האדום ליד השולחן."
+        },
+        {
+          "item": "bread",
+          "place": "on",
+          "text": "Put the bread on the table.",
+          "he": "הניחו את הלחם על השולחן."
+        },
+        {
+          "item": "bread",
+          "place": "under",
+          "text": "Put the bread under the table.",
+          "he": "הניחו את הלחם מתחת לשולחן."
+        },
+        {
+          "item": "bread",
+          "place": "next",
+          "text": "Put the bread next to the table.",
+          "he": "הניחו את הלחם ליד השולחן."
+        },
+        {
+          "item": "milk",
+          "place": "on",
+          "text": "Put the milk on the table.",
+          "he": "הניחו את החלב על השולחן."
+        },
+        {
+          "item": "milk",
+          "place": "under",
+          "text": "Put the milk under the table.",
+          "he": "הניחו את החלב מתחת לשולחן."
+        },
+        {
+          "item": "milk",
+          "place": "next",
+          "text": "Put the milk next to the table.",
+          "he": "הניחו את החלב ליד השולחן."
+        },
+        {
+          "item": "egg",
+          "place": "on",
+          "text": "Put the egg on the table.",
+          "he": "הניחו את הביצה על השולחן."
+        },
+        {
+          "item": "egg",
+          "place": "under",
+          "text": "Put the egg under the table.",
+          "he": "הניחו את הביצה מתחת לשולחן."
+        },
+        {
+          "item": "egg",
+          "place": "next",
+          "text": "Put the egg next to the table.",
+          "he": "הניחו את הביצה ליד השולחן."
+        },
+        {
+          "item": "tomato",
+          "place": "on",
+          "text": "Put the red tomato on the table.",
+          "he": "הניחו את העגבנייה האדומה על השולחן."
+        },
+        {
+          "item": "tomato",
+          "place": "under",
+          "text": "Put the red tomato under the table.",
+          "he": "הניחו את העגבנייה האדומה מתחת לשולחן."
+        },
+        {
+          "item": "tomato",
+          "place": "next",
+          "text": "Put the red tomato next to the table.",
+          "he": "הניחו את העגבנייה האדומה ליד השולחן."
+        },
+        {
+          "item": "cucumber",
+          "place": "on",
+          "text": "Put the green cucumber on the table.",
+          "he": "הניחו את המלפפון הירוק על השולחן."
+        },
+        {
+          "item": "cucumber",
+          "place": "under",
+          "text": "Put the green cucumber under the table.",
+          "he": "הניחו את המלפפון הירוק מתחת לשולחן."
+        },
+        {
+          "item": "cucumber",
+          "place": "next",
+          "text": "Put the green cucumber next to the table.",
+          "he": "הניחו את המלפפון הירוק ליד השולחן."
+        },
+        {
+          "item": "watermelon",
+          "place": "on",
+          "text": "Put the watermelon on the table.",
+          "he": "הניחו את האבטיח על השולחן."
+        },
+        {
+          "item": "watermelon",
+          "place": "under",
+          "text": "Put the watermelon under the table.",
+          "he": "הניחו את האבטיח מתחת לשולחן."
+        },
+        {
+          "item": "watermelon",
+          "place": "next",
+          "text": "Put the watermelon next to the table.",
+          "he": "הניחו את האבטיח ליד השולחן."
+        },
+        {
+          "item": "rose",
+          "place": "on",
+          "text": "Put the red rose on the table.",
+          "he": "הניחו את הורד האדום על השולחן."
+        },
+        {
+          "item": "rose",
+          "place": "under",
+          "text": "Put the red rose under the table.",
+          "he": "הניחו את הורד האדום מתחת לשולחן."
+        },
+        {
+          "item": "rose",
+          "place": "next",
+          "text": "Put the red rose next to the table.",
+          "he": "הניחו את הורד האדום ליד השולחן."
+        }
+      ],
+      "shop": [
+        {
+          "item": "apple",
+          "count": 1,
+          "text": "One apple, please.",
+          "he": "תפוח אחד בבקשה.",
+          "which": "The apple, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "apple",
+          "count": 2,
+          "text": "Two apples, please.",
+          "he": "שני תפוחים בבקשה.",
+          "which": "The apples, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "apple",
+          "count": 3,
+          "text": "Three apples, please.",
+          "he": "שלושה תפוחים בבקשה.",
+          "which": "The apples, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "apple",
+          "count": 4,
+          "text": "Four apples, please.",
+          "he": "ארבעה תפוחים בבקשה.",
+          "which": "The apples, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "orange",
+          "count": 1,
+          "text": "One orange, please.",
+          "he": "תפוז אחד בבקשה.",
+          "which": "The orange, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "orange",
+          "count": 2,
+          "text": "Two oranges, please.",
+          "he": "שני תפוזים בבקשה.",
+          "which": "The oranges, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "orange",
+          "count": 3,
+          "text": "Three oranges, please.",
+          "he": "שלושה תפוזים בבקשה.",
+          "which": "The oranges, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "orange",
+          "count": 4,
+          "text": "Four oranges, please.",
+          "he": "ארבעה תפוזים בבקשה.",
+          "which": "The oranges, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "lemon",
+          "count": 1,
+          "text": "One lemon, please.",
+          "he": "לימון אחד בבקשה.",
+          "which": "The lemon, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "lemon",
+          "count": 2,
+          "text": "Two lemons, please.",
+          "he": "שני לימונים בבקשה.",
+          "which": "The lemons, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "lemon",
+          "count": 3,
+          "text": "Three lemons, please.",
+          "he": "שלושה לימונים בבקשה.",
+          "which": "The lemons, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "lemon",
+          "count": 4,
+          "text": "Four lemons, please.",
+          "he": "ארבעה לימונים בבקשה.",
+          "which": "The lemons, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "banana",
+          "count": 1,
+          "text": "One banana, please.",
+          "he": "בננה אחת בבקשה.",
+          "which": "The banana, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "banana",
+          "count": 2,
+          "text": "Two bananas, please.",
+          "he": "שתי בננות בבקשה.",
+          "which": "The bananas, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "banana",
+          "count": 3,
+          "text": "Three bananas, please.",
+          "he": "שלוש בננות בבקשה.",
+          "which": "The bananas, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "banana",
+          "count": 4,
+          "text": "Four bananas, please.",
+          "he": "ארבע בננות בבקשה.",
+          "which": "The bananas, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "pear",
+          "count": 1,
+          "text": "One pear, please.",
+          "he": "אגס אחד בבקשה.",
+          "which": "The pear, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "pear",
+          "count": 2,
+          "text": "Two pears, please.",
+          "he": "שני אגסים בבקשה.",
+          "which": "The pears, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "pear",
+          "count": 3,
+          "text": "Three pears, please.",
+          "he": "שלושה אגסים בבקשה.",
+          "which": "The pears, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "pear",
+          "count": 4,
+          "text": "Four pears, please.",
+          "he": "ארבעה אגסים בבקשה.",
+          "which": "The pears, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "plum",
+          "count": 1,
+          "text": "One plum, please.",
+          "he": "שזיף אחד בבקשה.",
+          "which": "The plum, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "plum",
+          "count": 2,
+          "text": "Two plums, please.",
+          "he": "שני שזיפים בבקשה.",
+          "which": "The plums, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "plum",
+          "count": 3,
+          "text": "Three plums, please.",
+          "he": "שלושה שזיפים בבקשה.",
+          "which": "The plums, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "plum",
+          "count": 4,
+          "text": "Four plums, please.",
+          "he": "ארבעה שזיפים בבקשה.",
+          "which": "The plums, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "strawberry",
+          "count": 1,
+          "text": "One strawberry, please.",
+          "he": "תות אחד בבקשה.",
+          "which": "The strawberry, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "strawberry",
+          "count": 2,
+          "text": "Two strawberries, please.",
+          "he": "שני תותים בבקשה.",
+          "which": "The strawberries, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "strawberry",
+          "count": 3,
+          "text": "Three strawberries, please.",
+          "he": "שלושה תותים בבקשה.",
+          "which": "The strawberries, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "strawberry",
+          "count": 4,
+          "text": "Four strawberries, please.",
+          "he": "ארבעה תותים בבקשה.",
+          "which": "The strawberries, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "tomato",
+          "count": 1,
+          "text": "One tomato, please.",
+          "he": "עגבנייה אחת בבקשה.",
+          "which": "The tomato, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "tomato",
+          "count": 2,
+          "text": "Two tomatoes, please.",
+          "he": "שתי עגבניות בבקשה.",
+          "which": "The tomatoes, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "tomato",
+          "count": 3,
+          "text": "Three tomatoes, please.",
+          "he": "שלוש עגבניות בבקשה.",
+          "which": "The tomatoes, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "tomato",
+          "count": 4,
+          "text": "Four tomatoes, please.",
+          "he": "ארבע עגבניות בבקשה.",
+          "which": "The tomatoes, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "cucumber",
+          "count": 1,
+          "text": "One cucumber, please.",
+          "he": "מלפפון אחד בבקשה.",
+          "which": "The cucumber, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "cucumber",
+          "count": 2,
+          "text": "Two cucumbers, please.",
+          "he": "שני מלפפונים בבקשה.",
+          "which": "The cucumbers, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "cucumber",
+          "count": 3,
+          "text": "Three cucumbers, please.",
+          "he": "שלושה מלפפונים בבקשה.",
+          "which": "The cucumbers, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "cucumber",
+          "count": 4,
+          "text": "Four cucumbers, please.",
+          "he": "ארבעה מלפפונים בבקשה.",
+          "which": "The cucumbers, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "cup",
+          "count": 1,
+          "text": "One cup, please.",
+          "he": "ספל אחד בבקשה.",
+          "which": "The cup, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "cup",
+          "count": 2,
+          "text": "Two cups, please.",
+          "he": "שני ספלים בבקשה.",
+          "which": "The cups, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "cup",
+          "count": 3,
+          "text": "Three cups, please.",
+          "he": "שלושה ספלים בבקשה.",
+          "which": "The cups, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "cup",
+          "count": 4,
+          "text": "Four cups, please.",
+          "he": "ארבעה ספלים בבקשה.",
+          "which": "The cups, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "book",
+          "count": 1,
+          "text": "One book, please.",
+          "he": "ספר אחד בבקשה.",
+          "which": "The book, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "book",
+          "count": 2,
+          "text": "Two books, please.",
+          "he": "שני ספרים בבקשה.",
+          "which": "The books, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "book",
+          "count": 3,
+          "text": "Three books, please.",
+          "he": "שלושה ספרים בבקשה.",
+          "which": "The books, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "book",
+          "count": 4,
+          "text": "Four books, please.",
+          "he": "ארבעה ספרים בבקשה.",
+          "which": "The books, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "pencil",
+          "count": 1,
+          "text": "One pencil, please.",
+          "he": "עיפרון אחד בבקשה.",
+          "which": "The pencil, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "pencil",
+          "count": 2,
+          "text": "Two pencils, please.",
+          "he": "שני עפרונות בבקשה.",
+          "which": "The pencils, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "pencil",
+          "count": 3,
+          "text": "Three pencils, please.",
+          "he": "שלושה עפרונות בבקשה.",
+          "which": "The pencils, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "pencil",
+          "count": 4,
+          "text": "Four pencils, please.",
+          "he": "ארבעה עפרונות בבקשה.",
+          "which": "The pencils, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "ball",
+          "count": 1,
+          "text": "One ball, please.",
+          "he": "כדור אחד בבקשה.",
+          "which": "The ball, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "ball",
+          "count": 2,
+          "text": "Two balls, please.",
+          "he": "שני כדורים בבקשה.",
+          "which": "The balls, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "ball",
+          "count": 3,
+          "text": "Three balls, please.",
+          "he": "שלושה כדורים בבקשה.",
+          "which": "The balls, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "ball",
+          "count": 4,
+          "text": "Four balls, please.",
+          "he": "ארבעה כדורים בבקשה.",
+          "which": "The balls, please.",
+          "howMany": "Four, please."
+        },
+        {
+          "item": "rose",
+          "count": 1,
+          "text": "One rose, please.",
+          "he": "ורד אחד בבקשה.",
+          "which": "The rose, please.",
+          "howMany": "One, please."
+        },
+        {
+          "item": "rose",
+          "count": 2,
+          "text": "Two roses, please.",
+          "he": "שני ורדים בבקשה.",
+          "which": "The roses, please.",
+          "howMany": "Two, please."
+        },
+        {
+          "item": "rose",
+          "count": 3,
+          "text": "Three roses, please.",
+          "he": "שלושה ורדים בבקשה.",
+          "which": "The roses, please.",
+          "howMany": "Three, please."
+        },
+        {
+          "item": "rose",
+          "count": 4,
+          "text": "Four roses, please.",
+          "he": "ארבעה ורדים בבקשה.",
+          "which": "The roses, please.",
+          "howMany": "Four, please."
+        }
+      ],
+      "stories": [
+        {
+          "id": "bounce",
+          "title": "A little bump",
+          "text": "A red ball rolls to the table. A blue cup tips over. A green apple falls into the basket.",
+          "he": "כדור אדום מתגלגל אל השולחן. ספל כחול מתהפך. תפוח ירוק נופל לתוך הסל.",
+          "question": "What falls into the basket?",
+          "questionHe": "מה נופל לתוך הסל?",
+          "answer": "apple",
+          "scenes": [
+            {
+              "item": "ball",
+              "text": "A red ball rolls to the table.",
+              "he": "כדור אדום מתגלגל אל השולחן.",
+              "art": "scene_bounce_1"
+            },
+            {
+              "item": "cup",
+              "text": "A blue cup tips over.",
+              "he": "ספל כחול מתהפך.",
+              "art": "scene_bounce_2"
+            },
+            {
+              "item": "apple",
+              "text": "A green apple falls into the basket.",
+              "he": "תפוח ירוק נופל לתוך הסל.",
+              "art": "scene_bounce_3"
+            }
+          ]
+        },
+        {
+          "id": "picnic",
+          "title": "A picnic",
+          "text": "The bananas are in the basket. A rabbit pulls a strawberry. The watermelon stays on the blanket.",
+          "he": "הבננות בתוך הסל. ארנב מושך תות. האבטיח נשאר על השמיכה.",
+          "question": "What does the rabbit pull?",
+          "questionHe": "מה הארנב מושך?",
+          "answer": "strawberry",
+          "scenes": [
+            {
+              "item": "banana",
+              "text": "The bananas are in the basket.",
+              "he": "הבננות בתוך הסל.",
+              "art": "scene_picnic_1"
+            },
+            {
+              "item": "strawberry",
+              "text": "A rabbit pulls a strawberry.",
+              "he": "ארנב מושך תות.",
+              "art": "scene_picnic_2"
+            },
+            {
+              "item": "watermelon",
+              "text": "The watermelon stays on the blanket.",
+              "he": "האבטיח נשאר על השמיכה.",
+              "art": "scene_picnic_3"
+            }
+          ]
+        },
+        {
+          "id": "hedgehog",
+          "title": "A gift for the baby",
+          "text": "A hedgehog finds a pear. He carries a plum on his back. He gives the baby some grapes.",
+          "he": "קיפוד מוצא אגס. הוא נושא שזיף על גבו. הוא נותן לגור ענבים.",
+          "question": "What does the hedgehog find first?",
+          "questionHe": "מה הקיפוד מוצא קודם?",
+          "answer": "pear",
+          "scenes": [
+            {
+              "item": "pear",
+              "text": "A hedgehog finds a pear.",
+              "he": "קיפוד מוצא אגס.",
+              "art": "scene_hedgehog_1"
+            },
+            {
+              "item": "plum",
+              "text": "He carries a plum on his back.",
+              "he": "הוא נושא שזיף על גבו.",
+              "art": "scene_hedgehog_2"
+            },
+            {
+              "item": "grapes",
+              "text": "He gives the baby some grapes.",
+              "he": "הוא נותן לגור ענבים.",
+              "art": "scene_hedgehog_3"
+            }
+          ]
+        },
+        {
+          "id": "bluebird",
+          "title": "A sleepy bird",
+          "text": "A little bird finds a white feather. She pulls a yellow pencil. She falls asleep on a book.",
+          "he": "ציפור קטנה מוצאת נוצה לבנה. היא מושכת עיפרון צהוב. היא נרדמת על ספר.",
+          "question": "Where does the bird sleep?",
+          "questionHe": "איפה הציפור ישנה?",
+          "answer": "book",
+          "scenes": [
+            {
+              "item": "feather",
+              "text": "A little bird finds a white feather.",
+              "he": "ציפור קטנה מוצאת נוצה לבנה.",
+              "art": "scene_bluebird_1"
+            },
+            {
+              "item": "pencil",
+              "text": "She pulls a yellow pencil.",
+              "he": "היא מושכת עיפרון צהוב.",
+              "art": "scene_bluebird_2"
+            },
+            {
+              "item": "book",
+              "text": "She falls asleep on a book.",
+              "he": "היא נרדמת על ספר.",
+              "art": "scene_bluebird_3"
+            }
+          ]
+        },
+        {
+          "id": "garden",
+          "title": "In the garden",
+          "text": "A white mouse sees a tomato. He climbs onto a cucumber. He sleeps under a rose.",
+          "he": "עכבר לבן רואה עגבנייה. הוא מטפס על מלפפון. הוא ישן מתחת לוורד.",
+          "question": "What does the mouse climb onto?",
+          "questionHe": "על מה העכבר מטפס?",
+          "answer": "cucumber",
+          "scenes": [
+            {
+              "item": "tomato",
+              "text": "A white mouse sees a tomato.",
+              "he": "עכבר לבן רואה עגבנייה.",
+              "art": "scene_garden_1"
+            },
+            {
+              "item": "cucumber",
+              "text": "He climbs onto a cucumber.",
+              "he": "הוא מטפס על מלפפון.",
+              "art": "scene_garden_2"
+            },
+            {
+              "item": "rose",
+              "text": "He sleeps under a rose.",
+              "he": "הוא ישן מתחת לוורד.",
+              "art": "scene_garden_3"
+            }
+          ]
+        },
+        {
+          "id": "kitten",
+          "title": "In the kitchen",
+          "text": "A kitten sees a yellow lemon. He pushes an orange. He drinks some milk.",
+          "he": "חתלתול רואה לימון צהוב. הוא דוחף תפוז. הוא שותה קצת חלב.",
+          "question": "What does the kitten see first?",
+          "questionHe": "מה החתלתול רואה קודם?",
+          "answer": "lemon",
+          "scenes": [
+            {
+              "item": "lemon",
+              "text": "A kitten sees a yellow lemon.",
+              "he": "חתלתול רואה לימון צהוב.",
+              "art": "scene_kitten_1"
+            },
+            {
+              "item": "orange",
+              "text": "He pushes an orange.",
+              "he": "הוא דוחף תפוז.",
+              "art": "scene_kitten_2"
+            },
+            {
+              "item": "milk",
+              "text": "He drinks some milk.",
+              "he": "הוא שותה קצת חלב.",
+              "art": "scene_kitten_3"
+            }
+          ]
+        },
+        {
+          "id": "squirrel",
+          "title": "Lunch is ready",
+          "text": "A squirrel carries an egg. He puts bread on the table. Then he brings a blue jug.",
+          "he": "סנאי נושא ביצה. הוא מניח לחם על השולחן. אחר כך הוא מביא כד כחול.",
+          "question": "What does the squirrel bring last?",
+          "questionHe": "מה הסנאי מביא בסוף?",
+          "answer": "jug",
+          "scenes": [
+            {
+              "item": "egg",
+              "text": "A squirrel carries an egg.",
+              "he": "סנאי נושא ביצה.",
+              "art": "scene_squirrel_1"
+            },
+            {
+              "item": "bread",
+              "text": "He puts bread on the table.",
+              "he": "הוא מניח לחם על השולחן.",
+              "art": "scene_squirrel_2"
+            },
+            {
+              "item": "jug",
+              "text": "Then he brings a blue jug.",
+              "he": "אחר כך הוא מביא כד כחול.",
+              "art": "scene_squirrel_3"
+            }
+          ]
+        },
+        {
+          "id": "fruit",
+          "title": "A fruit salad",
+          "text": "A boy picks a strawberry. He washes a green apple. He peels a banana.",
+          "he": "ילד קוטף תות. הוא שוטף תפוח ירוק. הוא מקלף בננה.",
+          "question": "What does the boy wash?",
+          "questionHe": "מה הילד שוטף?",
+          "answer": "apple",
+          "scenes": [
+            {
+              "item": "strawberry",
+              "text": "A boy picks a strawberry.",
+              "he": "ילד קוטף תות.",
+              "art": "scene_fruit_1"
+            },
+            {
+              "item": "apple",
+              "text": "He washes a green apple.",
+              "he": "הוא שוטף תפוח ירוק.",
+              "art": "scene_fruit_2"
+            },
+            {
+              "item": "banana",
+              "text": "He peels a banana.",
+              "he": "הוא מקלף בננה.",
+              "art": "scene_fruit_3"
+            }
+          ]
+        }
+      ],
+      "pronunciations": {
+        "on": "ˈɔn",
+        "under": "ˈʌndɚ",
+        "next to": "nˈɛkst tuː",
+        "Which item?": "wˌɪtʃ ˈaɪɾəm",
+        "How many?": "hˌaʊ mˈɛni",
+        "cup": "kˈʌp",
+        "book": "bˈʊk",
+        "pencil": "pˈɛnsəl",
+        "ball": "bˈɔːl",
+        "apple": "ˈæpəl",
+        "orange": "ˈɔɹɪndʒ",
+        "grapes": "ɡɹˈeɪps",
+        "lemon": "lˈɛmən",
+        "jug": "dʒˈʌɡ",
+        "feather": "fˈɛðɚ",
+        "banana": "bɐnˈænə",
+        "pear": "pˈɛɹ",
+        "plum": "plˈʌm",
+        "strawberry": "stɹˈɔːbɛɹi",
+        "bread": "bɹˈɛd",
+        "milk": "mˈɪlk",
+        "egg": "ˈɛɡ",
+        "tomato": "təmˈeɪɾoʊ",
+        "cucumber": "kjˈuːkʌmbɚ",
+        "watermelon": "wˈɔːɾɚmˌɛlən",
+        "rose": "ɹˈoʊz",
+        "Put the blue cup on the table.": "pˌʊt ðə blˈuː kˈʌp ɔn ðə tˈeɪbəl",
+        "Put the blue cup under the table.": "pˌʊt ðə blˈuː kˈʌp ˌʌndɚ ðə tˈeɪbəl",
+        "Put the blue cup next to the table.": "pˌʊt ðə blˈuː kˈʌp nˈɛkst tə ðə tˈeɪbəl",
+        "Put the book on the table.": "pˌʊt ðə bˈʊk ɔn ðə tˈeɪbəl",
+        "Put the book under the table.": "pˌʊt ðə bˈʊk ˌʌndɚ ðə tˈeɪbəl",
+        "Put the book next to the table.": "pˌʊt ðə bˈʊk nˈɛkst tə ðə tˈeɪbəl",
+        "Put the yellow pencil on the table.": "pˌʊt ðə jˈɛloʊ pˈɛnsəl ɔn ðə tˈeɪbəl",
+        "Put the yellow pencil under the table.": "pˌʊt ðə jˈɛloʊ pˈɛnsəl ˌʌndɚ ðə tˈeɪbəl",
+        "Put the yellow pencil next to the table.": "pˌʊt ðə jˈɛloʊ pˈɛnsəl nˈɛkst tə ðə tˈeɪbəl",
+        "Put the ball on the table.": "pˌʊt ðə bˈɔːl ɔn ðə tˈeɪbəl",
+        "Put the ball under the table.": "pˌʊt ðə bˈɔːl ˌʌndɚ ðə tˈeɪbəl",
+        "Put the ball next to the table.": "pˌʊt ðə bˈɔːl nˈɛkst tə ðə tˈeɪbəl",
+        "Put the green apple on the table.": "pˌʊt ðə ɡɹˈiːn ˈæpəl ɔn ðə tˈeɪbəl",
+        "Put the green apple under the table.": "pˌʊt ðə ɡɹˈiːn ˈæpəl ˌʌndɚ ðə tˈeɪbəl",
+        "Put the green apple next to the table.": "pˌʊt ðə ɡɹˈiːn ˈæpəl nˈɛkst tə ðə tˈeɪbəl",
+        "Put the orange on the table.": "pˌʊt ðɪ ˈɔɹɪndʒ ɔn ðə tˈeɪbəl",
+        "Put the orange under the table.": "pˌʊt ðɪ ˈɔɹɪndʒ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the orange next to the table.": "pˌʊt ðɪ ˈɔɹɪndʒ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the purple grapes on the table.": "pˌʊt ðə pˈɜːpəl ɡɹˈeɪps ɔn ðə tˈeɪbəl",
+        "Put the purple grapes under the table.": "pˌʊt ðə pˈɜːpəl ɡɹˈeɪps ˌʌndɚ ðə tˈeɪbəl",
+        "Put the purple grapes next to the table.": "pˌʊt ðə pˈɜːpəl ɡɹˈeɪps nˈɛkst tə ðə tˈeɪbəl",
+        "Put the yellow lemon on the table.": "pˌʊt ðə jˈɛloʊ lˈɛmən ɔn ðə tˈeɪbəl",
+        "Put the yellow lemon under the table.": "pˌʊt ðə jˈɛloʊ lˈɛmən ˌʌndɚ ðə tˈeɪbəl",
+        "Put the yellow lemon next to the table.": "pˌʊt ðə jˈɛloʊ lˈɛmən nˈɛkst tə ðə tˈeɪbəl",
+        "Put the blue jug on the table.": "pˌʊt ðə blˈuː dʒˈʌɡ ɔn ðə tˈeɪbəl",
+        "Put the blue jug under the table.": "pˌʊt ðə blˈuː dʒˈʌɡ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the blue jug next to the table.": "pˌʊt ðə blˈuː dʒˈʌɡ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the white feather on the table.": "pˌʊt ðə wˈaɪt fˈɛðɚɹ ɔn ðə tˈeɪbəl",
+        "Put the white feather under the table.": "pˌʊt ðə wˈaɪt fˈɛðɚɹ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the white feather next to the table.": "pˌʊt ðə wˈaɪt fˈɛðɚ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the yellow banana on the table.": "pˌʊt ðə jˈɛloʊ bɐnˈænə ɔn ðə tˈeɪbəl",
+        "Put the yellow banana under the table.": "pˌʊt ðə jˈɛloʊ bɐnˈænə ˌʌndɚ ðə tˈeɪbəl",
+        "Put the yellow banana next to the table.": "pˌʊt ðə jˈɛloʊ bɐnˈænə nˈɛkst tə ðə tˈeɪbəl",
+        "Put the pear on the table.": "pˌʊt ðə pˈɛɹ ɔn ðə tˈeɪbəl",
+        "Put the pear under the table.": "pˌʊt ðə pˈɛɹ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the pear next to the table.": "pˌʊt ðə pˈɛɹ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the purple plum on the table.": "pˌʊt ðə pˈɜːpəl plˈʌm ɔn ðə tˈeɪbəl",
+        "Put the purple plum under the table.": "pˌʊt ðə pˈɜːpəl plˈʌm ˌʌndɚ ðə tˈeɪbəl",
+        "Put the purple plum next to the table.": "pˌʊt ðə pˈɜːpəl plˈʌm nˈɛkst tə ðə tˈeɪbəl",
+        "Put the red strawberry on the table.": "pˌʊt ðə ɹˈɛd stɹˈɔːbɛɹi ɔn ðə tˈeɪbəl",
+        "Put the red strawberry under the table.": "pˌʊt ðə ɹˈɛd stɹˈɔːbɛɹi ˌʌndɚ ðə tˈeɪbəl",
+        "Put the red strawberry next to the table.": "pˌʊt ðə ɹˈɛd stɹˈɔːbɛɹi nˈɛkst tə ðə tˈeɪbəl",
+        "Put the bread on the table.": "pˌʊt ðə bɹˈɛd ɔn ðə tˈeɪbəl",
+        "Put the bread under the table.": "pˌʊt ðə bɹˈɛd ˌʌndɚ ðə tˈeɪbəl",
+        "Put the bread next to the table.": "pˌʊt ðə bɹˈɛd nˈɛkst tə ðə tˈeɪbəl",
+        "Put the milk on the table.": "pˌʊt ðə mˈɪlk ɔn ðə tˈeɪbəl",
+        "Put the milk under the table.": "pˌʊt ðə mˈɪlk ˌʌndɚ ðə tˈeɪbəl",
+        "Put the milk next to the table.": "pˌʊt ðə mˈɪlk nˈɛkst tə ðə tˈeɪbəl",
+        "Put the egg on the table.": "pˌʊt ðɪ ˈɛɡ ɔn ðə tˈeɪbəl",
+        "Put the egg under the table.": "pˌʊt ðɪ ˈɛɡ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the egg next to the table.": "pˌʊt ðɪ ˈɛɡ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the red tomato on the table.": "pˌʊt ðə ɹˈɛd təmˈeɪɾoʊ ɔn ðə tˈeɪbəl",
+        "Put the red tomato under the table.": "pˌʊt ðə ɹˈɛd təmˈeɪɾoʊ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the red tomato next to the table.": "pˌʊt ðə ɹˈɛd təmˈeɪɾoʊ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the green cucumber on the table.": "pˌʊt ðə ɡɹˈiːn kjˈuːkʌmbɚɹ ɔn ðə tˈeɪbəl",
+        "Put the green cucumber under the table.": "pˌʊt ðə ɡɹˈiːn kjˈuːkʌmbɚɹ ˌʌndɚ ðə tˈeɪbəl",
+        "Put the green cucumber next to the table.": "pˌʊt ðə ɡɹˈiːn kjˈuːkʌmbɚ nˈɛkst tə ðə tˈeɪbəl",
+        "Put the watermelon on the table.": "pˌʊt ðə wˈɔːɾɚmˌɛlən ɔn ðə tˈeɪbəl",
+        "Put the watermelon under the table.": "pˌʊt ðə wˈɔːɾɚmˌɛlən ˌʌndɚ ðə tˈeɪbəl",
+        "Put the watermelon next to the table.": "pˌʊt ðə wˈɔːɾɚmˌɛlən nˈɛkst tə ðə tˈeɪbəl",
+        "Put the red rose on the table.": "pˌʊt ðə ɹˈɛd ɹˈoʊz ɔn ðə tˈeɪbəl",
+        "Put the red rose under the table.": "pˌʊt ðə ɹˈɛd ɹˈoʊz ˌʌndɚ ðə tˈeɪbəl",
+        "Put the red rose next to the table.": "pˌʊt ðə ɹˈɛd ɹˈoʊz nˈɛkst tə ðə tˈeɪbəl",
+        "One apple, please.": "wˈʌn ˈæpəl plˈiːz",
+        "The apple, please.": "ðɪ ˈæpəl plˈiːz",
+        "One, please.": "wˌʌn plˈiːz",
+        "Two apples, please.": "tˈuː ˈæpəlz plˈiːz",
+        "The apples, please.": "ðɪ ˈæpəlz plˈiːz",
+        "Two, please.": "tˈuː plˈiːz",
+        "Three apples, please.": "θɹˈiː ˈæpəlz plˈiːz",
+        "Three, please.": "θɹˈiː plˈiːz",
+        "Four apples, please.": "fˈɔːɹ ˈæpəlz plˈiːz",
+        "Four, please.": "fˈɔːɹ plˈiːz",
+        "One orange, please.": "wˈʌn ˈɔɹɪndʒ plˈiːz",
+        "The orange, please.": "ðɪ ˈɔɹɪndʒ plˈiːz",
+        "Two oranges, please.": "tˈuː ˈɔɹɪndʒᵻz plˈiːz",
+        "The oranges, please.": "ðɪ ˈɔɹɪndʒᵻz plˈiːz",
+        "Three oranges, please.": "θɹˈiː ˈɔɹɪndʒᵻz plˈiːz",
+        "Four oranges, please.": "fˈɔːɹ ˈɔɹɪndʒᵻz plˈiːz",
+        "One lemon, please.": "wˈʌn lˈɛmən plˈiːz",
+        "The lemon, please.": "ðə lˈɛmən plˈiːz",
+        "Two lemons, please.": "tˈuː lˈɛmənz plˈiːz",
+        "The lemons, please.": "ðə lˈɛmənz plˈiːz",
+        "Three lemons, please.": "θɹˈiː lˈɛmənz plˈiːz",
+        "Four lemons, please.": "fˈɔːɹ lˈɛmənz plˈiːz",
+        "One banana, please.": "wˈʌn bɐnˈænə plˈiːz",
+        "The banana, please.": "ðə bɐnˈænə plˈiːz",
+        "Two bananas, please.": "tˈuː bɐnˈænəz plˈiːz",
+        "The bananas, please.": "ðə bɐnˈænəz plˈiːz",
+        "Three bananas, please.": "θɹˈiː bɐnˈænəz plˈiːz",
+        "Four bananas, please.": "fˈɔːɹ bɐnˈænəz plˈiːz",
+        "One pear, please.": "wˈʌn pˈɛɹ plˈiːz",
+        "The pear, please.": "ðə pˈɛɹ plˈiːz",
+        "Two pears, please.": "tˈuː pˈɛɹz plˈiːz",
+        "The pears, please.": "ðə pˈɛɹz plˈiːz",
+        "Three pears, please.": "θɹˈiː pˈɛɹz plˈiːz",
+        "Four pears, please.": "fˈɔːɹ pˈɛɹz plˈiːz",
+        "One plum, please.": "wˈʌn plˈʌm plˈiːz",
+        "The plum, please.": "ðə plˈʌm plˈiːz",
+        "Two plums, please.": "tˈuː plˈʌmz plˈiːz",
+        "The plums, please.": "ðə plˈʌmz plˈiːz",
+        "Three plums, please.": "θɹˈiː plˈʌmz plˈiːz",
+        "Four plums, please.": "fˈɔːɹ plˈʌmz plˈiːz",
+        "One strawberry, please.": "wˈʌn stɹˈɔːbɛɹi plˈiːz",
+        "The strawberry, please.": "ðə stɹˈɔːbɛɹi plˈiːz",
+        "Two strawberries, please.": "tˈuː stɹˈɔːbɛɹiz plˈiːz",
+        "The strawberries, please.": "ðə stɹˈɔːbɛɹiz plˈiːz",
+        "Three strawberries, please.": "θɹˈiː stɹˈɔːbɛɹiz plˈiːz",
+        "Four strawberries, please.": "fˈɔːɹ stɹˈɔːbɛɹiz plˈiːz",
+        "One tomato, please.": "wˈʌn təmˈeɪɾoʊ plˈiːz",
+        "The tomato, please.": "ðə təmˈeɪɾoʊ plˈiːz",
+        "Two tomatoes, please.": "tˈuː təmˈeɪɾoʊz plˈiːz",
+        "The tomatoes, please.": "ðə təmˈeɪɾoʊz plˈiːz",
+        "Three tomatoes, please.": "θɹˈiː təmˈeɪɾoʊz plˈiːz",
+        "Four tomatoes, please.": "fˈɔːɹ təmˈeɪɾoʊz plˈiːz",
+        "One cucumber, please.": "wˈʌn kjˈuːkʌmbɚ plˈiːz",
+        "The cucumber, please.": "ðə kjˈuːkʌmbɚ plˈiːz",
+        "Two cucumbers, please.": "tˈuː kjˈuːkʌmbɚz plˈiːz",
+        "The cucumbers, please.": "ðə kjˈuːkʌmbɚz plˈiːz",
+        "Three cucumbers, please.": "θɹˈiː kjˈuːkʌmbɚz plˈiːz",
+        "Four cucumbers, please.": "fˈɔːɹ kjˈuːkʌmbɚz plˈiːz",
+        "One cup, please.": "wˈʌn kˈʌp plˈiːz",
+        "The cup, please.": "ðə kˈʌp plˈiːz",
+        "Two cups, please.": "tˈuː kˈʌps plˈiːz",
+        "The cups, please.": "ðə kˈʌps plˈiːz",
+        "Three cups, please.": "θɹˈiː kˈʌps plˈiːz",
+        "Four cups, please.": "fˈɔːɹ kˈʌps plˈiːz",
+        "One book, please.": "wˈʌn bˈʊk plˈiːz",
+        "The book, please.": "ðə bˈʊk plˈiːz",
+        "Two books, please.": "tˈuː bˈʊks plˈiːz",
+        "The books, please.": "ðə bˈʊks plˈiːz",
+        "Three books, please.": "θɹˈiː bˈʊks plˈiːz",
+        "Four books, please.": "fˈɔːɹ bˈʊks plˈiːz",
+        "One pencil, please.": "wˈʌn pˈɛnsəl plˈiːz",
+        "The pencil, please.": "ðə pˈɛnsəl plˈiːz",
+        "Two pencils, please.": "tˈuː pˈɛnsəlz plˈiːz",
+        "The pencils, please.": "ðə pˈɛnsəlz plˈiːz",
+        "Three pencils, please.": "θɹˈiː pˈɛnsəlz plˈiːz",
+        "Four pencils, please.": "fˈɔːɹ pˈɛnsəlz plˈiːz",
+        "One ball, please.": "wˈʌn bˈɔːl plˈiːz",
+        "The ball, please.": "ðə bˈɔːl plˈiːz",
+        "Two balls, please.": "tˈuː bˈɔːlz plˈiːz",
+        "The balls, please.": "ðə bˈɔːlz plˈiːz",
+        "Three balls, please.": "θɹˈiː bˈɔːlz plˈiːz",
+        "Four balls, please.": "fˈɔːɹ bˈɔːlz plˈiːz",
+        "One rose, please.": "wˈʌn ɹˈoʊz plˈiːz",
+        "The rose, please.": "ðə ɹˈoʊz plˈiːz",
+        "Two roses, please.": "tˈuː ɹˈoʊzᵻz plˈiːz",
+        "The roses, please.": "ðə ɹˈoʊzᵻz plˈiːz",
+        "Three roses, please.": "θɹˈiː ɹˈoʊzᵻz plˈiːz",
+        "Four roses, please.": "fˈɔːɹ ɹˈoʊzᵻz plˈiːz",
+        "A little bump": "ɐ lˈɪɾəl bˈʌmp",
+        "A red ball rolls to the table. A blue cup tips over. A green apple falls into the basket.": "ɐ ɹˈɛd bˈɔːl ɹˈoʊlz tə ðə tˈeɪbəl ɐ blˈuː kˈʌp tˈɪps ˈoʊvɚ ɐ ɡɹˈiːn ˈæpəl fˈɔːlz ˌɪntʊ ðə bˈæskɪt",
+        "What falls into the basket?": "wˌʌt fˈɔːlz ˌɪntʊ ðə bˈæskɪt",
+        "A red ball rolls to the table.": "ɐ ɹˈɛd bˈɔːl ɹˈoʊlz tə ðə tˈeɪbəl",
+        "A blue cup tips over.": "ɐ blˈuː kˈʌp tˈɪps ˈoʊvɚ",
+        "A green apple falls into the basket.": "ɐ ɡɹˈiːn ˈæpəl fˈɔːlz ˌɪntʊ ðə bˈæskɪt",
+        "A picnic": "ɐ pˈɪknɪk",
+        "The bananas are in the basket. A rabbit pulls a strawberry. The watermelon stays on the blanket.": "ðə bɐnˈænəz ɑːɹ ɪn ðə bˈæskɪt ɐ ɹˈæbɪt pˈʊlz ɐ stɹˈɔːbɛɹi ðə wˈɔːɾɚmˌɛlən stˈeɪz ɔn ðə blˈæŋkɪt",
+        "What does the rabbit pull?": "wˌʌt dˈʌz ðə ɹˈæbɪt pˈʊl",
+        "The bananas are in the basket.": "ðə bɐnˈænəz ɑːɹ ɪn ðə bˈæskɪt",
+        "A rabbit pulls a strawberry.": "ɐ ɹˈæbɪt pˈʊlz ɐ stɹˈɔːbɛɹi",
+        "The watermelon stays on the blanket.": "ðə wˈɔːɾɚmˌɛlən stˈeɪz ɔn ðə blˈæŋkɪt",
+        "A gift for the baby": "ɐ ɡˈɪft fɚ ðə bˈeɪbi",
+        "A hedgehog finds a pear. He carries a plum on his back. He gives the baby some grapes.": "ɐ hˈɛdʒhɑːɡ fˈaɪndz ɐ pˈɛɹ hiː kˈæɹiz ɐ plˈʌm ˌɔn hɪz bˈæk hiː ɡˈɪvz ðə bˈeɪbi sˌʌm ɡɹˈeɪps",
+        "What does the hedgehog find first?": "wˌʌt dˈʌz ðə hˈɛdʒhɑːɡ fˈaɪnd fˈɜːst",
+        "A hedgehog finds a pear.": "ɐ hˈɛdʒhɑːɡ fˈaɪndz ɐ pˈɛɹ",
+        "He carries a plum on his back.": "hiː kˈæɹiz ɐ plˈʌm ˌɔn hɪz bˈæk",
+        "He gives the baby some grapes.": "hiː ɡˈɪvz ðə bˈeɪbi sˌʌm ɡɹˈeɪps",
+        "A sleepy bird": "ɐ slˈiːpi bˈɜːd",
+        "A little bird finds a white feather. She pulls a yellow pencil. She falls asleep on a book.": "ɐ lˈɪɾəl bˈɜːd fˈaɪndz ɐ wˈaɪt fˈɛðɚ ʃiː pˈʊlz ɐ jˈɛloʊ pˈɛnsəl ʃiː fˈɔːlz ɐslˈiːp ˌɔn ɐ bˈʊk",
+        "Where does the bird sleep?": "wˌɛɹ dˈʌz ðə bˈɜːd slˈiːp",
+        "A little bird finds a white feather.": "ɐ lˈɪɾəl bˈɜːd fˈaɪndz ɐ wˈaɪt fˈɛðɚ",
+        "She pulls a yellow pencil.": "ʃiː pˈʊlz ɐ jˈɛloʊ pˈɛnsəl",
+        "She falls asleep on a book.": "ʃiː fˈɔːlz ɐslˈiːp ˌɔn ɐ bˈʊk",
+        "In the garden": "ɪn ðə ɡˈɑːɹdən",
+        "A white mouse sees a tomato. He climbs onto a cucumber. He sleeps under a rose.": "ɐ wˈaɪt mˈaʊs sˈiːz ɐ təmˈeɪɾoʊ hiː klˈaɪmz ˌɑːntʊ ɐ kjˈuːkʌmbɚ hiː slˈiːps ˌʌndɚɹ ɐ ɹˈoʊz",
+        "What does the mouse climb onto?": "wˌʌt dˈʌz ðə mˈaʊs klˈaɪm ˈɑːntʊ",
+        "A white mouse sees a tomato.": "ɐ wˈaɪt mˈaʊs sˈiːz ɐ təmˈeɪɾoʊ",
+        "He climbs onto a cucumber.": "hiː klˈaɪmz ˌɑːntʊ ɐ kjˈuːkʌmbɚ",
+        "He sleeps under a rose.": "hiː slˈiːps ˌʌndɚɹ ɐ ɹˈoʊz",
+        "In the kitchen": "ɪn ðə kˈɪtʃən",
+        "A kitten sees a yellow lemon. He pushes an orange. He drinks some milk.": "ɐ kˈɪʔn̩ sˈiːz ɐ jˈɛloʊ lˈɛmən hiː pˈʊʃᵻz ɐn ˈɔɹɪndʒ hiː dɹˈɪŋks sˌʌm mˈɪlk",
+        "What does the kitten see first?": "wˌʌt dˈʌz ðə kˈɪʔn̩ sˈiː fˈɜːst",
+        "A kitten sees a yellow lemon.": "ɐ kˈɪʔn̩ sˈiːz ɐ jˈɛloʊ lˈɛmən",
+        "He pushes an orange.": "hiː pˈʊʃᵻz ɐn ˈɔɹɪndʒ",
+        "He drinks some milk.": "hiː dɹˈɪŋks sˌʌm mˈɪlk",
+        "Lunch is ready": "lˈʌntʃ ɪz ɹˈɛdi",
+        "A squirrel carries an egg. He puts bread on the table. Then he brings a blue jug.": "ɐ skwˈɜːl kˈæɹiz ɐn ˈɛɡ hiː pˌʊts bɹˈɛd ɔn ðə tˈeɪbəl ðˈɛn hiː bɹˈɪŋz ɐ blˈuː dʒˈʌɡ",
+        "What does the squirrel bring last?": "wˌʌt dˈʌz ðə skwˈɜːl bɹˈɪŋ lˈæst",
+        "A squirrel carries an egg.": "ɐ skwˈɜːl kˈæɹiz ɐn ˈɛɡ",
+        "He puts bread on the table.": "hiː pˌʊts bɹˈɛd ɔn ðə tˈeɪbəl",
+        "Then he brings a blue jug.": "ðˈɛn hiː bɹˈɪŋz ɐ blˈuː dʒˈʌɡ",
+        "A fruit salad": "ɐ fɹˈuːt sˈæləd",
+        "A boy picks a strawberry. He washes a green apple. He peels a banana.": "ɐ bˈɔɪ pˈɪks ɐ stɹˈɔːbɛɹi hiː wˈɑːʃᵻz ɐ ɡɹˈiːn ˈæpəl hiː pˈiːlz ɐ bɐnˈænə",
+        "What does the boy wash?": "wˌʌt dˈʌz ðə bˈɔɪ wˈɑːʃ",
+        "A boy picks a strawberry.": "ɐ bˈɔɪ pˈɪks ɐ stɹˈɔːbɛɹi",
+        "He washes a green apple.": "hiː wˈɑːʃᵻz ɐ ɡɹˈiːn ˈæpəl",
+        "He peels a banana.": "hiː pˈiːlz ɐ bɐnˈænə"
+      }
+    }
+  ]
+}

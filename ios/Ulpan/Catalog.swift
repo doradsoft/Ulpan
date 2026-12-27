@@ -126,7 +126,7 @@ struct LibraryFilter: Equatable {
     var languages = LanguageSelection()
 
     func games(on day: HebrewDay) -> [Lesson] {
-        let languageCards = Set(LanguageLibrary.shared.available(to: languages).flatMap(\.cards.ids))
+        let languageCards = LanguageLibrary.shared.cardIDs(for: languages)
         return Catalog.shared.cards.filter { card in
             (card.screen != "Language" || languageCards.contains(card.id)) &&
             (!seasonal || card.matches(day)) &&

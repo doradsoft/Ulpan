@@ -302,9 +302,9 @@ private fun Cue(entry: Entry, height: Dp) {
 
 @SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
 @Composable
-private fun Illustration(entry: Entry, modifier: Modifier) {
+internal fun Illustration(entry: Entry, modifier: Modifier, description: String? = entry.he) {
     val context = LocalContext.current
     val art = remember(entry.art) { context.resources.getIdentifier(entry.art, "drawable", context.packageName) }
-    Image(painterResource(art), entry.he, modifier.clip(RoundedCornerShape(13.dp)),
+    Image(painterResource(art), description, modifier.clip(RoundedCornerShape(13.dp)),
         contentScale = ContentScale.Fit)
 }

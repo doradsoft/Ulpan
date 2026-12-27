@@ -231,6 +231,9 @@ class GameFilterTest {
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
             Game.LANG_TORAH to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_READING),
+            Game.LANG_ROOM to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
+            Game.LANG_STORY to setOf(Subcategory.LANG_READING, Subcategory.LANG_VOCABULARY),
+            Game.LANG_SHOP to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -691,7 +694,8 @@ class GameFilterTest {
     @Test
     fun lessonEligibilityUsesBothLanguagesAndEachGameAppearsOnlyOnceInRandomPlay() {
         val options = LanguageSelection(StudyLanguage.FRENCH, StudyLanguage.SPANISH)
-        val lessons = listOf(Game.LANG_DAILY, Game.LANG_TALK, Game.LANG_TORAH)
+        val lessons = listOf(Game.LANG_DAILY, Game.LANG_TALK, Game.LANG_TORAH,
+            Game.LANG_ROOM, Game.LANG_STORY, Game.LANG_SHOP)
         val missing = GameFilter(languages = options)
         assertEquals(Game.entries - lessons.toSet(), missing.games(tevetFast))
         val selected = missing.copy(selected = true, subcategories = Category.LANGUAGES.subcategories.toSet())
@@ -700,7 +704,8 @@ class GameFilterTest {
             val filter = selected.copy(languages = available)
             assertEquals(lessons, filter.games(tevetFast))
             assertEquals(lessons - Game.LANG_TALK, filter.copy(age = Difficulty.LITTLE).games(tevetFast))
-            assertEquals(listOf(Game.LANG_TALK, Game.LANG_TORAH),
+            assertTrue(filter.copy(age = Difficulty.BABY).games(tevetFast).isEmpty())
+            assertEquals(listOf(Game.LANG_TALK, Game.LANG_TORAH, Game.LANG_STORY),
                 filter.copy(subcategories = setOf(Subcategory.LANG_READING)).games(tevetFast))
         }
     }
