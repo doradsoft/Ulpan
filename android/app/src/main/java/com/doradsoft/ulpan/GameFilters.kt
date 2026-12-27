@@ -113,7 +113,7 @@ internal fun FilterDialog(filter: GameFilter, today: HebrewDay, close: () -> Uni
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Text("בלי סימון יוצגו כל הקטגוריות", color = Ink, fontSize = 16.sp, fontFamily = Body)
-                val eligible = filter.copy(selected = false).games(today)
+                val eligible = draft.copy(selected = false).games(today)
                 CategoryTree(draft.subcategories, draft.languages, eligible,
                     select = { draft = draft.copy(subcategories = it) },
                     updateLanguages = { draft = draft.copy(languages = it) })
@@ -252,6 +252,17 @@ internal fun LanguagePicker(
             Modifier.testTag("lang-summary"),
             fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Teal,
         )
+        if (!selection.hasAvailablePack) {
+            val ready = availableStudyLanguages.joinToString(" או ") { it.label }
+            Text("כרגע אפשר ללמוד $ready. שיעורים בשפות נוספות יתווספו בהמשך.",
+                color = Ink, fontFamily = Body, fontSize = 16.sp)
+            for (language in availableStudyLanguages) {
+                TextButton(onClick = { update(selection.withSecondary(language)) },
+                    modifier = Modifier.testTag("lang-choose-${language.name.lowercase()}")) {
+                    Text("לבחירת ${language.label}", fontFamily = Body, fontSize = 17.sp, color = Teal)
+                }
+            }
+        }
     }
 }
 

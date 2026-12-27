@@ -1,4 +1,7 @@
+import { languageCards } from "@/core/languages";
+
 export type EngineFamily =
+  | "language"
   | "quiz"
   | "lineMatching"
   | "sequences"
@@ -25,6 +28,10 @@ export type EngineFamily =
   | "wordsAndOrder";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
+  ...Object.fromEntries(
+    Array.from(languageCards.keys(), (id) => [id, "language"] as const),
+  ),
+
   // 1. Quiz Engine (6)
   WORD_RELATIONS: "quiz",
   COMPLETE_SENTENCE: "quiz",

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, "..", "out");
+const mapsDir = path.resolve(__dirname, "..", ".coverage", "maps");
 
 const COMPRESSIBLE_EXTS = new Set([
   ".html",
@@ -56,11 +57,30 @@ function flattenNextSegmentPrefetchFiles(rootDir) {
   return flattened;
 }
 
+// A coverage build publishes the same files as any other build. Its source maps
+// go to .coverage/maps, each named after the script it describes.
+function moveSourceMaps(rootDir) {
+  fs.rmSync(mapsDir, { recursive: true, force: true });
+  const files = walk(rootDir);
+  for (const file of files.filter((f) => /\.(js|css)$/.test(f))) {
+    const code = fs.readFileSync(file, "utf8");
+    const comment = /\n?(?:\/\/|\/\*)# sourceMappingURL=([^\s*]+)(?:\*\/)?\s*$/.exec(code);
+    if (!comment) continue;
+    const map = path.resolve(path.dirname(file), decodeURIComponent(comment[1]));
+    const target = path.join(mapsDir, `${path.relative(rootDir, file)}.map`);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(map, target);
+    fs.writeFileSync(file, code.slice(0, comment.index));
+  }
+  for (const file of files.filter((f) => f.endsWith(".map"))) fs.rmSync(file);
+}
+
 function main() {
   if (!fs.existsSync(outDir)) {
     console.warn("out/ directory does not exist yet; skipping postbuild.");
     return;
   }
+  if (process.env.COVERAGE === "1") moveSourceMaps(outDir);
   const flattenedCount = flattenNextSegmentPrefetchFiles(outDir);
   const files = walk(outDir).filter(
     (f) => !f.endsWith(".gz") && !f.endsWith(".br") && path.basename(f) !== "sw-manifest.json",
@@ -70,6 +90,7 @@ function main() {
   // retain the previous game's HTML and never discover new catalog routes.
   const revision = sha8(Buffer.concat([
     fs.readFileSync(path.join(outDir, "index.html")),
+    fs.readFileSync(path.join(outDir, "noa-worker.mjs")),
     fs.readFileSync(path.join(outDir, "generated", "asset-manifest.json")),
     fs.readFileSync(path.join(outDir, "sitemap.xml")),
   ]));

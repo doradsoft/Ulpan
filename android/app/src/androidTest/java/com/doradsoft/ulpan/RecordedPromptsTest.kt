@@ -37,6 +37,7 @@ class RecordedPromptsTest {
     @Test fun replayUsesExactPronunciationAndQuestionPunctuation() = runBlocking {
         val six = numberReading(6)
         assertNotNull(recordings.load(six))
+        assertNull(recordings.load(Reading(six.text, six.ipa, speaker = "ljspeech")))
         assertNull(recordings.load(Reading(six.text, "ʃeʃ")))
         assertNull(recordings.load(Reading(six.text + "?", six.ipa)))
         assertNull(recordings.load(Reading("___", six.ipa)))

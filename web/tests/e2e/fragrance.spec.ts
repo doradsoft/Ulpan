@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { type Page, expect, test } from "@playwright/test";
 import type { VisualCurriculumJson } from "../../src/games/clientData";
+import { type Page, expect, test } from "./test";
 
 const { fragrances }: VisualCurriculumJson = JSON.parse(
   readFileSync("public/generated/data/visual.json", "utf8"),

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
 import type { VisualCurriculumJson } from "../../src/games/clientData";
 import { clueCrop, memoryCrops } from "../../src/games/engines/paintings";
+import { expect, test } from "./test";
 
 const { scenes }: VisualCurriculumJson = JSON.parse(
   readFileSync("public/generated/data/visual.json", "utf8"),

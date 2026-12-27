@@ -12,7 +12,7 @@ function bucketForPath(pathname) {
     return VOICE_CACHE;
   }
   if (pathname.startsWith("/generated/")) return MEDIA_CACHE;
-  if (pathname.startsWith("/_next/static/") || pathname === "/index.html") return SHELL_CACHE;
+  if (pathname.startsWith("/_next/static/") || pathname === "/index.html" || pathname === "/noa-worker.mjs") return SHELL_CACHE;
   return ROUTES_CACHE;
 }
 

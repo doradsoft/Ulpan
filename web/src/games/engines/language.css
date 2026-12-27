@@ -1,0 +1,299 @@
+.language-exercise {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  gap: clamp(12px, 3.5dvh, 30px);
+  text-align: center;
+}
+
+.language-prompt,
+.language-response {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(8px, 2dvh, 20px);
+  width: 100%;
+  min-width: 0;
+}
+
+.language-exercise :is(input, [lang]) {
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.language-replay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffe8b7;
+  border: 1.5px solid #edc681;
+  padding: 8px 18px;
+  border-radius: 24px;
+  font-size: clamp(1.2rem, 4cqi, 1.65rem);
+  font-weight: 750;
+  color: var(--ink);
+  min-height: 48px;
+  max-width: 100%;
+}
+
+.language-replay svg {
+  width: 32px;
+  flex: none;
+}
+
+.language-replay:disabled svg {
+  opacity: 0.42;
+}
+
+.language-exercise[data-kind="picture"] .language-replay {
+  font-size: clamp(1.65rem, 7cqi, 2.8rem);
+}
+
+.language-picture-grid {
+  display: grid;
+  gap: clamp(8px, 2.2cqi, 18px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 840px);
+}
+
+.language-picture-grid .choice-tile {
+  grid-column: span 2;
+  box-shadow: 0 3px var(--border-warm);
+  padding: 6px;
+  overflow: hidden;
+}
+
+.language-picture-grid[data-count="3"] .choice-tile:last-child {
+  grid-column: 2 / span 2;
+}
+
+.language-picture-grid .choice-tile--correct {
+  box-shadow: 0 3px var(--teal);
+}
+
+.language-picture-grid .choice-tile--wrong {
+  box-shadow: 0 3px var(--error-edge);
+}
+
+.language-picture-grid .key-badge {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 6px;
+}
+
+.language-picture-grid img {
+  width: 100%;
+  height: min(34cqi, 23dvh, 240px);
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.language-picture-grid[data-scene="true"] .choice-tile {
+  flex-direction: column;
+  gap: 4px;
+  font-size: clamp(1.1rem, 4cqi, 1.35rem);
+}
+
+.language-picture-grid[data-scene="true"] img {
+  height: min(30cqi, 21dvh, 240px);
+}
+
+.language-picture-grid[data-count="2"] img {
+  height: min(40cqi, 31dvh, 300px);
+}
+
+.language-cue {
+  font-size: clamp(1.4rem, 5cqi, 2.2rem);
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.language-illustration {
+  width: 100%;
+  height: min(44cqi, 24dvh, 280px);
+  object-fit: contain;
+}
+
+.language-exercise[data-kind="sentence"] .language-illustration {
+  height: min(30cqi, 16dvh, 188px);
+}
+
+.language-response {
+  padding: clamp(10px, 2.8cqi, 28px);
+  background: white;
+  border: 2px solid var(--border-warm);
+  border-radius: 22px;
+  box-shadow: 0 3px var(--border-warm);
+  width: min(100%, 560px);
+}
+
+.language-response input,
+.language-answer {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 14px;
+  min-height: 60px;
+  padding: 10px;
+  border: 2px dashed var(--border-warm);
+  text-align: center;
+  font-weight: 650;
+  font-size: clamp(1.22rem, 4.4cqi, 1.7rem);
+}
+
+.language-answer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.language-answer span {
+  background: var(--teal-soft);
+  border-radius: 10px;
+  padding: 4px 9px;
+}
+
+.language-answer [data-error="true"] {
+  background: var(--error-bg);
+  color: var(--error-edge);
+}
+
+.language-response input {
+  border-style: solid;
+}
+
+.language-response [aria-invalid="true"],
+.language-answer[data-wrong="true"] {
+  background: var(--error-bg);
+  border-color: var(--error-edge);
+}
+
+.language-response input:disabled,
+.language-answer[data-solved="true"] {
+  background: var(--success-bg);
+  border-color: var(--teal);
+}
+
+.language-tiles,
+.language-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.language-tiles .choice-tile {
+  min-height: 46px;
+  font-size: clamp(1.1rem, 4.4cqi, 1.4rem);
+  padding: 6px 12px;
+  border-radius: 14px;
+  box-shadow: 0 2px var(--border-warm);
+}
+
+.language-response button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.language-response .chip-btn {
+  font-size: 1.1rem;
+  min-width: 96px;
+  min-height: 44px;
+}
+
+@container game-stage (min-width: 650px) {
+  .language-exercise:not([data-kind="picture"]) {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+
+  .language-picture-grid[data-count="3"] {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .language-picture-grid[data-count="3"] .choice-tile,
+  .language-picture-grid[data-count="3"] .choice-tile:last-child {
+    grid-column: auto;
+  }
+
+  .language-illustration,
+  .language-exercise[data-kind="sentence"] .language-illustration {
+    height: min(30cqi, 32dvh, 312px);
+  }
+}
+
+@media (max-height: 540px) {
+  .language-exercise,
+  .language-response,
+  .language-prompt {
+    gap: 8px;
+  }
+
+  .language-exercise .language-replay,
+  .language-exercise[data-kind="picture"] .language-replay {
+    padding: 4px 12px;
+    min-height: 40px;
+    font-size: 1.2rem;
+  }
+
+  .language-picture-grid {
+    gap: 8px;
+  }
+
+  .language-picture-grid .choice-tile {
+    padding: 3px;
+  }
+
+  .language-exercise .language-picture-grid img {
+    height: min(22cqi, 17dvh);
+  }
+
+  .language-response {
+    padding: 8px;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 560px) {
+  .language-picture-grid[data-count="4"] .choice-tile {
+    grid-column: auto;
+  }
+
+  .language-exercise .language-picture-grid img {
+    height: min(19cqi, 23dvh);
+  }
+
+  .language-illustration,
+  .language-exercise[data-kind="sentence"] .language-illustration {
+    height: min(20dvh, 104px);
+  }
+
+  .language-cue {
+    font-size: 1.45rem;
+  }
+
+  .language-answer {
+    min-height: 48px;
+    padding: 4px;
+    font-size: 1.1rem;
+  }
+
+  .language-tiles .choice-tile {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 380px) {
+  .language-exercise,
+  .language-prompt,
+  .language-response {
+    gap: 8px;
+  }
+}

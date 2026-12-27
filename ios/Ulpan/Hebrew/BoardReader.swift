@@ -109,6 +109,15 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         read(reading(text) ?? Reading(text, ""))
     }
 
+    /// A pack with its own voice never depends on an installed system voice.
+    func say(_ text: String, in pack: LanguagePack) {
+        guard soundOn, !text.isEmpty else { return }
+        if let reading = pack.reading(text) { return read(reading) }
+        stop()
+        guard pack.speaker == nil, pack.pronunciations == nil else { failed = true; return }
+        _ = speak(text, locale: pack.locale)
+    }
+
     func preview(_ reading: Reading) { read(reading) }
 
     func preview(_ text: String) {
@@ -171,8 +180,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 active = reading
                 if let clip {
                     await playPCM(clip)
-                } else {
+                } else if reading.speaker == Reading.hebrewSpeaker {
                     await useInstalledVoice(for: reading)
+                } else {
+                    failed = true
                 }
                 guard !Task.isCancelled else { return }
                 active = nil
@@ -203,17 +214,22 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         if player === audio { player = nil }
     }
 
-    // Generated questions without a supplied phonetic transcription use the installed Hebrew voice.
-    private func useInstalledVoice(for reading: Reading) async {
-        guard let voice = AVSpeechSynthesisVoice(language: "he-IL") else {
+    private func speak(_ text: String, locale: String) -> AVSpeechUtterance? {
+        guard let voice = AVSpeechSynthesisVoice(language: locale) else {
             failed = true
-            return
+            return nil
         }
-        let utterance = AVSpeechUtterance(string: reading.text)
+        let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.82
-        fallback = utterance
         system.speak(utterance)
+        return utterance
+    }
+
+    // Generated questions without a supplied phonetic transcription use the installed Hebrew voice.
+    private func useInstalledVoice(for reading: Reading) async {
+        guard let utterance = speak(reading.text, locale: "he-IL") else { return }
+        fallback = utterance
         while !Task.isCancelled && system.isSpeaking {
             try? await Task.sleep(for: .milliseconds(30))
         }

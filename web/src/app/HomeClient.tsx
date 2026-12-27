@@ -16,6 +16,7 @@ import {
   filterEligibleCards,
 } from "@/core/catalog";
 import { DealHistory } from "@/core/dealHistory";
+import { hasLanguageLessons } from "@/core/languages";
 import { useUlpanSession } from "@/core/sessionContext";
 import type {
   CardMeta,
@@ -381,19 +382,6 @@ export function HomeClient({
     return () => window.removeEventListener("keydown", onKey);
   }, [choosingCategories, infoModal, playRandom]);
 
-  const langTopicIds = useMemo(
-    () =>
-      new Set(
-        catalog.topics
-          .filter((t) => t.category === "לימוד שפות")
-          .map((t) => t.id),
-      ),
-    [catalog.topics],
-  );
-  const languagesSelected =
-    filter.selectedTopics.length > 0 &&
-    filter.selectedTopics.some((id) => langTopicIds.has(id));
-
   const selectedNames = [
     ...new Set(catalog.topics.map((t) => t.category)),
   ].flatMap((category) => {
@@ -506,43 +494,8 @@ export function HomeClient({
         </div>
       )}
 
-      {/* Languages Category Preview */}
-      {languagesSelected && (
-        <section>
-          <div className="subject-heading">
-            <h2>לימוד שפות</h2>
-            <div className="subject-heading-rule" />
-          </div>
-          <div
-            style={{
-              marginTop: 8,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-            }}
-          >
-            <LanguagePicker
-              value={filter.languages}
-              onChange={(languages) => setFilter((f) => ({ ...f, languages }))}
-            />
-            <div style={{ textAlign: "center", fontSize: "0.98rem" }}>
-              תתי־קטגוריות:{" "}
-              {catalog.topics
-                .filter(
-                  (t) =>
-                    langTopicIds.has(t.id) &&
-                    filter.selectedTopics.includes(t.id),
-                )
-                .map((t) => t.name)
-                .join(" · ")}{" "}
-              · משחקי השפות יתווספו בהמשך
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Empty Filter State */}
-      {eligibleCards.length === 0 && !languagesSelected ? (
+      {sections.length === 0 ? (
         <section
           style={{
             padding: "28px 16px",
@@ -580,6 +533,29 @@ export function HomeClient({
                 marginTop: 8,
               }}
             >
+              {section.category === "לימוד שפות" && (
+                <>
+                  <LanguagePicker
+                    value={filter.languages}
+                    onChange={(languages) =>
+                      setFilter((f) => ({ ...f, languages }))
+                    }
+                  />
+                  {section.rows.length === 0 &&
+                    hasLanguageLessons(filter.languages) && (
+                      <p className="language-availability">
+                        אין משחקי שפות שמתאימים לסינון הנוכחי.
+                        <button
+                          type="button"
+                          className="chip-btn"
+                          onClick={() => setFilter(DEFAULT_FILTER)}
+                        >
+                          להצגת כל המשחקים
+                        </button>
+                      </p>
+                    )}
+                </>
+              )}
               {section.rows.map(({ topic, items }) => (
                 <TopicCarousel
                   key={topic.id}

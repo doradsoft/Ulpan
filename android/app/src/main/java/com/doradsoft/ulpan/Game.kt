@@ -76,12 +76,18 @@ enum class StudyLanguage(val label: String) {
     YIDDISH("יידיש"),
 }
 
+internal val availableStudyLanguages by lazy { Game.entries.mapNotNull { it.studyLanguage }.distinct() }
+
 internal data class LanguageSelection(
     val primary: StudyLanguage = StudyLanguage.ENGLISH,
     val secondary: StudyLanguage? = null,
 ) : Serializable {
     val nativeLabel: String get() = "עברית"
     val activeLanguages: List<String> get() = listOfNotNull(nativeLabel, primary.label, secondary?.label)
+
+    val hasAvailablePack: Boolean get() = availableStudyLanguages.any { it in this }
+
+    operator fun contains(language: StudyLanguage): Boolean = language == primary || language == secondary
 
     fun withPrimary(language: StudyLanguage): LanguageSelection =
         copy(primary = language, secondary = secondary?.takeIf { it != language })
@@ -165,6 +171,7 @@ enum class Game(
     val dates: Set<Occasion> = emptySet(),
     val parashot: Set<Parasha> = emptySet(),
     internal val shelfMode: ShelfMode? = null,
+    val studyLanguage: StudyLanguage? = null,
 ) {
     GATES("שערי ירושלים", "חברו בקו כל שער לשמו", "לוח",
         setOf(Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG),
@@ -436,7 +443,13 @@ enum class Game(
     SUDOKU("סודוקו", "כל מספר פעם אחת בכל שורה, בכל טור ובכל ריבוע", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
-        setOf(Subcategory.TIME));
+        setOf(Subcategory.TIME)),
+    LANG_DAILY("אנגלית בבית", "הקשיבו, מצאו את התמונה ואייתו את המילה", "תרגיל", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING), studyLanguage = StudyLanguage.ENGLISH),
+    LANG_TALK("שיחה באנגלית", "הרכיבו משפטים קצרים משיחות יום־יום", "משפט", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING), studyLanguage = StudyLanguage.ENGLISH),
+    LANG_TORAH("הפרשה באנגלית", "גלו מילים באנגלית באיורי הפרשה", "תרגיל", allLevels - Difficulty.BABY,
+        setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_READING), studyLanguage = StudyLanguage.ENGLISH);
 
     private constructor(title: String, description: String, mode: ShelfMode, topic: Subcategory) :
         this(title, description, "שלב", mode.levels, setOf(topic), shelfMode = mode)
@@ -538,6 +551,7 @@ internal data class GameFilter(
     fun games(today: HebrewDay, review: Set<Game>? = reviewGames): List<Game> = Game.entries.filter { game ->
         (review == null || game in review) && (!seasonal || game.dates.any { today in it } || game.parashot.any { it in today.parashot }) &&
             (!selected || subcategories.isEmpty() || game.subcategories.any { it in subcategories }) &&
+            (game.studyLanguage == null || game.studyLanguage in languages) &&
             levelsFor(game).isNotEmpty()
     }
 
