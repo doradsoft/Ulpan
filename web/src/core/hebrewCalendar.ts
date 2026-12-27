@@ -131,6 +131,36 @@ const HEBREW_DAYS = [
   "ל׳",
 ];
 
+/** A year without its thousands, such as תשפ״ז for 5787. */
+export function hebrewYearLabel(year: number): string {
+  const rest = year % 1000;
+  const hundreds = Math.floor(rest / 100);
+  const tail = rest % 100;
+  // 15 and 16 are written ט״ו and ט״ז.
+  const special = tail === 15 || tail === 16;
+  const tens = special ? 0 : Math.floor(tail / 10);
+  const units = special ? "" : ["", ..."אבגדהוזחט"][tail % 10];
+  const letters = [
+    "ת".repeat(Math.floor(hundreds / 4)),
+    ["", ..."קרש"][hundreds % 4],
+    ["", ..."יכלמנסעפצ"][tens],
+    special ? (tail === 15 ? "טו" : "טז") : units,
+  ].join("");
+  return letters.length > 1
+    ? `${letters.slice(0, -1)}״${letters.slice(-1)}`
+    : `${letters}׳`;
+}
+
+export const FIRST_COPYRIGHT_YEAR = 5787;
+
+/** The first year alone, then a range once a later Hebrew year begins. */
+export function copyrightYears(year: number): string {
+  const first = hebrewYearLabel(FIRST_COPYRIGHT_YEAR);
+  return year > FIRST_COPYRIGHT_YEAR
+    ? `${first} - ${hebrewYearLabel(year)}`
+    : first;
+}
+
 export function isHebrewLeapYear(year: number): boolean {
   return (((7 * year + 1) % 19) + 19) % 19 < 7;
 }
