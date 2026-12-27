@@ -67,6 +67,48 @@ class ClassificationScreenTest {
     }
 
     @Test
+    fun statesTeachThroughSamplesFromDealThroughHintRetryAndPlacement() {
+        val rounds = classification(assets, Game.STATES).deal(Difficulty.BIG, Random(5))
+        ui.setContent {
+            CompositionLocalProvider(LocalGameOptions provides GameOptions(Difficulty.BIG, {}, false, {})) {
+                ChallengeRounds(Game.STATES, {}, Difficulty.BIG) { _, _ -> rounds }
+            }
+        }
+        val page = rounds.first()
+        fun verify(placed: Int) {
+            page.pieces.forEachIndexed { index, item ->
+                val symbol = requireNotNull(item.symbol)
+                val picture = ui.onNodeWithTag("sample-$symbol", useUnmergedTree = true)
+                val description = SampleArt.read(assets, symbol).description
+                picture.assert(hasContentDescription(description, substring = true)).assertIsDisplayed()
+                val card = ui.onNodeWithTag("drop-piece-$index")
+                if (index < placed) card.assert(hasStateDescription("הושלם"))
+                else card.assert(hasContentDescription(item.spoken.text)).assertHasClickAction()
+            }
+        }
+        fun place(index: Int, correct: Boolean) {
+            val chosen = ui.onNodeWithTag("drop-piece-$index").performClick()
+            if (index > 0) {
+                ui.onNodeWithTag("drop-piece-0").assertIsEnabled().performClick()
+                    .assert(hasStateDescription("הושלם"))
+                chosen.assertIsSelected()
+            }
+            val slot = page.targets.indices.first { page.accepts(index, it) == correct }
+            ui.onNodeWithTag("drop-target-$slot").performClick()
+            ui.mainClock.advanceTimeBy(800)
+        }
+        verify(0)
+        place(0, false)
+        ui.onNodeWithTag("hint").performClick()
+        verify(0)
+        for (i in page.pieces.indices) {
+            place(i, true)
+            verify(i + 1)
+        }
+        ui.onNodeWithTag("next-round").assertExists()
+    }
+
+    @Test
     fun sortEveryMetalAfterAMissAndAHint() {
         val lesson = classification(assets, Game.MAGNETS)
         val rounds = lesson.deal(Difficulty.BIG, Random(10))
@@ -76,8 +118,20 @@ class ClassificationScreenTest {
             }
         }
         val page = rounds.first()
+        for (item in page.pieces) {
+            val symbol = requireNotNull(item.symbol)
+            ui.onNodeWithTag("sample-$symbol", useUnmergedTree = true)
+                .assert(hasContentDescription(SampleArt.read(assets, symbol).description, substring = true))
+                .assertIsDisplayed()
+            ui.onNodeWithText(symbol, useUnmergedTree = true).assertIsDisplayed()
+        }
         fun place(i: Int, correct: Boolean) {
-            ui.onNodeWithTag("drop-piece-$i").performClick()
+            val chosen = ui.onNodeWithTag("drop-piece-$i").performClick()
+            if (i > 0) {
+                ui.onNodeWithTag("drop-piece-0").assertIsEnabled().performClick()
+                    .assert(hasStateDescription("הושלם"))
+                chosen.assertIsSelected()
+            }
             val slot = page.targets.indices.first { page.accepts(i, it) == correct }
             ui.onNodeWithTag("drop-target-$slot").performClick()
             ui.mainClock.advanceTimeBy(800)

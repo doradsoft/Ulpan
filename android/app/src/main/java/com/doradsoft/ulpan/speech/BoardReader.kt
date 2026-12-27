@@ -3,8 +3,6 @@ package com.doradsoft.ulpan.speech
 import com.doradsoft.ulpan.Analytics
 import android.content.res.AssetManager
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
 import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -173,7 +171,9 @@ class BoardReader<K : Any>(
         val before = now?.takeIf { patient && !name }
         if (before == null) stop()
         patient = polite && name && followUps.sumOf { it.syllables.size } <= 10
-        playback = scope.launch {
+        // Install the cancellation handler before a rapid mute can cancel this
+        // waiting job. Otherwise its predecessor can keep speaking unobserved.
+        playback = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 before?.join()
             } catch (e: CancellationException) {
@@ -196,7 +196,7 @@ class BoardReader<K : Any>(
     private suspend fun applaud(applause: Applause) {
         try {
             val pcm = withContext(Dispatchers.IO) { applause.samples(assets.readPcm("applause.pcm")) }
-            SpeechClip(pcm, emptyList()).play(AudioAttributes.CONTENT_TYPE_SONIFICATION) {}
+            gameAudio.play(SpeechClip(pcm, emptyList()), AudioAttributes.CONTENT_TYPE_SONIFICATION) {}
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -219,7 +219,7 @@ class BoardReader<K : Any>(
         failed = clip == null
         if (clip == null) return
         try {
-            clip.play { index -> syllable = index }
+            gameAudio.play(clip) { index -> syllable = index }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -274,37 +274,3 @@ fun <K : Any> rememberBoardReader(
 }
 
 internal const val sampleRate = 22_050
-
-private suspend fun SpeechClip.play(
-    contentType: Int = AudioAttributes.CONTENT_TYPE_SPEECH,
-    highlight: (Int?) -> Unit,
-) {
-    val track = AudioTrack.Builder()
-        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
-            .setContentType(contentType).build())
-        .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setSampleRate(sampleRate).build())
-        .setTransferMode(AudioTrack.MODE_STATIC)
-        .setBufferSizeInBytes(pcm.size * 2)
-        .build()
-    try {
-        check(track.write(pcm, 0, pcm.size) == pcm.size)
-        track.play()
-        // Follow the output clock, including device startup latency. Guard against a stalled route.
-        withTimeoutOrNull(1500L + pcm.size * 1000L / sampleRate) {
-            while (true) {
-                val sample = track.playbackHeadPosition
-                if (sample >= pcm.size) break
-                highlight(syllableAt(sample))
-                delay(16)
-            }
-        }
-    } finally {
-        // Drop queued samples immediately on mute, navigation or a new answer.
-        try {
-            if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.pause()
-        } finally {
-            track.release()
-        }
-    }
-}

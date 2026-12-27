@@ -123,8 +123,7 @@ private struct TypingGame: View {
             }
         }.onAppear {
             if words.isEmpty {
-                words = DealHistory.dealFresh(key: "TYPING:\(s.level.rawValue)",
-                                              signature: { $0.map(\.word).joined(separator: ",") }) {
+                words = DealHistory.dealRounds(key: "TYPING:\(s.level.rawValue)", signature: \.word) {
                     WritingWord.deal(level: s.level, today: s.today)
                 }
             }
@@ -162,7 +161,7 @@ private struct TypingBoard: View {
                     selected = nil
                     reader.read(lesson.whole, followedBy: [lesson.spelling])
                 } label: {
-                    Image(systemName: "speaker.wave.2.fill").frame(width: 40, height: 44)
+                    WordSpeaker(word: lesson.word)
                 }.accessibilityLabel("האזנה למילה ולאותיות")
             }.frame(maxHeight: 94)
             HebrewField(text: Binding(get: { draft }, set: {

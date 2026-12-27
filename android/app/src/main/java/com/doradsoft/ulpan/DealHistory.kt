@@ -5,7 +5,8 @@ import kotlin.random.Random
 /** Keeps recent deal signatures per game/level so relaunches and replays feel fresh. */
 internal object DealHistory {
     private const val MAX_RECENT = 3
-    private val recent = HashMap<String, ArrayDeque<String>>()
+    private data class Signature(val opening: String, val deal: String)
+    private val recent = HashMap<String, ArrayDeque<Signature>>()
     private val recentGames = ArrayDeque<Game>()
 
     @Synchronized
@@ -13,34 +14,41 @@ internal object DealHistory {
         key: String,
         attempts: Int = 12,
         signature: (T) -> String,
+        opening: ((T) -> String)? = null,
         build: (Int) -> T,
     ): Pair<Int, T> {
         val history = recent.getOrPut(key) { ArrayDeque() }
+        fun identify(candidate: T): Signature {
+            val deal = signature(candidate)
+            return Signature(opening?.invoke(candidate) ?: deal, deal)
+        }
+        // First choose a new opener, then the least recently seen one. If the start
+        // is fixed, the rest of the deal breaks ties. Zero is an entirely new deal.
+        fun rank(sig: Signature): Int {
+            val start = history.indexOfLast { it.opening == sig.opening } + 1
+            val full = history.indexOfLast { it.deal == sig.deal } + 1
+            return start * (MAX_RECENT + 1) + full
+        }
         var bestSeed = Random.nextInt()
         var best = build(bestSeed)
-        var bestSig = signature(best)
-        if (bestSig !in history) {
-            record(history, bestSig)
-            return bestSeed to best
-        }
-        var bestAge = history.indexOf(bestSig)
-        repeat((attempts - 1).coerceAtLeast(0)) {
+        var bestSig = identify(best)
+        var bestRank = rank(bestSig)
+        for (attempt in 1 until attempts) {
+            if (bestRank == 0) break
             val seed = Random.nextInt()
             val candidate = build(seed)
-            val sig = signature(candidate)
-            if (sig !in history) {
-                record(history, sig)
-                return seed to candidate
-            }
-            val age = history.indexOf(sig)
-            if (age < bestAge) {
-                bestAge = age
+            val sig = identify(candidate)
+            val priority = rank(sig)
+            if (priority < bestRank) {
+                bestRank = priority
                 bestSeed = seed
                 best = candidate
                 bestSig = sig
             }
         }
-        record(history, bestSig)
+        history.remove(bestSig)
+        history.addLast(bestSig)
+        while (history.size > MAX_RECENT) history.removeFirst()
         return bestSeed to best
     }
 
@@ -60,11 +68,5 @@ internal object DealHistory {
     fun clear() {
         recent.clear()
         recentGames.clear()
-    }
-
-    private fun record(history: ArrayDeque<String>, sig: String) {
-        history.remove(sig)
-        history.addLast(sig)
-        while (history.size > MAX_RECENT) history.removeFirst()
     }
 }

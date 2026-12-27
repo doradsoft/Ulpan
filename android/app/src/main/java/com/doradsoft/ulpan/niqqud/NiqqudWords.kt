@@ -124,11 +124,15 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
             }) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pressable(Modifier.height(48.dp), if (highlight == null) Color.White else honey, edge,
-                    tag = "listen-word", onClick = { reader.read(example.reading) }) {
-                    Text("האזנה  ·  ${filled.size} מתוך ${board.holes.size}",
-                        Modifier.fillMaxHeight().wrapContentHeight().padding(horizontal = 18.dp),
-                        fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, fontSize = 18.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    WordImages(rememberWordPictures(example.reading.text).prompt, 48.dp)
+                    Pressable(Modifier.weight(1f, fill = false).height(48.dp), if (highlight == null) Color.White else honey, edge,
+                        tag = "listen-word", onClick = { reader.read(example.reading) }) {
+                        Text("האזנה  ·  ${filled.size} מתוך ${board.holes.size}",
+                            Modifier.fillMaxHeight().wrapContentHeight().padding(horizontal = 10.dp),
+                            fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, fontSize = 18.sp)
+                    }
                 }
                 val letters = example.letters
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

@@ -2,6 +2,18 @@ import SwiftUI
 
 struct LanguageGame: View {
     @ObservedObject var s: GameSession
+
+    var body: some View {
+        if let pack = AdventureLibrary.shared.pack(for: s.id) {
+            AdventureGame(s: s, pack: pack)
+        } else {
+            LanguageCourseGame(s: s)
+        }
+    }
+}
+
+private struct LanguageCourseGame: View {
+    @ObservedObject var s: GameSession
     @State private var course: LanguageCourse?
     private var pack: LanguagePack? { LanguageLibrary.shared.pack(for: s.id) }
 

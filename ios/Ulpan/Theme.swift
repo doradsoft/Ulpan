@@ -71,7 +71,10 @@ struct Art: View {
 
     static func load(_ name: String) -> UIImage? {
         if let image = cache.object(forKey: name as NSString) { return image }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"),
+        // resources.py flattens asset folders, including samples/*.png, into the app bundle.
+        let file = (name as NSString).lastPathComponent
+        let suffix: String? = file.hasSuffix(".png") ? nil : "webp"
+        guard let url = Bundle.main.url(forResource: file, withExtension: suffix),
               let image = UIImage(contentsOfFile: url.path) else { return nil }
         let cost = Int(image.size.width * image.size.height * 4)
         cache.setObject(image, forKey: name as NSString, cost: cost)
@@ -81,6 +84,38 @@ struct Art: View {
     var body: some View {
         if let image = Self.load(name) {
             Image(uiImage: image).resizable().scaledToFit().accessibilityHidden(true)
+        }
+    }
+}
+
+/// The printed words and their narration already supply the accessible names.
+struct WordPictures: View {
+    let stems: [String]
+    let side: CGFloat
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(stems, id: \.self) { stem in
+                Art(stem).frame(width: side, height: side)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Share the replay button's space with the illustration so the keyboard and drawing area stay clear.
+struct WordSpeaker: View {
+    let word: String
+
+    var body: some View {
+        if let stem = WordArt.shared.pictures(in: word, limit: 1).first {
+            Art(stem).frame(width: 48, height: 48)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "speaker.wave.2.fill").font(.caption2.bold()).foregroundStyle(.white)
+                        .padding(4).background(Color.tealGame, in: Circle())
+                }
+        } else {
+            Image(systemName: "speaker.wave.2.fill").frame(width: 42, height: 44)
         }
     }
 }

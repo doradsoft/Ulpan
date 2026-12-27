@@ -52,7 +52,7 @@ struct WeatherGame: View {
         .padding(.vertical, 4)
         .onAppear {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "WEATHER:\(s.level.rawValue)", signature: { $0.map(\.key).joined(separator: ";") }) {
+                rounds = DealHistory.dealRounds(key: "WEATHER:\(s.level.rawValue)", signature: \.key) {
                     WeatherTask.deal(level: s.level)
                 }
             }
@@ -504,6 +504,8 @@ struct Thermo {
     var card = [Reading]()
     var zones = false, both = false, marked = false
     private(set) var value: Int
+    private var adjusted = false
+    private(set) var guidance: NumericGuidance?
 
     init(_ question: String, _ place: ThermoPlace, _ target: ClosedRange<Int>, start: Int, done: String, card: [Reading] = [],
          zones: Bool = false, both: Bool = false, marked: Bool = false) {
@@ -559,7 +561,18 @@ struct Thermo {
         }
     }
 
-    mutating func move(to degree: Int) { value = min(place.to, max(place.from, degree)) }
+    mutating func move(to degree: Int) {
+        let next = min(place.to, max(place.from, degree))
+        if next != value { adjusted = true }
+        value = next
+        guidance = nil
+    }
+
+    /// Free exploration has no guidance. Check a numeric target only when the player lets go.
+    mutating func settle() {
+        guard adjusted, !zones, target.lowerBound == target.upperBound else { return }
+        guidance = NumericGuidance(value, target: target.lowerBound)
+    }
 
     /// The liquid was let go. The round ends by itself on the right degree, and anywhere else the player only hears where it stands.
     var settled: Bool { target.contains(value) }
@@ -575,6 +588,7 @@ private struct ThermoBoard: View {
 
     var body: some View {
         let shown = s.solved && !round.settled ? round.target.lowerBound : round.value
+        let guidance = s.solved ? nil : round.guidance
         VStack(spacing: 8) {
             if !round.card.isEmpty { card }
             HStack(spacing: 8) {
@@ -585,7 +599,17 @@ private struct ThermoBoard: View {
                     }
                     .frame(width: area.size.width, height: area.size.height)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 24)).accessibilityHidden(true)
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .overlay(alignment: .bottom) {
+                    if let guidance {
+                        Text(guidance.display).font(.perek(.headline)).foregroundStyle(.white)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .padding(.horizontal, 12).padding(.vertical, 5)
+                            .background(Color(hex: "B43B26"), in: Capsule()).padding(6)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .accessibilityHidden(true)
                 GeometryReader { area in
                     Color.clear.modifier(ThermoScale(round: round, shown: CGFloat(shown), lit: s.hint && !s.solved))
                         .animation(.easeOut(duration: 0.12), value: shown)
@@ -598,7 +622,9 @@ private struct ThermoBoard: View {
                         }.onEnded { _ in letGo() })
                 }
                 .frame(width: round.both ? 150 : 112)
-                .accessibilityElement().accessibilityLabel("מדחום").accessibilityValue(Celsius.degrees(round.value).text).accessibilityIdentifier("thermometer")
+                .accessibilityElement().accessibilityLabel("מדחום")
+                .accessibilityValue(Celsius.degrees(shown).text + (guidance.map { ", " + $0.accessibility } ?? ""))
+                .accessibilityIdentifier("thermometer")
             }
             if !s.solved { controls }
         }
@@ -610,6 +636,7 @@ private struct ThermoBoard: View {
 
     private func letGo() {
         guard !s.solved else { return }
+        round.settle()
         if round.settled { s.answer(true, completionName: round.done) } else { s.reader.preview(round.feeling) }
     }
 

@@ -93,6 +93,9 @@ internal class QuizRound(
                 miss = null
             }
         }
+        val body = if (solved) quiz.revealed() else quiz.text
+        val pictures = if (quiz.point.isEmpty() && quiz.counters.isEmpty() && quiz.art == null)
+            rememberWordPictures(body, quiz.choices) else null
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             val panel = RoundedCornerShape(21.dp)
@@ -104,10 +107,11 @@ internal class QuizRound(
                     val voice = requireNotNull(quiz.body)
                     val map = quiz.point.isNotEmpty()
                     val artId = quiz.art?.let(::quizArtId)
-                    val body = if (solved) quiz.revealed() else quiz.text
                     val current = if (solved) null else reader.highlightFor(voice)
                     if (artId != null) {
                         Image(painterResource(artId), null, Modifier.weight(1.1f).padding(4.dp))
+                    } else if (pictures != null) {
+                        WordImages(pictures.prompt, 112.dp, Modifier.weight(if (body.length > 60) .3f else .7f, fill = false))
                     }
                     ReadAlongText(readAlong(body, current), Modifier.fillMaxWidth().weight(if (map) .4f else if (artId != null) .75f else 1f)
                         .clickable(enabled = !solved) { reader.read(voice) }.wrapContentHeight(),
@@ -136,9 +140,14 @@ internal class QuizRound(
                                 onClick = { onNumber(index)?.let(answer) }) {
                                 val content = Modifier.fillMaxSize().padding(start = 22.dp, end = 7.dp, top = 5.dp, bottom = 5.dp)
                                 if (quiz.counters.isNotEmpty()) Dots(value.toInt(), Teal, content, pattern = dotPattern)
-                                else BasicText(value, content.wrapContentHeight(), maxLines = 4,
-                                    style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center), autoSize = TextAutoSize.StepBased(10.sp, 24.sp))
+                                else Column(content, horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center) {
+                                    val image = pictures?.answers?.getOrNull(index)
+                                    if (image != null) WordImages(listOf(image), 62.dp, Modifier.weight(.9f, fill = false))
+                                    BasicText(value, Modifier.weight(1f, fill = false), maxLines = 4,
+                                        style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold,
+                                            textAlign = TextAlign.Center), autoSize = TextAutoSize.StepBased(10.sp, 24.sp))
+                                }
                                 Text(if (right) "✓" else if (wrong) "×" else (index + 1).toString(),
                                     Modifier.align(Alignment.TopStart).padding(3.dp).background(Paper, CircleShape).size(19.dp),
                                     fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink,

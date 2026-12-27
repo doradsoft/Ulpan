@@ -5,6 +5,7 @@ import SwiftUI
 enum DealHistory {
     private static let maxRecent = 3
     private static var recent: [String: [String]] = [:]
+    private static var lastOpening: [String: String] = [:]
     private static var layouts: [String: [Int]] = [:]
     private static var recentGames: [String] = []
 
@@ -14,30 +15,46 @@ enum DealHistory {
         signature: (T) -> String,
         build: () -> T
     ) -> T {
+        choose(key: key, attempts: attempts, identify: { (signature($0), nil) }, build: build)
+    }
+
+    /// Compare the exercise the child sees first separately from the rest of the deal.
+    /// Re-deal only on a collision, without moving harder exercises to the front.
+    static func dealRounds<Round>(
+        key: String,
+        attempts: Int = 5,
+        signature: (Round) -> String,
+        detail: (Round) -> String = { _ in "" },
+        build: () -> [Round]
+    ) -> [Round] {
+        choose(key: key, attempts: attempts, identify: { rounds in
+            let ids = rounds.map(signature)
+            let all = zip(ids, rounds).map { $0 + "\u{1f}" + detail($1) }
+            return (all.joined(separator: "\u{1e}"), ids.first)
+        }, build: build)
+    }
+
+    private static func choose<T>(
+        key: String, attempts: Int, identify: (T) -> (deal: String, opening: String?), build: () -> T
+    ) -> T {
         var history = recent[key] ?? []
-        var best = build()
-        var bestSig = signature(best)
-        if !history.contains(bestSig) {
-            record(key, &history, bestSig)
-            return best
-        }
-        var bestAge = history.firstIndex(of: bestSig) ?? Int.max
-        for _ in 1..<max(1, attempts) {
+        func draw() -> (value: T, deal: String, opening: String?, rank: (Int, Int)) {
             let candidate = build()
-            let sig = signature(candidate)
-            if !history.contains(sig) {
-                record(key, &history, sig)
-                return candidate
-            }
-            let age = history.firstIndex(of: sig) ?? Int.max
-            if age < bestAge {
-                bestAge = age
-                best = candidate
-                bestSig = sig
-            }
+            let (deal, opening) = identify(candidate)
+            let changed = opening == nil || opening != lastOpening[key]
+            // Prefer a fresh opener. With a fixed opener, prefer an unseen deal, then the oldest.
+            let rank = (changed ? 1 : 0, history.firstIndex(of: deal) ?? Int.max)
+            return (candidate, deal, opening, rank)
         }
-        record(key, &history, bestSig)
-        return best
+        var picked = draw()
+        for _ in 1..<max(1, attempts) {
+            if picked.rank == (1, Int.max) { break }
+            let candidate = draw()
+            if candidate.rank > picked.rank { picked = candidate }
+        }
+        record(key, &history, picked.deal)
+        lastOpening[key] = picked.opening
+        return picked.value
     }
 
     static func previousLayout(for key: String) -> [Int] { layouts[key] ?? [] }
@@ -56,6 +73,7 @@ enum DealHistory {
 
     static func clear() {
         recent.removeAll()
+        lastOpening.removeAll()
         layouts.removeAll()
         recentGames.removeAll()
     }
@@ -99,6 +117,8 @@ final class GameSession: ObservableObject {
     var onLetter: ((Int) -> Void)?
     var onEnter: (() -> Void)?
     private var narration = [Reading]()
+    private var spokenInstructions = [Reading]()
+    private var hintDuration = 4.2
     private var restoreSolved = false
     private var retryTask: Task<Void, Never>?
     private var hintTask: Task<Void, Never>?
@@ -128,7 +148,7 @@ final class GameSession: ObservableObject {
     }
 
     func begin(total: Int, question: String, source: String = "", hint: Bool = false,
-               narration: [Reading] = [], autoplay: (() -> Void)? = nil) {
+               hintDuration: Double = 4.2, narration: [Reading] = [], autoplay: (() -> Void)? = nil) {
         reader.stop()
         dismissHint()
         pairs.begin()
@@ -141,7 +161,9 @@ final class GameSession: ObservableObject {
         self.question = question
         self.source = source
         self.hasHint = hint
+        self.hintDuration = hintDuration
         self.narration = narration
+        spokenInstructions = []
         guard !solved else { return }
         if let autoplay { autoplay() } else { repeatPrompt() }
     }
@@ -163,9 +185,22 @@ final class GameSession: ObservableObject {
 
     func repeatPrompt() {
         guard reader.soundOn else { return }
+        if let first = spokenInstructions.first {
+            reader.read(first, followedBy: Array(spokenInstructions.dropFirst()))
+            return
+        }
         let prompt = reader.reading(question) ?? Reading(question, "")
         reader.read(prompt, followedBy: narration)
         if !narration.isEmpty { reader.prepare(narration) }
+    }
+
+    /// Some lessons display directions in Hebrew but ask the child to listen in another language.
+    func speakInstructions(_ lines: [Reading], question: String? = nil) {
+        if let question { self.question = question }
+        retryTask?.cancel()
+        retrying = false
+        spokenInstructions = lines
+        repeatPrompt()
     }
 
     func say(_ text: String) { reader.say(text) }
@@ -212,8 +247,8 @@ final class GameSession: ObservableObject {
         if hint { dismissHint(); return }
         hint = true
         Analytics.visit.hint()
-        hintTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(4.2)) } catch { return }
+        hintTask = Task { [weak self, hintDuration] in
+            do { try await Task.sleep(for: .seconds(hintDuration)) } catch { return }
             self?.hint = false
         }
     }

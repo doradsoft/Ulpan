@@ -9,6 +9,7 @@ import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSettledAnswer } from "./useSettledAnswer";
 
 /* ============================================================================
  * SHARED HELPERS (LEVEL INDEX, RANDOM, TIME WORDS, SHEKELS)
@@ -429,6 +430,13 @@ function AnalogClockGame(props: GameEngineProps) {
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragHandRef = useRef<"hour" | "minute" | null>(null);
+  const clockCorrect =
+    lesson?.mode === "set" && clockMod720(time) === clockMod720(lesson.target);
+  const checkClock = () =>
+    submitAnswer(clockCorrect, {
+      completionSpeech: clockWords12(lesson.target),
+    });
+  useSettledAnswer(lesson, time, !solved && clockCorrect, checkClock);
 
   useEffect(() => {
     if (!lesson) return;
@@ -859,14 +867,7 @@ function AnalogClockGame(props: GameEngineProps) {
                   color: "#FFFFFF",
                   fontWeight: 800,
                 }}
-                onClick={() =>
-                  submitAnswer(
-                    clockMod720(time) === clockMod720(lesson.target),
-                    {
-                      completionSpeech: clockWords12(lesson.target),
-                    },
-                  )
-                }
+                onClick={checkClock}
               >
                 בדיקת השעה
               </button>
@@ -2600,6 +2601,16 @@ function LengthMeasureGame(props: GameEngineProps) {
 
   const round = rounds[stage] ?? rounds[0];
   const [cut, setCut] = useState<number>(10);
+  const ribbon = round?.kind === "ribbon" ? round : undefined;
+  const tol = ribbon?.step === 1 && ribbon.task !== "order" ? 1 : 0;
+  const fits = !!ribbon && Math.abs(cut - ribbon.target) <= tol;
+  const checkRibbon = () => {
+    if (ribbon)
+      submitAnswer(fits, {
+        completionSpeech: lengthText(ribbon.target, ribbon.step === 1),
+      });
+  };
+  useSettledAnswer(ribbon, cut, !solved && fits, checkRibbon);
   const [rulerAt, setRulerAt] = useState<number>(0);
   const [pickedTag, setPickedTag] = useState<string | null>(null);
   const [placedSizes, setPlacedSizes] = useState<string[]>([]);
@@ -2861,7 +2872,6 @@ function LengthMeasureGame(props: GameEngineProps) {
 
   // Ribbon Workshop (physical LTR 0..140mm ruler)
   const shownCut = solved ? round.target : cut;
-  const tol = round.step === 1 && round.task !== "order" ? 1 : 0;
 
   return (
     <div
@@ -3135,14 +3145,7 @@ function LengthMeasureGame(props: GameEngineProps) {
                   color: "#FFFFFF",
                   fontWeight: 800,
                 }}
-                onClick={() =>
-                  submitAnswer(Math.abs(cut - round.target) <= tol, {
-                    completionSpeech: lengthText(
-                      round.target,
-                      round.step === 1,
-                    ),
-                  })
-                }
+                onClick={checkRibbon}
               >
                 ✂️ גזירת הסרט
               </button>
@@ -3436,6 +3439,15 @@ function KitchenMeasureGame(props: GameEngineProps) {
   const step = steps[stage] ?? steps[0];
   const [cupMark, setCupMark] = useState<number>(0);
   const [spoons, setSpoons] = useState<number>(0);
+  const measured = step?.kind === "spoons" ? spoons : cupMark;
+  useSettledAnswer(
+    step,
+    measured,
+    !solved &&
+      (step?.kind === "spoons" || step?.kind === "cup") &&
+      measured === step.target,
+    () => submitAnswer(true),
+  );
   const [inside, setInside] = useState<number>(0);
   const [tare, setTare] = useState<number>(0);
 

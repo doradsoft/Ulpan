@@ -10,6 +10,17 @@ struct Quiz {
     let mapArt: String?
     let art: String?
 
+    // A blank stays blank until the answer actually appears in the sentence.
+    func pictures(solved: Bool) -> [String] {
+        guard art == nil, mapArt == nil, counters.isEmpty else { return [] }
+        return WordArt.shared.pictures(in: solved ? revealed : text)
+    }
+
+    var choicePictures: [String] {
+        guard art == nil, mapArt == nil, counters.isEmpty else { return [] }
+        return WordArt.shared.balancedChoices(choices)
+    }
+
     var question: String {
         switch key {
         case "city": "מהי עיר הבירה של \(text)?"
@@ -43,6 +54,11 @@ struct Quiz {
     }
 
     static func deal(_ id: String, _ level: Level) -> [Self] {
+        dealer(id, level)()
+    }
+
+    /// Prepare the question bank once, including when a recent opener needs another draw.
+    static func dealer(_ id: String, _ level: Level) -> () -> [Self] {
         let file = "quiz_" + id.lowercased()
         guard let url = Bundle.main.url(forResource: file, withExtension: "tsv"),
               let content = try? String(contentsOf: url, encoding: .utf8) else {
@@ -51,6 +67,10 @@ struct Quiz {
         let rows = content.split(whereSeparator: \.isNewline).map { $0.components(separatedBy: "\t") }
             .filter { $0[0].contains(String(level.rawValue)) }
         let groups = Dictionary(grouping: rows, by: { $0[1] })
+        return { draw(from: groups, level: level) }
+    }
+
+    private static func draw(from groups: [String: [[String]]], level: Level) -> [Self] {
         var seen = Set<String>()
         var result = [Self]()
         for group in groups.values.shuffled() {

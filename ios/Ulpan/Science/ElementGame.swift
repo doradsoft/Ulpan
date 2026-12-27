@@ -50,6 +50,7 @@ extension Matter.Block {
 struct ElementBackground: View {
     let block: Matter.Block
     let missing: [Int]
+    let read: (Reading) -> Void
 
     var body: some View {
         GeometryReader { proxy in
@@ -69,9 +70,14 @@ struct ElementBackground: View {
                 ForEach(block.elements.indices, id: \.self) { index in
                     if !missing.contains(index) {
                         let rect = grid.cell(index)
-                        ElementCard(element: block.elements[index], numbered: true, display: .given)
-                            .frame(width: rect.width, height: rect.height)
-                            .position(x: rect.midX, y: rect.midY)
+                        let element = block.elements[index]
+                        Button { read(element.reading) } label: {
+                            ElementCard(element: element, numbered: true, display: .given)
+                                .frame(width: rect.width, height: rect.height)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(element.label)
+                        .position(x: rect.midX, y: rect.midY)
                     }
                 }
             }
@@ -113,14 +119,8 @@ struct ElementCard: View {
                 Text(display == .error ? "×" : numbered ? String(element.number) : "?")
                     .font(.perek(.title2, .bold)).foregroundStyle(edge)
             } else {
-                VStack(spacing: 0) {
-                    HStack(spacing: 4) {
-                        Text(String(element.number)).font(.perek(.caption, .bold))
-                        Text(element.symbol).font(.perek(.title2, .bold))
-                    }
-                    Text(element.reading.text).font(.perek(.subheadline, .bold))
-                }
-                .padding(2).foregroundStyle(display == .placed ? Color.white : Color.ink)
+                SampleCard(sample: element.sample, name: element.reading.text, symbol: element.symbol, number: element.number)
+                    .padding(2).foregroundStyle(display == .placed ? Color.white : Color.ink)
             }
             RoundedRectangle(cornerRadius: 11).stroke(edge, lineWidth: display == .selected ? 3 : 1)
         }

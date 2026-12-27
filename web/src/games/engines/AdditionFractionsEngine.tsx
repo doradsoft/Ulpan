@@ -12,6 +12,8 @@ import {
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useState } from "react";
 import { ChoiceButton, CountableNumberView } from "./ChoiceButton";
+import { type FractionTarget, dealScales, fractionId } from "./scales";
+import { useSettledAnswer } from "./useSettledAnswer";
 
 interface AdditionRound {
   a: number;
@@ -106,15 +108,6 @@ export function dealAddition(
   });
 }
 
-interface FractionTarget {
-  n: number;
-  d: number;
-  label: string;
-  totalFruits?: number;
-  rightN?: number;
-  rightD?: number;
-}
-
 export default function AdditionFractionsEngine({
   card,
   level,
@@ -162,7 +155,11 @@ export default function AdditionFractionsEngine({
               ...math.fractions.filter((f) => f.d <= maxDen),
               ...(level === 1 ? [{ n: 2, d: 4, label: "שני רבעים" }] : []),
             ];
-            setFracRounds(shuffleArray(pool).slice(0, 5));
+            setFracRounds(
+              DealHistory.dealFreshRounds(`SLICES:${level}`, fractionId, () =>
+                shuffleArray(pool).slice(0, 5),
+              ),
+            );
           } else if (card.id === "BASKET") {
             const [minT, maxT] =
               level === 1 ? [3, 8] : level === 2 ? [6, 12] : [10, 16];
@@ -174,28 +171,17 @@ export default function AdditionFractionsEngine({
                 }
               }
             }
-            setFracRounds(shuffleArray(candidates).slice(0, 5));
-          } else {
-            // SCALES
-            const pool = math.weights.filter((w) => w.d <= maxDen);
-            const deals: FractionTarget[] = Array.from(
-              { length: 5 },
-              (_, idx) => {
-                if (idx === 0) {
-                  const base = math.fractions.filter(
-                    (x) => x.d * 2 <= Math.max(4, maxDen),
-                  )[0] ?? {
-                    n: 1,
-                    d: 2,
-                    label: "חצי",
-                  };
-                  return { ...base, rightN: base.n * 2, rightD: base.d * 2 };
-                }
-                const [p1, p2] = shuffleArray(pool);
-                return { ...p1, rightN: p2.n, rightD: p2.d };
-              },
+            setFracRounds(
+              DealHistory.dealFreshRounds(`BASKET:${level}`, fractionId, () =>
+                shuffleArray(candidates).slice(0, 5),
+              ),
             );
-            setFracRounds(shuffleArray(deals));
+          } else {
+            setFracRounds(
+              DealHistory.dealFreshRounds(`SCALES:${level}`, fractionId, () =>
+                dealScales(math, level),
+              ),
+            );
           }
         })
         .catch(() => {});
@@ -207,6 +193,16 @@ export default function AdditionFractionsEngine({
 
   const curAdd = addRounds[stage];
   const curFrac = fracRounds[stage];
+  const count = card.id === "SLICES" ? filledSlots.length : selectedFruits.size;
+  const matched =
+    !!curFrac &&
+    (card.id === "SLICES"
+      ? count === curFrac.n
+      : card.id === "BASKET" &&
+        count * curFrac.d === (curFrac.totalFruits ?? 6) * curFrac.n);
+  const checkPart = () =>
+    submitAnswer(matched, { completionSpeech: curFrac.label });
+  useSettledAnswer(curFrac, count, !solved && matched, checkPart);
 
   useEffect(() => {
     setFilledSlots([]);
@@ -228,13 +224,14 @@ export default function AdditionFractionsEngine({
       configureStage({
         total: fracRounds.length,
         question: `הניחו פרוסות בעוגה לפי השבר ${curFrac.n}/${curFrac.d}`,
-        source: "בראשית י״ח, ו׳ · לחצו על הערימה או על גזרה בעוגה ואז על בדיקה",
+        source:
+          "בראשית י״ח, ו׳ · לחצו על הערימה או על גזרה בעוגה והמתינו או לחצו על בדיקה",
       });
     } else if (card.id === "BASKET" && curFrac) {
       configureStage({
         total: fracRounds.length,
         question: `בחרו ${curFrac.n}/${curFrac.d} מתוך ${curFrac.totalFruits} הרימונים למשלוח מנות`,
-        source: "דברים ח׳, ח׳ · לחצו על הרימונים ואז על בדיקה",
+        source: "דברים ח׳, ח׳ · לחצו על הרימונים והמתינו או לחצו על בדיקה",
       });
     } else if (card.id === "SCALES" && curFrac) {
       configureStage({
@@ -482,11 +479,7 @@ export default function AdditionFractionsEngine({
               className="chip-btn chip-btn--active"
               data-testid="check-slices"
               disabled={solved || filledSlots.length === 0}
-              onClick={() => {
-                submitAnswer(filledSlots.length === curFrac.n, {
-                  completionSpeech: curFrac.label,
-                });
-              }}
+              onClick={checkPart}
             >
               בדיקה
             </button>
@@ -567,15 +560,7 @@ export default function AdditionFractionsEngine({
             className="chip-btn chip-btn--active"
             data-testid="check-basket"
             disabled={solved || selectedFruits.size === 0}
-            onClick={() => {
-              // Integer cross-product scoring: selected * d === total * n (spec.md)
-              submitAnswer(
-                selectedFruits.size * curFrac.d === total * curFrac.n,
-                {
-                  completionSpeech: curFrac.label,
-                },
-              );
-            }}
+            onClick={checkPart}
           >
             בדיקה
           </button>

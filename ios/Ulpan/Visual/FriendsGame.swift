@@ -323,7 +323,7 @@ struct FriendsGame: View {
         .padding(.vertical, 4)
         .onAppear {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "BEIN_ADAM:\(s.level.rawValue)", signature: { $0.map(\.key).joined(separator: ";") }) {
+                rounds = DealHistory.dealRounds(key: "BEIN_ADAM:\(s.level.rawValue)", signature: \.key) {
                     FriendsTask.deal(level: s.level)
                 }
             }

@@ -26,6 +26,13 @@ class LanguagePacksTest(unittest.TestCase):
                 bindings[card] = pack["id"]
                 self.assertGreaterEqual(len(pack[deck]), 5)
         self.assertEqual(len(PACKS["languages"]), len(set(bindings.values())))
+        adventures = json.loads((MAIN / "assets/adventures.json").read_text(encoding="utf-8"))
+        for pack in adventures["languages"]:
+            self.assertIn(pack["id"], bindings.values())
+            for card in pack["cards"].values():
+                self.assertNotIn(card, bindings)
+                self.assertIn(card, units)
+                bindings[card] = pack["id"]
         declarations = re.findall(r'^    (\w+)\("[^"]+", "[^"]+", (?:(?!\n    [A-Z_]+\(")[\s\S])*?studyLanguage = StudyLanguage\.(\w+)',
                                   catalog.split("enum class Game(")[1].split("private constructor")[0], re.M)
         self.assertEqual(dict(declarations), bindings)

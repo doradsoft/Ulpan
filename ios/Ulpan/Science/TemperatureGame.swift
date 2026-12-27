@@ -14,8 +14,7 @@ struct TemperatureGame: View {
         .environment(\.layoutDirection, .leftToRight)
         .task(id: s.stage) {
             if rounds.isEmpty {
-                rounds = DealHistory.dealFresh(key: "TEMP:\(s.level.rawValue)",
-                                               signature: { $0[0].chemical.symbol }) {
+                rounds = DealHistory.dealRounds(key: "TEMP:\(s.level.rawValue)", signature: \.chemical.symbol) {
                     Matter.shared.temperatureDeal(s.level)
                 }
             }
@@ -39,31 +38,54 @@ private struct ThermalBoard: View {
     func dividerName(_ upper: Bool) -> String { upper ? "רתיחה" : "התכה" }
 
     var body: some View {
-        let sample = scale.chemical
-        VStack(spacing: 0) {
-            Button { s.reader.read(sample.reading) } label: {
-                HStack {
-                    Text(sample.symbol)
-                    Text(sample.reading.text)
+        GeometryReader { bounds in
+            let compact = bounds.size.height < 290 && bounds.size.width >= 430
+            let layout = compact ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 0))
+            layout {
+                specimen(compact: compact)
+                VStack(spacing: 0) {
+                    GeometryReader { proxy in
+                        rail(proxy.size)
+                    }
+                    .accessibilityIdentifier("temperature-rail")
+                    HStack(spacing: 0) {
+                        controls(false)
+                        Spacer(minLength: 6)
+                        controls(true)
+                    }
                 }
-                .font(.perek(.headline)).foregroundStyle(Color.ink)
-                .padding(.horizontal, 16).padding(.vertical, 4)
-                .background(Color(hex: "FFE7B1"), in: Capsule())
-            }.buttonStyle(.plain)
-            GeometryReader { proxy in
-                rail(proxy.size)
-            }
-            .accessibilityIdentifier("temperature-rail")
-            HStack(spacing: 0) {
-                controls(false)
-                Spacer(minLength: 6)
-                controls(true)
             }
         }
     }
 
+    private func specimen(compact: Bool) -> some View {
+        let chemical = scale.chemical
+        let sample = chemical.sample
+        let layout = compact ? AnyLayout(VStackLayout(spacing: 3)) : AnyLayout(HStackLayout(spacing: 12))
+        return Button { s.reader.read(chemical.reading) } label: {
+            layout {
+                SamplePortrait(sample: sample).frame(width: 62, height: 62)
+                VStack(spacing: 1) {
+                    HStack(spacing: 7) {
+                        Text(verbatim: chemical.symbol)
+                        Text(chemical.reading.text)
+                    }.font(.perek(.headline))
+                    Text("דוגמה ב־\(Matter.Sample.conditions)").font(.perek(.caption, .bold))
+                }
+                .lineLimit(1).minimumScaleFactor(0.65)
+            }
+            .foregroundStyle(Color.ink).padding(.horizontal, 10).padding(.vertical, 4)
+            .frame(width: compact ? 145 : nil)
+            .background(Color(hex: "FFE7B1"), in: RoundedRectangle(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(sample.label(chemical.reading.text, symbol: chemical.symbol))
+        .accessibilityIdentifier("temperature-sample")
+    }
+
     private func change(_ upper: Bool, _ value: Int, drag: Bool) {
         guard !s.solved, !locked(upper) else { return }
+        s.dismissHint()
         let next = scale.move(upper, to: value, other: current(!upper), snap: drag)
         if upper { boil = next } else { melt = next }
         if next == scale.target(upper) {
@@ -82,6 +104,7 @@ private struct ThermalBoard: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel((step == 1 ? "העלאת" : "הורדת") + " נקודת ה" + dividerName(upper) + " במעלה אחת")
+                .accessibilityValue(handleValue(upper, stored(upper)))
                 .disabled(s.solved || locked(upper))
             }
         }.frame(maxWidth: 112)
@@ -116,15 +139,26 @@ private struct ThermalBoard: View {
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 1)
             .updating($movement) { value, state, _ in state = value }
+            .onChanged { _ in if s.hint { s.dismissHint() } }
             .onEnded { value in
                 change(side(value.startLocation), scale.value(at: y(value.location)), drag: true)
             })
     }
 
+    private func handleValue(_ upper: Bool, _ value: Int?) -> String {
+        let target = scale.target(upper)
+        if locked(upper) { return "\(target)°C, ננעל" }
+        if s.hint { return "יעד \(target)°C" }
+        guard let value else { return "גררו למעלה או למטה" }
+        let direction = NumericGuidance(value, target: target)
+        return "\(value)°C" + (direction.map { ", " + $0.accessibility } ?? "")
+    }
+
     private func handle(_ upper: Bool, _ value: Int?, width: CGFloat, height: CGFloat) -> some View {
         let correct = locked(upper)
-        let color: Color = correct ? .tealGame : value == nil ? .ink : Color(hex: "B43B26")
         let target = scale.target(upper)
+        let direction = NumericGuidance(value, target: target)
+        let color: Color = value == target ? .tealGame : value == nil ? .ink : Color(hex: "B43B26")
         let number = value.map { "\($0)°C" } ?? "↕"
         let label = correct ? "✓ \(target)°C" : s.hint ? "☞ \(target)°C" : number
         return ZStack(alignment: upper ? .trailing : .leading) {
@@ -132,12 +166,17 @@ private struct ThermalBoard: View {
             VStack(spacing: 1) {
                 Text(dividerName(upper))
                 Text(label).monospacedDigit()
+                if let direction, !s.hint {
+                    Text(direction.display).font(.perek(fixed: height < 60 ? 12 : 15, .heavy))
+                }
             }
-            .font(.perek(.headline)).lineLimit(1).minimumScaleFactor(0.56).foregroundStyle(.white)
-            .padding(3).frame(width: width, height: height)
+            .font(height < 60 ? .perek(.caption, .bold) : .perek(.headline))
+            .lineLimit(1).minimumScaleFactor(0.65).foregroundStyle(.white)
+            .padding(2).frame(width: width, height: height)
             .background(color, in: RoundedRectangle(cornerRadius: 15))
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(correct ? "ננעל" : "גררו למעלה או למטה")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(dividerName(upper))
+            .accessibilityValue(handleValue(upper, value))
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: change(upper, current(upper) + 1, drag: false)

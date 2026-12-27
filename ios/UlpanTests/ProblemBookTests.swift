@@ -22,6 +22,19 @@ final class ProblemBookTests: XCTestCase {
                     XCTAssertEqual(Set(stories).count, 5)
                     first.insert(stories[0])
                     for p in deal {
+                        XCTAssertTrue((1...2).contains(p.pictures.count), p.lines.map(\.text).joined())
+                        if id == "ELECTRIC_POWER" { XCTAssertEqual(p.pictures.count, 2) }
+                        if id == "TRAVEL" {
+                            // Only the simultaneous departure explicitly names time (זמן).
+                            let expected = level == .big
+                                ? ["object_bicycle", "object_vocab_stopwatch"]
+                                : ["object_bicycle"]
+                            XCTAssertEqual(p.pictures, expected)
+                        }
+                        if level == .little {
+                            XCTAssertNotNil(p.counterArt)
+                            XCTAssertEqual(p.counterArt, p.pictures.first)
+                        } else { XCTAssertNil(p.counterArt) }
                         XCTAssertEqual(p.choices.count, count)
                         XCTAssertEqual(Set(p.choices).count, count)
                         XCTAssertEqual(p.choices.indices.filter { p.matches($0) == true }.count, 1)

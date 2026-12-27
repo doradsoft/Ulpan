@@ -18,9 +18,30 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.WordImages
+import com.doradsoft.ulpan.rememberWordPictures
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.speech.SpeakerIcon
+
+/** Keep the illustration in the replay slot so that the letter strip still fits above the keyboard. */
+@Composable
+internal fun WordReplay(word: String, soundOn: Boolean, modifier: Modifier) {
+    val pictures = rememberWordPictures(word).prompt
+    if (pictures.isEmpty() && !soundOn) return
+    val side = when {
+        pictures.isEmpty() -> 48.dp
+        word.length > 5 -> 54.dp
+        else -> 68.dp
+    }
+    Box(modifier.size(side), contentAlignment = Alignment.Center) {
+        WordImages(pictures, side - 6.dp)
+        if (soundOn) {
+            if (pictures.isEmpty()) SpeakerIcon()
+            else Box(Modifier.align(Alignment.BottomStart).size(26.dp)) { SpeakerIcon() }
+        }
+    }
+}
 
 @Composable
 internal fun TraceWord(
@@ -38,13 +59,12 @@ internal fun TraceWord(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Row(modifier.testTag("trace-word").semantics { contentDescription = word.word },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            if (reader.soundOn) {
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).testTag("trace-replay")
+            val replay = if (!reader.soundOn) Modifier else
+                Modifier.clip(RoundedCornerShape(16.dp)).testTag("trace-replay")
                     .clickable(role = Role.Button, onClickLabel = "הקראת המילה ואיותה") {
                         reader.read(word.wholeWord, word.spelling)
-                    }.semantics { contentDescription = "הקראת המילה ואיותה" },
-                    contentAlignment = Alignment.Center) { SpeakerIcon() }
-            }
+                    }.semantics { contentDescription = "הקראת המילה ואיותה" }
+            WordReplay(word.word, reader.soundOn, replay)
             Row(Modifier.weight(1f, fill = false).widthIn(max = (round.models.size * 64).dp).fillMaxWidth()
                 .fillMaxHeight().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 round.models.forEachIndexed { index, model ->

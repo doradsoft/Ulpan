@@ -43,6 +43,18 @@ components, curriculum, artwork, prompts, narration, tests and documentation.
 
 Start product changes in [spec.md](spec.md). Keep Kotlin, Swift and the website in `web/`, their tests and the lesson catalog in sync. All of them live on `main`, which also publishes [ulpan.games](web/deploy/README.md). Run `python tools/spec_sync.py` before pushing. The [iOS guide](guides/ios.md) describes platform-specific engineering changes, shared offline resources and verification.
 
+## Applying feedback
+
+- Treat an example or screenshot as a starting point. Identify the underlying
+  need and check related games, shared controls, content, difficulty levels
+  and all three platforms for the same issue. Apply the feedback wherever
+  the same need exists, respecting explicit scope and subject-specific
+  exceptions. Verify representative cases beyond the reported example.
+- When presenting a word, consider what a child can learn from a picture,
+  action or diagram alongside it. Reuse accurate artwork across lessons.
+  Keep the word readable and avoid visual cues that single out a correct
+  choice by accident.
+
 ## Before shipping
 
 - Check the question, spoken prompt, visual clue, hint, accepted answers and

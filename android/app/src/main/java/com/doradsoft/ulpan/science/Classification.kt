@@ -36,7 +36,7 @@ internal data class Specimen(
 )
 
 internal class Classification(
-    private val question: Reading, private val source: String, val groups: List<List<Specimen>>,
+    private val game: Game, private val question: Reading, private val source: String, val groups: List<List<Specimen>>,
 ) {
     fun deal(level: Difficulty, random: Random): List<ClassificationRound> {
         // Reshuffle each group independently on wraparound and vary per-group quotas on TEEN
@@ -84,7 +84,7 @@ internal class Classification(
             }
             val cards = shuffledGroups.indices.flatMap { index -> draw(counts[index], index) }
             prev = cards.toSet()
-            ClassificationRound(question, source, cards, random)
+            ClassificationRound(game, question, source, cards, random)
         }
     }
 }
@@ -106,7 +106,9 @@ internal fun classification(
     val lesson = JSONObject(text).getJSONObject(game.name)
     val words = (if (matter) materialReadings else lifeReadings).associateBy { it.text }
     fun JSONObject.name() = words.getValue(getString("name"))
-    return Classification(words.getValue(lesson.getString("question")), lesson.getString("source"),
+    val source = if (game == Game.MAGNETS) "מתכות טהורות ב־\u206620°C\u2069 ובלחץ של אטמוספרה אחת מול מגנט רגיל"
+        else lesson.getString("source")
+    return Classification(game, words.getValue(lesson.getString("question")), source,
         lesson.getJSONArray("groups").rows { row ->
             val label = GroupLabel(row.name(), row.getString("symbol"))
             row.getJSONArray("items").rows { item ->
@@ -127,10 +129,12 @@ internal fun ClassificationScreen(game: Game, home: () -> Unit, level: Difficult
 }
 
 internal class ClassificationRound(
-    override val question: Reading, override val source: String, cards: List<Specimen>, random: Random,
+    private val game: Game, override val question: Reading, override val source: String, cards: List<Specimen>, random: Random,
 ) : DropRound<Specimen, GroupLabel>(cards, random, Specimen::group) {
     override val minimumHeight = if (total > 4) 570.dp else 460.dp
     override val readings = cards.map { it.spoken } + targets.map { it.spoken }
+    override val varietyKey = cards.map { it.spoken.text }.sorted().joinToString(",")
+    override val replayPlaced = game == Game.STATES || game == Game.MAGNETS
     override val instruction = "גררו כל כרטיס לקבוצה שלו"
     override val hint = TimedHint(4200)
     override fun pieceName(item: Specimen) = item.spoken.text
@@ -139,7 +143,17 @@ internal class ClassificationRound(
     override fun targetReading(target: GroupLabel) = target.spoken
 
     @Composable
+    override fun Placed(item: Specimen) {
+        if (replayPlaced) SampleCard(item, placed = true)
+        else super.Placed(item)
+    }
+
+    @Composable
     override fun Piece(item: Specimen) {
+        if (replayPlaced) {
+            SampleCard(item, placed = false)
+            return
+        }
         Column(Modifier.fillMaxSize().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (item.image != null) {
                 Image(item.image, contentDescription = null,
@@ -162,6 +176,29 @@ internal class ClassificationRound(
                 for (card in contents) {
                     Label("✓ " + pieceName(card), Modifier.weight(1f), if (card == newest) Teal else Ink, 20)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SampleCard(item: Specimen, placed: Boolean) {
+    val symbol = requireNotNull(item.symbol)
+    val notation = if (placed) "✓ $symbol" else symbol
+    BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
+        if (maxWidth > maxHeight * 1.2f) {
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                SampleImage(symbol, Modifier.fillMaxHeight().weight(.9f))
+                Column(Modifier.fillMaxHeight().weight(1.1f)) {
+                    Label(notation, Modifier.weight(1f), Teal, 34)
+                    Label(item.spoken.text, Modifier.weight(1f), Ink, 23)
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Label(notation, Modifier.weight(.26f), Teal, 34)
+                SampleImage(symbol, Modifier.fillMaxWidth().weight(.50f))
+                Label(item.spoken.text, Modifier.weight(.24f), Ink, 23)
             }
         }
     }

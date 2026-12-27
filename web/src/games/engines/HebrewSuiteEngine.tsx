@@ -11,8 +11,10 @@ import {
 } from "@/games/clientData";
 import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
+import { useSpokenControl } from "@/speech/useSpokenControl";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { WordPictures } from "./WordPictures";
 
 /* ============================================================================
  * SHARED PEN STROKE & PICTURE-WORD HELPERS
@@ -296,9 +298,9 @@ function TraceBoard({
 
   useEffect(() => {
     if (!heb) return;
-    const dealt = DealHistory.dealFresh(
+    const dealt = DealHistory.dealFreshRounds(
       `TRACE:${lettersMode ? "L" : "W"}:${level}`,
-      (xs) => xs.map((x) => x.text).join(","),
+      (x) => x.text,
       () => dealTraceItems(heb, level, today, lettersMode),
     );
     setItems(dealt);
@@ -399,29 +401,33 @@ function TraceBoard({
         </button>
 
         {chars.length > 1 && (
-          <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-            {chars.map((ch, idx) => (
-              <button
-                key={`${ch}-${idx}`}
-                type="button"
-                onClick={() => reader.speakText(current.letterNames[idx])}
-                style={{
-                  width: 40,
-                  height: 44,
-                  borderRadius: 10,
-                  fontSize: "1.45rem",
-                  fontWeight: 800,
-                  background: idx < focusIdx || solved ? "#D8F6EA" : "#FFFFFF",
-                  border:
-                    idx === focusIdx && !solved
-                      ? "2.5px solid var(--teal)"
-                      : "1.5px solid var(--border-warm)",
-                  cursor: "pointer",
-                }}
-              >
-                {ch}
-              </button>
-            ))}
+          <div className="word-model trace-model">
+            {!lettersMode && <WordPictures text={current.text} />}
+            <div className="trace-letters">
+              {chars.map((ch, idx) => (
+                <button
+                  key={`${ch}-${idx}`}
+                  type="button"
+                  onClick={() => reader.speakText(current.letterNames[idx])}
+                  style={{
+                    width: 40,
+                    height: 44,
+                    borderRadius: 10,
+                    fontSize: "1.45rem",
+                    fontWeight: 800,
+                    background:
+                      idx < focusIdx || solved ? "#D8F6EA" : "#FFFFFF",
+                    border:
+                      idx === focusIdx && !solved
+                        ? "2.5px solid var(--teal)"
+                        : "1.5px solid var(--border-warm)",
+                    cursor: "pointer",
+                  }}
+                >
+                  {ch}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -1266,9 +1272,9 @@ function NiqqudWordsBoard({
         if (!active) return;
         setHeb(data);
         setBoards(
-          DealHistory.dealFresh(
+          DealHistory.dealFreshRounds(
             `NIQQUD_WORDS:${level}`,
-            (bs) => bs[0]?.reading.text ?? "",
+            (b) => b.reading.text,
             () => dealPointedWords(data, level),
           ),
         );
@@ -1318,73 +1324,78 @@ function NiqqudWordsBoard({
       </button>
 
       {/* Word Letters */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: 6,
-        }}
-      >
-        {current.clusters.map((cl, idx) => {
-          if (cl === " ") {
-            return <span key={`sp-${idx}`} style={{ width: 16 }} />;
-          }
-          const expected = current.holes[idx];
-          const isOpen = Boolean(expected) && !filled.includes(idx) && !solved;
-          const markChar = expected ? heb.signs[expected]?.[0] : null;
-          const shownText =
-            isOpen && !hintActive && markChar ? cl.replace(markChar, "") : cl;
-          return (
-            <button
-              key={`cl-${idx}`}
-              type="button"
-              onClick={() => {
-                if (!isOpen || !chosen || !expected) {
-                  reader.speakReading(current.reading);
-                  return;
-                }
-                if (chosen !== expected) {
-                  setWrongIdx(idx);
-                  submitAnswer(false);
-                  return;
-                }
-                setWrongIdx(null);
-                const next = [...filled, idx];
-                setFilled(next);
-                setChosen(null);
-                if (next.length >= totalHoles) {
-                  submitAnswer(true, { completionSpeech: current.reading });
-                }
-              }}
-              style={{
-                minWidth: 56,
-                height: 76,
-                borderRadius: 14,
-                fontSize: "2.25rem",
-                fontWeight: 800,
-                background:
-                  wrongIdx === idx
-                    ? "#FFE1DC"
-                    : filled.includes(idx)
-                      ? "#D8F6EA"
+      <div className="word-model niqqud-model">
+        <WordPictures text={current.clusters.join("")} />
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: 6,
+          }}
+        >
+          {current.clusters.map((cl, idx) => {
+            if (cl === " ") {
+              return <span key={`sp-${idx}`} style={{ width: 16 }} />;
+            }
+            const expected = current.holes[idx];
+            const isOpen =
+              Boolean(expected) && !filled.includes(idx) && !solved;
+            const markChar = expected ? heb.signs[expected]?.[0] : null;
+            const shownText =
+              isOpen && !hintActive && markChar ? cl.replace(markChar, "") : cl;
+            return (
+              <button
+                key={`cl-${idx}`}
+                type="button"
+                onClick={() => {
+                  if (!isOpen || !chosen || !expected) {
+                    reader.speakReading(current.reading);
+                    return;
+                  }
+                  if (chosen !== expected) {
+                    setWrongIdx(idx);
+                    submitAnswer(false);
+                    return;
+                  }
+                  setWrongIdx(null);
+                  const next = [...filled, idx];
+                  setFilled(next);
+                  setChosen(null);
+                  if (next.length >= totalHoles) {
+                    submitAnswer(true, { completionSpeech: current.reading });
+                  }
+                }}
+                style={{
+                  minWidth: "clamp(36px, 14cqi, 56px)",
+                  paddingInline: 3,
+                  height: "clamp(62px, 22cqi, 76px)",
+                  borderRadius: 14,
+                  fontSize: "2.25rem",
+                  fontWeight: 800,
+                  background:
+                    wrongIdx === idx
+                      ? "#FFE1DC"
+                      : filled.includes(idx)
+                        ? "#D8F6EA"
+                        : isOpen
+                          ? "#FFF8E1"
+                          : "#FFFFFF",
+                  border: `2.5px solid ${
+                    wrongIdx === idx
+                      ? "#D32F2F"
                       : isOpen
-                        ? "#FFF8E1"
-                        : "#FFFFFF",
-                border: `2.5px solid ${
-                  wrongIdx === idx
-                    ? "#D32F2F"
-                    : isOpen
-                      ? "#FF9800"
-                      : "rgba(18,101,88,0.35)"
-                }`,
-                cursor: isOpen ? "pointer" : "default",
-              }}
-            >
-              {shownText}
-            </button>
-          );
-        })}
+                        ? "#FF9800"
+                        : "rgba(18,101,88,0.35)"
+                  }`,
+                  cursor: isOpen ? "pointer" : "default",
+                }}
+              >
+                {shownText}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Sign Cards */}
@@ -2253,6 +2264,22 @@ function makeRhymeGroup(ending: string, ...ids: string[]): RhymeGroup {
   return { ending, words: ids.map((id) => PICTURE_WORDS[id]) };
 }
 
+function RhymeBead({
+  select,
+  preview,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  select: () => void;
+  preview: () => void;
+}) {
+  const handlers = useSpokenControl({
+    submitsOnTap: true,
+    onTap: select,
+    onPreview: preview,
+  });
+  return <button {...props} type="button" {...handlers} />;
+}
+
 const RHYME_SHORT_PAIRS: RhymeGroup[] = [
   makeRhymeGroup("ר", "candle", "bouquet"),
   makeRhymeGroup("וף", "monkey", "drum"),
@@ -2392,6 +2419,7 @@ function RhymesBoard({
       return;
     }
     if (strung.includes(idx)) {
+      reader.speakText(word.name);
       setStrung((prev) => prev.filter((x) => x !== idx));
       return;
     }
@@ -2400,7 +2428,7 @@ function RhymesBoard({
     if (familyOf(next[0]) !== fam) {
       setStrung([]);
       setWrongBead(idx);
-      submitAnswer(false);
+      submitAnswer(false, { retryWord: word.name });
       return;
     }
     setWrongBead(null);
@@ -2446,11 +2474,12 @@ function RhymesBoard({
           const isSelected = strung.includes(idx);
           const isHint = hintFamily === fam && !isDone;
           return (
-            <button
+            <RhymeBead
               key={w.id}
               type="button"
               data-testid={`rhyme-${w.id}`}
-              onClick={() => tapBead(idx)}
+              select={() => tapBead(idx)}
+              preview={() => reader.speakText(w.name)}
               style={{
                 padding: 10,
                 borderRadius: 20,
@@ -2484,7 +2513,7 @@ function RhymesBoard({
               <span style={{ fontWeight: 800, fontSize: "0.95rem" }}>
                 {w.name}
               </span>
-            </button>
+            </RhymeBead>
           );
         })}
       </div>

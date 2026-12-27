@@ -1,5 +1,50 @@
 import { expect, test } from "./test";
 
+test("An interrupted download can be retried, played offline and removed from Home", async ({
+  page,
+  context,
+}) => {
+  // Download the actual export, including the voice model and every game route.
+  test.setTimeout(120_000);
+  await page.goto("/");
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.getByTestId("open-offline").click();
+  const dialog = page.getByRole("dialog", { name: "שמירה למשחק אופליין" });
+  const download = dialog.getByRole("button", {
+    name: "הורדת כל המשחקים והקול",
+  });
+  const clear = dialog.getByRole("button", { name: "ניקוי מטמון אופליין" });
+
+  await context.setOffline(true);
+  await download.click();
+  await expect(dialog).toContainText("ההורדה לא הושלמה");
+  await expect(download).toBeEnabled();
+  await context.setOffline(false);
+  await download.click();
+  await expect(download).toBeDisabled();
+  await expect(clear).toBeDisabled();
+  await expect(dialog).toContainText("זמינים אופליין", { timeout: 90_000 });
+  await dialog.getByRole("button", { name: "סגירה" }).click();
+
+  // No game has been opened online. Its first load must come from the pack.
+  await context.setOffline(true);
+  await page.goto("/game/addition/");
+  const operand = page.getByTestId("addend-0");
+  await operand.click();
+  await expect(operand).toHaveText(/^\d+$/);
+  const saved = (path: string) =>
+    page.evaluate(async (url) => !!(await caches.match(url)), path);
+  expect(await saved("/generated/audio/noa.onnx")).toBe(true);
+  expect(await saved("/game/addition/index.html")).toBe(true);
+
+  await page.goto("/");
+  await page.getByTestId("open-offline").click();
+  await clear.click();
+  await expect(dialog).toContainText("המטמון המקומי נוקה בהצלחה");
+  expect(await saved("/generated/audio/noa.onnx")).toBe(false);
+  expect(await saved("/game/addition/index.html")).toBe(false);
+});
+
 test("A returning player keeps saved games and sees the expanded library offline", async ({
   page,
   context,

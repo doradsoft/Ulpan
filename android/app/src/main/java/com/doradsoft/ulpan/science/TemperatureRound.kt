@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,6 +37,7 @@ import kotlin.math.abs
 internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
     override val question = Reading("כ|וו|נו את נ|קו|דות ה|ה|ת|כה ו|ה|ר|תי|חה",
         "ka|ve|nˈu et ne|ku|dˈot ha|ha|ta|χˈa ve|ha|ʁe|ti|χˈa")
+    override val varietyKey get() = scale.chemical.symbol
     override val autoReadings = listOf(scale.chemical.name)
     override val readings = autoReadings
     override val hint = TimedHint(4200)
@@ -51,6 +53,7 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
         fun locked(upper: Boolean) = value(upper) == scale.target(upper)
         fun change(upper: Boolean, requested: Int, drag: Boolean) {
             if (solved || locked(upper)) return
+            hint.dismiss()
             val other = value(!upper) ?: scale.start(!upper)
             val next = scale.move(upper, requested, other, drag)
             if (upper) boil = next else melt = next
@@ -60,11 +63,22 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 val sample = scale.chemical
-                Row(Modifier.background(Color(0xFFFFE7B1), RoundedCornerShape(14.dp))
+                Row(Modifier.widthIn(max = 392.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFFFFE7B1)).testTag("temperature-sample")
                     .clickable(role = Role.Button) { reader.read(sample.name) }
-                    .padding(horizontal = 16.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    TemperatureText(sample.symbol)
-                    TemperatureText(sample.name.text)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SampleImage(sample.symbol, Modifier.size(64.dp))
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                            TemperatureText(sample.symbol, modifier = Modifier.weight(1f, fill = false))
+                            TemperatureText(sample.name.text, modifier = Modifier.weight(1f, fill = false))
+                        }
+                        BasicText("הדגימה ב־\u206620°C\u2069", maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 16.sp),
+                            style = TextStyle(fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold,
+                                textDirection = TextDirection.Rtl))
+                    }
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     var moving by remember { mutableStateOf<Boolean?>(null) }
@@ -90,7 +104,10 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
                                     p.x > size.width * 2f / 3 -> true
                                     else -> abs(y(p.y) - fraction(true)) <= abs(y(p.y) - fraction(false))
                                 }
-                                if (!locked(upper)) moving = upper
+                                if (!locked(upper)) {
+                                    hint.dismiss()
+                                    moving = upper
+                                }
                                 update(p.y)
                             },
                             onDragCancel = { moving = null },
@@ -105,6 +122,7 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
                             val degrees = shown(upper)
                             val target = scale.target(upper)
                             val correct = locked(upper)
+                            val guidance = if (hint.visible) null else numericGuidance(degrees, target)
                             val hue = when {
                                 correct -> Teal
                                 degrees != null -> Color(0xFFB43B26)
@@ -123,15 +141,21 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
                                 Column(Modifier.align(if (upper) Alignment.CenterEnd else Alignment.CenterStart)
                                     .width(w).height(68.dp).background(hue, RoundedCornerShape(15.dp))
                                     .padding(4.dp).testTag("temperature-$upper").semantics(mergeDescendants = true) {
-                                        stateDescription = if (correct) "ננעל" else "גררו למעלה או למטה"
+                                        stateDescription = when {
+                                            correct -> "ננעל"
+                                            guidance != null -> guidance.describe(text)
+                                            else -> "גררו למעלה או למטה"
+                                        }
                                         if (!correct) setProgress {
                                             change(upper, it.toInt(), false)
                                             true
                                         }
                                     }, horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center) {
-                                    TemperatureText(label, Color.White)
-                                    TemperatureText(text, Color.White)
+                                    val line = Modifier.weight(1f, fill = false)
+                                    TemperatureText(label, Color.White, line)
+                                    TemperatureText(text, Color.White, line)
+                                    if (guidance != null) TemperatureText(guidance.text, Color.White, line)
                                 }
                             }
                         }
@@ -163,9 +187,10 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
 }
 
 @Composable
-private fun TemperatureText(label: String, color: Color = Ink) {
-    BasicText(label, maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 21.sp, .5.sp),
-        style = TextStyle(fontFamily = Body, color = color, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+private fun TemperatureText(label: String, color: Color = Ink, modifier: Modifier = Modifier) {
+    BasicText(label, modifier, maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 21.sp, .5.sp),
+        style = TextStyle(fontFamily = Body, color = color, fontWeight = FontWeight.Bold,
+            textDirection = TextDirection.ContentOrLtr, textAlign = TextAlign.Center))
 }
 
 @Composable

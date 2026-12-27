@@ -1,6 +1,7 @@
 package com.doradsoft.ulpan
 
 import android.os.Bundle
+import com.doradsoft.ulpan.speech.gameAudio
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -30,5 +31,6 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         Analytics.visit.pause()
         super.onStop()
+        gameAudio.releaseIfIdle()
     }
 }

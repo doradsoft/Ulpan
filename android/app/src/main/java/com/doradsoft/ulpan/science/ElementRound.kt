@@ -2,16 +2,23 @@ package com.doradsoft.ulpan.science
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -22,6 +29,7 @@ import com.doradsoft.ulpan.compass.CardStyle
 import com.doradsoft.ulpan.jigsaw.PuzzleLayout
 import com.doradsoft.ulpan.jigsaw.ShadowRound
 import com.doradsoft.ulpan.jigsaw.puzzleArea
+import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
 import kotlin.random.Random
 
@@ -40,18 +48,25 @@ internal class TableGrid(width: Float, height: Float, val block: TableBlock, dp:
     }
 }
 
+private val LocalElementReader = staticCompositionLocalOf<BoardReader<Reading>> { error("Missing board reader") }
+
 internal class ElementRound(
     private val block: TableBlock, private val level: Difficulty, random: Random,
 ) : ShadowRound(if (level == Difficulty.BIG) 3 else 5, random, "elements") {
     val missing = block.elements.indices.shuffled(random).take(count)
+    override val varietyKey = missing.map { block.elements[it].symbol }.sorted().joinToString(",")
     override val minimumHeight = 610.dp
     override val boardWidth = 880.dp
     override val question = Reading("מ|ק|מו את ה|י|סו|דות ב|טב|לה",
         "ma|ke|mˈu et ha|je|so|dˈot ba|tav|lˈa")
-    override val source = "הטורים הם קבוצות והשורות הן מחזורים · המספר בכרטיס הוא המספר האטומי"
+    override val source = "טורים הם קבוצות ושורות הן מחזורים · בכרטיס מופיע המספר האטומי\nהדגימות ב־\u206620°C\u2069 ובלחץ של אטמוספרה אחת"
     override val instruction = "גררו יסוד או בחרו בו"
     override val selectedInstruction = "בחרו את המשבצת המתאימה"
     override fun pieceReading(id: Int) = block.elements[missing[id]].name
+    @Composable override fun pieceDescription(id: Int): String {
+        val tile = block.elements[missing[id]]
+        return sampleArt(tile.symbol).label(tile.name.text, tile.symbol) + ". מספר אטומי ${tile.number}"
+    }
     override fun placeLabel(id: Int) = block.elements[missing[id]].number.toString().takeIf { level == Difficulty.BIG }
     override fun hintLabel(id: Int) = pieceReading(id)
     override fun placeName(id: Int) =
@@ -75,6 +90,13 @@ internal class ElementRound(
             Rect(x, y, x + cw, y + ch)
         }
         return PuzzleLayout(board, pockets, missing.map(grid::cell))
+    }
+
+    @Composable
+    override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        CompositionLocalProvider(LocalElementReader provides reader) {
+            super.Play(solved, reader, answer)
+        }
     }
 
     @Composable
@@ -134,13 +156,55 @@ private fun ElementCard(element: ElementTile, style: CardStyle, modifier: Modifi
                 else -> "?"
             }, Modifier.fillMaxSize(), style.ink, 26)
         } else {
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(Modifier.fillMaxWidth().weight(1.55f)) {
-                    TableText(element.number.toString(), Modifier.weight(.38f).fillMaxHeight(), style.ink, 16)
-                    TableText(element.symbol, Modifier.weight(.62f).fillMaxHeight(), style.ink, 30)
+            val description = sampleArt(element.symbol).label(element.name.text, element.symbol)
+            // The puzzle controls own the loose cards and all empty slots, even during a hint.
+            val replay = if (style == CardStyle.GIVEN || style == CardStyle.PLACED) {
+                val reader = LocalElementReader.current
+                Modifier.testTag("elements-replay-${element.symbol}")
+                    .clickable(role = Role.Button, onClickLabel = "הקראת היסוד") { reader.read(element.name) }
+            } else Modifier
+            BoxWithConstraints(replay.fillMaxSize().semantics(mergeDescendants = true) {
+                contentDescription = description
+            }) {
+                // Portrait cells can be narrow or squat depending on the number of groups in the excerpt.
+                val height = maxHeight
+                val tall = height >= 74.dp && height >= maxWidth * .94f
+                val wide = maxWidth >= 124.dp && maxWidth > maxHeight * 1.45f
+                if (wide) {
+                    Row(Modifier.fillMaxSize()) {
+                        SampleImage(element.symbol, Modifier.weight(.43f).fillMaxHeight())
+                        Column(Modifier.weight(.57f).fillMaxHeight()) {
+                            Notation(element, style, Modifier.fillMaxWidth().weight(1.2f))
+                            TableText(element.name.text, Modifier.weight(1f).fillMaxWidth(), style.ink, 19)
+                        }
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize()) {
+                        if (tall) {
+                            Notation(element, style, Modifier.fillMaxWidth().height(minOf(32.dp, height * .26f)))
+                            SampleImage(element.symbol, Modifier.fillMaxWidth().weight(1f))
+                        } else {
+                            Row(Modifier.fillMaxWidth().weight(1f)) {
+                                SampleImage(element.symbol, Modifier.weight(1f).fillMaxHeight())
+                                Column(Modifier.weight(.8f).fillMaxHeight()) {
+                                    TableText(element.number.toString(), Modifier.weight(.4f).fillMaxWidth(), style.ink, 16)
+                                    TableText(element.symbol, Modifier.weight(.6f).fillMaxWidth(), style.ink, 28)
+                                }
+                            }
+                        }
+                        TableText(element.name.text, Modifier.fillMaxWidth().height(minOf(25.dp, height * .28f)),
+                            style.ink, 19)
+                    }
                 }
-                TableText(element.name.text, Modifier.weight(1f).fillMaxWidth(), style.ink, 18)
             }
         }
+    }
+}
+
+@Composable
+private fun Notation(element: ElementTile, style: CardStyle, modifier: Modifier) {
+    Row(modifier) {
+        TableText(element.number.toString(), Modifier.weight(.38f).fillMaxHeight(), style.ink, 16)
+        TableText(element.symbol, Modifier.weight(.62f).fillMaxHeight(), style.ink, 27)
     }
 }

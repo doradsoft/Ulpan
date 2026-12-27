@@ -15,7 +15,7 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards
-        XCTAssertEqual(lessons.count, 140)
+        XCTAssertEqual(lessons.count, 143)
         try await withWindow { window, reader, day in
             for lesson in lessons {
                 let level = try XCTUnwrap(lesson.levels.first, lesson.id)
@@ -204,7 +204,12 @@ final class LaunchTests: XCTestCase {
             XCTAssertEqual(session.question, "חברו כל ריח לברכה שלו")
             XCTAssertEqual(session.source, "ביום חול, מריחים כל פריט בנפרד כדי ליהנות מריחו")
         }
-        if lesson.screen == "Language" {
+        if let pack = AdventureLibrary.shared.pack(for: lesson.id) {
+            XCTAssertTrue(session.hasHint)
+            let first = try XCTUnwrap(pack.deal(lesson.id, level: level).first)
+            XCTAssertEqual(session.question, first.instruction)
+            XCTAssertEqual(session.total, lesson.id == pack.cards.story ? 2 : 3)
+        } else if lesson.screen == "Language" {
             let pack = try XCTUnwrap(LanguageLibrary.shared.pack(for: lesson.id))
             let sentence = lesson.id == pack.cards.conversation
             XCTAssertTrue(session.hasHint)

@@ -108,6 +108,7 @@ internal class TypingRound(model: WritingWord) : Challenge {
     override val question = copyPrompt
     override val acceptsText = true
     val word = model.word
+    override val varietyKey get() = word
     override val source = model.source
     val wholeWord = model.wholeWord
     val letters = model.letters
@@ -130,9 +131,7 @@ internal class TypingRound(model: WritingWord) : Challenge {
                 reader.read(wholeWord, spelling)
             }.padding(horizontal = 6.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).testTag("typing-replay"), contentAlignment = Alignment.Center) {
-                if (reader.soundOn) SpeakerIcon()
-            }
+            WordReplay(word, reader.soundOn, Modifier.testTag("typing-replay"))
             BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxHeight()) {
                 val cell = (maxWidth / word.length).coerceAtMost(if (compact) 48.dp else 60.dp)
                 // Fixed RTL slots keep neighboring letters still during read-along enlargement.

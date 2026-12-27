@@ -17,6 +17,15 @@ class PerfCheckTest(unittest.TestCase):
             frames("scrollLibrary", [[40], [30], [50]]),
         ]}
 
+    def test_only_a_single_missing_frame_trace_is_retryable(self):
+        output = ("There was 1 failure:\n1) returnHome(com.doradsoft.ulpan.benchmark.HomeBenchmark)\n"
+                  "java.lang.IllegalStateException: Observed no expect/actual slices in trace, "
+                  "please report bug and attach perfetto trace.\nTests run: 3,  Failures: 1\n")
+        self.assertTrue(perf.missing_perfetto_frames(output))
+        for failure in ("", "OK (3 tests)", output.replace("Failures: 1", "Failures: 2"),
+                        output.replace("no expect/actual slices", "a different exception")):
+            self.assertFalse(perf.missing_perfetto_frames(failure))
+
     def test_reads_the_typical_longest_frame(self):
         self.assertEqual(FAST, perf.read(self.report()))
 

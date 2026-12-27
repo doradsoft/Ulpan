@@ -213,7 +213,7 @@ struct DigitalClockGame: View {
         .environment(\.layoutDirection, .leftToRight)
         .onAppear {
             if steps.isEmpty {
-                steps = DealHistory.dealFresh(key: "DIGITAL_CLOCK:\(s.level.rawValue)", signature: { $0.map(\.signature).joined(separator: ";") }) {
+                steps = DealHistory.dealRounds(key: "DIGITAL_CLOCK:\(s.level.rawValue)", signature: \.signature) {
                     DigitalStep.deal(level: s.level)
                 }
             }

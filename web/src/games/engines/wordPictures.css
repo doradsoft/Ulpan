@@ -1,0 +1,192 @@
+.word-pictures,
+.word-model,
+.trace-letters,
+.typing-letters,
+.typing-panel,
+.typing-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.4cqi, 12px);
+  min-width: 0;
+  max-width: 100%;
+}
+.word-pictures {
+  pointer-events: none;
+}
+.word-pictures img {
+  width: clamp(62px, 15cqi, 112px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.trace-model .word-pictures img {
+  width: clamp(48px, 12cqi, 76px);
+}
+.trace-letters,
+.typing-letters {
+  gap: 4px;
+}
+.typing-board,
+.typing-panel {
+  flex-direction: column;
+  width: 100%;
+}
+.typing-board {
+  max-width: 680px;
+  margin-inline: auto;
+}
+.typing-panel {
+  background: white;
+  border: 2px solid var(--border-warm);
+  border-radius: 22px;
+  padding: clamp(6px, 2cqi, 18px);
+}
+.typing-letters button {
+  width: clamp(32px, 11cqi, 56px);
+  height: clamp(52px, 15cqi, 68px);
+  font-size: clamp(1.35rem, 6cqi, 1.8rem);
+}
+.verbal-board > *,
+.story-board > *,
+.story-board table td,
+.story-board table input {
+  min-width: 0;
+}
+.story-board table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.story-board .word-pictures img,
+.verbal-board .word-pictures img {
+  width: clamp(62px, 18cqi, 135px);
+}
+.pictured-answers .choice-tile {
+  padding: 8px;
+}
+.answer-picture {
+  width: clamp(44px, 11cqi, 68px);
+  object-fit: contain;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+}
+.story-counters {
+  --counter-size: clamp(39px, 9cqi, 66px);
+  display: grid;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+.story-counters > span {
+  position: relative;
+  aspect-ratio: 1;
+}
+.story-counters img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.story-counters [data-change="added"]::after {
+  content: "+";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 46%;
+  height: 46%;
+  background: var(--teal);
+  color: white;
+  border-radius: 50%;
+  border: 1px solid white;
+  display: grid;
+  place-items: center;
+  font-size: clamp(14px, 3cqi, 23px);
+  font-weight: 900;
+  line-height: 1;
+}
+.story-counters [data-change="removed"] img {
+  opacity: 0.56;
+}
+.story-counters [data-change="removed"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      45deg,
+      transparent 46%,
+      var(--error-edge) 46% 54%,
+      transparent 54%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 46%,
+      var(--error-edge) 46% 54%,
+      transparent 54%
+    );
+}
+.story-board .counter-answers {
+  grid-template-columns: 1fr;
+}
+.counter-answer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 230px);
+  min-width: 0;
+}
+.counter-answer strong {
+  font-size: 1.45rem;
+}
+.counter-answer .story-counters {
+  --counter-size: clamp(23px, 6.5cqi, 32px);
+  gap: 3px;
+}
+@container game-stage (max-width: 520px) {
+  .niqqud-model {
+    flex-direction: column;
+  }
+  .story-board .choice-tile {
+    padding: 5px 10px;
+  }
+  .story-board .choice-grid:not(.counter-answers) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 520px) {
+  .word-pictures img,
+  .story-board .word-pictures img,
+  .verbal-board .word-pictures img {
+    width: 50px;
+  }
+  .typing-panel,
+  .typing-board {
+    padding-block: 3px;
+    gap: 4px;
+  }
+  .typing-letters button {
+    height: 48px;
+    width: clamp(32px, 11cqi, 38px);
+    font-size: 1.2rem;
+  }
+  .game-board-area:has(.typing-board) {
+    min-height: 0;
+  }
+  .typing-panel:has(.word-pictures) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: center;
+  }
+  .typing-panel .word-model {
+    display: contents;
+  }
+  .typing-panel .typing-letters,
+  .typing-panel > button {
+    grid-column: 1 / -1;
+  }
+  .story-counters {
+    --counter-size: 34px;
+  }
+}

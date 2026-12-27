@@ -36,9 +36,13 @@ class ProblemsScreenTest {
         }
         repeat(3) { node("choice-$it").assertTextContains(story.choices[it]) }
         node("choice-3").assertDoesNotExist()
+        ui.onNodeWithTag("word-picture").assertIsDisplayed()
+        val picturedCounters = ui.onAllNodesWithTag("pictured-counters", useUnmergedTree = true)
+        picturedCounters.assertCountEquals(3)
         node("line-3").assertDoesNotExist()
         ui.onNodeWithTag("hint").performClick()
         ui.onNodeWithText(story.hint).assertExists()
+        picturedCounters.assertCountEquals(4)
         node("choice-" + (correct + 1) % 3).performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
         node("line-0").assertTextContains(story.lines.first().text)
@@ -59,6 +63,7 @@ class ProblemsScreenTest {
                 ChallengeRounds(game, {}, level) { _, _ -> problems.map(::ProblemRound) }
             }
         }
+        ui.onAllNodesWithTag("word-picture").assertCountEquals(if (game == Game.TRAVEL) 1 else 2)
         node("table").performClick()
         node("cell-0").performTextReplacement("789")
         node("cell-5").performTextReplacement("999")
