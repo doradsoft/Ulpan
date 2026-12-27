@@ -30,6 +30,19 @@ class LanguagePacksTest(unittest.TestCase):
                                   catalog.split("enum class Game(")[1].split("private constructor")[0], re.M)
         self.assertEqual(dict(declarations), bindings)
 
+    def test_english_works_without_an_installed_voice(self):
+        voice = json.loads((MAIN / "assets/noa.json").read_text(encoding="utf-8"))
+        english = next(p for p in PACKS["languages"] if p["id"] == "ENGLISH")
+        self.assertEqual(english["speaker"], "ljspeech")
+        self.assertNotEqual(voice["speaker_id_map"][english["speaker"]], voice["speaker_id_map"]["noa"])
+        targets = {row["text"] for deck in english["cards"] for row in english[deck]}
+        targets.update(word for row in english["conversation"] for word in row["text"].split())
+        self.assertEqual(targets, english["pronunciations"].keys())
+        for text, ipa in english["pronunciations"].items():
+            self.assertEqual(len(text.split()), len(ipa.split()), text)
+            self.assertEqual(ipa, " ".join(ipa.split()), text)
+            self.assertTrue(set(ipa) <= voice["phoneme_id_map"].keys(), text)
+
     def test_every_board_has_distinct_choices_artwork_and_readings(self):
         readings = {r["marked"].replace("|", "") for r in PACKS["readings"]}
         self.assertEqual(len(readings), len(PACKS["readings"]))

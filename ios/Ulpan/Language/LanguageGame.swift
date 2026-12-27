@@ -73,7 +73,7 @@ private struct LanguageBoard: View {
         }
     }
 
-    private func listen() { reader.say(target.text, locale: pack.locale) }
+    private func listen() { reader.say(target.text, in: pack) }
 
     private var listenButton: some View {
         Button(action: listen) {
@@ -239,7 +239,7 @@ private struct LanguageBoard: View {
                 ForEach(exercise.tiles.indices, id: \.self) { index in
                     let tile = exercise.tiles[index]
                     let used = positions.contains(index)
-                    Tile(tile, selected: used, preview: { reader.say(tile, locale: pack.locale) }) {
+                    Tile(tile, selected: used, preview: { reader.say(tile, in: pack) }) {
                         choose(index)
                     }
                     .disabled(used || s.solved).opacity(used ? 0.5 : 1)

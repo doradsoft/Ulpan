@@ -51,9 +51,38 @@ final class LanguageTests: XCTestCase {
         }
     }
 
+    func testOfflineEnglishCoversEveryTargetAndSentenceTile() throws {
+        struct VoiceConfig: Decodable {
+            let speaker_id_map: [String: Int]
+            let phoneme_id_map: [String: [Int]]
+        }
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "noa", withExtension: "json"))
+        let config = try JSONDecoder().decode(VoiceConfig.self, from: Data(contentsOf: url))
+        XCTAssertEqual(config.speaker_id_map[Reading.hebrewSpeaker], 0)
+        XCTAssertEqual(pack.speaker, "ljspeech")
+        XCTAssertEqual(config.speaker_id_map[try XCTUnwrap(pack.speaker)], 1)
+        let targets = (pack.daily + pack.parasha + pack.conversation).map(\.text)
+        let tiles = pack.conversation.flatMap { $0.text.split(separator: " ").map(String.init) }
+        for text in Set(targets + tiles) {
+            let reading = try XCTUnwrap(pack.reading(text), text)
+            XCTAssertEqual(reading.speaker, "ljspeech")
+            XCTAssertEqual(reading.spans.count, reading.sounds.count, text)
+            let input = NoaInput(reading)
+            XCTAssertTrue(input.text.allSatisfy { config.phoneme_id_map[String($0)]?.first != nil }, text)
+            XCTAssertTrue(input.text.hasSuffix(text.hasSuffix("?") ? "?" : "."), text)
+            XCTAssertEqual(input.text.dropLast().hasSuffix(" "), !reading.ipa.contains(" "))
+            XCTAssertEqual(input.scales, [0.45, 1.22, 0.35])
+            let hebrew = Reading(text, reading.ipa)
+            XCTAssertEqual(Set([reading, hebrew]).count, 2)
+            XCTAssertEqual(NoaInput(hebrew).scales, [0.45, 1.5, 0.35])
+        }
+        XCTAssertNil(pack.reading("unlisted"))
+    }
+
     func testAdditionalPackUsesItsOwnCardsInstructionsAndDirection() throws {
         // A pack with different IDs must work without a new switch over lesson names.
         let other = LanguagePack(id: .arabic, label: "ערבית", locale: "ar", rtl: true,
+                                 speaker: nil, pronunciations: nil,
                                  cards: .init(daily: "HOME_AR", conversation: "CHAT_AR", parasha: "TORAH_AR"),
                                  instructions: .init(picture: "בחרו תמונה", spell: "כתבו בערבית", sentence: "הרכיבו משפט"),
                                  daily: pack.daily, conversation: pack.conversation, parasha: pack.parasha)
@@ -66,6 +95,7 @@ final class LanguageTests: XCTestCase {
         let active = try XCTUnwrap(library.pack(for: "CHAT_AR"))
         XCTAssertTrue(active.rtl)
         XCTAssertEqual(active.locale, "ar")
+        XCTAssertNil(active.reading("apple"))
         XCTAssertEqual(active.entries(for: "HOME_AR"), other.daily)
         XCTAssertEqual(active.entries(for: "TORAH_AR"), other.parasha)
         let course = LanguageCourse(id: "CHAT_AR", level: .big, today: .today(), pack: active)
