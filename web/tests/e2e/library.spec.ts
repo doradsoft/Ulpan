@@ -73,7 +73,7 @@ test("Both store links point to Ulpan and horizontal rows keep the raised outlin
   }
 });
 
-test("Series badges clear the artwork and titles align across desktop and phone widths", async ({
+test("Series and single games have equal fronts and artwork below the stack and badge", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -81,28 +81,37 @@ test("Series badges clear the artwork and titles align across desktop and phone 
   const shelf = page.getByTestId("series-card-SHELF_MATH");
   await expect(shelf).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [1328, 390, 280]) {
+  for (const width of [1328, 820, 390, 280]) {
     await page.setViewportSize({ width, height: 844 });
     await shelf.scrollIntoViewIfNeeded();
     const layout = await shelf.evaluate((card) => {
-      const rect = (selector: string) =>
-        card.querySelector(selector)!.getBoundingClientRect();
-      const badge = rect(".series-count-badge");
-      const art = rect(".library-card-art");
-      const neighbor = card
-        .parentElement!.querySelector(
-          '[data-testid="game-card-ADDITION"] .library-card-title',
-        )!
-        .getBoundingClientRect();
+      const row = card.parentElement!;
+      const neighbor = row.querySelector('[data-testid="game-card-ADDITION"]')!;
+      const box = (el: Element) => {
+        const { top, bottom, width } = el.getBoundingClientRect();
+        return { top, bottom, width };
+      };
+      const face = (el: Element) => ({
+        frame: box(el),
+        art: box(el.querySelector(".library-card-art")!),
+        titleTop: box(el.querySelector(".library-card-title")!).top,
+      });
+      const badge = card.querySelector(".series-count-badge")!.getBoundingClientRect();
+      const art = card.querySelector(".library-card-art")!.getBoundingClientRect();
       return {
+        series: face(card),
+        single: face(neighbor),
+        backs: getComputedStyle(card, "::before").boxShadow,
+        headroom: box(card).top - box(row).top,
         gap: art.top - badge.bottom,
         offset: badge.left + badge.width / 2 - (art.left + art.width / 2),
-        titleOffset: rect(".library-card-title").top - neighbor.top,
       };
     });
+    expect(layout.series).toEqual(layout.single);
+    expect(layout.backs).not.toBe("none");
+    expect(layout.headroom).toBeGreaterThanOrEqual(10);
     expect(layout.gap).toBeGreaterThanOrEqual(3);
     expect(Math.abs(layout.offset)).toBeLessThan(1);
-    expect(Math.abs(layout.titleOffset)).toBeLessThan(1);
   }
 });
 

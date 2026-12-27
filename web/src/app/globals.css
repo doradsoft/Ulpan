@@ -613,8 +613,10 @@ select {
   transform: translateY(2px);
   box-shadow: 0 1px var(--card-edge);
 }
-.library-card--series {
+.carousel-track:has(> .library-card--series) > .library-card {
+  /* Every face in this row starts below the two backs and clears the badge. */
   margin-top: 10px;
+  padding-top: 15px;
 }
 .library-card--series::before {
   content: "";
@@ -646,11 +648,6 @@ select {
   width: var(--art-size);
   aspect-ratio: 1;
   object-fit: contain;
-}
-.library-card--series .library-card-art {
-  /* Reserve the 10px stack and 6px badge clearance above the shared title baseline. */
-  margin-top: 6px;
-  width: calc(var(--art-size) - 16px);
 }
 .library-card-title,
 .library-card-subtitle {

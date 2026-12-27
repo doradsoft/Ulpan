@@ -295,6 +295,7 @@ private struct LibraryRow: View {
     private var idle: Bool { active && last > 0 && !dragging && !hovering && !focused && !reduceMotion && !voiceOver }
 
     var body: some View {
+        let layout = LibraryCardLayout(width: cardWidth, row: items)
         VStack(alignment: .leading, spacing: 5) {
             if last > 0 {
                 ViewThatFits(in: .horizontal) {
@@ -315,22 +316,20 @@ private struct LibraryRow: View {
                 }
             } else { title }
             ScrollView(.horizontal) {
-                HStack(alignment: .bottom, spacing: gap) {
+                HStack(spacing: gap) {
                     ForEach(items.indices, id: \.self) { i in
-                        switch items[i] {
-                        case .single(let card):
-                            Button { launch(card) } label: { LibraryCard(game: card, width: cardWidth) }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("game-" + card.id)
-                                .id(i)
-                        case .series(let series, let matching):
-                            Button { openSeries(series) } label: {
-                                SeriesCard(series: series, games: matching, played: played, width: cardWidth)
+                        let item = items[i]
+                        Button {
+                            switch item {
+                            case .single(let game): launch(game)
+                            case .series(let series, _): openSeries(series)
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("series-" + series.id)
-                            .id(i)
+                        } label: {
+                            LibraryCard(item: item, layout: layout, played: played)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(item.id)
+                        .id(i)
                     }
                 }.scrollTargetLayout().padding(.bottom, 5)
             }
@@ -373,85 +372,92 @@ private struct LibraryRow: View {
     }
 }
 
-private struct LibraryCard: View {
-    let game: Lesson
+/// Compute the space above the artwork once for the whole row, including offscreen series.
+struct LibraryCardLayout {
     let width: CGFloat
+    let reservesStack: Bool
+    let backRise: CGFloat = 10
+    let badgeRise: CGFloat = 9
+    let badgeHeight: CGFloat = 20
+
+    init(width: CGFloat, row: [LibraryRowItem] = []) {
+        self.width = width
+        reservesStack = row.contains {
+            if case .series = $0 { return true }
+            return false
+        }
+    }
+
+    var headroom: CGFloat { reservesStack ? backRise + 2 : 0 }
+    var artInset: CGFloat { reservesStack ? badgeHeight - badgeRise + 4 : 10 }
+    var artSize: CGFloat { min(width * 0.54, 116) }
+}
+
+struct LibraryCard: View {
+    let item: LibraryRowItem
+    let layout: LibraryCardLayout
+    var played = Set<String>()
 
     var body: some View {
-        let size = min(width * 0.54, 116)
-        let large = width >= 200
-        let outline = Color(hex: game.edge)
-        VStack(spacing: 3) {
-            Art(game.art).frame(width: size, height: size)
-            Text(game.title).font(.perek(fixed: large ? 23 : 20, .heavy))
+        switch item {
+        case .single(let game):
+            face(game.art, game.title, game.subtitle, fill: Color(hex: game.fill), outline: Color(hex: game.edge))
+        case .series(let series, let games):
+            let done = games.filter { played.contains($0.id) }.count
+            let badge = done > 0 ? "סדרה · \(done)/\(games.count)" : "סדרה · \(games.count) משחקים"
+            face(series.art, series.title, series.subtitle, fill: Color(hex: series.fill),
+                 outline: Color(hex: series.edge), badge: badge)
+                .accessibilityLabel("\(series.title), סדרה של \(games.count) משחקים")
+                .accessibilityValue("שיחקתם \(done) מתוך \(games.count)")
+        }
+    }
+
+    private func face(_ art: String, _ title: String, _ subtitle: String, fill: Color,
+                      outline: Color, badge: String? = nil) -> some View {
+        let large = layout.width >= 200
+        let shape = RoundedRectangle(cornerRadius: 18)
+        return VStack(spacing: 3) {
+            Art(art).frame(width: layout.artSize, height: layout.artSize)
+            Text(title).font(.perek(fixed: large ? 23 : 20, .heavy))
                 .lineLimit(1).minimumScaleFactor(0.58).frame(height: large ? 31 : 27)
-            Text(game.subtitle).font(.perek(fixed: large ? 17 : 15))
+            Text(subtitle).font(.perek(fixed: large ? 17 : 15))
                 .lineLimit(2).minimumScaleFactor(0.63).multilineTextAlignment(.center)
                 .frame(height: large ? 46 : 40)
         }
-        .padding(.horizontal, 8).padding(.vertical, 10)
-        .frame(width: width)
+        .padding(.horizontal, 8).padding(.top, layout.artInset).padding(.bottom, 10)
+        .frame(width: layout.width)
         .background {
-            // A solid base under the card never duplicates the Hebrew glyphs.
-            RoundedRectangle(cornerRadius: 18).fill(outline).offset(y: 3)
-            RoundedRectangle(cornerRadius: 18).fill(Color(hex: game.fill))
-        }
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct SeriesCard: View {
-    let series: GameSeries
-    let games: [Lesson]
-    let played: Set<String>
-    let width: CGFloat
-
-    var body: some View {
-        let size = min(width * 0.48, 102)
-        let large = width >= 200
-        let outline = Color(hex: series.edge)
-        let fill = Color(hex: series.fill)
-        let done = games.filter { played.contains($0.id) }.count
-        let badge = done > 0 ? "סדרה · \(done)/\(games.count)" : "סדרה · \(games.count) משחקים"
-        ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 14)
-                .fill(outline.opacity(0.22))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(outline.opacity(0.65)))
-                .frame(width: max(1, width - 32), height: 26)
-            RoundedRectangle(cornerRadius: 16)
-                .fill(fill)
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(outline.opacity(0.85)))
-                .frame(width: max(1, width - 16), height: 26)
-                .padding(.top, 4)
-            VStack(spacing: 3) {
-                ZStack(alignment: .topTrailing) {
-                    Art(series.art).frame(width: size, height: size).padding(.top, 8)
-                        .frame(maxWidth: .infinity)
-                    Text(badge)
-                        .font(.perek(fixed: large ? 12 : 11, .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 2)
-                        .background(Color.tealGame, in: Capsule())
-                        .lineLimit(1)
+            ZStack(alignment: .top) {
+                if badge != nil {
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(outline.opacity(0.25))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(outline))
+                        .frame(width: max(1, layout.width - 32), height: 32)
+                        .offset(y: -layout.backRise)
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(fill)
+                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(outline))
+                        .frame(width: max(1, layout.width - 16), height: 32)
+                        .offset(y: -layout.backRise / 2)
                 }
-                Text(series.title).font(.perek(fixed: large ? 23 : 20, .heavy))
-                    .lineLimit(1).minimumScaleFactor(0.58).frame(height: large ? 31 : 27)
-                Text(series.subtitle).font(.perek(fixed: large ? 16 : 14))
-                    .lineLimit(2).minimumScaleFactor(0.63).multilineTextAlignment(.center)
-                    .frame(height: large ? 42 : 36)
+                shape.fill(outline).offset(y: 3)
+                shape.fill(fill)
             }
-            .padding(.horizontal, 8).padding(.vertical, 8)
-            .frame(width: width)
-            .background {
-                RoundedRectangle(cornerRadius: 18).fill(outline).offset(y: 3)
-                RoundedRectangle(cornerRadius: 18).fill(fill)
-            }
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(outline))
-            .padding(.top, 8)
         }
+        .overlay(shape.strokeBorder(outline))
+        .overlay(alignment: .top) {
+            if let badge {
+                Text(badge)
+                    .font(.perek(fixed: large ? 12 : 11, .bold)).foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.65)
+                    .padding(.horizontal, 8).frame(height: layout.badgeHeight)
+                    .background(Color.tealGame, in: Capsule())
+                    .padding(.horizontal, 4).offset(y: -layout.badgeRise)
+            }
+        }
+        .padding(.top, layout.headroom)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(series.title), סדרה של \(games.count) משחקים")
     }
 }
 
@@ -526,7 +532,7 @@ private struct SeriesView: View {
                             let isNext = game.id == nextGame.id && done > 0 && done < games.count
                             Button { launch(game) } label: {
                                 ZStack(alignment: .topLeading) {
-                                    LibraryCard(game: game, width: cardWidth)
+                                    LibraryCard(item: .single(game), layout: LibraryCardLayout(width: cardWidth))
                                     HStack(spacing: 4) {
                                         Text(visited ? "✓" : "\(index + 1)")
                                             .font(.perek(fixed: 13, .heavy))
