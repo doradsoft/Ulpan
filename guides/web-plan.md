@@ -499,7 +499,7 @@ Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsof
 | --- | --- | --- |
 | **Day-1 Origin (Shared `t4g.micro` ARM64 EC2)** | Serve the static Next.js export (`web/out/`) directly from disk via the existing reverse proxy (Nginx/Caddy) as a dedicated virtual host / subdomain — **zero Node.js server process** | Uses **< 5 MB RAM** on the 1 GB `t4g.micro` (no competing Node container beside the personal site); native full header control (`COOP`/`COEP`, CSP, immutable `Cache-Control`); serves CI pre-compressed `.br`/`.gz` files with near-zero CPU |
 | **Bandwidth Shield (AWS CloudFront + optional S3 static origin)** | Place **CloudFront** in front of the static site (or serve `web/out/` directly from a private **S3 bucket in `il-central-1`** via CloudFront OAC + Response Headers Policy) | AWS CloudFront includes **1 TB/month egress + 10M requests/month always free** (vs. EC2 egress billing after 100 GB/mo), absorbs repeated downloads of `noa.onnx` (16–17 MB) and artwork at edge PoPs, and insulates `t4g.micro` from traffic spikes |
-| **Zero-Secret CI Deployment** | GitHub Actions **OIDC → AWS IAM Role** (matching `bible-on-site`'s `cd-aws.yml`) deploys atomically via S3 sync / SSM release swap (blue-green symlink switch on EC2) + selective CloudFront invalidation of only HTML/manifest/SW (leaving hashed assets immutable) | Zero static AWS keys in GitHub secrets; atomic zero-downtime updates; respects `[skip distribution]` |
+| **Zero-Secret CI Deployment** | GitHub Actions **OIDC → AWS IAM Role** → one SSM document that swaps the release link on EC2 and goes back if the site does not answer. See [Publishing ulpan.games](../web/deploy/README.md) | Zero static AWS keys in GitHub secrets; atomic zero-downtime updates; respects `[skip distribution]` |
 | **Store Privacy URL Continuity** | Keep `https://doradsoft.github.io/Ulpan/` (`docs/index.html`) untouched for Google Play & App Store; also serve `/privacy/` on the Ulpan website from the exact same source file | Zero app-store compliance risk |
 
 **Routing, SSG & History Rules:**
@@ -594,7 +594,7 @@ flowchart LR
     E2E3 --> Gate
     Recite --> Gate
     Gate -->|"PR"| Preview["Upload Static Preview Artifact / Optional AWS Staging Prefix"]
-    Gate -->|"main (unless [skip distribution])"| Prod["Deploy to AWS il-central-1 via OIDC (EC2 Static Vhost / S3 + CloudFront)"]
+    Gate -->|"main (unless [skip distribution])"| Prod["publish-site: OIDC → SSM → ulpan.games on EC2"]
 ```
 
 - **Affected-Test Speedup (mirroring `bible-on-site`'s `e2e-impact` & Ulpan's `tools/dirty_tests.py`):** Maintain an E2E impact map so PRs touching only a single game folder (`web/src/games/<family>/`) run that family's unit + Playwright specs (plus fast Home smoke); PRs touching `core/`, `speech/`, `app/`, `components/`, or `main` run the complete multi-browser & 113-game matrix.
