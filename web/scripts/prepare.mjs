@@ -88,6 +88,19 @@ function refreshManifest(dir) {
 
 async function main() {
   const py = process.platform === "win32" ? "python" : "python3";
+  const { version, build } = JSON.parse(
+    execFileSync(py, [path.join(repoRoot, "tools", "app_version.py"), "--json"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    }),
+  );
+  if (typeof version !== "string" || !version || !Number.isSafeInteger(build)) {
+    throw new Error("Expected a version string and numeric build from app_version.py");
+  }
+  fs.writeFileSync(
+    path.join(webRoot, "public", "version.json"),
+    JSON.stringify({ version, build }),
+  );
   execFileSync(py, [path.join(repoRoot, "tools", "web_export.py"), generatedDir], {
     cwd: repoRoot,
     stdio: "inherit",

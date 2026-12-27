@@ -6,7 +6,7 @@ The [Hebrew privacy policy and terms of use](https://doradsoft.github.io/Ulpan/)
 
 ## Versions and retries
 
-* Delivery uses the first-parent commit count on `main` as the Play version code. Keep that history intact. Set `versionName` separately in [app/build.gradle.kts](../android/app/build.gradle.kts). Local builds default to code 5, the first upload made in Play Console.
+* Local builds and Play delivery use the [shared version](development.md#shared-version). Gradle takes both `versionName` and `versionCode` from the same calculation as iOS and the website. For example, `0.14.1` uses build `1401`.
 * Use **Run workflow** on `main` for a retry. The [uploader](../tools/play_internal.py) checks assigned codes, verifies the uploaded hash, and stops on review conflicts. The summary distinguishes a committed edit from a published release. Check Play Console if processing or review is pending.
 
 ## Signing and access

@@ -10,6 +10,12 @@ This is the shared product specification for Android, iOS and the Ulpan website.
 4. A platform-specific adaptation must preserve the learning goal. Document the reason and evidence for a divergence here. Prefer equivalent algorithms and appearance. Investigate any performance or package-size regression over 15% on comparable hardware and inputs. Treat lost answers, crashes and inaccurate scoring as defects even below that threshold.
 5. Validate the catalog and routes, run affected tests and exercise both device classes. A successful build on one platform cannot stand in for checks on the other.
 
+## Product version
+
+Android, iOS and the website identify the same main commit with one display version and one integer build number. The commit that sets `VERSION` starts at that version. Each subsequent first-parent commit advances one patch, including commits that skip distribution. Rebuilding a commit yields the same pair. A release may start a higher series by raising `VERSION`.
+
+Use two places each for minor and patch in the build number. For example, `0.14.1` is build `1401`, `0.14.99` advances to `0.15.0` (build `1500`), and `1.0.0` is build `10000`. Keep the website's deployment identifier separate so retries can still be ordered.
+
 ## Website acceptance
 
 The website uses the complete shared catalog. Every game, including each member of a series, must open a playable board from Home and its own URL. Verify the registry against the exported catalog and launch every game. Keep native prompts, level ranges, answer rules and the specific hands-on interaction for each lesson. The web version downloads its offline resources and offers links to the native apps from Home. Show © תשפ״ז DoradSoft on its own line in the Home footer, with the publisher name linking to [dorad.fyi](https://dorad.fyi/) and a separate [GitHub](https://github.com/doradsoft/Ulpan) link to the Ulpan repository. Once a later Hebrew year begins, show a range ending in the current year, such as תשפ״ז - תשפ״ח. Preserve the Hebrew layout, landscape, filters, card proportions and compact game controls on phone and desktop. Hovering or focusing a card must leave its entire outline visible and must never move neighboring rows.

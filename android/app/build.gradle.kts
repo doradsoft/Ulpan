@@ -11,6 +11,12 @@ plugins {
 }
 
 val impact = providers.gradleProperty("ulpanImpact").orNull == "true"
+// Gradle rechecks the output when reusing its configuration cache after a commit.
+val (appVersion, appBuild) = providers.exec {
+    workingDir(rootDir.parentFile)
+    val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+    commandLine(python, "tools/app_version.py")
+}.standardOutput.asText.get().trim().split(" ")
 val jacocoVersion = "0.8.14"
 // Only the Play workflow sets these. Without them the app sends no analytics.
 val gaId = providers.environmentVariable("GA_ID").getOrElse("")
@@ -34,8 +40,8 @@ android {
         applicationId = "com.doradsoft.ulpan"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("playVersionCode").map { it.toInt() }.getOrElse(5)
-        versionName = "0.13.0"
+        versionCode = appBuild.toInt()
+        versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "REVIEW_GAMES", "\"$reviewGames\"")
         buildConfigField("String", "GA_ID", "\"$gaId\"")

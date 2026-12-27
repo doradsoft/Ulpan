@@ -67,7 +67,13 @@ jobs:
 
       - name: Lint and build the APK, device tests and app bundle
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace lint assembleDebug assembleDebugAndroidTest bundleRelease
+        run: |
+          ./gradlew --no-daemon --stacktrace lint assembleDebug assembleDebugAndroidTest bundleRelease
+          expected=$(python3 ../tools/app_version.py)
+          read -r version build <<< "$expected"
+          apk=app/build/outputs/apk/debug/app-universal-debug.apk
+          "$ANDROID_HOME/build-tools/36.1.0/aapt2" dump badging "$apk" \
+            | grep -F "versionCode='$build' versionName='$version'"
 
   host:
     name: JVM and Python tests
@@ -278,13 +284,11 @@ jobs:
           GA_ID: ${{ vars.GA_ID }}
           GA_SECRET: ${{ secrets.GA_SECRET }}
         run: |
-          code=$(git rev-list --first-parent --count HEAD)
-          if (( code <= 5 )); then
-            echo "::error::The Play version code must be newer than the bootstrap bundle (5)."
-            exit 1
-          fi
+          identity=$(python3 ../tools/app_version.py)
+          read -r version code <<< "$identity"
+          echo "Ulpan $version ($code)" >> "$GITHUB_STEP_SUMMARY"
           echo "PLAY_VERSION_CODE=$code" >> "$GITHUB_ENV"
-          ./gradlew --no-daemon "-PplayVersionCode=$code" bundleRelease
+          ./gradlew --no-daemon bundleRelease
 
       - name: Sign and verify the app bundle
         env:

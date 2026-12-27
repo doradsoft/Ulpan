@@ -1,6 +1,12 @@
 # Building and testing Ulpan
 
-Open [android/](../android/) in Android Studio or use the Gradle wrapper. Use JDK 21, Android SDK Platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` to the SDK directory. The test runner also needs Python 3.11 or later.
+Open [android/](../android/) in Android Studio or use the Gradle wrapper. Use JDK 21, Android SDK Platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` to the SDK directory. Use Python 3.11 or later, available as `python` on Windows and `python3` elsewhere.
+
+## Shared version
+
+Run `python tools/app_version.py` at the repository root in a full Git checkout. The output gives the display version and the numeric build shared by Google Play, TestFlight and [the website](https://ulpan.games/version.json). The website's `release.txt` tracks deployment attempts separately.
+
+Ordinary merges advance the patch automatically. The [VERSION](../VERSION) file sets the starting version for a new series. Change it only to jump ahead, for example to `1.0.0`. Each later main commit adds one to the build, including merges with several topic commits. A rebuild of the same commit keeps both numbers. The build is `major × 10000 + minor × 100 + patch`, so `0.14.99` (1499) rolls over to `0.15.0` (1500). Keep main history intact. For a shallow checkout, run `git fetch --unshallow` before building.
 
 ## Build a debug APK
 

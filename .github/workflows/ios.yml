@@ -209,6 +209,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
           app="$RUNNER_TEMP/Ulpan.xcarchive/Products/Applications/Ulpan.app"
           python3 ios/tools/verify_sdk.py "$app"
+          expected=$(python3 tools/app_version.py)
+          version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
+          build=$(plutil -extract CFBundleVersion raw "$app/Info.plist")
+          echo "Ulpan $version ($build)" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$version $build" == "$expected" ]]
           test -s "$app/noa.onnx" && test -s "$app/catalog.json"
           du -sh "$app" | tee -a "$GITHUB_STEP_SUMMARY"
 

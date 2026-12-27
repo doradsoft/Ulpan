@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_REPOSITORY_ID" == 1500995462 ]]
 [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
-code=$(git rev-list --first-parent --count HEAD)
+expected=$(python3 tools/app_version.py)
 team=MHBEVWUT97
 bundle=com.doradsoft.ulpan
 tmp=$(mktemp -d "$RUNNER_TEMP/ulpan.XXXXXX")
@@ -44,13 +44,19 @@ printf '%s' "$APP_STORE_CONNECT_API_KEY_BASE64" | base64 -D > "$auth"
 unset APP_STORE_CONNECT_API_KEY_BASE64
 archive="$tmp/Ulpan.xcarchive"
 xcodebuild archive -workspace ios/Ulpan.xcworkspace -scheme Ulpan -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$archive" CURRENT_PROJECT_VERSION="$code" \
+  -destination 'generic/platform=iOS' -archivePath "$archive" \
   GA_ID="${GA_ID:-}" GA_SECRET="${GA_SECRET:-}"
 app="$archive/Products/Applications/Ulpan.app"
 codesign --verify --deep --strict "$app"
 python3 ios/tools/verify_sdk.py "$app"
-[[ "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" == "$bundle" ]]
-[[ "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" == "$code" ]]
+identifier=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+[[ "$identifier" == "$bundle" ]]
+version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
+build=$(plutil -extract CFBundleVersion raw "$app/Info.plist")
+if [[ "$version $build" != "$expected" ]]; then
+  echo "Signed archive has '$version $build', expected '$expected'." >&2
+  exit 1
+fi
 du -sh "$app"
 cat > "$tmp/options.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -66,4 +72,4 @@ PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$tmp/export" \
   -exportOptionsPlist "$tmp/options.plist" -authenticationKeyPath "$auth" \
   -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID"
-echo "Uploaded TestFlight build $code. Check processing and select builds for private external beta review in App Store Connect." >> "$GITHUB_STEP_SUMMARY"
+echo "Uploaded Ulpan $version (build $build) to TestFlight. Check processing and select builds for private external beta review in App Store Connect." >> "$GITHUB_STEP_SUMMARY"
