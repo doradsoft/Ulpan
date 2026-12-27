@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Visit } from "../../src/core/analytics";
+import { Visit, reports } from "../../src/core/analytics";
 
 function record() {
   const sent: Array<{ name: string } & Record<string, string | number>> = [];
@@ -98,5 +98,12 @@ describe("anonymous play counts (Android and iOS parity)", () => {
     visit.resume();
     visit.board(true);
     expect(sent[sent.length - 1].seconds).toBe(2);
+  });
+
+  test("only the published site reports", () => {
+    expect(reports("G-1", "ulpan.games", false)).toBe(true);
+    expect(reports("", "ulpan.games", false)).toBe(false);
+    expect(reports("G-1", "localhost", false)).toBe(false);
+    expect(reports("G-1", "ulpan.games", true)).toBe(false);
   });
 });

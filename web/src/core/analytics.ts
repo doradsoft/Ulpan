@@ -180,12 +180,18 @@ declare global {
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 
+/** Only the published site reports. A local or preview copy, or a browser run by a test, never does. */
+export function reports(id: string, host: string, automated: boolean) {
+  return id !== "" && host === "ulpan.games" && !automated;
+}
+
 /**
  * Google's own tag, without cookies or any other stored identifier. The visitor number is random and lasts
- * until the page is closed. Builds without NEXT_PUBLIC_GA_ID never load it.
+ * until the page is closed.
  */
 function connect(): Send {
-  if (typeof window === "undefined" || !GA_ID || navigator.webdriver)
+  if (typeof window === "undefined") return () => {};
+  if (!reports(GA_ID, window.location.hostname, navigator.webdriver))
     return () => {};
   window.dataLayer = window.dataLayer ?? [];
   // Google's tag reads the arguments object itself, so an array would be ignored.
