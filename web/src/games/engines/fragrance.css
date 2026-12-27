@@ -1,0 +1,70 @@
+.fragrance-board {
+  --line-padding: clamp(4px, 2vw, 14px);
+  --fragrance-size: clamp(44px, min(20vw, 9.5dvh), 112px);
+}
+
+.fragrance-board[data-pairs="2"] {
+  --fragrance-size: clamp(60px, min(29vw, 18dvh), 176px);
+}
+
+.fragrance-board[data-pairs="3"] {
+  --fragrance-size: clamp(52px, min(26vw, 14dvh), 140px);
+}
+
+.fragrance-board > div > .choice-tile {
+  flex: 1 0 auto;
+  padding-block: 7px;
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.fragrance-board .spoken-word-wrap {
+  line-height: 1.4;
+}
+
+.fragrance-board .key-badge {
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 5px;
+}
+
+.fragrance-item {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: clamp(0.94rem, 2.6vw, 1.15rem);
+}
+
+.fragrance-item img {
+  height: var(--fragrance-size);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.fragrance-clue {
+  background: var(--teal-soft);
+  color: var(--teal);
+  padding: 2px 12px;
+  border-radius: 16px;
+  font-weight: 800;
+}
+
+@media (max-width: 480px) {
+  .fragrance-board .choice-tile:not(:has(.fragrance-item)) {
+    padding-top: 28px;
+  }
+
+  .fragrance-board .key-badge {
+    min-width: 20px;
+    height: 20px;
+    top: 3px;
+    inset-inline-start: 3px;
+  }
+}
+
+@media (max-width: 320px) {
+  .fragrance-board[data-pairs="4"] {
+    --fragrance-size: 44px;
+  }
+}

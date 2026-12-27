@@ -84,6 +84,12 @@ export interface VisualCurriculumJson {
     dates: string[];
     portions: string[];
   }>;
+  fragrances: Array<{
+    image: string;
+    name: string;
+    group: "TREE" | "HERB" | "FRUIT" | "MIXED";
+    blessing: string;
+  }>;
   tour: Array<{ name: string; image: string; angle: number; points: number[] }>;
   temple: Array<{ name: string; wall: string; alias: string | null }>;
   cities: Array<{

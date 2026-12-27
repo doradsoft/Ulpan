@@ -2,6 +2,7 @@
 
 import type { StudyUnitEntry } from "@/core/types";
 import { useEffect } from "react";
+import { ArtImage } from "./ArtImage";
 
 const SANCTITY_DEGREES = [
   "עיירות מוקפות חומה",
@@ -242,6 +243,23 @@ export function StudyUnitModal({
                           </span>
                         )}
                       </div>
+                      {card.art?.length ? (
+                        <div
+                          style={{ display: "flex", flexWrap: "wrap", gap: 8 }}
+                        >
+                          {card.art.map((stem) => (
+                            <ArtImage
+                              key={stem}
+                              stem={stem}
+                              style={{
+                                width: 68,
+                                height: 68,
+                                objectFit: "contain",
+                              }}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
                       <div
                         style={{
                           marginTop: 4,

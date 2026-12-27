@@ -9,6 +9,7 @@ struct StudyText: Decodable {
         let title: String
         let subtitle: String?
         let detail: String
+        let art: [String]?
     }
 
     let title, explanation, diagram, caption: String
@@ -111,6 +112,12 @@ private struct StudyCards: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
                 VStack(alignment: .leading, spacing: 4) {
+                    if let pictures = card.art, !pictures.isEmpty {
+                        HStack(spacing: 6) {
+                            ForEach(pictures, id: \.self) { Art($0) }
+                        }
+                        .frame(maxWidth: .infinity).frame(height: 84)
+                    }
                     HStack(alignment: .center, spacing: 8) {
                         Text(card.title).font(.headline).foregroundStyle(Color.tealGame)
                         Spacer(minLength: 4)

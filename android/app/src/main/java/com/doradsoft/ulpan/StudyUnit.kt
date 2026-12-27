@@ -1,6 +1,8 @@
 package com.doradsoft.ulpan
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -48,7 +51,7 @@ import org.json.JSONObject
 
 internal val studyUnitGames = setOf(
     Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS,
-    Game.TRIBES, Game.BLESSINGS, Game.ROLES, Game.ARK, Game.GATES, Game.TOUR,
+    Game.TRIBES, Game.BLESSINGS, Game.FRAGRANCE, Game.ROLES, Game.ARK, Game.GATES, Game.TOUR,
     Game.ARTICULATION, Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS,
     Game.FRACTIONS, Game.SCALES, Game.BASKET, Game.SLICES,
     Game.ANGLES, Game.MARK_ANGLES, Game.TRIANGLES, Game.CLOCK,
@@ -170,14 +173,26 @@ private fun Illustration(game: Game, unit: JSONObject, modifier: Modifier) {
     }
 }
 
+@SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
 @Composable
 private fun StudyCards(cards: org.json.JSONArray) {
+    val context = LocalContext.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         repeat(cards.length()) { index ->
             val card = cards.getJSONObject(index)
+            val art = card.optJSONArray("art")
             val subtitle = card.optString("subtitle")
             Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (art != null) {
+                    Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.Center) {
+                        repeat(art.length()) { i ->
+                            val name = art.getString(i)
+                            val id = remember(name) { context.resources.getIdentifier(name, "drawable", context.packageName) }
+                            Image(painterResource(id), null, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(card.getString("title"), Modifier.weight(1f), color = Teal, fontFamily = Body,

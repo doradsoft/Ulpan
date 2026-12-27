@@ -42,6 +42,7 @@ import com.doradsoft.ulpan.anatomy.anatomyRounds
 import com.doradsoft.ulpan.anatomy.facePartRounds
 import com.doradsoft.ulpan.articulation.articulationRounds
 import com.doradsoft.ulpan.blessings.BlessingsScreen
+import com.doradsoft.ulpan.blessings.FragranceScreen
 import com.doradsoft.ulpan.boards.checkersRounds
 import com.doradsoft.ulpan.boards.chessRounds
 import com.doradsoft.ulpan.boards.sudokuRounds
@@ -244,6 +245,7 @@ fun Ulpan() {
                     Game.NUMBERS -> key(level) { NumbersScreen(home, level, today) }
                     Game.COLORS -> key(level) { ColorsScreen(home, level, today) }
                     Game.BLESSINGS -> key(level) { BlessingsScreen(home, level, today) }
+                    Game.FRAGRANCE -> key(level) { FragranceScreen(home, level) }
                     Game.SHELF_NUMBERS, Game.SHELF_COLORS, Game.SHELF_SHAPES, Game.SHELF_ADD,
                     Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY, Game.SHELF_POWER ->
                         key(level) { ShelfScreen(current, home, level) }

@@ -72,6 +72,7 @@ export interface StudyCardItem {
   title: string;
   subtitle?: string;
   detail: string;
+  art?: string[];
 }
 
 export interface StudyUnitEntry {

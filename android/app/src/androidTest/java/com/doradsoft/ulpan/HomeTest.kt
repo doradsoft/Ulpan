@@ -207,7 +207,7 @@ class HomeTest {
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
         ui.onNodeWithTag("game-toolbar").assert(hasAnyDescendant(
-            hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or
+            hasText(Game.TEMPLE.title) or hasText(Game.BLESSINGS.title) or hasText(Game.FRAGRANCE.title) or
                 hasText(Game.SANCTITY.title) or hasText(Game.AFTER_BLESSING.title)
         ))
         ui.onNodeWithContentDescription("לאולפן").performClick()

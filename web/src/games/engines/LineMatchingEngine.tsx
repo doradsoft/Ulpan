@@ -8,6 +8,7 @@ import {
   preferMatching,
   shuffleArray,
 } from "@/core/hebrewCalendar";
+import type { CharRange } from "@/core/reading";
 import type { Level } from "@/core/types";
 import {
   type HebrewCurriculumJson,
@@ -21,11 +22,13 @@ import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CountableNumberView } from "./ChoiceButton";
 import { CountPictureSvg } from "./CountPictureSvg";
+import { fragranceBoards, fragrancePrompts } from "./fragrance";
+import "./fragrance.css";
 
 interface LineFaceSpec {
   speechText: string;
   canPreview: boolean;
-  render: () => React.ReactNode;
+  render: (highlight: CharRange | null) => React.ReactNode;
 }
 
 interface LinePairSpec {
@@ -410,6 +413,43 @@ function buildLineBoards(
       groups,
       ["חברו בקו כל שער לשמו"],
       ["עֹמְדוֹת הָיוּ רַגְלֵינוּ בִּשְׁעָרַיִךְ יְרוּשָׁלָ͏ִם · תהלים קכ״ב, ב׳"],
+    );
+  }
+
+  if (gameId === "FRAGRANCE") {
+    const groups = fragranceBoards(visual.fragrances, level).map((board) =>
+      board.map(
+        (item): LinePairSpec => ({
+          id: `${item.group}-${item.image}`,
+          right: {
+            speechText: item.name,
+            canPreview: true,
+            render: (highlight) => (
+              <div className="fragrance-item">
+                <ArtImage stem={item.image} />
+                <SpokenText text={item.name} highlight={highlight} />
+                {level === 1 && (
+                  <span className="fragrance-clue">
+                    {item.group === "TREE" ? "עץ" : "עשב"}
+                  </span>
+                )}
+              </div>
+            ),
+          },
+          left: {
+            speechText: item.blessing,
+            canPreview: true,
+            render: (highlight) => (
+              <SpokenText text={item.blessing} highlight={highlight} />
+            ),
+          },
+        }),
+      ),
+    );
+    return finalize(
+      groups,
+      [fragrancePrompts.instruction],
+      [fragrancePrompts.source],
     );
   }
 
@@ -897,7 +937,7 @@ function MatchCard({
         minHeight: 84,
         width: "100%",
         justifyContent: "space-between",
-        paddingInline: 12,
+        paddingInline: "var(--line-padding, 12px)",
       }}
       {...handlers}
     >
@@ -976,19 +1016,36 @@ export default function LineMatchingEngine({
   }, [card.id, dealNonce, level, today]);
 
   const current = boards[stage];
+  const prompts = card.id === "FRAGRANCE" ? fragrancePrompts : undefined;
+  const finalBoard = stage + 1 === boards.length;
 
   useEffect(() => {
     setMatched(new Set());
     setSelected(null);
     setMismatch(null);
+  }, [current]);
+
+  const followUpQuestion = selected
+    ? prompts?.afterPick[selected.side]
+    : undefined;
+  useEffect(() => {
     if (!current) return;
     configureStage({
       total: boards.length,
       question: current.instruction,
+      followUpQuestion,
+      advanceLabel: finalBoard ? undefined : prompts?.next,
       source: current.source,
       hasHint: true,
     });
-  }, [boards.length, configureStage, current]);
+  }, [
+    boards.length,
+    configureStage,
+    current,
+    followUpQuestion,
+    finalBoard,
+    prompts,
+  ]);
 
   const measureAnchors = useCallback(() => {
     const wrap = wrapRef.current;
@@ -1041,7 +1098,13 @@ export default function LineMatchingEngine({
       setMismatch(null);
       if (!selected || selected.side === side) {
         setSelected({ side, slot });
-        if (face.canPreview) reader.speakText(face.speechText);
+        if (face.canPreview) {
+          const prompt = prompts?.afterPick[side];
+          reader.speakText(
+            face.speechText,
+            prompt ? { followUps: [prompt] } : undefined,
+          );
+        }
         return;
       }
 
@@ -1055,7 +1118,10 @@ export default function LineMatchingEngine({
         setMatched(nextMatched);
         if (nextMatched.size === current.pairs.length) {
           submitAnswer(true, {
-            completionSpeech: current.pairs[rightSlot].left.speechText,
+            explanation: finalBoard ? prompts?.complete : prompts?.solved,
+            completionSpeech: prompts
+              ? face.speechText
+              : current.pairs[rightSlot].left.speechText,
           });
         } else if (face.canPreview) {
           reader.speakText(face.speechText);
@@ -1066,7 +1132,16 @@ export default function LineMatchingEngine({
         setTimeout(() => setMismatch(null), 1000);
       }
     },
-    [current, matched, reader, selected, solved, submitAnswer],
+    [
+      current,
+      matched,
+      reader,
+      selected,
+      solved,
+      submitAnswer,
+      finalBoard,
+      prompts,
+    ],
   );
 
   // Keyboard support: 1–4 selects right column, A–D selects left column (spec.md)
@@ -1184,7 +1259,12 @@ export default function LineMatchingEngine({
 
       {/* Two Columns: Right (1..N) and Left (א..ד) — respects Foldable Book-mode hinge automatically */}
       <div
-        className="dual-pane-board"
+        className={
+          card.id === "FRAGRANCE"
+            ? "dual-pane-board fragrance-board"
+            : "dual-pane-board"
+        }
+        data-pairs={current.pairs.length}
         style={{
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
@@ -1211,7 +1291,7 @@ export default function LineMatchingEngine({
                 rightRefs.current[idx] = el;
               }}
             >
-              {pair.right.render()}
+              {pair.right.render(reader.highlightFor(pair.right.speechText))}
             </MatchCard>
           ))}
         </div>
@@ -1237,7 +1317,7 @@ export default function LineMatchingEngine({
                   leftRefs.current[leftSlot] = el;
                 }}
               >
-                {pair.left.render()}
+                {pair.left.render(reader.highlightFor(pair.left.speechText))}
               </MatchCard>
             );
           })}

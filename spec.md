@@ -246,6 +246,13 @@ Play four line boards with one distinct food per first blessing. Treat each plai
 | Pure grape juice | בורא פרי הגפן |
 | Milk, hard-boiled egg | שהכל נהיה בדברו |
 
+### ברכות הריח · FRAGRANCE
+
+A separate card beside the food blessings series in תורה → משנה. Ask **חברו כל ריח לברכה שלו**. Show **ביום חול, מריחים כל פריט בנפרד כדי ליהנות מריחו**. Match each illustrated, named item to its specific blessing לכתחילה. Both sides use the same tap, hold, spoken Hebrew, hint and scoring rules as BLESSINGS.
+
+* Deal four shuffled line boards. LITTLE uses TREE (בורא עצי בשמים) and HERB (בורא עשבי בשמים) with an extra עץ or עשב clue on the plant cards. BIG removes the clues and adds FRUIT (הנותן ריח טוב בפירות). TEEN adds MIXED (בורא מיני בשמים). Each board has exactly one item and one answer per enabled group. Shuffle each pool without replacement until exhausted, avoiding consecutive repeats. Vary the examples on replay.
+* Use fragrant specimens taken specifically to smell, including whole edible fruit and an etrog outside the mitzvah. MIXED is a finely ground inseparable blend of woody and herbaceous aromatics. Show the two ingredients and the fact that they are ground. Exclude Havdalah, synthetic perfumes and uncertain species. Teach the alternate fruit wording in the study material, never as a competing answer. Follow שולחן ערוך אורח חיים רט״ז and the rulings in the guide.
+
 ### Drop boards
 
 Play five boards each. Shuffle pieces and targets. Arrange pieces from the right, in two rows above four pieces. Tap a piece and its destination or drag into a highlighted lane. Accelerate downward for 400 ms, blocking additional choices. A wrong drop returns in 280 ms and can be retried. Consume a correct piece once. A shared target remains available for its other pieces. Preserve accepted drops across rotation.
@@ -443,6 +450,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | MARK_ANGLES | זוויות בין ישרים | סמנו בשרטוט את הזווית המתאימה | סבב | 23 | GEOMETRY | - | - | logo_mark_angles | D7F0E7 | 82B6A7 | Math |
 | COLORS | עולם הצבעים | חברו כתמי צבע לשמות ולחפצים | לוח | 012 | VISUAL_PERCEPTION | - | - | logo_palette | FFE2D5 | DA9379 | Math |
 | BLESSINGS | ברכות הנהנין | חברו כל מאכל לברכה המתאימה | לוח | 0123 | MISHNA | - | EIKEV | logo_blessings | FFEDC1 | D8A751 | Visual |
+| FRAGRANCE | ברכות הריח | חברו כל ריח לברכה המתאימה | לוח | 123 | MISHNA | - | - | logo_fragrance | E3F3DE | 79AD78 | Visual |
 | SHELF_NUMBERS | כמה על המדף? | מצאו את כל הקבוצות בכמות המבוקשת | שלב | 0123 | ARITHMETIC | - | - | logo_shelf_numbers | DDF3F7 | 77B4C4 | Math |
 | SHELF_COLORS | פירות בצבעים | מצאו את כל הפירות בצבע המבוקש | שלב | 012 | VISUAL_PERCEPTION | - | - | logo_shelf_colors | FFE1E7 | D6828C | Math |
 | SHELF_SHAPES | עוגיות בצורות | מצאו את כל העוגיות בצורה המבוקשת | שלב | 0123 | GEOMETRY | - | - | logo_shelf_shapes | FFEDC1 | D8A751 | Math |
@@ -602,7 +610,7 @@ Platform exception (iOS) Build device archives with the iOS 27 SDK or later for 
 
 Platform exception (iOS) On iOS 27, SwiftUI can draw a separate shadow under each Hebrew glyph in the library. In the native home captures, verify the play button and card shadows follow the rounded backgrounds and the text has a single clear outline. On iPhone Duo, capture the active display.
 
-Each of the 136 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
+Each of the 137 cards must render its first board with a nonempty question on both phone and tablet, including on a muted first launch with no saved deal. Opening a game must never require another tap to initialize. Verify the bundled speech dictionary and the brief and complete sound effects independently.
 
 Platform exception (iOS) SwiftUI needs a persistent container for the initial deal in the typing and vowel-point boards. An empty conditional Group can skip the initializer until content already exists. Check all three screens in the hosted launch suite.
 

@@ -33,9 +33,10 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   DOT_PUZZLES: "quiz",
   CAPITALS: "quiz",
 
-  // 2. Line Matching Engine (8)
+  // 2. Line Matching Engine (9)
   GATES: "lineMatching",
   BLESSINGS: "lineMatching",
+  FRAGRANCE: "lineMatching",
   FRACTIONS: "lineMatching",
   NUMBERS: "lineMatching",
   COLORS: "lineMatching",

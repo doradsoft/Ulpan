@@ -7,7 +7,7 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards
-        XCTAssertEqual(lessons.count, 136)
+        XCTAssertEqual(lessons.count, 137)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let previous = scene.windows.first(where: \.isKeyWindow)
         let window = UIWindow(windowScene: scene)
@@ -53,6 +53,11 @@ final class LaunchTests: XCTestCase {
         XCTAssertFalse(host.view.bounds.isEmpty, lesson.id)
         XCTAssertFalse(session.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, lesson.id)
         XCTAssertGreaterThan(session.total, 0, lesson.id)
+        if lesson.id == "FRAGRANCE" {
+            XCTAssertEqual(session.total, 4)
+            XCTAssertEqual(session.question, "חברו כל ריח לברכה שלו")
+            XCTAssertEqual(session.source, "ביום חול, מריחים כל פריט בנפרד כדי ליהנות מריחו")
+        }
         XCTAssertFalse(reader.soundOn, lesson.id)
     }
 }
