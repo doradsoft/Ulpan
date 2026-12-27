@@ -23,6 +23,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
     "@biomejs/biome": "^1.9.4",
+    "@jridgewell/trace-mapping": "^0.3.31",
     "@playwright/test": "^1.51.1",
     "@types/node": "^22.13.10",
     "@types/react": "^19.1.0",

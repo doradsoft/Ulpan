@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 test("A returning player keeps saved games and sees the expanded library offline", async ({
   page,

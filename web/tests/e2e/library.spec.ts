@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 
 test("Both store links point to Ulpan and horizontal rows keep the raised outline visible", async ({
   page,

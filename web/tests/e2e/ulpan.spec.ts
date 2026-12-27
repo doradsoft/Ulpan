@@ -1,5 +1,5 @@
-import { type Page, expect, test } from "@playwright/test";
 import { GAME_ENGINE_REGISTRY } from "../../src/games/registry";
+import { type Page, expect, test } from "./test";
 
 function attachStrictGuards(page: Page) {
   const errors: string[] = [];

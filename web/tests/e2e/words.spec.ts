@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Page, expect, test } from "./test";
 
 async function open(page: Page, id: string) {
   await page.goto(`/game/${id}/`);
