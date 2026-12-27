@@ -11,7 +11,7 @@ class PrivacyPolicyTest {
 
     @Test
     fun readOfflinePolicyAndReturnToCredits() {
-        ui.onNodeWithText("מדיניות פרטיות ותנאי שימוש").performScrollTo().performClick()
+        ui.inLibrary(hasText("מדיניות פרטיות ותנאי שימוש")).performClick()
         ui.onNodeWithText("אולפן (Ulpan) מבית DoradSoft", substring = true).assertIsDisplayed()
         ui.onNodeWithText("התקדמות ואיפוס")
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
@@ -25,7 +25,7 @@ class PrivacyPolicyTest {
         ui.activityRule.scenario.recreate()
         ui.onNodeWithText("doradsoft@gmail.com").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("סגירה").performClick()
-        ui.onNodeWithText("מקורות וקריינות").performScrollTo().performClick()
+        ui.inLibrary(hasText("מקורות וקריינות")).performClick()
         ui.onNodeWithText("מודל הקול נועה", substring = true).assertExists()
         ui.onNodeWithText("doradsoft@gmail.com").assertDoesNotExist()
         ui.onNodeWithText("סגירה").performClick()

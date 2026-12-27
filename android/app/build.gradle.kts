@@ -42,10 +42,18 @@ android {
         buildConfigField("String", "GA_SECRET", "\"$gaSecret\"")
     }
 
-    // A development build sends no analytics, even when the keys are in the environment.
-    buildTypes.getByName("debug") {
-        buildConfigField("String", "GA_ID", "\"\"")
-        buildConfigField("String", "GA_SECRET", "\"\"")
+    buildTypes {
+        // The release code, installable for the performance tests in :benchmark.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+        // Development and performance builds send no analytics, even when the keys are in the environment.
+        for (name in listOf("debug", "benchmark")) getByName(name) {
+            buildConfigField("String", "GA_ID", "\"\"")
+            buildConfigField("String", "GA_SECRET", "\"\"")
+        }
     }
 
     buildFeatures {

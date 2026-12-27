@@ -15,6 +15,9 @@ trap cleanup EXIT
 if [[ -n "${SHARD_NUMBER:-}" ]]; then
   python tools/ci_shards.py assemble &
   assembly=$!
+elif [[ -n "${PERF:-}" ]]; then
+  python tools/perf_check.py assemble --base "${PERF_BASE:-}" &
+  assembly=$!
 fi
 sdkmanager --install emulator platform-tools "$image"
 export ANDROID_USER_HOME="$RUNNER_TEMP/ulpan-android"
@@ -53,6 +56,10 @@ if [[ -n "${SHARD_NUMBER:-}" ]]; then
   wait "$assembly"
   unset assembly
   runner=(tools/ci_shards.py run --device "$serial")
+elif [[ -n "${PERF:-}" ]]; then
+  wait "$assembly"
+  unset assembly
+  runner=(tools/perf_check.py run --device "$serial")
 fi
 if ! python "${runner[@]}"; then
   tail -60 "$RUNNER_TEMP/emulator.log"

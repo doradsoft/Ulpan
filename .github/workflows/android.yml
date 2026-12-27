@@ -67,7 +67,7 @@ jobs:
 
       - name: Lint and build the APK, device tests and app bundle
         working-directory: android
-        run: ./gradlew --no-daemon lint assembleDebug assembleDebugAndroidTest bundleRelease
+        run: ./gradlew --no-daemon --stacktrace lint assembleDebug assembleDebugAndroidTest bundleRelease
 
   host:
     name: JVM and Python tests
@@ -130,9 +130,36 @@ jobs:
           retention-days: 1
           overwrite: true
 
+  performance:
+    needs: plan
+    # The plan is empty when nothing that reaches the app has changed.
+    if: needs.plan.outputs.count != '0'
+    name: Performance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *java
+      - *android-sdk
+      - name: Measure this build and its base on the same emulator
+        env:
+          PERF: 1
+          PERF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash tools/test_android.sh
+
+      - name: Upload the measurements and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-performance
+          path: android/build/perf/results
+          if-no-files-found: warn
+          retention-days: 14
+          overwrite: true
+
   build:
     name: Verify results and coverage
-    needs: [plan, checks, host, device]
+    needs: [plan, checks, host, device, performance]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -143,8 +170,8 @@ jobs:
       - name: Require all scheduled checks
         if: >-
           needs.plan.result != 'success' || needs.checks.result != 'success' || needs.host.result != 'success' ||
-          (needs.plan.outputs.count == '0' && needs.device.result != 'skipped') ||
-          (needs.plan.outputs.count != '0' && needs.device.result != 'success')
+          (needs.plan.outputs.count == '0' && (needs.device.result != 'skipped' || needs.performance.result != 'skipped')) ||
+          (needs.plan.outputs.count != '0' && (needs.device.result != 'success' || needs.performance.result != 'success'))
         run: |
           echo "::error::Planning, packaging or required tests did not succeed."
           exit 1

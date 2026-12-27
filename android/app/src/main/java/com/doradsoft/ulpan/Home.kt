@@ -8,9 +8,10 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -68,69 +69,96 @@ internal fun Home(
         update(it)
         choosing = false
     }
+    var info by rememberSaveable { mutableStateOf<InfoPage?>(null) }
+    info?.let { page -> InfoDialog(page) { info = null } }
     BoxWithConstraints(Modifier.fillMaxSize().gameKeys(Unit, onEnter = play), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
         val tall = maxHeight >= 720.dp
-        Column(Modifier.fillMaxWidth().padding(horizontal = margin).testTag("library")
-            .verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
+        val languagesSelected = filter.selected && filter.subcategories.any { it.category == Category.LANGUAGES }
+        val sections = remember(filter, games) { filter.rowItems(games) }
+        // The list does not keep the state inside its rows, so keep each row's page here.
+        val pages = rememberSaveable { HashMap<String, Int>() }
+        // Compose and decode only the rows on screen. The whole catalog takes too long on each return from a game.
+        LazyColumn(Modifier.fillMaxWidth().padding(horizontal = margin).testTag("library"),
+            contentPadding = PaddingValues(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Welcome(wide, tall, games.isNotEmpty(), play)
-            FilterBar(filter, update, choose = { choosing = true })
-            if (filter.seasonal) {
-                val occasion = Occasion.entries.firstOrNull { today in it }
-                val date = remember(today) {
-                    DateFormat.getInstanceForSkeleton("MMMMd", ULocale("he_IL@calendar=hebrew;numbers=hebr"))
-                        .format(Date())
-                }
-                val portion = today.parashot.takeIf { it.isNotEmpty() }
-                    ?.joinToString("־", prefix = "פרשת ") { it.label }
-                val season = when {
-                    occasion == Occasion.TEVET && today.day < 10 -> "לקראת עשרה בטבת"
-                    occasion == Occasion.PESACH && today.day < 15 -> "לקראת פסח"
-                    occasion == Occasion.SUKKOT && today.day < 15 -> "לקראת סוכות"
-                    occasion == Occasion.ADAR -> if (today.day == 30) "ראש חודש אדר" else null
-                    else -> occasion?.label
-                }
-                Text(listOfNotNull(date, season, portion).joinToString("  ·  "),
-                    Modifier.testTag("calendar-summary"), textAlign = TextAlign.Center,
-                    fontFamily = Body, fontSize = 17.sp, color = Teal, fontWeight = FontWeight.Bold)
-            }
-            val languagesSelected = filter.selected && filter.subcategories.any { it.category == Category.LANGUAGES }
-            if (languagesSelected) {
-                SubjectHeading(Category.LANGUAGES, wide)
-                Column(
-                    Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    LanguagePicker(filter.languages, { update(filter.copy(languages = it)) })
-                    val pickedTopics = Category.LANGUAGES.subcategories.filter { it in filter.subcategories }
-                    Text(
-                        "תתי־קטגוריות: ${pickedTopics.joinToString(" · ") { it.label }} · משחקי השפות יתווספו בהמשך",
-                        color = Ink, fontFamily = Body, fontSize = 16.sp, textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            item("welcome") { LibraryItemColumn { Welcome(wide, tall, games.isNotEmpty(), play) } }
+            item("filters") {
+                LibraryItemColumn {
+                    FilterBar(filter, update, choose = { choosing = true })
+                    if (filter.seasonal) CalendarSummary(today)
                 }
             }
-            if (games.isEmpty() && !languagesSelected) {
+            if (languagesSelected) item("languages") {
+                LibraryItemColumn {
+                    SubjectHeading(Category.LANGUAGES, wide)
+                    Column(
+                        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        LanguagePicker(filter.languages, { update(filter.copy(languages = it)) })
+                        val pickedTopics = Category.LANGUAGES.subcategories.filter { it in filter.subcategories }
+                        Text(
+                            "תתי־קטגוריות: ${pickedTopics.joinToString(" · ") { it.label }} · משחקי השפות יתווספו בהמשך",
+                            color = Ink, fontFamily = Body, fontSize = 16.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+            if (games.isEmpty() && !languagesSelected) item("empty") {
                 Column(Modifier.padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("אין משחקים מתאימים לבחירה הזו", color = Ink, fontFamily = Body, fontSize = 20.sp)
                     Box(Modifier.widthIn(max = 290.dp)) { ActionButton("להצגת כל המשחקים") { update(GameFilter()) } }
                 }
-            } else if (games.isNotEmpty()) {
-                val sections = remember(filter, games) { filter.rowItems(games) }
-                sections.forEach { (subject, rows) ->
-                    SubjectHeading(subject, wide)
-                    rows.forEach { (topic, items) ->
-                        key(topic, items) { GameCarousel(topic, items, wide, played, open, openSeries) }
+            }
+            for ((subject, rows) in sections) {
+                item("subject-${subject.name}", contentType = "subject") { SubjectHeading(subject, wide) }
+                for ((topic, items) in rows) {
+                    // A row whose cards change starts again from its first page.
+                    val row = "${topic.name} ${items.joinToString { it.label }}"
+                    item(row, contentType = "row") {
+                        val pager = remember { PagerState(pages[row] ?: 0) { items.size } }
+                        LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { pages[row] = it } }
+                        GameCarousel(topic, items, pager, wide, played, open, openSeries)
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            InfoLinks()
+            item("info") {
+                LibraryItemColumn {
+                    Spacer(Modifier.height(10.dp))
+                    InfoLinks { info = it }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun LibraryItemColumn(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, content = content)
+
+@Composable
+private fun CalendarSummary(today: HebrewDay) {
+    val occasion = Occasion.entries.firstOrNull { today in it }
+    val date = remember(today) {
+        DateFormat.getInstanceForSkeleton("MMMMd", ULocale("he_IL@calendar=hebrew;numbers=hebr"))
+            .format(Date())
+    }
+    val portion = today.parashot.takeIf { it.isNotEmpty() }
+        ?.joinToString("־", prefix = "פרשת ") { it.label }
+    val season = when {
+        occasion == Occasion.TEVET && today.day < 10 -> "לקראת עשרה בטבת"
+        occasion == Occasion.PESACH && today.day < 15 -> "לקראת פסח"
+        occasion == Occasion.SUKKOT && today.day < 15 -> "לקראת סוכות"
+        occasion == Occasion.ADAR -> if (today.day == 30) "ראש חודש אדר" else null
+        else -> occasion?.label
+    }
+    Text(listOfNotNull(date, season, portion).joinToString("  ·  "),
+        Modifier.testTag("calendar-summary"), textAlign = TextAlign.Center,
+        fontFamily = Body, fontSize = 17.sp, color = Teal, fontWeight = FontWeight.Bold)
 }
 
 @Composable
@@ -203,6 +231,7 @@ private fun SubjectHeading(subject: Category, wide: Boolean) {
 private fun GameCarousel(
     topic: Subcategory,
     items: List<LibraryItem>,
+    pager: PagerState,
     wide: Boolean,
     played: Set<Game>,
     open: (Game) -> Unit,
@@ -218,7 +247,6 @@ private fun GameCarousel(
         val buttonSize = 40.dp
         val buttonsThatFit = (maxWidth / buttonSize).toInt().coerceAtLeast(1)
         val buttonRows = lastStart / buttonsThatFit + 1
-        val pager = rememberPagerState { items.size }
         val scope = rememberCoroutineScope()
         val dragging by pager.interactionSource.collectIsDraggedAsState()
         val interaction = remember { MutableInteractionSource() }

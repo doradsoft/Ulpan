@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
@@ -16,6 +17,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+// Home composes only the rows near the screen, so scroll until the node exists.
+internal fun SemanticsNodeInteractionsProvider.inLibrary(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+    // The list also composes the next row in advance, before giving it a place.
+    if (onAllNodes(matcher).fetchSemanticsNodes().none { it.layoutInfo.isPlaced }) onNodeWithTag("library").performScrollToNode(matcher)
+    return onNode(matcher).performScrollTo()
+}
+
+internal fun SemanticsNodeInteractionsProvider.inLibrary(tag: String) = inLibrary(hasTestTag(tag))
+
 // Scope both the page buttons and card to the row, since some games appear in several.
 // If the game is grouped inside a Series on Home, open that Series and return its card.
 internal fun SemanticsNodeInteractionsProvider.libraryCard(row: Subcategory, game: Game): SemanticsNodeInteraction {
@@ -27,7 +37,7 @@ internal fun SemanticsNodeInteractionsProvider.libraryCard(row: Subcategory, gam
         onNodeWithContentDescription("לאולפן").performClick()
     }
     val tag = "carousel-${row.name}"
-    onNodeWithTag(tag).performScrollTo()
+    inLibrary(tag)
     val inRow = hasAnyAncestor(hasTestTag(tag))
     fun reveal(itemTag: String, itemLabel: String): SemanticsNodeInteraction {
         val card = onNode(inRow and hasTestTag(itemTag))
@@ -63,15 +73,48 @@ internal fun SemanticsNodeInteractionsProvider.libraryCard(row: Subcategory, gam
 class HomeTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
-    private fun tap(tag: String) = ui.onNodeWithTag(tag).performScrollTo().performClick()
+    private fun tap(tag: String) = ui.inLibrary(tag).performClick()
     private fun apply() = ui.onNodeWithText("אישור").performClick()
 
+    /** Scroll from top to bottom and return the headings and rows in order, checking how each screenful stacks. */
+    private fun libraryTags(): List<String> {
+        val library = ui.onNodeWithTag("library")
+        val section = SemanticsMatcher("subject heading or row") {
+            val tag = it.config.getOrNull(SemanticsProperties.TestTag).orEmpty()
+            tag.startsWith("subject-") || tag.startsWith("carousel-")
+        }
+        val tags = linkedSetOf<String>()
+        library.performScrollToIndex(0)
+        while (true) {
+            val screen = library.fetchSemanticsNode()
+            val nodes = ui.onAllNodes(section).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }.sortedBy { it.positionInRoot.y }
+            for ((above, below) in nodes.zipWithNext()) {
+                val bottom = above.positionInRoot.y + above.size.height
+                assertTrue("${below.config[SemanticsProperties.TestTag]} at ${below.positionInRoot.y} must follow " +
+                    "${above.config[SemanticsProperties.TestTag]}, which ends at $bottom", below.positionInRoot.y >= bottom - 1f)
+            }
+            for (node in nodes) {
+                val tag = node.config[SemanticsProperties.TestTag]
+                assertTrue("$tag must have positive height", node.size.height > 0)
+                if (tag.startsWith("carousel-")) {
+                    assertEquals("$tag left", screen.positionInRoot.x, node.positionInRoot.x, 1f)
+                    assertEquals("$tag width", screen.size.width.toFloat(), node.size.width.toFloat(), 1f)
+                }
+                tags += tag
+            }
+            val range = screen.config[SemanticsProperties.VerticalScrollAxisRange]
+            if (range.value() >= range.maxValue()) break
+            library.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, screen.size.height * .6f) }
+        }
+        library.performScrollToIndex(0)
+        return tags.toList()
+    }
+
     private fun assertLibrary(vararg rows: Subcategory) {
-        fun names(prefix: String) = ui.onAllNodes(SemanticsMatcher("tags starting with $prefix") {
-            it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
-        }).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].removePrefix(prefix) }.sorted()
-        assertEquals(rows.map { it.category.name }.distinct().sorted(), names("subject-"))
-        assertEquals(rows.map { it.name }.sorted(), names("carousel-"))
+        val expected = rows.groupBy { it.category }.flatMap { (category, topics) ->
+            listOf("subject-${category.name}") + topics.map { "carousel-${it.name}" }
+        }
+        assertEquals(expected, libraryTags())
     }
 
     @Test
@@ -87,22 +130,6 @@ class HomeTest {
             Subcategory.MATTER, Subcategory.ATOM, Subcategory.TAXONOMY, Subcategory.LOW_VOLTAGE,
         )
         assertLibrary(*rows)
-        val library = ui.onNodeWithTag("library").getUnclippedBoundsInRoot()
-        assertTrue(library.right > library.left)
-        var bottom = library.top
-        for ((index, row) in rows.withIndex()) {
-            if (rows.getOrNull(index - 1)?.category != row.category) {
-                val heading = ui.onNodeWithTag("subject-${row.category.name}").getUnclippedBoundsInRoot()
-                assertTrue("${row.category} must start a new section", heading.top >= bottom)
-                bottom = heading.bottom
-            }
-            val bounds = ui.onNodeWithTag("carousel-${row.name}").getUnclippedBoundsInRoot()
-            assertEquals("$row left", library.left.value, bounds.left.value, 1f)
-            assertEquals("$row right", library.right.value, bounds.right.value, 1f)
-            assertTrue("$row must follow the preceding row", bounds.top.value >= bottom.value - 0.5f)
-            assertTrue("$row must have positive height", bounds.bottom > bounds.top)
-            bottom = bounds.bottom
-        }
     }
 
     @Test
@@ -120,7 +147,7 @@ class HomeTest {
     fun homeIgnoresFormerGameShortcutsAndEnterStillStartsPlay() {
         for (key in listOf(Key.One, Key.L, Key.F5)) {
             ui.onRoot().performKeyInput { pressKey(key) }
-            ui.onNodeWithTag("play-random").assertIsEnabled()
+            ui.inLibrary("play-random").assertIsEnabled()
             ui.onNodeWithTag("game-toolbar").assertDoesNotExist()
         }
         ui.onRoot().performKeyInput { pressKey(Key.Enter) }
@@ -144,12 +171,12 @@ class HomeTest {
             if (games.isEmpty()) continue
             val items = groupRowItems(games)
             val inRow = hasAnyAncestor(hasTestTag("carousel-${row.name}"))
+            ui.inLibrary("carousel-${row.name}")
             val positions = if (items.size > slots) items.size - slots + 1 else 0
             ui.onAllNodes(inRow and hasContentDescription("הצגת ", substring = true)).assertCountEquals(positions)
             for (item in items.take(positions)) {
                 ui.onNode(inRow and hasContentDescription("הצגת ${item.label}")).assertHasClickAction()
             }
-            ui.onNodeWithTag("carousel-${row.name}").performScrollTo()
             if (positions > 0) {
                 ui.onNode(inRow and hasContentDescription("הצגת ${items.first().label}")).performClick()
             }
@@ -172,7 +199,7 @@ class HomeTest {
 
     @Test
     fun returningHomeRestoresTheScrolledRowAndChosenPage() {
-        ui.onNodeWithTag("carousel-JERUSALEM").performScrollTo()
+        ui.inLibrary("carousel-JERUSALEM")
         // On a phone the tour can lead the second page. On a wide PC all three games already fit.
         val inRow = hasAnyAncestor(hasTestTag("carousel-JERUSALEM"))
         val selector = inRow and hasContentDescription("הצגת ${Game.TOUR.title}")
@@ -189,6 +216,19 @@ class HomeTest {
     }
 
     @Test
+    fun returningHomeKeepsThePageOfARowThatScrolledAway() {
+        ui.inLibrary("carousel-VISUAL_PERCEPTION")
+        val pages = hasAnyAncestor(hasTestTag("carousel-VISUAL_PERCEPTION")) and
+            hasContentDescription("הצגת ", substring = true)
+        ui.onAllNodes(pages)[1].performClick().assertIsSelected()
+        tap("play-random")
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        ui.onNodeWithTag("play-random").assertIsDisplayed()
+        ui.inLibrary("carousel-VISUAL_PERCEPTION")
+        ui.onAllNodes(pages)[1].assertIsSelected()
+    }
+
+    @Test
     fun subjectsExpandAndNarrowRandomPlayToOneSubcategory() {
         tap("filter-selection")
         val torah = ui.onNodeWithTag("category-TORAH")
@@ -201,8 +241,8 @@ class HomeTest {
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("subcategory-MISHNA").assertIsOn()
         apply()
-        ui.onNodeWithTag("game-TEMPLE").assertExists()
-        ui.onNodeWithTag("series-BLESSINGS_SERIES").assertExists()
+        ui.inLibrary("game-TEMPLE")
+        ui.inLibrary("series-BLESSINGS_SERIES")
         ui.onNodeWithTag("game-TOUR").assertDoesNotExist()
         assertLibrary(Subcategory.MISHNA)
         tap("play-random")
@@ -221,13 +261,13 @@ class HomeTest {
         ui.onNodeWithTag("expand-SCIENCE").performScrollTo().performClick()
         ui.onNodeWithTag("subcategory-PHYSICS").performScrollTo().assertIsOff()
         ui.onNodeWithText("ביטול").performClick()
-        ui.onNodeWithTag("game-TEMPLE").assertExists()
+        ui.inLibrary("game-TEMPLE")
     }
 
     @Test
     fun articulationIsOnlyOfferedToTeensAndOpensAtThatLevel() {
         tap("age-BIG")
-        ui.onNodeWithTag("carousel-ARTICULATION").assertDoesNotExist()
+        assertFalse("carousel-ARTICULATION" in libraryTags())
         tap("age-TEEN")
         ui.libraryCard(Subcategory.ARTICULATION, Game.ARTICULATION).performClick()
         tap("difficulty-button")
@@ -239,7 +279,7 @@ class HomeTest {
     fun levelFilterIsSingleChoiceAndAllRestoresTheFullCatalog() {
         fun assertChoice(selected: String) {
             for (name in listOf("ALL") + Difficulty.entries.map { it.name }) {
-                val button = ui.onNodeWithTag("age-$name").assert(
+                val button = ui.inLibrary("age-$name").assert(
                     SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
                 if (selected == name) button.assertIsSelected() else button.assertIsNotSelected()
             }
@@ -249,28 +289,28 @@ class HomeTest {
         assertChoice("TEEN")
         tap("age-TEEN")
         assertChoice("TEEN")
-        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.inLibrary("carousel-READING").assertExists()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
         tap("age-BABY")
         assertChoice("BABY")
-        ui.onNodeWithTag("carousel-PHYSIOLOGY").assertDoesNotExist()
-        ui.onNodeWithTag("carousel-READING").assertExists()
+        assertFalse("carousel-PHYSIOLOGY" in libraryTags())
+        ui.inLibrary("carousel-READING").assertExists()
         tap("age-ALL")
         assertChoice("ALL")
-        ui.onNodeWithTag("carousel-PHYSIOLOGY").assertExists()
-        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.inLibrary("carousel-PHYSIOLOGY").assertExists()
+        ui.inLibrary("carousel-READING").assertExists()
     }
 
     @Test
     fun homeAgesControlRowsAndGameLevelsWithoutChoosingCategories() {
         tap("age-TEEN")
         ui.activityRule.scenario.recreate()
-        ui.onNodeWithTag("age-TEEN").assertIsSelected()
-        ui.onNodeWithTag("filter-selection").assertIsOff()
-        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.inLibrary("age-TEEN").assertIsSelected()
+        ui.inLibrary("filter-selection").assertIsOff()
+        ui.inLibrary("carousel-READING").assertExists()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
         ui.libraryCard(Subcategory.ALGEBRA, Game.SHELF_POWER).assertIsDisplayed()
-        ui.onNodeWithTag("play-random").assertIsEnabled()
+        ui.inLibrary("play-random").assertIsEnabled()
         ui.libraryCard(Subcategory.JERUSALEM, Game.TOUR).performClick()
         tap("difficulty-button")
         ui.onNodeWithTag("level-TEEN").assertIsSelected()
@@ -278,9 +318,9 @@ class HomeTest {
         ui.onNodeWithContentDescription("לאולפן").performClick()
 
         tap("age-LITTLE")
-        ui.onNodeWithTag("age-TEEN").assertIsNotSelected()
-        ui.onNodeWithTag("age-LITTLE").assertIsSelected()
-        ui.onNodeWithTag("carousel-READING").assertExists()
+        ui.inLibrary("age-TEEN").assertIsNotSelected()
+        ui.inLibrary("age-LITTLE").assertIsSelected()
+        ui.inLibrary("carousel-READING").assertExists()
         ui.libraryCard(Subcategory.VISUAL_PERCEPTION, Game.COLORS).performClick()
         ui.onNodeWithText(Game.COLORS.title).assertExists()
         tap("difficulty-button")
@@ -297,7 +337,7 @@ class HomeTest {
         ui.onNodeWithTag("category-TORAH").assertIsOff()
         apply()
         assertLibrary(Subcategory.YISHUV)
-        ui.onNodeWithTag("subject-HISTORY").assertTextEquals("הסטוריה")
+        ui.inLibrary("subject-HISTORY").assertTextEquals("הסטוריה")
         ui.libraryCard(Subcategory.YISHUV, Game.FIRST_ZION)
         ui.libraryCard(Subcategory.YISHUV, Game.CHIEF_RABBIS)
     }
@@ -316,20 +356,20 @@ class HomeTest {
         ui.onNodeWithTag("category-MATH").assertIsOff()
         apply()
         assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS)
-        ui.onNodeWithTag("subject-DAILY_LIFE").assertTextEquals("יום-יום")
-        ui.onNodeWithTag("carousel-TIME").performScrollTo()
+        ui.inLibrary("subject-DAILY_LIFE").assertTextEquals("יום-יום")
+        ui.inLibrary("carousel-TIME")
         ui.onNodeWithTag("series-ANALOG_CLOCK_SERIES").assertIsDisplayed()
         ui.libraryCard(Subcategory.TIME, Game.DIGITAL_CLOCK).assertIsDisplayed()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onNodeWithTag("carousel-SAFETY").performScrollTo()
+        ui.inLibrary("carousel-SAFETY")
         ui.onNodeWithTag("series-DAILY_SAFETY").assertIsDisplayed()
-        ui.onNodeWithTag("carousel-ENVIRONMENT").performScrollTo()
+        ui.inLibrary("carousel-ENVIRONMENT")
         ui.onNodeWithTag("game-RECYCLING").assertIsDisplayed()
-        ui.onNodeWithTag("carousel-ECONOMICS").performScrollTo()
+        ui.inLibrary("carousel-ECONOMICS")
         ui.onNodeWithTag("series-ECONOMY_SERIES").assertIsDisplayed()
-        ui.onNodeWithTag("carousel-MEASUREMENTS").performScrollTo()
+        ui.inLibrary("carousel-MEASUREMENTS")
         ui.onNodeWithTag("series-MEASUREMENTS_SERIES").assertIsDisplayed()
-        ui.onNodeWithTag("carousel-EMOTIONS").performScrollTo()
+        ui.inLibrary("carousel-EMOTIONS")
         ui.onNodeWithTag("game-EMOTIONS").assertIsDisplayed()
         tap("play-random")
         val dailyTitle = Game.entries.filter { Category.DAILY_LIFE in it.categories }.map { hasText(it.title) }.reduce { a, b -> a or b }
@@ -346,7 +386,7 @@ class HomeTest {
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("category-MATH").assertIsOn()
         apply()
-        ui.onNodeWithTag("age-LITTLE").assertIsSelected()
+        ui.inLibrary("age-LITTLE").assertIsSelected()
         ui.onNodeWithTag("game-GATES").assertDoesNotExist()
         assertLibrary(Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA)
         ui.libraryCard(Subcategory.ALGEBRA, Game.ARITHMETIC_SERIES).assertIsDisplayed()
@@ -355,7 +395,7 @@ class HomeTest {
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
         ui.onNodeWithTag("game-MARK_ANGLES").assertDoesNotExist()
         ui.libraryCard(Subcategory.ARITHMETIC, Game.ADDITION).assertIsDisplayed()
-        ui.onNodeWithTag("carousel-FRACTIONS").performScrollTo()
+        ui.inLibrary("carousel-FRACTIONS")
         ui.onNodeWithTag("series-FRACTIONS_JOURNEY").assertIsDisplayed()
         tap("play-random")
         val mathTitle = math.map { hasText(it.title) }.reduce { a, b -> a or b }
@@ -365,7 +405,7 @@ class HomeTest {
         ui.onNodeWithTag("level-LITTLE").assertIsSelected()
         ui.onNodeWithText("סגירה").performClick()
         ui.onNodeWithContentDescription("לאולפן").performClick()
-        ui.onNodeWithTag("filter-selection").assertIsOn()
+        ui.inLibrary("filter-selection").assertIsOn()
         tap("age-BABY")
         assertLibrary(Subcategory.ARITHMETIC, Subcategory.GEOMETRY)
         ui.libraryCard(Subcategory.GEOMETRY, Game.SHELF_SHAPES).assertIsDisplayed()
@@ -378,14 +418,14 @@ class HomeTest {
         tap("subcategory-ARITHMETIC")
         tap("subcategory-GEOMETRY")
         apply()
-        ui.onNodeWithTag("play-random").assertIsNotEnabled()
+        ui.inLibrary("play-random").assertIsNotEnabled()
         assertLibrary()
         ui.onRoot().performKeyInput { pressKey(Key.Enter) }
-        ui.onNodeWithText("להצגת כל המשחקים").performScrollTo().performClick()
-        ui.onNodeWithTag("filter-selection").assertIsOff()
-        ui.onNodeWithTag("age-BABY").assertIsNotSelected()
-        ui.onNodeWithTag("age-ALL").assertIsSelected()
-        ui.onNodeWithTag("play-random").assertIsEnabled()
+        ui.inLibrary(hasText("להצגת כל המשחקים")).performClick()
+        ui.inLibrary("filter-selection").assertIsOff()
+        ui.inLibrary("age-BABY").assertIsNotSelected()
+        ui.inLibrary("age-ALL").assertIsSelected()
+        ui.inLibrary("play-random").assertIsEnabled()
     }
 
     @Test
@@ -393,18 +433,18 @@ class HomeTest {
         tap("filter-selection")
         tap("category-MATH")
         ui.onNodeWithText("ביטול").performClick()
-        ui.onNodeWithTag("filter-selection").assertIsOff()
+        ui.inLibrary("filter-selection").assertIsOff()
         tap("filter-calendar")
         val today = HebrewDay.today()
-        val summary = ui.onNodeWithTag("calendar-summary").assertExists()
+        val summary = ui.inLibrary("calendar-summary").assertExists()
         today.parashot.forEach { summary.assertTextContains(it.label, substring = true) }
         val expected = GameFilter(seasonal = true).games(today)
         val rows = Subcategory.entries.filter { row -> expected.any { row in it.subcategories } }
         assertLibrary(*rows.toTypedArray())
-        if (expected.isEmpty()) ui.onNodeWithTag("play-random").assertIsNotEnabled()
+        if (expected.isEmpty()) ui.inLibrary("play-random").assertIsNotEnabled()
         tap("filter-calendar")
-        ui.onNodeWithTag("play-random").assertIsEnabled()
-        ui.onNodeWithTag("carousel-JERUSALEM").assertExists()
+        ui.inLibrary("play-random").assertIsEnabled()
+        ui.inLibrary("carousel-JERUSALEM").assertExists()
     }
 
     @Test
@@ -439,13 +479,13 @@ class HomeTest {
     @Test
     fun seriesFilterStatesAndNavigationPreserveHomeAndProgress() {
         // 2+ matches: ANGLES_SERIES appears as a Series card.
-        ui.onNodeWithTag("carousel-GEOMETRY").performScrollTo()
+        ui.inLibrary("carousel-GEOMETRY")
         ui.onNodeWithTag("series-ANGLES_SERIES").assertIsDisplayed()
         ui.onNodeWithTag("game-ANGLES").assertDoesNotExist()
 
         // Exactly 1 match at LITTLE: ANGLES_SERIES collapses to standalone ANGLES card.
         tap("age-LITTLE")
-        ui.onNodeWithTag("carousel-GEOMETRY").performScrollTo()
+        ui.inLibrary("carousel-GEOMETRY")
         ui.onNodeWithTag("series-ANGLES_SERIES").assertDoesNotExist()
         ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).assertIsDisplayed()
 
@@ -457,7 +497,7 @@ class HomeTest {
 
         // Open Series on ALL, play a game, verify progress and return smoothly to Series then Home.
         tap("age-ALL")
-        ui.onNodeWithTag("carousel-GEOMETRY").performScrollTo()
+        ui.inLibrary("carousel-GEOMETRY")
         ui.onNodeWithTag("series-ANGLES_SERIES").performClick()
         ui.onNodeWithTag("series-view").assertIsDisplayed()
         ui.onNodeWithTag("series-progress").assertTextContains("0 מתוך 2", substring = true)
@@ -483,7 +523,7 @@ class HomeTest {
         ui.onNodeWithTag("lang-summary").assertTextContains("עברית · צרפתית · ספרדית", substring = true)
         tap("category-LANGUAGES")
         apply()
-        ui.onNodeWithTag("subject-LANGUAGES").assertTextEquals("לימוד שפות")
+        ui.inLibrary("subject-LANGUAGES").assertTextEquals("לימוד שפות")
         ui.onNodeWithTag("lang-picker").assertExists()
         ui.onNodeWithTag("lang-summary").assertTextContains("עברית · צרפתית · ספרדית", substring = true)
     }
