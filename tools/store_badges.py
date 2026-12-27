@@ -13,10 +13,12 @@ VERSION = re.compile(r"\d+(\.\d+)+")
 
 
 def play_listing(html):
-    """Return the version and rating. The patterns are the ones Bible On Site uses."""
-    version = re.search(r'"141":\s*\[\[\["([^"]+)"\]\]', html)
-    rating = re.search(r'aria-label="Rated ([0-5](?:\.[0-9])?) stars', html, re.IGNORECASE)
-    return version[1] if version else None, float(rating[1]) if rating else None
+    """Return the version and rating of the app itself. The page also shows ratings of the developer's other apps."""
+    # The version is followed by the target and minimum Android versions.
+    version = re.search(r'\[\[\["([\d.]+)"\]\],\[\[\[\d+\]\],\[\[\[\d+,"', html)
+    data = re.search(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.DOTALL)
+    rating = json.loads(data[1]).get("aggregateRating", {}).get("ratingValue") if data else None
+    return version[1] if version else None, float(rating) if rating else None
 
 
 def app_store_listing(text):

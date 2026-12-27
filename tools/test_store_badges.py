@@ -5,9 +5,12 @@ from store_badges import app_store_listing, badges, play_listing
 
 
 class StoreBadgesTest(unittest.TestCase):
-    def test_play_listing(self):
-        html = 'x "141": [[["0.13.0"]]] <div aria-label="Rated 4.7 stars out of five stars">'
-        self.assertEqual(("0.13.0", 4.7), play_listing(html))
+    def test_play_listing_ignores_the_ratings_of_other_apps(self):
+        page = ('<script type="application/ld+json" nonce="x">{"name":"Ulpan"%s}</script>'
+                '[[["0.13.0"]],[[[36]],[[[26,"8.0"]]]]]<div aria-label="Rated 4.9 stars out of five stars">')
+        self.assertEqual(("0.13.0", None), play_listing(page % ""))
+        rated = page % ',"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.65","ratingCount":"31"}'
+        self.assertEqual(("0.13.0", 4.65), play_listing(rated))
         self.assertEqual((None, None), play_listing("<html></html>"))
 
     def test_app_store_reports_no_ratings_as_zero(self):
