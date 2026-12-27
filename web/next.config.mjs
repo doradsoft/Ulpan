@@ -7,6 +7,8 @@ const baseConfig = {
   trailingSlash: true,
   reactStrictMode: true,
   poweredByHeader: false,
+  // Coverage runs need them. postbuild.mjs moves them out of the published site.
+  productionBrowserSourceMaps: process.env.COVERAGE === "1",
   images: {
     unoptimized: true,
   },

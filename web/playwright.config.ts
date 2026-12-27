@@ -4,6 +4,7 @@ const PORT = Number(process.env.ULPAN_E2E_PORT || 3140);
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  globalSetup: "./tests/e2e/coverage.ts",
   timeout: 45_000,
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
