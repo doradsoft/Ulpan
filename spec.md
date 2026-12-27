@@ -389,7 +389,7 @@ Platform exception (iOS) Apple's rules for children's apps exclude device inform
 
 Never add an answer, a player name, a device, advertising or account identifier, a location or any value stored between launches. Do not add an analytics SDK, because the audience includes children. Deny advertising use in every event and replace the default User-Agent, which names the device.
 
-Send in the background and drop the event on any failure. Play never waits for the network, and nothing is queued on the device. Builds without a key send nothing, which includes debug, test, review and pull request builds. Keep the [privacy policy](docs/index.html) and the store declarations in the [Google Play](guides/google-play.md) and [iOS](guides/ios.md) guides in step with any change here.
+Send in the background and drop the event on any failure. Play never waits for the network, and nothing is queued on the device. Development never reports: a build without a key sends nothing, which includes test, review and pull request builds, and debug builds and the iOS simulator send nothing even with a key. Android also sends nothing in Firebase Test Lab, where Google Play tries every upload with a robot. Internal testing and TestFlight builds do report, because the same build goes to the store. Keep the [privacy policy](docs/index.html) and the store declarations in the [Google Play](guides/google-play.md) and [iOS](guides/ios.md) guides in step with any change here.
 
 Acceptance: tests on each platform check the events of a full round, a round left early, replay, a level change, time in the background, the complete list of fields and that two launches have different visit numbers. In airplane mode, open and finish a game without delay or an error message.
 

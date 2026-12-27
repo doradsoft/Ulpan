@@ -1,9 +1,16 @@
 import Foundation
 
 /// Sends anonymous play events to Google Analytics without its SDK.
-/// Builds without a key, including debug and pull request builds, send nothing.
+/// Builds without a key, including pull request builds, send nothing.
 @MainActor
 enum Analytics {
+    /// A development build or a simulator sends nothing, even with a key.
+    #if DEBUG || targetEnvironment(simulator)
+    static let released = false
+    #else
+    static let released = true
+    #endif
+
     static let visit = Visit(version: setting("CFBundleShortVersionString") ?? "", send: send)
 
     private static let session: URLSession = {
@@ -20,7 +27,7 @@ enum Analytics {
     }
 
     private static func send(_ event: [String: Any]) {
-        guard let stream = setting("UlpanAnalyticsID"), let secret = setting("UlpanAnalyticsSecret"),
+        guard released, let stream = setting("UlpanAnalyticsID"), let secret = setting("UlpanAnalyticsSecret"),
               var url = URLComponents(string: "https://www.google-analytics.com/mp/collect"),
               let body = try? JSONSerialization.data(withJSONObject: event)
         else { return }

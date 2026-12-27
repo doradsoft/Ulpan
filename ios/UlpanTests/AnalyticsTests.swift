@@ -109,7 +109,8 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(Set(log.sent.compactMap { $0["client_id"] as? String }).count, 2)
     }
 
-    func testTestBuildsHaveNoKey() {
+    func testTestBuildsSendNothing() {
+        XCTAssertFalse(Analytics.released)
         XCTAssertNil(Analytics.setting("UlpanAnalyticsID"))
         XCTAssertNil(Analytics.setting("UlpanAnalyticsSecret"))
     }

@@ -42,6 +42,12 @@ android {
         buildConfigField("String", "GA_SECRET", "\"$gaSecret\"")
     }
 
+    // A development build sends no analytics, even when the keys are in the environment.
+    buildTypes.getByName("debug") {
+        buildConfigField("String", "GA_ID", "\"\"")
+        buildConfigField("String", "GA_SECRET", "\"\"")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
