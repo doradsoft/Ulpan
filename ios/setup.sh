@@ -2,6 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+release=$(python3 tools/app_version.py)
+read -r version build <<< "$release"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! "$build" =~ ^[1-9][0-9]*$ ]]; then
+  echo "Expected a product version and a positive build number from tools/app_version.py" >&2
+  exit 1
+fi
+
 # Install the rasterizer only in the project's ignored build directory.
 sharp_version=0.34.5
 if [[ "$(node -p "try{require('./ios/.build/node_modules/sharp/package.json').version}catch{}" 2>/dev/null || true)" != "$sharp_version" ]]; then
@@ -14,5 +21,5 @@ for name in visual math hebrew sacred; do
 done
 python3 ios/tools/onnx.py
 cd ios
-xcodegen generate
+ULPAN_VERSION="$version" ULPAN_BUILD="$build" xcodegen generate
 pod install

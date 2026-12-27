@@ -32,7 +32,8 @@ def output(*args, timeout=60):
 def inputs(suite, paths):
     """Hash the working files too, so local, staged and accumulated changes all count."""
     def relevant(path):
-        if path in ("tools/dirty_tests.py", "tools/impact.py", ".github/workflows/android.yml"):
+        if path in ("tools/dirty_tests.py", "tools/impact.py", ".github/workflows/android.yml",
+                    "VERSION", "tools/app_version.py"):
             return True
         if path == "tools/test_android.sh":
             return suite == "device"
@@ -310,10 +311,7 @@ def run(args, *, verified_trees=None):
         print(f"{path.stem}: verified {len(evidence)} results", flush=True)
         return path, updated
 
-    # Capture the revision before running any tests, including tests which patch the process environment.
     devices = [plan for plan in plans if plan[0] == "device"]
-    if devices:
-        code = output("git", "rev-list", "--first-parent", "--count", head)
     for plan in plans:
         if plan[0] == "python":
             execute(plan)
@@ -321,7 +319,7 @@ def run(args, *, verified_trees=None):
             path, tree = execute(plan)
             trees[path] = tree
     if devices:
-        gradle(":app:impactMap", ":app:assembleDebug", ":app:assembleDebugAndroidTest", f"-PplayVersionCode={code}")
+        gradle(":app:impactMap", ":app:assembleDebug", ":app:assembleDebugAndroidTest")
         # Each device runs its own cases serially. Only independent devices can run in parallel.
         with ThreadPoolExecutor(max_workers=len(devices)) as pool:
             trees.update(pool.map(execute, devices))

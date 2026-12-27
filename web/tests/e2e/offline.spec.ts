@@ -51,6 +51,13 @@ test("A returning player keeps saved games and sees the expanded library offline
 }) => {
   // A static page lets us seed the previous release before app registration.
   await page.goto("/robots.txt");
+  const version = await (await page.request.get("/version.json")).json();
+  expect(version).toEqual({
+    version: expect.stringMatching(/^\d+\.\d+\.\d+$/),
+    build: expect.any(Number),
+  });
+  const [major, minor, patch] = version.version.split(".").map(Number);
+  expect(version.build).toBe(major * 10_000 + minor * 100 + patch);
   await page.evaluate(async () => {
     const meta = await caches.open("ulpan-meta");
     await meta.put(
@@ -58,6 +65,7 @@ test("A returning player keeps saved games and sees the expanded library offline
       new Response(
         JSON.stringify({
           "/index.html": "old",
+          "/version.json": "old",
           "/game/addition/index.html": "old",
           "/game/tour/index.html": "old",
           "/generated/data/catalog.json": "old",
@@ -71,6 +79,7 @@ test("A returning player keeps saved games and sees the expanded library offline
     await shell.put("/", new Response("old home"));
     await shell.put("/index.html", new Response("old index"));
     const routes = await caches.open("ulpan-routes");
+    await routes.put("/version.json", new Response("old version"));
     await routes.put("/noa-worker.mjs", new Response("old Hebrew-only worker"));
     await routes.put("/game/addition/index.html", new Response("old game"));
     const media = await caches.open("ulpan-media");
@@ -95,6 +104,9 @@ test("A returning player keeps saved games and sees the expanded library offline
     }
   });
   await context.setOffline(true);
+  expect(
+    await page.evaluate(async () => (await fetch("/version.json")).json()),
+  ).toEqual(version);
   expect(
     await page.evaluate(async () => {
       const catalog = await (

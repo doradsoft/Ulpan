@@ -90,6 +90,7 @@ function main() {
   // retain the previous game's HTML and never discover new catalog routes.
   const revision = sha8(Buffer.concat([
     fs.readFileSync(path.join(outDir, "index.html")),
+    fs.readFileSync(path.join(outDir, "version.json")),
     fs.readFileSync(path.join(outDir, "noa-worker.mjs")),
     fs.readFileSync(path.join(outDir, "generated", "asset-manifest.json")),
     fs.readFileSync(path.join(outDir, "sitemap.xml")),
@@ -108,6 +109,7 @@ function main() {
 
     if (
       rel === "/index.html" ||
+      rel === "/version.json" ||
       rel === "/index.txt" ||
       rel === "/noa-worker.mjs" ||
       rel.startsWith("/__next.") ||
