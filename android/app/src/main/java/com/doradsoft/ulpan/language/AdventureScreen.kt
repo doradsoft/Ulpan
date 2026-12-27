@@ -213,7 +213,11 @@ private fun AdventurePrompt(
                 lines.forEachIndexed { index, line ->
                     val question = board is StoryBoard && line.text == board.story.question
                     val visible = readAlong(line.text, reader.highlightFor(line))
-                    val lineHeight = if (board is StoryBoard) (height * .06f).coerceIn(36.dp, 66.dp) else Dp.Infinity
+                    val lineHeight = when {
+                        board is StoryBoard -> (height * .06f).coerceIn(36.dp, 66.dp)
+                        shop && lines.size > 1 -> (height * .09f).coerceIn(48.dp, 80.dp)
+                        else -> Dp.Infinity
+                    }
                     ReadAlongText(visible, Modifier.heightIn(max = lineHeight)
                         .testTag("adventure-line-$index").clearAndSetSemantics { text = visible },
                         maxLines = 2, autoSize = TextAutoSize.StepBased(12.sp, when {
