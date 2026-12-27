@@ -85,6 +85,7 @@ private fun <L : PuzzleGeometry> PuzzleBoard(
     fun place(piece: Int, spot: Int) {
         if (solved || placed.hasPiece(piece) || placed.hasPiece(spot)) return
         if (piece != spot) {
+            chosen = piece
             miss = spot
             answer(false)
         } else {
@@ -148,10 +149,14 @@ private fun <L : PuzzleGeometry> PuzzleStage(
                         if (answerDragCancelled(down, change, drag != null)) break
                         // Leave stationary presses to the same clickable controls as keyboard users.
                         if (drag != null || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                            if (drag == null) select(id)
+                            // A drag only borrows the highlight. Canceling preserves any tap selection.
+                            if (drag == null) round.pieceReading(id)?.let { reader.read(it) }
                             change.consume()
                             drag = Drag(id, change.position)
-                            if (!change.pressed) layout.dropAt(change.position, id)?.let { place(id, it) }
+                            if (!change.pressed && change.position.x >= 0 && change.position.x < size.width &&
+                                change.position.y >= 0 && change.position.y < size.height) {
+                                layout.dropAt(change.position, id)?.let { place(id, it) }
+                            }
                         }
                         if (!change.pressed) break
                     }
@@ -160,7 +165,8 @@ private fun <L : PuzzleGeometry> PuzzleStage(
                 }
             }
         }, contentAlignment = AbsoluteAlignment.TopLeft) {
-            round.Art(layout, placed, chosen, miss, drag)
+            val active = drag?.id ?: chosen
+            round.Art(layout, placed, active, miss, drag)
             for ((index, id) in round.tray.withIndex()) {
                 if (placed.hasPiece(id)) continue
                 val label = round.pieceLabel(id)
@@ -168,7 +174,7 @@ private fun <L : PuzzleGeometry> PuzzleStage(
                 Box(puzzleArea(layout.pockets[index]).testTag("${round.tag}-piece-$id")
                     .semantics {
                         contentDescription = description ?: "חלק ${index + 1}"
-                        selected = chosen == id
+                        selected = active == id
                     }.answerClick(onPreview = if (label == null) ConsumeAnswerHold else ({ reader.read(label) })) {
                         select(if (chosen == id) null else id)
                     })

@@ -1,6 +1,7 @@
 import { ArtImage } from "@/components/ArtImage";
 import { useState } from "react";
 import { ChoiceButton } from "../ChoiceButton";
+import { drag } from "../drag";
 import { type Activity, Prompt } from "./Prompt";
 import { type Scene, storyMatches } from "./deal";
 
@@ -56,17 +57,23 @@ export function StoryBook(game: Activity<"story">) {
           {story.scenes.map((_, i) => {
             const picked = tiles.find((scene) => scene.item === order[i]);
             return (
-              <button
-                type="button"
+              <div
                 key={i}
-                data-testid={`story-slot-${i}`}
-                disabled={!picked}
-                aria-label={picked ? picked.he : `תמונה ${i + 1}`}
-                onClick={() => picked && read(picked)}
+                data-destination={
+                  !solved && i === order.length ? "next" : undefined
+                }
               >
-                {picked && <ArtImage stem={picked.art} />}
-                <span>{i + 1}</span>
-              </button>
+                <button
+                  type="button"
+                  data-testid={`story-slot-${i}`}
+                  disabled={!picked}
+                  aria-label={picked ? picked.he : `תמונה ${i + 1}`}
+                  onClick={() => picked && read(picked)}
+                >
+                  {picked && <ArtImage stem={picked.art} />}
+                  <span>{i + 1}</span>
+                </button>
+              </div>
             );
           })}
         </div>
@@ -79,6 +86,11 @@ export function StoryBook(game: Activity<"story">) {
               key={scene.item}
               label={scene.he}
               testId={`story-card-${scene.item}`}
+              dragPiece={
+                ordering && !solved && !used
+                  ? drag(() => choose(scene), "img")
+                  : undefined
+              }
               onSelect={() => choose(scene)}
               onPreview={() => read(scene)}
               submitsOnTap={!ordering}

@@ -7,6 +7,7 @@ import type { Level } from "@/core/types";
 import { loadGeneratedText } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useState } from "react";
+import { drag } from "./drag";
 
 interface CountryCard {
   name: string;
@@ -194,6 +195,7 @@ export default function ContinentsEngine({
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -236,11 +238,10 @@ export default function ContinentsEngine({
             <button
               key={`${country.name}-${idx}`}
               type="button"
-              draggable={!solved}
-              onDragStart={(e) => {
-                setSelectedSlot(idx);
-                e.dataTransfer.setData("text/plain", String(idx));
-              }}
+              {...drag(
+                (destination) => placeInto(Number(destination), idx),
+                "img",
+              )}
               data-testid={`country-slot-${idx}`}
               className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
               style={{ flexDirection: "column", padding: 10, minHeight: 150 }}
@@ -280,13 +281,7 @@ export default function ContinentsEngine({
             key={reg}
             type="button"
             data-testid={`continent-target-${idx}`}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const slotStr = e.dataTransfer.getData("text/plain");
-              const parsed = Number.parseInt(slotStr, 10);
-              placeInto(idx, Number.isNaN(parsed) ? activeSlot : parsed);
-            }}
+            data-destination={idx}
             className={[
               "choice-tile spoken-control",
               hintRegionIdx === idx ? "choice-tile--selected" : "",

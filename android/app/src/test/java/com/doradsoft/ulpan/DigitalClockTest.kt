@@ -31,6 +31,15 @@ class DigitalClockTest {
         }
     }
 
+    @Test fun stationSignSpeaksThePrintedHourWithoutGivingAwayTheConversion() {
+        fun station(minutes: Int) = SetClockRound(DayTime(minutes, false), DayTime(540, false), 5, 0, sign = true)
+        val round = station(16 * 60 + 30)
+        assertEquals("שש עשרה ושלושים דקות", round.cardReading.text)
+        assertEquals(round.cardReading, round.autoReadings.single())
+        assertEquals("ארבע וחצי", round.completionReading.text)
+        assertEquals("עשרים ושלוש בדיוק", station(11 * 60).cardReading.text)
+    }
+
     @Test fun timesAreShownAndSpoken() {
         assertEquals("4:30", DayTime(16 * 60 + 30, false).text)
         assertEquals("16:30", DayTime(16 * 60 + 30, true).text)

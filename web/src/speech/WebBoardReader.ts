@@ -196,7 +196,7 @@ export interface BoardReaderController {
     text: string,
     options?: { followUps?: string[]; applause?: "STAGE" | "GAME" | null },
   ) => void;
-  playRetry: (word?: string) => void;
+  playRetry: (word?: string | Reading) => void;
   playApplauseOnly: (kind: "STAGE" | "GAME") => void;
   highlightFor: (text: string) => CharRange | null;
   resolveReading: (text: string) => Reading | null;
@@ -344,6 +344,8 @@ export function useBoardReader(
       },
     ) => {
       if (!soundRef.current) return;
+      // Unlock inside the tap, before the worker yields and loses the user gesture.
+      if (navigator.userActivation?.isActive) unlockWebAudio();
       stop();
       const token = tokenRef.current;
       const speed = language?.speed ?? 1;
@@ -522,8 +524,8 @@ export function useBoardReader(
   );
 
   const playRetry = useCallback(
-    (word?: string) => {
-      const spoken = word ? resolveReading(word) : null;
+    (word?: string | Reading) => {
+      const spoken = typeof word === "string" ? resolveReading(word) : word;
       void runSequence(
         spoken ? [spoken, RETRY_READING] : [RETRY_READING],
         null,

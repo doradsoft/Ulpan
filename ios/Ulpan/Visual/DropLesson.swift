@@ -211,13 +211,13 @@ private struct DropPlay: View {
     let page: SortingPage
     @State private var placed: [Int] = []
     @State private var selection: Int?
-    @State private var drag: CGPoint?
+    @GestureState private var drag: TrayDrag<Int>? = nil
     @State private var flight: Falling?
     @State private var position: CGPoint?
 
     private var guide: Int? {
         guard s.hint, flight == nil else { return nil }
-        return selection ?? page.items.indices.first { !placed.contains($0) }
+        return drag?.id ?? selection ?? page.items.indices.first { !placed.contains($0) }
     }
 
     var body: some View {
@@ -269,7 +269,6 @@ private struct DropPlay: View {
         let area = layout.goals[target]
         let start = CGPoint(x: point.x, y: min(point.y, area.midY - layout.height * 0.16))
         selection = i
-        drag = nil
         position = start
         flight = Falling(piece: i, target: target, from: start, to: CGPoint(x: area.midX, y: area.midY))
     }
@@ -277,26 +276,24 @@ private struct DropPlay: View {
     private func piece(_ i: Int, _ layout: DropLayout) -> some View {
         let box = layout.objects[i], item = page.items[i]
         let origin = CGPoint(x: box.midX, y: box.midY)
-        let active = selection == i
-        let center = active ? position ?? drag ?? origin : origin
+        let active = (drag?.id ?? selection) == i
+        let center = active ? position ?? drag?.point ?? origin : origin
         let completed = placed.contains(i)
         let sample = Matter.Sample.sorting(s.id, symbol: item.symbol)
         let label = sample?.label(item.name, symbol: item.symbol ?? "") ?? item.name
         let suffix = page.setting == nil ? "" : " בגודל \((Int(item.destination) ?? 0) + 1) מתוך \(page.items.count)"
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("table"))
-            .onChanged { value in
+            .updating($drag) { value, current, _ in
                 guard !completed, flight == nil else { return }
-                if drag == nil {
+                if current == nil {
                     s.pairs.lift()
                     if page.setting == nil { s.reader.preview(item.name) }
                 }
-                selection = i
-                drag = value.location
+                current = (i, value.location)
                 s.pairs.over("table", value.location)
             }
             .onEnded { value in
-                guard !completed else { return }
-                drag = nil
+                guard !completed, flight == nil else { return }
                 if let target = layout.lane(value.location) { s.pairs.drop("table", value.location) { release(i, into: target, from: value.location, layout: layout) } }
             }
         return Button {
@@ -364,7 +361,7 @@ private struct DropPlay: View {
     private func lane(_ i: Int, _ layout: DropLayout) -> some View {
         let box = layout.goals[i], goal = page.targets[i]
         let occupants = placed.filter { page.items[$0].destination == goal }
-        let lit = flight?.target == i || drag.flatMap(layout.lane) == i ||
+        let lit = flight?.target == i || drag.flatMap({ layout.lane($0.point) }) == i ||
             guide.map { page.items[$0].destination == goal } == true
         let title = page.setting.map { "\($0.vessel) בגודל \((Int(goal) ?? 0) + 1) מתוך \(page.targets.count)" } ?? goal
         return Button {

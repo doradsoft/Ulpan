@@ -1,14 +1,20 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { SpokenText } from "@/components/SpokenText";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
-import { Reading } from "@/core/reading";
 import type { Level } from "@/core/types";
 import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  clockInstruction,
+  clockReading,
+  dialInstructions,
+} from "./clockReading";
+import { drag } from "./drag";
 import { useSettledAnswer } from "./useSettledAnswer";
 
 /* ============================================================================
@@ -26,30 +32,6 @@ function randInt(min: number, max: number): number {
 function pickOne<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)] as T;
 }
-
-const HOUR_WORDS: Record<number, string> = {
-  1: "אחת",
-  2: "שתיים",
-  3: "שלוש",
-  4: "ארבע",
-  5: "חמש",
-  6: "שש",
-  7: "שבע",
-  8: "שמונה",
-  9: "תשע",
-  10: "עשר",
-  11: "אחת עשרה",
-  12: "שתים עשרה",
-};
-
-const MINUTE_WORDS: Record<number, string> = {
-  5: "חמש",
-  10: "עשר",
-  15: "רבע",
-  20: "עשרים",
-  25: "עשרים וחמש",
-  30: "חצי",
-};
 
 function clockMod720(m: number): number {
   return ((m % 720) + 720) % 720;
@@ -70,25 +52,6 @@ function clockDigital12(minutes: number): string {
   return `${h}:${String(m).padStart(2, "0")}`;
 }
 
-function clockWords12(minutes: number): string {
-  const h = clockHour12(minutes);
-  const m = clockMinute(minutes);
-  const hw = HOUR_WORDS[h] ?? String(h);
-  if (m === 0) return `${hw} בדיוק`;
-  if (m === 15) return `${hw} ורבע`;
-  if (m === 30) return `${hw} וחצי`;
-  if (m > 30) {
-    const nextH = (h % 12) + 1;
-    const nextHw = HOUR_WORDS[nextH] ?? String(nextH);
-    const rem = 60 - m;
-    if (m === 45) return `רבע ל${nextHw}`;
-    const mw = MINUTE_WORDS[rem] ?? String(rem);
-    return `${mw} דקות ל${nextHw}`;
-  }
-  const mw = MINUTE_WORDS[m] ?? String(m);
-  return `${hw} ו${mw} דקות`;
-}
-
 function dayTimeText(minutes: number, full: boolean): string {
   const mNorm = ((minutes % 1440) + 1440) % 1440;
   const h24 = Math.floor(mNorm / 60);
@@ -98,24 +61,6 @@ function dayTimeText(minutes: number, full: boolean): string {
   }
   const h12 = ((h24 + 11) % 12) + 1;
   return `${h12}:${String(min).padStart(2, "0")}`;
-}
-
-function dayTimeWords(minutes: number, full: boolean): string {
-  const mNorm = ((minutes % 1440) + 1440) % 1440;
-  const base = clockWords12(mNorm);
-  if (!full) return base;
-  const h = Math.floor(mNorm / 60);
-  const part =
-    h >= 5 && h <= 11
-      ? "בבוקר"
-      : h >= 12 && h <= 13
-        ? "בצהריים"
-        : h >= 14 && h <= 17
-          ? "אחר הצהריים"
-          : h >= 18 && h <= 21
-            ? "בערב"
-            : "בלילה";
-  return `${base} ${part}`;
 }
 
 function durationWords(minutes: number): string {
@@ -367,21 +312,6 @@ function dealClockLessons(level: Level): ClockLesson[] {
   return finalGroups.flat();
 }
 
-function clockRequest(mode: ClockMode): string {
-  switch (mode) {
-    case "read":
-      return "מה השעה?";
-    case "set":
-      return "כוונו את השעון";
-    case "hours":
-      return "הניחו את השעות במקומן";
-    case "minutes":
-      return "הניחו את הדקות במקומן";
-    case "hands":
-      return "הניחו את המחוגים";
-  }
-}
-
 function clockTip(lesson: ClockLesson): string {
   switch (lesson.mode) {
     case "read":
@@ -434,7 +364,7 @@ function AnalogClockGame(props: GameEngineProps) {
     lesson?.mode === "set" && clockMod720(time) === clockMod720(lesson.target);
   const checkClock = () =>
     submitAnswer(clockCorrect, {
-      completionSpeech: clockWords12(lesson.target),
+      completionSpeech: clockReading(lesson.target),
     });
   useSettledAnswer(lesson, time, !solved && clockCorrect, checkClock);
 
@@ -447,14 +377,21 @@ function AnalogClockGame(props: GameEngineProps) {
 
   useEffect(() => {
     if (!lesson) return;
-    const targetWords = clockWords12(lesson.target);
+    const target = clockReading(lesson.target);
     const question =
       lesson.mode === "set" || lesson.mode === "hands"
-        ? `${clockRequest(lesson.mode)}: ${targetWords} (${clockDigital12(lesson.target)})`
-        : clockRequest(lesson.mode);
+        ? `${dialInstructions[lesson.mode].text}: ${target.text} (${clockDigital12(lesson.target)})`
+        : dialInstructions[lesson.mode].text;
     configureStage({
       total: lessons.length,
       question,
+      questionReading:
+        lesson.mode === "set" || lesson.mode === "hands"
+          ? clockInstruction(
+              lesson.mode === "set" ? "setting" : "hands",
+              target,
+            )
+          : dialInstructions[lesson.mode],
       source: clockTip(lesson),
       hasHint: true,
     });
@@ -499,35 +436,35 @@ function AnalogClockGame(props: GameEngineProps) {
     setTime((prev) => clockMod720(prev + deltaMin));
   };
 
-  const placeSlot = (mark: number) => {
-    if (solved || selectedPiece === null) return;
+  const placeSlot = (mark: number, piece = selectedPiece) => {
+    if (solved || piece === null || placed.includes(piece)) return;
     dismissHint();
     if (lesson.mode === "hours" || lesson.mode === "minutes") {
       if (placed.includes(mark) || !lesson.pieces.includes(mark)) return;
-      if (selectedPiece === mark) {
+      if (piece === mark) {
         const next = [...placed, mark];
         setPlaced(next);
         const rem = lesson.pieces.filter((p) => !next.includes(p));
         setSelectedPiece(rem[0] ?? null);
         if (next.length === lesson.pieces.length) {
-          submitAnswer(true, { completionSpeech: clockWords12(lesson.target) });
+          submitAnswer(true, { completionSpeech: clockReading(lesson.target) });
         }
       } else {
         submitAnswer(false);
       }
     } else if (lesson.mode === "hands") {
-      // selectedPiece: 0 = short hour hand, 1 = long minute hand
+      // 0 = short hour hand, 1 = long minute hand
       const expectedMark =
-        selectedPiece === 0
+        piece === 0
           ? clockHour12(lesson.target) % 12
           : Math.floor(clockMinute(lesson.target) / 5);
       if (mark === expectedMark) {
-        const next = [...placed, selectedPiece];
+        const next = [...placed, piece];
         setPlaced(next);
         const rem = lesson.pieces.filter((p) => !next.includes(p));
         setSelectedPiece(rem[0] ?? null);
         if (next.length === lesson.pieces.length) {
-          submitAnswer(true, { completionSpeech: clockWords12(lesson.target) });
+          submitAnswer(true, { completionSpeech: clockReading(lesson.target) });
         }
       } else {
         submitAnswer(false);
@@ -541,6 +478,7 @@ function AnalogClockGame(props: GameEngineProps) {
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -644,6 +582,9 @@ function AnalogClockGame(props: GameEngineProps) {
             return (
               <g
                 key={mark}
+                data-destination={
+                  isPieceSlot || isHandTargetSlot ? String(mark) : undefined
+                }
                 onClick={() => {
                   if (isPieceSlot || isHandTargetSlot) placeSlot(mark);
                 }}
@@ -737,6 +678,7 @@ function AnalogClockGame(props: GameEngineProps) {
           {/* Minute Hand */}
           {showMinuteHand && (
             <line
+              pointerEvents="none"
               x1="0"
               y1="10"
               x2={Math.sin((minuteAngle * Math.PI) / 180) * 74}
@@ -775,13 +717,14 @@ function AnalogClockGame(props: GameEngineProps) {
               return (
                 <ChoiceButton
                   key={`${ch}-${idx}`}
-                  label={`${clockDigital12(ch)} · ${clockWords12(ch)}`}
+                  label={`${clockDigital12(ch)} · ${clockReading(ch).text}`}
+                  onPreview={() => props.reader.speakReading(clockReading(ch))}
                   disabled={solved}
                   correct={solved && isCorrect}
                   selected={hintActive && isCorrect}
                   onSelect={() =>
                     submitAnswer(isCorrect, {
-                      completionSpeech: clockWords12(lesson.target),
+                      completionSpeech: clockReading(lesson.target),
                     })
                   }
                 />
@@ -802,8 +745,18 @@ function AnalogClockGame(props: GameEngineProps) {
               padding: 14,
             }}
           >
-            <div
+            <button
+              type="button"
+              className="spoken-control"
+              data-testid="clock-current-time"
+              onClick={() =>
+                props.reader.speakReading(clockReading(displayTime))
+              }
               style={{
+                background: "transparent",
+                color: "inherit",
+                fontFamily: "inherit",
+                border: "none",
                 textAlign: "center",
                 fontWeight: 800,
                 fontSize: "1.2rem",
@@ -813,7 +766,7 @@ function AnalogClockGame(props: GameEngineProps) {
               <span dir="ltr" style={{ color: "var(--teal)" }}>
                 {clockDigital12(displayTime)}
               </span>
-            </div>
+            </button>
             <div
               style={{
                 display: "grid",
@@ -910,6 +863,7 @@ function AnalogClockGame(props: GameEngineProps) {
                     <button
                       key={p}
                       type="button"
+                      {...drag((mark) => placeSlot(Number(mark), p))}
                       onClick={() => setSelectedPiece(p)}
                       style={{
                         minWidth: 46,
@@ -956,6 +910,7 @@ function AnalogClockGame(props: GameEngineProps) {
                     <button
                       key={p}
                       type="button"
+                      {...drag((mark) => placeSlot(Number(mark), p))}
                       onClick={() => setSelectedPiece(p)}
                       style={{
                         padding: "10px 16px",
@@ -1251,13 +1206,18 @@ function DigitalClockGame(props: GameEngineProps) {
 
   useEffect(() => {
     if (!step) return;
-    const words = dayTimeWords(step.targetMinutes, step.full);
+    const target = clockReading(step.targetMinutes, step.full);
+    const sign = step.kind === "setting" ? step.sign24Minutes : null;
+    const instruction =
+      sign === null
+        ? clockInstruction(step.kind, target)
+        : clockInstruction("station", clockReading(sign, true, true));
     const question =
       step.kind === "fixing"
-        ? `תקנו את השעון כך שיראה ${dayTimeText(step.targetMinutes, step.full)} (${words})`
+        ? `תקנו את השעון כך שיראה ${dayTimeText(step.targetMinutes, step.full)} (${target.text})`
         : step.sign24Minutes !== null
           ? `כוונו שעון של 12 שעות לפי שלט התחנה (${dayTimeText(step.sign24Minutes, true)})`
-          : `כוונו את השעון ל־${words}`;
+          : instruction.text;
     const source =
       step.kind === "fixing"
         ? "הקישו על קווי הספרות החסרות כדי להדליק או לכבות אותם"
@@ -1265,6 +1225,7 @@ function DigitalClockGame(props: GameEngineProps) {
     configureStage({
       total: steps.length,
       question,
+      questionReading: instruction,
       source,
       hasHint: true,
     });
@@ -1272,6 +1233,10 @@ function DigitalClockGame(props: GameEngineProps) {
 
   if (!step) return null;
 
+  const sign = step.kind === "setting" ? step.sign24Minutes : null;
+  const targetReading = clockReading(step.targetMinutes, step.full);
+  const requested =
+    sign === null ? targetReading : clockReading(sign, true, true);
   const targetDigits = dayTimeDigits(step.targetMinutes, step.full);
 
   const adjustSetting = (hours: boolean, dir: number) => {
@@ -1283,7 +1248,7 @@ function DigitalClockGame(props: GameEngineProps) {
     setCurMinutes(next);
     if (next === step.targetMinutes) {
       submitAnswer(true, {
-        completionSpeech: dayTimeWords(step.targetMinutes, step.full),
+        completionSpeech: targetReading,
       });
     }
   };
@@ -1305,7 +1270,7 @@ function DigitalClockGame(props: GameEngineProps) {
     });
     if (allRight) {
       submitAnswer(true, {
-        completionSpeech: dayTimeWords(step.targetMinutes, step.full),
+        completionSpeech: targetReading,
       });
     }
   };
@@ -1326,8 +1291,14 @@ function DigitalClockGame(props: GameEngineProps) {
       }}
     >
       {/* Prompt Card */}
-      <div
+      <button
+        className="spoken-control"
+        type="button"
+        data-testid="clock-requested-time"
+        onClick={() => props.reader.speakReading(requested)}
         style={{
+          fontFamily: "inherit",
+          color: "inherit",
           background: "#FFF7DC",
           border: "2px solid #E7B84E",
           borderRadius: 16,
@@ -1348,7 +1319,10 @@ function DigitalClockGame(props: GameEngineProps) {
           <span>
             השעה המבוקשת:{" "}
             <strong style={{ color: "var(--teal)" }}>
-              {dayTimeWords(step.targetMinutes, step.full)}
+              <SpokenText
+                text={requested.text}
+                highlight={props.reader.highlightFor(requested.text)}
+              />
             </strong>
             {step.kind === "fixing" && (
               <span dir="ltr" style={{ marginInlineStart: 10 }}>
@@ -1357,7 +1331,7 @@ function DigitalClockGame(props: GameEngineProps) {
             )}
           </span>
         )}
-      </div>
+      </button>
 
       {/* Digital LED Housing (physical LTR HH:MM) */}
       <div
@@ -1861,7 +1835,7 @@ function DurationGame({
   const answerSpeech =
     round.missing === "length"
       ? durationWords(totalLen)
-      : dayTimeWords(goal, round.full);
+      : clockReading(goal, round.full);
 
   const adjustTimer = (hours: boolean, dir: number) => {
     if (solved) return;
@@ -2753,8 +2727,24 @@ function LengthMeasureGame(props: GameEngineProps) {
   }
 
   if (round.kind === "sizes") {
+    const placeTag = (tag: string | null, target: string) => {
+      const item = round.items.find((candidate) => candidate.id === target);
+      if (!item || !tag || solved || placedSizes.includes(target)) return;
+      dismissHint();
+      setPickedTag(null);
+      if (tag !== target) {
+        submitAnswer(false);
+        return;
+      }
+      const next = [...placedSizes, target];
+      setPlacedSizes(next);
+      if (next.length === round.items.length) {
+        submitAnswer(true, { completionSpeech: item.tag });
+      }
+    };
     return (
       <div
+        data-drop-board
         style={{
           display: "flex",
           flexDirection: "column",
@@ -2777,21 +2767,8 @@ function LengthMeasureGame(props: GameEngineProps) {
                 key={item.id}
                 type="button"
                 disabled={done}
-                onClick={() => {
-                  if (!pickedTag || done) return;
-                  dismissHint();
-                  if (pickedTag === item.id) {
-                    const next = [...placedSizes, item.id];
-                    setPlacedSizes(next);
-                    setPickedTag(null);
-                    if (next.length === round.items.length) {
-                      submitAnswer(true, { completionSpeech: item.tag });
-                    }
-                  } else {
-                    setPickedTag(null);
-                    submitAnswer(false);
-                  }
-                }}
+                data-destination={done ? undefined : item.id}
+                onClick={() => placeTag(pickedTag, item.id)}
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -2847,6 +2824,7 @@ function LengthMeasureGame(props: GameEngineProps) {
                   <button
                     key={id}
                     type="button"
+                    {...drag((target) => placeTag(id, target))}
                     onClick={() => setPickedTag(active ? null : id)}
                     style={{
                       padding: "10px 18px",
@@ -4336,8 +4314,9 @@ function ShekelsGame(props: GameEngineProps) {
     }
   };
 
+  const trayFull = tray.length >= 12;
   const putCoin = (val: number) => {
-    if (solved || tray.length >= 12) return;
+    if (solved || trayFull) return;
     dismissHint();
     if (step.task === "machine") {
       if (val === target) {
@@ -4363,6 +4342,7 @@ function ShekelsGame(props: GameEngineProps) {
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -4442,6 +4422,7 @@ function ShekelsGame(props: GameEngineProps) {
       {/* Payment Tray */}
       {step.task !== "machine" && (
         <div
+          data-destination={solved ? undefined : "payment"}
           style={{
             minHeight: 96,
             background: "#2F6F62",
@@ -4528,6 +4509,9 @@ function ShekelsGame(props: GameEngineProps) {
               <button
                 key={val}
                 type="button"
+                {...(step.task !== "machine" && !trayFull
+                  ? drag(() => putCoin(val), "div")
+                  : {})}
                 onClick={() => putCoin(val)}
                 style={{
                   padding: 8,
@@ -5118,8 +5102,9 @@ function SmartShoppingGame(props: GameEngineProps) {
           )
         : -1;
 
+    const cartFull = cart.length >= 10;
     const addPack = (pkIdx: number) => {
-      if (solved || cart.length >= 10) return;
+      if (solved || cartFull) return;
       dismissHint();
       const next = [...cart, pkIdx];
       setCart(next);
@@ -5147,6 +5132,7 @@ function SmartShoppingGame(props: GameEngineProps) {
 
     return (
       <div
+        data-drop-board
         style={{
           display: "flex",
           flexDirection: "column",
@@ -5262,6 +5248,9 @@ function SmartShoppingGame(props: GameEngineProps) {
                 key={idx}
                 type="button"
                 disabled={solved}
+                {...(!solved && !cartFull
+                  ? drag(() => addPack(idx), "img")
+                  : {})}
                 onClick={() => addPack(idx)}
                 style={{
                   display: "flex",
@@ -5317,6 +5306,7 @@ function SmartShoppingGame(props: GameEngineProps) {
 
         {/* Cart */}
         <div
+          data-destination={solved ? undefined : "cart"}
           style={{
             minHeight: 74,
             background: "#EFF3F6",
@@ -5373,10 +5363,11 @@ function SmartShoppingGame(props: GameEngineProps) {
             .sort((a, b) => a.last - b.last)[0] ?? null)
         : null;
 
-    const assignToDay = (day: number) => {
-      if (solved || pickedFood === null || mealPlan[day] !== null) return;
+    const assignToDay = (day: number, id = pickedFood) => {
+      if (solved || id === null || usedIds.has(id) || mealPlan[day] !== null)
+        return;
       dismissHint();
-      const food = round.foods.find((f) => f.id === pickedFood);
+      const food = round.foods.find((f) => f.id === id);
       if (!food) return;
       setPickedFood(null);
       if (food.last < day) {
@@ -5397,6 +5388,7 @@ function SmartShoppingGame(props: GameEngineProps) {
 
     return (
       <div
+        data-drop-board
         style={{
           display: "flex",
           flexDirection: "column",
@@ -5427,6 +5419,9 @@ function SmartShoppingGame(props: GameEngineProps) {
                 key={day}
                 type="button"
                 disabled={solved || fid !== null}
+                data-destination={
+                  solved || fid !== null ? undefined : String(day)
+                }
                 onClick={() => assignToDay(day)}
                 style={{
                   borderRadius: 14,
@@ -5513,6 +5508,7 @@ function SmartShoppingGame(props: GameEngineProps) {
                   <button
                     key={food.id}
                     type="button"
+                    {...drag((day) => assignToDay(Number(day), food.id), "img")}
                     onClick={() =>
                       setPickedFood(pickedFood === food.id ? null : food.id)
                     }
@@ -6326,8 +6322,9 @@ function CurrencyGame(props: GameEngineProps) {
             .reduce((m, v) => Math.max(m, v), 0)
         : 0;
 
+    const trayFull = tray.length >= 14;
     const addPiece = (val: number) => {
-      if (solved || tray.length >= 14) return;
+      if (solved || trayFull) return;
       dismissHint();
       const next = [...tray, val].sort((a, b) => b - a);
       setTray(next);
@@ -6354,6 +6351,7 @@ function CurrencyGame(props: GameEngineProps) {
 
     return (
       <div
+        data-drop-board
         style={{
           display: "flex",
           flexDirection: "column",
@@ -6405,6 +6403,7 @@ function CurrencyGame(props: GameEngineProps) {
 
         {/* Tray */}
         <div
+          data-destination={solved ? undefined : "payment"}
           style={{
             minHeight: 88,
             background: "#2F6F62",
@@ -6494,6 +6493,7 @@ function CurrencyGame(props: GameEngineProps) {
                 <button
                   key={val}
                   type="button"
+                  {...(trayFull ? {} : drag(() => addPiece(val), "div"))}
                   onClick={() => addPiece(val)}
                   style={{
                     padding: 8,

@@ -32,7 +32,7 @@ export interface GameEngineProps {
     correct: boolean,
     options?: {
       explanation?: string;
-      retryWord?: string;
+      retryWord?: string | Reading;
       completionSpeech?: Reading | string | null;
       /** A subtask succeeded. Clear retry feedback without advancing the board. */
       partial?: boolean;

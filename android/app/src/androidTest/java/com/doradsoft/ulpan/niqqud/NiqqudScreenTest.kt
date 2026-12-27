@@ -76,7 +76,17 @@ class NiqqudScreenTest {
         val first = ui.onNodeWithTag("letter-0")
         val second = ui.onNodeWithTag("letter-1")
         val card = ui.onNodeWithTag("mark-QAMATS")
-        ui.onNodeWithTag("mark-PATAH").performClick()
+        val other = ui.onNodeWithTag("mark-PATAH")
+        other.performClick()
+        val from = card.fetchSemanticsNode().boundsInRoot.center
+        val to = first.fetchSemanticsNode().boundsInRoot.center
+        ui.onRoot().performTouchInput {
+            down(from)
+            moveTo(to)
+            cancel()
+        }
+        other.assertIsSelected()
+        card.assertIsNotSelected()
         first.performClick()
         ui.onNodeWithText("נסו שוב").assertExists()
         card.performClick()

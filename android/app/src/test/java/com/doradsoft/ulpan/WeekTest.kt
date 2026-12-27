@@ -24,6 +24,14 @@ class WeekTest {
         }
     }
 
+    @Test fun mondayUsesTheOrdinalInTheQuestionAndFeedback() {
+        val build = BuildWeekRound(Day.entries)
+        assertEquals(false, build.hang(Day.MONDAY))
+        assertEquals("ʃenˈi", build.missReading?.ipa)
+        assertEquals("ʃenˈi", RideRound(Day.SUNDAY, 1, 0).completionReading.ipa)
+        assertTrue(RideRound(Day.MONDAY, 1, 0).question.ipa.endsWith("jˈom ʃenˈi"))
+    }
+
     @Test fun onlyTheNextDayHangs() {
         val round = BuildWeekRound(Day.entries)
         assertEquals(false, round.hang(Day.SHABBAT))

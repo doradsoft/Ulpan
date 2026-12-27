@@ -108,11 +108,8 @@ final class Pairs: ObservableObject {
         if !endless, state() == before { otherwise() }
     }
 
-    /// A card was lifted.
-    func lift() {
-        rest()
-        if chosen != nil { chosen = nil }
-    }
+    /// A canceled lift must leave a destination tapped first waiting for its card.
+    func lift() { rest() }
 
     /// Reads the name of a place that a card is held over for a moment.
     func over(_ space: String, _ point: CGPoint, card: AnyHashable? = nil) {
@@ -130,6 +127,7 @@ final class Pairs: ObservableObject {
     /// A card was dropped.
     func drop(_ space: String, _ point: CGPoint, card: AnyHashable? = nil, _ act: () -> Void) {
         watch?.cancel()
+        chosen = nil
         if let id = under(space, point, card) { hear(id) }
         reader.politely(act)
         rest()

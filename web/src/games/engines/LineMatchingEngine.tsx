@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CountableNumberView } from "./ChoiceButton";
 import { CountPictureSvg } from "./CountPictureSvg";
 import { fragranceBoards, fragrancePrompts } from "./fragrance";
+import { type Endpoint, useLineDrag } from "./useLineDrag";
 import "./fragrance.css";
 
 interface LineFaceSpec {
@@ -891,40 +892,42 @@ function buildLineBoards(
 }
 
 function MatchCard({
-  badge,
+  side,
+  slot,
   selected,
   matched,
   wrong,
-  canPreview,
   onPick,
   onPreview,
   buttonRef,
-  testId,
   children,
 }: {
-  badge: string;
+  side: Endpoint["side"];
+  slot: number;
   selected: boolean;
   matched: boolean;
   wrong: boolean;
-  canPreview: boolean;
   onPick: () => void;
   onPreview?: () => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
-  testId: string;
   children: React.ReactNode;
 }) {
   const handlers = useSpokenControl({
     submitsOnTap: true,
     disabled: false,
     onTap: onPick,
-    onPreview: canPreview ? onPreview : undefined,
+    onPreview,
   });
+  const badge = side === "right" ? String(slot + 1) : HEB_LETTERS[slot];
 
   return (
     <button
       ref={buttonRef}
       type="button"
-      data-testid={testId}
+      data-testid={`line-${side}-${slot}`}
+      data-line-side={side}
+      data-line-slot={slot}
+      data-locked={matched ? "true" : undefined}
       className={[
         "choice-tile spoken-control",
         selected ? "choice-tile--selected" : "",
@@ -938,6 +941,7 @@ function MatchCard({
         width: "100%",
         justifyContent: "space-between",
         paddingInline: "var(--line-padding, 12px)",
+        touchAction: "none",
       }}
       {...handlers}
     >
@@ -970,10 +974,7 @@ export default function LineMatchingEngine({
 }: GameEngineProps) {
   const [boards, setBoards] = useState<LineBoardSpec[]>([]);
   const [matched, setMatched] = useState<Set<number>>(new Set());
-  const [selected, setSelected] = useState<{
-    side: "right" | "left";
-    slot: number;
-  } | null>(null);
+  const [selected, setSelected] = useState<Endpoint | null>(null);
   const [mismatch, setMismatch] = useState<{
     rightSlot: number;
     leftSlot: number;
@@ -1024,6 +1025,12 @@ export default function LineMatchingEngine({
     setSelected(null);
     setMismatch(null);
   }, [current]);
+
+  useEffect(() => {
+    if (!mismatch) return;
+    const timer = setTimeout(() => setMismatch(null), 1000);
+    return () => clearTimeout(timer);
+  }, [mismatch]);
 
   const followUpQuestion = selected
     ? prompts?.afterPick[selected.side]
@@ -1080,7 +1087,7 @@ export default function LineMatchingEngine({
   }, [measureAnchors]);
 
   const handlePick = useCallback(
-    (side: "right" | "left", slot: number) => {
+    (side: Endpoint["side"], slot: number, origin = selected) => {
       if (!current || slot < 0 || slot >= current.pairs.length) return;
       const pairIdx = side === "right" ? slot : current.order[slot];
       const face =
@@ -1096,7 +1103,7 @@ export default function LineMatchingEngine({
       if (solved) return;
 
       setMismatch(null);
-      if (!selected || selected.side === side) {
+      if (!origin || origin.side === side) {
         setSelected({ side, slot });
         if (face.canPreview) {
           const prompt = prompts?.afterPick[side];
@@ -1108,8 +1115,8 @@ export default function LineMatchingEngine({
         return;
       }
 
-      const rightSlot = side === "right" ? slot : selected.slot;
-      const leftSlot = side === "left" ? slot : selected.slot;
+      const rightSlot = side === "right" ? slot : origin.slot;
+      const leftSlot = side === "left" ? slot : origin.slot;
       setSelected(null);
 
       if (current.order[leftSlot] === rightSlot) {
@@ -1123,13 +1130,15 @@ export default function LineMatchingEngine({
               ? face.speechText
               : current.pairs[rightSlot].left.speechText,
           });
-        } else if (face.canPreview) {
-          reader.speakText(face.speechText);
+        } else {
+          submitAnswer(true, { partial: true });
+          if (face.canPreview) reader.speakText(face.speechText);
         }
       } else {
         setMismatch({ rightSlot, leftSlot });
-        submitAnswer(false);
-        setTimeout(() => setMismatch(null), 1000);
+        submitAnswer(false, {
+          retryWord: face.canPreview ? face.speechText : undefined,
+        });
       }
     },
     [
@@ -1144,6 +1153,30 @@ export default function LineMatchingEngine({
     ],
   );
 
+  const { wire, cancel, hold, handlers } = useLineDrag(
+    current,
+    ({ side, slot }) => {
+      if (!current) return;
+      const face =
+        current.pairs[side === "right" ? slot : current.order[slot]][side];
+      if (face.canPreview) reader.speakText(face.speechText);
+    },
+    (from, to) => handlePick(to.side, to.slot, from),
+  );
+  const start = wire && anchors[wire.from.side][wire.from.slot];
+  const end = wire?.to ? anchors[wire.to.side][wire.to.slot] : wire;
+  const active = (side: Endpoint["side"], slot: number) => {
+    if (wire)
+      return (
+        (wire.from.side === side && wire.from.slot === slot) ||
+        (wire.to?.side === side && wire.to.slot === slot)
+      );
+    return (
+      (selected?.side === side && selected.slot === slot) ||
+      hintPair === (side === "right" ? slot : current.order[slot])
+    );
+  };
+
   // Keyboard support: 1–4 selects right column, A–D selects left column (spec.md)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1153,6 +1186,7 @@ export default function LineMatchingEngine({
       const n = Number.parseInt(e.key, 10);
       if (n >= 1 && n <= current.pairs.length) {
         e.preventDefault();
+        cancel();
         handlePick("right", n - 1);
         return;
       }
@@ -1162,12 +1196,13 @@ export default function LineMatchingEngine({
       const slot = letterIdx >= 0 ? letterIdx : hebIdx;
       if (slot >= 0 && slot < current.order.length) {
         e.preventDefault();
+        cancel();
         handlePick("left", slot);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [current, handlePick, solved]);
+  }, [cancel, current, handlePick, solved]);
 
   const hintPair = useMemo(() => {
     if (!hintActive || !current) return null;
@@ -1184,6 +1219,7 @@ export default function LineMatchingEngine({
   return (
     <div
       ref={wrapRef}
+      {...handlers}
       style={{
         position: "relative",
         width: "100%",
@@ -1192,7 +1228,8 @@ export default function LineMatchingEngine({
       }}
     >
       <style>
-        {".color-obj-img { width: 58px; height: 58px; object-fit: contain; }"}
+        {`.color-obj-img { width: 58px; height: 58px; object-fit: contain; }
+           @keyframes line-miss { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }`}
       </style>
 
       {/* SVG Persistent & Pending Lines Overlay (physical coordinates inside wrapRef) */}
@@ -1226,10 +1263,27 @@ export default function LineMatchingEngine({
           );
         })}
 
-        {mismatch &&
+        {start && end && (
+          <line
+            data-testid="pending-wire"
+            x1={start.x}
+            y1={start.y}
+            x2={end.x}
+            y2={end.y}
+            stroke="#E69A10"
+            strokeWidth={4.5}
+            strokeLinecap="round"
+          />
+        )}
+
+        {!wire &&
+          mismatch &&
           anchors.right[mismatch.rightSlot] &&
           anchors.left[mismatch.leftSlot] && (
             <line
+              key={`miss-${mismatch.rightSlot}-${mismatch.leftSlot}`}
+              data-testid="missed-wire"
+              style={{ animation: "line-miss 1s linear forwards" }}
               x1={anchors.right[mismatch.rightSlot].x}
               y1={anchors.right[mismatch.rightSlot].y}
               x2={anchors.left[mismatch.leftSlot].x}
@@ -1240,7 +1294,8 @@ export default function LineMatchingEngine({
             />
           )}
 
-        {hintPair !== null &&
+        {!wire &&
+          hintPair !== null &&
           hintPair >= 0 &&
           anchors.right[hintPair] &&
           anchors.left[current.order.indexOf(hintPair)] && (
@@ -1276,17 +1331,13 @@ export default function LineMatchingEngine({
           {current.pairs.map((pair, idx) => (
             <MatchCard
               key={`r-${pair.id}`}
-              badge={String(idx + 1)}
-              testId={`line-right-${idx}`}
-              selected={
-                (selected?.side === "right" && selected.slot === idx) ||
-                hintPair === idx
-              }
+              side="right"
+              slot={idx}
+              selected={active("right", idx)}
               matched={matched.has(idx)}
-              wrong={mismatch?.rightSlot === idx}
-              canPreview={pair.right.canPreview}
+              wrong={!wire && mismatch?.rightSlot === idx}
               onPick={() => handlePick("right", idx)}
-              onPreview={() => reader.speakText(pair.right.speechText)}
+              onPreview={() => hold({ side: "right", slot: idx })}
               buttonRef={(el) => {
                 rightRefs.current[idx] = el;
               }}
@@ -1302,17 +1353,13 @@ export default function LineMatchingEngine({
             return (
               <MatchCard
                 key={`l-${pair.id}`}
-                badge={HEB_LETTERS[leftSlot]}
-                testId={`line-left-${leftSlot}`}
-                selected={
-                  (selected?.side === "left" && selected.slot === leftSlot) ||
-                  hintPair === pairIdx
-                }
+                side="left"
+                slot={leftSlot}
+                selected={active("left", leftSlot)}
                 matched={matched.has(pairIdx)}
-                wrong={mismatch?.leftSlot === leftSlot}
-                canPreview={pair.left.canPreview}
+                wrong={!wire && mismatch?.leftSlot === leftSlot}
                 onPick={() => handlePick("left", leftSlot)}
-                onPreview={() => reader.speakText(pair.left.speechText)}
+                onPreview={() => hold({ side: "left", slot: leftSlot })}
                 buttonRef={(el) => {
                   leftRefs.current[leftSlot] = el;
                 }}

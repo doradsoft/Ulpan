@@ -401,7 +401,7 @@ export function GameShellClient({
       correct: boolean,
       options?: {
         explanation?: string;
-        retryWord?: string;
+        retryWord?: string | Reading;
         completionSpeech?: Reading | string | null;
         partial?: boolean;
       },

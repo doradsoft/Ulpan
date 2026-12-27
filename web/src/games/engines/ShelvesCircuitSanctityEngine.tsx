@@ -12,6 +12,7 @@ import {
 import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { drag } from "./drag";
 
 /* ============================================================================
  * 1. MOVING SHELVES (7 games: SHELF_NUMBERS, SHELF_COLORS, SHELF_SHAPES,
@@ -1721,12 +1722,12 @@ function CircuitBoard({
     }
   };
 
-  const tapPin = (pinIdx: number) => {
+  const tapPin = (pinIdx: number, from = chosenPin) => {
     if (solved) return;
-    if (chosenPin === pinIdx) {
+    if (from === pinIdx) {
       setChosenPin(null);
-    } else if (chosenPin !== null) {
-      applyUpdate(connectCircuitPins(current, wiring, chosenPin, pinIdx));
+    } else if (from !== null) {
+      applyUpdate(connectCircuitPins(current, wiring, from, pinIdx));
     } else if (wiringAt(wiring, pinIdx)) {
       applyUpdate({
         ...wiring,
@@ -1769,6 +1770,7 @@ function CircuitBoard({
     >
       <div
         className="physical-ltr"
+        data-drop-board
         style={{
           width: "100%",
           maxWidth: 680,
@@ -1905,11 +1907,16 @@ function CircuitBoard({
             const usedIdx = wiring.leads.findIndex(
               (l) => leadOther(l, idx) !== null,
             );
+            const free = !solved && usedIdx < 0;
             return (
               <g
                 key={idx}
                 data-testid={`circuit-pin-${idx}`}
-                style={{ cursor: solved ? "default" : "pointer" }}
+                data-destination={free ? String(idx) : undefined}
+                {...(free ? drag((to) => tapPin(Number(to), idx), "svg") : {})}
+                style={{
+                  cursor: solved ? "default" : free ? "grab" : "pointer",
+                }}
                 onClick={() => tapPin(idx)}
               >
                 {(active || hinted) && (
@@ -1921,28 +1928,32 @@ function CircuitBoard({
                     opacity={0.85}
                   />
                 )}
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={17}
-                  fill="#FFD171"
-                  stroke="#113345"
-                  strokeWidth={3}
-                />
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={9}
-                  fill={
-                    usedIdx >= 0
-                      ? WIRE_PALETTE[
-                          current.wireColors[
-                            usedIdx % current.wireColors.length
+                <svg
+                  x={pt.x - 20}
+                  y={pt.y - 20}
+                  width={40}
+                  height={40}
+                  viewBox="-20 -20 40 40"
+                >
+                  <circle
+                    r={17}
+                    fill="#FFD171"
+                    stroke="#113345"
+                    strokeWidth={3}
+                  />
+                  <circle
+                    r={9}
+                    fill={
+                      usedIdx >= 0
+                        ? WIRE_PALETTE[
+                            current.wireColors[
+                              usedIdx % current.wireColors.length
+                            ]
                           ]
-                        ]
-                      : "#113345"
-                  }
-                />
+                        : "#113345"
+                    }
+                  />
+                </svg>
               </g>
             );
           })}
@@ -2174,6 +2185,7 @@ function SanctityBoard({
 
     return (
       <div
+        data-drop-board
         style={{
           display: "flex",
           flexDirection: "column",
@@ -2231,6 +2243,7 @@ function SanctityBoard({
                 <button
                   key={i}
                   type="button"
+                  data-destination={isFilled ? undefined : String(i)}
                   onClick={() => {
                     if (isFilled) reader.speakText(degrees[i]);
                     else if (selectedPiece !== null)
@@ -2285,6 +2298,7 @@ function SanctityBoard({
                 <ChoiceButton
                   key={idx}
                   label={degrees[idx]}
+                  dragPiece={drag((slot) => placeInto(idx, Number(slot)))}
                   selected={selectedPiece === idx}
                   submitsOnTap={false}
                   onPreview={() => reader.speakText(degrees[idx])}

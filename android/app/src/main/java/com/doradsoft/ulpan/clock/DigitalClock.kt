@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.addition.numberReading
 import com.doradsoft.ulpan.emotions.Emotion
 import com.doradsoft.ulpan.emotions.boy
 import com.doradsoft.ulpan.emotions.children
@@ -278,7 +279,14 @@ internal fun TimeArrow(hours: Boolean, way: Int, lit: Boolean, modifier: Modifie
 internal class SetClockRound(val target: DayTime, start: DayTime, val step: Int, private val kid: Int, val sign: Boolean) : Challenge {
     val requested = target.reading()
     override val question = if (sign) convertQuestion else setQuestion
-    override val autoReadings = if (sign) emptyList() else listOf(requested)
+    // Read the station sign in 24-hour time. The child still has to convert it.
+    private val board = DayTime((target.minutes + 720) % 1440, true).let { if (it.hour in 13..23) it else DayTime(target.minutes, true) }
+    val cardReading = if (!sign) requested else {
+        val hour = numberReading(board.hour)
+        if (board.minute == 0) hour + Reading("ב|די|וק", "be|di|jˈuk")
+        else hour + numberReading(board.minute).after("ו", "ve") + Reading("ד|קות", "da|kˈot")
+    }
+    override val autoReadings = listOf(cardReading)
     override val completionReading get() = requested
     override val source = if (sign) "אחרי הצהריים מחסירים 12 מהשעה" else if (target.full) "בשעון של 24 שעות ממשיכים לספור אחרי 12" else "השעות משמאל והדקות מימין"
     override val varietyKey get() = "set${target.minutes}"
@@ -298,9 +306,9 @@ internal class SetClockRound(val target: DayTime, start: DayTime, val step: Int,
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
         val shown = if (solved) target else time
         fun move(hours: Boolean, by: Int) { if (!solved) turn(hours, by)?.let(answer) }
-        // The board of a station shows 24 hours.
-        val board = DayTime((target.minutes + 720) % 1440, true).let { if (it.hour in 13..23) it else DayTime(target.minutes, true) }
-        Bedroom(if (sign) board.minutes else shown.minutes, kid, solved, card = { TimeCard(if (sign) board.text else requested.text, if (sign) question else requested, reader, sign) }) { width ->
+        Bedroom(if (sign) board.minutes else shown.minutes, kid, solved, card = {
+            TimeCard(if (sign) board.text else requested.text, cardReading, reader, sign)
+        }) { width ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val side = minOf(width, 520.dp)
                 if (!solved) Keys(side, 1, shown) { hours -> move(hours, 1) }

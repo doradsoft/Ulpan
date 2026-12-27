@@ -82,7 +82,7 @@ export function useQuestion(
   question: string,
   source?: string,
   narration: (string | Reading)[] = [],
-  parts: string[] = [],
+  parts: (string | Reading)[] = [],
 ) {
   const { resolveReading } = p.reader;
   useEffect(() => {
@@ -110,7 +110,7 @@ export function useQuestion(
     question,
     source,
     narration.map((v) => (typeof v === "string" ? v : v.key)).join("/"),
-    parts.join("/"),
+    parts.map((v) => (typeof v === "string" ? v : v.key)).join("/"),
     resolveReading,
   ]);
 }
@@ -122,16 +122,24 @@ export function useFeedback(p: Board) {
         {msg}
       </strong>
     ) : null,
-    fail: (text: string) => {
+    fail: (text: string | Reading) => {
+      if (text instanceof Reading) {
+        set(text.text);
+        p.submitAnswer(false, { retryWord: text });
+        return;
+      }
       set(text);
       p.submitAnswer(false);
       if (p.reader.resolveReading(text)) p.reader.speakText(text);
     },
-    ok: (done: boolean, text?: string) => {
+    ok: (done: boolean, text?: string | Reading) => {
       set("");
       p.dismissHint();
       if (done)
-        p.submitAnswer(true, { explanation: text, completionSpeech: text });
+        p.submitAnswer(true, {
+          explanation: text instanceof Reading ? text.text : text,
+          completionSpeech: text,
+        });
     },
   };
 }

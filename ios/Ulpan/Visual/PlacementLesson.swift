@@ -190,10 +190,12 @@ struct PlacementPage {
 }
 
 struct PlacementFrames {
+    private let bounds: CGRect
     let field: CGRect
     let destinations, tray: [Int: CGRect]
 
     init(_ page: PlacementPage, size: CGSize) {
+        bounds = CGRect(origin: .zero, size: size)
         if let block = page.block {
             let layout = block.layout(page, in: size)
             field = layout.field
@@ -306,6 +308,7 @@ struct PlacementFrames {
     }
 
     func hit(_ point: CGPoint, for i: Int, on page: PlacementPage) -> Int? {
+        guard bounds.contains(point) else { return nil }
         let exact = page.slots.first { destinations[$0]!.contains(point) }
         if page.kind != .puzzle, let exact { return exact }
         let box = destinations[i]!
@@ -352,8 +355,9 @@ private struct PlacementPlay: View {
     @ObservedObject var s: GameSession
     let page: PlacementPage
     @State private var found = Set<Int>()
-    @State private var selection: Int?
-    @State private var drag: CGPoint?
+    @State private var picked: Int?
+    @GestureState private var drag: TrayDrag<Int>? = nil
+    private var selection: Int? { drag?.id ?? picked }
     @State private var wrong: Int?
     @State private var errorCount = 0
 
@@ -374,8 +378,9 @@ private struct PlacementPlay: View {
                     ForEach(page.tray, id: \.self) { i in
                         if !found.contains(i) { piece(i, frames) }
                     }
-                    if page.hasCutouts, let drag, let i = selection {
-                        let preview = frames.cutoutFrame(i, at: drag)
+                    if page.hasCutouts, let drag {
+                        let i = drag.id
+                        let preview = frames.cutoutFrame(i, at: drag.point)
                         let art = page.anatomy?.organs[i].art ?? VisualLibrary.shared.animals[i].image
                         Art(art).padding(page.kind == .silhouette ? 6 : 0)
                             .frame(width: preview.width, height: preview.height)
@@ -479,6 +484,7 @@ private struct PlacementPlay: View {
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
         .buttonStyle(AnswerStyle(preview: targetPreview(i)))
+        .accessibilityIdentifier("placement-place-\(i)")
         .accessibilityLabel(found.contains(i) || !page.slots.contains(i) ||
                             (page.kind == .elements && s.hint && wrong != i) ? page.cardLabel(i) : page.placeName(i))
         .position(x: box.midX, y: box.midY)
@@ -492,24 +498,22 @@ private struct PlacementPlay: View {
 
     private func piece(_ i: Int, _ frames: PlacementFrames) -> some View {
         let box = frames.tray[i]!
-        let moving = selection == i && drag != nil
+        let moving = drag?.id == i
         let lifted = moving && page.hasCutouts
-        let location = moving && !lifted ? drag! : CGPoint(x: box.midX, y: box.midY)
+        let location = moving && !lifted ? drag!.point : CGPoint(x: box.midX, y: box.midY)
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("placement"))
-            .onChanged { value in
-                if drag == nil {
+            .updating($drag) { value, movement, _ in
+                if movement == nil {
                     if let block = page.block { s.reader.read(block.elements[i].reading) }
                     else if page.kind == .anatomy { s.say(page.name(i)) }
                 }
-                selection = i
-                drag = value.location
+                movement = (i, value.location)
             }
             .onEnded { value in
-                drag = nil
                 if let destination = frames.hit(value.location, for: i, on: page) { place(i, at: destination) }
             }
         return Button {
-            selection = selection == i ? nil : i
+            picked = picked == i ? nil : i
             if let block = page.block {
                 s.reader.read(block.elements[i].reading)
             } else if page.kind != .puzzle {
@@ -521,18 +525,20 @@ private struct PlacementPlay: View {
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
         .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: piecePreview(i))).accessibilityLabel(page.cardLabel(i))
+        .accessibilityIdentifier("placement-piece-\(i)")
         .position(location).zIndex(moving ? 2 : 1)
     }
 
     private func place(_ i: Int, at target: Int) {
         guard !s.solved, !found.contains(i), page.canPlace(at: target, found: found) else { return }
         guard i == target else {
+            picked = i
             wrong = target
             errorCount += 1
             s.answer(false)
             return
         }
-        selection = nil
+        picked = nil
         wrong = nil
         found.insert(i)
         s.dismissHint()

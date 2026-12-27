@@ -113,6 +113,21 @@ select {
   cursor: pointer;
 }
 
+:is([data-drop-board], .world) :is(button, g)[data-drag-piece] {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+:is([data-drop-board], .world) :is(button, g)[data-dragging] {
+  opacity: 0.55;
+  cursor: grabbing;
+}
+[data-drop-board] [data-over] {
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
+}
+
 /* Selectable text inside Credits, Privacy Policy, and StudyUnit passages */
 .selectable-prose {
   user-select: text;

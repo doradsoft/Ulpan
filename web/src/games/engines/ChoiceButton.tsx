@@ -4,6 +4,7 @@ import { SpokenText } from "@/components/SpokenText";
 import type { CharRange } from "@/core/reading";
 import { useSpokenControl } from "@/speech/useSpokenControl";
 import type React from "react";
+import type { drag } from "./drag";
 
 export function ChoiceButton({
   label,
@@ -18,6 +19,8 @@ export function ChoiceButton({
   onPreview,
   children,
   testId,
+  dragPiece,
+  destination,
   dir,
 }: {
   label: string;
@@ -32,6 +35,8 @@ export function ChoiceButton({
   onPreview?: () => void;
   children?: React.ReactNode;
   testId?: string;
+  dragPiece?: ReturnType<typeof drag>;
+  destination?: string;
   dir?: "ltr" | "rtl";
 }) {
   const handlers = useSpokenControl({
@@ -57,8 +62,29 @@ export function ChoiceButton({
       disabled={disabled}
       aria-label={label}
       data-testid={testId}
+      data-destination={disabled ? undefined : destination}
       className={cls}
       {...handlers}
+      {...(dragPiece &&
+        !disabled && {
+          ...dragPiece,
+          onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+            handlers.onPointerDown(e);
+            dragPiece.onPointerDown(e);
+          },
+          onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
+            const previewed = handlers.onPointerMove(e);
+            if (!previewed) dragPiece.onPointerMove(e);
+          },
+          onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
+            handlers.onPointerUp();
+            dragPiece.onPointerUp(e);
+          },
+          onPointerCancel: (e: React.PointerEvent<HTMLButtonElement>) => {
+            handlers.onPointerCancel();
+            dragPiece.onPointerCancel(e);
+          },
+        })}
     >
       {badge !== undefined && <span className="key-badge">{badge}</span>}
       {children ?? <SpokenText text={label} highlight={highlight} />}

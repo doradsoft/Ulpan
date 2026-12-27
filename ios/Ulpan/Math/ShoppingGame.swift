@@ -479,13 +479,14 @@ struct MealFood: Hashable {
     let product: ShopProduct
     let last: Int
 
-    var reading: Reading { say(product.rawValue) + say(MealPlan.until) + say(MealPlan.dayNames[last]) }
+    var reading: Reading { say(product.rawValue) + say(MealPlan.until) + MealPlan.days[last].reading }
 }
 
 /// The refrigerator before the week. Every day gets one thing, and nothing may spoil. A choice after which the week cannot be finished is a
 /// miss at once. With more food than days, the round ends when every day is full, and what is left should not have been bought.
 struct MealPlan {
-    static let dayNames = ["ראשון", "שני", "שלישי", "רביעי", "חמישי"]
+    static let days = WeekDay.allCases.prefix(5)
+    static let dayNames = days.map(\.label)
     static let until = "טוב עד", question = "מה אוכלים כל יום?", spoiled = "זה כבר יתקלקל", eatFirst = "משהו אחר יתקלקל קודם"
     static let nothingWasted = "שמרנו על האוכל!"
     static let fresh: [ShopProduct] = [.yogurt, .milk, .bread, .strawberry, .grapes, .apple]
@@ -582,13 +583,13 @@ private struct MealBoard: View {
     }
 
     private func column(_ day: Int) -> some View {
-        let food = round.plan[day], name = MealPlan.dayNames[day], shape = RoundedRectangle(cornerRadius: 16)
+        let food = round.plan[day], weekday = MealPlan.days[day], shape = RoundedRectangle(cornerRadius: 16)
         let lit = !s.solved && (over == day || (s.hint && round.step?.day == day) || (picked != nil && food == nil))
         return Button {
-            if let picked { give(picked, day) } else { s.reader.preview(name) }
+            if let picked { give(picked, day) } else { s.reader.preview(weekday.reading) }
         } label: {
             VStack(spacing: 0) {
-                label(name, 17, .white).lineLimit(1).minimumScaleFactor(0.6).padding(.vertical, 4).frame(maxWidth: .infinity).background(Color(hex: "2F78C8"))
+                label(weekday.label, 17, .white).lineLimit(1).minimumScaleFactor(0.6).padding(.vertical, 4).frame(maxWidth: .infinity).background(Color(hex: "2F78C8"))
                 ZStack {
                     Color.white
                     if let food { art(food.product.picture).frame(maxWidth: 120, maxHeight: 120).padding(4) }
@@ -597,9 +598,9 @@ private struct MealBoard: View {
             .clipShape(shape)
             .overlay(shape.strokeBorder(Color(hex: lit ? "E79D13" : food != nil ? "3FA35B" : "B8D4E3"), lineWidth: lit ? 4 : 2))
         }
-        .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) }))
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(weekday.reading) }))
         .modifier(Placed(space: "meals") { frames[day] = $0 })
-        .accessibilityLabel(name).accessibilityIdentifier("day-\(day)")
+        .accessibilityLabel(weekday.label).accessibilityIdentifier("day-\(day)")
     }
 
     /// The refrigerator with two glass shelves.

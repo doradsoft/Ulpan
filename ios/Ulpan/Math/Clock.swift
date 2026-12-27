@@ -174,7 +174,7 @@ private struct ClockBoard: View {
     @State private var time = ClockTime(0)
     @State private var placed: Set<Int> = []
     @State private var selected: Int?
-    @State private var moving: CGPoint?
+    @GestureState private var moving: TrayDrag<Int>? = nil
     @State private var hand: Bool?
     @State private var initial = ClockTime(0)
     @State private var angle: CGFloat = 0
@@ -196,9 +196,9 @@ private struct ClockBoard: View {
                            height: max(1, wide ? height : height - side - 8))
                     .position(x: wide ? (width + side + 12) / 2 : width / 2,
                               y: wide ? height / 2 : (height + side + 8) / 2)
-                if let moving, let selected {
-                    pieceLabel(selected).padding(10).background(.white, in: Capsule())
-                        .position(moving).allowsHitTesting(false)
+                if let moving {
+                    pieceLabel(moving.id).padding(10).background(.white, in: Capsule())
+                        .position(moving.point).allowsHitTesting(false)
                 }
             }.frame(width: width, height: height).coordinateSpace(name: "dial")
         }
@@ -359,17 +359,15 @@ private struct ClockBoard: View {
             }
         }
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("dial"))
-            .onChanged { d in
-                select()
-                moving = d.location
+            .updating($moving) { d, drag, _ in
+                if drag == nil && selected != i { s.reader.preview(title) }
+                drag = (i, d.location)
             }.onEnded { d in
-                moving = nil
-                guard selected == i else { return }
-                place(d.location, center: center, side: side)
+                place(d.location, center: center, side: side, piece: i)
             }
         return Button(action: select) {
             pieceLabel(i).frame(maxWidth: .infinity, minHeight: 34)
-                .background(selected == i ? Color.mint.opacity(0.35) : .white,
+                .background((moving?.id ?? selected) == i ? Color.mint.opacity(0.35) : .white,
                             in: RoundedRectangle(cornerRadius: 11))
                 .opacity(placed.contains(i) ? 0.2 : 1)
         }
@@ -408,8 +406,9 @@ private struct ClockBoard: View {
         return (Int((a / 30).rounded()) % 12, a, radius)
     }
 
-    private func place(_ p: CGPoint, center: CGPoint, side: CGFloat) {
-        guard let selected, !s.solved, let hit = sector(p, center: center, side: side) else { return }
+    private func place(_ p: CGPoint, center: CGPoint, side: CGFloat, piece: Int? = nil) {
+        guard let selected = piece ?? self.selected, !placed.contains(selected), !s.solved,
+              let hit = sector(p, center: center, side: side) else { return }
         let correct = hands
             ? lesson.target.acceptsHand(selected == 0, at: hit.angle, radius: hit.radius)
             : hit.mark == selected
@@ -418,6 +417,9 @@ private struct ClockBoard: View {
             placed.insert(selected)
             self.selected = nil
             if placed.count == lesson.pieces.count { s.answer(true) }
-        } else { s.answer(false) }
+        } else {
+            self.selected = selected
+            s.answer(false)
+        }
     }
 }

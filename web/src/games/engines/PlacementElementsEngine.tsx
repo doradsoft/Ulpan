@@ -281,7 +281,7 @@ export default function PlacementElementsEngine({
   return (
     <div
       className={elements ? "dual-pane-board element-board" : "dual-pane-board"}
-      data-drop-board={elements || undefined}
+      data-drop-board
     >
       {/* Physical Spatial Diagram */}
       <div
@@ -469,6 +469,7 @@ export default function PlacementElementsEngine({
                   type="button"
                   dir="rtl"
                   data-testid={`spatial-slot-${slot.id}`}
+                  data-destination={isFilled ? undefined : slot.id}
                   onClick={() => placeOn(slot)}
                   style={{
                     position: "absolute",
@@ -514,14 +515,15 @@ export default function PlacementElementsEngine({
               type="button"
               data-testid={`spatial-piece-${item.id}`}
               className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-              {...(elements
-                ? drag((id) => {
-                    const slot = current.slots.find((s) => s.id === id);
-                    if (slot) placeOn(slot, item);
-                  })
-                : {
-                    style: { flexDirection: "column" as const, minHeight: 64 },
-                  })}
+              {...drag((id) => {
+                const slot = current.slots.find((s) => s.id === id);
+                if (slot) placeOn(slot, item);
+              }, "img")}
+              style={
+                elements
+                  ? undefined
+                  : { flexDirection: "column", minHeight: 64 }
+              }
               onClick={() => {
                 setSelectedId(item.id);
                 speakPiece(item);

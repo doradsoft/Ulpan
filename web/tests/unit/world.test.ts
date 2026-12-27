@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { lookupReading } from "../../src/core/reading";
 import { emotions, parts, wrong } from "../../src/games/engines/world/Faces";
 import {
   feeding,
@@ -15,7 +16,13 @@ import {
   nextLook,
   road,
 } from "../../src/games/engines/world/Safety";
-import { distance, fits, moon, week } from "../../src/games/engines/world/Time";
+import {
+  distance,
+  fits,
+  moon,
+  week,
+  weekdays,
+} from "../../src/games/engines/world/Time";
 import { degrees, weather } from "../../src/games/engines/world/Weather";
 import type { Sorting, World } from "../../src/games/engines/world/shared";
 
@@ -129,6 +136,30 @@ describe("Native visual lessons", () => {
         expect(task.options?.includes(task.trouble!.also)).toBe(false);
       }
     }
+  });
+  test("Monday is sheni on a cabin and in questions, while two signs still uses shnei", () => {
+    const { readings } = JSON.parse(
+      readFileSync(path.join(assets, "data/hebrew.json"), "utf8"),
+    );
+    const monday = weekdays[1];
+    expect(monday.label.text).toBe("שני");
+    expect(monday.label.ipa).toBe("ʃenˈi");
+    expect(monday.asked.text).toBe("יום שני?");
+    expect(monday.asked.pronunciation).toBe("jˈom ʃe|nˈi");
+    for (const day of weekdays) {
+      expect(day.asked.ipa).toBe(lookupReading(day.asked.text, readings)?.ipa);
+    }
+    const count = lookupReading("שני", readings)!;
+    expect(count.key === monday.label.key).toBe(false);
+    expect([count.ipa, lookupReading("סימנים", readings)?.ipa].join(" ")).toBe(
+      "ʃnˈej simanˈim",
+    );
+    expect(lookupReading("שני הסימנים", readings)?.ipa).toBe(
+      "ʃnˈej hasimanˈim",
+    );
+    expect(lookupReading("יום שני בבוקר", readings)?.ipa).toBe(
+      "jˈom ʃenˈi babˈokeʁ",
+    );
   });
   test("Week boundaries, both half moons and the full range of waxing nights", () => {
     const baby = week(0);
