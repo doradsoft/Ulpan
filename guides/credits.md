@@ -22,7 +22,9 @@ See [the illustration prompts](../artwork.md#new-game-artwork) for the game cove
 
 Twelve paintings from Genesis and one from each chapter of [Exodus 1–20](https://תנך.co.il/929/70), along with their Hebrew captions and descriptions, come from [Bible On Site](https://תנך.co.il/). For the scene at the Nile, the caption quotes the end of [Genesis 41:3](https://he.wikisource.org/wiki/קטגוריה:בראשית_מא_ג) to match the cows standing together in the painting. The [landscape illustration](../android/app/src/main/res/drawable-nodpi/landscape.webp) was created for Ulpan using [this prompt](../artwork.md). Assistant, Frank Ruhl Libre and [Gveret Levin](https://github.com/AlefAlefAlef/gveret-levin), the handwriting font in דפוס וכתב יד, are bundled with their [SIL Open Font Licenses](../android/app/src/main/assets/licenses/).
 
-## Offline Hebrew speech
+## Offline English and Hebrew speech
+
+The English lessons share the existing voice model with Hebrew. The [language pack](../android/app/src/main/assets/languages.json) supplies US English IPA for every target, complete sentence and individual word tile. The first pass used eSpeak NG with the en-us voice during lesson preparation. At playback, ONNX selects `ljspeech` for English and `noa` for Hebrew from the bundled speaker map. The apps generate the audio locally and keep the two speakers separate in the clip cache. No separate English model or set of recordings is needed.
 
 [BoardReader](../android/app/src/main/java/com/doradsoft/ulpan/speech/BoardReader.kt) synthesizes the questions, names and Hebrew retry prompt for the current game in the background, prioritizing a tapped card. Each pair shares one in-memory clip. The inference session closes after preparation. No network connection or system voice installation is needed.
 

@@ -34,7 +34,7 @@ class BoardReader<K : Any>(
     // Only accessed on the serial synthesis dispatcher. New answers can use the
     // board's open session between inferences, without loading two copies of Noa.
     private var warming: NoaVoice? = null
-    private val previewClips = mutableMapOf<String, SpeechClip>()
+    private val previewClips = mutableMapOf<Reading, SpeechClip>()
     private var playback: Job? = null
     /** Names that wait for the one that is read now. */
     private val following = ArrayDeque<Reading>()
@@ -68,7 +68,7 @@ class BoardReader<K : Any>(
         } catch (e: LinkageError) {
             Log.e("Ulpan", "Could not load speech runtime", e)
         } catch (e: Exception) {
-            Log.e("Ulpan", "Could not prepare Hebrew voice", e)
+            Log.e("Ulpan", "Could not prepare offline voice", e)
         } finally {
             clips.values.forEach { it.complete(null) }
         }
@@ -119,7 +119,7 @@ class BoardReader<K : Any>(
 
     internal fun preview(text: String) {
         if (!soundOn) return
-        clips.keys.firstOrNull { it.text == text }?.let { return preview(it) }
+        clips.keys.firstOrNull { it.speaker == "noa" && it.text == text }?.let { return preview(it) }
         stop()
         playback = scope.launch {
             preparing = true
@@ -136,7 +136,7 @@ class BoardReader<K : Any>(
 
     private suspend fun previewClip(reading: Reading): SpeechClip? = withContext(synthesis) {
         try {
-            previewClips.getOrPut(reading.ipa) {
+            previewClips.getOrPut(reading) {
                 warming?.synthesize(reading) ?: NoaVoice(assets).use { it.synthesize(reading) }
             }
         } catch (e: CancellationException) {
@@ -223,7 +223,7 @@ class BoardReader<K : Any>(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e("Ulpan", "Could not play Hebrew speech", e)
+            Log.e("Ulpan", "Could not play speech", e)
             failed = true
         }
         syllable = null

@@ -23,8 +23,11 @@ internal fun AssetManager.readPcm(path: String): ShortArray {
 // Give the first consonant the same boundary as an internal word. Without it Noa
 // can turn the /k/ of קמץ into /χ/. The model interleaves a blank after each symbol.
 internal class NoaInput(reading: Reading) {
+    val duration = if (reading.speaker == "ljspeech") 1.22f else 1.5f
     private val boundary = " "
-    val text = boundary + reading.ipa + if (reading.text.endsWith('?')) "?" else "."
+    // Give the final consonant in a short English word (ball, cup) room before the pause.
+    private val tail = if (reading.speaker == "ljspeech" && ' ' !in reading.ipa) boundary else ""
+    val text = boundary + reading.ipa + tail + if (reading.text.endsWith('?')) "?" else "."
     fun frameIndex(ipaOffset: Int) = 2 * (boundary.length + ipaOffset)
 }
 
@@ -55,6 +58,7 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
     private val env = OrtEnvironment.getEnvironment()
     private val config = assets.open("noa.json").bufferedReader().use { JSONObject(it.readText()) }
     private val ids = config.getJSONObject("phoneme_id_map")
+    private val speakers = config.getJSONObject("speaker_id_map")
     private val hop = config.getInt("hop_length")
     private val session = assets.openFd("noa.onnx").use { file ->
         file.createInputStream().use { input ->
@@ -86,9 +90,9 @@ class NoaVoice(private val assets: AssetManager) : Closeable {
         try {
             inputs["input"] = OnnxTensor.createTensor(env, arrayOf(tokens))
             inputs["input_lengths"] = OnnxTensor.createTensor(env, longArrayOf(tokens.size.toLong()))
-            inputs["sid"] = OnnxTensor.createTensor(env, longArrayOf(0))
+            inputs["sid"] = OnnxTensor.createTensor(env, longArrayOf(speakers.getLong(reading.speaker)))
             // Acoustic variation, duration multiplier for learners, duration variation.
-            inputs["scales"] = OnnxTensor.createTensor(env, floatArrayOf(0.45f, 1.5f, 0.35f))
+            inputs["scales"] = OnnxTensor.createTensor(env, floatArrayOf(0.45f, input.duration, 0.35f))
             session.run(inputs).use { output ->
                 val audio = (output.get("output").get() as OnnxTensor).floatBuffer
                 val ends = (output.get("frame_ends").get() as OnnxTensor).floatBuffer

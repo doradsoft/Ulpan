@@ -2,7 +2,7 @@
 
 <img src="docs/ulpan.webp" alt="" width="96" align="right">
 
-**אולפן · Ulpan** brings together 137 learning games in Hebrew for toddlers through teens. Play in the browser at [ulpan.games](https://ulpan.games) or in the native apps for Android, Google Play Games on PC, iPhone and iPad. Trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
+**אולפן · Ulpan** brings together 140 learning games with Hebrew instructions for toddlers through teens. Play in the browser at [ulpan.games](https://ulpan.games) or in the native apps for Android, Google Play Games on PC, iPhone and iPad. Learn English with pictures and conversation, trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
 
 **[Play on the website](https://ulpan.games)** · [Google Play](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw) · [App Store](https://apps.apple.com/il/app/id6849685047) · [Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Game guide](guides/games.md) · [Privacy policy and terms in Hebrew](https://doradsoft.github.io/Ulpan/)
 
