@@ -15,6 +15,19 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ReadingTest {
+    @Test fun speakerIsPartOfTheClipIdentityAndControlsDurationWithoutChangingIpa() {
+        val local = Reading("apple", "ˈæpəl")
+        val english = Reading("apple", "ˈæpəl", speaker = "ljspeech")
+        assertEquals("noa", local.speaker)
+        assertEquals(2, setOf(local, english, Reading("apple", "ˈæpəl", speaker = "ljspeech")).size)
+        assertEquals(" ˈæpəl .", NoaInput(english).text)
+        assertEquals(" ˈæpəl.", NoaInput(local).text)
+        assertEquals(1.5f, NoaInput(local).duration)
+        assertEquals(1.22f, NoaInput(english).duration)
+        assertEquals(english.speaker, (english + english).speaker)
+        assertThrows(IllegalArgumentException::class.java) { english + local }
+    }
+
     @Test fun boostOnlyHumsWithSmoothEdgesAndIndependentPeakLimits() {
         val reading = Reading("חסר ___ ועוד ___.", "χasˈeʁ mmm veʔˈod mmm")
         val pcm = ShortArray(2_000) { 2_000 }

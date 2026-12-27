@@ -15,8 +15,10 @@ test("A returning player keeps saved games and sees the expanded library offline
           "/index.html": "old",
           "/game/addition/index.html": "old",
           "/game/tour/index.html": "old",
+          "/generated/data/catalog.json": "old",
           "/generated/data/world.json": "old",
           "/generated/data/hebrew.json": "old",
+          "/noa-worker.mjs": "old",
         }),
       ),
     );
@@ -24,8 +26,14 @@ test("A returning player keeps saved games and sees the expanded library offline
     await shell.put("/", new Response("old home"));
     await shell.put("/index.html", new Response("old index"));
     const routes = await caches.open("ulpan-routes");
+    await routes.put("/noa-worker.mjs", new Response("old Hebrew-only worker"));
     await routes.put("/game/addition/index.html", new Response("old game"));
     const media = await caches.open("ulpan-media");
+    const catalog = await (await fetch("/generated/data/catalog.json")).json();
+    catalog.cards = catalog.cards.filter(
+      (card: { id: string }) => !card.id.startsWith("LANG_"),
+    );
+    await media.put("/generated/data/catalog.json", Response.json(catalog));
     await media.put("/generated/data/hebrew.json", new Response("old data"));
     await media.put("/generated/data/world.json", new Response("old bank"));
 
@@ -44,12 +52,27 @@ test("A returning player keeps saved games and sees the expanded library offline
   await context.setOffline(true);
   expect(
     await page.evaluate(async () => {
+      const catalog = await (
+        await fetch("/generated/data/catalog.json")
+      ).json();
+      return catalog.cards.some(
+        (card: { id: string }) => card.id === "LANG_TALK",
+      );
+    }),
+  ).toBe(true);
+  expect(
+    await page.evaluate(async () => {
       const bank = await (await fetch("/generated/data/world.json")).json();
       const worker = await fetch("/noa-worker.mjs");
-      return Object.keys(bank).length > 0 && worker.ok;
+      return (
+        Object.keys(bank).length > 0 &&
+        worker.ok &&
+        (await worker.text()).includes("speaker_id_map")
+      );
     }),
   ).toBe(true);
   await page.goto("/");
+  await expect(page.getByTestId("game-card-LANG_DAILY").first()).toBeVisible();
   await expect(page.getByTestId("game-card-ADDITION")).toBeVisible();
   await expect(page.locator('a[href*="id6849685047"]')).toHaveCount(1);
   await page.goto("/game/addition/");

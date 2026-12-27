@@ -12,9 +12,15 @@ export interface SampleSpan {
  * Leading space gives the initial consonant an internal word boundary
  * (preventing /k/ in קמץ from turning into /χ/).
  */
-export function buildNoaInputText(text: string, ipa: string): string {
+export function buildNoaInputText(
+  text: string,
+  ipa: string,
+  speaker = "noa",
+): string {
   const punct = text.trimEnd().endsWith("?") ? "?" : ".";
-  return ` ${ipa}${punct}`;
+  // Preserve the last consonant of a short English word before the pause.
+  const tail = speaker === "ljspeech" && !ipa.includes(" ") ? " " : "";
+  return ` ${ipa}${tail}${punct}`;
 }
 
 export function noaFrameIndex(ipaOffset: number): number {

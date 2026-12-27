@@ -117,6 +117,8 @@ def data():
         add(spelling, ipa, label=True)
 
     assets = SRC.parents[3] / "assets"
+    for entry in json.loads((assets / "languages.json").read_text(encoding="utf8"))["readings"]:
+        add(entry["marked"], entry["ipa"])
     # Keep option labels separate from the vocabulary of complete prompts.
     # A symbol can expand to several words, or represent a different reading.
     answers = {}

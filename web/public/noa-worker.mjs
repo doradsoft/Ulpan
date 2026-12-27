@@ -2,10 +2,13 @@ import * as ort from "/generated/ort/ort.wasm.min.mjs";
 
 const VOICE_SAMPLE_RATE = 22_050;
 const NOA_SCALES = [0.45, 1.5, 0.35];
+const ENGLISH_SCALES = [0.45, 1.22, 0.35];
 
-function buildNoaInputText(text, ipa) {
+function buildNoaInputText(text, ipa, speaker = "noa") {
   const punct = text.trimEnd().endsWith("?") ? "?" : ".";
-  return ` ${ipa}${punct}`;
+  // Preserve the last consonant of a short English word before the pause.
+  const tail = speaker === "ljspeech" && !ipa.includes(" ") ? " " : "";
+  return ` ${ipa}${tail}${punct}`;
 }
 
 function noaFrameIndex(ipaOffset) {
@@ -178,13 +181,20 @@ self.onmessage = (event) => {
         ensureSession(),
         msg.cue ? loadCue(msg.cue) : Promise.resolve(null),
       ]);
-      const inputText = buildNoaInputText(msg.text, msg.ipa);
+      const inputText = buildNoaInputText(msg.text, msg.ipa, msg.speaker);
       const tokens = tokenizeNoaInput(inputText, config.phoneme_id_map);
+      // Older pages omit the speaker and only request Hebrew.
+      const speaker = msg.speaker ?? "noa";
+      const sid = config.speaker_id_map[speaker];
+      if (!Number.isInteger(sid) || sid < 0 || sid >= config.num_speakers) {
+        throw new Error(`Unknown speech model speaker: ${speaker}`);
+      }
+      const scales = speaker === "ljspeech" ? ENGLISH_SCALES : NOA_SCALES;
       const feeds = {
         input: new ort.Tensor("int64", tokens, [1, tokens.length]),
         input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(tokens.length)]), [1]),
-        sid: new ort.Tensor("int64", BigInt64Array.from([0n]), [1]),
-        scales: new ort.Tensor("float32", Float32Array.from(NOA_SCALES), [3]),
+        sid: new ort.Tensor("int64", BigInt64Array.from([BigInt(sid)]), [1]),
+        scales: new ort.Tensor("float32", Float32Array.from(scales), [3]),
       };
 
       const results = await session.run(feeds);
@@ -211,6 +221,7 @@ self.onmessage = (event) => {
         {
           type: "result",
           requestId: msg.requestId,
+          speaker,
           samples,
           spans,
         },

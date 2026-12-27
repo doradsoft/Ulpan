@@ -228,6 +228,9 @@ class GameFilterTest {
             Game.PEG_SOLITAIRE to setOf(Subcategory.PUZZLES),
             Game.SUDOKU to setOf(Subcategory.PUZZLES),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
+            Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
+            Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
+            Game.LANG_TORAH to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_READING),
         )
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
@@ -360,7 +363,7 @@ class GameFilterTest {
         val filter = GameFilter()
         val games = filter.games(tevetFast)
         val sections = filter.sections(games)
-        assertEquals(Category.entries - Category.LANGUAGES, sections.keys.toList())
+        assertEquals(Category.entries, sections.keys.toList())
         assertEquals(mapOf(Subcategory.TIME to timeGames, Subcategory.SAFETY to safety, Subcategory.ENVIRONMENT to environment, Subcategory.ECONOMICS to economics,
             Subcategory.MEASUREMENTS to measurements, Subcategory.EMOTIONS to emotions),
             sections[Category.DAILY_LIFE])
@@ -529,7 +532,7 @@ class GameFilterTest {
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
-                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS),
+                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
                 Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
@@ -683,6 +686,23 @@ class GameFilterTest {
             ),
             teenTaxonomy,
         )
+    }
+
+    @Test
+    fun lessonEligibilityUsesBothLanguagesAndEachGameAppearsOnlyOnceInRandomPlay() {
+        val options = LanguageSelection(StudyLanguage.FRENCH, StudyLanguage.SPANISH)
+        val lessons = listOf(Game.LANG_DAILY, Game.LANG_TALK, Game.LANG_TORAH)
+        val missing = GameFilter(languages = options)
+        assertEquals(Game.entries - lessons.toSet(), missing.games(tevetFast))
+        val selected = missing.copy(selected = true, subcategories = Category.LANGUAGES.subcategories.toSet())
+        assertTrue(selected.games(tevetFast).isEmpty())
+        for (available in listOf(options.withPrimary(StudyLanguage.ENGLISH), options.withSecondary(StudyLanguage.ENGLISH))) {
+            val filter = selected.copy(languages = available)
+            assertEquals(lessons, filter.games(tevetFast))
+            assertEquals(lessons - Game.LANG_TALK, filter.copy(age = Difficulty.LITTLE).games(tevetFast))
+            assertEquals(listOf(Game.LANG_TALK, Game.LANG_TORAH),
+                filter.copy(subcategories = setOf(Subcategory.LANG_READING)).games(tevetFast))
+        }
     }
 
     @Test

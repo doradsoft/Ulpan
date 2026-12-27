@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type CharRange, Reading, lookupReading } from "../core/reading";
 import type { Level } from "../core/types";
+import { speakOnDevice } from "./localVoice";
 import type { SynthesizeResponse, WorkerRequest } from "./noa.worker";
 import {
   type SampleSpan,
@@ -17,6 +18,12 @@ export interface PreparedClip {
   spans: SampleSpan[];
 }
 
+export interface LanguageVoice {
+  locale: string;
+  speaker?: string;
+  pronunciations?: Record<string, string>;
+}
+
 let sharedAudioCtx: AudioContext | null = null;
 let sharedWorker: Worker | null = null;
 let userInteracted = false;
@@ -24,7 +31,7 @@ let gestureHooked = false;
 let nextReqId = 1;
 const pendingRequests = new Map<
   number,
-  { resolve: (clip: PreparedClip | null) => void }
+  { speaker: string; resolve: (clip: PreparedClip | null) => void }
 >();
 const globalClipCache = new Map<string, Promise<PreparedClip | null>>();
 let applauseRawPromise: Promise<Float32Array | null> | null = null;
@@ -60,16 +67,25 @@ function getSpeechWorker(): Worker | null {
   if (typeof window === "undefined" || typeof Worker === "undefined")
     return null;
   if (!sharedWorker) {
-    sharedWorker = new Worker("/noa-worker.mjs", {
+    const worker = new Worker("/noa-worker.mjs", {
       type: "module",
     });
-    sharedWorker.onmessage = (ev: MessageEvent<SynthesizeResponse>) => {
+    sharedWorker = worker;
+    worker.onerror = () => {
+      if (worker !== sharedWorker) return;
+      worker.terminate();
+      sharedWorker = null;
+      for (const request of pendingRequests.values()) request.resolve(null);
+      pendingRequests.clear();
+    };
+    worker.onmessage = (ev: MessageEvent<SynthesizeResponse>) => {
       const msg = ev.data;
       if (msg.type !== "result") return;
       const waiter = pendingRequests.get(msg.requestId);
       if (!waiter) return;
       pendingRequests.delete(msg.requestId);
-      if (msg.samples && msg.samples.length > 0) {
+      // A worker from an older app cache cannot synthesize an English request.
+      if ((msg.speaker ?? "noa") === waiter.speaker && msg.samples?.length) {
         waiter.resolve({ samples: msg.samples, spans: msg.spans });
       } else {
         waiter.resolve(null);
@@ -95,12 +111,13 @@ export function synthesizeReading(
     }
     const requestId = nextReqId;
     nextReqId += 1;
-    pendingRequests.set(requestId, { resolve });
+    pendingRequests.set(requestId, { speaker: reading.speaker, resolve });
     const req: WorkerRequest = {
       type: "synthesize",
       requestId,
       text: reading.text,
       ipa: reading.ipa,
+      speaker: reading.speaker,
       syllables: reading.syllables,
       sounds: reading.sounds,
       cue: reading.cue,
@@ -139,6 +156,8 @@ export const RETRY_READING = new Reading(
 
 export interface BoardReaderController {
   soundOn: boolean;
+  localVoiceUnavailable: boolean;
+  speakLanguage: (text: string, voice: LanguageVoice) => void;
   preparing: boolean;
   failed: boolean;
   activeText: string | null;
@@ -182,11 +201,15 @@ export function useBoardReader(
   levelRef.current = level;
 
   const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const [localVoiceUnavailable, setLocalVoiceUnavailable] = useState(false);
+  const cancelLocal = useRef<(() => void) | null>(null);
   const rafRef = useRef<number | null>(null);
   const tokenRef = useRef(0);
 
   const stop = useCallback(() => {
     tokenRef.current += 1;
+    cancelLocal.current?.();
+    cancelLocal.current = null;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -382,6 +405,29 @@ export function useBoardReader(
     [resolveReading, runSequence],
   );
 
+  const speakLanguage = useCallback(
+    (text: string, voice: LanguageVoice) => {
+      if (!soundRef.current || document.hidden) return;
+      setLocalVoiceUnavailable(false);
+      if (voice.speaker) {
+        const ipa = voice.pronunciations?.[text];
+        if (typeof ipa !== "string" || !ipa) {
+          stop();
+          setLocalVoiceUnavailable(true);
+          return;
+        }
+        unlockWebAudio();
+        speakReading(new Reading(text, ipa, undefined, voice.speaker));
+        return;
+      }
+      stop();
+      cancelLocal.current = speakOnDevice(text, voice.locale, () =>
+        setLocalVoiceUnavailable(true),
+      );
+    },
+    [speakReading, stop],
+  );
+
   const playRetry = useCallback(() => {
     void runSequence([RETRY_READING], null, false);
   }, [runSequence]);
@@ -404,6 +450,8 @@ export function useBoardReader(
   return useMemo(
     () => ({
       soundOn,
+      speakLanguage,
+      localVoiceUnavailable,
       preparing,
       failed,
       activeText,
@@ -418,6 +466,8 @@ export function useBoardReader(
     }),
     [
       soundOn,
+      speakLanguage,
+      localVoiceUnavailable,
       preparing,
       failed,
       activeText,

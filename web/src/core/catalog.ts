@@ -1,4 +1,10 @@
 import type { HebrewDay } from "./hebrewCalendar";
+import {
+  availableLanguages,
+  hasLanguageLessons,
+  languageCards,
+  selectedLanguage,
+} from "./languages";
 import type {
   CardMeta,
   CatalogData,
@@ -17,13 +23,16 @@ export const DEFAULT_FILTER: GameFilterState = {
 };
 
 export const LEARNING_LANGUAGES = [
-  "אנגלית",
-  "ערבית",
-  "צרפתית",
-  "רוסית",
-  "ספרדית",
-  "אמהרית",
-] as const;
+  ...new Set([
+    "אנגלית",
+    "ערבית",
+    "צרפתית",
+    "רוסית",
+    "ספרדית",
+    "אמהרית",
+    ...availableLanguages,
+  ]),
+];
 
 export interface PictureCalendarUnion {
   dates: string[];
@@ -51,6 +60,8 @@ export function cardMatchesFilter(
   implementedIds?: ReadonlySet<string>,
 ): boolean {
   if (implementedIds && !implementedIds.has(card.id)) return false;
+  const pack = languageCards.get(card.id);
+  if (pack && !selectedLanguage(filter.languages, pack.label)) return false;
   if (filter.age !== null && !card.levels.includes(filter.age)) return false;
   if (
     filter.selectedTopics.length > 0 &&
@@ -131,6 +142,16 @@ export function buildHomeSections(
       !filter.selectedTopics.includes(topic.id)
     ) {
       continue;
+    }
+    // Keep the picker reachable even when neither selected language has lessons.
+    if (
+      topic.category === "לימוד שפות" &&
+      !sectionsMap.has(topic.category) &&
+      (filter.selectedTopics.length > 0 ||
+        !hasLanguageLessons(filter.languages))
+    ) {
+      sectionsMap.set(topic.category, []);
+      categoryOrder.push(topic.category);
     }
     const rowCards = eligibleCards.filter((c) => c.topics.includes(topic.id));
     if (rowCards.length === 0) continue;

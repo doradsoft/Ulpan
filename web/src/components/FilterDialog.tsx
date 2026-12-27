@@ -6,6 +6,7 @@ import {
   cardMatchesFilter,
 } from "@/core/catalog";
 import type { HebrewDay } from "@/core/hebrewCalendar";
+import { availableLanguages, hasLanguageLessons } from "@/core/languages";
 import type {
   CatalogData,
   GameFilterState,
@@ -100,6 +101,21 @@ export function LanguagePicker({
           ))}
         </select>
       </label>
+      {!hasLanguageLessons(value) && (
+        <div className="language-availability">
+          <span>
+            כרגע אפשר ללמוד {availableLanguages.join(" או ")}. שפות נוספות
+            יתווספו בהמשך.
+          </span>
+          <button
+            type="button"
+            className="chip-btn chip-btn--active"
+            onClick={() => onChange({ ...value, secondary: "אנגלית" })}
+          >
+            הוספת אנגלית
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -142,8 +158,14 @@ export function FilterDialog({
 
   // Count eligible games per topic respecting active age & calendar filters (ignoring topic selection)
   const topicCounts = useMemo(() => {
-    const baseFilter: GameFilterState = { ...filter, selectedTopics: [] };
+    const baseFilter: GameFilterState = {
+      ...filter,
+      languages,
+      selectedTopics: [],
+    };
     const counts = new Map<string, number>();
+    const totals = new Map<string, number>();
+    const categoryOf = new Map(catalog.topics.map((t) => [t.id, t.category]));
     for (const t of catalog.topics) counts.set(t.id, 0);
     for (const card of catalog.cards) {
       if (
@@ -159,13 +181,19 @@ export function FilterDialog({
       for (const tid of card.topics) {
         counts.set(tid, (counts.get(tid) ?? 0) + 1);
       }
+      for (const category of new Set(
+        card.topics.map((id) => categoryOf.get(id)),
+      )) {
+        if (category) totals.set(category, (totals.get(category) ?? 0) + 1);
+      }
     }
-    return counts;
+    return { counts, totals };
   }, [
     catalog.cards,
     catalog.topics,
     filter,
     implementedIds,
+    languages,
     picturesUnion,
     today,
   ]);
@@ -253,7 +281,7 @@ export function FilterDialog({
           {groups.map(({ category, topics }) => {
             const isLang = category === "לימוד שפות";
             const selectableIds = topics
-              .filter((t) => isLang || (topicCounts.get(t.id) ?? 0) > 0)
+              .filter((t) => isLang || (topicCounts.counts.get(t.id) ?? 0) > 0)
               .map((t) => t.id);
             const checkedCount = selectableIds.filter((id) =>
               selected.has(id),
@@ -261,10 +289,7 @@ export function FilterDialog({
             const allChecked =
               selectableIds.length > 0 && checkedCount === selectableIds.length;
             const someChecked = checkedCount > 0 && !allChecked;
-            const catTotal = topics.reduce(
-              (sum, t) => sum + (topicCounts.get(t.id) ?? 0),
-              0,
-            );
+            const catTotal = topicCounts.totals.get(category) ?? 0;
             const isOpen = expanded[category] ?? true;
 
             return (
@@ -341,7 +366,7 @@ export function FilterDialog({
                     )}
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       {topics.map((t) => {
-                        const cnt = topicCounts.get(t.id) ?? 0;
+                        const cnt = topicCounts.counts.get(t.id) ?? 0;
                         const disabled = !isLang && cnt === 0;
                         return (
                           <label
