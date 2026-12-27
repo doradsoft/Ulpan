@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.science
 
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
@@ -16,8 +17,8 @@ import org.junit.Test
 
 class MatterScreenTest {
     @get:Rule val ui = createComposeRule()
+    private val assets get() = InstrumentationRegistry.getInstrumentation().targetContext.assets
     private val library by lazy {
-        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         Matter.parse(assets.open("matter.json").bufferedReader().use { it.readText() })
     }
     private fun node(tag: String) = ui.onNodeWithTag(tag)
@@ -32,10 +33,32 @@ class MatterScreenTest {
         return restore
     }
 
+    @Test fun everyVisibleSymbolHasAnAccessibleDecodableSample() {
+        val symbols = library.samples.map { it.symbol }.toMutableSet()
+        library.blocks.forEach { block -> symbols += block.elements.map { it.symbol } }
+        for (game in listOf(Game.MAGNETS, Game.STATES)) {
+            symbols += classification(assets, game).groups.flatten().map { requireNotNull(it.symbol) }
+        }
+        for (symbol in symbols) {
+            val art = SampleArt.read(assets, symbol)
+            assertTrue(symbol, art.description.any { it in 'א'..'ת' })
+            assertTrue(symbol, art.image.startsWith("samples/") && art.image.endsWith(".png"))
+            val image = assets.open(art.image).use { requireNotNull(BitmapFactory.decodeStream(it)) }
+            assertEquals(symbol, image.width, image.height)
+            assertTrue(symbol, image.hasAlpha())
+        }
+        assertTrue(SampleArt.read(assets, "He").description.contains("חסר צבע"))
+    }
+
     @Test fun waterStartsUnlabelledAndEachDividerLocksSeparately() {
         val sample = library.samples.single { it.symbol == "H₂O" }
         val scale = ThermalScale(sample, Random(32))
         val restore = render(Game.TEMPERATURE, TemperatureRound(scale))
+        val description = SampleArt.read(assets, sample.symbol).description
+        ui.onNodeWithTag("sample-H₂O", useUnmergedTree = true)
+            .assert(hasContentDescription(description, substring = true)).assertIsDisplayed()
+        node("temperature-sample").assertTextContains("H₂O").assertTextContains("מים")
+            .assertTextContains("20°C", substring = true).performClick()
         ui.onAllNodesWithText("↕").assertCountEquals(2)
         node("temperature-true").performSemanticsAction(SemanticsActions.SetProgress) { it(99f) }
         node("temperature-true").assertTextContains("99°C")
@@ -69,9 +92,21 @@ class MatterScreenTest {
         assertEquals(29, copper.number)
         val round = ElementRound(block, Difficulty.BIG, Random(8))
         render(Game.ELEMENTS, round)
+        for (element in block.elements) {
+            // Exactly one image per element. A vacancy mustn't show a second copy.
+            ui.onAllNodesWithTag("sample-${element.symbol}", useUnmergedTree = true).assertCountEquals(1)
+        }
         for (id in round.tray) {
-            node("elements-piece-$id").assertContentDescriptionEquals(round.pieceReading(id).text).performClick()
+            val tile = block.elements[round.missing[id]]
+            val art = SampleArt.read(assets, tile.symbol)
+            val picture = ui.onNodeWithTag("sample-${tile.symbol}", useUnmergedTree = true)
+            val before = picture.getUnclippedBoundsInRoot()
+            node("elements-piece-$id").assert(hasContentDescription(round.pieceReading(id).text, substring = true))
+                .assert(hasContentDescription(art.description, substring = true)).performClick()
             node("elements-place-$id").assertContentDescriptionEquals(round.placeName(id)).performClick()
+            node("elements-piece-$id").assertDoesNotExist()
+            node("elements-place-$id").assertDoesNotExist()
+            assertNotEquals(before, picture.getUnclippedBoundsInRoot())
         }
         node("replay-rounds").assertExists()
     }

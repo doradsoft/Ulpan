@@ -55,6 +55,7 @@ internal abstract class PuzzleRound<L : PuzzleGeometry>(
     open val selectedInstruction = "בחרו מקום לחלק"
     open fun pieceReading(id: Int): Reading? = null
     open fun pieceLabel(id: Int): Reading? = pieceReading(id)
+    @Composable open fun pieceDescription(id: Int): String? = pieceReading(id)?.text
     // The accessibility description may include information hidden from sighted players.
     open fun placeLabel(id: Int): String? = null
     open fun hintLabel(id: Int): Reading? = null
@@ -163,9 +164,10 @@ private fun <L : PuzzleGeometry> PuzzleStage(
             for ((index, id) in round.tray.withIndex()) {
                 if (placed.hasPiece(id)) continue
                 val label = round.pieceLabel(id)
+                val description = round.pieceDescription(id)
                 Box(puzzleArea(layout.pockets[index]).testTag("${round.tag}-piece-$id")
                     .semantics {
-                        contentDescription = round.pieceReading(id)?.text ?: "חלק ${index + 1}"
+                        contentDescription = description ?: "חלק ${index + 1}"
                         selected = chosen == id
                     }.answerClick(onPreview = if (label == null) ConsumeAnswerHold else ({ reader.read(label) })) {
                         select(if (chosen == id) null else id)

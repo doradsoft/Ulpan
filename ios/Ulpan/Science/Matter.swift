@@ -1,10 +1,33 @@
 import Foundation
 
 struct Matter: Decodable {
+    struct Sample: Decodable, Equatable {
+        let image, description: String
+        static let conditions = "\u{2066}20°C\u{2069} · אטמוספרה אחת"
+        static let all: [String: Sample] = {
+            guard let url = Bundle.main.url(forResource: "samples", withExtension: "json"),
+                  let data = try? Data(contentsOf: url),
+                  let index = try? JSONDecoder().decode([String: Sample].self, from: data)
+            else { preconditionFailure("Missing or invalid samples.json") }
+            return index
+        }()
+
+        // A picture of a specimen could give its state away, including to VoiceOver.
+        static func sorting(_ game: String, symbol: String?, placed: Bool) -> Sample? {
+            guard let symbol, game == "MAGNETS" || (game == "STATES" && placed) else { return nil }
+            return all[symbol]
+        }
+
+        func label(_ name: String, symbol: String) -> String {
+            "\(name), \(symbol). \(description). דוגמה ב־20 מעלות צלזיוס ובלחץ של אטמוספרה אחת"
+        }
+    }
+
     struct Chemical: Decodable {
         let name, ipa, symbol: String
         let melt, boil: Int
         var reading: Reading { Reading(name, ipa) }
+        var sample: Sample { Sample.all[symbol]! }
     }
 
     struct Pigment: Decodable, Hashable {
@@ -16,6 +39,10 @@ struct Matter: Decodable {
         let name, ipa, symbol: String
         let number: Int
         var reading: Reading { Reading(name, ipa) }
+        var sample: Sample { Sample.all[symbol]! }
+        var label: String {
+            sample.label(reading.text, symbol: symbol) + ". מספר אטומי \(number)"
+        }
     }
 
     struct Block: Decodable {

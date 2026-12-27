@@ -23,7 +23,10 @@ struct Art: View {
 
     static func load(_ name: String) -> UIImage? {
         if let image = cache.object(forKey: name as NSString) { return image }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"),
+        // resources.py flattens asset folders, including samples/*.png, into the app bundle.
+        let file = (name as NSString).lastPathComponent
+        let suffix: String? = file.hasSuffix(".png") ? nil : "webp"
+        guard let url = Bundle.main.url(forResource: file, withExtension: suffix),
               let image = UIImage(contentsOfFile: url.path) else { return nil }
         let cost = Int(image.size.width * image.size.height * 4)
         cache.setObject(image, forKey: name as NSString, cost: cost)

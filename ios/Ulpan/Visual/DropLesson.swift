@@ -267,6 +267,10 @@ private struct DropPlay: View {
         let active = selection == i
         let center = active ? position ?? drag ?? origin : origin
         let completed = placed.contains(i)
+        let sample = Matter.Sample.sorting(s.id, symbol: item.symbol, placed: completed)
+        let label = item.symbol.map { symbol in
+            sample?.label(item.name, symbol: symbol) ?? (s.id == "STATES" ? "\(item.name), \(symbol)" : item.name)
+        } ?? item.name
         let suffix = page.setting == nil ? "" : " בגודל \((Int(item.destination) ?? 0) + 1) מתוך \(page.items.count)"
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("table"))
             .onChanged { value in
@@ -280,10 +284,12 @@ private struct DropPlay: View {
                 s.pairs.over("table", value.location)
             }
             .onEnded { value in
+                guard !completed else { return }
                 drag = nil
                 if let target = layout.lane(value.location) { s.pairs.drop("table", value.location) { release(i, into: target, from: value.location, layout: layout) } }
             }
         return Button {
+            if completed { s.reader.preview(item.name); return }
             s.pairs.tap("table", read: { s.say(item.name) }, drop: { point in if let target = layout.lane(point) { release(i, into: target, from: origin, layout: layout) } }, otherwise: {
                 selection = active ? nil : i
                 s.say(item.name)
@@ -291,7 +297,16 @@ private struct DropPlay: View {
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 12).fill(active || guide == i ? Color.yellow.opacity(0.24) : .white)
-                if completed {
+                if let sample, let symbol = item.symbol {
+                    SampleCard(sample: sample, name: item.name, symbol: symbol)
+                        .padding(4)
+                        .overlay(alignment: .topLeading) {
+                            if completed {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.tealGame)
+                                    .background(.white, in: Circle()).padding(3)
+                            }
+                        }
+                } else if completed {
                     VStack(spacing: 1) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.tealGame)
                         if let role = item.role {
@@ -301,6 +316,7 @@ private struct DropPlay: View {
                 } else if let symbol = item.symbol {
                     VStack(spacing: 2) {
                         Text(symbol).font(.system(size: min(46, box.height * 0.43), weight: .bold))
+                            .environment(\.layoutDirection, .leftToRight)
                             .minimumScaleFactor(0.18).lineLimit(1).foregroundStyle(Color.tealGame)
                         Text(item.name).font(.headline).minimumScaleFactor(0.5).lineLimit(2)
                     }.padding(3)
@@ -321,8 +337,9 @@ private struct DropPlay: View {
             .environment(\.layoutDirection, .rightToLeft)
             .frame(width: box.width, height: box.height)
         }
-        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: page.setting == nil ? { s.reader.preview(item.name) } : nil)).disabled(completed)
-        .accessibilityLabel(item.name + suffix + (completed ? " הושלם " + (item.role?.source ?? "") : ""))
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: page.setting == nil ? { s.reader.preview(item.name) } : nil))
+        .disabled(completed && sample == nil)
+        .accessibilityLabel(label + suffix + (completed ? " הושלם " + (item.role?.source ?? "") : ""))
         .position(center).zIndex(active ? 1 : 0)
     }
 

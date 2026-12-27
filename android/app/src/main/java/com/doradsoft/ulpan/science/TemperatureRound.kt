@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,11 +61,22 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 val sample = scale.chemical
-                Row(Modifier.background(Color(0xFFFFE7B1), RoundedCornerShape(14.dp))
+                Row(Modifier.widthIn(max = 392.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFFFFE7B1)).testTag("temperature-sample")
                     .clickable(role = Role.Button) { reader.read(sample.name) }
-                    .padding(horizontal = 16.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    TemperatureText(sample.symbol)
-                    TemperatureText(sample.name.text)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SampleImage(sample.symbol, Modifier.size(64.dp))
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                            TemperatureText(sample.symbol, modifier = Modifier.weight(1f, fill = false))
+                            TemperatureText(sample.name.text, modifier = Modifier.weight(1f, fill = false))
+                        }
+                        BasicText("הדגימה ב־\u206620°C\u2069", maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 16.sp),
+                            style = TextStyle(fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold,
+                                textDirection = TextDirection.Rtl))
+                    }
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     var moving by remember { mutableStateOf<Boolean?>(null) }
@@ -163,9 +175,10 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
 }
 
 @Composable
-private fun TemperatureText(label: String, color: Color = Ink) {
-    BasicText(label, maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 21.sp, .5.sp),
-        style = TextStyle(fontFamily = Body, color = color, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+private fun TemperatureText(label: String, color: Color = Ink, modifier: Modifier = Modifier) {
+    BasicText(label, modifier, maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 21.sp, .5.sp),
+        style = TextStyle(fontFamily = Body, color = color, fontWeight = FontWeight.Bold,
+            textDirection = TextDirection.ContentOrLtr, textAlign = TextAlign.Center))
 }
 
 @Composable

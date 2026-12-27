@@ -54,6 +54,7 @@ internal abstract class DropRound<T : Any, D : Any>(
     open fun targetReading(target: D): Reading? = null
 
     @Composable abstract fun Piece(item: T)
+    @Composable open fun Placed(item: T) { BoardText("✓", color = Teal) }
     @Composable abstract fun Target(target: D, contents: List<T>, newest: T?)
 
     @Composable
@@ -200,7 +201,7 @@ private fun <T : Any, D : Any> DropBoard(
                         }
                         pairs?.tap(places, ::read, { release(index, it, layout.pieces[index].center) }, ::tap) ?: tap()
                     }, contentAlignment = Alignment.Center) {
-                    if (placed) BoardText("✓", color = Teal) else if (!moving) game.Piece(item)
+                    if (placed) game.Placed(item) else if (!moving) game.Piece(item)
                 }
             }
             BoardText(if (solved) "✓" else game.instruction,

@@ -1,0 +1,222 @@
+{
+  "H₂": {
+    "image": "samples/h2.png",
+    "description": "גז חסר צבע"
+  },
+  "He": {
+    "image": "samples/he.png",
+    "description": "גז חסר צבע"
+  },
+  "Li": {
+    "image": "samples/li.png",
+    "description": "מתכת כסופה בחתך טרי"
+  },
+  "Be": {
+    "image": "samples/be.png",
+    "description": "מתכת לבנה כסופה"
+  },
+  "B": {
+    "image": "samples/b.png",
+    "description": "אבקה כהה"
+  },
+  "C": {
+    "image": "samples/c.png",
+    "description": "גרפיט אפור כהה בשכבות"
+  },
+  "N": {
+    "image": "samples/n.png",
+    "description": "גז חסר צבע"
+  },
+  "N₂": {
+    "image": "samples/n.png",
+    "description": "גז חסר צבע"
+  },
+  "O": {
+    "image": "samples/o.png",
+    "description": "גז חסר צבע"
+  },
+  "O₂": {
+    "image": "samples/o.png",
+    "description": "גז חסר צבע"
+  },
+  "F": {
+    "image": "samples/f.png",
+    "description": "גז צהבהב בהיר מאוד"
+  },
+  "Ne": {
+    "image": "samples/ne.png",
+    "description": "גז חסר צבע"
+  },
+  "Na": {
+    "image": "samples/na.png",
+    "description": "מתכת כסופה בחתך טרי"
+  },
+  "Mg": {
+    "image": "samples/mg.png",
+    "description": "סרט מתכת לבן כסוף"
+  },
+  "Al": {
+    "image": "samples/al.png",
+    "description": "לוחות מתכת לבנים כסופים"
+  },
+  "Si": {
+    "image": "samples/si.png",
+    "description": "שברים אפורים כחלחלים בעלי ברק מתכתי"
+  },
+  "P": {
+    "image": "samples/p.png",
+    "description": "זרחן אדום בצורת אבקה"
+  },
+  "S": {
+    "image": "samples/s.png",
+    "description": "גבישים צהובים"
+  },
+  "Cl": {
+    "image": "samples/cl.png",
+    "description": "גז ירוק צהבהב"
+  },
+  "Ar": {
+    "image": "samples/ar.png",
+    "description": "גז חסר צבע"
+  },
+  "K": {
+    "image": "samples/k.png",
+    "description": "מתכת כסופה בחתך טרי"
+  },
+  "Ca": {
+    "image": "samples/ca.png",
+    "description": "מתכת לבנה כסופה בחתך טרי"
+  },
+  "Fe": {
+    "image": "samples/fe.png",
+    "description": "מוטות מתכת אפורים"
+  },
+  "Co": {
+    "image": "samples/co.png",
+    "description": "מתכת כסופה עם גוון כחלחל"
+  },
+  "Ni": {
+    "image": "samples/ni.png",
+    "description": "דיסקיות מתכת כסופות"
+  },
+  "Cu": {
+    "image": "samples/cu.png",
+    "description": "סרט מתכת בגוון אדמדם"
+  },
+  "Zn": {
+    "image": "samples/zn.png",
+    "description": "מתכת כסופה עם גוון כחלחל"
+  },
+  "Ga": {
+    "image": "samples/ga.png",
+    "description": "מתכת לבנה כסופה ומוצקה בטמפרטורה זו"
+  },
+  "Ge": {
+    "image": "samples/ge.png",
+    "description": "שברים כסופים מבריקים"
+  },
+  "As": {
+    "image": "samples/as.png",
+    "description": "ארסן אפור בעל ברק כסוף"
+  },
+  "Se": {
+    "image": "samples/se.png",
+    "description": "סלניום אדום בצורת אבקה"
+  },
+  "Br": {
+    "image": "samples/br.png",
+    "description": "נוזל אדום כהה"
+  },
+  "Br₂": {
+    "image": "samples/br.png",
+    "description": "נוזל אדום כהה"
+  },
+  "Kr": {
+    "image": "samples/kr.png",
+    "description": "גז חסר צבע"
+  },
+  "Rb": {
+    "image": "samples/rb.png",
+    "description": "מתכת כסופה בחתך טרי"
+  },
+  "Sr": {
+    "image": "samples/sr.png",
+    "description": "מתכת כסופה בחתך טרי"
+  },
+  "Ru": {
+    "image": "samples/ru.png",
+    "description": "מתכת כסופה מבריקה"
+  },
+  "Rh": {
+    "image": "samples/rh.png",
+    "description": "מתכת כסופה מבריקה"
+  },
+  "Pd": {
+    "image": "samples/pd.png",
+    "description": "מתכת לבנה כסופה"
+  },
+  "Ag": {
+    "image": "samples/ag.png",
+    "description": "מטיל כסף מבריק"
+  },
+  "Cd": {
+    "image": "samples/cd.png",
+    "description": "מתכת כסופה עם גוון כחלחל"
+  },
+  "Sn": {
+    "image": "samples/sn.png",
+    "description": "סרט מתכת כסוף"
+  },
+  "I": {
+    "image": "samples/i.png",
+    "description": "גבישים שחורים מבריקים"
+  },
+  "Xe": {
+    "image": "samples/xe.png",
+    "description": "גז חסר צבע"
+  },
+  "Cs": {
+    "image": "samples/cs.png",
+    "description": "מתכת מוצקה בגוון זהוב בהיר"
+  },
+  "Ba": {
+    "image": "samples/ba.png",
+    "description": "מתכת כסופה בחתך טרי"
+  },
+  "Pt": {
+    "image": "samples/pt.png",
+    "description": "מטיל מתכת לבן כסוף"
+  },
+  "Au": {
+    "image": "samples/au.png",
+    "description": "מטיל מתכת זהוב"
+  },
+  "Hg": {
+    "image": "samples/hg.png",
+    "description": "מתכת נוזלית כסופה ומבריקה"
+  },
+  "Pb": {
+    "image": "samples/pb.png",
+    "description": "לוחות מתכת אפורים עמומים"
+  },
+  "NaCl": {
+    "image": "samples/nacl.png",
+    "description": "גבישי מלח לבנים"
+  },
+  "H₂O": {
+    "image": "samples/h2o.png",
+    "description": "נוזל חסר צבע"
+  },
+  "C₂H₅OH": {
+    "image": "samples/c2h5oh.png",
+    "description": "נוזל חסר צבע"
+  },
+  "C₃H₆O": {
+    "image": "samples/c3h6o.png",
+    "description": "נוזל חסר צבע"
+  },
+  "CO₂": {
+    "image": "samples/co2.png",
+    "description": "גז חסר צבע"
+  }
+}

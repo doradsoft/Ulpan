@@ -143,7 +143,7 @@ struct PlacementPage {
         case .map: "יהושע כ׳, ז׳–ח׳ · מכות ט׳ ע״ב · המיקומים במפה משוערים"
         case .silhouette: "אפשר גם ללחוץ על איור ואז על הצללית שלו"
         case .anatomy: anatomy!.fact
-        case .elements: "הטורים הם קבוצות והשורות הן מחזורים · המספר בכרטיס הוא המספר האטומי"
+        case .elements: "טורים הם קבוצות ושורות הן מחזורים · המספר הוא המספר האטומי\nדוגמאות ב־\(Matter.Sample.conditions)"
         }
     }
 
@@ -156,6 +156,10 @@ struct PlacementPage {
         case .anatomy: anatomy!.organs[i].name
         case .elements: block!.elements[i].reading.text
         }
+    }
+
+    func cardLabel(_ i: Int) -> String {
+        block?.elements[i].label ?? name(i)
     }
 
     func placeName(_ i: Int) -> String {
@@ -395,7 +399,7 @@ private struct PlacementPlay: View {
             case .compass: CompassDrawing(north: page.north)
             case .silhouette: Color.clear
             case .anatomy: AnatomyBackground(diagram: page.anatomy!, missing: page.slots)
-            case .elements: ElementBackground(block: page.block!, missing: page.slots)
+            case .elements: ElementBackground(block: page.block!, missing: page.slots) { s.reader.read($0) }
             }
         }.frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY)
     }
@@ -465,7 +469,8 @@ private struct PlacementPlay: View {
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
         .buttonStyle(AnswerStyle(preview: targetPreview(i)))
-        .accessibilityLabel(found.contains(i) || !page.slots.contains(i) ? page.name(i) : page.placeName(i))
+        .accessibilityLabel(found.contains(i) || !page.slots.contains(i) ||
+                            (page.kind == .elements && s.hint && wrong != i) ? page.cardLabel(i) : page.placeName(i))
         .position(x: box.midX, y: box.midY)
     }
 
@@ -505,7 +510,7 @@ private struct PlacementPlay: View {
             content(i, target: false, lifted: lifted)
                 .frame(width: box.width, height: box.height).contentShape(Rectangle())
         }
-        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: piecePreview(i))).accessibilityLabel(page.name(i))
+        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: piecePreview(i))).accessibilityLabel(page.cardLabel(i))
         .position(location).zIndex(moving ? 2 : 1)
     }
 

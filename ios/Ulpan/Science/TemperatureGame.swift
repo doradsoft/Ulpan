@@ -39,27 +39,49 @@ private struct ThermalBoard: View {
     func dividerName(_ upper: Bool) -> String { upper ? "רתיחה" : "התכה" }
 
     var body: some View {
-        let sample = scale.chemical
-        VStack(spacing: 0) {
-            Button { s.reader.read(sample.reading) } label: {
-                HStack {
-                    Text(sample.symbol)
-                    Text(sample.reading.text)
+        GeometryReader { bounds in
+            let compact = bounds.size.height < 290 && bounds.size.width >= 430
+            let layout = compact ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 0))
+            layout {
+                specimen(compact: compact)
+                VStack(spacing: 0) {
+                    GeometryReader { proxy in
+                        rail(proxy.size)
+                    }
+                    .accessibilityIdentifier("temperature-rail")
+                    HStack(spacing: 0) {
+                        controls(false)
+                        Spacer(minLength: 6)
+                        controls(true)
+                    }
                 }
-                .font(.headline).foregroundStyle(Color.ink)
-                .padding(.horizontal, 16).padding(.vertical, 4)
-                .background(Color(hex: "FFE7B1"), in: Capsule())
-            }.buttonStyle(.plain)
-            GeometryReader { proxy in
-                rail(proxy.size)
-            }
-            .accessibilityIdentifier("temperature-rail")
-            HStack(spacing: 0) {
-                controls(false)
-                Spacer(minLength: 6)
-                controls(true)
             }
         }
+    }
+
+    private func specimen(compact: Bool) -> some View {
+        let chemical = scale.chemical
+        let sample = chemical.sample
+        let layout = compact ? AnyLayout(VStackLayout(spacing: 3)) : AnyLayout(HStackLayout(spacing: 12))
+        return Button { s.reader.read(chemical.reading) } label: {
+            layout {
+                SamplePortrait(sample: sample).frame(width: 62, height: 62)
+                VStack(spacing: 1) {
+                    HStack(spacing: 7) {
+                        Text(verbatim: chemical.symbol)
+                        Text(chemical.reading.text)
+                    }.font(.headline)
+                    Text("דוגמה ב־\(Matter.Sample.conditions)").font(.caption.bold())
+                }
+                .lineLimit(1).minimumScaleFactor(0.65)
+            }
+            .foregroundStyle(Color.ink).padding(.horizontal, 10).padding(.vertical, 4)
+            .frame(width: compact ? 145 : nil)
+            .background(Color(hex: "FFE7B1"), in: RoundedRectangle(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(sample.label(chemical.reading.text, symbol: chemical.symbol))
+        .accessibilityIdentifier("temperature-sample")
     }
 
     private func change(_ upper: Bool, _ value: Int, drag: Bool) {
