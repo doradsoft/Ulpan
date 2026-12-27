@@ -153,14 +153,17 @@ export function buildApplauseSamples(
   return out;
 }
 
-/** The faster of the two speeds that a repeated language prompt alternates between. */
-export const FAST_SPEED = 1.75;
+/** The slower of the two speeds that a repeated language prompt alternates between. */
+export const SLOW_SPEED = 0.667;
 
 /**
- * Shortens speech without raising its pitch. Each 30 ms window is taken from the
+ * Changes the speed of speech without changing its pitch. Each 30 ms window is taken from the
  * place near its nominal position that best continues the previous window (WSOLA).
  */
-export function speedUp(samples: Float32Array, speed: number): Float32Array {
+export function changeSpeed(
+  samples: Float32Array,
+  speed: number,
+): Float32Array {
   const hop = Math.round(VOICE_SAMPLE_RATE * 0.015);
   const reach = Math.round(VOICE_SAMPLE_RATE * 0.008);
   const length = Math.floor(samples.length / speed);

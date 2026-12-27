@@ -107,8 +107,8 @@ struct NoaInput {
 
 struct SpeechClip {
     static let rate = 22050
-    /// The faster of the two speeds that a repeated language prompt alternates between.
-    static let fastSpeed: Float = 1.75
+    /// The slower of the two speeds that a repeated language prompt alternates between.
+    static let slowSpeed: Float = 0.667
     let pcm: Data
     let frames: [Range<Int>]
 

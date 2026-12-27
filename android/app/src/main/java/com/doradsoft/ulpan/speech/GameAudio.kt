@@ -12,8 +12,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** The faster of the two speeds that a repeated language prompt alternates between. */
-internal const val FAST_SPEED = 1.75f
+/** The slower of the two speeds that a repeated language prompt alternates between. */
+internal const val SLOW_SPEED = 0.667f
 
 // Board changes replace readers, but AudioFlinger counts tracks by app. A
 // released static track can still occupy a slot while the mixer drains it.
@@ -85,7 +85,7 @@ internal class GameAudio(
             Log.w("Ulpan", "This device can't change the speech speed", e)
         }
         val completed = try {
-            withTimeoutOrNull(1500L + clip.pcm.size * 1000L / sampleRate) {
+            withTimeoutOrNull(1500L + (clip.pcm.size * 1000L / sampleRate / speed).toLong()) {
                 try {
                     track.stream(clip, highlight, writeSamples)
                 } finally {
@@ -117,8 +117,7 @@ internal fun newGameTrack(contentType: Int): AudioTrack {
         .setAudioFormat(AudioFormat.Builder().setEncoding(encoding)
             .setChannelMask(mono).setSampleRate(sampleRate).build())
         .setTransferMode(AudioTrack.MODE_STREAM)
-        // Faster speech drains the buffer sooner, and a track refuses a speed that its buffer can't sustain.
-        .setBufferSizeInBytes(maxOf(2 * minimum, sampleRate / 8 * Short.SIZE_BYTES))
+        .setBufferSizeInBytes(maxOf(minimum, sampleRate / 8 * Short.SIZE_BYTES))
         .build()
 }
 

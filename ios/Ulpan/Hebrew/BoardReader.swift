@@ -128,7 +128,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         _ = speak(text, locale: pack.locale)
     }
 
-    /// Every further `replay` of the same prompt changes between regular speed and `SpeechClip.fastSpeed`.
+    /// Every further `replay` of the same prompt changes between regular speed and `SpeechClip.slowSpeed`.
     func recite(_ lines: [Reading], replay: Bool) {
         guard soundOn, !lines.isEmpty else { return }
         let speed = nextSpeed(lines, replay: replay)
@@ -146,7 +146,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private func nextSpeed(_ lines: [Reading], replay: Bool) -> Float {
         if !replay || lines != prompt { heard = 0 }
         prompt = lines
-        return heard.isMultiple(of: 2) ? 1 : SpeechClip.fastSpeed
+        return heard.isMultiple(of: 2) ? 1 : SpeechClip.slowSpeed
     }
 
     func previewWord(_ index: Int, of line: Reading) {

@@ -157,12 +157,12 @@ class BoardReader<K : Any>(
         playSequence(key, listOfNotNull(followUp), applause)
     }
 
-    /** With [alternate], every further replay changes between regular speed and [FAST_SPEED]. */
+    /** With [alternate], every further replay changes between regular speed and [SLOW_SPEED]. */
     internal fun readPrompt(prompt: Reading, followUps: List<Reading>, onlyIfIdle: Boolean = false, alternate: Boolean = false) {
         if (onlyIfIdle && playback?.isActive == true) return
         val lines = listOf(prompt) + followUps
         val heard = recited[lines] ?: 0
-        playSequence(null, lines, null, if (alternate && heard % 2 == 1) FAST_SPEED else 1f) { recited[lines] = heard + 1 }
+        playSequence(null, lines, null, if (alternate && heard % 2 == 1) SLOW_SPEED else 1f) { recited[lines] = heard + 1 }
     }
 
     internal fun previewWord(line: Reading, index: Int) =
