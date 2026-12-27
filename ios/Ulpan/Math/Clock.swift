@@ -260,7 +260,7 @@ private struct ClockBoard: View {
                 let shown = lesson.showsNumeral(i, hint: s.hint, placed: placed)
                 let p = mathPolar(c, CGFloat(i * 30) - 90, r * 0.755)
                 Text(shown ? lesson.label(i) : (blankSlots ? "·" : ""))
-                    .font(.system(size: r * 0.16, weight: .bold, design: .rounded))
+                    .font(.perek(fixed: r * 0.16, .bold))
                     .foregroundStyle(visible ? (lesson.mode == .minutes ? Color.orange : Color.ink) : Color.tealGame)
                     .opacity(visible || !s.hint ? 1 : 0.65)
                     .frame(width: r * 0.33, height: r * 0.33)
@@ -321,7 +321,7 @@ private struct ClockBoard: View {
         VStack(spacing: 6) {
             if hands || setting {
                 Button { s.reader.read(lesson.target.reading) } label: {
-                    Label(lesson.target.digital, systemImage: "speaker.wave.2.fill").font(.title2.bold())
+                    Label(lesson.target.digital, systemImage: "speaker.wave.2.fill").font(.perek(.title2, .bold))
                         .foregroundStyle(Color.ink).monospacedDigit()
                 }
             }
@@ -381,15 +381,15 @@ private struct ClockBoard: View {
         if hands {
             VStack {
                 Capsule().fill(i == 0 ? Color.tealGame : .orange).frame(width: i == 0 ? 42 : 70, height: i == 0 ? 9 : 6)
-                Text(i == 0 ? "המחוג הקצר" : "המחוג הארוך").font(.caption.bold())
+                Text(i == 0 ? "המחוג הקצר" : "המחוג הארוך").font(.perek(.caption, .bold))
             }
-        } else { Text(lesson.label(i)).font(.title3.bold()).foregroundStyle(Color.ink) }
+        } else { Text(lesson.label(i)).font(.perek(.title3, .bold)).foregroundStyle(Color.ink) }
     }
 
     private func adjust(_ title: String, _ step: Int) -> some View {
         HStack(spacing: 4) {
             Button("−") { time = time.shift(-step); s.hint = false }
-            Text(title).font(.caption.bold())
+            Text(title).font(.perek(.caption, .bold))
             Button("+") { time = time.shift(step); s.hint = false }
         }.buttonStyle(.bordered).disabled(s.solved)
     }

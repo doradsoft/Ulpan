@@ -97,9 +97,10 @@ internal class DialRound(val trip: JourneyRound) : Challenge by trip {
         val hint = trip.hint.visible
         val now = if (solved) trip.goal else trip.at
         val place by animateFloatAsState(now.toFloat(), tween(60), label = "place")
-        val paint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        val bold = boldTypeface()
+        val paint = remember(bold) { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = android.graphics.Paint.Align.CENTER
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            typeface = bold
         } }
         Canvas(Modifier.size(side).testTag("dial").semantics { stateDescription = ClockTime(now.mod(720)).digital }.teaches("hand", !solved) { size ->
             val angle = trip.anchor.mod(60) * 6f - 90

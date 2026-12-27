@@ -79,7 +79,7 @@ struct GeometryLesson {
                 VStack(spacing: 2) {
                     Text(names[i]).lineLimit(1).minimumScaleFactor(0.46)
                     if i == 1 {
-                        Text("כאן רק שתיים שוות").font(.caption).foregroundStyle(Color.tealGame)
+                        Text("כאן רק שתיים שוות").font(.perek(.caption)).foregroundStyle(Color.tealGame)
                             .lineLimit(1).minimumScaleFactor(0.58)
                     }
                 }
@@ -247,7 +247,7 @@ private struct CrossingArt: View {
                 ctx.fill(sector, with: .color(color))
                 if numbered {
                     let p = crossing.badge(i)
-                    ctx.draw(Text("\(crossing.badges[i])").font(.system(size: 19, weight: .bold)).foregroundColor(.ink), at: p)
+                    ctx.draw(Text("\(crossing.badges[i])").font(.perek(fixed: 19, .bold)).foregroundColor(.ink), at: p)
                 }
             }
             var lines = Path()

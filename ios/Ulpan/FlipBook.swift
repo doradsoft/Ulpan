@@ -117,7 +117,7 @@ struct FlipBook<PageContent: View>: View {
                         animateFlip(to: model.currentPage - 1, forward: false)
                     }
                     Text(pageLabel(model.currentPage))
-                        .font(.headline.bold()).foregroundStyle(Color.ink)
+                        .font(.perek(.headline, .bold)).foregroundStyle(Color.ink)
                         .accessibilityIdentifier("flip-page-label")
                     flipButton("▶ הבא", enabled: model.canGoNext && turningTo == nil, id: "flip-next") {
                         animateFlip(to: model.currentPage + 1, forward: true)
@@ -148,7 +148,7 @@ struct FlipBook<PageContent: View>: View {
                 shape.fill(enabled ? Color.tealGame : Color(hex: "B5B0A6")).offset(y: 2)
                 shape.fill(enabled ? .white : Color(hex: "EDE8DF"))
                 shape.stroke(enabled ? Color.tealGame : Color(hex: "B5B0A6"))
-                Text(title).font(.subheadline.bold())
+                Text(title).font(.perek(.subheadline, .bold))
                     .foregroundStyle(enabled ? Color.ink : Color(hex: "8C867B"))
             }
         }

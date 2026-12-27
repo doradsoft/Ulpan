@@ -75,7 +75,7 @@ struct ElementBackground: View {
                     }
                 }
             }
-            .foregroundStyle(Color.tealGame).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.52)
+            .foregroundStyle(Color.tealGame).font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.52)
         }
     }
 }
@@ -111,14 +111,14 @@ struct ElementCard: View {
             RoundedRectangle(cornerRadius: 11).fill(display.background)
             if display == .empty || display == .error {
                 Text(display == .error ? "×" : numbered ? String(element.number) : "?")
-                    .font(.title2.bold()).foregroundStyle(edge)
+                    .font(.perek(.title2, .bold)).foregroundStyle(edge)
             } else {
                 VStack(spacing: 0) {
                     HStack(spacing: 4) {
-                        Text(String(element.number)).font(.caption.bold())
-                        Text(element.symbol).font(.title2.bold())
+                        Text(String(element.number)).font(.perek(.caption, .bold))
+                        Text(element.symbol).font(.perek(.title2, .bold))
                     }
-                    Text(element.reading.text).font(.subheadline.bold())
+                    Text(element.reading.text).font(.perek(.subheadline, .bold))
                 }
                 .padding(2).foregroundStyle(display == .placed ? Color.white : Color.ink)
             }

@@ -68,7 +68,7 @@ internal fun SliceBoard(
                     .semantics { contentDescription = "החזרת הפרוסה האחרונה" }
                     .clickable(enabled = undo, role = Role.Button) { cake = cake.undo() },
                     contentAlignment = Alignment.Center) {
-                    Text("−", fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                    Text("−", fontFamily = Body, fontSize = 30.sp, fontWeight = FontWeight.Bold,
                         color = if (undo) Color(0xFF9B341A) else Color(0xFF808881))
                 }
             }

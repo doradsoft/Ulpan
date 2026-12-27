@@ -308,7 +308,7 @@ private struct JourneyBoard: View {
                                 .frame(width: 24, height: 40)
                             }
                         }
-                        Text(hours ? "שעות" : "דקות").font(.custom("Assistant-ExtraLight", size: 15).weight(.bold)).foregroundStyle(.white)
+                        Text(hours ? "שעות" : "דקות").font(.perek(15, .bold)).foregroundStyle(.white)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
                     // Every stretch of a drag turns by one.
@@ -380,7 +380,7 @@ struct StoryStrip<Time: View>: View {
     }
 
     private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-        Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+        Text(text).font(.perek(size, .heavy)).foregroundStyle(color).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
             .environment(\.layoutDirection, .rightToLeft)
     }
 
@@ -461,13 +461,13 @@ private struct Road: View, Animatable {
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, size in draw(size, y, in: &ctx) }
                 ForEach(Array(stride(from: round.from, through: round.to, by: 60)), id: \.self) { minutes in
-                    Text(round.clock(minutes).text).font(.custom("Assistant-ExtraLight", size: 16).weight(.heavy)).foregroundStyle(.white)
+                    Text(round.clock(minutes).text).font(.perek(16, .heavy)).foregroundStyle(.white)
                         .position(x: x(CGFloat(minutes), size.width), y: y + 43)
                 }
                 if soFar > 0 {
                     let way = round.missing == .start && !hint ? -1 : 1
                     let middle = CGFloat(hint ? round.start : round.anchor) + CGFloat(way * soFar) / 2
-                    Text(TimeLength.reading(soFar).text).font(.custom("Assistant-ExtraLight", size: 16).weight(.heavy)).foregroundStyle(Color.ink).lineLimit(1)
+                    Text(TimeLength.reading(soFar).text).font(.perek(16, .heavy)).foregroundStyle(Color.ink).lineLimit(1)
                         .frame(width: 120, height: 23).background(TimeLength.colors[0], in: RoundedRectangle(cornerRadius: 9)).accessibilityIdentifier("so-far")
                         .position(x: inside(x(middle, size.width), 120, size.width), y: y + 65)
                 }

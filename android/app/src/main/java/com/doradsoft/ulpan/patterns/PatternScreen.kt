@@ -138,7 +138,7 @@ internal class PatternRound(private val game: Game, private val puzzle: PatternP
                             val frame = if (continuous && !blank) Modifier else Modifier.border(1.dp, edge, shape)
                             Box(Modifier.size(side).background(if (blank) Color(0xFFFFEDC1) else Color.White, shape)
                                 .then(frame).testTag("pattern-cell-$index"), contentAlignment = Alignment.Center) {
-                                if (blank) Text("?", fontSize = 28.sp, color = Teal, fontWeight = FontWeight.Bold)
+                                if (blank) Text("?", fontFamily = Body, fontSize = 28.sp, color = Teal, fontWeight = FontWeight.Bold)
                                 else Tile(puzzle.cells[index], pages, Modifier.fillMaxSize()
                                     .padding(if (continuous) 0.dp else 2.dp))
                             }

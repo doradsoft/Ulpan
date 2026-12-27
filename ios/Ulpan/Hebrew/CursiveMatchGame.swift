@@ -75,7 +75,7 @@ struct CursiveMatchGame: View {
                 id: String(item.letter),
                 first: LineFace(voice) {
                     Text(String(item.letter))
-                        .font(.custom("FrankRuhlLibre-Bold", size: 46))
+                        .font(.perek(46, .bold))
                         .minimumScaleFactor(0.45)
                         .foregroundStyle(Color.ink)
                 },

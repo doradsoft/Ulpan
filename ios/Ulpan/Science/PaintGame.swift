@@ -48,10 +48,10 @@ struct PaintGame: View {
         HStack(spacing: 4) {
             ForEach(mix.colors.indices, id: \.self) { i in
                 if i > 0 {
-                    Text(i == 1 ? "+" : "=").font(.title.bold()).fixedSize()
+                    Text(i == 1 ? "+" : "=").font(.perek(.title, .bold)).fixedSize()
                 }
                 if i == mix.hole && !s.solved && !s.hint {
-                    Text("?").font(.largeTitle.bold()).foregroundStyle(Color.tealGame)
+                    Text("?").font(.perek(.largeTitle, .bold)).foregroundStyle(Color.tealGame)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Color.paper, in: RoundedRectangle(cornerRadius: 23))
                 } else {
@@ -91,8 +91,8 @@ private struct PaintSwatch: View {
                 }.frame(width: w, height: w)
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
             }
-            SpokenText(text: name.text, active: reader.emphasis(for: name), emphasis: .title2.bold())
-                .font(.headline).lineLimit(1).minimumScaleFactor(0.5)
+            SpokenText(text: name.text, active: reader.emphasis(for: name), emphasis: .perek(.title2, .bold))
+                .font(.perek(.headline)).lineLimit(1).minimumScaleFactor(0.5)
         }
         .padding(4).frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityLabel(name.text)

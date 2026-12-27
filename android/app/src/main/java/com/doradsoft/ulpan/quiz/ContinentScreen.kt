@@ -245,7 +245,7 @@ private fun Shortcut(text: String) {
 @Composable
 private fun Name(name: Reading, reader: BoardReader<Reading>, modifier: Modifier) {
     ReadAlongText(readAlong(name.text, reader.highlightFor(name)), modifier,
-        maxLines = 2, style = label, autoSize = TextAutoSize.StepBased(9.sp, 23.sp))
+        maxLines = wordLines(name.text), style = label, autoSize = TextAutoSize.StepBased(9.sp, 23.sp))
 }
 
 @Composable

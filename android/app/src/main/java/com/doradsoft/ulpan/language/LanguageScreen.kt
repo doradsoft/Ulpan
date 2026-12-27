@@ -219,7 +219,7 @@ private fun Target(pack: LanguagePack, model: String?, highlight: IntRange?, sou
             val visible = readAlong(model, highlight?.takeIf { it.last < model.length })
             ReadAlongText(visible, Modifier.weight(1f, fill = false).testTag("language-model")
                 .clearAndSetSemantics { text = visible },
-                maxLines = if (' ' in model) 2 else 1, autoSize = TextAutoSize.StepBased(12.sp, 29.sp),
+                maxLines = wordLines(model), autoSize = TextAutoSize.StepBased(12.sp, 29.sp),
                 style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, textDirection = if (pack.rtl) TextDirection.Rtl else TextDirection.Ltr))
         } else Text(when {
@@ -273,7 +273,7 @@ private fun Pictures(exercise: Exercise, available: Dp, hint: Boolean, solved: B
                             }
                             Text((slot + 1).toString(), Modifier.align(Alignment.TopStart).padding(8.dp)
                                 .background(Paper, RoundedCornerShape(12.dp)).padding(horizontal = 7.dp),
-                                color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                fontFamily = Body, color = Teal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
                     }
                 }

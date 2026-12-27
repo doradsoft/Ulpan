@@ -318,7 +318,7 @@ private fun Choice(
             BasicText(if (correct) "✓" else "×", Modifier.align(Alignment.TopStart)
                 .padding(start = 7.dp).height(badge).clearAndSetSemantics {},
                 autoSize = TextAutoSize.StepBased(10.sp, 21.sp), maxLines = 1,
-                style = TextStyle(color = accent, fontWeight = FontWeight.ExtraBold))
+                style = TextStyle(fontFamily = Body, color = accent, fontWeight = FontWeight.ExtraBold))
         }
     }
 }

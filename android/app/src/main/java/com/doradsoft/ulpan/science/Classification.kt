@@ -170,7 +170,7 @@ internal class ClassificationRound(
 @Composable
 private fun Label(text: String, modifier: Modifier, color: Color, max: Int) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        BasicText(text, maxLines = if (max > 30) 1 else 2,
+        BasicText(text, maxLines = if (max > 30) 1 else wordLines(text.removePrefix("✓ ")),
             autoSize = TextAutoSize.StepBased(9.sp, max.sp, .5.sp),
             style = TextStyle(color = color, fontFamily = Body, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center))

@@ -316,7 +316,7 @@ private struct CallBoard: View {
                         .offset(x: size.width * 0.5 * (1 - drive)).accessibilityIdentifier("help")
                 }
                 Button { s.reader.preview(round.mishap.story) } label: {
-                    Text(round.mishap.story).font(.custom("Assistant-ExtraLight", size: 21).weight(.bold)).foregroundStyle(Color.ink)
+                    Text(round.mishap.story).font(.perek(21, .bold)).foregroundStyle(Color.ink)
                         .multilineTextAlignment(.center).padding(.horizontal, 14).padding(.vertical, 5)
                         .background(.white, in: RoundedRectangle(cornerRadius: 18))
                         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color(hex: "B8D4E3"), lineWidth: 3))
@@ -337,7 +337,7 @@ private struct CallBoard: View {
             ForEach([HelpLine.police, .ambulance, .fire], id: \.self) { line in
                 Button { s.reader.preview(line.name) } label: {
                     HStack(spacing: 8) {
-                        Text(line.rawValue).font(.custom("Assistant-ExtraLight", size: 24).weight(.heavy)).foregroundStyle(Color.ink)
+                        Text(line.rawValue).font(.perek(24, .heavy)).foregroundStyle(Color.ink)
                         art(line.vehicle, side)
                     }
                 }
@@ -359,7 +359,7 @@ private struct CallBoard: View {
                         lit: s.hint && words.needed && !round.said.contains(words), read: round.text(words), id: "say-\(words)") { tell(words) }
                 }
             } else {
-                Text(round.digits.isEmpty ? "– – –" : round.digits).font(.custom("Assistant-ExtraLight", size: 28).weight(.heavy)).tracking(6)
+                Text(round.digits.isEmpty ? "– – –" : round.digits).font(.perek(28, .heavy)).tracking(6)
                     .foregroundStyle(round.digits.isEmpty ? Color(hex: "9DB8AC") : Color.ink)
                     .frame(maxWidth: 420, maxHeight: .infinity).background(Color(hex: "D8F0E4"), in: RoundedRectangle(cornerRadius: 12))
                     .accessibilityLabel(round.digits.isEmpty ? "ריק" : round.digits).accessibilityIdentifier("screen")
@@ -388,7 +388,7 @@ private struct CallBoard: View {
 
     private func key(_ text: String, fill: String, lit: Bool, read: String?, size: CGFloat = 19, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(verbatim: "\u{200F}\(text)").font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(.white)
+            Text(verbatim: "\u{200F}\(text)").font(.perek(size, .heavy)).foregroundStyle(.white)
                 .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
                 .frame(maxWidth: 420, maxHeight: .infinity)
                 .background(Color(hex: lit ? "E79D13" : fill), in: RoundedRectangle(cornerRadius: 16))
@@ -570,7 +570,7 @@ private struct ShelterBoard: View {
             VStack(spacing: 0) {
                 ForEach(missed.map { [$0] } ?? round.story, id: \.self) { line in
                     Button { s.reader.preview(line) } label: {
-                        Text(line).font(.custom("Assistant-ExtraLight", size: 20).weight(.bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
+                        Text(line).font(.perek(20, .bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
                     }
                     .buttonStyle(AnswerStyle(preview: { s.reader.preview(line) }))
                 }
@@ -633,7 +633,7 @@ private struct ShelterBoard: View {
                     Image(uiImage: image).resizable().scaledToFill().frame(width: width, height: height).clipped()
                 }
                 if here && room != .lie { art("family", height * 0.65, height * 0.72).frame(width: width, height: height, alignment: .bottom) }
-                Text(room.name).font(.custom("Assistant-ExtraLight", size: 15).weight(.bold)).foregroundStyle(Color.ink)
+                Text(room.name).font(.perek(15, .bold)).foregroundStyle(Color.ink)
                     .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 8)
                     .background(.white.opacity(0.88), in: RoundedRectangle(cornerRadius: 9)).padding(4)
             }
@@ -686,7 +686,7 @@ private struct ShelterBoard: View {
 
     private func doorButton(_ text: String, close: Bool) -> some View {
         Button { door(close: close) } label: {
-            Text(text).font(.custom("Assistant-ExtraLight", size: 18).weight(.heavy)).foregroundStyle(.white).multilineTextAlignment(.center)
+            Text(text).font(.perek(18, .heavy)).foregroundStyle(.white).multilineTextAlignment(.center)
                 .frame(maxWidth: 220, minHeight: 62)
                 .background(Color(hex: s.hint && close != round.scene.shakes ? "E79D13" : "2F78C8"), in: RoundedRectangle(cornerRadius: 16))
         }

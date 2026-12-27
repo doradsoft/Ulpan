@@ -14,6 +14,10 @@ writeFileSync(join(temp, 'fonts.conf'), `<?xml version="1.0"?><!DOCTYPE fontconf
 process.env.FONTCONFIG_FILE = join(temp, 'fonts.conf')
 const sharp = createRequire(import.meta.url)('../ios/.build/node_modules/sharp')
 
+const HEBREW = 'Al Heperek Font UI'
+// The pictures were laid out for smaller Hebrew letters and for a font with fraction signs.
+const FRACTIONS = {'¼': '1/4', '⅓': '1/3', '½': '1/2', '¾': '3/4'}
+const fit = (value, size) => /[א-ת]/.test(value) ? size * .9 : value in FRACTIONS ? size * .75 : size
 const INK = '#25414c', TEAL = '#16786b', MINT = '#d8f3ed', GOLD = '#ffbc27', RED = '#d9473a', BLUE = '#2f7fd6',
   WOOD = '#c98d4e', PAPER = '#fff8e8', GREEN = '#3fa34d', PURPLE = '#8656c9', GREY = '#9aa8ad'
 
@@ -30,7 +34,7 @@ const rect = (x, y, w, h, fill, stroke = INK, width = 3, r = 6) =>
 const dot = (x, y, r, fill, stroke = 'none', width = 0) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`
 const text = (value, x, y, size = 34, color = INK, more = '') =>
-  `<text x="${x}" y="${y}" font-family="Assistant" font-weight="700" font-size="${size}" fill="${color}" text-anchor="middle" ${more}>${value}</text>`
+  `<text x="${x}" y="${y}" font-family="${HEBREW}" font-weight="700" font-size="${fit(value, size)}" fill="${color}" text-anchor="middle" ${more}>${FRACTIONS[value] ?? value}</text>`
 function arrow(x1, y1, x2, y2, color = TEAL, width = 6) {
   const a = Math.atan2(y2 - y1, x2 - x1), h = width * 2.6
   const wing = turn => `${(x2 - h * Math.cos(a + turn)).toFixed(1)} ${(y2 - h * Math.sin(a + turn)).toFixed(1)}`
@@ -349,8 +353,8 @@ add('river', 480, 160, async () => rect(0, 20, 110, 130, '#9ccf7a', '#5d8f45', 3
   await image('object_boat', 205, 36, 90) + await image('object_wolf', 385, 20, 60) + await image('object_cabbage', 410, 85, 55) + await image('object_goat', 20, 45, 75) + arrow(195, 85, 145, 85, '#fff'))
 
 // Hebrew
-const letter = (value, x, y, size, color = INK, family = 'Assistant') =>
-  `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" fill="${color}" text-anchor="middle">${value}</text>`
+const letter = (value, x, y, size, color = INK, family = HEBREW) =>
+  `<text x="${x}" y="${y}" font-family="${family}" font-size="${family === HEBREW ? fit(value, size) : size}" fill="${color}" text-anchor="middle">${value}</text>`
 add('letter_lines', 480, 170, () => line(10, 40, 470, 40, '#b9d5e8', 3) + line(10, 118, 470, 118, '#b9d5e8', 3) +
   ['א', 'ל', 'ק', 'ן'].map((v, i) => letter(v, 420 - i * 115, 118, 118)).join(''))
 add('letter_direction', 480, 130, () => letter('ש', 430, 98, 100) + letter('ל', 335, 98, 100) + letter('ו', 250, 98, 100) + letter('ם', 165, 98, 100) + arrow(95, 70, 25, 70))

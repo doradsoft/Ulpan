@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan
 
+import android.graphics.Typeface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,9 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
@@ -34,16 +35,23 @@ val Ink = Color(0xFF133F39)
 val Teal = Color(0xFF126558)
 val Paper = Color(0xFFFFFAF1)
 
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-private fun hebrewFont(id: Int) = FontFamily(
-    *listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold)
-        .map { weight ->
-            Font(id, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
-        }.toTypedArray(),
+/** Al HaPerek, the lettering of Bible On Site. tools/heperek_font.py brings new releases. */
+val Body = FontFamily(
+    Font(R.font.alheperek_regular, FontWeight.Normal),
+    Font(R.font.alheperek_semibold, FontWeight.SemiBold),
+    Font(R.font.alheperek_bold, FontWeight.Bold),
 )
+val Heading = Body
 
-val Heading = hebrewFont(R.font.frankruhllibre)
-val Body = hebrewFont(R.font.assistant)
+/** One word shrinks to stay whole; a name of several words may take a second line. */
+fun wordLines(text: String): Int = if (' ' in text.trim()) 2 else 1
+
+/** The same bold numerals for labels drawn straight on a native canvas. */
+@Composable
+internal fun boldTypeface(): Typeface {
+    val resources = LocalContext.current.resources
+    return remember(resources) { resources.getFont(R.font.alheperek_bold) }
+}
 
 @Composable
 fun Pressable(

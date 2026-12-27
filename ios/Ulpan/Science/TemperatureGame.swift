@@ -46,7 +46,7 @@ private struct ThermalBoard: View {
                     Text(sample.symbol)
                     Text(sample.reading.text)
                 }
-                .font(.headline).foregroundStyle(Color.ink)
+                .font(.perek(.headline)).foregroundStyle(Color.ink)
                 .padding(.horizontal, 16).padding(.vertical, 4)
                 .background(Color(hex: "FFE7B1"), in: Capsule())
             }.buttonStyle(.plain)
@@ -78,7 +78,7 @@ private struct ThermalBoard: View {
             ForEach([-1, 1], id: \.self) { step in
                 Button { change(upper, current(upper) + step, drag: false) } label: {
                     Image(systemName: step == 1 ? "plus" : "minus")
-                        .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 44)
+                        .font(.perek(.title3, .bold)).frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel((step == 1 ? "העלאת" : "הורדת") + " נקודת ה" + dividerName(upper) + " במעלה אחת")
@@ -133,7 +133,7 @@ private struct ThermalBoard: View {
                 Text(dividerName(upper))
                 Text(label).monospacedDigit()
             }
-            .font(.headline).lineLimit(1).minimumScaleFactor(0.56).foregroundStyle(.white)
+            .font(.perek(.headline)).lineLimit(1).minimumScaleFactor(0.56).foregroundStyle(.white)
             .padding(3).frame(width: width, height: height)
             .background(color, in: RoundedRectangle(cornerRadius: 15))
             .accessibilityElement(children: .combine)
@@ -181,7 +181,7 @@ private struct PhaseColumn: View {
                     }
                 }
             }
-            Text(name).font(.headline).minimumScaleFactor(0.45).lineLimit(1)
+            Text(name).font(.perek(.headline)).minimumScaleFactor(0.45).lineLimit(1)
         }
     }
 }

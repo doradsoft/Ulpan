@@ -39,7 +39,7 @@ private struct ProblemBoard: View {
                     if let table = problem.table, !s.solved {
                         Button { s.showingDetail = true } label: {
                             Label("טבלת עזר", systemImage: "tablecells")
-                                .font(.headline).foregroundStyle(Color.ink)
+                                .font(.perek(.headline)).foregroundStyle(Color.ink)
                                 .frame(maxWidth: 240, minHeight: 44)
                                 .background(Color(hex: "FFEDC1"), in: RoundedRectangle(cornerRadius: 18))
                                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "C08B3D")))
@@ -56,7 +56,7 @@ private struct ProblemBoard: View {
                         }
                         Text(problem.hint)
                             .multilineTextAlignment(.center)
-                            .font(.headline).foregroundStyle(Color.tealGame)
+                            .font(.perek(.headline)).foregroundStyle(Color.tealGame)
                             .lineLimit(2).minimumScaleFactor(0.7).frame(height: 46)
                     }
                     .opacity(s.hint || s.solved ? 1 : 0)
@@ -102,7 +102,7 @@ private struct ProblemBoard: View {
         return Button { choose(index) } label: {
             VStack(spacing: 0) {
                 Text(problem.choices[index])
-                    .font(little ? .title.bold() : .title3.bold()).foregroundStyle(Color.ink)
+                    .font(little ? .perek(.title, .bold) : .perek(.title3, .bold)).foregroundStyle(Color.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .padding(.leading, little ? 5 : 26).padding(.trailing, 5)
                 if little, let value = Int(problem.choices[index]) {
@@ -118,7 +118,7 @@ private struct ProblemBoard: View {
                 .overlay(alignment: .topLeading) {
                     if !little || right || wrong {
                         Text(right ? "✓" : wrong ? "×" : String(index + 1))
-                            .font(.caption.bold()).foregroundStyle(Color.tealGame)
+                            .font(.perek(.caption, .bold)).foregroundStyle(Color.tealGame)
                             .frame(width: 20, height: 20)
                             .background(Color.paper, in: Circle()).padding(4)
                     }
@@ -174,8 +174,8 @@ private struct SpokenStory: View {
                 let question = index == problem.lines.count - 1
                 Button { reader.read(line) } label: {
                     SpokenText(text: line.text, active: reader.emphasis(for: line),
-                               emphasis: .title2.bold(), color: Color(hex: "7C3306"))
-                        .font(.body.weight(question ? .heavy : .semibold))
+                               emphasis: .perek(.title2, .bold), color: Color(hex: "7C3306"))
+                        .font(.perek(.body, question ? .heavy : .semibold))
                         .foregroundStyle(question ? Color.tealGame : Color.ink)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 26)
@@ -204,7 +204,7 @@ private struct ScratchSheet: View {
             VStack(spacing: 10) {
                 SpokenStory(problem: problem, reader: reader)
                 Text("טבלת עזר · לחישוב בלבד")
-                    .font(.headline).foregroundStyle(Color.tealGame)
+                    .font(.perek(.headline)).foregroundStyle(Color.tealGame)
                 HStack(spacing: 4) {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                     ForEach(table.headers, id: \.self) { heading in
@@ -224,7 +224,7 @@ private struct ScratchSheet: View {
                         .foregroundStyle(.white).background(Color.tealGame, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
-            .font(.subheadline.bold()).multilineTextAlignment(.center)
+            .font(.perek(.subheadline, .bold)).multilineTextAlignment(.center)
             .padding(12).frame(maxWidth: 640)
         }
         .scrollDismissesKeyboard(.interactively)

@@ -254,7 +254,7 @@ private struct Workshop: View {
 
     private func nudge(_ sign: String, _ name: String, _ id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(sign).font(.custom("Assistant-ExtraLight", size: 24).weight(.bold)).foregroundStyle(Color.ink)
+            Text(sign).font(.perek(24, .bold)).foregroundStyle(Color.ink)
                 .frame(width: 56, height: 44).background(.white, in: RoundedRectangle(cornerRadius: 18))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "DFD5BF")))
         }
@@ -276,7 +276,7 @@ private struct Workshop: View {
                 }
                 .frame(width: side, height: side)
                 Button { s.reader.preview(order) } label: {
-                    Text(order.text).font(.custom("Assistant-ExtraLight", size: 34).weight(.heavy)).foregroundStyle(Color.ink)
+                    Text(order.text).font(.perek(34, .heavy)).foregroundStyle(Color.ink)
                         .lineLimit(1).fixedSize().environment(\.layoutDirection, .rightToLeft)
                         .padding(.horizontal, 18).padding(.vertical, 8)
                         .background(Color.paper, in: RoundedRectangle(cornerRadius: 16))
@@ -303,7 +303,7 @@ private struct Workshop: View {
                 }.onEnded { _ in rulerFrom = nil })
                 .overlay(alignment: .bottom) {
                     if ribbon.shift > 0 && ribbon.rulerAt == 0 && !s.solved {
-                        Text("↔ גררו את הסרגל").font(.custom("Assistant-ExtraLight", size: 13).weight(.bold)).foregroundStyle(Color.ink)
+                        Text("↔ גררו את הסרגל").font(.perek(13, .bold)).foregroundStyle(Color.ink)
                             .padding(.horizontal, 8).background(Color.paper.opacity(0.92), in: RoundedRectangle(cornerRadius: 8))
                             .padding(.bottom, 3).allowsHitTesting(false)
                     }
@@ -574,7 +574,7 @@ private enum LengthArt {
             let mark: CGFloat = whole ? 0.42 : at % 5 == 0 ? 0.3 : 0.18
             line(CGPoint(x: x, y: top), CGPoint(x: x, y: top + height * mark), Color(hex: "5E4A1B"), mm * (whole ? 0.55 : 0.4), in: &ctx)
             if whole {
-                ctx.draw(Text("\(first + at / 10)").font(.custom("Assistant-ExtraLight", size: font).weight(.bold)).foregroundColor(Color(hex: "4A3810")),
+                ctx.draw(Text("\(first + at / 10)").font(.perek(font, .bold)).foregroundColor(Color(hex: "4A3810")),
                          at: CGPoint(x: x, y: top + height * 0.44), anchor: .top)
             }
         }
