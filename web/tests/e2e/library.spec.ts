@@ -96,8 +96,12 @@ test("Series and single games have equal fronts and artwork below the stack and 
         art: box(el.querySelector(".library-card-art")!),
         titleTop: box(el.querySelector(".library-card-title")!).top,
       });
-      const badge = card.querySelector(".series-count-badge")!.getBoundingClientRect();
-      const art = card.querySelector(".library-card-art")!.getBoundingClientRect();
+      const badge = card
+        .querySelector(".series-count-badge")!
+        .getBoundingClientRect();
+      const art = card
+        .querySelector(".library-card-art")!
+        .getBoundingClientRect();
       return {
         series: face(card),
         single: face(neighbor),
