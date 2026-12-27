@@ -16,6 +16,20 @@ async function center(locator: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+// A stationary press on a spoken choice previews it. Resolve both endpoints
+// before pressing so Playwright's target checks can't turn a drag into a hold.
+async function dragChoice(page: Page, from: Locator, to: Locator) {
+  const [start, end] = await Promise.all([center(from), center(to)]);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 3 });
+  await expect(from).toHaveAttribute("data-dragging", "true");
+  if ((await to.getAttribute("data-destination")) !== null)
+    await expect(to).toHaveAttribute("data-over", "true");
+  else await expect(to).not.toHaveAttribute("data-over", "true");
+  await page.mouse.up();
+}
+
 test("the pile fills the exact dropped slice once and ignores a release outside the cake", async ({
   page,
 }) => {
@@ -38,12 +52,14 @@ test("a dragged degree takes precedence over the pending selection and locks its
   const jerusalem = page.getByRole("button", { name: "ירושלים", exact: true });
   const mount = page.getByRole("button", { name: "הר הבית", exact: true });
   await mount.click();
-  await jerusalem.dragTo(
+  await dragChoice(
+    page,
+    jerusalem,
     page.getByRole("button", { name: "דרגה 2", exact: true }),
   );
   const complete = page.getByRole("button", { name: "2. ירושלים" });
   await expect(complete).toBeVisible();
-  await mount.dragTo(complete);
+  await dragChoice(page, mount, complete);
   await expect(mount).toBeEnabled();
   await expect(page.getByTestId("feedback-footer")).not.toContainText(
     "נסו שוב",
@@ -79,17 +95,22 @@ test("two drags through the same rhyme bead complete one triple", async ({
   await page.getByTestId("difficulty-button").click();
   await page.getByTestId("level-stop-2").click();
   await expect(page.getByTestId(/^rhyme-/)).toHaveCount(9);
-  await page.getByTestId("hint-button").click();
   const lit = page.locator("[data-drop-board] .choice-tile--selected");
+  await page
+    .getByTestId(/^rhyme-/)
+    .first()
+    .click({ delay: 550 });
+  await expect(lit).toHaveCount(0);
+  await page.getByTestId("hint-button").click();
   await expect(lit).toHaveCount(3);
   const [first, middle, last] = (
     await lit.evaluateAll((tiles) =>
       tiles.map((tile) => tile.getAttribute("data-testid")!),
     )
   ).map((id) => page.getByTestId(id));
-  await first.dragTo(middle);
+  await dragChoice(page, first, middle);
   await expect(lit).toHaveCount(2);
-  await middle.dragTo(last);
+  await dragChoice(page, middle, last);
   await expect(
     page.locator("[data-drop-board] .choice-tile--correct"),
   ).toHaveCount(3);
