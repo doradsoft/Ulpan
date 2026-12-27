@@ -120,7 +120,12 @@ export function Prompt({
           />
         </svg>
         {hidden ? (
-          "האזינו לסיפור ולשאלה"
+          <bdi lang={pack.locale} dir="ltr" data-testid="adventure-lines">
+            <SpokenText
+              text={lines[3]}
+              highlight={reader.highlightFor(lines[3])}
+            />
+          </bdi>
         ) : (
           <bdi lang={pack.locale} dir="ltr" data-testid="adventure-lines">
             {lines.map((line, index) => (

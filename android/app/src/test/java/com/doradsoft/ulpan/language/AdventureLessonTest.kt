@@ -15,7 +15,7 @@ class AdventureLessonTest {
         },
         List(6) { index ->
             val scenes = ids.drop(index).take(3).associateWith { Entry("he $it", "see $it", it) }
-            Story("story$index", "he $index", "what $index?", "מה?", scenes.keys.elementAt(index % 3), scenes)
+            Story("story$index", "title$index", "he $index", "what $index?", "מה?", scenes.keys.elementAt(index % 3), scenes)
         })
 
     @Test fun everyLevelHasFreshDeterministicBoardsWithTheRightNumberOfPicturesAndCommands() {

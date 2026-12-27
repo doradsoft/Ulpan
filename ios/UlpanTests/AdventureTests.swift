@@ -123,11 +123,16 @@ final class AdventureTests: XCTestCase {
 
     func testEveryStoryChoiceOrderUndoAndHint() {
         for story in pack.stories {
-            var choice = StoryTask(story: story, ordering: false)
-            for card in choice.choices { XCTAssertEqual(choice.choose(card.item), card.item == story.answer) }
+            var choice = StoryTask(story: story, level: .little)
+            for card in choice.choices { XCTAssertEqual(choice.choose(card.item), card.item == story.answer ? .solved : .wrong) }
+            XCTAssertFalse(choice.ordering)
             XCTAssertEqual(Adventure.story(choice).lines, story.scenes.map(\.text) + [story.question])
             XCTAssertTrue(Adventure.story(choice).meaning.contains(story.questionHe))
-            let order = StoryTask(story: story, ordering: true)
+            var order = StoryTask(story: story, level: .big)
+            let originals = order.choices
+            XCTAssertNotEqual(originals, story.scenes)
+            XCTAssertEqual(order.choose(story.answer), .beginOrdering)
+            XCTAssertNotEqual(order.choices, originals)
             XCTAssertNotEqual(order.choices, story.scenes)
             XCTAssertEqual(Adventure.story(order).lines, story.scenes.map(\.text))
             for first in 0..<3 {
@@ -136,8 +141,8 @@ final class AdventureTests: XCTestCase {
                     let sequence = [first, second, 3 - first - second]
                     for index in sequence {
                         XCTAssertFalse(trial.canCheck)
-                        XCTAssertNil(trial.choose(story.scenes[index].item))
-                        XCTAssertNil(trial.choose(story.scenes[index].item))
+                        XCTAssertEqual(trial.choose(story.scenes[index].item), .ordered)
+                        XCTAssertEqual(trial.choose(story.scenes[index].item), .ignored)
                     }
                     XCTAssertTrue(trial.canCheck)
                     XCTAssertEqual(trial.correct, sequence == [0, 1, 2])
@@ -146,19 +151,39 @@ final class AdventureTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testStoryHasOneStageAndSwitchesPromptOnlyAfterComprehension() throws {
         for level in levels {
             let boards = pack.deal(pack.cards.story, level: level)
-            let phases = level == .little ? 1 : 2
-            XCTAssertEqual(boards.count, (level.rawValue + 1) * phases)
+            XCTAssertEqual(boards.count, level.rawValue + 1)
             XCTAssertEqual(Set(boards.map(\.opening)).count, level.rawValue + 1)
-            for (index, board) in boards.enumerated() {
-                guard case .story(let task) = board else { return XCTFail() }
+            for board in boards {
+                guard case .story(var task) = board else { return XCTFail() }
                 XCTAssertTrue(task.ordered.isEmpty)
-                XCTAssertEqual(task.ordering, index % phases == 1)
-                if task.ordering { XCTAssertEqual(board.opening, boards[index - 1].opening) }
-                XCTAssertEqual(board.showsText(level, hint: false, solved: false), level != .teen)
-                XCTAssertTrue(board.showsText(level, hint: true, solved: false))
-                XCTAssertTrue(board.showsText(level, hint: false, solved: true))
+                XCTAssertFalse(task.ordering)
+                XCTAssertEqual(board.instruction, "בחרו את התמונה המתאימה")
+                XCTAssertEqual(board.visibleLines(level, hint: false, solved: false, audioAvailable: true),
+                               level == .teen ? [task.story.question] : board.lines)
+                XCTAssertEqual(board.visibleLines(level, hint: false, solved: false, audioAvailable: false), board.lines)
+                XCTAssertEqual(board.visibleLines(level, hint: true, solved: false, audioAvailable: true), board.lines)
+                XCTAssertEqual(board.visibleLines(level, hint: false, solved: true, audioAvailable: true), board.lines)
+                let wrong = try XCTUnwrap(task.choices.first { $0.item != task.story.answer })
+                XCTAssertEqual(task.choose(wrong.item), .wrong)
+                XCTAssertFalse(task.ordering)
+                XCTAssertEqual(task.choose(task.story.answer), level == .little ? .solved : .beginOrdering)
+                XCTAssertEqual(task.ordering, level != .little)
+                if level == .little { continue }
+                let order = Adventure.story(task)
+                XCTAssertEqual(order.opening, board.opening)
+                XCTAssertEqual(order.instruction, "סדרו את התמונות לפי הסיפור")
+                XCTAssertEqual(order.meaning, task.story.he)
+                XCTAssertEqual(order.lines, Array(board.lines.dropLast()))
+                XCTAssertEqual(order.visibleLines(level, hint: false, solved: false, audioAvailable: true),
+                               level == .teen ? [] : order.lines)
+                XCTAssertEqual(order.visibleLines(level, hint: false, solved: false, audioAvailable: false), order.lines)
+                XCTAssertEqual(order.visibleLines(level, hint: true, solved: false, audioAvailable: true), order.lines)
+                XCTAssertFalse(task.canCheck)
             }
         }
     }

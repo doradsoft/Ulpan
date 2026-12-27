@@ -36,7 +36,7 @@ struct AdventureStory: View {
         }
         .onAppear {
             s.onNumber = choose
-            s.onEnter = task.ordering ? check : nil
+            s.onEnter = check
         }
     }
 
@@ -97,11 +97,19 @@ struct AdventureStory: View {
             return
         }
         s.dismissHint()
-        if let correct = task.choose(scene.item) {
-            missed = correct ? nil : scene.item
-            s.answer(correct)
-        } else {
-            pack.preview([scene.text], reader: s.reader)
+        switch task.choose(scene.item) {
+        case .wrong:
+            missed = scene.item
+            s.answer(false)
+        case .solved:
+            missed = nil
+            s.answer(true)
+        case .beginOrdering:
+            missed = nil
+            let exercise = Adventure.story(task)
+            s.speakInstructions(exercise.lines.compactMap(pack.reading), question: exercise.instruction)
+        case .ordered, .ignored:
+            break
         }
     }
 

@@ -14,7 +14,7 @@ internal enum class Position(val spoken: String) { ON("on"), UNDER("under"), NEX
 internal data class Instruction(val item: String, val place: Position, val text: String, val he: String)
 internal data class Request(val item: String, val count: Int, val text: String, val he: String,
                             val which: String, val howMany: String)
-internal data class Story(val id: String, val he: String, val question: String, val questionHe: String,
+internal data class Story(val id: String, val title: String, val he: String, val question: String, val questionHe: String,
                           val answer: String, val scenes: Map<String, Entry>)
 
 internal data class AdventurePack(
@@ -47,7 +47,7 @@ internal fun loadAdventurePack(assets: AssetManager, game: Game): AdventurePack 
                 it.getString("which"), it.getString("howMany"))
         },
         language.rows("stories") { story ->
-            Story(story.getString("id"), story.getString("he"), story.getString("question"),
+            Story(story.getString("id"), story.getString("title"), story.getString("he"), story.getString("question"),
                 story.getString("questionHe"), story.getString("answer"),
                 story.rows("scenes") { it.getString("item") to it.picture() }.toMap())
         },

@@ -132,8 +132,9 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
                         is StoryBoard -> if (play.step == 0) "בחרו את התמונה המתאימה" else "סדרו את התמונות לפי הסיפור"
                         is ShopBoard -> "הכינו את הסל ללקוח"
                     }
-                    val prompt = if (board is StoryBoard && level == Difficulty.TEEN && !reveal) {
-                        lines.filter { it.text == board.story.question }
+                    val prompt = if (board is StoryBoard && level == Difficulty.TEEN && !reveal &&
+                        reader.soundOn && !reader.failed) {
+                        emptyList()
                     } else lines
                     AdventurePrompt(heading, board, play, reader, prompt, pack.rtl, height, ::replay)
                     if (reveal) Text(board.meaning(play.step), Modifier.testTag("language-meaning"),
@@ -207,12 +208,18 @@ private fun AdventurePrompt(
             .heightIn(min = 50.dp).padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (reader.soundOn) SpeakerIcon()
-            if (lines.isEmpty()) Footer("להצגת הסיפור לחצו על רמז")
+            if (lines.isEmpty()) Footer("הקשיבו לסיפור · רמז יציג את הכתוב")
             else Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                 lines.forEachIndexed { index, line ->
                     val question = board is StoryBoard && line.text == board.story.question
                     val visible = readAlong(line.text, reader.highlightFor(line))
-                    ReadAlongText(visible, Modifier.testTag("adventure-line-$index").clearAndSetSemantics { text = visible },
+                    val lineHeight = when {
+                        board is StoryBoard -> (height * .06f).coerceIn(36.dp, 66.dp)
+                        shop && lines.size > 1 -> (height * .09f).coerceIn(48.dp, 80.dp)
+                        else -> Dp.Infinity
+                    }
+                    ReadAlongText(visible, Modifier.heightIn(max = lineHeight)
+                        .testTag("adventure-line-$index").clearAndSetSemantics { text = visible },
                         maxLines = 2, autoSize = TextAutoSize.StepBased(12.sp, when {
                             compact -> 18.sp
                             board is StoryBoard -> 21.sp

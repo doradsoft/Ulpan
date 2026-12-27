@@ -46,6 +46,7 @@ class AdventureScreenTest {
             pack.stories.flatMap { story -> story.scenes.values.map { it.text } + story.question }
         spoken.forEach { assertEquals(it, "ljspeech", pack.pronunciations.getValue(it).speaker) }
         for (story in pack.stories) {
+            assertTrue(story.title in pack.pronunciations)
             assertEquals(3, story.scenes.size)
             assertTrue(story.answer in story.scenes)
             for (entry in story.scenes.values) {
@@ -96,10 +97,13 @@ class AdventureScreenTest {
 
     @Test fun storyLetsTeensListenBeforeRevealingTextAndReorderAfterAnswering() {
         val pack = show(Game.LANG_STORY, Difficulty.TEEN)
-        val story = pack.stories.single { it.question == line(0).text }
-        val items = story.scenes.keys.toList()
-        ui.onNodeWithText(story.scenes.values.first().text).assertDoesNotExist()
+        // Muting must leave an English transcript so this level remains playable.
+        ui.onNodeWithTag("adventure-line-3", useUnmergedTree = true).assertExists()
+        sound.value = true
+        ui.onNodeWithTag("adventure-line-0", useUnmergedTree = true).assertDoesNotExist()
         click("hint")
+        val story = pack.stories.single { it.question == line(3).text }
+        val items = story.scenes.keys.toList()
         assertEquals(story.scenes.values.first().text, line(0).text)
         node("language-meaning").assertTextContains(story.questionHe, substring = true)
         click("hint")
@@ -123,7 +127,9 @@ class AdventureScreenTest {
         node("language-meaning").assertTextEquals(story.he)
         click("next-round")
         node("story-timeline").assertDoesNotExist()
-        assertNotEquals(story.question, line(0).text)
+        ui.onNodeWithTag("adventure-line-0", useUnmergedTree = true).assertDoesNotExist()
+        click("hint")
+        assertNotEquals(story.question, line(3).text)
     }
 
     @Test fun littleStoryPlaysEveryLineAndQuestionAndReplaysWithoutNeedingAnInstalledVoice() {

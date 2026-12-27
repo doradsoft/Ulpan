@@ -62,8 +62,9 @@ struct AdventurePage<Board: View>: View {
             }
         }
         .onAppear {
-            s.begin(total: total, question: exercise.instruction, source: "לחיצה ארוכה על תמונה משמיעה אותה באנגלית",
-                    hint: true, autoplay: { s.speakInstructions(exercise.lines.compactMap(pack.reading)) })
+            let caption = story ? "לחיצה ארוכה על תמונה משמיעה את המשפט" : "לחיצה ארוכה על תמונה משמיעה אותה באנגלית"
+            s.begin(total: total, question: exercise.instruction, source: caption,
+                    hint: true, hintDuration: story ? 12 : 6, autoplay: { s.speakInstructions(exercise.lines.compactMap(pack.reading)) })
         }
     }
 }
@@ -75,8 +76,8 @@ private struct AdventureSpeech: View {
     let exercise: Adventure
 
     var body: some View {
-        let show = exercise.showsText(s.level, hint: s.hint, solved: s.solved)
-        let model = exercise.lines.compactMap(pack.reading)
+        let model = exercise.visibleLines(s.level, hint: s.hint, solved: s.solved, audioAvailable: reader.soundOn && !reader.failed)
+            .map { pack.reading($0) ?? Reading($0, "", speaker: pack.speaker) }
         let shape = RoundedRectangle(cornerRadius: 18)
         return HStack(spacing: 4) {
             Button {
@@ -88,23 +89,16 @@ private struct AdventureSpeech: View {
             }
             .buttonStyle(.plain).disabled(!reader.soundOn)
             .accessibilityLabel("האזנה באנגלית").accessibilityIdentifier("language-replay")
-            GeometryReader { area in
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        transcript(model, show: show)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: area.size.height)
-                            .contentShape(Rectangle())
-                            .onTapGesture { pack.preview(exercise.lines, reader: reader) }
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .onChange(of: model.firstIndex { reader.highlight(for: $0) != nil }) { _, index in
-                        if show, let index { proxy.scrollTo(index) }
-                    }
-                    .onChange(of: s.solved || s.hint) { _, visible in
-                        if visible { proxy.scrollTo("translation") }
-                    }
+            if case .story(let task) = exercise, !task.ordering, let question = model.last {
+                VStack(spacing: 4) {
+                    if model.count > 1 { scrollable(Array(model.dropLast())) }
+                    replayLine(question, size: 18)
+                        .lineLimit(2).minimumScaleFactor(0.65).multilineTextAlignment(.center)
+                        .foregroundStyle(Color.tealGame).layoutPriority(1)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                scrollable(model)
             }
         }
         .padding(6).foregroundStyle(Color.ink)
@@ -112,17 +106,42 @@ private struct AdventureSpeech: View {
         .overlay(shape.stroke(Color(hex: s.lesson.edge)))
     }
 
-    private func transcript(_ lines: [Reading], show: Bool) -> some View {
+    private func scrollable(_ lines: [Reading]) -> some View {
+        GeometryReader { area in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    transcript(lines)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: area.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: lines.firstIndex { reader.highlight(for: $0) != nil }) { _, index in
+                    if let index { proxy.scrollTo(index) }
+                }
+                .onChange(of: s.solved || s.hint, initial: true) { _, visible in
+                    if visible { proxy.scrollTo("translation") }
+                }
+            }
+        }
+    }
+
+    private func replayLine(_ line: Reading, size: CGFloat) -> some View {
+        Button { pack.preview([line.text], reader: reader) } label: {
+            SpokenText(text: line.text, active: reader.emphasis(for: line),
+                       emphasis: .system(size: size * 1.18, weight: .heavy), color: Color(hex: "96390C"))
+                .font(.system(size: size, weight: .bold, design: .rounded))
+                .environment(\.layoutDirection, pack.rtl ? .rightToLeft : .leftToRight)
+                .frame(maxWidth: .infinity).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).disabled(!reader.soundOn)
+    }
+
+    private func transcript(_ lines: [Reading]) -> some View {
         let size: CGFloat = lines.count > 2 ? 17 : 21
         return VStack(spacing: 2) {
-            if show {
+            if !lines.isEmpty {
                 ForEach(lines.indices, id: \.self) { i in
-                    let line = lines[i]
-                    SpokenText(text: line.text, active: reader.emphasis(for: line),
-                               emphasis: .system(size: size * 1.18, weight: .heavy), color: Color(hex: "96390C"))
-                        .font(.system(size: size, weight: .bold, design: .rounded))
-                        .environment(\.layoutDirection, pack.rtl ? .rightToLeft : .leftToRight)
-                        .id(i)
+                    replayLine(lines[i], size: size).id(i)
                 }
             } else {
                 Text("הקשיבו לסיפור").font(.title3.bold())

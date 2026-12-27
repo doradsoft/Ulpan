@@ -70,9 +70,8 @@ struct AdventurePack: Decodable {
                 .room(RoomTask(steps: steps, places: places, tray: tray(steps.map(\.item), from: words, width: width)))
             }
         case cards.story:
-            return stories.shuffled().prefix(width).flatMap { story -> [Adventure] in
-                let choice = Adventure.story(StoryTask(story: story, ordering: false))
-                return level == .little ? [choice] : [choice, .story(StoryTask(story: story, ordering: true))]
+            return stories.shuffled().prefix(width).map { story in
+                .story(StoryTask(story: story, level: level))
             }
         case cards.shop:
             let deck = shop.filter { (1...width).contains($0.count) }
@@ -142,25 +141,40 @@ struct RoomTask {
 }
 
 struct StoryTask {
+    enum Pick { case wrong, solved, beginOrdering, ordered, ignored }
+
     let story: AdventurePack.Story
-    let ordering: Bool
-    let choices: [AdventurePack.Story.Scene]
+    private let level: Level
+    private(set) var ordering = false
+    private(set) var choices: [AdventurePack.Story.Scene]
     private(set) var ordered = [String]()
 
-    init(story: AdventurePack.Story, ordering: Bool) {
+    init(story: AdventurePack.Story, level: Level) {
         self.story = story
-        self.ordering = ordering
-        choices = ordering ? reordered(story.scenes) : story.scenes.shuffled()
+        self.level = level
+        choices = reordered(story.scenes)
     }
 
     var canCheck: Bool { ordering && ordered.count == choices.count }
     var correct: Bool { canCheck && ordered == story.scenes.map(\.item) }
 
-    mutating func choose(_ item: String) -> Bool? {
-        guard choices.contains(where: { $0.item == item }) else { return nil }
-        if !ordering { return item == story.answer }
-        if !ordered.contains(item) { ordered.append(item) }
-        return nil
+    mutating func choose(_ item: String) -> Pick {
+        guard choices.contains(where: { $0.item == item }), !ordered.contains(item) else { return .ignored }
+        if ordering {
+            ordered.append(item)
+            return .ordered
+        }
+        guard item == story.answer else { return .wrong }
+        guard level != .little else { return .solved }
+        // Keep this story in the same stage. A fresh layout must not give away the timeline.
+        var mix = reordered(story.scenes)
+        if mix == choices {
+            mix.reverse()
+            if mix == story.scenes { mix.swapAt(0, 1) }
+        }
+        choices = mix
+        ordering = true
+        return .beginOrdering
     }
 
     mutating func undo() { _ = ordered.popLast() }
@@ -198,7 +212,7 @@ enum Adventure {
     var meaning: String {
         switch self {
         case .room(let task): task.prompt.map(\.he).joined(separator: " ")
-        case .story(let task): task.story.he + (task.ordering ? "" : " " + task.story.questionHe)
+        case .story(let task): task.story.he + (task.ordering ? "" : "\n" + task.story.questionHe)
         case .shop(let task): task.requests.map(\.he).joined(separator: " ")
         }
     }
@@ -211,9 +225,11 @@ enum Adventure {
         }
     }
 
-    func showsText(_ level: Level, hint: Bool, solved: Bool) -> Bool {
-        if case .story = self, level == .teen { return hint || solved }
-        return true
+    func visibleLines(_ level: Level, hint: Bool, solved: Bool, audioAvailable: Bool) -> [String] {
+        if case .story(let task) = self, level == .teen, !hint, !solved, audioAvailable {
+            return task.ordering ? [] : [task.story.question]
+        }
+        return lines
     }
 
     var opening: String {

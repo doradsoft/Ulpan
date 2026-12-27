@@ -450,7 +450,6 @@ export function useBoardReader(
     [resolveReading, runSequence],
   );
 
-
   const playApplauseOnly = useCallback(
     (kind: "STAGE" | "GAME") => {
       void runSequence([], kind, false);

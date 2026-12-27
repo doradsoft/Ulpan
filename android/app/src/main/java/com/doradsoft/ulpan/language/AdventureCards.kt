@@ -45,7 +45,11 @@ internal fun StoryPictures(
     CompositionLocalProvider(LocalLayoutDirection provides if (pack.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val cols = if (!ordering && maxWidth < 500.dp && height >= 610.dp) 2 else 3
-            val available = if (ordering) height - 360.dp else height - 310.dp
+            val available = height - when {
+                ordering -> 425.dp
+                cols == 2 -> 400.dp
+                else -> 338.dp
+            }
             val size = minOf((maxWidth - 10.dp * (cols - 1)) / cols,
                 (available / if (ordering || cols == 2) 2 else 1).coerceIn(84.dp, 260.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -122,6 +126,28 @@ internal fun Market(
             }
         }
     }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val sideBySide = maxWidth >= 530.dp && height < 560.dp
+        if (sideBySide) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.weight(1.15f)) { Products(board, play, pack, reader, height, choose, counts) }
+                Box(Modifier.weight(1f)) { Basket(pack, play, reader, height, counts, clarification) }
+            }
+        } else Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Products(board, play, pack, reader, height, choose, counts)
+            Basket(pack, play, reader, height, counts, clarification)
+        }
+    }
+}
+
+@Composable
+private fun Products(
+    board: ShopBoard, play: AdventurePlay, pack: AdventurePack, reader: BoardReader<Reading>,
+    height: Dp, choose: (String) -> Unit, counts: Map<String, Int>,
+) {
+    val voice = pack.pronunciations
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val size = minOf((maxWidth - 8.dp * (board.choices.size - 1)) / board.choices.size,
             (height * .2f).coerceIn(66.dp, 176.dp))
@@ -139,6 +165,14 @@ internal fun Market(
             }
         }
     }
+}
+
+@Composable
+private fun Basket(
+    pack: AdventurePack, play: AdventurePlay, reader: BoardReader<Reading>, height: Dp,
+    counts: Map<String, Int>, clarification: List<String>,
+) {
+    val voice = pack.pronunciations
     Column(Modifier.widthIn(max = 565.dp).fillMaxWidth()
         .background(if (play.wrong) blush else if (play.solved) mint else Color(0xFFFFE9C6), RoundedCornerShape(18.dp))
         .padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -160,11 +194,11 @@ internal fun Market(
             }, horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally)) {
                 for ((id, count) in counts) {
                     val entry = pack.words.getValue(id)
-                    Box(Modifier.size(size).clickable(role = Role.Button) {
+                    Box(Modifier.size(size).testTag("shop-count-$id").clickable(role = Role.Button) {
                         reader.preview(voice.getValue(entry.text))
                     }) {
                         Illustration(entry, Modifier.fillMaxSize().padding(2.dp))
-                        Text(count.toString(), Modifier.align(Alignment.TopEnd).testTag("shop-count-$id")
+                        Text(count.toString(), Modifier.align(Alignment.TopEnd)
                             .background(Teal, CircleShape).padding(horizontal = 7.dp, vertical = 1.dp),
                             color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                     }

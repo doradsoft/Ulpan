@@ -93,7 +93,7 @@ test("story holds are ungraded; TEEN listens, reads with a hint, orders, correct
   const card = (id: string) => page.getByTestId(`story-card-${id}`);
   await fits(page);
   await page.getByTestId("sound-toggle").click();
-  await expect(line(page)).toHaveCount(0);
+  await expect(line(page)).toHaveText(story.question);
   await page.getByTestId("language-replay").click();
   await page.getByTestId("hint-button").click();
   await expect(hint(page)).toContainText(story.questionHe);

@@ -18,7 +18,7 @@ test("every level compares real fractions, with equivalent forms and both winnin
             n < d &&
             b < c &&
             Math.max(c, d) <= [0, 4, 6, 10][level],
-        ).toBeTrue();
+        ).toBe(true);
         const delta = n * c - b * d;
         sides.add(Math.sign(delta));
         const small = Math.min(n * (2520 / d), b * (2520 / c));
@@ -26,9 +26,9 @@ test("every level compares real fractions, with equivalent forms and both winnin
         pairs.add(`${small}-${large}`);
         if (!delta) {
           equal++;
-          expect(c).not.toBe(d);
+          expect(c === d).toBe(false);
         } else if (level === 3) {
-          expect(c).not.toBe(d);
+          expect(c === d).toBe(false);
           expect(6 * Math.abs(delta)).toBeLessThanOrEqual(d * c);
         }
       }
