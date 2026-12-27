@@ -6,3 +6,5 @@ gradlew text eol=lf
 *.onnx binary
 *.woff2 binary
 *.ttf binary
+# Font verification checks the release bytes on Windows too.
+android/app/src/main/assets/licenses/AlHeperek.txt text eol=lf
