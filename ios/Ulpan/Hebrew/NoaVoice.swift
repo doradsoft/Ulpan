@@ -30,7 +30,9 @@ struct Reading: Hashable {
             let end = indices[range.upperBound]
             return start..<end
         }
-        self.sounds = Self.segments(pronunciation)
+        // Written text indexes Swift characters. IPA indexes individual model symbols, including
+        // combining marks such as the syllabic consonant in "kitten" (n + U+0329).
+        self.sounds = Self.segments(pronunciation, phonemes: true)
     }
 
     static func lookup(_ text: String) -> Reading? {
@@ -55,7 +57,7 @@ struct Reading: Hashable {
         }
     }
 
-    private static func segments(_ marked: String) -> [Range<Int>] {
+    private static func segments(_ marked: String, phonemes: Bool = false) -> [Range<Int>] {
         var spans = [Range<Int>]()
         var start = 0, end = 0
         for ch in marked + "|" {
@@ -64,7 +66,7 @@ struct Reading: Hashable {
                 if ch == " " { end += 1 }
                 start = end
             } else {
-                end += 1
+                end += phonemes ? ch.unicodeScalars.count : 1
             }
         }
         return spans
@@ -188,7 +190,7 @@ private final class NoaVoice {
             return id
         }
         let input = NoaInput(reading)
-        let ipa = input.text
+        let ipa = input.text.unicodeScalars
         var ids = Array(repeating: try token("_"), count: ipa.count * 2 + 2)
         ids[0] = try token("^")
         for (i, ch) in ipa.enumerated() { ids[2 * i + 1] = try token(String(ch)) }

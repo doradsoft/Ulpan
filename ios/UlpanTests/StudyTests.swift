@@ -5,7 +5,8 @@ import XCTest
 final class StudyTests: XCTestCase {
     func testSourcesCoverTheCompleteDiagrams() throws {
         let units = StudyText.units
-        XCTAssertEqual(units.count, 52)
+        XCTAssertEqual(units.count, 55)
+        for id in ["LANG_ROOM", "LANG_STORY", "LANG_SHOP"] { XCTAssertNotNil(units[id], id) }
         let fragrances = try XCTUnwrap(units["FRAGRANCE"]?.cards)
         XCTAssertEqual(fragrances.count, 3)
         for card in fragrances {

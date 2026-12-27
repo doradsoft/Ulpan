@@ -99,6 +99,8 @@ final class GameSession: ObservableObject {
     var onLetter: ((Int) -> Void)?
     var onEnter: (() -> Void)?
     private var narration = [Reading]()
+    private var spokenInstructions = [Reading]()
+    private var hintDuration = 4.2
     private var restoreSolved = false
     private var retryTask: Task<Void, Never>?
     private var hintTask: Task<Void, Never>?
@@ -128,7 +130,7 @@ final class GameSession: ObservableObject {
     }
 
     func begin(total: Int, question: String, source: String = "", hint: Bool = false,
-               narration: [Reading] = [], autoplay: (() -> Void)? = nil) {
+               hintDuration: Double = 4.2, narration: [Reading] = [], autoplay: (() -> Void)? = nil) {
         reader.stop()
         dismissHint()
         pairs.begin()
@@ -141,7 +143,9 @@ final class GameSession: ObservableObject {
         self.question = question
         self.source = source
         self.hasHint = hint
+        self.hintDuration = hintDuration
         self.narration = narration
+        spokenInstructions = []
         guard !solved else { return }
         if let autoplay { autoplay() } else { repeatPrompt() }
     }
@@ -163,9 +167,22 @@ final class GameSession: ObservableObject {
 
     func repeatPrompt() {
         guard reader.soundOn else { return }
+        if let first = spokenInstructions.first {
+            reader.read(first, followedBy: Array(spokenInstructions.dropFirst()))
+            return
+        }
         let prompt = reader.reading(question) ?? Reading(question, "")
         reader.read(prompt, followedBy: narration)
         if !narration.isEmpty { reader.prepare(narration) }
+    }
+
+    /// Some lessons display directions in Hebrew but ask the child to listen in another language.
+    func speakInstructions(_ lines: [Reading], question: String? = nil) {
+        if let question { self.question = question }
+        retryTask?.cancel()
+        retrying = false
+        spokenInstructions = lines
+        repeatPrompt()
     }
 
     func say(_ text: String) { reader.say(text) }
@@ -209,8 +226,8 @@ final class GameSession: ObservableObject {
         guard hasHint, !solved else { return }
         if hint { dismissHint(); return }
         hint = true
-        hintTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(4.2)) } catch { return }
+        hintTask = Task { [weak self, hintDuration] in
+            do { try await Task.sleep(for: .seconds(hintDuration)) } catch { return }
             self?.hint = false
         }
     }

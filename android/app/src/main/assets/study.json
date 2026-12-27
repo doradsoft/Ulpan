@@ -129,6 +129,105 @@
     ],
     "caption": "נסו להיזכר באיות כשהמילה מכוסה, ואז בדקו אות אחר אות."
   },
+  "LANG_ROOM": {
+    "title": "החדר שלי באנגלית",
+    "passages": [],
+    "explanation": "הקשיבו לשם החפץ ואז למילה שמספרת איפה להניח אותו. מילת המקום באה לפני השולחן במשפט.",
+    "diagram": "איפה הכדור?",
+    "cards": [
+      {
+        "title": "על השולחן",
+        "subtitle": "⁦on the table⁩",
+        "detail": "הכדור מונח על משטח השולחן.",
+        "art": [
+          "logo_lang_room"
+        ]
+      },
+      {
+        "title": "מתחת לשולחן",
+        "subtitle": "⁦under the table⁩",
+        "detail": "הכדור בין רגלי השולחן, על הרצפה.",
+        "art": [
+          "lang_ball"
+        ]
+      },
+      {
+        "title": "ליד השולחן",
+        "subtitle": "⁦next to the table⁩",
+        "detail": "הכדור לצד השולחן, מחוץ לשטח שמתחתיו.",
+        "art": [
+          "lang_table"
+        ]
+      }
+    ],
+    "caption": "הקשיבו גם לצבע. למשל, חפשו את הספל הכחול כשאתם שומעים ⁦the blue cup⁩."
+  },
+  "LANG_STORY": {
+    "title": "סיפור באנגלית",
+    "passages": [],
+    "explanation": "הקשיבו למעשים לפי הסדר. מי עשה מה? חזרו על כל משפט והצביעו על התמונה שמתארת אותו.",
+    "diagram": "סלט פירות בשלושה צעדים",
+    "cards": [
+      {
+        "title": "בהתחלה",
+        "subtitle": "⁦A boy picks a strawberry.⁩",
+        "detail": "ילד קוטף תות.",
+        "art": [
+          "scene_fruit_1"
+        ]
+      },
+      {
+        "title": "אחר כך",
+        "subtitle": "⁦He washes a green apple.⁩",
+        "detail": "הוא שוטף תפוח ירוק.",
+        "art": [
+          "scene_fruit_2"
+        ]
+      },
+      {
+        "title": "בסוף",
+        "subtitle": "⁦He peels a banana.⁩",
+        "detail": "הוא מקלף בננה.",
+        "art": [
+          "scene_fruit_3"
+        ]
+      }
+    ],
+    "caption": "שימו לב לפעולה שבשאלה. מה הילד שוטף? את התפוח."
+  },
+  "LANG_SHOP": {
+    "title": "החנות שלי באנגלית",
+    "passages": [],
+    "explanation": "הקשיבו לכמות ולשם המוצר. הוסיפו לסל רק מה שהלקוח ביקש. אפשר לשאול שוב על המוצר או על הכמות.",
+    "diagram": "שיחה בחנות",
+    "cards": [
+      {
+        "title": "שני תפוחים בבקשה",
+        "subtitle": "⁦Two apples, please.⁩",
+        "detail": "קודם אומרים כמה רוצים, ואחר כך מה רוצים.",
+        "art": [
+          "color_green"
+        ]
+      },
+      {
+        "title": "איזה מוצר?",
+        "subtitle": "⁦Which item?⁩",
+        "detail": "כדי לשמוע שוב את שם המוצר, שאלו איזה פריט הלקוח רוצה.",
+        "art": [
+          "lang_customer"
+        ]
+      },
+      {
+        "title": "כמה?",
+        "subtitle": "⁦How many?⁩",
+        "detail": "הקשיבו למספר וספרו את הפריטים שבסל.",
+        "art": [
+          "logo_lang_shop"
+        ]
+      }
+    ],
+    "caption": "כשאומרים ⁦one apple⁩ מבקשים תפוח אחד. כשאומרים ⁦two apples⁩ מוסיפים לצורת הרבים את האות ⁦s⁩."
+  },
   "LANG_TALK": {
     "title": "שיחה באנגלית",
     "passages": [],
