@@ -21,11 +21,23 @@ const { fragrances }: VisualCurriculumJson = JSON.parse(
 const formulas = {
   TREE: "בורא עצי בשמים",
   HERB: "בורא עשבי בשמים",
-  FRUIT: "הנותן ריח טוב בפירות",
   MIXED: "בורא מיני בשמים",
 };
 
 describe("ברכות הריח", () => {
+  test("the shared curriculum limits play and study to trees, herbs and blends", () => {
+    expect(fragrances.length).toBe(13);
+    expect(new Set(fragrances.map((f) => f.image)).size).toBe(13);
+    expect(new Set(fragrances.map((f) => f.group))).toEqual(
+      new Set(Object.keys(formulas)),
+    );
+    const study = getServerStudyUnits().FRAGRANCE;
+    expect(study.cards?.map((card) => card.title)).toEqual(
+      Object.values(formulas),
+    );
+    expect(JSON.stringify(study).includes("ריח טוב בפירות")).toBe(false);
+  });
+
   test("the lesson, study pictures and spoken answers all ship offline", () => {
     const card = getServerCatalog().cards.find((c) => c.id === "FRAGRANCE");
     expect(card?.title).toBe("ברכות הריח");
@@ -66,12 +78,13 @@ describe("ברכות הריח", () => {
   test("each board deals one different pictured specimen for every supported blessing", () => {
     expect(fragranceBoards(fragrances, 0)).toEqual([]);
     for (const level of [1, 2, 3] as const) {
-      const expected = Object.keys(formulas).slice(0, level + 1);
+      const expected =
+        level === 3 ? ["TREE", "HERB", "MIXED"] : ["TREE", "HERB"];
       const boards = fragranceBoards(fragrances, level);
       expect(boards.length).toBe(4);
       for (const board of boards) {
         expect(board.map((f) => f.group)).toEqual(expected);
-        expect(new Set(board.map((f) => f.image)).size).toBe(level + 1);
+        expect(new Set(board.map((f) => f.image)).size).toBe(expected.length);
       }
       for (const group of expected) {
         const pool = fragrances.filter((f) => f.group === group);

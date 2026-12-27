@@ -1,14 +1,10 @@
 .fragrance-board {
   --line-padding: clamp(4px, 2vw, 14px);
-  --fragrance-size: clamp(44px, min(20vw, 9.5dvh), 112px);
+  --fragrance-size: clamp(52px, min(26vw, 14dvh), 140px);
 }
 
 .fragrance-board[data-pairs="2"] {
   --fragrance-size: clamp(60px, min(29vw, 18dvh), 176px);
-}
-
-.fragrance-board[data-pairs="3"] {
-  --fragrance-size: clamp(52px, min(26vw, 14dvh), 140px);
 }
 
 .fragrance-board > div > .choice-tile {
@@ -64,7 +60,7 @@
 }
 
 @media (max-width: 320px) {
-  .fragrance-board[data-pairs="4"] {
+  .fragrance-board[data-pairs="3"] {
     --fragrance-size: 44px;
   }
 }
