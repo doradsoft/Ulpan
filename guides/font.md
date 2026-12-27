@@ -11,16 +11,13 @@ The font has regular, semibold and bold weights. A heavier weight uses bold. [he
 
 ## New versions
 
-The [Al HaPerek font workflow](../.github/workflows/font.yml) looks for a newer stable release every day. It checks the archive against its GitHub digest and every file against the release manifest, then opens a pull request for the apps and the website together. Compare the lettering and any license change before merging, as in Bible On Site.
+The [Al HaPerek font workflow](../.github/workflows/font.yml) checks every day which release Bible On Site uses. When it is newer than Ulpan's, the workflow checks every font file against the hashes in Bible On Site's manifest and opens a pull request for the apps and the website together.
 
-The workflow reads the private font repository through the same GitHub App as Bible On Site. It does nothing until these are set under **Settings › Secrets and variables › Actions**:
+The font repository is private, so the files come from Bible On Site's public one. A new release therefore reaches Ulpan after it has been reviewed and merged there. This needs no secrets.
 
-| Name | Kind | Value |
-| --- | --- | --- |
-| `FONT_RELEASE_READER_CLIENT_ID` | Variable | The client ID of the font reader app |
-| `FONT_RELEASE_READER_PRIVATE_KEY` | Secret | A private key of that app |
-| `BOT_PAT` | Secret | A token that may write contents and pull requests in this repository. Pull requests opened with it start the usual checks |
+The pull request needs two things from a maintainer:
 
-The app stays installed on `bible-on-site/al-heperek-font` alone, with read access to its contents. It does not need to be installed on this repository.
+- **Once:** under [Settings › Actions › General](https://github.com/doradsoft/Ulpan/settings/actions), **Allow GitHub Actions to create and approve pull requests** must be on.
+- **Each time:** choose **Approve workflows to run** in the pull request to start its checks, then look over the lettering and any license change before merging.
 
-To install a release by hand, sign in to `gh` with an account that can read the font repository and run `python tools/heperek_font.py update`.
+To install a release by hand, run `python tools/heperek_font.py update`.
