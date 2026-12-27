@@ -153,7 +153,9 @@ class AdventureScreenTest {
     @Test fun tappingAWordHighlightsOnlyThatWordAndTheSignStillReplaysTheLine() {
         sound.value = true
         show(Game.LANG_ROOM, Difficulty.LITTLE)
-        fun lit() = line(0).spanStyles.map { line(0).text.substring(it.start, it.end) }
+        fun lit() = line(0).let { text ->
+            text.spanStyles.map { text.text.substring(it.start, it.end) }
+        }
         val words = line(0).text.split(' ')
         ui.waitUntil(30_000) { lit().isNotEmpty() }
         ui.waitUntil(20_000) { lit().isEmpty() }
@@ -166,9 +168,20 @@ class AdventureScreenTest {
         ui.runOnIdle { actions.last().action() }
         ui.waitUntil(5_000) { lit() == words.takeLast(1) }
         ui.waitUntil(20_000) { lit().isEmpty() }
-        click("language-replay")
-        val heard = mutableSetOf<String>()
-        ui.waitUntil(20_000) { heard += lit(); heard.containsAll(words.take(3)) }
+        // At 1.75x the whole highlight for "the" can fall between two Compose
+        // queries. Check progress across the line through its final word at
+        // both replay speeds, instead of requiring that particular frame.
+        repeat(2) {
+            click("language-replay")
+            val heard = mutableSetOf<String>()
+            ui.waitUntil(5_000) {
+                heard += lit()
+                words.last() in heard
+            }
+            assertTrue("Expected a full replay of $words, observed $heard",
+                heard.size >= 3 && words.take(3).any { it in heard })
+            ui.waitUntil(5_000) { lit().isEmpty() }
+        }
         sound.value = false
         assertTrue(node("language-replay").fetchSemanticsNode().config[SemanticsActions.CustomActions].isEmpty())
     }
