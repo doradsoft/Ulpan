@@ -16,6 +16,146 @@ final class LaunchTests: XCTestCase {
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards
         XCTAssertEqual(lessons.count, 143)
+        try await withWindow { window, reader, day in
+            for lesson in lessons {
+                let level = try XCTUnwrap(lesson.levels.first, lesson.id)
+                try await show(lesson, level: level, day: day, window: window, reader: reader)
+            }
+        }
+    }
+
+    @MainActor
+    func testShoppingMovesFromOffersToExpiryDatesAndAReceiptWithTwoErrors() async throws {
+        try await checkRounds("SMART_SHOPPING", .teen, [
+            ShopTrip.question, ShopTrip.question, MealPlan.question,
+            ShopTrip.question, ReceiptCheck.twoQuestion, ShopTrip.question,
+        ]) { s in
+            if s.stage == 2 { XCTAssertTrue(s.source.contains("יש יותר אוכל מימים")) }
+            if s.stage == 5 {
+                // The final shopping list needs two different products. One pack can never finish it.
+                let buy = try XCTUnwrap(s.onNumber)
+                buy(0)
+                XCTAssertFalse(s.hint)
+                XCTAssertFalse(s.solved || s.retrying)
+            }
+        }
+    }
+
+    @MainActor
+    func testCurrencyCounterSwitchesBetweenWhatTheCustomerPaysAndReceives() async throws {
+        try await checkRounds("CURRENCY", .teen, [
+            Postcards.question, Exchange.payQuestion, Exchange.payerQuestion,
+            WorldShops.question, Exchange.takerQuestion, RateMove.question,
+        ]) { s in
+            if s.stage == 2 || s.stage == 4 {
+                XCTAssertEqual(s.source, "שערי תרגול בלבד, לא השער של היום")
+                let pay = try XCTUnwrap(s.onNumber)
+                pay(0) // One shekel is a partial payment in either direction.
+                XCTAssertFalse(s.hint)
+                XCTAssertFalse(s.solved || s.retrying)
+            }
+        }
+    }
+
+    @MainActor
+    func testCountingCoinsCompletesPaymentAndTheNextCustomerStartsFresh() async throws {
+        let prices = [3, 4, 6, 7, 8, 9]
+        let possibleAmounts = [prices, [2, 5, 10], prices, Array(1...7)]
+        var paid = [Int]()
+        try await checkRounds("SHEKELS", .little, [
+            MoneyTask.pay.question, MoneyTask.breakUp.question, MoneyTask.pay.question, MoneyTask.change.question,
+        ]) { s in
+            let put = try XCTUnwrap(s.onNumber)
+            // Paying, breaking a coin and giving change all accept one-shekel coins.
+            var count = 0
+            while !s.solved && count < 10 {
+                put(0)
+                count += 1
+                XCTAssertFalse(s.retrying)
+            }
+            XCTAssertTrue(possibleAmounts[s.stage].contains(count))
+            paid.append(count)
+            XCTAssertTrue(s.solved)
+            XCTAssertEqual(s.pairs.answers, 1)
+            put(0)
+            XCTAssertEqual(s.pairs.answers, 1)
+        }
+        XCTAssertNotEqual(paid[0], paid[2], "The two purchases should have different prices")
+    }
+
+    @MainActor
+    func testScaleAcceptsFiftyGramScoopsInEmptyAndPartlyFilledBowls() async throws {
+        try await checkRounds("KITCHEN_MEASURE", .big, [
+            Kitchen.pourRecipe, Kitchen.weighRecipe, Kitchen.pourRecipe, Kitchen.weighRecipe,
+        ]) { s in
+            guard s.question == Kitchen.weighRecipe else { return }
+            let scoop = try XCTUnwrap(s.onNumber)
+            // The empty bowl needs 250–600 g. The last recipe already has some and needs another 150–400 g.
+            let needed = s.stage == 1 ? 5...12 : 3...8
+            var count = 0
+            while !s.solved && count < needed.upperBound {
+                scoop(0)
+                count += 1
+                XCTAssertFalse(s.retrying)
+            }
+            XCTAssertTrue(needed.contains(count))
+            XCTAssertTrue(s.solved)
+            XCTAssertEqual(s.pairs.answers, 1)
+        }
+    }
+
+    @MainActor
+    func testBrokenRulerWarningAppearsOnlyOnTheSecondMeasurement() async throws {
+        try await checkRounds("LENGTH_MEASURE", .teen, [
+            LengthTask.order.question, Sizes.question, LengthTask.match.question,
+            LengthTask.match.question, LengthTask.gap.question,
+        ]) { s in
+            XCTAssertEqual(s.source.contains("הסרגל נשבר"), s.stage == 3)
+            if s.stage == 1 {
+                let pick = try XCTUnwrap(s.onNumber)
+                pick(0)
+                XCTAssertFalse(s.hint)
+                XCTAssertEqual(s.pairs.answers, 0)
+            }
+        }
+    }
+
+    /// Verify the prompts, progress and controls installed by successive boards, including
+    /// transitions where two different boards use exactly the same question.
+    @MainActor
+    private func checkRounds(_ id: String, _ level: Level, _ questions: [String],
+                             exercise: @MainActor (GameSession) throws -> Void) async throws {
+        let lesson = try XCTUnwrap(Catalog.shared.cards.first { $0.id == id })
+        XCTAssertTrue(lesson.levels.contains(level))
+        try await withWindow { window, reader, day in
+            try await show(lesson, level: level, day: day, window: window, reader: reader) { s in
+                for (stage, question) in questions.enumerated() {
+                    if stage > 0 {
+                        let before = s.boardID
+                        let next = try XCTUnwrap(s.next, id)
+                        s.jump(to: next, solved: false)
+                        for _ in 0..<80 {
+                            try await Task.sleep(for: .milliseconds(25))
+                            if s.boardID != before { break }
+                        }
+                        XCTAssertNotEqual(s.boardID, before, id)
+                    }
+                    XCTAssertEqual(s.stage, stage, id)
+                    XCTAssertEqual(s.total, questions.count, id)
+                    XCTAssertEqual(s.question, question, id)
+                    XCTAssertFalse(s.solved || s.retrying || s.hint, id)
+                    XCTAssertEqual(s.pairs.answers, 0, id)
+                    s.toggleHint()
+                    XCTAssertTrue(s.hint, id)
+                    try exercise(s)
+                }
+                XCTAssertNil(s.next, id)
+            }
+        }
+    }
+
+    @MainActor
+    private func withWindow(_ run: @MainActor (UIWindow, BoardReader, HebrewDay) async throws -> Void) async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let previous = scene.windows.first(where: \.isKeyWindow)
         let window = UIWindow(windowScene: scene)
@@ -27,14 +167,12 @@ final class LaunchTests: XCTestCase {
         let reader = BoardReader()
         reader.soundOn = false
         let day = try XCTUnwrap(HebrewDay(year: 5786, month: 6, day: 25))
-        for lesson in lessons {
-            try await show(lesson, day: day, window: window, reader: reader)
-        }
+        try await run(window, reader, day)
     }
 
     @MainActor
-    private func show(_ lesson: Lesson, day: HebrewDay, window: UIWindow, reader: BoardReader) async throws {
-        let level = try XCTUnwrap(lesson.levels.first, lesson.id)
+    private func show(_ lesson: Lesson, level: Level, day: HebrewDay, window: UIWindow, reader: BoardReader,
+                      inspect: @MainActor (GameSession) async throws -> Void = { _ in }) async throws {
         let session = GameSession(lesson: lesson, level: level, today: day, reader: reader)
         let board = GameScreen(s: session, reader: reader, exit: {}, restart: { _ in })
             .environment(\.layoutDirection, .rightToLeft)
@@ -78,6 +216,7 @@ final class LaunchTests: XCTestCase {
             XCTAssertEqual(session.total, sentence ? 4 : 3)
             XCTAssertEqual(session.question, sentence ? pack.instructions.sentence : pack.instructions.picture)
         }
+        try await inspect(session)
         XCTAssertFalse(reader.soundOn, lesson.id)
     }
 }
