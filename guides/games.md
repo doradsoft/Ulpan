@@ -360,15 +360,14 @@ The examples use [plain wheat bread, tree fruit and vegetables](https://he.wikis
 
 ### ברכות הריח
 
-Open **תורה → משנה → ברכות הריח**. Tap an item to hear its name or hold an answer to hear it before choosing. Each of the four boards uses a different example for every blessing. **לימוד** shows how to distinguish the sources of the scents.
+Open **תורה → משנה → ברכות הריח**. Tap an item to hear its name or hold an answer to hear it before choosing. Each of the four boards uses a different example for every blessing. The קטנים level labels each plant with עץ or עשב. גדולים removes these clues. נוער adds ground blends. **לימוד** shows how to distinguish the sources of the scents.
 
-Assume a weekday, a noticeable pleasant scent and a person taking each item separately to enjoy its smell. Match the specific blessing לכתחילה. Customs for Havdalah vary. See [Berakhot 43b](https://he.wikisource.org/wiki/ברכות_מג_ב), [Orach Chaim 216:1–3, 6–10, 14](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רטז) and [Mishnah Berurah 216:9, 13, 17](https://he.wikisource.org/wiki/משנה_ברורה_על_אורח_חיים_רטז).
+Assume a weekday, a noticeable pleasant scent and a person taking each item separately to enjoy its smell. Match the specific blessing לכתחילה. Customs for Havdalah vary. See [Berakhot 43b](https://he.wikisource.org/wiki/ברכות_מג_ב), [Orach Chaim 216:1–3, 7–10](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_רטז) and [Mishnah Berurah 216:13, 17](https://he.wikisource.org/wiki/משנה_ברורה_על_אורח_חיים_רטז).
 
 | Level introduced | Blessing | Cases on the cards |
 | --- | --- | --- |
 | קטנים | בורא עצי בשמים | Myrtle, fragrant rose, jasmine, rosemary and honeysuckle. Woody shrubs count as trees. See [Peninei Halakha, Berakhot 14:5](https://ph.yhb.org.il/10-14-05/). |
 | קטנים | בורא עשבי בשמים | [Sweet violet](https://daf-yomi.com/DYItemDetails.aspx?itemId=47066), hyacinth, soft-stemmed wild narcissus and specifically soft-stemmed annual basil grown anew each year. See the two herb criteria in [Berakhot 14:5](https://ph.yhb.org.il/10-14-05/) and [the distinction between types of basil](https://halachayomit.co.il/he/ReadHalacha.aspx?HalachaID=3038). |
-| גדולים | הנותן ריח טוב בפירות | Whole edible apple, orange, pineapple and etrog outside its mitzvah use. The study card includes the variant אשר נתן ריח טוב בפירות. See [Rambam, Berakhot 9:1](https://he.wikisource.org/wiki/רמב"ם_הלכות_ברכות_ט) and [Halacha Yomit on fragrant fruit](https://halachayomit.co.il/he/ReadHalacha.aspx?HalachaID=3039). |
 | נוער | בורא מיני בשמים | Each mortar contains woody and herbaceous aromatics ground together so finely they cannot be separated. See [Seder Birkat HaNehenin 11:7](https://he.wikisource.org/wiki/סידור_תורה_אור/סדר_ברכת_הנהנין). |
 
 ### מערבבים צבעים

@@ -146,7 +146,7 @@ def library():
     result = dict(scenes=scenes, animals=animals, roles=roles, settings=settings, foods=foods, fragrances=fragrances, tour=tour,
                   temple=temple, cities=cities, anatomy=anatomy())
     counts = {k: len(v) for k, v in result.items()}
-    if counts != dict(scenes=35, animals=14, roles=15, settings=7, foods=17, fragrances=17,
+    if counts != dict(scenes=35, animals=14, roles=15, settings=7, foods=17, fragrances=13,
                       tour=8, temple=13, cities=6, anatomy=5):
         raise ValueError(f"Check the visual curriculum against spec.md, parsed {counts}")
     return result

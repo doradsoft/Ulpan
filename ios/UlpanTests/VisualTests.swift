@@ -90,11 +90,12 @@ final class VisualTests: XCTestCase {
     }
 
     func testFragranceBoardsUseTheSpecificBlessingAndExhaustEachPool() {
-        let groups = ["TREE", "HERB", "FRUIT", "MIXED"]
-        let blessings = ["בורא עצי בשמים", "בורא עשבי בשמים", "הנותן ריח טוב בפירות", "בורא מיני בשמים"]
+        let groups = ["TREE", "HERB", "MIXED"]
+        let blessings = ["בורא עצי בשמים", "בורא עשבי בשמים", "בורא מיני בשמים"]
         XCTAssertTrue(book.fragranceBoards(.baby).isEmpty)
+        XCTAssertEqual(book.fragrances.count, 13)
         XCTAssertEqual(Set(book.fragrances.map(\.group)), Set(groups))
-        for (name, group) in [("הדס", "TREE"), ("סיגל ריחני", "HERB"), ("אתרוג", "FRUIT")] {
+        for (name, group) in [("הדס", "TREE"), ("סיגל ריחני", "HERB")] {
             XCTAssertEqual(book.fragrances.first { $0.name == name }?.group, group)
         }
         XCTAssertTrue(book.fragrances.filter { $0.group == "MIXED" }.allSatisfy { $0.name.contains("טחונים יחד") })
@@ -103,7 +104,7 @@ final class VisualTests: XCTestCase {
             XCTAssertGreaterThan(Set(pool.map(\.name)).count, 1)
             XCTAssertTrue(pool.allSatisfy { $0.blessing == blessing }, group)
         }
-        for (level, count) in [(Level.little, 2), (.big, 3), (.teen, 4)] {
+        for (level, count) in [(Level.little, 2), (.big, 2), (.teen, 3)] {
             var openings = Set<[String]>()
             for _ in 0..<16 {
                 let pages = book.fragranceBoards(level)
