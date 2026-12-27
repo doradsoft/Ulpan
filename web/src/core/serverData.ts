@@ -101,6 +101,8 @@ export function getServerPrivacySections(): Array<{
   const p = path.join(GEN_DIR, "data", "privacy.html");
   const raw = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
   const mainBody = raw.split("<main>")[1]?.split("</main>")[0] ?? "";
+  // The page shows the policy's links. Everything else becomes plain text.
+  const keepLinks = (s: string) => s.replace(/<(?!\/?a[ >])[^>]+>/g, "").trim();
   const stripHtml = (s: string) =>
     s
       .replace(/<[^>]+>/g, "")
@@ -115,7 +117,7 @@ export function getServerPrivacySections(): Array<{
     const heading = hasH2 ? stripHtml(chunk.split("</h2>")[0]) : "";
     const rest = hasH2 ? chunk.split("</h2>")[1] : chunk;
     const paragraphs = Array.from(rest.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g))
-      .map((m) => stripHtml(m[1]))
+      .map((m) => keepLinks(m[1]))
       .filter(Boolean);
     if (heading === "התקדמות ואיפוס") {
       paragraphs.push(

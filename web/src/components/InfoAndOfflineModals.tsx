@@ -64,9 +64,12 @@ export function InfoDialog({
                 </h3>
               )}
               {sec.paragraphs.map((p, i) => (
-                <p key={i} style={{ margin: "0 0 8px", lineHeight: 1.65 }}>
-                  {p}
-                </p>
+                <p
+                  key={i}
+                  style={{ margin: "0 0 8px", lineHeight: 1.65 }}
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: built from docs/index.html
+                  dangerouslySetInnerHTML={{ __html: p }}
+                />
               ))}
             </section>
           ))}

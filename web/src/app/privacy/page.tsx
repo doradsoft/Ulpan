@@ -64,9 +64,12 @@ export default function PrivacyPage() {
             </h2>
           )}
           {sec.paragraphs.map((p, i) => (
-            <p key={i} style={{ margin: "0 0 8px", lineHeight: 1.7 }}>
-              {p}
-            </p>
+            <p
+              key={i}
+              style={{ margin: "0 0 8px", lineHeight: 1.7 }}
+              // biome-ignore lint/security/noDangerouslySetInnerHtml: built from docs/index.html
+              dangerouslySetInnerHTML={{ __html: p }}
+            />
           ))}
         </section>
       ))}

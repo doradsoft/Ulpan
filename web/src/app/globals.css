@@ -119,6 +119,11 @@ select {
   -webkit-touch-callout: default;
 }
 
+.selectable-prose p a {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
 /* Zero-layout-shift read-along syllable/word highlight (spec.md: 1.3x bold on amber without moving neighbors) */
 .spoken-word-wrap {
   display: inline-block;
