@@ -13,7 +13,7 @@ struct CountableNumber: View {
         GeometryReader { geo in
             let size = geo.size
             let numeral = Text(verbatim: String(value))
-                .font(.system(size: 42, weight: .heavy, design: .rounded))
+                .font(.perek(fixed: 42, .heavy))
                 .lineLimit(1).minimumScaleFactor(0.25)
             if size.height >= size.width * 0.9 {
                 VStack(spacing: 0) {

@@ -212,7 +212,7 @@ private struct DropPlay: View {
             let layout = DropLayout(page, g.size)
             ZStack(alignment: .topLeading) {
                 Text(s.solved ? "✓" : page.instruction)
-                    .font(.headline).lineLimit(1).minimumScaleFactor(0.55).foregroundStyle(Color.tealGame)
+                    .font(.perek(.headline)).lineLimit(1).minimumScaleFactor(0.55).foregroundStyle(Color.tealGame)
                     .position(x: g.size.width / 2, y: g.size.height / 2)
                 ForEach(page.targets.indices, id: \.self) { i in lane(i, layout) }
                 ForEach(page.items.indices, id: \.self) { i in piece(i, layout) }
@@ -295,14 +295,14 @@ private struct DropPlay: View {
                     VStack(spacing: 1) {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.tealGame)
                         if let role = item.role {
-                            Text(role.source).font(.caption).minimumScaleFactor(0.6).lineLimit(2)
+                            Text(role.source).font(.perek(.caption)).minimumScaleFactor(0.6).lineLimit(2)
                         }
                     }
                 } else if let symbol = item.symbol {
                     VStack(spacing: 2) {
-                        Text(symbol).font(.system(size: min(46, box.height * 0.43), weight: .bold))
+                        Text(symbol).font(.perek(fixed: min(46, box.height * 0.43), .bold))
                             .minimumScaleFactor(0.18).lineLimit(1).foregroundStyle(Color.tealGame)
-                        Text(item.name).font(.headline).minimumScaleFactor(0.5).lineLimit(2)
+                        Text(item.name).font(.perek(.headline)).minimumScaleFactor(0.5).lineLimit(item.name.wordLines)
                     }.padding(3)
                 } else if let setting = page.setting {
                     TableDrawing(setting: setting, size: item.size!, vessel: false, food: true)
@@ -313,7 +313,7 @@ private struct DropPlay: View {
                                 Text("\(n)").bold().padding(3).background(Color.paper, in: Circle())
                             }
                         }
-                        roleText(item).font(.subheadline).minimumScaleFactor(0.58).lineLimit(3)
+                        roleText(item).font(.perek(.subheadline)).minimumScaleFactor(0.58).lineLimit(3)
                     }.padding(3)
                 }
                 RoundedRectangle(cornerRadius: 12).stroke(active ? Color.orange : Color.tealGame.opacity(0.25))
@@ -352,18 +352,18 @@ private struct DropPlay: View {
                     TableDrawing(setting: setting, size: size, vessel: true, food: !occupants.isEmpty)
                 } else {
                     VStack(spacing: 2) {
-                        Text(goal).font(.headline).minimumScaleFactor(0.5).lineLimit(1)
+                        Text(goal).font(.perek(.headline)).minimumScaleFactor(0.5).lineLimit(1)
                             .padding(2).frame(maxWidth: .infinity)
                             .foregroundStyle(.white)
                             .background(goal.hasPrefix("טמאות") ? Color.indigo : .tealGame,
                                         in: RoundedRectangle(cornerRadius: 7))
                         if let icon = page.symbols[goal] {
                             if occupants.isEmpty {
-                                Text(icon).font(.system(size: min(42, box.height * 0.4)))
+                                Text(icon).font(.perek(fixed: min(42, box.height * 0.4)))
                             }
                             ForEach(occupants, id: \.self) { index in
-                                Text("✓ " + page.items[index].name).font(.headline)
-                                    .minimumScaleFactor(0.5).lineLimit(2).foregroundStyle(Color.tealGame)
+                                Text("✓ " + page.items[index].name).font(.perek(.headline))
+                                    .minimumScaleFactor(0.5).lineLimit(page.items[index].name.wordLines).foregroundStyle(Color.tealGame)
                             }
                         } else if s.id == "ARK" {
                             let copies = goal.hasPrefix("טהורות") ? 7 : 2

@@ -42,10 +42,10 @@ struct StudyPage: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack {
-                Text(text.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Text(text.title).font(.perek(.title2, .bold)).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("חזרה למשחק", action: close)
-                    .font(.headline).frame(minHeight: 44)
+                    .font(.perek(.headline)).frame(minHeight: 44)
                     .accessibilityIdentifier("study-close")
             }
             GeometryReader { geo in
@@ -74,9 +74,9 @@ struct StudyPage: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(text.passages, id: \.source) { passage in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(passage.source).font(.headline).foregroundStyle(Color.tealGame)
+                    Text(passage.source).font(.perek(.headline)).foregroundStyle(Color.tealGame)
                     Text("״\(passage.text)״")
-                        .font(.custom("FrankRuhlLibre-Regular", size: 21, relativeTo: .title3))
+                        .font(.perek(21, relativeTo: .title3))
                         .lineSpacing(5)
                 }
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -89,7 +89,7 @@ struct StudyPage: View {
 
     private var illustration: some View {
         VStack(spacing: 8) {
-            Text(text.diagram).font(.title3.bold()).foregroundStyle(Color.tealGame)
+            Text(text.diagram).font(.perek(.title3, .bold)).foregroundStyle(Color.tealGame)
             switch id {
             case "FIRST_ZION", "CHIEF_RABBIS":
                 ForEach(Appointment.roster(id), id: \.year) { term in
@@ -108,7 +108,7 @@ struct StudyPage: View {
                     StudyCards(cards: cards)
                 }
             }
-            Text(text.caption).font(.callout)
+            Text(text.caption).font(.perek(.callout))
         }
         .multilineTextAlignment(.center)
     }
@@ -123,16 +123,16 @@ private struct StudyCards: View {
                 VStack(alignment: .leading, spacing: 4) {
                     StudyArt(pieces: card.art, ltr: card.ltr ?? false)
                     HStack(alignment: .center, spacing: 8) {
-                        Text(card.title).font(.headline).foregroundStyle(Color.tealGame)
+                        Text(card.title).font(.perek(.headline)).foregroundStyle(Color.tealGame)
                         Spacer(minLength: 4)
                         if let subtitle = card.subtitle, !subtitle.isEmpty {
-                            Text(subtitle).font(.subheadline.weight(.semibold))
+                            Text(subtitle).font(.perek(.subheadline, .semibold))
                                 .foregroundStyle(Color.ink)
                                 .padding(.horizontal, 8).padding(.vertical, 2)
                                 .background(Color(hex: "D8F3ED"), in: RoundedRectangle(cornerRadius: 10))
                         }
                     }
-                    Text(card.detail).font(.body).foregroundStyle(Color.ink)
+                    Text(card.detail).font(.perek(.body)).foregroundStyle(Color.ink)
                         .lineSpacing(3)
                 }
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -170,7 +170,7 @@ private struct StudyArt: View {
                             let width = min(height * size.width / size.height, 116)
                             Art(piece).frame(width: width, height: width * size.height / size.width)
                         } else {
-                            Text(piece).font(.title2.bold()).foregroundStyle(Color.ink)
+                            Text(piece).font(.perek(.title2, .bold)).foregroundStyle(Color.ink)
                         }
                     }
                 }
@@ -192,11 +192,11 @@ private struct StudyRegions: View {
         let shade = index * (Self.colors.count - 1) / (names.count - 1)
         VStack(spacing: 5) {
             HStack(spacing: 6) {
-                Text(String(index + 1)).font(.subheadline.bold())
+                Text(String(index + 1)).font(.perek(.subheadline, .bold))
                     .foregroundStyle(Color.ink).padding(4).background(.white, in: Circle())
-                Text(names[index]).font(.headline)
+                Text(names[index]).font(.perek(.headline))
             }
-            if details.indices.contains(index) { Text(details[index]).font(.callout) }
+            if details.indices.contains(index) { Text(details[index]).font(.perek(.callout)) }
             if index + 1 < names.count {
                 StudyRegions(names: names, details: details, index: index + 1)
             }
@@ -226,7 +226,7 @@ private struct StudyCities: View {
                             .overlay(Circle().stroke(.white, lineWidth: 2))
                             .frame(width: width * 0.032, height: width * 0.032)
                             .position(x: x, y: y)
-                        Text(city.name).font(.headline).lineLimit(1).minimumScaleFactor(0.5)
+                        Text(city.name).font(.perek(.headline)).lineLimit(1).minimumScaleFactor(0.5)
                             .foregroundStyle(.white)
                             .frame(width: width * 0.22, height: width * 0.102)
                             .background(Color.tealGame, in: Capsule())
@@ -260,14 +260,14 @@ private struct StudyCourt: View {
                     VStack(alignment: .leading, spacing: 5) {
                         let horizontal = wall == "NORTH" || wall == "SOUTH"
                         Text(VisitMap.walls[wall]! + (horizontal ? " · ממערב למזרח" : " · מצפון לדרום"))
-                            .font(.caption.bold()).foregroundStyle(Color.brown)
+                            .font(.perek(.caption, .bold)).foregroundStyle(Color.brown)
                         ForEach(gates.indices.filter { gates[$0].wall == wall }, id: \.self) { index in
                             HStack(spacing: 4) {
                                 number(index)
                                 VStack(spacing: 0) {
-                                    Text(gates[index].name).font(.subheadline.bold())
+                                    Text(gates[index].name).font(.perek(.subheadline, .bold))
                                     if let alias = gates[index].alias {
-                                        Text(alias).font(.subheadline).foregroundStyle(Color.tealGame)
+                                        Text(alias).font(.perek(.subheadline)).foregroundStyle(Color.tealGame)
                                     }
                                 }
                             }.accessibilityElement(children: .combine)
@@ -281,7 +281,7 @@ private struct StudyCourt: View {
     }
 
     private func number(_ index: Int) -> some View {
-        Text(String(index + 1)).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.5)
+        Text(String(index + 1)).font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(.white).frame(width: 24, height: 24).background(Color.tealGame, in: Circle())
     }
 }

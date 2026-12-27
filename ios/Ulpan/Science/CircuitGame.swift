@@ -168,7 +168,7 @@ private struct CircuitPlay: View {
                     .accessibilityIdentifier("circuit-count")
                 Text(instruction).frame(maxWidth: .infinity)
             }
-            .font(.headline).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.55)
+            .font(.perek(.headline)).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.55)
             .frame(height: 39)
         }
     }
@@ -186,7 +186,7 @@ private struct CircuitPlay: View {
             ? (at.x < layout.width / 2 ? at.x - layout.artWidth * 0.62 : at.x + layout.artWidth * 0.62)
             : at.x
         let labelY = layout.vertical ? at.y : layout.height * (at.y < layout.height / 2 ? 0.087 : 0.913)
-        Text(label).font(.headline).foregroundStyle(part == .lever ? brass : Color.white)
+        Text(label).font(.perek(.headline)).foregroundStyle(part == .lever ? brass : Color.white)
             .minimumScaleFactor(0.5).lineLimit(1)
             .frame(width: layout.vertical ? layout.width * 0.20 : layout.width * 0.42, height: layout.height * 0.13)
             .position(x: min(max(labelX, layout.width * 0.11), layout.width * 0.89), y: labelY)

@@ -149,7 +149,7 @@ private struct FacePartsBoard: View {
                 .accessibilityIdentifier("face-canvas")
             }
             Text(s.solved ? target.label : (s.hint ? "חפשו את הסימון המוזהב: \(target.label)" : " "))
-                .font(s.solved ? .title2.bold() : .headline)
+                .font(s.solved ? .perek(.title2, .bold) : .perek(.headline))
                 .foregroundStyle(Color.tealGame)
                 .multilineTextAlignment(.center)
         }

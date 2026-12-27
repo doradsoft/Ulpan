@@ -198,7 +198,7 @@ private struct Cabin: View {
         let edge = lit ? Color(hex: "E79D13") : today ? Color.ink : day == .shabbat && !masked ? Color(hex: "C28F12") : .white
         VStack(spacing: 0) {
             if masked {
-                Text("?").font(.custom("Assistant-ExtraLight", size: side * 0.55).weight(.heavy)).foregroundStyle(.white)
+                Text("?").font(.perek(side * 0.55, .heavy)).foregroundStyle(.white)
             } else {
                 Group {
                     if let kid {
@@ -211,7 +211,7 @@ private struct Cabin: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
-                Text(day.label).font(.custom("Assistant-ExtraLight", size: side * 0.25).weight(.heavy)).foregroundStyle(Color.ink)
+                Text(day.label).font(.perek(side * 0.25, .heavy)).foregroundStyle(Color.ink)
                     .lineLimit(1).minimumScaleFactor(0.6).frame(height: side * 0.3)
             }
         }
@@ -342,7 +342,7 @@ private struct RideBoard: View {
             if s.hint && !s.solved {
                 ForEach(1...abs(ride.jump), id: \.self) { step in
                     let at = wheel.hook(ride.today.plus(ride.jump > 0 ? step : -step).rawValue, front)
-                    Text("\(step)").font(.custom("Assistant-ExtraLight", size: wheel.cabin * 0.24).weight(.heavy)).foregroundStyle(.white)
+                    Text("\(step)").font(.perek(wheel.cabin * 0.24, .heavy)).foregroundStyle(.white)
                         .frame(width: wheel.cabin * 0.38, height: wheel.cabin * 0.38).background(Color(hex: "E79D13"), in: Circle())
                         .position(x: at.x, y: at.y - wheel.cabin * 0.17).allowsHitTesting(false)
                 }

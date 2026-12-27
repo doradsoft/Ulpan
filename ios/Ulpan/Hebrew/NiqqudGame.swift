@@ -128,7 +128,7 @@ private struct DrawSign: View {
     var body: some View {
         VStack(spacing: 8) {
             Button { reader.read(sign.label) } label: {
-                Text(sign.label.text).font(.title2.bold())
+                Text(sign.label.text).font(.perek(.title2, .bold))
                     .foregroundStyle(Color.ink)
                     .padding(.horizontal, 18).frame(minHeight: 48)
                     .background(.orange.opacity(reader.highlight(for: sign.label) == nil ? 0.14 : 0.38), in: Capsule())
@@ -204,7 +204,7 @@ private struct PointingBoard: View {
         VStack(spacing: 10) {
             Button { reader.read(board.reading) } label: {
                 Label("האזנה  ·  \(filled.count) מתוך \(board.holes.count)", systemImage: "speaker.wave.2.fill")
-                    .font(.headline).foregroundStyle(Color.tealGame)
+                    .font(.perek(.headline)).foregroundStyle(Color.tealGame)
                     .padding(.horizontal, 12).frame(minHeight: 48)
                     .background(.white, in: Capsule())
             }
@@ -255,7 +255,7 @@ private struct PointingBoard: View {
             GeometryReader { geo in
                 let size = min(geo.size.width, geo.size.height * 0.7)
                 Text(title)
-                    .font(.system(size: size * (reading ? 0.95 : 0.74), weight: reading ? .heavy : .semibold))
+                    .font(.perek(fixed: size * (reading ? 0.95 : 0.74), reading ? .heavy : .semibold))
                     .foregroundStyle(Color.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -282,7 +282,7 @@ private struct PointingBoard: View {
         let label = VStack(spacing: 1) {
             SignPicture(sign: sign)
             Text(sign.label.text)
-                .font(.headline).foregroundStyle(Color.ink)
+                .font(.perek(.headline)).foregroundStyle(Color.ink)
                 .lineLimit(1).minimumScaleFactor(0.45)
         }
         .padding(5)

@@ -129,7 +129,7 @@ private struct FractionText: View {
             Text("\(part.n)")
             Rectangle().frame(width: 31, height: 2)
             Text("\(part.d)")
-        }.font(.title2.bold()).foregroundStyle(Color.ink)
+        }.font(.perek(.title2, .bold)).foregroundStyle(Color.ink)
             .lineLimit(1).minimumScaleFactor(0.5).accessibilityLabel(part.label)
     }
 }
@@ -305,7 +305,7 @@ struct FractionGame: View {
     private func controls(_ part: CakePart, total: Int, undo: Bool) -> some View {
         HStack {
             Button { s.say(part.label) } label: { FractionText(part: part) }
-            Text("\(chosen.count) מתוך \(total)").font(.headline).foregroundStyle(Color.ink)
+            Text("\(chosen.count) מתוך \(total)").font(.perek(.headline)).foregroundStyle(Color.ink)
             if undo {
                 Button { if !chosen.isEmpty { chosen.removeLast() } } label: {
                     Image(systemName: "arrow.uturn.backward.circle.fill").font(.title)
@@ -359,7 +359,7 @@ struct FractionGame: View {
                     VStack {
                         ZStack {
                             ForEach(0..<min(4, part.d - chosen.count), id: \.self) { i in
-                                Text("🍰").font(.system(size: tray * 0.52)).offset(y: -CGFloat(i) * 5)
+                                Text("🍰").font(.perek(fixed: tray * 0.52)).offset(y: -CGFloat(i) * 5)
                             }
                         }.frame(width: tray, height: tray)
                         Text("\(part.d - chosen.count)").bold()
@@ -380,7 +380,7 @@ struct FractionGame: View {
                     })
                     .accessibilityLabel("הוסיפו פרוסה")
                     .accessibilityAction { if let i = (0..<part.d).first(where: { !chosen.contains($0) }) { toggle(i) } }
-                    if let drag { Text("🍰").font(.largeTitle).position(drag).allowsHitTesting(false) }
+                    if let drag { Text("🍰").font(.perek(.largeTitle)).position(drag).allowsHitTesting(false) }
                 }.frame(width: size.width, height: size.height)
                     .coordinateSpace(name: "cake").environment(\.layoutDirection, .leftToRight)
             }

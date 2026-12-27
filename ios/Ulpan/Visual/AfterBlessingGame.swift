@@ -303,7 +303,7 @@ struct AfterBlessingGame: View {
 }
 
 private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-    Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).environment(\.layoutDirection, .rightToLeft)
+    Text(text).font(.perek(size, .heavy)).foregroundStyle(color).environment(\.layoutDirection, .rightToLeft)
 }
 
 /// A plate or a glass, with `bites` taken from it. The food itself, or the whole glass, is a part of the way `away` to a `mouth`.

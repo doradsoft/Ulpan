@@ -85,7 +85,7 @@ struct SizeBoard: View {
     private func under(_ point: CGPoint) -> Sized? { frames.first { $0.value.contains(point) }?.key }
 
     private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-        Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
+        Text(text).font(.perek(size, .heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
             .environment(\.layoutDirection, .rightToLeft)
     }
 

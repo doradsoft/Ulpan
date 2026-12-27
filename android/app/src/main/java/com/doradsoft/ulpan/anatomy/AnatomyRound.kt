@@ -27,6 +27,7 @@ import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.Ink
 import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.wordLines
 import com.doradsoft.ulpan.jigsaw.CutoutRound
 import com.doradsoft.ulpan.jigsaw.PuzzleLayout
 import com.doradsoft.ulpan.jigsaw.puzzleArea
@@ -105,7 +106,7 @@ internal class AnatomyRound(
             if (lifted) Spacer(artwork) else CutoutArt(id, artwork)
             BasicText(pieceReading(id).text, Modifier.fillMaxWidth().heightIn(max = 42.dp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center),
-                maxLines = 2, autoSize = TextAutoSize.StepBased(10.sp, 19.sp, .5.sp))
+                maxLines = wordLines(pieceReading(id).text), autoSize = TextAutoSize.StepBased(10.sp, 19.sp, .5.sp))
         }
     }
 

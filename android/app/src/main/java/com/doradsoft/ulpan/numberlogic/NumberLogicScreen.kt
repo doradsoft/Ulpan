@@ -1,7 +1,6 @@
 package com.doradsoft.ulpan.numberlogic
 
 import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -136,7 +135,7 @@ private val Sky = Color(0xFFD8EAFB)
 private fun Expression(value: String, limit: Int = 44) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BasicText(value, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, limit.sp),
-            style = TextStyle(color = Ink, fontWeight = FontWeight.Bold,
+            style = TextStyle(fontFamily = Body, color = Ink, fontWeight = FontWeight.Bold,
                 textDirection = TextDirection.Ltr, textAlign = TextAlign.Center))
     }
 }
@@ -166,9 +165,10 @@ private fun FigureBoard(diagram: NumberDiagram, solved: Boolean) {
     val description = diagram.rows.indices.joinToString(". ") { r ->
         diagram.rows[r].indices.joinToString(", ") { c -> value(r, c) }
     }
-    val paint = remember {
+    val bold = boldTypeface()
+    val paint = remember(bold) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = bold
             textAlign = Paint.Align.CENTER
             textSize = 21f
         }

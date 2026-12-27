@@ -235,7 +235,7 @@ private struct HebrewCalendarBoard: View {
         let hintTarget = s.hint && !s.solved ? task.targets.first { !found.contains($0) } : nil
         VStack(spacing: 8) {
             Text(s.solved ? "כל הכבוד! מצאתם בלוח השנה" : (s.hint ? task.hintText : task.prompt))
-                .font(.headline.bold()).foregroundStyle(Color.tealGame)
+                .font(.perek(.headline, .bold)).foregroundStyle(Color.tealGame)
                 .multilineTextAlignment(.center).padding(.horizontal, 6)
             FlipBook(pageCount: task.pages.count, currentPage: $page, rtl: true,
                      canFlip: task.canFlip && !s.solved,
@@ -263,10 +263,10 @@ private struct HebrewCalendarBoard: View {
         return VStack(spacing: 6) {
             HStack {
                 Text("\(month.name) \(month.yearLabel)")
-                    .font(.custom("FrankRuhlLibre-Bold", size: 22)).foregroundStyle(.white)
+                    .font(.perek(22, .bold)).foregroundStyle(.white)
                 Spacer()
                 Text(task.showGregorian ? "\(gregHeader) · \(month.daysCount) ימים" : "\(month.daysCount) ימים")
-                    .font(.caption.bold()).foregroundStyle(Color(hex: "FFF2C6"))
+                    .font(.perek(.caption, .bold)).foregroundStyle(Color(hex: "FFF2C6"))
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(Color.tealGame, in: RoundedRectangle(cornerRadius: 12))
@@ -274,7 +274,7 @@ private struct HebrewCalendarBoard: View {
             HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { wd in
                     Text(HebrewCalendarEngine.weekdayShort[wd])
-                        .font(.caption.bold()).foregroundStyle(Color.ink)
+                        .font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                         .frame(maxWidth: .infinity).padding(.vertical, 3)
                         .background(wd == 6 ? Color(hex: "FFEDC1") : Color(hex: "E7F2EE"),
                                     in: RoundedRectangle(cornerRadius: 6))
@@ -300,13 +300,13 @@ private struct HebrewCalendarBoard: View {
                                 Button { tap(pageIndex, day) } label: {
                                     VStack(spacing: 1) {
                                         Text(HebrewCalendarEngine.dayLetters[day])
-                                            .font(.caption.bold()).foregroundStyle(Color.ink).lineLimit(1)
+                                            .font(.perek(.caption, .bold)).foregroundStyle(Color.ink).lineLimit(1)
                                         if let badge {
-                                            Text(badge).font(.system(size: 9, weight: .bold))
+                                            Text(badge).font(.perek(fixed: 9, .bold))
                                                 .foregroundStyle(Color.tealGame).lineLimit(1)
                                         } else if task.showGregorian {
                                             let g = month.gregorian(of: day)
-                                            Text("\(g.2)/\(g.1)").font(.system(size: 9))
+                                            Text("\(g.2)/\(g.1)").font(.perek(fixed: 9))
                                                 .foregroundStyle(Color(hex: "5D7673")).lineLimit(1)
                                         }
                                     }

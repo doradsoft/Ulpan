@@ -304,7 +304,7 @@ private struct WheelBoard: View {
                         Rectangle().fill(parchmentEdge).frame(width: 1, height: radius * 0.22)
                             .offset(y: -radius * 0.59).rotationEffect(.degrees((Double(i) + 0.5) * step + turned))
                         Text(String(CipherCode.alphabet[i]))
-                            .font(.custom("FrankRuhlLibre-Bold", size: side * 0.058)).foregroundStyle(Color.ink)
+                            .font(.perek(side * 0.058, .bold)).foregroundStyle(Color.ink)
                             .offset(place(Double(i) * step + turned, radius * 0.6))
                     }
                 }
@@ -326,7 +326,7 @@ private struct WheelBoard: View {
                 .accessibilityLabel("גלגל הצופן").accessibilityIdentifier("cipher-wheel")
             Button(action: open) {
                 Text(done ? "נפתח!" : "פתחו את\nהחותם")
-                    .font(.custom("FrankRuhlLibre-Bold", size: side * 0.05)).foregroundStyle(.white)
+                    .font(.perek(side * 0.05, .bold)).foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .frame(width: side * 0.36, height: side * 0.36)
                     .background(RadialGradient(colors: [Color(hex: "DB5A4C"), Color(hex: "B8342B")], center: .center,
@@ -446,7 +446,7 @@ private struct CodeBoard: View {
             if let result = puzzle.guess(letter) { s.answer(result) } else { s.dismissHint() }
         } label: {
             Text(String(CipherCode.alphabet[letter]))
-                .font(.custom("FrankRuhlLibre-Bold", size: 22)).foregroundStyle(used ? Color.tealGame : Color.ink)
+                .font(.perek(22, .bold)).foregroundStyle(used ? Color.tealGame : Color.ink)
                 .frame(maxWidth: 52).frame(height: 44)
                 .background(fill, in: shape)
                 .overlay(shape.stroke(used ? Color(hex: "A9C7BF") : Color.tealGame, lineWidth: 1.5))
@@ -507,7 +507,7 @@ private struct SecretLetter: View {
             }
             .frame(maxWidth: .infinity)
             if done {
-                Text(saying.source).font(.custom("FrankRuhlLibre-Bold", size: 16)).foregroundStyle(Color(hex: "795124"))
+                Text(saying.source).font(.perek(16, .bold)).foregroundStyle(Color(hex: "795124"))
                     .accessibilityIdentifier("cipher-source")
             }
         }
@@ -536,7 +536,7 @@ private struct SecretLetter: View {
             VStack(spacing: 0) {
                 CipherCode.image(creature).resizable().scaledToFit().frame(width: cell * 0.88, height: cell * 0.88)
                     .opacity(look == .sealed ? 0.45 : 1)
-                Text(read).font(.custom("FrankRuhlLibre-Bold", size: cell * 0.52)).foregroundStyle(Color.ink)
+                Text(read).font(.perek(cell * 0.52, .bold)).foregroundStyle(Color.ink)
                     .frame(width: cell, height: cell * 0.82)
                     .background(look.fill, in: box)
                     .overlay(box.stroke(look.edge, lineWidth: look == .marked ? 2.5 : 1.2))

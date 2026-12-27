@@ -7,7 +7,7 @@ struct UlpanApp: App {
             LibraryRoot()
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "he_IL"))
-                .font(.custom("Assistant-ExtraLight", size: 19, relativeTo: .body).weight(.medium))
+                .font(.perek(19))
                 .tint(.tealGame).foregroundStyle(Color.ink)
                 .preferredColorScheme(.light)
         }
@@ -161,9 +161,9 @@ struct GameScreen: View {
             }
             .accessibilityLabel("לאולפן").accessibilityIdentifier("home")
             VStack(spacing: 0) {
-                Text(s.lesson.title).font(.custom("FrankRuhlLibre-Regular", size: 23)).bold()
+                Text(s.lesson.title).font(.perek(23)).bold()
                 Text("\(s.lesson.progress) \(s.progressOverride ?? s.stage + 1) מתוך \(s.total)")
-                    .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                    .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
             }
             .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
             if StudyText.units[s.id] != nil {
@@ -175,7 +175,7 @@ struct GameScreen: View {
                 } label: {
                     VStack(spacing: 0) {
                         Image(systemName: "book.fill").font(.headline)
-                        Text("לימוד").font(.caption.bold())
+                        Text("לימוד").font(.perek(.caption, .bold))
                     }.frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("לימוד").accessibilityIdentifier("study")
@@ -203,7 +203,7 @@ struct GameScreen: View {
             }
             .accessibilityLabel(reader.soundOn ? "השתקת הצליל" : "הפעלת הצליל")
             .accessibilityIdentifier("sound")
-        }.font(.title2)
+        }.font(.perek(.title2))
     }
 
     private var prompt: some View {
@@ -219,7 +219,7 @@ struct GameScreen: View {
                 }
             }
             .lineLimit(2).minimumScaleFactor(0.58).multilineTextAlignment(.center)
-            .font(.title3.bold()).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .font(.perek(.title3, .bold)).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain).accessibilityIdentifier("prompt").disabled(s.solved)
     }
@@ -231,14 +231,14 @@ struct GameScreen: View {
                           advance: advance)
                 .id(s.boardID).frame(maxWidth: 420).accessibilityIdentifier("advance")
         } else if s.retrying {
-            SpokenPrompt(text: "נסו שוב", reader: reader).font(.title2.bold())
+            SpokenPrompt(text: "נסו שוב", reader: reader).font(.perek(.title2, .bold))
                 .foregroundStyle(Color(hex: "A23D18")).accessibilityAddTraits(.isStaticText)
                 .accessibilityIdentifier("retry")
         } else {
             VStack(spacing: 0) {
                 if reader.failed { Text("הקריינות אינה זמינה").foregroundStyle(.secondary) }
                 Text(s.source).lineLimit(3).multilineTextAlignment(.center)
-            }.font(.subheadline).minimumScaleFactor(0.7)
+            }.font(.perek(.subheadline)).minimumScaleFactor(0.7)
         }
     }
 
@@ -254,7 +254,7 @@ private struct SpokenPrompt: View {
     @ObservedObject var reader: BoardReader
     var body: some View {
         let active = reader.reading(text).flatMap { reader.emphasis(for: $0) }
-        SpokenText(text: text, active: active, emphasis: .title.bold())
+        SpokenText(text: text, active: active, emphasis: .perek(.title, .bold))
     }
 }
 
@@ -267,10 +267,10 @@ struct AgeLabel: View {
 
     var body: some View {
         VStack(spacing: 1) {
-            Text(level?.label ?? "הכל").font(.subheadline.bold())
+            Text(level?.label ?? "הכל").font(.perek(.subheadline, .bold))
             // Isolate the number from the Hebrew layout, especially the trailing plus.
             Text(verbatim: "\u{2066}\(level?.ageRange ?? " ")\u{2069}")
-                .font(.caption.weight(.medium)).foregroundStyle(Color.tealGame)
+                .font(.perek(.caption, .medium)).foregroundStyle(Color.tealGame)
                 .environment(\.layoutDirection, .leftToRight)
         }
         .lineLimit(1).minimumScaleFactor(0.6)
@@ -284,7 +284,7 @@ private struct DifficultyPicker: View {
 
     var body: some View {
         VStack {
-            Text("דרגת קושי").font(.headline)
+            Text("דרגת קושי").font(.perek(.headline))
             HStack(spacing: 0) {
                 ForEach(Level.allCases) { age in
                     let allowed = s.lesson.levels.contains(age)

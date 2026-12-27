@@ -76,7 +76,7 @@ internal class GeometryGame(val lessons: List<Lesson>) :
         Column(Modifier.fillMaxSize().padding(start = 6.dp, end = 6.dp, top = 16.dp, bottom = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             ReadAlongText(readAlong(item.label.text, highlight), Modifier.weight(1f, fill = false),
-                maxLines = if (degrees) 1 else 2, autoSize = TextAutoSize.StepBased(10.sp, if (degrees) 38.sp else 24.sp),
+                maxLines = if (degrees) 1 else wordLines(item.label.text), autoSize = TextAutoSize.StepBased(10.sp, if (degrees) 38.sp else 24.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center,
                     textDirection = if (degrees) TextDirection.Ltr else TextDirection.Rtl))
             item.subtitle?.let {

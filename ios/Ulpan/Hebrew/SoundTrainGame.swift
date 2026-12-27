@@ -318,7 +318,7 @@ private struct TrainStation: View {
                 .accessibilityIdentifier("wagon-\(wagon)")
                 .position(x: middle, y: ground - unit * 0.5)
                 if !train.signs[wagon].isEmpty {
-                    Text(train.signs[wagon]).font(.system(size: unit * 0.25, weight: .bold)).foregroundStyle(Color.ink).fixedSize()
+                    Text(train.signs[wagon]).font(.perek(fixed: unit * 0.25, .bold)).foregroundStyle(Color.ink).fixedSize()
                         .padding(.horizontal, unit * 0.1).background(Color.paper, in: RoundedRectangle(cornerRadius: 8))
                         .position(x: middle, y: ground - unit * 0.33).allowsHitTesting(false)
                 }
@@ -340,7 +340,7 @@ private struct TrainStation: View {
         .buttonStyle(AnswerStyle(preview: { s.reader.preview(word.name) }))
         .overlay(alignment: .top) {
             if s.solved {
-                marked(word.name).font(.custom("Assistant-ExtraLight", size: side < 60 ? 15 : 20).weight(.bold)).fixedSize()
+                marked(word.name).font(.perek(side < 60 ? 15 : 20, .bold)).fixedSize()
                     .padding(.horizontal, 6).background(Color.paper.opacity(0.92), in: RoundedRectangle(cornerRadius: 9))
                     .offset(y: -32)
             }

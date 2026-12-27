@@ -11,6 +11,54 @@ extension Color {
     static let tealGame = Color(hex: "126558")
 }
 
+/// Al HaPerek, the lettering of Bible On Site. tools/heperek_font.py brings new releases.
+enum Perek {
+    static func face(_ weight: Font.Weight) -> String {
+        switch weight {
+        case .bold, .heavy, .black: "AlHeperekUI-Bold"
+        case .medium, .semibold: "AlHeperekUI-SemiBold"
+        default: "AlHeperekUI-Regular"
+        }
+    }
+
+    /// The default point sizes of the system text styles.
+    static func size(_ style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        default: 17
+        }
+    }
+}
+
+extension Font {
+    /// Grows with the player's text size, as the given style does.
+    static func perek(_ size: CGFloat, _ weight: Weight = .regular, relativeTo style: TextStyle = .body) -> Font {
+        .custom(Perek.face(weight), size: size, relativeTo: style)
+    }
+
+    static func perek(_ style: TextStyle, _ weight: Weight? = nil) -> Font {
+        perek(Perek.size(style), weight ?? (style == .headline ? .semibold : .regular), relativeTo: style)
+    }
+
+    /// For lettering sized by the board around it.
+    static func perek(fixed size: CGFloat, _ weight: Weight = .regular) -> Font {
+        .custom(Perek.face(weight), fixedSize: size)
+    }
+}
+
+extension String {
+    /// One word shrinks to stay whole; a name of several words may take a second line.
+    var wordLines: Int { trimmingCharacters(in: .whitespaces).contains(" ") ? 2 : 1 }
+}
+
 struct Art: View {
     let name: String
     init(_ name: String) { self.name = name }
@@ -51,7 +99,7 @@ struct Tile: View {
 
     var body: some View {
         let button = Button(action: action) {
-            Text(title).font(.headline).multilineTextAlignment(.center).minimumScaleFactor(0.65)
+            Text(title).font(.perek(.headline)).multilineTextAlignment(.center).minimumScaleFactor(0.65)
                 .lineLimit(2).padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 43)
                 .foregroundStyle(selected ? Color.white : .ink)
                 .background(selected ? Color.tealGame : .white, in: RoundedRectangle(cornerRadius: 14))

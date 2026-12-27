@@ -129,7 +129,7 @@ internal fun TempleScreen(onHome: () -> Unit, difficulty: Difficulty = Difficult
                                 autoSize = TextAutoSize.StepBased(11.sp, 16.sp, 0.5.sp),
                                 style = TextStyle(textAlign = TextAlign.Center, color = Teal,
                                     fontFamily = Body, fontWeight = FontWeight.SemiBold))
-                            Text("‹", color = Teal, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                            Text("‹", fontFamily = Body, color = Teal, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -179,7 +179,7 @@ private fun Answers(
                             verticalAlignment = Alignment.CenterVertically) {
                             Text(if (chosen && round.solved) "✓" else (slot + 1).toString(),
                                 Modifier.size(24.dp).background(Paper, CircleShape),
-                                textAlign = TextAlign.Center, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                textAlign = TextAlign.Center, fontFamily = Body, color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             Column(Modifier.weight(1f).padding(horizontal = 3.dp)) {
                                 for (reading in listOfNotNull(gate.reading, gate.alias)) {
                                     ReadAlongText(readAlong(reading.text, reader.highlightFor(reading)),

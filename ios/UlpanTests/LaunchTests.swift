@@ -4,6 +4,14 @@ import XCTest
 @testable import Ulpan
 
 final class LaunchTests: XCTestCase {
+    func testTheAppBringsEveryWeightOfItsLettering() {
+        // A missing file would quietly fall back to the system font.
+        for weight in [Font.Weight.regular, .semibold, .bold] {
+            XCTAssertNotNil(UIFont(name: Perek.face(weight), size: 17), Perek.face(weight))
+        }
+        XCTAssertNotNil(UIFont(name: "GveretLevin-Regular", size: 17))
+    }
+
     @MainActor
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards

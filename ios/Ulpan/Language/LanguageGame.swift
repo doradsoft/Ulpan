@@ -54,7 +54,7 @@ private struct LanguageBoard: View {
     var body: some View {
         VStack(spacing: 4) {
             if review {
-                Text("חזרה").font(.subheadline.bold()).padding(.horizontal, 12)
+                Text("חזרה").font(.perek(.subheadline, .bold)).padding(.horizontal, 12)
                     .background(Color(hex: "FFEDC1"), in: Capsule())
                     .accessibilityIdentifier("language-review")
             }
@@ -82,19 +82,19 @@ private struct LanguageBoard: View {
                     .foregroundStyle(Color.tealGame).accessibilityHidden(true)
                 VStack(spacing: 0) {
                     if exercise.kind != .picture {
-                        Text(target.he).font(.title3.bold())
+                        Text(target.he).font(.perek(.title3, .bold))
                     }
                     if showModel {
-                        Text(verbatim: target.text).font(.title.bold()).environment(\.layoutDirection, direction)
+                        Text(verbatim: target.text).font(.perek(.title, .bold)).environment(\.layoutDirection, direction)
                             .accessibilityIdentifier("language-model")
                     } else if !reader.soundOn || reader.failed {
-                        Text("להצגת הכתוב לחצו על רמז").font(.subheadline.bold())
+                        Text("להצגת הכתוב לחצו על רמז").font(.perek(.subheadline, .bold))
                     } else {
-                        Text("האזנה ב\(pack.label)").font(.subheadline.bold())
+                        Text("האזנה ב\(pack.label)").font(.perek(.subheadline, .bold))
                     }
                     if exercise.kind == .picture && (s.solved || s.hint) {
                         Text([target.he, target.source].compactMap { $0 }.joined(separator: " · "))
-                            .font(.headline).foregroundStyle(Color.tealGame)
+                            .font(.perek(.headline)).foregroundStyle(Color.tealGame)
                     }
                 }
             }
@@ -137,7 +137,7 @@ private struct LanguageBoard: View {
                 Art(item.art).frame(maxWidth: .infinity, maxHeight: .infinity)
                 if s.id == pack.cards.parasha {
                     // Many objects share each chapter painting. Name the one this choice represents.
-                    Text(item.he).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                    Text(item.he).font(.perek(.title3, .bold)).lineLimit(1).minimumScaleFactor(0.65)
                 }
             }
             .padding(10)
@@ -148,7 +148,7 @@ private struct LanguageBoard: View {
                     if correct || wrong { Image(systemName: correct ? "checkmark" : "xmark") }
                     else { Text("\(index + 1)") }
                 }
-                .font(.headline).foregroundStyle(wrong ? Color.red : .tealGame)
+                .font(.perek(.headline)).foregroundStyle(wrong ? Color.red : .tealGame)
                 .frame(width: 30, height: 30).background(.white, in: Circle()).padding(4)
             }
         }
@@ -204,7 +204,7 @@ private struct LanguageBoard: View {
 
     private var spelling: some View {
         TextField("", text: $draft)
-            .font(.title2.bold()).multilineTextAlignment(.center)
+            .font(.perek(.title2, .bold)).multilineTextAlignment(.center)
             .keyboardType(target.text.allSatisfy(\.isASCII) ? .asciiCapable : .default)
             .textInputAutocapitalization(.never).autocorrectionDisabled()
             .environment(\.layoutDirection, direction)
@@ -228,7 +228,7 @@ private struct LanguageBoard: View {
                 }
                 .accessibilityLabel("ביטול המילה האחרונה").accessibilityIdentifier("language-undo")
                 .disabled(positions.isEmpty || s.solved)
-                Text(verbatim: words).font(.title3.bold()).multilineTextAlignment(.leading)
+                Text(verbatim: words).font(.perek(.title3, .bold)).multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .environment(\.layoutDirection, direction)
                     .accessibilityIdentifier("language-phrase")

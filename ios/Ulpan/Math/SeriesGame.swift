@@ -41,7 +41,7 @@ private struct SeriesBoard: View {
                 ForEach(0..<rows, id: \.self) { row in
                     HStack(spacing: 4) {
                         Image(systemName: puzzle.symbols ? "arrow.left" : "arrow.right")
-                            .font(.body.bold()).foregroundStyle(Color.tealGame).frame(width: 20)
+                            .font(.perek(.body, .bold)).foregroundStyle(Color.tealGame).frame(width: 20)
                             .accessibilityLabel(puzzle.symbols ? "מימין לשמאל" : "משמאל לימין")
                         ForEach(0..<columns, id: \.self) { column in
                             let index = row * columns + column
@@ -53,7 +53,7 @@ private struct SeriesBoard: View {
                 }
                 Text(s.hint || s.solved ? puzzle.rule
                     : puzzle.hole == puzzle.terms.count - 1 ? "בחרו את ההמשך" : "בחרו את המספר החסר")
-                    .lineLimit(1).minimumScaleFactor(0.65).font(.headline)
+                    .lineLimit(1).minimumScaleFactor(0.65).font(.perek(.headline))
                     .foregroundStyle(Color.tealGame).frame(height: 24)
                 HStack(spacing: 8) {
                     ForEach(puzzle.choices.indices, id: \.self) { index in
@@ -95,7 +95,7 @@ private struct SeriesBoard: View {
             ZStack {
                 shape.fill(fill)
                 shape.stroke(Color(hex: blank || lit ? "B57019" : "B5D3CF"))
-                if blank { Text("?").font(.title.bold()).foregroundStyle(Color.tealGame) }
+                if blank { Text("?").font(.perek(.title, .bold)).foregroundStyle(Color.tealGame) }
                 else { piece(value).padding(3) }
             }
         }
@@ -120,7 +120,7 @@ private struct SeriesBoard: View {
             }
             .overlay(alignment: .topLeading) {
                 Text(right ? "✓" : wrong ? "×" : String(index + 1))
-                    .font(.caption.bold()).foregroundStyle(Color.ink)
+                    .font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                     .frame(width: 19, height: 19)
                     .background(Color.paper, in: Circle()).padding(3)
             }
@@ -135,7 +135,7 @@ private struct SeriesBoard: View {
             Art(SeriesPuzzle.pieces[value].0)
         } else {
             Text(String(value).replacingOccurrences(of: "-", with: "−"))
-                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .font(.perek(fixed: 40, .bold))
                 .minimumScaleFactor(0.25).lineLimit(1).foregroundStyle(Color.ink)
                 .environment(\.layoutDirection, .leftToRight)
         }

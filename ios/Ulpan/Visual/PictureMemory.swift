@@ -147,8 +147,8 @@ struct PaintingCaption: View {
             ScrollView {
                 VStack(spacing: 12) {
                     Art(scene.image).aspectRatio(scene.ratio, contentMode: .fit).accessibilityLabel(scene.alt)
-                    Text(scene.story).font(.headline)
-                    if !scene.caption.isEmpty { Text(scene.caption).font(.title2).lineSpacing(7) }
+                    Text(scene.story).font(.perek(.headline))
+                    if !scene.caption.isEmpty { Text(scene.caption).font(.perek(.title2)).lineSpacing(7) }
                 }.padding().multilineTextAlignment(.center)
             }
             .background(Color.paper)
@@ -221,12 +221,12 @@ struct PictureMemory: View {
                         Spacer()
                         Text("\(game.moves) מהלכים")
                     }
-                }.font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                }.font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.65)
                 if players > 1 {
                     HStack {
-                        Text(status(game)).font(.headline)
+                        Text(status(game)).font(.perek(.headline))
                         Spacer()
-                        Text("\(game.moves) מהלכים").font(.subheadline)
+                        Text("\(game.moves) מהלכים").font(.perek(.subheadline))
                     }.lineLimit(1).minimumScaleFactor(0.65)
                 }
                 grid(game)
@@ -335,7 +335,7 @@ struct PictureMemory: View {
                             Image(uiImage: picture).resizable().scaledToFit()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
-                        Text(name).font(.system(size: height < 85 ? 14 : 18, weight: .bold))
+                        Text(name).font(.perek(fixed: height < 85 ? 14 : 18, .bold))
                             .foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.65)
                             .frame(width: wide ? width * 0.38 : nil)
                             .layoutPriority(1)

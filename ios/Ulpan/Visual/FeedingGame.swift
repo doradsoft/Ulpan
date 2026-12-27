@@ -286,7 +286,7 @@ private struct Restaurant: View {
             }
             .id(foods).transition(.scale(scale: 0.5).combined(with: .opacity))
             .position(x: width / 2, y: width * 0.14)
-            Text(diet.name).font(.custom("Assistant-ExtraLight", size: min(24, max(12, width * 0.095))).weight(.bold))
+            Text(diet.name).font(.perek(min(24, max(12, width * 0.095)), .bold))
                 .foregroundStyle(Color.ink).lineLimit(1).fixedSize()
                 .padding(.horizontal, 8).padding(.vertical, 2)
                 .background(Color.paper, in: RoundedRectangle(cornerRadius: 10))

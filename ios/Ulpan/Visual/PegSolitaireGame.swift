@@ -95,7 +95,7 @@ private struct PegSolitaireBoardView: View {
         let stuck = !s.solved && pegs.count > 1 && valid.isEmpty
         VStack(spacing: 8) {
             Text(s.solved ? "נשארה גולה אחת! כל הכבוד!" : (stuck ? "אין עוד מהלכים — לחצו ביטול צעד או מההתחלה" : "נותרו \(pegs.count) גולות"))
-                .font(.headline).foregroundStyle(stuck ? Color(hex: "B52F1E") : Color.tealGame)
+                .font(.perek(.headline)).foregroundStyle(stuck ? Color(hex: "B52F1E") : Color.tealGame)
             GeometryReader { geo in
                 let side = min(geo.size.width, geo.size.height, 400)
                 VStack(spacing: 0) {

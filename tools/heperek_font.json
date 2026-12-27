@@ -1,0 +1,24 @@
+{
+  "repository": "bible-on-site/al-heperek-font",
+  "tag": "v1.0.2",
+  "revision": "e6242e4ab4c56127a7bf5896905cf507206960f5",
+  "archiveSha256": "b71bf91064bab401748a6542d197f6e4fc126e41e62182f1f09202a2ff199f88",
+  "files": {
+    "fonts/ttf/AlHeperekUI-Regular.ttf": {
+      "path": "android/app/src/main/res/font/alheperek_regular.ttf",
+      "sha256": "a3f4712aecbee010b4070a9aa4be26c08996ec9ee36249dd6d377c6e7f23551b"
+    },
+    "fonts/ttf/AlHeperekUI-SemiBold.ttf": {
+      "path": "android/app/src/main/res/font/alheperek_semibold.ttf",
+      "sha256": "cf5a501acb750a63b0ff49eac9386f1cd4037869ee081a89f6e5d675f4299309"
+    },
+    "fonts/ttf/AlHeperekUI-Bold.ttf": {
+      "path": "android/app/src/main/res/font/alheperek_bold.ttf",
+      "sha256": "aa77952cc2c9f83001ed3ad53ae6ddbb8123d985d3f779f2654f012db54c71cc"
+    },
+    "LICENSE.txt": {
+      "path": "android/app/src/main/assets/licenses/AlHeperek.txt",
+      "sha256": "9721adb1d11096e61efbec0826eca420726370328239de84447e7c33cf5ba8fd"
+    }
+  }
+}

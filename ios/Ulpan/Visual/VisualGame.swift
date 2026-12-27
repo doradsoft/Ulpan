@@ -256,8 +256,8 @@ private struct SpokenGatePhoto: View {
             Art(gate.image)
             if let reading = Reading.lookup(gate.name) {
                 let span = reader.emphasis(for: reading)
-                SpokenText(text: gate.name, active: span, emphasis: .headline.bold())
-                    .font(.subheadline).lineLimit(1).minimumScaleFactor(0.55).frame(height: 22)
+                SpokenText(text: gate.name, active: span, emphasis: .perek(.headline, .bold))
+                    .font(.perek(.subheadline)).lineLimit(1).minimumScaleFactor(0.55).frame(height: 22)
                     .opacity(span == nil ? 0 : 1)
                     .accessibilityHidden(span == nil)
             }
@@ -340,7 +340,7 @@ extension VisualLibrary.BlessingItem {
                 let label = VStack(spacing: 1) {
                     LineReading(reader: reader, text: name, size: min(22, max(13, g.size.height * 0.28)), lines: 2)
                     if let clue {
-                        Text(clue).font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                        Text(clue).font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
                             .lineLimit(1).minimumScaleFactor(0.65)
                     }
                 }
@@ -460,7 +460,7 @@ private struct AnimalCompare: View {
                             Text(item.name)
                             if s.solved { Text("כ־\(item.cm!) ס״מ") }
                         }
-                        .font(.headline).minimumScaleFactor(0.55).lineLimit(1).padding(5)
+                        .font(.perek(.headline)).minimumScaleFactor(0.55).lineLimit(1).padding(5)
                         .background(s.solved && win ? Color.green.opacity(0.2) :
                                     miss == item.name ? Color.red.opacity(0.2) : Color.white,
                                     in: RoundedRectangle(cornerRadius: 15))

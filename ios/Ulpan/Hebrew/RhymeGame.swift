@@ -417,7 +417,7 @@ private struct RhymeTray: View {
             if s.solved || !board.pairs && order == nil {
                 // The shared ending only lights up after the rhyme was found by ear.
                 label(word.name, ending: board.families[family].ending.count, color: s.solved ? shade : Color.ink)
-                    .font(.custom("Assistant-ExtraLight", size: s.solved ? 20 : 16).weight(.bold)).fixedSize()
+                    .font(.perek(s.solved ? 20 : 16, .bold)).fixedSize()
                     .padding(.horizontal, 6).background(Color.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 8))
                     .offset(y: 27)
             }

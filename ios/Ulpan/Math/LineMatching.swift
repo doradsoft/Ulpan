@@ -52,10 +52,10 @@ struct LineReading: View {
     var body: some View {
         let reading = reader.reading(text) ?? Reading(text, "")
         return SpokenText(text: text, active: reader.emphasis(for: reading),
-                          emphasis: .system(size: size * 1.19, weight: .heavy))
-            .font(.system(size: size, weight: .bold))
+                          emphasis: .perek(fixed: size * 1.19, .heavy))
+            .font(.perek(fixed: size, .bold))
             .multilineTextAlignment(.center)
-            .lineLimit(lines).minimumScaleFactor(0.45)
+            .lineLimit(text.wordLines == 1 ? 1 : lines).minimumScaleFactor(0.45)
     }
 }
 
@@ -273,7 +273,7 @@ private struct LinePage: View {
             if face.plain { LineReading(reader: s.reader, text: face.reading, size: min(27, rect.height * 0.34)) }
             else { face.content }
         }
-            .font(.system(size: min(27, rect.height * 0.34), weight: .bold))
+            .font(.perek(fixed: min(27, rect.height * 0.34), .bold))
             .multilineTextAlignment(.center).foregroundStyle(Color.ink)
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.vertical, 5)
@@ -282,7 +282,7 @@ private struct LinePage: View {
             .background(done ? tint.opacity(0.12) : Color.white, in: RoundedRectangle(cornerRadius: 15))
             .overlay(RoundedRectangle(cornerRadius: 15).stroke(tint, lineWidth: active || done ? 2.5 : 1.25))
             .overlay(alignment: .topLeading) {
-                Text(done ? "✓" : key).font(.caption.bold()).foregroundStyle(Color.ink)
+                Text(done ? "✓" : key).font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                     .frame(width: 20, height: 20).background(Color.paper, in: Circle()).padding(3)
             }
             .frame(width: rect.width + 8, height: layout.step)
