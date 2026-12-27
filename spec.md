@@ -18,6 +18,8 @@ Use two places each for minor and patch in the build number. For example, `0.14.
 
 ## Website acceptance
 
+- When the browser suspends audio, the first replay tap must wait for audio to resume and play once. Muting, leaving the board or choosing another prompt cancels the pending request. Replaying during speech must keep the new utterance highlighted. Check both controls on the digital clock.
+
 The website uses the complete shared catalog. Every game, including each member of a series, must open a playable board from Home and its own URL. Verify the registry against the exported catalog and launch every game. Keep native prompts, level ranges, answer rules and the specific hands-on interaction for each lesson. The web version downloads its offline resources and offers links to the native apps from Home. Show © תשפ״ז DoradSoft on its own line in the Home footer, with the publisher name linking to [dorad.fyi](https://dorad.fyi/) and a separate [GitHub](https://github.com/doradsoft/Ulpan) link to the Ulpan repository. Once a later Hebrew year begins, show a range ending in the current year, such as תשפ״ז - תשפ״ח. Preserve the Hebrew layout, landscape, filters, card proportions and compact game controls on phone and desktop. Hovering or focusing a card must leave its entire outline visible and must never move neighboring rows.
 
 ## Shared experience
