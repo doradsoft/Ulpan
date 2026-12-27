@@ -94,7 +94,6 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
                     reader.stop()
                 }
                 next.wrong -> {
-                    Analytics.visit.mistake()
                     reader.read(null, retry)
                 }
             }
