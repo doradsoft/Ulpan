@@ -1,7 +1,10 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from xml.etree import ElementTree
 
-from coverage_report import PREFIX, added_lines, report
+from coverage_report import PREFIX, added_lines, combine, read_lines, report
 
 
 class CoverageReportTest(unittest.TestCase):
@@ -34,3 +37,30 @@ diff --git a/New.kt b/New.kt
         for files in [{}, {PREFIX + "X.kt": {"executable": [1], "covered": [2]}}]:
             with self.assertRaises(ValueError):
                 report(files, {}, "a" * 40, "")
+
+    def test_ios_combines_simulators_and_skips_code_outside_the_app(self):
+        def line(number, count, executable=True):
+            return {"line": number, "isExecutable": executable, "executionCount": count}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            paths = []
+            for name, second in (("iphone", 0), ("ipad", 4)):
+                paths.append(Path(temporary, name + ".json"))
+                paths[-1].write_text(json.dumps({
+                    "/Users/runner/work/Ulpan/Ulpan/ios/Ulpan/Home.swift":
+                        [line(1, 0, False), line(2, 1), line(3, second), line(4, 0)],
+                    "/Users/runner/work/Ulpan/Ulpan/ios/Pods/Other.swift": [line(1, 1)]}))
+            files = combine([read_lines(path, "ios/Ulpan/") for path in paths])
+        self.assertEqual({"ios/Ulpan/Home.swift": {"executable": [2, 3, 4], "covered": [2, 3]}}, files)
+        result = report(files, {}, "a" * 40, "", "ios")
+        self.assertIn("iOS line coverage", result["README.md"])
+        self.assertIn("2 of 3 executable Swift lines", result["README.md"])
+
+    def test_website_unit_tests_add_hits_only_to_published_lines(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            browser, unit = Path(temporary, "browser.info"), Path(temporary, "unit.info")
+            browser.write_text("SF:src/core/reading.ts\nDA:3,1\nDA:5,0\nDA:8,0\nend_of_record\n")
+            unit.write_text("SF:src/core/reading.ts\nDA:4,2\nDA:5,7\nend_of_record\n"
+                            "SF:src/core/serverData.ts\nDA:1,1\nend_of_record\n")
+            files = combine([read_lines(path, "web/src/") for path in (browser, unit)])
+        self.assertEqual({"web/src/core/reading.ts": {"executable": [3, 5, 8], "covered": [3, 5]}}, files)

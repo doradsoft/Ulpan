@@ -74,6 +74,13 @@ python tools/coverage_report.py --base origin/main
 
 Open `android/app/build/impact/report/README.md` for the per-file totals and uncovered changes. PR summaries compare against the exact base commit. The first successful coverage run on `main` publishes the [line report and badge](https://github.com/doradsoft/Ulpan/blob/codex/coverage/README.md) alongside `lcov.info` on the [coverage branch](https://github.com/doradsoft/Ulpan/tree/codex/coverage).
 
+iOS and the website publish the same report from their own workflows, in the `ios` and `web` folders of that branch. The [report](../tools/coverage_report.py) reads each tool's output.
+
+* **iOS** Xcode records the lines that the unit and interface tests run. A line counts if it ran on any of the three simulators.
+* **Website** With `COVERAGE=1`, the site is built with source maps and the Playwright tests record the code that ran in the browser. The unit tests add their hits. The published files hold no source maps.
+
+The [publisher](../tools/publish_reports.py) also writes the figures behind the README badges, including the combined one. The combined figure divides all covered lines by all executable lines. The [store badges](../tools/store_badges.py) show the versions and ratings in the public listings. If a listing can't be read, its badge keeps the last value and the workflow fails.
+
 ## Google Play Games on PC
 
 The same Android build supports x86-64 and ARM, adjusts to the window size and uses no required touch hardware. With the [PC developer emulator](https://developer.android.com/games/playgames/pg-emulator) running, use the debug build from the Android project directory. Pass `-PdevAbi=x86_64` to package only the x86-64 APK during local iteration.
