@@ -5,13 +5,13 @@ Ulpan uses Al HaPerek, the font of [Bible On Site](https://github.com/bible-on-s
 | Platform | Files | Where the lettering is defined |
 | --- | --- | --- |
 | Android and iOS | [res/font](../android/app/src/main/res/font) | `Body` in [Style.kt](../android/app/src/main/java/com/doradsoft/ulpan/Style.kt), `Font.perek` in [Theme.swift](../ios/Ulpan/Theme.swift) |
-| Website | `web/src/app/fonts` on the `web-platform` branch | `fonts.ts` in `web/src/app` |
+| Website | [web/src/app/fonts](../web/src/app/fonts) | [fonts.ts](../web/src/app/fonts.ts) |
 
 The font has regular, semibold and bold weights. A heavier weight uses bold. [heperek_font.json](../tools/heperek_font.json) records the installed release and the hash of each file, and the tests fail if a file differs from it.
 
 ## New versions
 
-The [Al HaPerek font workflow](../.github/workflows/font.yml) looks for a newer stable release every day, once for `main` and once for `web-platform`. It checks the archive against its GitHub digest and every file against the release manifest, then opens a pull request on each branch. Compare the lettering and any license change before merging, as in Bible On Site.
+The [Al HaPerek font workflow](../.github/workflows/font.yml) looks for a newer stable release every day. It checks the archive against its GitHub digest and every file against the release manifest, then opens a pull request for the apps and the website together. Compare the lettering and any license change before merging, as in Bible On Site.
 
 The workflow reads the private font repository through the same GitHub App as Bible On Site. It does nothing until these are set under **Settings › Secrets and variables › Actions**:
 

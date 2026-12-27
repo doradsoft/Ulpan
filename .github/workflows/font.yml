@@ -10,21 +10,16 @@ permissions:
 
 jobs:
   update:
-    name: Update the font on ${{ matrix.base }}
+    name: Update the font
     # Until the font reader app is set up here, there is nothing to run. See guides/font.md.
     if: github.repository_id == '1500995462' && github.ref == 'refs/heads/main' && vars.FONT_RELEASE_READER_CLIENT_ID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        # The apps, and the website.
-        base: [main, web-platform]
-    concurrency: ulpan-font-${{ matrix.base }}
+    concurrency: ulpan-font
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ matrix.base }}
+          ref: main
           persist-credentials: false
 
       - name: Get a read token for the private font repository
@@ -49,8 +44,8 @@ jobs:
         with:
           # Unlike the workflow's own token, this one lets the pull request start the usual checks.
           token: ${{ secrets.BOT_PAT }}
-          base: ${{ matrix.base }}
-          branch: automation/al-heperek-font-${{ matrix.base }}
+          base: main
+          branch: automation/al-heperek-font
           delete-branch: true
           commit-message: Update the Al HaPerek font to ${{ steps.font.outputs.tag }}
           title: Update the Al HaPerek font to ${{ steps.font.outputs.tag }}

@@ -1,0 +1,263 @@
+name: Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  spec:
+    name: Cross-platform specification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the script that installs the website on the server
+        run: |
+          python3 web/deploy/extract_install.py web/deploy/aws.yaml web/deploy/install.sh
+          docker run --rm --network none -v "$PWD/web/deploy:/t:ro" ubuntu:24.04 bash /t/test_install.sh
+      - name: Check native implementations against spec.md
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          python3 tools/spec_sync.py --base "$BASE_SHA"
+
+  build-and-test:
+    name: Build SSG export, unit tests & multi-form-factor E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COVERAGE: 1
+    steps:
+      - *checkout
+      - name: Install Bun
+        run: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.2.5"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile || bun install
+
+      - name: Export shared curriculum & art assets
+        working-directory: web
+        run: node scripts/prepare.mjs
+
+      - name: Typecheck, Biome lint & unit parity tests
+        working-directory: web
+        run: |
+          bun x tsc --noEmit
+          bun x biome check src tests
+          bun test tests/unit --coverage --coverage-reporter=lcov --coverage-dir=.coverage/unit
+
+      - name: Build static SSG export & pre-compress (.gz + .br)
+        working-directory: web
+        # Only the build that is published can report. Its pages stay silent in the tests, which don't run on ulpan.games.
+        env:
+          NEXT_PUBLIC_GA_ID: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'G-29DR0TN6ZB' || '' }}
+          NEXT_PUBLIC_GA_SECRET: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.GA_WEB_SECRET || '' }}
+        run: bun run build
+
+      - name: Install Playwright Chromium
+        working-directory: web
+        run: bun x playwright install --with-deps chromium
+
+      - name: Run multi-form-factor Playwright E2E (COOP/COEP + strict CSP)
+        working-directory: web
+        run: bun x playwright test
+
+      - name: Upload static site artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-web-static
+          path: web/out
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+      - name: Upload line coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-web-lines
+          path: |
+            web/.coverage/browser/lcov.info
+            web/.coverage/unit/lcov.info
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  coverage:
+    name: Report line coverage
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - name: Download line coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: ulpan-web-lines
+          path: coverage
+          merge-multiple: true
+      - name: Report website and changed-line coverage
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: >-
+          python3 tools/coverage_report.py --platform web --base "$BASE" --output report
+          --input coverage/browser/lcov.info coverage/unit/lcov.info
+      - name: Keep the report for publishing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ulpan-web-report
+          path: report
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  publish-coverage:
+    name: Publish line coverage
+    needs: coverage
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: ulpan-coverage-web
+    steps:
+      - *checkout
+      - name: Download the report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ulpan-web-report
+          path: report
+      - name: Publish the coverage badge and line report for the current main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit already exists."
+            exit 0
+          fi
+          gh auth setup-git
+          python3 tools/publish_reports.py report web --message "Website coverage for $GITHUB_SHA"
+
+  publish-site:
+    name: Publish ulpan.games
+    needs: [spec, build-and-test]
+    if: >-
+      github.repository_id == '1500995462' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip distribution]')) &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    # No environment: the AWS role trusts this repository's main branch by name.
+    permissions:
+      contents: write # Creates the temporary pre-release that the server downloads
+      id-token: write # Signs in to AWS without stored keys
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE: web-${{ github.run_number }}.${{ github.run_attempt }}
+      AWS_REGION: il-central-1
+      INSTANCE_ID: i-08117e8ef70db4ded
+    steps:
+      - name: Look for a newer version on the site
+        id: live
+        run: |
+          live=$(curl -fsS --retry 3 --max-time 15 https://ulpan.games/release.txt || true)
+          echo "Live: ${live:-unknown}"
+          if [[ "$live" =~ ^web-[0-9]+[.][0-9]+$ ]] &&
+            [[ "$(printf '%s\n' "$live" "$RELEASE" | sort -V | tail -n 1)" != "$RELEASE" ]]; then
+            echo "::notice::$live is newer than $RELEASE, so nothing is published."
+            echo "newer=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download the tested build
+        if: steps.live.outputs.newer != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ulpan-web-static
+          path: site
+
+      # Before the pre-release, so that a refused sign-in leaves nothing behind.
+      - name: Request short-lived AWS access
+        if: steps.live.outputs.newer != 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::250598594267:role/GitHubActionsUlpanWebDeployRole
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Hand the build over in a pre-release
+        if: steps.live.outputs.newer != 'true'
+        run: |
+          echo "$RELEASE" > site/release.txt
+          (cd site && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > ../SHA256SUMS)
+          mv SHA256SUMS site/
+          tar -czf site.tar.gz -C site .
+          gh release create "$RELEASE" site.tar.gz --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Website $RELEASE" --notes "Temporary copy of the website for its server, built from $GITHUB_SHA."
+
+      - name: Install it on the server
+        if: steps.live.outputs.newer != 'true'
+        run: |
+          sha256=$(sha256sum site.tar.gz | cut -d' ' -f1)
+          command=$(aws ssm send-command --document-name ulpan-web-deploy \
+            --instance-ids "$INSTANCE_ID" --timeout-seconds 60 \
+            --parameters "Release=$RELEASE,Sha256=$sha256" \
+            --query Command.CommandId --output text)
+
+          status=Pending
+          for _ in $(seq 140); do
+            sleep 5
+            status=$(aws ssm get-command-invocation --command-id "$command" \
+              --instance-id "$INSTANCE_ID" --query Status --output text || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) ;; *) break ;; esac
+          done
+
+          aws ssm get-command-invocation --command-id "$command" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text
+          echo "Server reported: $status"
+          test "$status" = Success
+
+      - name: Check the live site
+        if: steps.live.outputs.newer != 'true'
+        run: |
+          for _ in $(seq 12); do
+            live=$(curl -fsS --max-time 15 https://ulpan.games/release.txt || true)
+            if [ "$live" = "$RELEASE" ]; then
+              for page in '' privacy/ game/addition/ sw.js; do
+                curl -fsS --max-time 15 -o /dev/null "https://ulpan.games/$page"
+              done
+              echo "[ulpan.games](https://ulpan.games) is on $RELEASE, from $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::https://ulpan.games reports '$live', expected '$RELEASE'"
+          exit 1
+
+      - name: Remove the pre-release
+        if: always() && steps.live.outputs.newer != 'true'
+        run: |
+          if gh release view "$RELEASE" > /dev/null 2>&1; then
+            gh release delete "$RELEASE" --cleanup-tag --yes
+          fi
