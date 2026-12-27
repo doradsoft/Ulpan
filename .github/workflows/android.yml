@@ -67,7 +67,7 @@ jobs:
 
       - name: Lint and build the APK, device tests and app bundle
         working-directory: android
-        run: ./gradlew --no-daemon lint assembleDebug assembleDebugAndroidTest bundleRelease
+        run: ./gradlew --no-daemon --stacktrace lint assembleDebug assembleDebugAndroidTest bundleRelease
 
   host:
     name: JVM and Python tests

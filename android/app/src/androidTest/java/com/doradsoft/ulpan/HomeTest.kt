@@ -19,7 +19,8 @@ import org.junit.Test
 
 // Home composes only the rows near the screen, so scroll until the node exists.
 internal fun SemanticsNodeInteractionsProvider.inLibrary(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-    if (onAllNodes(matcher).fetchSemanticsNodes().isEmpty()) onNodeWithTag("library").performScrollToNode(matcher)
+    // The list also composes the next row in advance, before giving it a place.
+    if (onAllNodes(matcher).fetchSemanticsNodes().none { it.layoutInfo.isPlaced }) onNodeWithTag("library").performScrollToNode(matcher)
     return onNode(matcher).performScrollTo()
 }
 
@@ -86,9 +87,11 @@ class HomeTest {
         library.performScrollToIndex(0)
         while (true) {
             val screen = library.fetchSemanticsNode()
-            val nodes = ui.onAllNodes(section).fetchSemanticsNodes().sortedBy { it.positionInRoot.y }
+            val nodes = ui.onAllNodes(section).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }.sortedBy { it.positionInRoot.y }
             for ((above, below) in nodes.zipWithNext()) {
-                assertTrue("Rows must not overlap", below.positionInRoot.y >= above.positionInRoot.y + above.size.height - 1f)
+                val bottom = above.positionInRoot.y + above.size.height
+                assertTrue("${below.config[SemanticsProperties.TestTag]} at ${below.positionInRoot.y} must follow " +
+                    "${above.config[SemanticsProperties.TestTag]}, which ends at $bottom", below.positionInRoot.y >= bottom - 1f)
             }
             for (node in nodes) {
                 val tag = node.config[SemanticsProperties.TestTag]
@@ -210,6 +213,19 @@ class HomeTest {
         val after = tour.assertIsDisplayed().getUnclippedBoundsInRoot()
         assertEquals(before.top.value, after.top.value, 1f)
         assertEquals(before.left.value, after.left.value, 1f)
+    }
+
+    @Test
+    fun returningHomeKeepsThePageOfARowThatScrolledAway() {
+        ui.inLibrary("carousel-VISUAL_PERCEPTION")
+        val pages = hasAnyAncestor(hasTestTag("carousel-VISUAL_PERCEPTION")) and
+            hasContentDescription("הצגת ", substring = true)
+        ui.onAllNodes(pages)[1].performClick().assertIsSelected()
+        tap("play-random")
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        ui.onNodeWithTag("play-random").assertIsDisplayed()
+        ui.inLibrary("carousel-VISUAL_PERCEPTION")
+        ui.onAllNodes(pages)[1].assertIsSelected()
     }
 
     @Test

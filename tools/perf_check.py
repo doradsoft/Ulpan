@@ -22,9 +22,9 @@ OUTPUT = f"/sdcard/Android/media/{SUITE}"
 
 # Benchmark method: what the player waits for, and its limit in milliseconds on the CI emulator.
 CHECKS = {
-    "openApp": ("Open the app, to the first frame", 10_000),
-    "returnHome": ("Press Home in a game, longest frame", 10_000),
-    "scrollLibrary": ("Scroll the library, longest frame", 10_000),
+    "openApp": ("Open the app, to the first frame", 2_500),
+    "returnHome": ("Press Home in a game, longest frame", 200),
+    "scrollLibrary": ("Scroll the library, longest frame", 120),
 }
 # A slowdown must exceed both, because short measurements vary more from run to run.
 SLOWER, MARGIN = 1.35, 25
@@ -63,6 +63,7 @@ def read(report):
             runs = row["metrics"]["timeToInitialDisplayMs"]["runs"]
         else:
             runs = [max(frames) for frames in row["sampledMetrics"]["frameDurationCpuMs"]["runs"]]
+        print(f"{row['name']}: {', '.join(f'{run:.0f}' for run in runs)} ms", flush=True)
         values[row["name"]] = median(runs)
     if values.keys() != CHECKS.keys():
         raise ValueError(f"Wrong measurements: {sorted(values.keys() ^ CHECKS.keys())}")

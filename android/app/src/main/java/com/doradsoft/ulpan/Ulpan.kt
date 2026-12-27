@@ -355,13 +355,13 @@ fun Ulpan() {
     }
 }
 
-private enum class InfoPage(val title: String, val asset: String) {
+internal enum class InfoPage(val title: String, val asset: String) {
     CREDITS("מקורות וקריינות", "gates.txt"),
     PRIVACY("מדיניות פרטיות ותנאי שימוש", "index.html"),
 }
 
 @Composable
-private fun InfoDialog(page: InfoPage, close: () -> Unit) {
+internal fun InfoDialog(page: InfoPage, close: () -> Unit) {
     val assets = LocalContext.current.assets
     val sections = remember(page) {
         val text = assets.open(page.asset).bufferedReader().use { it.readText() }
@@ -404,12 +404,10 @@ private fun InfoDialog(page: InfoPage, close: () -> Unit) {
 }
 
 @Composable
-internal fun InfoLinks() {
-    var info by rememberSaveable { mutableStateOf<InfoPage?>(null) }
-    info?.let { page -> InfoDialog(page) { info = null } }
+internal fun InfoLinks(open: (InfoPage) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.Center) {
         for (page in InfoPage.entries) {
-            TextButton(onClick = { info = page }) {
+            TextButton(onClick = { open(page) }) {
                 Text(page.title, fontFamily = Body, fontSize = 16.sp, color = Teal)
             }
         }
