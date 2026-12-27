@@ -11,7 +11,6 @@ import kotlin.random.Random
 internal enum class ScentBlessing(val words: Reading, val clue: String? = null) {
     TREE(Reading("בו|רא ע|צי ב|ש|מים", "bo|ʁˈe ʔa|tsˈej ve|sa|mˈim"), "עץ"),
     HERB(Reading("בו|רא עש|בי ב|ש|מים", "bo|ʁˈe ʔis|vˈej ve|sa|mˈim"), "עשב"),
-    FRUIT(Reading("ה|נו|תן רי|ח טוב ב|פי|רות", "ha|no|tˈen ʁˈe|aχ tˈov ba|pe|ʁˈot")),
     MIXED(Reading("בו|רא מי|ני ב|ש|מים", "bo|ʁˈe mi|nˈej ve|sa|mˈim")),
 }
 
@@ -26,11 +25,6 @@ internal enum class Fragrance(val image: Int, val label: Reading, val blessing: 
     HYACINTH(R.drawable.scent_hyacinth, Reading("י|קינ|תון", "ja|kin|tˈon"), ScentBlessing.HERB),
     NARCISSUS(R.drawable.scent_narcissus, Reading("נר|קיס בר ב|על גב|עול רך", "naʁ|kˈis bˈaʁ bˈa|ʔal ɡiv|ʔˈol ʁˈaχ"), ScentBlessing.HERB),
     BASIL(R.drawable.scent_basil, Reading("רי|חן רך ו|חד־|ש|נ|תי", "ʁej|χˈan ʁˈaχ ve|χad|ʃe|na|tˈi"), ScentBlessing.HERB),
-
-    APPLE(R.drawable.color_green, Reading("ת|פו|ח", "ta|pˈu|aχ"), ScentBlessing.FRUIT),
-    ORANGE(R.drawable.color_orange, Reading("ת|פוז", "ta|pˈuz"), ScentBlessing.FRUIT),
-    CITRON(R.drawable.scent_etrog, Reading("את|רוג", "ʔet|ʁˈoɡ"), ScentBlessing.FRUIT),
-    PINEAPPLE(R.drawable.scent_pineapple, Reading("א|נ|נס", "ʔa|na|nˈas"), ScentBlessing.FRUIT),
 
     ROSE_VIOLET(R.drawable.scent_rose_violet,
         Reading("ו|רד ו|סי|גל טחו|נים י|חד", "vˈe|ʁed ve|si|ɡˈal tχu|nˈim jˈa|χad"), ScentBlessing.MIXED),
@@ -54,8 +48,7 @@ internal val fragrancePrompts = MatchingPrompts(
 
 internal fun fragranceBoards(level: Difficulty, random: Random): List<List<Fragrance>> {
     val groups = when (level) {
-        Difficulty.BABY, Difficulty.LITTLE -> listOf(ScentBlessing.TREE, ScentBlessing.HERB)
-        Difficulty.BIG -> listOf(ScentBlessing.TREE, ScentBlessing.HERB, ScentBlessing.FRUIT)
+        Difficulty.BABY, Difficulty.LITTLE, Difficulty.BIG -> listOf(ScentBlessing.TREE, ScentBlessing.HERB)
         Difficulty.TEEN -> ScentBlessing.entries
     }
     // One answer per group makes the lines unambiguous. Each pool covers four boards.

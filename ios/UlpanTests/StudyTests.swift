@@ -6,6 +6,7 @@ final class StudyTests: XCTestCase {
     func testSourcesCoverTheCompleteDiagrams() throws {
         let units = StudyText.units
         XCTAssertEqual(Set(units.keys), Set(Catalog.shared.cards.map(\.id)))
+        XCTAssertEqual(units["FRAGRANCE"]?.cards?.count, 3)
         let custom: Set<String> = ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE", "FIRST_ZION", "CHIEF_RABBIS"]
         XCTAssertTrue(custom.isSubset(of: Set(units.keys)))
         for (id, unit) in units {

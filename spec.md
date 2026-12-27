@@ -256,8 +256,8 @@ Play four line boards with one distinct food per first blessing. Treat each plai
 
 A separate card beside the food blessings series in תורה → משנה. Ask **חברו כל ריח לברכה שלו**. Show **ביום חול, מריחים כל פריט בנפרד כדי ליהנות מריחו**. Match each illustrated, named item to its specific blessing לכתחילה. Both sides use the same tap, hold, spoken Hebrew, hint and scoring rules as BLESSINGS.
 
-* Deal four shuffled line boards. LITTLE uses TREE (בורא עצי בשמים) and HERB (בורא עשבי בשמים) with an extra עץ or עשב clue on the plant cards. BIG removes the clues and adds FRUIT (הנותן ריח טוב בפירות). TEEN adds MIXED (בורא מיני בשמים). Each board has exactly one item and one answer per enabled group. Shuffle each pool without replacement until exhausted, avoiding consecutive repeats. Vary the examples on replay.
-* Use fragrant specimens taken specifically to smell, including whole edible fruit and an etrog outside the mitzvah. MIXED is a finely ground inseparable blend of woody and herbaceous aromatics. Show the two ingredients and the fact that they are ground. Exclude Havdalah, synthetic perfumes and uncertain species. Teach the alternate fruit wording in the study material, never as a competing answer. Follow שולחן ערוך אורח חיים רט״ז and the rulings in the guide.
+* Deal four shuffled line boards. LITTLE uses TREE (בורא עצי בשמים) and HERB (בורא עשבי בשמים) with an extra עץ or עשב clue on the plant cards. BIG keeps both groups without the clues. TEEN adds MIXED (בורא מיני בשמים). Each board has exactly one item and one answer per enabled group. Shuffle each pool without replacement until exhausted, avoiding consecutive repeats. Vary the examples on replay.
+* Use fragrant plants taken specifically to smell. Leave fruit and its scent blessing out of the game and study page. MIXED is a finely ground inseparable blend of woody and herbaceous aromatics. Show the two ingredients and the fact that they are ground. Exclude Havdalah, synthetic perfumes and uncertain species. Follow שולחן ערוך אורח חיים רט״ז and the rulings in the guide.
 
 ### Drop boards
 
