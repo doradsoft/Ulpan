@@ -29,6 +29,45 @@ final class AnswerPreviewUITests: XCTestCase {
         XCTAssertTrue(retry.exists || !answer.isEnabled)
     }
 
+    @MainActor func testComparisonSurvivesPreviewStudyAndAnIncorrectSign() throws {
+        let app = start("INEQUALITIES")
+        let age = app.buttons["age"]
+        XCTAssertTrue(age.waitForExistence(timeout: 25))
+        age.tap()
+        app.buttons["level-LITTLE"].tap()
+        let left = app.buttons["comparison-side-0"]
+        let right = app.buttons["comparison-side-1"]
+        XCTAssertTrue(left.waitForExistence(timeout: 5))
+        XCTAssertLessThan(left.frame.maxX, right.frame.minX)
+        let names = ["אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע"]
+        let a = try XCTUnwrap(names.firstIndex(of: left.label))
+        let b = try XCTUnwrap(names.firstIndex(of: right.label))
+        let expected = a < b ? "<" : a > b ? ">" : "="
+        let choices = (0..<3).map { app.buttons["number-logic-choice-\($0)"] }
+        XCTAssertEqual(Set(choices.map { $0.label }), ["<", "=", ">"])
+        let correct = try XCTUnwrap(choices.first { $0.label == expected })
+        let wrong = try XCTUnwrap(choices.first { $0.label != expected })
+        let retry = app.descendants(matching: .any)["retry"].firstMatch
+        correct.press(forDuration: 0.85)
+        XCTAssertTrue(correct.isEnabled)
+        XCTAssertFalse(retry.exists)
+        wrong.tap()
+        XCTAssertTrue(retry.waitForExistence(timeout: 2))
+        app.buttons["study"].tap()
+        let studyTitle = app.staticTexts["השוואה ואי־שוויונות"]
+        XCTAssertTrue(studyTitle.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["שלושת הסימנים"].exists)
+        XCTAssertTrue(app.staticTexts["הצד הפתוח של הסימן פונה אל המספר הגדול, והחוד פונה אל הקטן."].exists)
+        app.buttons["study-close"].tap()
+        XCTAssertFalse(studyTitle.exists)
+        XCTAssertTrue(correct.isHittable)
+        XCTAssertEqual(left.label, names[a])
+        XCTAssertEqual(right.label, names[b])
+        XCTAssertEqual(correct.label, expected)
+        correct.tap()
+        XCTAssertTrue(app.buttons["advance"].waitForExistence(timeout: 3))
+    }
+
     @MainActor func testPreviewPreservesFirstEndpointAndDraggingStillWorks() {
         let app = start("GATES")
         let first = app.buttons["match-first-0"]
