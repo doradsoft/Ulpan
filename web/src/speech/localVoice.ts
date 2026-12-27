@@ -19,6 +19,8 @@ export function speakOnDevice(
   text: string,
   locale: string,
   unavailable: () => void,
+  speed = 1,
+  onStart?: () => void,
 ): () => void {
   const synth = window.speechSynthesis;
   if (!synth || !window.SpeechSynthesisUtterance) {
@@ -41,7 +43,8 @@ export function speakOnDevice(
     utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
-    utterance.rate = 0.85;
+    utterance.rate = 0.85 * speed;
+    utterance.onstart = () => onStart?.();
     utterance.onend = () => {
       utterance = undefined;
     };

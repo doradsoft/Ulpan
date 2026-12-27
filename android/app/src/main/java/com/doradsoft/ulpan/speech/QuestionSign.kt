@@ -3,6 +3,9 @@ package com.doradsoft.ulpan.speech
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,15 +20,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -76,9 +83,22 @@ internal fun readAlong(text: String, highlight: IntRange?) = buildAnnotatedStrin
     }
 }
 
+/** Lets a screen reader read each word of a line that [ReadAlongText] offers word by word. */
+internal fun Modifier.wordActions(lines: List<String>, onWord: (line: Int, word: Int) -> Unit) = semantics {
+    customActions = lines.flatMapIndexed { line, text ->
+        text.split(' ').mapIndexed { word, label ->
+            CustomAccessibilityAction(label) {
+                onWord(line, word)
+                true
+            }
+        }
+    }
+}
+
 /** Measure the fully enlarged text once at this width, even before playback.
  * Only the current highlighted version is placed and exposed to accessibility.
- * The outer dimensions never depend on the spoken word or on pauses. */
+ * The outer dimensions never depend on the spoken word or on pauses.
+ * With [onWord], a tap on a word reports its number and doesn't reach the controls around the line. */
 @Composable
 internal fun ReadAlongText(
     text: AnnotatedString,
@@ -86,11 +106,24 @@ internal fun ReadAlongText(
     style: TextStyle,
     maxLines: Int = Int.MAX_VALUE,
     autoSize: TextAutoSize? = null,
+    onWord: ((Int) -> Unit)? = null,
 ) {
+    var lines by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val read by rememberUpdatedState(onWord)
+    val taps = if (onWord == null) Modifier else Modifier.pointerInput(text.text) {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            val spot = lines?.getOffsetForPosition(down.position) ?: return@awaitEachGesture
+            down.consume()
+            val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+            up.consume()
+            read?.invoke(text.text.take(spot).count { it == ' ' })
+        }
+    }
     val reserve = remember(text.text) { readAlong(text.text, text.text.indices) }
     Layout(modifier = modifier, content = {
         BasicText(reserve, Modifier.clearAndSetSemantics {}, style = style, maxLines = maxLines, autoSize = autoSize)
-        BasicText(text, style = style, maxLines = maxLines, autoSize = autoSize)
+        BasicText(text, taps, style = style, maxLines = maxLines, autoSize = autoSize, onTextLayout = { lines = it })
     }) { children, constraints ->
         val room = children[0].measure(constraints)
         val visible = children[1].measure(Constraints(maxWidth = room.width, maxHeight = room.height))

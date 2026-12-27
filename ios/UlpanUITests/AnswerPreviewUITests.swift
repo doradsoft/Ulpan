@@ -86,6 +86,25 @@ final class AnswerPreviewUITests: XCTestCase {
         XCTAssertTrue(shadow.exists)
     }
 
+    @MainActor func testWordsOfAnEnglishPromptCanBeTappedWithoutAnswering() {
+        let app = start("LANG_ROOM")
+        let first = app.buttons["spoken-word-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 25))
+        XCTAssertEqual(first.label, "Put")
+        let second = app.buttons["spoken-word-1"]
+        XCTAssertLessThan(first.frame.maxX, second.frame.minX + 1)
+        for word in [first, second] {
+            XCTAssertTrue(word.isHittable)
+            XCTAssertTrue(app.frame.contains(word.frame))
+            word.tap()
+        }
+        app.buttons["language-replay"].tap()
+        XCTAssertFalse(app.buttons["advance"].exists)
+        app.buttons["sound"].tap()
+        XCTAssertFalse(first.isEnabled)
+        XCTAssertEqual(first.label, "Put")
+    }
+
     @MainActor func testPreviewPreservesFirstEndpointAndDraggingStillWorks() {
         let app = start("GATES")
         let first = app.buttons["match-first-0"]

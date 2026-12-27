@@ -81,42 +81,48 @@ private struct LanguageBoard: View {
             s.onNumber = exercise.kind == .spelling ? nil : choose
             s.onEnter = exercise.kind == .sentence ? submit : nil
             let source = exercise.kind == .picture ? "לחיצה ארוכה על תמונה משמיעה את שמה בעברית" : target.source ?? ""
-            s.begin(total: total, question: pack.instructions[exercise.kind], source: source, hint: true, autoplay: listen)
+            s.begin(total: total, question: pack.instructions[exercise.kind], source: source, hint: true, autoplay: { listen(replay: false) })
         }
     }
 
-    private func listen() { reader.say(target.text, in: pack) }
+    private func listen(replay: Bool) { reader.recite(target.text, in: pack, replay: replay) }
 
     private var listenButton: some View {
-        Button(action: listen) {
-            HStack(spacing: 10) {
+        // The whole sign replays the prompt, and each word of a sentence reads itself.
+        HStack(spacing: 10) {
+            Button { listen(replay: true) } label: {
                 Image(systemName: reader.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                    .foregroundStyle(Color.tealGame).accessibilityHidden(true)
-                VStack(spacing: 0) {
-                    if exercise.kind != .picture {
-                        Text(target.he).font(.perek(.title3, .bold))
-                    }
-                    if showModel {
-                        Text(verbatim: target.text).font(.perek(.title, .bold)).environment(\.layoutDirection, direction)
-                            .accessibilityIdentifier("language-model")
-                    } else if !reader.soundOn || reader.failed {
-                        Text("להצגת הכתוב לחצו על רמז").font(.perek(.subheadline, .bold))
-                    } else {
-                        Text("האזנה ב\(pack.label)").font(.perek(.subheadline, .bold))
-                    }
-                    if exercise.kind == .picture && (s.solved || s.hint) {
-                        Text([target.he, target.source].compactMap { $0 }.joined(separator: " · "))
-                            .font(.perek(.headline)).foregroundStyle(Color.tealGame)
-                    }
+                    .foregroundStyle(Color.tealGame).frame(minWidth: 32, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("האזנה ב\(pack.label)").accessibilityIdentifier("language-replay")
+            VStack(spacing: 0) {
+                if exercise.kind != .picture {
+                    Text(target.he).font(.perek(.title3, .bold))
+                }
+                if showModel {
+                    let line = pack.reading(target.text) ?? Reading(target.text, "")
+                    SpokenWords(line: line, active: reader.emphasis(for: line), font: .perek(.title2, .bold),
+                                emphasis: .perek(.title, .heavy)) { reader.previewWord($0, of: target.text, in: pack) }
+                        .environment(\.layoutDirection, direction)
+                        .accessibilityIdentifier("language-model")
+                } else if !reader.soundOn || reader.failed {
+                    Text("להצגת הכתוב לחצו על רמז").font(.perek(.subheadline, .bold))
+                } else {
+                    Text("האזנה ב\(pack.label)").font(.perek(.subheadline, .bold))
+                }
+                if exercise.kind == .picture && (s.solved || s.hint) {
+                    Text([target.he, target.source].compactMap { $0 }.joined(separator: " · "))
+                        .font(.perek(.headline)).foregroundStyle(Color.tealGame)
                 }
             }
-            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.65)
-            .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(Color(hex: s.lesson.fill), in: RoundedRectangle(cornerRadius: 16))
         }
-        .buttonStyle(.plain)
+        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.65)
+        .padding(.horizontal, 14).frame(minHeight: 44)
+        .background(Color(hex: s.lesson.fill), in: RoundedRectangle(cornerRadius: 16))
+        .contentShape(Rectangle())
+        .onTapGesture { listen(replay: true) }
         .disabled(!reader.soundOn)
-        .accessibilityHint("האזנה ב\(pack.label)").accessibilityIdentifier("language-replay")
     }
 
     private var pictures: some View {
@@ -176,6 +182,7 @@ private struct LanguageBoard: View {
         if exercise.kind == .sentence {
             guard exercise.tiles.indices.contains(index), !positions.contains(index) else { return }
             positions.append(index)
+            reader.say(exercise.tiles[index], in: pack)
             s.dismissHint()
             return
         }
@@ -229,8 +236,7 @@ private struct LanguageBoard: View {
     }
 
     private var sentence: some View {
-        let words = positions.map { exercise.tiles[$0] }.joined(separator: " ")
-        return VStack(spacing: 8) {
+        VStack(spacing: 8) {
             HStack {
                 Button {
                     _ = positions.popLast()
@@ -240,10 +246,18 @@ private struct LanguageBoard: View {
                 }
                 .accessibilityLabel("ביטול המילה האחרונה").accessibilityIdentifier("language-undo")
                 .disabled(positions.isEmpty || s.solved)
-                Text(verbatim: words).font(.perek(.title3, .bold)).multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .environment(\.layoutDirection, direction)
-                    .accessibilityIdentifier("language-phrase")
+                CenteredWrap(hSpacing: 7, vSpacing: 2) {
+                    ForEach(positions, id: \.self) { index in
+                        Button { reader.say(exercise.tiles[index], in: pack) } label: {
+                            Text(verbatim: exercise.tiles[index]).font(.perek(.title3, .bold)).frame(minHeight: 34)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .environment(\.layoutDirection, direction)
+                .accessibilityElement(children: .contain).accessibilityIdentifier("language-phrase")
             }
             .padding(.horizontal, 8).background(.white, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(rejected ? Color.red : .tealGame, lineWidth: 2))

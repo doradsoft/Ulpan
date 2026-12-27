@@ -81,7 +81,7 @@ private struct AdventureSpeech: View {
         let shape = RoundedRectangle(cornerRadius: 18)
         return HStack(spacing: 4) {
             Button {
-                pack.preview(exercise.lines, reader: reader)
+                reader.recite(exercise.lines.compactMap(pack.reading), replay: true)
             } label: {
                 Image(systemName: reader.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     .font(.title3).foregroundStyle(.white).frame(width: 44, height: 44)
@@ -92,7 +92,7 @@ private struct AdventureSpeech: View {
             if case .story(let task) = exercise, !task.ordering, let question = model.last {
                 VStack(spacing: 4) {
                     if model.count > 1 { scrollable(Array(model.dropLast())) }
-                    replayLine(question, size: 18)
+                    wordLine(question, size: 18)
                         .lineLimit(2).minimumScaleFactor(0.65).multilineTextAlignment(.center)
                         .foregroundStyle(Color.tealGame).layoutPriority(1)
                 }
@@ -125,15 +125,12 @@ private struct AdventureSpeech: View {
         }
     }
 
-    private func replayLine(_ line: Reading, size: CGFloat) -> some View {
-        Button { pack.preview([line.text], reader: reader) } label: {
-            SpokenText(text: line.text, active: reader.emphasis(for: line),
-                       emphasis: .perek(fixed: size * 1.18, .heavy), color: Color(hex: "96390C"))
-                .font(.perek(fixed: size, .bold))
-                .environment(\.layoutDirection, pack.rtl ? .rightToLeft : .leftToRight)
-                .frame(maxWidth: .infinity).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).disabled(!reader.soundOn)
+    private func wordLine(_ line: Reading, size: CGFloat) -> some View {
+        SpokenWords(line: line, active: reader.emphasis(for: line), font: .perek(fixed: size, .bold),
+                    emphasis: .perek(fixed: size * 1.18, .heavy)) { reader.previewWord($0, of: line) }
+            .environment(\.layoutDirection, pack.rtl ? .rightToLeft : .leftToRight)
+            .frame(maxWidth: .infinity)
+            .disabled(!reader.soundOn)
     }
 
     private func transcript(_ lines: [Reading]) -> some View {
@@ -141,7 +138,7 @@ private struct AdventureSpeech: View {
         return VStack(spacing: 2) {
             if !lines.isEmpty {
                 ForEach(lines.indices, id: \.self) { i in
-                    replayLine(lines[i], size: size).id(i)
+                    wordLine(lines[i], size: size).id(i)
                 }
             } else {
                 Text("הקשיבו לסיפור").font(.perek(.title3, .bold))

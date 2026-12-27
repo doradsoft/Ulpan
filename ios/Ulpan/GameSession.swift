@@ -183,12 +183,10 @@ final class GameSession: ObservableObject {
         say(question)
     }
 
-    func repeatPrompt() {
+    /// A `replay` that the player asked for alternates the speed of a language prompt.
+    func repeatPrompt(replay: Bool = false) {
         guard reader.soundOn else { return }
-        if let first = spokenInstructions.first {
-            reader.read(first, followedBy: Array(spokenInstructions.dropFirst()))
-            return
-        }
+        if !spokenInstructions.isEmpty { return reader.recite(spokenInstructions, replay: replay) }
         let prompt = reader.reading(question) ?? Reading(question, "")
         reader.read(prompt, followedBy: narration)
         if !narration.isEmpty { reader.prepare(narration) }
