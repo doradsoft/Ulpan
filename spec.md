@@ -1,14 +1,18 @@
 # Ulpan · אולפן
 
-This is the shared product specification for the native Android and iOS apps. The initial baseline is Android 0.11.0, build 23. The game guide explains the controls to players. This file defines what both implementations have to do.
+This is the shared product specification for Android, iOS and the Ulpan website. The initial baseline is Android 0.11.0, build 23. The game guide explains the controls to players. This file defines what all three implementations have to do.
 
 ## Keeping the platforms together
 
-1. Start with the relevant behavior and acceptance cases here. A correction discovered on either platform also starts here.
-2. Implement the change in Kotlin and Swift and test both. A game identifier describes a lesson. Reuse interactions behind distinct cards. Never add a lesson without a request from the owner.
+1. Start with the relevant behavior and acceptance cases here. A correction discovered on any platform also starts here.
+2. Keep Kotlin, Swift and the website in sync and test the affected implementations. A game identifier describes a lesson. Reuse interactions behind distinct cards. Never add a lesson without a request from the owner.
 3. Use the same subject hierarchy, Hebrew copy, illustrations, source references, level ranges, dates, weekly portions, feedback, answer rules and round counts. Generate platform resources from the common catalog and content. Keep the Hebrew text in logical reading order.
 4. A platform-specific adaptation must preserve the learning goal. Document the reason and evidence for a divergence here. Prefer equivalent algorithms and appearance. Investigate any performance or package-size regression over 15% on comparable hardware and inputs. Treat lost answers, crashes and inaccurate scoring as defects even below that threshold.
 5. Validate the catalog and routes, run affected tests and exercise both device classes. A successful build on one platform cannot stand in for checks on the other.
+
+## Website acceptance
+
+The website uses the complete shared catalog. Every game, including each member of a series, must open a playable board from Home and its own URL. Verify the registry against the exported catalog and launch every game. Keep native prompts, level ranges, answer rules and the specific hands-on interaction for each lesson. The web version downloads its offline resources and offers links to the native apps from Home. Show © 2026 DoradSoft on its own line in the Home footer, with the publisher name linking to [dorad.fyi](https://dorad.fyi/) and a separate [GitHub](https://github.com/doradsoft/Ulpan) link to the Ulpan repository. Preserve the Hebrew layout, landscape, filters, card proportions and compact game controls on phone and desktop. On the website, show a series as overlapping rounded cards. Center the count or progress badge above the artwork with a visible gap. Keep the top of the stack and the title aligned with neighboring cards across carousel widths. Hovering or focusing a card must leave its entire outline visible and must never move neighboring rows.
 
 ## Shared experience
 
@@ -410,12 +414,12 @@ Test chronological ordering and disjoint rows across many deals, names and pronu
 
 ## Play counts
 
-Store builds send anonymous events to Google Analytics, enough to see what children play, for how long and where they get stuck. All platforms use the same names.
+Store builds and ulpan.games send anonymous events to Google Analytics, enough to see what children play, for how long and where they get stuck. All platforms use the same names.
 
 | Event | Sent when | Details |
 | --- | --- | --- |
 | `page_view` | Home, a series or a game opens | `page_title` (`Home`, `Series/ID` or `Game/ID`), `page_location` on ulpan.games |
-| `game_start` | A game opens, or another round begins with the first action | `game`, `level`, `opened_from` (`home`, `series`, `random` or `replay`) |
+| `game_start` | A game opens, or another round begins with the first action | `game`, `level`, `opened_from` (`home`, `series`, `random`, `replay` or, on the website, `link`) |
 | `board_finish` | A board other than the last is completed | `game`, `level` and the totals |
 | `game_finish` | The last board is completed | `game`, `level` and the totals |
 | `game_leave` | The player leaves an unfinished round | `game`, `level` and the totals |
@@ -423,9 +427,11 @@ Store builds send anonymous events to Google Analytics, enough to see what child
 | `hint_use` | A hint is used | `game`, `level`, `board` |
 | `study_open` | The study view opens | `game`, `level` |
 
-The totals of a round are `boards`, `mistakes`, `hints` and `seconds`. A level change starts them again. Time in the background never counts. Every event also carries `source_platform` (`Android` or `iOS`), `app_version`, the engagement time and a random visit number that lives in memory and changes on every launch.
+The totals of a round are `boards`, `mistakes`, `hints` and `seconds`. A level change starts them again. Time in the background never counts. Every event also carries `source_platform` (`Android`, `iOS` or `Web`), the engagement time and a random visit number that lives in memory and changes on every launch. The apps add `app_version`.
 
 Platform exception (iOS) Apple's rules for children's apps exclude device information, so iOS sends none. Android also sends the device type (`mobile`, `tablet` or `desktop`) and the Android version.
+
+Platform exception (Web) The website sends no device information. It never loads Google's script, because that script stores a visitor number in cookies. Its key is readable in the published page, so it belongs to the website's stream alone. Only pages opened at ulpan.games report, and never in an automated browser.
 
 Never add an answer, a player name, a device, advertising or account identifier, a location or any value stored between launches. Do not add an analytics SDK, because the audience includes children. Deny advertising use in every event and replace the default User-Agent, which names the device.
 

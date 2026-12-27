@@ -1,0 +1,555 @@
+.world {
+  margin: auto;
+  inline-size: min(100%, 940px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-weight: 750;
+  font-size: clamp(17px, 2.8vw, 22px);
+  user-select: none;
+  position: relative;
+}
+.world button {
+  border: 2px solid var(--border-warm);
+  border-radius: 16px;
+  color: var(--ink);
+  background: white;
+  min-height: 46px;
+  min-width: 46px;
+  padding: 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  font-weight: 750;
+  font-size: clamp(15px, 2.6vw, 19px);
+  transition: background .2s, border-color .2s;
+  box-shadow: 0 3px 0 #79612424;
+}
+.world button:not(:disabled):hover {
+  border-color: var(--teal);
+}
+.world button[aria-pressed="true"],
+.world button[data-right="true"] {
+  background: var(--success-bg);
+  border-color: var(--teal);
+}
+.world [data-lit="true"] {
+  outline: 4px solid #db930a;
+  outline-offset: 1px;
+  animation: world-pulse .7s ease-in-out infinite alternate;
+}
+.world-row,
+.world-yard,
+.world-column {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+.world [data-over] {
+  outline: 3px solid var(--teal);
+  outline-offset: 1px;
+}
+.world-row:empty {
+  display: none;
+}
+.world-column {
+  flex-direction: column;
+}
+.world-yard,
+.world-street,
+.world-rooms,
+.world-road,
+.world-wheel {
+  background: linear-gradient(#c5eafd 0%, #edfbff 54%, #d9eeb4 54%, #acda8a);
+  padding: 14px 8px;
+  border-radius: 24px;
+  max-width: 100%;
+}
+.world-yard {
+  width: 100%;
+  align-items: stretch;
+  min-height: 160px;
+}
+.world-yard button {
+  flex: 0 1
+    min(205px, calc((100% - (var(--places) - 1) * 10px) / var(--places)));
+  min-width: min(102px, 24%);
+  background: #ffffffe0;
+}
+.world-home {
+  display: block;
+  width: 100%;
+  position: relative;
+  line-height: 0;
+}
+.world-guests {
+  min-height: 60px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+}
+.world-guests span {
+  display: grid;
+  justify-items: center;
+}
+.world-table img {
+  max-width: 31% !important;
+}
+.world-table {
+  background: #ffdfa4;
+  border-bottom: 6px solid #9c6427;
+  border-radius: 8px;
+  padding: 3px;
+  min-width: 65%;
+}
+.world-bin,
+.world-post {
+  position: relative;
+}
+.world-bin > img {
+  aspect-ratio: 200 / 236 !important;
+}
+.world-bin span {
+  position: absolute;
+  left: 0;
+  top: -7%;
+  transform-origin: 97% 88%;
+  transition: transform .25s;
+}
+.world-bin span img {
+  aspect-ratio: 10 / 3 !important;
+}
+.world [data-over] .world-bin span,
+.world button:hover .world-bin span,
+.world [data-lit="true"] .world-bin span {
+  transform: rotate(52deg);
+}
+.world-post span {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.world-truck {
+  position: absolute;
+  bottom: 0;
+  animation: world-collect 1.6s both;
+}
+.world img,
+.world svg {
+  vertical-align: middle;
+  pointer-events: none;
+}
+.world-error {
+  color: #8e200e;
+  background: #fff2d8;
+  border: 2px solid var(--error-edge);
+  border-radius: 12px;
+  padding: 3px 12px;
+  animation: world-shake .34s;
+}
+.world-face {
+  position: relative;
+  width: min(100%, 45dvh, 400px);
+  line-height: 0;
+}
+.world-face button {
+  position: absolute;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  translate: -50% -50%;
+  box-shadow: none;
+  background: transparent;
+  min-height: 0;
+  min-width: 0;
+}
+.world-face button[data-right="true"] {
+  background: #26a94a30;
+  outline: 4px solid var(--teal);
+}
+.world .world-bubble {
+  flex-direction: row;
+  gap: 8px;
+  border-radius: 24px;
+}
+.world-wheel {
+  width: min(100%, 52dvh, 490px);
+  aspect-ratio: 1;
+  position: relative;
+}
+.world-ring {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 7px solid #35879b;
+  transition: transform ease;
+}
+.world-spoke {
+  width: 2%;
+  height: 50%;
+  position: absolute;
+  left: 49%;
+  top: 50%;
+  transform-origin: 50% 0;
+  background: #35879b;
+}
+.world-spoke button {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  width: min(18vw, 11dvh, 96px);
+  padding: 3px;
+  transition: inherit;
+  overflow: visible;
+  line-height: 1;
+}
+.world-spoke,
+.world-spoke button {
+  transition: inherit;
+}
+.world-spoke b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 50%;
+  background: white;
+  width: 22px;
+}
+.world-cabins button {
+  width: 82px;
+  line-height: 1;
+}
+.world-sky {
+  width: min(100%, 45dvh, 430px);
+  position: relative;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(white 1px, transparent 1.5px) 0 0 / 41px 61px,
+    linear-gradient(#111d44, #30406b);
+}
+.world-lights {
+  position: absolute;
+  bottom: 12%;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.world-lights i {
+  height: 8px;
+  width: 2%;
+  border-radius: 5px;
+}
+.world-orbit {
+  position: absolute;
+  inset: 19%;
+  border: 2px dashed #acc5e0;
+  border-radius: 50%;
+}
+.world-phone {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, 302px);
+  gap: 7px;
+  padding: 12px;
+  background: #24343b;
+  border-radius: 24px;
+}
+.world-phone button {
+  line-height: 1.4;
+  padding: 3px;
+}
+.world-phone output {
+  grid-column: 1 / -1;
+  background: #c1e4db;
+  font-size: 28px;
+  letter-spacing: 5px;
+  border-radius: 16px;
+  padding: 7px;
+}
+.world-rooms {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: min(100%, 510px);
+}
+.world-road {
+  width: 100%;
+  display: flex;
+  height: clamp(230px, 45dvh, 420px);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    #c5eafd 16%,
+    #d8cebf 16% 25%,
+    #535866 25% 72%,
+    #d8cebf 72% 91%,
+    #b6dc92 91%
+  );
+}
+.world-road button {
+  flex: 1;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  justify-content: end;
+}
+.world-road .world-zebra {
+  background: repeating-linear-gradient(0deg, #fff 0 7%, transparent 7% 14%)
+    center 47% / 68% 50% no-repeat;
+}
+.world-lightsign {
+  position: absolute;
+  top: 0;
+  background: #14252b;
+  border-radius: 12px;
+  padding: 5px 14px;
+}
+.world-walk {
+  transition: bottom 1s;
+  position: absolute;
+}
+.world-junction {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(100%, 56dvh, 540px);
+  border-radius: 24px;
+  background: linear-gradient(
+      90deg,
+      transparent 34%,
+      #535866 34% 66%,
+      transparent 66%
+    ), linear-gradient(#b6dc92 34%, #535866 34% 66%, #b6dc92 66%);
+}
+.world-roundabout {
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: #b6dc92;
+  border: clamp(28px, 6vw, 57px) solid #535866;
+}
+.world-arm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.world-arm button {
+  pointer-events: auto;
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.world-arm button b {
+  position: absolute;
+  bottom: 100%;
+  font-size: clamp(18px, 5vw, 32px);
+  color: white;
+}
+.world-crosswalk {
+  position: absolute;
+  top: 68%;
+  left: 34%;
+  width: 32%;
+  height: 9%;
+  background: repeating-linear-gradient(90deg, #fff 0 7%, transparent 7% 14%);
+}
+.world-stop {
+  position: absolute;
+  width: 13%;
+  top: 73%;
+  left: 67%;
+}
+.world-dressing {
+  width: min(100%, 650px);
+  display: flex;
+  align-items: start;
+  justify-content: space-evenly;
+}
+.world-child {
+  position: relative;
+  height: min(32dvh, 255px);
+  aspect-ratio: 300 / 420;
+}
+.world-child img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.world-mercury {
+  height: 170px;
+  width: 33px;
+  border-radius: 18px;
+  background: linear-gradient(#ffdfa4, #abdfef);
+  margin: 12px 24px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.world-mercury i {
+  width: 14px;
+  background: #bb3e33;
+  border-radius: 9px;
+}
+@keyframes world-day {
+  50% {
+    filter: brightness(0.56);
+  }
+}
+@keyframes world-pulse {
+  to {
+    outline-color: #fcbc39;
+  }
+}
+@keyframes world-shake {
+  25% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes world-collect {
+  from {
+    right: 0;
+  }
+  to {
+    right: 75%;
+  }
+}
+@media (max-width: 560px) {
+  .world-yard button {
+    flex-basis: calc((100% - 14px) / 3);
+    min-width: 0;
+    max-width: 128px;
+  }
+  .world button {
+    padding: 4px 5px;
+  }
+  .world-face button,
+  .world-arm button {
+    padding: 0;
+  }
+  .world-row,
+  .world-yard {
+    gap: 7px;
+  }
+  .world img {
+    max-height: 90px;
+  }
+  .world-child img,
+  .world-sky img,
+  .world-home img {
+    max-height: none;
+  }
+  .world-child {
+    height: min(29dvh, 42vw);
+  }
+  .world-cabins button {
+    width: 60px;
+  }
+  .world-yard {
+    padding: 9px 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.world-lightsign {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+}
+.world-shade {
+  position: absolute;
+  top: 25%;
+  height: 47%;
+  width: 25%;
+  pointer-events: none;
+  background: #172032ee;
+  z-index: 1;
+  transition: opacity .4s;
+}
+.world-call {
+  width: min(100%, 324px);
+}
+.world-eclipse {
+  position: absolute;
+  top: 46%;
+  width: 30%;
+  height: 8%;
+  background: #080d29aa;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.world-thermometer {
+  appearance: none;
+  border: 4px solid #f4e5cf;
+  border-radius: 17px;
+  background: #f3ecd9;
+  padding: 6px;
+}
+.world-thermometer::-webkit-slider-runnable-track {
+  width: 32px;
+  background: repeating-linear-gradient(transparent 0 9%, #31556c55 9% 10%);
+  border-inline: 1px solid #b49c76;
+}
+.world-thermometer::-webkit-slider-thumb {
+  appearance: none;
+  background: #b43325;
+  box-shadow: 0 0 0 3px white;
+  width: 32px;
+  height: 14px;
+  border-radius: 16px;
+  cursor: grab;
+}
+@media (max-width: 700px) {
+  .world-moon .world-sky {
+    width: min(100%, 40dvh, 320px);
+  }
+  .world-moon > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .world-moon > div:last-child svg {
+    width: 68px;
+  }
+}
+@media (max-width: 330px) {
+  .world button {
+    font-size: 14px;
+  }
+  .world-yard button {
+    flex-basis: calc((100% - 7px) / 2);
+  }
+  .world-row img {
+    max-width: 100%;
+  }
+  .world .world-phone button {
+    min-width: 0;
+  }
+  .world-wheel .world-spoke button {
+    font-size: 12px;
+  }
+}

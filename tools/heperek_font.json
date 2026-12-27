@@ -16,6 +16,18 @@
       "path": "android/app/src/main/res/font/alheperek_bold.ttf",
       "sha256": "aa77952cc2c9f83001ed3ad53ae6ddbb8123d985d3f779f2654f012db54c71cc"
     },
+    "fonts/woff2/AlHeperekUI-Regular.woff2": {
+      "path": "web/src/app/fonts/AlHeperekUI-Regular.woff2",
+      "sha256": "945a185570046c527415e4662785a8cbc284c148de16fda60ab9193956456311"
+    },
+    "fonts/woff2/AlHeperekUI-SemiBold.woff2": {
+      "path": "web/src/app/fonts/AlHeperekUI-SemiBold.woff2",
+      "sha256": "5bd7190fc4550e1ef1c9269117b459b382ecdd38264be03b3a5ddc4299a1f838"
+    },
+    "fonts/woff2/AlHeperekUI-Bold.woff2": {
+      "path": "web/src/app/fonts/AlHeperekUI-Bold.woff2",
+      "sha256": "71afad3731bcc2c22ee2cb7eaaffd18f005042edfe36691685b49639aee5e65d"
+    },
     "LICENSE.txt": {
       "path": "android/app/src/main/assets/licenses/AlHeperek.txt",
       "sha256": "9721adb1d11096e61efbec0826eca420726370328239de84447e7c33cf5ba8fd"
