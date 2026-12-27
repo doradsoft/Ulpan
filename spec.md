@@ -162,6 +162,13 @@ Read the shared offline `languages.json` packs by language ID, Hebrew label, spe
 * **שיחה באנגלית** presents 4 or 5 distinct everyday phrases in Hebrew. Arrange shuffled English word tiles by tapping in order, allow undo and check the whole sentence. Show an English model for BIG, and offer it as a hint for TEEN. Preserve capitalization and punctuation in the model. A repeated word may use either identical tile.
 * After the main exercises, repeat each missed exercise once in a new order. Never add further retries to the review. Do not finish on a wrong answer. Shuffle on replay. Do not expose a correct answer through a distractor, its position or the review order.
 
+Apply these listening controls to every card in the language lessons, in every pack.
+
+- **Replay speed**. The first reading of a prompt is at regular speed. Every further replay of the same prompt changes speed: 1.75, then regular, then 1.75 again. Shorten the speech without raising its pitch and keep the highlight on the spoken word. All lines of a prompt share the speed. A new prompt starts at regular speed. A reading that never started does not count. Keep the fast speed in one constant per platform: `FAST_SPEED` in Kotlin and TypeScript, `SpeechClip.fastSpeed` in Swift.
+- **Single words**. Tapping a word in a written prompt reads only that word, at regular speed and without the sentence's punctuation, and highlights it in place. It does not change the replay speed or grade anything. The speaker and the rest of the sign replay the whole prompt. In a sentence exercise, choosing a tile and tapping a placed word read it too. A prompt of one word replays as usual. Offer the words to screen readers. Without sound the words are plain text.
+
+Check the order of speeds, the unchanged pitch, the word that is read and highlighted, and that a word tap leaves the exercise and the next replay speed as they were.
+
 ### English in context
 
 The three companion cards share the daily English vocabulary and an offline adventure pack. Use the same language eligibility, toolbar, feedback, hint, mute, replay and level controls as the other language cards. Play the complete English instruction on round entry and replay using the bundled speaker, even without installed voices. Keep English left to right. Display its Hebrew meaning as a hint and on success. Offer speech-only previews without grading. Retain progress on resizing and clear temporary state on a new board. Use shuffled, different prompts and plausible distractors. Do not store personal data or use a microphone.

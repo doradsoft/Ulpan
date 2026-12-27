@@ -1,6 +1,6 @@
-import { SpokenText } from "@/components/SpokenText";
+import { SpokenWords } from "@/components/SpokenWords";
 import type { GameEngineProps } from "@/games/types";
-import { useCallback, useEffect, useLayoutEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import type { AdventurePack, Board } from "./deal";
 
 export type Activity<K extends Board["kind"] = Board["kind"]> =
@@ -40,7 +40,7 @@ export function Prompt({
     level,
     hintActive,
   } = game;
-  const { speakLanguage, soundOn } = reader;
+  const { recite, soundOn } = reader;
   const task = ordering ? "order" : board.kind;
   const { lines, meaning } = useMemo(() => {
     if (board.kind === "story") {
@@ -76,21 +76,17 @@ export function Prompt({
     });
   }, [configureStage, total, stage, task, board.kind]);
 
-  const replay = useCallback(() => {
-    speakLanguage(lines[0], pack, lines.slice(1));
-  }, [speakLanguage, lines, pack]);
-
   useEffect(() => {
     if (!soundOn || solved) return;
     const read = () => {
       if (document.hidden) return;
       document.removeEventListener("visibilitychange", read);
-      replay();
+      recite(lines, pack);
     };
     if (document.hidden) document.addEventListener("visibilitychange", read);
     else read();
     return () => document.removeEventListener("visibilitychange", read);
-  }, [replay, soundOn, solved]);
+  }, [recite, lines, pack, soundOn, solved]);
 
   const translation = hintActive || solved;
   const hidden =
@@ -101,13 +97,15 @@ export function Prompt({
     !reader.failed;
   return (
     <div className="adventure-prompt">
-      <button
-        type="button"
-        className="adventure-replay"
-        data-testid="language-replay"
-        disabled={!soundOn}
-        onClick={replay}
-      >
+      <div className="adventure-replay" data-muted={!soundOn}>
+        <button
+          type="button"
+          className="replay-surface"
+          aria-label="השמעה חוזרת"
+          data-testid="language-replay"
+          disabled={!soundOn}
+          onClick={() => recite(lines, pack, true)}
+        />
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <circle cx="16" cy="16" r="16" fill="var(--teal)" />
           <path d="M5 13H9L15 8V24L9 19H5Z" fill="white" />
@@ -121,10 +119,7 @@ export function Prompt({
         </svg>
         {hidden ? (
           <bdi lang={pack.locale} dir="ltr" data-testid="adventure-lines">
-            <SpokenText
-              text={lines[3]}
-              highlight={reader.highlightFor(lines[3])}
-            />
+            <SpokenWords line={lines[3]} voice={pack} reader={reader} />
           </bdi>
         ) : (
           <bdi lang={pack.locale} dir="ltr" data-testid="adventure-lines">
@@ -133,15 +128,12 @@ export function Prompt({
                 key={line}
                 data-question={board.kind === "story" && index === 3}
               >
-                <SpokenText
-                  text={line}
-                  highlight={reader.highlightFor(line)}
-                />{" "}
+                <SpokenWords line={line} voice={pack} reader={reader} />{" "}
               </span>
             ))}
           </bdi>
         )}
-      </button>
+      </div>
       {translation && (
         <div className="adventure-translation" data-testid="adventure-hint">
           {meaning}

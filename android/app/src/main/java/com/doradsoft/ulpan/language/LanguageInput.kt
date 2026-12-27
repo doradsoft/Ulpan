@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.language
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -14,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -21,6 +23,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.Body
 import com.doradsoft.ulpan.Ink
+import com.doradsoft.ulpan.LocalGameOptions
 import com.doradsoft.ulpan.Pressable
 import com.doradsoft.ulpan.Teal
 import com.doradsoft.ulpan.writing.KeyboardLanguageButton
@@ -88,6 +92,7 @@ internal fun Sentence(pack: LanguagePack, exercise: Exercise, order: List<Int>, 
                       incorrect: Boolean, hint: Boolean, onPick: (Int) -> Unit, onUndo: () -> Unit,
                       onSpeak: (String) -> Unit, onCheck: () -> Unit) {
     val words = exercise.tiles
+    val sound = LocalGameOptions.current.soundOn
     val answer = exercise.target.text.split(' ')
     val firstError = order.indices.firstOrNull { words[order[it]] != answer[it] }
     val next = if (hint && firstError == null) answer.getOrNull(order.size) else null
@@ -101,8 +106,9 @@ internal fun Sentence(pack: LanguagePack, exercise: Exercise, order: List<Int>, 
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((position, id) in order.withIndex()) {
                 val mark = hint && firstError == position
-                Text(words[id], Modifier.testTag("language-placed-$position")
-                    .background(if (mark) Color(0xFFFFE1D9) else accepted, shape)
+                Text(words[id], Modifier.testTag("language-placed-$position").clip(shape)
+                    .background(if (mark) Color(0xFFFFE1D9) else accepted)
+                    .clickable(enabled = sound, role = Role.Button) { onSpeak(words[id]) }
                     .padding(horizontal = 12.dp, vertical = 10.dp), color = if (mark) rejected else Ink,
                     fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 21.sp)
             }

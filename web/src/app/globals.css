@@ -143,6 +143,42 @@ select {
   transform-origin: center center;
 }
 
+/* The whole sign replays a language prompt. Its words lie above the surface and are read one by one. */
+.replay-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.spoken-word {
+  position: relative;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: 0.35em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* English words are long, so a slighter emphasis keeps the neighboring words readable. */
+.spoken-word .spoken-active-span {
+  transform: scale(1.08);
+}
+
+@media (hover: hover) {
+  .spoken-word:hover {
+    background: color-mix(in srgb, var(--teal) 16%, transparent);
+  }
+}
+
 /* Home Layout */
 .home-container {
   width: 100%;

@@ -16,6 +16,15 @@ class Reading(spelling: String, pronunciation: String, val cue: String? = null, 
         return if (level >= Difficulty.BIG) words.first { syllable.first in it } else syllable
     }
 
+    /** One word of the line as its own utterance, so that it is heard whole and without the line's intonation. */
+    internal fun word(index: Int): Reading {
+        fun part(text: String, parts: List<IntRange>) = marked(text, parts).split(' ')[index].trim { it in ".,!?;:" }
+        return Reading(part(text, syllables), part(ipa, sounds), speaker = speaker)
+    }
+
+    /** A line of one word is already read whole. */
+    internal fun eachWord(): List<Reading> = if (words.size < 2) emptyList() else words.indices.map(::word)
+
     // A round may build its readings again whenever it draws. Equal ones share a prepared clip, and do not restart the voice.
     override fun equals(other: Any?) = other is Reading && text == other.text && ipa == other.ipa && cue == other.cue &&
         speaker == other.speaker && syllables == other.syllables && sounds == other.sounds

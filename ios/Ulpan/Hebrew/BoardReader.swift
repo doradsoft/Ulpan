@@ -24,6 +24,11 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Whether an answer waits for the names that are read now.
     private var patient = false
     private var turn = 0
+    /// The place of the word that is read by itself, in the line that shows it.
+    @Published private var excerpt: (line: Reading, word: Range<String.Index>)?
+    /// The language prompt on the board, and how many times it started.
+    private var prompt = [Reading]()
+    private var heard = 0
 
     override init() {
         super.init()
@@ -61,6 +66,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     // Spelling and letter tracing use the precise audio span above at every level.
     func emphasis(for reading: Reading) -> Range<String.Index>? {
+        if let excerpt, excerpt.line == reading { return excerpt.word }
         guard let span = highlight(for: reading) else { return nil }
         return reading.emphasis(span, level: level)
     }
@@ -90,6 +96,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         system.stopSpeaking(at: .immediate)
         active = nil
         syllable = nil
+        excerpt = nil
         failed = false
     }
 
@@ -118,6 +125,36 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         _ = speak(text, locale: pack.locale)
     }
 
+    /// Every further `replay` of the same prompt changes between regular speed and `SpeechClip.fastSpeed`.
+    func recite(_ lines: [Reading], replay: Bool) {
+        guard soundOn, !lines.isEmpty else { return }
+        let speed = nextSpeed(lines, replay: replay)
+        play(lines, speed: speed) { [weak self] in self?.heard += 1 }
+    }
+
+    func recite(_ text: String, in pack: LanguagePack, replay: Bool) {
+        if let reading = pack.reading(text) { return recite([reading], replay: replay) }
+        guard soundOn, pack.speaker == nil, pack.pronunciations == nil else { return say(text, in: pack) }
+        let speed = nextSpeed([Reading(text, "")], replay: replay)
+        stop()
+        if speak(text, locale: pack.locale, speed: speed) != nil { heard += 1 }
+    }
+
+    private func nextSpeed(_ lines: [Reading], replay: Bool) -> Float {
+        if !replay || lines != prompt { heard = 0 }
+        prompt = lines
+        return heard.isMultiple(of: 2) ? 1 : SpeechClip.fastSpeed
+    }
+
+    func previewWord(_ index: Int, of line: Reading) {
+        play([line.word(index)], within: (line, line.words[index]))
+    }
+
+    func previewWord(_ index: Int, of text: String, in pack: LanguagePack) {
+        if let line = pack.reading(text) { return previewWord(index, of: line) }
+        say(Reading(text, "").word(index).text, in: pack)
+    }
+
     func preview(_ reading: Reading) { read(reading) }
 
     func preview(_ text: String) {
@@ -141,7 +178,8 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play(words, after: "applause", brief: !last)
     }
 
-    private func play(_ readings: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false) {
+    private func play(_ readings: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false,
+                      speed: Float = 1, within: (line: Reading, word: Range<String.Index>)? = nil, onStart: (() -> Void)? = nil) {
         guard soundOn else { return }
         let name = cue == nil && after == nil
         func short(_ all: [Reading]) -> Bool { all.reduce(0) { $0 + $1.spans.count } <= 10 }
@@ -154,6 +192,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         let before = patient && !name ? playback : nil
         if before == nil { stop() }
         waiting = before
+        excerpt = within
         patient = polite && name && short(readings)
         if name { requested = readings.first }
         turn += 1
@@ -179,7 +218,8 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 guard !Task.isCancelled else { return }
                 active = reading
                 if let clip {
-                    await playPCM(clip)
+                    if index == 0 { onStart?() }
+                    await playPCM(clip, speed: speed)
                 } else if reading.speaker == Reading.hebrewSpeaker {
                     await useInstalledVoice(for: reading)
                 } else {
@@ -188,6 +228,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 guard !Task.isCancelled else { return }
                 active = nil
                 syllable = nil
+                excerpt = nil
             }
             if !Task.isCancelled, let after, let clip = SpeechClip.recording(after, brief: brief) {
                 await playPCM(clip)
@@ -199,8 +240,15 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
     }
 
-    private func playPCM(_ clip: SpeechClip) async {
-        guard let audio = try? AVAudioPlayer(data: clip.wav), audio.play() else {
+    private func playPCM(_ clip: SpeechClip, speed: Float = 1) async {
+        guard let audio = try? AVAudioPlayer(data: clip.wav) else {
+            failed = true
+            return
+        }
+        // The rate keeps the pitch, and currentTime keeps following the recording.
+        audio.enableRate = speed != 1
+        if speed != 1 { audio.rate = speed }
+        guard audio.play() else {
             failed = true
             return
         }
@@ -214,14 +262,14 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         if player === audio { player = nil }
     }
 
-    private func speak(_ text: String, locale: String) -> AVSpeechUtterance? {
+    private func speak(_ text: String, locale: String, speed: Float = 1) -> AVSpeechUtterance? {
         guard let voice = AVSpeechSynthesisVoice(language: locale) else {
             failed = true
             return nil
         }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.82
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.82 * speed
         system.speak(utterance)
         return utterance
     }

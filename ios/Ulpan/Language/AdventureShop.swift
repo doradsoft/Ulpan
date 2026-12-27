@@ -35,7 +35,7 @@ struct AdventureShop: View {
     private func customer(compact: Bool) -> some View {
         let layout = compact ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            Button { pack.preview(task.requests.map(\.text), reader: s.reader) } label: {
+            Button { s.reader.recite(task.requests.compactMap { pack.reading($0.text) }, replay: true) } label: {
                 Art("lang_customer")
             }
             .buttonStyle(.plain)

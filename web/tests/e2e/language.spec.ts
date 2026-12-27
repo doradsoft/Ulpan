@@ -22,6 +22,13 @@ async function open(page: Page, slug: string) {
   await expect(page.getByTestId("language-replay")).toBeDisabled();
 }
 
+// The words lie above the button that replays the whole prompt, so press its speaker.
+async function replay(page: Page) {
+  const button = page.getByTestId("language-replay");
+  const { width, height } = (await button.boundingBox())!;
+  await button.click({ position: { x: width - 25, y: height / 2 } });
+}
+
 test("English in either selector enables the same games and the same random pool", async ({
   page,
 }) => {
@@ -227,7 +234,7 @@ test("with system speech absent, the bundled model speaks English and Hebrew in 
   expect((await trace()).requests).toContainEqual(request);
   // The replay reuses the clip, while the word requires fresh offline synthesis.
   await page.context().setOffline(true);
-  await page.getByTestId("language-replay").click();
+  await replay(page);
   await played(2);
   expect(
     (await trace()).requests.filter((item) => item.text === phrase),
@@ -256,6 +263,45 @@ test("with system speech absent, the bundled model speaks English and Hebrew in 
   }
 });
 
+test("a tapped word is read by itself and the prompt alternates between regular speed and 1.75", async ({
+  page,
+}) => {
+  const { trace, played } = await monitorSpeech(page);
+  await page.goto("/");
+  await page.getByTestId("age-1").click();
+  await expect(page.getByTestId("age-1")).toBeChecked();
+  await page.getByTestId("game-card-LANG_ROOM").first().click();
+  const lines = page.getByTestId("adventure-lines");
+  await played(1);
+  const line = (await lines.innerText()).trim();
+  const words = line.split(" ");
+  await expect(lines.getByRole("button")).toHaveText(words);
+  await replay(page);
+  await played(2);
+  // A word neither uses up a speed nor changes the prompt.
+  const last = words.length - 1;
+  await lines.getByRole("button").nth(last).click();
+  await played(3);
+  await expect(lines.locator(".spoken-active-span")).toHaveText(words[last]);
+  await replay(page);
+  await played(4);
+  await replay(page);
+  await played(5);
+  const { requests, playback } = await trace();
+  expect(requests).toEqual([
+    { speaker: "ljspeech", text: line },
+    { speaker: "ljspeech", text: words[last].replace(".", "") },
+  ]);
+  const length = playback.map((clip) => clip.length);
+  expect(length[0] / length[1]).toBeCloseTo(1.75, 2);
+  expect(length[2]).toBeLessThan(length[1]);
+  expect(length[3]).toBe(length[0]);
+  expect(length[4]).toBe(length[1]);
+  await page.getByTestId("sound-toggle").click();
+  await expect(lines).toHaveText(line);
+  await expect(lines.getByRole("button")).toHaveCount(0);
+});
+
 test("the shop replays both lines offline, clarifies products and counts, and reads Hebrew guidance", async ({
   page,
 }) => {
@@ -273,7 +319,7 @@ test("the shop replays both lines offline, clarifies products and counts, and re
   }));
   expect((await trace()).requests).toEqual(initial);
   await page.context().setOffline(true);
-  await page.getByTestId("language-replay").click();
+  await replay(page);
   await played(4);
   expect((await trace()).requests).toEqual(initial);
   await page.getByTestId("shop-which").click();
@@ -332,7 +378,7 @@ test("packs without an embedded speaker can use a local device voice", async ({
   await page.goto("/game/lang_daily/");
   const expected = `en-GB ${await model(page).innerText()}`;
   await expect.poll(log).toEqual([expected]);
-  await page.getByTestId("language-replay").click();
+  await replay(page);
   await expect.poll(log).toEqual([expected, "stop", expected]);
   await page.getByTestId("sound-toggle").click();
   await expect.poll(log).toEqual([expected, "stop", expected, "stop"]);

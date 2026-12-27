@@ -24,6 +24,7 @@
 }
 
 .language-replay {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -43,7 +44,7 @@
   flex: none;
 }
 
-.language-replay:disabled svg {
+.language-replay[data-muted="true"] svg {
   opacity: 0.42;
 }
 
@@ -152,7 +153,11 @@
   flex-wrap: wrap;
 }
 
-.language-answer span {
+.language-answer button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   background: var(--teal-soft);
   border-radius: 10px;
   padding: 4px 9px;
@@ -194,6 +199,10 @@
   padding: 6px 12px;
   border-radius: 14px;
   box-shadow: 0 2px var(--border-warm);
+}
+
+.language-response .language-answer button:disabled {
+  opacity: 1;
 }
 
 .language-response button:disabled {

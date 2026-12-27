@@ -38,6 +38,13 @@ async function fits(page: Page) {
   expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 }
 
+// The words lie above the button that replays the whole prompt, so press its speaker.
+async function replay(page: Page) {
+  const button = page.getByTestId("language-replay");
+  const { width, height } = (await button.boundingBox())!;
+  await button.click({ position: { x: width - 25, y: height / 2 } });
+}
+
 test("a teen places two distinct objects, keeps the first on resize, and starts the next room clean", async ({
   page,
 }) => {
@@ -94,7 +101,7 @@ test("story holds are ungraded; TEEN listens, reads with a hint, orders, correct
   await fits(page);
   await page.getByTestId("sound-toggle").click();
   await expect(line(page)).toHaveText(story.question);
-  await page.getByTestId("language-replay").click();
+  await replay(page);
   await page.getByTestId("hint-button").click();
   await expect(hint(page)).toContainText(story.questionHe);
   await expect(line(page)).toContainText(story.question);

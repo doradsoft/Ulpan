@@ -3,12 +3,17 @@ package com.doradsoft.ulpan.speech
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.PlaybackParams
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** The faster of the two speeds that a repeated language prompt alternates between. */
+internal const val FAST_SPEED = 1.75f
 
 // Board changes replace readers, but AudioFlinger counts tracks by app. A
 // released static track can still occupy a slot while the mixer drains it.
@@ -25,7 +30,7 @@ internal class GameAudio(
         track.write(pcm, offset, pcm.size - offset, AudioTrack.WRITE_NON_BLOCKING)
     },
 ) {
-    private class Output(val track: AudioTrack, var readyAt: Long = 0)
+    private class Output(val track: AudioTrack, var readyAt: Long = 0, var speed: Float = 1f)
     private val owner = Mutex()
     private val main = Handler(Looper.getMainLooper())
     private val outputs = mutableMapOf<Int, Output>()
@@ -42,6 +47,7 @@ internal class GameAudio(
     suspend fun play(
         clip: SpeechClip,
         contentType: Int = AudioAttributes.CONTENT_TYPE_SPEECH,
+        speed: Float = 1f,
         highlight: (Int?) -> Unit,
     ) = withContext(Dispatchers.Main.immediate) {
         require(contentType == AudioAttributes.CONTENT_TYPE_SPEECH ||
@@ -51,12 +57,12 @@ internal class GameAudio(
             main.removeCallbacks(retire)
             try {
                 try {
-                    playOnce(clip, contentType, highlight)
+                    playOnce(clip, contentType, speed, highlight)
                 } catch (_: DeadOutput) {
                     // Only ERROR_DEAD_OBJECT warrants retrying the current clip.
                     // Discard the invalid track first and retry at most once.
                     ensureActive()
-                    playOnce(clip, contentType, highlight)
+                    playOnce(clip, contentType, speed, highlight)
                 }
             } finally {
                 main.postDelayed(retire, idleMillis)
@@ -64,13 +70,20 @@ internal class GameAudio(
         }
     }
 
-    private suspend fun playOnce(clip: SpeechClip, type: Int, highlight: (Int?) -> Unit) {
+    private suspend fun playOnce(clip: SpeechClip, type: Int, speed: Float, highlight: (Int?) -> Unit) {
         val output = outputs.getOrPut(type) { Output(create(type)) }
         val track = output.track
         // flush() publishes a new buffer position to the mixer asynchronously.
         // Give it a mixing period before refilling. More taps during this gap
         // cancel the waiting job without touching the track.
         delay(output.readyAt - SystemClock.uptimeMillis())
+        if (output.speed != speed) try {
+            // The pitch stays the same. The playback head keeps counting the clip's own samples.
+            track.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f)
+            output.speed = speed
+        } catch (e: IllegalArgumentException) {
+            Log.w("Ulpan", "This device can't change the speech speed", e)
+        }
         val completed = try {
             withTimeoutOrNull(1500L + clip.pcm.size * 1000L / sampleRate) {
                 try {
@@ -104,7 +117,8 @@ internal fun newGameTrack(contentType: Int): AudioTrack {
         .setAudioFormat(AudioFormat.Builder().setEncoding(encoding)
             .setChannelMask(mono).setSampleRate(sampleRate).build())
         .setTransferMode(AudioTrack.MODE_STREAM)
-        .setBufferSizeInBytes(maxOf(minimum, sampleRate / 8 * Short.SIZE_BYTES))
+        // Faster speech drains the buffer sooner, and a track refuses a speed that its buffer can't sustain.
+        .setBufferSizeInBytes(maxOf(2 * minimum, sampleRate / 8 * Short.SIZE_BYTES))
         .build()
 }
 

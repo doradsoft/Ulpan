@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.language
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -147,6 +148,29 @@ class AdventureScreenTest {
         click("story-card-${story.answer}")
         node("story-timeline").assertDoesNotExist()
         node("next-round").assertExists()
+    }
+
+    @Test fun tappingAWordHighlightsOnlyThatWordAndTheSignStillReplaysTheLine() {
+        sound.value = true
+        show(Game.LANG_ROOM, Difficulty.LITTLE)
+        fun lit() = line(0).spanStyles.map { line(0).text.substring(it.start, it.end) }
+        val words = line(0).text.split(' ')
+        ui.waitUntil(30_000) { lit().isNotEmpty() }
+        ui.waitUntil(20_000) { lit().isEmpty() }
+        val text = ui.onNodeWithTag("adventure-line-0", useUnmergedTree = true)
+        text.performTouchInput { click(Offset(width * .12f, height * .3f)) }
+        ui.waitUntil(5_000) { lit() == words.take(1) }
+        ui.waitUntil(20_000) { lit().isEmpty() }
+        val actions = node("language-replay").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(words, actions.map { it.label })
+        ui.runOnIdle { actions.last().action() }
+        ui.waitUntil(5_000) { lit() == words.takeLast(1) }
+        ui.waitUntil(20_000) { lit().isEmpty() }
+        click("language-replay")
+        val heard = mutableSetOf<String>()
+        ui.waitUntil(20_000) { heard += lit(); heard.containsAll(words.take(3)) }
+        sound.value = false
+        assertTrue(node("language-replay").fetchSemanticsNode().config[SemanticsActions.CustomActions].isEmpty())
     }
 
     @Test fun shopClarifiesBothLinesKeepsExtrasAfterAMissAndResetsAfterServing() {

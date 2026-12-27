@@ -66,6 +66,19 @@ export class Reading {
     return word ?? syl;
   }
 
+  /** One word of the line as its own utterance, so that it is heard whole and without the line's intonation. */
+  word(index: number): Reading {
+    const marks = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}\p{M}]+$/gu;
+    const spelling = this.spelling.split(" ")[index];
+    const ipa = this.pronunciation.split(" ")[index].replace(/[.,!?;:]+$/, "");
+    return new Reading(
+      spelling.replace(marks, ""),
+      ipa,
+      undefined,
+      this.speaker,
+    );
+  }
+
   static spelled(display: string, names: Reading[]): Reading {
     const parts: string[] = [];
     const ipas: string[] = [];
