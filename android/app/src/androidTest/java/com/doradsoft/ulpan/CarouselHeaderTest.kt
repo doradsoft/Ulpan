@@ -35,7 +35,7 @@ class CarouselHeaderTest {
                 Box(Modifier.width(width)) { Home(filter, {}, {}) }
             }
         }
-        val heading = ui.onNodeWithText(topic.label).performScrollTo()
+        val heading = ui.inLibrary(hasText(topic.label))
         val layouts = mutableListOf<TextLayoutResult>()
         heading.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val title = layouts.single()

@@ -49,6 +49,21 @@ The [Android workflow](../.github/workflows/android.yml) plans affected device t
 * JVM and Python tests, Android device tests, and lint and packaging run in parallel. Each Android worker builds its test APKs while setting up the emulator. Only test results, timing and coverage evidence pass between jobs. GitHub keeps these temporary files for one day.
 * The final job restores the exact baseline used for planning. It checks the commit, emulator profile and assigned tests, then verifies every affected test passed exactly once. Only a successful build on `main` can update coverage and the running time averages. Each new result contributes at least one twentieth of its test's estimate.
 
+## Performance tests
+
+The Performance job runs on top of the unit and device tests. [HomeBenchmark](../android/benchmark/src/main/java/com/doradsoft/ulpan/benchmark/HomeBenchmark.kt) uses [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview) to open the app, return Home from a game and scroll the library. It measures the release code, compiled ahead of time so the numbers don't depend on the JIT.
+
+As in Bible On Site, each change is compared with its base and also has absolute limits. Hosted runners differ in speed, so [perf_check.py](../tools/perf_check.py) builds both commits and measures them one after the other on the same emulator. The job fails if a measurement is over its limit, or is over 35% and 25 ms slower than the base. The table is in the run's summary. The raw measurements and Perfetto traces are in its `ulpan-performance` artifact for 14 days. Open a trace in [Perfetto](https://ui.perfetto.dev) to see what a slow frame was doing.
+
+To measure on your own x86-64 emulator, run these commands from the repository root. They replace the installed app and its data.
+
+```sh
+python tools/perf_check.py assemble --base origin/main
+python tools/perf_check.py run --device emulator-5554
+```
+
+A limit is for the CI emulator, which draws in software, so a real device is faster. When you add a measurement, add its method to `HomeBenchmark` and its limit to `CHECKS`. Raise a limit only for a slowdown you accept, and say why in the pull request.
+
 ## Line coverage
 
 The runner combines JVM and API 36 device JaCoCo results and reuses coverage from unchanged tests. After running the tests locally, compare your working tree with `origin/main` from the repository root.

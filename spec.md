@@ -395,6 +395,10 @@ Acceptance: tests on each platform check the events of a full round, a round lef
 
 ## Review builds
 
+Home builds only the rows on and near the screen, so opening the app and returning from a game do not take longer as the catalog grows. Returning restores the scrolled row and its chosen page.
+
+Platform exception (Android) Android composed every row and decoded its pictures before the first frame of Home, while SwiftUI already created its rows lazily, so only Android changes. The Performance job in CI measures opening the app, returning Home and scrolling the library on Android. Verify that returning from a game in a row far down the library shows the same row and page.
+
 Platform exception (Android) An Android build made with `-PreviewGames` offers only the listed games on Home, in series and in random play, so the owner can review them in Google Play Games on PC. The default build offers every game, and iOS has no review build.
 
 ## Native catalog
