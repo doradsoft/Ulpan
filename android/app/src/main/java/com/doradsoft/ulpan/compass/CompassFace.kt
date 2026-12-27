@@ -27,6 +27,7 @@ import com.doradsoft.ulpan.Body
 import com.doradsoft.ulpan.Ink
 import com.doradsoft.ulpan.Paper
 import com.doradsoft.ulpan.Teal
+import com.doradsoft.ulpan.wordLines
 
 internal enum class CardStyle(val background: Color, val edge: Color, val ink: Color = Ink) {
     LOOSE(Color.White, Color(0xFFB68038)),
@@ -45,7 +46,7 @@ internal fun DirectionCard(text: String, style: CardStyle, modifier: Modifier) {
     Box(modifier.background(style.edge, shape).padding(bottom = if (loose) 4.dp else 0.dp)
         .background(style.background, shape).border(if (loose) 2.dp else 1.dp, style.edge, shape)
         .padding(3.dp), contentAlignment = Alignment.Center) {
-        BasicText(text, maxLines = 2, autoSize = TextAutoSize.StepBased(10.sp, 25.sp, .5.sp),
+        BasicText(text, maxLines = wordLines(text), autoSize = TextAutoSize.StepBased(10.sp, 25.sp, .5.sp),
             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = style.ink,
                 textAlign = TextAlign.Center))
     }

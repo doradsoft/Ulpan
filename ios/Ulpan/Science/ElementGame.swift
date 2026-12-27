@@ -81,7 +81,7 @@ struct ElementBackground: View {
                     }
                 }
             }
-            .foregroundStyle(Color.tealGame).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.52)
+            .foregroundStyle(Color.tealGame).font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.52)
         }
     }
 }
@@ -117,7 +117,7 @@ struct ElementCard: View {
             RoundedRectangle(cornerRadius: 11).fill(display.background)
             if display == .empty || display == .error {
                 Text(display == .error ? "×" : numbered ? String(element.number) : "?")
-                    .font(.title2.bold()).foregroundStyle(edge)
+                    .font(.perek(.title2, .bold)).foregroundStyle(edge)
             } else {
                 SampleCard(sample: element.sample, name: element.reading.text, symbol: element.symbol, number: element.number)
                     .padding(2).foregroundStyle(display == .placed ? Color.white : Color.ink)

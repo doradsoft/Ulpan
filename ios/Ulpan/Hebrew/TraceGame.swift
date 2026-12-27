@@ -82,7 +82,7 @@ struct TraceGame: View {
                     Text("אותיות").tag(1)
                 }.pickerStyle(.segmented)
                 if mode == 0 {
-                    Toggle("אותיות סמוכות", isOn: $neighbors).fixedSize().font(.footnote)
+                    Toggle("אותיות סמוכות", isOn: $neighbors).fixedSize().font(.perek(.footnote))
                 }
             }
             if notebooks.indices.contains(mode), notebooks[mode].indices.contains(s.stage) {
@@ -153,7 +153,7 @@ private struct TraceBoard: View {
                     }.accessibilityLabel("האזנה למילה ולאותיות")
                 }.frame(maxHeight: 66)
             }
-            Text(step).font(.subheadline.bold())
+            Text(step).font(.perek(.subheadline, .bold))
             HStack(spacing: 3) {
                 if neighbors { neighbor(focus - 1) }
                 glyph(focus, strip: false)

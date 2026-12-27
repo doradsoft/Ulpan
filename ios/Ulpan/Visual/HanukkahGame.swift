@@ -284,7 +284,7 @@ struct HanukkahGame: View {
 }
 
 private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-    Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).environment(\.layoutDirection, .rightToLeft)
+    Text(text).font(.perek(size, .heavy)).foregroundStyle(color).environment(\.layoutDirection, .rightToLeft)
 }
 
 private func say(_ text: String) -> Reading { Reading.lookup(text) ?? Reading(text, "") }
@@ -900,7 +900,7 @@ private struct HanukkahOilBoard: View {
         for half in 1...4 {
             let at = y(CGFloat(half) / 2)
             ctx.stroke(Path { $0.addLines([CGPoint(x: x, y: at), CGPoint(x: x + wide * (half % 2 == 0 ? 0.4 : 0.24), y: at)]) }, with: .color(Color(hex: "3A4250")), lineWidth: 3)
-            if cup == 0 { ctx.draw(Text(["½", "שעה", "1½", "שעתיים"][half - 1]).font(.custom("Assistant-ExtraLight", size: 15).weight(.heavy)).foregroundStyle(Color.ink), at: CGPoint(x: x + wide - 4, y: at), anchor: .trailing) }
+            if cup == 0 { ctx.draw(Text(["½", "שעה", "1½", "שעתיים"][half - 1]).font(.perek(15, .heavy)).foregroundStyle(Color.ink), at: CGPoint(x: x + wide - 4, y: at), anchor: .trailing) }
         }
         if s.hint, !s.solved { ctx.stroke(Path { $0.addLines([CGPoint(x: x - 8, y: y(round.need)), CGPoint(x: x + wide + 8, y: y(round.need))]) }, with: .color(Color(hex: "E5432F")), lineWidth: 4) }
         ctx.stroke(body, with: .color(.white), lineWidth: 4)

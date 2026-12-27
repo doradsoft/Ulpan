@@ -221,7 +221,7 @@ private struct CreationBoard: View {
         .overlay(alignment: .bottom) {
             if s.solved {
                 Text(CreationDay.verses[day.day - 1])
-                    .font(.custom("FrankRuhlLibre-Bold", size: 17)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
+                    .font(.perek(17, .bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(Color.paper.opacity(0.92), in: RoundedRectangle(cornerRadius: 12)).padding(8)
             }
@@ -293,7 +293,7 @@ private struct CreationBoard: View {
                     WorldArt(size: size, drift: 0).draw(item, at: CGPoint(x: size.width / 2, y: size.height / 2), side: size.width, in: &ctx)
                 }
                 .frame(width: side * 0.62, height: side * 0.62).carried(held == item, drag)
-                Text(item.name).font(.callout.bold()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                Text(item.name).font(.perek(.callout, .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(6).frame(width: side)
             .background(LinearGradient(colors: [Color(hex: "25406B"), Color(hex: "16284A")], startPoint: .top, endPoint: .bottom), in: shape)
@@ -312,7 +312,7 @@ private struct CreationBoard: View {
     private var stamps: some View {
         HStack(spacing: 12) {
             Text("החתימו פעם אחת לכל ״כי טוב״, או סיימו בלי חותמת")
-                .font(.callout.bold()).foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading)
+                .font(.perek(.callout, .bold)).foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading)
             Button { day.stamp() } label: {
                 GoodSeal(text: s.hint ? "\(CreationDay.goodCounts[day.day - 1])" : "כי טוב", side: 72)
             }
@@ -320,7 +320,7 @@ private struct CreationBoard: View {
             Button {
                 if let result = day.finishStamps() { s.answer(result) }
             } label: {
-                Text("סיימתי").font(.headline).foregroundStyle(.white).frame(width: 84, height: 60)
+                Text("סיימתי").font(.perek(.headline)).foregroundStyle(.white).frame(width: 84, height: 60)
                     .background(Color.tealGame, in: RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(.plain).accessibilityIdentifier("creation-done")
@@ -348,7 +348,7 @@ private struct GoodSeal: View {
     let side: CGFloat
 
     var body: some View {
-        Text(text).font(.custom("FrankRuhlLibre-Bold", size: side * 0.25)).foregroundStyle(Color(hex: "5A3A05"))
+        Text(text).font(.perek(side * 0.25, .bold)).foregroundStyle(Color(hex: "5A3A05"))
             .multilineTextAlignment(.center).frame(width: side, height: side)
             .background(RadialGradient(colors: [Color(hex: "FFE28A"), Color(hex: "E2A526")], center: .center,
                                        startRadius: 0, endRadius: side / 2), in: Circle())

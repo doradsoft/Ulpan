@@ -296,7 +296,7 @@ private struct DressBoard: View {
             }
             .allowsHitTesting(false)
             Button { s.reader.preview(sky.name) } label: {
-                Text(unhappy ? sky.complaint : sky.name).font(.custom("Assistant-ExtraLight", size: 22).weight(.bold)).foregroundStyle(Color.ink)
+                Text(unhappy ? sky.complaint : sky.name).font(.perek(22, .bold)).foregroundStyle(Color.ink)
                     .padding(.horizontal, 14).padding(.vertical, 4)
                     .background(.white, in: RoundedRectangle(cornerRadius: 18))
                     .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color(hex: unhappy ? "D33A44" : "B8D4E3"), lineWidth: 3))
@@ -602,7 +602,7 @@ private struct ThermoBoard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 24))
                 .overlay(alignment: .bottom) {
                     if let guidance {
-                        Text(guidance.display).font(.headline).foregroundStyle(.white)
+                        Text(guidance.display).font(.perek(.headline)).foregroundStyle(.white)
                             .lineLimit(1).minimumScaleFactor(0.7)
                             .padding(.horizontal, 12).padding(.vertical, 5)
                             .background(Color(hex: "B43B26"), in: Capsule()).padding(6)
@@ -645,7 +645,7 @@ private struct ThermoBoard: View {
         return VStack(spacing: 0) {
             ForEach(round.card.indices, id: \.self) { i in
                 Button { s.reader.preview(round.card[i]) } label: {
-                    Text(round.card[i].text).font(.custom("Assistant-ExtraLight", size: 23).weight(.bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
+                    Text(round.card[i].text).font(.perek(23, .bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
                 }
                 .buttonStyle(AnswerStyle(preview: { s.reader.preview(round.card[i]) })).accessibilityIdentifier("card-\(i)")
             }
@@ -671,7 +671,7 @@ private struct ThermoBoard: View {
             round.move(to: round.value + by)
             letGo()
         } label: {
-            Text(name).font(.custom("Assistant-ExtraLight", size: 20).weight(.heavy)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            Text(name).font(.perek(20, .heavy)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: 190, maxHeight: .infinity).background(Color(hex: next ? "E79D13" : color), in: RoundedRectangle(cornerRadius: 18))
         }
         .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) })).accessibilityIdentifier(id)
@@ -732,7 +732,7 @@ private struct ThermoScale: ViewModifier, Animatable {
         line(CGPoint(x: middle, y: y(shown)), low, liquid, tube * 0.6)
         disk(CGPoint(x: middle - bulb * 0.4, y: low.y - bulb * 0.35), bulb * 0.2, .white.opacity(0.55))
         if !round.zones {
-            let font = Font.custom("Assistant-ExtraLight", size: 15).weight(.bold)
+            let font = Font.perek(15, .bold)
             let small = place == .pot ? 5 : 1, large = place == .bed ? 1 : 10
             for degree in stride(from: place.from, through: place.to, by: small) {
                 let long = degree % large == 0, x = middle + tube * 0.8, level = y(CGFloat(degree))
@@ -746,7 +746,7 @@ private struct ThermoScale: ViewModifier, Animatable {
                 }
             }
             if round.both {
-                let big = Font.custom("Assistant-ExtraLight", size: 18).weight(.bold)
+                let big = Font.perek(18, .bold)
                 ctx.draw(Text(verbatim: "\u{200E}°F").font(big).foregroundStyle(purple), at: CGPoint(x: w * 0.14, y: low.y))
                 ctx.draw(Text(verbatim: "\u{200E}°C").font(big).foregroundStyle(ink), at: CGPoint(x: w * 0.86, y: low.y))
             }
@@ -1040,14 +1040,14 @@ private struct PlanBoard: View {
     }
 
     private func figure(_ text: String, _ color: Color, _ size: CGFloat) -> some View {
-        Text(verbatim: "\u{200E}\(text)").font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
+        Text(verbatim: "\u{200E}\(text)").font(.perek(size, .heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private func measure(_ text: String, _ picture: String, _ unit: String? = nil) -> some View {
         VStack(spacing: 0) {
             art(picture, 20)
             figure(text, .ink, 17)
-            if let unit { Text(unit).font(.custom("Assistant-ExtraLight", size: 11)).foregroundStyle(Color(hex: "5C6675")) }
+            if let unit { Text(unit).font(.perek(11)).foregroundStyle(Color(hex: "5C6675")) }
         }
         .frame(maxWidth: .infinity)
     }
@@ -1057,7 +1057,7 @@ private struct PlanBoard: View {
         let lit = !full && (over == day || hinted == plan || round.picked != nil), shape = RoundedRectangle(cornerRadius: 18)
         return Button { if let picked = round.picked { give(picked, day) } else { s.reader.preview(name) } } label: {
             HStack(spacing: 8) {
-                Text(name).font(.custom("Assistant-ExtraLight", size: 20).weight(.bold)).foregroundStyle(Color.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                Text(name).font(.perek(20, .bold)).foregroundStyle(Color.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 if !round.numbers { art(plan.sky, 64) }
                 VStack(spacing: 0) {
                     figure("\(forecast.max)°", Color(hex: "C63D2F"), round.numbers ? 24 : 34)

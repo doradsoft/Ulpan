@@ -81,7 +81,7 @@ private struct RuleSign: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14)
-        Text(text).font(.custom("Assistant-ExtraLight", size: 20).weight(.bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
+        Text(text).font(.perek(20, .bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
             .padding(.horizontal, 12).padding(.vertical, 5)
             .background(.white, in: shape).overlay(shape.stroke(Color(hex: "D3202B"), lineWidth: 3))
             .padding(8).frame(maxHeight: .infinity, alignment: .top)
@@ -285,7 +285,7 @@ private struct CrossBoard: View {
 
     private func control(_ text: String, _ words: String, _ color: String, _ ready: Bool, _ next: String?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text("\u{200F}" + text).font(.custom("Assistant-ExtraLight", size: 20).weight(.heavy)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            Text("\u{200F}" + text).font(.perek(20, .heavy)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: 190, maxHeight: .infinity)
                 .background(Color(hex: !ready ? "C9CDD3" : words == next ? "E79D13" : color), in: RoundedRectangle(cornerRadius: 18))
         }
@@ -562,7 +562,7 @@ private struct SignBoard: View {
                     } else {
                         Circle().fill(.white.opacity(lit ? 0.95 : 0.75))
                             .overlay(Circle().strokeBorder(Color(hex: lit ? "E79D13" : "8E97A5"), style: StrokeStyle(lineWidth: lit ? 4 : 2, dash: [8, 5])))
-                            .overlay(Text("?").font(.custom("Assistant-ExtraLight", size: 32).weight(.heavy)).foregroundStyle(Color(hex: "5C6675")))
+                            .overlay(Text("?").font(.perek(32, .heavy)).foregroundStyle(Color(hex: "5C6675")))
                             .frame(width: side * 0.88, height: side * 0.88).padding(.top, size.height * 0.08)
                     }
                 }

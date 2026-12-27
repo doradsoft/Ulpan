@@ -53,7 +53,7 @@ struct AdventureShop: View {
         Button { pack.preview(reply, reader: s.reader) } label: {
             HStack(spacing: 4) {
                 Image(systemName: "speaker.wave.2.fill").font(.caption).accessibilityHidden(true)
-                Text(verbatim: label).font(.headline).lineLimit(1).minimumScaleFactor(0.65)
+                Text(verbatim: label).font(.perek(.headline)).lineLimit(1).minimumScaleFactor(0.65)
             }
             .environment(\.layoutDirection, .leftToRight)
             .foregroundStyle(Color.ink).padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 44)
@@ -76,7 +76,7 @@ struct AdventureShop: View {
                         .overlay(shape.strokeBorder(count > 0 ? Color.tealGame : Color(hex: "DCCAA8"), lineWidth: 2))
                         .overlay(alignment: .topTrailing) {
                             if count > 0 {
-                                Text("\(count)").font(.headline).foregroundStyle(.white)
+                                Text("\(count)").font(.perek(.headline)).foregroundStyle(.white)
                                     .frame(width: 26, height: 26).background(Color.tealGame, in: Circle()).padding(3)
                             }
                         }
@@ -99,7 +99,7 @@ struct AdventureShop: View {
         return HStack(spacing: 4) {
             Image(systemName: "basket.fill").font(.title2).foregroundStyle(Color(hex: "86512C"))
             if task.basket.isEmpty {
-                Text("הסל שלי").font(.headline).foregroundStyle(Color.ink)
+                Text("הסל שלי").font(.perek(.headline)).foregroundStyle(Color.ink)
             } else {
                 ForEach(task.basket.indices, id: \.self) { index in
                     if let word = task.shelf.first(where: { $0.id == task.basket[index] }) {

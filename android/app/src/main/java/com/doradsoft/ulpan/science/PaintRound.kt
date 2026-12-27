@@ -49,12 +49,12 @@ internal class PaintRound(private val mix: PaintExercise) : Challenge {
                     .border(2.dp, Color(0xFFE6CEAC), shape).padding(7.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     mix.colors.forEachIndexed { i, pigment ->
-                        if (i > 0) Text(if (i == 1) "+" else "=", color = Ink, fontWeight = FontWeight.Bold,
+                        if (i > 0) Text(if (i == 1) "+" else "=", fontFamily = Body, color = Ink, fontWeight = FontWeight.Bold,
                             fontSize = 28.sp, modifier = Modifier.padding(horizontal = 3.dp))
                         val modifier = Modifier.weight(1f).fillMaxHeight()
                         if (i == mix.hole && !solved && !hint.visible) {
                             Box(modifier.background(Paper, shape), contentAlignment = Alignment.Center) {
-                                Text("?", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Teal)
+                                Text("?", fontFamily = Body, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Teal)
                             }
                         } else Swatch(pigment, reader, modifier.clickable(role = Role.Button) {
                             reader.read(pigment.label)

@@ -69,8 +69,8 @@ private struct ThermalBoard: View {
                     HStack(spacing: 7) {
                         Text(verbatim: chemical.symbol)
                         Text(chemical.reading.text)
-                    }.font(.headline)
-                    Text("דוגמה ב־\(Matter.Sample.conditions)").font(.caption.bold())
+                    }.font(.perek(.headline))
+                    Text("דוגמה ב־\(Matter.Sample.conditions)").font(.perek(.caption, .bold))
                 }
                 .lineLimit(1).minimumScaleFactor(0.65)
             }
@@ -100,7 +100,7 @@ private struct ThermalBoard: View {
             ForEach([-1, 1], id: \.self) { step in
                 Button { change(upper, current(upper) + step, drag: false) } label: {
                     Image(systemName: step == 1 ? "plus" : "minus")
-                        .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 44)
+                        .font(.perek(.title3, .bold)).frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel((step == 1 ? "העלאת" : "הורדת") + " נקודת ה" + dividerName(upper) + " במעלה אחת")
@@ -167,10 +167,10 @@ private struct ThermalBoard: View {
                 Text(dividerName(upper))
                 Text(label).monospacedDigit()
                 if let direction, !s.hint {
-                    Text(direction.display).font(.system(size: height < 60 ? 12 : 15, weight: .heavy))
+                    Text(direction.display).font(.perek(fixed: height < 60 ? 12 : 15, .heavy))
                 }
             }
-            .font(height < 60 ? .caption.bold() : .headline)
+            .font(height < 60 ? .perek(.caption, .bold) : .perek(.headline))
             .lineLimit(1).minimumScaleFactor(0.65).foregroundStyle(.white)
             .padding(2).frame(width: width, height: height)
             .background(color, in: RoundedRectangle(cornerRadius: 15))
@@ -220,7 +220,7 @@ private struct PhaseColumn: View {
                     }
                 }
             }
-            Text(name).font(.headline).minimumScaleFactor(0.45).lineLimit(1)
+            Text(name).font(.perek(.headline)).minimumScaleFactor(0.45).lineLimit(1)
         }
     }
 }

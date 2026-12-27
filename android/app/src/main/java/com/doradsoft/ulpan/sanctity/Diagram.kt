@@ -143,7 +143,7 @@ internal fun NamePlate(name: String, clue: String, selected: Boolean, filled: Bo
     Column(modifier.background(surface, shape).border(2.dp, edge, shape).padding(4.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         BasicText(name, Modifier.weight(if (clue.isEmpty()) 1f else 1.55f, fill = false), style = text,
-            maxLines = 2, autoSize = TextAutoSize.StepBased(10.sp, 22.sp))
+            maxLines = wordLines(name), autoSize = TextAutoSize.StepBased(8.sp, 22.sp))
         if (clue.isNotEmpty()) BasicText(clue, Modifier.weight(1f, fill = false), style = text,
             maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 15.sp))
     }

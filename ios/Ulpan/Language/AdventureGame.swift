@@ -128,8 +128,8 @@ private struct AdventureSpeech: View {
     private func replayLine(_ line: Reading, size: CGFloat) -> some View {
         Button { pack.preview([line.text], reader: reader) } label: {
             SpokenText(text: line.text, active: reader.emphasis(for: line),
-                       emphasis: .system(size: size * 1.18, weight: .heavy), color: Color(hex: "96390C"))
-                .font(.system(size: size, weight: .bold, design: .rounded))
+                       emphasis: .perek(fixed: size * 1.18, .heavy), color: Color(hex: "96390C"))
+                .font(.perek(fixed: size, .bold))
                 .environment(\.layoutDirection, pack.rtl ? .rightToLeft : .leftToRight)
                 .frame(maxWidth: .infinity).contentShape(Rectangle())
         }
@@ -144,11 +144,11 @@ private struct AdventureSpeech: View {
                     replayLine(lines[i], size: size).id(i)
                 }
             } else {
-                Text("הקשיבו לסיפור").font(.title3.bold())
-                Text("להצגת הטקסט לחצו על רמז").font(.subheadline)
+                Text("הקשיבו לסיפור").font(.perek(.title3, .bold))
+                Text("להצגת הטקסט לחצו על רמז").font(.perek(.subheadline))
             }
             if s.solved || s.hint {
-                Text(exercise.meaning).font(.headline).foregroundStyle(Color.tealGame)
+                Text(exercise.meaning).font(.perek(.headline)).foregroundStyle(Color.tealGame)
                     .accessibilityIdentifier("adventure-translation").id("translation")
             }
         }
@@ -175,6 +175,6 @@ struct AdventureActions: View {
             Tile(clear == nil ? "בדיקת הסדר" : "הגשה", selected: canCheck, action: submit)
                 .accessibilityIdentifier("adventure-check").disabled(!canCheck)
         }
-        .frame(maxWidth: 410).font(.title3.bold())
+        .frame(maxWidth: 410).font(.perek(.title3, .bold))
     }
 }

@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,7 +39,7 @@ internal fun IllustrationCaption(scene: PictureScene) {
             title = { Text(scene.story, color = Teal, fontFamily = Heading, fontWeight = FontWeight.Bold) },
             text = {
                 Text(caption, Modifier.testTag("full-caption").verticalScroll(rememberScrollState()),
-                    color = Ink, fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 38.sp)
+                    color = Ink, fontFamily = Body, fontSize = 24.sp, lineHeight = 38.sp)
             },
             confirmButton = {
                 TextButton(onClick = { expanded = false }) {
@@ -56,9 +55,8 @@ internal fun IllustrationCaption(scene: PictureScene) {
         val compact = maxHeight < 80.dp
         val captionSize = if (compact || maxWidth < 480.dp) 18.sp else 21.sp
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Use Android's Hebrew serif face for the cantillation marks in the original captions.
             if (caption != null) Text(caption, color = Ink, textAlign = TextAlign.Center,
-                fontFamily = FontFamily.Serif, fontSize = captionSize,
+                fontFamily = Body, fontSize = captionSize,
                 lineHeight = 27.sp, maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BasicText(scene.story, Modifier.weight(1f, fill = false), maxLines = 1,

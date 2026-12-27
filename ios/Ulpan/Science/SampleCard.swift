@@ -30,13 +30,13 @@ struct SampleCard: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 3) {
                         if let number {
-                            Text(String(number)).font(.system(size: max(10, line * 0.67), weight: .medium))
+                            Text(String(number)).font(.perek(fixed: max(10, line * 0.67), .medium))
                         }
-                        Text(verbatim: symbol).font(.system(size: line, weight: .bold))
+                        Text(verbatim: symbol).font(.perek(fixed: line, .bold))
                     }
                     .environment(\.layoutDirection, .leftToRight)
-                    Text(name).font(.system(size: min(19, max(11, line * 0.76)), weight: .bold))
-                        .lineLimit(number == nil && name.contains(" ") ? 2 : 1)
+                    Text(name).font(.perek(fixed: min(19, max(11, line * 0.76)), .bold))
+                        .lineLimit(number == nil ? name.wordLines : 1)
                 }
                 .lineLimit(1).minimumScaleFactor(0.5)
             }

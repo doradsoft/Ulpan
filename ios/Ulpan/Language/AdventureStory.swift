@@ -54,7 +54,7 @@ struct AdventureStory: View {
                 } else {
                     shape.stroke(Color.tealGame.opacity(0.55), style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
                         .aspectRatio(1, contentMode: .fit)
-                        .overlay(Text("\(slot + 1)").font(.headline).foregroundStyle(Color.tealGame))
+                        .overlay(Text("\(slot + 1)").font(.perek(.headline)).foregroundStyle(Color.tealGame))
                 }
             }
         }
@@ -75,7 +75,7 @@ struct AdventureStory: View {
                 .overlay(shape.strokeBorder(edge, lineWidth: wrong || correct || place != nil ? 4 : 1.5))
                 .overlay(alignment: .topLeading) {
                     if let place {
-                        Text("\(place + 1)").font(.title3.bold()).foregroundStyle(.white)
+                        Text("\(place + 1)").font(.perek(.title3, .bold)).foregroundStyle(.white)
                             .frame(width: 32, height: 32).background(Color.tealGame, in: Circle()).padding(5)
                     } else if correct || wrong {
                         Image(systemName: correct ? "checkmark" : "xmark").font(.headline).foregroundStyle(.white)

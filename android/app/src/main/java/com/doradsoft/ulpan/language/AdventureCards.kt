@@ -200,7 +200,7 @@ private fun Basket(
                         Illustration(entry, Modifier.fillMaxSize().padding(2.dp))
                         Text(count.toString(), Modifier.align(Alignment.TopEnd)
                             .background(Teal, CircleShape).padding(horizontal = 7.dp, vertical = 1.dp),
-                            color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            fontFamily = Body, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }

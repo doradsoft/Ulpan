@@ -64,7 +64,7 @@ private struct NumberLogicBoard: View {
                 if s.hint || s.solved {
                     if puzzle.lines.count > 1 { expression(puzzle.clue, 22) }
                     else {
-                        Text(puzzle.clue).font(.headline).lineLimit(2).minimumScaleFactor(0.6)
+                        Text(puzzle.clue).font(.perek(.headline)).lineLimit(2).minimumScaleFactor(0.6)
                             .multilineTextAlignment(.center).foregroundStyle(Color.tealGame)
                     }
                 }
@@ -95,7 +95,7 @@ private struct NumberLogicBoard: View {
 
     private func expression(_ text: String, _ limit: CGFloat = 44) -> some View {
         Text(verbatim: "\u{202D}\(text)\u{202C}")
-            .font(.system(size: limit, weight: .bold, design: .rounded))
+            .font(.perek(fixed: limit, .bold))
             .minimumScaleFactor(0.22).lineLimit(1).foregroundStyle(Color.ink)
             .environment(\.layoutDirection, .leftToRight)
     }
@@ -144,7 +144,7 @@ private struct NumberLogicBoard: View {
             }
             .overlay(alignment: .topLeading) {
                 Text(correct ? "✓" : wrong ? "×" : String(index + 1))
-                    .font(.caption.bold()).foregroundStyle(Color.ink)
+                    .font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                     .frame(width: 19, height: 19)
                     .background(Color.paper, in: Circle()).padding(3)
             }
@@ -185,7 +185,7 @@ private struct NumberFigureBoard: View {
                 let circle = Path(ellipseIn: CGRect(x: x - 15, y: y - 15, width: 30, height: 30))
                 context.fill(circle, with: .color(solved ? mintFill : Color(hex: "FFC44D")))
             }
-            let label = Text(value(r, c)).font(.system(size: 21, weight: .bold, design: .rounded))
+            let label = Text(value(r, c)).font(.perek(fixed: 21, .bold))
                 .foregroundColor(target && solved ? Color.tealGame : Color.ink)
             context.draw(label, at: CGPoint(x: x, y: y))
         }

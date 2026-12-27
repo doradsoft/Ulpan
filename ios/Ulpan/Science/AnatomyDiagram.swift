@@ -84,8 +84,8 @@ struct AnatomyPiece: View {
         } else {
             VStack(spacing: 2) {
                 Art(organ.art).opacity(lifted ? 0 : 1)
-                Text(organ.name).font(.headline).foregroundStyle(Color.ink)
-                    .lineLimit(2).minimumScaleFactor(0.55).multilineTextAlignment(.center)
+                Text(organ.name).font(.perek(.headline)).foregroundStyle(Color.ink)
+                    .lineLimit(organ.name.wordLines).minimumScaleFactor(0.55).multilineTextAlignment(.center)
                     .layoutPriority(1)
             }
             .padding(5)

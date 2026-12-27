@@ -226,10 +226,10 @@ private struct KitchenFrame<Scene: View, Controls: View>: View {
 
     private var card: some View {
         VStack(spacing: 2) {
-            Text("המתכון").font(.custom("Assistant-ExtraLight", size: 17).weight(.semibold)).foregroundStyle(Color(hex: "9A6B14"))
+            Text("המתכון").font(.perek(17, .semibold)).foregroundStyle(Color(hex: "9A6B14"))
             ForEach(recipe.indices, id: \.self) { index in
                 Button { s.reader.preview(recipe[index]) } label: {
-                    Text(recipe[index].text).font(.custom("Assistant-ExtraLight", size: 24).weight(.bold)).foregroundStyle(Color.ink)
+                    Text(recipe[index].text).font(.perek(24, .bold)).foregroundStyle(Color.ink)
                         .multilineTextAlignment(.center)
                 }
                 .buttonStyle(AnswerStyle(preview: { s.reader.preview(recipe[index]) })).accessibilityIdentifier("recipe-\(index)")
@@ -249,7 +249,7 @@ private struct ControlFace<Art: View>: View {
         let shape = RoundedRectangle(cornerRadius: 18)
         VStack(spacing: 0) {
             art().frame(maxWidth: .infinity, maxHeight: .infinity)
-            Text(name).font(.custom("Assistant-ExtraLight", size: 17).weight(.bold)).foregroundStyle(Color.ink)
+            Text(name).font(.perek(17, .bold)).foregroundStyle(Color.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .padding(4).frame(maxWidth: 150, maxHeight: .infinity).background(.white, in: shape)
@@ -491,7 +491,7 @@ private struct ScaleBoard: View {
                     scale.reset()
                 } label: {
                     ControlFace(name: "איפוס", lit: s.hint && scale.tare == 0) {
-                        Text("0").font(.custom("Assistant-ExtraLight", size: 24).weight(.heavy)).foregroundStyle(Color(hex: "9CF2C4"))
+                        Text("0").font(.perek(24, .heavy)).foregroundStyle(Color(hex: "9CF2C4"))
                             .frame(width: 42, height: 42).background(Color(hex: "39434E"), in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
@@ -609,7 +609,7 @@ private enum KitchenArt {
             let y = height(CGFloat(mark) / CGFloat(marks)), label = labels[mark]
             line(CGPoint(x: area.minX + w * 0.07, y: y), CGPoint(x: area.minX + w * (label == nil ? 0.21 : 0.31), y: y), "35606E", h * 0.009, in: &ctx)
             if let label {
-                ctx.draw(Text(label).font(.custom("Assistant-ExtraLight", size: font).weight(.bold)).foregroundColor(Color(hex: "23505E")),
+                ctx.draw(Text(label).font(.perek(font, .bold)).foregroundColor(Color(hex: "23505E")),
                          at: CGPoint(x: area.minX + w * 0.35, y: y), anchor: .leading)
             }
         }
@@ -690,7 +690,7 @@ private enum KitchenArt {
             let way = heading(CGFloat(mark) * 50), big = mark % 2 == 0
             line(spot(way, 0.93), spot(way, big ? 0.8 : 0.86), "39434E", radius * (big ? 0.035 : 0.02), in: &ctx)
             if big {
-                ctx.draw(Text("\(mark * 50)").font(.custom("Assistant-ExtraLight", size: font).weight(.bold)).foregroundColor(Color(hex: "39434E")),
+                ctx.draw(Text("\(mark * 50)").font(.perek(font, .bold)).foregroundColor(Color(hex: "39434E")),
                          at: spot(way, 0.62))
             }
         }

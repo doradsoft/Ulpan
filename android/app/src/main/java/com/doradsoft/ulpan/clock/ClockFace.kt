@@ -1,7 +1,6 @@
 package com.doradsoft.ulpan.clock
 
 import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.doradsoft.ulpan.Ink
+import com.doradsoft.ulpan.boldTypeface
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -86,10 +86,11 @@ internal fun ClockFace(
             }
         }
     }
-    val paint = remember {
+    val bold = boldTypeface()
+    val paint = remember(bold) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            typeface = bold
         }
     }
     Canvas(modifier.testTag("clock-face").semantics {

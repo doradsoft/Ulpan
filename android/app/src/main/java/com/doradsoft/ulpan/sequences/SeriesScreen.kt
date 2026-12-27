@@ -144,7 +144,7 @@ internal class SeriesRound(private val puzzle: SeriesPuzzle) : Challenge {
         Box(modifier.background(fill, shape).border(1.dp, if (blank || lit) Color(0xFFB57019)
             else Color(0xFFB5D3CF), shape).testTag("series-term-$i").then(button),
             contentAlignment = Alignment.Center) {
-            if (blank) Text("?", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Teal)
+            if (blank) Text("?", fontFamily = Body, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Teal)
             else Piece(puzzle.symbols, value, Modifier.fillMaxSize().padding(3.dp))
         }
     }

@@ -181,7 +181,7 @@ struct ArticulationGame: View {
         if let active = reader.highlight(for: spelling),
            let range = text.range(of: String(spelling.text[active.lowerBound])) {
             text[range].backgroundColor = Color(hex: "FFCA65")
-            text[range].font = Font.system(size: size * 1.3, weight: .heavy)
+            text[range].font = Font.perek(fixed: size * 1.3, .heavy)
         }
         if s.solved {
             text = AttributedString("אותיות ") + text + AttributedString(" יוצאות מן ה\(target.place)")
@@ -189,7 +189,7 @@ struct ArticulationGame: View {
         return Button { reader.read(spelling) } label: {
             HStack(spacing: 8) {
                 if reader.soundOn { Image(systemName: "speaker.wave.2.fill").font(.body) }
-                Text(text).font(.system(size: size, weight: .bold))
+                Text(text).font(.perek(fixed: size, .bold))
                     .lineLimit(s.solved ? 2 : 1).minimumScaleFactor(0.55)
                     .multilineTextAlignment(.center)
             }
@@ -214,7 +214,7 @@ struct ArticulationGame: View {
         let fill = marked ? (s.solved ? Color.tealGame : gold) : Color.white
         let ink = marked && s.solved ? Color.white : Color.ink
         let bright = marked && (pin ? !s.solved : s.solved)
-        let badge = Text(String(group.id)).font(.system(size: diameter * 0.55, weight: .heavy))
+        let badge = Text(String(group.id)).font(.perek(fixed: diameter * 0.55, .heavy))
             .foregroundStyle(bright ? Color.ink : Color.white)
             .frame(width: diameter, height: diameter)
             .background(bright ? gold : Color.tealGame, in: Circle())
@@ -227,7 +227,7 @@ struct ArticulationGame: View {
             } else {
                 HStack(spacing: 6) {
                     badge
-                    Text(group.name).font(.title3.bold()).foregroundStyle(ink)
+                    Text(group.name).font(.perek(.title3, .bold)).foregroundStyle(ink)
                         .lineLimit(1).minimumScaleFactor(0.58)
                         .frame(maxWidth: .infinity)
                 }

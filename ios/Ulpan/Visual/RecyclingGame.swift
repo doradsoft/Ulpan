@@ -371,7 +371,7 @@ private struct YardBoard: View {
             }
             if let told = yard.told, !s.solved {
                 let color = yard.places.first { $0.rule == told }?.color ?? "E79D13", shape = RoundedRectangle(cornerRadius: 14)
-                Text(told).font(.custom("Assistant-ExtraLight", size: 20).weight(.bold)).foregroundStyle(Color.ink)
+                Text(told).font(.perek(20, .bold)).foregroundStyle(Color.ink)
                     .padding(.horizontal, 12).padding(.vertical, 5)
                     .background(.white, in: shape).overlay(shape.stroke(Color(hex: color), lineWidth: 3))
                     .frame(maxHeight: .infinity, alignment: .top).padding(.top, 8)
@@ -436,7 +436,7 @@ private struct YardBoard: View {
                 .scaleEffect(open && place.cover == nil ? 1.07 : 1, anchor: .bottom)
                 .animation(.spring(response: 0.35, dampingFraction: 0.6), value: open)
                 .modifier(Landing(count: full))
-                Text(place.name).font(.custom("Assistant-ExtraLight", size: 15).weight(.bold)).foregroundStyle(Color.ink)
+                Text(place.name).font(.perek(15, .bold)).foregroundStyle(Color.ink)
                     .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 7).padding(.vertical, 1)
                     .background(strong || yard.picked != nil && !s.solved ? Color(hex: "FFE08A") : Color.paper, in: RoundedRectangle(cornerRadius: 9))
             }
@@ -551,7 +551,7 @@ private struct Workbench: View {
                         Image(uiImage: image).resizable().frame(width: blade * snip, height: blade)
                             .position(x: middle, y: top - side + cut * side * 0.75)
                     }
-                    Text(WastePlace.helper.name + "!").font(.custom("Assistant-ExtraLight", size: 17).weight(.heavy)).foregroundStyle(.white)
+                    Text(WastePlace.helper.name + "!").font(.perek(17, .heavy)).foregroundStyle(.white)
                         .position(x: w / 2, y: h * 0.89)
                 }
             }

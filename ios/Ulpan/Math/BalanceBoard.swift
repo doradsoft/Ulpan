@@ -71,7 +71,7 @@ struct BalanceBoard: View {
         return Button { choose(side) } label: {
             VStack(spacing: 6) {
                 if s.solved {
-                    Text(Money.text(round.sums[side])).font(.custom("Assistant-ExtraLight", size: 26).weight(.heavy)).foregroundStyle(Color.ink)
+                    Text(Money.text(round.sums[side])).font(.perek(26, .heavy)).foregroundStyle(Color.ink)
                         .lineLimit(1).fixedSize().padding(.horizontal, 12).padding(.vertical, 3).background(.white, in: RoundedRectangle(cornerRadius: 12))
                 }
                 VStack(spacing: 5) {

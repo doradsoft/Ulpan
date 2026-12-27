@@ -69,7 +69,7 @@ internal fun AgeLabel(level: Difficulty?, enabled: Boolean = true, active: Boole
     // Reserve the same baseline for הכל. Keep the + and halves in physical order even in RTL.
     BasicText(level?.ageRange ?: " ", maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 12.sp),
         style = TextStyle(textDirection = TextDirection.Ltr, textAlign = TextAlign.Center,
-            color = if (enabled) Teal else mutedInk, fontWeight = FontWeight.Medium, lineHeight = 15.sp))
+            fontFamily = Body, color = if (enabled) Teal else mutedInk, fontWeight = FontWeight.Medium, lineHeight = 15.sp))
 }
 
 @Composable

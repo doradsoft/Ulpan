@@ -49,7 +49,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UlpanAnalyticsID: "$(GA_ID)"
         UlpanAnalyticsSecret: "$(GA_SECRET)"
-        UIAppFonts: [assistant.ttf, frankruhllibre.ttf, gveretlevin.ttf]
+        UIAppFonts: [alheperek_regular.ttf, alheperek_semibold.ttf, alheperek_bold.ttf, gveretlevin.ttf]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

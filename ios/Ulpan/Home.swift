@@ -65,7 +65,7 @@ struct Home: View {
                         Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty, play: play)
                         filters
                         if filter.seasonal {
-                            Text(today.label).font(.headline).foregroundStyle(Color.tealGame)
+                            Text(today.label).font(.perek(.headline)).foregroundStyle(Color.tealGame)
                                 .multilineTextAlignment(.center).accessibilityIdentifier("calendar-summary")
                         }
                         let languagesSelected = filter.selected && topicsOf("לימוד שפות").contains { filter.topics.contains($0.id) }
@@ -73,14 +73,14 @@ struct Home: View {
                         let showPicker = languagesSelected || (missingPack && (!filter.selected || filter.topics.isEmpty))
                         sections(choices, width: width, wide: wide, showPicker: showPicker)
                         if choices.isEmpty && !(languagesSelected && missingPack) {
-                            Text("אין משחקים מתאימים לבחירה הזו").font(.title3).padding(.top)
+                            Text("אין משחקים מתאימים לבחירה הזו").font(.perek(.title3)).padding(.top)
                             Tile("להצגת כל המשחקים", selected: true) { filter = LibraryFilter() }
                                 .frame(maxWidth: 290, minHeight: 48)
                         }
                         HStack(spacing: 16) {
                             Button("מקורות וקריינות") { sheet = .credits }
                             Button("מדיניות פרטיות ותנאי שימוש") { sheet = .privacy }
-                        }.foregroundStyle(Color.tealGame).font(.body.bold()).multilineTextAlignment(.center).padding(.vertical)
+                        }.foregroundStyle(Color.tealGame).font(.perek(.body, .bold)).multilineTextAlignment(.center).padding(.vertical)
                     }
                     .frame(width: max(1, width))
                     .frame(maxWidth: .infinity)
@@ -133,7 +133,7 @@ struct Home: View {
             if !topics.isEmpty || picker {
                 HStack(spacing: 14) {
                     Text(category)
-                        .font(.custom("FrankRuhlLibre-Regular", size: wide ? 32 : 27).weight(.heavy))
+                        .font(.perek(wide ? 32 : 27, .heavy))
                         .foregroundStyle(Color.tealGame).accessibilityAddTraits(.isHeader)
                     Capsule().fill(Color(hex: "E6D5B8")).frame(height: 2)
                 }.padding(.top, 12)
@@ -163,7 +163,7 @@ struct Home: View {
             }
             if filter.selected {
                 Button(summary + "    לשינוי ›") { sheet = .filters }
-                    .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                    .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(Color(hex: "DFF1E7"), in: Capsule())
                     .accessibilityIdentifier("edit-filters")
@@ -178,7 +178,7 @@ struct Home: View {
                                     .foregroundStyle(Color.tealGame)
                                 if let age { Image(systemName: age.symbol) }
                             }
-                            .font(.title3).minimumScaleFactor(0.6).frame(height: 24)
+                            .font(.perek(.title3)).minimumScaleFactor(0.6).frame(height: 24)
                             AgeLabel(level: age)
                         }
                         .frame(maxWidth: .infinity, minHeight: 74)
@@ -198,14 +198,14 @@ struct Home: View {
 
 private func tick(_ checked: Bool, partial: Bool = false) -> some View {
     Image(systemName: partial ? "minus.square.fill" : checked ? "checkmark.square.fill" : "square")
-        .font(.title3).foregroundStyle(Color.tealGame).accessibilityHidden(true)
+        .font(.perek(.title3)).foregroundStyle(Color.tealGame).accessibilityHidden(true)
 }
 
 private func checkButton(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         HStack(spacing: 6) {
             tick(on)
-            Text(label).font(.body.bold()).lineLimit(1).minimumScaleFactor(0.72)
+            Text(label).font(.perek(.body, .bold)).lineLimit(1).minimumScaleFactor(0.72)
         }.frame(minHeight: 44)
     }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
 }
@@ -217,7 +217,7 @@ private struct Welcome: View {
     private var heading: some View {
         HStack(spacing: 6) {
             Art("ulpan").frame(width: wide ? 88 : 58, height: wide ? 88 : 58)
-            Text("אולפן").font(.custom("FrankRuhlLibre-Regular", size: wide ? 58 : 38).weight(.heavy))
+            Text("אולפן").font(.perek(wide ? 58 : 38, .heavy))
         }
     }
 
@@ -234,10 +234,10 @@ private struct Welcome: View {
         Button(action: play) {
             HStack(spacing: 14) {
                 Image(systemName: "play.fill")
-                    .font(.system(size: wide ? 19 : 16, weight: .bold))
+                    .font(.perek(fixed: wide ? 19 : 16, .bold))
                     .foregroundStyle(Color.ink).frame(width: wide ? 42 : 34, height: wide ? 42 : 34)
                     .background(Color(hex: "FFD77C"), in: Circle())
-                Text("משחקים").font(.system(size: wide ? 32 : 26, weight: .heavy))
+                Text("משחקים").font(.perek(fixed: wide ? 32 : 26, .heavy))
             }.foregroundStyle(.white).frame(width: wide ? 278 : 218)
                 .padding(.vertical, wide ? 15 : 9)
                 .background {
@@ -350,7 +350,7 @@ private struct LibraryRow: View {
     }
 
     private var title: some View {
-        Text(topic.name).font(.system(size: wide ? 24 : 20, weight: .bold))
+        Text(topic.name).font(.perek(fixed: wide ? 24 : 20, .bold))
             .lineLimit(1).minimumScaleFactor(0.7)
             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("topic-" + topic.id)
     }
@@ -383,9 +383,9 @@ private struct LibraryCard: View {
         let outline = Color(hex: game.edge)
         VStack(spacing: 3) {
             Art(game.art).frame(width: size, height: size)
-            Text(game.title).font(.system(size: large ? 23 : 20, weight: .heavy))
+            Text(game.title).font(.perek(fixed: large ? 23 : 20, .heavy))
                 .lineLimit(1).minimumScaleFactor(0.58).frame(height: large ? 31 : 27)
-            Text(game.subtitle).font(.system(size: large ? 17 : 15))
+            Text(game.subtitle).font(.perek(fixed: large ? 17 : 15))
                 .lineLimit(2).minimumScaleFactor(0.63).multilineTextAlignment(.center)
                 .frame(height: large ? 46 : 40)
         }
@@ -429,15 +429,15 @@ private struct SeriesCard: View {
                     Art(series.art).frame(width: size, height: size).padding(.top, 8)
                         .frame(maxWidth: .infinity)
                     Text(badge)
-                        .font(.system(size: large ? 12 : 11, weight: .bold))
+                        .font(.perek(fixed: large ? 12 : 11, .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Color.tealGame, in: Capsule())
                         .lineLimit(1)
                 }
-                Text(series.title).font(.system(size: large ? 23 : 20, weight: .heavy))
+                Text(series.title).font(.perek(fixed: large ? 23 : 20, .heavy))
                     .lineLimit(1).minimumScaleFactor(0.58).frame(height: large ? 31 : 27)
-                Text(series.subtitle).font(.system(size: large ? 16 : 14))
+                Text(series.subtitle).font(.perek(fixed: large ? 16 : 14))
                     .lineLimit(2).minimumScaleFactor(0.63).multilineTextAlignment(.center)
                     .frame(height: large ? 42 : 36)
             }
@@ -490,16 +490,16 @@ private struct SeriesView: View {
                         .accessibilityLabel("לאולפן").accessibilityIdentifier("home")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(series.title)
-                                .font(.custom("FrankRuhlLibre-Regular", size: wide ? 34 : 26).weight(.heavy))
+                                .font(.perek(wide ? 34 : 26, .heavy))
                                 .accessibilityAddTraits(.isHeader)
-                            Text(series.subtitle).font(.system(size: wide ? 18 : 15))
+                            Text(series.subtitle).font(.perek(fixed: wide ? 18 : 15))
                         }
                         Spacer()
                         Art(series.art).frame(width: wide ? 64 : 48, height: wide ? 64 : 48)
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\(games.count) משחקים פתוחים בסדרה · שיחקתם \(done) מתוך \(games.count)")
-                            .font(.system(size: wide ? 17 : 15, weight: .bold))
+                            .font(.perek(fixed: wide ? 17 : 15, .bold))
                             .accessibilityIdentifier("series-progress")
                         HStack(spacing: 6) {
                             ForEach(games) { game in
@@ -529,14 +529,14 @@ private struct SeriesView: View {
                                     LibraryCard(game: game, width: cardWidth)
                                     HStack(spacing: 4) {
                                         Text(visited ? "✓" : "\(index + 1)")
-                                            .font(.system(size: 13, weight: .heavy))
+                                            .font(.perek(fixed: 13, .heavy))
                                             .foregroundStyle(visited ? .white : Color.tealGame)
                                             .frame(width: 26, height: 26)
                                             .background(visited ? Color.tealGame : Color.paper, in: Circle())
                                             .overlay(Circle().strokeBorder(Color.tealGame, lineWidth: 1.5))
                                         if isNext {
                                             Text("הבא")
-                                                .font(.system(size: 12, weight: .bold))
+                                                .font(.perek(fixed: 12, .bold))
                                                 .foregroundStyle(Color.ink)
                                                 .padding(.horizontal, 7).padding(.vertical, 2)
                                                 .background(Color(hex: "FFD77C"), in: Capsule())
@@ -596,18 +596,18 @@ private struct TopicEditor: View {
         let count = draft.games(on: day).count
         VStack {
             HStack {
-                Text("קטגוריות נבחרות").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Text("קטגוריות נבחרות").font(.perek(.title2, .bold)).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("ביטול") { close() }
             }
             ScrollView {
-                Text("בלי סימון יוצגו כל הקטגוריות").font(.body)
+                Text("בלי סימון יוצגו כל הקטגוריות").font(.perek(.body))
                 ForEach(subjects, id: \.self) { category in
                     group(category)
                 }
             }
             Text(count == 0 ? "אין משחקים מתאימים" : count == 1 ? "משחק אחד מתאים" : "\(count) משחקים מתאימים")
-                .foregroundStyle(Color.tealGame).font(.headline).accessibilityAddTraits(.updatesFrequently)
+                .foregroundStyle(Color.tealGame).font(.perek(.headline)).accessibilityAddTraits(.updatesFrequently)
             Tile("אישור", selected: true) {
                 apply(draft)
                 close()
@@ -637,10 +637,10 @@ private struct TopicEditor: View {
                     expanded = open ? nil : category
                 } label: {
                     HStack {
-                        Text(category).font(.headline)
+                        Text(category).font(.perek(.headline))
                         Spacer()
                         Text(available == 0 ? "ללא משחקים" : available == 1 ? "משחק אחד" : "\(available) משחקים")
-                            .font(.subheadline)
+                            .font(.perek(.subheadline))
                         Image(systemName: open ? "chevron.up" : "chevron.down")
                     }.padding(.trailing).frame(minHeight: 46)
                 }
@@ -658,7 +658,7 @@ private struct TopicEditor: View {
                         }.accessibilityIdentifier("subcategory-" + topic.id)
                         Spacer()
                         if !eligible.contains(where: { $0.topics.contains(topic.id) }) {
-                            Text("ללא משחקים").font(.footnote)
+                            Text("ללא משחקים").font(.perek(.footnote))
                         }
                     }.padding(.leading, 42).padding(.trailing)
                 }
@@ -674,14 +674,14 @@ private struct LanguagePickerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text("שפת אם:").font(.subheadline.bold())
+                Text("שפת אם:").font(.perek(.subheadline, .bold))
                 Text(selection.nativeLabel)
-                    .font(.subheadline.weight(.heavy)).foregroundStyle(Color.tealGame)
+                    .font(.perek(.subheadline, .heavy)).foregroundStyle(Color.tealGame)
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(Color(hex: "DFF1E7"), in: Capsule())
                     .accessibilityIdentifier("lang-native")
             }
-            Text("שפה ללימוד:").font(.subheadline.bold())
+            Text("שפה ללימוד:").font(.perek(.subheadline, .bold))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(StudyLanguage.allCases) { lang in
@@ -691,7 +691,7 @@ private struct LanguagePickerView: View {
                     }
                 }
             }
-            Text("שפת לימוד משנית (אופציונלית):").font(.subheadline.bold())
+            Text("שפת לימוד משנית (אופציונלית):").font(.perek(.subheadline, .bold))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     chip("ללא", selected: selection.secondary == nil, id: "lang-secondary-NONE") {
@@ -705,11 +705,11 @@ private struct LanguagePickerView: View {
                 }
             }
             Text("שפות פעילות: \(selection.activeLanguages.joined(separator: " · "))")
-                .font(.footnote.bold()).foregroundStyle(Color.tealGame)
+                .font(.perek(.footnote, .bold)).foregroundStyle(Color.tealGame)
                 .accessibilityIdentifier("lang-summary")
             if !selection.hasLessons {
                 Text("כרגע אפשר ללמוד אנגלית. שיעורים בשפות נוספות יתווספו בהמשך.")
-                    .font(.subheadline)
+                    .font(.perek(.subheadline))
                 Tile("לבחירת אנגלית", selected: true) { update(selection.withSecondary(.english)) }
                     .accessibilityIdentifier("lang-choose-english")
             }
@@ -725,7 +725,7 @@ private struct LanguagePickerView: View {
     private func chip(_ label: String, selected: Bool, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.subheadline.bold())
+                .font(.perek(.subheadline, .bold))
                 .foregroundStyle(selected ? .white : Color.ink)
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(selected ? Color.tealGame : Color(hex: "F6F0E3"), in: Capsule())
@@ -746,7 +746,7 @@ private struct LibraryInfo: View {
         guard let url = Bundle.main.url(forResource: credits ? "gates" : "index", withExtension: credits ? "txt" : "html"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         if credits {
-            let licenses = ["Assistant.txt", "FrankRuhlLibre.txt", "GveretLevin.txt", "NotoEmoji.txt", "onnxruntime-LICENSE"]
+            let licenses = ["AlHeperek.txt", "GveretLevin.txt", "NotoEmoji.txt", "onnxruntime-LICENSE"]
             return [("", text)] + licenses.compactMap { name -> (String, String)? in
                 guard let file = Bundle.main.url(forResource: name, withExtension: nil),
                       let license = try? String(contentsOf: file, encoding: .utf8) else { return nil }
@@ -766,7 +766,7 @@ private struct LibraryInfo: View {
     var body: some View {
         VStack {
             HStack {
-                Text(sheet.rawValue).font(.title2.bold())
+                Text(sheet.rawValue).font(.perek(.title2, .bold))
                 Spacer()
                 Button("סגירה") { close() }
             }
@@ -774,9 +774,9 @@ private struct LibraryInfo: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(sections, id: \.0) { section in
                         if !section.0.isEmpty {
-                            Text(section.0).font(.headline).accessibilityAddTraits(.isHeader)
+                            Text(section.0).font(.perek(.headline)).accessibilityAddTraits(.isHeader)
                         }
-                        Text(verbatim: section.1).font(.body)
+                        Text(verbatim: section.1).font(.perek(.body))
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
             }

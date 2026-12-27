@@ -136,7 +136,7 @@ struct RefugeDrawing: View {
                 context.fill(lake, with: .color(blue))
             }
             func label(_ name: String, _ x: CGFloat, _ y: CGFloat, _ color: Color) {
-                let text = Text(name).font(.system(size: 39, weight: .bold)).foregroundColor(color)
+                let text = Text(name).font(.perek(fixed: 39, .bold)).foregroundColor(color)
                 context.draw(text, at: CGPoint(x: x, y: y))
             }
             label("↑ צ", 110, 94, .white)

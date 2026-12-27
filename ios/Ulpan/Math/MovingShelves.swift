@@ -78,7 +78,7 @@ private struct ShelfBoard: View {
                         default: EmptyView()
                         }
                     }
-                    Text(lesson.prompt).font(.system(size: 30, weight: .heavy, design: .rounded))
+                    Text(lesson.prompt).font(.perek(fixed: 30, .heavy))
                         .lineLimit(1).minimumScaleFactor(0.43).monospacedDigit()
                         .environment(\.layoutDirection, s.id == "SHELF_COLORS" || s.id == "SHELF_SHAPES" ? .rightToLeft : .leftToRight)
                 }.foregroundStyle(Color.ink).padding(9).frame(maxWidth: .infinity)
@@ -87,15 +87,15 @@ private struct ShelfBoard: View {
             }.buttonStyle(.plain)
             VStack(spacing: 5) {
                 Text("שלב \(s.stage / 4 + 1) · \(s.stage % 4 + 1) מתוך 4")
-                    .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                    .font(.perek(.caption, .bold)).lineLimit(1).minimumScaleFactor(0.65)
                 Text("נמצאו \(found.count) מתוך \(lesson.targets.count)")
-                    .font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                    .font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.7)
                 Button {
                     freeze(align: true)
                     paused.toggle()
                 } label: {
                     Image(systemName: paused ? "play.circle.fill" : "pause.circle.fill")
-                        .font(.title).foregroundStyle(Color.tealGame)
+                        .font(.perek(.title)).foregroundStyle(Color.tealGame)
                 }.accessibilityLabel(paused ? "המשך תנועה" : "עצירה")
             }.foregroundStyle(Color.ink)
         }
@@ -161,7 +161,7 @@ private struct ShelfBoard: View {
     private func arrow(_ row: Int, _ amount: CGFloat) -> some View {
         Button { step(row, amount) } label: {
             Image(systemName: amount < 0 ? "chevron.left" : "chevron.right")
-                .font(.title3.bold()).foregroundStyle(Color.tealGame)
+                .font(.perek(.title3, .bold)).foregroundStyle(Color.tealGame)
                 .frame(width: 30, height: 46).contentShape(Rectangle())
         }.accessibilityLabel(amount < 0 ? "הזיזו שמאלה" : "הזיזו ימינה")
     }
@@ -177,7 +177,7 @@ private struct ShelfBoard: View {
                 .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(color, lineWidth: 2))
                 .overlay(alignment: .topLeading) {
-                    Text(done ? "✓" : badge).font(.caption.bold()).foregroundStyle(Color.ink)
+                    Text(done ? "✓" : badge).font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                         .padding(4).background(Color.paper, in: Circle())
                 }.contentShape(Rectangle())
         }

@@ -216,14 +216,14 @@ private struct LetterCell: View {
             : wrong ? Color.red.opacity(0.16) : .white
         Button(action: tap) {
             Text(String(Array(lesson.word)[index]))
-                .font(.system(size: highlighted ? 52 : 40, weight: highlighted ? .heavy : .semibold))
+                .font(.perek(fixed: highlighted ? 52 : 40, highlighted ? .heavy : .semibold))
                 .minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(fill, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(alignment: .topLeading) {
                     if correct || wrong {
                         Image(systemName: correct ? "checkmark" : "xmark")
-                            .font(.caption.bold())
+                            .font(.perek(.caption, .bold))
                             .foregroundStyle(correct ? Color.tealGame : .red).padding(3)
                     }
                 }
@@ -247,6 +247,8 @@ private final class PreferredHebrewField: UITextField {
 }
 
 private struct HebrewField: UIViewRepresentable {
+    static let lettering = UIFont(name: Perek.face(.medium), size: 29) ?? .systemFont(ofSize: 29, weight: .medium)
+
     @Binding var text: String
     let word: String
     let solved: Bool
@@ -264,7 +266,7 @@ private struct HebrewField: UIViewRepresentable {
         field.semanticContentAttribute = .forceRightToLeft
         field.adjustsFontSizeToFitWidth = true
         field.minimumFontSize = 18
-        field.font = .systemFont(ofSize: 29, weight: .medium)
+        field.font = Self.lettering
         field.delegate = context.coordinator
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         DispatchQueue.main.async {
@@ -289,7 +291,7 @@ private struct HebrewField: UIViewRepresentable {
         func show(_ value: String, on field: UITextField) {
             let progress = TypingProgress(word: owner.word, input: value)
             let styled = NSMutableAttributedString(string: value, attributes: [
-                .font: UIFont.systemFont(ofSize: 29, weight: .medium),
+                .font: HebrewField.lettering,
                 .foregroundColor: UIColor(Color.tealGame)
             ])
             if progress.wrong {

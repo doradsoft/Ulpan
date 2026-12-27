@@ -235,10 +235,10 @@ private fun Parts(values: List<Int>, solved: Boolean, hint: Boolean, pattern: In
                 val tile = Modifier.weight(1f).fillMaxHeight().background(
                     if (index == missing) Color(0xFFFFEDC1) else Paper, RoundedCornerShape(12.dp))
                 if (index == missing && !solved) Box(tile, contentAlignment = Alignment.Center) {
-                    Text("?", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("?", fontFamily = Body, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
                 } else Dots(if (index == missing) total - known else known,
                     if (index == missing) Orange else Teal, tile.padding(6.dp), pattern = pattern)
-                if (index == 0) Text(" + ", fontSize = 24.sp, color = Teal)
+                if (index == 0) Text(" + ", fontFamily = Body, fontSize = 24.sp, color = Teal)
             }
         }
     }

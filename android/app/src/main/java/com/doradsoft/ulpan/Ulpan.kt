@@ -375,7 +375,7 @@ internal fun InfoDialog(page: InfoPage, close: () -> Unit) {
         val text = assets.open(page.asset).bufferedReader().use { it.readText() }
         if (page == InfoPage.CREDITS) buildList {
             add("" to listOf(text))
-            for (name in listOf("Assistant.txt", "FrankRuhlLibre.txt", "GveretLevin.txt", "NotoEmoji.txt", "onnxruntime-LICENSE")) {
+            for (name in listOf("AlHeperek.txt", "GveretLevin.txt", "NotoEmoji.txt", "onnxruntime-LICENSE")) {
                 val license = assets.open("licenses/$name").bufferedReader().use { it.readText() }
                 add(name.substringBefore('.') to listOf(license))
             }
@@ -407,7 +407,7 @@ internal fun InfoDialog(page: InfoPage, close: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = close) { Text("סגירה", color = Teal) } },
+        confirmButton = { TextButton(onClick = close) { Text("סגירה", fontFamily = Body, color = Teal) } },
     )
 }
 
@@ -478,8 +478,9 @@ private fun GameProgress(game: Game, board: Int, total: Int, completed: Set<Int>
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         // A player can finish on any gate after jumping past it earlier.
         val progress = if (completed.size == total) total else board
-        Text("${game.progressLabel} $progress מתוך $total", fontFamily = Body, fontWeight = FontWeight.Bold,
-            color = Ink, fontSize = 16.sp, textAlign = TextAlign.Center)
+        BasicText("${game.progressLabel} $progress מתוך $total", maxLines = 1,
+            autoSize = TextAutoSize.StepBased(10.sp, 16.sp, .5.sp),
+            style = TextStyle(color = Ink, fontFamily = Body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
         if (showBar) Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             repeat(total) { i ->
                 val color = if (i < board) Teal else Color(0xFFE2D6C1)
@@ -511,7 +512,7 @@ private fun StepButtons(current: Int, total: Int, completed: Set<Int>, onStep: (
                     .then(if (active) Modifier.border(2.dp, Color(0xFFAD620E), CircleShape) else Modifier),
                     contentAlignment = Alignment.Center) {
                     Text(if (done) "✓" else (index + 1).toString(),
-                        fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (done) Color.White else Ink)
+                        fontFamily = Body, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (done) Color.White else Ink)
                 }
             }
         }

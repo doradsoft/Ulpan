@@ -273,7 +273,7 @@ private struct FlockBoard: View {
         HStack(spacing: 12) {
             steerButton("arrow.counterclockwise", "סיבוב נגד כיוון השעון", steps: -1)
             Text("סובבו עד שיפנה כמו כולם")
-                .font(.callout.bold()).foregroundStyle(Color.ink).multilineTextAlignment(.center)
+                .font(.perek(.callout, .bold)).foregroundStyle(Color.ink).multilineTextAlignment(.center)
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Color.paper, in: RoundedRectangle(cornerRadius: 16))
             steerButton("arrow.clockwise", "סיבוב עם כיוון השעון", steps: 1)

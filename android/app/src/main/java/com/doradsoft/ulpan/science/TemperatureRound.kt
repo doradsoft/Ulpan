@@ -174,7 +174,7 @@ internal class TemperatureRound(private val scale: ThermalScale) : Challenge {
                                         contentDescription = "$changeName נקודת ה$label במעלה אחת"
                                     }, contentPadding = PaddingValues(0.dp),
                                 ) {
-                                    Text(if (step == 1) "+" else "−", fontSize = 26.sp,
+                                    Text(if (step == 1) "+" else "−", fontFamily = Body, fontSize = 26.sp,
                                         color = if (locked(upper)) Color.Gray else Ink)
                                 }
                             }

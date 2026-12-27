@@ -79,7 +79,7 @@ struct AdventureRoom: View {
             }
             if task.steps.count > 1 {
                 Text("\(min(task.steps.count, task.completed + 1)) / \(task.steps.count)")
-                    .font(.subheadline.bold()).monospacedDigit().foregroundStyle(Color.ink)
+                    .font(.perek(.subheadline, .bold)).monospacedDigit().foregroundStyle(Color.ink)
                     .padding(8).background(.white.opacity(0.95), in: Capsule()).padding(8)
             }
         }
@@ -105,7 +105,7 @@ struct AdventureRoom: View {
                     let shape = RoundedRectangle(cornerRadius: box.width * 0.24)
                     shape.fill(.white.opacity(hover ? 0.95 : 0.78))
                     shape.strokeBorder(edge, style: StrokeStyle(lineWidth: 2.5, dash: [6, 4]))
-                    Text(verbatim: place.label).font(.headline).foregroundStyle(edge)
+                    Text(verbatim: place.label).font(.perek(.headline)).foregroundStyle(edge)
                         .lineLimit(1).minimumScaleFactor(0.6).padding(4)
                 }
             }

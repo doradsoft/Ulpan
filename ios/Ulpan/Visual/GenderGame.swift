@@ -214,7 +214,7 @@ struct GenderGame: View {
 }
 
 private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-    Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).multilineTextAlignment(.center).minimumScaleFactor(0.6).environment(\.layoutDirection, .rightToLeft)
+    Text(text).font(.perek(size, .heavy)).foregroundStyle(color).multilineTextAlignment(.center).minimumScaleFactor(0.6).environment(\.layoutDirection, .rightToLeft)
 }
 
 private struct ReelBoard: View {
