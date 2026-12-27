@@ -261,7 +261,7 @@ private struct Bedroom<Clock: View>: View {
     private var label: some View {
         let shape = RoundedRectangle(cornerRadius: 20)
         return Button { s.reader.preview(reading) } label: {
-            Text(card).font(.custom("Assistant-ExtraLight", size: sign ? 34 : 25).weight(.bold))
+            Text(card).font(.perek(sign ? 34 : 25, .bold))
                 .foregroundStyle(sign ? Color(hex: "FFD98A") : Color.ink).multilineTextAlignment(.center)
                 .padding(.horizontal, 18).padding(.vertical, 8)
                 .background(Color(hex: sign ? "24324A" : "FFF7DC"), in: shape)

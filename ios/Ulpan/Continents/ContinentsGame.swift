@@ -117,7 +117,7 @@ private struct ContinentBoard: View {
     private var progress: some View {
         HStack(spacing: 8) {
             Text("\(round.completed) מתוך \(round.deck.count)")
-                .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
             ProgressView(value: Double(round.completed), total: Double(round.deck.count))
                 .frame(width: 108).tint(.tealGame)
         }
@@ -160,7 +160,7 @@ private struct ContinentBoard: View {
                 .background(Color(hex: "DAF1F1"), in: RoundedRectangle(cornerRadius: 10))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 2) {
-                Text(String(slot + 1)).font(.caption.bold())
+                Text(String(slot + 1)).font(.perek(.caption, .bold))
                     .frame(width: 17, height: 17).background(Color.paper, in: Circle())
                 LineReading(reader: s.reader, text: card.name, size: 21, lines: 2)
                     .frame(maxWidth: .infinity)
@@ -214,13 +214,13 @@ private struct ContinentBoard: View {
             VStack(spacing: 1) {
                 HStack(spacing: 3) {
                     Text(success ? "✓" : miss ? "×" : String(Array("אבגדהו")[index]))
-                        .font(.caption.bold()).foregroundStyle(edge)
+                        .font(.perek(.caption, .bold)).foregroundStyle(edge)
                         .frame(width: 18, height: 18).background(.white, in: Circle())
                     LineReading(reader: s.reader, text: name, size: 21, lines: 2)
                         .frame(maxWidth: .infinity)
                 }
                 Text(here.last.map { "\(here.count) · \($0.name)" } ?? " ")
-                    .font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                    .font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.6)
                     .frame(height: min(20, box.height * 0.28))
                     .foregroundStyle(Color.tealGame)
             }

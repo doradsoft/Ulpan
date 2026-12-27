@@ -1,0 +1,55 @@
+name: Al HaPerek font
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Update the font
+    # Until the font reader app is set up here, there is nothing to run. See guides/font.md.
+    if: github.repository_id == '1500995462' && github.ref == 'refs/heads/main' && vars.FONT_RELEASE_READER_CLIENT_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: ulpan-font
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Get a read token for the private font repository
+        id: reader
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.FONT_RELEASE_READER_CLIENT_ID }}
+          private-key: ${{ secrets.FONT_RELEASE_READER_PRIVATE_KEY }}
+          owner: bible-on-site
+          repositories: al-heperek-font
+          permission-contents: read
+
+      - name: Verify and install a newer stable release
+        id: font
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: python3 tools/heperek_font.py update
+
+      - name: Open the pull request
+        if: steps.font.outputs.tag != ''
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          # Unlike the workflow's own token, this one lets the pull request start the usual checks.
+          token: ${{ secrets.BOT_PAT }}
+          base: main
+          branch: automation/al-heperek-font
+          delete-branch: true
+          commit-message: Update the Al HaPerek font to ${{ steps.font.outputs.tag }}
+          title: Update the Al HaPerek font to ${{ steps.font.outputs.tag }}
+          body: |
+            Installs the fonts and license of [Al HaPerek ${{ steps.font.outputs.tag }}](https://github.com/bible-on-site/al-heperek-font/releases/tag/${{ steps.font.outputs.tag }}).
+
+            The workflow checked the archive against its GitHub digest and every file against the release manifest. Look over the lettering and any license change before merging.

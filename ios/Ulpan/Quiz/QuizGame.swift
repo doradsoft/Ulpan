@@ -67,7 +67,7 @@ private struct QuizBoard: View {
                 VStack(spacing: 5) {
                     stimulus
                     if s.solved || s.hint {
-                        Text(quiz.clue).font(.headline).foregroundStyle(Color.tealGame)
+                        Text(quiz.clue).font(.perek(.headline)).foregroundStyle(Color.tealGame)
                             .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
                     }
                 }
@@ -117,9 +117,9 @@ private struct QuizBoard: View {
                 // In the voice text a space replaces the single newline between clauses.
                 SpokenText(text: s.solved ? quiz.revealed : quiz.text,
                            active: s.solved ? nil : reader.emphasis(for: voice),
-                           emphasis: .system(size: size * 1.15, weight: .heavy),
+                           emphasis: .perek(fixed: size * 1.15, .heavy),
                            color: Color(hex: "AC471D"))
-                    .font(.system(size: size, weight: .bold))
+                    .font(.perek(fixed: size, .bold))
                     .minimumScaleFactor(0.4).lineLimit(8).multilineTextAlignment(.center)
                     .foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, maxHeight: quiz.mapArt == nil ? (quiz.art == nil ? .infinity : 96) : 46)
@@ -142,7 +142,7 @@ private struct QuizBoard: View {
                     .accessibilityLabel(globe ? "מפת העולם" : "המדינה מסומנת בעיגול")
                 Button { globe.toggle() } label: {
                     Text(globe ? "לתקריב המדינה" : "למפת העולם")
-                        .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                        .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
                         .padding(.horizontal, 18).padding(.vertical, 6).background(Color.paper, in: Capsule())
                 }.buttonStyle(.plain)
             }
@@ -154,13 +154,13 @@ private struct QuizBoard: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12).fill(i == missing ? Color(hex: "FFEDC1") : .paper)
                         if i == missing && !s.solved {
-                            Text("?").font(.title.bold()).foregroundStyle(Color.ink)
+                            Text("?").font(.perek(.title, .bold)).foregroundStyle(Color.ink)
                         } else {
                             CounterDots(count: i == missing ? total - known : known,
                                         boundary: i == missing ? 0 : known, pattern: dotPattern).padding(6)
                         }
                     }
-                    if i == 0 { Text("+").font(.title.bold()).foregroundStyle(Color.tealGame) }
+                    if i == 0 { Text("+").font(.perek(.title, .bold)).foregroundStyle(Color.tealGame) }
                 }
             }
         }
@@ -183,7 +183,7 @@ private struct QuizBoard: View {
                     if let count = Int(value) {
                         CounterDots(count: count, boundary: count, pattern: dotPattern)
                     } else {
-                        Text(value).font(.system(size: 24, weight: .bold))
+                        Text(value).font(.perek(fixed: 24, .bold))
                             .lineLimit(4).minimumScaleFactor(0.4)
                             .multilineTextAlignment(.center).foregroundStyle(Color.ink)
                     }
@@ -191,7 +191,7 @@ private struct QuizBoard: View {
             }
             .overlay(alignment: .topLeading) {
                 Text(right ? "✓" : wrong ? "×" : String(i + 1))
-                    .font(.caption.bold()).foregroundStyle(Color.ink)
+                    .font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                     .frame(width: 19, height: 19)
                     .background(Color.paper, in: Circle()).padding(3)
             }

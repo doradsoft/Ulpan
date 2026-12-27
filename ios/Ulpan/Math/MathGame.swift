@@ -140,7 +140,7 @@ private struct MathLines: View {
                         if s.level == .baby {
                             CountableNumber(value: item.amount, color: .tealGame).padding(.trailing, 8)
                         } else {
-                            Text("\(item.amount)").font(.system(size: 48, weight: .heavy, design: .rounded))
+                            Text("\(item.amount)").font(.perek(fixed: 48, .heavy))
                                 .foregroundStyle(Color.tealGame).minimumScaleFactor(0.4)
                         }
                     }
@@ -269,7 +269,7 @@ private struct AdditionGame: View {
                 let e = exercises[s.stage]
                 HStack(spacing: 5) {
                     operand(e.left, 0, paletteIndex: e.paletteIndex)
-                    Text("+").font(.largeTitle.bold())
+                    Text("+").font(.perek(.largeTitle, .bold))
                     operand(e.right, 1, paletteIndex: e.paletteIndex)
                 }.environment(\.layoutDirection, .leftToRight)
                 HStack {
@@ -371,14 +371,14 @@ private struct AdditionGame: View {
                         ForEach(0..<rows, id: \.self) { row in
                             HStack(spacing: 0) {
                                 ForEach(0..<min(columns, n - row * columns), id: \.self) { _ in
-                                    Text(symbol).font(.system(size: max(8, cell * 0.76)))
+                                    Text(symbol).font(.perek(fixed: max(8, cell * 0.76)))
                                         .frame(width: max(8, cell), height: max(8, cell))
                                 }
                             }
                         }
                     }
                     if !items || shown.contains(index) || s.solved {
-                        Text("\(n)").font(.system(size: items ? 24 : 56, weight: .heavy))
+                        Text("\(n)").font(.perek(fixed: items ? 24 : 56, .heavy))
                             .foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.45)
                     }
                 }.frame(width: g.size.width, height: g.size.height)

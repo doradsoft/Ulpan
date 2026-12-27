@@ -1,6 +1,6 @@
 import { UlpanSessionProvider } from "@/core/sessionContext";
 import type { Metadata, Viewport } from "next";
-import { bodyFont, headingFont } from "./fonts";
+import { alHeperek } from "./fonts";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ulpan.games";
@@ -57,7 +57,7 @@ export default function RootLayout({
     <html
       lang="he"
       dir="rtl"
-      className={`${headingFont.variable} ${bodyFont.variable}`}
+      className={alHeperek.variable}
       suppressHydrationWarning
     >
       <head>

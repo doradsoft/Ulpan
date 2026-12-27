@@ -348,7 +348,7 @@ private struct PlacementPlay: View {
             HStack {
                 Text("\(found.count) / \(page.slots.count)").monospacedDigit()
                 Text(selection == nil ? "גררו חלק או בחרו אותו ואת מקומו" : "בחרו את המקום המתאים")
-                    .font(.subheadline).lineLimit(1).minimumScaleFactor(0.7)
+                    .font(.perek(.subheadline)).lineLimit(1).minimumScaleFactor(0.7)
             }
             GeometryReader { proxy in
                 let frames = PlacementFrames(page, size: proxy.size)
@@ -426,9 +426,9 @@ private struct PlacementPlay: View {
                         .opacity(lifted ? 0 : 1)
                 } else {
                     VStack(spacing: 1) {
-                        Text(visible ? page.name(i) : "?" ).font(.headline)
+                        Text(visible ? page.name(i) : "?" ).font(.perek(.headline))
                         if target && page.kind == .map && page.level != .teen {
-                            Text(VisualLibrary.shared.cities[i].region).font(.caption)
+                            Text(VisualLibrary.shared.cities[i].region).font(.perek(.caption))
                         }
                     }.padding(2).lineLimit(1).minimumScaleFactor(0.35)
                 }

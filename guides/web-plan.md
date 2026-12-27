@@ -26,7 +26,7 @@ The Web platform **must** preserve every product invariant defined in [`AGENTS.m
    - Document root is `<html lang="he" dir="rtl">`.
    - Arithmetic expressions, fractions, chemical symbols, signed temperatures (`°C`), IUPAC periodic table groups, clock dials, compass roses, maps (`REFUGE`, `TOUR`, `TEMPLE`, `CONTINENTS`, `CAPITALS`), photographs, anatomy diagrams, articulation side-profile, circuits, and logic gates **always** remain in physical LTR/true spatial orientation (`dir="ltr"` / physical top-left coordinates).
 5. **Visual Identity & Accessibility Parity:**
-   - Warm paper (`#FFFAF1`), deep ink (`#133F39`), deep teal (`#126558`), pastel card surfaces, `Frank Ruhl Libre` headings, `Assistant` body, dark lettering free of text-shadows, 40–48 px touch targets, full keyboard & screen-reader (ARIA) support, and zero layout shift during syllable/word read-along highlighting.
+   - Warm paper (`#FFFAF1`), deep ink (`#133F39`), deep teal (`#126558`), pastel card surfaces, Al HaPerek lettering, dark lettering free of text-shadows, 40–48 px touch targets, full keyboard & screen-reader (ARIA) support, and zero layout shift during syllable/word read-along highlighting.
 6. **Backward-Compatible Legal/Privacy URL Continuity:**
    - [`docs/index.html`](../docs/index.html) is currently served via GitHub Pages at `https://doradsoft.github.io/Ulpan/` and linked from Google Play, App Store, and `README.md` as the Hebrew Privacy Policy & Terms of Use. Adding the website **must never break** existing privacy-policy links (detailed in Section 6).
 
@@ -106,7 +106,7 @@ Adopt **Next.js 16 (App Router, `output: "export"`) + React 19 + TypeScript (str
    - Home's `page.tsx` statically renders all `36` topics, `22` series, and `113` game cards as semantic crawlable HTML; `HomeClient.tsx` (`"use client"`) hydrates live `HebrewDay` / Israeli `Parasha` calendar filtering (`מעגל השנה`), age/topic filters, 8.5 s carousel auto-advance, and `משחקים` random play.
    - Each `/game/[id]/page.tsx` statically renders the game's Hebrew title, subtitle, age guidance, topics, and (for the `48` study-unit games) crawlable `study.json` source passages, while loading the interactive game engine chunk via `next/dynamic(() => import(...), { ssr: false, loading: ... })` and kicking off client resource warmup at module evaluation (mirroring `bible-on-site`'s `warmSeferBookResources` `#3972` to keep INP `< 200 ms`).
 3. **Self-Hosted Fonts & Styling:**
-   - Load bundled WOFF2 `Assistant` and `Frank Ruhl Libre` via **`next/font/local`** (mirroring `bible-on-site/src/app/brand-font.ts`) with CSS variables (`--font-heading`, `--font-body`) — zero Google Fonts CDN calls.
+   - Load the bundled WOFF2 Al HaPerek via **`next/font/local`** (mirroring `bible-on-site/src/app/brand-font.ts`) with a CSS variable (`--font-hebrew`) — zero Google Fonts CDN calls.
    - Use **CSS Modules + Design Token Custom Properties** with logical properties, `@container` queries, CSS Viewport Segments (`horizontal-viewport-segments`, `vertical-viewport-segments`), and `prefers-reduced-motion`.
 4. **2D Graphics & Interactive Boards:**
    - **SVG** for crisp vector UI, card logos (`logo_*.xml` → `.svg`), line-matching connectors, geometry diagrams (`TRIANGLES`, `ANGLES`, `MARK_ANGLES`), clock face (`CLOCK`), compass (`COMPASS`), circuits (`CIRCUIT`), logic gates (`LOGIC_GATES`), sacred concentric diagrams (`SANCTITY`, `CAMPS`, `TRIBES`), maps (`REFUGE`, `TEMPLE` overlay), and articulation pins.
@@ -176,7 +176,7 @@ Ulpan/
     ├── src/
     │   ├── app/
     │   │   ├── layout.tsx        # <html lang="he" dir="rtl">, next/font/local, JsonLd, privacy link
-    │   │   ├── fonts.ts          # next/font/local for Assistant & Frank Ruhl Libre WOFF2
+    │   │   ├── fonts.ts          # next/font/local for Al HaPerek WOFF2
     │   │   ├── page.tsx          # SSG Home catalog + HomeClient interactive hydration
     │   │   ├── series/[id]/      # SSG Series pages (22 static routes via generateStaticParams)
     │   │   ├── game/[id]/        # SSG Game pages (113 static routes + dynamic client engine shell)
@@ -545,7 +545,7 @@ To push maximum work and storage onto the client and minimize recurring AWS egre
    - `Permissions-Policy` explicitly disables camera, microphone, and geolocation, matching `docs/index.html` ("אינה מקליטה קול ואינה ניגשת למיקרופון או למצלמה ... אינה משתמשת ב־GPS").
 2. **Privacy Policy & Credits Parity:**
    - Update [`docs/index.html`](../docs/index.html) (`התקדמות ואיפוס`) to explain browser cache / offline PWA storage clearing alongside Android and iOS.
-   - Render `מקורות וקריינות` in a scrollable, selectable dialog bundling `gates.txt`, `Assistant` OFL, `Frank Ruhl Libre` OFL, and the exact `onnxruntime-web` MIT license + `ThirdPartyNotices.txt` matching the installed web runtime version.
+   - Render `מקורות וקריינות` in a scrollable, selectable dialog bundling `gates.txt`, the Al HaPerek license, `Gveret Levin` OFL, and the exact `onnxruntime-web` MIT license + `ThirdPartyNotices.txt` matching the installed web runtime version.
 
 ### 7.4 Automated Testing & Multi-Form-Factor Verification Strategy
 

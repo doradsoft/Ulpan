@@ -107,6 +107,7 @@ bun run dev
 - [Android](.github/workflows/android.yml) runs lint, unit tests and device tests on emulators. It selects the tests that a change affects and splits them among up to six runners.
 - [iOS](.github/workflows/ios.yml) checks the specification and tests on iPhone, iPhone Duo and iPad simulators.
 - [Web](.github/workflows/web.yml) runs unit tests and Playwright browser tests on the website.
+- [Al HaPerek font](.github/workflows/font.yml) checks every day for a new version of [the font](guides/font.md).
 - [Store badges](.github/workflows/store-badges.yml) reads the public store listings every six hours for the versions and ratings above.
 
 Each platform publishes its line coverage to the [coverage branch](https://github.com/doradsoft/Ulpan/tree/codex/coverage).
@@ -122,6 +123,7 @@ A push to `main` that passes its checks goes to Google Play internal testing and
 | [Building and testing](guides/development.md) | Prerequisites, test selection, coverage and the PC emulator |
 | [iOS](guides/ios.md) | Local builds, keeping the platforms in sync and TestFlight |
 | [Google Play](guides/google-play.md) | Signing, internal testing and store declarations |
+| [Font](guides/font.md) | The Al HaPerek font and how new versions arrive |
 | [Credits](guides/credits.md) | Licenses and sources for pictures, fonts, sounds and the voice |
 | [Working on Ulpan](AGENTS.md) | Rules for Torah accuracy, game cards and platform parity |
 

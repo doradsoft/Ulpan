@@ -87,7 +87,7 @@ struct VisitMap: View {
             leader.stroke(Color.white, lineWidth: 4).allowsHitTesting(false)
             leader.stroke(Color.tealGame, lineWidth: 2).allowsHitTesting(false)
             Button { select(id) } label: {
-                Text(model.label(id)).font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.6)
+                Text(model.label(id)).font(.perek(.subheadline, .bold)).lineLimit(model.label(id).wordLines).minimumScaleFactor(0.6)
                     .multilineTextAlignment(.center)
                     .frame(width: max(1, map.size.width / 4 - 4), height: max(1, map.band - 4))
                     .background(model.answer == id ? Color.yellow : .white, in: RoundedRectangle(cornerRadius: 8))
@@ -104,7 +104,7 @@ struct VisitMap: View {
         let wall = model.temple ? Self.walls[VisualLibrary.shared.temple[gate].wall]! : ""
         let spoken = labels ? model.label(gate) : "שער \(index + 1) \(wall)" + (done ? " הושלם" : "")
         return Button { select(gate) } label: {
-            Text(title).font(.system(size: diameter * 0.56, weight: .bold)).foregroundStyle(foreground)
+            Text(title).font(.perek(fixed: diameter * 0.56, .bold)).foregroundStyle(foreground)
                 .frame(width: diameter, height: diameter)
                 .background(focused ? Color.yellow : done ? .tealGame : .orange, in: Circle())
                 .overlay(Circle().stroke(focused ? Color.red : .white, lineWidth: 1.8))
@@ -190,7 +190,7 @@ private struct PointedMarker: View {
             ctx.stroke(marker, with: .color(.white), lineWidth: 4)
             ctx.fill(marker, with: .color(.red))
         }.rotationEffect(.degrees(angle))
-            .overlay { if done { Text("✓").font(.caption.bold()).foregroundStyle(.white) } }
+            .overlay { if done { Text("✓").font(.perek(.caption, .bold)).foregroundStyle(.white) } }
     }
 }
 
@@ -219,7 +219,7 @@ struct CourtDrawing: View {
             block(452, 193, 64, 64, .orange.opacity(0.37))
             ctx.draw(Image(systemName: "flame.fill"), in: CGRect(x: 467, y: 201, width: 34, height: 42))
             for (name, x, y) in [("צפון", 360, 24), ("דרום", 360, 426), ("מזרח", 678, 225), ("מערב", 42, 225)] {
-                ctx.draw(Text(name).font(.system(size: 26, weight: .bold)), at: CGPoint(x: x, y: y))
+                ctx.draw(Text(name).font(.perek(fixed: 26, .bold)), at: CGPoint(x: x, y: y))
             }
         }.background(Color.orange.opacity(0.13))
     }

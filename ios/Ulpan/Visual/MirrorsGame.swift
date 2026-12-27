@@ -434,7 +434,7 @@ private let glow = Color(hex: "9DF3FF"), gold = Color(hex: "FFC23C")
 private let night = LinearGradient(colors: [Color(hex: "3B2F6B"), Color(hex: "241C49")], startPoint: .top, endPoint: .bottom)
 
 private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-    Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).multilineTextAlignment(.center).minimumScaleFactor(0.6).environment(\.layoutDirection, .rightToLeft)
+    Text(text).font(.perek(size, .heavy)).foregroundStyle(color).multilineTextAlignment(.center).minimumScaleFactor(0.6).environment(\.layoutDirection, .rightToLeft)
 }
 
 private func moment(_ date: Date) -> CGFloat { CGFloat(date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000)) }

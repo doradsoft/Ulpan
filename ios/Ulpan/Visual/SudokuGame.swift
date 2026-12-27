@@ -192,7 +192,7 @@ struct SudokuGame: View {
 }
 
 private func label(_ text: String, _ size: CGFloat, _ color: Color = .ink) -> some View {
-    Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+    Text(text).font(.perek(size, .heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
 }
 
 private struct SudokuTable: View {

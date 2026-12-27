@@ -388,6 +388,7 @@ export default function TypingEngine({
           }}
           style={{
             flex: 1,
+            minWidth: 0,
             maxWidth: 340,
             padding: "12px 16px",
             borderRadius: 16,

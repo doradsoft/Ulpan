@@ -175,7 +175,7 @@ fun TourScreen(onHome: () -> Unit, difficulty: Difficulty = Difficulty.BIG) {
                                 Row(Modifier.fillMaxSize().padding(horizontal = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
                                     Text(if (tour.solved && chosen) "✓" else (slot + 1).toString(),
-                                        Modifier.size(25.dp).background(Paper, CircleShape), color = Ink,
+                                        Modifier.size(25.dp).background(Paper, CircleShape), fontFamily = Body, color = Ink,
                                         fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                     GateName(gate, reader.highlight.takeIf { reader.active == gate },
                                         Modifier.weight(1f).padding(horizontal = 3.dp))

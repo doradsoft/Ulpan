@@ -38,7 +38,7 @@ body {
   min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI",
+  font-family: var(--font-hebrew), system-ui, -apple-system, "Segoe UI",
     sans-serif;
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
@@ -50,7 +50,7 @@ h1,
 h2,
 h3,
 .font-heading {
-  font-family: var(--font-heading), Georgia, serif;
+  font-family: var(--font-hebrew), system-ui, sans-serif;
   text-shadow: none;
 }
 
@@ -514,7 +514,7 @@ select {
 .carousel-title {
   margin: 0;
   font-size: 20px;
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-hebrew), sans-serif;
   font-weight: 700;
   color: var(--ink);
 }
@@ -656,7 +656,7 @@ select {
 .library-card-subtitle {
   display: grid;
   place-items: center;
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-hebrew), sans-serif;
   color: var(--ink);
   margin: 0;
   line-height: 1.18;

@@ -274,7 +274,7 @@ private struct Bubble: View {
     var body: some View {
         Button { s.reader.preview(story) } label: {
             HStack(spacing: 10) {
-                Text(story).font(.custom("Assistant-ExtraLight", size: 21).weight(.bold)).foregroundStyle(Color.ink)
+                Text(story).font(.perek(21, .bold)).foregroundStyle(Color.ink)
                     .multilineTextAlignment(.center)
                 if let picture, let image = Art.load("object_\(picture)") {
                     Image(uiImage: image).resizable().scaledToFit().frame(width: 52, height: 52)

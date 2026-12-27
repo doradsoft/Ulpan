@@ -113,9 +113,8 @@ def export_web(out_dir: Path) -> None:
         for m4a in sorted(assets.glob("*.m4a")):
             shutil.copyfile(m4a, audio_dir / m4a.name)
 
-        # 6. Copy bundled SIL OFL Hebrew fonts
-        for ttf in sorted((MAIN / "res/font").glob("*.ttf")):
-            shutil.copyfile(ttf, fonts_dir / ttf.name)
+        # 6. Copy the handwriting font of דפוס וכתב יד. The site's own lettering is in web/src/app/fonts.
+        shutil.copyfile(MAIN / "res/font/gveretlevin.ttf", fonts_dir / "gveretlevin.ttf")
 
         # 7. Write content-addressed manifest for manifest-diffing Service Worker caching
         manifest: dict[str, str] = {}

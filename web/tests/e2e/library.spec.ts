@@ -168,3 +168,13 @@ test("Difficulty dialog leaves unsupported levels disabled and Escape preserves 
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(q).toHaveText(prompt!);
 });
+
+test("The typing field and its button fit a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 653 });
+  await page.goto("/game/typing/");
+  for (const id of ["typing-input", "typing-submit"]) {
+    const box = (await page.getByTestId(id).boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
+});

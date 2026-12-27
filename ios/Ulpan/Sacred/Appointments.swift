@@ -61,7 +61,7 @@ struct AppointmentPlate: View {
             let row = max(1, g.size.height - height) / CGFloat(term.names.count)
             VStack(spacing: 0) {
                 if year {
-                    Text(term.date).font(.system(size: people ? 19 : 28, weight: .bold))
+                    Text(term.date).font(.perek(fixed: people ? 19 : 28, .bold))
                         .foregroundStyle(Color.tealGame).lineLimit(1).minimumScaleFactor(0.4)
                         .frame(height: people ? height : g.size.height)
                 }
@@ -71,7 +71,7 @@ struct AppointmentPlate: View {
                             if let stem = Appointment.portraits[name] {
                                 Art(stem).frame(width: g.size.width * 0.28, height: min(98, row))
                             }
-                            Text(name).font(.system(size: 22, weight: .bold)).lineLimit(3)
+                            Text(name).font(.perek(fixed: 22, .bold)).lineLimit(3)
                                 .minimumScaleFactor(0.4).multilineTextAlignment(.center)
                                 .foregroundStyle(Color.ink).frame(maxWidth: .infinity)
                         }.frame(height: row)

@@ -1566,7 +1566,7 @@ function CursiveMatchBoard({
               style={{
                 height: 88,
                 borderRadius: 18,
-                fontFamily: "var(--font-heading)",
+                fontFamily: "var(--font-hebrew)",
                 fontSize: "2.8rem",
                 fontWeight: 700,
                 background: done
@@ -2937,7 +2937,7 @@ function CipherBoard({
                 style={{
                   height: 44,
                   borderRadius: 12,
-                  fontFamily: "var(--font-heading)",
+                  fontFamily: "var(--font-hebrew)",
                   fontSize: "1.25rem",
                   fontWeight: 700,
                   opacity: locked ? 0.35 : 1,

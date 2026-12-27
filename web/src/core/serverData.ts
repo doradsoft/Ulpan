@@ -81,8 +81,8 @@ export function getServerCreditsData(): Array<{ title: string; text: string }> {
   }
   const licDir = path.join(GEN_DIR, "licenses");
   for (const [file, label] of [
-    ["Assistant.txt", "Assistant Font License (SIL OFL)"],
-    ["FrankRuhlLibre.txt", "Frank Ruhl Libre Font License (SIL OFL)"],
+    ["AlHeperek.txt", "Al HaPerek Font License"],
+    ["GveretLevin.txt", "Gveret Levin Font License (SIL OFL)"],
     ["onnxruntime-web-LICENSE", "ONNX Runtime Web (MIT License)"],
     ["onnxruntime-LICENSE", "ONNX Runtime License"],
   ]) {

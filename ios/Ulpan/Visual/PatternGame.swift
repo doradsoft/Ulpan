@@ -104,7 +104,7 @@ private struct PatternBoard: View {
                         let shape = RoundedRectangle(cornerRadius: continuous ? 0 : 8)
                         ZStack {
                             shape.fill(blank ? Color(hex: "FFEDC1") : .white)
-                            if blank { Text("?").font(.title.bold()).foregroundStyle(Color.tealGame) }
+                            if blank { Text("?").font(.perek(.title, .bold)).foregroundStyle(Color.tealGame) }
                             else { tile(puzzle.cells[index], side: continuous ? side : side - 4) }
                             if !continuous || blank {
                                 shape.stroke(index == puzzle.hole ? Color.tealGame : Color(hex: "AAC9C3"))
@@ -125,7 +125,7 @@ private struct PatternBoard: View {
         let icon = min(limit, w - 10, height - 24)
         return VStack(spacing: 8) {
             Text(s.hint || s.solved ? puzzle.clue : puzzle.source)
-                .font(.headline).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.55)
+                .font(.perek(.headline)).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.55)
                 .foregroundStyle(Color.tealGame).frame(width: width, height: 38)
             ForEach(0..<(puzzle.choices.count / across), id: \.self) { r in
                 HStack(spacing: 8) {
@@ -152,7 +152,7 @@ private struct PatternBoard: View {
             }
             .overlay(alignment: .topLeading) {
                 Text(right ? "✓" : wrong ? "×" : String(index + 1))
-                    .font(.caption.bold()).foregroundStyle(Color.ink)
+                    .font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
                     .frame(width: 18, height: 18).background(Color.paper, in: Circle()).padding(2)
             }
         }

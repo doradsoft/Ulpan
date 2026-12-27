@@ -426,7 +426,7 @@ private func mazePad(prefix: String, enabled: Bool, action: @escaping (MazeDir) 
                     shape.fill(Color.tealGame).offset(y: 3)
                     shape.fill(.white)
                     shape.stroke(Color.tealGame)
-                    Text(symbol).font(.title3.bold()).foregroundStyle(Color.ink)
+                    Text(symbol).font(.perek(.title3, .bold)).foregroundStyle(Color.ink)
                 }
             }
             .frame(width: 58, height: 46)

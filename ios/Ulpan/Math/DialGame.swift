@@ -105,7 +105,7 @@ private struct DialBoard: View {
             if round.missing == .length {
                 Dial(round: round, place: CGFloat(minutes), solved: false, hint: false, plain: true).frame(width: 104, height: 104)
             } else {
-                Text(DayTime(minutes: (minutes % 1440 + 1440) % 1440, full: false).reading.text).font(.custom("Assistant-ExtraLight", size: 18).weight(.heavy))
+                Text(DayTime(minutes: (minutes % 1440 + 1440) % 1440, full: false).reading.text).font(.perek(18, .heavy))
                     .foregroundStyle(Color.ink).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: 130, minHeight: 42)
             }
         }
@@ -207,7 +207,7 @@ private struct Dial: View, Animatable {
                            style: StrokeStyle(lineWidth: r * (major ? 0.023 : 0.009), lineCap: .round))
                 // TEEN has no numerals, as in the clock game.
                 if major && (round.step > 5 || hint) {
-                    ctx.draw(Text("\(i == 0 ? 12 : i / 5)").font(.system(size: r * (i % 15 == 0 ? 0.19 : 0.16), weight: .bold)).foregroundColor(.ink),
+                    ctx.draw(Text("\(i == 0 ? 12 : i / 5)").font(.perek(fixed: r * (i % 15 == 0 ? 0.19 : 0.16), .bold)).foregroundColor(.ink),
                              at: mathPolar(center, degrees, r * 0.64))
                 }
             }

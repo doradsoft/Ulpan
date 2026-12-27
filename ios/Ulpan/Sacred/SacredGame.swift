@@ -305,7 +305,7 @@ private struct SanctityMapBoard: View {
         let completed = Set(model.stations.prefix(s.solved ? model.stations.count : current))
         VStack(spacing: 8) {
             Text("תחנה \(current + 1) מתוך \(model.stations.count) · מן החוץ (1) אל הקודש פנימה (10)")
-                .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
             ZStack(alignment: .topTrailing) {
                 Canvas { ctx, size in
                     let w = size.width, h = size.height
@@ -332,7 +332,7 @@ private struct SanctityMapBoard: View {
                 }
                 if level == .little || s.hint || s.solved {
                     Text("דרגה \(target + 1) מתוך 10")
-                        .font(.caption.bold()).foregroundStyle(.white)
+                        .font(.perek(.caption, .bold)).foregroundStyle(.white)
                         .padding(.horizontal, 10).padding(.vertical, 3)
                         .background(Color.tealGame, in: Capsule())
                         .padding(8)
@@ -383,7 +383,7 @@ private struct SanctityTourBoard: View {
         VStack(spacing: 10) {
             VStack(spacing: 8) {
                 Text("צעד \(current + 1) מתוך \(model.steps.count)")
-                    .font(.subheadline.bold()).foregroundStyle(Color.tealGame)
+                    .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
                 HStack(spacing: 4) {
                     ForEach(0..<10, id: \.self) { i in
                         let isHere = i == tourStep.from
@@ -393,7 +393,7 @@ private struct SanctityTourBoard: View {
                             : walked.contains(i) ? Color(hex: "76C4B0")
                             : tenSanctityColors[i]
                         Text("\(i + 1)")
-                            .font(.caption.bold())
+                            .font(.perek(.caption, .bold))
                             .foregroundStyle((isTarget || (!isHere && i >= 8)) ? Color.white : Color.ink)
                             .frame(maxWidth: .infinity).frame(height: 32)
                             .background(bg, in: Circle())
@@ -403,7 +403,7 @@ private struct SanctityTourBoard: View {
                 Text(tourStep.inward
                      ? "עומדים ב: \(degrees[tourStep.from]) ← מהי הדרגה הבאה פנימה?"
                      : "עומדים ב: \(degrees[tourStep.from]) → מהי הדרגה שלפניה מבחוץ?")
-                    .font(.title3.bold()).multilineTextAlignment(.center)
+                    .font(.perek(.title3, .bold)).multilineTextAlignment(.center)
                     .padding(.horizontal, 12).padding(.vertical, 10)
                     .frame(maxWidth: .infinity)
                     .background(.white, in: RoundedRectangle(cornerRadius: 14))
@@ -454,7 +454,7 @@ private struct SacredBoard: View {
                 let prompt = round.appointments.isEmpty ? "בחרו שם והניחו במקום המתאים" : "התאימו כל כרטיס לשנה שלו"
                 Text(selected == nil ? prompt : "בחרו מקום בתרשים")
                     .lineLimit(1).minimumScaleFactor(0.62)
-            }.font(.subheadline.bold()).foregroundStyle(Color.ink)
+            }.font(.perek(.subheadline, .bold)).foregroundStyle(Color.ink)
             GeometryReader { proxy in
                 let frames = SacredFrames(round, proxy.size)
                 ZStack(alignment: .topLeading) {
@@ -504,7 +504,7 @@ private struct SacredBoard: View {
         let note = target ? (show ? round.place(i) : "") : round.clue(i)
         return VStack(spacing: 2) {
             LineReading(reader: s.reader, text: name, size: 22, lines: 2)
-            if !note.isEmpty { Text(note).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.5) }
+            if !note.isEmpty { Text(note).font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.5) }
         }.padding(4)
             .multilineTextAlignment(.center).environment(\.layoutDirection, .rightToLeft)
             .frame(width: rect.width, height: rect.height)

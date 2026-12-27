@@ -275,7 +275,7 @@ struct GateVisit: View {
             HStack {
                 Button { sheet = .mount } label: {
                     Art("temple_mount").overlay(alignment: .bottom) {
-                        Text("הר הבית כיום · מבט מדרום").font(.caption2).lineLimit(1)
+                        Text("הר הבית כיום · מבט מדרום").font(.perek(.caption2)).lineLimit(1)
                             .minimumScaleFactor(0.6).padding(3).background(Color.paper.opacity(0.92))
                     }
                 }
@@ -283,7 +283,7 @@ struct GateVisit: View {
                 VStack {
                     Text("מידות א׳, ד׳–ה׳ · ב׳, ו׳")
                     if model.currentSolved, let alias = arch.alias { Text("נקרא גם \(alias)").bold() }
-                }.font(.caption).multilineTextAlignment(.center)
+                }.font(.perek(.caption)).multilineTextAlignment(.center)
             }
         } else {
             VisitMap(model: model, fraction: progress, photo: aerial, labels: false, select: jump)
@@ -312,7 +312,7 @@ struct GateVisit: View {
                 let label = model.label(gate)
                 Button { choose(gate) } label: {
                     HStack(spacing: 4) {
-                        Text(good ? "✓" : "\(index + 1)").font(.caption.bold())
+                        Text(good ? "✓" : "\(index + 1)").font(.perek(.caption, .bold))
                         Text(label).lineLimit(1).minimumScaleFactor(0.48).bold().frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, 5).frame(minHeight: 36)
@@ -350,7 +350,7 @@ struct GateVisit: View {
         case .hint:
             ScrollView {
                 VStack(spacing: 10) {
-                    Text(model.temple ? "שערי העזרה" : "שערי ירושלים").font(.title2.bold())
+                    Text(model.temple ? "שערי העזרה" : "שערי ירושלים").font(.perek(.title2, .bold))
                     VisitMap(model: model, fraction: 1, photo: true, labels: true, select: { s.say(model.label($0)) })
                         .aspectRatio(1.23, contentMode: .fit)
                     if model.temple {

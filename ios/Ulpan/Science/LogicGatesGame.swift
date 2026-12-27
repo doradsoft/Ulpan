@@ -54,11 +54,11 @@ private struct GateRule: View {
     var body: some View {
         Button { reader.say(gate.rule) } label: {
             HStack(spacing: 8) {
-                Text(gate.rawValue).font(.headline).foregroundStyle(.white)
+                Text(gate.rawValue).font(.perek(.headline)).foregroundStyle(.white)
                     .frame(width: 60, height: 32).background(violet, in: RoundedRectangle(cornerRadius: 10))
                 let span = reader.reading(gate.rule).flatMap { reader.emphasis(for: $0) }
-                SpokenText(text: gate.rule, active: span, emphasis: .title2.bold(), alignment: .leading)
-                    .font(.headline).foregroundStyle(Color.ink)
+                SpokenText(text: gate.rule, active: span, emphasis: .perek(.title2, .bold), alignment: .leading)
+                    .font(.perek(.headline)).foregroundStyle(Color.ink)
                     .lineLimit(2).minimumScaleFactor(0.54).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 7).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -131,7 +131,7 @@ private struct LogicBoard: View {
                 Text(label).foregroundStyle(.white).frame(maxWidth: .infinity)
                 Text(bit(on)).foregroundStyle(Color.ink).frame(width: pin, height: pin)
                     .background(on ? gold : Color.white, in: Circle())
-            }.font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.55)
+            }.font(.perek(.title3, .bold)).lineLimit(1).minimumScaleFactor(0.55)
                 .padding(4).frame(width: l.buttonWidth, height: l.buttonHeight)
                 .background(on ? Color.tealGame : violet, in: Capsule())
                 .overlay(Capsule().stroke(marked ? gold : Color.ink, lineWidth: marked ? 4 : 1))
@@ -147,7 +147,7 @@ private struct LogicBoard: View {
         return Button { s.say(gate.rule) } label: {
             Art(gate.art).frame(width: l.side, height: l.side)
                 .overlay(alignment: .bottom) {
-                    Text(gate.rawValue).font(.headline).foregroundStyle(violet)
+                    Text(gate.rawValue).font(.perek(.headline)).foregroundStyle(violet)
                         .lineLimit(1).minimumScaleFactor(0.5).offset(y: 16)
                 }
         }
@@ -160,11 +160,11 @@ private struct LogicBoard: View {
         return Art(lit ? "logic_on" : "logic_off")
             .frame(width: l.bulb, height: l.bulb)
             .overlay {
-                Text(bit(lit)).font(.system(size: min(30, l.bulb * 0.35), weight: .bold))
+                Text(bit(lit)).font(.perek(fixed: min(30, l.bulb * 0.35), .bold))
                     .foregroundStyle(Color.ink).offset(y: -l.bulb * 0.06)
             }
             .overlay(alignment: .bottom) {
-                Text("יעד \(bit(target))").font(.headline).foregroundStyle(.white)
+                Text("יעד \(bit(target))").font(.perek(.headline)).foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 3)
                     .frame(width: l.goalWidth, height: l.goalHeight)
                     .background(target == lit ? Color.tealGame : violet, in: Capsule())

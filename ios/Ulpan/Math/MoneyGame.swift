@@ -340,7 +340,7 @@ private struct Shop: View {
     }
 
     private func label(_ text: String, _ size: CGFloat, color: Color = .ink) -> some View {
-        Text(text).font(.custom("Assistant-ExtraLight", size: size).weight(.bold)).foregroundStyle(color).lineLimit(1).fixedSize()
+        Text(text).font(.perek(size, .bold)).foregroundStyle(color).lineLimit(1).fixedSize()
     }
 
     private var machine: some View {
@@ -558,7 +558,7 @@ struct MoneyPiece: View {
                 if coin { MoneyArt.coin(value, size, in: &ctx) } else { MoneyArt.note(value, size, in: &ctx) }
             }
             Text("\(value < 100 ? value : value / 100)")
-                .font(.custom("Assistant-ExtraLight", size: coin ? size.width * 0.46 : size.height * 0.5).weight(.heavy))
+                .font(.perek(coin ? size.width * 0.46 : size.height * 0.5, .heavy))
                 .foregroundStyle(!coin ? .white : Color(hex: value == 1000 || value < 100 ? "5E3A0C" : "39434E"))
                 .lineLimit(1).fixedSize().padding(.trailing, coin ? 0 : size.width * 0.09)
         }
