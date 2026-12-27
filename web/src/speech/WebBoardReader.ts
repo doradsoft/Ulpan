@@ -157,7 +157,11 @@ export const RETRY_READING = new Reading(
 export interface BoardReaderController {
   soundOn: boolean;
   localVoiceUnavailable: boolean;
-  speakLanguage: (text: string, voice: LanguageVoice) => void;
+  speakLanguage: (
+    text: string,
+    voice: LanguageVoice,
+    followUps?: readonly string[],
+  ) => void;
   preparing: boolean;
   failed: boolean;
   activeText: string | null;
@@ -175,7 +179,7 @@ export interface BoardReaderController {
     text: string,
     options?: { followUps?: string[]; applause?: "STAGE" | "GAME" | null },
   ) => void;
-  playRetry: () => void;
+  playRetry: (word?: string) => void;
   playApplauseOnly: (kind: "STAGE" | "GAME") => void;
   highlightFor: (text: string) => CharRange | null;
   resolveReading: (text: string) => Reading | null;
@@ -406,31 +410,45 @@ export function useBoardReader(
   );
 
   const speakLanguage = useCallback(
-    (text: string, voice: LanguageVoice) => {
+    (text: string, voice: LanguageVoice, followUps: readonly string[] = []) => {
       if (!soundRef.current || document.hidden) return;
       setLocalVoiceUnavailable(false);
       if (voice.speaker) {
-        const ipa = voice.pronunciations?.[text];
-        if (typeof ipa !== "string" || !ipa) {
-          stop();
-          setLocalVoiceUnavailable(true);
-          return;
+        const queue: Reading[] = [];
+        for (const line of [text, ...followUps]) {
+          const ipa = voice.pronunciations?.[line];
+          if (typeof ipa !== "string" || !ipa) {
+            stop();
+            setLocalVoiceUnavailable(true);
+            return;
+          }
+          queue.push(new Reading(line, ipa, undefined, voice.speaker));
         }
         unlockWebAudio();
-        speakReading(new Reading(text, ipa, undefined, voice.speaker));
+        speakReading(queue[0], { followUps: queue.slice(1) });
         return;
       }
       stop();
-      cancelLocal.current = speakOnDevice(text, voice.locale, () =>
-        setLocalVoiceUnavailable(true),
+      cancelLocal.current = speakOnDevice(
+        [text, ...followUps].join(" "),
+        voice.locale,
+        () => setLocalVoiceUnavailable(true),
       );
     },
     [speakReading, stop],
   );
 
-  const playRetry = useCallback(() => {
-    void runSequence([RETRY_READING], null, false);
-  }, [runSequence]);
+  const playRetry = useCallback(
+    (word?: string) => {
+      const spoken = word ? resolveReading(word) : null;
+      void runSequence(
+        spoken ? [spoken, RETRY_READING] : [RETRY_READING],
+        null,
+        false,
+      );
+    },
+    [resolveReading, runSequence],
+  );
 
   const playApplauseOnly = useCallback(
     (kind: "STAGE" | "GAME") => {

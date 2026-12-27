@@ -1,5 +1,35 @@
 import { expect, test } from "./test";
 
+test("On a phone, players can read the credits and privacy policy without losing the filtered library", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByTestId("age-1").click();
+  await page.getByTestId("open-credits").click();
+  const credits = page.getByRole("dialog", { name: "מקורות וקריינות" });
+  await expect(credits).toContainText("Piper Hebrew");
+  const license = credits.getByRole("heading", {
+    name: "ONNX Runtime License",
+  });
+  await license.scrollIntoViewIfNeeded();
+  await expect(license).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(credits).toBeHidden();
+
+  await page.getByTestId("open-privacy").click();
+  const policy = page.getByRole("dialog", {
+    name: "מדיניות פרטיות ותנאי שימוש",
+  });
+  const instructions = policy.getByText(/ניקוי המטמון בתחתית מסך הבית/);
+  await instructions.scrollIntoViewIfNeeded();
+  await expect(instructions).toBeInViewport();
+  await expect(instructions).toHaveCSS("user-select", "text");
+  await policy.getByRole("button", { name: "סגירה" }).click();
+  await expect(policy).toBeHidden();
+  await expect(page.getByTestId("age-1")).toBeChecked();
+});
+
 test("Both store links point to Ulpan and horizontal rows keep the raised outline visible", async ({
   page,
 }) => {

@@ -117,9 +117,15 @@ test("Thermometer allows exploration and solves at the requested degree", async 
 }) => {
   await start(page, "weather");
   const slider = page.getByRole("slider", { name: "מדחום" });
+  const guide = page.getByTestId("numeric-guide");
+  await expect(guide).toHaveCount(0);
   const target = Number(
     (await page.locator(".world > bdi").innerText()).split("°")[0],
   );
+  await slider.press("Home");
+  await expect(guide).toContainText("נמוך מדי");
+  await slider.press("End");
+  await expect(guide).toContainText("גבוה מדי");
   await slider.press("Home");
   await expect(page.getByTestId("advance-button")).toHaveCount(0);
   await expect(page.locator(".world-error")).toHaveCount(0);

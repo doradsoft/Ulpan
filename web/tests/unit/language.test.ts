@@ -117,6 +117,7 @@ describe("English pack", () => {
   });
 
   test("either language selection enables each eligible game once for random play", () => {
+    const all = [...ids, "LANG_ROOM", "LANG_SHOP", "LANG_STORY"].sort();
     const catalog = getServerCatalog();
     const list = (
       primary: string,
@@ -134,7 +135,7 @@ describe("English pack", () => {
       });
       const sections = buildHomeSections(catalog, cards, filter);
       expect(cards.some((c) => !ids.includes(c.id))).toBe(true);
-      const languageCards = cards.filter((c) => ids.includes(c.id));
+      const languageCards = cards.filter((c) => all.includes(c.id));
       if (!languageCards.length) {
         expect(
           sections.find((s) => s.category === "לימוד שפות")?.rows.length ?? 0,
@@ -142,11 +143,13 @@ describe("English pack", () => {
       }
       return languageCards.map((c) => c.id).sort();
     };
-    expect(list("אנגלית", null, 2)).toEqual(ids);
-    expect(list("ערבית", "אנגלית", 2)).toEqual(ids);
+    expect(list("אנגלית", null, 2)).toEqual(all);
+    expect(list("ערבית", "אנגלית", 2)).toEqual(all);
     expect(list("ערבית", "רוסית", 2)).toEqual([]);
     expect(list("אנגלית", null, 0)).toEqual([]);
-    expect(list("אנגלית", null, 1)).toEqual(["LANG_DAILY", "LANG_TORAH"]);
+    expect(list("אנגלית", null, 1)).toEqual(
+      all.filter((id) => id !== "LANG_TALK"),
+    );
   });
 
   test("match distinct pictures before spelling the same words in another order", () => {

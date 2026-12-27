@@ -10,6 +10,7 @@ import {
 } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useRef, useState } from "react";
+import { WordPictures } from "./WordPictures";
 
 interface TypingWordDeal {
   word: string;
@@ -164,9 +165,9 @@ export default function TypingEngine({
     loadGeneratedJson<HebrewCurriculumJson>("hebrew.json")
       .then((heb) => {
         if (!active) return;
-        const dealt = DealHistory.dealFresh(
+        const dealt = DealHistory.dealFreshRounds(
           `TYPING:${level}`,
-          (ds) => ds.map((d) => d.word).join(","),
+          (d) => d.word,
           () => dealTypingWords(heb, level, today),
         );
         setDeals(dealt);
@@ -231,30 +232,8 @@ export default function TypingEngine({
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 16,
-        width: "100%",
-        maxWidth: 680,
-        marginInline: "auto",
-      }}
-    >
-      <div
-        style={{
-          background: "#FFFFFF",
-          border: "2px solid var(--border-warm)",
-          borderRadius: 22,
-          padding: 18,
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 12,
-        }}
-      >
+    <div className="typing-board">
+      <div className="typing-panel">
         <div
           style={{ fontSize: "0.95rem", color: "var(--teal)", fontWeight: 800 }}
         >
@@ -262,64 +241,56 @@ export default function TypingEngine({
         </div>
 
         {/* Letter Cells with Individual Letter Audio & Status Checks */}
-        <div
-          dir="rtl"
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: 8,
-          }}
-        >
-          {targetScalars.map((ch, idx) => {
-            const isLocked = idx < lockedLen;
-            const isErrHere = idx === lockedLen && hasWrong;
-            const stateLabel = isLocked
-              ? "נכון"
-              : isErrHere
-                ? "שגוי"
-                : "טרם הוקלד";
-            return (
-              <button
-                key={idx}
-                type="button"
-                aria-label={`${ch} (${stateLabel})`}
-                onClick={() => {
-                  const lr = current.letterReadings[idx];
-                  if (lr) reader.speakReading(lr);
-                }}
-                className="spoken-control font-heading"
-                style={{
-                  width: 56,
-                  height: 68,
-                  borderRadius: 14,
-                  border: `2.5px solid ${
-                    isLocked
-                      ? "var(--teal)"
+        <div className="word-model">
+          <WordPictures text={current.word} />
+          <div className="typing-letters" dir="rtl">
+            {targetScalars.map((ch, idx) => {
+              const isLocked = idx < lockedLen;
+              const isErrHere = idx === lockedLen && hasWrong;
+              const stateLabel = isLocked
+                ? "נכון"
+                : isErrHere
+                  ? "שגוי"
+                  : "טרם הוקלד";
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`${ch} (${stateLabel})`}
+                  onClick={() => {
+                    const lr = current.letterReadings[idx];
+                    if (lr) reader.speakReading(lr);
+                  }}
+                  className="spoken-control font-heading"
+                  style={{
+                    borderRadius: 14,
+                    border: `2.5px solid ${
+                      isLocked
+                        ? "var(--teal)"
+                        : isErrHere
+                          ? "var(--error-edge)"
+                          : "var(--border-warm)"
+                    }`,
+                    background: isLocked
+                      ? "var(--success-bg)"
                       : isErrHere
-                        ? "var(--error-edge)"
-                        : "var(--border-warm)"
-                  }`,
-                  background: isLocked
-                    ? "var(--success-bg)"
-                    : isErrHere
-                      ? "var(--error-bg)"
-                      : "var(--paper)",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "1.8rem",
-                  fontWeight: 800,
-                }}
-              >
-                <span>{ch}</span>
-                <span style={{ fontSize: "0.75rem" }}>
-                  {isLocked ? "✓" : isErrHere ? "✗" : "·"}
-                </span>
-              </button>
-            );
-          })}
+                        ? "var(--error-bg)"
+                        : "var(--paper)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontWeight: 800,
+                  }}
+                >
+                  <span>{ch}</span>
+                  <span style={{ fontSize: "0.75rem" }}>
+                    {isLocked ? "✓" : isErrHere ? "✗" : "·"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <button

@@ -11,6 +11,8 @@ import {
 } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useState } from "react";
+import { MatterSample, SampleContext } from "./MatterSample";
+import { drag } from "./drag";
 
 const COMPASS_DIRS = [
   "צפון",
@@ -173,9 +175,9 @@ export default function PlacementElementsEngine({
         .then((matter) => {
           if (!active) return;
           const vacateCount = level === 2 ? 3 : 5;
-          const chosenBlocks = DealHistory.dealFresh(
+          const chosenBlocks = DealHistory.dealFreshRounds(
             `ELEMENTS:${level}`,
-            (bs) => bs.map((b) => `${b.group}-${b.period}`).join(","),
+            (b) => `${b.group}-${b.period}`,
             () => shuffleArray(matter.blocks).slice(0, 4),
           );
 
@@ -202,7 +204,7 @@ export default function PlacementElementsEngine({
             return {
               kind: "ELEMENTS",
               question: "מקמו את היסודות החסרים במקומם בטבלה המחזורית",
-              source: `IUPAC · טורים ${b.group}–${b.group + b.columns - 1}`,
+              source: `IUPAC · טורים \u2066${b.group}–${b.group + b.columns - 1}\u2069`,
               slots,
               tray: shuffleArray(slots.filter((s) => !s.given)),
               gridCols: b.columns,
@@ -245,13 +247,13 @@ export default function PlacementElementsEngine({
     else reader.speakText(p.label);
   };
 
-  const placeOn = (slot: SpatialSlot) => {
-    if (solved || slot.given || placed.has(slot.id)) {
-      speakPiece(slot);
+  const placeOn = (slot: SpatialSlot, piece = activePiece) => {
+    if (slot.given || placed.has(slot.id)) {
+      if (reader.soundOn) speakPiece(slot);
       return;
     }
-    if (!activePiece) return;
-    if (activePiece.id !== slot.id) {
+    if (solved || !piece) return;
+    if (piece.id !== slot.id) {
       setWrongId(slot.id);
       submitAnswer(false);
       setTimeout(() => setWrongId(null), 650);
@@ -275,8 +277,12 @@ export default function PlacementElementsEngine({
     }
   };
 
+  const elements = current.kind === "ELEMENTS";
   return (
-    <div className="dual-pane-board">
+    <div
+      className={elements ? "dual-pane-board element-board" : "dual-pane-board"}
+      data-drop-board={elements || undefined}
+    >
       {/* Physical Spatial Diagram */}
       <div
         className="physical-ltr"
@@ -284,20 +290,19 @@ export default function PlacementElementsEngine({
           background: "#FFFFFF",
           border: "2px solid var(--border-warm)",
           borderRadius: 22,
-          padding: 16,
+          padding: elements ? undefined : 16,
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
         }}
       >
-        {current.kind === "ELEMENTS" ? (
-          <div style={{ width: "100%", maxWidth: 460 }}>
+        {elements ? (
+          <div className="element-table" data-columns={current.gridCols}>
+            <SampleContext />
             <div
+              className="element-grid"
               style={{
-                display: "grid",
-                gridTemplateColumns: `44px repeat(${current.gridCols ?? 3}, 1fr)`,
-                gap: 6,
-                alignItems: "center",
+                gridTemplateColumns: `1em repeat(${current.gridCols ?? 3}, minmax(0, 1fr))`,
               }}
             >
               <div />
@@ -342,9 +347,10 @@ export default function PlacementElementsEngine({
                             key={slot.id}
                             type="button"
                             data-testid={`element-slot-${slot.id}`}
+                            data-destination={isFilled ? undefined : slot.id}
+                            className="element-cell"
                             onClick={() => placeOn(slot)}
                             style={{
-                              minHeight: 74,
                               borderRadius: 12,
                               border: `2px solid ${
                                 wrongId === slot.id
@@ -360,7 +366,7 @@ export default function PlacementElementsEngine({
                                   : isHint
                                     ? "var(--amber-highlight)"
                                     : "var(--paper)",
-                              padding: 4,
+                              padding: 2,
                               cursor: "pointer",
                               display: "flex",
                               flexDirection: "column",
@@ -369,28 +375,11 @@ export default function PlacementElementsEngine({
                             }}
                           >
                             {isFilled ? (
-                              <>
-                                <span
-                                  style={{
-                                    fontSize: "0.72rem",
-                                    fontWeight: 700,
-                                  }}
-                                >
-                                  {slot.atomicNumber}
-                                </span>
-                                <strong style={{ fontSize: "1.15rem" }}>
-                                  {slot.symbol}
-                                </strong>
-                                <span
-                                  dir="rtl"
-                                  style={{
-                                    fontSize: "0.76rem",
-                                    fontWeight: 700,
-                                  }}
-                                >
-                                  {slot.label}
-                                </span>
-                              </>
+                              <MatterSample
+                                name={slot.label}
+                                symbol={slot.id}
+                                number={slot.atomicNumber}
+                              />
                             ) : (
                               <strong
                                 style={{
@@ -516,7 +505,7 @@ export default function PlacementElementsEngine({
       </div>
 
       {/* Shuffled Piece Tray */}
-      <div className="choice-grid">
+      <div className={elements ? "element-tray" : "choice-grid"}>
         {remaining.map((item) => {
           const isSel = activePiece?.id === item.id;
           return (
@@ -525,22 +514,28 @@ export default function PlacementElementsEngine({
               type="button"
               data-testid={`spatial-piece-${item.id}`}
               className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-              style={{ flexDirection: "column", minHeight: 64 }}
+              {...(elements
+                ? drag((id) => {
+                    const slot = current.slots.find((s) => s.id === id);
+                    if (slot) placeOn(slot, item);
+                  })
+                : {
+                    style: { flexDirection: "column" as const, minHeight: 64 },
+                  })}
               onClick={() => {
                 setSelectedId(item.id);
                 speakPiece(item);
               }}
             >
-              {item.symbol && (
-                <span
-                  className="physical-ltr"
-                  style={{ fontSize: "1.2rem", color: "var(--teal)" }}
-                >
-                  {item.atomicNumber ? `${item.atomicNumber} · ` : ""}
-                  {item.symbol}
-                </span>
+              {item.symbol ? (
+                <MatterSample
+                  name={item.label}
+                  symbol={item.symbol}
+                  number={item.atomicNumber}
+                />
+              ) : (
+                <strong>{item.label}</strong>
               )}
-              <strong>{item.label}</strong>
             </button>
           );
         })}

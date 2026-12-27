@@ -1,5 +1,6 @@
 import { Reading } from "@/core/reading";
 import { useState } from "react";
+import { NumericGuide } from "../NumericGuide";
 import {
   Art,
   type Board,
@@ -334,6 +335,7 @@ export function degrees(n: number): Reading {
 function Thermo({ p, round }: { p: Board; round: Thermometer }) {
   const { kind, target, start } = round;
   const [n, set] = useState(start);
+  const [adjusted, setAdjusted] = useState(false);
   const [min, max] =
     kind === "pot" ? [0, 100] : kind === "bed" ? [35, 42] : [-15, 40];
   const up = n < target;
@@ -372,6 +374,7 @@ function Thermo({ p, round }: { p: Board; round: Thermometer }) {
   function move(value: number, rest = true) {
     if (p.solved) return;
     set(value);
+    setAdjusted(rest && (value !== start || adjusted));
     if (!rest) return;
     if (value >= target && value <= (round.upper ?? target))
       p.submitAnswer(true, {
@@ -436,10 +439,15 @@ function Thermo({ p, round }: { p: Board; round: Thermometer }) {
         </div>
         <div className="world-column">
           {!zones && (
-            <bdi dir="ltr">
-              {kind === "abroad" ? `${fahrenheit(n)}°F / ` : ""}
-              {n}°C
-            </bdi>
+            <>
+              <bdi dir="ltr">
+                {kind === "abroad" ? `${fahrenheit(n)}°F / ` : ""}
+                {n}°C
+              </bdi>
+              <span style={{ minHeight: "1.5em" }}>
+                <NumericGuide value={adjusted ? n : null} target={target} />
+              </span>
+            </>
           )}
           <button
             type="button"
