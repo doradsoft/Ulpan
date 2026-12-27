@@ -1,6 +1,9 @@
 package com.doradsoft.ulpan
 
+import android.annotation.SuppressLint
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,12 +25,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,28 +48,13 @@ import androidx.compose.ui.window.DialogProperties
 import com.doradsoft.ulpan.refuge.CityPin
 import com.doradsoft.ulpan.refuge.RefugeCity
 import com.doradsoft.ulpan.refuge.RefugeMap
-import com.doradsoft.ulpan.sanctity.camps
 import com.doradsoft.ulpan.sanctity.AppointmentPlate
-import com.doradsoft.ulpan.sanctity.rememberTimeline
+import com.doradsoft.ulpan.sanctity.camps
 import com.doradsoft.ulpan.sanctity.degrees
+import com.doradsoft.ulpan.sanctity.rememberTimeline
 import com.doradsoft.ulpan.temple.CourtHintMap
+import org.json.JSONArray
 import org.json.JSONObject
-
-internal val studyUnitGames = setOf(
-    Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS,
-    Game.TRIBES, Game.BLESSINGS, Game.ROLES, Game.ARK, Game.GATES, Game.TOUR,
-    Game.ARTICULATION, Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS,
-    Game.FRACTIONS, Game.SCALES, Game.BASKET, Game.SLICES,
-    Game.ANGLES, Game.MARK_ANGLES, Game.TRIANGLES, Game.CLOCK,
-    Game.ARITHMETIC_SERIES, Game.INEQUALITIES, Game.TRAVEL, Game.ELECTRIC_POWER,
-    Game.CIRCUIT, Game.LOGIC_GATES, Game.TEMPERATURE, Game.STATES, Game.MAGNETS,
-    Game.ELEMENTS, Game.MIX_COLORS, Game.HORMONES,
-    Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES,
-    Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION, Game.SKELETON,
-    Game.COMPASS, Game.CONTINENTS, Game.CAPITALS,
-)
-
-internal val Game.hasStudyUnit get() = this in studyUnitGames
 
 @Composable
 internal fun StudyButton(open: () -> Unit) {
@@ -116,7 +110,7 @@ internal fun StudyUnit(game: Game, close: () -> Unit) {
                     if (maxWidth >= 600.dp) {
                         Row(Modifier.fillMaxWidth().then(scroll), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Passages(unit, Modifier.weight(1f))
-                            Illustration(game, unit, Modifier.weight(1f))
+                            Illustration(game, unit, Modifier.weight(if (unit.has("cards")) 1.7f else 1f))
                         }
                     } else {
                         Column(scroll, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -171,26 +165,90 @@ private fun Illustration(game: Game, unit: JSONObject, modifier: Modifier) {
 }
 
 @Composable
-private fun StudyCards(cards: org.json.JSONArray) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        repeat(cards.length()) { index ->
-            val card = cards.getJSONObject(index)
-            val subtitle = card.optString("subtitle")
-            Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(card.getString("title"), Modifier.weight(1f), color = Teal, fontFamily = Body,
-                        fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    if (subtitle.isNotEmpty()) {
-                        Text(subtitle, Modifier.background(Color(0xFFD8F3ED), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 8.dp, vertical = 2.dp), color = Ink, fontFamily = Body,
-                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    }
+private fun StudyCards(cards: JSONArray) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= 480.dp) 2 else 1
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (row in List(cards.length(), cards::getJSONObject).chunked(columns)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { StudyCard(it, Modifier.weight(1f)) }
                 }
-                Text(card.getString("detail"), color = Ink, fontFamily = Body, fontSize = 16.sp, lineHeight = 22.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun StudyCard(card: JSONObject, modifier: Modifier) {
+    val subtitle = card.optString("subtitle")
+    Column(modifier.background(Color.White, RoundedCornerShape(16.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val art = card.getJSONArray("art")
+        StudyArt(List(art.length(), art::getString), card.optBoolean("ltr"))
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(card.getString("title"), color = Teal, fontFamily = Body,
+                fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            if (subtitle.isNotEmpty()) {
+                Text(subtitle, Modifier.background(Color(0xFFD8F3ED), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 8.dp, vertical = 2.dp), color = Ink, fontFamily = Body,
+                    fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Text(card.getString("detail"), color = Ink, fontFamily = Body, fontSize = 16.sp, lineHeight = 22.sp)
+    }
+}
+
+/** The name of a bundled picture. Every other piece of a card's art is text, such as + or 12. */
+internal val artName = Regex("[a-z][a-z0-9]*(_[a-z0-9]+)+")
+
+/** What the card explains, as pictures joined by signs and numbers. The text of the card repeats it for a screen reader. */
+@Composable
+private fun StudyArt(pieces: List<String>, ltr: Boolean) {
+    val pictures = pieces.count(artName::matches)
+    val alone = pieces.size == 1
+    val height = when {
+        alone && !pieces[0].startsWith("object_") -> 136.dp
+        pictures <= 2 -> 80.dp
+        pictures == 3 -> 62.dp
+        pictures == 4 -> 50.dp
+        else -> 38.dp
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides if (ltr) LayoutDirection.Ltr else LayoutDirection.Rtl) {
+        FlowRow(Modifier.fillMaxWidth().padding(bottom = 4.dp).clearAndSetSemantics { testTag = "study-art" },
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            for (piece in pieces) {
+                if (artName.matches(piece)) {
+                    val picture = studyPicture(piece)
+                    val ratio = picture.intrinsicSize.width / picture.intrinsicSize.height
+                    Image(picture, null, Modifier.widthIn(max = if (alone) height * ratio else minOf(height * ratio, 116.dp))
+                        .then(if (alone) Modifier.fillMaxWidth() else Modifier).aspectRatio(ratio))
+                } else {
+                    Text(piece, color = Ink, fontFamily = Body, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
+@Composable
+private fun studyPicture(name: String): Painter {
+    val context = LocalContext.current
+    val folder = when (name.substringBefore('_')) {
+        "study" -> "study"
+        "object" -> "objects"
+        "organism" -> "organisms"
+        "world" -> "world"
+        else -> {
+            val id = remember(name) { context.resources.getIdentifier(name, "drawable", context.packageName) }
+            return painterResource(id)
+        }
+    }
+    return remember(name) {
+        BitmapPainter(context.assets.open("$folder/$name.webp")
+            .use { checkNotNull(BitmapFactory.decodeStream(it)).asImageBitmap() })
     }
 }
 

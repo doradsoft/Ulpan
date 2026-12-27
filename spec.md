@@ -46,9 +46,19 @@ Use three stages for עשר קדושות: the unified 10-ring placement board fo
 
 ### לימוד · illustrated sources and study units
 
-For every game that provides a study unit in `study.json` (currently 48 lessons spanning Torah, Mishnah, Jerusalem, Hebrew, Math, Geometry, Science, Anatomy, and Geography), place an open book labeled לימוד beside רמז in the game toolbar. Open a scrollable, untimed study unit with a close control that stays reachable. Present the Hebrew sources and explanation on the right and the labeled diagram or reference cards on the left when there is space for two columns. On a narrow screen the diagram or cards follow the text. Keep the same question, selected pieces, score, map orientation and answered steps on return. A study unit never selects an answer or reveals the current board's solution. It remains distinct from the temporary hint.
+Every game has a study unit in `study.json`. Place an open book labeled לימוד beside רמז in the game toolbar. Open a scrollable, untimed study unit with a close control that stays reachable. Present the Hebrew sources and explanation on the right and the labeled diagram or reference cards on the left when there is space for two columns. On a narrow screen the diagram or cards follow the text. Keep the same question, selected pieces, score, map orientation and answered steps on return. A study unit never selects an answer or reveals the current board's solution. It remains distinct from the temporary hint.
 
 Both apps read the same offline units in `study.json` and draw from the game's complete subject material, independent of difficulty and shuffled subsets.
+
+Six units have their own diagram: עשר קדושות, שלושת המחנות, ערי מקלט, שערי המקדש, ראשונים לציון and הרבנים הראשיים. Every other unit is a few reference cards, each with one idea.
+
+* Show the idea before telling it. Each card opens with `art`, a row of bundled pictures, signs and numbers, followed by a title and one to three short sentences. Name a picture by its file (`object_apple`, `study_clock_hours`). Any other piece is text. A lone picture fills the card up to 136 dp high. Several share a centered row that wraps.
+* Teach the skill or the subject and never the answer on the board. Cite the source of a halacha. Where customs differ, name each custom or word the card so that it fits all of them.
+* Text and art run from right to left, and so do their arrows. Set `ltr` on a card whose art is arithmetic or a time line. Wrap arithmetic, negative numbers and comparison signs inside Hebrew text in U+2066 and U+2069, with no-break spaces, so that 8 + 5 = 13 and 3 > 2 are neither reversed nor split between lines.
+* [study-art.mjs](tools/study-art.mjs) draws the pictures that no game owns into `assets/study`.
+* With space for two columns, the cards take the wider one and stand in pairs when it is at least 480 dp wide. Screen readers skip the art, because the text says the same.
+
+Acceptance: every game in the catalog has a unit with a title, explanation, heading, caption and either its own diagram or cards. Every card has art, and both apps can load every picture it names. No arithmetic in Hebrew text is outside an isolate. Every unit lays out on a phone 320 points wide and on a tablet.
 
 * For [עשר קדושות](https://he.wikisource.org/wiki/רמב%22ם_הלכות_בית_הבחירה_ז) show all ten levels of the Rambam in order, with the land of Israel as their setting. For שלושת המחנות compare each of the three regions in the wilderness with its counterpart in Jerusalem. Use schematic diagrams and omit present-day entrance instructions.
 * For ערי מקלט show [Joshua 20:7](https://he.wikisource.org/wiki/יהושע_כ_ז) and [20:8](https://he.wikisource.org/wiki/יהושע_כ_ח) as read, with all six names at their approximate positions on the north-up map.

@@ -11,20 +11,17 @@ class StudyUnitTest {
         Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS,
     )
 
-    @Test
-    fun studyJsonMatchesStudyUnitGamesAndIsComplete() {
-        val asset = listOf(
-            File("src/main/assets/study.json"),
-            File("app/src/main/assets/study.json"),
-            File("android/app/src/main/assets/study.json"),
-        ).first { it.isFile }
+    private val main = listOf("src/main", "app/src/main", "android/app/src/main").map(::File)
+        .first { File(it, "assets/study.json").isFile }
 
-        @Suppress("UNCHECKED_CAST")
-        val root = JsonReader(asset.readText()).parseValue() as Map<String, Any?>
-        val expectedKeys = studyUnitGames.map { it.name }.toSet()
-        assertEquals(expectedKeys, root.keys)
-        assertEquals(48, root.size)
-        assertTrue(root.keys.all { key -> Game.entries.any { it.name == key } })
+    @Suppress("UNCHECKED_CAST")
+    private val root = JsonReader(File(main, "assets/study.json").readText()).parseValue() as Map<String, Any?>
+
+    private val isolated = Regex("\u2066[^\u2069]*\u2069")
+
+    @Test
+    fun everyGameHasACompleteStudyUnit() {
+        assertEquals(Game.entries.map { it.name }.toSet(), root.keys)
 
         for ((id, rawUnit) in root) {
             @Suppress("UNCHECKED_CAST")
@@ -56,6 +53,44 @@ class StudyUnitTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun everyCardShowsPicturesThatTheAppHas() {
+        for ((id, card) in cards()) {
+            val art = card["art"] as? List<*>
+            assertFalse("No art on a card of $id", art.isNullOrEmpty())
+            for (piece in art!!.map { it as String }.filter(artName::matches)) {
+                val places = listOf("assets/study", "assets/objects", "assets/organisms", "assets/world",
+                    "res/drawable-nodpi")
+                assertTrue("$id shows a missing picture $piece", places.any { File(main, "$it/$piece.webp").isFile })
+            }
+        }
+    }
+
+    /** Right-to-left text reverses 8 + 5 = 13 and turns 3 > 2 around, unless they are isolated. */
+    @Test
+    fun arithmeticReadsFromLeftToRight() {
+        val loose = Regex("""\d\s*[+×÷=<>−]|[+×÷=<>−]\s*\d""")
+        for ((id, rawUnit) in root) {
+            val unit = rawUnit as Map<*, *>
+            val lines = listOf("title", "explanation", "diagram", "caption").map { unit[it] as String }
+            for (line in lines) assertFalse("$id: $line", loose.containsMatchIn(line.replace(isolated, "")))
+        }
+        for ((id, card) in cards()) {
+            for (field in listOf("title", "subtitle", "detail")) {
+                val line = card[field] as? String ?: continue
+                assertFalse("$id: $line", loose.containsMatchIn(line.replace(isolated, "")))
+            }
+            if (card["ltr"] != true) for (piece in (card["art"] as List<*>).map { it as String }) {
+                assertFalse("$id: $piece", !artName.matches(piece) && loose.containsMatchIn(piece.replace(isolated, "")))
+            }
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun cards() = root.flatMap { (id, unit) ->
+        ((unit as Map<String, Any?>)["cards"] as? List<Map<String, Any?>>).orEmpty().map { id to it }
     }
 
     /** Minimal strict JSON reader so JVM tests do not rely on Android's stubbed org.json. */

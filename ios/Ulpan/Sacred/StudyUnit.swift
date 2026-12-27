@@ -9,6 +9,14 @@ struct StudyText: Decodable {
         let title: String
         let subtitle: String?
         let detail: String
+        /// Bundled pictures by name, joined by text such as + or 12.
+        let art: [String]
+        /// Arithmetic and time run from left to right.
+        let ltr: Bool?
+
+        static func isPicture(_ piece: String) -> Bool {
+            piece.range(of: "^[a-z][a-z0-9]*(_[a-z0-9]+)+$", options: .regularExpression) != nil
+        }
     }
 
     let title, explanation, diagram, caption: String
@@ -46,7 +54,9 @@ struct StudyPage: View {
                         ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
                         : AnyLayout(VStackLayout(spacing: 16))
                     layout {
-                        passages.frame(maxWidth: .infinity)
+                        // Cards take two columns, so the text beside them is narrower.
+                        passages.frame(maxWidth: geo.size.width >= 600 && text.cards != nil
+                            ? geo.size.width * 0.37 : .infinity)
                         illustration.frame(maxWidth: .infinity)
                     }
                 }
@@ -108,9 +118,10 @@ private struct StudyCards: View {
     let cards: [StudyText.Card]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 236), spacing: 8, alignment: .top)], spacing: 8) {
             ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
                 VStack(alignment: .leading, spacing: 4) {
+                    StudyArt(pieces: card.art, ltr: card.ltr ?? false)
                     HStack(alignment: .center, spacing: 8) {
                         Text(card.title).font(.headline).foregroundStyle(Color.tealGame)
                         Spacer(minLength: 4)
@@ -122,7 +133,6 @@ private struct StudyCards: View {
                         }
                     }
                     Text(card.detail).font(.body).foregroundStyle(Color.ink)
-                        .multilineTextAlignment(.leading)
                         .lineSpacing(3)
                 }
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -131,6 +141,44 @@ private struct StudyCards: View {
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// What the card explains, as pictures joined by signs and numbers. The text of the card repeats it for VoiceOver.
+private struct StudyArt: View {
+    let pieces: [String]
+    let ltr: Bool
+
+    private var height: CGFloat {
+        if pieces.count == 1, !pieces[0].hasPrefix("object_") { return 136 }
+        switch pieces.filter(StudyText.Card.isPicture).count {
+        case ...2: return 80
+        case 3: return 62
+        case 4: return 50
+        default: return 38
+        }
+    }
+
+    var body: some View {
+        Group {
+            if pieces.count == 1, StudyText.Card.isPicture(pieces[0]) {
+                Art(pieces[0]).frame(maxHeight: height)
+            } else {
+                CenteredWrap(hSpacing: 6, vSpacing: 4) {
+                    ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                        if StudyText.Card.isPicture(piece), let size = Art.load(piece)?.size {
+                            let width = min(height * size.width / size.height, 116)
+                            Art(piece).frame(width: width, height: width * size.height / size.width)
+                        } else {
+                            Text(piece).font(.title2.bold()).foregroundStyle(Color.ink)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity).padding(.bottom, 4)
+        .environment(\.layoutDirection, ltr ? .leftToRight : .rightToLeft)
+        .accessibilityHidden(true)
     }
 }
 

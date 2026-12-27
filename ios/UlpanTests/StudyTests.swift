@@ -5,10 +5,9 @@ import XCTest
 final class StudyTests: XCTestCase {
     func testSourcesCoverTheCompleteDiagrams() throws {
         let units = StudyText.units
-        XCTAssertEqual(units.count, 48)
+        XCTAssertEqual(Set(units.keys), Set(Catalog.shared.cards.map(\.id)))
         let custom: Set<String> = ["SANCTITY", "CAMPS", "REFUGE", "TEMPLE", "FIRST_ZION", "CHIEF_RABBIS"]
         XCTAssertTrue(custom.isSubset(of: Set(units.keys)))
-        XCTAssertTrue(Set(units.keys).isSubset(of: Set(Catalog.shared.cards.map(\.id))))
         for (id, unit) in units {
             XCTAssertFalse(unit.title.isEmpty, id)
             XCTAssertFalse(unit.explanation.isEmpty, id)
@@ -26,6 +25,10 @@ final class StudyTests: XCTestCase {
                 for card in cards {
                     XCTAssertFalse(card.title.isEmpty, id)
                     XCTAssertFalse(card.detail.isEmpty, id)
+                    XCTAssertFalse(card.art.isEmpty, id)
+                    for piece in card.art where StudyText.Card.isPicture(piece) {
+                        XCTAssertNotNil(Art.load(piece), "\(id) shows a missing picture \(piece)")
+                    }
                 }
             }
         }

@@ -47,7 +47,7 @@ Press and hold a written answer to hear it. Lift your finger when you are done l
 
 A short round of applause marks each completed stage, such as a board or a newly identified gate. The last stage gets the full applause. Revisiting a solved gate only replays its name. The next button fills over 1.8 seconds by default. Tap it to move on immediately. The final board waits for you to start another game.
 
-In **עשר קדושות**, **שלושת המחנות**, **ערי מקלט** and **שערי המקדש**, tap **לימוד** beside the hint to open the [source with the labelled diagram or map](../spec.md#shared-experience). Read at your own pace. Closing the book returns you to the same board. The geography row also includes both Jerusalem gate activities, the refuge cities and the sanctity diagram.
+In every game, tap **לימוד** at the top to open a short [illustrated lesson](../spec.md#לימוד--illustrated-sources-and-study-units) with its sources. Read at your own pace. Closing the book returns you to the same board. The geography row also includes both Jerusalem gate activities, the refuge cities and the sanctity diagram.
 
 | Game | פעוטות | קטנים | גדולים | נוער |
 | --- | --- | --- | --- | --- |

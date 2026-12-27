@@ -151,7 +151,7 @@ internal fun <T> MatchingScreen(
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             GameHeader(title, state.page + 1, game.pages, onHome,
-                onStudy = if (title.hasStudyUnit) ({ reader.stop(); studying = true }) else null)
+                onStudy = { reader.stop(); studying = true })
             Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
                 val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 if (solved) {
