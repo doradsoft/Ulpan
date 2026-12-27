@@ -8,6 +8,8 @@ export interface StageConfig {
   question: string;
   /** A selected card can ask for its partner after its own narration finishes. */
   followUpQuestion?: string;
+  /** Language exercises narrate their target instead, leaving the instruction tappable. */
+  autoReadQuestion?: boolean;
   questionReading?: Reading | null;
   narration?: Reading[];
   source?: string;

@@ -50,6 +50,7 @@ import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
 import com.doradsoft.ulpan.clock.digitalRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
+import com.doradsoft.ulpan.language.LanguageScreen
 import com.doradsoft.ulpan.clock.journeyRounds
 import com.doradsoft.ulpan.colors.ColorsScreen
 import com.doradsoft.ulpan.compass.compassRounds
@@ -319,6 +320,9 @@ fun Ulpan() {
                     Game.CHECKERS -> key(level) { ChallengeRounds(current, home, level, ::checkersRounds) }
                     Game.PEG_SOLITAIRE -> key(level) { ChallengeRounds(current, home, level, ::pegSolitaireRounds) }
                     Game.SUDOKU -> key(level) { ChallengeRounds(current, home, level, ::sudokuRounds) }
+                    Game.LANG_DAILY, Game.LANG_TALK, Game.LANG_TORAH -> key(level) {
+                        LanguageScreen(current, home, level, today)
+                    }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }
@@ -451,7 +455,7 @@ private fun GameTitle(game: Game, small: Boolean, modifier: Modifier = Modifier)
 
 @Composable
 private fun GameProgress(game: Game, board: Int, total: Int, completed: Set<Int>, showBar: Boolean) {
-    Column(Modifier.width(if (game.progressLabel.length >= 5) 120.dp else if (total > 9) 104.dp else 92.dp),
+    Column(Modifier.width(if (game.progressLabel.length >= 4) 120.dp else if (total > 9) 104.dp else 92.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)) {
         // A player can finish on any gate after jumping past it earlier.

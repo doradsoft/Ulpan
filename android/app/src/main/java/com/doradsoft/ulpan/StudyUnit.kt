@@ -51,6 +51,7 @@ import org.json.JSONObject
 
 internal val studyUnitGames = setOf(
     Game.SANCTITY, Game.CAMPS, Game.REFUGE, Game.TEMPLE, Game.FIRST_ZION, Game.CHIEF_RABBIS,
+    Game.LANG_DAILY, Game.LANG_TALK, Game.LANG_TORAH,
     Game.TRIBES, Game.BLESSINGS, Game.FRAGRANCE, Game.ROLES, Game.ARK, Game.GATES, Game.TOUR,
     Game.ARTICULATION, Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS,
     Game.FRACTIONS, Game.SCALES, Game.BASKET, Game.SLICES,

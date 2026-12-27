@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type CharRange, Reading, lookupReading } from "../core/reading";
 import type { Level } from "../core/types";
+import { speakOnDevice } from "./localVoice";
 import type { SynthesizeResponse, WorkerRequest } from "./noa.worker";
 import {
   type SampleSpan,
@@ -139,6 +140,8 @@ export const RETRY_READING = new Reading(
 
 export interface BoardReaderController {
   soundOn: boolean;
+  localVoiceUnavailable: boolean;
+  speakLocal: (text: string, locale: string) => void;
   preparing: boolean;
   failed: boolean;
   activeText: string | null;
@@ -182,11 +185,15 @@ export function useBoardReader(
   levelRef.current = level;
 
   const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const [localVoiceUnavailable, setLocalVoiceUnavailable] = useState(false);
+  const cancelLocal = useRef<(() => void) | null>(null);
   const rafRef = useRef<number | null>(null);
   const tokenRef = useRef(0);
 
   const stop = useCallback(() => {
     tokenRef.current += 1;
+    cancelLocal.current?.();
+    cancelLocal.current = null;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -204,6 +211,18 @@ export function useBoardReader(
     setActiveRange(null);
     setPreparing(false);
   }, []);
+
+  const speakLocal = useCallback(
+    (text: string, locale: string) => {
+      if (!soundRef.current || document.hidden) return;
+      stop();
+      setLocalVoiceUnavailable(false);
+      cancelLocal.current = speakOnDevice(text, locale, () =>
+        setLocalVoiceUnavailable(true),
+      );
+    },
+    [stop],
+  );
 
   useEffect(() => {
     if (!soundOn) stop();
@@ -404,6 +423,8 @@ export function useBoardReader(
   return useMemo(
     () => ({
       soundOn,
+      speakLocal,
+      localVoiceUnavailable,
       preparing,
       failed,
       activeText,
@@ -418,6 +439,8 @@ export function useBoardReader(
     }),
     [
       soundOn,
+      speakLocal,
+      localVoiceUnavailable,
       preparing,
       failed,
       activeText,

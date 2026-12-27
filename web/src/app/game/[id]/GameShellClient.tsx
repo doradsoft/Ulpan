@@ -49,6 +49,10 @@ const ENGINE_COMPONENTS: Record<
   EngineFamily,
   React.ComponentType<GameEngineProps>
 > = {
+  language: dynamic(() => import("@/games/engines/LanguageEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   world: dynamic(
     () => import("@/games/engines/WorldEngine").then((m) => m.WorldEngine),
     { ssr: false, loading: LoadingBoard },
@@ -321,7 +325,13 @@ export function GameShellClient({
 
   // Auto-read each new playable question once when foregrounded (never on resize or solved revisit)
   useEffect(() => {
-    if (solved || !soundOn || !stageCfg.question) return;
+    if (
+      solved ||
+      !soundOn ||
+      !stageCfg.question ||
+      stageCfg.autoReadQuestion === false
+    )
+      return;
     const hasVocab =
       Boolean(vocab.readings) || Boolean(stageCfg.questionReading);
     if (!hasVocab) return;
@@ -349,6 +359,7 @@ export function GameShellClient({
     stageCfg.narration,
     stageCfg.question,
     stageCfg.questionReading,
+    stageCfg.autoReadQuestion,
     vocab.readings,
   ]);
 

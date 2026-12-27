@@ -1,0 +1,243 @@
+import { readFileSync } from "node:fs";
+import { type Page, expect, test } from "@playwright/test";
+import type { LanguagePack } from "../../src/games/engines/language";
+
+const packs: LanguagePack[] = JSON.parse(
+  readFileSync("public/generated/data/languages.json", "utf8"),
+).languages;
+const pack = packs.find((p) => p.id === "ENGLISH")!;
+
+const pictures = (page: Page) => page.getByTestId(/^language-picture-/);
+const model = (page: Page) => page.getByTestId("language-model");
+const advance = (page: Page) => page.getByTestId("advance-button");
+const check = (page: Page) => page.getByTestId("language-check");
+const footer = (page: Page) => page.getByTestId("feedback-footer");
+
+async function open(page: Page, slug: string) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`/game/lang_${slug}/`);
+  await expect(page.getByTestId("game-question")).toBeVisible();
+  await page.getByTestId("sound-toggle").click();
+  await expect(page.getByTestId("language-replay")).toBeDisabled();
+}
+
+test("English in either selector enables the same games and the same random pool", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cards = page.getByTestId(/^game-card-LANG_/);
+  await expect(cards.first()).toBeVisible();
+  await page.getByTestId("filter-categories").click();
+  const dialog = page.getByRole("dialog");
+  const languages = dialog.getByRole("checkbox", { name: /לימוד שפות/ });
+  await expect(languages).toHaveAccessibleName(/לימוד שפות.*3/);
+  await languages.check();
+  await dialog.getByRole("combobox").first().selectOption("ערבית");
+  await expect(languages).toHaveAccessibleName(/לימוד שפות.*0/);
+  await page.getByTestId("filter-apply").click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByTestId("play-random")).toBeDisabled();
+  await page.getByRole("button", { name: "הוספת אנגלית" }).click();
+  await expect(page.getByRole("combobox").last()).toHaveValue("אנגלית");
+  await expect(cards).toHaveCount(6);
+  await page.getByTestId("age-1").click();
+  await expect(page.getByTestId("game-card-LANG_TALK")).toHaveCount(0);
+  await page.getByTestId("play-random").click();
+  await expect(page).toHaveURL(/\/game\/lang_(torah|daily)\/$/);
+  await expect(pictures(page)).toHaveCount(2);
+});
+
+test("LITTLE previews without scoring, requires no typing, and reviews one miss only once", async ({
+  page,
+}) => {
+  await open(page, "torah");
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-1").click();
+  await expect(pictures(page)).toHaveCount(2);
+  const first = await model(page).innerText();
+  await page.getByTestId("study-button").click();
+  await expect(page.getByTestId("study-unit")).toBeVisible();
+  await page.getByTestId("study-close").click();
+  for (let index = 0; index < 4; index++) {
+    await expect(page.getByTestId("game-progress")).toContainText(
+      `${index + 1} מתוך`,
+    );
+    const word = await model(page).innerText();
+    if (index === 3) expect(word).toBe(first);
+    const item = pack.parasha.find((entry) => entry.text === word)!;
+    const correct = page.getByRole("button", { name: item.he, exact: true });
+    await expect(correct).toContainText(item.he);
+    if (index === 0) {
+      await correct.click({ delay: 600 });
+      await expect(advance(page)).toHaveCount(0);
+      await page.getByTestId("hint-button").click();
+      await expect(correct).toHaveClass(/choice-tile--selected/);
+    }
+    if (index === 0 || index === 3) {
+      const wrong = pictures(page).and(
+        page.locator(`[aria-label]:not([aria-label="${item.he}"])`),
+      );
+      await wrong.click();
+      await wrong.click();
+      await expect(footer(page)).toContainText("נסו שוב");
+      await expect(page.getByTestId("game-progress")).toContainText("מתוך 4");
+      await expect(advance(page)).toHaveCount(0);
+    }
+    await correct.click();
+    await expect(footer(page)).toContainText(item.he);
+    await expect(footer(page)).toContainText(item.source!);
+    if (index < 3) await advance(page).click();
+  }
+  await expect(advance(page)).toHaveText("משחק נוסף");
+  await advance(page).click();
+  await expect(page.getByTestId("game-progress")).toContainText("1 מתוך 3");
+  await expect(model(page)).not.toHaveText(first);
+});
+
+test("BIG spells the same four words after the pictures and can edit a miss", async ({
+  page,
+}) => {
+  await open(page, "daily");
+  const words: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    await expect(pictures(page)).toHaveCount(3);
+    await expect(model(page)).toHaveAttribute("dir", "ltr");
+    const text = await model(page).innerText();
+    words.push(text);
+    const item = pack.daily.find((entry) => entry.text === text)!;
+    await page.getByRole("button", { name: item.he, exact: true }).click();
+    await advance(page).click();
+  }
+  const input = page.getByTestId("language-input");
+  await expect(input).toHaveAttribute("lang", pack.locale);
+  await expect(input).toHaveCSS("direction", "ltr");
+  const spelling: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    await expect(input).toHaveValue("");
+    const word = await model(page).innerText();
+    spelling.push(word);
+    if (i === 0) {
+      await input.fill("oops");
+      await input.press("Enter");
+      await expect(input).toHaveValue("oops");
+      await expect(input).toBeEditable();
+      await expect(footer(page)).toContainText("נסו שוב");
+    }
+    await input.fill(`  ${word.toUpperCase()} `);
+    await input.press("Enter");
+    if (i !== 4) await advance(page).click();
+  }
+  expect(spelling.pop()).toBe(spelling[0]);
+  expect(spelling).not.toEqual(words);
+  expect(spelling.sort()).toEqual(words.sort());
+  await expect(advance(page)).toHaveText("משחק נוסף");
+});
+
+test("TEEN builds a left-to-right sentence with a hint, undo and whole-answer scoring", async ({
+  page,
+}) => {
+  await open(page, "talk");
+  await expect(model(page)).toBeVisible();
+  await page.getByTestId("difficulty-button").click();
+  await expect(page.getByTestId("level-stop-1")).toBeDisabled();
+  await page.getByTestId("level-stop-3").click();
+  await expect(model(page)).toHaveCount(0);
+  await page.getByTestId("hint-button").click();
+  const phrase = await model(page).innerText();
+  const tiles = page.getByTestId(/^language-tile-/);
+  const answer = page.getByTestId("language-answer");
+  await expect(answer).toHaveCSS("direction", "ltr");
+  const count = await tiles.count();
+  for (let i = 0; i < count; i++) await tiles.nth(i).click();
+  await check(page).click();
+  await expect(footer(page)).toContainText("נסו שוב");
+  for (let i = 0; i < count; i++)
+    await page.getByTestId("language-undo").click();
+  await expect(answer).toBeEmpty();
+  await expect(check(page)).toBeDisabled();
+  for (const word of phrase.split(" ")) {
+    await page
+      .getByRole("button", { name: word, exact: true, disabled: false })
+      .first()
+      .click();
+  }
+  await expect(answer).toHaveText(phrase);
+  await check(page).click();
+  await expect(advance(page)).toBeVisible();
+  await expect(page.getByTestId("game-progress")).toContainText("מתוך 6");
+});
+
+test("the on-device English target autoplays, replays and stops on mute and exit", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const synth = new EventTarget();
+    const log: string[] = [];
+    Object.defineProperty(window, "speechSynthesis", {
+      value: Object.assign(synth, {
+        getVoices: () => [
+          { lang: "en-US", localService: false },
+          { lang: "en-GB", localService: true },
+        ],
+        speak: (u: SpeechSynthesisUtterance) => log.push(`${u.lang} ${u.text}`),
+        cancel: () => log.push("stop"),
+        log,
+      }),
+    });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
+  });
+  const log = () =>
+    page.evaluate(
+      () => (speechSynthesis as SpeechSynthesis & { log: string[] }).log,
+    );
+  await page.goto("/game/lang_daily/");
+  const expected = `en-GB ${await model(page).innerText()}`;
+  await expect.poll(log).toEqual([expected]);
+  await page.getByTestId("language-replay").click();
+  await expect.poll(log).toEqual([expected, "stop", expected]);
+  await page.getByTestId("sound-toggle").click();
+  await expect.poll(log).toEqual([expected, "stop", expected, "stop"]);
+  await page.getByTestId("sound-toggle").click();
+  await expect
+    .poll(log)
+    .toEqual([expected, "stop", expected, "stop", expected]);
+  await page.getByTestId("game-home").click();
+  await expect
+    .poll(log)
+    .toEqual([expected, "stop", expected, "stop", expected, "stop"]);
+});
+
+test("the lesson stays playable without speech and TEEN can reveal spelling on request", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", { value: undefined });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/game/lang_torah/");
+  await expect(footer(page)).toContainText("אין כרגע הקראה באנגלית");
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-3").click();
+  await expect(pictures(page)).toHaveCount(4);
+  await expect(model(page)).toBeVisible();
+  await expect(footer(page)).toBeInViewport({ ratio: 1 });
+  await page.getByTestId("sound-toggle").click();
+  for (let i = 0; i < 5; i++) {
+    await page.getByTestId("hint-button").click();
+    await pictures(page).and(page.locator(".choice-tile--selected")).click();
+    await advance(page).click();
+  }
+  await expect(page.getByTestId("language-input")).toBeVisible();
+  await expect(model(page)).toHaveCount(0);
+  await page.getByTestId("hint-button").click();
+  const label = await page.getByTestId("language-cue").innerText();
+  await expect(model(page)).toHaveText(
+    pack.parasha.find((i) => i.he === label)!.text,
+  );
+});

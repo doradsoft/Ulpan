@@ -92,6 +92,11 @@ async function main() {
     cwd: repoRoot,
     stdio: "inherit",
   });
+  // Home needs the available packs and routes, not every lesson and pronunciation.
+  const data = path.join(generatedDir, "data");
+  const { languages } = JSON.parse(fs.readFileSync(path.join(data, "languages.json"), "utf8"));
+  const index = languages.map(({ id, label, cards }) => ({ id, label, cards }));
+  fs.writeFileSync(path.join(data, "language-index.json"), JSON.stringify(index));
   stageOnnxRuntime();
   await generateIcons();
   refreshManifest(generatedDir);

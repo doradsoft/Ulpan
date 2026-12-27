@@ -486,5 +486,11 @@ class HomeTest {
         ui.onNodeWithTag("subject-LANGUAGES").assertTextEquals("לימוד שפות")
         ui.onNodeWithTag("lang-picker").assertExists()
         ui.onNodeWithTag("lang-summary").assertTextContains("עברית · צרפתית · ספרדית", substring = true)
+        ui.onNodeWithTag("play-random").assertIsNotEnabled()
+        tap("lang-choose-english")
+        ui.onNodeWithTag("lang-summary").assertTextContains("עברית · צרפתית · אנגלית", substring = true)
+        ui.onNodeWithTag("play-random").assertIsEnabled()
+        ui.libraryCard(Subcategory.LANG_VOCABULARY, Game.LANG_DAILY).performClick()
+        ui.onNodeWithTag("language-replay").assertExists()
     }
 }

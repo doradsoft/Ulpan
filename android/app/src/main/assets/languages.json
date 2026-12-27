@@ -1,0 +1,577 @@
+{
+  "languages": [
+    {
+      "id": "ENGLISH",
+      "label": "אנגלית",
+      "cards": {
+        "daily": "LANG_DAILY",
+        "conversation": "LANG_TALK",
+        "parasha": "LANG_TORAH"
+      },
+      "instructions": {
+        "picture": "בחרו את התמונה המתאימה",
+        "spell": "כתבו את המילה באנגלית",
+        "sentence": "הרכיבו את המשפט באנגלית"
+      },
+      "locale": "en-US",
+      "rtl": false,
+      "daily": [
+        {
+          "text": "cup",
+          "he": "ספל",
+          "art": "lang_cup"
+        },
+        {
+          "text": "armchair",
+          "he": "כורסה",
+          "art": "lang_armchair"
+        },
+        {
+          "text": "table",
+          "he": "שולחן",
+          "art": "lang_table"
+        },
+        {
+          "text": "book",
+          "he": "ספר",
+          "art": "lang_book"
+        },
+        {
+          "text": "pencil",
+          "he": "עיפרון",
+          "art": "lang_pencil"
+        },
+        {
+          "text": "ball",
+          "he": "כדור",
+          "art": "lang_ball"
+        },
+        {
+          "text": "apple",
+          "he": "תפוח",
+          "art": "color_green"
+        },
+        {
+          "text": "orange",
+          "he": "תפוז",
+          "art": "color_orange"
+        },
+        {
+          "text": "grapes",
+          "he": "ענבים",
+          "art": "color_purple"
+        },
+        {
+          "text": "lemon",
+          "he": "לימון",
+          "art": "color_yellow"
+        },
+        {
+          "text": "jug",
+          "he": "כד",
+          "art": "color_blue"
+        },
+        {
+          "text": "feather",
+          "he": "נוצה",
+          "art": "color_white"
+        },
+        {
+          "text": "banana",
+          "he": "בננה",
+          "art": "fruit_banana"
+        },
+        {
+          "text": "pear",
+          "he": "אגס",
+          "art": "fruit_pear"
+        },
+        {
+          "text": "plum",
+          "he": "שזיף",
+          "art": "fruit_plum"
+        },
+        {
+          "text": "strawberry",
+          "he": "תות",
+          "art": "fruit_strawberry"
+        },
+        {
+          "text": "bread",
+          "he": "לחם",
+          "art": "food_bread"
+        },
+        {
+          "text": "milk",
+          "he": "חלב",
+          "art": "food_milk"
+        },
+        {
+          "text": "egg",
+          "he": "ביצה",
+          "art": "food_egg"
+        },
+        {
+          "text": "tomato",
+          "he": "עגבנייה",
+          "art": "food_tomato"
+        },
+        {
+          "text": "cucumber",
+          "he": "מלפפון",
+          "art": "food_cucumber"
+        },
+        {
+          "text": "watermelon",
+          "he": "אבטיח",
+          "art": "food_watermelon"
+        },
+        {
+          "text": "noodles",
+          "he": "איטריות",
+          "art": "food_noodles"
+        },
+        {
+          "text": "rose",
+          "he": "ורד",
+          "art": "scent_rose"
+        }
+      ],
+      "conversation": [
+        {
+          "text": "Good morning!",
+          "he": "בוקר טוב!",
+          "art": "logo_talk"
+        },
+        {
+          "text": "Thank you very much!",
+          "he": "תודה רבה!",
+          "art": "logo_talk"
+        },
+        {
+          "text": "Where is my book?",
+          "he": "איפה הספר שלי?",
+          "art": "lang_book"
+        },
+        {
+          "text": "This is a pencil.",
+          "he": "זה עיפרון.",
+          "art": "lang_pencil"
+        },
+        {
+          "text": "The apple is green.",
+          "he": "התפוח ירוק.",
+          "art": "color_green"
+        },
+        {
+          "text": "May I have some milk?",
+          "he": "אפשר לקבל קצת חלב?",
+          "art": "food_milk"
+        },
+        {
+          "text": "Here is your cup.",
+          "he": "הנה הספל שלך.",
+          "art": "lang_cup"
+        },
+        {
+          "text": "Where is the ball?",
+          "he": "איפה הכדור?",
+          "art": "lang_ball"
+        },
+        {
+          "text": "The table is here.",
+          "he": "השולחן כאן.",
+          "art": "lang_table"
+        },
+        {
+          "text": "We like grapes.",
+          "he": "אנחנו אוהבים ענבים.",
+          "art": "color_purple"
+        },
+        {
+          "text": "The lemon is yellow.",
+          "he": "הלימון צהוב.",
+          "art": "color_yellow"
+        },
+        {
+          "text": "I have a red rose.",
+          "he": "יש לי ורד אדום.",
+          "art": "scent_rose"
+        },
+        {
+          "text": "Please pass the bread.",
+          "he": "בבקשה העבירו את הלחם.",
+          "art": "food_bread"
+        },
+        {
+          "text": "The armchair is red.",
+          "he": "הכורסה אדומה.",
+          "art": "lang_armchair"
+        },
+        {
+          "text": "See you tomorrow!",
+          "he": "נתראה מחר!",
+          "art": "logo_talk"
+        },
+        {
+          "text": "Welcome home!",
+          "he": "ברוכים הבאים הביתה!",
+          "art": "logo_daily_words"
+        },
+        {
+          "text": "Is this your pencil?",
+          "he": "זה העיפרון שלך?",
+          "art": "lang_pencil"
+        },
+        {
+          "text": "I have a book.",
+          "he": "יש לי ספר.",
+          "art": "lang_book"
+        }
+      ],
+      "parasha": [
+        {
+          "text": "river",
+          "he": "נהר",
+          "art": "bereshit_2",
+          "source": "בראשית ב׳, י׳",
+          "portion": "BERESHIT"
+        },
+        {
+          "text": "rainbow",
+          "he": "קשת",
+          "art": "bereshit_9",
+          "source": "בראשית ט׳, י״ג",
+          "portion": "NOACH"
+        },
+        {
+          "text": "shepherds",
+          "he": "רועים",
+          "art": "bereshit_13",
+          "source": "בראשית י״ג, ז׳",
+          "portion": "LECH_LECHA"
+        },
+        {
+          "text": "ewes",
+          "he": "כבשות",
+          "art": "bereshit_21",
+          "source": "בראשית כ״א, כ״ח",
+          "portion": "VAYERA"
+        },
+        {
+          "text": "camels",
+          "he": "גמלים",
+          "art": "bereshit_24",
+          "source": "בראשית כ״ד, י׳",
+          "portion": "CHAYEI_SARA"
+        },
+        {
+          "text": "stew",
+          "he": "נזיד",
+          "art": "bereshit_25",
+          "source": "בראשית כ״ה, ל״ד",
+          "portion": "TOLDOT"
+        },
+        {
+          "text": "well",
+          "he": "באר",
+          "art": "bereshit_29",
+          "source": "בראשית כ״ט, ב׳",
+          "portion": "VAYETZEI"
+        },
+        {
+          "text": "shelters",
+          "he": "סוכות",
+          "art": "bereshit_33",
+          "source": "בראשית ל״ג, י״ז",
+          "portion": "VAYISHLACH"
+        },
+        {
+          "text": "sheaves",
+          "he": "אלומות",
+          "art": "bereshit_37",
+          "source": "בראשית ל״ז, ז׳",
+          "portion": "VAYESHEV"
+        },
+        {
+          "text": "cows",
+          "he": "פרות",
+          "art": "bereshit_41",
+          "source": "בראשית מ״א, ג׳",
+          "portion": "MIKETZ"
+        },
+        {
+          "text": "donkeys",
+          "he": "חמורים",
+          "art": "bereshit_45",
+          "source": "בראשית מ״ה, כ״ג",
+          "portion": "VAYIGASH"
+        },
+        {
+          "text": "doe",
+          "he": "איילה",
+          "art": "bereshit_49",
+          "source": "בראשית מ״ט, כ״א",
+          "portion": "VAYECHI"
+        },
+        {
+          "text": "basket",
+          "he": "תיבה",
+          "art": "shemot_2",
+          "source": "שמות ב׳, ה׳",
+          "portion": "SHEMOT"
+        },
+        {
+          "text": "bush",
+          "he": "סנה",
+          "art": "shemot_3",
+          "source": "שמות ג׳, ב׳",
+          "portion": "SHEMOT"
+        },
+        {
+          "text": "snake",
+          "he": "נחש",
+          "art": "shemot_4",
+          "source": "שמות ד׳, ג׳",
+          "portion": "SHEMOT"
+        },
+        {
+          "text": "straw",
+          "he": "תבן",
+          "art": "shemot_5",
+          "source": "שמות ה׳, י״ב",
+          "portion": "SHEMOT"
+        },
+        {
+          "text": "hail",
+          "he": "ברד",
+          "art": "shemot_9",
+          "source": "שמות ט׳, כ״ד",
+          "portion": "VAERA"
+        },
+        {
+          "text": "locusts",
+          "he": "ארבה",
+          "art": "shemot_10",
+          "source": "שמות י׳, י״ד–ט״ו",
+          "portion": "BO"
+        },
+        {
+          "text": "sea",
+          "he": "ים",
+          "art": "shemot_14",
+          "source": "שמות י״ד, כ״ב",
+          "portion": "BESHALACH"
+        },
+        {
+          "text": "rock",
+          "he": "צור",
+          "art": "shemot_17",
+          "source": "שמות י״ז, ו׳",
+          "portion": "BESHALACH"
+        },
+        {
+          "text": "wings",
+          "he": "כנפיים",
+          "art": "shemot_19",
+          "source": "שמות י״ט, ד׳",
+          "portion": "YITRO"
+        }
+      ]
+    }
+  ],
+  "readings": [
+    {
+      "marked": "בח|רו את ה|תמו|נה ה|מת|אי|מה",
+      "ipa": "baχ|ʁˈu ʔet ha|tmu|nˈa ha|mat|ʔi|mˈa"
+    },
+    {
+      "marked": "כת|בו את ה|מי|לה ב|אנג|לית",
+      "ipa": "kit|vˈu ʔet ha|mi|lˈa be|ʔanɡ|lˈit"
+    },
+    {
+      "marked": "הר|כי|בו את ה|מש|פט ב|אנג|לית",
+      "ipa": "haʁ|kˈi|vu ʔet ha|miʃ|pˈat be|ʔanɡ|lˈit"
+    },
+    {
+      "marked": "ס|פל",
+      "ipa": "sˈe|fel"
+    },
+    {
+      "marked": "כור|סה",
+      "ipa": "kuʁ|sˈa"
+    },
+    {
+      "marked": "שול|חן",
+      "ipa": "ʃul|χˈan"
+    },
+    {
+      "marked": "ס|פר",
+      "ipa": "sˈe|feʁ"
+    },
+    {
+      "marked": "עי|פ|רון",
+      "ipa": "ʔi|pa|ʁˈon"
+    },
+    {
+      "marked": "כ|דור",
+      "ipa": "ka|dˈuʁ"
+    },
+    {
+      "marked": "ת|פו|ח",
+      "ipa": "ta|pˈu|aχ"
+    },
+    {
+      "marked": "ת|פוז",
+      "ipa": "ta|pˈuz"
+    },
+    {
+      "marked": "ע|נ|בים",
+      "ipa": "ʔa|na|vˈim"
+    },
+    {
+      "marked": "לי|מון",
+      "ipa": "li|mˈon"
+    },
+    {
+      "marked": "כד",
+      "ipa": "kˈad"
+    },
+    {
+      "marked": "נו|צה",
+      "ipa": "no|tsˈa"
+    },
+    {
+      "marked": "ב|נ|נה",
+      "ipa": "ba|nˈa|na"
+    },
+    {
+      "marked": "א|גס",
+      "ipa": "ʔa|ɡˈas"
+    },
+    {
+      "marked": "ש|זיף",
+      "ipa": "ʃe|zˈif"
+    },
+    {
+      "marked": "תות",
+      "ipa": "tˈut"
+    },
+    {
+      "marked": "ל|חם",
+      "ipa": "lˈe|χem"
+    },
+    {
+      "marked": "ח|לב",
+      "ipa": "χa|lˈav"
+    },
+    {
+      "marked": "בי|צה",
+      "ipa": "bej|tsˈa"
+    },
+    {
+      "marked": "עג|ב|ני|יה",
+      "ipa": "ʔaɡ|va|ni|jˈa"
+    },
+    {
+      "marked": "מ|ל|פ|פון",
+      "ipa": "me|la|fe|fˈon"
+    },
+    {
+      "marked": "א|ב|טי|ח",
+      "ipa": "ʔa|va|tˈi|aχ"
+    },
+    {
+      "marked": "אי|ט|רי|ות",
+      "ipa": "ʔi|ta|ʁi|jˈot"
+    },
+    {
+      "marked": "ו|רד",
+      "ipa": "vˈe|ʁed"
+    },
+    {
+      "marked": "נ|הר",
+      "ipa": "na|hˈaʁ"
+    },
+    {
+      "marked": "ק|שת",
+      "ipa": "kˈe|ʃet"
+    },
+    {
+      "marked": "רו|עים",
+      "ipa": "ʁo|ʔˈim"
+    },
+    {
+      "marked": "ג|מ|לים",
+      "ipa": "ɡe|ma|lˈim"
+    },
+    {
+      "marked": "נ|זיד",
+      "ipa": "na|zˈid"
+    },
+    {
+      "marked": "ב|אר",
+      "ipa": "be|ʔˈeʁ"
+    },
+    {
+      "marked": "סו|כות",
+      "ipa": "su|kˈot"
+    },
+    {
+      "marked": "א|לו|מות",
+      "ipa": "ʔa|lu|mˈot"
+    },
+    {
+      "marked": "פ|רות",
+      "ipa": "pa|ʁˈot"
+    },
+    {
+      "marked": "ח|מו|רים",
+      "ipa": "χa|mo|ʁˈim"
+    },
+    {
+      "marked": "א|יי|לה",
+      "ipa": "ʔa|ja|lˈa"
+    },
+    {
+      "marked": "תי|בה",
+      "ipa": "te|vˈa"
+    },
+    {
+      "marked": "סנה",
+      "ipa": "snˈe"
+    },
+    {
+      "marked": "נ|חש",
+      "ipa": "na|χˈaʃ"
+    },
+    {
+      "marked": "ת|בן",
+      "ipa": "tˈe|ven"
+    },
+    {
+      "marked": "ב|רד",
+      "ipa": "ba|ʁˈad"
+    },
+    {
+      "marked": "אר|בה",
+      "ipa": "ʔaʁ|bˈe"
+    },
+    {
+      "marked": "ים",
+      "ipa": "jˈam"
+    },
+    {
+      "marked": "צור",
+      "ipa": "tsˈuʁ"
+    },
+    {
+      "marked": "כנ|פ|יים",
+      "ipa": "kna|fˈa|jim"
+    },
+    {
+      "marked": "כב|שות",
+      "ipa": "kva|sˈot"
+    }
+  ]
+}
