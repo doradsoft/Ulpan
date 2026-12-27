@@ -39,9 +39,9 @@ components, curriculum, artwork, prompts, narration, tests and documentation.
   requested subjects that share a mechanic. Avoid tabs that mix subjects.
   Only add a new game when the owner explicitly requests it.
 
-## Native platform parity
+## Platform parity
 
-Start product changes in [spec.md](spec.md). Keep Kotlin and Swift, their tests and the lesson catalog in sync. Run `python tools/spec_sync.py` before pushing. The [iOS guide](guides/ios.md) describes platform-specific engineering changes, shared offline resources and verification.
+Start product changes in [spec.md](spec.md). Keep Kotlin, Swift and the website in `web/`, their tests and the lesson catalog in sync. All of them live on `main`, which also publishes [ulpan.games](web/deploy/README.md). Run `python tools/spec_sync.py` before pushing. The [iOS guide](guides/ios.md) describes platform-specific engineering changes, shared offline resources and verification.
 
 ## Before shipping
 

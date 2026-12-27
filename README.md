@@ -112,7 +112,7 @@ bun run dev
 
 Each platform publishes its line coverage to the [coverage branch](https://github.com/doradsoft/Ulpan/tree/codex/coverage).
 
-A push to `main` that passes its checks goes to Google Play internal testing and TestFlight, unless its commit message includes `[skip distribution]`.
+A push to `main` that passes its checks goes to Google Play internal testing, TestFlight and [ulpan.games](web/deploy/README.md), unless its commit message includes `[skip distribution]`.
 
 ## Documentation
 

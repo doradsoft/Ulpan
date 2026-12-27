@@ -20,6 +20,10 @@ newest `web-*` folders in `/var/www/ulpan.games-releases`, and never removes the
 To publish again, run the **Web** workflow on `main`. To go back, revert the commit.
 In an emergency, point the link on the server at an earlier folder.
 
+The published build sends the events under Play counts in [spec.md](../../spec.md#play-counts).
+Its key is the repository secret `GA_WEB_SECRET`, a Measurement Protocol API secret of the
+website's stream. Without it the site sends nothing.
+
 ## AWS setup
 
 `aws.yaml` holds the role and the document. After changing it, test the script as
