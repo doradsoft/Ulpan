@@ -105,6 +105,12 @@ def export_web(out_dir: Path) -> None:
             shutil.copyfile(webp, art_dir / webp.name)
             webp_count += 1
 
+        # samples.json uses paths relative to the shared asset root.
+        samples_dir = out_dir / "samples"
+        samples_dir.mkdir(exist_ok=True)
+        for sample in sorted((assets / "samples").glob("*.png")):
+            shutil.copyfile(sample, samples_dir / sample.name)
+
         # 5. Copy offline Hebrew voice model & sound cues
         for sound in ("noa.onnx", "noa.json", "applause.pcm", "uh_oh.pcm"):
             src_file = assets / sound

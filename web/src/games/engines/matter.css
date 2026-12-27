@@ -1,0 +1,240 @@
+.matter-sample,
+.sample-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.matter-sample {
+  gap: clamp(4px, 1.5cqi, 14px);
+}
+.matter-sample img {
+  display: block;
+  flex: none;
+  width: var(--sample-size, clamp(48px, 8cqi, 78px));
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.sample-label {
+  flex-direction: column;
+  font-size: clamp(1rem, 2.5cqi, 1.24rem);
+  font-weight: 750;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.sample-formula {
+  display: flex;
+  align-items: baseline;
+  gap: 0.26em;
+  font-size: 1.08em;
+  color: var(--teal);
+  font-weight: 850;
+}
+.sample-formula small {
+  font-size: 0.72em;
+  font-weight: 600;
+}
+.sample-context {
+  display: block;
+  color: var(--teal);
+  text-align: center;
+  font-weight: 650;
+  font-size: clamp(0.85rem, 1.7cqi, 1rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.element-board [data-over],
+.material-board [data-over] {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+.element-board > *,
+.temperature-board > *,
+.temperature-display > * {
+  min-width: 0;
+}
+.element-table {
+  width: 100%;
+  max-width: 630px;
+}
+.element-board > .physical-ltr {
+  padding: clamp(5px, 1.6cqi, 14px);
+}
+.element-grid {
+  display: grid;
+  gap: clamp(3px, 1.2cqi, 8px);
+  margin-top: 5px;
+  font-weight: 700;
+}
+.element-cell {
+  min-width: 0;
+  min-height: clamp(74px, 12cqi, 118px);
+  --sample-size: clamp(40px, 6.4cqi, 70px);
+}
+.element-table[data-columns="2"] .element-cell {
+  min-height: clamp(56px, 11cqi, 102px);
+}
+.element-cell .sample-label {
+  font-size: clamp(0.82rem, 1.75cqi, 1.02rem);
+}
+.element-cell .matter-sample,
+.element-tray .matter-sample,
+.material-board .choice-tile .matter-sample {
+  width: 100%;
+}
+.element-table:not([data-columns="2"]) .matter-sample,
+.sorted-material .matter-sample {
+  flex-direction: column;
+  gap: 1px;
+}
+.element-tray {
+  display: grid;
+  gap: clamp(5px, 1.8cqi, 12px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.element-tray .choice-tile,
+.material-board .choice-tile {
+  min-height: 68px;
+  padding: clamp(3px, 1cqi, 9px);
+  cursor: grab;
+}
+.element-tray .choice-tile:active,
+.material-board .choice-tile:active {
+  cursor: grabbing;
+}
+.material-target-label {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.sorted-material {
+  --sample-size: clamp(46px, 7cqi, 80px);
+  max-width: 100%;
+  min-width: min(100%, 90px);
+}
+.sorted-material .sample-label {
+  font-size: clamp(0.84rem, 1.8cqi, 1rem);
+}
+.temperature-display {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(5px, 1.6cqi, 18px);
+  padding: clamp(6px, 1.6cqi, 18px);
+  background: white;
+  border: 2px solid var(--border-warm);
+  border-radius: 22px;
+  justify-items: center;
+  align-items: center;
+}
+.temperature-sample {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  --sample-size: clamp(85px, 24cqi, 168px);
+}
+.temperature-sample .matter-sample {
+  flex-direction: column;
+  gap: 4px;
+}
+.temperature-sample .sample-label {
+  font-size: clamp(1.15rem, 3cqi, 1.5rem);
+}
+.temperature-phase {
+  padding: clamp(6px, 2.4cqi, 18px) 6px;
+}
+.temperature-controls {
+  display: grid;
+  gap: clamp(6px, 2.3dvh, 16px);
+}
+.temperature-controls > div {
+  border-radius: 18px;
+  padding: clamp(6px, 1.8dvh, 14px);
+  min-width: 0;
+}
+.temperature-board input[type="range"] {
+  min-width: 0;
+}
+@container game-stage (min-width: 720px) {
+  .element-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container game-stage (max-width: 519px) {
+  .element-tray .matter-sample {
+    flex-direction: column;
+    gap: 1px;
+    --sample-size: clamp(38px, 11cqi, 52px);
+  }
+  .element-tray .sample-label {
+    font-size: clamp(0.84rem, 4.2cqi, 1rem);
+  }
+  .element-table[data-columns="4"] .sample-label {
+    font-size: clamp(0.73rem, 3.6cqi, 0.88rem);
+  }
+  .element-cell {
+    --sample-size: clamp(34px, 9cqi, 46px);
+  }
+}
+@container game-stage (max-width: 353px) {
+  .element-table[data-columns="2"] .matter-sample {
+    gap: 3px;
+  }
+  .material-board .sample-label {
+    font-size: 0.86rem;
+  }
+  .temperature-display {
+    font-size: 0.85rem;
+  }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .element-board > .physical-ltr {
+    padding-block: 4px;
+  }
+  .element-table[data-columns="2"] .element-cell {
+    min-height: 42px;
+  }
+  .element-table[data-columns="3"] .matter-sample {
+    flex-direction: row;
+    gap: 2px;
+  }
+  .element-grid {
+    gap: 3px;
+    margin-top: 2px;
+  }
+  .element-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --sample-size: 38px;
+    gap: 6px;
+  }
+  .element-tray .choice-tile,
+  .material-board .choice-tile {
+    min-height: 52px;
+    padding: 4px;
+    --sample-size: 40px;
+  }
+  .element-cell {
+    min-height: 50px;
+    --sample-size: 35px;
+  }
+  .element-cell .sample-label,
+  .element-tray .sample-label {
+    font-size: 0.81rem;
+  }
+  .temperature-display {
+    padding-block: 6px;
+  }
+  .temperature-sample {
+    --sample-size: 84px;
+  }
+  .temperature-phase {
+    padding: 6px;
+  }
+}

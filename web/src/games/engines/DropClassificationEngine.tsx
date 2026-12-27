@@ -15,6 +15,8 @@ import {
 } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import { useEffect, useState } from "react";
+import { MatterSample, SampleContext } from "./MatterSample";
+import { drag } from "./drag";
 
 interface DropItem {
   id: string;
@@ -342,24 +344,29 @@ export default function DropClassificationEngine({
     }
   };
 
+  const chemistry = card.id === "STATES" || card.id === "MAGNETS";
   return (
     <div
+      className={chemistry ? "material-board" : undefined}
+      data-drop-board={chemistry || undefined}
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: 16,
+        gap: chemistry ? 10 : 16,
         width: "100%",
         maxWidth: 960,
         marginInline: "auto",
       }}
     >
+      {chemistry && <SampleContext />}
       {/* Unplaced Pieces Tray */}
       {remaining.length > 0 && (
         <div
           style={{
             display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(min(100%, 148px), 1fr))",
+            gridTemplateColumns: chemistry
+              ? "repeat(auto-fit, minmax(min(46%, 158px), 1fr))"
+              : "repeat(auto-fit, minmax(min(100%, 148px), 1fr))",
             gap: 10,
           }}
         >
@@ -369,14 +376,22 @@ export default function DropClassificationEngine({
               <button
                 key={item.id}
                 type="button"
-                draggable={!solved}
+                draggable={!chemistry && !solved}
                 onDragStart={(e) => {
                   setSelectedId(item.id);
                   e.dataTransfer.setData("text/plain", item.id);
                 }}
                 data-testid={`drop-item-${item.id}`}
                 className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-                style={{ flexDirection: "column", padding: 10, minHeight: 112 }}
+                {...(chemistry
+                  ? drag((destination) => dropOn(destination, item))
+                  : {
+                      style: {
+                        flexDirection: "column" as const,
+                        padding: 10,
+                        minHeight: 112,
+                      },
+                    })}
                 onClick={() => {
                   setSelectedId(item.id);
                   reader.speakText(item.name.replace(/\s*\(\d+\)$/, ""));
@@ -397,19 +412,29 @@ export default function DropClassificationEngine({
                     }}
                   />
                 )}
-                {item.symbol && (
-                  <span
-                    className="physical-ltr"
-                    style={{
-                      fontSize: "1.3rem",
-                      fontWeight: 900,
-                      color: "var(--teal)",
-                    }}
-                  >
-                    {item.symbol}
-                  </span>
+                {chemistry && item.symbol ? (
+                  <MatterSample
+                    name={item.name}
+                    symbol={item.symbol}
+                    reveal={card.id !== "STATES"}
+                  />
+                ) : (
+                  <>
+                    {item.symbol && (
+                      <span
+                        className="physical-ltr"
+                        style={{
+                          fontSize: "1.3rem",
+                          fontWeight: 900,
+                          color: "var(--teal)",
+                        }}
+                      >
+                        {item.symbol}
+                      </span>
+                    )}
+                    <strong style={{ fontSize: "0.96rem" }}>{item.name}</strong>
+                  </>
                 )}
-                <strong style={{ fontSize: "0.96rem" }}>{item.name}</strong>
               </button>
             );
           })}
@@ -421,7 +446,7 @@ export default function DropClassificationEngine({
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(${Math.min(4, current.targets.length)}, minmax(0, 1fr))`,
-          gap: 12,
+          gap: chemistry ? "clamp(4px, 1.6cqi, 12px)" : 12,
         }}
       >
         {current.targets.map((target, idx) => {
@@ -434,6 +459,7 @@ export default function DropClassificationEngine({
             <div
               key={target.label}
               data-testid={`drop-target-${idx}`}
+              data-destination={chemistry ? target.label : undefined}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -462,8 +488,8 @@ export default function DropClassificationEngine({
                       : "var(--teal)"
                 }`,
                 borderRadius: 20,
-                padding: 12,
-                minHeight: 146,
+                padding: chemistry ? "clamp(3px, 1cqi, 10px)" : 12,
+                minHeight: chemistry ? "clamp(96px, 20dvh, 146px)" : 146,
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
@@ -471,6 +497,7 @@ export default function DropClassificationEngine({
               }}
             >
               <div
+                className={chemistry ? "material-target-label" : undefined}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -528,20 +555,25 @@ export default function DropClassificationEngine({
                 {sortedHere.map((it) => (
                   <div
                     key={it.id}
+                    className={chemistry ? "sorted-material" : undefined}
                     style={{
                       background: "var(--success-bg)",
                       border: "1px solid var(--teal)",
                       borderRadius: 12,
-                      padding: "4px 8px",
+                      padding: chemistry ? 3 : "4px 8px",
                       fontSize: "0.85rem",
                       fontWeight: 700,
                       textAlign: "center",
                     }}
                   >
-                    <div>
-                      ✓ {it.name}
-                      {it.spreadCount ? ` (×${it.spreadCount})` : ""}
-                    </div>
+                    {chemistry && it.symbol ? (
+                      <MatterSample name={it.name} symbol={it.symbol} />
+                    ) : (
+                      <div>
+                        ✓ {it.name}
+                        {it.spreadCount ? ` (×${it.spreadCount})` : ""}
+                      </div>
+                    )}
                     {it.citation && (
                       <div
                         style={{

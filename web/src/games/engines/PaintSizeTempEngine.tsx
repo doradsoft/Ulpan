@@ -17,6 +17,7 @@ import {
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useState } from "react";
 import { ChoiceButton } from "./ChoiceButton";
+import { MatterSample, SampleContext } from "./MatterSample";
 
 interface PaintRound {
   colors: Array<{ name: string; ipa: string; hex: string }>;
@@ -511,30 +512,22 @@ export default function PaintSizeTempEngine({
   const cleanName = curTemp.name.replace(/\|/g, "");
 
   return (
-    <div className="dual-pane-board">
-      {/* Visual 3-Phase Fluid Column */}
-      <div
-        style={{
-          background: "#FFFFFF",
-          border: "2px solid var(--border-warm)",
-          borderRadius: 22,
-          padding: 18,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
-        <div style={{ fontSize: "1.3rem", fontWeight: 800 }}>
-          {cleanName}{" "}
-          <span className="physical-ltr" style={{ color: "var(--teal)" }}>
-            ({curTemp.symbol})
-          </span>
-        </div>
-
+    <div className="dual-pane-board temperature-board">
+      <div className="temperature-display">
+        <button
+          type="button"
+          className="temperature-sample spoken-control"
+          data-testid="temperature-sample"
+          onClick={() =>
+            reader.speakReading(new Reading(curTemp.name, curTemp.ipa))
+          }
+        >
+          <MatterSample name={cleanName} symbol={curTemp.symbol} />
+          <SampleContext />
+        </button>
         <div
           style={{
-            width: 150,
+            width: "min(100%, 170px)",
             borderRadius: 20,
             overflow: "hidden",
             border: "2.5px solid var(--ink)",
@@ -544,50 +537,46 @@ export default function PaintSizeTempEngine({
             fontWeight: 800,
           }}
         >
-          <div style={{ background: "#E0F2FE", padding: "18px 8px" }}>גז</div>
+          <div className="temperature-phase" style={{ background: "#E0F2FE" }}>
+            גז
+          </div>
           <div
             style={{
               background: upperLocked ? "var(--success-bg)" : "#FFE5AC",
               padding: "6px 8px",
               borderBlock: "2px solid var(--ink)",
             }}
-            className="physical-ltr"
           >
-            רתיחה: {hintActive ? `${curTemp.boil} °C` : `${upperVal} °C`}{" "}
+            רתיחה:{" "}
+            <bdi dir="ltr">{hintActive ? curTemp.boil : upperVal} °C</bdi>{" "}
             {upperLocked ? "✓" : ""}
           </div>
-          <div style={{ background: "#BAE6FD", padding: "22px 8px" }}>נוזל</div>
+          <div className="temperature-phase" style={{ background: "#BAE6FD" }}>
+            נוזל
+          </div>
           <div
             style={{
               background: lowerLocked ? "var(--success-bg)" : "#FFE5AC",
               padding: "6px 8px",
               borderBlock: "2px solid var(--ink)",
             }}
-            className="physical-ltr"
           >
-            התכה: {hintActive ? `${curTemp.melt} °C` : `${lowerVal} °C`}{" "}
+            התכה: <bdi dir="ltr">{hintActive ? curTemp.melt : lowerVal} °C</bdi>{" "}
             {lowerLocked ? "✓" : ""}
           </div>
-          <div style={{ background: "#CBD5E1", padding: "18px 8px" }}>מוצק</div>
+          <div className="temperature-phase" style={{ background: "#CBD5E1" }}>
+            מוצק
+          </div>
         </div>
       </div>
 
       {/* Independent Boiling & Melting Controls with ±1 °C step buttons */}
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-          width: "100%",
-        }}
-      >
+      <div className="temperature-controls">
         {/* Upper divider: Boiling point */}
         <div
           style={{
             background: "#FFFFFF",
             border: `2px solid ${upperLocked ? "var(--teal)" : "var(--border-warm)"}`,
-            borderRadius: 18,
-            padding: 14,
           }}
         >
           <div
@@ -657,8 +646,6 @@ export default function PaintSizeTempEngine({
           style={{
             background: "#FFFFFF",
             border: `2px solid ${lowerLocked ? "var(--teal)" : "var(--border-warm)"}`,
-            borderRadius: 18,
-            padding: 14,
           }}
         >
           <div
