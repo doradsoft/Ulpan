@@ -29,10 +29,9 @@ test("Both store links point to Ulpan and horizontal rows keep the raised outlin
     const bounds = await card.evaluate((el) => {
       const frame = el.parentElement!.getBoundingClientRect();
       const rect = el.getBoundingClientRect();
-      const stacked =
-        Number.parseFloat(getComputedStyle(el, "::before").top) || 0;
+      const stacked = Number.parseFloat(getComputedStyle(el).marginTop);
       return {
-        top: rect.top + stacked - frame.top,
+        top: rect.top - stacked - frame.top,
         bottom: frame.bottom - rect.bottom,
       };
     });
@@ -41,6 +40,39 @@ test("Both store links point to Ulpan and horizontal rows keep the raised outlin
     expect(
       await neighbor.evaluate((el) => el.getBoundingClientRect().top),
     ).toBe(top);
+  }
+});
+
+test("Series badges clear the artwork and titles align across desktop and phone widths", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const shelf = page.getByTestId("series-card-SHELF_MATH");
+  await expect(shelf).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1328, 390, 280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await shelf.scrollIntoViewIfNeeded();
+    const layout = await shelf.evaluate((card) => {
+      const rect = (selector: string) =>
+        card.querySelector(selector)!.getBoundingClientRect();
+      const badge = rect(".series-count-badge");
+      const art = rect(".library-card-art");
+      const neighbor = card
+        .parentElement!.querySelector(
+          '[data-testid="game-card-ADDITION"] .library-card-title',
+        )!
+        .getBoundingClientRect();
+      return {
+        gap: art.top - badge.bottom,
+        offset: badge.left + badge.width / 2 - (art.left + art.width / 2),
+        titleOffset: rect(".library-card-title").top - neighbor.top,
+      };
+    });
+    expect(layout.gap).toBeGreaterThanOrEqual(3);
+    expect(Math.abs(layout.offset)).toBeLessThan(1);
+    expect(Math.abs(layout.titleOffset)).toBeLessThan(1);
   }
 });
 
