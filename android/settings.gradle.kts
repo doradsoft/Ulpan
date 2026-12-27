@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Ulpan"
-include(":app")
+include(":app", ":benchmark")

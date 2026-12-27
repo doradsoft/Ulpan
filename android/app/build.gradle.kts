@@ -42,6 +42,15 @@ android {
         buildConfigField("String", "GA_SECRET", "\"$gaSecret\"")
     }
 
+    buildTypes {
+        // The release code, installable for the performance tests in :benchmark.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
