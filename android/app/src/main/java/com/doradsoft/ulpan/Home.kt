@@ -234,6 +234,8 @@ private fun GameCarousel(
         val gap = if (wide) 16.dp else 10.dp
         val slots = ((maxWidth + gap) / ((if (wide) 210.dp else 156.dp) + gap)).toInt().coerceAtLeast(2)
         val cardWidth = ((maxWidth + gap) / slots - gap).coerceAtMost(270.dp)
+        // Reserve the same space across all pages, even when the stack scrolls off screen.
+        val hasSeries = items.any { it is LibraryItem.SeriesGroup }
         val lastStart = (items.size - slots).coerceAtLeast(0)
         // Balance wrapped rows of page buttons on especially narrow phones.
         val buttonSize = 40.dp
@@ -286,7 +288,7 @@ private fun GameCarousel(
             HorizontalPager(state = pager, pageSize = PageSize.Fixed(cardWidth), pageSpacing = gap,
                 modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp)) { index ->
                 when (val item = items[index]) {
-                    is LibraryItem.Single -> GameCard(item.game, cardWidth, open)
+                    is LibraryItem.Single -> GameCard(item.game, cardWidth, open, hasSeries)
                     is LibraryItem.SeriesGroup -> SeriesCard(item.series, item.games, played, cardWidth, openSeries)
                 }
             }
@@ -294,8 +296,8 @@ private fun GameCarousel(
     }
 
 @Composable
-private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
-    val (image, fill, edge) = when (game) {
+private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit, hasSeries: Boolean = false) {
+    val style = when (game) {
         Game.GATES -> Triple(R.drawable.logo_gates, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.FRACTIONS -> Triple(R.drawable.logo_fractions, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.BASKET -> Triple(R.drawable.logo_basket, Color(0xFFFFE1E7), Color(0xFFD6828C))
@@ -440,15 +442,28 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit) {
         Game.LANG_SHOP -> Triple(R.drawable.logo_lang_shop, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
-    Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "game-${game.name}", onClick = { open(game) }) {
-        val large = width >= 200.dp
-        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+    CardFace(style, game.title, game.description, width, "game-${game.name}", hasSeries) { open(game) }
+}
+
+@Composable
+private fun CardFace(
+    style: Triple<Int, Color, Color>, title: String, subtitle: String, width: Dp, tag: String,
+    hasSeries: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit,
+) {
+    val (image, fill, edge) = style
+    val large = width >= 200.dp
+    // Pressable raises its face by 3dp. Leave 9dp for both backs above the face,
+    // then 15dp inside it for the bottom of the 20dp badge and a 4dp gap.
+    val front = modifier.fillMaxWidth().padding(top = if (hasSeries) 12.dp else 0.dp)
+    Pressable(front, fill, edge, tag = tag, onClick = onClick) {
+        Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp,
+            top = if (hasSeries) 15.dp else 10.dp, bottom = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Image(painterResource(image), null, Modifier.size((width * .54f).coerceAtMost(116.dp)))
-            BasicText(game.title, Modifier.height(if (large) 31.dp else 27.dp), maxLines = 1,
+            Image(painterResource(image), null, Modifier.size((width * .54f).coerceAtMost(116.dp)).testTag("art-$tag"))
+            BasicText(title, Modifier.height(if (large) 31.dp else 27.dp), maxLines = 1,
                 autoSize = TextAutoSize.StepBased(12.sp, if (large) 23.sp else 20.sp, .5.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
-            BasicText(game.description, Modifier.height(if (large) 46.dp else 40.dp), maxLines = 2,
+            BasicText(subtitle, Modifier.height(if (large) 46.dp else 40.dp), maxLines = 2,
                 autoSize = TextAutoSize.StepBased(10.sp, if (large) 17.sp else 15.sp, .5.sp),
                 style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
         }
@@ -494,49 +509,31 @@ private fun SeriesCard(
     width: Dp,
     open: (GameSeries) -> Unit,
 ) {
-    val (image, fill, edge) = seriesCardStyle(series)
+    val style = seriesCardStyle(series)
+    val (_, fill, edge) = style
     val done = games.count { it in played }
     val badge = if (done > 0) "סדרה · $done/${games.size}" else "סדרה · ${games.size} משחקים"
-    val large = width >= 200.dp
-    // Stacked-card silhouette peeks cleanly behind the front rounded card.
-    Box(Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Box(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(26.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(26.dp).testTag("series-back-${series.name}")
                 .background(edge.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
                 .border(1.dp, edge.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
         )
         Box(
-            Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp).height(26.dp)
+            Modifier.fillMaxWidth().padding(start = 7.dp, end = 7.dp, top = 4.dp).height(26.dp)
+                .testTag("series-middle-${series.name}")
                 .background(fill, RoundedCornerShape(16.dp))
                 .border(1.dp, edge.copy(alpha = 0.85f), RoundedCornerShape(16.dp)),
         )
-        Pressable(
-            Modifier.fillMaxWidth().padding(top = 8.dp).semantics {
+        CardFace(style, series.title, series.subtitle, width, "series-${series.name}", hasSeries = true,
+            modifier = Modifier.semantics {
                 contentDescription = "${series.title}, סדרה של ${games.size} משחקים"
-            },
-            fill, edge, tag = "series-${series.name}", onClick = { open(series) },
-        ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Image(painterResource(image), null, Modifier.padding(top = 8.dp).size((width * .48f).coerceAtMost(102.dp)))
-                    Text(
-                        badge,
-                        Modifier.align(Alignment.TopEnd)
-                            .background(Teal, RoundedCornerShape(999.dp))
-                            .padding(horizontal = 8.dp, vertical = 2.dp),
-                        color = Color.White, fontFamily = Body, fontWeight = FontWeight.Bold,
-                        fontSize = if (large) 12.sp else 11.sp, maxLines = 1,
-                    )
-                }
-                BasicText(series.title, Modifier.height(if (large) 31.dp else 27.dp), maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(12.sp, if (large) 23.sp else 20.sp, .5.sp),
-                    style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
-                BasicText(series.subtitle, Modifier.height(if (large) 42.dp else 36.dp), maxLines = 2,
-                    autoSize = TextAutoSize.StepBased(10.sp, if (large) 16.sp else 14.sp, .5.sp),
-                    style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
-            }
-        }
+            }) { open(series) }
+        BasicText(badge, Modifier.widthIn(max = (width - 48.dp).coerceAtLeast(56.dp))
+            .height(20.dp).testTag("series-badge-${series.name}")
+            .background(Teal, RoundedCornerShape(999.dp)).padding(horizontal = 7.dp).wrapContentHeight(),
+            maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, if (width >= 200.dp) 12.sp else 11.sp, .5.sp),
+            style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Color.White))
     }
 }
 
