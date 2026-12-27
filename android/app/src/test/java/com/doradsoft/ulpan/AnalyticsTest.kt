@@ -101,7 +101,11 @@ class AnalyticsTest {
     }
 
     @Test
-    fun testBuildsSendNothing() {
+    fun debugAnalyticsIsDisabledAndStableAcrossVersionBumps() {
         assertFalse(Analytics.enabled)
+        // JaCoCo identifies a class by its bytes, including inlined constants.
+        val bytes = checkNotNull(Analytics.javaClass.getResourceAsStream("Analytics.class"))
+            .use { it.readBytes() }
+        assertFalse(bytes.toString(Charsets.ISO_8859_1).contains(BuildConfig.VERSION_NAME))
     }
 }
