@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { type Page, expect, test } from "@playwright/test";
 import type { LanguagePack } from "../../src/games/engines/language";
+import { type Page, expect, test } from "./test";
 
 const packs: LanguagePack[] = JSON.parse(
   readFileSync("public/generated/data/languages.json", "utf8"),
