@@ -64,6 +64,23 @@ const FORM_FACTORS = [
   { name: "Desktop (1440x900)", width: 1440, height: 900 },
 ];
 
+for (const [date, years] of [
+  ["2027-10-01T09:00:00Z", "תשפ״ז"],
+  ["2027-10-02T09:00:00Z", "תשפ״ז - תשפ״ח"],
+]) {
+  test(`Copyright years on ${date.slice(0, 10)}`, async ({ page }) => {
+    const guards = attachStrictGuards(page);
+    await page.clock.setFixedTime(new Date(date));
+    await page.setViewportSize({ width: 280, height: 653 });
+    await page.goto("/");
+    await expect(page.locator("footer small")).toHaveText(
+      `© ${years} DoradSoft · GitHub`,
+    );
+    await assertZeroHorizontalOverflow(page, date);
+    guards.assertClean();
+  });
+}
+
 test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => {
   for (const vp of FORM_FACTORS) {
     test(`Home renders cleanly with zero overflow & COOP/COEP isolation on ${vp.name}`, async ({
@@ -89,7 +106,9 @@ test.describe("Multi-form-factor Home, Cross-Origin Isolation & Filters", () => 
       });
       await expect(credit).toHaveAttribute("href", "https://dorad.fyi/");
       const notice = page.locator("footer small");
-      await expect(notice).toHaveText("© 2026 DoradSoft · GitHub");
+      await expect(notice).toHaveText(
+        /^© תשפ״ז( - תש\S+)? DoradSoft · GitHub$/,
+      );
       const github = notice.getByRole("link", { name: "GitHub", exact: true });
       await expect(github).toHaveAttribute(
         "href",

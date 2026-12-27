@@ -16,6 +16,7 @@ import {
   filterEligibleCards,
 } from "@/core/catalog";
 import { DealHistory } from "@/core/dealHistory";
+import { FIRST_COPYRIGHT_YEAR, copyrightYears } from "@/core/hebrewCalendar";
 import { hasLanguageLessons } from "@/core/languages";
 import { useUlpanSession } from "@/core/sessionContext";
 import type {
@@ -36,6 +37,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 function TopicCarousel({
@@ -308,6 +310,12 @@ export function HomeClient({
     setHomeScrollY,
     setReturnSeriesId,
   } = useUlpanSession();
+  // The exported page may be older than the current Hebrew year.
+  const hebrewYear = useSyncExternalStore(
+    () => () => {},
+    () => today.year,
+    () => FIRST_COPYRIGHT_YEAR,
+  );
 
   const [choosingCategories, setChoosingCategories] = useState(false);
   const [infoModal, setInfoModal] = useState<
@@ -620,7 +628,10 @@ export function HomeClient({
           שמירה למשחק אופליין
         </button>
         <small className="publisher-credit" dir="ltr" lang="en">
-          © 2026{" "}
+          ©{" "}
+          <bdi dir="rtl" lang="he">
+            {copyrightYears(hebrewYear)}
+          </bdi>{" "}
           <a
             href="https://dorad.fyi/"
             target="_blank"

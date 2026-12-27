@@ -8,7 +8,12 @@ import {
   filterEligibleCards,
 } from "../../src/core/catalog";
 import { DealHistory } from "../../src/core/dealHistory";
-import { HEBREW_MONTHS_ENUM, HebrewDay } from "../../src/core/hebrewCalendar";
+import {
+  HEBREW_MONTHS_ENUM,
+  HebrewDay,
+  copyrightYears,
+  hebrewYearLabel,
+} from "../../src/core/hebrewCalendar";
 import { Reading, spokenNumber } from "../../src/core/reading";
 import type { CatalogData } from "../../src/core/types";
 import { dealAddition } from "../../src/games/engines/AdditionFractionsEngine";
@@ -127,6 +132,21 @@ describe("HebrewDay & Israeli Parasha parity (Android ParashaTest vectors)", () 
 
     const kislev25 = new HebrewDay(5786, KISLEV, 25);
     expect(kislev25.occasions.has("HANUKKAH")).toBe(true);
+  });
+});
+
+describe("Copyright years", () => {
+  test("Hebrew year labels", () => {
+    expect(
+      [5700, 5715, 5716, 5787, 5790, 5800, 5801].map(hebrewYearLabel),
+    ).toEqual(["ת״ש", "תשט״ו", "תשט״ז", "תשפ״ז", "תש״צ", "ת״ת", "תת״א"]);
+  });
+
+  test("a range starts at Rosh Hashanah 5788", () => {
+    const on = (day: number) =>
+      copyrightYears(HebrewDay.fromCivilDate(new Date(2027, 9, day)).year);
+    expect(on(1)).toBe("תשפ״ז");
+    expect(on(2)).toBe("תשפ״ז - תשפ״ח");
   });
 });
 
