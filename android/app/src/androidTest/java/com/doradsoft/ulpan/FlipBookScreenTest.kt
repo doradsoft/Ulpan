@@ -71,6 +71,21 @@ class FlipBookScreenTest {
         tag("replay-rounds").assertExists()
     }
 
+    @Test fun festivalLabelDoesNotReplaceTheDateNeededToAnswer() {
+        val round = hebrewCalendarRounds(Difficulty.BIG, Random(191)).first {
+            it.task.pages[it.task.startPage].monthSlot == 8
+        }
+        show(Game.HEBREW_CALENDAR, Difficulty.BIG, round)
+        val target = round.task.targets.single()
+        val month = round.task.pages[target.monthIndex]
+        val (_, m, d) = month.gregorianOf(target.day)
+        val date = tag("cal-day-${target.monthIndex}-${target.day}")
+        date.assertTextContains("ל״ג בעומר").assertTextContains("$d/$m")
+        capture("calendar-festival")
+        date.performClick()
+        tag("replay-rounds").assertExists()
+    }
+
     @Test fun calendarDragCancelAndButtonsReachTheRequiredMonthWithoutAnswering() {
         val round = hebrewCalendarRounds(Difficulty.TEEN, Random(191)).first { it.task.startPage == 0 }
         show(Game.HEBREW_CALENDAR, Difficulty.TEEN, round)

@@ -338,8 +338,9 @@ private struct HebrewCalendarBoard: View {
                                             .font(.perek(.caption, .bold)).foregroundStyle(Color.ink).lineLimit(1)
                                         if let badge {
                                             Text(badge).font(.perek(fixed: 9, .bold))
-                                                .foregroundStyle(Color.tealGame).lineLimit(1)
-                                        } else if task.showGregorian {
+                                                .foregroundStyle(Color.tealGame).lineLimit(1).minimumScaleFactor(0.75)
+                                        }
+                                        if task.showGregorian {
                                             let g = month.gregorian(of: day)
                                             Text("\(g.2)/\(g.1)").font(.perek(fixed: 9))
                                                 .foregroundStyle(Color(hex: "5D7673")).lineLimit(1)

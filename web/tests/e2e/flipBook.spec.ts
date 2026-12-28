@@ -56,7 +56,14 @@ test("Calendar buttons, drags starting on dates and focused arrow keys agree wit
   await expect(previous).toBeDisabled();
   await swipe(page, date, -90);
   await expect(book).toContainText("תשרי");
-  for (let i = 0; i < 11; i++) await next.click();
+  for (let i = 0; i < 11; i++) {
+    await next.click();
+    if (i === 6) {
+      const festival = dates.nth(17);
+      await expect(festival).toContainText("ל״ג בעומר");
+      await expect(festival).toContainText("5/5");
+    }
+  }
   await expect(next).toBeDisabled();
   await swipe(page, date, 90);
   await expect(book).toContainText("אלול");

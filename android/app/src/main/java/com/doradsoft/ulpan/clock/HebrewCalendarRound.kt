@@ -302,7 +302,7 @@ internal class HebrewCalendarRound(val task: CalendarTask) : Challenge {
     override val source = task.prompt
     override val varietyKey get() = task.prompt
     override val hint = TimedHint(4500)
-    override val minimumHeight = 520.dp
+    override val minimumHeight = if (task.showGregorian) 600.dp else 520.dp
 
     private var page by mutableIntStateOf(task.startPage)
     private var found by mutableStateOf(setOf<CalendarTarget>())
@@ -504,7 +504,8 @@ private fun CalendarMonthSheet(
                                         fontSize = 9.sp,
                                         maxLines = 1,
                                     )
-                                } else if (greg != null) {
+                                }
+                                if (greg != null) {
                                     Text(
                                         "${greg.third}/${greg.second}",
                                         color = Color(0xFF5D7673),

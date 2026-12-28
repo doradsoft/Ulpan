@@ -7327,7 +7327,8 @@ function HebrewCalendarGame(props: GameEngineProps) {
                       >
                         {badge}
                       </span>
-                    ) : task.showGregorian ? (
+                    ) : null}
+                    {task.showGregorian ? (
                       <span
                         dir="ltr"
                         style={{ fontSize: "0.66rem", color: "#5D7673" }}

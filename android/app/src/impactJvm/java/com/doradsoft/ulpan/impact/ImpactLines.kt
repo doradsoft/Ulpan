@@ -34,8 +34,9 @@ object ImpactLines {
         // The unit-test runtime contains the original class files, before Android's offline instrumentation.
         val coverage = CoverageBuilder()
         val analyzer = Analyzer(data, coverage)
+        val loader = checkNotNull(javaClass.classLoader)
         for (name in classes.keys) {
-            val input = checkNotNull(javaClass.classLoader.getResourceAsStream("$name.class")) {
+            val input = checkNotNull(loader.getResourceAsStream("$name.class")) {
                 "Missing uninstrumented class $name"
             }
             input.use { analyzer.analyzeClass(it, name) }
