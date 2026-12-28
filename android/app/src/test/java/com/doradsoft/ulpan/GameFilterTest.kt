@@ -231,6 +231,9 @@ class GameFilterTest {
             Game.BLOCK_MODELS to setOf(Subcategory.PUZZLES),
             Game.TANGRAM to setOf(Subcategory.PUZZLES),
             Game.SLIDING_PICTURE to setOf(Subcategory.PUZZLES),
+            Game.PARKING to setOf(Subcategory.PUZZLES),
+            Game.WAREHOUSE to setOf(Subcategory.PUZZLES),
+            Game.COLOR_PATHS to setOf(Subcategory.PUZZLES),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
@@ -312,7 +315,7 @@ class GameFilterTest {
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
-            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE + Game.CHESS + Game.CHECKERS + Game.PEG_SOLITAIRE + Game.SUDOKU + Game.LIGHT_SEQUENCE + Game.BLOCK_MODELS + Game.TANGRAM).sortedBy { it.ordinal },
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE + Game.CHESS + Game.CHECKERS + Game.PEG_SOLITAIRE + Game.SUDOKU + Game.LIGHT_SEQUENCE + Game.BLOCK_MODELS + Game.TANGRAM + Game.PARKING + Game.WAREHOUSE + Game.COLOR_PATHS).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
             Category.GEOGRAPHY to (places + Game.COMPASS + world).sortedBy { it.ordinal },
             Category.BIOLOGY to (anatomy + Game.HORMONES).sortedBy { it.ordinal },
@@ -344,7 +347,7 @@ class GameFilterTest {
             Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Subcategory.MISHNA to mishnaGames,
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM, Game.SLIDING_PICTURE),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM, Game.SLIDING_PICTURE, Game.PARKING, Game.WAREHOUSE, Game.COLOR_PATHS),
             Subcategory.MEMORY to listOf(Game.MEMORY, Game.LIGHT_SEQUENCE),
             Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.ANATOMY to anatomy,
@@ -398,7 +401,7 @@ class GameFilterTest {
         assertEquals(mishnaGames, torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM, Game.SLIDING_PICTURE),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM, Game.SLIDING_PICTURE, Game.PARKING, Game.WAREHOUSE, Game.COLOR_PATHS),
             Subcategory.MEMORY to listOf(Game.MEMORY, Game.LIGHT_SEQUENCE), Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
             sections[Category.LOGIC])

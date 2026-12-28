@@ -1,0 +1,116 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  margin-inline: auto;
+  width: min(100%, 930px);
+  gap: clamp(14px, 2.5vmin, 24px);
+}
+
+.frame {
+  width: min(100%, max(240px, 57dvh), 560px);
+  background: linear-gradient(140deg, #aadccb, #6cafab);
+  border-radius: 21px;
+  padding: clamp(7px, 1.5vmin, 12px);
+  border: 1px solid #558f87;
+  box-shadow: inset 0 3px 0 #d6f3e7, 0 4px 0 #31736f;
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  direction: ltr;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #344f69, #213747);
+  box-shadow: inset 0 3px 7px #0e2533aa;
+  touch-action: none;
+  user-select: none;
+}
+
+.pipes {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cell {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #95c6dd39;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.cell:enabled:hover {
+  background: #a5d5ee22;
+}
+.cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.cell:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+.cell[data-gap] {
+  background: #ffdc6a2e;
+  outline: 2px dashed #ffde71;
+  outline-offset: -6px;
+}
+.cell[data-tip] {
+  background: #ffffff29;
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.dot {
+  position: absolute;
+  display: block;
+  z-index: 2;
+  width: 78%;
+  height: 78%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1px #0e2335ac);
+}
+
+.tools {
+  display: grid;
+  justify-items: center;
+  font-size: clamp(1rem, 2.6vmin, 1.25rem);
+  text-align: center;
+  gap: clamp(7px, 1.8vmin, 16px);
+  text-wrap: balance;
+}
+.tools strong {
+  font-size: 1.12em;
+}
+.tools [role="status"] {
+  min-height: 2.4em;
+  max-width: 25ch;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@container game-stage (min-width: 560px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .frame {
+    width: min(100%, max(218px, 64dvh));
+  }
+}

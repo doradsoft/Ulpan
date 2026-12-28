@@ -460,6 +460,9 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.BLOCK_MODELS -> Triple(R.drawable.logo_block_models, Color(0xFFFFE1CD), Color(0xFFDD9770))
         Game.TANGRAM -> Triple(R.drawable.logo_tangram, Color(0xFFD6F2EC), Color(0xFF81BDB6))
         Game.SLIDING_PICTURE -> Triple(R.drawable.logo_sliding_picture, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.PARKING -> Triple(R.drawable.logo_parking, Color(0xFFFFF0C6), Color(0xFFDAAC4F))
+        Game.WAREHOUSE -> Triple(R.drawable.logo_warehouse, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.COLOR_PATHS -> Triple(R.drawable.logo_color_paths, Color(0xFFE7DEFF), Color(0xFFA794DA))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
 }
