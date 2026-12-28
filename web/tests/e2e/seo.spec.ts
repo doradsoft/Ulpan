@@ -63,3 +63,12 @@ test("Home leads to a page about Ulpan that links to every game", async ({
   );
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test("Home keeps the tag that Google Search Console checks", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toMatch(
+    /<meta name="google-site-verification" content="MV_[^"]+"/,
+  );
+});
