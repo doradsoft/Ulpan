@@ -191,6 +191,7 @@ function StickBoard({
       <div
         dir="ltr"
         data-drop-board
+        className="stick-board"
         style={{
           width: "100%",
           maxWidth: 720,

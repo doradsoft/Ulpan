@@ -40,6 +40,10 @@ test("TEEN plays the generated square challenge, multiplication and the eight-st
     }
     const next = page.getByTestId("advance-button");
     await expect(next).toBeVisible();
+    // A browser outline measured in SVG units can cover the solved board.
+    const stick = board.locator('g[role="button"]').first();
+    await stick.focus();
+    await expect(stick).toHaveCSS("outline-style", "none");
     if (kind !== "fish") await next.click();
   }
 });
