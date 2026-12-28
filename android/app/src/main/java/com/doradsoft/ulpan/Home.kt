@@ -446,6 +446,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit, hasSeries: Boo
         Game.SLIDING_PICTURE -> Triple(R.drawable.logo_sliding_picture, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.PARKING -> Triple(R.drawable.logo_parking, Color(0xFFFFF0C6), Color(0xFFDAAC4F))
         Game.WAREHOUSE -> Triple(R.drawable.logo_warehouse, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
+        Game.COLOR_PATHS -> Triple(R.drawable.logo_color_paths, Color(0xFFE7DEFF), Color(0xFFA794DA))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     CardFace(style, game.title, game.description, width, "game-${game.name}", hasSeries) { open(game) }
