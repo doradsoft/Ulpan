@@ -74,6 +74,8 @@ The name, subtitle, keywords, description and support address change only togeth
 
 **Marketing URL** `https://ulpan.games/`
 
+**App Privacy > Privacy Policy URL** `https://ulpan.games/privacy/`. It is a separate page in App Store Connect, and also changes only with a new version.
+
 ## When the catalog changes
 
 Update the number of games and the subjects here, then in both consoles. The website counts its games by itself.
