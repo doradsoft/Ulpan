@@ -28,7 +28,7 @@ The Web platform **must** preserve every product invariant defined in [`AGENTS.m
 5. **Visual Identity & Accessibility Parity:**
    - Warm paper (`#FFFAF1`), deep ink (`#133F39`), deep teal (`#126558`), pastel card surfaces, Al HaPerek lettering, dark lettering free of text-shadows, 40–48 px touch targets, full keyboard & screen-reader (ARIA) support, and zero layout shift during syllable/word read-along highlighting.
 6. **Backward-Compatible Legal/Privacy URL Continuity:**
-   - [`docs/index.html`](../docs/index.html) is currently served via GitHub Pages at `https://doradsoft.github.io/Ulpan/` and linked from Google Play, App Store, and `README.md` as the Hebrew Privacy Policy & Terms of Use. Adding the website **must never break** existing privacy-policy links (detailed in Section 6).
+   - [`docs/index.html`](../docs/index.html) holds the Hebrew Privacy Policy & Terms of Use. The website shows it at `https://ulpan.games/privacy/`, and GitHub Pages forwards the old address `https://doradsoft.github.io/Ulpan/` there. Older store listings and app versions link to the old address, so it **must never break** (detailed in Section 6).
 
 ---
 
@@ -493,14 +493,14 @@ Introduce 3-platform enforcement cleanly in two stages so ongoing Android/iOS PR
 
 ### 7.1 AWS Hosting, Bandwidth Shield & URL Architecture (Approved `D1`)
 
-Today, [`docs/index.html`](../docs/index.html) is published at `https://doradsoft.github.io/Ulpan/` and referenced by Google Play Console, App Store Connect, and [`README.md`](../README.md) as the Hebrew Privacy Policy & Terms of Use. Keeping that GitHub Pages root intact ensures store listings never break while Ulpan's website runs on DoradSoft's existing **AWS (`il-central-1`, Tel Aviv)** infrastructure.
+Today, [`docs/index.html`](../docs/index.html) is the source of the Hebrew Privacy Policy & Terms of Use at `https://ulpan.games/privacy/`. GitHub Pages keeps serving it at `https://doradsoft.github.io/Ulpan/`, which forwards to the website, so older links never break while Ulpan's website runs on DoradSoft's existing **AWS (`il-central-1`, Tel Aviv)** infrastructure.
 
 | Layer | Design on AWS (`il-central-1`) | Why It Fits Ulpan (`D1` + `D4`) |
 | --- | --- | --- |
 | **Day-1 Origin (Shared `t4g.micro` ARM64 EC2)** | Serve the static Next.js export (`web/out/`) directly from disk via the existing reverse proxy (Nginx/Caddy) as a dedicated virtual host / subdomain — **zero Node.js server process** | Uses **< 5 MB RAM** on the 1 GB `t4g.micro` (no competing Node container beside the personal site); native full header control (`COOP`/`COEP`, CSP, immutable `Cache-Control`); serves CI pre-compressed `.br`/`.gz` files with near-zero CPU |
 | **Bandwidth Shield (AWS CloudFront + optional S3 static origin)** | Place **CloudFront** in front of the static site (or serve `web/out/` directly from a private **S3 bucket in `il-central-1`** via CloudFront OAC + Response Headers Policy) | AWS CloudFront includes **1 TB/month egress + 10M requests/month always free** (vs. EC2 egress billing after 100 GB/mo), absorbs repeated downloads of `noa.onnx` (16–17 MB) and artwork at edge PoPs, and insulates `t4g.micro` from traffic spikes |
 | **Zero-Secret CI Deployment** | GitHub Actions **OIDC → AWS IAM Role** → one SSM document that swaps the release link on EC2 and goes back if the site does not answer. See [Publishing ulpan.games](../web/deploy/README.md) | Zero static AWS keys in GitHub secrets; atomic zero-downtime updates; respects `[skip distribution]` |
-| **Store Privacy URL Continuity** | Keep `https://doradsoft.github.io/Ulpan/` (`docs/index.html`) untouched for Google Play & App Store; also serve `/privacy/` on the Ulpan website from the exact same source file | Zero app-store compliance risk |
+| **Store Privacy URL Continuity** | Serve `/privacy/` from `docs/index.html`, and forward `https://doradsoft.github.io/Ulpan/` to it | Zero app-store compliance risk |
 
 **Routing, SSG & History Rules:**
 - Every implemented public route (`/` Home, `/series/[id]` for active series, `/game/[id]` for implemented games, `/privacy`, `/credits`) is statically prerendered (`output: "export"`, `dynamicParams = false`, `trailingSlash: true` for clean Nginx/Caddy/S3 directory indexes without rewrite hacks).
@@ -615,7 +615,7 @@ flowchart LR
 | **R5** | **Hebrew IME composition bugs in `TYPING`** across Gboard, Samsung Keyboard, iOS Safari | Broken prefix-locking or double-typed Hebrew letters | Medium | Isolate prefix-lock reducer with full `compositionstart`/`update`/`end` & `beforeinput` handling; test on physical Android, iOS, Windows, and macOS Hebrew keyboards before Wave 4 sign-off |
 | **R6** | **Foldable Viewport Segments browser fragmentation** | Dual-segment CSS ignored on some foldable browsers | Medium | Treat single-pane Container Query layouts (including ultra-narrow `280 px` cover & near-square `717–840 px` inner views) as universal baseline; layer `@media (horizontal/vertical-viewport-segments: 2)` cleanly as progressive enhancement |
 | **R7** | **3-platform feature drift** (Android + iOS + Web diverging over time) | Inconsistent Torah sources, scoring, or missing games | Medium | Unify `tools/shared_export/` immediately in Wave 0; export deterministic golden test vectors; enforce 3-platform checks in `tools/spec_sync.py` once Wave 4 completes |
-| **R8** | **Breaking store privacy policy URL** (`https://doradsoft.github.io/Ulpan/`) | Google Play / App Store compliance issue | Low (with guardrail) | Keep `docs/index.html` intact at root unless Play Console & App Store Connect privacy URLs are updated in coordination |
+| **R8** | **Breaking store privacy policy URL** (`https://doradsoft.github.io/Ulpan/`) | Google Play / App Store compliance issue | Low (with guardrail) | Keep the full text and the forwarding in `docs/index.html`, and keep GitHub Pages on |
 | **R9** | **Next.js App Router offline RSC payload gaps** (missing `.txt` payloads when navigating offline via `<Link>`) | Client transitions fail offline even if HTML cached | Medium | Cache each route's `index.html` + RSC `.txt` payload pair together in `ulpan-routes`; verify both `<Link>` navigation and hard reload offline in Playwright; include all active static route pairs in the opt-in offline pack |
 | **R10** | **AWS EC2 egress & `t4g.micro` burst limits** under viral traffic or repeated `noa.onnx` downloads | Unexpected egress charges or CPU credit drain | Medium (if unmitigated) | Serve pre-compressed `.br`/`.gz` static files (zero Node process, zero runtime compression); content-addressed manifest-diffing SW cache (zero re-downloads across deploys); add CloudFront (`1 TB/mo` always-free tier) in front of EC2 or S3 origin before high traffic |
 
