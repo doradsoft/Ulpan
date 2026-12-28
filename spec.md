@@ -670,6 +670,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | BLOCK_MODELS | בונים לפי דגם | הרכיבו את הצורות בעזרת בלוקים צבעוניים | דגם | 123 | PUZZLES | - | - | logo_block_models | FFE1CD | DD9770 | Visual |
 | TANGRAM | טנגרם | מלאו כל צללית בשבעת החלקים | צללית | 23 | PUZZLES | - | - | logo_tangram | D6F2EC | 81BDB6 | Visual |
 | SLIDING_PICTURE | תמונות בתנועה | החליקו את החלקים עד שהתמונה תושלם | תמונה | 123 | PUZZLES | @pictures | @pictures | logo_sliding_picture | DFEBFF | 8CAAD9 | Visual |
+| PARKING | יוצאים מהחניון | פנו דרך למכונית האדומה | לוח | 123 | PUZZLES | - | - | logo_parking | FFF0C6 | DAAC4F | Visual |
 | HEBREW_CALENDAR | לוח השנה | מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי | סבב | 123 | TIME | - | - | logo_calendar | FFEDC1 | D8A751 | Visual |
 | LANG_DAILY | אנגלית בבית | הקשיבו, מצאו את התמונה ואייתו את המילה | תרגיל | 123 | LANG_VOCABULARY,LANG_WRITING | - | - | logo_daily_words | E3F3DE | 79AD78 | Language |
 | LANG_TALK | שיחה באנגלית | הרכיבו משפטים קצרים משיחות יום־יום | משפט | 23 | LANG_GRAMMAR,LANG_READING | - | - | logo_talk | FFEDC1 | D8A751 | Language |
@@ -755,6 +756,8 @@ Use a common sequence board for two independent cards. Deal five different round
 * **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read five terms (or five to six terms on BIG and TEEN) from left to right, with one blank. Use a constant nonzero difference. LITTLE adds 1 or 2 within 10 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers, crossing zero or staying negative. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.
 
 ## Interactive visual and cipher lessons
+
+- **PARKING · יוצאים מהחניון**. Deal four distinct 6×6 parking lots in increasing shortest solution length, drawn from the ten boards per level in parking.json. Each car is [x, y, length, vertical] with 0-based physical coordinates from the top left, 1 for vertical. Slide one car along its axis by dragging or selecting it and using direction controls. Check every cell crossed, stop at blockers and never rotate. The red horizontal car at index 0 must move all the way to the marked exit on the right, even if the lane is clear. Offer undo, restart and a next-move hint from the current state. Each [index, signed displacement] in moves is one slide, positive right/down. Verify the shortest paths (2–3, 4–6 and 7–11 moves) by breadth-first search.
 
 - **SLIDING_PICTURE · תמונות בתנועה**. Play three different paintings from the shared picture library, retaining each scene's story and source. Build a 3×3, 4×4 or 5×5 square from a centered square crop, physical top left first, blank bottom right. Scramble from solved by 8, 32 or 80 random legal slides without immediate backtracking. Reject solved and one-move starts. Slide only a unit neighbor into the blank by tap or drag toward it. Never wrap between rows or move diagonally. Provide undo, restart of the same deal and a timed reference hint. On exact completion restore the hidden tile and show the complete painting. Test the inverse scramble and moving with touch.
 

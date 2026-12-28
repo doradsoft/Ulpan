@@ -49,6 +49,7 @@ import com.doradsoft.ulpan.boards.lightSequenceRounds
 import com.doradsoft.ulpan.boards.blockModelsRounds
 import com.doradsoft.ulpan.boards.TangramScreen
 import com.doradsoft.ulpan.boards.slidingPictureRounds
+import com.doradsoft.ulpan.boards.ParkingScreen
 import com.doradsoft.ulpan.boards.sudokuRounds
 import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
@@ -347,6 +348,7 @@ fun Ulpan() {
                     Game.SLIDING_PICTURE -> key(level) {
                         ChallengeRounds(current, home, level) { age, rng -> slidingPictureRounds(age, rng, today) }
                     }
+                    Game.PARKING -> key(level) { ParkingScreen(home, level) }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }

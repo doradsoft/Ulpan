@@ -195,6 +195,10 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
+  parking: dynamic(() => import("@/games/engines/ParkingEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {
