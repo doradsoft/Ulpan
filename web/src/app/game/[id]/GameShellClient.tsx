@@ -222,6 +222,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  magicTriangle: dynamic(() => import("@/games/engines/MagicTriangleEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {

@@ -55,6 +55,7 @@ import com.doradsoft.ulpan.boards.ColorPathsScreen
 import com.doradsoft.ulpan.boards.WordSearchScreen
 import com.doradsoft.ulpan.boards.ArrowCrosswordScreen
 import com.doradsoft.ulpan.boards.sumPyramidRounds
+import com.doradsoft.ulpan.boards.magicTriangleRounds
 import com.doradsoft.ulpan.boards.sudokuRounds
 import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
@@ -359,6 +360,7 @@ fun Ulpan() {
                     Game.WORD_SEARCH -> key(level) { WordSearchScreen(home, level) }
                     Game.ARROW_CROSSWORD -> key(level) { ArrowCrosswordScreen(home, level) }
                     Game.SUM_PYRAMID -> key(level) { ChallengeRounds(current, home, level, ::sumPyramidRounds) }
+                    Game.MAGIC_TRIANGLE -> key(level) { ChallengeRounds(current, home, level, ::magicTriangleRounds) }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }

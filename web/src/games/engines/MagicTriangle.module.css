@@ -1,0 +1,202 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  width: min(100%, 960px);
+  gap: clamp(9px, 2vmin, 22px);
+  margin-inline: auto;
+  text-align: center;
+}
+.diagram {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, max(260px, 39dvh), 560px);
+  aspect-ratio: 500 / 440;
+}
+.rails {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.slot,
+.sum {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.sum {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  width: 22%;
+  height: 15%;
+  border: 2px solid;
+  border-radius: 3cqi;
+  background: white;
+  color: var(--ink);
+  line-height: 1.08;
+  box-shadow: 0 2px 0 #dacdb9;
+  font-size: clamp(11px, 4cqi, 17px);
+}
+.sum strong {
+  font-size: clamp(15px, 6cqi, 27px);
+}
+.sum[data-review] {
+  background: #ffe5d8;
+  color: #942f1d;
+}
+.slot,
+.number {
+  display: grid;
+  padding: 0;
+  place-items: center;
+  font-weight: 800;
+  border-radius: 50%;
+  border: 0;
+  aspect-ratio: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.slot {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #9dbbb8, inset 0 4px 4px #31736f38;
+  width: 16.4%;
+  color: #799894;
+  font-size: clamp(20px, 7.5cqi, 36px);
+}
+.tile {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid #ba7a26;
+  background: radial-gradient(circle at 35% 20%, #fff8cb, #ffdc80 53%, #eca940);
+  box-shadow: inset 0 0 0 2px #ffecac, 0 3px 0 #a76822;
+  color: #5d370b;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.tile::before {
+  position: absolute;
+  content: "";
+  inset: 8%;
+  border: 1px solid #c28a37a8;
+  border-radius: 50%;
+}
+.number[aria-pressed="true"] .tile,
+.slot[aria-pressed="true"] .tile,
+.tile[data-hint-source] {
+  background: #a7efdf;
+  border-color: #106656;
+  color: #0c453d;
+  box-shadow: 0 0 0 3px #9fdccb, 0 3px 0 #0b5c53;
+}
+.slot[data-hint-target] {
+  outline: 3px dashed #0d6557;
+  outline-offset: 2px;
+}
+.tools {
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 360px);
+  justify-items: center;
+  align-items: center;
+  gap: clamp(8px, 1.4vmin, 15px);
+  font-size: clamp(16px, 2.6vmin, 21px);
+  text-wrap: balance;
+}
+.tray {
+  display: grid;
+  --diameter: min(22cqi, clamp(42px, 6.8dvh, 66px));
+  grid-template-columns: repeat(3, var(--diameter));
+  gap: clamp(6px, 1.45vmin, 12px) 6cqi;
+  padding: 8px 8cqi 10px;
+  border-radius: 20px;
+  border: 2px solid #bddece;
+  background: #e7f4ee;
+}
+.number,
+.empty {
+  width: var(--diameter);
+  height: var(--diameter);
+  font-size: clamp(21px, 3.7vmin, 30px);
+}
+.empty {
+  background: #d0e9df;
+  box-shadow: inset 0 2px 2px #558f8744;
+  border-radius: 50%;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.status {
+  display: grid;
+  min-height: 2.35em;
+  align-items: center;
+  font-size: .92em;
+}
+.check {
+  cursor: pointer;
+  width: min(100%, 240px);
+  padding: 8px;
+  min-height: 44px;
+  color: white;
+  background: var(--teal);
+  border: 0;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1.12em;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.check:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+@container game-stage (max-width: 549px) {
+  .tools {
+    gap: 6px;
+  }
+  /* Keep nine numbers within reach in two rows, like the phone apps. */
+  .tray:has(> :nth-child(9)) {
+    --diameter: min(16cqi, clamp(42px, 6.8dvh, 66px));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 2.5cqi;
+    padding-block: 6px;
+    padding-inline: 3cqi;
+    width: calc(5 * var(--diameter) + 16cqi + 5px);
+  }
+}
+@container game-stage (min-width: 550px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .diagram {
+    width: min(100%, max(238px, 70dvh));
+  }
+}
+@media (max-height: 510px) and (min-width: 550px) {
+  .tools {
+    gap: 7px;
+  }
+  .tools strong {
+    display: none;
+  }
+  .tray {
+    padding: 6px 16px 8px;
+  }
+  .status {
+    min-height: 1.2em;
+  }
+}

@@ -128,10 +128,11 @@ test("Rows scroll to the chosen starting card and preserve series progress and f
   const row = page.getByTestId("carousel-ARITHMETIC");
   const series = row.getByTestId("series-card-SHELF_MATH");
   await page.getByTestId("age-2").click();
-  // The second page starts with the shelf series, even when more games follow.
-  const shelfPage = row.locator(".page-dot-btn").nth(1);
-  await shelfPage.click();
-  await expect(shelfPage).toHaveAttribute("aria-current", "true");
+  // Remember the last selected page. The shelf series starts on page two,
+  // with both number puzzles following it.
+  const last = row.locator(".page-dot-btn").nth(1);
+  await last.click();
+  await expect(last).toHaveAttribute("aria-current", "true");
   await expect(row.getByTestId("game-card-WORD_PROBLEMS")).toBeInViewport({
     ratio: 0.99,
   });
@@ -144,7 +145,7 @@ test("Rows scroll to the chosen starting card and preserve series progress and f
   await expect(page.getByTestId("series-progress")).toContainText("שיחקתם 1");
   await page.getByTestId("series-back").click();
   await expect(page.getByTestId("age-2")).toBeChecked();
-  await expect(shelfPage).toHaveAttribute("aria-current", "true");
+  await expect(last).toHaveAttribute("aria-current", "true");
   await expect(row.getByTestId("game-card-WORD_PROBLEMS")).toBeInViewport({
     ratio: 0.99,
   });
