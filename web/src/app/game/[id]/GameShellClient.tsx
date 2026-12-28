@@ -176,6 +176,10 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
+  lightSequence: dynamic(() => import("@/games/engines/LightSequenceEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {
@@ -606,6 +610,7 @@ export function GameShellClient({
           stage={stage}
           dealNonce={dealNonce}
           solved={solved}
+          paused={studyOpen || difficultyOpen}
           hintActive={hintActive}
           reader={reader}
           configureStage={configureStage}

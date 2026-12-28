@@ -442,6 +442,8 @@ enum class Game(
         setOf(Subcategory.PUZZLES)),
     SUDOKU("סודוקו", "כל מספר פעם אחת בכל שורה, בכל טור ובכל ריבוע", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
+    LIGHT_SEQUENCE("אורות וצלילים", "זכרו את סדר ההבהובים ונגנו אותו בחזרה", "משחק", allLevels - Difficulty.BABY,
+        setOf(Subcategory.MEMORY)),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
     LANG_DAILY("אנגלית בבית", "הקשיבו, מצאו את התמונה ואייתו את המילה", "תרגיל", allLevels - Difficulty.BABY,

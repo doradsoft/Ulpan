@@ -25,6 +25,8 @@ export interface GameEngineProps {
   stage: number;
   dealNonce: number;
   solved: boolean;
+  /** The board is covered by the lesson or difficulty picker. */
+  paused?: boolean;
   hintActive: boolean;
   reader: BoardReaderController;
   configureStage: (config: StageConfig) => void;
