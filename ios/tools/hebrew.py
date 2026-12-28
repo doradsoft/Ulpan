@@ -11,6 +11,20 @@ def source(file):
     return (SRC / (file + ".kt")).read_text(encoding="utf-8")
 
 
+def twilight():
+    lesson = source("creation/TwilightLesson")
+    intro, gifts = lesson.split("val twilightGifts")
+    question, *additions = re.findall(r'Reading\("([^"]+)"', intro)
+    cards = re.findall(r'TwilightGift\(R\.drawable\.(\w+),\s*Reading\("([^"]+)",\s*"[^"]+"\),\s*'
+                       r'Reading\("([^"]+)",', gifts)
+    if len(additions) != 2 or len(cards) != 10:
+        raise ValueError("Expected the ten creations and two additional opinions in Avot 5:6")
+    return dict(question=question.replace("|", ""),
+                additions=[item.replace("|", "") for item in additions],
+                gifts=[dict(art=art, name=name.replace("|", ""), detail=detail.replace("|", ""))
+                       for art, name, detail in cards])
+
+
 def data():
     portions = re.findall(r'(\b[A-Z_]+)\("([^"]+)"\)', source("Parasha").split("object IsraelParasha")[0])
     occasions = re.findall(r'(\b[A-Z_]+)\("([^"]+)", \{', source("Game").split("enum class Occasion(")[1].split("operator fun")[0])
@@ -177,7 +191,7 @@ def data():
             add(" ".join(names[::2]), " ".join(names[1::2]))
     return dict(portions=list(dict(portions)), occasions=list(dict(occasions)), labels=labels,
                 topics=topics, letters=letters, signs=signs, examples=examples, readings=readings,
-                articulation=articulation, answers=answers)
+                articulation=articulation, answers=answers, twilight=twilight())
 
 
 if __name__ == "__main__":

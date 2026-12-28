@@ -31,7 +31,9 @@ private val homes = mapOf(
 private fun spot(i: Int, salt: Int) = abs(sin(i * 12.9898f + salt * 78.233f) * 43758.547f) % 1f
 
 /** [grown] says how much of each creation has appeared, from 0 to 1. A [candle] turns the scene into a quiet Shabbat. */
-internal fun DrawScope.drawWorld(grown: (Creation) -> Float, pictures: Map<Creation, ImageBitmap>, drift: Float, candle: Float?) {
+internal fun DrawScope.drawWorld(
+    grown: (Creation) -> Float, pictures: Map<Creation, ImageBitmap>, drift: Float, candle: Float?, sunset: Float,
+) {
     val w = size.width
     val h = size.height
     val unit = size.minDimension
@@ -45,6 +47,16 @@ internal fun DrawScope.drawWorld(grown: (Creation) -> Float, pictures: Map<Creat
             alpha = light)
         if (sky == 0f || light < 1f) drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.85f * light), Color.Transparent),
             Offset(w * 0.8f, h * 0.35f), unit * 0.6f), unit * 0.6f, Offset(w * 0.8f, h * 0.35f))
+    }
+    if (sunset > 0f) {
+        drawRect(Brush.verticalGradient(0f to Color(0xFF111936), 0.34f to Color(0xFF473472),
+            0.51f to Color(0xFFD16982), 0.65f to Color(0xFFFFC172), 1f to Color(0xFF5E4976)), alpha = sunset)
+        // Sink the same sun behind the waves before painting the rest of the world.
+        val home = homes.getValue(Creation.SUN)
+        val sun = Offset(w * (home.x - 0.52f * sunset), h * (home.y + 0.43f * sunset))
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08E), Color.Transparent), sun, unit * .26f),
+            unit * .26f, sun, alpha = sunset)
+        drawCreation(Creation.SUN, sun, unit * home.size, pictures, drift)
     }
     fun waves(level: Float, color: Color, alpha: Float, salt: Int, down: Boolean = true) {
         val path = Path().apply {
@@ -63,12 +75,12 @@ internal fun DrawScope.drawWorld(grown: (Creation) -> Float, pictures: Map<Creat
     // Until there is light, the deep is dark.
     if (light < 1f) drawRect(Color(0xFF050816), alpha = 0.72f * (1 - light))
     if (sky > 0f) {
-        waves(h * 0.09f * sky, Color(0xFF5FA9DA), 0.75f, 1, down = false)
-        waves(h * 0.05f * sky, Color(0xFF3F8AC4), 0.8f, 3, down = false)
+        waves(h * 0.09f * sky, Color(0xFF5FA9DA), 0.75f * (1 - sunset), 1, down = false)
+        waves(h * 0.05f * sky, Color(0xFF3F8AC4), 0.8f * (1 - sunset), 3, down = false)
         for (i in 0 until 5) {
             val at = Offset(w * (spot(i, 1) + 0.02f * sin(drift + i)), h * (0.17f + 0.22f * spot(i, 2)))
             for ((dx, r) in listOf(-0.05f to 0.035f, 0f to 0.05f, 0.05f to 0.037f)) {
-                drawCircle(Color.White, unit * r, at + Offset(unit * dx, 0f), alpha = 0.5f * sky)
+                drawCircle(Color.White, unit * r, at + Offset(unit * dx, 0f), alpha = 0.5f * sky * (1 - sunset))
             }
         }
     }
@@ -87,6 +99,7 @@ internal fun DrawScope.drawWorld(grown: (Creation) -> Float, pictures: Map<Creat
     }
     // Birds and fish drift, and what stands farther up is drawn first.
     for ((creation, home) in homes.entries.sortedBy { it.value.y }) {
+        if (creation == Creation.SUN && sunset > 0f) continue
         val size = grown(creation)
         if (size <= 0f) continue
         val sways = creation.day == 5 && candle == null
@@ -94,6 +107,7 @@ internal fun DrawScope.drawWorld(grown: (Creation) -> Float, pictures: Map<Creat
             h * home.y + if (sways) cos(drift * 2 + home.x * 9) * unit * 0.01f else 0f)
         drawCreation(creation, at, unit * home.size * size, pictures, drift)
     }
+    if (sunset > 0f) drawRect(Color(0xFF24143D), alpha = .18f * sunset)
     if (candle != null) {
         drawRect(Color(0xFF2A1A4A), alpha = 0.35f)
         for (side in listOf(-1, 1)) drawCandle(Offset(w * 0.5f + side * unit * 0.13f, h * 0.62f), unit * 0.3f, candle, drift + side)
@@ -163,7 +177,7 @@ internal fun DrawScope.drawCreation(creation: Creation, at: Offset, side: Float,
 
 private fun cornerRadius(radius: Float) = CornerRadius(radius)
 
-private fun DrawScope.drawStar(at: Offset, radius: Float, alpha: Float) {
+internal fun DrawScope.drawStar(at: Offset, radius: Float, alpha: Float) {
     val star = Path().apply {
         for (i in 0 until 10) {
             val a = -PI.toFloat() / 2 + i * PI.toFloat() / 5

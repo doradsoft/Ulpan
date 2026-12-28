@@ -86,6 +86,11 @@ export interface WordBank {
     names: Record<string, string>;
     homes: Record<string, [number, number, number]>;
   };
+  twilight: {
+    question: string;
+    gifts: { art: string; name: string; detail: string }[];
+    additions: string[];
+  };
 }
 
 export interface Tile {
@@ -132,6 +137,7 @@ export interface Pick extends Prompt {
   caption?: string;
   world?: string[];
   stampCount?: number;
+  twilight?: WordBank["twilight"];
 }
 export interface Tree extends Prompt {
   kind: "tree";
@@ -565,6 +571,8 @@ function creation(b: WordBank, l: Level): Pick[] {
     r.done = b.creation.verses[i];
     r.world = [...world];
     if (l === 2) r.stampCount = [1, 0, 2, 1, 1, 1][i];
+    if (l === 2 && i === 5)
+      r.twilight = { ...b.twilight, gifts: mix(b.twilight.gifts) };
     world.push(...own);
     return r;
   });

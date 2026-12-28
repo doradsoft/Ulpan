@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -110,26 +111,47 @@ internal fun creationRounds(level: Difficulty, random: Random): List<Challenge> 
         val decoys = if (level == Difficulty.BIG) others.partition { it in near }.let { (like, far) -> like.take(1) + far + like.drop(1) }
             else others.filter { it !in near }
         CreationRound(day, world, targets, (targets + decoys.take(choices - targets.size)).shuffled(random),
-            stamps = level == Difficulty.BIG).also { world = world + targets }
+            stamps = level == Difficulty.BIG,
+            gifts = if (day == 6 && level == Difficulty.BIG) twilightGifts.shuffled(random) else emptyList(),
+        ).also { world = world + targets }
     }
     return days + CreationRound(7, world, emptyList(), emptyList(), stamps = false)
 }
 
 internal class CreationRound(
     val day: Int, val world: List<Creation>, val targets: List<Creation>, val tray: List<Creation>, val stamps: Boolean,
+    val gifts: List<TwilightGift> = emptyList(),
 ) : Challenge {
-    override val question get() = if (stamping) stampQuestion else dayQuestions[day - 1]
+    override val question get() = when {
+        twilight -> twilightQuestion
+        stamping -> stampQuestion
+        else -> dayQuestions[day - 1]
+    }
     override val source get() = when {
         day == 7 -> "שבת! העולם שלם"
+        twilight -> "אבות ה׳, ו׳"
         stamping -> "ספרו בבראשית א׳"
         else -> "גררו אל העולם את מה שהתחדש בו היום"
     }
-    override val readings get() = tray.map { it.reading }
-    override val completionReading get() = placed.lastOrNull()?.reading
+    override val readings = buildList {
+        addAll(tray.map { it.reading })
+        if (stamps) add(stampQuestion)
+        if (gifts.isNotEmpty()) {
+            add(twilightQuestion)
+            gifts.forEach { add(it.name); add(it.detail) }
+            addAll(twilightAdditions)
+        }
+    }
+    override val completionReading get() = if (gifts.isEmpty()) placed.lastOrNull()?.reading else null
     override val missReading get() = miss?.reading
-    override val varietyKey get() = "$day:$tray"
+    override val varietyKey get() = "$day:$tray:${gifts.map { it.name.text }}"
     override val hint = if (day == 7) null else TimedHint(4200)
     override val minimumHeight = 520.dp
+    override fun minimumHeightFor(width: Dp) = when {
+        allFound -> if (width < 600.dp) 760.dp else 674.dp
+        twilight -> 540.dp
+        else -> minimumHeight
+    }
 
     internal var placed by mutableStateOf(emptyList<Creation>())
         private set
@@ -138,11 +160,24 @@ internal class CreationRound(
         private set
     internal var seals by mutableIntStateOf(0)
         private set
+    internal var twilight by mutableStateOf(false)
+        private set
+    internal var discoveries by mutableStateOf(emptySet<Int>())
+        private set
+    internal var selectedGift by mutableStateOf<TwilightGift?>(null)
+        private set
+    internal val allFound get() = twilight && discoveries.size == gifts.size
+    internal val hintedLight get() = if (twilight && hint?.visible == true)
+        gifts.indices.firstOrNull { it !in discoveries } else null
     private var rested by mutableStateOf(false)
     private var miss by mutableStateOf<Creation?>(null)
     private var attempt by mutableIntStateOf(0)
 
-    override val progressValue get() = placed.size + if (stamping) 1 else 0
+    override val progressValue get() = placed.size + when {
+        twilight -> 2 + discoveries.size
+        stamping -> 1
+        else -> 0
+    }
 
     /** Returns false for something of another day and true when the day is complete. */
     internal fun place(creation: Creation): Boolean? {
@@ -173,12 +208,35 @@ internal class CreationRound(
             return false
         }
         stamping = false
+        twilight = gifts.isNotEmpty()
+        return if (twilight) null else true
+    }
+
+    /** Any light can be revisited, even after the two later opinions appear. */
+    internal fun discover(index: Int): TwilightGift? {
+        if (!twilight || index !in gifts.indices) return null
+        hint?.dismiss()
+        discoveries = discoveries + index
+        selectedGift = gifts[index]
+        return selectedGift
+    }
+
+    internal fun finishTwilight(): Boolean? {
+        if (!allFound) return null
+        hint?.dismiss()
+        twilight = false
         return true
     }
 
     internal fun rest(): Boolean? = if (day != 7 || rested) null else true.also { rested = true }
 
     override fun onNumber(index: Int): Boolean? = tray.getOrNull(index)?.let(::place)
+
+    override fun onNumber(index: Int, reader: BoardReader<Reading>): Boolean? {
+        if (!twilight) return onNumber(index)
+        discover(index)?.let { reader.readPrompt(it.name, listOf(it.detail)) }
+        return null
+    }
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
@@ -193,12 +251,17 @@ internal class CreationRound(
             animateFloatAsState(if (item in world || item in now) 1f else 0f, tween(900, easing = FastOutSlowInEasing), label = item.name)
         }
         val candle = remember { Animatable(if (solved) 1f else 0f) }
+        val sunset = remember { Animatable(0f) }
+        LaunchedEffect(twilight) {
+            if (twilight) sunset.animateTo(1f, tween(1200))
+        }
         if (day == 7) LoopingSong("shabbat_song.m4a", reader.soundOn)
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)).testTag("creation-world")) {
                 Canvas(Modifier.fillMaxSize()) {
-                    drawWorld({ grown[it.ordinal].value }, pictures, drift, candle.value.takeIf { day == 7 })
+                    drawWorld({ grown[it.ordinal].value }, pictures, drift, candle.value.takeIf { day == 7 }, sunset.value)
                 }
+                if (twilight) TwilightLights(reader) { drift }
                 if (stamping || stamps && solved) Row(Modifier.align(Alignment.TopCenter).padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     repeat(if (solved) goodCounts[day - 1] else seals) { Seal("כי טוב", 62) }
@@ -211,6 +274,7 @@ internal class CreationRound(
             }
             when {
                 solved || day == 7 -> Unit
+                twilight -> TwilightDetails(reader, answer)
                 stamping -> Stamps(reader, answer)
                 else -> Tray(pictures, drift, reader, answer)
             }
@@ -298,7 +362,10 @@ internal class CreationRound(
                 Seal(if (shown) "${goodCounts[day - 1]}" else "כי טוב", 72)
             }
             Pressable(Modifier.width(92.dp), Teal, Ink, tag = "creation-done",
-                onClick = { finishStamps()?.let(answer) }) {
+                onClick = {
+                    finishStamps()?.let(answer)
+                    if (twilight) reader.readPrompt(twilightQuestion, emptyList())
+                }) {
                 Text("סיימתי", Modifier.fillMaxWidth().padding(vertical = 14.dp), color = Color.White, fontFamily = Body,
                     fontWeight = FontWeight.Bold, fontSize = 17.sp, textAlign = TextAlign.Center)
             }

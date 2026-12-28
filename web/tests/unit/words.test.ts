@@ -151,6 +151,53 @@ describe("Word, order and illustrated games", () => {
     expect(days[6].required).toEqual([]);
   });
 
+  test("Only BIG day six deals the ten twilight discoveries, with two separate opinions", () => {
+    const { question, gifts, additions } = bank.twilight;
+    expect(gifts.map((gift) => gift.name)).toEqual([
+      "פי הארץ",
+      "פי הבאר",
+      "פי האתון",
+      "הקשת",
+      "המן",
+      "המטה",
+      "השמיר",
+      "הכתב",
+      "המכתב",
+      "הלוחות",
+    ]);
+    expect(new Set(gifts.map((gift) => gift.art)).size).toBe(10);
+    for (const { art } of gifts)
+      expect(existsSync(`public/generated/art/${art}.svg`)).toBe(true);
+    expect(additions.length).toBe(2);
+    expect(additions[0]).toContain("ויש אומרים גם המזיקין");
+    expect(additions[1]).toContain("ויש אומרים גם הצבת");
+    for (const text of [
+      question,
+      ...additions,
+      ...gifts.flatMap((g) => [g.name, g.detail]),
+    ]) {
+      expect(Boolean(voice.readings[text]?.[1])).toBe(true);
+    }
+    for (const level of [0, 1, 2] as const) {
+      const days = dealWords("CREATION", level, bank) as PickRound[];
+      expect(days.flatMap((d, i) => (d.twilight ? [i] : []))).toEqual(
+        level === 2 ? [5] : [],
+      );
+      expect(days[5].done).toContain("טוב מאד");
+      expect(days[6].done).toContain("וישבת");
+    }
+    const orders = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      const day = dealWords("CREATION", 2, bank)[5] as PickRound;
+      const lights = day.twilight!.gifts;
+      expect(lights.map((g) => g.art).sort()).toEqual(
+        gifts.map((g) => g.art).sort(),
+      );
+      orders.add(lights.map((g) => g.art).join(","));
+    }
+    expect(orders.size).toBeGreaterThan(1);
+  });
+
   test("Amidah accepts both neighbors of the cantor’s separate blessing and excludes non-day slips", () => {
     const rounds = dealWords("PRAYER_ORDER", 3, bank) as Place[];
     const leader = rounds

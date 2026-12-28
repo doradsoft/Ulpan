@@ -549,6 +549,120 @@
   border: 3px double #91532f;
   transform: rotate(-12deg);
 }
+.board:has(.twilight) {
+  margin-block-end: auto;
+}
+.twilight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space);
+  align-items: start;
+  width: min(100%, 440px);
+}
+.sunset {
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(#151d4e, #81518a 45%);
+}
+.world[data-sunset] {
+  width: 100%;
+  border-radius: 0;
+  background: linear-gradient(#81518a, #ee907d 30%, #ffde91 51%);
+}
+.settingSun {
+  animation: sunset 1.8s ease-out;
+}
+@keyframes sunset {
+  from {
+    translate: 0 -92%;
+  }
+}
+.lights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+}
+.lights .piece {
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.lights .piece img {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+}
+.lights .piece:has(span) {
+  background: radial-gradient(#ffcc6480, #ffcc6412 70%);
+  box-shadow: none;
+  border-color: #ffe3a262;
+}
+.lights .piece:focus-visible,
+.lights .piece[aria-pressed="true"] {
+  outline: 3px solid var(--gold);
+}
+.lights .piece[data-hint] {
+  outline: 4px solid white;
+  background-color: #ac4c19;
+}
+.lights .piece > span {
+  color: #fff3ab;
+  font-size: clamp(26px, 6vw, 44px);
+  animation: twinkle 1.65s ease-in-out infinite alternate;
+}
+.lights .piece:nth-child(even) > span {
+  animation-delay: -.9s;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.75;
+    scale: 0.8;
+  }
+  to {
+    filter: drop-shadow(0 0 6px #ffe575);
+  }
+}
+.discovery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+.discovery .gift {
+  display: grid;
+  grid-template-columns: clamp(64px, 19vw, 100px) minmax(0, 1fr);
+  text-align: start;
+  column-gap: var(--space);
+  background: #ffefd3;
+}
+.gift img {
+  width: 100%;
+  grid-row: span 2;
+}
+.gift strong {
+  font-size: 1.12em;
+  color: var(--teal);
+}
+.discovery .opinion {
+  flex-direction: row;
+  text-align: start;
+  font-size: .91em;
+  gap: var(--space);
+}
+.discovery .toShabbat {
+  background: var(--teal);
+  border-color: var(--ink);
+  color: white;
+}
+@container game-stage (min-width: 560px) {
+  .twilight {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+}
 .grass {
   width: min(100%, 640px);
   background: linear-gradient(transparent 78%, #badc91 78%);

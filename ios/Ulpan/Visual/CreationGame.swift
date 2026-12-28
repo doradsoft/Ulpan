@@ -56,6 +56,16 @@ enum Creation: String, CaseIterable {
     ]
 }
 
+/// Avot 5:6. The two additional opinions are read separately, never dealt as lights.
+struct TwilightLesson: Decodable {
+    struct Gift: Decodable, Equatable {
+        let art, name, detail: String
+    }
+    let question: String
+    let additions: [String]
+    let gifts: [Gift]
+}
+
 /// The rules of one day, kept apart from the view.
 struct CreationDay {
     static let questions = [
@@ -79,6 +89,12 @@ struct CreationDay {
     /// The pictures are in place and the player counts how many times "כי טוב" was said.
     private(set) var stamping = false
     private(set) var seals = 0
+    private(set) var lights = [TwilightLesson.Gift]()
+    private(set) var opened = Set<Int>()
+    private(set) var selectedLight: Int?
+    var twilight: Bool { !lights.isEmpty }
+    var nextLight: Int? { lights.indices.first { !opened.contains($0) } }
+    var readyForShabbat: Bool { twilight && opened.count == lights.count }
 
     init(day: Int, world: [Creation], targets: [Creation], tray: [Creation], stamps: Bool) {
         self.day = day
@@ -110,7 +126,19 @@ struct CreationDay {
             return false
         }
         stamping = false
+        // Only BIG stamps. Stay on day six until the child chooses to welcome Shabbat.
+        if day == 6 {
+            lights = HebrewLessons.shared.twilight.gifts.shuffled()
+            return nil
+        }
         return true
+    }
+
+    mutating func discover(_ index: Int) -> TwilightLesson.Gift? {
+        guard lights.indices.contains(index) else { return nil }
+        opened.insert(index)
+        selectedLight = index
+        return lights[index]
     }
 
     /// Seven rounds build one world. Each round starts with everything the earlier days added.
@@ -161,6 +189,7 @@ struct CreationGame: View {
 
 private struct CreationBoard: View {
     @ObservedObject var s: GameSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State var day: CreationDay
     let total: Int
     @State private var grownAt = [Creation: Date]()
@@ -169,14 +198,19 @@ private struct CreationBoard: View {
     @State private var miss: Creation?
     @State private var shake = 0.0
     @State private var restedSince = Date()
+    @State private var sunsetStart = Date()
 
     private let restSeconds = 5.0
 
     var body: some View {
         VStack(spacing: 8) {
-            world
-            if !s.solved && day.day < 7 {
-                if day.stamping { stamps } else { tray.zIndex(1) }
+            if day.twilight && !s.solved {
+                discoveries
+            } else {
+                world
+                if !s.solved && day.day < 7 {
+                    if day.stamping { stamps } else { tray.zIndex(1) }
+                }
             }
         }
         .padding(.vertical, 4)
@@ -185,8 +219,11 @@ private struct CreationBoard: View {
                     source: day.day == 7 ? "שבת! העולם שלם" : "גררו אל העולם את מה שהתחדש בו היום",
                     hint: day.day < 7)
             s.onNumber = { index in
-                if day.tray.indices.contains(index) { choose(day.tray[index]) }
+                if day.twilight { discover(index) }
+                else if day.tray.indices.contains(index) { choose(day.tray[index]) }
             }
+            // The shared number shortcuts stop at nine. Letters א–י and A–J cover all ten.
+            s.onLetter = { index in if day.twilight { discover(index) } }
         }
         .modifier(LoopingSong(name: "shabbat_song", on: day.day == 7, reader: s.reader))
         .task {
@@ -204,7 +241,9 @@ private struct CreationBoard: View {
             Canvas { ctx, size in
                 let drift = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 6) / 6 * 2 * .pi
                 let candle = s.solved ? 1 : min(1, max(0, time.date.timeIntervalSince(restedSince) / restSeconds))
-                WorldArt(size: size, drift: drift).draw(in: &ctx, grown: { grown($0, time.date) }, candle: shabbat ? candle : nil)
+                let sunset = reduceMotion ? 1 : min(1, max(0, time.date.timeIntervalSince(sunsetStart) / 1.6))
+                WorldArt(size: size, drift: drift).draw(in: &ctx, grown: { grown($0, time.date) },
+                                                      candle: shabbat ? candle : nil, sunset: day.twilight ? CGFloat(sunset) : 0)
             }
         }
         .overlay(alignment: .top) {
@@ -236,6 +275,105 @@ private struct CreationBoard: View {
         guard let start = grownAt[item] else { return 1 }
         let t = min(1, max(0, now.timeIntervalSince(start) / 0.9))
         return CGFloat(t * t * (3 - 2 * t))
+    }
+
+    private func discover(_ index: Int) {
+        guard !s.solved, let gift = day.discover(index) else { return }
+        s.dismissHint()
+        s.say([gift.name, gift.detail])
+    }
+
+    private var discoveries: some View {
+        GeometryReader { space in
+            // A short landscape phone still shows the explanation while the lights are in reach.
+            let wide = space.size.width >= 550 && space.size.height < 360
+            let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
+            let width = wide ? (space.size.width - 10) / 2 : space.size.width
+            let height = wide ? max(204, space.size.height) : max(224, min(380, space.size.height * 0.55))
+            let side = max(44, min((width - 48) / 5, height * 0.21))
+            ScrollViewReader { scroll in
+                ScrollView {
+                    layout {
+                        world.frame(width: width, height: height)
+                            .overlay(alignment: .top) { lights(side: side) }
+                            .id("lights")
+                        explanations.frame(width: width)
+                    }
+                    .padding(.bottom, 4)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: s.hint) { _, showing in
+                    if showing { scroll.scrollTo(day.readyForShabbat ? "continue" : "lights") }
+                }
+                .onChange(of: day.readyForShabbat) { _, complete in
+                    if complete { scroll.scrollTo("continue", anchor: .bottom) }
+                }
+            }
+        }
+    }
+
+    private var explanations: some View {
+        VStack(spacing: 10) {
+            Text("גילינו \(day.opened.count) מתוך \(day.lights.count)")
+                .font(.perek(.headline, .bold)).foregroundStyle(Color.tealGame)
+            if let index = day.selectedLight {
+                let gift = day.lights[index]
+                TwilightReading(reader: s.reader, detail: gift.detail, gift: gift) { discover(index) }
+                    .accessibilityIdentifier("twilight-discovery")
+            }
+            if day.readyForShabbat {
+                let additions = HebrewLessons.shared.twilight.additions
+                ForEach(additions.indices, id: \.self) { index in
+                    TwilightReading(reader: s.reader, detail: additions[index]) { s.say(additions[index]) }
+                        .accessibilityIdentifier("twilight-addition-\(index)")
+                }
+                Button {
+                    if day.readyForShabbat { s.answer(true) }
+                } label: {
+                    Text("לקראת שבת").font(.perek(.title3, .bold)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color.tealGame, in: Capsule())
+                        .overlay(Capsule().strokeBorder(s.hint ? Color.orange : .clear, lineWidth: 4))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("twilight-continue")
+                .id("continue")
+            }
+        }
+    }
+
+    private func lights(side: CGFloat) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(side), spacing: 8), count: 5), spacing: 6) {
+            ForEach(day.lights.indices, id: \.self) { index in
+                let open = day.opened.contains(index)
+                let pointed = s.hint && day.nextLight == index
+                let selected = day.selectedLight == index
+                let ring: Color = pointed ? .yellow : selected ? .tealGame : .white.opacity(0.7)
+                Button { discover(index) } label: {
+                    ZStack {
+                        if open {
+                            Circle().fill(Color.paper)
+                            Art(day.lights[index].art).padding(5)
+                        } else {
+                            Circle().fill(Color(hex: "322452").opacity(0.85))
+                            Image(systemName: "sparkles").font(.system(size: side * 0.59))
+                                .foregroundStyle(Color(hex: "FFE994"))
+                                .shadow(color: .orange, radius: 4)
+                                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
+                        }
+                    }
+                    .frame(width: side, height: side)
+                    .overlay(Circle().strokeBorder(ring, lineWidth: pointed || selected ? 4 : 1))
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(open ? day.lights[index].name : "אור \(index + 1) לגילוי")
+                .accessibilityValue(pointed ? "רמז" : "")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("twilight-light-\(index)")
+            }
+        }
+        .padding(.top, 10)
     }
 
     private func choose(_ item: Creation) {
@@ -318,7 +456,14 @@ private struct CreationBoard: View {
             }
             .buttonStyle(AnswerStyle(preview: { s.reader.preview("כי טוב") })).accessibilityLabel("חותמת כי טוב").accessibilityIdentifier("creation-stamp")
             Button {
-                if let result = day.finishStamps() { s.answer(result) }
+                guard day.stamping else { return }
+                if let result = day.finishStamps() {
+                    s.answer(result)
+                } else if day.twilight {
+                    s.dismissHint()
+                    sunsetStart = Date()
+                    s.ask(HebrewLessons.shared.twilight.question, source: "אבות ה׳, ו׳")
+                }
             } label: {
                 Text("סיימתי").font(.perek(.headline)).foregroundStyle(.white).frame(width: 84, height: 60)
                     .background(Color.tealGame, in: RoundedRectangle(cornerRadius: 16))
@@ -328,6 +473,38 @@ private struct CreationBoard: View {
         .padding(12)
         .background(Color(hex: "FBEFD0"), in: RoundedRectangle(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(hex: "D9B777"), lineWidth: 2))
+    }
+}
+
+/// Replay a discovery or one attributed addition without changing the discovery count.
+private struct TwilightReading: View {
+    @ObservedObject var reader: BoardReader
+    let detail: String
+    var gift: TwilightLesson.Gift? = nil
+    let replay: () -> Void
+
+    var body: some View {
+        Button(action: replay) {
+            HStack(spacing: 8) {
+                if let gift { Art(gift.art).frame(width: 72, height: 72) }
+                VStack(spacing: 4) {
+                    if let gift { line(gift.name, style: .title3).bold() }
+                    line(detail, style: .body)
+                }
+                .frame(maxWidth: .infinity)
+                if reader.soundOn { Image(systemName: "speaker.wave.2").foregroundStyle(Color.tealGame).accessibilityHidden(true) }
+            }
+            .multilineTextAlignment(.center).foregroundStyle(Color.ink)
+            .padding(10).frame(minHeight: 48)
+            .background(gift == nil ? Color(hex: "FBEFD0") : .white, in: RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func line(_ text: String, style: Font.TextStyle) -> some View {
+        let span = reader.reading(text).flatMap { reader.emphasis(for: $0) }
+        return SpokenText(text: text, active: span, emphasis: .perek(style, .bold), color: Color(hex: "973F05"))
+            .font(.perek(style)).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -399,7 +576,7 @@ private struct WorldArt {
     }
 
     /// `grown` says how much of each creation has appeared, from 0 to 1. A candle turns the scene into a quiet Shabbat.
-    func draw(in ctx: inout GraphicsContext, grown: (Creation) -> CGFloat, candle: Double?) {
+    func draw(in ctx: inout GraphicsContext, grown: (Creation) -> CGFloat, candle: Double?, sunset: CGFloat) {
         let all = Path(CGRect(origin: .zero, size: size))
         let light = grown(.light), sky = grown(.sky)
         ctx.fill(all, with: .linearGradient(Gradient(colors: [Color(hex: "070B1C"), Color(hex: "101B3A")]),
@@ -424,6 +601,14 @@ private struct WorldArt {
         // Until there is light, the deep is dark.
         if light < 1 { ctx.fill(all, with: .color(Color(hex: "050816").opacity(0.72 * Double(1 - light)))) }
         if sky > 0 { drawSky(sky, in: &ctx) }
+        if sunset > 0 {
+            var dusk = ctx
+            dusk.opacity = 0.88 * Double(sunset)
+            let colors = Gradient(colors: [Color(hex: "241F5C"), Color(hex: "AF537B"), Color(hex: "FFAB61"), .clear])
+            dusk.fill(all, with: .linearGradient(colors, startPoint: .zero, endPoint: CGPoint(x: 0, y: h * 0.95)))
+            let sun = CGPoint(x: w * (0.84 - 0.16 * sunset), y: h * (0.22 + 0.39 * sunset))
+            draw(.sun, at: sun, side: unit * 0.24, in: &ctx)
+        }
         let land = grown(.land)
         if land > 0 { drawLand(land, in: &ctx) }
         let stars = grown(.stars)
@@ -434,6 +619,7 @@ private struct WorldArt {
             }
         }
         for home in Self.homes {
+            if sunset > 0 && home.item == .sun { continue }
             let share = grown(home.item)
             guard share > 0 else { continue }
             var at = CGPoint(x: w * home.x, y: h * home.y)
