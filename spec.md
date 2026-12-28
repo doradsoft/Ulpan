@@ -471,6 +471,8 @@ Platform exception (Android) An Android build made with `-PreviewGames` offers o
 
 These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נוער). A dash means no calendar match, * means any nonempty match of this kind, and @pictures selects the union of the painting metadata. Use the RGB fill and edge with the shared artwork stem. The final column selects the SwiftUI game family.
 
+Test the age ranges of the calibrated lessons against the decisions in [#124](https://github.com/doradsoft/Ulpan/issues/124). Check that each supported level appears in the filter and can be launched. Test what the child has to do at higher levels, including multi-step time problems, deeper board puzzles, moving matchsticks among shapes and finding every axis of a folded sheet. A larger number of otherwise identical questions is insufficient.
+
 ### Age guidance
 
 | Level | Label | Range | Spoken guidance |

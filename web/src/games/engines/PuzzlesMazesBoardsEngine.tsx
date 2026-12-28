@@ -7,6 +7,8 @@ import type { Level } from "@/core/types";
 import type { GameEngineProps } from "@/games/types";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MatchsticksGame } from "./MatchsticksGame";
+import { SymmetryGame } from "./SymmetryGame";
 import { drag } from "./drag";
 
 function randInt(min: number, max: number): number {
@@ -1912,1105 +1914,13 @@ function MagicSquaresGame(props: GameEngineProps) {
  * 5. MATCHSTICKS (EQUATIONS, SQUARE/TRIANGLE NETS & FISH)
  * ========================================================================== */
 
-interface StickSeg {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-
-interface MatchstickPuzzle {
-  question: string;
-  source: string;
-  completion: string;
-  segs: StickSeg[];
-  fixedSegs: StickSeg[];
-  startMask: number;
-  goalMask: number;
-  moves: number;
-  removes: boolean;
-  isRight: (mask: number) => boolean;
-}
-
-const MATCH_DIGIT_MASKS = [
-  0b0111111, // 0
-  0b0000110, // 1
-  0b1011011, // 2
-  0b1001111, // 3
-  0b1100110, // 4
-  0b1101101, // 5
-  0b1111101, // 6
-  0b0000111, // 7
-  0b1111111, // 8
-  0b1101111, // 9
-] as const;
-
-const MATCH_ALT_DIGITS: Record<number, number> = {
-  124: 6,
-  103: 9,
-};
-
-const DIGIT_LOCAL_SEGS: readonly StickSeg[] = [
-  { x1: 0, y1: 0, x2: 1, y2: 0 },
-  { x1: 1, y1: 0, x2: 1, y2: 1 },
-  { x1: 1, y1: 1, x2: 1, y2: 2 },
-  { x1: 0, y1: 2, x2: 1, y2: 2 },
-  { x1: 0, y1: 1, x2: 0, y2: 2 },
-  { x1: 0, y1: 0, x2: 0, y2: 1 },
-  { x1: 0, y1: 1, x2: 1, y2: 1 },
-];
-
-function decodeMatchNumber(
-  mask: number,
-  offset: number,
-  len: number,
-): number | null {
-  let num = 0;
-  for (let i = 0; i < len; i++) {
-    const bits = (mask >>> ((offset + i) * 7)) & 0x7f;
-    let d = MATCH_DIGIT_MASKS.indexOf(
-      bits as (typeof MATCH_DIGIT_MASKS)[number],
-    );
-    if (d < 0) d = MATCH_ALT_DIGITS[bits] ?? -1;
-    if (d < 0 || (i === 0 && len > 1 && d === 0)) return null;
-    num = num * 10 + d;
-  }
-  return num;
-}
-
-function encodeMatchEquation(
-  nums: [number, number, number],
-  lengths: [number, number, number],
-  minus: boolean,
-  times: boolean,
-): number {
-  const totalDigits = lengths[0] + lengths[1] + lengths[2];
-  let mask = times
-    ? 0
-    : (1 << (totalDigits * 7)) | (minus ? 0 : 1 << (totalDigits * 7 + 1));
-  const str = `${String(nums[0]).padStart(lengths[0], "0")}${String(nums[1]).padStart(lengths[1], "0")}${String(nums[2]).padStart(lengths[2], "0")}`;
-  for (let i = 0; i < str.length; i++) {
-    const d = Number(str[i]);
-    mask |= (MATCH_DIGIT_MASKS[d] ?? 0) << (i * 7);
-  }
-  return mask;
-}
-
-function buildEquationPuzzle(
-  moves: number,
-  times: boolean,
-  allowSignChange: boolean,
-  maxResult: number,
-): MatchstickPuzzle {
-  for (let tries = 0; tries < 300; tries++) {
-    const minus = !times && Math.random() < 0.5;
-    let a = 0;
-    let b = 0;
-    let c = 0;
-    if (times) {
-      a = randInt(2, 9);
-      b = randInt(2, 9);
-      c = a * b;
-    } else {
-      b = randInt(1, Math.min(9, maxResult - 1));
-      c = randInt(1, maxResult);
-      if (!minus) {
-        if (c <= b) continue;
-        a = c - b;
-      } else {
-        if (b + c > maxResult) continue;
-        a = b + c;
-      }
-      if (a > 9 && maxResult <= 9) continue;
-    }
-    const lengths: [number, number, number] = [
-      String(a).length,
-      String(b).length,
-      String(c).length,
-    ];
-    const totalDigits = lengths[0] + lengths[1] + lengths[2];
-    const places = totalDigits * 7 + (times ? 0 : 2);
-    if (places > 30) continue;
-
-    const goalMask = encodeMatchEquation([a, b, c], lengths, minus, times);
-    const checkRight = (m: number) => {
-      if (!times && ((m >>> (totalDigits * 7)) & 1) === 0) return false;
-      const n0 = decodeMatchNumber(m, 0, lengths[0]);
-      const n1 = decodeMatchNumber(m, lengths[0], lengths[1]);
-      const n2 = decodeMatchNumber(m, lengths[0] + lengths[1], lengths[2]);
-      if (n0 === null || n1 === null || n2 === null) return false;
-      if (times) return n0 * n1 === n2;
-      const isPlus = ((m >>> (totalDigits * 7 + 1)) & 1) === 1;
-      return isPlus ? n0 + n1 === n2 : n0 - n1 === n2;
-    };
-
-    const maxPlace = allowSignChange ? places : totalDigits * 7;
-    const onBits: number[] = [];
-    const offBits: number[] = [];
-    for (let p = 0; p < maxPlace; p++) {
-      if (!times && p === totalDigits * 7) continue; // horizontal minus bar stays
-      if ((goalMask >>> p) & 1) onBits.push(p);
-      else offBits.push(p);
-    }
-
-    for (let sub = 0; sub < 80; sub++) {
-      const rem = shuffleArray(onBits).slice(0, moves);
-      const add = shuffleArray(offBits).slice(0, moves);
-      let startMask = goalMask;
-      for (const r of rem) startMask &= ~(1 << r);
-      for (const ad of add) startMask |= 1 << ad;
-      const legible =
-        decodeMatchNumber(startMask, 0, lengths[0]) !== null &&
-        decodeMatchNumber(startMask, lengths[0], lengths[1]) !== null &&
-        decodeMatchNumber(startMask, lengths[0] + lengths[1], lengths[2]) !==
-          null;
-      if (legible && !checkRight(startMask)) {
-        // Build segment coordinates (LTR equation layout)
-        const corners: { x: number; y: number }[] = [];
-        let x = 0;
-        for (let i = 0; i < lengths[0]; i++) {
-          corners.push({ x, y: 0 });
-          x += 1.5;
-        }
-        const signCorner = { x, y: 0 };
-        x += 1.5;
-        for (let i = 0; i < lengths[1]; i++) {
-          corners.push({ x, y: 0 });
-          x += 1.5;
-        }
-        const eqCorner = { x, y: 0 };
-        x += 1.5;
-        for (let i = 0; i < lengths[2]; i++) {
-          corners.push({ x, y: 0 });
-          x += 1.5;
-        }
-
-        const segs: StickSeg[] = [];
-        for (const cr of corners) {
-          for (const ls of DIGIT_LOCAL_SEGS) {
-            segs.push({
-              x1: ls.x1 + cr.x,
-              y1: ls.y1 + cr.y,
-              x2: ls.x2 + cr.x,
-              y2: ls.y2 + cr.y,
-            });
-          }
-        }
-        if (!times) {
-          segs.push({
-            x1: signCorner.x,
-            y1: 1,
-            x2: signCorner.x + 1,
-            y2: 1,
-          });
-          segs.push({
-            x1: signCorner.x + 0.5,
-            y1: 0.5,
-            x2: signCorner.x + 0.5,
-            y2: 1.5,
-          });
-        }
-        const fixedSegs: StickSeg[] = [
-          { x1: eqCorner.x, y1: 0.8, x2: eqCorner.x + 1, y2: 0.8 },
-          { x1: eqCorner.x, y1: 1.25, x2: eqCorner.x + 1, y2: 1.25 },
-        ];
-        if (times) {
-          fixedSegs.push(
-            {
-              x1: signCorner.x + 0.15,
-              y1: 0.65,
-              x2: signCorner.x + 0.85,
-              y2: 1.35,
-            },
-            {
-              x1: signCorner.x + 0.85,
-              y1: 0.65,
-              x2: signCorner.x + 0.15,
-              y2: 1.35,
-            },
-          );
-        }
-
-        const orderWords = [
-          "מזיזים מקל אחד",
-          "מזיזים שני מקלות",
-          "מזיזים שלושה מקלות",
-        ];
-        return {
-          question: "מתקנים את התרגיל!",
-          source: `${orderWords[moves - 1] ?? "מזיזים מקל"} כדי שהתרגיל יהיה נכון`,
-          completion: "התרגיל נכון!",
-          segs,
-          fixedSegs,
-          startMask,
-          goalMask,
-          moves,
-          removes: false,
-          isRight: checkRight,
-        };
-      }
-    }
-  }
-  // Safe fallback: 6 + 4 = 4 -> move 1 stick to 0 + 4 = 4 or 8 - 4 = 4
-  const lengths: [number, number, number] = [1, 1, 1];
-  const goalMask = encodeMatchEquation([8, 4, 4], lengths, true, false);
-  const startMask = encodeMatchEquation([6, 4, 4], lengths, false, false);
-  return {
-    question: "מתקנים את התרגיל!",
-    source: "מזיזים מקל אחד כדי שהתרגיל יהיה נכון",
-    completion: "התרגיל נכון!",
-    segs: [
-      ...DIGIT_LOCAL_SEGS,
-      ...DIGIT_LOCAL_SEGS.map((s) => ({ ...s, x1: s.x1 + 3, x2: s.x2 + 3 })),
-      ...DIGIT_LOCAL_SEGS.map((s) => ({ ...s, x1: s.x1 + 6, x2: s.x2 + 6 })),
-      { x1: 1.5, y1: 1, x2: 2.5, y2: 1 },
-      { x1: 2, y1: 0.5, x2: 2, y2: 1.5 },
-    ],
-    fixedSegs: [
-      { x1: 4.5, y1: 0.8, x2: 5.5, y2: 0.8 },
-      { x1: 4.5, y1: 1.25, x2: 5.5, y2: 1.25 },
-    ],
-    startMask,
-    goalMask,
-    moves: 1,
-    removes: false,
-    isRight: (m) => {
-      if (((m >>> 21) & 1) === 0) return false;
-      const n0 = decodeMatchNumber(m, 0, 1);
-      const n1 = decodeMatchNumber(m, 1, 1);
-      const n2 = decodeMatchNumber(m, 2, 1);
-      if (n0 === null || n1 === null || n2 === null) return false;
-      const isPlus = ((m >>> 22) & 1) === 1;
-      return isPlus ? n0 + n1 === n2 : n0 - n1 === n2;
-    },
-  };
-}
-
-function buildSquareRemovalPuzzle(): MatchstickPuzzle {
-  // 2x2 grid of 12 sticks -> remove 2 sticks to leave 2 squares (outer 2x2 + 1 inner 1x1)
-  const segs: StickSeg[] = [];
-  for (let y = 0; y <= 2; y++) {
-    for (let x = 0; x < 2; x++) segs.push({ x1: x, y1: y, x2: x + 1, y2: y });
-  }
-  for (let y = 0; y < 2; y++) {
-    for (let x = 0; x <= 2; x++) segs.push({ x1: x, y1: y, x2: x, y2: y + 1 });
-  }
-  const bitOf = (x1: number, y1: number, x2: number, y2: number) =>
-    segs.findIndex(
-      (s) => s.x1 === x1 && s.y1 === y1 && s.x2 === x2 && s.y2 === y2,
-    );
-  const faces: number[] = [];
-  for (let side = 1; side <= 2; side++) {
-    for (let y = 0; y <= 2 - side; y++) {
-      for (let x = 0; x <= 2 - side; x++) {
-        let f = 0;
-        for (let i = 0; i < side; i++) {
-          f |= 1 << bitOf(x + i, y, x + i + 1, y);
-          f |= 1 << bitOf(x + i, y + side, x + i + 1, y + side);
-          f |= 1 << bitOf(x, y + i, x, y + i + 1);
-          f |= 1 << bitOf(x + side, y + i, x + side, y + i + 1);
-        }
-        faces.push(f);
-      }
-    }
-  }
-  const startMask = (1 << 12) - 1;
-  // Removing middle right horizontal & middle bottom vertical leaves outer 2x2 + top-left 1x1 = 2 squares
-  const goalMask =
-    startMask & ~(1 << bitOf(1, 1, 2, 1)) & ~(1 << bitOf(1, 1, 1, 2));
-
-  return {
-    question: "עושים שני ריבועים!",
-    source:
-      "מסירים שני מקלות כך שיישארו בדיוק שני ריבועים שלמים (ללא מקלות מיותרים)",
-    completion: "בדיוק!",
-    segs,
-    fixedSegs: [],
-    startMask,
-    goalMask,
-    moves: 2,
-    removes: true,
-    isRight: (m) => {
-      const whole = faces.filter((f) => (f & m) === f);
-      const union = whole.reduce((a, b) => a | b, 0);
-      return union === m && whole.length === 2;
-    },
-  };
-}
-
-function dealMatchsticks(level: Level): MatchstickPuzzle[] {
-  if (level === 2) {
-    return [
-      buildEquationPuzzle(1, false, true, 9),
-      buildSquareRemovalPuzzle(),
-      buildEquationPuzzle(1, false, true, 18),
-    ];
-  }
-  if (level === 3) {
-    return [
-      buildEquationPuzzle(2, false, true, 18),
-      buildSquareRemovalPuzzle(),
-      buildEquationPuzzle(2, true, false, 81),
-    ];
-  }
-  return [
-    buildEquationPuzzle(1, false, false, 9),
-    buildEquationPuzzle(1, false, true, 9),
-    buildSquareRemovalPuzzle(),
-  ];
-}
-
-function MatchsticksGame(props: GameEngineProps) {
-  const {
-    level,
-    stage,
-    dealNonce,
-    solved,
-    hintActive,
-    configureStage,
-    submitAnswer,
-    dismissHint,
-  } = props;
-
-  const rounds = useMemo(
-    () =>
-      DealHistory.dealFresh(
-        `MATCHSTICKS:${level}:${dealNonce}`,
-        (d) => d.map((r) => `${r.startMask}-${r.goalMask}`).join(";"),
-        () => dealMatchsticks(level),
-      ),
-    [level, dealNonce],
-  );
-
-  const round = rounds[stage] ?? rounds[0];
-  const [mask, setMask] = useState<number>(round?.startMask ?? 0);
-  const [liftedBit, setLiftedBit] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!round) return;
-    setMask(round.startMask);
-    setLiftedBit(null);
-  }, [round]);
-
-  useEffect(() => {
-    if (!round) return;
-    configureStage({
-      total: rounds.length,
-      question: round.question,
-      source: round.source,
-      hasHint: true,
-    });
-  }, [round, rounds.length, configureStage]);
-
-  if (!round) return null;
-
-  const shownMask = solved ? round.goalMask : mask;
-  const allSegs = [...round.segs, ...round.fixedSegs];
-  const minX = Math.min(...allSegs.flatMap((s) => [s.x1, s.x2])) - 0.5;
-  const maxX = Math.max(...allSegs.flatMap((s) => [s.x1, s.x2])) + 0.5;
-  const minY = Math.min(...allSegs.flatMap((s) => [s.y1, s.y2])) - 0.5;
-  const maxY = Math.max(...allSegs.flatMap((s) => [s.y1, s.y2])) + 0.5;
-
-  const movedOut = popcount(round.startMask & ~shownMask);
-  const hintRemoveBit =
-    hintActive && !solved
-      ? round.segs.findIndex(
-          (_, i) =>
-            ((shownMask >>> i) & 1) === 1 && ((round.goalMask >>> i) & 1) === 0,
-        )
-      : -1;
-  const hintAddBit =
-    hintActive && !solved && !round.removes
-      ? round.segs.findIndex(
-          (_, i) =>
-            ((shownMask >>> i) & 1) === 0 && ((round.goalMask >>> i) & 1) === 1,
-        )
-      : -1;
-
-  const tapSeg = (bit: number, from = liftedBit) => {
-    if (solved) return;
-    dismissHint();
-    const isOn = ((mask >>> bit) & 1) === 1;
-
-    if (round.removes) {
-      const next = isOn ? mask & ~(1 << bit) : mask | (1 << bit);
-      setMask(next);
-      const removed = popcount(round.startMask & ~next);
-      if (removed === round.moves && popcount(~round.startMask & next) === 0) {
-        if (round.isRight(next)) {
-          submitAnswer(true, { completionSpeech: round.completion });
-        } else {
-          submitAnswer(false);
-        }
-      }
-      return;
-    }
-
-    // Move mode: tap an occupied stick to lift it, then tap an empty slot to place it
-    if (from === null) {
-      if (isOn) setLiftedBit(bit);
-    } else if (from === bit) {
-      setLiftedBit(null);
-    } else if (!isOn) {
-      const next = (mask & ~(1 << from)) | (1 << bit);
-      setLiftedBit(null);
-      setMask(next);
-      const diff = popcount(round.startMask & ~next);
-      if (diff <= round.moves && round.isRight(next)) {
-        submitAnswer(true, { completionSpeech: round.completion });
-      }
-    } else {
-      setLiftedBit(bit);
-    }
-  };
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 12,
-        width: "100%",
-      }}
-    >
-      <div
-        style={{
-          fontWeight: 800,
-          color: "var(--teal)",
-        }}
-      >
-        {round.removes
-          ? `הוסרו ${movedOut} מתוך ${round.moves} מקלות`
-          : liftedBit !== null
-            ? "בחרו מקום פנוי להנחת המקל"
-            : `הוזזו ${movedOut} מתוך ${round.moves} מקלות`}
-      </div>
-
-      <div
-        dir="ltr"
-        data-drop-board
-        style={{
-          width: "100%",
-          maxWidth: 680,
-          background: "#23392E",
-          border: "4px solid #8A5B36",
-          borderRadius: 22,
-          padding: 18,
-        }}
-      >
-        <svg
-          viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`}
-          style={{ width: "100%", maxHeight: 280, userSelect: "none" }}
-        >
-          {/* Fixed Sticks (= and x) */}
-          {round.fixedSegs.map((s, idx) => (
-            <line
-              key={`fix-${idx}`}
-              x1={s.x1}
-              y1={s.y1}
-              x2={s.x2}
-              y2={s.y2}
-              stroke="#E7BA78"
-              strokeWidth={0.16}
-              strokeLinecap="round"
-            />
-          ))}
-
-          {/* Interactive Matchstick Slots */}
-          {round.segs.map((s, bit) => {
-            const isOn = ((shownMask >>> bit) & 1) === 1;
-            const isLifted = liftedBit === bit;
-            const isHint = bit === hintRemoveBit || bit === hintAddBit;
-            const movable = !solved && !round.removes;
-            // Give the stick its own viewport so the floating preview has
-            // the same angle and size as this segment on the board.
-            const x = Math.min(s.x1, s.x2) - 0.12;
-            const y = Math.min(s.y1, s.y2) - 0.12;
-            const w = Math.abs(s.x2 - s.x1) + 0.24;
-            const h = Math.abs(s.y2 - s.y1) + 0.24;
-            return (
-              <g
-                key={bit}
-                data-destination={movable && !isOn ? String(bit) : undefined}
-                {...(movable && isOn
-                  ? drag((to) => tapSeg(Number(to), bit), "svg")
-                  : {})}
-                onClick={() => tapSeg(bit)}
-                style={{
-                  cursor: solved
-                    ? "default"
-                    : movable && isOn
-                      ? "grab"
-                      : "pointer",
-                }}
-              >
-                {/* Wide invisible hit target */}
-                <line
-                  x1={s.x1}
-                  y1={s.y1}
-                  x2={s.x2}
-                  y2={s.y2}
-                  stroke="transparent"
-                  strokeWidth={0.44}
-                  strokeLinecap="round"
-                />
-                {/* Empty Groove */}
-                {!isOn && (
-                  <line
-                    x1={s.x1}
-                    y1={s.y1}
-                    x2={s.x2}
-                    y2={s.y2}
-                    stroke={
-                      isHint
-                        ? "#FFC23C"
-                        : liftedBit !== null
-                          ? "rgba(255,255,255,0.34)"
-                          : "rgba(255,255,255,0.13)"
-                    }
-                    strokeWidth={0.13}
-                    strokeDasharray="0.16 0.14"
-                    strokeLinecap="round"
-                  />
-                )}
-                {/* Matchstick */}
-                {isOn && (
-                  <svg
-                    x={x}
-                    y={y}
-                    width={w}
-                    height={h}
-                    viewBox={`${x} ${y} ${w} ${h}`}
-                  >
-                    <line
-                      x1={s.x1}
-                      y1={s.y1}
-                      x2={s.x2}
-                      y2={s.y2}
-                      stroke={
-                        isLifted ? "#38F29B" : isHint ? "#FFC23C" : "#F3C77E"
-                      }
-                      strokeWidth={isLifted ? 0.2 : 0.16}
-                      strokeLinecap="round"
-                    />
-                    <circle
-                      cx={s.x1 + (s.x2 - s.x1) * 0.12}
-                      cy={s.y1 + (s.y2 - s.y1) * 0.12}
-                      r={0.11}
-                      fill="#D64531"
-                    />
-                  </svg>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      {!solved && mask !== round.startMask && (
-        <button
-          type="button"
-          className="choice-btn"
-          onClick={() => {
-            setMask(round.startMask);
-            setLiftedBit(null);
-          }}
-        >
-          מההתחלה
-        </button>
-      )}
-    </div>
-  );
-}
+// The layouts, generators and move budget live in sticks.ts and MatchsticksGame.tsx.
 
 /* ============================================================================
  * 6. SYMMETRY (MIRROR HALF, MOSAIC PAINTING & SYMMETRY AXIS FOLDING)
  * ========================================================================== */
 
-const MIRROR_TWINS = [
-  { id: "butterfly", pic: "object_butterfly", name: "פרפר" },
-  { id: "bear", pic: "object_face_bear", name: "דוב" },
-  { id: "lion", pic: "object_face_lion", name: "אריה" },
-  { id: "rabbit", pic: "object_face_rabbit", name: "ארנב" },
-  { id: "mouse", pic: "object_face_mouse", name: "עכבר" },
-  { id: "fox", pic: "object_face_fox", name: "שועל" },
-  { id: "frog", pic: "object_frog", name: "צפרדע" },
-  { id: "owl", pic: "object_owl", name: "ינשוף" },
-  { id: "crown", pic: "object_crown", name: "כתר" },
-  { id: "flower", pic: "object_flower", name: "פרח" },
-] as const;
-
-const MIRROR_PAINTS: Record<string, { color: string; name: string }> = {
-  r: { color: "#E5533D", name: "אדום" },
-  o: { color: "#FF9A3D", name: "כתום" },
-  y: { color: "#FFD24A", name: "צהוב" },
-  g: { color: "#56B85F", name: "ירוק" },
-  b: { color: "#3F97E0", name: "כחול" },
-  p: { color: "#A06BD6", name: "סגול" },
-  n: { color: "#9A6A45", name: "חום" },
-};
-
-type SymmetryRound =
-  | {
-      kind: "half";
-      twin: (typeof MIRROR_TWINS)[number];
-      pieces: { twin: (typeof MIRROR_TWINS)[number]; mirrored: boolean }[];
-    }
-  | {
-      kind: "paint";
-      question: string;
-      source: string;
-      axis: "side" | "water" | "slant" | "quarters";
-      wide: number;
-      high: number;
-      want: (string | null)[];
-      given: boolean[];
-    };
-
-function buildPaintMosaic(
-  axis: "side" | "water" | "slant" | "quarters",
-  rows: string[],
-  isGiven: (x: number, y: number, w: number, h: number) => boolean,
-): Extract<SymmetryRound, { kind: "paint" }> {
-  const high = rows.length;
-  const wide = rows[0]!.length;
-  const want: (string | null)[] = [];
-  const given: boolean[] = [];
-  for (let y = 0; y < high; y++) {
-    for (let x = 0; x < wide; x++) {
-      const ch = rows[y]![x]!;
-      want.push(ch === "." ? null : ch);
-      given.push(isGiven(x, y, wide, high));
-    }
-  }
-  const qMap = {
-    side: "משלימים את התמונה במראה!",
-    water: "מציירים את ההשתקפות במים!",
-    slant: "משלימים את הסימטריה מעבר לאלכסון!",
-    quarters: "משלימים את השטיח הסימטרי בארבעת הרבעים!",
-  };
-  const sMap = {
-    side: "בחרו צבע וצבעו את הצד השני כמו במראה אנכית",
-    water: "מה שקרוב לקו המים קרוב אליו גם בהשתקפות",
-    slant: "קו המראה עובר באלכסון מהפינה השמאלית העליונה לימנית התחתונה",
-    quarters: "שני קווי מראה: אנכי ואופקי במרכז השטיח",
-  };
-  return {
-    kind: "paint",
-    question: qMap[axis],
-    source: sMap[axis],
-    axis,
-    wide,
-    high,
-    want,
-    given,
-  };
-}
-
-function dealSymmetryRounds(level: Level): SymmetryRound[] {
-  if (level === 0) {
-    const sh = shuffleArray([...MIRROR_TWINS]);
-    return [0, 1, 2].map((i) => {
-      const twin = sh[i * 3]!;
-      const pcs: { twin: (typeof MIRROR_TWINS)[number]; mirrored: boolean }[] =
-        [
-          { twin, mirrored: true },
-          { twin: sh[i * 3 + 1]!, mirrored: true },
-        ];
-      if (i === 1) pcs.push({ twin: sh[5]!, mirrored: true });
-      if (i === 2) pcs.push({ twin, mirrored: false });
-      return { kind: "half", twin, pieces: shuffleArray(pcs) };
-    });
-  }
-
-  const halves = shuffleArray([
-    [".r.", "rrr", "rrr", ".rr", "..r"],
-    ["..g", ".gg", "ggg", "..n", "..n"],
-    ["bb.", "byb", "..b", "byb", "bb."],
-    [".rr", "rry", "rrr", "..y", "..y"],
-    [".yy", "yby", "yyy", "yrr", ".yy"],
-  ]);
-
-  if (level === 1) {
-    return halves.slice(0, 3).map((h) =>
-      buildPaintMosaic(
-        "side",
-        h.map((r) => r + [...r].reverse().join("")),
-        (x) => x < 3,
-      ),
-    );
-  }
-
-  const shores = [
-    ["....r...", "...rry..", "..rrryy.", ".nnnnnn."],
-    ["..r...g.", ".rrr.ggg", ".yyy.ggg", ".yby..n."],
-    ["r......r", "p..rr..p", "pppppppp", "ppynnypp"],
-  ];
-  const slants = [
-    [
-      "rryyb..",
-      "rryyb..",
-      "yyrrb..",
-      "yyrrb..",
-      "bbbb...",
-      ".....n.",
-      "......n",
-    ],
-    [
-      "oo.....",
-      "oooo...",
-      ".oooo..",
-      ".oooog.",
-      "..oogg.",
-      "...ggg.",
-      "......g",
-    ],
-  ];
-
-  const shore = pickOne(shores);
-  const slant = pickOne(slants);
-  const qTop = ["ryb", "gbr", "bry"].map((r) => r + [...r].reverse().join(""));
-  const quartersRows = [...qTop, ...[...qTop].reverse()];
-
-  if (level === 2) {
-    return [
-      buildPaintMosaic(
-        "side",
-        halves[0]!.map((r) => r + [...r].reverse().join("")),
-        (x) => x < 3,
-      ),
-      buildPaintMosaic(
-        "water",
-        [...shore, ...[...shore].reverse()],
-        (_, y) => y < 4,
-      ),
-      buildPaintMosaic("slant", slant, (x, y) => x <= y),
-    ];
-  }
-
-  return [
-    buildPaintMosaic(
-      "water",
-      [...shore, ...[...shore].reverse()],
-      (_, y) => y < 4,
-    ),
-    buildPaintMosaic("slant", slant, (x, y) => x <= y),
-    buildPaintMosaic("quarters", quartersRows, (x, y) => x < 3 && y < 3),
-  ];
-}
-
-function SymmetryGame(props: GameEngineProps) {
-  const {
-    level,
-    stage,
-    dealNonce,
-    solved,
-    hintActive,
-    configureStage,
-    submitAnswer,
-    dismissHint,
-  } = props;
-
-  const rounds = useMemo(
-    () =>
-      DealHistory.dealFresh(
-        `SYMMETRY:${level}:${dealNonce}`,
-        (d) => d.map((r) => (r.kind === "half" ? r.twin.id : r.axis)).join(";"),
-        () => dealSymmetryRounds(level),
-      ),
-    [level, dealNonce],
-  );
-
-  const round = rounds[stage] ?? rounds[0];
-  const [brush, setBrush] = useState<string>("r");
-  const [painted, setPainted] = useState<Record<number, string | null>>({});
-
-  useEffect(() => {
-    setPainted({});
-    if (round?.kind === "paint") {
-      const firstColor = round.want.find((c) => c !== null) ?? "r";
-      setBrush(firstColor);
-    }
-  }, [round]);
-
-  useEffect(() => {
-    if (!round) return;
-    if (round.kind === "half") {
-      configureStage({
-        total: rounds.length,
-        question: "מוצאים את החצי החסר!",
-        source: "בחרו את החצי שמשלים את התמונה כמו במראה",
-        hasHint: true,
-      });
-    } else {
-      configureStage({
-        total: rounds.length,
-        question: round.question,
-        source: round.source,
-        hasHint: true,
-      });
-    }
-  }, [round, rounds.length, configureStage]);
-
-  if (!round) return null;
-
-  if (round.kind === "half") {
-    return (
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 18,
-          width: "100%",
-        }}
-      >
-        {/* Left Half + Blank Right Half */}
-        <div
-          dir="ltr"
-          style={{
-            display: "flex",
-            width: 180,
-            height: 180,
-            borderRadius: 22,
-            background: "#FFFFFF",
-            border: "3px solid #C8D6D3",
-            overflow: "hidden",
-          }}
-        >
-          <div style={{ width: 90, height: 180, overflow: "hidden" }}>
-            <ArtImage
-              stem={round.twin.pic}
-              style={{ width: 180, height: 180, objectFit: "contain" }}
-            />
-          </div>
-          <div
-            style={{
-              width: 90,
-              height: 180,
-              overflow: "hidden",
-              borderLeft: "2.5px dashed #E79D13",
-              background: solved ? "transparent" : "#F5F8F7",
-            }}
-          >
-            {solved && (
-              <ArtImage
-                stem={round.twin.pic}
-                style={{
-                  width: 180,
-                  height: 180,
-                  marginLeft: -90,
-                  objectFit: "contain",
-                }}
-              />
-            )}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 14,
-            justifyContent: "center",
-          }}
-        >
-          {round.pieces.map((pc, idx) => {
-            const isRight = pc.twin.id === round.twin.id && pc.mirrored;
-            return (
-              <button
-                key={idx}
-                type="button"
-                dir="ltr"
-                disabled={solved}
-                onClick={() =>
-                  submitAnswer(isRight, {
-                    completionSpeech: round.twin.name,
-                  })
-                }
-                style={{
-                  width: 96,
-                  height: 136,
-                  borderRadius: 16,
-                  background: "#FFFFFF",
-                  border:
-                    (solved && isRight) || (hintActive && isRight)
-                      ? "3.5px solid #E79D13"
-                      : "2px solid #DFD5BF",
-                  overflow: "hidden",
-                  padding: 0,
-                  cursor: solved ? "default" : "pointer",
-                }}
-              >
-                <div style={{ width: 90, height: 130, overflow: "hidden" }}>
-                  <ArtImage
-                    stem={pc.twin.pic}
-                    style={{
-                      width: 180,
-                      height: 130,
-                      marginLeft: pc.mirrored ? -90 : 0,
-                      objectFit: "contain",
-                    }}
-                  />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
-  // Paint Mosaic
-  const usedPaints = Array.from(
-    new Set(round.want.filter((c): c is string => c !== null)),
-  );
-  const hintCell =
-    hintActive && !solved
-      ? round.want.findIndex(
-          (w, idx) => !round.given[idx] && (painted[idx] ?? null) !== w,
-        )
-      : -1;
-
-  const tapMosaicCell = (idx: number) => {
-    if (solved || round.given[idx]) return;
-    dismissHint();
-    const cur = painted[idx] ?? null;
-    const nextVal = cur === brush ? null : brush;
-    const next = { ...painted, [idx]: nextVal };
-    setPainted(next);
-
-    const allMatch = round.want.every(
-      (w, i) => round.given[i] || (next[i] ?? null) === w,
-    );
-    if (allMatch) {
-      submitAnswer(true, { completionSpeech: "בדיוק כמו במראה!" });
-    }
-  };
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 14,
-        width: "100%",
-      }}
-    >
-      <div
-        dir="ltr"
-        style={{
-          position: "relative",
-          background: "#241C49",
-          padding: 14,
-          borderRadius: 20,
-          display: "grid",
-          gridTemplateColumns: `repeat(${round.wide}, minmax(32px, 44px))`,
-          gap: 4,
-        }}
-      >
-        {round.want.map((w, idx) => {
-          const isGiven = round.given[idx]!;
-          const cKey = solved || isGiven ? w : (painted[idx] ?? null);
-          const bg = cKey
-            ? MIRROR_PAINTS[cKey]!.color
-            : "rgba(255,255,255,0.1)";
-          const isHint = hintCell === idx;
-          const x = idx % round.wide;
-          const y = Math.floor(idx / round.wide);
-          const onAxisBorderRight =
-            (round.axis === "side" || round.axis === "quarters") &&
-            x === round.wide / 2 - 1;
-          const onAxisBorderBottom =
-            (round.axis === "water" || round.axis === "quarters") &&
-            y === round.high / 2 - 1;
-          const isDiag = round.axis === "slant" && x === y;
-
-          return (
-            <button
-              key={idx}
-              type="button"
-              disabled={solved || isGiven}
-              onClick={() => tapMosaicCell(idx)}
-              style={{
-                aspectRatio: "1 / 1",
-                borderRadius: 6,
-                background: bg,
-                border: isHint
-                  ? "3px solid #FFC23C"
-                  : isDiag
-                    ? "2px dashed #9DF3FF"
-                    : "1px solid rgba(255,255,255,0.22)",
-                boxShadow: [
-                  onAxisBorderRight ? "3px 0 0 #9DF3FF" : "",
-                  onAxisBorderBottom ? "0 3px 0 #9DF3FF" : "",
-                ]
-                  .filter(Boolean)
-                  .join(", "),
-                cursor: solved || isGiven ? "default" : "pointer",
-              }}
-            />
-          );
-        })}
-      </div>
-
-      {/* Color Palette */}
-      {!solved && (
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 10,
-            justifyContent: "center",
-          }}
-        >
-          {usedPaints.map((pKey) => {
-            const info = MIRROR_PAINTS[pKey]!;
-            const active = brush === pKey;
-            return (
-              <button
-                key={pKey}
-                type="button"
-                onClick={() => setBrush(pKey)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "8px 14px",
-                  borderRadius: 999,
-                  background: active ? "#FFF4D1" : "#FFFFFF",
-                  border: active ? "3px solid #E79D13" : "2px solid #DFD5BF",
-                  fontWeight: 800,
-                  cursor: "pointer",
-                }}
-              >
-                <span
-                  style={{
-                    width: 22,
-                    height: 22,
-                    borderRadius: "50%",
-                    background: info.color,
-                    border: "1.5px solid rgba(0,0,0,0.2)",
-                  }}
-                />
-                <span>{info.name}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            className="choice-btn"
-            onClick={() => setPainted({})}
-          >
-            ניקוי
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
+// See SymmetryGame.tsx and symmetry.ts.
 
 /* ============================================================================
  * 7 & 8. MAZE & GYRO_MAZE (DFS MAZE, BFS SHORTEST PATH & TILT/PHYSICS BALL)
@@ -4036,28 +2946,52 @@ function checkersFeastingMove(pos: CheckersPos): BMove | null {
   return null;
 }
 
-function makeCheckersFeast(count: number): CheckersPos {
+function hasEarlyExit(pos: CheckersPos): boolean {
+  return pos.moves().some((jump) => {
+    const next = pos.step(jump);
+    return (
+      next.cells.some((piece) => piece < 0) &&
+      (!next.player || hasEarlyExit(next))
+    );
+  });
+}
+
+// A legal one-turn capture for every size if rejection sampling runs out.
+// The king puzzles also have at least one tempting but incomplete chain.
+const reserveCaptures = [
+  [35],
+  [35, 21],
+  [28, 10, 12],
+  [28, 17, 12, 49],
+  [12, 33, 37, 49, 10],
+];
+
+export function makeCheckersFeast(
+  count: number,
+  rng = Math.random,
+): CheckersPos {
   const dark = Array.from({ length: 64 }, (_, i) => i).filter(
     (i) => ((i % 8) + Math.floor(i / 8)) % 2 === 1,
   );
   for (let tries = 0; tries < 300; tries++) {
     const cells = new Array<number>(64).fill(0);
-    const queen = count > 2 && Math.random() < 0.5;
+    const queen = count > 2 && rng() < 0.5;
     const starts = dark.filter((sq) => queen || Math.floor(sq / 8) >= 4);
-    const from = pickOne(starts);
+    const from = starts[Math.floor(rng() * starts.length)]!;
     cells[from] = queen ? 2 : 1;
     const inner = dark.filter((sq) => {
       const x = sq % 8;
       const y = Math.floor(sq / 8);
       return sq !== from && x >= 1 && x <= 6 && y >= 1 && y <= 6;
     });
-    for (const sq of shuffleArray(inner).slice(0, count)) cells[sq] = -1;
+    for (const sq of shuffleArray(inner, rng).slice(0, count)) cells[sq] = -1;
     const pos = new CheckersPos(8, cells, true);
-    if (checkersFeastingMove(pos) !== null) return pos;
+    if (checkersFeastingMove(pos) && (count < 3 || hasEarlyExit(pos)))
+      return pos;
   }
   const fallback = new Array<number>(64).fill(0);
-  fallback[42] = 1;
-  fallback[35] = -1;
+  fallback[42] = count > 2 ? 2 : 1;
+  for (const square of reserveCaptures[count - 1]!) fallback[square] = -1;
   return new CheckersPos(8, fallback, true);
 }
 
@@ -4150,7 +3084,10 @@ interface BoardRoundSpec {
   careless: number;
 }
 
-function dealBoardRounds(chess: boolean, level: Level): BoardRoundSpec[] {
+export function dealBoardRounds(
+  chess: boolean,
+  level: Level,
+): BoardRoundSpec[] {
   if (chess) {
     const fullStart = ChessPos.fromFen(
       "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
@@ -4487,6 +3424,15 @@ function StrategyBoardGame({
   );
   const legalFromChosen = legalMoves.filter((m) => m.from === chosen);
 
+  const capture = useMemo(
+    () =>
+      spec.aim === "feast" && cur.pos.player && cur.pos instanceof CheckersPos
+        ? checkersFeastingMove(cur.pos)
+        : null,
+    [cur.pos, spec.aim],
+  );
+  const deadEnd =
+    spec.aim === "feast" && !capture && cur.pos.cells.some((c) => c < 0);
   const hintMove = useMemo((): BMove | null => {
     if (!hintActive || solved || !cur.pos.player) return null;
     if (spec.aim === "stars") {
@@ -4494,14 +3440,12 @@ function StrategyBoardGame({
       const direct = cur.pos.moves().find((m) => cur.stars.includes(m.to));
       return direct ?? cur.pos.moves()[0] ?? null;
     }
-    if (spec.aim === "feast" && cur.pos instanceof CheckersPos) {
-      return checkersFeastingMove(cur.pos);
-    }
+    if (spec.aim === "feast") return capture;
     if (spec.aim === "mate1" || spec.aim === "mate2") {
       return findForcedMate(cur.pos, maxTurns - cur.turns);
     }
     return alphaBetaBest(cur.pos, 2);
-  }, [hintActive, solved, cur, spec.aim, maxTurns]);
+  }, [hintActive, solved, cur, spec.aim, maxTurns, capture]);
 
   const tapSquare = (sq: number, from = chosen) => {
     if (solved || !cur.pos.player || crowning.length > 0) return;
@@ -4542,15 +3486,17 @@ function StrategyBoardGame({
       >
         {solved
           ? "ניצחתם!"
-          : !cur.pos.player
-            ? "המחשב חושב..."
-            : checkSq !== null
-              ? "שח! הצילו את המלך"
-              : !chess && cur.pos.moves().some((m) => m.taken >= 0)
-                ? "חייבים לאכול!"
-                : spec.aim === "stars"
-                  ? `נותרו ${cur.stars.length} כוכבים`
-                  : "התור שלכם"}
+          : deadEnd
+            ? "נסו מסלול אחר בעזרת ביטול צעד"
+            : !cur.pos.player
+              ? "המחשב חושב..."
+              : checkSq !== null
+                ? "שח! הצילו את המלך"
+                : !chess && cur.pos.moves().some((m) => m.taken >= 0)
+                  ? "חייבים לאכול!"
+                  : spec.aim === "stars"
+                    ? `נותרו ${cur.stars.length} כוכבים`
+                    : "התור שלכם"}
       </div>
 
       {/* Promotion Picker */}
@@ -4627,6 +3573,20 @@ function StrategyBoardGame({
               key={sq}
               type="button"
               disabled={solved}
+              data-hint={
+                isHint ? (hintMove.from === sq ? "from" : "to") : undefined
+              }
+              aria-label={
+                chess
+                  ? undefined
+                  : [
+                      `משבצת ${sq + 1}`,
+                      pc ? (Math.abs(pc) === 2 ? "מלכה" : "כלי") : "",
+                      pc ? (pc > 0 ? "שלכם" : "של היריב") : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+              }
               data-destination={
                 pc <= 0 && legalMoves.length && !crowning.length
                   ? String(sq)
@@ -4702,6 +3662,12 @@ function StrategyBoardGame({
           <button
             type="button"
             className="choice-btn"
+            data-hint={hintActive && deadEnd ? "undo" : undefined}
+            style={
+              hintActive && deadEnd
+                ? { outline: "4px solid #E79D13" }
+                : undefined
+            }
             onClick={() => {
               let idx = moments.length - 2;
               while (idx > 0 && !moments[idx]!.pos.player) idx--;
