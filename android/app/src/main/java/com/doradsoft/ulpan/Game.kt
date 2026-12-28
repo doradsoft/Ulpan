@@ -448,6 +448,8 @@ enum class Game(
         setOf(Subcategory.PUZZLES)),
     TANGRAM("טנגרם", "מלאו כל צללית בשבעת החלקים", "צללית", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.PUZZLES)),
+    SLIDING_PICTURE("תמונות בתנועה", "החליקו את החלקים עד שהתמונה תושלם", "תמונה", allLevels - Difficulty.BABY,
+        setOf(Subcategory.PUZZLES), pictureDates, pictureReadings),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
     LANG_DAILY("אנגלית בבית", "הקשיבו, מצאו את התמונה ואייתו את המילה", "תרגיל", allLevels - Difficulty.BABY,

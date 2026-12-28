@@ -188,6 +188,13 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  slidingPicture: dynamic(
+    () => import("@/games/engines/SlidingPictureEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {
