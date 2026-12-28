@@ -23,7 +23,7 @@ class GameFilterTest {
     private val patterns = listOf(Game.ODD_ONE, Game.MOTION_PATTERNS, Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY,
         Game.PATTERN_PATCH, Game.PAPER_FOLDING, Game.SYMMETRY, Game.DIRECTION_ODD)
     private val reading = listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
-        Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES, Game.RHYMES, Game.CIPHER, Game.CURSIVE_MATCH)
+        Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES, Game.RHYMES, Game.CIPHER, Game.CURSIVE_MATCH, Game.WORD_SEARCH, Game.ARROW_CROSSWORD)
     private val world = listOf(Game.CONTINENTS, Game.CAPITALS)
     private val physics = listOf(Game.TRAVEL, Game.ELECTRIC_POWER, Game.WEATHER, Game.MOON_PHASES)
     private val algebra = listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES, Game.PICTURE_EQUATIONS,
@@ -234,6 +234,8 @@ class GameFilterTest {
             Game.PARKING to setOf(Subcategory.PUZZLES),
             Game.WAREHOUSE to setOf(Subcategory.PUZZLES),
             Game.COLOR_PATHS to setOf(Subcategory.PUZZLES),
+            Game.WORD_SEARCH to setOf(Subcategory.READING),
+            Game.ARROW_CROSSWORD to setOf(Subcategory.READING),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
@@ -542,7 +544,7 @@ class GameFilterTest {
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
-                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK, Game.TANGRAM),
+                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK, Game.TANGRAM, Game.ARROW_CROSSWORD),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
                 Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
@@ -610,7 +612,7 @@ class GameFilterTest {
         val younger = bySubcategory.copy(age = Difficulty.LITTLE)
         assertEquals(
             (listOf(Game.GATES) + fractionGames + Game.BLESSINGS + Game.FRAGRANCE + Game.SANCTITY + Game.AFTER_BLESSING +
-                listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CURSIVE_MATCH)).sortedBy { it.ordinal },
+                listOf(Game.WORD_RELATIONS, Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.PHONEMES, Game.RHYMES, Game.CURSIVE_MATCH, Game.WORD_SEARCH)).sortedBy { it.ordinal },
             younger.games(tevetFast),
         )
         assertEquals(emptySet<Difficulty>(), younger.levelsFor(Game.TEMPLE))
@@ -654,6 +656,7 @@ class GameFilterTest {
                 LibraryItem.SeriesGroup(GameSeries.VOCABULARY_SERIES, listOf(Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS)),
                 LibraryItem.SeriesGroup(GameSeries.HEBREW_GRAMMAR, listOf(Game.PHONEMES, Game.RHYMES, Game.GENDER_NUMBERS)),
                 LibraryItem.Single(Game.CURSIVE_MATCH),
+                LibraryItem.Single(Game.WORD_SEARCH),
             ),
             littleReading,
         )

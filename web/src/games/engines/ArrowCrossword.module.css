@@ -1,0 +1,231 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 960px);
+  margin-inline: auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(10px, 2vmin, 18px);
+  font-weight: 700;
+  text-align: center;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  width: min(100%, max(275px, 47dvh), 520px);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.8vmin, 15px);
+  color: var(--ink);
+  font-size: clamp(16px, 4.6vw, 23px);
+  min-height: 42px;
+  padding: 4px 7px;
+  border-radius: 14px;
+  background: #fff0c3;
+  border: 1px solid #e8c378;
+}
+.heading img {
+  width: clamp(34px, 5.2dvh, 55px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.heading span {
+  font-size: .78em;
+  white-space: nowrap;
+}
+.heading svg {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+.board {
+  display: grid;
+  grid-auto-rows: 1fr;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #264654;
+  border: 2px solid #264654;
+  gap: 1px;
+  box-shadow: 0 3px 0 #1b383d;
+  container-type: inline-size;
+  direction: ltr;
+}
+.wall {
+  background: linear-gradient(145deg, #426276, #365770);
+}
+.board button,
+.keys button {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+}
+.board button:disabled,
+.keys button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.board button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -3px;
+}
+.clue {
+  background: #e0ecff;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 24%;
+  line-height: 1;
+  font-size: clamp(9px, 2.8cqi, 16px);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.clue img {
+  width: 90%;
+  height: 100%;
+  object-fit: contain;
+}
+.clue svg {
+  width: 38%;
+  height: 100%;
+  color: #153c53;
+}
+.clue[data-down="false"] svg {
+  justify-self: end;
+}
+.clue span {
+  padding: 1px;
+}
+.clue[data-done] {
+  background: #abe4bc;
+}
+.clue[aria-pressed="true"] {
+  background: #ffe6a2;
+}
+.letter {
+  position: relative;
+  font-size: clamp(20px, 7cqi, 38px);
+  font-weight: 700;
+  line-height: 1;
+  background: white;
+}
+.letter[data-word] {
+  background: #d4f4eb;
+}
+.letter[data-selected] {
+  background: #fff7d2;
+  box-shadow: inset 0 0 0 3px #d78318;
+}
+.letter[data-correct]::before {
+  content: "";
+  position: absolute;
+  bottom: 10%;
+  width: 16%;
+  height: 5%;
+  border-radius: 4px;
+  background: #148a6f;
+}
+.board .letter[data-correct="false"] {
+  color: #aa3524;
+  background: #ffe1d8;
+}
+.letter[data-correct="false"]::before {
+  background: currentColor;
+  width: 43%;
+}
+.board .letter[data-hint] {
+  background: #ffde79;
+  color: var(--ink);
+}
+.letter[data-hint]::before {
+  display: none;
+}
+
+.controls {
+  display: grid;
+  gap: clamp(6px, 1.5vmin, 13px);
+  width: min(100%, 410px);
+  grid-template-columns: minmax(0, 1fr);
+  font-size: clamp(16px, 2.3vmin, 20px);
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(4px, 1vmin, 8px);
+}
+.keys button {
+  min-height: clamp(36px, 5.3dvh, 53px);
+  font-size: clamp(20px, 3.3vmin, 27px);
+  background: white;
+  font-weight: 700;
+  border: 1px solid #d7c39e;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 #cec2a9;
+}
+.keys button[data-final] {
+  background: #e1f2f1;
+}
+.keys button:last-child {
+  background: #ffdcad;
+}
+.keys button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.native {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: .93em;
+  color: var(--teal);
+  cursor: text;
+}
+.native input {
+  width: 46px;
+  min-height: 38px;
+  text-align: center;
+  background: white;
+  border: 2px solid #91bdb1;
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 2px;
+  font-size: 22px;
+}
+
+@container game-stage (min-width: 580px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .stage {
+    width: min(100%, max(250px, 60dvh));
+  }
+}
+@media (max-height: 520px) and (min-width: 580px) {
+  .controls {
+    gap: 6px;
+  }
+  .controls small {
+    display: none;
+  }
+  .stage {
+    gap: 3px;
+  }
+  .heading {
+    min-height: 32px;
+    padding: 2px;
+    font-size: 16px;
+  }
+  .heading img {
+    width: 29px;
+  }
+}
