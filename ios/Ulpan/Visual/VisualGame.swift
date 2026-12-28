@@ -203,6 +203,7 @@ struct VisualGame: View {
         case "COLOR_PATHS": ColorPathsGame(s: s)
         case "WORD_SEARCH": WordSearchGame(s: s)
         case "ARROW_CROSSWORD": ArrowCrosswordGame(s: s)
+        case "SUM_PYRAMID": SumPyramidGame(s: s)
         case "HEBREW_CALENDAR": HebrewCalendarGame(s: s)
         case "GATES": gateLines
         case "BLESSINGS", "FRAGRANCE": BlessingLines(s: s)

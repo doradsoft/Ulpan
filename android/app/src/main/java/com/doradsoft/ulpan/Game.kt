@@ -460,6 +460,8 @@ enum class Game(
         setOf(Subcategory.READING)),
     ARROW_CROSSWORD("תשחץ", "פתרו את ההגדרות ומלאו את המילים בכיוון החצים", "לוח", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.READING)),
+    SUM_PYRAMID("פירמידת קסם", "השלימו מספרים בפירמידה בחיבור ובחיסור", "פירמידה", allLevels - Difficulty.BABY,
+        setOf(Subcategory.ARITHMETIC)),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
     LANG_DAILY("אנגלית בבית", "הקשיבו, מצאו את התמונה ואייתו את המילה", "תרגיל", allLevels - Difficulty.BABY,
