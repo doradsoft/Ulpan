@@ -12,12 +12,16 @@ import {
 import { HomeClient } from "./HomeClient";
 
 export function generateMetadata() {
-  return pageMetadata({
-    title: "אולפן: משחקי למידה בעברית לילדים",
-    absoluteTitle: true,
-    description: getSiteDescription(),
-    path: "/",
-  });
+  return {
+    ...pageMetadata({
+      title: "אולפן: משחקי למידה בעברית לילדים",
+      absoluteTitle: true,
+      description: getSiteDescription(),
+      path: "/",
+    }),
+    // Google Search Console rechecks this tag, so removing it ends access to the search reports.
+    verification: { google: "MV_DRDRqTOgdJAqBc-N1ZvxPq4rCWJt1Qrl6QqjMu6g" },
+  };
 }
 
 export default function HomePage() {
