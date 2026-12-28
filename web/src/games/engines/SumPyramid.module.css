@@ -1,0 +1,178 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(11px, 2vmin, 22px);
+  width: min(100%, 950px);
+  margin-inline: auto;
+  font-weight: 700;
+  text-align: center;
+}
+.tower {
+  display: grid;
+  width: min(100%, max(265px, 58dvh), 550px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.6vmin, 16px);
+  font-size: clamp(16px, 2.7vmin, 22px);
+  text-wrap: balance;
+}
+.pyramid {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.28;
+  container-type: inline-size;
+}
+.pyramid::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 6%;
+  bottom: -2%;
+  border-radius: 50%;
+  background: #d0ae7138;
+}
+.brick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  margin: clamp(3px, 1cqi, 6px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #80b6ae;
+  border-radius: clamp(8px, 3cqi, 16px);
+  background: linear-gradient(#fff, #edf9f3);
+  box-shadow: 0 3px 0 #74a59d, inset 0 2px 1px #fff;
+  color: var(--ink);
+  font-size: clamp(21px, 7.7cqi, 38px);
+  font-weight: 800;
+  line-height: 1;
+  touch-action: manipulation;
+}
+.pyramid[data-rows="5"] .brick {
+  font-size: clamp(17px, 6.3cqi, 35px);
+}
+.brick:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.brick[data-given] {
+  background: linear-gradient(145deg, #ffecb5, #f5c778);
+  color: #69461b;
+  border-color: #d49845;
+  box-shadow: 0 3px 0 #b77d3a, inset 0 3px 1px #fff4ce;
+}
+.brick::after {
+  content: "";
+  position: absolute;
+  width: 20%;
+  height: 5%;
+  top: 10%;
+  right: 12%;
+  border-radius: 8px;
+  background: #fff9;
+}
+.brick[data-correct] {
+  background: linear-gradient(#c9f6dc, #a4e8c8);
+  color: #094d3b;
+  border-color: #579f81;
+  box-shadow: 0 3px 0 #37826d;
+}
+.brick b {
+  position: absolute;
+  top: 2%;
+  right: 7%;
+  color: var(--teal);
+  font: bold clamp(10px, 3.2cqi, 16px) / 1 system-ui, sans-serif;
+}
+.brick[data-selected] {
+  border-color: #075d7a;
+  background: linear-gradient(#d4f6ff, #b0e7ff);
+  box-shadow: 0 3px 0 #075d7a, inset 0 0 0 1px #075d7a;
+}
+.brick[data-error] {
+  border-color: #bb4329;
+  background: #ffe6dd;
+  color: #932c17;
+  box-shadow: 0 3px 0 #ab4022;
+}
+.brick[data-error] b {
+  color: currentColor;
+}
+.brick[data-support] {
+  border-color: #a05a03;
+  box-shadow: 0 3px 0 #ac762e, inset 0 0 0 2px #a05a03;
+  background: #ffda67;
+}
+.brick[data-inferred] {
+  outline: 2px dashed #075d7a;
+  outline-offset: 1px;
+}
+.brick:focus-visible {
+  outline-offset: -4px;
+}
+.tools {
+  width: min(100%, 310px);
+  display: grid;
+  gap: clamp(7px, 1.5vmin, 16px);
+}
+.message {
+  display: grid;
+  align-items: center;
+  font-size: clamp(16px, 2.6vmin, 21px);
+  min-height: 1.8em;
+}
+.message bdi {
+  background: #ffebad;
+  color: #6a450c;
+  border-radius: 10px;
+  font-size: 1.22em;
+}
+.pad {
+  display: grid;
+  gap: clamp(7px, 1.4vmin, 12px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(41px, 6.4dvh, 62px);
+}
+.pad button {
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 14px;
+  padding: 0;
+  font-size: clamp(22px, 3.5vmin, 30px);
+  font-weight: 700;
+  color: var(--ink);
+  border: 1px solid var(--border-warm);
+  box-shadow: 0 3px 0 #d9c8a7;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pad button:disabled {
+  opacity: 0.53;
+  cursor: default;
+}
+.pad button:active:enabled {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.pad .check {
+  color: white;
+  font-size: clamp(17px, 2.9vmin, 24px);
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: 0 3px 0 var(--ink);
+}
+@container game-stage (min-width: 550px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .tower {
+    width: min(100%, max(255px, 77dvh));
+  }
+}

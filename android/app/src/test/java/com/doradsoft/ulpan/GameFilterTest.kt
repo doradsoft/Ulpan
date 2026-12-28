@@ -11,7 +11,7 @@ class GameFilterTest {
     private val gateGames = listOf(Game.GATES, Game.TOUR, Game.TEMPLE)
     private val fractionGames = listOf(Game.FRACTIONS, Game.BASKET, Game.SCALES, Game.SLICES)
     private val arithmeticGames = listOf(Game.ADDITION, Game.SHELF_NUMBERS, Game.SHELF_ADD,
-        Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY, Game.WORD_PROBLEMS)
+        Game.SHELF_SUBTRACT, Game.SHELF_MULTIPLY, Game.WORD_PROBLEMS, Game.SUM_PYRAMID, Game.MAGIC_TRIANGLE)
     private val geometryGames = listOf(Game.TRIANGLES, Game.ANGLES, Game.MARK_ANGLES, Game.SHELF_SHAPES)
     private val writingGames = listOf(Game.TYPING, Game.TRACE)
     private val points = listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)
@@ -236,6 +236,8 @@ class GameFilterTest {
             Game.COLOR_PATHS to setOf(Subcategory.PUZZLES),
             Game.WORD_SEARCH to setOf(Subcategory.READING),
             Game.ARROW_CROSSWORD to setOf(Subcategory.READING),
+            Game.SUM_PYRAMID to setOf(Subcategory.ARITHMETIC),
+            Game.MAGIC_TRIANGLE to setOf(Subcategory.ARITHMETIC),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
@@ -544,7 +546,7 @@ class GameFilterTest {
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
-                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK, Game.TANGRAM, Game.ARROW_CROSSWORD),
+                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK, Game.TANGRAM, Game.ARROW_CROSSWORD, Game.MAGIC_TRIANGLE),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
                 Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,

@@ -465,6 +465,8 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.COLOR_PATHS -> Triple(R.drawable.logo_color_paths, Color(0xFFE7DEFF), Color(0xFFA794DA))
         Game.WORD_SEARCH -> Triple(R.drawable.logo_word_search, Color(0xFFFFF0C6), Color(0xFFDAAC4F))
         Game.ARROW_CROSSWORD -> Triple(R.drawable.logo_arrow_crossword, Color(0xFFD6F2EC), Color(0xFF81BDB6))
+        Game.SUM_PYRAMID -> Triple(R.drawable.logo_sum_pyramid, Color(0xFFFFE1CD), Color(0xFFDD9770))
+        Game.MAGIC_TRIANGLE -> Triple(R.drawable.logo_magic_triangle, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
 }

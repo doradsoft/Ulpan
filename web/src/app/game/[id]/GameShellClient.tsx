@@ -218,6 +218,14 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
+  sumPyramid: dynamic(() => import("@/games/engines/SumPyramidEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  magicTriangle: dynamic(() => import("@/games/engines/MagicTriangleEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {

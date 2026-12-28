@@ -128,7 +128,9 @@ test("Rows scroll to the chosen starting card and preserve series progress and f
   const row = page.getByTestId("carousel-ARITHMETIC");
   const series = row.getByTestId("series-card-SHELF_MATH");
   await page.getByTestId("age-2").click();
-  const last = row.locator(".page-dot-btn").last();
+  // Remember the last selected page. The shelf series starts on page two,
+  // with both number puzzles following it.
+  const last = row.locator(".page-dot-btn").nth(1);
   await last.click();
   await expect(last).toHaveAttribute("aria-current", "true");
   await expect(row.getByTestId("game-card-WORD_PROBLEMS")).toBeInViewport({
