@@ -211,6 +211,13 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  arrowCrossword: dynamic(
+    () => import("@/games/engines/ArrowCrosswordEngine"),
+    {
+      ssr: false,
+      loading: LoadingBoard,
+    },
+  ),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {

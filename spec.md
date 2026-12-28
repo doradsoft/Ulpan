@@ -674,6 +674,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | WAREHOUSE | ארגזים במחסן | דחפו את הארגזים למקומות המסומנים | מחסן | 123 | PUZZLES | - | - | logo_warehouse | E1F2D4 | 8ABB7E | Visual |
 | COLOR_PATHS | שבילי צבע | חברו את הזוגות ומלאו את הלוח | לוח | 123 | PUZZLES | - | - | logo_color_paths | E7DEFF | A794DA | Visual |
 | WORD_SEARCH | תפזורת | מצאו את המילים המסתתרות בלוח | לוח | 123 | READING | - | - | logo_word_search | FFF0C6 | DAAC4F | Visual |
+| ARROW_CROSSWORD | תשחץ | פתרו את ההגדרות ומלאו את המילים בכיוון החצים | לוח | 23 | READING | - | - | logo_arrow_crossword | D6F2EC | 81BDB6 | Visual |
 | HEBREW_CALENDAR | לוח השנה | מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי | סבב | 123 | TIME | - | - | logo_calendar | FFEDC1 | D8A751 | Visual |
 | LANG_DAILY | אנגלית בבית | הקשיבו, מצאו את התמונה ואייתו את המילה | תרגיל | 123 | LANG_VOCABULARY,LANG_WRITING | - | - | logo_daily_words | E3F3DE | 79AD78 | Language |
 | LANG_TALK | שיחה באנגלית | הרכיבו משפטים קצרים משיחות יום־יום | משפט | 23 | LANG_GRAMMAR,LANG_READING | - | - | logo_talk | FFEDC1 | D8A751 | Language |
@@ -759,6 +760,8 @@ Use a common sequence board for two independent cards. Deal five different round
 * **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read five terms (or five to six terms on BIG and TEEN) from left to right, with one blank. Use a constant nonzero difference. LITTLE adds 1 or 2 within 10 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers, crossing zero or staying negative. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.
 
 ## Interactive visual and cipher lessons
+
+- **ARROW_CROSSWORD · תשחץ**. Play three different arrow crosswords from arrow_crossword.json. BIG has four illustrated clues in 6×6, TEEN has six written clues in 7×7. Each entry starts in a clue cell (at, row-major from top left) followed by one cell per Hebrew letter going down if down is true, otherwise left. Keep clues and arrows visible within the board and show the selected clue in full above. Select by clue or letter, highlight all its cells, and switch direction at crossings. Type into the grid using the native keyboard or on-screen Hebrew letter keys. Auto-advance in word order, allow deletion and correction, and handle final forms. Crossings share a single editable letter. A hint can reveal a letter. Finish only when every cell of every answer is correct. Validate all boards for bounds, consistent crossings and distinct clue cells.
 
 - **WORD_SEARCH · תפזורת**. Draw three different topics from word_search.json. Deal 3, 4 or 5 distinct illustrated words that fit a 5×5, 7×7 or 9×9 grid. Keep Hebrew final letters intact. Use physical right-to-left or downward runs, adding diagonal runs going down-left on TEEN. Shuffle the placement and fill remaining squares at random. Allow crossing at the same letter. Mark from first to last by drag or tap both ends. Accept any matching straight run in an allowed direction, including accidental duplicates. Keep marks and completed list entries visible, allow list items to recite their word, and finish only after the full list is found. Give a timed clue for a remaining word.
 

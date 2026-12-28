@@ -458,6 +458,8 @@ enum class Game(
         setOf(Subcategory.PUZZLES)),
     WORD_SEARCH("תפזורת", "מצאו את המילים המסתתרות בלוח", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.READING)),
+    ARROW_CROSSWORD("תשחץ", "פתרו את ההגדרות ומלאו את המילים בכיוון החצים", "לוח", setOf(Difficulty.BIG, Difficulty.TEEN),
+        setOf(Subcategory.READING)),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
     LANG_DAILY("אנגלית בבית", "הקשיבו, מצאו את התמונה ואייתו את המילה", "תרגיל", allLevels - Difficulty.BABY,

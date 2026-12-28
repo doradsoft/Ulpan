@@ -448,6 +448,7 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit, hasSeries: Boo
         Game.WAREHOUSE -> Triple(R.drawable.logo_warehouse, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.COLOR_PATHS -> Triple(R.drawable.logo_color_paths, Color(0xFFE7DEFF), Color(0xFFA794DA))
         Game.WORD_SEARCH -> Triple(R.drawable.logo_word_search, Color(0xFFFFF0C6), Color(0xFFDAAC4F))
+        Game.ARROW_CROSSWORD -> Triple(R.drawable.logo_arrow_crossword, Color(0xFFD6F2EC), Color(0xFF81BDB6))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
     CardFace(style, game.title, game.description, width, "game-${game.name}", hasSeries) { open(game) }
