@@ -58,7 +58,10 @@ test("TEEN converts liters to milliliters and weighs just the ingredient after z
   page,
 }) => {
   await open(page, "kitchen_measure", 3);
-  const recipe = await page.getByText(/: .* ליטר/).innerText();
+  const recipe = await page
+    .locator(".game-board-area")
+    .getByText(/: .* ליטר/)
+    .innerText();
   const ml = recipe.includes("שלושת רבעי")
     ? 750
     : recipe.includes("חצי")

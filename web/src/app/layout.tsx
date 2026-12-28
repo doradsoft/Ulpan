@@ -1,9 +1,8 @@
+import { SITE_URL } from "@/core/seo";
 import { UlpanSessionProvider } from "@/core/sessionContext";
 import type { Metadata, Viewport } from "next";
 import { alHeperek } from "./fonts";
 import "./globals.css";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ulpan.games";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -14,38 +13,13 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "אולפן · Ulpan — משחקי למידה בעברית",
-    template: "%s | אולפן · Ulpan",
-  },
-  applicationName: "אולפן · Ulpan",
-  description:
-    "משחקי למידה בעברית עם קריינות מקומית: תורה, פרשת שבוע, עברית, חשבון, הנדסה, מדעים, אנטומיה וגאוגרפיה — ללא חשבון וללא פרסומות.",
+  title: { default: "אולפן", template: "%s | אולפן" },
+  applicationName: "אולפן",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/generated/icons/icon-192.png",
     apple: "/generated/icons/apple-touch-icon.png",
   },
-  openGraph: {
-    type: "website",
-    locale: "he_IL",
-    siteName: "אולפן · Ulpan",
-    title: "אולפן · Ulpan — משחקי למידה בעברית",
-    description:
-      "משחקי למידה בעברית לילדים ולנוער עם קריינות מקומית במכשיר וללא פרסומות.",
-    images: ["/generated/art/landscape.webp"],
-  },
-};
-
-const siteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "EducationalApplication",
-  name: "אולפן · Ulpan",
-  inLanguage: "he",
-  applicationCategory: "EducationalApplication",
-  operatingSystem: "Web, Android, iOS",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
-  author: { "@type": "Organization", name: "DoradSoft" },
 };
 
 export default function RootLayout({
@@ -62,11 +36,6 @@ export default function RootLayout({
     >
       <head>
         <link rel="privacy-policy" href="/privacy/" />
-        <script
-          type="application/ld+json"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: deterministic static JSON-LD
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
-        />
       </head>
       <body>
         <UlpanSessionProvider>

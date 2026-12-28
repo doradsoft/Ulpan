@@ -41,6 +41,48 @@ async function generateIcons() {
   }
 }
 
+// Home shows the landscape at most 640 pixels wide, so 1280 covers sharp screens.
+async function shrinkLandscape() {
+  const { default: sharp } = await import("sharp");
+  const file = path.join(generatedDir, "art", "landscape.webp");
+  const small = await sharp(fs.readFileSync(file)).resize(1280).webp({ quality: 80 }).toBuffer();
+  fs.writeFileSync(file, small);
+}
+
+// Pictures that messaging apps and search engines show beside a link. They stay
+// out of generated/, so that saving the games for offline play skips them.
+async function generateLinkPreviews() {
+  const { default: sharp } = await import("sharp");
+  const dir = path.join(webRoot, "public", "og");
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const artDir = path.join(generatedDir, "art");
+  await sharp(path.join(artDir, "landscape.webp"))
+    .resize(1200, 630)
+    .jpeg({ quality: 82 })
+    .toFile(path.join(dir, "home.jpg"));
+  const logo = await sharp(path.join(artDir, "ulpan.webp")).resize(120, 120).png().toBuffer();
+  const { cards, series } = JSON.parse(
+    fs.readFileSync(path.join(generatedDir, "data", "catalog.json"), "utf8"),
+  );
+  for (const [name, item] of [
+    ...cards.map((c) => [c.id, c]),
+    ...series.map((s) => [`series_${s.id}`, s]),
+  ]) {
+    const svg = path.join(artDir, `${item.art}.svg`);
+    const art = await sharp(fs.existsSync(svg) ? svg : path.join(artDir, `${item.art}.webp`), {
+      density: 300,
+    })
+      .resize(760, 490, { fit: "inside" })
+      .png()
+      .toBuffer();
+    await sharp({ create: { width: 1200, height: 630, channels: 3, background: `#${item.fill}` } })
+      .composite([{ input: art, gravity: "centre" }, { input: logo, left: 1040, top: 40 }])
+      .jpeg({ quality: 82 })
+      .toFile(path.join(dir, `${name.toLowerCase()}.jpg`));
+  }
+}
+
 function stageOnnxRuntime() {
   const ortDist = path.join(webRoot, "node_modules", "onnxruntime-web", "dist");
   const ortDest = path.join(generatedDir, "ort");
@@ -119,6 +161,8 @@ async function main() {
   fs.writeFileSync(path.join(data, "language-index.json"), JSON.stringify(index));
   stageOnnxRuntime();
   await generateIcons();
+  await shrinkLandscape();
+  await generateLinkPreviews();
   refreshManifest(generatedDir);
 }
 

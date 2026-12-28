@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, siteJsonLd } from "@/core/seo";
 import {
   getServerCatalog,
   getServerCreditsData,
@@ -5,8 +7,18 @@ import {
   getServerPicturesUnion,
   getServerPrivacySections,
   getServerVectorLogoStems,
+  getSiteDescription,
 } from "@/core/serverData";
 import { HomeClient } from "./HomeClient";
+
+export function generateMetadata() {
+  return pageMetadata({
+    title: "אולפן: משחקי למידה בעברית לילדים",
+    absoluteTitle: true,
+    description: getSiteDescription(),
+    path: "/",
+  });
+}
 
 export default function HomePage() {
   const catalog = getServerCatalog();
@@ -17,13 +29,16 @@ export default function HomePage() {
   const privacySections = getServerPrivacySections();
 
   return (
-    <HomeClient
-      catalog={catalog}
-      hebrewLabels={hebrewLabels}
-      picturesUnion={picturesUnion}
-      vectorStems={vectorStems}
-      creditsSections={creditsSections}
-      privacySections={privacySections}
-    />
+    <>
+      <JsonLd data={siteJsonLd(getSiteDescription())} />
+      <HomeClient
+        catalog={catalog}
+        hebrewLabels={hebrewLabels}
+        picturesUnion={picturesUnion}
+        vectorStems={vectorStems}
+        creditsSections={creditsSections}
+        privacySections={privacySections}
+      />
+    </>
   );
 }

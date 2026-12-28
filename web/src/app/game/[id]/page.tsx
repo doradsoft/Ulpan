@@ -1,3 +1,12 @@
+import { GameAbout } from "@/components/GameAbout";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  gameDescription,
+  gameJsonLd,
+  gamePath,
+  gameTitle,
+  pageMetadata,
+} from "@/core/seo";
 import { getServerCatalog, getServerStudyUnits } from "@/core/serverData";
 import { IMPLEMENTED_GAME_IDS } from "@/games/registry";
 import type { Metadata } from "next";
@@ -24,14 +33,12 @@ export async function generateMetadata({
     (c) => c.id.toLowerCase() === id.toLowerCase(),
   );
   if (!card) return {};
-  return {
-    title: card.title,
-    description: `${card.title} — ${card.subtitle}. משחק למידה בעברית באולפן.`,
-    openGraph: {
-      title: `${card.title} | אולפן · Ulpan`,
-      description: card.subtitle,
-    },
-  };
+  return pageMetadata({
+    title: gameTitle(card, catalog),
+    description: gameDescription(card, catalog),
+    path: gamePath(card),
+    image: `/og/${card.id.toLowerCase()}.jpg`,
+  });
 }
 
 export default async function GamePage({
@@ -49,23 +56,29 @@ export default async function GamePage({
   const studyUnits = getServerStudyUnits();
   const studyUnit = studyUnits[card.id] ?? null;
 
-  const gameJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LearningResource",
-    name: card.title,
-    description: card.subtitle,
-    inLanguage: "he",
-    learningResourceType: "EducationalGame",
-  };
+  const playable = catalog.cards.filter(
+    (c) => IMPLEMENTED_GAME_IDS.has(c.id) && c.id !== card.id,
+  );
+  const series = catalog.series.find((s) => s.games.includes(card.id));
+  // The rest of the series first, then games on the same main topic.
+  const related = [
+    ...playable.filter((c) => series?.games.includes(c.id)),
+    ...playable.filter(
+      (c) => !series?.games.includes(c.id) && c.topics.includes(card.topics[0]),
+    ),
+  ].slice(0, 8);
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: deterministic static JSON-LD
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(gameJsonLd) }}
-      />
+      <JsonLd data={gameJsonLd(card, catalog, series)} />
       <GameShellClient card={card} ages={catalog.ages} studyUnit={studyUnit} />
+      <GameAbout
+        card={card}
+        catalog={catalog}
+        series={series}
+        related={related}
+        study={studyUnit}
+      />
     </>
   );
 }

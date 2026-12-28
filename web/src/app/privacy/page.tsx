@@ -1,12 +1,13 @@
+import { pageMetadata } from "@/core/seo";
 import { getServerPrivacySections } from "@/core/serverData";
-import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "מדיניות פרטיות ותנאי שימוש",
   description:
     "מדיניות הפרטיות, תנאי השימוש והסתייגויות האחריות של אולפן מבית DoradSoft.",
-};
+  path: "/privacy/",
+});
 
 export default function PrivacyPage() {
   const sections = getServerPrivacySections();
