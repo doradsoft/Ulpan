@@ -24,6 +24,37 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    func testSearchNormalizesTitlesAndQueriesAndFindsIndividualSeriesMembers() {
+        let games = LibraryFilter().games(on: .today())
+        XCTAssertEqual(LibrarySearch.key("  מִשְׂחָק\t  ABC \n"), "משחק abc")
+        for empty in ["", "  \n ", "\u{05B0}\u{05BC}"] {
+            XCTAssertEqual(LibrarySearch.results(for: empty, in: games), games)
+        }
+        XCTAssertNotNil(Catalog.shared.series(for: "SLICES"))
+        for query in ["פרוסות של עוגה", "רוּסוֹת", "  פְּרוּסוֹת   שֶׁל\tעוּגָה  "] {
+            XCTAssertEqual(LibrarySearch.results(for: query, in: games).map(\.id), ["SLICES"])
+        }
+        // Matches are based on the title, never on the instructions in the subtitle.
+        XCTAssertTrue(LibrarySearch.results(for: "גררו פרוסות", in: games).isEmpty)
+        XCTAssertEqual(LibrarySearch.results(for: "זרם, מתח", in: games).map(\.id), ["ELECTRIC_POWER"])
+    }
+
+    func testSearchUsesOnlyTheCurrentEligibleGames() throws {
+        let tevet = try XCTUnwrap(HebrewDay(year: 5786, month: 3, day: 10))
+        var filter = LibraryFilter(seasonal: true, selected: true, topics: ["JERUSALEM", "GEOGRAPHY"], age: .baby)
+        XCTAssertEqual(LibrarySearch.results(for: "שַׁעֲרֵי", in: filter.games(on: tevet)).map(\.id), ["GATES"])
+        filter.age = .big
+        XCTAssertEqual(LibrarySearch.results(for: "שערי", in: filter.games(on: tevet)).map(\.id), ["GATES", "TOUR", "TEMPLE"])
+        filter.topics = ["ANATOMY"]
+        XCTAssertTrue(LibrarySearch.results(for: "שערי", in: filter.games(on: tevet)).isEmpty)
+        XCTAssertTrue(LibrarySearch.results(for: "מערכת הדם", in: filter.games(on: tevet)).isEmpty)
+        filter.seasonal = false
+        XCTAssertEqual(LibrarySearch.results(for: "מערכת הדם", in: filter.games(on: tevet)).map(\.id), ["CIRCULATION"])
+        filter.selected = false
+        filter.languages = LanguageSelection(primary: .french)
+        XCTAssertTrue(LibrarySearch.results(for: "אנגלית בבית", in: filter.games(on: tevet)).isEmpty)
+    }
+
     func testFragranceIsItsOwnMishnaCardFromLittleUp() throws {
         let catalog = Catalog.shared
         let lesson = try XCTUnwrap(catalog.cards.first { $0.id == "FRAGRANCE" })

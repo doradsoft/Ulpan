@@ -135,6 +135,7 @@ test("Rows scroll to the chosen starting card and preserve series progress and f
     ratio: 0.99,
   });
   await expect(row.getByTestId("game-card-ADDITION")).not.toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 180));
   await series.click();
   await expect(page.getByTestId("series-progress")).toContainText("שיחקתם 0");
   await page.getByTestId("series-play-next").click();
@@ -143,6 +144,7 @@ test("Rows scroll to the chosen starting card and preserve series progress and f
   await expect(page.getByTestId("series-progress")).toContainText("שיחקתם 1");
   await page.getByTestId("series-back").click();
   await expect(page.getByTestId("age-2")).toBeChecked();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(180);
   await expect(last).toHaveAttribute("aria-current", "true");
   await expect(row.getByTestId("game-card-WORD_PROBLEMS")).toBeInViewport({
     ratio: 0.99,

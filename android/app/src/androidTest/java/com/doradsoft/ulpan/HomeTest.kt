@@ -1,7 +1,10 @@
 package com.doradsoft.ulpan
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioManager
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -153,6 +156,74 @@ class HomeTest {
         }
         ui.onRoot().performKeyInput { pressKey(Key.Enter) }
         ui.onNodeWithTag("game-toolbar").assertExists()
+    }
+
+    @Test
+    fun titleSearchFiltersAsYouTypeAndClearsBackToHome() {
+        tap("age-BIG")
+        ui.inLibrary("open-search").assertContentDescriptionEquals("חיפוש משחק").performClick()
+        val field = ui.onNodeWithTag("search-field").assertIsFocused()
+        field.performTextInput("עַל הַמַּדָּף")
+        field.performImeAction()
+        ui.onNodeWithTag("search-game-SHELF_NUMBERS").assertIsDisplayed()
+        ui.onNodeWithTag("search-game-SHELF_POWER").assertDoesNotExist()
+        ui.onNodeWithTag("game-toolbar").assertDoesNotExist()
+        if (androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("captureSearch") == "true") {
+            val image = ui.onNodeWithTag("search-panel").captureToImage().asAndroidBitmap()
+            ui.activity.openFileOutput("search-results.png", Context.MODE_PRIVATE).use {
+                check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+        field.performTextReplacement("חיבור   על  המדף")
+        ui.onNodeWithTag("search-game-SHELF_ADD").assertTextEquals(Game.SHELF_ADD.title)
+        ui.onNodeWithTag("search-game-SHELF_NUMBERS").assertDoesNotExist()
+        field.performTextReplacement("זזזזז")
+        ui.onNodeWithText("לא נמצאו משחקים").assertExists()
+        ui.onNodeWithTag("close-search").performClick()
+        ui.onNodeWithTag("search-panel").assertDoesNotExist()
+        tap("open-search")
+        field.assertIsFocused().performTextInput("א")
+        field.performKeyInput { pressKey(Key.Backspace) }
+        ui.onNodeWithTag("search-panel").assertDoesNotExist()
+        ui.inLibrary("age-BIG").assertIsSelected()
+    }
+
+    @Test
+    fun searchPausesTheScrolledLibraryAndOpensASeriesMemberDirectly() {
+        val row = ui.inLibrary("carousel-VISUAL_PERCEPTION")
+        val selectors = hasAnyAncestor(hasTestTag("carousel-VISUAL_PERCEPTION")) and
+            hasContentDescription("הצגת ", substring = true)
+        ui.onAllNodes(selectors)[1].performClick().assertIsSelected()
+        val top = row.getUnclippedBoundsInRoot().top
+        fun search(): SemanticsNodeInteraction {
+            ui.onRoot().performKeyInput {
+                keyDown(Key.CtrlLeft)
+                pressKey(Key.F)
+                keyUp(Key.CtrlLeft)
+            }
+            return ui.onNodeWithTag("search-field").assertIsFocused()
+        }
+        fun checkPosition() {
+            ui.onNodeWithTag("search-panel").assertDoesNotExist()
+            // A lazy row can be composed again after the dialog or the game closes.
+            ui.onAllNodes(selectors)[1].assertIsSelected()
+            val restored = ui.onNodeWithTag("carousel-VISUAL_PERCEPTION")
+            assertEquals(top.value, restored.getUnclippedBoundsInRoot().top.value, 1f)
+        }
+        val field = search()
+        field.performTextInput("חיבור")
+        ui.mainClock.advanceTimeBy(10_000)
+        field.performKeyInput { pressKey(Key.Escape) }
+        checkPosition()
+        search().performTextInput(Game.SHELF_ADD.title)
+        ui.onNodeWithTag("search-game-SHELF_ADD").performClick()
+        ui.onNodeWithTag("series-view").assertDoesNotExist()
+        ui.onNodeWithTag("shelf-prompt").assertExists()
+        ui.onNodeWithContentDescription("לאולפן").performClick()
+        checkPosition()
+        search().assertTextEquals("")
+        ui.onNodeWithTag("close-search").performClick()
+        checkPosition()
     }
 
     @Test
