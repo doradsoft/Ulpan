@@ -33,7 +33,8 @@ tasks.named("preBuild") { dependsOn(unpackPrompts) }
 
 android {
     namespace = "com.doradsoft.ulpan"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
     buildToolsVersion = "36.1.0"
 
     defaultConfig {
@@ -100,6 +101,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("io.github.doradsoft:flip-book:0.1.3")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
 
     testImplementation("junit:junit:4.13.2")

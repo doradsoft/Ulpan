@@ -197,7 +197,17 @@ struct AmidahPages {
 
     let day: AmidahDay?
     let slips: [AmidahSlip]
+    var page = 0
     private(set) var placed = [AmidahSlip: Int]()
+
+    static let pages = [1...10, 11...19]
+    static func compact(_ width: CGFloat) -> Bool { width < 600 }
+
+    mutating func reveal(_ slip: AmidahSlip) {
+        if let number = slip.blessings.first, let index = Self.pages.firstIndex(where: { $0.contains(number) }) {
+            page = index
+        }
+    }
 
     init(_ day: AmidahDay?, _ slips: [AmidahSlip]) {
         self.day = day
@@ -206,7 +216,7 @@ struct AmidahPages {
 
     var needed: [AmidahSlip] { slips.filter { day?.slips.contains($0) ?? true } }
     var source: String {
-        slips.contains(.leader) ? "שליח הציבור אומר עננו כברכה לעצמה. הניחו אותה על הברכה שלפניה"
+        slips.contains(.leader) ? "שליח הציבור אומר עננו כברכה לעצמה בין גאולה לרפואה"
             : day == nil ? "הניחו כל תוספת על הברכה שלה" : "תפילה של יום חול בארץ ישראל"
     }
 
@@ -703,6 +713,7 @@ private struct SiddurPackBoard: View {
 }
 
 private struct AmidahBoard: View {
+    @Environment(\.gameViewportWidth) private var viewportWidth
     @ObservedObject var s: GameSession
     @State var round: AmidahPages
     let total: Int
@@ -719,29 +730,12 @@ private struct AmidahBoard: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
-            if let day = round.day {
-                Button { s.reader.preview(day.rawValue) } label: {
-                    label(day.rawValue, 21).lineLimit(1).minimumScaleFactor(0.7).padding(.vertical, 5).frame(maxWidth: .infinity).background(Color(hex: "FFE36B"), in: RoundedRectangle(cornerRadius: 12))
+        GeometryReader { area in
+            let compact = AmidahPages.compact(viewportWidth ?? area.size.width)
+            content(compact: compact, height: area.size.height)
+                .onChange(of: s.hint) { _, visible in
+                    if visible, compact, let next { round.reveal(next) }
                 }
-                .buttonStyle(AnswerStyle(preview: { s.reader.preview(day.rawValue) })).accessibilityIdentifier("day")
-            }
-            ZStack {
-                OpenBook()
-                HStack(spacing: 16) {
-                    page(11...19)
-                    page(1...10)
-                }
-                .padding(12)
-            }
-            if !s.solved {
-                PrayerHand(s: s, cards: round.slips, height: 52, words: true, space: "amidah", name: \.rawValue, shown: { round.placed[$0] == nil }, lit: { picked == $0 || next == $0 },
-                           shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap(under) },
-                           drop: { slip, point in if let blessing = under(point) { give(slip, blessing) } }, tap: pick) { slip in
-                    label(slip.rawValue, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-                }
-                .zIndex(1)
-            }
         }
         .coordinateSpace(name: "amidah")
         .onAppear {
@@ -751,7 +745,56 @@ private struct AmidahBoard: View {
         }
     }
 
-    private func under(_ point: CGPoint) -> Int? { frames.first { $0.value.contains(point) }?.key }
+    private func content(compact: Bool, height: CGFloat) -> some View {
+        // Pass a fresh snapshot to FlipBook so already-realized pages also redraw.
+        let state = round, highlight = over ?? next?.blessings.first
+        return VStack(spacing: 6) {
+            if let day = round.day {
+                Button { s.reader.preview(day.rawValue) } label: {
+                    label(day.rawValue, 21).lineLimit(1).minimumScaleFactor(0.7).padding(.vertical, 5).frame(maxWidth: .infinity).background(Color(hex: "FFE36B"), in: RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(AnswerStyle(preview: { s.reader.preview(day.rawValue) })).accessibilityIdentifier("day")
+            }
+            if compact {
+                LessonBook(count: AmidahPages.pages.count, page: $round.page, unlocked: !s.solved,
+                           hintPage: next?.blessings.first.map { $0 <= 10 ? 0 : 1 },
+                           title: { $0 == 0 ? "ברכות א׳–י׳" : "ברכות י״א–י״ט" },
+                           destinations: { index in
+                    // Each hosted page is a separate SwiftUI tree. Only register the
+                    // visible page's destinations in the coordinate space of PrayerHand.
+                    sheet(index, state, highlight, compact: true, targets: true)
+                        .id(index).allowsHitTesting(false).accessibilityHidden(true)
+                }) { index in
+                    sheet(index, state, highlight, compact: true)
+                        .background(Color(hex: "FFFAEB"), in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(hex: "2F4F8A"), lineWidth: 5)
+                            .allowsHitTesting(false))
+                }
+            } else {
+                ZStack {
+                    OpenBook()
+                    HStack(spacing: 16) {
+                        sheet(1, state, highlight, compact: false)
+                        sheet(0, state, highlight, compact: false)
+                    }
+                    .padding(12)
+                }
+            }
+            if !s.solved {
+                PrayerHand(s: s, cards: round.slips, height: min(52, max(36, height * 0.09)), narrow: 3, words: true,
+                           space: "amidah", name: \.rawValue, shown: { round.placed[$0] == nil }, lit: { picked == $0 || next == $0 },
+                           shake: { missed == $0 ? shake : 0 }, hover: { point in over = point.flatMap { under($0, compact) } },
+                           drop: { slip, point in if let blessing = under(point, compact) { give(slip, blessing) } }, tap: pick) { slip in
+                    label(slip.rawValue, 16).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                }
+                .zIndex(1)
+            }
+        }
+    }
+
+    private func under(_ point: CGPoint, _ compact: Bool) -> Int? {
+        frames.first { (!compact || AmidahPages.pages[round.page].contains($0.key)) && $0.value.contains(point) }?.key
+    }
 
     private func pick(_ slip: AmidahSlip) {
         guard !s.solved else { return }
@@ -777,30 +820,52 @@ private struct AmidahBoard: View {
         }
     }
 
-    private func page(_ numbers: ClosedRange<Int>) -> some View {
-        VStack(spacing: 2) {
-            ForEach(Array(numbers), id: \.self) { row($0) }
-            if numbers.count < 10 { Color.clear }
+    private func sheet(_ index: Int, _ state: AmidahPages, _ highlight: Int?, compact: Bool, targets: Bool = false) -> some View {
+        GeometryReader { area in
+            let height = max(1, (area.size.height - 18) / 10)
+            VStack(spacing: 2) {
+                ForEach(Array(AmidahPages.pages[index]), id: \.self) { n in
+                    Group {
+                        if targets {
+                            let card = Pairs.Card(key: n, read: { s.reader.preview(AmidahPages.blessings[n - 1]) })
+                            Color.clear.modifier(Placed(space: "amidah", card: card) { frames[n] = $0 })
+                        } else if compact {
+                            row(n, state, highlight, compact: true)
+                        } else {
+                            row(n, state, highlight, compact: false).modifier(Placed(space: "amidah") { frames[n] = $0 })
+                        }
+                    }
+                    .frame(height: height)
+                }
+            }
         }
-        .frame(maxWidth: .infinity)
+        .padding(compact ? 8 : 0)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
-    private func row(_ n: Int) -> some View {
-        let slip = s.solved ? round.needed.first(where: { $0.blessings[0] == n }) : round.placed.first(where: { $0.value == n })?.key
-        let lit = over == n || next?.blessings[0] == n, shape = RoundedRectangle(cornerRadius: 7), name = AmidahPages.blessings[n - 1]
-        return Button { if let picked { give(picked, n) } else { s.reader.preview(name) } } label: {
-            HStack(spacing: 5) {
-                VStack(alignment: .trailing, spacing: 0) {
-                    label(name, 14).lineLimit(1).minimumScaleFactor(0.7)
-                    if let slip { label(slip.rawValue, 11, Color(hex: "1E6B36")).lineLimit(1).minimumScaleFactor(0.7) }
+    private func row(_ n: Int, _ state: AmidahPages, _ highlight: Int?, compact: Bool) -> some View {
+        let slip = state.placed.first(where: { $0.value == n })?.key
+        let lit = highlight == n, shape = RoundedRectangle(cornerRadius: 7), name = AmidahPages.blessings[n - 1]
+        return Button {
+            if compact && !s.solved {
+                guard AmidahPages.pages[round.page].contains(n), let frame = frames[n] else { return }
+                let point = CGPoint(x: frame.midX, y: frame.midY)
+                s.pairs.tapped("amidah", at: point, read: { s.reader.preview(name) }) {
+                    if let picked { give(picked, n) }
                 }
+            } else if let picked { give(picked, n) } else { s.reader.preview(name) }
+        } label: {
+            HStack(spacing: 5) {
+                if let slip { label(slip.rawValue, 12, Color(hex: "1E6B36")).lineLimit(1).minimumScaleFactor(0.6) }
+                label(name, 14).lineLimit(1).minimumScaleFactor(0.7)
                 label("\(n)", 12, Color(hex: "9A7B3C")).frame(minWidth: 15)
             }
             .padding(.horizontal, 5).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             .background(slip != nil ? Color(hex: "CDEBCF") : lit ? Color(hex: "FFE9A8") : Color.clear, in: shape)
             .overlay(shape.strokeBorder(lit ? Color(hex: "E79D13") : Color(hex: "A98B4A").opacity(0.2), lineWidth: lit ? 3 : 1)).contentShape(Rectangle())
         }
-        .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) })).modifier(Placed(space: "amidah") { frames[n] = $0 })
-        .accessibilityLabel(name).accessibilityIdentifier("blessing-\(n)")
+        .buttonStyle(AnswerStyle(preview: { s.reader.preview(name) }))
+        .accessibilityLabel(name).accessibilityValue(slip?.rawValue ?? "")
+        .accessibilityIdentifier("blessing-\(n)")
     }
 }

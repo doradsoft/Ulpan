@@ -1,0 +1,155 @@
+import XCTest
+
+#if targetEnvironment(simulator)
+final class LessonBookUITests: XCTestCase {
+    @MainActor private func start(_ id: String, level: String? = nil) -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"]
+        app.launchEnvironment["ULPAN_CAPTURE"] = id
+        app.launch()
+        XCTAssertTrue(app.buttons["age"].waitForExistence(timeout: 25))
+        if let level {
+            app.buttons["age"].tap()
+            app.buttons["level-" + level].tap()
+        }
+        return app
+    }
+
+    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let label = app.staticTexts["flip-page-label"]
+        let changed = NSPredicate(format: "value == %@", String(page))
+        let wait = XCTNSPredicateExpectation(predicate: changed, object: label)
+        if XCTWaiter.wait(for: [wait], timeout: 5) != .completed {
+            let actual = label.exists ? "\(label.label) (\(String(describing: label.value)))" : "no reader label"
+            XCTFail("Expected page \(page), found \(actual)", file: file, line: line)
+        }
+    }
+
+    @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
+        let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
+        XCTAssertTrue(reader.waitForExistence(timeout: 5))
+        // Cross the halfway mark even on a tablet, then release without a fling.
+        let left = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.44))
+        let rightSide = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.44))
+        (right ? left : rightSide).press(forDuration: 0.08, thenDragTo: right ? rightSide : left,
+                                        withVelocity: .fast, thenHoldForDuration: 0.15)
+    }
+
+    @MainActor func testMonthDragAndButtonsAgreeInHebrewAndKeepTheQuestion() throws {
+        let app = start("HEBREW_CALENDAR")
+        let title = app.staticTexts["flip-page-label"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let start = try XCTUnwrap(Int(try XCTUnwrap(title.value as? String)))
+        let question = app.staticTexts["cal-question"].label
+        // All BIG opening tasks have an adjacent month on either side.
+        let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
+        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
+        assertPage(app, start)
+        swipe(app, right: true)
+        assertPage(app, start + 1)
+        app.buttons["flip-prev"].tap()
+        assertPage(app, start)
+        swipe(app, right: false)
+        assertPage(app, start - 1)
+        app.buttons["flip-next"].tap()
+        assertPage(app, start)
+        XCTAssertEqual(app.staticTexts["cal-question"].label, question)
+        XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
+    }
+
+    @MainActor func testSingleMonthLocksBothDirectionsButDaysRemainInteractive() {
+        let app = start("HEBREW_CALENDAR", level: "LITTLE")
+        let month = app.staticTexts["cal-month-title"].firstMatch
+        let day = app.buttons["cal-day-0-15"]
+        XCTAssertTrue(day.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["flip-next"].exists)
+        XCTAssertFalse(app.buttons["flip-prev"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["flip-book"].exists)
+        let original = month.label
+        day.swipeRight()
+        day.swipeLeft()
+        XCTAssertEqual(month.label, original)
+        app.buttons["רמז"].tap()
+        let highlighted = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cal-day-0-' AND value == 'רמז'")).firstMatch
+        XCTAssertTrue(highlighted.waitForExistence(timeout: 3))
+        let id = highlighted.identifier
+        highlighted.tap()
+        // A selected date stays marked, or completes a single-answer task.
+        XCTAssertTrue(app.buttons[id].isSelected || app.descendants(matching: .any)["advance"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
+    }
+
+    @MainActor func testAmidahTurnsStopAtEdgesAndSlipsSurviveTapsAndDrags() throws {
+        let app = start("PRAYER_ORDER", level: "TEEN")
+        let first = app.buttons["blessing-1"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let next = app.buttons["flip-next"], previous = app.buttons["flip-prev"]
+        let compact = app.frame.width < 600
+        if compact {
+            assertPage(app, 1)
+            XCTAssertFalse(previous.isEnabled)
+            swipe(app, right: false)
+            assertPage(app, 1)
+            next.tap()
+            assertPage(app, 2)
+            XCTAssertFalse(next.isEnabled)
+            swipe(app, right: true)
+            assertPage(app, 2)
+            swipe(app, right: false)
+            assertPage(app, 1)
+        } else {
+            XCTAssertFalse(next.exists)
+            XCTAssertFalse(previous.exists)
+            XCTAssertGreaterThan(first.frame.midX, app.buttons["blessing-11"].frame.midX)
+        }
+
+        // The opening task has three shuffled slips. Its answers span either page.
+        let answers = ["משיב הרוח ומוריד הגשם": 2, "ותן טל ומטר": 9, "אתה חוננתנו": 4,
+                       "יעלה ויבוא": 17, "על הניסים": 18, "עננו: יחיד במנחה": 16, "עננו: שליח ציבור": 7]
+        let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'card-'"))
+        // A consumed slip may still have an accessibility node with an empty frame.
+        let ids = cards.allElementsBoundByIndex.filter { $0.isHittable }.map(\.identifier)
+        XCTAssertEqual(Set(ids).count, 3)
+        for (i, id) in ids.prefix(2).enumerated() {
+            let card = app.buttons[id]
+            XCTAssertTrue(card.isHittable)
+            let text = card.label
+            let blessing = try XCTUnwrap(answers[text])
+            let page = blessing <= 10 ? 1 : 2
+            let target = app.buttons["blessing-\(blessing)"].firstMatch
+            if i == 0 {
+                card.tap()
+                if compact {
+                    if page == 1 { next.tap() }
+                    assertPage(app, 3 - page)
+                    app.buttons["רמז"].tap()
+                    assertPage(app, page)
+                }
+                target.tap()
+            } else {
+                if compact {
+                    if page == 1 && previous.isEnabled { previous.tap() }
+                    if page == 2 && next.isEnabled { next.tap() }
+                    assertPage(app, page)
+                }
+                XCTAssertTrue(target.isHittable)
+                XCTAssertTrue((target.value as? String ?? "").isEmpty)
+                card.press(forDuration: 0.08, thenDragTo: target)
+            }
+            XCTAssertEqual(target.value as? String, text)
+            XCTAssertFalse(card.exists && card.isHittable)
+            if compact {
+                (page == 1 ? next : previous).tap()
+                assertPage(app, 3 - page)
+                (page == 1 ? previous : next).tap()
+                assertPage(app, page)
+                XCTAssertEqual(target.value as? String, text)
+            }
+        }
+        XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
+    }
+}
+#endif

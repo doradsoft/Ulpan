@@ -241,6 +241,7 @@ internal class PackRound(val day: SpecialDay, random: Random) : Challenge {
     }
 }
 
+private val sheets = listOf(1..10, 11..19)
 private val whereQuestion = Reading("ב|אי|זו בר|כה?", "be|ʔˈej|zo bʁa|χˈa")
 private val whatQuestion = Reading("מה מו|סי|פים?", "mˈa mo|si|fˈim")
 private val prayerReady = Reading("הת|פי|לה מו|כ|נה!", "hat|fi|lˈa mu|χa|nˈa")
@@ -253,7 +254,7 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
     val needed = slips.filter { day == null || it in day.slips }
     override val question = if (day == null) whereQuestion else whatQuestion
     override val source = when {
-        Slip.LEADER in slips -> "שליח הציבור אומר עננו כברכה לעצמה. הניחו אותה על הברכה שלפניה"
+        Slip.LEADER in slips -> "שליח הציבור אומר עננו כברכה לעצמה בין גאולה לרפואה"
         day == null -> "הניחו כל תוספת על הברכה שלה"
         else -> "תפילה של יום חול בארץ ישראל"
     }
@@ -264,7 +265,23 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
     override val varietyKey get() = "$day${if (day == null) needed.sorted() else ""}"
     override val hint = TimedHint(8000)
     override val minimumHeight = 680.dp
+    override fun minimumHeightFor(width: Dp) = if (width < 600.dp && slips.size > 4) 808.dp else minimumHeight
     override val progressValue get() = placed.size
+
+    internal var currentPage by mutableIntStateOf(0)
+        private set
+
+    internal fun setPage(index: Int) {
+        if (index in sheets.indices) currentPage = index
+    }
+
+    internal val suggestedSlip: Slip?
+        get() = picked?.takeIf { it in needed } ?: needed.firstOrNull { it !in placed }
+
+    internal fun showHintPage() {
+        val blessing = suggestedSlip?.blessings?.firstOrNull() ?: return
+        setPage(sheets.indexOfFirst { blessing in it })
+    }
 
     internal var placed by mutableStateOf(emptyMap<Slip, Int>())
         private set
@@ -310,31 +327,33 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
             if (result == null && slip in placed) reader.preview(slip.reading)
             result?.let(answer)
         }
-        val next = if (hint.visible) picked?.takeIf { it in needed } ?: needed.firstOrNull { it !in placed } else null
-        val here = if (solved) needed.associateWith { it.blessings.first() } else placed
+        val next = if (hint.visible) suggestedSlip else null
+        val here = if (solved) needed.associateWith { placed[it] ?: it.blessings.first() } else placed
+        val pairs = LocalPairs.current
         Column(Modifier.fillMaxSize().padding(vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
             if (day != null) Line(day.reading.text, 21.sp, Modifier.fillMaxWidth().background(Color(0xFFFFE36B), RoundedCornerShape(12.dp)).answerClick(onPreview = { reader.preview(day.reading) }) { reader.preview(day.reading) }
                 .padding(vertical = 5.dp).testTag("day"), lines = 1)
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-                Canvas(Modifier.fillMaxSize()) { openBook() }
-                Row(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp), Arrangement.spacedBy(16.dp)) {
-                    for (page in listOf(1..10, 11..19)) Column(Modifier.weight(1f).fillMaxHeight()) {
-                        for (n in page) {
-                            val slip = here.entries.firstOrNull { it.value == n }?.key
-                            val lit = over == n || next != null && next.blessings.first() == n
-                            Row(Modifier.fillMaxWidth().weight(1f).padding(vertical = 1.dp).onGloballyPositioned { places[n] = it.boundsInRoot() }
-                                .background(Color(if (slip != null) 0xFFCDEBCF else if (lit) 0xFFFFE9A8 else 0x00FFFFFF), RoundedCornerShape(7.dp))
-                                .border(if (lit) 3.dp else 1.dp, Color(if (lit) 0xFFE79D13 else 0x33A98B4A), RoundedCornerShape(7.dp))
-                                .answerClick(onPreview = { reader.preview(amidah[n - 1]) }) { picked?.let { give(it, n) } ?: reader.preview(amidah[n - 1]) }
-                                .padding(horizontal = 5.dp).testTag("blessing-$n"), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
-                                Line("$n", 12.sp, Modifier.widthIn(min = 15.dp), Color(0xFF9A7B3C), 1)
-                                Column(Modifier.weight(1f)) {
-                                    Line(amidah[n - 1].text, 14.sp, lines = 1)
-                                    if (slip != null) Line(slip.reading.text, 11.sp, color = Color(0xFF1E6B36), lines = 1)
-                                }
-                            }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                // ChallengeRounds pads the available window by 12 dp on each side.
+                val narrow = maxWidth + 24.dp < 600.dp
+                LaunchedEffect(narrow, next) {
+                    pairs?.chosen = null
+                    if (narrow && next != null) showHintPage()
+                }
+                if (narrow) {
+                    FlipBook(sheets.size, currentPage, ::setPage, Modifier.fillMaxSize()) { index ->
+                        Box(Modifier.fillMaxSize().background(Color(0xFF2F4F8A)).padding(7.dp)
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFFFFAEB), Color(0xFFF3E6C6))),
+                                RoundedCornerShape(12.dp)).padding(5.dp)) {
+                            Sheet(index, currentPage == index, here, over, next, places, reader, ::give)
                         }
-                        if (page.last == 19) Spacer(Modifier.weight(1f))
+                    }
+                } else {
+                    Canvas(Modifier.fillMaxSize()) { openBook() }
+                    Row(Modifier.fillMaxSize().padding(12.dp).testTag("amidah-spread"), Arrangement.spacedBy(16.dp)) {
+                        for (index in sheets.indices) Box(Modifier.weight(1f).fillMaxHeight()) {
+                            Sheet(index, true, here, over, next, places, reader, ::give)
+                        }
                     }
                 }
             }
@@ -343,6 +362,40 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
                 DragCard("slip-$slip", slip.reading, picked == slip || next == slip, if (missed == slip) shake.value else 0f, places, reader, { over = it }, { give(slip, it) },
                     { pick(slip); reader.preview(slip.reading) }, modifier, words = true) { Line(slip.reading.text, 16.sp, Modifier.padding(horizontal = 4.dp)) }
             }
+        }
+    }
+
+    @Composable
+    private fun Sheet(
+        index: Int, active: Boolean, here: Map<Slip, Int>, over: Int?, next: Slip?,
+        places: MutableMap<Int, Rect>, reader: BoardReader<Reading>, give: (Slip, Int) -> Unit,
+    ) {
+        val origin = LocalPlacementOrigin.current
+        Column(Modifier.fillMaxSize()) {
+            for (n in sheets[index]) {
+                val slip = here.entries.firstOrNull { it.value == n }?.key
+                val lit = over == n || next?.blessings?.first() == n
+                // DragCard and Pairs use game-root coordinates. A page is a nested ComposeView,
+                // so its local row bounds need the viewport origin, and only one page can receive a drop.
+                var local by remember { mutableStateOf(Rect.Zero) }
+                if (active && local != Rect.Zero) DisposableEffect(n, origin, local) {
+                    val target = local.translate(origin)
+                    places[n] = target
+                    onDispose { if (places[n] == target) places.remove(n) }
+                }
+                Row(Modifier.fillMaxWidth().weight(1f).padding(vertical = 1.dp)
+                    .onGloballyPositioned { local = it.boundsInRoot() }
+                    .background(Color(if (slip != null) 0xFFCDEBCF else if (lit) 0xFFFFE9A8 else 0x00FFFFFF), RoundedCornerShape(7.dp))
+                    .border(if (lit) 3.dp else 1.dp, Color(if (lit) 0xFFE79D13 else 0x33A98B4A), RoundedCornerShape(7.dp))
+                    .answerClick(enabled = active, onPreview = { reader.preview(amidah[n - 1]) }) {
+                        picked?.let { give(it, n) } ?: reader.preview(amidah[n - 1])
+                    }.padding(horizontal = 5.dp).testTag("blessing-$n"), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                    Line("$n", 13.sp, Modifier.widthIn(min = 15.dp), Color(0xFF9A7B3C), 1)
+                    Line(amidah[n - 1].text, 16.sp, Modifier.weight(1f), lines = 1)
+                    if (slip != null) Line(slip.reading.text, 14.sp, Modifier.weight(1.3f), Color(0xFF1E6B36), 1)
+                }
+            }
+            if (index == sheets.lastIndex) Spacer(Modifier.weight(1f))
         }
     }
 }

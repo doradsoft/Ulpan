@@ -347,6 +347,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 3px 15px;
 }
+.slots[data-layout="amidah"][data-single] {
+  grid-template-columns: 1fr;
+  background: linear-gradient(90deg, #fff3d7 90%, #f4e1bd);
+}
 .slots[data-layout="amidah"] .piece {
   min-height: 42px;
   font-size: .91em;

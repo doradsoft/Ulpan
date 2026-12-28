@@ -1,6 +1,18 @@
 # Building and testing Ulpan
 
-Open [android/](../android/) in Android Studio or use the Gradle wrapper. Use JDK 21, Android SDK Platform 36 and Build Tools 36.1.0. Set `ANDROID_HOME` to the SDK directory. Use Python 3.11 or later, available as `python` on Windows and `python3` elsewhere.
+Open [android/](../android/) in Android Studio or use the Gradle wrapper. Use JDK 21, Android SDK Platform 37.1 and Build Tools 36.1.0. Set `ANDROID_HOME` to the SDK directory. Use Python 3.11 or later, available as `python` on Windows and `python3` elsewhere.
+
+## Page turns
+
+The calendar and the compact weekday Amidah use [DoradSoft Flip Book](https://github.com/doradsoft/flip-book). Android resolves [Kotlin 0.1.3](https://github.com/doradsoft/flip-book/tree/kotlin-v0.1.3/kotlin) through Maven Central. XcodeGen pins the [Swift 0.1.0 commit](https://github.com/doradsoft/flip-book/tree/10c59fb4b0f849ea2987c57c2d15591a8a57cdaf/swift) in `ios/project.yml`. The dependencies are needed at build time. Both apps bundle the content and [licenses](../android/app/src/main/assets/licenses/FlipBook.txt) for offline use.
+
+When updating either component, compare all three platforms against the FlipBook section in [spec.md](../spec.md). Check a rightward advance and leftward return, the first and last pages, cancelled drags and the labeled buttons. Try selecting dates on the locked beginner calendar. Place a prayer slip, turn the page, return and check the placement. Wide screens keep both Amidah pages open.
+
+Use [`FlipBook.rightBound`](https://github.com/doradsoft/flip-book/pull/470) for Android Hebrew books. Dragging right and pressing the left arrow both advance. This preset resolves [flip-book #469](https://github.com/doradsoft/flip-book/issues/469).
+
+For Swift 0.1.0, [flip-book #473](https://github.com/doradsoft/flip-book/issues/473) tracks reversed scroll gestures in Hebrew. `LessonBook` places page zero at the right edge of a left-to-right scroll track and renders the Hebrew content right-to-left. The game's selection and navigation buttons use logical page IDs. Check both boundary swipes on an iPhone simulator before switching back to the package's RTL scroll configuration.
+
+The booklet in ברכה אחרונה groups completed answers on a single drop target. The other siddur activities order cards or pack a book. Keep those interactions and the Home carousels independent of the page reader.
 
 ## Shared version
 

@@ -107,6 +107,9 @@ internal class Pairs(private val reader: BoardReader<Reading>, private val round
 
 internal val LocalPairs = compositionLocalOf<Pairs?> { null }
 
+/** A second ComposeView has its own (0, 0). Match its named places with cards in the game root. */
+internal val LocalPlacementOrigin = compositionLocalOf { Offset.Zero }
+
 /** Tells the [Pairs] of the board about the places of its cards, and reads the place [over] which a card is held for a moment. */
 @Composable
 internal fun <T> JoinsPlaces(places: Map<T, Rect>, over: T?, card: Any?) {
@@ -129,11 +132,15 @@ internal fun <T> JoinsPlaces(places: Map<T, Rect>, over: T?, card: Any?) {
 internal class NamedNode(var card: Any?, var read: () -> Unit) : Modifier.Node(), CompositionLocalConsumerModifierNode, ObserverModifierNode, GlobalPositionAwareModifierNode {
     private var at: LayoutCoordinates? = null
     private var pairs: Pairs? = null
-    val area get() = at?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
+    private var origin = Offset.Zero
+    val area get() = at?.takeIf { it.isAttached }?.boundsInRoot()?.translate(origin) ?: Rect.Zero
 
     override fun onAttach() = onObservedReadsChanged()
 
-    override fun onObservedReadsChanged() = observeReads { join(currentValueOf(LocalPairs)) }
+    override fun onObservedReadsChanged() = observeReads {
+        origin = currentValueOf(LocalPlacementOrigin)
+        join(currentValueOf(LocalPairs))
+    }
 
     override fun onDetach() = join(null)
 

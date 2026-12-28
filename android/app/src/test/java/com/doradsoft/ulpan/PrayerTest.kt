@@ -14,6 +14,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrayerTest {
+    @Test fun turnAndHintKeepTheChosenSlipAndPriorBlessings() {
+        val prayer = AmidahRound(null, listOf(Slip.RAIN, Slip.LEADER, Slip.COME))
+        assertEquals(0, prayer.currentPage)
+        assertEquals(null, prayer.put(Slip.RAIN, 2))
+        prayer.pick(Slip.COME)
+        prayer.showHintPage()
+        prayer.setPage(2)
+        assertEquals(1, prayer.currentPage)
+        assertEquals(Slip.COME, prayer.picked)
+        assertEquals(1, prayer.progressValue)
+        assertEquals(null, prayer.put(Slip.COME, 17))
+        prayer.showHintPage()
+        prayer.setPage(-1)
+        assertEquals(0, prayer.currentPage)
+        assertEquals(true, prayer.put(Slip.LEADER, 8))
+        assertEquals(3, prayer.progressValue)
+    }
+
     @Test fun everyRoundCanBeFinished() {
         for (level in Game.PRAYER_ORDER.levels) for (seed in 0..200) for (round in prayerRounds(level, Random(seed))) {
             var last: Boolean? = null

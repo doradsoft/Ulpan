@@ -4,7 +4,8 @@ plugins {
 
 android {
     namespace = "com.doradsoft.ulpan.benchmark"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
     buildToolsVersion = "36.1.0"
     targetProjectPath = ":app"
     // Run in its own process, so one APK can measure any installed build of the app.
