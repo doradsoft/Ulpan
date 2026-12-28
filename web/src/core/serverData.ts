@@ -23,6 +23,11 @@ export function getServerCatalog(): CatalogData {
   return cachedCatalog;
 }
 
+/** What Ulpan is, in the words of the home page's description, the about page and llms.txt. */
+export function getSiteDescription(): string {
+  return `אולפן הוא אוסף של ${getServerCatalog().cards.length} משחקי למידה בעברית לילדים ולנוער, מגיל שנה וחצי ומעלה: קריאה וניקוד, חשבון, תורה ופרשת השבוע, אנגלית, מדעים וגאוגרפיה. עם קריינות, בלי הרשמה ובלי פרסומות.`;
+}
+
 export function getServerStudyUnits(): Record<string, StudyUnitEntry> {
   if (!cachedStudy) {
     cachedStudy = readJson<Record<string, StudyUnitEntry>>("data/study.json");

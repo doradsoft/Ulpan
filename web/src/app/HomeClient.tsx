@@ -603,6 +603,9 @@ export function HomeClient({
           gap: "8px 18px",
         }}
       >
+        <Link href="/about/" className="chip-btn" prefetch={false}>
+          על אולפן
+        </Link>
         <button
           type="button"
           className="chip-btn"

@@ -1529,3 +1529,76 @@ select {
     display: none;
   }
 }
+
+/* Text for parents and teachers: the about page, and a closed panel below each board */
+.about-page {
+  max-width: 820px;
+  padding-block: 16px;
+  line-height: 1.65;
+}
+.about-page header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.about-page h1 {
+  margin: 0;
+  flex: 1;
+}
+.about-page h2,
+.game-about h2 {
+  margin: 1.2em 0 0.3em;
+  color: var(--teal);
+  font-size: 1.3rem;
+}
+.about-page h3,
+.game-about h3 {
+  margin: 1em 0 0.2em;
+  font-size: 1.1rem;
+}
+.about-page p,
+.game-about p {
+  margin: 0 0 0.6em;
+  white-space: pre-line;
+}
+.about-page ul,
+.game-about ul {
+  margin: 0;
+  padding-inline-start: 1.3em;
+}
+.about-page li a,
+.game-about li a {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--teal);
+  text-decoration: underline;
+}
+.game-about {
+  width: 100%;
+  max-width: 820px;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+.game-about summary {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 10px 16px;
+  color: var(--teal);
+  cursor: pointer;
+}
+.game-about dt {
+  font-weight: 700;
+}
+.game-about dd {
+  margin: 0 0 0.5em;
+}
+.game-about blockquote {
+  margin: 0 0 0.6em;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--border-warm);
+}
+.game-about cite {
+  display: block;
+  font-style: normal;
+  color: var(--teal);
+}

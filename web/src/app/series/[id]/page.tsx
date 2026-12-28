@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/JsonLd";
+import { pageMetadata, seriesJsonLd, seriesPath } from "@/core/seo";
 import {
   getServerCatalog,
   getServerPicturesUnion,
@@ -30,10 +32,13 @@ export async function generateMetadata({
     (s) => s.id.toLowerCase() === id.toLowerCase(),
   );
   if (!series) return {};
-  return {
-    title: series.title,
-    description: `${series.title} — ${series.subtitle}`,
-  };
+  const games = series.games.filter((g) => IMPLEMENTED_GAME_IDS.has(g)).length;
+  return pageMetadata({
+    title: `${series.title}: סדרת משחקי למידה`,
+    description: `${series.subtitle}. סדרה של ${games} משחקי למידה בעברית עם קריינות, בלי הרשמה ובלי פרסומות.`,
+    path: seriesPath(series),
+    image: `/og/series_${series.id.toLowerCase()}.jpg`,
+  });
 }
 
 export default async function SeriesPage({
@@ -48,12 +53,19 @@ export default async function SeriesPage({
   );
   if (!series) notFound();
 
+  const cards = series.games
+    .filter((g) => IMPLEMENTED_GAME_IDS.has(g))
+    .flatMap((g) => catalog.cards.filter((c) => c.id === g));
+
   return (
-    <SeriesClient
-      series={series}
-      catalog={catalog}
-      picturesUnion={getServerPicturesUnion()}
-      vectorStems={getServerVectorLogoStems()}
-    />
+    <>
+      <JsonLd data={seriesJsonLd(series, cards)} />
+      <SeriesClient
+        series={series}
+        catalog={catalog}
+        picturesUnion={getServerPicturesUnion()}
+        vectorStems={getServerVectorLogoStems()}
+      />
+    </>
   );
 }

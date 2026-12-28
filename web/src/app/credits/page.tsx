@@ -1,12 +1,13 @@
+import { pageMetadata } from "@/core/seo";
 import { getServerCreditsData } from "@/core/serverData";
-import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "מקורות וקריינות",
   description:
     "מקורות התוכן, האיורים, הרישיונות ומודל הקריינות העברי של אולפן.",
-};
+  path: "/credits/",
+});
 
 export default function CreditsPage() {
   const sections = getServerCreditsData();

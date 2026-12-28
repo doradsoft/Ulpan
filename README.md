@@ -2,9 +2,9 @@
 
 <img src="docs/ulpan.webp" alt="" width="96" align="right">
 
-**אולפן · Ulpan** brings together 140 learning games with Hebrew instructions for toddlers through teens. Play in the browser at [ulpan.games](https://ulpan.games) or in the native apps for Android, Google Play Games on PC, iPhone and iPad. Learn English with pictures and conversation, trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
+**אולפן · Ulpan** brings together 143 learning games with Hebrew instructions for toddlers through teens. Play in the browser at [ulpan.games](https://ulpan.games) or in the native apps for Android, Google Play Games on PC, iPhone and iPad. Learn English with pictures and conversation, trace a word, build a fraction from cake slices, set the hands of a clock or place the cities of refuge on a map. In Memory, up to four players can take turns on one device.
 
-**[Play on the website](https://ulpan.games)** · [Google Play](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw) · [App Store](https://apps.apple.com/il/app/id6849685047) · [Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Game guide](guides/games.md) · [Privacy policy and terms in Hebrew](https://doradsoft.github.io/Ulpan/)
+**[Play on the website](https://ulpan.games)** · [Google Play](https://play.google.com/store/apps/details?id=com.doradsoft.ulpan&gl=IL&hl=iw) · [App Store](https://apps.apple.com/il/app/id6849685047) · [Watch 30 seconds of gameplay](https://www.youtube.com/watch?v=J5MiG59QeIs) · [Game guide](guides/games.md) · [About, ages and all games in Hebrew](https://ulpan.games/about/) · [Privacy policy and terms in Hebrew](https://ulpan.games/privacy/)
 
 ## Project status
 
@@ -123,6 +123,7 @@ A push to `main` that passes its checks goes to Google Play internal testing, Te
 | [Building and testing](guides/development.md) | Prerequisites, test selection, coverage and the PC emulator |
 | [iOS](guides/ios.md) | Local builds, keeping the platforms in sync and TestFlight |
 | [Google Play](guides/google-play.md) | Signing, internal testing and store declarations |
+| [Store listing texts](guides/store-listing.md) | Names, descriptions and keywords for both stores |
 | [Font](guides/font.md) | The Al HaPerek font and how new versions arrive |
 | [Credits](guides/credits.md) | Licenses and sources for pictures, fonts, sounds and the voice |
 | [Working on Ulpan](AGENTS.md) | Rules for Torah accuracy, game cards and platform parity |
