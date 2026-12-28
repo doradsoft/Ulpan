@@ -673,6 +673,7 @@ These tables are build inputs. Levels run from 0 (פעוטות) through 3 (נו�
 | PARKING | יוצאים מהחניון | פנו דרך למכונית האדומה | לוח | 123 | PUZZLES | - | - | logo_parking | FFF0C6 | DAAC4F | Visual |
 | WAREHOUSE | ארגזים במחסן | דחפו את הארגזים למקומות המסומנים | מחסן | 123 | PUZZLES | - | - | logo_warehouse | E1F2D4 | 8ABB7E | Visual |
 | COLOR_PATHS | שבילי צבע | חברו את הזוגות ומלאו את הלוח | לוח | 123 | PUZZLES | - | - | logo_color_paths | E7DEFF | A794DA | Visual |
+| WORD_SEARCH | תפזורת | מצאו את המילים המסתתרות בלוח | לוח | 123 | READING | - | - | logo_word_search | FFF0C6 | DAAC4F | Visual |
 | HEBREW_CALENDAR | לוח השנה | מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי | סבב | 123 | TIME | - | - | logo_calendar | FFEDC1 | D8A751 | Visual |
 | LANG_DAILY | אנגלית בבית | הקשיבו, מצאו את התמונה ואייתו את המילה | תרגיל | 123 | LANG_VOCABULARY,LANG_WRITING | - | - | logo_daily_words | E3F3DE | 79AD78 | Language |
 | LANG_TALK | שיחה באנגלית | הרכיבו משפטים קצרים משיחות יום־יום | משפט | 23 | LANG_GRAMMAR,LANG_READING | - | - | logo_talk | FFEDC1 | D8A751 | Language |
@@ -758,6 +759,8 @@ Use a common sequence board for two independent cards. Deal five different round
 * **ARITHMETIC_SERIES · סדרות חשבוניות** belongs to algebra. Read five terms (or five to six terms on BIG and TEEN) from left to right, with one blank. Use a constant nonzero difference. LITTLE adds 1 or 2 within 10 and has three choices. BIG can also subtract and stays positive. TEEN uses signed integers, crossing zero or staying negative. BIG and TEEN have four choices. Show the signed step as a hint. Verify one valid option per round, correct physical order in Hebrew, reading of negative numbers, and independence of successive deals.
 
 ## Interactive visual and cipher lessons
+
+- **WORD_SEARCH · תפזורת**. Draw three different topics from word_search.json. Deal 3, 4 or 5 distinct illustrated words that fit a 5×5, 7×7 or 9×9 grid. Keep Hebrew final letters intact. Use physical right-to-left or downward runs, adding diagonal runs going down-left on TEEN. Shuffle the placement and fill remaining squares at random. Allow crossing at the same letter. Mark from first to last by drag or tap both ends. Accept any matching straight run in an allowed direction, including accidental duplicates. Keep marks and completed list entries visible, allow list items to recite their word, and finish only after the full list is found. Give a timed clue for a remaining word.
 
 - **COLOR_PATHS · שבילי צבע**. Deal four different boards from color_paths.json. Each set of paths is a verified example that partitions a square completely. Use 4×4 with three pairs, 5×5 with four, or 6×6 with five. Indices are row-major from top left. Shuffle the colors and also distinguish endpoints by a matching mark. Reveal endpoints only. Trace either way by pointer, finger, or adjacent taps. Only extend orthogonally into free cells or the matching endpoint, never through a dot, another path or itself. Backtrack, reopen or redraw completed paths, and allow undo and reset. A timed hint can show one example route. Mark empty cells when all pairs are connected but gaps remain, and keep editing until every cell including endpoints belongs to exactly one valid path. Accept all valid partitions independently of the bank.
 

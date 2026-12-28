@@ -52,6 +52,7 @@ import com.doradsoft.ulpan.boards.slidingPictureRounds
 import com.doradsoft.ulpan.boards.ParkingScreen
 import com.doradsoft.ulpan.boards.WarehouseScreen
 import com.doradsoft.ulpan.boards.ColorPathsScreen
+import com.doradsoft.ulpan.boards.WordSearchScreen
 import com.doradsoft.ulpan.boards.sudokuRounds
 import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
@@ -353,6 +354,7 @@ fun Ulpan() {
                     Game.PARKING -> key(level) { ParkingScreen(home, level) }
                     Game.WAREHOUSE -> key(level) { WarehouseScreen(home, level) }
                     Game.COLOR_PATHS -> key(level) { ColorPathsScreen(home, level) }
+                    Game.WORD_SEARCH -> key(level) { WordSearchScreen(home, level) }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }

@@ -456,6 +456,8 @@ enum class Game(
         setOf(Subcategory.PUZZLES)),
     COLOR_PATHS("שבילי צבע", "חברו את הזוגות ומלאו את הלוח", "לוח", allLevels - Difficulty.BABY,
         setOf(Subcategory.PUZZLES)),
+    WORD_SEARCH("תפזורת", "מצאו את המילים המסתתרות בלוח", "לוח", allLevels - Difficulty.BABY,
+        setOf(Subcategory.READING)),
     HEBREW_CALENDAR("לוח השנה", "מתמצאים בימים, בחודשים, במועדים ובלוח הלועזי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.TIME)),
     LANG_DAILY("אנגלית בבית", "הקשיבו, מצאו את התמונה ואייתו את המילה", "תרגיל", allLevels - Difficulty.BABY,

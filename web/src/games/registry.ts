@@ -33,6 +33,7 @@ export type EngineFamily =
   | "parking"
   | "warehouse"
   | "colorPaths"
+  | "wordSearch"
   | "wordsAndOrder";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
@@ -191,6 +192,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   PARKING: "parking",
   WAREHOUSE: "warehouse",
   COLOR_PATHS: "colorPaths",
+  WORD_SEARCH: "wordSearch",
   HEBREW_CALENDAR: "clocksMeasuresMoney",
 
   // 21. Puzzles, Mazes, Chess, Checkers, Peg Solitaire & Sudoku (12)

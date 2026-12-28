@@ -234,7 +234,7 @@ private fun StudyArt(pieces: List<String>, ltr: Boolean) {
 
 @SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
 @Composable
-private fun studyPicture(name: String): Painter {
+internal fun studyPicture(name: String): Painter {
     val context = LocalContext.current
     val folder = when (name.substringBefore('_')) {
         "study" -> "study"
