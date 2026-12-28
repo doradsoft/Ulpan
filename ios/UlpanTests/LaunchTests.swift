@@ -15,7 +15,7 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards
-        XCTAssertEqual(lessons.count, 145)
+        XCTAssertEqual(lessons.count, 146)
         try await withWindow { window, reader, day in
             for lesson in lessons {
                 let level = try XCTUnwrap(lesson.levels.first, lesson.id)

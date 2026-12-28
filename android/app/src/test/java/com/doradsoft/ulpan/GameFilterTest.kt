@@ -229,6 +229,7 @@ class GameFilterTest {
             Game.SUDOKU to setOf(Subcategory.PUZZLES),
             Game.LIGHT_SEQUENCE to setOf(Subcategory.MEMORY),
             Game.BLOCK_MODELS to setOf(Subcategory.PUZZLES),
+            Game.TANGRAM to setOf(Subcategory.PUZZLES),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
@@ -310,7 +311,7 @@ class GameFilterTest {
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
-            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE + Game.CHESS + Game.CHECKERS + Game.PEG_SOLITAIRE + Game.SUDOKU + Game.LIGHT_SEQUENCE + Game.BLOCK_MODELS).sortedBy { it.ordinal },
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE + Game.CHESS + Game.CHECKERS + Game.PEG_SOLITAIRE + Game.SUDOKU + Game.LIGHT_SEQUENCE + Game.BLOCK_MODELS + Game.TANGRAM).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
             Category.GEOGRAPHY to (places + Game.COMPASS + world).sortedBy { it.ordinal },
             Category.BIOLOGY to (anatomy + Game.HORMONES).sortedBy { it.ordinal },
@@ -342,7 +343,7 @@ class GameFilterTest {
             Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Subcategory.MISHNA to mishnaGames,
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM),
             Subcategory.MEMORY to listOf(Game.MEMORY, Game.LIGHT_SEQUENCE),
             Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.ANATOMY to anatomy,
@@ -396,7 +397,7 @@ class GameFilterTest {
         assertEquals(mishnaGames, torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM),
             Subcategory.MEMORY to listOf(Game.MEMORY, Game.LIGHT_SEQUENCE), Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
             sections[Category.LOGIC])
@@ -537,7 +538,7 @@ class GameFilterTest {
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
-                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK),
+                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK, Game.TANGRAM),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
                 Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,

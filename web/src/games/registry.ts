@@ -28,6 +28,7 @@ export type EngineFamily =
   | "world"
   | "lightSequence"
   | "blockModels"
+  | "tangram"
   | "wordsAndOrder";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
@@ -181,6 +182,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   CURRENCY: "clocksMeasuresMoney",
   LIGHT_SEQUENCE: "lightSequence",
   BLOCK_MODELS: "blockModels",
+  TANGRAM: "tangram",
   HEBREW_CALENDAR: "clocksMeasuresMoney",
 
   // 21. Puzzles, Mazes, Chess, Checkers, Peg Solitaire & Sudoku (12)
