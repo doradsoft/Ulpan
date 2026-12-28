@@ -128,6 +128,17 @@ select {
   outline-offset: -3px;
 }
 
+/* In a unit lattice the browser's default SVG focus ring spans several
+   sticks. Use the existing hit rectangle and a screen-sized stroke. */
+.stick-board g[role="button"]:is(:focus, [data-over]) {
+  outline: none;
+}
+.stick-board g[role="button"]:is(:focus-visible, [data-over]) > rect {
+  stroke: #fff49a;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
 /* Selectable text inside Credits, Privacy Policy, and StudyUnit passages */
 .selectable-prose {
   user-select: text;

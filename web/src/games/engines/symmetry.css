@@ -1,0 +1,229 @@
+.mirror-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: auto;
+  width: min(100%, 860px);
+  --size: clamp(238px, calc(100dvh - 285px), 580px);
+}
+.mirror-sky {
+  width: 100%;
+  height: var(--size);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(
+      ellipse at 12px 20px,
+      #ffffff24 1.8px,
+      transparent 2px
+    )
+    0 0 / 131px 95px,
+    radial-gradient(circle at 45px 32px, #ffffff38 1px, transparent 1.5px) 0 0 /
+    73px 47px, linear-gradient(#403171, #241c49);
+}
+.mirror-sky[data-way="water"] {
+  background: linear-gradient(#403171, #241c49 50%, #2f86b8 50%, #16456f);
+}
+.mirror-surface {
+  width: 100%;
+  height: var(--size);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.mirror-light {
+  stroke: #fff;
+  stroke-width: 0.019;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #9df3ff);
+  pointer-events: none;
+}
+.mirror-surface [data-cell] {
+  stroke: #30265d;
+  stroke-width: 0.012;
+  stroke-linejoin: round;
+}
+.mirror-surface [data-fixed="true"] {
+  cursor: default;
+}
+.mirror-surface :is([data-wrong="true"], [data-cell]:focus-visible) {
+  outline: none;
+  stroke: white;
+  stroke-width: 0.036;
+}
+.mirror-surface [data-lit="true"] {
+  stroke: #ffce47;
+  stroke-width: 0.032;
+}
+.mirror-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.7vw, 14px);
+  min-height: 58px;
+  font-size: clamp(15px, 4.8vw, 20px);
+  font-weight: 700;
+  color: #154741;
+}
+.mirror-tools button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px clamp(8px, 3vw, 24px);
+  border-radius: 14px;
+  background: #d5f0e7;
+  color: inherit;
+  border: 2px solid #12675b;
+  cursor: pointer;
+}
+.mirror-tools .mirror-pot {
+  width: clamp(44px, 11.5vw, 56px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    circle at 32% 24%,
+    #ffffff72,
+    transparent 65%
+  );
+  border: 2px solid white;
+  padding: 0;
+  box-shadow: inset 0 -5px #0002, 0 1px 4px #0003;
+}
+.mirror-pot[aria-pressed="true"] {
+  border: 4px solid #241c49;
+  transform: scale(1.1);
+}
+.mirror-tools [data-lit="true"],
+.mirror-pair[data-over] {
+  outline: 4px solid #f2a61e;
+  outline-offset: 1px;
+}
+.mirror-pair {
+  display: flex;
+  height: min(calc(var(--size) * 0.86), 83vw);
+  aspect-ratio: 1;
+  position: relative;
+}
+.mirror-pair::after {
+  content: "";
+  position: absolute;
+  inset: -4% auto -4% 50%;
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 8px 3px #9df3ff85;
+}
+.mirror-blank {
+  flex: 1;
+  background: #ffffff15;
+  color: #ffffffad;
+  border-radius: 0 1em 1em 0;
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+}
+.mirror-piece {
+  display: block;
+  overflow: hidden;
+  height: 100%;
+  aspect-ratio: 1 / 2;
+  direction: ltr;
+}
+.mirror-piece img {
+  display: block;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.mirror-piece[data-reversed="true"] img {
+  transform: scaleX(-1);
+  transform-origin: 25% 50%;
+}
+.mirror-tray button {
+  background: white;
+  height: clamp(88px, 20dvh, 158px);
+  padding: 6px;
+  border-color: #ebd4b6;
+}
+.mirror-flap {
+  transform-origin: 0 0;
+  --turned: #8be08f;
+  animation: mirror-fold 1.8s ease-in-out both;
+}
+.mirror-flap[data-result="miss"] {
+  --turned: #ff7f6b;
+}
+@keyframes mirror-fold {
+  0%,
+  100% {
+    transform: scaleY(1);
+    fill: #ffb347;
+  }
+  36%,
+  75% {
+    transform: scaleY(-1);
+    fill: var(--turned);
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mirror-flap {
+    animation: none;
+    transform: scaleY(-1);
+    fill: var(--turned);
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mirror-game[data-solved="true"]
+    :is(.mirror-paper, .mirror-pair, .mirror-art) {
+    animation: mirror-pulse 1.2s ease infinite;
+  }
+  .mirror-game[data-solved="true"] [data-way$="Turn"] .mirror-art {
+    animation: mirror-spin 6s linear infinite;
+  }
+  .mirror-game[data-solved="true"] [data-way="water"] .mirror-art {
+    animation: mirror-wave 1.4s ease infinite;
+  }
+  .mirror-game[data-solved="true"] [data-way="slant"] .mirror-art {
+    animation: mirror-fly 1.2s ease infinite;
+  }
+  .mirror-game[data-solved="true"] .mirror-pair::after {
+    display: none;
+  }
+}
+@keyframes mirror-pulse {
+  50% {
+    transform: scale(0.9, 1);
+  }
+}
+@keyframes mirror-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mirror-wave {
+  50% {
+    transform: skewX(3deg);
+  }
+}
+@keyframes mirror-fly {
+  50% {
+    transform: translate(2%, -2%);
+  }
+}
+@media (max-height: 510px) and (min-width: 560px) {
+  .mirror-game {
+    flex-direction: row;
+    --size: clamp(178px, calc(100dvh - 155px), 340px);
+  }
+  .mirror-sky {
+    width: 68%;
+  }
+  .mirror-tools {
+    flex: 1;
+  }
+}
