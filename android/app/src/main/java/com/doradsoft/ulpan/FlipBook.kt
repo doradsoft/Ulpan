@@ -1,9 +1,7 @@
 package com.doradsoft.ulpan
 
-import android.content.Context
 import android.view.KeyEvent
 import android.view.View
-import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -30,30 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.doradsoft.flipbook.FlipBook as NativeBook
-import io.github.doradsoft.flipbook.ReadingDirection
-
-/** 0.1.2 couples arrow and finger direction. In Hebrew the next page enters from
- * the left (drag right), but the Next button and corresponding key are on the left. */
-private class HebrewBook(context: Context, count: Int) : FrameLayout(context) {
-    val book = NativeBook(context, count, ReadingDirection.LEFT_TO_RIGHT)
-
-    init {
-        addView(book)
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (book.isFocused && event.hasNoModifiers()) {
-            val key = when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> KeyEvent.KEYCODE_PAGE_DOWN
-                KeyEvent.KEYCODE_DPAD_RIGHT -> KeyEvent.KEYCODE_PAGE_UP
-                else -> null
-            }
-            if (key != null && book.handlePageTurnKey(KeyEvent(event.downTime, event.eventTime,
-                    event.action, key, event.repeatCount))) return true
-        }
-        return super.dispatchKeyEvent(event)
-    }
-}
 
 /** The game owns the selection. Only committed turns change it. */
 @Composable
@@ -91,9 +65,9 @@ internal fun FlipBook(
                     AndroidView(
                         modifier = Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() },
                         factory = { context ->
-                            val host = HebrewBook(context, pageCount)
-                            book = host.book
-                            host.book.adapter = object : NativeBook.PageAdapter {
+                            val host = NativeBook.rightBound(context, 0 until pageCount)
+                            book = host
+                            host.adapter = object : NativeBook.PageAdapter {
                                 override fun bindPage(position: Int, recycled: View?): View {
                                     val page = recycled as? ComposeView ?: ComposeView(context)
                                     page.layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -124,11 +98,11 @@ internal fun FlipBook(
                             host
                         },
                         update = { host ->
-                            if (host.book.position != currentPage) host.book.snapTo(currentPage)
+                            if (host.position != currentPage) host.snapTo(currentPage)
                         },
                         onRelease = { host ->
-                            host.book.adapter = null
-                            if (book === host.book) book = null
+                            host.adapter = null
+                            if (book === host) book = null
                         },
                     )
                 }

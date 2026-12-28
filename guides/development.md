@@ -4,11 +4,11 @@ Open [android/](../android/) in Android Studio or use the Gradle wrapper. Use JD
 
 ## Page turns
 
-The calendar and the compact weekday Amidah use [DoradSoft Flip Book](https://github.com/doradsoft/flip-book). Android resolves [Kotlin 0.1.2](https://github.com/doradsoft/flip-book/tree/kotlin-v0.1.2/kotlin) through Maven Central. XcodeGen pins the [Swift 0.1.0 commit](https://github.com/doradsoft/flip-book/tree/10c59fb4b0f849ea2987c57c2d15591a8a57cdaf/swift) in `ios/project.yml`. The dependencies are needed at build time. Both apps bundle the content and [licenses](../android/app/src/main/assets/licenses/FlipBook.txt) for offline use.
+The calendar and the compact weekday Amidah use [DoradSoft Flip Book](https://github.com/doradsoft/flip-book). Android resolves [Kotlin 0.1.3](https://github.com/doradsoft/flip-book/tree/kotlin-v0.1.3/kotlin) through Maven Central. XcodeGen pins the [Swift 0.1.0 commit](https://github.com/doradsoft/flip-book/tree/10c59fb4b0f849ea2987c57c2d15591a8a57cdaf/swift) in `ios/project.yml`. The dependencies are needed at build time. Both apps bundle the content and [licenses](../android/app/src/main/assets/licenses/FlipBook.txt) for offline use.
 
 When updating either component, compare all three platforms against the FlipBook section in [spec.md](../spec.md). Check a rightward advance and leftward return, the first and last pages, cancelled drags and the labeled buttons. Try selecting dates on the locked beginner calendar. Place a prayer slip, turn the page, return and check the placement. Wide screens keep both Amidah pages open.
 
-In Kotlin 0.1.2, `ReadingDirection` couples arrow keys to finger movement. For a Hebrew book, dragging right and pressing the left arrow should both advance. The Android adapter maps the keys separately for [flip-book #469](https://github.com/doradsoft/flip-book/issues/469). When updating to a release with [the right-bound reader](https://github.com/doradsoft/flip-book/pull/470), replace the key adapter with `FlipBook.rightBound`.
+Use [`FlipBook.rightBound`](https://github.com/doradsoft/flip-book/pull/470) for Android Hebrew books. Dragging right and pressing the left arrow both advance. This preset resolves [flip-book #469](https://github.com/doradsoft/flip-book/issues/469).
 
 The booklet in ברכה אחרונה groups completed answers on a single drop target. The other siddur activities order cards or pack a book. Keep those interactions and the Home carousels independent of the page reader.
 

@@ -2,6 +2,8 @@ package com.doradsoft.ulpan
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.view.KeyEvent
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
@@ -10,15 +12,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.view.allViews
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.prayer.AmidahRound
 import com.doradsoft.ulpan.prayer.Slip
+import io.github.doradsoft.flipbook.FlipBook as NativeBook
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -26,9 +31,11 @@ import kotlin.random.Random
 
 class FlipBookScreenTest {
     @get:Rule val ui = createComposeRule()
+    private lateinit var root: View
 
     private fun show(game: Game, level: Difficulty, round: Challenge, narrow: Boolean = false) {
         ui.setContent {
+            root = LocalView.current.rootView
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalGameOptions provides GameOptions(level, {}, true, {})) {
                 val width = if (narrow) Modifier.widthIn(max = 390.dp) else Modifier
@@ -109,6 +116,16 @@ class FlipBookScreenTest {
         answer.assertIsDisplayed()
         capture("calendar-book")
         swipePage(false)
+        ui.waitUntil(5_000) { round.currentPage() == 0 }
+        fun arrow(code: Int) = ui.runOnIdle {
+            val book = root.allViews.filterIsInstance<NativeBook>().single()
+            assertTrue(book.requestFocus())
+            assertTrue(book.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)))
+            book.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        }
+        arrow(KeyEvent.KEYCODE_DPAD_LEFT)
+        ui.waitUntil(5_000) { round.currentPage() == 1 }
+        arrow(KeyEvent.KEYCODE_DPAD_RIGHT)
         ui.waitUntil(5_000) { round.currentPage() == 0 }
         tag("flip-next").performClick()
         ui.waitUntil(5_000) { round.currentPage() == 1 }
