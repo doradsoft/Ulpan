@@ -116,6 +116,9 @@ def export_web(out_dir: Path) -> None:
             shutil.copyfile(sample, samples_dir / sample.name)
 
         # 5. Copy offline Hebrew voice model & sound cues
+        for button in range(6):
+            effect = f"light_{button}.wav"
+            shutil.copyfile(assets / effect, audio_dir / effect)
         for sound in ("noa.onnx", "noa.json", "applause.pcm", "uh_oh.pcm"):
             src_file = assets / sound
             if src_file.is_file():

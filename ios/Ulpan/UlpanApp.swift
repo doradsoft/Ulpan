@@ -85,6 +85,7 @@ struct GameScreen: View {
                 toolbar
                 prompt.frame(height: compact ? 28 : 40)
                 Taught(teacher: s.teacher) { Paired(pairs: s.pairs) { board } }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .disabled(s.id == "LIGHT_SEQUENCE" && (studying || choosing))
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("board-" + s.id)
                 footer.frame(height: compact ? 44 : 60)
