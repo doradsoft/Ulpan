@@ -1,0 +1,166 @@
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(10px, 2vmin, 20px);
+  margin-inline: auto;
+  width: min(100%, 1060px);
+  font-size: clamp(16px, 2.4vw, 21px);
+  font-weight: 700;
+  user-select: none;
+}
+.work {
+  width: min(100%, max(230px, 40dvh));
+  display: grid;
+  text-align: center;
+  gap: 8px;
+}
+.game button {
+  cursor: pointer;
+  color: var(--ink);
+  padding: 0;
+  font: inherit;
+  touch-action: manipulation;
+  background: white;
+  border: 2px solid var(--border-warm);
+  border-radius: 16px;
+  box-shadow: 0 3px var(--border-warm);
+}
+.game button:disabled {
+  cursor: default;
+}
+.game button.surface {
+  touch-action: none;
+  border-radius: 24px;
+  border-color: #91bbc1;
+  background: linear-gradient(140deg, #effbfa, #d5e8f0);
+  box-shadow: 0 4px #91bbc1;
+}
+.surface svg,
+.tray svg {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  direction: ltr;
+}
+.outline {
+  fill: #223c51;
+  stroke: #223c51;
+  stroke-width: 0.055;
+  stroke-linejoin: round;
+}
+.piece,
+.seam,
+.preview {
+  stroke-linejoin: round;
+  stroke-width: 0.05;
+  stroke: #344757;
+}
+.piece[data-selected="true"] {
+  stroke: white;
+  stroke-width: 0.11;
+}
+.seam {
+  fill: none;
+  stroke: #ffe4a2;
+  stroke-dasharray: 0.18 0.1;
+  stroke-width: 0.078;
+}
+.preview {
+  fill-opacity: 0.83;
+  stroke-width: 0.085;
+  stroke: white;
+}
+.preview[data-preview="invalid"] {
+  stroke: #ad1630;
+  stroke-dasharray: 0.22 0.11;
+}
+.ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: visible;
+  direction: ltr;
+  opacity: 0.95;
+  filter: drop-shadow(0 4px 4px #173d3938);
+}
+.tools {
+  width: min(100%, 410px);
+  display: grid;
+  gap: clamp(10px, 2vmin, 18px);
+  justify-items: center;
+}
+.tray {
+  display: grid;
+  width: min(100%, max(252px, 36dvh));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vmin, 14px);
+}
+.tray button {
+  touch-action: none;
+  position: relative;
+  cursor: grab;
+  aspect-ratio: 1;
+}
+.tray span {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 1.35em;
+  font-size: .8em;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 99px;
+}
+.tray button[data-fixed="true"] {
+  background: var(--teal-soft);
+}
+.tray button[data-fixed="true"] svg {
+  opacity: 0.55;
+}
+.tray button[aria-pressed="true"] {
+  background: #ffedb4;
+  border-color: var(--teal);
+  box-shadow: 0 3px var(--teal);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 7px;
+}
+.actions button {
+  min-height: 44px;
+  padding-inline: clamp(9px, 1.5vw, 15px);
+  color: white;
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: 0 3px var(--ink);
+}
+.actions button:disabled {
+  background: #dce5e1;
+  color: #48665e;
+  border-color: transparent;
+  box-shadow: 0 3px #bdcdc6;
+}
+@container game-stage (min-width: 570px) {
+  .game {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .work {
+    width: min(100%, max(265px, 61dvh));
+  }
+  .tray {
+    width: min(100%, max(225px, 50dvh));
+  }
+}
+@media (max-height: 500px) {
+  .game {
+    font-size: 1rem;
+  }
+  .actions button {
+    min-height: 40px;
+    padding-inline: 8px;
+  }
+}

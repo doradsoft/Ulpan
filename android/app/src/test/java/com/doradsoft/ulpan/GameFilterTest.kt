@@ -17,7 +17,7 @@ class GameFilterTest {
     private val points = listOf(Game.NIQQUD_NAMES, Game.NIQQUD_DRAW, Game.NIQQUD_WORDS)
     private val studyGames = writingGames + Game.ADDITION
     private val observationGames = listOf(Game.DIFFERENCE, Game.HIDDEN)
-    private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY)
+    private val pictureGames = observationGames + listOf(Game.JIGSAW, Game.MEMORY, Game.SLIDING_PICTURE)
     private val otherVisualGames = listOf(Game.SIZE_COMPARE, Game.PLATES, Game.ARK,
         Game.COLORS, Game.SHELF_COLORS, Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.SYMBOL_SERIES)
     private val patterns = listOf(Game.ODD_ONE, Game.MOTION_PATTERNS, Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY,
@@ -228,6 +228,9 @@ class GameFilterTest {
             Game.PEG_SOLITAIRE to setOf(Subcategory.PUZZLES),
             Game.SUDOKU to setOf(Subcategory.PUZZLES),
             Game.LIGHT_SEQUENCE to setOf(Subcategory.MEMORY),
+            Game.BLOCK_MODELS to setOf(Subcategory.PUZZLES),
+            Game.TANGRAM to setOf(Subcategory.PUZZLES),
+            Game.SLIDING_PICTURE to setOf(Subcategory.PUZZLES),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
@@ -289,7 +292,7 @@ class GameFilterTest {
                 Parasha.SHLACH, Parasha.KI_TETZE, Parasha.TERUMAH, Parasha.BEHAALOTCHA -> listOf(Game.NUMBERS)
                 else -> emptyList()
             }
-            assertEquals(portion.name, pictures + otherGames, logic.games(date))
+            assertEquals(portion.name, (pictures + otherGames).sortedBy { it.ordinal }, logic.games(date))
         }
         for (day in 8..22) {
             val pesach = HebrewDay(HebrewCalendar.NISAN, day)
@@ -309,7 +312,7 @@ class GameFilterTest {
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
-            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE + Game.CHESS + Game.CHECKERS + Game.PEG_SOLITAIRE + Game.SUDOKU + Game.LIGHT_SEQUENCE).sortedBy { it.ordinal },
+            Category.LOGIC to (pictureGames + otherVisualGames + Game.NUMBERS + Game.LOGIC_GATES + patterns + Game.NUMBER_FIGURES + Game.DOT_PUZZLES + Game.RIVER_CROSSING + Game.TOWER_OF_HANOI + Game.MAGIC_SQUARES + Game.MATCHSTICKS + Game.CIPHER + Game.MAZE + Game.GYRO_MAZE + Game.CHESS + Game.CHECKERS + Game.PEG_SOLITAIRE + Game.SUDOKU + Game.LIGHT_SEQUENCE + Game.BLOCK_MODELS + Game.TANGRAM).sortedBy { it.ordinal },
             Category.SCIENCE to physics,
             Category.GEOGRAPHY to (places + Game.COMPASS + world).sortedBy { it.ordinal },
             Category.BIOLOGY to (anatomy + Game.HORMONES).sortedBy { it.ordinal },
@@ -341,7 +344,7 @@ class GameFilterTest {
             Subcategory.YISHUV to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
             Subcategory.MISHNA to mishnaGames,
             Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM, Game.SLIDING_PICTURE),
             Subcategory.MEMORY to listOf(Game.MEMORY, Game.LIGHT_SEQUENCE),
             Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.ANATOMY to anatomy,
@@ -395,7 +398,7 @@ class GameFilterTest {
         assertEquals(mishnaGames, torah[Subcategory.MISHNA])
         assertEquals(gateGames, torah[Subcategory.JERUSALEM])
         assertEquals(mapOf(Subcategory.VISUAL_PERCEPTION to observationGames + otherVisualGames + patterns,
-            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU),
+            Subcategory.PUZZLES to listOf(Game.JIGSAW, Game.RIVER_CROSSING, Game.TOWER_OF_HANOI, Game.MAGIC_SQUARES, Game.MATCHSTICKS, Game.CIPHER, Game.MAZE, Game.GYRO_MAZE, Game.CHESS, Game.CHECKERS, Game.PEG_SOLITAIRE, Game.SUDOKU, Game.BLOCK_MODELS, Game.TANGRAM, Game.SLIDING_PICTURE),
             Subcategory.MEMORY to listOf(Game.MEMORY, Game.LIGHT_SEQUENCE), Subcategory.QUANTITY to listOf(Game.NUMBERS, Game.NUMBER_FIGURES, Game.DOT_PUZZLES),
             Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES)),
             sections[Category.LOGIC])
@@ -527,7 +530,7 @@ class GameFilterTest {
                 Game.KOSHER_KITCHEN, Game.CREATION, Game.ANIMAL_HOMES, Game.RECYCLING, Game.ROAD_SAFETY,
                 Game.PRAYER_ORDER, Game.SHABBAT_HAVDALAH, Game.HANUKKIAH, Game.BEIN_ADAM,
                 Game.PHONEMES, Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES, Game.SHEKELS,
-                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE) + pictureGames +
+                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE) + (pictureGames - Game.SLIDING_PICTURE) +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
@@ -536,7 +539,7 @@ class GameFilterTest {
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
                 Game.NUMBER_FIGURES, Game.PICTURE_EQUATIONS, Game.HIDDEN_DIGIT, Game.PASSAGES,
                 Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.TEFILLIN, Game.WORD_ROOTS,
-                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK),
+                Game.SMART_SHOPPING, Game.CURRENCY, Game.CIPHER, Game.FACE_PARTS, Game.LANG_TALK, Game.TANGRAM),
             Difficulty.BIG to Game.entries - setOf(Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.DOMAINS, Game.WEEKDAYS, Game.FACE_PARTS,
                 Game.DIRECTION_ODD, Game.CURSIVE_MATCH),
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,

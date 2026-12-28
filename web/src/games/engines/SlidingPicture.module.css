@@ -1,0 +1,166 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(12px, 2vmin, 20px);
+  width: min(100%, 950px);
+  margin-inline: auto;
+}
+
+.frame {
+  width: min(100%, max(240px, 54dvh), 580px);
+  padding: clamp(6px, 1.5vmin, 12px);
+  border: 1px solid #c68f4e;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ffe1a8, #efc077 65%, #f9d694);
+  box-shadow: 0 4px 0 #b4814c, inset 0 2px 1px #fff6;
+}
+
+.grid {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  direction: ltr;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 9px;
+  background: #244e49;
+}
+
+.blank,
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+}
+
+.blank {
+  box-shadow: inset 0 4px 10px #102927aa;
+}
+
+.tile {
+  z-index: 1;
+  touch-action: none;
+  user-select: none;
+  transition: transform 140ms ease-out;
+  cursor: grab;
+}
+
+.tile:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.tile[data-moving] {
+  transition: none;
+  cursor: grabbing;
+  z-index: 2;
+}
+
+.tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 1px 1px 1px #fff9, inset -1px -1px 2px #30281588;
+  pointer-events: none;
+}
+
+.tile:enabled:hover::after,
+.tile[data-moving]::after {
+  box-shadow: inset 0 0 0 3px #ffe29b;
+}
+
+.tile:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -4px;
+}
+
+.hint,
+.full {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.full {
+  background: #244e49;
+  object-fit: contain;
+  animation: reveal .25s .35s both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+  .full {
+    animation: none;
+  }
+}
+
+.tools {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.5vmin, 14px);
+  min-width: 0;
+  text-align: center;
+  font-size: clamp(1rem, 2.7vmin, 1.25rem);
+  font-weight: 700;
+}
+
+.tools strong {
+  font-size: 1.2em;
+  text-wrap: balance;
+}
+
+.tools > button,
+.tools > button span {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@container game-stage (min-width: 560px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .frame {
+    width: min(100%, max(220px, 65dvh));
+  }
+}

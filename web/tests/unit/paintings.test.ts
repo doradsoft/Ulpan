@@ -71,6 +71,7 @@ describe("Bible On Site paintings", () => {
       "HIDDEN",
       "JIGSAW",
       "MEMORY",
+      "SLIDING_PICTURE",
     ]);
     const filter = { ...DEFAULT_FILTER, seasonal: true };
     const double = HebrewDay.fromCivilDate(new Date(2026, 2, 9));
