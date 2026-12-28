@@ -2,6 +2,21 @@ import XCTest
 @testable import Ulpan
 
 final class LessonBookTests: XCTestCase {
+    func testRightwardDragRevealsTheFollowingLogicalPage() {
+        for count in [2, 12, 13] {
+            for current in 0..<count {
+                let pages = LessonBookPages(count: count, current: current, unlocked: true)
+                let leaves = Array(pages.physicalOrder)
+                let position = count - current - 1
+                XCTAssertEqual(leaves[position], current)
+                XCTAssertEqual(pages.nextEnabled, position > 0)
+                XCTAssertEqual(pages.previousEnabled, position + 1 < count)
+                if pages.nextEnabled { XCTAssertEqual(leaves[position - 1], current + 1) }
+                if pages.previousEnabled { XCTAssertEqual(leaves[position + 1], current - 1) }
+            }
+        }
+    }
+
     func testLockedAndSinglePageLessonsHaveNoTurnControls() {
         for (count, current, enabled) in [(12, 6, false), (1, 0, true), (1, 0, false)] {
             let pages = LessonBookPages(count: count, current: current, unlocked: enabled)

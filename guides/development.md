@@ -10,6 +10,8 @@ When updating either component, compare all three platforms against the FlipBook
 
 Use [`FlipBook.rightBound`](https://github.com/doradsoft/flip-book/pull/470) for Android Hebrew books. Dragging right and pressing the left arrow both advance. This preset resolves [flip-book #469](https://github.com/doradsoft/flip-book/issues/469).
 
+For Swift 0.1.0, [flip-book #473](https://github.com/doradsoft/flip-book/issues/473) tracks reversed scroll gestures in Hebrew. `LessonBook` places page zero at the right edge of a left-to-right scroll track and renders the Hebrew content right-to-left. The game's selection and navigation buttons use logical page IDs. Check both boundary swipes on an iPhone simulator before switching back to the package's RTL scroll configuration.
+
 The booklet in ברכה אחרונה groups completed answers on a single drop target. The other siddur activities order cards or pack a book. Keep those interactions and the Home carousels independent of the page reader.
 
 ## Shared version

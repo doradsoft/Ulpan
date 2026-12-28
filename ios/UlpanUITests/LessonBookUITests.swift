@@ -16,17 +16,24 @@ final class LessonBookUITests: XCTestCase {
         return app
     }
 
-    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int) {
+    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int, file: StaticString = #filePath, line: UInt = #line) {
         let label = app.staticTexts["flip-page-label"]
         let changed = NSPredicate(format: "value == %@", String(page))
         let wait = XCTNSPredicateExpectation(predicate: changed, object: label)
-        XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 5), .completed)
+        if XCTWaiter.wait(for: [wait], timeout: 5) != .completed {
+            let actual = label.exists ? "\(label.label) (\(String(describing: label.value)))" : "no reader label"
+            XCTFail("Expected page \(page), found \(actual)", file: file, line: line)
+        }
     }
 
     @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
-        if right { reader.swipeRight() } else { reader.swipeLeft() }
+        // Cross the halfway mark even on a tablet, then release without a fling.
+        let left = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.44))
+        let rightSide = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.44))
+        (right ? left : rightSide).press(forDuration: 0.08, thenDragTo: right ? rightSide : left,
+                                        withVelocity: .fast, thenHoldForDuration: 0.15)
     }
 
     @MainActor func testMonthDragAndButtonsAgreeInHebrewAndKeepTheQuestion() throws {
@@ -103,8 +110,12 @@ final class LessonBookUITests: XCTestCase {
         let answers = ["משיב הרוח ומוריד הגשם": 2, "ותן טל ומטר": 9, "אתה חוננתנו": 4,
                        "יעלה ויבוא": 17, "על הניסים": 18, "עננו: יחיד במנחה": 16, "עננו: שליח ציבור": 7]
         let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'card-'"))
-        for i in 0...1 {
-            let card = cards.firstMatch
+        // A consumed slip may still have an accessibility node with an empty frame.
+        let ids = cards.allElementsBoundByIndex.filter { $0.isHittable }.map(\.identifier)
+        XCTAssertEqual(Set(ids).count, 3)
+        for (i, id) in ids.prefix(2).enumerated() {
+            let card = app.buttons[id]
+            XCTAssertTrue(card.isHittable)
             let text = card.label
             let blessing = try XCTUnwrap(answers[text])
             let page = blessing <= 10 ? 1 : 2
@@ -124,9 +135,12 @@ final class LessonBookUITests: XCTestCase {
                     if page == 2 && next.isEnabled { next.tap() }
                     assertPage(app, page)
                 }
+                XCTAssertTrue(target.isHittable)
+                XCTAssertTrue((target.value as? String ?? "").isEmpty)
                 card.press(forDuration: 0.08, thenDragTo: target)
             }
             XCTAssertEqual(target.value as? String, text)
+            XCTAssertFalse(card.exists && card.isHittable)
             if compact {
                 (page == 1 ? next : previous).tap()
                 assertPage(app, 3 - page)

@@ -10,9 +10,14 @@ struct LessonBookPages {
     var previousEnabled: Bool { showsReader && current > 0 }
     var nextEnabled: Bool { showsReader && current + 1 < count }
 
+    // Avoid a double reversal of RTL scroll turns in Swift 0.1.0 (flip-book
+    // #473). Order physical leaves left to right just once. The rightmost
+    // leaf is the first page and selection always uses the game's logical ID.
+    var physicalOrder: ReversedCollection<Range<Int>> { (0..<count).reversed() }
+
     func configuration(reduceMotion: Bool) -> FlipBookConfiguration {
         // Scroll leaves the edges tappable for days and blessings, even at the spine.
-        FlipBookConfiguration(transitionStyle: .scroll, layoutDirection: .rightToLeft, reduceMotion: reduceMotion)
+        FlipBookConfiguration(transitionStyle: .scroll, layoutDirection: .leftToRight, reduceMotion: reduceMotion)
     }
 }
 
@@ -34,16 +39,18 @@ struct LessonBook<Content: View, Destinations: View>: View {
         if pages.showsReader {
             VStack(spacing: 4) {
                 FlipBookReader(
-                    pages: (0..<count).map { FlipBookPageDescriptor(id: $0, hasCompanion: false) },
+                    pages: pages.physicalOrder.map { FlipBookPageDescriptor(id: $0, hasCompanion: false) },
                     selection: $page,
                     configuration: pages.configuration(reduceMotion: reduceMotion),
                     turnController: turns,
                     appearance: FlipBookAppearance(accessibilityIdentifier: "flip-book")
                 ) { index, _ in
                     content(index)
+                        .environment(\.layoutDirection, .rightToLeft)
                         .environment(\.locale, Locale(identifier: "he_IL"))
                         .preferredColorScheme(.light)
                 }
+                .environment(\.layoutDirection, .leftToRight)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { destinations(page) }
                 HStack(spacing: 8) {
@@ -68,7 +75,7 @@ struct LessonBook<Content: View, Destinations: View>: View {
         let name = next ? "הבא" : "הקודם"
         let direction = FlipBookLayoutDirection.rightToLeft
         return Button {
-            if next { turns.turnForward() } else { turns.turnBackward() }
+            turns.turnToPage(id: page + (next ? 1 : -1))
         } label: {
             HStack(spacing: 4) {
                 if next { Image(systemName: "chevron.left") }
