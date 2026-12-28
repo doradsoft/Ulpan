@@ -199,6 +199,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  warehouse: dynamic(() => import("@/games/engines/WarehouseEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {

@@ -199,6 +199,7 @@ struct VisualGame: View {
         case "TANGRAM": TangramGame(s: s)
         case "SLIDING_PICTURE": SlidingPictureGame(s: s)
         case "PARKING": ParkingGame(s: s)
+        case "WAREHOUSE": WarehouseGame(s: s)
         case "HEBREW_CALENDAR": HebrewCalendarGame(s: s)
         case "GATES": gateLines
         case "BLESSINGS", "FRAGRANCE": BlessingLines(s: s)
