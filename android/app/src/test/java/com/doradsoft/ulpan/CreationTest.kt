@@ -4,6 +4,9 @@ import com.doradsoft.ulpan.creation.Creation
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.goodCounts
+import com.doradsoft.ulpan.creation.twilightAdditions
+import com.doradsoft.ulpan.creation.twilightGifts
+import com.doradsoft.ulpan.creation.twilightQuestion
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.random.Random
@@ -18,6 +21,8 @@ class CreationTest {
             for (seed in 0 until 20) {
                 val rounds = deal(level, seed)
                 assertEquals((1..7).toList(), rounds.map { it.day })
+                assertEquals(if (level == Difficulty.BIG) listOf(6) else emptyList<Int>(),
+                    rounds.filter { it.gifts.isNotEmpty() }.map { it.day })
                 var world = emptyList<Creation>()
                 for (round in rounds.dropLast(1)) {
                     assertEquals(world, round.world)
@@ -65,8 +70,65 @@ class CreationTest {
                 assertEquals(false, round.finishStamps())
                 assertEquals(0, round.seals)
                 repeat(goodCounts[round.day - 1]) { round.stamp() }
-                assertEquals(true, round.finishStamps())
+                if (round.day == 6) {
+                    assertNull(round.finishStamps())
+                    assertTrue(round.twilight)
+                } else assertEquals(true, round.finishStamps())
             }
         }
+    }
+
+    @Test
+    fun twilightShufflesOnlyTheTenAndKeepsBothAdditionsSeparate() {
+        assertEquals(listOf("פי הארץ", "פי הבאר", "פי האתון", "הקשת", "המן", "המטה", "השמיר", "הכתב", "המכתב", "הלוחות"),
+            twilightGifts.map { it.name.text })
+        assertEquals(10, twilightGifts.map { it.art }.distinct().size)
+        assertEquals(2, twilightAdditions.size)
+        assertTrue(twilightAdditions.all { it.text.startsWith("ויש אומרים") })
+        val arrangements = (0..8).map { seed ->
+            val sixth = deal(Difficulty.BIG, seed)[5]
+            assertEquals(twilightGifts.toSet(), sixth.gifts.toSet())
+            assertEquals(sixth.gifts, deal(Difficulty.BIG, seed)[5].gifts)
+            assertTrue(sixth.readings.containsAll(twilightAdditions + twilightQuestion))
+            assertTrue(sixth.gifts.all { it.name in sixth.readings && it.detail in sixth.readings })
+            sixth.gifts
+        }
+        assertTrue(arrangements.distinct().size > 1)
+    }
+
+    @Test
+    fun sixthDayWaitsForDistinctDiscoveriesAndAnExplicitChoiceToWelcomeShabbat() {
+        val days = deal(Difficulty.BIG, 71)
+        val sixth = days[5]
+        sixth.targets.forEach { sixth.place(it) }
+        assertNull(sixth.discover(3))
+        assertEquals(false, sixth.finishStamps())
+        assertFalse(sixth.twilight)
+        sixth.stamp()
+        assertNull(sixth.finishStamps())
+        assertEquals(twilightQuestion, sixth.question)
+        assertEquals("אבות ה׳, ו׳", sixth.source)
+        assertNull(sixth.discover(10))
+        for (index in sixth.gifts.indices) {
+            assertFalse(sixth.allFound)
+            assertNull(sixth.finishTwilight())
+            sixth.hint!!.toggle()
+            assertEquals(index, sixth.hintedLight)
+            assertEquals(sixth.gifts[index], sixth.discover(index))
+            assertNull(sixth.hintedLight)
+            val progress = sixth.progressValue
+            assertEquals(sixth.gifts[index], sixth.discover(index))
+            assertEquals(progress, sixth.progressValue)
+            assertEquals(index + 1, sixth.discoveries.size)
+        }
+        assertTrue(sixth.allFound)
+        assertEquals(sixth.gifts.last(), sixth.selectedGift)
+        assertEquals(sixth.gifts[1], sixth.discover(1))
+        assertTrue(sixth.allFound)
+        assertEquals(days.last().world, sixth.world + sixth.placed)
+        assertEquals(true, sixth.finishTwilight())
+        assertNull(sixth.finishTwilight())
+        assertNull(sixth.discover(3))
+        assertEquals(true, days.last().rest())
     }
 }

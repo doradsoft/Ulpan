@@ -1,11 +1,20 @@
 package com.doradsoft.ulpan
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Paint
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.afterblessing.Card
@@ -30,6 +39,8 @@ import com.doradsoft.ulpan.clock.hebrewCalendarRounds
 import com.doradsoft.ulpan.creation.CreationRound
 import com.doradsoft.ulpan.creation.creationRounds
 import com.doradsoft.ulpan.creation.stampQuestion
+import com.doradsoft.ulpan.creation.twilightAdditions
+import com.doradsoft.ulpan.creation.twilightQuestion
 import com.doradsoft.ulpan.currency.ExchangeRound
 import com.doradsoft.ulpan.currency.PostcardRound
 import com.doradsoft.ulpan.currency.RateRound
@@ -288,6 +299,62 @@ class InteractiveTrioScreenTest {
         ui.onNodeWithTag("creation-done").performClick()
         ui.onNodeWithTag("next-round").performClick()
         ui.waitUntil(15_000) { ui.onAllNodesWithTag("replay-rounds").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun twilightLightsRevealTheTenBeforeShabbat() {
+        val rounds = creationRounds(Difficulty.BIG, Random(71)).map { it as CreationRound }
+        val sixth = rounds[5]
+        sixth.targets.forEach { sixth.place(it) }
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Box(Modifier.background(com.doradsoft.ulpan.Paper)) {
+                    ChallengeRounds(Game.CREATION, {}, Difficulty.BIG) { _, _ -> listOf(sixth, rounds.last()) }
+                }
+            }
+        }
+        fun capture(stage: String) {
+            if (InstrumentationRegistry.getArguments().getString("captureTwilight") != "true") return
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val image = ui.onRoot().captureToImage().asAndroidBitmap()
+            context.openFileOutput("twilight-$stage.png", Context.MODE_PRIVATE).use {
+                check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+        ui.onNodeWithTag("creation-stamp").performScrollTo().performClick()
+        ui.onNodeWithTag("creation-done").performClick()
+        ui.onNodeWithText(twilightQuestion.text).assertExists()
+        ui.onNodeWithTag("game-toolbar").performScrollTo()
+        ui.mainClock.advanceTimeBy(1300)
+        capture("start")
+        ui.onNodeWithTag("hint").performClick()
+        ui.onNodeWithTag("twilight-light-0").assertHasClickAction().performClick()
+        ui.onNodeWithText(sixth.gifts.first().name.text).assertExists()
+        ui.onNodeWithText(sixth.gifts.first().detail.text).assertExists()
+        capture("first")
+        ui.onNodeWithTag("twilight-light-0").performClick()
+        ui.onNodeWithText("גיליתם 1 מתוך 10").assertExists()
+        for (index in 1..9) {
+            ui.onNodeWithTag("twilight-opinion-0").assertDoesNotExist()
+            ui.onNodeWithTag("twilight-finish").assertDoesNotExist()
+            ui.onNodeWithTag("twilight-light-$index").performScrollTo().performClick()
+        }
+        ui.onNodeWithText("גיליתם 10 מתוך 10").assertExists()
+        ui.onNodeWithText(sixth.gifts.last().name.text).assertExists()
+        ui.onNodeWithTag("next-round").assertDoesNotExist()
+        ui.onNodeWithTag("twilight-finish").performScrollTo()
+        capture("all")
+        twilightAdditions.forEachIndexed { index, line ->
+            ui.onNodeWithText(line.text).assertExists()
+            ui.onNodeWithTag("twilight-opinion-$index").performScrollTo().performClick()
+        }
+        ui.onNodeWithTag("twilight-light-1").performScrollTo().performClick()
+        ui.onNodeWithText(sixth.gifts[1].name.text).assertExists()
+        ui.onNodeWithTag("twilight-finish").performScrollTo().performClick()
+        ui.onNodeWithText("״והנה טוב מאד״ · בראשית א׳, ל״א").assertExists()
+        ui.onNodeWithTag("next-round").performClick()
+        // Compose's test clock may finish the candle animation before the click returns.
+        ui.waitUntil(15_000) { ui.onAllNodesWithTag("replay-rounds").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("״וישבת ביום השביעי״ · בראשית ב׳, ב׳").assertExists()
     }
 
     @Test fun rhymesAreThreadedByDraggingAndTapping() {

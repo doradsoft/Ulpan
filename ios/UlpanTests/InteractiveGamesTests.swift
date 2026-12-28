@@ -1486,13 +1486,60 @@ final class InteractiveGamesTests: XCTestCase {
                 }
                 if level == .big {
                     for _ in 0..<CreationDay.goodCounts[day.day - 1] { day.stamp() }
-                    XCTAssertEqual(day.finishStamps(), true)
+                    if day.day == 6 {
+                        XCTAssertNil(day.finishStamps())
+                    } else {
+                        XCTAssertEqual(day.finishStamps(), true)
+                    }
                 }
+                XCTAssertEqual(day.twilight, level == .big && day.day == 6)
                 world += day.targets
             }
             XCTAssertEqual(days.last?.world, world)
             XCTAssertEqual(days.last?.tray, [])
+            XCTAssertEqual(days.last?.twilight, false)
         }
+    }
+
+    func testCreationTwilightUnlocksTenDistinctLightsBeforeShabbat() throws {
+        let lesson = HebrewLessons.shared.twilight
+        XCTAssertEqual(lesson.gifts.count, 10)
+        XCTAssertEqual(Set(lesson.gifts.map(\.art)).count, 10)
+        XCTAssertEqual(Set(lesson.gifts.map(\.name)),
+                       ["פי הארץ", "פי הבאר", "פי האתון", "הקשת", "המן", "המטה", "השמיר", "הכתב", "המכתב", "הלוחות"])
+        XCTAssertEqual(lesson.additions.count, 2)
+        XCTAssertTrue(lesson.additions.allSatisfy { $0.hasPrefix("ויש אומרים") })
+        for line in [lesson.question] + lesson.additions { XCTAssertNotNil(Reading.lookup(line), line) }
+        for gift in lesson.gifts {
+            XCTAssertNotNil(Art.load(gift.art), gift.art)
+            XCTAssertNotNil(Reading.lookup(gift.name), gift.name)
+            XCTAssertNotNil(Reading.lookup(gift.detail), gift.detail)
+        }
+        var day = CreationDay.deal(level: .big)[5]
+        for item in day.targets { XCTAssertNil(day.place(item)) }
+        XCTAssertEqual(day.finishStamps(), false)
+        XCTAssertFalse(day.twilight)
+        XCTAssertFalse(day.readyForShabbat)
+        XCTAssertNil(day.discover(0))
+        day.stamp()
+        XCTAssertNil(day.finishStamps())
+        XCTAssertFalse(day.stamping)
+        XCTAssertEqual(Set(day.lights.map(\.art)), Set(lesson.gifts.map(\.art)))
+        XCTAssertNil(day.discover(10))
+        for count in 1...10 {
+            XCTAssertFalse(day.readyForShabbat)
+            let next = try XCTUnwrap(day.nextLight)
+            XCTAssertFalse(day.opened.contains(next))
+            XCTAssertEqual(day.discover(next), day.lights[next])
+            XCTAssertEqual(day.discover(next), day.lights[next])
+            XCTAssertEqual(day.opened.count, count)
+            XCTAssertEqual(day.selectedLight, next)
+        }
+        XCTAssertNil(day.nextLight)
+        XCTAssertTrue(day.readyForShabbat)
+        XCTAssertEqual(day.discover(0), day.lights[0])
+        XCTAssertEqual(day.selectedLight, 0)
+        XCTAssertTrue(day.readyForShabbat)
     }
 
     func testRhymesHavePicturesAndThreadIntoStrings() {

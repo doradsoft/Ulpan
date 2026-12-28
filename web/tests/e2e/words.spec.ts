@@ -1,3 +1,4 @@
+import { monitorSpeech } from "./speechMonitor";
 import { type Page, expect, test } from "./test";
 
 async function open(page: Page, id: string) {
@@ -31,6 +32,77 @@ test("Creation accepts only today's items and the correct number of stamps", asy
   await expect(page.getByTestId("feedback-footer")).toContainText(
     "בראשית א׳, ו׳",
   );
+});
+
+test("BIG explores the ten twilight lights before choosing to welcome Shabbat", async ({
+  page,
+}) => {
+  const { trace, played } = await monitorSpeech(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  const board = await open(page, "creation");
+  const hint = page.getByTestId("hint-button");
+  const advance = page.getByTestId("advance-button");
+  const sound = page.getByTestId("sound-toggle");
+  const question = page.getByTestId("game-question");
+  const footer = page.getByTestId("feedback-footer");
+  const action = (name: string) =>
+    board.getByRole("button", { name, exact: true });
+  for (const [day, seals] of [1, 0, 2, 1, 1, 1].entries()) {
+    // Follow the in-game hint through the randomly drawn tray.
+    for (let i = 0; i < (day < 2 ? 1 : 3); i++) {
+      await hint.click();
+      await board.locator('[data-layout="creation"] button[data-hint]').click();
+    }
+    for (let i = 0; i < seals; i++) await action("כי טוב").click();
+    await action("סיימנו").click();
+    if (day < 5) await advance.click();
+  }
+  await expect(question).toHaveText("מה נברא בין השמשות?");
+  await expect(footer).toContainText("אבות ה׳, ו׳");
+  await expect(board.getByText("טוב מאד")).toBeVisible();
+  const sky = board.getByRole("group", { name: "אורות בין השמשות" });
+  const lights = sky.getByRole("button");
+  const count = board.getByRole("status");
+  const opinions = board.getByRole("button", { name: /^ויש אומרים/ });
+  const welcome = action("לקראת שבת");
+  await expect(lights).toHaveCount(10);
+  const before = (await trace()).playback.length;
+  await sound.click();
+  await played(before + 1);
+  await lights.first().press("Enter");
+  await played(before + 3);
+  const name = await lights.first().getAttribute("aria-label");
+  const detail = await board.locator("button > strong + span").textContent();
+  expect((await trace()).requests.slice(-2)).toEqual([
+    { speaker: "noa", text: name },
+    { speaker: "noa", text: detail },
+  ]);
+  await lights.first().click();
+  await played(before + 5);
+  await sound.click();
+  await expect(count).toHaveText("גיליתם 1 מתוך 10");
+  await hint.click();
+  await expect(lights.nth(1)).toHaveAttribute("data-hint", "true");
+  for (let i = 1; i < 9; i++) await lights.nth(i).click();
+  await expect(count).toHaveText("גיליתם 9 מתוך 10");
+  await expect(opinions).toHaveCount(0);
+  await expect(welcome).toHaveCount(0);
+  await expect(advance).toHaveCount(0);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await lights.last().click();
+  await expect(count).toHaveText("גיליתם 10 מתוך 10");
+  await expect(lights.last()).toHaveAttribute("aria-pressed", "true");
+  await expect(opinions).toHaveCount(2);
+  await expect(hint).toHaveCount(0);
+  await opinions.first().click();
+  await opinions.last().click();
+  await expect(advance).toHaveCount(0);
+  await welcome.click();
+  await expect(footer).toContainText("והנה טוב מאד");
+  await advance.click();
+  await expect(question).toHaveText("ביום השביעי נחים");
+  await expect(sky).toHaveCount(0);
+  await expect(footer).toContainText("וישבת", { timeout: 9000 });
 });
 
 test("An illustrated Shabbat table accepts a drag, preserves it after a mistake and checks the sequence", async ({

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { SpokenText } from "@/components/SpokenText";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { Reading } from "@/core/reading";
@@ -137,10 +138,12 @@ function Pic({
   name,
   size,
   style,
-}: { name: string; size?: number; style?: CSSProperties }) {
+  className,
+}: { name: string; size?: number; style?: CSSProperties; className?: string }) {
   return (
     <ArtImage
       stem={picture(name)}
+      className={className}
       style={{ height: size, width: size, ...style }}
       eager
     />
@@ -749,12 +752,14 @@ function World({
   rest,
   seals,
   good,
+  sunset = false,
 }: {
   bank: WordBank;
   items: string[];
   rest: boolean;
   seals: number;
   good: boolean;
+  sunset?: boolean;
 }) {
   const has = (k: string) => items.includes(k);
   return (
@@ -763,6 +768,7 @@ function World({
       data-slot={0}
       data-light={has("light")}
       data-sky={has("sky")}
+      data-sunset={sunset || undefined}
     >
       {has("stars") && (
         <Pic
@@ -781,14 +787,16 @@ function World({
         const pos = bank.creation.homes[k];
         if (!pos) return null;
         const [x, y, h] = pos;
+        const setting = sunset && k === "sun";
         return (
           <Pic
             name={creationArt[k] ?? `organism_${k}`}
             key={k}
+            className={setting ? styles.settingSun : undefined}
             style={{
               position: "absolute",
               left: `${x * 100}%`,
-              top: `${y * 100}%`,
+              top: setting ? "44%" : `${y * 100}%`,
               height: `${h * 100}%`,
               width: `${h * 76}%`,
               transform: "translate(-50%,-50%)",
@@ -806,6 +814,108 @@ function World({
           <b key={i}>כי טוב</b>
         ))}
         {good && <b>טוב מאד</b>}
+      </div>
+    </div>
+  );
+}
+
+function Twilight({
+  p,
+  lesson,
+  discoveries,
+  onDiscover,
+  children,
+}: {
+  p: Session & { round: PickRound };
+  lesson: WordBank["twilight"];
+  discoveries: number[];
+  onDiscover: (indices: number[]) => void;
+  children: ReactNode;
+}) {
+  const { reader, solved, hintActive } = p;
+  const { gifts, additions } = lesson;
+  const next = gifts.findIndex((_, i) => !discoveries.includes(i));
+  const selected = discoveries.at(-1);
+  const gift = selected === undefined ? null : gifts[selected];
+  function reveal(i: number) {
+    p.dismissHint();
+    // Keep the last light selected even on replay, without counting it twice.
+    onDiscover([...discoveries.filter((n) => n !== i), i]);
+    reader.speakText(gifts[i].name, { followUps: [gifts[i].detail] });
+  }
+  const spoken = (text: string) => (
+    <SpokenText text={text} highlight={reader.highlightFor(text)} />
+  );
+  return (
+    <div className={styles.twilight}>
+      <div className={styles.sunset}>
+        <div
+          className={styles.lights}
+          role="group"
+          aria-label="אורות בין השמשות"
+        >
+          {gifts.map(({ art, name }, i) => {
+            const opened = discoveries.includes(i);
+            return (
+              <Piece
+                key={art}
+                label={opened ? name : `אור ${i + 1}`}
+                selected={selected === i}
+                disabled={solved}
+                hint={hintActive && i === next}
+                onTap={() => reveal(i)}
+              >
+                {opened ? (
+                  <img src={`/generated/art/${art}.svg`} alt="" />
+                ) : (
+                  <span aria-hidden="true">✦</span>
+                )}
+              </Piece>
+            );
+          })}
+        </div>
+        {children}
+      </div>
+      <div className={styles.discovery}>
+        <span role="status">
+          גיליתם {discoveries.length} מתוך {gifts.length}
+        </span>
+        {!gift && <span>געו באורות כדי לגלות מה נברא</span>}
+        {gift && selected !== undefined && (
+          <Piece
+            className={styles.gift}
+            onTap={() => reveal(selected)}
+            disabled={solved}
+          >
+            <img src={`/generated/art/${gift.art}.svg`} alt="" />
+            <strong>
+              {spoken(gift.name)} <span aria-hidden="true">🔊</span>
+            </strong>
+            {spoken(gift.detail)}
+          </Piece>
+        )}
+        {next === -1 && (
+          <>
+            {additions.map((text) => (
+              <Piece
+                className={styles.opinion}
+                key={text}
+                onTap={() => reader.speakText(text)}
+                disabled={solved}
+              >
+                <span aria-hidden="true">🔊</span>
+                {spoken(text)}
+              </Piece>
+            ))}
+            <Piece
+              className={styles.toShabbat}
+              onTap={() => p.submitAnswer(true, { explanation: p.round.done })}
+              disabled={solved}
+            >
+              לקראת שבת
+            </Piece>
+          </>
+        )}
       </div>
     </div>
   );
@@ -862,6 +972,8 @@ function Choose(p: Session & { round: PickRound }) {
   const { round: r, reader, hintActive, solved } = p;
   const [used, set] = useState<number[]>([]);
   const [seals, stamp] = useState(0);
+  const [discoveries, discover] = useState<number[] | null>(null);
+  const twilight = discoveries && r.twilight;
   const [phase, next] = useState(0);
   const [options] = useState(() => shuffleArray([true, false]));
   const { cards, layout, required, caption } = r;
@@ -888,10 +1000,16 @@ function Choose(p: Session & { round: PickRound }) {
   usePrompt(
     p,
     r,
-    question,
-    pack ? "מה מוסיפים היום? אין היום מועד נוסף" : r.source,
+    twilight?.question ?? question,
+    twilight
+      ? "אבות ה׳, ו׳"
+      : pack
+        ? "מה מוסיפים היום? אין היום מועד נוסף"
+        : r.source,
     day ? [day] : [],
-    !rest,
+    twilight && discoveries
+      ? discoveries.length < twilight.gifts.length
+      : !rest,
   );
   function choose(i: number) {
     if (solved || used.includes(i)) return;
@@ -915,8 +1033,32 @@ function Choose(p: Session & { round: PickRound }) {
       p.submitAnswer(false);
       return;
     }
-    p.submitAnswer(true, { explanation: r.done });
+    if (r.twilight) {
+      p.submitAnswer(true, { partial: true });
+      discover([]);
+    } else p.submitAnswer(true, { explanation: r.done });
   }
+  const scene = world && (
+    <World
+      bank={p.bank}
+      items={[...(r.world ?? []), ...items.map((t) => t.pic!)]}
+      rest={rest}
+      seals={seals}
+      good={!!twilight || (solved && p.stage === 5 && stamping)}
+      sunset={!!twilight}
+    />
+  );
+  if (twilight && discoveries)
+    return (
+      <Twilight
+        p={p}
+        lesson={twilight}
+        discoveries={discoveries}
+        onDiscover={discover}
+      >
+        {scene}
+      </Twilight>
+    );
   const actDone = (name: string) => items.some((v) => v.text === name);
   const night = eve
     ? ready
@@ -931,15 +1073,7 @@ function Choose(p: Session & { round: PickRound }) {
   return (
     <>
       {day && <strong className={styles.caption}>{day}</strong>}
-      {world && (
-        <World
-          bank={p.bank}
-          items={[...(r.world ?? []), ...items.map((t) => t.pic!)]}
-          rest={rest}
-          seals={seals}
-          good={solved && p.stage === 5 && stamping}
-        />
-      )}
+      {scene}
       {rest && <Rest p={p} verse={r.done} />}
       {stamping && !solved && (
         <div className={styles.row}>
