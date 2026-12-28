@@ -46,6 +46,31 @@ struct CalendarTask {
     let targets: Set<CalendarTarget>
 }
 
+struct CalendarProgress {
+    let task: CalendarTask
+    var page: Int
+    private(set) var found = Set<CalendarTarget>()
+    var wrong: CalendarTarget?
+
+    init(_ task: CalendarTask) {
+        self.task = task
+        page = task.startPage
+    }
+
+    enum Tap: Equatable { case ignored, retry, found, complete }
+
+    mutating func tap(_ target: CalendarTarget) -> Tap {
+        guard target.monthIndex == page, found != task.targets, !found.contains(target) else { return .ignored }
+        guard task.targets.contains(target) else {
+            wrong = target
+            return .retry
+        }
+        found.insert(target)
+        wrong = nil
+        return found == task.targets ? .complete : .found
+    }
+}
+
 enum HebrewCalendarEngine {
     static let dayLetters = [
         "", "א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ז׳", "ח׳", "ט׳", "י׳",
@@ -221,26 +246,34 @@ private struct HebrewCalendarBoard: View {
     @ObservedObject var s: GameSession
     let task: CalendarTask
     let total: Int
-    @State private var page: Int
-    @State private var found = Set<CalendarTarget>()
-    @State private var wrong: CalendarTarget?
+    @State private var progress: CalendarProgress
     @State private var attempt = 0
 
     init(s: GameSession, task: CalendarTask, total: Int) {
         self.s = s; self.task = task; self.total = total
-        _page = State(initialValue: task.startPage)
+        _progress = State(initialValue: CalendarProgress(task))
     }
 
     var body: some View {
-        let hintTarget = s.hint && !s.solved ? task.targets.first { !found.contains($0) } : nil
+        let state = progress
+        let hintTarget = s.hint && !s.solved ? task.targets.first { !state.found.contains($0) } : nil
         VStack(spacing: 8) {
             Text(s.solved ? "כל הכבוד! מצאתם בלוח השנה" : (s.hint ? task.hintText : task.prompt))
                 .font(.perek(.headline, .bold)).foregroundStyle(Color.tealGame)
                 .multilineTextAlignment(.center).padding(.horizontal, 6)
-            FlipBook(pageCount: task.pages.count, currentPage: $page, rtl: true,
-                     canFlip: task.canFlip && !s.solved,
-                     pageLabel: { "\(task.pages[$0].name) \(task.pages[$0].yearLabel)" }) { idx in
-                monthSheet(task.pages[idx], pageIndex: idx, hintTarget: hintTarget)
+                .accessibilityIdentifier("cal-question")
+            LessonBook(count: task.pages.count, page: $progress.page, unlocked: task.canFlip && !s.solved,
+                       hintPage: hintTarget?.monthIndex,
+                       title: { "\(task.pages[$0].name) \(task.pages[$0].yearLabel)" },
+                       destinations: { _ in EmptyView() }) { idx in
+                GeometryReader { area in
+                    let month = monthSheet(task.pages[idx], pageIndex: idx, hintTarget: hintTarget, state: state)
+                    if area.size.height < 300 {
+                        ScrollView(.vertical) { month.frame(height: 320) }
+                    } else {
+                        month
+                    }
+                }
             }
             .frame(maxWidth: 560, maxHeight: .infinity)
         }
@@ -248,13 +281,14 @@ private struct HebrewCalendarBoard: View {
             s.begin(total: total, question: "מצאו וסמנו בלוח השנה", source: task.prompt, hint: true)
         }
         .task(id: attempt) {
-            guard wrong != nil else { return }
+            guard progress.wrong != nil else { return }
             do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
-            wrong = nil
+            progress.wrong = nil
         }
     }
 
-    private func monthSheet(_ month: HebrewMonthPage, pageIndex: Int, hintTarget: CalendarTarget?) -> some View {
+    private func monthSheet(_ month: HebrewMonthPage, pageIndex: Int, hintTarget: CalendarTarget?,
+                            state: CalendarProgress) -> some View {
         let firstG = month.gregorian(of: 1), lastG = month.gregorian(of: month.daysCount)
         let gregHeader = firstG.1 == lastG.1
             ? "\(HebrewCalendarEngine.gregMonths[firstG.1]) \(firstG.0)"
@@ -264,6 +298,7 @@ private struct HebrewCalendarBoard: View {
             HStack {
                 Text("\(month.name) \(month.yearLabel)")
                     .font(.perek(22, .bold)).foregroundStyle(.white)
+                    .accessibilityIdentifier("cal-month-title")
                 Spacer()
                 Text(task.showGregorian ? "\(gregHeader) · \(month.daysCount) ימים" : "\(month.daysCount) ימים")
                     .font(.perek(.caption, .bold)).foregroundStyle(Color(hex: "FFF2C6"))
@@ -288,8 +323,8 @@ private struct HebrewCalendarBoard: View {
                             let day = w * 7 + wd - month.firstWeekday + 1
                             if (1...month.daysCount).contains(day) {
                                 let key = CalendarTarget(monthIndex: pageIndex, day: day)
-                                let isFound = found.contains(key)
-                                let isWrong = wrong == key
+                                let isFound = state.found.contains(key)
+                                let isWrong = state.wrong == key
                                 let isHint = hintTarget == key
                                 let badge = month.badge(day: day)
                                 let bg: Color = isFound ? Color(hex: "CCF1DF") : isWrong ? Color(hex: "FFD7CD")
@@ -315,6 +350,8 @@ private struct HebrewCalendarBoard: View {
                                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(edge, lineWidth: isFound || isHint || isWrong ? 2 : 1))
                                 }
                                 .buttonStyle(.plain).disabled(s.solved)
+                                .accessibilityAddTraits(isFound ? .isSelected : [])
+                                .accessibilityValue(isHint ? "רמז" : isWrong ? "נסו שוב" : "")
                                 .accessibilityIdentifier("cal-day-\(pageIndex)-\(day)")
                             } else {
                                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -328,14 +365,11 @@ private struct HebrewCalendarBoard: View {
     }
 
     private func tap(_ monthIndex: Int, _ day: Int) {
-        let key = CalendarTarget(monthIndex: monthIndex, day: day)
-        guard !s.solved, !found.contains(key) else { return }
+        guard !s.solved else { return }
+        let result = progress.tap(CalendarTarget(monthIndex: monthIndex, day: day))
+        guard result != .ignored else { return }
         s.dismissHint()
-        guard task.targets.contains(key) else {
-            wrong = key; attempt += 1; s.answer(false); return
-        }
-        found.insert(key)
-        wrong = nil
-        if found == task.targets { s.answer(true) }
+        if result == .retry { attempt += 1; s.answer(false) }
+        if result == .complete { s.answer(true) }
     }
 }

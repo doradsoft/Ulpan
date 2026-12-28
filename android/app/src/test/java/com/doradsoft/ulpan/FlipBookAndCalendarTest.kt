@@ -8,18 +8,26 @@ import kotlin.random.Random
 
 class FlipBookAndCalendarTest {
     @Test
-    fun flipBookModelEnforcesBoundsAndRtlTurnAngles() {
-        val m = FlipBookModel(pageCount = 12, currentPage = 0, rtl = true)
-        assertFalse(m.canGoPrev)
-        assertTrue(m.canGoNext)
-        assertEquals(0, m.prev().clampedPage)
-        assertEquals(1, m.next().clampedPage)
-        assertEquals(11, m.jumpTo(99).clampedPage)
-        assertFalse(m.jumpTo(11).canGoNext)
-        // RTL forward flip rotates around right spine from 0 to +180 degrees; LTR from 0 to -180.
-        assertEquals(90f, m.turnAngle(0.5f, forward = true), 0.01f)
-        assertEquals(-90f, m.copy(rtl = false).turnAngle(0.5f, forward = true), 0.01f)
-        assertTrue(m.foldShadowAlpha(0.5f) > m.foldShadowAlpha(0.1f))
+    fun monthChangesCannotAnswerForAnAdjacentPageOrForgetASuccess() {
+        val task = hebrewCalendarRounds(Difficulty.BIG, Random(191)).first().task
+        val first = com.doradsoft.ulpan.clock.CalendarTarget(0, 1)
+        val second = com.doradsoft.ulpan.clock.CalendarTarget(1, 2)
+        val round = com.doradsoft.ulpan.clock.HebrewCalendarRound(
+            task.copy(startPage = 0, targets = setOf(first, second)))
+        assertNull(round.tapDay(1, 2))
+        assertNull(round.tapDay(0, 1))
+        round.setPage(1)
+        round.setPage(-1)
+        round.setPage(task.pages.size)
+        assertEquals(1, round.currentPage())
+        round.setPage(0)
+        assertNull(round.tapDay(0, 1))
+        round.setPage(1)
+        assertEquals(true, round.tapDay(1, 2))
+
+        val locked = com.doradsoft.ulpan.clock.HebrewCalendarRound(task.copy(canFlip = false))
+        locked.setPage((task.startPage + 1) % task.pages.size)
+        assertEquals(task.startPage, locked.currentPage())
     }
 
     @Test

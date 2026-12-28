@@ -82,7 +82,18 @@ final class Pairs: ObservableObject {
         guard let name = names[id], !cards.isEmpty,
               let place = places.max(by: { Self.shared($0.value.screen, name.screen) < Self.shared($1.value.screen, name.screen) }),
               Self.shared(place.value.screen, name.screen) > 0.4 else { return click() }
-        let again = chosen == place.key
+        activate(place.key, read: read, click: click)
+    }
+
+    /// A hosted page has its own SwiftUI coordinate space. Match its tap to the same
+    /// game-space destination that receives a drag from the tray.
+    func tapped(_ space: String, at point: CGPoint, read: () -> Void, click: () -> Void) {
+        guard !cards.isEmpty, let id = under(space, point, nil) else { return click() }
+        activate(id, read: read, click: click)
+    }
+
+    private func activate(_ id: UUID, read: () -> Void, click: () -> Void) {
+        let again = chosen == id
         quiet()
         let before = state()
         reader.stop()
@@ -91,7 +102,7 @@ final class Pairs: ObservableObject {
             click()
         }
         let waits = !again && !cards.values.contains { $0.single } && state() == before
-        chosen = waits ? place.key : nil
+        chosen = waits ? id : nil
     }
 
     /// A card was tapped. It goes to the place that waits, and else it does what a tap on it does. The cards of an `endless` board stay after they were used.

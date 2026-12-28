@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { FlipBook } from "@/components/FlipBook";
 import { SpokenText } from "@/components/SpokenText";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
@@ -14,6 +15,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import styles from "./WordsAndOrder.module.css";
 import {
@@ -454,6 +456,62 @@ function Frame({
   );
 }
 
+const spreadQuery = "(min-width: 600px)";
+function observeSpread(notify: () => void) {
+  const media = window.matchMedia(spreadQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+function AmidahBook({
+  children,
+  hint,
+  solved,
+}: { children: ReactNode[]; hint?: number; solved: boolean }) {
+  const spread = useSyncExternalStore(
+    observeSpread,
+    () => window.matchMedia(spreadQuery).matches,
+    () => false,
+  );
+  const [page, setPage] = useState(0);
+  const hintPage = hint === undefined ? undefined : hint < 10 ? 0 : 1;
+  const showingHint = useRef(false);
+  useEffect(() => {
+    // Only a new hint opens a page. Keep manual turns working while it glows.
+    if (hintPage !== undefined && !showingHint.current && !spread)
+      setPage(hintPage);
+    showingHint.current = hintPage !== undefined;
+  }, [hintPage, spread]);
+  const sheet = (
+    <div
+      className={styles.slots}
+      data-layout="amidah"
+      data-single={!spread || undefined}
+    >
+      {spread ? children : children.slice(page * 10, page * 10 + 10)}
+    </div>
+  );
+  if (spread) return sheet;
+  return (
+    <FlipBook
+      page={page}
+      pageCount={2}
+      onTurn={setPage}
+      previous="העמוד הקודם"
+      next="העמוד הבא"
+      hintPage={hintPage}
+      disabled={solved}
+      title={
+        <>
+          ברכות <bdi dir="ltr">{page === 0 ? "1–10" : "11–19"}</bdi>
+        </>
+      }
+    >
+      {sheet}
+    </FlipBook>
+  );
+}
+
 function Places(p: Session & { round: Place }) {
   const { round: r, reader, solved, hintActive } = p;
   const { slots, cards, layout, comic } = r;
@@ -557,6 +615,36 @@ function Places(p: Session & { round: Place }) {
       </Piece>
     ),
   );
+  if (layout === "amidah")
+    return (
+      <>
+        {r.caption && <strong className={styles.caption}>{r.caption}</strong>}
+        <AmidahBook hint={hintActive ? hinted : undefined} solved={solved}>
+          {slots.map((slot, j) => {
+            const filled = at(j);
+            return (
+              <Piece
+                key={j}
+                slot={j}
+                disabled={solved}
+                onTap={() => choose(j)}
+                hint={hintActive && hinted === j}
+                className={filled.length ? styles.filled : styles.slot}
+              >
+                {slot.text}
+                {filled.map((t) => (
+                  <span key={t.text} className={styles.placed}>
+                    {t.said ?? t.text}
+                  </span>
+                ))}
+              </Piece>
+            );
+          })}
+        </AmidahBook>
+        <div className={styles.row}>{buttons}</div>
+        {miss && <span role="status">{miss}</span>}
+      </>
+    );
   if (comic)
     return (
       <>

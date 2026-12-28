@@ -1,11 +1,11 @@
 package com.doradsoft.ulpan
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import android.content.Context
+import android.view.KeyEvent
+import android.view.View
+import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -13,262 +13,152 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.sin
+import androidx.compose.ui.viewinterop.AndroidView
+import io.github.doradsoft.flipbook.FlipBook as NativeBook
+import io.github.doradsoft.flipbook.ReadingDirection
 
-/** Pure state & angle math for the reusable RTL/LTR FlipBook page-turn component (#116). */
-internal data class FlipBookModel(
-    val pageCount: Int,
-    val currentPage: Int = 0,
-    val rtl: Boolean = true,
-) {
+/** 0.1.2 couples arrow and finger direction. In Hebrew the next page enters from
+ * the left (drag right), but the Next button and corresponding key are on the left. */
+private class HebrewBook(context: Context, count: Int) : FrameLayout(context) {
+    val book = NativeBook(context, count, ReadingDirection.LEFT_TO_RIGHT)
+
     init {
-        require(pageCount >= 1)
+        addView(book)
     }
 
-    val clampedPage: Int get() = currentPage.coerceIn(0, pageCount - 1)
-    val canGoNext: Boolean get() = clampedPage < pageCount - 1
-    val canGoPrev: Boolean get() = clampedPage > 0
-
-    fun next(): FlipBookModel = if (canGoNext) copy(currentPage = clampedPage + 1) else this
-    fun prev(): FlipBookModel = if (canGoPrev) copy(currentPage = clampedPage - 1) else this
-    fun jumpTo(page: Int): FlipBookModel = copy(currentPage = page.coerceIn(0, pageCount - 1))
-
-    /**
-     * Compute Y-axis rotation degrees for a leaf turning from [0f..1f].
-     * In RTL (Hebrew books), turning forward flips the page around the right spine (pivotX = 1f)
-     * from 0° toward +180°. In LTR, it flips around the left spine (pivotX = 0f) toward -180°.
-     */
-    fun turnAngle(progress: Float, forward: Boolean): Float {
-        val p = progress.coerceIn(0f, 1f)
-        val sign = if (rtl) 1f else -1f
-        return if (forward) sign * p * 180f else sign * (1f - p) * 180f
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (book.isFocused && event.hasNoModifiers()) {
+            val key = when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> KeyEvent.KEYCODE_PAGE_DOWN
+                KeyEvent.KEYCODE_DPAD_RIGHT -> KeyEvent.KEYCODE_PAGE_UP
+                else -> null
+            }
+            if (key != null && book.handlePageTurnKey(KeyEvent(event.downTime, event.eventTime,
+                    event.action, key, event.repeatCount))) return true
+        }
+        return super.dispatchKeyEvent(event)
     }
-
-    /** Peak fold shadow opacity at 90° mid-flip for realistic 3D depth. */
-    fun foldShadowAlpha(progress: Float): Float =
-        (sin(progress.coerceIn(0f, 1f) * PI) * 0.34).toFloat()
 }
 
-/**
- * Reusable interactive 3D page-turning book/calendar component for Ulpan (#116).
- * Supports full Hebrew RTL flipping (right spine), drag-to-turn scrubbing,
- * accessible previous/next page buttons, and a locked single-page mode (`canFlip = false`).
- */
+/** The game owns the selection. Only committed turns change it. */
 @Composable
 internal fun FlipBook(
     pageCount: Int,
     currentPage: Int,
     onPageChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    rtl: Boolean = true,
     canFlip: Boolean = true,
     pageLabel: (Int) -> String = { "עמוד ${it + 1} מתוך $pageCount" },
     pageContent: @Composable (Int) -> Unit,
 ) {
-    val model = remember(pageCount, currentPage, rtl) { FlipBookModel(pageCount, currentPage, rtl) }
-    val scope = rememberCoroutineScope()
-    val progress = remember { Animatable(0f) }
-    var turningTo by remember { mutableStateOf<Int?>(null) }
-    var turningForward by remember { mutableStateOf(true) }
-    var dragAccum by remember { mutableFloatStateOf(0f) }
+    require(currentPage in 0 until pageCount)
+    val enabled = canFlip && pageCount > 1
+    val panel = RoundedCornerShape(20.dp)
+    var book by remember { mutableStateOf<NativeBook?>(null) }
+    val pairs = LocalPairs.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Column(
+            modifier.testTag("flip-book"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(Modifier.weight(1f).fillMaxWidth().clip(panel).background(Color(0xFFF5EEDB))
+                .border(1.5.dp, Color(0xFFCBB894), panel).testTag("flip-viewport")) {
+                if (!enabled) {
+                    // No hidden neighbors or gesture interception on a locked, interactive page.
+                    pageContent(currentPage)
+                } else key(pageCount) {
+                    val parent = rememberCompositionContext()
+                    val selected by rememberUpdatedState(currentPage)
+                    val content by rememberUpdatedState(pageContent)
+                    val commit by rememberUpdatedState(onPageChange)
+                    var origin by remember { mutableStateOf(Offset.Zero) }
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() },
+                        factory = { context ->
+                            val host = HebrewBook(context, pageCount)
+                            book = host.book
+                            host.book.adapter = object : NativeBook.PageAdapter {
+                                override fun bindPage(position: Int, recycled: View?): View {
+                                    val page = recycled as? ComposeView ?: ComposeView(context)
+                                    page.layoutDirection = View.LAYOUT_DIRECTION_RTL
+                                    page.setParentCompositionContext(parent)
+                                    page.setContent {
+                                        val active = position == selected
+                                        // Offscreen neighbors are painted during a turn, but must
+                                        // never register matching destinations or accessibility actions.
+                                        CompositionLocalProvider(
+                                            LocalLayoutDirection provides LayoutDirection.Rtl,
+                                            LocalPlacementOrigin provides origin,
+                                            LocalPairs provides if (active) pairs else null,
+                                        ) {
+                                            Box(if (active) Modifier.fillMaxSize()
+                                                else Modifier.fillMaxSize().clearAndSetSemantics {}) {
+                                                content(position)
+                                            }
+                                        }
+                                    }
+                                    return page
+                                }
 
-    fun animateFlip(target: Int, forward: Boolean) {
-        if (!canFlip || target == model.clampedPage || target !in 0 until pageCount) return
-        scope.launch {
-            turningTo = target
-            turningForward = forward
-            progress.snapTo(0f)
-            progress.animateTo(1f, tween(durationMillis = 360, easing = FastOutSlowInEasing))
-            onPageChange(target)
-            turningTo = null
-            progress.snapTo(0f)
+                                override fun onPositionCommitted(position: Int) {
+                                    pairs?.chosen = null
+                                    commit(position)
+                                }
+                            }
+                            host
+                        },
+                        update = { host ->
+                            if (host.book.position != currentPage) host.book.snapTo(currentPage)
+                        },
+                        onRelease = { host ->
+                            host.book.adapter = null
+                            if (book === host.book) book = null
+                        },
+                    )
+                }
+            }
+            if (enabled) {
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                    PageButton(false, currentPage > 0) {
+                        book?.handlePageTurnKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_PAGE_UP))
+                    }
+                    Text(pageLabel(currentPage), Modifier.weight(1f).testTag("flip-page-label"), color = Ink,
+                        fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    PageButton(true, currentPage < pageCount - 1) {
+                        book?.handlePageTurnKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_PAGE_DOWN))
+                    }
+                }
+            }
         }
     }
+}
 
-    val panel = RoundedCornerShape(20.dp)
-    Column(
-        modifier = modifier.testTag("flip-book"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+@Composable
+private fun PageButton(next: Boolean, enabled: Boolean, turn: () -> Unit) {
+    val label = if (next) "הבא" else "הקודם"
+    Pressable(Modifier.width(86.dp).height(44.dp),
+        if (enabled) Color.White else Color(0xFFEDE8DF),
+        if (enabled) Teal else Color(0xFFB5B0A6),
+        enabled = enabled, tag = if (next) "flip-next" else "flip-prev", onClick = turn,
     ) {
-        Box(
-            Modifier
-                .weight(1f, fill = true)
-                .fillMaxWidth()
-                .clip(panel)
-                .background(Color(0xFFF5EEDB), panel)
-                .border(1.5.dp, Color(0xFFCBB894), panel)
-                .pointerInput(model.clampedPage, canFlip, pageCount) {
-                    if (!canFlip || pageCount <= 1) return@pointerInput
-                    detectHorizontalDragGestures(
-                        onDragStart = { dragAccum = 0f },
-                        onDragCancel = {
-                            scope.launch {
-                                progress.animateTo(0f, tween(180))
-                                turningTo = null
-                            }
-                        },
-                        onDragEnd = {
-                            val target = turningTo
-                            if (target != null && progress.value >= 0.28f) {
-                                scope.launch {
-                                    progress.animateTo(1f, tween(200, easing = FastOutSlowInEasing))
-                                    onPageChange(target)
-                                    turningTo = null
-                                    progress.snapTo(0f)
-                                }
-                            } else {
-                                scope.launch {
-                                    progress.animateTo(0f, tween(180))
-                                    turningTo = null
-                                }
-                            }
-                        },
-                    ) { change, dragAmount ->
-                        change.consume()
-                        dragAccum += dragAmount
-                        // In RTL, swiping left-to-right (dragAmount > 0) turns to the next Hebrew page;
-                        // swiping right-to-left (dragAmount < 0) turns back.
-                        val forward = if (rtl) dragAccum > 0f else dragAccum < 0f
-                        val candidate = if (forward) model.clampedPage + 1 else model.clampedPage - 1
-                        if (candidate in 0 until pageCount) {
-                            turningTo = candidate
-                            turningForward = forward
-                            val ratio = (abs(dragAccum) / (size.width * 0.65f)).coerceIn(0f, 1f)
-                            scope.launch { progress.snapTo(ratio) }
-                        }
-                    }
-                },
-        ) {
-            val underPage = turningTo ?: model.clampedPage
-            val activeFlip = turningTo != null
-            val p = progress.value
-            val shadowAlpha = model.foldShadowAlpha(p)
-
-            // Underneath destination page revealed during the flip
-            Box(Modifier.fillMaxSize()) {
-                pageContent(if (activeFlip && turningForward) underPage else model.clampedPage)
-            }
-
-            // Dynamic book spine shading
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .width(12.dp)
-                    .align(if (rtl) Alignment.CenterEnd else Alignment.CenterStart)
-                    .background(
-                        Brush.horizontalGradient(
-                            if (rtl) listOf(Color.Transparent, Color(0x285B4636))
-                            else listOf(Color(0x285B4636), Color.Transparent),
-                        ),
-                    ),
-            )
-
-            // Animated 3D turning leaf
-            if (activeFlip) {
-                val leafPage = if (turningForward) model.clampedPage else underPage
-                val angle = model.turnAngle(p, turningForward)
-                val showBack = abs(angle) > 90f
-                val spineX = if (rtl) 1f else 0f
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            rotationY = angle
-                            cameraDistance = 14f * density
-                            transformOrigin = TransformOrigin(spineX, 0.5f)
-                        }
-                        .background(Color(0xFFFFFCF4)),
-                ) {
-                    if (!showBack) {
-                        pageContent(leafPage)
-                    } else {
-                        // Back side of the turning sheet (warm paper texture with mirrored shadow)
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .background(Color(0xFFF6EFE0)),
-                        )
-                    }
-                    // Realistic crease highlight & shadow during curl
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = shadowAlpha)),
-                    )
-                }
-            }
-        }
-
-        if (canFlip && pageCount > 1) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Pressable(
-                    Modifier.width(106.dp).height(40.dp),
-                    if (model.canGoPrev) Color.White else Color(0xFFEDE8DF),
-                    if (model.canGoPrev) Teal else Color(0xFFB5B0A6),
-                    enabled = model.canGoPrev && turningTo == null,
-                    tag = "flip-prev",
-                    onClick = { animateFlip(model.clampedPage - 1, forward = false) },
-                ) {
-                    Text(
-                        "הקודם ◀",
-                        Modifier.fillMaxSize().wrapContentHeight()
-                            .semantics { contentDescription = "דפדוף לעמוד הקודם" },
-                        color = if (model.canGoPrev) Ink else Color(0xFF8C867B),
-                        fontFamily = Body,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                Text(
-                    pageLabel(model.clampedPage),
-                    Modifier.testTag("flip-page-label"),
-                    color = Ink,
-                    fontFamily = Body,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Pressable(
-                    Modifier.width(106.dp).height(40.dp),
-                    if (model.canGoNext) Color.White else Color(0xFFEDE8DF),
-                    if (model.canGoNext) Teal else Color(0xFFB5B0A6),
-                    enabled = model.canGoNext && turningTo == null,
-                    tag = "flip-next",
-                    onClick = { animateFlip(model.clampedPage + 1, forward = true) },
-                ) {
-                    Text(
-                        "▶ הבא",
-                        Modifier.fillMaxSize().wrapContentHeight()
-                            .semantics { contentDescription = "דפדוף לעמוד הבא" },
-                        color = if (model.canGoNext) Ink else Color(0xFF8C867B),
-                        fontFamily = Body,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
+        Text(label, Modifier.fillMaxSize().wrapContentHeight().semantics { contentDescription = "דפדוף לעמוד $label" },
+            color = if (enabled) Ink else Color(0xFF8C867B), fontFamily = Body,
+            fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
     }
 }

@@ -68,6 +68,10 @@ struct LibraryRoot: View {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var gameViewportWidth: CGFloat? = nil
+}
+
 struct GameScreen: View {
     @ObservedObject var s: GameSession
     @ObservedObject var reader: BoardReader
@@ -88,6 +92,7 @@ struct GameScreen: View {
                     .disabled(s.id == "LIGHT_SEQUENCE" && (studying || choosing))
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("board-" + s.id)
+                    .environment(\.gameViewportWidth, g.size.width)
                 footer.frame(height: compact ? 44 : 60)
             }
             .frame(maxWidth: 1150).padding(.horizontal, compact ? 6 : 12)

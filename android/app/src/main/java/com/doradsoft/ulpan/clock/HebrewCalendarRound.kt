@@ -310,9 +310,12 @@ internal class HebrewCalendarRound(val task: CalendarTask) : Challenge {
     private var attempt by mutableIntStateOf(0)
 
     internal fun currentPage(): Int = page
-    internal fun setPage(next: Int) { page = next.coerceIn(0, task.pages.lastIndex) }
+    internal fun setPage(next: Int) {
+        if (task.canFlip && next in task.pages.indices) page = next
+    }
 
     internal fun tapDay(monthIndex: Int, day: Int): Boolean? {
+        if (monthIndex != page) return null
         val target = CalendarTarget(monthIndex, day)
         if (target in found) return null
         hint.dismiss()
@@ -355,9 +358,8 @@ internal class HebrewCalendarRound(val task: CalendarTask) : Challenge {
             FlipBook(
                 pageCount = task.pages.size,
                 currentPage = page,
-                onPageChange = { page = it },
+                onPageChange = ::setPage,
                 modifier = Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth(),
-                rtl = true,
                 canFlip = task.canFlip && !solved,
                 pageLabel = { idx -> "${task.pages[idx].name} ${task.pages[idx].yearLabel}" },
             ) { pageIndex ->

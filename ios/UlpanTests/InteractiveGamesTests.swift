@@ -1739,13 +1739,8 @@ final class InteractiveGamesTests: XCTestCase {
         }
     }
 
-    func testFlipBookAndHebrewCalendarAccuracy() {
+    func testHebrewCalendarAccuracy() {
         XCTAssertNotNil(Reading.lookup("מצאו וסמנו בלוח השנה"))
-        let model = FlipBookModel(pageCount: 12, currentPage: 0, rtl: true)
-        XCTAssertFalse(model.canGoPrev)
-        XCTAssertTrue(model.canGoNext)
-        XCTAssertEqual(model.next().currentPage, 1)
-        XCTAssertEqual(model.turnAngle(progress: 0.5, forward: true), 90, accuracy: 0.01)
 
         let y5786 = HebrewCalendarEngine.yearPages(5786)
         XCTAssertEqual(y5786.count, 12)

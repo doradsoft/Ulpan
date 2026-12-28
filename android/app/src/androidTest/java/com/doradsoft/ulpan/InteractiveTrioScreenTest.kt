@@ -1096,7 +1096,14 @@ class InteractiveTrioScreenTest {
         tap("page-MUSAF")
         ui.onNodeWithTag("replay-rounds").assertExists()
         ui.runOnIdle { shown.value = pages }
-        drag("slip-COME", "blessing-17")
+        if (ui.onAllNodesWithTag("flip-next").fetchSemanticsNodes().isNotEmpty()) {
+            ui.onNodeWithTag("flip-next").performClick()
+            ui.waitUntil(5_000) { pages.currentPage == 1 }
+        }
+        val target = ui.onNodeWithTag("blessing-17").fetchSemanticsNode().boundsInWindow.center
+        val slip = ui.onNodeWithTag("slip-COME")
+        val by = target - slip.fetchSemanticsNode().boundsInWindow.center
+        slip.performTouchInput { swipe(center, center + by, 400) }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 
@@ -1753,8 +1760,9 @@ class InteractiveTrioScreenTest {
         val steps = target.monthIndex - round.task.startPage
         val btn = if (steps > 0) "flip-next" else "flip-prev"
         repeat(kotlin.math.abs(steps)) {
+            val before = round.currentPage()
             ui.onNodeWithTag(btn).performClick()
-            ui.waitForIdle()
+            ui.waitUntil(5_000) { before != round.currentPage() }
         }
         ui.onNodeWithTag("cal-day-${target.monthIndex}-${target.day}").performClick()
         ui.onNodeWithTag("replay-rounds").assertExists()
