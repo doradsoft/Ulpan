@@ -18,6 +18,7 @@ struct Home: View {
     @State private var filter = LibraryFilter()
     @State private var sheet: LibrarySheet?
     @State private var activeSeries: GameSeries?
+    @State private var searching = false
     @State private var played = Set<String>()
 
     private var active: Bool { enabled && phase == .active && sheet == nil && activeSeries == nil }
@@ -56,13 +57,15 @@ struct Home: View {
             return series.games.compactMap { byId[$0] }
         }()
         let showingSeries = activeSeries != nil && activeSeriesGames.count >= 2
+        let libraryCovered = showingSeries || searching
         ZStack {
             GeometryReader { geo in
                 let wide = geo.size.width >= 820
                 let width = geo.size.width - (wide ? 56 : 28)
                 ScrollView {
                     LazyVStack(spacing: 8) {
-                        Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty, play: play)
+                        Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty,
+                                play: play, search: { searching = true })
                         filters
                         if filter.seasonal {
                             Text(today.label).font(.perek(.headline)).foregroundStyle(Color.tealGame)
@@ -88,11 +91,18 @@ struct Home: View {
                 }
                 .accessibilityIdentifier("library")
             }
-            .opacity(showingSeries ? 0 : 1)
-            .disabled(showingSeries)
-            .accessibilityHidden(showingSeries)
+            // Keep both scroll axes mounted and the library viewport stable as the keyboard appears.
+            .ignoresSafeArea(.keyboard)
+            .opacity(libraryCovered ? 0 : 1)
+            .disabled(libraryCovered)
+            .accessibilityHidden(libraryCovered)
 
-            if showingSeries, let series = activeSeries {
+            if searching {
+                GameSearch(games: choices, close: { searching = false }) { game in
+                    searching = false
+                    launch(game, from: "home")
+                }
+            } else if showingSeries, let series = activeSeries {
                 SeriesView(series: series, games: activeSeriesGames, played: played, close: { activeSeries = nil },
                            launch: { launch($0, from: "series") })
             }
@@ -103,7 +113,7 @@ struct Home: View {
         .foregroundStyle(Color.ink)
         .background(Color.paper.ignoresSafeArea())
         .background {
-            HomeKeyboard(active: active, play: play)
+            HomeKeyboard(active: active && !searching, play: play)
         }
         .sheet(item: $sheet) { value in
             Group {
@@ -145,7 +155,7 @@ struct Home: View {
                     let cards = available.filter { $0.topics.contains(topic.id) }
                     let items = filter.rowItems(for: cards)
                     LibraryRow(topic: topic, items: items, played: played, width: width, wide: wide,
-                               active: active, launch: { launch($0, from: "home") }, openSeries: { activeSeries = $0 })
+                               active: active && !searching, launch: { launch($0, from: "home") }, openSeries: { activeSeries = $0 })
                         .id(topic.id + items.map(\.id).joined(separator: ","))
                 }
             }
@@ -213,11 +223,20 @@ private func checkButton(_ label: String, on: Bool, action: @escaping () -> Void
 private struct Welcome: View {
     let wide, tall, available: Bool
     let play: () -> Void
+    let search: () -> Void
 
     private var heading: some View {
         HStack(spacing: 6) {
             Art("ulpan").frame(width: wide ? 88 : 58, height: wide ? 88 : 58)
             Text("אולפן").font(.perek(wide ? 58 : 38, .heavy))
+        }
+        .padding(.horizontal, 50)
+        .overlay(alignment: .trailing) {
+            Button(action: search) {
+                Image(systemName: "magnifyingglass").font(.title2.bold()).foregroundStyle(Color.tealGame)
+                    .frame(width: 44, height: 44).background(Color(hex: "DFF1E7"), in: Circle())
+            }
+            .buttonStyle(.plain).accessibilityLabel("חיפוש משחק").accessibilityIdentifier("open-search")
         }
     }
 
@@ -269,6 +288,80 @@ private struct Welcome: View {
                 }
             }
         }.padding(.bottom, 6)
+    }
+}
+
+private struct GameSearch: View {
+    let games: [Lesson]
+    let close: () -> Void
+    let launch: (Lesson) -> Void
+    @State private var query = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        let matches = LibrarySearch.results(for: query, in: games)
+        GeometryReader { geo in
+            let wide = geo.size.width >= 820
+            let gap: CGFloat = wide ? 16 : 10
+            let width = min(1080, max(1, geo.size.width - (wide ? 56 : 28)))
+            let columns = max(2, Int((width + gap) / ((wide ? 210 : 156) + gap)))
+            let cardWidth = max(1, min(270, (width + gap) / CGFloat(columns) - gap))
+            VStack(spacing: 10) {
+                field
+                ScrollView {
+                    if matches.isEmpty {
+                        Text("לא נמצאו משחקים").font(.perek(.title3, .bold))
+                            .padding().accessibilityIdentifier("search-empty")
+                    } else {
+                        LazyVGrid(columns: Array(repeating: GridItem(.fixed(cardWidth), spacing: gap), count: columns), spacing: gap + 4) {
+                            ForEach(matches) { game in
+                                Button {
+                                    editing = false
+                                    launch(game)
+                                } label: {
+                                    LibraryCard(item: .single(game), layout: LibraryCardLayout(width: cardWidth))
+                                }
+                                .buttonStyle(.plain).accessibilityIdentifier("game-" + game.id)
+                            }
+                        }
+                        .padding(.vertical, 5)
+                    }
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .id(query)
+            }
+            .frame(width: width).frame(maxWidth: .infinity).padding(.top, 8)
+        }
+        .background(Color.paper.ignoresSafeArea())
+        .accessibilityAction(.escape) { dismiss() }
+        .onAppear { editing = true }
+        .onChange(of: query) { _, value in if value.isEmpty { dismiss() } }
+    }
+
+    private var field: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").accessibilityHidden(true)
+            TextField("חיפוש משחק", text: $query)
+                .font(.perek(.title3)).foregroundStyle(Color.ink)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .focused($editing).submitLabel(.search).onSubmit { editing = false }
+                .accessibilityIdentifier("game-search")
+            Button(action: dismiss) {
+                Image(systemName: "xmark.circle.fill").font(.title2).frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain).keyboardShortcut(.cancelAction)
+            .accessibilityLabel(query.isEmpty ? "סגירת החיפוש" : "ניקוי וסגירת החיפוש")
+            .accessibilityIdentifier("search-clear")
+        }
+        .foregroundStyle(Color.tealGame).padding(.leading, 14).padding(.trailing, 4)
+        .padding(.vertical, 3).background(.white, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.tealGame, lineWidth: 1.5))
+        .frame(maxWidth: 680)
+    }
+
+    private func dismiss() {
+        editing = false
+        close()
     }
 }
 

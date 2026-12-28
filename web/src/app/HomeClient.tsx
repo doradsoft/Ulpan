@@ -2,6 +2,7 @@
 
 import { ArtImage, registerVectorLogoStems } from "@/components/ArtImage";
 import { FilterDialog, LanguagePicker } from "@/components/FilterDialog";
+import { GameSearch } from "@/components/GameSearch";
 import {
   InfoDialog,
   OfflinePackDialog,
@@ -318,6 +319,7 @@ export function HomeClient({
   );
 
   const [choosingCategories, setChoosingCategories] = useState(false);
+  const [searchY, setSearchY] = useState<number | null>(null);
   const [infoModal, setInfoModal] = useState<
     "credits" | "privacy" | "offline" | null
   >(null);
@@ -331,12 +333,7 @@ export function HomeClient({
 
   // Restore vertical scroll position on return to Home (spec.md)
   useLayoutEffect(() => {
-    if (homeScrollY > 0) {
-      window.scrollTo({
-        top: homeScrollY,
-        behavior: "instant" as ScrollBehavior,
-      });
-    }
+    window.scrollTo({ top: homeScrollY, behavior: "instant" });
   }, []);
 
   const eligibleCards = useMemo(
@@ -359,12 +356,22 @@ export function HomeClient({
   const navigateFromHome = useCallback(
     (path: string, fromSeries: string | null) => {
       unlockWebAudio();
-      setHomeScrollY(window.scrollY);
+      setHomeScrollY(searchY ?? window.scrollY);
       setReturnSeriesId(fromSeries);
-      router.push(path);
+      if (searchY === null) router.push(path);
+      else {
+        // Replace only the search overlay's entry. Back goes to the same library.
+        setSearchY(null);
+        router.replace(path);
+      }
     },
-    [router, setHomeScrollY, setReturnSeriesId],
+    [router, searchY, setHomeScrollY, setReturnSeriesId],
   );
+
+  function openGame(card: CardMeta) {
+    navigateFromHome(`/game/${card.id.toLowerCase()}/`, null);
+    visit().opening("home");
+  }
 
   const playRandom = useCallback(() => {
     const chosen = DealHistory.pickRandomGame(eligibleCards);
@@ -378,7 +385,7 @@ export function HomeClient({
   // letter/number/F-keys never launch a specific lesson (spec.md).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (choosingCategories || infoModal !== null) return;
+      if (choosingCategories || infoModal !== null || searchY !== null) return;
       if (e.key !== "Enter") return;
       const active = document.activeElement;
       if (!active || active === document.body) {
@@ -388,7 +395,7 @@ export function HomeClient({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choosingCategories, infoModal, playRandom]);
+  }, [choosingCategories, infoModal, searchY, playRandom]);
 
   const selectedNames = [
     ...new Set(catalog.topics.map((t) => t.category)),
@@ -406,6 +413,13 @@ export function HomeClient({
         <div className="home-brand">
           <img src="/generated/art/ulpan.webp" alt="" />
           <h1>אולפן</h1>
+          <GameSearch
+            cards={eligibleCards}
+            vectorSet={vectorSet}
+            searchY={searchY}
+            setSearchY={setSearchY}
+            onOpenGame={openGame}
+          />
         </div>
         <img
           src="/generated/art/landscape.webp"
@@ -567,17 +581,16 @@ export function HomeClient({
               {section.rows.map(({ topic, items }) => (
                 <TopicCarousel
                   key={topic.id}
-                  paused={choosingCategories || infoModal !== null}
+                  paused={
+                    choosingCategories || infoModal !== null || searchY !== null
+                  }
                   topic={topic}
                   items={items}
                   vectorSet={vectorSet}
                   playedIds={playedIds}
                   savedPage={carouselPages[topic.id] ?? 0}
                   onSavePage={setCarouselPage}
-                  onOpenGame={(card) => {
-                    navigateFromHome(`/game/${card.id.toLowerCase()}/`, null);
-                    visit().opening("home");
-                  }}
+                  onOpenGame={openGame}
                   onOpenSeries={(series) =>
                     navigateFromHome(
                       `/series/${series.id.toLowerCase()}/`,

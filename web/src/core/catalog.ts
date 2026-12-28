@@ -105,6 +105,23 @@ export function filterEligibleCards(
   return out;
 }
 
+function searchText(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .trim()
+    .replace(/\s+/gu, " ")
+    .toLowerCase();
+}
+
+// Search the same distinct, eligible cards as random play, before series grouping.
+export function searchGameTitles(cards: readonly CardMeta[], query: string) {
+  const part = searchText(query);
+  return part
+    ? cards.filter((card) => searchText(card.title).includes(part))
+    : cards;
+}
+
 export interface SubjectSection {
   category: string;
   rows: Array<{ topic: TopicMeta; items: LibraryRowItem[] }>;

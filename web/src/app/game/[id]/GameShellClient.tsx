@@ -264,7 +264,8 @@ export function GameShellClient({
     if (returnSeriesId) {
       router.push(`/series/${returnSeriesId.toLowerCase()}/`);
     } else {
-      router.push("/");
+      // Home restores both scroll axes after rendering the filtered library.
+      router.push("/", { scroll: false });
     }
   }, [reader, returnSeriesId, router]);
 

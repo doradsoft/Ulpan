@@ -56,7 +56,7 @@ export function SeriesClient({
 
   const goHome = useCallback(() => {
     setReturnSeriesId(null);
-    router.push("/");
+    router.push("/", { scroll: false });
   }, [router, setReturnSeriesId]);
 
   useEffect(() => {

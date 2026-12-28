@@ -64,6 +64,13 @@ internal fun Home(
     }
     val games = remember(filter, today) { filter.games(today) }
     val play: () -> Unit = { DealHistory.pickGame(games)?.let(openRandom) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    // Search the filtered catalog before grouping it into rows or series. Keep the library
+    // composed underneath the dialog so both scroll axes retain their exact positions.
+    if (searching) GameSearch(games, close = { searching = false }) {
+        searching = false
+        open(it)
+    }
     var choosing by rememberSaveable { mutableStateOf(false) }
     if (choosing) FilterDialog(filter, today, close = { choosing = false }) {
         update(it)
@@ -71,7 +78,8 @@ internal fun Home(
     }
     var info by rememberSaveable { mutableStateOf<InfoPage?>(null) }
     info?.let { page -> InfoDialog(page) { info = null } }
-    BoxWithConstraints(Modifier.fillMaxSize().gameKeys(Unit, onEnter = play), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize().searchShortcut { searching = true }
+        .gameKeys(Unit, onEnter = if (searching) null else play), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
         val tall = maxHeight >= 720.dp
@@ -83,7 +91,7 @@ internal fun Home(
         LazyColumn(Modifier.fillMaxWidth().padding(horizontal = margin).testTag("library"),
             contentPadding = PaddingValues(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            item("welcome") { LibraryItemColumn { Welcome(wide, tall, games.isNotEmpty(), play) } }
+            item("welcome") { LibraryItemColumn { Welcome(wide, tall, games.isNotEmpty(), play) { searching = true } } }
             item("filters") {
                 LibraryItemColumn {
                     FilterBar(filter, update, choose = { choosing = true })
@@ -114,7 +122,7 @@ internal fun Home(
                     item(row, contentType = "row") {
                         val pager = remember { PagerState(pages[row] ?: 0) { items.size } }
                         LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { pages[row] = it } }
-                        GameCarousel(topic, items, pager, wide, played, open, openSeries)
+                        GameCarousel(topic, items, pager, wide, played, open, openSeries, paused = searching)
                     }
                 }
             }
@@ -154,12 +162,15 @@ private fun CalendarSummary(today: HebrewDay) {
 }
 
 @Composable
-private fun Welcome(wide: Boolean, tall: Boolean, enabled: Boolean, play: () -> Unit) {
+private fun Welcome(wide: Boolean, tall: Boolean, enabled: Boolean, play: () -> Unit, search: () -> Unit) {
     val title = @Composable {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Image(painterResource(R.drawable.ulpan), null, Modifier.size(if (wide) 88.dp else 58.dp))
-            Text(stringResource(R.string.app_name), color = Ink, fontFamily = Heading,
-                fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 58.sp else 38.sp)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Image(painterResource(R.drawable.ulpan), null, Modifier.size(if (wide) 88.dp else 58.dp))
+                Text(stringResource(R.string.app_name), color = Ink, fontFamily = Heading,
+                    fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 58.sp else 38.sp)
+            }
+            SearchButton(Modifier.align(Alignment.CenterEnd), search)
         }
     }
     val landscape = @Composable { modifier: Modifier ->
@@ -228,6 +239,7 @@ private fun GameCarousel(
     played: Set<Game>,
     open: (Game) -> Unit,
     openSeries: (GameSeries) -> Unit,
+    paused: Boolean,
 ) =
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Allocate slots from the viewport, independent of how many items survive the filters.
@@ -248,7 +260,7 @@ private fun GameCarousel(
         var focused by remember { mutableStateOf(false) }
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         val accessibility = LocalAccessibilityManager.current
-        if (lastStart > 0 && !dragging && !focused && !hovering) {
+        if (lastStart > 0 && !paused && !dragging && !focused && !hovering) {
             LaunchedEffect(lifecycle, pager.settledPage, lastStart) {
                 lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                     val interval = 8500L
@@ -297,7 +309,11 @@ private fun GameCarousel(
 
 @Composable
 private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit, hasSeries: Boolean = false) {
-    val style = when (game) {
+    CardFace(gameCardStyle(game), game.title, game.description, width, "game-${game.name}", hasSeries) { open(game) }
+}
+
+internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
+    return when (game) {
         Game.GATES -> Triple(R.drawable.logo_gates, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.FRACTIONS -> Triple(R.drawable.logo_fractions, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.BASKET -> Triple(R.drawable.logo_basket, Color(0xFFFFE1E7), Color(0xFFD6828C))
@@ -442,7 +458,6 @@ private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit, hasSeries: Boo
         Game.LANG_SHOP -> Triple(R.drawable.logo_lang_shop, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.HEBREW_CALENDAR -> Triple(R.drawable.logo_calendar, Color(0xFFFFEDC1), Color(0xFFD8A751))
     }
-    CardFace(style, game.title, game.description, width, "game-${game.name}", hasSeries) { open(game) }
 }
 
 @Composable

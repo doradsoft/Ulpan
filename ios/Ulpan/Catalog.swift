@@ -164,3 +164,18 @@ struct LibraryFilter: Equatable {
         } ?? game.levels[0]
     }
 }
+
+enum LibrarySearch {
+    static func key(_ text: String) -> String {
+        let plain = text.decomposedStringWithCanonicalMapping.unicodeScalars.filter {
+            !CharacterSet.nonBaseCharacters.contains($0)
+        }
+        return String(plain).lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// Search the unique eligible games before Home groups them by topic and series.
+    static func results(for query: String, in games: [Lesson]) -> [Lesson] {
+        let needle = key(query)
+        return needle.isEmpty ? games : games.filter { key($0.title).contains(needle) }
+    }
+}
