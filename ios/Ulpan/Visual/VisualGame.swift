@@ -195,6 +195,7 @@ struct VisualGame: View {
         case "PEG_SOLITAIRE": PegSolitaireGame(s: s)
         case "SUDOKU": SudokuGame(s: s)
         case "LIGHT_SEQUENCE": LightSequenceGame(s: s)
+        case "BLOCK_MODELS": BlockModelsGame(s: s)
         case "HEBREW_CALENDAR": HebrewCalendarGame(s: s)
         case "GATES": gateLines
         case "BLESSINGS", "FRAGRANCE": BlessingLines(s: s)

@@ -46,6 +46,7 @@ import com.doradsoft.ulpan.blessings.FragranceScreen
 import com.doradsoft.ulpan.boards.checkersRounds
 import com.doradsoft.ulpan.boards.chessRounds
 import com.doradsoft.ulpan.boards.lightSequenceRounds
+import com.doradsoft.ulpan.boards.blockModelsRounds
 import com.doradsoft.ulpan.boards.sudokuRounds
 import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
@@ -339,6 +340,7 @@ fun Ulpan() {
                         AdventureScreen(current, home, level)
                     }
                     Game.LIGHT_SEQUENCE -> key(level) { ChallengeRounds(current, home, level, ::lightSequenceRounds) }
+                    Game.BLOCK_MODELS -> key(level) { ChallengeRounds(current, home, level, ::blockModelsRounds) }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }

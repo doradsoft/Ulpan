@@ -180,6 +180,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  blockModels: dynamic(() => import("@/games/engines/BlockModelsEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {

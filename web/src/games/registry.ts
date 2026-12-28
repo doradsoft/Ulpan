@@ -27,6 +27,7 @@ export type EngineFamily =
   | "mitzvot"
   | "world"
   | "lightSequence"
+  | "blockModels"
   | "wordsAndOrder";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
@@ -179,6 +180,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   SMART_SHOPPING: "clocksMeasuresMoney",
   CURRENCY: "clocksMeasuresMoney",
   LIGHT_SEQUENCE: "lightSequence",
+  BLOCK_MODELS: "blockModels",
   HEBREW_CALENDAR: "clocksMeasuresMoney",
 
   // 21. Puzzles, Mazes, Chess, Checkers, Peg Solitaire & Sudoku (12)
