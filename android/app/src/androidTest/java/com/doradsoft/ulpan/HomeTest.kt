@@ -195,6 +195,8 @@ class HomeTest {
             hasContentDescription("הצגת ", substring = true)
         ui.onAllNodes(selectors)[1].performClick().assertIsSelected()
         val top = row.getUnclippedBoundsInRoot().top
+        val library = ui.onNodeWithTag("library")
+        val originalHeight = library.fetchSemanticsNode().size.height
         fun search(): SemanticsNodeInteraction {
             ui.onRoot().performKeyInput {
                 keyDown(Key.CtrlLeft)
@@ -205,7 +207,9 @@ class HomeTest {
         }
         fun checkPosition() {
             ui.onNodeWithTag("search-panel").assertDoesNotExist()
-            // A lazy row can be composed again after the dialog or the game closes.
+            // The IME can still be animating after the dialog disappears. A row near
+            // the bottom is only composed again once the library regains its height.
+            ui.waitUntil(4_000) { library.fetchSemanticsNode().size.height == originalHeight }
             ui.onAllNodes(selectors)[1].assertIsSelected()
             val restored = ui.onNodeWithTag("carousel-VISUAL_PERCEPTION")
             assertEquals(top.value, restored.getUnclippedBoundsInRoot().top.value, 1f)
