@@ -182,6 +182,59 @@ final class LaunchTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testEnglishBoardsQueueEachSelectionBeforeImmediateFeedback() async throws {
+        try await withWindow { window, reader, day in
+            for id in ["LANG_DAILY", "LANG_TORAH", "LANG_TALK", "LANG_STORY", "LANG_SHOP"] {
+                let lesson = try XCTUnwrap(Catalog.shared.cards.first { $0.id == id })
+                let level = try XCTUnwrap(lesson.levels.first)
+                try await show(lesson, level: level, day: day, window: window, reader: reader) { session in
+                    let choose = try XCTUnwrap(session.onNumber)
+                    // Make the selections in one run-loop turn so the speech queue cannot drain between taps.
+                    reader.soundOn = true
+                    defer { reader.soundOn = false }
+                    choose(0)
+                    switch id {
+                    case "LANG_TALK":
+                        choose(0)
+                        choose(1)
+                        let lines = reader.choiceLines
+                        XCTAssertEqual(lines.map(\.speaker), ["ljspeech", "noa", "ljspeech", "noa"])
+                        let pack = try XCTUnwrap(LanguageLibrary.shared.pack(for: id))
+                        XCTAssertTrue(pack.conversation.contains { phrase in
+                            lines.count == 4 && phrase.meanings?[lines[0].text] == lines[1].text &&
+                                phrase.meanings?[lines[2].text] == lines[3].text
+                        })
+                    case "LANG_SHOP":
+                        for _ in 0..<10 { choose(0) }
+                        let submit = try XCTUnwrap(session.onEnter)
+                        submit()
+                        XCTAssertTrue(session.retrying)
+                        let pack = try XCTUnwrap(AdventureLibrary.shared.pack(for: id))
+                        let product = try XCTUnwrap(pack.words.first { $0.text == reader.choiceLines.first?.text })
+                        XCTAssertEqual(reader.choiceLines.map(\.text), (0..<10).flatMap { _ in [product.text, product.he] })
+                    case "LANG_STORY":
+                        let pack = try XCTUnwrap(AdventureLibrary.shared.pack(for: id))
+                        let scenes = pack.stories.flatMap(\.scenes)
+                        XCTAssertEqual(reader.choiceLines.count, 1)
+                        XCTAssertTrue(scenes.contains { $0.he == reader.choiceLines.first?.text })
+                    default:
+                        let pack = try XCTUnwrap(LanguageLibrary.shared.pack(for: id))
+                        let first = try XCTUnwrap(reader.choiceLines.first)
+                        XCTAssertTrue(pack.entries(for: id).contains { $0.he == first.text })
+                        XCTAssertEqual(reader.choiceLines.count, 1)
+                        if !session.solved {
+                            XCTAssertTrue(session.retrying)
+                            choose(1)
+                            XCTAssertTrue(session.solved)
+                            XCTAssertEqual(Set(reader.choiceLines.map(\.text)).count, 2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// Verify the prompts, progress and controls installed by successive boards, including
     /// transitions where two different boards use exactly the same question.
     @MainActor

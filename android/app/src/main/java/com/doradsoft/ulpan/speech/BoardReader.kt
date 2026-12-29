@@ -34,6 +34,7 @@ class BoardReader<K : Any>(
     private var warming: NoaVoice? = null
     private val previewClips = mutableMapOf<Reading, SpeechClip>()
     private var playback: Job? = null
+    private val choices = ChoiceSpeech(scope, { speak(it) }, ::applaud)
     /** Names that wait for the one that is read now. */
     private val following = ArrayDeque<Reading>()
     private var polite = false
@@ -157,11 +158,29 @@ class BoardReader<K : Any>(
         playSequence(key, listOfNotNull(followUp), applause)
     }
 
+    /** Commit a selection and its feedback together, even when the next board appears mid-utterance. */
+    internal fun commit(lines: List<Reading>, applause: Applause? = null) {
+        if (applause != null) Analytics.visit.board(last = applause == Applause.GAME)
+        if (!soundOn) return
+        // DragCard and Pairs are already pronouncing the item's English name and its destination.
+        val previous = playback?.takeIf { polite && it.isActive }
+        if (!choices.busy && previous == null) stop()
+        choices.enqueue(lines, applause, previous)
+    }
+
+    internal fun stopPreview() {
+        if (!choices.busy) stop()
+    }
+
     /** With [alternate], every further replay changes between regular speed and [SLOW_SPEED]. */
     internal fun readPrompt(prompt: Reading, followUps: List<Reading>, onlyIfIdle: Boolean = false, alternate: Boolean = false) {
+        if (choices.busy) {
+            choices.whenDone { readPrompt(prompt, followUps, onlyIfIdle, alternate) }
+            return
+        }
         if (onlyIfIdle && playback?.isActive == true) return
         val lines = listOf(prompt) + followUps
-        val heard = recited[lines] ?: 0
+        val heard = if (onlyIfIdle && !alternate) 0 else recited[lines] ?: 0
         playSequence(null, lines, null, if (alternate && heard % 2 == 1) SLOW_SPEED else 1f) { recited[lines] = heard + 1 }
     }
 
@@ -172,6 +191,11 @@ class BoardReader<K : Any>(
                              within: Pair<Reading, IntRange>? = null, onStart: () -> Unit = {}) {
         if (!soundOn) return
         val name = key == null && applause == null
+        if (choices.busy) {
+            if (name && within == null) choices.enqueue(followUps)
+            else choices.whenDone { playSequence(key, followUps, applause, speed, within, onStart) }
+            return
+        }
         val now = playback?.takeIf { it.isActive }
         if (polite && name && now != null) {
             for (reading in followUps) if (reading != requested && reading !in following) following += reading
@@ -247,6 +271,7 @@ class BoardReader<K : Any>(
     }
 
     internal fun stop() {
+        choices.stop()
         playback?.cancel()
         following.clear()
         patient = false

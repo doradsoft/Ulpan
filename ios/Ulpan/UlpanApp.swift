@@ -238,7 +238,7 @@ struct GameScreen: View {
     @ViewBuilder private var footer: some View {
         if s.solved {
             AdvanceButton(final: s.next == nil,
-                          active: scenePhase == .active && !choosing && !studying && !s.showingDetail,
+                          active: scenePhase == .active && !choosing && !studying && !s.showingDetail && reader.choiceLines.isEmpty,
                           advance: advance)
                 .id(s.boardID).frame(maxWidth: 420).accessibilityIdentifier("advance")
         } else if s.retrying {

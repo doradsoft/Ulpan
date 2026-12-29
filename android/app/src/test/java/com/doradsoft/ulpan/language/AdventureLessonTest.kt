@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.language
 
 import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
+import com.doradsoft.ulpan.speech.Reading
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -17,6 +18,38 @@ class AdventureLessonTest {
             val scenes = ids.drop(index).take(3).associateWith { Entry("he $it", "see $it", it) }
             Story("story$index", "title$index", "he $index", "what $index?", "מה?", scenes.keys.elementAt(index % 3), scenes)
         })
+
+    @Test fun aMissDescribesTheSelectedSceneEvenWhenItsItemAlsoExistsInTheWordBank() {
+        val story = bank.stories.first()
+        val wrong = story.scenes.keys.first { it != story.answer }
+        val scene = story.scenes.getValue(wrong).copy(he = "ספל נופל")
+        val withScene = story.copy(scenes = story.scenes + (wrong to scene))
+        val board = StoryBoard(withScene, withScene.scenes.keys.toList(), emptyList())
+        val translation = Reading("ספל נופל", "sefel nofel")
+        val pack = bank.copy(readings = mapOf(scene.he to translation))
+        assertTrue(AdventurePlay().choose(board, wrong).wrong)
+        assertEquals(listOf(translation), pack.selection(board, wrong))
+    }
+
+    @Test fun roomItemIsTranslatedOnceForTapThenPlaceAndOnceForEachDirectDropOrPurchase() {
+        val board = bank.deal(Difficulty.BIG, 1).first() as RoomBoard
+        val id = board.choices.first { it != board.instructions.first().item }
+        val word = bank.words.getValue(id)
+        val english = Reading(word.text, "kʌp", speaker = "ljspeech")
+        val meaning = Reading(word.he, "se fel")
+        val pack = bank.copy(pronunciations = mapOf(word.text to english), readings = mapOf(word.he to meaning))
+        val start = AdventurePlay()
+        val picked = start.choose(board, id)
+        assertEquals(listOf(english, meaning), pack.selection(board, id))
+        assertTrue(pack.placement(picked, id).isEmpty())
+        assertEquals(listOf(meaning), pack.placement(start, id))
+        val miss = picked.place(board, id, board.places.first())
+        assertTrue(miss.wrong)
+        assertEquals(listOf(meaning), pack.placement(miss, id))
+        val shop = ShopBoard(bank.shop.take(1), listOf(id))
+        val basket = start.choose(shop, id).choose(shop, id)
+        assertEquals(listOf(english, meaning, english, meaning), basket.picks.flatMap { pack.selection(shop, it) })
+    }
 
     @Test fun everyLevelHasFreshDeterministicBoardsWithTheRightNumberOfPicturesAndCommands() {
         for (activity in Adventure.entries) for (level in Game.LANG_ROOM.levels) {

@@ -126,17 +126,30 @@ struct RoomTask {
     let places: [RoomPlace]
     let tray: [AdventurePack.Word]
     private(set) var completed = 0
+    private(set) var selected: String?
 
     var finished: Bool { completed == steps.count }
     var placed: ArraySlice<AdventurePack.Command> { steps.prefix(completed) }
     var prompt: [AdventurePack.Command] { finished ? steps : [steps[completed]] }
 
-    mutating func place(_ item: String, at position: RoomPlace) -> Bool? {
-        guard !finished, tray.contains(where: { $0.id == item }), places.contains(position),
+    /// Return only a new pick. Tapping the highlighted item again deselects it.
+    mutating func select(_ id: String) -> AdventurePack.Word? {
+        guard !finished, let word = tray.first(where: { $0.id == id }),
+              !placed.contains(where: { $0.item == id }) else { return nil }
+        if selected == id { selected = nil; return nil }
+        selected = id
+        return word
+    }
+
+    /// A direct drag has no preceding tap. A tap followed by a drop is still one selection.
+    mutating func place(_ item: String, at position: RoomPlace) -> (correct: Bool, direct: AdventurePack.Word?)? {
+        guard !finished, let word = tray.first(where: { $0.id == item }), places.contains(position),
               !placed.contains(where: { $0.item == item || $0.place == position }) else { return nil }
-        guard steps[completed].item == item, steps[completed].place == position else { return false }
-        completed += 1
-        return true
+        let direct = selected == item ? nil : word
+        selected = nil
+        let correct = steps[completed].item == item && steps[completed].place == position
+        if correct { completed += 1 }
+        return (correct, direct)
     }
 }
 
@@ -190,9 +203,11 @@ struct ShopTask {
             requests.allSatisfy { line in basket.filter { $0 == line.item }.count == line.count }
     }
 
-    mutating func add(_ id: String) {
-        guard shelf.contains(where: { $0.id == id }), basket.count < 10 else { return }
+    @discardableResult
+    mutating func add(_ id: String) -> Bool {
+        guard shelf.contains(where: { $0.id == id }), basket.count < 10 else { return false }
         basket.append(id)
+        return true
     }
     mutating func undo() { _ = basket.popLast() }
     mutating func clear() { basket.removeAll() }

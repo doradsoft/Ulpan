@@ -31,7 +31,6 @@ struct AdventureRoom: View {
     let pack: AdventurePack
     let total: Int
     @State var task: RoomTask
-    @State private var selected: String?
     @State private var wrong: RoomPlace?
     @GestureState private var held: (word: AdventurePack.Word, at: CGPoint)?
 
@@ -50,7 +49,7 @@ struct AdventureRoom: View {
                             item(word, layout: layout, size: CGSize(width: cell, height: height))
                         }
                     }
-                    .teaches("adventure-room", task.completed == 0 && selected == nil, (0.5, 0.57), (0.5, -0.32))
+                    .teaches("adventure-room", task.completed == 0 && task.selected == nil, (0.5, 0.57), (0.5, -0.32))
                 }
                 .frame(width: width)
                 .overlay(alignment: .topLeading) {
@@ -95,7 +94,7 @@ struct AdventureRoom: View {
         let edge: Color = missed ? .red : hover ? .orange : .tealGame
         return Button {
             if let placed { pack.preview([placed.text], reader: s.reader) }
-            else if let selected { placeItem(selected, at: place) }
+            else if let selected = task.selected { placeItem(selected, at: place) }
             else { pack.preview([place.label], reader: s.reader) }
         } label: {
             ZStack {
@@ -119,7 +118,7 @@ struct AdventureRoom: View {
 
     private func item(_ word: AdventurePack.Word, layout: RoomLayout, size: CGSize) -> some View {
         let used = task.placed.contains { $0.item == word.id }
-        let picked = selected == word.id || held?.word.id == word.id
+        let picked = task.selected == word.id || held?.word.id == word.id
         let shape = RoundedRectangle(cornerRadius: 15)
         let drag = DragGesture(minimumDistance: 8, coordinateSpace: .named("adventure-room"))
             .updating($held) { touch, current, _ in current = (word, touch.location) }
@@ -127,9 +126,8 @@ struct AdventureRoom: View {
                 if let zone = layout.hit(touch.location) { placeItem(word.id, at: zone) }
             }
         return Button {
-            selected = picked ? nil : word.id
             wrong = nil
-            pack.preview([word.text], reader: s.reader)
+            if let choice = task.select(word.id) { pack.choose(choice, reader: s.reader) }
         } label: {
             ZStack {
                 shape.fill(picked ? Color(hex: "FFEDC1") : .white)
@@ -148,8 +146,8 @@ struct AdventureRoom: View {
     }
 
     private func placeItem(_ id: String, at place: RoomPlace) {
-        guard !s.solved, let correct = task.place(id, at: place) else { return }
-        selected = nil
+        guard !s.solved, let (correct, direct) = task.place(id, at: place) else { return }
+        if let direct { pack.choose(direct, reader: s.reader) }
         wrong = correct ? nil : place
         if !correct || task.finished { s.answer(correct) }
         else {

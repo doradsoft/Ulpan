@@ -13,11 +13,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export function AdvanceButton({
   isFinalStage,
   paused = false,
+  deferAutoAdvance = false,
   label,
   onAdvance,
 }: {
   isFinalStage: boolean;
   paused?: boolean;
+  /** Pending narration holds the countdown. An explicit tap or Enter can still advance. */
+  deferAutoAdvance?: boolean;
   label?: string;
   onAdvance: () => void;
 }) {
@@ -62,7 +65,7 @@ export function AdvanceButton({
   }, [fire, paused]);
 
   useEffect(() => {
-    if (isFinalStage) return;
+    if (isFinalStage || deferAutoAdvance) return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -86,7 +89,7 @@ export function AdvanceButton({
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [fire, isFinalStage, paused, windowFocused]);
+  }, [fire, isFinalStage, deferAutoAdvance, paused, windowFocused]);
 
   const buttonText = label ?? (isFinalStage ? "משחק נוסף" : "לשלב הבא");
 

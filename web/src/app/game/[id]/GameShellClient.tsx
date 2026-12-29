@@ -493,7 +493,7 @@ export function GameShellClient({
       if (retryTimerRef.current !== null) clearTimeout(retryTimerRef.current);
       setRetryNotice(false);
       if (options?.partial) {
-        reader.stop();
+        reader.stop({ preserveSelections: true });
         return;
       }
       setSolved(true);
@@ -622,6 +622,7 @@ export function GameShellClient({
             aria-label={soundOn ? "השתקת קול" : "הפעלת קול"}
             onClick={() => {
               if (!soundOn) unlockWebAudio();
+              else reader.stop();
               setSoundOn(!soundOn);
             }}
           >
@@ -734,6 +735,7 @@ export function GameShellClient({
             key={`${card.id}-${activeLevel}-${dealNonce}-${stage}`}
             isFinalStage={isFinalStage}
             paused={studyOpen || difficultyOpen || stageCfg.pauseAdvance}
+            deferAutoAdvance={reader.selectionPending}
             label={stageCfg.advanceLabel}
             onAdvance={handleAdvance}
           />

@@ -44,6 +44,8 @@ describe("English in context", () => {
       expect(typeof getServerStudyUnits()[card]?.title).toBe("string");
     }
     const scenes = pack.stories.flatMap((s) => s.scenes);
+    for (const item of [...pack.words, ...scenes])
+      expect(readings[item.he]?.[0].replaceAll("|", "")).toBe(item.he);
     for (const stem of [
       "lang_room_bg",
       "lang_table",

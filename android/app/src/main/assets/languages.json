@@ -141,92 +141,196 @@
         {
           "text": "Good morning!",
           "he": "בוקר טוב!",
-          "art": "logo_talk"
+          "art": "logo_talk",
+          "meanings": {
+            "Good": "טוב",
+            "morning!": "בוקר"
+          }
         },
         {
           "text": "Thank you very much!",
           "he": "תודה רבה!",
-          "art": "logo_talk"
+          "art": "logo_talk",
+          "meanings": {
+            "Thank": "תודה",
+            "you": "לך",
+            "very": "מאוד",
+            "much!": "הרבה"
+          }
         },
         {
           "text": "Where is my book?",
           "he": "איפה הספר שלי?",
-          "art": "lang_book"
+          "art": "lang_book",
+          "meanings": {
+            "Where": "איפה",
+            "is": "נמצא",
+            "my": "שלי",
+            "book?": "ספר"
+          }
         },
         {
           "text": "This is a pencil.",
           "he": "זה עיפרון.",
-          "art": "lang_pencil"
+          "art": "lang_pencil",
+          "meanings": {
+            "This": "זה",
+            "is": "הוא",
+            "a": "תווית אי־יידוע ביחיד",
+            "pencil.": "עיפרון"
+          }
         },
         {
           "text": "The apple is green.",
           "he": "התפוח ירוק.",
-          "art": "color_green"
+          "art": "color_green",
+          "meanings": {
+            "The": "הא הידיעה",
+            "apple": "תפוח",
+            "is": "הוא",
+            "green.": "ירוק"
+          }
         },
         {
           "text": "May I have some milk?",
           "he": "אפשר לקבל קצת חלב?",
-          "art": "food_milk"
+          "art": "food_milk",
+          "meanings": {
+            "May": "אפשר",
+            "I": "אני",
+            "have": "לקבל",
+            "some": "קצת",
+            "milk?": "חלב"
+          }
         },
         {
           "text": "Here is your cup.",
           "he": "הנה הספל שלך.",
-          "art": "lang_cup"
+          "art": "lang_cup",
+          "meanings": {
+            "Here": "הנה",
+            "is": "נמצא",
+            "your": "שלך",
+            "cup.": "ספל"
+          }
         },
         {
           "text": "Where is the ball?",
           "he": "איפה הכדור?",
-          "art": "lang_ball"
+          "art": "lang_ball",
+          "meanings": {
+            "Where": "איפה",
+            "is": "נמצא",
+            "the": "הא הידיעה",
+            "ball?": "כדור"
+          }
         },
         {
           "text": "The table is here.",
           "he": "השולחן כאן.",
-          "art": "lang_table"
+          "art": "lang_table",
+          "meanings": {
+            "The": "הא הידיעה",
+            "table": "שולחן",
+            "is": "נמצא",
+            "here.": "כאן"
+          }
         },
         {
           "text": "We like grapes.",
           "he": "אנחנו אוהבים ענבים.",
-          "art": "color_purple"
+          "art": "color_purple",
+          "meanings": {
+            "We": "אנחנו",
+            "like": "אוהבים",
+            "grapes.": "ענבים"
+          }
         },
         {
           "text": "The lemon is yellow.",
           "he": "הלימון צהוב.",
-          "art": "color_yellow"
+          "art": "color_yellow",
+          "meanings": {
+            "The": "הא הידיעה",
+            "lemon": "לימון",
+            "is": "הוא",
+            "yellow.": "צהוב"
+          }
         },
         {
           "text": "I have a red rose.",
           "he": "יש לי ורד אדום.",
-          "art": "scent_rose"
+          "art": "scent_rose",
+          "meanings": {
+            "I": "אני",
+            "have": "יש לי",
+            "a": "תווית אי־יידוע ביחיד",
+            "red": "אדום",
+            "rose.": "ורד"
+          }
         },
         {
           "text": "Please pass the bread.",
           "he": "בבקשה העבירו את הלחם.",
-          "art": "food_bread"
+          "art": "food_bread",
+          "meanings": {
+            "Please": "בבקשה",
+            "pass": "העבירו",
+            "the": "הא הידיעה",
+            "bread.": "לחם"
+          }
         },
         {
           "text": "The armchair is red.",
           "he": "הכורסה אדומה.",
-          "art": "lang_armchair"
+          "art": "lang_armchair",
+          "meanings": {
+            "The": "הא הידיעה",
+            "armchair": "כורסה",
+            "is": "היא",
+            "red.": "אדומה"
+          }
         },
         {
           "text": "See you tomorrow!",
           "he": "נתראה מחר!",
-          "art": "logo_talk"
+          "art": "logo_talk",
+          "meanings": {
+            "See": "לראות",
+            "you": "אתכם",
+            "tomorrow!": "מחר"
+          }
         },
         {
           "text": "Welcome home!",
           "he": "ברוכים הבאים הביתה!",
-          "art": "logo_daily_words"
+          "art": "logo_daily_words",
+          "meanings": {
+            "Welcome": "ברוכים הבאים",
+            "home!": "הביתה"
+          }
         },
         {
           "text": "Is this your pencil?",
           "he": "זה העיפרון שלך?",
-          "art": "lang_pencil"
+          "art": "lang_pencil",
+          "meanings": {
+            "Is": "האם",
+            "this": "זה",
+            "your": "שלך",
+            "pencil?": "עיפרון"
+          }
         },
         {
           "text": "I have a book.",
           "he": "יש לי ספר.",
-          "art": "lang_book"
+          "art": "lang_book",
+          "meanings": {
+            "I": "אני",
+            "have": "יש לי",
+            "a": "תווית אי־יידוע ביחיד",
+            "book.": "ספר"
+          }
         }
       ],
       "parasha": [
@@ -694,6 +798,246 @@
     {
       "marked": "ה|כי|נו את ה|סל ל|ל|קוח",
       "ipa": "ha|χˈi|nu ʔet ha|sˈal la|la|kˈoaχ"
+    },
+    {
+      "marked": "אדום",
+      "ipa": "adˈom"
+    },
+    {
+      "marked": "אדומה",
+      "ipa": "adumˈa"
+    },
+    {
+      "marked": "אוהבים",
+      "ipa": "ohavˈim"
+    },
+    {
+      "marked": "איפה",
+      "ipa": "ˈejfo"
+    },
+    {
+      "marked": "אנחנו",
+      "ipa": "anˈaχnu"
+    },
+    {
+      "marked": "אני",
+      "ipa": "anˈi"
+    },
+    {
+      "marked": "אפשר",
+      "ipa": "efʃˈaʁ"
+    },
+    {
+      "marked": "אתכם",
+      "ipa": "etχˈem"
+    },
+    {
+      "marked": "בבקשה",
+      "ipa": "bevakaʃˈa"
+    },
+    {
+      "marked": "בוקר",
+      "ipa": "bˈokeʁ"
+    },
+    {
+      "marked": "ברוכים הבאים",
+      "ipa": "bʁuχˈim habaʔˈim"
+    },
+    {
+      "marked": "הא הידיעה",
+      "ipa": "hˈe hajediʔˈa"
+    },
+    {
+      "marked": "האם",
+      "ipa": "haʔˈim"
+    },
+    {
+      "marked": "הביתה",
+      "ipa": "habˈajta"
+    },
+    {
+      "marked": "הוא",
+      "ipa": "hˈu"
+    },
+    {
+      "marked": "היא",
+      "ipa": "hˈi"
+    },
+    {
+      "marked": "הנה",
+      "ipa": "hinˈe"
+    },
+    {
+      "marked": "העבירו",
+      "ipa": "haʔavˈiʁu"
+    },
+    {
+      "marked": "הרבה",
+      "ipa": "haʁbˈe"
+    },
+    {
+      "marked": "זה",
+      "ipa": "zˈe"
+    },
+    {
+      "marked": "טוב",
+      "ipa": "tˈov"
+    },
+    {
+      "marked": "ירוק",
+      "ipa": "jaʁˈok"
+    },
+    {
+      "marked": "יש לי",
+      "ipa": "jˈeʃ lˈi"
+    },
+    {
+      "marked": "כאן",
+      "ipa": "kˈan"
+    },
+    {
+      "marked": "לך",
+      "ipa": "leχˈa"
+    },
+    {
+      "marked": "לקבל",
+      "ipa": "lekabˈel"
+    },
+    {
+      "marked": "לראות",
+      "ipa": "liʁʔˈot"
+    },
+    {
+      "marked": "מאוד",
+      "ipa": "meʔˈod"
+    },
+    {
+      "marked": "מחר",
+      "ipa": "maχˈaʁ"
+    },
+    {
+      "marked": "נמצא",
+      "ipa": "nimtsˈa"
+    },
+    {
+      "marked": "צהוב",
+      "ipa": "tsahˈov"
+    },
+    {
+      "marked": "קצת",
+      "ipa": "ktsˈat"
+    },
+    {
+      "marked": "שלי",
+      "ipa": "ʃelˈi"
+    },
+    {
+      "marked": "שלך",
+      "ipa": "ʃelχˈa"
+    },
+    {
+      "marked": "תודה",
+      "ipa": "todˈa"
+    },
+    {
+      "marked": "תווית אי־יידוע ביחיד",
+      "ipa": "tavˈit ijidˈuʔa bejaχˈid"
+    },
+    {
+      "marked": "כדור אדום מתגלגל אל השולחן.",
+      "ipa": "kadˈuʁ adˈom mitɡalɡˈel ʔˈel haʃulχˈan"
+    },
+    {
+      "marked": "ספל כחול מתהפך.",
+      "ipa": "sˈefel kaχˈol mithapˈeχ"
+    },
+    {
+      "marked": "תפוח ירוק נופל לתוך הסל.",
+      "ipa": "tapˈuaχ jaʁˈok nofˈel letˈoχ hasˈal"
+    },
+    {
+      "marked": "הבננות בתוך הסל.",
+      "ipa": "habanˈanot betˈoχ hasˈal"
+    },
+    {
+      "marked": "ארנב מושך תות.",
+      "ipa": "aʁnˈav moʃˈeχ tˈut"
+    },
+    {
+      "marked": "האבטיח נשאר על השמיכה.",
+      "ipa": "haʔavatˈiaχ niʃʔˈaʁ ʔˈal hasmiχˈa"
+    },
+    {
+      "marked": "קיפוד מוצא אגס.",
+      "ipa": "kipˈod motsˈe aɡˈas"
+    },
+    {
+      "marked": "הוא נושא שזיף על גבו.",
+      "ipa": "hˈu nosˈe ʃezˈif ʔˈal ɡabˈo"
+    },
+    {
+      "marked": "הוא נותן לגור ענבים.",
+      "ipa": "hˈu notˈen laɡˈuʁ anavˈim"
+    },
+    {
+      "marked": "ציפור קטנה מוצאת נוצה לבנה.",
+      "ipa": "tsipˈoʁ ktanˈa motsˈet notsˈa levanˈa"
+    },
+    {
+      "marked": "היא מושכת עיפרון צהוב.",
+      "ipa": "hˈi moʃˈeχet ipaʁˈon tsahˈov"
+    },
+    {
+      "marked": "היא נרדמת על ספר.",
+      "ipa": "hˈi niʁdˈemet ʔˈal sˈefeʁ"
+    },
+    {
+      "marked": "עכבר לבן רואה עגבנייה.",
+      "ipa": "aχbˈaʁ lavˈan ʁoʔˈe aɡvanijˈa"
+    },
+    {
+      "marked": "הוא מטפס על מלפפון.",
+      "ipa": "hˈu metapˈes ʔˈal melafefˈon"
+    },
+    {
+      "marked": "הוא ישן מתחת לוורד.",
+      "ipa": "hˈu jaʃˈen mitˈaχat lavˈeʁed"
+    },
+    {
+      "marked": "חתלתול רואה לימון צהוב.",
+      "ipa": "χataltˈul ʁoʔˈe limˈon tsahˈov"
+    },
+    {
+      "marked": "הוא דוחף תפוז.",
+      "ipa": "hˈu doχˈef tapˈuz"
+    },
+    {
+      "marked": "הוא שותה קצת חלב.",
+      "ipa": "hˈu ʃotˈe ktsˈat χalˈav"
+    },
+    {
+      "marked": "סנאי נושא ביצה.",
+      "ipa": "snaʔˈi nosˈe bejtsˈa"
+    },
+    {
+      "marked": "הוא מניח לחם על השולחן.",
+      "ipa": "hˈu manˈiaχ lˈeχem ʔˈal haʃulχˈan"
+    },
+    {
+      "marked": "אחר כך הוא מביא כד כחול.",
+      "ipa": "aχˈaʁ kˈaχ hˈu mevˈi kˈad kaχˈol"
+    },
+    {
+      "marked": "ילד קוטף תות.",
+      "ipa": "jˈeled kotˈef tˈut"
+    },
+    {
+      "marked": "הוא שוטף תפוח ירוק.",
+      "ipa": "hˈu ʃotˈef tapˈuaχ jaʁˈok"
+    },
+    {
+      "marked": "הוא מקלף בננה.",
+      "ipa": "hˈu mekalˈef banˈana"
     }
   ]
 }

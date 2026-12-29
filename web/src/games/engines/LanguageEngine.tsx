@@ -17,6 +17,7 @@ import {
   reviewExercises,
   sentenceMatches,
   spellingMatches,
+  spellingMeaning,
 } from "./language";
 import "./language.css";
 
@@ -211,6 +212,7 @@ function useLanguageKeys(
 
 function Pictures({
   exercise: { target, choices },
+  pack,
   reader,
   hintActive,
   solved,
@@ -221,6 +223,7 @@ function Pictures({
   const [wrong, setWrong] = useState<number>();
   const select = (index: number) => {
     if (!choices[index]) return;
+    reader.speakSelection(pack, choices[index].he);
     const correct = choices[index] === target;
     setWrong(correct ? undefined : index);
     check(correct);
@@ -260,6 +263,7 @@ function Pictures({
 
 function Spelling({
   pack,
+  reader,
   solved,
   check,
   exercise: { target },
@@ -275,6 +279,7 @@ function Spelling({
         event.preventDefault();
         if (solved || !draft.trim()) return;
         const correct = spellingMatches(draft, target.text);
+        reader.speakSelection(pack, spellingMeaning(pack, draft));
         setWrong(!correct);
         check(correct);
       }}
@@ -330,7 +335,10 @@ function Sentence({
   const next = hintActive && firstError < 0 ? words[order.length] : undefined;
   const dir = pack.rtl ? "rtl" : "ltr";
   const pick = (index: number) => {
-    if (tiles[index] && !order.includes(index)) setOrder([...order, index]);
+    const word = tiles[index];
+    if (!word || order.includes(index)) return;
+    reader.speakSelection(pack, exercise.target.meanings?.[word], word);
+    setOrder([...order, index]);
   };
   const submit = () => {
     if (order.length !== tiles.length) return;
@@ -378,7 +386,6 @@ function Sentence({
             dragPiece={drag(() => pick(i))}
             onSelect={() => pick(i)}
             onPreview={() => reader.speakLanguage(word, pack)}
-            submitsOnTap={false}
           >
             {word}
           </ChoiceButton>

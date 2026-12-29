@@ -182,15 +182,24 @@ private struct LanguageBoard: View {
         if exercise.kind == .sentence {
             guard exercise.tiles.indices.contains(index), !positions.contains(index) else { return }
             positions.append(index)
-            reader.say(exercise.tiles[index], in: pack)
+            let tile = exercise.tiles[index]
+            if pack.id == .english, let meaning = target.meanings?[tile] {
+                reader.choose(meaning, after: pack.reading(tile))
+            } else {
+                reader.say(tile, in: pack)
+            }
             s.dismissHint()
             return
         }
-        guard exercise.choices.indices.contains(index) else { return }
-        let right = exercise.choices[index] == target
+        guard let (right, meaning) = exercise.pictureChoice(index) else { return }
         wrongPicture = right ? nil : index
         if !right { onMiss() }
-        s.answer(right, completionName: target.he)
+        if pack.id == .english {
+            reader.choose(meaning)
+            s.answer(right)
+        } else {
+            s.answer(right, completionName: target.he)
+        }
     }
 
     private var practice: some View {
@@ -281,6 +290,9 @@ private struct LanguageBoard: View {
         let correct = exercise.kind == .spelling ? exercise.accepts(draft) : exercise.accepts(positions: positions)
         rejected = !correct
         if correct { editing = false } else { onMiss() }
+        if exercise.kind == .spelling, pack.id == .english, let meaning = pack.spellingMeaning(draft) {
+            reader.choose(meaning)
+        }
         s.answer(correct)
     }
 }

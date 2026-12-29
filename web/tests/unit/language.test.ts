@@ -19,6 +19,7 @@ import {
   reviewExercises,
   sentenceMatches,
   spellingMatches,
+  spellingMeaning,
 } from "../../src/games/engines/language";
 import { localVoice } from "../../src/speech/localVoice";
 import { buildNoaInputText, tokenizeNoaInput } from "../../src/speech/noaMath";
@@ -109,11 +110,23 @@ describe("English pack", () => {
     for (const text of [
       ...Object.values(pack.instructions),
       ...[...pack.daily, ...pack.parasha].map((item) => item.he),
+      ...pack.conversation.flatMap((phrase) =>
+        phrase.text.split(" ").map((word) => phrase.meanings![word]),
+      ),
     ]) {
       expect(lookupReading(text, hebrew.readings, hebrew.answers)?.text).toBe(
         text,
       );
     }
+  });
+
+  test("Only a known submitted spelling gets its Hebrew meaning, independent of the expected word", () => {
+    for (const word of [...pack.daily, ...pack.parasha])
+      expect(spellingMeaning(pack, ` ${word.text.toUpperCase()} `)).toBe(
+        word.he,
+      );
+    expect(spellingMeaning(pack, "a private unknown spelling")).toBe(undefined);
+    expect(spellingMeaning(pack, "  ")).toBe(undefined);
   });
 
   test("either language selection enables each eligible game once for random play", () => {

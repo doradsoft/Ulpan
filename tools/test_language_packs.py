@@ -71,6 +71,8 @@ class LanguagePacksTest(unittest.TestCase):
                     self.assertEqual(" ".join(row["text"].split()), row["text"])
                     if deck == "conversation":
                         self.assertGreater(len(set(row["text"].split())), 1)
+                        self.assertEqual(set(row["text"].split()), set(row["meanings"]))
+                        self.assertTrue(set(row["meanings"].values()) <= readings)
                     else:
                         self.assertIn(row["he"], readings)
                     if deck == "parasha":

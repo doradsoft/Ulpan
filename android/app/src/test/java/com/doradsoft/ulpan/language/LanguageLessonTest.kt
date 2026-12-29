@@ -4,12 +4,26 @@ import com.doradsoft.ulpan.Difficulty
 import com.doradsoft.ulpan.Game
 import com.doradsoft.ulpan.HebrewDay
 import com.doradsoft.ulpan.Parasha
+import com.doradsoft.ulpan.speech.Reading
 import org.junit.Assert.*
 import org.junit.Test
 
 class LanguageLessonTest {
     private val today = HebrewDay(1, 1, setOf(Parasha.BESHALACH))
     private val words = List(14) { Entry("שם $it", "word $it", "art_$it") }
+
+    @Test fun aWrongTileSpeaksItsOwnMeaningInThisSentenceWithExactPunctuation() {
+        val morning = Entry("בוקר טוב", "Good morning!", "logo_talk",
+            meanings = mapOf("Good" to "טוב", "morning!" to "בוקר"))
+        val english = Reading("morning!", "mɔrnɪŋ", speaker = "ljspeech")
+        val hebrew = Reading("בוקר", "boker")
+        val pack = LanguagePack("אנגלית", "en-US", false, Deck.CONVERSATION, listOf(morning),
+            mapOf("בוקר" to hebrew, "טוב" to Reading("טוב", "tov")), emptyMap(), mapOf("morning!" to english))
+        val round = Exercise(Mode.SENTENCE, morning, tiles = listOf("morning!", "Good"))
+        assertFalse(round.matches(listOf(0, 1)))
+        assertEquals(listOf(english, hebrew), pack.tileReadings(round.target, round.tiles.first()))
+        assertTrue(pack.tileReadings(round.target, "morning").isEmpty())
+    }
 
     @Test
     fun pictureCountsSpellingsAndAnswerPositionsVaryWithSeedAndLevel() {

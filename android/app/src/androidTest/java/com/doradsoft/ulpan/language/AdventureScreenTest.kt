@@ -52,8 +52,10 @@ class AdventureScreenTest {
             assertTrue(story.answer in story.scenes)
             for (entry in story.scenes.values) {
                 assertNotEquals(entry.art, 0, context.resources.getIdentifier(entry.art, "drawable", context.packageName))
+                assertEquals("noa", pack.readings.getValue(entry.he).speaker)
             }
         }
+        for (entry in words.values) assertEquals("noa", pack.readings.getValue(entry.he).speaker)
     }
 
     @Test fun roomSupportsRealDragThenTapsWithoutLosingTheFirstPlacement() {

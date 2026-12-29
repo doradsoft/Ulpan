@@ -18,19 +18,24 @@ export function Room(game: Activity<"room">) {
     submitAnswer,
   } = game;
   const [step, setStep] = useState(0);
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<Word>();
   const [miss, setMiss] = useState<Place>();
   const done = lines.slice(0, solved ? lines.length : step);
   const speak = (word: Word) => reader.speakLanguage(word.text, pack);
-  const choose = (id: string) => {
-    setSelected(selected === id ? undefined : id);
+  const choose = (word: Word) => {
+    if (word !== selected) reader.speakSelection(pack, word.he, word.text);
+    setSelected(selected === word ? undefined : word);
     setMiss(undefined);
   };
-  function place(id: string, where: Place) {
+  function place(word: Word, where: Place) {
+    const id = word.id;
     if (solved || done.some((line) => line.item === id || line.place === where))
       return;
+    // A direct drag skips the tap that normally reads the selected item.
+    if (word !== selected || miss)
+      reader.speakSelection(pack, word.he, word.text);
     if (!placementMatches(lines[step], id, where)) {
-      setSelected(id);
+      setSelected(word);
       setMiss(where);
       submitAnswer(false);
       return;
@@ -90,10 +95,10 @@ export function Room(game: Activity<"room">) {
               key={word.id}
               word={word}
               disabled={solved}
-              active={selected === word.id}
+              active={selected === word}
               preview={() => speak(word)}
-              select={() => choose(word.id)}
-              drop={(where) => place(word.id, where)}
+              select={() => choose(word)}
+              drop={(where) => place(word, where)}
             />
           ),
         )}
@@ -155,7 +160,7 @@ function RoomItem({
   const [ghost, setGhost] = useState<{ x: number; y: number }>();
   const controls = useSpokenControl({
     disabled,
-    submitsOnTap: false,
+    submitsOnTap: true,
     onTap: select,
     onPreview: preview,
   });
@@ -190,7 +195,7 @@ function RoomItem({
       onPointerMove={(e) => {
         const start = origin.current;
         if (start?.pointer !== e.pointerId) return;
-        controls.onPointerMove(e);
+        if (controls.onPointerMove(e)) return;
         if (
           !moved.current &&
           Math.hypot(start.x - e.clientX, start.y - e.clientY) <= 10
