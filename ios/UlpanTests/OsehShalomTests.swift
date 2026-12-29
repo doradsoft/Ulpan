@@ -26,31 +26,32 @@ final class OsehShalomTests: XCTestCase {
     }
 
     func testAMistakeInTheOrderReturnsToTheStart() {
-        var forward = bowed()
-        XCTAssertEqual(forward.phase, .wait)
-        XCTAssertEqual(walked(.right, from: forward), forward)
-        forward.waited()
         var early = walked(.left, .right, .left)
         XCTAssertEqual(early.bow(.right), false)
-        for walk in [walked(.right, .right), walked(.left, .left), walked(.left, .right, .left, .right), walked(.right, .right, from: forward), early] {
+        for walk in [walked(.right, .right), walked(.left, .left), walked(.left, .right, .left, .right), early] {
             XCTAssertEqual(walk.phase, .back)
             XCTAssertEqual(walk.count, 0)
             XCTAssertEqual([walk.left, walk.right], [0, 0])
             XCTAssertEqual(walk.mistakes, 1)
         }
-        for first in OsehSide.allCases {
-            let walk = walked(first, first.other, first, from: forward)
-            XCTAssertEqual(walk.phase, .done)
-            XCTAssertEqual([walk.left, walk.right], [0, 0])
-        }
+    }
+
+    func testTheRoundEndsInPlaceWithoutStepsForward() {
+        var walk = bowed()
+        XCTAssertEqual(walk.phase, .wait)
+        XCTAssertEqual(walked(.right, from: walk), walk)
+        walk.waited()
+        XCTAssertEqual(walk.phase, .done)
+        XCTAssertEqual([walk.left, walk.right], [2, 2])
+        XCTAssertEqual(walked(.right, from: walk), walk)
     }
 
     func testTheGuideFinishesTheRound() {
-        var walk = OsehWalk(), last: Bool?
-        for _ in 0..<12 where last == nil {
-            if let foot = walk.nextFoot { last = walk.step(foot) } else if let bow = walk.nextBow { last = walk.bow(bow) } else { walk.waited() }
+        var walk = OsehWalk()
+        for _ in 0..<12 where walk.phase != .done {
+            if let foot = walk.nextFoot { _ = walk.step(foot) } else if let bow = walk.nextBow { _ = walk.bow(bow) } else { walk.waited() }
         }
-        XCTAssertEqual(last, true)
+        XCTAssertEqual(walk.phase, .done)
         XCTAssertEqual(walk.mistakes, 0)
     }
 

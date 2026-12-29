@@ -53,7 +53,7 @@ internal enum class Bow(val side: Side?, val label: String, val reading: Reading
 }
 
 internal enum class OsehPhase(val title: String) {
-    BACK("שלוש פסיעות לאחור"), BOW("שלוש קידות"), WAIT("מחכים רגע במקום"), RETURN("שלוש פסיעות לפנים"), DONE("עושה שלום")
+    BACK("שלוש פסיעות לאחור"), BOW("שלוש קידות"), WAIT("מחכים רגע במקום"), DONE("עושה שלום")
 }
 
 /** Where the boy is. The feet are measured in regular steps back. Keep in sync with osehShalom.ts and SwiftUI. */
@@ -66,16 +66,11 @@ internal data class OsehWalk(
     /** Where a foot goes now, or null when it is not its turn. The שולחן ערוך starts with the left foot at once. */
     fun target(side: Side): Float? = when (phase) {
         OsehPhase.BACK -> steps[count].let { (next, to) -> if (next == side) to else if (count == 0) steps[1].second else null }
-        OsehPhase.RETURN -> if (last == side) null else if (count == 0) 1f else 0f
         else -> null
     }
 
     /** What the guide lights. */
-    val nextFoot get() = when (phase) {
-        OsehPhase.BACK -> steps[count].first
-        OsehPhase.RETURN -> last?.other ?: Side.RIGHT
-        else -> null
-    }
+    val nextFoot get() = if (phase == OsehPhase.BACK) steps[count].first else null
     val nextBow get() = if (phase == OsehPhase.BOW) Bow.entries[count] else null
 
     private fun again() = OsehWalk(mistakes = mistakes + 1)
@@ -85,11 +80,7 @@ internal data class OsehWalk(
         val to = target(side) ?: return again()
         val done = count + if (phase == OsehPhase.BACK && count == 0 && side == Side.LEFT) 2 else 1
         val moved = copy(count = done, left = if (side == Side.LEFT) to else left, right = if (side == Side.RIGHT) to else right, last = side)
-        return when {
-            phase == OsehPhase.BACK && done == steps.size -> moved.copy(phase = OsehPhase.BOW, count = 0, last = null)
-            phase == OsehPhase.RETURN && done == 3 -> moved.copy(phase = OsehPhase.DONE)
-            else -> moved
-        }
+        return if (phase == OsehPhase.BACK && done == steps.size) moved.copy(phase = OsehPhase.BOW, count = 0, last = null) else moved
     }
 
     fun bow(to: Bow): OsehWalk = when {
@@ -99,7 +90,8 @@ internal data class OsehWalk(
         else -> copy(count = count + 1)
     }
 
-    fun waited() = if (phase == OsehPhase.WAIT) copy(phase = OsehPhase.RETURN) else this
+    /** The round ends in place, without steps forward. */
+    fun waited() = if (phase == OsehPhase.WAIT) copy(phase = OsehPhase.DONE) else this
 
     companion object {
         /** A tiny step of the right foot, and then left, right and left until the feet are side by side. */
@@ -144,7 +136,6 @@ internal class OsehRound(val front: Boolean, val guide: Guide, private val names
             return false
         }
         progressValue++
-        if (next.phase == OsehPhase.DONE) return true
         name?.let { reader?.preview(it) }
         return null
     }
@@ -157,9 +148,11 @@ internal class OsehRound(val front: Boolean, val guide: Guide, private val names
         return move(walk.bow(to), to.reading, reader)
     }
 
-    fun waited() {
+    /** The wait after the last bow ends the round. */
+    fun waited(): Boolean {
         said = null
         walk = walk.waited()
+        return walk.phase == OsehPhase.DONE
     }
 
     /** The keys follow the screen: left, right and forward. */
@@ -173,7 +166,7 @@ internal class OsehRound(val front: Boolean, val guide: Guide, private val names
         LaunchedEffect(walk.phase) {
             if (walk.phase == OsehPhase.WAIT) {
                 delay(OsehWalk.WAIT_MILLIS)
-                waited()
+                if (waited()) answer(true)
             }
         }
         OsehBoard(this, solved, { step(it, reader)?.let(answer) }) { bow(it, reader)?.let(answer) }
@@ -189,7 +182,6 @@ private class OsehStage(val round: OsehRound) {
     val down = if (round.front) -1 else 1
     fun floor(back: Float) = (if (round.front) 870f else 650f) + down * back * STEP
     fun x(side: Side) = if (round.at(Side.LEFT) == side) 398f else 502f
-    val forward get() = if (round.walk.phase == OsehPhase.RETURN) -1 else 1
 }
 
 @Composable
@@ -260,8 +252,8 @@ private fun OsehBoard(round: OsehRound, solved: Boolean, step: (Side) -> Unit, b
                                 if (moved) {
                                     if (change.positionChange() != Offset.Zero) change.consume()
                                     if (foot != null) {
-                                        val reach = abs((round.walk.target(foot) ?: (round.walk.foot(foot) + stage.forward)) - round.walk.foot(foot))
-                                        pull = (way.y * stage.down * stage.forward / STEP).coerceIn(0f, reach)
+                                        val reach = abs((round.walk.target(foot) ?: (round.walk.foot(foot) + 1)) - round.walk.foot(foot))
+                                        pull = (way.y * stage.down / STEP).coerceIn(0f, reach)
                                     } else tilt = if (abs(way.x) > abs(way.y)) (way.x / 6).coerceIn(-LEAN, LEAN) else 0f
                                 }
                                 if (!change.pressed) {
@@ -279,7 +271,7 @@ private fun OsehBoard(round: OsehRound, solved: Boolean, step: (Side) -> Unit, b
                                 else -> if (way.x < 0) Side.LEFT else Side.RIGHT
                             }
                             when {
-                                foot != null -> if (!moved || way.y * stage.down * stage.forward > 14) walkOn(foot)
+                                foot != null -> if (!moved || way.y * stage.down > 14) walkOn(foot)
                                 !moved || way.getDistance() > 40 -> bowNow(Bow.to(screen?.let(round::at)))
                             }
                         }
@@ -287,7 +279,7 @@ private fun OsehBoard(round: OsehRound, solved: Boolean, step: (Side) -> Unit, b
                     Canvas(Modifier.fillMaxSize()) {
                         val u = size.width / 900
                         withTransform({ scale(u, u, Offset.Zero) }) {
-                            fun foot(side: Side) = (if (side == Side.LEFT) left else right) + if (held == side) pull * stage.forward else 0f
+                            fun foot(side: Side) = (if (side == Side.LEFT) left else right) + if (held == side) pull else 0f
                             osehScene(pictures, round, stage, foot(Side.LEFT), foot(Side.RIGHT), if (tilt != 0f) tilt else lean, glowing, solved)
                         }
                     }
@@ -326,12 +318,7 @@ private fun DrawScope.osehScene(
     fun art(name: String) = pictures.getValue("oseh_$name")
     fun foot(side: Side) = if (side == Side.LEFT) left else right
     picture(art(if (round.front) "rear" else "hall"), 0f, 0f, 900f, 1000f)
-    val prints = when {
-        solved -> emptyList()
-        phase == OsehPhase.BACK -> OsehWalk.steps.drop(walk.count)
-        phase == OsehPhase.RETURN -> walk.nextFoot!!.let { listOf(it to walk.target(it)!!) }
-        else -> emptyList()
-    }
+    val prints = if (!solved && phase == OsehPhase.BACK) OsehWalk.steps.drop(walk.count) else emptyList()
     prints.forEachIndexed { i, (side, to) ->
         val lit = glowing && i == 0
         if (lit || round.guide != Guide.NONE) withTransform({

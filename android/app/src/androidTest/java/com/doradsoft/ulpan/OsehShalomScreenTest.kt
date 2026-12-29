@@ -34,11 +34,7 @@ class OsehShalomScreenTest {
         ui.onNodeWithTag("oseh-words").assertExists()
         tap("oseh-bow-RIGHT")
         pull("oseh-bow-MIDDLE", 0, -60)
-        ui.waitUntil(5_000) { round.walk.phase == OsehPhase.RETURN }
-        pull("oseh-foot-LEFT", 0, -60)
-        tap("oseh-foot-RIGHT")
-        ui.mainClock.advanceTimeBy(400)
-        tap("oseh-foot-LEFT")
+        ui.waitUntil(5_000) { round.walk.phase == OsehPhase.DONE }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 

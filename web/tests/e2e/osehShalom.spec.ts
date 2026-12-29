@@ -17,7 +17,7 @@ async function pull(page: Page, id: string, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-test("Pull the feet back, bow to every side and walk forward, from the start after a mistake", async ({
+test("Pull the feet back and bow to every side, from the start after a mistake", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -54,10 +54,6 @@ test("Pull the feet back, bow to every side and walk forward, from the start aft
   await expect(page.getByTestId("oseh-words")).toHaveText(
     "ועל כל ישראל ואמרו אמן",
   );
-  await phase(page, "return");
-  await pull(page, "oseh-foot-right", 0, -50);
-  await foot(page, "left").click();
-  await foot(page, "right").click();
   await expect(page.getByTestId("advance-button")).toBeVisible();
 });
 
@@ -73,8 +69,7 @@ test("A boy who faces the player has his left at the right of the screen, with k
       await page.keyboard.press(`Arrow${key}`);
     await phase(page, "bow");
     for (const key of ["1", "2", "3"]) await page.keyboard.press(key);
-    await phase(page, "return");
-    for (const key of ["1", "2", "1"]) await page.keyboard.press(key);
+    await phase(page, "done");
     await page.getByTestId("advance-button").click();
   }
   await expect(page.getByTestId("oseh-stage")).toHaveAttribute(

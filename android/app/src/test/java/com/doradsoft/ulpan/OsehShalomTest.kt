@@ -28,12 +28,16 @@ class OsehShalomTest {
     }
 
     @Test fun aMistakeInTheOrderReturnsToTheStart() {
-        val forward = wait.waited()
-        for (walk in listOf(OsehWalk().steps(RIGHT, RIGHT), OsehWalk().steps(LEFT, LEFT), back.step(RIGHT), back.bow(Bow.RIGHT), forward.steps(RIGHT, RIGHT)))
+        for (walk in listOf(OsehWalk().steps(RIGHT, RIGHT), OsehWalk().steps(LEFT, LEFT), back.step(RIGHT), back.bow(Bow.RIGHT)))
             assertEquals(OsehWalk(mistakes = 1), walk)
         assertSame(wait, wait.step(RIGHT))
         assertEquals(OsehWalk(), OsehWalk().bow(Bow.LEFT))
-        for (first in Side.entries) assertEquals(OsehWalk(OsehPhase.DONE, 3, last = first), forward.steps(first, first.other, first))
+    }
+
+    @Test fun theRoundEndsInPlaceWithoutStepsForward() {
+        val done = wait.waited()
+        assertEquals(OsehWalk(OsehPhase.DONE, left = 2f, right = 2f), done)
+        assertSame(done, done.step(RIGHT))
     }
 
     @Test fun followingTheGuideFinishesEveryRound() {
@@ -42,7 +46,7 @@ class OsehShalomTest {
             var last: Boolean? = null
             repeat(12) {
                 if (last == null) last = when {
-                    round.walk.phase == OsehPhase.WAIT -> { round.waited(); null }
+                    round.walk.phase == OsehPhase.WAIT -> round.waited()
                     else -> round.walk.nextFoot?.let { round.step(it) } ?: round.walk.nextBow?.let { round.bow(it) }
                 }
             }

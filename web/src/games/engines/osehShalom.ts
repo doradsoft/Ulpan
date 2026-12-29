@@ -8,7 +8,7 @@ export type Guide = "glow" | "prints" | "none";
 export type OsehRound = { front: boolean; guide: Guide };
 
 export type OsehRun = {
-  phase: "back" | "bow" | "wait" | "return" | "done";
+  phase: "back" | "bow" | "wait" | "done";
   /** Moves done in this phase. */
   count: number;
   /** How far back each foot is, in regular steps. */
@@ -59,8 +59,6 @@ export function target(run: OsehRun, side: Side): number | null {
     if (next[0] === side) return next[1];
     return run.count === 0 ? stepsBack[1][1] : null;
   }
-  if (run.phase === "return" && run.last !== side)
-    return run.count === 0 ? 1 : 0;
   return null;
 }
 
@@ -69,8 +67,6 @@ export function nextMove(run: OsehRun): Move | null {
   if (run.phase === "back")
     return { kind: "step", side: stepsBack[run.count][0] };
   if (run.phase === "bow") return { kind: "bow", to: bows[run.count] };
-  if (run.phase === "return")
-    return { kind: "step", side: run.last === "right" ? "left" : "right" };
   return null;
 }
 
@@ -88,7 +84,6 @@ export function step(run: OsehRun, side: Side): OsehRun {
   const moved = { ...run, count, [side]: to, last: side };
   if (run.phase === "back" && count === stepsBack.length)
     return { ...moved, phase: "bow", count: 0, last: null };
-  if (run.phase === "return" && count === 3) return { ...moved, phase: "done" };
   return moved;
 }
 
@@ -101,5 +96,6 @@ export function bow(run: OsehRun, to: Bow): OsehRun {
     : { ...run, count };
 }
 
+/** The round ends in place, without steps forward. */
 export const waited = (run: OsehRun): OsehRun =>
-  run.phase === "wait" ? { ...run, phase: "return", count: 0 } : run;
+  run.phase === "wait" ? { ...run, phase: "done" } : run;
