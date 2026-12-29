@@ -43,11 +43,13 @@ class LightSequenceScreenTest {
         }
         fun key(index: Int) = ui.onRoot().performKeyInput { pressKey(keys[index]) }
         try {
-            ui.setWindowContent(focused) {
-                val options = GameOptions(Difficulty.TEEN, {}, sound.value, { sound.value = it })
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
-                    Box(Modifier.background(Paper)) {
-                        ChallengeRounds(Game.LIGHT_SEQUENCE, {}, Difficulty.TEEN) { _, _ -> listOf(run) }
+            ui.setContent {
+                FocusedWindow(focused) {
+                    val options = GameOptions(Difficulty.TEEN, {}, sound.value, { sound.value = it })
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
+                        Box(Modifier.background(Paper)) {
+                            ChallengeRounds(Game.LIGHT_SEQUENCE, {}, Difficulty.TEEN) { _, _ -> listOf(run) }
+                        }
                     }
                 }
             }

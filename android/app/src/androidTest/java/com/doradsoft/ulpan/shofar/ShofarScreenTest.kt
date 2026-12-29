@@ -22,10 +22,12 @@ class ShofarScreenTest {
 
     private fun open(set: ShofarSet, mode: ShofarMode, level: Difficulty): ShofarRound {
         val round = ShofarRound(set, mode, level, first = true) { time }
-        ui.setWindowContent(focused) {
-            val options = GameOptions(level, {}, false, {})
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
-                Box(Modifier.background(Paper)) { ChallengeRounds(Game.SHOFAR, {}, level) { _, _ -> listOf(round) } }
+        ui.setContent {
+            FocusedWindow(focused) {
+                val options = GameOptions(level, {}, false, {})
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
+                    Box(Modifier.background(Paper)) { ChallengeRounds(Game.SHOFAR, {}, level) { _, _ -> listOf(round) } }
+                }
             }
         }
         ui.waitForIdle()
