@@ -38,7 +38,7 @@ struct WritingWord {
         self.source = source
         let models = HebrewLessons.shared.letters
         whole = Reading.lookup(word) ?? Reading(word, "")
-        let letters = word.map { models[String($0)]!.reading }
+        let letters = word.map { models[String($0)]?.reading ?? Reading(String($0), "") }
         self.letters = letters
         spelling = .spelled(word, names: letters)
     }
@@ -88,22 +88,24 @@ struct TypingProgress {
         return String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var typed: String { Self.plain(input) }
+    private func normalized(_ text: String) -> String {
+        let clean = Self.plain(text)
+        // A space at the next required position belongs to the word.
+        if text.last == " ", word.hasPrefix(clean + " ") { return clean + " " }
+        return clean
+    }
+
+    var typed: String { normalized(input) }
     var prefix: String { word.commonPrefix(with: typed) }
     var locked: Int { self.prefix.count }
     var wrong: Bool { typed.count > locked }
 
     func edit(_ proposed: String) -> String {
         guard proposed.utf16.count <= 48, typed != word else { return input }
-        let next = Self.plain(proposed)
+        let next = normalized(proposed)
         if wrong { return prefix.hasPrefix(next) ? prefix : input }
         guard next.hasPrefix(prefix) else { return input }
-        if word.hasPrefix(next) {
-            if word == next { return proposed }
-            var clean = proposed
-            while clean.last?.isWhitespace == true { clean.removeLast() }
-            return clean
-        }
+        if word.hasPrefix(next) { return next }
         let n = word.commonPrefix(with: next).unicodeScalars.count
         if n == word.unicodeScalars.count { return word }
         return String(next.unicodeScalars.prefix(n + 1)).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -131,7 +133,7 @@ private struct TypingGame: View {
     }
 }
 
-private struct TypingBoard: View {
+struct TypingBoard: View {
     @ObservedObject var s: GameSession
     @ObservedObject var reader: BoardReader
     let lesson: WritingWord
@@ -141,14 +143,19 @@ private struct TypingBoard: View {
 
     private var progress: TypingProgress { TypingProgress(word: lesson.word, input: draft) }
 
-    private func submit() {
-        guard !s.solved, !progress.typed.isEmpty else { return }
-        rejected = progress.typed != lesson.word
-        s.answer(!rejected)
+    private func submit(_ value: String) {
+        guard !s.solved, !value.isEmpty else { return }
+        let correct = TypingProgress(word: lesson.word, input: value).typed == lesson.word
+        rejected = !correct
+        s.answer(correct)
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        ExerciseInput(s: s, language: .hebrew, target: lesson.word, draft: Binding(get: { draft }, set: { value in
+            draft = value
+            rejected = false
+            if value == lesson.word { submit(value) }
+        }), rejected: rejected || progress.wrong, submit: { submit(draft) }) { height in
             HStack(spacing: 4) {
                 ForEach(lesson.letters.indices, id: \.self) { i in
                     LetterCell(reader: reader, lesson: lesson, index: i, selected: selected,
@@ -163,34 +170,13 @@ private struct TypingBoard: View {
                 } label: {
                     WordSpeaker(word: lesson.word)
                 }.accessibilityLabel("האזנה למילה ולאותיות")
-            }.frame(maxHeight: 94)
-            HebrewField(text: Binding(get: { draft }, set: {
-                draft = $0
-                rejected = false
-                // A word that is typed to its end needs no button.
-                if progress.typed == lesson.word { submit() }
-            }),
-                        word: lesson.word, solved: s.solved, submit: submit)
-                .frame(height: 50)
-                .padding(.horizontal, 14)
-                .background(.white, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(
-                    progress.wrong || rejected ? Color.red : Color.tealGame, lineWidth: 2))
-                .accessibilityLabel("הקלידו את המילה")
-            if rejected || progress.wrong {
-                Text("המילה שונה מהדוגמה").foregroundStyle(.red).accessibilityAddTraits(.updatesFrequently)
             }
-            if !s.solved {
-                Tile("בדיקה", selected: true) { submit() }
-                    .disabled(progress.typed.isEmpty)
-                    .frame(maxHeight: 52)
-            }
+            .frame(height: min(94, height))
+            .disabled(s.solved)
         }
-        .foregroundStyle(Color.ink)
-        .frame(maxWidth: 620)
         .onAppear {
             s.begin(total: 5, question: "הקלידו את המילה", source: lesson.source,
-                    narration: [lesson.whole, lesson.spelling])
+                    narration: [lesson.whole, lesson.spelling], writing: true)
         }
     }
 }
@@ -231,93 +217,5 @@ private struct LetterCell: View {
         .buttonStyle(.plain)
         .accessibilityLabel(lesson.letters[index].text)
         .accessibilityValue(correct ? "נכון" : wrong ? "שגוי" : "טרם הוקלד")
-    }
-}
-
-private final class PreferredHebrewField: UITextField {
-    var requestHebrew = true
-    override var textInputContextIdentifier: String? { "com.doradsoft.ulpan.writing" }
-    override var textInputMode: UITextInputMode? {
-        if requestHebrew,
-           let hebrew = UITextInputMode.activeInputModes.first(where: { $0.primaryLanguage?.hasPrefix("he") == true }) {
-            return hebrew
-        }
-        return super.textInputMode
-    }
-}
-
-private struct HebrewField: UIViewRepresentable {
-    static let lettering = UIFont(name: Perek.face(.medium), size: 29) ?? .systemFont(ofSize: 29, weight: .medium)
-
-    @Binding var text: String
-    let word: String
-    let solved: Bool
-    let submit: () -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    func makeUIView(context: Context) -> PreferredHebrewField {
-        let field = PreferredHebrewField()
-        field.autocorrectionType = .no
-        field.autocapitalizationType = .none
-        field.spellCheckingType = .no
-        field.returnKeyType = .done
-        field.textAlignment = .right
-        field.semanticContentAttribute = .forceRightToLeft
-        field.adjustsFontSizeToFitWidth = true
-        field.minimumFontSize = 18
-        field.font = Self.lettering
-        field.delegate = context.coordinator
-        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        DispatchQueue.main.async {
-            field.becomeFirstResponder()
-            // After the initial keyboard request, let the system globe switch languages.
-            field.requestHebrew = false
-        }
-        return field
-    }
-
-    func updateUIView(_ field: PreferredHebrewField, context: Context) {
-        context.coordinator.owner = self
-        if field.text != text { context.coordinator.show(text, on: field) }
-        if solved { field.resignFirstResponder() }
-        field.isEnabled = !solved
-    }
-
-    final class Coordinator: NSObject, UITextFieldDelegate {
-        var owner: HebrewField
-        init(_ owner: HebrewField) { self.owner = owner }
-
-        func show(_ value: String, on field: UITextField) {
-            let progress = TypingProgress(word: owner.word, input: value)
-            let styled = NSMutableAttributedString(string: value, attributes: [
-                .font: HebrewField.lettering,
-                .foregroundColor: UIColor(Color.tealGame)
-            ])
-            if progress.wrong {
-                let start = progress.prefix.utf16.count
-                styled.addAttributes([.underlineStyle: NSUnderlineStyle.single.rawValue,
-                                      .foregroundColor: UIColor.systemRed],
-                                     range: NSRange(location: start, length: styled.length - start))
-            }
-            field.attributedText = styled
-            field.selectedTextRange = field.textRange(from: field.endOfDocument, to: field.endOfDocument)
-        }
-
-        func textField(_ field: UITextField, shouldChangeCharactersIn range: NSRange,
-                       replacementString string: String) -> Bool {
-            let current = field.text ?? ""
-            guard !owner.solved, let change = Range(range, in: current) else { return false }
-            let proposed = current.replacingCharacters(in: change, with: string)
-            let next = TypingProgress(word: owner.word, input: current).edit(proposed)
-            owner.text = next
-            show(next, on: field)
-            return false
-        }
-
-        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-            owner.submit()
-            return false
-        }
     }
 }

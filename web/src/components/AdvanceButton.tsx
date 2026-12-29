@@ -65,7 +65,7 @@ export function AdvanceButton({
   }, [fire, paused]);
 
   useEffect(() => {
-    if (isFinalStage || deferAutoAdvance) return;
+    if (isFinalStage || deferAutoAdvance || paused) return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

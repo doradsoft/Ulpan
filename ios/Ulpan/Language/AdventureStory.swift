@@ -112,7 +112,9 @@ struct AdventureStory: View {
             missed = nil
             let exercise = Adventure.story(task)
             s.speakInstructions(exercise.lines.compactMap(pack.reading), question: exercise.instruction)
-        case .ordered, .ignored:
+        case .ordered:
+            if task.correct { check() }
+        case .ignored:
             break
         }
     }

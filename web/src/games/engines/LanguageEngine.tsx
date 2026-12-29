@@ -7,8 +7,9 @@ import { DealHistory } from "@/core/dealHistory";
 import { languageCards } from "@/core/languages";
 import { loadGeneratedJson } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ChoiceButton } from "./ChoiceButton";
+import { ExerciseKeyboard } from "./ExerciseKeyboard";
 import { drag } from "./drag";
 import {
   type LanguageExercise,
@@ -16,7 +17,6 @@ import {
   languageDeal,
   reviewExercises,
   sentenceMatches,
-  spellingMatches,
   spellingMeaning,
 } from "./language";
 import "./language.css";
@@ -92,6 +92,7 @@ function Lesson(props: LessonProps) {
       source,
       hasHint: true,
       hintDurationMs: 6000,
+      pauseAdvance: kind === "spell",
       advanceLabel: last
         ? "משחק נוסף"
         : kind === "sentence"
@@ -268,52 +269,18 @@ function Spelling({
   check,
   exercise: { target },
 }: ExerciseProps) {
-  const [draft, setDraft] = useState("");
-  const [wrong, setWrong] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  useEffect(() => field.current?.focus(), []);
   return (
-    <form
-      className="language-response"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (solved || !draft.trim()) return;
-        const correct = spellingMatches(draft, target.text);
+    <ExerciseKeyboard
+      language="ENGLISH"
+      label={pack.instructions.spell}
+      reader={reader}
+      solved={solved}
+      target={target.text}
+      onCheck={(draft, correct) => {
         reader.speakSelection(pack, spellingMeaning(pack, draft));
-        setWrong(!correct);
         check(correct);
       }}
-    >
-      <input
-        ref={field}
-        data-testid="language-input"
-        aria-label={pack.instructions.spell}
-        lang={pack.locale}
-        dir={pack.rtl ? "rtl" : "ltr"}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        enterKeyHint="done"
-        maxLength={80}
-        value={draft}
-        aria-invalid={wrong}
-        placeholder="…"
-        disabled={solved}
-        onChange={(event) => {
-          setDraft(event.target.value);
-          setWrong(false);
-        }}
-      />
-      <button
-        type="submit"
-        className="chip-btn chip-btn--active"
-        data-testid="language-check"
-        disabled={solved || !draft.trim()}
-      >
-        בדיקה
-      </button>
-    </form>
+    />
   );
 }
 
@@ -336,9 +303,11 @@ function Sentence({
   const dir = pack.rtl ? "rtl" : "ltr";
   const pick = (index: number) => {
     const word = tiles[index];
-    if (!word || order.includes(index)) return;
+    if (solved || !word || order.includes(index)) return;
     reader.speakSelection(pack, exercise.target.meanings?.[word], word);
-    setOrder([...order, index]);
+    const arranged = [...order, index];
+    setOrder(arranged);
+    if (sentenceMatches(exercise, arranged)) check(true);
   };
   const submit = () => {
     if (order.length !== tiles.length) return;

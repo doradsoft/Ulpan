@@ -42,11 +42,13 @@ final class MagicTriangleTests: XCTestCase {
                         var round = MagicTriangleRound(puzzle)
                         XCTAssertNil(round.check())
                         for (slot, n) in arrangement.enumerated() {
+                            XCTAssertFalse(round.equalSides)
                             round.tapNumber(n)
                             round.tapSlot(slot)
                             XCTAssertEqual(round.cells[slot], n)
                         }
                         XCTAssertTrue(round.inTray.isEmpty)
+                        XCTAssertTrue(round.equalSides)
                         XCTAssertEqual(round.totals, Array(repeating: transformed, count: 3))
                         XCTAssertNil(round.verdict)
                         XCTAssertNil(round.hint)
@@ -127,6 +129,7 @@ final class MagicTriangleTests: XCTestCase {
             XCTAssertEqual(hint.slot, alternate.count - 1)
             round.move(hint.number, to: hint.slot)
             round.move(alternate[0], to: 1)
+            XCTAssertFalse(round.equalSides)
             XCTAssertEqual(round.check(), false)
             XCTAssertTrue(round.full)
             let example = try XCTUnwrap(round.hint)
@@ -134,6 +137,7 @@ final class MagicTriangleTests: XCTestCase {
             XCTAssertEqual(example.number, puzzle.witness[example.slot])
             round.undo()
             XCTAssertNil(round.verdict)
+            XCTAssertTrue(round.equalSides)
             XCTAssertEqual(round.check(), true)
         }
     }

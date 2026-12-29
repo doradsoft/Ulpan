@@ -1,0 +1,131 @@
+.keyboard {
+  width: min(100%, 580px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(6px, 1.6dvh, 14px);
+  min-width: 0;
+  justify-items: center;
+  --spacing: clamp(3px, 0.8cqi, 7px);
+  --height: clamp(38px, 6dvh, 54px);
+}
+
+.keyboard strong {
+  color: var(--error-edge);
+}
+
+.entry,
+.row,
+.actions {
+  display: flex;
+  width: 100%;
+  gap: var(--spacing);
+  justify-content: center;
+}
+
+.entry {
+  max-width: 480px;
+  gap: 10px;
+}
+
+.entry input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  min-height: var(--height);
+  border-radius: 14px;
+  border: 2px solid var(--teal);
+  background: white;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 6cqi, 1.8rem);
+  font-weight: 800;
+  text-align: start;
+}
+
+.entry input[aria-invalid="true"] {
+  background: var(--error-bg);
+  border-color: var(--error-edge);
+  text-decoration: underline wavy var(--error-edge);
+  text-underline-offset: 3px;
+}
+
+.entry input:disabled {
+  opacity: 1;
+  background: var(--success-bg);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: calc(var(--spacing) + 2px);
+}
+
+.keys button,
+.actions button {
+  font-size: clamp(1.3rem, 5cqi, 1.8rem);
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--border-warm);
+  border-radius: clamp(7px, 1.5cqi, 12px);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px var(--border-warm);
+  min-height: var(--height);
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.keys button {
+  flex: 0 1 calc((100% - var(--spacing) * 9) / 10);
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions button {
+  background: var(--teal-soft);
+  border-color: #91c6bd;
+  box-shadow: 0 2px #91c6bd;
+  font-size: clamp(1rem, 3.6cqi, 1.22rem);
+  padding-inline: clamp(5px, 1.6cqi, 15px);
+  min-width: 42px;
+}
+
+.actions button:last-child:not(:only-child) {
+  font-family: system-ui, sans-serif;
+  font-size: 1.45rem;
+}
+
+.actions [data-key=" "] {
+  flex: 1;
+  max-width: 190px;
+}
+
+.keys button:disabled,
+.actions button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+.keyboard button:enabled:active,
+.actions button[aria-pressed="true"] {
+  background: var(--teal);
+  color: white;
+  box-shadow: none;
+}
+
+@media (max-height: 540px) {
+  .keyboard {
+    --height: 34px;
+    --spacing: 3px;
+    gap: 6px;
+  }
+
+  .entry input {
+    font-size: 1.3rem;
+    padding-block: 3px;
+  }
+}

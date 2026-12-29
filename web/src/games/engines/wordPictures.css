@@ -43,6 +43,15 @@
   border-radius: 22px;
   padding: clamp(6px, 2cqi, 18px);
 }
+@container game-stage (min-width: 720px) {
+  .typing-board {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
+    max-width: 1040px;
+    gap: clamp(14px, 3cqi, 32px);
+    justify-items: center;
+  }
+}
 .typing-letters button {
   width: clamp(32px, 11cqi, 56px);
   height: clamp(52px, 15cqi, 68px);

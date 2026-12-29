@@ -22,7 +22,7 @@ class SumPyramidScreenTest {
     @get:Rule val ui = createComposeRule()
 
     @Test
-    fun hintsHardwareKeysCorrectionAndExplicitChecksUntilThePeak() {
+    fun hintsHardwareKeysCorrectionAndImmediateAcceptanceUntilThePeak() {
         val round = SumPyramidRound(PyramidShape(4), listOf(20, 8, 12, 3, 5, 7, 1, 2, 3, 4), setOf(3, 7, 8, 9))
         ui.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
@@ -63,14 +63,20 @@ class SumPyramidScreenTest {
         }
         tap("key-1")
         assertFalse(round.hint.visible)
-        node("brick-6").assertIsEnabled()
-        tap("check")
         node("brick-6").assertIsNotEnabled().assertTextEquals("1")
         for (value in listOf("5", "7", "8", "12", "20")) {
             ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
-            for (digit in value) tap("key-$digit")
-            node("check").assertIsEnabled()
-            tap("check")
+            val id = requireNotNull(round.focus)
+            for ((index, digit) in value.withIndex()) {
+                tap("key-$digit")
+                if (index < value.lastIndex) {
+                    node("check").assertIsEnabled()
+                    node("brick-$id").assertIsSelected()
+                    ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+                }
+            }
+            node("brick-$id").assertIsNotEnabled().assertTextEquals(value)
+            node("check").assertIsNotEnabled()
         }
         node("brick-0").assertIsNotEnabled().assertTextEquals("20")
         ui.onNodeWithTag("replay-rounds").assertExists()

@@ -126,7 +126,7 @@ class AdventureScreenTest {
         restore.emulateSavedInstanceStateRestore()
         node("story-placed-0").assertExists()
         items.drop(1).forEach { click("story-card-$it") }
-        click("language-check")
+        node("language-check").assertDoesNotExist()
         node("language-meaning").assertTextEquals(story.he)
         click("next-round")
         node("story-timeline").assertDoesNotExist()

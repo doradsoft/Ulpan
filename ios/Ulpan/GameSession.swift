@@ -111,6 +111,7 @@ final class GameSession: ObservableObject {
     @Published private(set) var hasHint = false
     @Published private(set) var source = ""
     @Published private(set) var retrying = false
+    @Published private(set) var writing = false
 
     var nextStage: (() -> Int?)?
     var onNumber: ((Int) -> Void)?
@@ -150,7 +151,7 @@ final class GameSession: ObservableObject {
     }
 
     func begin(total: Int, question: String, source: String = "", hint: Bool = false,
-               hintDuration: Double = 4.2, narration: [Reading] = [], autoplay: (() -> Void)? = nil) {
+               hintDuration: Double = 4.2, narration: [Reading] = [], writing: Bool = false, autoplay: (() -> Void)? = nil) {
         reader.stop()
         dismissHint()
         pairs.begin()
@@ -165,6 +166,7 @@ final class GameSession: ObservableObject {
         self.hasHint = hint
         self.hintDuration = hintDuration
         self.narration = narration
+        self.writing = writing
         spokenInstructions = []
         guard !solved else { return }
         if let autoplay { autoplay() } else { repeatPrompt() }

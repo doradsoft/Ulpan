@@ -54,7 +54,22 @@ struct LanguagePack: Decodable {
 }
 
 struct LanguageLibrary: Decodable {
+    struct LetterName: Decodable {
+        let marked, ipa: String
+    }
+
     let languages: [LanguagePack]
+    var letterNames: [String: [String: LetterName]]?
+
+    func letters(_ inserted: String, in language: ExerciseLanguage) -> [Reading] {
+        guard let names = letterNames?[language.rawValue] else { return [] }
+        let speaker = language == .hebrew ? Reading.hebrewSpeaker : languages.first { $0.id == .english }?.speaker
+        guard let speaker else { return [] }
+        return inserted.lowercased().compactMap { letter in
+            guard let name = names[String(letter)] else { return nil }
+            return Reading(name.marked, name.ipa, speaker: speaker)
+        }
+    }
 
     static let shared: LanguageLibrary = {
         guard let url = Bundle.main.url(forResource: "languages", withExtension: "json"),

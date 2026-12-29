@@ -39,7 +39,7 @@ import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.jigsaw.puzzleArea
 
 @Composable
-internal fun SumPyramidBoard(round: SumPyramidRound, solved: Boolean, check: () -> Unit) {
+internal fun SumPyramidBoard(round: SumPyramidRound, solved: Boolean, edit: (Char) -> Unit, check: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(solved) { if (!solved) focus.requestFocus() }
     BoxWithConstraints(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
@@ -48,10 +48,10 @@ internal fun SumPyramidBoard(round: SumPyramidRound, solved: Boolean, check: () 
             return@onPreviewKeyEvent false
         }
         when (val code = key.keyCode) {
-            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> round.edit('0' + (code - KeyEvent.KEYCODE_0))
-            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> round.edit('0' + (code - KeyEvent.KEYCODE_NUMPAD_0))
-            KeyEvent.KEYCODE_DEL -> round.edit('⌫')
-            KeyEvent.KEYCODE_FORWARD_DEL -> round.edit('×')
+            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> edit('0' + (code - KeyEvent.KEYCODE_0))
+            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> edit('0' + (code - KeyEvent.KEYCODE_NUMPAD_0))
+            KeyEvent.KEYCODE_DEL -> edit('⌫')
+            KeyEvent.KEYCODE_FORWARD_DEL -> edit('×')
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (!round.canCheck) return@onPreviewKeyEvent false
                 if (key.repeatCount == 0) check()
@@ -65,13 +65,13 @@ internal fun SumPyramidBoard(round: SumPyramidRound, solved: Boolean, check: () 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically) {
                 Tower(round, solved, Modifier.weight(1f, fill = false))
-                NumberPad(round, solved, Modifier.width(pad), check)
+                NumberPad(round, solved, Modifier.width(pad), edit, check)
             }
         } else {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
                 Tower(round, solved, Modifier.weight(1f, fill = false))
-                NumberPad(round, solved, Modifier.widthIn(max = 368.dp).fillMaxWidth(), check)
+                NumberPad(round, solved, Modifier.widthIn(max = 368.dp).fillMaxWidth(), edit, check)
             }
         }
     }
@@ -169,7 +169,7 @@ private fun Tower(round: SumPyramidRound, solved: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun NumberPad(round: SumPyramidRound, solved: Boolean, modifier: Modifier, check: () -> Unit) {
+private fun NumberPad(round: SumPyramidRound, solved: Boolean, modifier: Modifier, edit: (Char) -> Unit, check: () -> Unit) {
     val guide = round.guide
     val message = when {
         guide != null -> {
@@ -177,7 +177,7 @@ private fun NumberPad(round: SumPyramidRound, solved: Boolean, modifier: Modifie
             "${round.values[guide.first]} $op ${round.values[guide.second]} = ?"
         }
         solved -> "הפירמידה הושלמה!"
-        else -> "הקלידו מספר ולחצו על בדיקה"
+        else -> "הקלידו את המספר החסר"
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.fillMaxWidth().height(40.dp).testTag("pyramid-action")
@@ -206,7 +206,7 @@ private fun NumberPad(round: SumPyramidRound, solved: Boolean, modifier: Modifie
                         }
                         val edge = if (enabled) Teal else Color(0xFFBECFC7)
                         Pressable(Modifier.weight(1f), fill, edge, enabled, tag,
-                            onClick = { if (submit) check() else round.edit(key) }) {
+                            onClick = { if (submit) check() else edit(key) }) {
                             Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 4.dp).semantics {
                                 if (erase) contentDescription = "מחיקת ספרה"
                             }, contentAlignment = Alignment.Center) {

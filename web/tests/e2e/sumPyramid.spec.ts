@@ -52,21 +52,17 @@ test("Explicit check, error recovery and locking on the small board using the nu
   await expect(game.locator("[data-correct]")).toHaveCount(0);
   await game.getByRole("button", { name: "מחיקה" }).click();
   await digit(game, right).click();
-  await expect(brick(game, 2)).toBeEnabled();
-  await check.click();
   await expect(brick(game, 2)).toBeDisabled();
   await expect(brick(game, 2)).toHaveAttribute("data-correct", "true");
 
   // The top can be selected and filled before the other middle brick.
   await brick(game, 0).click();
-  await page.keyboard.press("9");
+  await page.keyboard.press("0");
   await page.keyboard.press("Backspace");
   for (const n of String(left + right)) await page.keyboard.press(n);
-  await page.keyboard.press("Enter");
   await expect(brick(game, 0)).toBeDisabled();
   await expect(page.getByTestId("advance-button")).toHaveCount(0);
   await page.keyboard.press(String(left));
-  await page.keyboard.press("Enter");
   await expect(game.locator("[data-correct]")).toHaveCount(3);
   await page.getByTestId("advance-button").click();
   await expect(page.getByTestId("game-progress")).toContainText("2 מתוך 4");
@@ -100,8 +96,6 @@ test.describe("Touch", () => {
         await game.locator("[data-inferred]").getAttribute("data-brick"),
       );
       for (const n of String(result)) await digit(game, Number(n)).tap();
-      await expect(brick(game, selected)).toBeEnabled();
-      await game.getByRole("button", { name: "בדיקה" }).tap();
       await expect(brick(game, selected)).toBeDisabled();
     }
     expect(subtract).toBe(true);

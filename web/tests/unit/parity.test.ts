@@ -17,7 +17,7 @@ import {
 import { Reading, spokenNumber } from "../../src/core/reading";
 import type { CatalogData } from "../../src/core/types";
 import { dealAddition } from "../../src/games/engines/AdditionFractionsEngine";
-import { applyPrefixLockedTyping } from "../../src/games/engines/TypingEngine";
+import { applyPrefixLockedTyping } from "../../src/games/engines/writing";
 import { GAME_ENGINE_REGISTRY } from "../../src/games/registry";
 import {
   VOICE_SAMPLE_RATE,

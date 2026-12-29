@@ -78,6 +78,11 @@ internal fun ChallengeRounds(
     var index by rememberSaveable(game, difficulty) { mutableIntStateOf(0) }
     val teacher = remember(game, difficulty) { Teacher() }
     val (seed, rounds) = current
+    // A quick tap on Next may arrive while the last typed letters are still playing.
+    val typingReader = if (game == Game.TYPING || game == Game.ARROW_CROSSWORD) {
+        val lines = remember(rounds) { rounds.flatMap { it.readings }.associateWith { it } }
+        rememberBoardReader(lines, listOf(rounds.first().question, retry) + rounds.first().autoReadings)
+    } else null
     key(seed, index) {
         val round = rounds[index]
         val hint = round.hint
@@ -115,7 +120,7 @@ internal fun ChallengeRounds(
         val opening = remember { round.question }
         // What is said after an answer is prepared with the rest, so that it does not come late.
         val outcomes = remember { listOfNotNull(round.missReading, round.completionReading) }
-        val reader = rememberBoardReader((round.readings + outcomes).associateWith { it },
+        val reader = typingReader ?: rememberBoardReader((round.readings + outcomes).associateWith { it },
             listOf(opening, retry) + round.autoReadings)
         var studying by rememberSaveable { mutableStateOf(false) }
         if (studying) StudyUnit(game) { studying = false }
@@ -130,8 +135,12 @@ internal fun ChallengeRounds(
                 Analytics.visit.mistake()
             }
             solved = correct
-            reader.read(if (correct) round.completionReading else round.missReading, if (correct) null else retry,
-                applause = Applause.forCompletion(correct, last))
+            val applause = Applause.forCompletion(correct, last)
+            val response = if (correct) round.completionReading else round.missReading
+            val followUp = if (correct) null else retry
+            if (typingReader != null) {
+                reader.commit(listOfNotNull(response, followUp), applause)
+            } else reader.read(response, followUp, applause)
         }
 
         val pairs = remember(reader) { Pairs(reader) { Triple(round.progressValue, answers, solved) } }
@@ -146,7 +155,7 @@ internal fun ChallengeRounds(
         }
 
         // Let the system text field own focus, digits and Enter while copying a word.
-        val keys = if (round.acceptsText && !solved) Modifier else Modifier.gameKeys(index,
+        val keys = if (game == Game.TYPING || (round.acceptsText && !solved)) Modifier else Modifier.gameKeys(index,
             onNumber = { if (!solved) round.onNumber(it, reader)?.let(::checkAnswer) },
             onLetter = if (steps == null && game != Game.CONTINENTS) null else { slot ->
                 if (!solved) round.onLetter(slot, reader)?.let(::checkAnswer)
@@ -190,7 +199,7 @@ internal fun ChallengeRounds(
                                     last -> "משחק נוסף"
                                     endOfPhase -> "לשלב הבא"
                                     else -> "לסבב הבא"
-                                }, last, index, if (last) "replay-rounds" else "next-round", ::advance,
+                                }, last || game == Game.TYPING, index, if (last) "replay-rounds" else "next-round", ::advance,
                             )
                             mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
                             reader.failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -4,11 +4,14 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.platform.app.InstrumentationRegistry
@@ -20,6 +23,7 @@ import com.doradsoft.ulpan.LocalGameOptions
 import com.doradsoft.ulpan.Parasha
 import com.doradsoft.ulpan.speech.NoaVoice
 import com.doradsoft.ulpan.speech.sampleRate
+import com.doradsoft.ulpan.writing.captureKeys
 import java.util.Locale
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -32,9 +36,10 @@ class LanguageScreenTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val today = HebrewDay(1, 1, setOf(Parasha.BESHALACH))
     private val sound = mutableStateOf(false)
+    private val restore by lazy { StateRestorationTester(ui) }
 
     private fun show(game: Game, level: Difficulty): LanguagePack {
-        ui.setContent {
+        restore.setContent {
             CompositionLocalProvider(LocalGameOptions provides GameOptions(level, {}, sound.value, { sound.value = it }),
                 LocalLayoutDirection provides LayoutDirection.Rtl) {
                 LanguageScreen(game, {}, level, today)
@@ -239,21 +244,34 @@ class LanguageScreenTest {
             words += word
             field.assertIsFocused().assert(hasImeAction(ImeAction.Done))
             if (index == 0) {
-                field.performTextReplacement("xyz")
+                click("exercise-key-x")
+                ui.onRoot().captureKeys("english")
+                field.performKeyInput { pressKey(Key.Y) }
+                click("exercise-case")
+                click("exercise-key-z")
+                field.assertTextEquals("xyZ")
+                click("exercise-backspace")
+                click("exercise-case")
+                click("exercise-key-z")
                 field.performImeAction()
+                field.performTextInputSelection(TextRange(1, 3))
+                restore.emulateSavedInstanceStateRestore()
+                field.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(1, 3)))
                 field.assertTextEquals("xyz").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
                 node("next-round").assertDoesNotExist()
             }
             field.performTextReplacement("  ${word.uppercase()} ")
-            click("language-check")
+            node("language-check").assertDoesNotExist()
+            node("next-round").assertExists()
+            ui.onRoot().performKeyInput { pressKey(Key.Enter) }
+            assertEquals(word, text("language-model"))
             click("next-round")
         }
         assertEquals(targets.toSet(), words.toSet())
         assertNotEquals(targets, words)
         node("language-review").assertExists()
         assertEquals(words.first(), text("language-model"))
-        field.performTextReplacement(words.first())
-        field.performImeAction()
+        for (letter in words.first()) click("exercise-key-$letter")
         node("replay-rounds").assertExists()
     }
 
@@ -271,6 +289,7 @@ class LanguageScreenTest {
         click("language-undo")
         node("language-tile-0").assertIsEnabled()
         tiles.indices.forEach { click("language-tile-$it") }
+        ui.onNodeWithText("נסו שוב").assertDoesNotExist()
         click("language-check")
         ui.onNodeWithText("נסו שוב").assertExists()
         node("next-round").assertDoesNotExist()
@@ -282,7 +301,7 @@ class LanguageScreenTest {
             click("language-tile-$id")
             assertEquals(word, text("language-placed-$position"))
         }
-        click("language-check")
+        node("language-check").assertDoesNotExist()
         node("next-round").assertExists()
     }
 }

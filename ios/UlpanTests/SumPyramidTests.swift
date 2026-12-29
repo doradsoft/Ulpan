@@ -71,7 +71,9 @@ final class SumPyramidTests: XCTestCase {
                         if move.subtract { subtracted = true }
                         XCTAssertEqual(puzzle.values[move.target], value)
                         visible[move.target] = value
+                        XCTAssertFalse(round.entryCorrect)
                         type(value, into: &round)
+                        XCTAssertTrue(round.entryCorrect)
                         XCTAssertFalse(round.known.contains(move.target))
                         XCTAssertEqual(round.check(), index == count - 1 ? .finished : .correct)
                         XCTAssertTrue(round.known.contains(move.target))
@@ -108,6 +110,7 @@ final class SumPyramidTests: XCTestCase {
         XCTAssertEqual(round.display(2), "999")
         round.erase()
         XCTAssertEqual(round.display(2), "99")
+        XCTAssertFalse(round.entryCorrect)
         XCTAssertEqual(round.check(), .wrong)
         XCTAssertTrue(round.errors.contains(2))
         XCTAssertFalse(round.known.contains(2))
@@ -116,6 +119,7 @@ final class SumPyramidTests: XCTestCase {
         XCTAssertEqual(round.display(2), "0")
         XCTAssertFalse(round.errors.contains(2))
         type(puzzle.values[2], into: &round)
+        XCTAssertTrue(round.entryCorrect)
         XCTAssertFalse(round.known.contains(2))
         XCTAssertEqual(round.check(), .correct)
         XCTAssertTrue(round.known.contains(2))

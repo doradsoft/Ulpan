@@ -73,6 +73,7 @@ function Puzzle({
   total,
   configureStage,
   submitAnswer,
+  reader,
   paused,
   solved,
   hintActive,
@@ -105,13 +106,16 @@ function Puzzle({
       if (locked || next === state) return;
       dismissHint();
       setState(next);
-      if (
-        next.letters !== state.letters &&
-        grid.entries.every((_, i) => clueComplete(grid, next, i))
-      )
+      if (next.letters === state.letters) return;
+      const inserted = grid.routes[state.entry]
+        .filter((at) => next.letters[at] !== state.letters[at])
+        .map((at) => next.letters[at])
+        .join("");
+      reader.speakLetters("HEBREW", inserted);
+      if (grid.entries.every((_, i) => clueComplete(grid, next, i)))
         submitAnswer(true);
     },
-    [grid, state, locked, dismissHint, submitAnswer],
+    [grid, state, locked, dismissHint, submitAnswer, reader],
   );
 
   useEffect(() => {

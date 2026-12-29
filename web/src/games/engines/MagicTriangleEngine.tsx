@@ -147,7 +147,8 @@ function Puzzle({
 
   function change(next: Slots[]) {
     dismissHint();
-    if (rejected) submitAnswer(true, { partial: true });
+    if (balanced(board, next[next.length - 1])) submitAnswer(true);
+    else if (rejected) submitAnswer(true, { partial: true });
     reject(false);
     select(undefined);
     setHistory(next);
