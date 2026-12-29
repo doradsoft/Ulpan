@@ -317,6 +317,10 @@ In **תורה → הלכה**, drag each card to the person it describes, or tap 
 * For פדיון הבן, identify **האב**, the father obligated to redeem his firstborn son, whose mother in this case is a בת ישראל. For פטר חמור, identify **בעל האתון**, the owner who owes the redemption. See [Rambam, Bikkurim 11](https://he.wikisource.org/wiki/רמב%22ם_הלכות_ביכורים_ושאר_מתנות_כהונה_שבגבולין_יא) and [Mishnah Bekhorot 1:1](https://he.wikisource.org/wiki/משנה_בכורות_א_א).
 * The field represents [the original tribal allotment](https://he.wikisource.org/wiki/יהושע_יד_ד). The crown refers specifically to [David of the tribe of Yehudah](https://he.wikisource.org/wiki/דברי_הימים_א_כח_ד).
 
+### קול השופר
+
+Press and hold the shofar, or the space bar, to blow. Lift to stop. Hold a תקיעה until its ribbon reaches the dashed line. Blow three medium sounds for שברים and tap nine times for תרועה. If one of them is too long, the sounds between the two תקיעות start again and the first תקיעה stays. **השמעה** plays the set. In the last rounds, listen first and blow the same set back. פעוטות blow one kind of sound at a time, and נוער get only the name of the set. The lengths follow [Orach Chaim 590](https://he.chabad.org/library/article_cdo/aid/3376087).
+
 ### ערי מקלט
 
 Open **תורה → תנ״ך**. Place each name on the map by dragging or tapping. North is up. The easiest level visits each bank of the Jordan, then mixes both banks for two more boards. Older players place all six cities at once. Tap the hint to see the names briefly.

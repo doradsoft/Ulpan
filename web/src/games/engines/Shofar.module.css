@@ -1,0 +1,285 @@
+.game {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto auto clamp(170px, 33dvh, 380px);
+  gap: clamp(5px, 1.2dvh, 12px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.rows {
+  position: relative;
+  display: grid;
+  gap: clamp(3px, 1dvh, 10px);
+  padding: clamp(8px, 1.6dvh, 16px) 14px;
+  border-radius: 26px;
+  background: #fff7e6;
+  box-shadow: inset 0 0 0 2px #ead5a8;
+}
+.row {
+  display: grid;
+  gap: 3px;
+}
+.names {
+  display: flex;
+  gap: 6px;
+  min-height: 28px;
+}
+.names button,
+.names span {
+  border: 0;
+  border-radius: 99px;
+  padding: 1px 11px;
+  background: transparent;
+  color: #6d5733;
+  font: inherit;
+  font-weight: 700;
+  font-size: clamp(1rem, 2.6vmin, 1.3rem);
+  cursor: pointer;
+}
+.names button[data-current="true"] {
+  background: var(--teal);
+  color: white;
+}
+.track {
+  position: relative;
+  height: clamp(24px, 5.4dvh, 46px);
+}
+.rows[data-single="true"] .track {
+  height: clamp(44px, 11dvh, 84px);
+}
+.part {
+  --note: #d99319;
+  --edge: #a4670a;
+}
+.part[data-kind="shevarim"] {
+  --note: #2f93a5;
+  --edge: #18626f;
+}
+.part[data-kind="teruah"] {
+  --note: #d3603a;
+  --edge: #96391a;
+}
+.slot,
+.note {
+  position: absolute;
+  inset-block: 0;
+}
+/* Every sound keeps its true length. The gap belongs to the end of its place. */
+.slot::before,
+.note::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 clamp(2px, 0.5vw, 5px);
+  border-radius: 9px;
+}
+.slot::before {
+  background: color-mix(in srgb, var(--note) 17%, white);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--note) 38%, white);
+}
+.note {
+  min-width: 7px;
+}
+.note::before {
+  inset-inline-end: 0;
+  background: linear-gradient(#ffffff59, transparent 55%), var(--note);
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.note[data-live="true"]::before {
+  animation: hum 0.09s linear infinite alternate;
+}
+.fallen {
+  animation: fall 0.75s ease-in forwards;
+}
+.line {
+  position: absolute;
+  z-index: 1;
+  inset-block: 8px;
+  right: calc(14px + (100% - 28px) * var(--reach));
+  border-right: 3px dashed #b88b2c;
+  pointer-events: none;
+}
+.line[data-reached="true"] {
+  border-right: 4px solid #2c9a5b;
+  filter: drop-shadow(0 0 5px #5be093);
+}
+.track[data-shake="true"] {
+  animation: shake 0.4s;
+}
+.status {
+  min-height: 1.7em;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 3vmin, 1.4rem);
+  color: var(--teal);
+}
+.status[data-tone="retry"] {
+  color: var(--error-edge);
+}
+.stand {
+  position: relative;
+  min-height: 0;
+}
+.horn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, #ffe3b8, #fbd0a4);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.horn:disabled {
+  cursor: default;
+}
+.horn img {
+  position: absolute;
+  inset: 9% 0 2%;
+  margin: auto;
+  height: 89%;
+  max-width: 78%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transition: scale 0.09s;
+}
+.horn[data-sounding="true"] img {
+  scale: 1.05;
+  animation: hum 0.07s linear infinite alternate;
+}
+.waves {
+  position: absolute;
+  inset: 9% 0 2%;
+  margin: auto;
+  height: 89%;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+.waves path {
+  fill: none;
+  stroke: #c26a1c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.horn[data-sounding="true"] .waves {
+  opacity: 1;
+  animation: breathe 0.45s ease-out infinite;
+}
+.hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(48px, 13dvh, 78px);
+  overflow: visible;
+  pointer-events: none;
+  animation: press 2.6s ease-in-out infinite;
+}
+.hand circle {
+  fill: #ffc23c88;
+  stroke: white;
+  stroke-width: 3;
+}
+.hand path {
+  fill: white;
+  stroke: #16423f;
+  stroke-width: 2.5;
+}
+.listen {
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 16px;
+  border: 2px solid var(--teal);
+  border-radius: 16px;
+  background: white;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.listen svg {
+  width: 20px;
+  height: 20px;
+}
+.listen:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@keyframes hum {
+  to {
+    translate: 0 1.5px;
+  }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.2;
+    translate: 0 6px;
+  }
+}
+@keyframes fall {
+  to {
+    translate: 0 60px;
+    rotate: -14deg;
+    opacity: 0;
+  }
+}
+@keyframes shake {
+  25% {
+    translate: 6px;
+  }
+  75% {
+    translate: -6px;
+  }
+}
+@keyframes press {
+  0%,
+  100% {
+    translate: 0 -10px;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    translate: 0;
+    opacity: 1;
+  }
+}
+@media (max-height: 540px) and (min-width: 550px) {
+  .game {
+    width: 100%;
+    height: 100%;
+    grid-template-columns: minmax(0, 1.7fr) minmax(170px, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .stand {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .horn img,
+  .waves {
+    inset: 4% 0 56px;
+    height: calc(96% - 56px);
+  }
+  .listen {
+    inset-inline: 10px;
+    justify-content: center;
+  }
+  .names {
+    min-height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game * {
+    animation: none;
+  }
+}

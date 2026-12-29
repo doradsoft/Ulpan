@@ -89,7 +89,7 @@ struct GameScreen: View {
                 toolbar
                 prompt.frame(height: compact ? 28 : 40)
                 Taught(teacher: s.teacher) { Paired(pairs: s.pairs) { board } }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .disabled(s.id == "LIGHT_SEQUENCE" && (studying || choosing))
+                    .disabled(["LIGHT_SEQUENCE", "SHOFAR"].contains(s.id) && (studying || choosing))
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("board-" + s.id)
                     .environment(\.gameViewportWidth, g.size.width)
@@ -117,6 +117,11 @@ struct GameScreen: View {
             enter()
             return .handled
         }
+        .onKeyPress(.space, phases: [.down, .up]) { press in
+            guard !studying, !choosing, let hold = s.onSpace else { return .ignored }
+            hold(press.phase == .down)
+            return .handled
+        }
         .onKeyPress(phases: .down) { press in
             guard !studying, !choosing, !s.showingDetail, !s.solved, press.modifiers.intersection([.command, .control, .option]).isEmpty,
                   let c = press.characters.lowercased().first else { return .ignored }
@@ -132,7 +137,7 @@ struct GameScreen: View {
             }
             return .ignored
         }
-        .onDisappear { s.onNumber = nil; s.onLetter = nil; s.onEnter = nil }
+        .onDisappear { s.onNumber = nil; s.onLetter = nil; s.onEnter = nil; s.onSpace = nil }
         .allowsHitTesting(!studying)
         .accessibilityHidden(studying)
         .overlay {
