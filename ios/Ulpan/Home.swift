@@ -18,7 +18,8 @@ struct Home: View {
     @State private var filter = LibraryFilter()
     @State private var sheet: LibrarySheet?
     @State private var activeSeries: GameSeries?
-    @State private var searching = false
+    @State private var searchID: UUID?
+    private var searching: Bool { searchID != nil }
     @State private var played = Set<String>()
 
     private var active: Bool { enabled && phase == .active && sheet == nil && activeSeries == nil }
@@ -65,7 +66,7 @@ struct Home: View {
                 ScrollView {
                     LazyVStack(spacing: 8) {
                         Welcome(wide: wide, tall: geo.size.height >= 720, available: !choices.isEmpty,
-                                play: play, search: { searching = true })
+                                play: play, search: { searchID = UUID() })
                         filters
                         if filter.seasonal {
                             Text(today.label).font(.perek(.headline)).foregroundStyle(Color.tealGame)
@@ -97,11 +98,12 @@ struct Home: View {
             .disabled(libraryCovered)
             .accessibilityHidden(libraryCovered)
 
-            if searching {
-                // LibraryRoot keeps Home mounted behind a game. Keep the search and its scroll view too.
-                GameSearch(games: choices, close: { searching = false }) { game in
+            if let searchID {
+                // Keep the same field and scroll view through play, but never reuse them on a new search.
+                GameSearch(games: choices, close: { self.searchID = nil }) { game in
                     launch(game, from: "home")
                 }
+                .id(searchID)
             } else if showingSeries, let series = activeSeries {
                 SeriesView(series: series, games: activeSeriesGames, played: played, close: { activeSeries = nil },
                            launch: { launch($0, from: "series") })
@@ -377,6 +379,8 @@ private struct GameSearch: View {
     private func dismiss() {
         guard enabled else { return }
         editing = false
+        openedID = nil
+        query = ""
         close()
     }
 }
