@@ -16,7 +16,7 @@ import { IMPLEMENTED_GAME_IDS } from "../../src/games/registry";
 // The age decisions in #124 are independent of the current catalog. Reading
 // only the levels the game advertises would miss a removed or added age.
 const bands = {
-  "0": "FACE_PARTS",
+  "0": "FACE_PARTS HAND_WASHING",
   "1": "CURSIVE_MATCH",
   "01": "WEEKDAYS DIRECTION_ODD",
   "12": "ANIMAL_DIET",
@@ -28,14 +28,14 @@ const bands = {
     "OPPOSITES KOSHER_KITCHEN RECYCLING ROAD_SAFETY PRAYER_ORDER SHABBAT_HAVDALAH HANUKKIAH BEIN_ADAM WEATHER MOON_PHASES SHEKELS LENGTH_MEASURE KITCHEN_MEASURE TOWER_OF_HANOI SYMMETRY",
 };
 
-test("the shared catalog, age filter, series and launch level agree for all 49 calibrated lessons", () => {
+test("the shared catalog, age filter, series and launch level agree for all 50 calibrated lessons", () => {
   const catalog = getServerCatalog();
   const expected = new Map(
     Object.entries(bands).flatMap(([levels, ids]) =>
       ids.split(" ").map((id) => [id, levels] as const),
     ),
   );
-  expect(expected.size).toBe(49);
+  expect(expected.size).toBe(50);
   for (const age of [0, 1, 2, 3] as const) {
     const filter = { ...DEFAULT_FILTER, age };
     const eligible = filterEligibleCards(

@@ -40,15 +40,16 @@ class StudyScreenTest {
         ui.onNodeWithTag("study-unit").assertDoesNotExist()
     }
 
-    @Test fun allTenDegreesWithoutDisturbingTheThreePlaceBoard() {
+    @Test fun allTenDegreesWithoutDisturbingTheVirtualTour() {
         ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
-        ui.onNodeWithTag("sacred-piece-0").performClick()
-        ui.onNodeWithTag("sacred-place-0").performClick()
+        ui.onNodeWithText("הר הבית").performClick()
+        ui.onNodeWithTag("step-4").performClick()
         open("רמב״ם, הלכות בית הבחירה ז׳, י״ג", "רמב״ם, הלכות בית הבחירה ז׳, י״ד")
         degrees.forEach { label(it.text) }
         close()
-        ui.onNodeWithTag("sacred-count").assertTextEquals("1 מתוך 10")
-        ui.onNodeWithTag("sacred-piece-0").assertDoesNotExist()
+        ui.onNodeWithTag("step-4").assertIsSelected()
+        ui.onNodeWithTag("step-2").performClick()
+        ui.onNodeWithText("✓  הר הבית").assertExists()
     }
 
     @Test fun allThreeCampsWithTheirDesertAndTempleBoundaries() {
