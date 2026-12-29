@@ -370,6 +370,8 @@ enum class Game(
         setOf(Subcategory.SAFETY)),
     PRAYER_ORDER("סדר התפילה והיום", "מתמצאים בסדר היום היהודי ובדפי הסידור", "סבב", allLevels,
         setOf(Subcategory.HALACHA)),
+    OSEH_SHALOM("עושה שלום", "פוסעים וקדים כמו בסוף תפילת העמידה", "סבב", setOf(Difficulty.LITTLE, Difficulty.BIG),
+        setOf(Subcategory.HALACHA)),
     SHABBAT_HAVDALAH("שבת והבדלה", "עורכים את שולחן השבת ולומדים קידוש והבדלה", "סבב", allLevels,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.YITRO, Parasha.VAETCHANAN)),
     SHABBAT_MELACHOT("מלאכות שבת", "מזהים את ל״ט המלאכות ולומדים איך שומרים שבת", "סבב", allLevels - Difficulty.BABY,
