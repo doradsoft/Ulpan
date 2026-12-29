@@ -51,6 +51,7 @@ import com.doradsoft.ulpan.boards.TangramScreen
 import com.doradsoft.ulpan.boards.slidingPictureRounds
 import com.doradsoft.ulpan.boards.ParkingScreen
 import com.doradsoft.ulpan.boards.WarehouseScreen
+import com.doradsoft.ulpan.boards.ServiceScreen
 import com.doradsoft.ulpan.boards.ColorPathsScreen
 import com.doradsoft.ulpan.boards.WordSearchScreen
 import com.doradsoft.ulpan.boards.ArrowCrosswordScreen
@@ -307,6 +308,10 @@ fun Ulpan() {
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
+                    Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT,
+                    Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT,
+                    Game.MDA_RANKS, Game.MDA_UNITS, Game.MDA_DEPOT,
+                    Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT -> key(level) { ServiceScreen(current, home, level) }
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
                     Game.OSEH_SHALOM -> key(level) { ChallengeRounds(current, home, level, ::osehRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }

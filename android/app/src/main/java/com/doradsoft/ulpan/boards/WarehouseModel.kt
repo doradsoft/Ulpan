@@ -86,15 +86,20 @@ internal class WarehouseMap(
 }
 
 internal class Warehouses(val maps: List<WarehouseMap>, val verses: List<WarehouseVerse>) {
-    fun deal(level: Difficulty, random: Random, session: WarehouseSession): List<WarehouseRound> {
+    fun deal(level: Difficulty, random: Random, session: WarehouseSession, equipment: List<Equipment> = emptyList()): List<WarehouseRound> {
         val count = when (level) {
             Difficulty.BABY, Difficulty.LITTLE -> 1
             Difficulty.BIG -> 2
             Difficulty.TEEN -> 3
         }
-        val passages = verses.shuffled(random)
+        val passages = if (equipment.isEmpty()) verses.shuffled(random) else emptyList()
+        val stock = equipment.shuffled(random)
         return maps.filter { it.count == count }.shuffled(random).take(4).sortedBy { it.witness.length }
-            .mapIndexed { index, map -> WarehouseRound(map, passages[index], session) }
+            .mapIndexed { index, map ->
+                // Board witnesses take the i-th crate to the i-th shelf. Shuffle pairs together.
+                val supplies = if (stock.isEmpty()) emptyList() else List(count) { stock[(index + it) % stock.size] }.shuffled(random)
+                WarehouseRound(map, passages.getOrNull(index), session, supplies)
+            }
     }
 
     companion object {
