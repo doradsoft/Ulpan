@@ -516,6 +516,20 @@ add('face_sad', 150, 150, () => face(75, [4, -6], 7, x => path(`M${x - 20} 122Q$
 add('face_angry', 150, 150, () => face(75, [-6, 7], 6, x => path(`M${x - 20} 118Q${x} 106 ${x + 20} 118`, INK, 6)))
 add('face_scared', 150, 150, () => face(75, [-4, -9], 11, x => `<ellipse cx="${x}" cy="118" rx="11" ry="13" fill="${INK}"/>`))
 
+// קול השופר: the sounds of a set, from right to left, on one scale. A תקיעה is as long as all that is between
+const ribbon = (right, y, long, color, edge) => `<rect x="${right - long + 2}" y="${y}" width="${long - 4}" height="34" rx="9" fill="${color}" stroke="${edge}" stroke-width="3"/>`
+const tekiah = (right, y, long) => ribbon(right, y, long, '#d99319', '#a4670a')
+const shevarim = (right, y, u) => [0, 1, 2].map(i => ribbon(right - i * 3 * u, y, 3 * u, '#2f93a5', '#18626f')).join('')
+const teruah = (right, y, u) => [...Array(9).keys()].map(i => ribbon(right - i * u, y, u, '#d3603a', '#96391a')).join('')
+add('shofar_tekiah', 400, 120, () => tekiah(390, 14, 380) + shevarim(390, 72, 380 / 9))
+add('shofar_shevarim', 400, 64, () => shevarim(390, 14, 380 / 9))
+add('shofar_teruah', 400, 64, () => teruah(390, 14, 380 / 9))
+add('shofar_sets', 400, 220, () => [[18, (x, y) => shevarim(x, y, 6.6) + teruah(x - 59.4, y, 6.6)], [9, (x, y) => shevarim(x, y, 6.6)], [9, (x, y) => teruah(x, y, 6.6)]]
+  .map(([units, middle], i) => {
+    const y = 14 + i * 74, long = units * 6.6, right = 200 + long * 1.5 + 9
+    return tekiah(right, y, long) + middle(right - long - 9, y) + tekiah(right - 2 * long - 18, y, long)
+  }).join(''))
+
 const wanted = process.argv.slice(2)
 mkdirSync(OUT, {recursive: true})
 for (const [name, {w, h, body}] of Object.entries(pictures)) {

@@ -116,6 +116,8 @@ final class GameSession: ObservableObject {
     var onNumber: ((Int) -> Void)?
     var onLetter: ((Int) -> Void)?
     var onEnter: (() -> Void)?
+    /// True when the space bar goes down, and false when it is released.
+    var onSpace: ((Bool) -> Void)?
     private var narration = [Reading]()
     private var spokenInstructions = [Reading]()
     private var hintDuration = 4.2
