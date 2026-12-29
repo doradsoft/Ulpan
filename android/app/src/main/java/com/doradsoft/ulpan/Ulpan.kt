@@ -89,6 +89,7 @@ import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.kitchen.kitchenRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.length.lengthRounds
+import com.doradsoft.ulpan.lulav.lulavRounds
 import com.doradsoft.ulpan.melachot.melachotRounds
 import com.doradsoft.ulpan.memory.MemoryScreen
 import com.doradsoft.ulpan.mezuzah.mezuzahRounds
@@ -114,6 +115,7 @@ import com.doradsoft.ulpan.perception.sizeRounds
 import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.plurals.pluralRounds
+import com.doradsoft.ulpan.prayer.osehRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
 import com.doradsoft.ulpan.problems.ProblemsScreen
 import com.doradsoft.ulpan.quiz.ContinentScreen
@@ -194,8 +196,11 @@ fun Ulpan() {
     }
     Box(
         Modifier.fillMaxSize().background(Paper).safeDrawingPadding().onPreviewKeyEvent {
-            if (it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ESCAPE && (game != null || activeSeries != null)) {
-                if (game != null) home() else leaveSeries()
+            // Handle Back here too. A focused board would spend the first press on giving up its focus.
+            val key = it.nativeKeyEvent
+            if (key.keyCode in listOf(KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BACK) && (game != null || activeSeries != null)) {
+                // One press takes one step, so its release and repeats do nothing more.
+                if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) { if (game != null) home() else leaveSeries() }
                 true
             } else false
         },
@@ -303,8 +308,10 @@ fun Ulpan() {
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
+                    Game.OSEH_SHALOM -> key(level) { ChallengeRounds(current, home, level, ::osehRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
+                    Game.LULAV -> key(level) { ChallengeRounds(current, home, level, ::lulavRounds) }
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
                     Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
                     Game.SHOFAR -> key(level) { ChallengeRounds(current, home, level, ::shofarRounds) }

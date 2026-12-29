@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <!-- The ways of the waves -->
+    <path android:fillColor="#16786B" android:pathData="M70,30 L80,24 L77,19 L92,18 L85,32 L82,28 L73,34 Z M70,64 L80,70 L77,75 L92,76 L85,62 L82,66 L73,60 Z M26,30 L16,24 L19,19 L4,18 L11,32 L14,28 L23,34 Z M26,64 L16,70 L19,75 L4,76 L11,62 L14,66 L23,60 Z"/>
+    <!-- The willow on the left and the myrtle on the right -->
+    <path android:fillColor="#8FBD5B" android:pathData="M46,72 L30,34 C36,36 38,40 39,44 C39,38 41,34 44,32 Z"/>
+    <path android:fillColor="#6B9A3C" android:pathData="M46,72 L33,48 C38,48 41,52 42,56 L43,44 Z"/>
+    <path android:fillColor="#2F7A3D" android:pathData="M50,72 L52,30 C56,32 58,35 58,38 C61,34 65,33 68,34 C68,39 66,42 63,44 C66,44 67,46 67,48 C64,52 61,54 59,54 Z"/>
+    <path android:fillColor="#4BA05C" android:pathData="M51,68 L57,38 L60,40 L54,68 Z"/>
+    <!-- The lulav -->
+    <path android:fillColor="#7DA23A" android:pathData="M44,74 L43,32 C44,18 46,10 48,4 C50,10 52,18 53,32 L52,74 Z"/>
+    <path android:fillColor="#5A7D25" android:pathData="M47.2,6 L48.8,6 L49,74 L47,74 Z"/>
+    <path android:fillColor="#C9B05A" android:pathData="M42,68 L54,68 L53,84 L43,84 Z M43,50 L53,50 L53,53 L43,53 Z"/>
+    <!-- The etrog -->
+    <path android:fillColor="#F5CF3A" android:pathData="M33,66 C32,63 32,61 34,60 L36,60 C38,61 38,63 37,66 C43,69 45,74 44,80 C42,87 39,90 35,90 C31,90 28,87 26,80 C25,74 27,69 33,66 Z"/>
+    <path android:fillColor="#D9AB1C" android:pathData="M31,72 C29,76 29,80 31,84 L33,83 C31,80 31,76 33,73 Z"/>
+</vector>

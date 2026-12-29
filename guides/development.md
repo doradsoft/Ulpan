@@ -64,7 +64,8 @@ The [runner](../tools/dirty_tests.py) uses the per-test coverage approach from [
 The [Android workflow](../.github/workflows/android.yml) plans affected device tests before starting an emulator. Run `python tools/ci_shards.py plan` to preview the counts. A checkout without the CI coverage cache plans the full suite. Local `--device` runs still check each selected device independently.
 
 * Following [Bible On Site](https://github.com/bible-on-site/bible-on-site/blob/master/devops/github/ci/e2e-impact/shard-plan.ts), the [planner](../tools/shard_plan.py) assigns the longest tests first to the least busy runner. It targets three minutes of test time per emulator, with up to six runners. New tests start with a twelve-second estimate. Short runs share a runner and an empty selection starts no emulator.
-* JVM and Python tests, Android device tests, and lint and packaging run in parallel. Each Android worker builds its test APKs while setting up the emulator. Only test results, timing and coverage evidence pass between jobs. GitHub keeps these temporary files for one day.
+* JVM and Python tests, Android device tests, and lint and packaging run in parallel. Each Android worker builds its test APKs while setting up the emulator. GitHub keeps test results, timings and coverage evidence for one day.
+* The host job also shares its new Gradle cache entries for debug app and unit test Kotlin compilation for one day. The final job uses the host artifact ID from the same run. If the transfer fails or the inputs differ, Gradle can compile locally. The class map, probe checks and combined line report still run.
 * The final job restores the exact baseline used for planning. It checks the commit, emulator profile and assigned tests, then verifies every affected test passed exactly once. Only a successful build on `main` can update coverage and the running time averages. Each new result contributes at least one twentieth of its test's estimate.
 
 ## Performance tests
@@ -95,7 +96,7 @@ Open `android/app/build/impact/report/README.md` for the per-file totals and unc
 iOS and the website publish the same report from their own workflows, in the `ios` and `web` folders of that branch. The [report](../tools/coverage_report.py) reads each tool's output.
 
 * **iOS** Xcode records the lines that the unit and interface tests run. A line counts if it ran on any of the three simulators.
-* **Website** With `COVERAGE=1`, the site is built with source maps and the Playwright tests record the code that ran in the browser. The unit tests add their hits. The published files hold no source maps.
+* **Website** With `COVERAGE=1`, the build's source maps define the executable lines. The report counts each line hit by Playwright or Bun once. Published files hold no source maps. CI uses Bun 1.4.4 with `bun install --frozen-lockfile`. When upgrading Bun, compare both unit LCOV files against the same browser LCOV from `ulpan-web-lines`. Bun versions can attribute hits to different lines in callbacks.
 
 The [publisher](../tools/publish_reports.py) also writes the figures behind the README badges, including the combined one. The combined figure divides all covered lines by all executable lines. The [store badges](../tools/store_badges.py) show the versions and ratings in the public listings. If a listing can't be read, its badge keeps the last value and the workflow fails.
 

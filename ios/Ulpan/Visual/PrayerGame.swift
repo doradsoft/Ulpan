@@ -500,7 +500,16 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
         let wide = max(1, min((width - 8 * CGFloat(columns - 1)) / CGFloat(columns), 220))
         VStack(spacing: 8) {
             ForEach(rows, id: \.self) { row in
-                HStack(spacing: 8) { ForEach(row.reversed(), id: \.self) { card($0).frame(width: wide, height: height) } }.zIndex(row.contains { $0 == held } ? 1 : 0)
+                HStack(spacing: 8) {
+                    ForEach(row.reversed(), id: \.self) { item in
+                        Group {
+                            // A hidden card can stay in the accessibility tree, so a used card is removed. A held card stays until its drag ends.
+                            if shown(item) || held == item { card(item) } else { Color.clear.allowsHitTesting(false) }
+                        }
+                        .frame(width: wide, height: height)
+                    }
+                }
+                .zIndex(row.contains { $0 == held } ? 1 : 0)
             }
         }
         .frame(maxWidth: .infinity)

@@ -26,13 +26,14 @@ final class LessonBookUITests: XCTestCase {
         }
     }
 
-    /// A used slip can leave a node with an empty frame for a while, and asking whether that is hittable fails the test.
+    /// A used slip can leave a node with an empty frame. Only a single snapshot is read: the slip can go between two reads,
+    /// and asking whether an empty frame is hittable fails the test.
     @MainActor private func assertGone(_ card: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<20 {
-            guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty, card.isHittable else { return }
+        for _ in 0..<40 {
+            guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty else { return }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        XCTFail("The used slip is still on the board", file: file, line: line)
+        XCTFail("The used slip is still on the board: \(card.debugDescription)", file: file, line: line)
     }
 
     @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
@@ -78,12 +79,16 @@ final class LessonBookUITests: XCTestCase {
         XCTAssertFalse(app.buttons["flip-prev"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["flip-book"].exists)
         let original = month.label
-        day.swipeRight()
-        day.swipeLeft()
+        let question = app.staticTexts["cal-question"]
+        let prompt = question.label
+        // Day 15 can be the only answer. Start both swipes on the noninteractive header.
+        month.swipeRight()
+        month.swipeLeft()
         XCTAssertEqual(month.label, original)
+        XCTAssertEqual(question.label, prompt)
         app.buttons["רמז"].tap()
         let highlighted = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cal-day-0-' AND value == 'רמז'")).firstMatch
-        XCTAssertTrue(highlighted.waitForExistence(timeout: 3))
+        XCTAssertTrue(highlighted.waitForExistence(timeout: 3), app.debugDescription)
         let id = highlighted.identifier
         highlighted.tap()
         // A selected date stays marked, or completes a single-answer task.
