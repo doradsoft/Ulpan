@@ -271,6 +271,7 @@ export function GameShellClient({
     today: liveToday,
     markPlayed,
     returnSeriesId,
+    searchReturn,
   } = useUlpanSession();
 
   // Freeze Hebrew date on game entry across replays & level changes (spec.md)
@@ -323,13 +324,15 @@ export function GameShellClient({
 
   const goBack = useCallback(() => {
     reader.stop();
-    if (returnSeriesId) {
+    if (searchReturn?.game === card.id) {
+      router.back();
+    } else if (returnSeriesId) {
       router.push(`/series/${returnSeriesId.toLowerCase()}/`);
     } else {
       // Home restores both scroll axes after rendering the filtered library.
       router.push("/", { scroll: false });
     }
-  }, [reader, returnSeriesId, router]);
+  }, [reader, returnSeriesId, router, searchReturn, card.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

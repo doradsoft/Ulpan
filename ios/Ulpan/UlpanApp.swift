@@ -106,8 +106,9 @@ struct GameScreen: View {
         .focusEffectDisabled()
         .focused($focused)
         .onAppear { if s.id != "TYPING" { focused = true } }
+        .accessibilityAction(.escape) { goBack() }
         .onKeyPress(.escape) {
-            if studying { studying = false } else { exit() }
+            goBack()
             return .handled
         }
         .onKeyPress(.return) {
@@ -145,6 +146,10 @@ struct GameScreen: View {
                 StudyPage(id: s.id, text: study) { studying = false }
             }
         }
+    }
+
+    private func goBack() {
+        if studying { studying = false } else { exit() }
     }
 
     @ViewBuilder private var board: some View {

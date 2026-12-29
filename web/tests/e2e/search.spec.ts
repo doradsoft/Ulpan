@@ -75,8 +75,48 @@ test("A search result opens the individual game and returns to the original scro
   await result.click();
   await expect(page).toHaveURL(/\/game\/scales\/$/);
   await page.getByTestId("game-home").click();
+  await expect(input).toHaveValue("  מֹאזְנֵי    שְׁבָרִים  ");
+  await expect(result).toBeInViewport();
+  await panel.getByRole("button", { name: "סגירת החיפוש" }).click();
   await expect(panel).toBeHidden();
   await expect(page.getByTestId("age-2")).toBeChecked();
   await expect(last).toHaveAttribute("aria-current", "true");
   await expect.poll(scroll).toBe(180);
+});
+
+test("Return to a deep search result via Back or Home and close it explicitly", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 665 });
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "חיפוש משחק" });
+  await open.click();
+  const panel = page.getByRole("dialog", { name: "חיפוש משחק" });
+  const input = panel.getByRole("searchbox");
+  await input.fill("י");
+  const result = panel.locator('[data-game="LANG_DAILY"]');
+  await result.scrollIntoViewIfNeeded();
+  const scroll = () => result.evaluate((el) => el.parentElement!.scrollTop);
+  const before = await scroll();
+  expect(before).toBeGreaterThan(100);
+  const count = await panel.getByRole("link").count();
+  await result.click();
+  await expect(page.getByTestId("game-home")).toBeVisible();
+  await page.goBack();
+  await expect(input).toHaveValue("י");
+  await expect(input).not.toBeFocused();
+  await expect(result).toBeInViewport({ ratio: 0.99 });
+  await expect(panel.getByRole("link")).toHaveCount(count);
+  await expect.poll(scroll).toBe(before);
+  const another = panel.locator('[data-game="LANG_TORAH"]');
+  await another.click();
+  await expect(page.getByTestId("game-home")).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 420 });
+  await page.getByTestId("game-home").click();
+  await expect(input).toHaveValue("י");
+  await expect(another).toBeInViewport({ ratio: 0.99 });
+  await page.goBack();
+  await expect(panel).toBeHidden();
+  await open.click();
+  await expect(input).toHaveValue("");
 });
