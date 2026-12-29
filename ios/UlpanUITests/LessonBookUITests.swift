@@ -26,6 +26,15 @@ final class LessonBookUITests: XCTestCase {
         }
     }
 
+    /// A used slip can leave a node with an empty frame for a while, and asking whether that is hittable fails the test.
+    @MainActor private func assertGone(_ card: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<20 {
+            guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty, card.isHittable else { return }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        XCTFail("The used slip is still on the board", file: file, line: line)
+    }
+
     @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
@@ -140,7 +149,7 @@ final class LessonBookUITests: XCTestCase {
                 card.press(forDuration: 0.08, thenDragTo: target)
             }
             XCTAssertEqual(target.value as? String, text)
-            XCTAssertFalse(card.exists && card.isHittable)
+            assertGone(card)
             if compact {
                 (page == 1 ? next : previous).tap()
                 assertPage(app, 3 - page)
