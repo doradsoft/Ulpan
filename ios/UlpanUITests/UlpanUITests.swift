@@ -2,6 +2,16 @@ import UIKit
 import XCTest
 
 final class UlpanUITests: XCTestCase {
+    @MainActor private func closeSearch(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let clear = app.buttons["search-clear"]
+        let frame = clear.frame
+        XCTAssertEqual(frame.width, 44, accuracy: 1, file: file, line: line)
+        XCTAssertEqual(frame.height, 44, accuracy: 1, file: file, line: line)
+        XCTAssertLessThanOrEqual(frame.maxY, app.scrollViews["search-results"].frame.minY, file: file, line: line)
+        clear.tap()
+        assertSearchClosed(app, file: file, line: line)
+    }
+
     @MainActor private func assertSearchClosed(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
                                              object: app.textFields["game-search"])
@@ -35,8 +45,7 @@ final class UlpanUITests: XCTestCase {
         search.tap()
         let clear = app.buttons["search-clear"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
-        clear.tap()
-        assertSearchClosed(app)
+        closeSearch(app)
         search.tap()
         let member = app.scrollViews["search-results"].buttons["game-FRACTIONS"]
         XCTAssertTrue(member.waitForExistence(timeout: 5))
@@ -46,8 +55,7 @@ final class UlpanUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertTrue(member.isHittable)
         XCTAssertFalse(app.keyboards.firstMatch.exists)
-        clear.tap()
-        assertSearchClosed(app)
+        closeSearch(app)
         XCTAssertTrue(little.isSelected)
         XCTAssertEqual(search.frame.minY, position, accuracy: 1)
     }
@@ -88,8 +96,7 @@ final class UlpanUITests: XCTestCase {
             XCTAssertTrue(result.isHittable)
             XCTAssertFalse(app.keyboards.firstMatch.exists)
         }
-        clear.tap()
-        assertSearchClosed(app)
+        closeSearch(app)
         search.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, emptyValue)

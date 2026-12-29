@@ -334,6 +334,10 @@ private struct GameSearch: View {
             .frame(width: width).frame(maxWidth: .infinity).padding(.top, 8)
         }
         .background(Color.paper.ignoresSafeArea())
+        // Give Escape its own container. Otherwise the first button can inherit
+        // the entire screen as its accessibility frame after returning from play.
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(enabled ? .isModal : [])
         .accessibilityAction(.escape) { if enabled { dismiss() } }
         .onAppear { editing = enabled && openedID == nil }
         .onChange(of: query) { _, value in if value.isEmpty { dismiss() } }
@@ -370,6 +374,7 @@ private struct GameSearch: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain).keyboardShortcut(.cancelAction)
+            .frame(width: 44, height: 44)
             .accessibilityLabel(query.isEmpty ? "סגירת החיפוש" : "ניקוי וסגירת החיפוש")
             .accessibilityIdentifier("search-clear")
         }
