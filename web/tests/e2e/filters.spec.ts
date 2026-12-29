@@ -74,6 +74,56 @@ test("Topics keep catalog order and an incompatible age can be reset from the em
   await expect(page.getByTestId("series-card-FRACTIONS_JOURNEY")).toBeVisible();
 });
 
+test("Emergency stays in the safety series and opens directly from the service topics", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page
+    .getByTestId("carousel-SAFETY")
+    .getByTestId("series-card-DAILY_SAFETY")
+    .click();
+  await expect(page.getByTestId("series-item-EMERGENCY")).toHaveAttribute(
+    "href",
+    "/game/emergency/",
+  );
+  await page.getByTestId("series-back").click();
+
+  const services = {
+    IDF: "צה״ל",
+    POLICE: "משטרה",
+    MDA: "מד״א",
+    FIRE_RESCUE: "כיבוי אש",
+  };
+  await page.getByTestId("filter-categories").click();
+  const dialog = page.getByRole("dialog", { name: "בחירת קטגוריות" });
+  for (const name of Object.values(services))
+    await dialog.getByRole("checkbox", { name }).check();
+  await expect(dialog.getByRole("checkbox", { name: /^יום-יום/ })).toBeChecked({
+    indeterminate: true,
+  });
+  await page.getByTestId("filter-apply").click();
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(
+    Object.values(services),
+  );
+  for (const id of Object.keys(services)) {
+    const row = page.getByTestId(`carousel-${id}`);
+    await expect(row.getByTestId("game-card-EMERGENCY")).toHaveAttribute(
+      "href",
+      "/game/emergency/",
+    );
+  }
+  await page.getByRole("button", { name: "חיפוש משחק" }).click();
+  const search = page.getByRole("dialog", { name: "חיפוש משחק" });
+  await search.getByRole("searchbox").fill("חירום");
+  await expect(search.getByRole("link")).toHaveText(["חירום והצלה"]);
+  await page.keyboard.press("Escape");
+  await expect(search).toBeHidden();
+  await page.getByTestId("play-random").click();
+  await expect(page).toHaveURL(/\/game\/emergency\/$/);
+  await expect(page.getByTestId("game-question")).toBeVisible();
+});
+
 test("Language choices stay distinct, and a parent can restore games from an empty age group", async ({
   page,
 }) => {

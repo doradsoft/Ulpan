@@ -13,14 +13,15 @@ const catalog: CatalogData = JSON.parse(
 );
 const today = new HebrewDay(5786, HEBREW_MONTHS_ENUM.HESHVAN, 11);
 
+function eligible(filter: Partial<GameFilterState>) {
+  return filterEligibleCards(catalog, { ...DEFAULT_FILTER, ...filter }, today, {
+    dates: [],
+    portions: [],
+  });
+}
+
 function search(query: string, filter: Partial<GameFilterState> = {}) {
-  const cards = filterEligibleCards(
-    catalog,
-    { ...DEFAULT_FILTER, ...filter },
-    today,
-    { dates: [], portions: [] },
-  );
-  return searchGameTitles(cards, query).map((card) => card.id);
+  return searchGameTitles(eligible(filter), query).map((card) => card.id);
 }
 
 describe("Home game search", () => {
@@ -37,6 +38,20 @@ describe("Home game search", () => {
     expect(search("שְׁבָרִים")).toEqual(["FRACTIONS", "SCALES"]);
     expect(search("מאזני שברים")).toEqual(["SCALES"]);
     expect(search("זרם, מתח והספק")).toEqual(["ELECTRIC_POWER"]);
+  });
+
+  test("Emergency is eligible in every service and counted once alongside road safety", () => {
+    const services = ["IDF", "POLICE", "MDA", "FIRE_RESCUE"];
+    for (const topic of services) {
+      const selectedTopics = [topic];
+      expect(search("חירום", { selectedTopics })).toEqual(["EMERGENCY"]);
+      expect(search("זהירות בדרכים", { selectedTopics })).toEqual([]);
+      expect(search("חירום", { selectedTopics, age: 0 })).toEqual([]);
+    }
+    const selectedTopics = ["SAFETY", ...services];
+    const pool = eligible({ selectedTopics });
+    expect(pool.map((card) => card.id)).toEqual(["ROAD_SAFETY", "EMERGENCY"]);
+    expect(search("חירום", { selectedTopics })).toEqual(["EMERGENCY"]);
   });
 
   test("Results obey the current age, Hebrew calendar, category and language selections", () => {

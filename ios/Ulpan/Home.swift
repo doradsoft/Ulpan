@@ -134,11 +134,9 @@ struct Home: View {
 
     @ViewBuilder
     private func sections(_ available: [Lesson], width: CGFloat, wide: Bool, showPicker: Bool) -> some View {
+        let rows = filter.gamesByTopic(available)
         ForEach(subjects, id: \.self) { category in
-            let topics = topicsOf(category).filter { topic in
-                (!filter.selected || filter.topics.isEmpty || filter.topics.contains(topic.id)) &&
-                    available.contains { $0.topics.contains(topic.id) }
-            }
+            let topics = topicsOf(category).filter { rows[$0.id] != nil }
             let picker = showPicker && category == "לימוד שפות"
             if !topics.isEmpty || picker {
                 HStack(spacing: 14) {
@@ -152,8 +150,7 @@ struct Home: View {
                         .frame(maxWidth: 760)
                 }
                 ForEach(topics) { topic in
-                    let cards = available.filter { $0.topics.contains(topic.id) }
-                    let items = filter.rowItems(for: cards)
+                    let items = filter.rowItems(for: rows[topic.id] ?? [])
                     LibraryRow(topic: topic, items: items, played: played, width: width, wide: wide,
                                active: active && !searching, launch: { launch($0, from: "home") }, openSeries: { activeSeries = $0 })
                         .id(topic.id + items.map(\.id).joined(separator: ","))

@@ -35,6 +35,8 @@ class GameFilterTest {
         Game.ANIMAL_DIET, Game.ANIMAL_HOMES)
     private val environment = listOf(Game.RECYCLING)
     private val safety = listOf(Game.ROAD_SAFETY, Game.EMERGENCY)
+    private val services = setOf(Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE)
+    private val serviceGames = services.associateWith { listOf(Game.EMERGENCY) }
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
     private val measurements = listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)
     private val emotions = listOf(Game.EMOTIONS)
@@ -61,7 +63,7 @@ class GameFilterTest {
         val hierarchy = mapOf(
             Category.MATH to setOf(Subcategory.ARITHMETIC, Subcategory.FRACTIONS,
                 Subcategory.GEOMETRY, Subcategory.ALGEBRA),
-            Category.DAILY_LIFE to setOf(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS),
+            Category.DAILY_LIFE to setOf(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS) + services,
             Category.HEBREW to setOf(Subcategory.READING, Subcategory.WRITING, Subcategory.NIQQUD,
                 Subcategory.ARTICULATION),
             Category.TORAH to setOf(Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM),
@@ -190,7 +192,7 @@ class GameFilterTest {
             Game.ANIMAL_HOMES to setOf(Subcategory.TAXONOMY),
             Game.RECYCLING to setOf(Subcategory.ENVIRONMENT),
             Game.ROAD_SAFETY to setOf(Subcategory.SAFETY),
-            Game.EMERGENCY to setOf(Subcategory.SAFETY),
+            Game.EMERGENCY to services + Subcategory.SAFETY,
             Game.PRAYER_ORDER to setOf(Subcategory.HALACHA),
             Game.OSEH_SHALOM to setOf(Subcategory.HALACHA),
             Game.HAND_WASHING to setOf(Subcategory.HALACHA),
@@ -365,7 +367,7 @@ class GameFilterTest {
             Subcategory.TAXONOMY to taxonomy,
             Subcategory.DIGITAL_SYSTEMS to listOf(Game.LOGIC_GATES),
             Subcategory.LOW_VOLTAGE to listOf(Game.CIRCUIT, Game.ELECTRIC_POWER),
-        )
+        ) + serviceGames
         for ((parent, games) in byParent) {
             val filter = GameFilter(selected = true, subcategories = parent.subcategories)
             assertEquals(parent.name, games, filter.games(tevetFast))
@@ -383,7 +385,7 @@ class GameFilterTest {
         val sections = filter.sections(games)
         assertEquals(Category.entries, sections.keys.toList())
         assertEquals(mapOf(Subcategory.TIME to timeGames, Subcategory.SAFETY to safety, Subcategory.ENVIRONMENT to environment, Subcategory.ECONOMICS to economics,
-            Subcategory.MEASUREMENTS to measurements, Subcategory.EMOTIONS to emotions),
+            Subcategory.MEASUREMENTS to measurements, Subcategory.EMOTIONS to emotions) + serviceGames,
             sections[Category.DAILY_LIFE])
         assertEquals(mapOf(Subcategory.DIRECTIONS to listOf(Game.COMPASS), Subcategory.GEOGRAPHY to places, Subcategory.WORLD to world),
             sections[Category.GEOGRAPHY])
