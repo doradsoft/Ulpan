@@ -164,6 +164,7 @@ struct VisualGame: View {
         case "EMERGENCY": EmergencyGame(s: s)
         case "AFTER_BLESSING": AfterBlessingGame(s: s)
         case "PRAYER_ORDER": PrayerGame(s: s)
+        case "OSEH_SHALOM": OsehShalomGame(s: s)
         case "KOSHER_KITCHEN": KosherGame(s: s)
         case "LULAV": LulavGame(s: s)
         case "MEZUZAH": MezuzahGame(s: s)

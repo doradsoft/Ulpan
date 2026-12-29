@@ -443,3 +443,9 @@ Little children start with a battery, one lamp and a fitted lead. Big children a
 In **הלכה**, wave the four species in the hands of a boy who faces east. Pull them out toward an arrow and back to his chest, three times to every way. One touch can hold all of the waves. A tap on an arrow waves once. The order goes by the custom that the question names: מזרח, דרום, מערב, צפון, למעלה and למטה in מנהג אשכנז, and דרום, צפון, מזרח, למעלה, למטה and מערב in מנהג ספרד. A mistake keeps what was already done.
 
 Little children follow the arrow that glows. Big children have the order written above the board, and then wave from memory. Teens wave from memory to the words of הודו לה׳ in Hallel, and rest at the Name. Keys 1 to 6 are the arrows clockwise from the top. The hint lights up the next arrow.
+
+### עושה שלום
+
+In **הלכה**, finish the Amidah with the feet of the boy. Pull a foot back along the floor, or tap it: a tiny step with the right foot, then left, right and left. Starting with the left foot at once is right too. Then pull him, or tap beside him, to his left, to his right and forward. After a short wait, take three steps forward with alternating feet. A mistake in the order starts again.
+
+Keys 1, 2 and 3 are left, right and forward as seen on the screen. Little children always see him from behind. In the last round for big children he faces the player, so his left is at the right of the screen. The hint lights up the next movement.
