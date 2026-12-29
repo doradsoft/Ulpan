@@ -26,13 +26,14 @@ final class LessonBookUITests: XCTestCase {
         }
     }
 
-    /// A used slip can leave a node with an empty frame for a while, and asking whether that is hittable fails the test.
+    /// A used slip can leave a node with an empty frame. Only a single snapshot is read: the slip can go between two reads,
+    /// and asking whether an empty frame is hittable fails the test.
     @MainActor private func assertGone(_ card: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<20 {
-            guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty, card.isHittable else { return }
+        for _ in 0..<40 {
+            guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty else { return }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        XCTFail("The used slip is still on the board", file: file, line: line)
+        XCTFail("The used slip is still on the board: \(card.debugDescription)", file: file, line: line)
     }
 
     @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {

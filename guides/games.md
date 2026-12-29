@@ -443,3 +443,9 @@ Tap or click a group, or press the key on its badge. Each shelf carries items ou
 In **אלקטרוניקה → מתח נמוך**, light the lamps on a simulated circuit board. Drag from one gold terminal to another or tap the two terminals in turn. Tap a connected terminal to remove its lead. Crossing leads stay separate. The hint shows a possible next connection.
 
 Little children start with a battery, one lamp and a fitted lead. Big children also operate a switch. Teens connect two lamps in series. Any order works if every component lies on a [single closed path](https://www.physicsclassroom.com/reviews/Electric-Circuits/Electric-Circuits-Review-Answers). Press the switch to close the path and see the lamps light up.
+
+### עושה שלום
+
+In **הלכה**, finish the Amidah with the feet of the boy. Pull a foot back along the floor, or tap it: a tiny step with the right foot, then left, right and left. Starting with the left foot at once is right too. Then pull him, or tap beside him, to his left, to his right and forward. After a short wait, take three steps forward with alternating feet. A mistake in the order starts again.
+
+Keys 1, 2 and 3 are left, right and forward as seen on the screen. Little children always see him from behind. In the last round for big children he faces the player, so his left is at the right of the screen. The hint lights up the next movement.

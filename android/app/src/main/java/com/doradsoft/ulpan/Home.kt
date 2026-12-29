@@ -414,6 +414,7 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.ROAD_SAFETY -> Triple(R.drawable.logo_road_safety, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.EMERGENCY -> Triple(R.drawable.logo_emergency, Color(0xFFDDF3F7), Color(0xFF77B4C4))
         Game.PRAYER_ORDER -> Triple(R.drawable.logo_prayer_order, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.OSEH_SHALOM -> Triple(R.drawable.logo_oseh_shalom, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.HAND_WASHING -> Triple(R.drawable.logo_hand_washing, Color(0xFFDCEEFF), Color(0xFF86AEDD))
         Game.SHABBAT_HAVDALAH -> Triple(R.drawable.logo_shabbat_havdalah, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.SHABBAT_MELACHOT -> Triple(R.drawable.logo_shabbat_melachot, Color(0xFFE7E1FF), Color(0xFFAB98DE))
