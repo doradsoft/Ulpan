@@ -189,7 +189,7 @@ test("English voices committed repeated and wrong letters, then the last letter,
 test("Crossword voices changed Hebrew cells only and cancels rapid letters on mute", async ({
   page,
 }) => {
-  const { trace, played } = await monitorSpeech(page);
+  const { trace, played, resume } = await monitorSpeech(page, { suspendAt: 5 });
   await page.goto("/");
   await page.getByTestId("age-2").click();
   await page.getByTestId("game-card-ARROW_CROSSWORD").first().click();
@@ -205,11 +205,23 @@ test("Crossword voices changed Hebrew cells only and cancels rapid letters on mu
     { speaker: "noa", text: "שין" },
   ]);
   expect(audit.playback[2].length).toEqual(audit.playback[3].length);
-  await key(page, "ף").click();
-  await page.getByTestId("sound-toggle").click();
+  // A full paste starts at the first cell, with ק queued behind ף.
+  // Mute while ף is actually playing, never between synthesis and playback.
+  const cells = await page.locator("[data-word]").count();
+  await page.getByTestId("crossword-input").fill("ף".padEnd(cells, "ק"));
+  await played(5);
+  const sound = page.getByTestId("sound-toggle");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await resume();
   await key(page, "ת").click();
   const muted = await trace();
-  expect(muted.playback.at(-1)?.stopped).toBe(true);
+  expect(muted.requests).toEqual([
+    ...audit.requests,
+    { speaker: "noa", text: "פה סופית" },
+  ]);
+  expect(muted.playback).toHaveLength(5);
+  expect(muted.playback[4].stopped).toBe(true);
   await page.waitForTimeout(1200);
-  expect((await trace()).playback).toEqual(muted.playback);
+  expect(await trace()).toEqual(muted);
 });
