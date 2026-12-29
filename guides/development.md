@@ -96,7 +96,7 @@ Open `android/app/build/impact/report/README.md` for the per-file totals and unc
 iOS and the website publish the same report from their own workflows, in the `ios` and `web` folders of that branch. The [report](../tools/coverage_report.py) reads each tool's output.
 
 * **iOS** Xcode records the lines that the unit and interface tests run. A line counts if it ran on any of the three simulators.
-* **Website** With `COVERAGE=1`, the site is built with source maps and the Playwright tests record the code that ran in the browser. The unit tests add their hits. The published files hold no source maps.
+* **Website** With `COVERAGE=1`, the build's source maps define the executable lines. The report counts each line hit by Playwright or Bun once. Published files hold no source maps. CI uses Bun 1.4.4 with `bun install --frozen-lockfile`. When upgrading Bun, compare both unit LCOV files against the same browser LCOV from `ulpan-web-lines`. Bun versions can attribute hits to different lines in callbacks.
 
 The [publisher](../tools/publish_reports.py) also writes the figures behind the README badges, including the combined one. The combined figure divides all covered lines by all executable lines. The [store badges](../tools/store_badges.py) show the versions and ratings in the public listings. If a listing can't be read, its badge keeps the last value and the workflow fails.
 

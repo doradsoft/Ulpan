@@ -48,12 +48,12 @@ jobs:
       - *checkout
       - name: Install Bun
         run: |
-          curl -fsSL https://bun.sh/install | bash -s "bun-v1.2.5"
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.4"
           echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
         working-directory: web
-        run: bun install --frozen-lockfile || bun install
+        run: bun install --frozen-lockfile
 
       # The prebuild hook exports the assets used by both the site and the unit tests.
       - name: Build static SSG export & pre-compress (.gz + .br)
