@@ -29,6 +29,15 @@ class PerfCheckTest(unittest.TestCase):
     def test_reads_the_typical_longest_frame(self):
         self.assertEqual(FAST, perf.read(self.report()))
 
+    def test_skips_a_few_iterations_without_frames_but_not_most_of_them(self):
+        report = self.report()
+        report["benchmarks"][1] = frames("returnHome", [[5, 90], [], [100, 4], [3, 700, 2]])
+        self.assertEqual(FAST, perf.read(report))
+        for runs in ([[100], []], [[], []], []):
+            report["benchmarks"][1] = frames("returnHome", runs)
+            with self.assertRaises(ValueError):
+                perf.read(report)
+
     def test_rejects_missing_measurements(self):
         report = self.report()
         report["benchmarks"].pop()

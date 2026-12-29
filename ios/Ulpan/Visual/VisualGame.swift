@@ -168,6 +168,7 @@ struct VisualGame: View {
             WarehouseGame(s: s, equipment: ServicePack.pack(for: s.lesson).equipment)
         case "AFTER_BLESSING": AfterBlessingGame(s: s)
         case "PRAYER_ORDER": PrayerGame(s: s)
+        case "OSEH_SHALOM": OsehShalomGame(s: s)
         case "KOSHER_KITCHEN": KosherGame(s: s)
         case "MEZUZAH": MezuzahGame(s: s)
         case "SHOFAR": ShofarGame(s: s)
