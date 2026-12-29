@@ -184,6 +184,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  lulav: dynamic(() => import("@/games/engines/LulavEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   osehShalom: dynamic(() => import("@/games/engines/OsehShalomEngine"), {
     ssr: false,
     loading: LoadingBoard,

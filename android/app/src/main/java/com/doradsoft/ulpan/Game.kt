@@ -384,6 +384,8 @@ enum class Game(
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.VAYAKHEL, Parasha.KI_TISA)),
     TERUMOT("תרומות ומעשרות", "מפרישים תרומות ומעשרות מפירות ארץ ישראל", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.KORACH, Parasha.REEH, Parasha.KI_TAVO)),
+    LULAV("נענוע ארבעת המינים", "מנענעים לשש הרוחות במנהג אשכנז ובמנהג ספרד", "סבב", allLevels - Difficulty.BABY,
+        setOf(Subcategory.HALACHA), setOf(Occasion.SUKKOT), setOf(Parasha.EMOR)),
     HANUKKIAH("הדלקת חנוכייה", "מניחים ומדליקים את נרות החנוכה לפי ההלכה", "סבב", allLevels,
         setOf(Subcategory.HALACHA), setOf(Occasion.HANUKKAH), setOf(Parasha.MIKETZ)),
     SHOFAR("קול השופר", "תוקעים תשר״ת, תש״ת ותר״ת בנשימות ארוכות וקצרות", "סבב", allLevels,
