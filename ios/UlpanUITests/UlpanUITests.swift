@@ -80,6 +80,7 @@ final class UlpanUITests: XCTestCase {
         }
         clear.tap()
         XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertFalse(field.exists)
         search.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, emptyValue)
