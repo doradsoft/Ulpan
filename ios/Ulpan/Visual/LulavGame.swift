@@ -125,11 +125,13 @@ struct LulavGame: View {
     @State private var rounds = [LulavRound]()
 
     var body: some View {
-        Group {
+        // An empty Group never appears, so it would never deal.
+        ZStack {
             if !rounds.isEmpty {
                 LulavBoard(s: s, round: rounds[min(s.stage, rounds.count - 1)], total: rounds.count).id(s.stage)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { if rounds.isEmpty { rounds = LulavRound.deal(level: s.level) } }
     }
 }
