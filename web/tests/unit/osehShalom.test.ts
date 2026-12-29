@@ -13,8 +13,6 @@ import {
 } from "../../src/games/engines/osehShalom";
 
 const walk = (run: OsehRun, ...sides: Side[]) => sides.reduce(step, run);
-const bowed = () =>
-  waited(bows.reduce(bow, walk(start, "right", "left", "right", "left")));
 
 test("A tiny step with the right foot, or the left foot at once, ends with the feet side by side", () => {
   const tiny = step(start, "right");
@@ -36,7 +34,6 @@ test("Mistakes in the order return to the start, and a wait ignores touches", ()
     walk(start, "left", "left"),
     walk(start, "right", "left", "right", "left", "right"),
     bow(walk(start, "right", "left", "right", "left"), "right"),
-    walk(bowed(), "right", "right"),
   ];
   for (const run of wrong) expect(run).toEqual({ ...start, mistakes: 1 });
   expect(bow(start, "left")).toBe(start);
@@ -46,17 +43,7 @@ test("Mistakes in the order return to the start, and a wait ignores touches", ()
   expect(nextMove(wait)).toBe(null);
 });
 
-test("Either foot may start the way forward, and following the glow finishes every round", () => {
-  for (const [a, b] of [
-    ["left", "right"],
-    ["right", "left"],
-  ] as [Side, Side][])
-    expect(walk(bowed(), a, b, a)).toEqual({
-      ...start,
-      phase: "done",
-      count: 3,
-      last: a,
-    });
+test("Following the glow finishes every round in place, without steps forward", () => {
   let run = start;
   for (let i = 0; run.phase !== "done" && i < 20; i++) {
     const next = nextMove(run);
@@ -66,7 +53,8 @@ test("Either foot may start the way forward, and following the glow finishes eve
         ? step(run, next.side)
         : bow(run, next.to);
   }
-  expect([run.phase, run.mistakes]).toEqual(["done", 0]);
+  expect(run).toEqual({ ...start, phase: "done", left: 2, right: 2 });
+  expect(step(run, "right")).toBe(run);
 });
 
 test("Levels change the view and the help, and every line can be spoken", () => {
@@ -78,8 +66,8 @@ test("Levels change the view and the help, and every line can be spoken", () => 
   for (const line of [
     "איך נפרדים בסוף התפילה?",
     "עושה שלום במרומיו",
-    "יעשה שלום עלינו",
-    "ואמרו אמן",
+    "הוא יעשה שלום עלינו",
+    "ועל כל ישראל ואמרו אמן",
     "ימין",
     "שמאל",
   ])

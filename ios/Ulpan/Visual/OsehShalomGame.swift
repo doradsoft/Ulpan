@@ -7,25 +7,26 @@ enum OsehSide: CaseIterable {
     var name: String { self == .left ? "שמאל" : "ימין" }
 }
 
-/// Every נוסח shares the words of each bow.
+/// The whole line, split between the bows as in שולחן ערוך and משנה ברורה קכ״ג.
 enum OsehBow: CaseIterable {
     case left, right, middle
     init(_ side: OsehSide?) { self = side == .left ? .left : side == .right ? .right : .middle }
     var side: OsehSide? { self == .left ? .left : self == .right ? .right : nil }
-    var words: String { ["עושה שלום במרומיו", "יעשה שלום עלינו", "ואמרו אמן"][Self.allCases.firstIndex(of: self)!] }
+    var words: String { ["עושה שלום במרומיו", "הוא יעשה שלום עלינו", "ועל כל ישראל ואמרו אמן"][Self.allCases.firstIndex(of: self)!] }
     var label: String { ["קידה לצד שמאל", "קידה לצד ימין", "קידה לפנים"][Self.allCases.firstIndex(of: self)!] }
 }
 
 /// Where the boy is. The feet are measured in regular steps back. Keep in sync with osehShalom.ts and OsehShalom.kt.
 struct OsehWalk: Equatable {
     enum Phase: String {
-        case back = "שלוש פסיעות לאחור", bow = "שלוש קידות", wait = "מחכים רגע במקום", forward = "שלוש פסיעות לפנים", done = "עושה שלום"
+        case back = "שלוש פסיעות לאחור", bow = "שלוש קידות", wait = "מחכים רגע במקום", done = "עושה שלום"
     }
 
     static let question = "איך נפרדים בסוף התפילה?"
     /// A tiny step of the right foot, and then left, right and left until the feet are side by side.
     static let steps: [(side: OsehSide, to: Double)] = [(.right, 0.25), (.left, 1), (.right, 2), (.left, 2)]
-    static let waiting = 1200
+    /// Long enough to hear and read the words of the last bow.
+    static let waiting = 2800
 
     private(set) var phase = Phase.back
     private(set) var count = 0
@@ -39,19 +40,12 @@ struct OsehWalk: Equatable {
     func target(_ side: OsehSide) -> Double? {
         switch phase {
         case .back: Self.steps[count].side == side ? Self.steps[count].to : count == 0 ? Self.steps[1].to : nil
-        case .forward: last == side ? nil : count == 0 ? 1 : 0
         default: nil
         }
     }
 
     /// What the guide lights.
-    var nextFoot: OsehSide? {
-        switch phase {
-        case .back: Self.steps[count].side
-        case .forward: last?.other ?? .right
-        default: nil
-        }
-    }
+    var nextFoot: OsehSide? { phase == .back ? Self.steps[count].side : nil }
     var nextBow: OsehBow? { phase == .bow ? OsehBow.allCases[count] : nil }
 
     private mutating func again() -> Bool {
@@ -61,7 +55,7 @@ struct OsehWalk: Equatable {
         return false
     }
 
-    /// False for a mistake, true at the end of the round, and nil for anything between them.
+    /// False for a mistake.
     mutating func step(_ side: OsehSide) -> Bool? {
         guard phase != .wait, phase != .done else { return nil }
         guard let to = target(side) else { return again() }
@@ -69,10 +63,6 @@ struct OsehWalk: Equatable {
         if side == .left { left = to } else { right = to }
         last = side
         if phase == .back, count == Self.steps.count { (phase, count, last) = (.bow, 0, nil) }
-        if phase == .forward, count == 3 {
-            phase = .done
-            return true
-        }
         return nil
     }
 
@@ -84,7 +74,8 @@ struct OsehWalk: Equatable {
         return nil
     }
 
-    mutating func waited() { if phase == .wait { phase = .forward } }
+    /// The round ends in place, without steps forward.
+    mutating func waited() { if phase == .wait { phase = .done } }
 }
 
 /// `front` shows the boy from the front, so his left is at the right of the screen.
@@ -133,7 +124,6 @@ private struct OsehBoard: View {
     private static let lean = 17.0
 
     private var glowing: Bool { !s.solved && (s.hint || round.guide == .glow || walk.mistakes > 1) }
-    private var forward: CGFloat { walk.phase == .forward ? -1 : 1 }
     private var leaning: Double {
         walk.phase == .bow && walk.count > 0 ? (walk.count == 1 ? -Self.lean : Self.lean) * Double(round.down) : 0
     }
@@ -161,6 +151,7 @@ private struct OsehBoard: View {
             do { try await Task.sleep(for: .milliseconds(OsehWalk.waiting)) } catch { return }
             said = nil
             withAnimation(.easeOut(duration: 0.32)) { walk.waited() }
+            s.answer(true)
         }
     }
 
@@ -176,7 +167,7 @@ private struct OsehBoard: View {
     }
 
     private func step(_ side: OsehSide) {
-        guard !s.solved, walk.phase != .wait else { return }
+        guard !s.solved, walk.phase == .back || walk.phase == .bow else { return }
         let now = Date()
         // A trembling finger must not count as another step.
         if let latest, latest.side == side, now.timeIntervalSince(latest.at) < 0.35 { return }
@@ -200,7 +191,7 @@ private struct OsehBoard: View {
     private var stage: some View {
         GeometryReader { area in
             let u = area.size.width / 900
-            let pulled = Double(pull * forward)
+            let pulled = Double(pull)
             ZStack(alignment: .topLeading) {
                 OsehScene(round: round, walk: walk, glowing: glowing, solved: s.solved,
                           left: walk.left + (held == .foot(.left) ? pulled : 0), right: walk.right + (held == .foot(.right) ? pulled : 0),
@@ -263,8 +254,8 @@ private struct OsehBoard: View {
         switch held {
         case .foot(let side):
             let from = walk.foot(side)
-            let reach = CGFloat(abs((walk.target(side) ?? from + Double(forward)) - from))
-            pull = min(reach, max(0, dy * round.down * forward / 110))
+            let reach = CGFloat(abs((walk.target(side) ?? from + 1) - from))
+            pull = min(reach, max(0, dy * round.down / 110))
         case .body: tilt = abs(dx) > abs(dy) ? min(Self.lean, max(-Self.lean, Double(dx) / 6)) : 0
         default: break
         }
@@ -281,7 +272,7 @@ private struct OsehBoard: View {
         let dx = touch.translation.width / u, dy = touch.translation.height / u
         let moved = hypot(dx, dy) > 14
         switch what {
-        case .foot(let side): if !moved || dy * round.down * forward > 14 { step(side) }
+        case .foot(let side): if !moved || dy * round.down > 14 { step(side) }
         case .body:
             guard !moved || hypot(dx, dy) > 40 else { return }
             let x = touch.startLocation.x / u
@@ -324,9 +315,7 @@ private struct OsehScene: View, Animatable {
 
     private var prints: [(side: OsehSide, to: Double)] {
         if solved { return [] }
-        if walk.phase == .back { return Array(OsehWalk.steps.dropFirst(walk.count)) }
-        if walk.phase == .forward, let side = walk.nextFoot, let to = walk.target(side) { return [(side, to)] }
-        return []
+        return walk.phase == .back ? Array(OsehWalk.steps.dropFirst(walk.count)) : []
     }
 
     var body: some View {
