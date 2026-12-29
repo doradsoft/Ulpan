@@ -40,7 +40,8 @@ jobs:
   build-and-test:
     name: Build SSG export, unit tests & multi-form-factor E2E
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # PRs also run the five-minute coverage job here.
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 25 || 20 }}
     env:
       COVERAGE: 1
     steps:
@@ -54,17 +55,7 @@ jobs:
         working-directory: web
         run: bun install --frozen-lockfile || bun install
 
-      - name: Export shared curriculum & art assets
-        working-directory: web
-        run: node scripts/prepare.mjs
-
-      - name: Typecheck, Biome lint & unit parity tests
-        working-directory: web
-        run: |
-          bun x tsc --noEmit
-          bun x biome check src tests
-          bun test tests/unit --coverage --coverage-reporter=lcov --coverage-dir=.coverage/unit
-
+      # The prebuild hook exports the assets used by both the site and the unit tests.
       - name: Build static SSG export & pre-compress (.gz + .br)
         working-directory: web
         # Only the build that is published can report. Its pages stay silent in the tests, which don't run on ulpan.games.
@@ -73,9 +64,16 @@ jobs:
           NEXT_PUBLIC_GA_SECRET: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.GA_WEB_SECRET || '' }}
         run: bun run build
 
-      - name: Install Playwright Chromium
+      - name: Typecheck, Biome lint & unit parity tests
         working-directory: web
-        run: bun x playwright install --with-deps chromium
+        run: |
+          bun x tsc --noEmit
+          bun x biome check src tests
+          bun test tests/unit --coverage --coverage-reporter=lcov --coverage-dir=.coverage/unit
+
+      - name: Install Playwright Chromium headless shell
+        working-directory: web
+        run: bun x playwright install --with-deps --only-shell chromium
 
       - name: Run multi-form-factor Playwright E2E (COOP/COEP + strict CSP)
         working-directory: web
@@ -102,9 +100,28 @@ jobs:
           retention-days: 1
           overwrite: true
 
+      # Avoid a second runner queue on PRs. Keep publishing independent of deployment on main.
+      - name: Report website and changed-line coverage
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: &report-web >-
+          python3 tools/coverage_report.py --platform web --base "$BASE" --output report
+          --input web/.coverage/browser/lcov.info web/.coverage/unit/lcov.info
+      - name: Keep the PR coverage report
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: &web-report
+          name: ulpan-web-report
+          path: report
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
   coverage:
     name: Report line coverage
     needs: build-and-test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -113,22 +130,15 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: ulpan-web-lines
-          path: coverage
+          path: web/.coverage
           merge-multiple: true
       - name: Report website and changed-line coverage
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: >-
-          python3 tools/coverage_report.py --platform web --base "$BASE" --output report
-          --input coverage/browser/lcov.info coverage/unit/lcov.info
+          BASE: ${{ github.event.before }}
+        run: *report-web
       - name: Keep the report for publishing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: ulpan-web-report
-          path: report
-          if-no-files-found: error
-          retention-days: 3
-          overwrite: true
+        with: *web-report
 
   publish-coverage:
     name: Publish line coverage
