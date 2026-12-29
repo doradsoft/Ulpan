@@ -207,6 +207,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  services: dynamic(() => import("@/games/engines/ServicesEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   colorPaths: dynamic(() => import("@/games/engines/ColorPathsEngine"), {
     ssr: false,
     loading: LoadingBoard,

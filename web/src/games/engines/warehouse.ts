@@ -1,5 +1,6 @@
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { Level } from "@/core/types";
+import type { Equipment } from "./services";
 
 export interface Position {
   boxes: number[];
@@ -37,8 +38,21 @@ export function wordSlots(verse: Excerpt, count: number) {
   return { holes, words: holes.map((i) => verse.words[i]) };
 }
 
-export function dealWarehouse(data: WarehouseData, level: Level) {
+export function dealWarehouse(
+  data: WarehouseData,
+  level: Level,
+  equipment?: Equipment[],
+) {
   const verses = shuffleArray(data.verses);
+  // The witness pushes box i to target i. Vary the labels together, never
+  // permute the destinations separately from their corresponding crates.
+  const stock =
+    equipment &&
+    shuffleArray([
+      ...new Map(equipment.map((item) => [item.shelf, item])).values(),
+    ]);
+  if (stock && stock.length < level)
+    throw new Error("Not enough distinct shelves");
   return shuffleArray(
     data.boards.filter((b) => b.boxes.length === Math.max(level, 1)),
   )
@@ -46,6 +60,8 @@ export function dealWarehouse(data: WarehouseData, level: Level) {
     .sort((a, b) => a.path.length - b.path.length)
     .map((board, i) => ({
       board,
+      cargo:
+        stock && board.boxes.map((_, box) => stock[(i + box) % stock.length]),
       verse: verses[i],
       ...wordSlots(verses[i], board.boxes.length),
     }));
@@ -89,10 +105,10 @@ export function walk(board: Board, state: Position, d: Step): Position {
   return { player, boxes };
 }
 
-export function delivered(board: Board, state: Position, words?: string[]) {
+export function delivered(board: Board, state: Position, labels?: string[]) {
   return board.targets.every((at, i) => {
     const box = state.boxes.indexOf(at);
-    return box >= 0 && (!words || words[i] === words[box]);
+    return box >= 0 && (!labels || labels[i] === labels[box]);
   });
 }
 
@@ -111,18 +127,18 @@ function potentialOrigins(board: Board, target: number) {
 }
 
 // Breadth-first search on the current layout. Keep box order in the state
-// key because two boxes at the same positions can carry different words.
+// key because two boxes at the same positions can carry different labels.
 export function warehouseHint(
   board: Board,
   state: Position,
-  words?: string[],
+  labels?: string[],
 ): Step | "undo" | undefined {
-  if (delivered(board, state, words)) return;
+  if (delivered(board, state, labels)) return;
   const origins = board.targets.map((t) => potentialOrigins(board, t));
   const viable = (p: Position) =>
     p.boxes.every((at, i) =>
       origins.some(
-        (cells, j) => (!words || words[i] === words[j]) && cells.has(at),
+        (cells, j) => (!labels || labels[i] === labels[j]) && cells.has(at),
       ),
     );
   if (!viable(state)) return "undo";
@@ -139,7 +155,7 @@ export function warehouseHint(
       const k = key(next);
       if (seen.has(k)) continue;
       if (next.boxes !== position.boxes) {
-        if (delivered(board, next, words)) return first ?? d;
+        if (delivered(board, next, labels)) return first ?? d;
         if (!viable(next)) continue;
       }
       seen.add(k);

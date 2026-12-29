@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import styles from "./Warehouse.module.css";
+import type { Equipment } from "./services";
 import {
   type Position,
   type Round,
@@ -98,7 +99,7 @@ function Mover() {
   );
 }
 
-function Crate({ word }: { word?: string }) {
+function Crate({ word, icon }: { word?: string; icon?: string }) {
   return (
     <span className={styles.crate}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -133,11 +134,21 @@ function Crate({ word }: { word?: string }) {
         />
       </svg>
       {word && <b dir="rtl">{word}</b>}
+      {icon && (
+        <span aria-hidden="true" className={styles.icon}>
+          {icon}
+        </span>
+      )}
     </span>
   );
 }
 
-export default function WarehouseEngine(props: GameEngineProps) {
+export default function WarehouseEngine({
+  equipment,
+  ...props
+}: GameEngineProps & {
+  equipment?: Equipment[];
+}) {
   const [data, setData] = useState<WarehouseData>();
   const [failed, setFailed] = useState(false);
   const [wordMode, setWordMode] = useState(false);
@@ -150,11 +161,11 @@ export default function WarehouseEngine(props: GameEngineProps) {
     () =>
       data &&
       DealHistory.dealFreshRounds(
-        `WAREHOUSE:${props.level}`,
+        `${props.card.id}:${props.level}`,
         (r) => JSON.stringify(r.board.rows) + r.board.boxes,
-        () => dealWarehouse(data, props.level),
+        () => dealWarehouse(data, props.level, equipment),
       ),
-    [data, props.level, props.dealNonce],
+    [data, props.card.id, props.level, props.dealNonce, equipment],
   );
   if (failed)
     return <p role="alert">לא ניתן לטעון את המחסן. נסו לרענן את הדף.</p>;
@@ -185,34 +196,39 @@ function Warehouse({
   hintActive,
   dismissHint,
   paused,
+  reader,
 }: GameEngineProps & {
   round: Round;
   total: number;
   wordMode: boolean;
   toggle: () => void;
 }) {
-  const { board, verse, holes } = round;
+  const { board, verse, holes, cargo } = round;
   const words = wordMode ? round.words : undefined;
+  const labels = useMemo(
+    () => cargo?.map((item) => item.shelf) ?? words,
+    [cargo, words],
+  );
   const width = board.rows[0].length;
   const [history, setHistory] = useState<Position[]>([board]);
   const state = history[history.length - 1];
   const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
   const swiped = useRef(false);
   const hint = useMemo(
-    () => (hintActive ? warehouseHint(board, state, words) : undefined),
-    [hintActive, board, state, words],
+    () => (hintActive ? warehouseHint(board, state, labels) : undefined),
+    [hintActive, board, state, labels],
   );
   const locked = solved || paused;
 
   useEffect(() => {
     configureStage({
       total,
-      question: "דחפו את הארגזים למקום",
+      question: cargo ? "דחפו כל ארגז למדף המתאים" : "דחפו את הארגזים למקום",
       source: wordMode ? verse.source : "הזיזו את הדמות צעד אחד בכל פעם",
       hasHint: true,
       hintDurationMs: 4200,
     });
-  }, [configureStage, total, verse.source, wordMode]);
+  }, [configureStage, total, verse.source, wordMode, cargo]);
 
   const move = useCallback(
     (direction: Step) => {
@@ -221,9 +237,9 @@ function Warehouse({
       if (next === state) return;
       dismissHint();
       setHistory([...history, next]);
-      if (delivered(board, next, words)) submitAnswer(true);
+      if (delivered(board, next, labels)) submitAnswer(true);
     },
-    [locked, board, state, dismissHint, history, words, submitAnswer],
+    [locked, board, state, dismissHint, history, labels, submitAnswer],
   );
 
   useEffect(() => {
@@ -272,16 +288,40 @@ function Warehouse({
 
   return (
     <div className={styles.layout} data-testid="warehouse">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={wordMode}
-        className={styles.toggle}
-        onClick={toggle}
-        disabled={locked}
-      >
-        <span aria-hidden="true" /> השלמת מילים
-      </button>
+      {cargo ? (
+        <div className={styles.legend} data-testid="depot-key">
+          {cargo.map((item, i) => {
+            const actual = state.boxes.indexOf(board.targets[i]);
+            return (
+              <button
+                type="button"
+                key={item.shelf}
+                data-correct={actual < 0 ? undefined : actual === i}
+                onClick={() =>
+                  reader.speakText(item.name, { followUps: [item.shelf] })
+                }
+              >
+                <span aria-hidden="true">{item.icon}</span>
+                <strong>{item.name}</strong>
+                <span>
+                  <b>{i + 1}</b> {item.shelf}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={wordMode}
+          className={styles.toggle}
+          onClick={toggle}
+          disabled={locked}
+        >
+          <span aria-hidden="true" /> השלמת מילים
+        </button>
+      )}
       <div className={styles.stage}>
         {words && (
           <div className={styles.verse} dir="rtl" data-testid="warehouse-verse">
@@ -331,14 +371,15 @@ function Warehouse({
               const canMove = d && walk(board, state, d) !== state;
               const matched =
                 target >= 0 && box >= 0
-                  ? !words || words[target] === words[box]
+                  ? !labels || labels[target] === labels[box]
                   : undefined;
               const covered = box >= 0 || player;
               const name = player
                 ? "דמות"
                 : box >= 0
-                  ? `ארגז ${words?.[box] ?? ""}`
+                  ? `ארגז ${cargo?.[box]?.name ?? words?.[box] ?? ""}`
                   : "משבצת";
+              const shelf = cargo?.[target]?.shelf;
               return (
                 <button
                   key={at}
@@ -350,18 +391,23 @@ function Warehouse({
                   data-correct={matched}
                   data-target={target >= 0 ? target + 1 : undefined}
                   data-hint={(d && d === hint) || undefined}
-                  aria-label={`${name}${target >= 0 ? `, מקום ${target + 1}` : ""}${d ? `, ${steps[d].label}` : ""}`}
+                  aria-label={`${name}${target >= 0 ? `, מקום ${target + 1}` : ""}${shelf ? `, ${shelf}` : ""}${d ? `, ${steps[d].label}` : ""}`}
                   aria-disabled={locked || !canMove}
                   tabIndex={canMove ? 0 : -1}
                   onClick={(e) => {
-                    if (d && (!swiped.current || e.detail === 0)) move(d);
+                    if (swiped.current && e.detail !== 0) return;
+                    const spoken = cargo?.[box]?.name ?? shelf;
+                    if (spoken && !locked) reader.speakText(spoken);
+                    if (d) move(d);
                   }}
                 >
                   {player && <Mover />}
-                  {box >= 0 && <Crate word={words?.[box]} />}
+                  {box >= 0 && (
+                    <Crate word={words?.[box]} icon={cargo?.[box]?.icon} />
+                  )}
                   {target >= 0 && (
                     <span className={covered ? styles.marker : styles.target}>
-                      {words ? target + 1 : matched ? "✓" : "✦"}
+                      {labels ? target + 1 : matched ? "✓" : "✦"}
                     </span>
                   )}
                 </button>
@@ -377,9 +423,11 @@ function Warehouse({
               ? "חזרו מהלך אחד"
               : hint
                 ? `צעד אחד ${steps[hint].label}`
-                : words
-                  ? "התאימו כל מילה למקום הממוספר"
-                  : "הזיזו את הדמות צעד אחד בכל פעם"}
+                : cargo
+                  ? "התאימו את הציוד למדפים הממוספרים"
+                  : words
+                    ? "התאימו כל מילה למקום הממוספר"
+                    : "הזיזו את הדמות צעד אחד בכל פעם"}
         </span>
         <div className={styles.pad} dir="ltr">
           {directions.map((d) => (

@@ -8,6 +8,8 @@ import type { drag } from "./drag";
 
 export function ChoiceButton({
   label,
+  className,
+  pressed,
   badge,
   selected = false,
   correct = false,
@@ -24,6 +26,8 @@ export function ChoiceButton({
   dir,
 }: {
   label: string;
+  className?: string;
+  pressed?: boolean;
   badge?: string | number;
   selected?: boolean;
   correct?: boolean;
@@ -48,6 +52,7 @@ export function ChoiceButton({
 
   const cls = [
     "choice-tile spoken-control",
+    className,
     selected ? "choice-tile--selected" : "",
     correct ? "choice-tile--correct" : "",
     wrong ? "choice-tile--wrong" : "",
@@ -61,6 +66,7 @@ export function ChoiceButton({
       dir={dir}
       disabled={disabled}
       aria-label={label}
+      aria-pressed={pressed}
       data-testid={testId}
       data-destination={disabled ? undefined : destination}
       className={cls}

@@ -15,12 +15,47 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testEveryLessonStartsInTheHostedApp() async throws {
         let lessons = Catalog.shared.cards
-        XCTAssertEqual(lessons.count, 156)
+        XCTAssertEqual(lessons.count, 168)
         try await withWindow { window, reader, day in
             for lesson in lessons {
                 let level = try XCTUnwrap(lesson.levels.first, lesson.id)
                 try await show(lesson, level: level, day: day, window: window, reader: reader)
             }
+        }
+    }
+
+    @MainActor
+    func testServiceChartsAcceptCorrectionsThroughTheHostedBoard() async throws {
+        let charts: [(String, ServiceRound.Task)] = [("POLICE_RANKS", .order), ("IDF_UNITS", .parent)]
+        for (id, task) in charts {
+            try await checkRounds(id, .teen, [task.rawValue]) { s in
+                let choose = try XCTUnwrap(s.onNumber)
+                var open = Set(0..<3)
+                for card in 0..<3 {
+                    for target in open.sorted() {
+                        let before = s.pairs.answers
+                        choose(card)
+                        choose(target)
+                        if s.solved || s.pairs.answers == before {
+                            open.remove(target)
+                            break
+                        }
+                        XCTAssertTrue(s.retrying)
+                    }
+                    XCTAssertEqual(open.count, 2 - card)
+                    XCTAssertEqual(s.solved, card == 2)
+                }
+                XCTAssertFalse(s.hint)
+            }
+        }
+    }
+
+    @MainActor
+    func testDepotKeepsTheShelfPromptAndControlsAcrossMaps() async throws {
+        let questions = Array(repeating: WarehousePuzzle.depotQuestion, count: 4)
+        try await checkRounds("FIRE_RESCUE_DEPOT", .teen, questions) { s in
+            XCTAssertNotNil(s.onLetter)
+            XCTAssertTrue(s.source.contains("מדף"))
         }
     }
 

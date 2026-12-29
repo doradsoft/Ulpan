@@ -52,6 +52,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 vocabulary[label.text] = label
             }
         }
+        if let topic = lesson.topics.first, lesson.id.hasPrefix(topic + "_"), let pack = ServicePack.all[topic] {
+            // These cards share their prompts and spoken labels in answer_labels.tsv.
+            for text in pack.vocabulary { vocabulary[text] = answerReading(text) }
+        }
     }
 
     /// Phrases that a game puts together, such as an amount or a time.

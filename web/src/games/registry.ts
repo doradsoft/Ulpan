@@ -34,6 +34,7 @@ export type EngineFamily =
   | "slidingPicture"
   | "parking"
   | "warehouse"
+  | "services"
   | "colorPaths"
   | "wordSearch"
   | "arrowCrossword"
@@ -222,6 +223,18 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   RECYCLING: "world",
   ROAD_SAFETY: "world",
   EMERGENCY: "world",
+  IDF_RANKS: "services",
+  IDF_UNITS: "services",
+  IDF_DEPOT: "services",
+  POLICE_RANKS: "services",
+  POLICE_UNITS: "services",
+  POLICE_DEPOT: "services",
+  MDA_RANKS: "services",
+  MDA_UNITS: "services",
+  MDA_DEPOT: "services",
+  FIRE_RESCUE_RANKS: "services",
+  FIRE_RESCUE_UNITS: "services",
+  FIRE_RESCUE_DEPOT: "services",
   WEATHER: "world",
   MOON_PHASES: "world",
   EMOTIONS: "world",

@@ -29,12 +29,13 @@ internal class AnswerReadings(private val load: (String) -> String) {
             val count = if (minutes == 2) Reading("שתי", "ʃtˈej") else numeral(minutes) ?: return null
             return Reading("${rider.text} ${count.text} דקות", "${rider.ipa} ${count.ipa} dakˈot")
         }
+        labels[text]?.let { return it }
         // Appointment dates are displayed in Hebrew letters.
         if ('״' in text && text.all { it == '״' || it in 'א'..'ת' }) {
             val letters = text.replace('ם', 'מ').filterNot { it == '״' }.map(::letterName)
             if (letters.isNotEmpty()) return Reading(letters.joinToString(" ") { it.text }, letters.joinToString(" ") { it.ipa })
         }
-        return labels[text] ?: choices[text]
+        return choices[text]
     }
 
     private fun numeral(n: Int): Reading? = when (n) {

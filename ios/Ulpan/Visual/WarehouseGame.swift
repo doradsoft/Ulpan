@@ -32,6 +32,9 @@ struct WarehouseBook: Decodable {
 
         var width: Int { rows[0].count }
         var signature: String { "\(rows):\(player):\(boxes):\(targets)" }
+        var floor: Set<Int> {
+            Set(rows.joined().enumerated().compactMap { $0.element == "." ? $0.offset : nil })
+        }
     }
 
     struct Verse: Decodable, Sendable {
@@ -52,9 +55,19 @@ struct WarehouseBook: Decodable {
         return pack
     }()
 
-    func deal(_ level: Level) -> [WarehousePuzzle] {
+    func deal(_ level: Level, equipment: [ServicePack.Equipment] = []) -> [WarehousePuzzle] {
         let maps = boards.filter { $0.boxes.count == level.rawValue }
             .shuffled().prefix(4).sorted { $0.path.count < $1.path.count }
+        if !equipment.isEmpty {
+            var shelves = Set<String>()
+            let pool = equipment.shuffled().filter { shelves.insert($0.shelf).inserted }
+            precondition(pool.count >= level.rawValue)
+            return maps.enumerated().map { offset, map in
+                // The stored path pushes box i to target i. Rotate the equipment, never the destinations.
+                let cargo = map.boxes.indices.map { pool[(offset + $0) % pool.count] }
+                return WarehousePuzzle(map, equipment: cargo)
+            }
+        }
         return zip(maps, verses.shuffled()).map { WarehousePuzzle($0, $1) }
     }
 }
@@ -70,9 +83,12 @@ enum WarehouseAdvice: Equatable, Sendable {
 
 struct WarehousePuzzle: Sendable {
     static let question = "דחפו את הארגזים למקום"
+    static let depotQuestion = "דחפו כל ארגז למדף המתאים"
 
     let map: WarehouseBook.Map
-    let verse: WarehouseBook.Verse
+    let verse: WarehouseBook.Verse?
+    let equipment: [ServicePack.Equipment]
+    var depot: Bool { !equipment.isEmpty }
     let holes: [Int]
     let labels: [String]
     let floor: Set<Int>
@@ -80,9 +96,20 @@ struct WarehousePuzzle: Sendable {
     init(_ map: WarehouseBook.Map, _ verse: WarehouseBook.Verse) {
         self.map = map
         self.verse = verse
+        equipment = []
         holes = verse.holes.prefix(map.boxes.count).sorted()
         labels = holes.map { verse.words[$0] }
-        floor = Set(map.rows.joined().enumerated().compactMap { $0.element == "." ? $0.offset : nil })
+        floor = map.floor
+    }
+
+    init(_ map: WarehouseBook.Map, equipment: [ServicePack.Equipment]) {
+        precondition(equipment.count == map.boxes.count && Set(equipment.map(\.shelf)).count == equipment.count)
+        self.map = map
+        self.equipment = equipment
+        verse = nil
+        holes = []
+        labels = equipment.map(\.shelf)
+        floor = map.floor
     }
 
     var initial: WarehousePosition { WarehousePosition(player: map.player, boxes: map.boxes) }
@@ -117,7 +144,7 @@ struct WarehousePuzzle: Sendable {
     }
 
     func matches(_ box: Int, at target: Int, words: Bool) -> Bool {
-        !words || labels[box] == labels[target]
+        (!words && !depot) || labels[box] == labels[target]
     }
 
     func complete(_ state: WarehousePosition, words: Bool) -> Bool {
@@ -204,7 +231,7 @@ struct WarehouseRound {
     }
 
     mutating func useWords(_ enabled: Bool) {
-        guard enabled != words else { return }
+        guard !puzzle.depot, enabled != words else { return }
         words = enabled
         reset()
     }
@@ -252,6 +279,7 @@ private struct WarehouseFloor: View {
 
 private struct WarehouseCrate: View {
     let word: String?
+    let icon: String?
     let matched: Bool?
 
     var body: some View {
@@ -285,7 +313,11 @@ private struct WarehouseCrate: View {
                     }
                     context.stroke(plank, with: .color(outline), lineWidth: matched == nil ? 0.032 : 0.083)
                 }
-                if let word {
+                if let icon {
+                    Text(icon).font(.system(size: edge * 0.54))
+                        .frame(width: edge * 0.7, height: edge * 0.67)
+                        .background(Color.paper, in: RoundedRectangle(cornerRadius: edge * 0.09))
+                } else if let word {
                     Text(word).font(.perek(fixed: edge * 0.34, .bold))
                         .lineLimit(1).minimumScaleFactor(0.53).foregroundStyle(Color.ink)
                         .frame(width: edge * 0.86, height: edge * 0.43)
@@ -339,6 +371,7 @@ private struct WarehouseHelper: View {
 
 struct WarehouseGame: View {
     @ObservedObject var s: GameSession
+    var equipment: [ServicePack.Equipment] = []
     @State private var puzzles = [WarehousePuzzle]()
     @State private var words = false
 
@@ -351,10 +384,10 @@ struct WarehouseGame: View {
         }
         .onAppear {
             guard puzzles.isEmpty else { return }
-            puzzles = DealHistory.dealRounds(key: "WAREHOUSE:\(s.level.rawValue)",
+            puzzles = DealHistory.dealRounds(key: "\(s.id):\(s.level.rawValue)",
                                                signature: { $0.map.signature },
-                                               detail: { $0.verse.words.joined(separator: " ") }) {
-                WarehouseBook.shared.deal(s.level)
+                                               detail: { ($0.verse?.words ?? $0.labels).joined(separator: " ") }) {
+                WarehouseBook.shared.deal(s.level, equipment: equipment)
             }
         }
     }
@@ -375,16 +408,17 @@ private struct WarehouseBoard: View {
     private var animation: Animation? { reduceMotion ? nil : .easeOut(duration: 0.14) }
 
     private var instruction: String {
-        words ? "דחפו כל מילה למספר המתאים בקטע" : "הזיזו את המחסנאי ודחפו את הארגזים לסימנים"
+        if puzzle.depot { return "הזיזו את המחסנאי ודחפו כל ארגז למספר המדף שלו" }
+        return words ? "דחפו כל מילה למספר המתאים בקטע" : "הזיזו את המחסנאי ודחפו את הארגזים לסימנים"
     }
 
     private var status: String {
         if hint == .undo { return "הדרך חסומה. בטלו מהלך ונסו דרך אחרת" }
         if case let .step(direction) = hint { return "התקדמו צעד אחד \(direction.name)" }
-        if words && puzzle.labels.indices.contains(where: { i in
+        if (words || puzzle.depot) && puzzle.labels.indices.contains(where: { i in
             guard let word = puzzle.filling(i, in: round.state) else { return false }
             return word != puzzle.labels[i]
-        }) { return "המילה שבאדום שייכת למקום אחר" }
+        }) { return puzzle.depot ? "הארגז שבאדום שייך למדף אחר" : "המילה שבאדום שייכת למקום אחר" }
         return "מספר הצעדים \(round.history.count)"
     }
 
@@ -399,16 +433,20 @@ private struct WarehouseBoard: View {
                         board
                     }
                     VStack(spacing: 6) {
-                        mode
+                        if puzzle.depot { shelfKey } else { mode }
                         if words { excerpt }
                         controls
                     }.frame(width: side)
                 }.frame(width: size.width, height: size.height)
             } else {
                 VStack(spacing: 5) {
-                    HStack(spacing: 6) {
-                        mode
-                        if words { source }
+                    if puzzle.depot {
+                        shelfKey
+                    } else {
+                        HStack(spacing: 6) {
+                            mode
+                            if words { source }
+                        }
                     }
                     if words { excerpt }
                     board
@@ -419,7 +457,8 @@ private struct WarehouseBoard: View {
         }
         .frame(maxWidth: 1080, maxHeight: 880)
         .onAppear {
-            s.begin(total: total, question: WarehousePuzzle.question, source: instruction, hint: true, hintDuration: 5.5)
+            let question = puzzle.depot ? WarehousePuzzle.depotQuestion : WarehousePuzzle.question
+            s.begin(total: total, question: question, source: instruction, hint: true, hintDuration: 5.5)
             // The app shell maps letters to their zero-based keyboard position.
             s.onLetter = { key in
                 let wasd: [Int: WarehouseDirection] = [22: .up, 0: .left, 18: .down, 3: .right]
@@ -461,16 +500,49 @@ private struct WarehouseBoard: View {
         .disabled(s.solved).accessibilityIdentifier("warehouse-words")
     }
 
+    private var shelfKey: some View {
+        HStack(spacing: 6) {
+            ForEach(puzzle.equipment.indices, id: \.self) { i in
+                let item = puzzle.equipment[i]
+                let correct = puzzle.filling(i, in: round.state).map { $0 == item.shelf }
+                let color: Color = correct.map { $0 ? .tealGame : .red } ?? .ink
+                let name = "\(item.name), מדף \(i + 1), \(item.shelf)"
+                let read = { s.reader.read(spokenNumber(i + 1), followedBy: [item.name, item.shelf].compactMap(s.reader.reading)) }
+                Button(action: read) {
+                    VStack(spacing: 0) {
+                        HStack(spacing: 4) {
+                            Text("\(i + 1)").font(.perek(.body, .bold)).foregroundStyle(.white)
+                                .frame(width: 24, height: 24).background(color, in: Circle())
+                            Text(item.icon).font(.system(size: 22))
+                            if let correct {
+                                Image(systemName: correct ? "checkmark" : "xmark").font(.caption.bold())
+                            }
+                        }
+                        Text(item.name).font(.perek(.body, .bold))
+                        Text(item.shelf).font(.perek(.subheadline))
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.65).foregroundStyle(color)
+                    .padding(4).frame(maxWidth: .infinity)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(color.opacity(0.6), lineWidth: 2))
+                }
+                .buttonStyle(AnswerStyle(preview: read))
+                .accessibilityLabel(name).accessibilityIdentifier("depot-shelf-\(i)")
+            }
+        }.frame(maxWidth: 520)
+    }
+
     private var source: some View {
-        Text(puzzle.verse.source).font(.perek(.subheadline, .bold))
+        Text(puzzle.verse?.source ?? "").font(.perek(.subheadline, .bold))
             .lineLimit(1).minimumScaleFactor(0.65)
             .foregroundStyle(Color.tealGame).accessibilityIdentifier("warehouse-source")
     }
 
     /// An explicit RTL row keeps blank numbers attached to their words on both sides of a Hebrew phrase.
     private var excerpt: some View {
-        HStack(spacing: 4) {
-            ForEach(puzzle.verse.words.indices, id: \.self) { i in
+        let passage = puzzle.verse?.words ?? []
+        return HStack(spacing: 4) {
+            ForEach(passage.indices, id: \.self) { i in
                 if let target = puzzle.holes.firstIndex(of: i) {
                     let word = puzzle.filling(target, in: round.state)
                     let correct = word == puzzle.labels[target]
@@ -487,7 +559,7 @@ private struct WarehouseBoard: View {
                     .accessibilityValue(word == nil ? "" : correct ? "מתאים" : "לא מתאים")
                     .accessibilityIdentifier("warehouse-blank-\(target)")
                 } else {
-                    Text(puzzle.verse.words[i]).font(.perek(.headline)).foregroundStyle(Color.ink)
+                    Text(passage[i]).font(.perek(.headline)).foregroundStyle(Color.ink)
                 }
             }
         }
@@ -565,7 +637,7 @@ private struct WarehouseBoard: View {
                 }
                 WarehouseHelper().frame(width: unit, height: unit)
                     .position(point(round.state.player, unit))
-                if words {
+                if words || puzzle.depot {
                     ForEach(puzzle.map.targets.indices, id: \.self) { i in
                         let mark = puzzle.map.targets[i]
                         if round.state.boxes.contains(mark) || round.state.player == mark {
@@ -604,7 +676,7 @@ private struct WarehouseBoard: View {
         ZStack {
             Circle().fill(Color(hex: "C5EFD6"))
             Circle().strokeBorder(Color.tealGame, style: StrokeStyle(lineWidth: unit * 0.057, dash: [unit * 0.12, unit * 0.055]))
-            if words {
+            if words || puzzle.depot {
                 Text("\(i + 1)").font(.perek(fixed: unit * 0.47, .bold)).foregroundStyle(Color.ink)
             } else {
                 Circle().fill(Color.tealGame).frame(width: unit * 0.23, height: unit * 0.23)
@@ -617,7 +689,8 @@ private struct WarehouseBoard: View {
     private func crate(_ i: Int, _ unit: CGFloat) -> some View {
         let slot = round.state.boxes[i]
         let matched = puzzle.map.targets.firstIndex(of: slot).map { puzzle.matches(i, at: $0, words: words) }
-        return WarehouseCrate(word: words ? puzzle.labels[i] : nil, matched: matched)
+        return WarehouseCrate(word: words ? puzzle.labels[i] : nil,
+                              icon: puzzle.depot ? puzzle.equipment[i].icon : nil, matched: matched)
             .frame(width: unit, height: unit).position(point(slot, unit))
     }
 
@@ -646,7 +719,7 @@ private struct WarehouseBoard: View {
         }
         var labels = ["המחסנאי \(location(round.state.player))"]
         for (i, slot) in round.state.boxes.enumerated() {
-            let name = words ? puzzle.labels[i] : "ארגז"
+            let name = puzzle.depot ? puzzle.equipment[i].name : words ? puzzle.labels[i] : "ארגז"
             labels.append("\(name) \(location(slot))")
         }
         for (i, slot) in puzzle.map.targets.enumerated() { labels.append("יעד \(i + 1) \(location(slot))") }

@@ -36,7 +36,13 @@ class GameFilterTest {
     private val environment = listOf(Game.RECYCLING)
     private val safety = listOf(Game.ROAD_SAFETY, Game.EMERGENCY)
     private val services = setOf(Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE)
-    private val serviceGames = services.associateWith { listOf(Game.EMERGENCY) }
+    private val dedicated = mapOf(
+        Subcategory.IDF to listOf(Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT),
+        Subcategory.POLICE to listOf(Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT),
+        Subcategory.MDA to listOf(Game.MDA_RANKS, Game.MDA_UNITS, Game.MDA_DEPOT),
+        Subcategory.FIRE_RESCUE to listOf(Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT),
+    )
+    private val serviceGames = dedicated.mapValues { listOf(Game.EMERGENCY) + it.value }
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
     private val measurements = listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)
     private val emotions = listOf(Game.EMOTIONS)
@@ -249,7 +255,7 @@ class GameFilterTest {
             Game.LANG_ROOM to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
             Game.LANG_STORY to setOf(Subcategory.LANG_READING, Subcategory.LANG_VOCABULARY),
             Game.LANG_SHOP to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
-        )
+        ) + dedicated.flatMap { (topic, cards) -> cards.map { it to setOf(topic) } }
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
             assertEquals(game.name, children.map { it.category }.toSet(), game.categories)
@@ -319,7 +325,7 @@ class GameFilterTest {
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
-            Category.DAILY_LIFE to (timeGames + safety + environment + economics + measurements + emotions).sortedBy { it.ordinal },
+            Category.DAILY_LIFE to (timeGames + safety + dedicated.values.flatten() + environment + economics + measurements + emotions).sortedBy { it.ordinal },
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
@@ -544,7 +550,12 @@ class GameFilterTest {
                 Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE) + (pictureGames - Game.SLIDING_PICTURE) +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
-            Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
+            Difficulty.LITTLE to Game.entries - setOf(
+                Game.IDF_RANKS, Game.IDF_UNITS,
+                Game.POLICE_RANKS, Game.POLICE_UNITS,
+                Game.MDA_RANKS, Game.MDA_UNITS,
+                Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS,
+                Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
                 Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.TEMPERATURE,
                 Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA, Game.LOGIC_GATES,
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
