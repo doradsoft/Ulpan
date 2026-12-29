@@ -1,5 +1,6 @@
 package com.doradsoft.ulpan.sanctity
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -10,13 +11,51 @@ import org.junit.Test
 class SacredScreenTest {
     @get:Rule val ui = createComposeRule()
 
-    @Test fun mapHintsAndTourDirectionsLeadToTheCorrectStations() {
-        ui.setContent {
-            ChallengeRounds(Game.SANCTITY, {}, Difficulty.BIG) { level, random ->
-                sanctityRounds(level, random).drop(1)
-            }
-        }
+    @Test fun inspectThePlanThenReturnToTheSameStationAndDragItsName() {
+        ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
+        ui.onNodeWithTag("step-2").assertIsSelected().assertContentDescriptionEquals("תחנה 3")
+        ui.onNodeWithTag("sanctity-tour-clue").assertTextContains("חמש מאות", substring = true)
+        ui.onNodeWithTag("mount-toggle").performClick()
+        ui.onNodeWithTag("mount-plan").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("mount-zoom").assertIsDisplayed().performTouchInput { doubleClick() }
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "250%"))
+        ui.onNodeWithText("סגירה").performClick()
+        ui.onNodeWithTag("mount-toggle").performClick()
+        ui.onNodeWithTag("step-2").assertIsSelected()
+        val scene = ui.onNodeWithTag("mount-scene").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val name = ui.onNodeWithText("הר הבית").fetchSemanticsNode().boundsInRoot
+        ui.onRoot().performTouchInput { swipe(name.center, scene.center, 400) }
+        ui.onNodeWithText("✓  הר הבית").assertIsDisplayed()
+        ui.onNodeWithTag("step-8").performClick()
+        ui.onNodeWithTag("step-2").performClick()
+        ui.onNodeWithText("✓  הר הבית").assertExists()
+        ui.onNodeWithText("זיהיתם 1 מתוך 10", substring = true).assertExists()
+        ui.onNodeWithText("לתחנה הבאה").performClick()
+        ui.onNodeWithTag("step-3").assertIsSelected()
+    }
+
+    @Test fun tourRetriesAndVisitsAllTenStationsBeforeTheMapAndRings() {
+        ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.BIG, ::sanctityRounds) }
         fun SemanticsNodeInteraction.text() = fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+        val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four)
+        for (stop in listOf(2, 3, 4, 5, 6, 7, 8, 9, 0, 1)) {
+            ui.onNodeWithTag("step-$stop").assertIsSelected()
+            val name = degrees[stop].text
+            val choices = keys.indices.map { ui.onNodeWithTag("sanctity-tour-choice-$it").text() }
+            if (stop == 2) {
+                ui.onNodeWithText(choices.first { it != name }).performClick()
+                ui.onNodeWithText("נסו שוב").assertExists()
+                ui.onNodeWithTag("step-2").assertIsSelected()
+                ui.onNodeWithTag("hint").performClick()
+            }
+            ui.onRoot().performKeyInput { pressKey(keys[choices.indexOf(name)]) }
+            ui.onNodeWithText("נסו שוב").assertDoesNotExist()
+            ui.onNodeWithText("✓  $name").assertExists()
+            if (stop != 1) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
+        }
+        ui.onNodeWithTag("next-round").performClick()
+        ui.onNodeWithTag("mount-plan").assertIsDisplayed()
+        ui.onNodeWithTag("mount-toggle").assertDoesNotExist()
         val station = ui.onNodeWithTag("sanctity-map-progress")
         val rank = ui.onNodeWithText("דרגה ", substring = true)
         repeat(5) { step ->
@@ -36,26 +75,7 @@ class SacredScreenTest {
             ui.onNodeWithText("נסו שוב").assertDoesNotExist()
         }
         ui.onNodeWithTag("next-round").performClick()
-        val position = ui.onNodeWithText("עומדים ב: ", substring = true)
-        repeat(5) { step ->
-            ui.onNodeWithTag("sanctity-tour-progress").assertTextEquals("צעד ${step + 1} מתוך 5")
-            val inward = step % 2 == 0
-            val direction = if (inward) " ← מהי הדרגה הבאה פנימה?" else " → מהי הדרגה שלפניה מבחוץ?"
-            position.assertTextContains(direction, substring = true)
-            val here = position.text().removePrefix("עומדים ב: ").removeSuffix(direction)
-            val from = degrees.indices.single { degrees[it].text == here }
-            val destination = degrees[if (inward) from + 1 else from - 1].text
-            if (step == 1) {
-                (0..3).map { ui.onNodeWithTag("sanctity-tour-choice-$it") }
-                    .first { it.text() != destination }.performClick()
-                ui.onNodeWithText("נסו שוב").assertExists()
-                position.assertTextEquals("עומדים ב: $here$direction")
-                ui.onNodeWithTag("hint").performClick()
-            }
-            ui.onNodeWithText(destination).performClick()
-            ui.onNodeWithText("נסו שוב").assertDoesNotExist()
-        }
-        ui.onNodeWithTag("replay-rounds").assertExists()
+        ui.onNodeWithTag("sacred-count").assertTextEquals("0 מתוך 10")
     }
 
     @Test fun bannersKeepTheirSidesUntilTheColumnStage() {
@@ -73,7 +93,11 @@ class SacredScreenTest {
     }
 
     @Test fun rankMistakeHintAndProgress() {
-        ui.setContent { ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE, ::sanctityRounds) }
+        ui.setContent {
+            ChallengeRounds(Game.SANCTITY, {}, Difficulty.LITTLE) { level, random ->
+                sanctityRounds(level, random).takeLast(1)
+            }
+        }
         val card = ui.onNodeWithTag("sacred-piece-0")
         card.performScrollTo().performTouchInput { longClick() }
         card.assertIsNotSelected().performClick()
@@ -90,7 +114,6 @@ class SacredScreenTest {
             ui.onNodeWithTag("sacred-piece-$i").performClick()
             ui.onNodeWithTag("sacred-place-$i").performClick()
         }
-        ui.onNodeWithTag("next-round").performClick()
-        ui.onNodeWithTag("sanctity-map-progress").assertTextEquals("תחנה 1 מתוך 4 · מן החוץ (1) אל הקודש פנימה (10)")
+        ui.onNodeWithTag("replay-rounds").assertExists()
     }
 }

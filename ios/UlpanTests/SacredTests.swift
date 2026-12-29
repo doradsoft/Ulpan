@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Ulpan
 
@@ -15,27 +16,6 @@ final class SacredTests: XCTestCase {
             XCTAssertEqual(merged.names, lessons.degrees)
             XCTAssertEqual(merged.clue(0).isEmpty, level != .little)
 
-            let expectedCount = level == .little ? 4 : level == .big ? 5 : 6
-            let map = SanctityMapModel.deal(level)
-            XCTAssertEqual(map.stations.count, expectedCount)
-            XCTAssertEqual(Set(map.stations).count, expectedCount)
-            for (i, station) in map.stations.enumerated() {
-                XCTAssertEqual(Set(map.optionsByStation[i]).count, 4)
-                XCTAssertTrue(map.optionsByStation[i].contains(station))
-            }
-            let tour = SanctityTourModel.deal(level)
-            XCTAssertEqual(tour.steps.count, expectedCount)
-            if level == .little {
-                XCTAssertTrue(tour.steps.allSatisfy(\.inward))
-            } else {
-                XCTAssertTrue(tour.steps.contains { $0.inward } && tour.steps.contains { !$0.inward })
-            }
-            for (i, step) in tour.steps.enumerated() {
-                XCTAssertTrue((0..<10).contains(step.answer))
-                XCTAssertEqual(Set(tour.optionsByStep[i]).count, 4)
-                XCTAssertTrue(tour.optionsByStep[i].contains(step.answer))
-                XCTAssertFalse(tour.optionsByStep[i].contains(step.from))
-            }
             let camps = lessons.deal("CAMPS", level)
             XCTAssertEqual(Set(camps.map(\.formation)), ["DESERT", "CITY"])
             let desert = camps.first { $0.formation == "DESERT" }!
@@ -43,6 +23,74 @@ final class SacredTests: XCTestCase {
             XCTAssertEqual(city.names, ["מחנה ישראל", "מחנה לויה", "מחנה שכינה"])
             XCTAssertEqual(desert.place(2), "מחצר המשכן פנימה")
             XCTAssertEqual(city.place(2), "משער העזרה פנימה")
+        }
+    }
+
+    @MainActor func testEachDegreeHasItsModelViewsAndSource() throws {
+        XCTAssertEqual(lessons.mount.map(\.id), ["town", "jerusalem", "mount", "chel", "women",
+                                                 "israel", "priests", "laver", "hall", "stone"])
+        for place in lessons.mount {
+            XCTAssertFalse(place.clue.isEmpty || place.source.isEmpty)
+            XCTAssertTrue(place.x > 0 && place.x < 1 && place.y > 0 && place.y < 1)
+            for stem in [place.scene, place.walk, place.plan] {
+                let size = try XCTUnwrap(Art.load(stem), stem).size
+                XCTAssertEqual(size.width * 9, size.height * 16, stem)
+            }
+        }
+    }
+
+    func testTourRetryRevisitAndWrapToUnansweredStations() throws {
+        for level in [Level.little, .big, .teen] {
+            var tour = SanctityVisit(.tour, level: level)
+            XCTAssertEqual(lessons.degrees[tour.target], "הר הבית")
+            let first = tour.options[tour.position]
+            let miss = try XCTUnwrap(first.first { $0 != tour.target })
+            XCTAssertEqual(tour.select(miss), false)
+            XCTAssertEqual(tour.wrong, miss)
+            XCTAssertNil(tour.next)
+            XCTAssertTrue(tour.solved.isEmpty)
+            tour.jump(to: 4)
+            XCTAssertNil(tour.wrong)
+            XCTAssertEqual(tour.select(4), true)
+            tour.jump(to: 2)
+            XCTAssertEqual(tour.options[tour.position], first)
+            XCTAssertEqual(tour.select(2), true)
+            tour.jump(to: 4)
+            XCTAssertNil(tour.select(4))
+            XCTAssertEqual(tour.solved.count, 2)
+            tour.jump(to: 2)
+            for expected in [3, 5, 6, 7, 8, 9, 0, 1] {
+                let next = try XCTUnwrap(tour.next)
+                tour.jump(to: next)
+                XCTAssertEqual(tour.target, expected)
+                XCTAssertEqual(Set(tour.options[next]).count, 2 * level.rawValue)
+                XCTAssertEqual(tour.select(expected), true)
+            }
+            XCTAssertNil(tour.next)
+            XCTAssertTrue(tour.complete)
+        }
+    }
+
+    func testMapSamplesAllThreeRegionsAndAdvancesOnlyOnCorrectIdentification() throws {
+        for level in [Level.little, .big, .teen] {
+            var map = SanctityVisit(.map, level: level)
+            let count = level == .little ? 4 : level == .big ? 5 : 6
+            XCTAssertEqual(map.stations.count, count)
+            XCTAssertEqual(Set(map.stations).count, count)
+            for region in [0...2, 3...6, 7...9] {
+                XCTAssertTrue(map.stations.contains(where: region.contains))
+            }
+            for (i, station) in map.stations.enumerated() {
+                XCTAssertEqual(Set(map.options[i]).count, 4)
+                let other = try XCTUnwrap(map.options[i].first { $0 != station })
+                XCTAssertEqual(map.select(other), false)
+                XCTAssertNil(map.next)
+                XCTAssertEqual(map.target, station)
+                XCTAssertEqual(map.select(station), true)
+                if let next = map.next { map.jump(to: next) }
+            }
+            XCTAssertTrue(map.complete)
+            XCTAssertNil(map.next)
         }
     }
 

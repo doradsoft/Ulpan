@@ -43,6 +43,7 @@ internal interface Challenge {
     val boardWidth: Dp get() = 940.dp
     val stepsPerPhase: Int? get() = null
     val progressValue: Int get() = 0
+    val onEnter: (() -> Unit)? get() = null
     fun onNumber(index: Int): Boolean? = null
     fun onNumber(index: Int, reader: BoardReader<Reading>): Boolean? = onNumber(index)
     fun onLetter(index: Int, reader: BoardReader<Reading>): Boolean? = null
@@ -150,7 +151,7 @@ internal fun ChallengeRounds(
             onLetter = if (steps == null && game != Game.CONTINENTS) null else { slot ->
                 if (!solved) round.onLetter(slot, reader)?.let(::checkAnswer)
             },
-            physicalLetters = steps != null, onEnter = if (solved) ::advance else null)
+            physicalLetters = steps != null, onEnter = if (solved) ::advance else round.onEnter)
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
