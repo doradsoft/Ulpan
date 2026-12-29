@@ -419,6 +419,7 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.TERUMOT -> Triple(R.drawable.logo_terumot, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.LULAV -> Triple(R.drawable.logo_lulav, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.HANUKKIAH -> Triple(R.drawable.logo_hanukkiah, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.SHOFAR -> Triple(R.drawable.logo_shofar, Color(0xFFFFE1CD), Color(0xFFDD9770))
         Game.BEIN_ADAM -> Triple(R.drawable.logo_bein_adam, Color(0xFFFFE1E7), Color(0xFFD6828C))
         Game.GENDER_NUMBERS -> Triple(R.drawable.logo_gender_numbers, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.WORD_ROOTS -> Triple(R.drawable.logo_word_roots, Color(0xFFE1F2D4), Color(0xFF8ABB7E))

@@ -176,6 +176,10 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
+  shofar: dynamic(() => import("@/games/engines/ShofarEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   lightSequence: dynamic(() => import("@/games/engines/LightSequenceEngine"), {
     ssr: false,
     loading: LoadingBoard,
