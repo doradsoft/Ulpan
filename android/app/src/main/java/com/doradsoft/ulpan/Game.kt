@@ -380,6 +380,8 @@ enum class Game(
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.KORACH, Parasha.REEH, Parasha.KI_TAVO)),
     HANUKKIAH("הדלקת חנוכייה", "מניחים ומדליקים את נרות החנוכה לפי ההלכה", "סבב", allLevels,
         setOf(Subcategory.HALACHA), setOf(Occasion.HANUKKAH), setOf(Parasha.MIKETZ)),
+    SHOFAR("קול השופר", "תוקעים תשר״ת, תש״ת ותר״ת בנשימות ארוכות וקצרות", "סבב", allLevels,
+        setOf(Subcategory.HALACHA), setOf(Occasion.HIGH_HOLIDAYS), setOf(Parasha.EMOR, Parasha.PINCHAS)),
     BEIN_ADAM("בין אדם לחברו", "מצוות של חסד, כבוד ודרך ארץ בחיי היום־יום", "סבב", allLevels,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.KEDOSHIM, Parasha.KI_TETZE)),
     GENDER_NUMBERS("זכר, נקבה ושם המספר", "מתאימים תארים ומספרים בעברית תקנית", "סבב", allLevels - Difficulty.BABY,

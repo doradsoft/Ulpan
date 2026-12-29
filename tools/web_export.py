@@ -119,7 +119,7 @@ def export_web(out_dir: Path) -> None:
         for button in range(6):
             effect = f"light_{button}.wav"
             shutil.copyfile(assets / effect, audio_dir / effect)
-        for sound in ("noa.onnx", "noa.json", "applause.pcm", "uh_oh.pcm"):
+        for sound in ("noa.onnx", "noa.json", "applause.pcm", "uh_oh.pcm", "shofar.wav"):
             src_file = assets / sound
             if src_file.is_file():
                 shutil.copyfile(src_file, audio_dir / sound)

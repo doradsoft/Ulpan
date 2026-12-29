@@ -26,6 +26,7 @@ export type EngineFamily =
   | "puzzlesMazesBoards"
   | "mitzvot"
   | "world"
+  | "shofar"
   | "lightSequence"
   | "handWashing"
   | "blockModels"
@@ -235,6 +236,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   KOSHER_SIGNS: "mitzvot",
   TERUMOT: "mitzvot",
   HANUKKIAH: "mitzvot",
+  SHOFAR: "shofar",
 
   OPPOSITES: "wordsAndOrder",
   SYNONYMS: "wordsAndOrder",
