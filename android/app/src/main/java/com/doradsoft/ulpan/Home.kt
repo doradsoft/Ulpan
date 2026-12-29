@@ -67,10 +67,9 @@ internal fun Home(
     var searching by rememberSaveable { mutableStateOf(false) }
     // Search the filtered catalog before grouping it into rows or series. Keep the library
     // composed underneath the dialog so both scroll axes retain their exact positions.
-    if (searching) GameSearch(games, close = { searching = false }) {
-        searching = false
-        open(it)
-    }
+    // Home is held by the activity's SaveableStateHolder during a game. Only
+    // dismissing the dialog explicitly should discard its query and grid state.
+    if (searching) GameSearch(games, close = { searching = false }, open = open)
     var choosing by rememberSaveable { mutableStateOf(false) }
     if (choosing) FilterDialog(filter, today, close = { choosing = false }) {
         update(it)
@@ -412,8 +411,21 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.ANIMAL_HOMES -> Triple(R.drawable.logo_animal_homes, Color(0xFFFFE7D1), Color(0xFFD89452))
         Game.RECYCLING -> Triple(R.drawable.logo_recycling, Color(0xFFE1F2D4), Color(0xFF8ABB7E))
         Game.ROAD_SAFETY -> Triple(R.drawable.logo_road_safety, Color(0xFFFFE2D5), Color(0xFFDA9379))
+        Game.IDF_RANKS -> Triple(R.drawable.logo_idf_ranks, Color(0xFFE6F0D2), Color(0xFF99B476))
+        Game.IDF_UNITS -> Triple(R.drawable.logo_idf_units, Color(0xFFE6F0D2), Color(0xFF99B476))
+        Game.IDF_DEPOT -> Triple(R.drawable.logo_idf_depot, Color(0xFFE6F0D2), Color(0xFF99B476))
+        Game.POLICE_RANKS -> Triple(R.drawable.logo_police_ranks, Color(0xFFDFECFF), Color(0xFF92B2D8))
+        Game.POLICE_UNITS -> Triple(R.drawable.logo_police_units, Color(0xFFDFECFF), Color(0xFF92B2D8))
+        Game.POLICE_DEPOT -> Triple(R.drawable.logo_police_depot, Color(0xFFDFECFF), Color(0xFF92B2D8))
+        Game.MDA_RANKS -> Triple(R.drawable.logo_mda_ranks, Color(0xFFFFE3E0), Color(0xFFDE9A96))
+        Game.MDA_UNITS -> Triple(R.drawable.logo_mda_units, Color(0xFFFFE3E0), Color(0xFFDE9A96))
+        Game.MDA_DEPOT -> Triple(R.drawable.logo_mda_depot, Color(0xFFFFE3E0), Color(0xFFDE9A96))
+        Game.FIRE_RESCUE_RANKS -> Triple(R.drawable.logo_fire_rescue_ranks, Color(0xFFFFF0CD), Color(0xFFDDA956))
+        Game.FIRE_RESCUE_UNITS -> Triple(R.drawable.logo_fire_rescue_units, Color(0xFFFFF0CD), Color(0xFFDDA956))
+        Game.FIRE_RESCUE_DEPOT -> Triple(R.drawable.logo_fire_rescue_depot, Color(0xFFFFF0CD), Color(0xFFDDA956))
         Game.EMERGENCY -> Triple(R.drawable.logo_emergency, Color(0xFFDDF3F7), Color(0xFF77B4C4))
         Game.PRAYER_ORDER -> Triple(R.drawable.logo_prayer_order, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
+        Game.OSEH_SHALOM -> Triple(R.drawable.logo_oseh_shalom, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.HAND_WASHING -> Triple(R.drawable.logo_hand_washing, Color(0xFFDCEEFF), Color(0xFF86AEDD))
         Game.SHABBAT_HAVDALAH -> Triple(R.drawable.logo_shabbat_havdalah, Color(0xFFFFEDC1), Color(0xFFD8A751))
         Game.SHABBAT_MELACHOT -> Triple(R.drawable.logo_shabbat_melachot, Color(0xFFE7E1FF), Color(0xFFAB98DE))

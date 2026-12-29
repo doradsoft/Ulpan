@@ -98,8 +98,8 @@ struct Home: View {
             .accessibilityHidden(libraryCovered)
 
             if searching {
+                // LibraryRoot keeps Home mounted behind a game. Keep the search and its scroll view too.
                 GameSearch(games: choices, close: { searching = false }) { game in
-                    searching = false
                     launch(game, from: "home")
                 }
             } else if showingSeries, let series = activeSeries {
@@ -292,7 +292,9 @@ private struct GameSearch: View {
     let games: [Lesson]
     let close: () -> Void
     let launch: (Lesson) -> Void
+    @Environment(\.isEnabled) private var enabled
     @State private var query = ""
+    @State private var openedID: String?
     @FocusState private var editing: Bool
 
     var body: some View {
@@ -305,34 +307,50 @@ private struct GameSearch: View {
             let cardWidth = max(1, min(270, (width + gap) / CGFloat(columns) - gap))
             VStack(spacing: 10) {
                 field
-                ScrollView {
-                    if matches.isEmpty {
-                        Text("לא נמצאו משחקים").font(.perek(.title3, .bold))
-                            .padding().accessibilityIdentifier("search-empty")
-                    } else {
-                        LazyVGrid(columns: Array(repeating: GridItem(.fixed(cardWidth), spacing: gap), count: columns), spacing: gap + 4) {
-                            ForEach(matches) { game in
-                                Button {
-                                    editing = false
-                                    launch(game)
-                                } label: {
-                                    LibraryCard(item: .single(game), layout: LibraryCardLayout(width: cardWidth))
-                                }
-                                .buttonStyle(.plain).accessibilityIdentifier("game-" + game.id)
-                            }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        if matches.isEmpty {
+                            Text("לא נמצאו משחקים").font(.perek(.title3, .bold))
+                                .padding().accessibilityIdentifier("search-empty")
+                        } else {
+                            results(matches, columns: columns, width: cardWidth, gap: gap)
                         }
-                        .padding(.vertical, 5)
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .accessibilityIdentifier("search-results")
+                    .id(query)
+                    .onChange(of: enabled) { _, active in
+                        guard active, let id = openedID else { return }
+                        openedID = nil
+                        // Without an anchor SwiftUI moves only as far as necessary after a resize.
+                        if matches.contains(where: { $0.id == id }) { proxy.scrollTo(id) }
                     }
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .id(query)
             }
             .frame(width: width).frame(maxWidth: .infinity).padding(.top, 8)
         }
         .background(Color.paper.ignoresSafeArea())
         .accessibilityAction(.escape) { dismiss() }
-        .onAppear { editing = true }
+        .onAppear { editing = enabled && openedID == nil }
         .onChange(of: query) { _, value in if value.isEmpty { dismiss() } }
+    }
+
+    private func results(_ matches: [Lesson], columns: Int, width: CGFloat, gap: CGFloat) -> some View {
+        let items = Array(repeating: GridItem(.fixed(width), spacing: gap), count: columns)
+        return LazyVGrid(columns: items, spacing: gap + 4) {
+            ForEach(matches) { game in
+                Button {
+                    editing = false
+                    openedID = game.id
+                    launch(game)
+                } label: {
+                    LibraryCard(item: .single(game), layout: LibraryCardLayout(width: width))
+                }
+                .buttonStyle(.plain).accessibilityIdentifier("game-" + game.id)
+                .id(game.id)
+            }
+        }
+        .padding(.vertical, 5)
     }
 
     private var field: some View {
@@ -357,6 +375,7 @@ private struct GameSearch: View {
     }
 
     private func dismiss() {
+        guard enabled else { return }
         editing = false
         close()
     }

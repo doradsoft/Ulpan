@@ -190,6 +190,27 @@ class HomeTest {
     }
 
     @Test
+    fun searchKeepsTheChosenGameVisibleThroughBothReturnPaths() {
+        tap("open-search")
+        val field = ui.onNodeWithTag("search-field")
+        field.performTextReplacement("י")
+        val target = "search-game-LANG_DAILY"
+        ui.onNodeWithTag("search-results").performScrollToNode(hasTestTag(target))
+        for (useBack in listOf(true, false)) {
+            ui.onNodeWithTag(target).assertIsDisplayed().performClick()
+            ui.onNodeWithTag("game-toolbar").assertExists()
+            if (useBack) ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+            else ui.onNodeWithContentDescription("לאולפן").performClick()
+            field.assertTextEquals("י").assertIsNotFocused()
+            ui.onNodeWithTag(target).assertIsDisplayed()
+        }
+        ui.onNodeWithTag("close-search").performClick()
+        ui.onNodeWithTag("search-panel").assertDoesNotExist()
+        tap("open-search")
+        field.assertTextEquals("")
+    }
+
+    @Test
     fun searchPausesTheScrolledLibraryAndOpensASeriesMemberDirectly() {
         val row = ui.inLibrary("carousel-VISUAL_PERCEPTION")
         val selectors = hasAnyAncestor(hasTestTag("carousel-VISUAL_PERCEPTION")) and
@@ -225,6 +246,9 @@ class HomeTest {
         ui.onNodeWithTag("series-view").assertDoesNotExist()
         ui.onNodeWithTag("shelf-prompt").assertExists()
         ui.onNodeWithContentDescription("לאולפן").performClick()
+        field.assertTextEquals(Game.SHELF_ADD.title)
+        ui.onNodeWithTag("search-game-SHELF_ADD").assertIsDisplayed()
+        ui.onNodeWithTag("close-search").performClick()
         checkPosition()
         search().assertTextEquals("")
         ui.onNodeWithTag("close-search").performClick()

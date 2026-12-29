@@ -1,6 +1,7 @@
 package com.doradsoft.ulpan
 
 import android.view.KeyEvent
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -88,6 +90,7 @@ private fun Magnifier() {
 @Composable
 internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Unit) {
     var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    var lastChoice by rememberSaveable { mutableStateOf<String?>(null) }
     val results = remember(games, query.text) { games.matchingTitles(query.text) }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val focus = remember { FocusRequester() }
@@ -108,7 +111,10 @@ internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Un
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Magnifier()
                 BasicTextField(query, onValueChange = { value ->
-                    if (value.text.isEmpty() && query.text.isNotEmpty()) close() else query = value
+                    if (value.text.isEmpty() && query.text.isNotEmpty()) close() else {
+                        if (query.text != value.text) lastChoice = null
+                        query = value
+                    }
                 }, modifier = Modifier.weight(1f).focusRequester(focus).testTag("search-field")
                     .semantics { contentDescription = label },
                     singleLine = true, textStyle = TextStyle(fontFamily = Body, fontSize = 22.sp, color = Ink),
@@ -129,21 +135,33 @@ internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Un
                     drawLine(Teal, Offset(size.width, 0f), Offset(0f, size.height), 3.dp.toPx(), StrokeCap.Round)
                 }
             }
-            LaunchedEffect(focus) { focus.requestFocus() }
+            LaunchedEffect(focus) { if (lastChoice == null) focus.requestFocus() }
             if (results.isEmpty()) {
                 Text("לא נמצאו משחקים", Modifier.align(Alignment.CenterHorizontally)
                     .semantics { liveRegion = LiveRegionMode.Polite }, fontFamily = Body, fontWeight = FontWeight.Bold,
                     fontSize = 20.sp, color = Ink)
             } else key(results) {
                 // A new set starts at the top. Its scrolling is independent of the library behind it.
-                LazyVerticalGrid(GridCells.Adaptive(272.dp), modifier = Modifier.testTag("search-results"),
+                val grid = rememberLazyGridState()
+                // Saveable grid coordinates are exact at the same size. A rotation
+                // or a dismissed IME can change how many columns or rows fit.
+                LaunchedEffect(grid) {
+                    val chosen = lastChoice ?: return@LaunchedEffect
+                    val index = results.indexOfFirst { it.name == chosen }
+                    if (index < 0) return@LaunchedEffect
+                    val layout = snapshotFlow { grid.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
+                    val item = layout.visibleItemsInfo.firstOrNull { it.key == chosen }
+                    if (item == null || item.offset.y < layout.viewportStartOffset ||
+                        item.offset.y + item.size.height > layout.viewportEndOffset) grid.scrollToItem(index)
+                }
+                LazyVerticalGrid(GridCells.Adaptive(272.dp), state = grid, modifier = Modifier.testTag("search-results"),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(vertical = 4.dp)) {
                     items(results, key = { it.name }) { game ->
                         val (art, fill, edge) = gameCardStyle(game)
                         Pressable(Modifier.fillMaxWidth(), fill, edge, tag = "search-game-${game.name}", onClick = {
-                            // Home saves its state on launch. Never restore the previous search on the next visit.
-                            query = TextFieldValue()
+                            lastChoice = game.name
+                            keyboard?.hide()
                             open(game)
                         }) {
                             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically,

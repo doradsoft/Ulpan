@@ -62,7 +62,11 @@ def read(report):
         if "timeToInitialDisplayMs" in row["metrics"]:
             runs = row["metrics"]["timeToInitialDisplayMs"]["runs"]
         else:
-            runs = [max(frames) for frames in row["sampledMetrics"]["frameDurationCpuMs"]["runs"]]
+            # The emulator sometimes records no frame in an iteration. That measures nothing, neither fast nor slow.
+            every = row["sampledMetrics"]["frameDurationCpuMs"]["runs"]
+            runs = [max(frames) for frames in every if frames]
+            if len(runs) * 2 <= len(every):
+                raise ValueError(f"{row['name']}: only {len(runs)} of {len(every)} iterations recorded frames")
         print(f"{row['name']}: {', '.join(f'{run:.0f}' for run in runs)} ms", flush=True)
         values[row["name"]] = median(runs)
     if values.keys() != CHECKS.keys():

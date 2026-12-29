@@ -16,7 +16,7 @@ final class WarehouseTests: XCTestCase {
                 let deal = book.deal(level)
                 XCTAssertEqual(deal.count, 4)
                 XCTAssertEqual(Set(deal.map { $0.map.signature }).count, 4)
-                XCTAssertEqual(Set(deal.map { $0.verse.words }).count, 4)
+                XCTAssertEqual(Set(deal.compactMap { $0.verse?.words }).count, 4)
                 XCTAssertTrue(deal.allSatisfy { $0.map.boxes.count == level.rawValue })
             }
         }
@@ -124,7 +124,7 @@ final class WarehouseTests: XCTestCase {
         round.useWords(true)
         XCTAssertTrue(round.words)
         XCTAssertEqual(round.state, puzzle.initial)
-        XCTAssertEqual(round.puzzle.verse.words, verse.words)
+        XCTAssertEqual(round.puzzle.verse?.words, verse.words)
         XCTAssertTrue(round.history.isEmpty)
         for step in [WarehouseDirection.left, .up, .right] { XCTAssertTrue(round.step(step)) }
         XCTAssertEqual(round.state.boxes, [22])

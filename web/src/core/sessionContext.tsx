@@ -13,7 +13,12 @@ import { DEFAULT_FILTER } from "./catalog";
 import { HebrewDay } from "./hebrewCalendar";
 import type { GameFilterState, Level } from "./types";
 
+// Local to this tab's mounted app. Search text never enters the URL or history.
+type SearchReturn = { query: string; top: number; game: string };
+
 interface UlpanSessionContextValue {
+  searchReturn: SearchReturn | null;
+  setSearchReturn: (value: SearchReturn | null) => void;
   filter: GameFilterState;
   setFilter: React.Dispatch<React.SetStateAction<GameFilterState>>;
   level: Level;
@@ -46,6 +51,7 @@ export function UlpanSessionProvider({
   const [carouselPages, setCarouselPagesState] = useState<
     Record<string, number>
   >({});
+  const [searchReturn, setSearchReturn] = useState<SearchReturn | null>(null);
   const [homeScrollY, setHomeScrollY] = useState(0);
   const [returnSeriesId, setReturnSeriesId] = useState<string | null>(null);
 
@@ -111,6 +117,8 @@ export function UlpanSessionProvider({
       setCarouselPage,
       homeScrollY,
       setHomeScrollY,
+      searchReturn,
+      setSearchReturn,
       returnSeriesId,
       setReturnSeriesId,
     }),
@@ -122,6 +130,7 @@ export function UlpanSessionProvider({
       markPlayed,
       playedIds,
       returnSeriesId,
+      searchReturn,
       setCarouselPage,
       soundOn,
       today,

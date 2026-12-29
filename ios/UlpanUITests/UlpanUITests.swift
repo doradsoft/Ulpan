@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 final class UlpanUITests: XCTestCase {
@@ -33,9 +34,89 @@ final class UlpanUITests: XCTestCase {
         member.tap()
         XCTAssertTrue(app.buttons["sound"].waitForExistence(timeout: 25))
         app.buttons["home"].firstMatch.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(member.isHittable)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        clear.tap()
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         XCTAssertTrue(little.isSelected)
         XCTAssertEqual(search.frame.minY, position, accuracy: 1)
+    }
+
+    @MainActor func testSearchReturnsToTheSameResultsUntilExplicitlyClosed() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"]
+        app.launch()
+        let search = app.buttons["open-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 25))
+        search.tap()
+        let field = app.textFields["game-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        // A punctuation query matches several titles without requiring a Hebrew keyboard.
+        field.typeText("?")
+        for id in ["CLOCK", "SHELF_NUMBERS"] {
+            let result = app.buttons["game-" + id]
+            XCTAssertTrue(result.waitForExistence(timeout: 5))
+            XCTAssertFalse(app.buttons["game-GATES"].exists)
+            result.tap()
+            let home = app.buttons["home"].firstMatch
+            XCTAssertTrue(home.waitForExistence(timeout: 25))
+            home.tap()
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            XCTAssertEqual(field.value as? String, "?")
+            XCTAssertTrue(result.isHittable)
+            XCTAssertFalse(app.keyboards.firstMatch.exists)
+        }
+        app.buttons["search-clear"].tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        XCTAssertTrue(app.buttons["game-GATES"].waitForExistence(timeout: 5))
+        XCTAssertNotEqual(field.value as? String, "?")
+    }
+
+    @MainActor func testSearchKeepsScrollAndRevealsTheChosenCardAfterRotation() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"]
+        app.launch()
+        let search = app.buttons["open-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 25))
+        search.tap()
+        let field = app.textFields["game-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("\n")
+        let results = app.scrollViews["search-results"]
+        XCTAssertTrue(results.waitForExistence(timeout: 5))
+        results.swipeUp()
+        let viewport = results.frame
+        let card = try XCTUnwrap(results.buttons.allElementsBoundByIndex.first {
+            $0.identifier.hasPrefix("game-") && $0.identifier != "game-TYPING" &&
+                $0.isHittable && viewport.contains($0.frame)
+        })
+        let selected = app.buttons[card.identifier]
+        let position = card.frame.minY
+        let home = app.buttons["home"].firstMatch
+        selected.tap()
+        XCTAssertTrue(home.waitForExistence(timeout: 25))
+        home.tap()
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        XCTAssertTrue(selected.isHittable)
+        XCTAssertEqual(selected.frame.minY, position, accuracy: 2)
+
+        selected.tap()
+        XCTAssertTrue(home.waitForExistence(timeout: 25))
+        let device = XCUIDevice.shared
+        let orientation = device.orientation
+        defer { device.orientation = orientation }
+        device.orientation = orientation.isLandscape ? .portrait : .landscapeLeft
+        home.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        XCTAssertTrue(selected.isHittable)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
     }
 
     @MainActor func testHomeToGameAndBack() {

@@ -27,12 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.jigsaw.puzzleArea
+import com.doradsoft.ulpan.speech.answerClick
 
 @Composable
-internal fun WarehouseBoard(round: WarehouseRound, solved: Boolean, walk: (WarehouseStep) -> Unit) {
+internal fun WarehouseBoard(round: WarehouseRound, solved: Boolean, walk: (WarehouseStep) -> Unit, say: (String) -> Unit) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Row(Modifier.widthIn(max = 380.dp).fillMaxWidth().height(58.dp),
+        if (round.delivery) Shelves(round, say) else Row(Modifier.widthIn(max = 380.dp).fillMaxWidth().height(58.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             for (mode in listOf(false, true)) {
                 val active = mode == round.wordMode
@@ -46,7 +47,7 @@ internal fun WarehouseBoard(round: WarehouseRound, solved: Boolean, walk: (Wareh
                 }
             }
         }
-        if (round.wordMode) WarehousePassage(round)
+        if (!round.delivery && round.wordMode) WarehousePassage(round)
         BoxWithConstraints(Modifier.widthIn(max = 590.dp).weight(1f, fill = false).aspectRatio(1f)) {
             val layout = remember(constraints, round) {
                 WarehouseLayout(round.map.side, constraints.maxWidth.toFloat())
@@ -64,13 +65,35 @@ private fun WarehouseText(label: String, ink: Color, modifier: Modifier = Modifi
 }
 
 @Composable
+private fun Shelves(round: WarehouseRound, say: (String) -> Unit) {
+    Row(Modifier.widthIn(max = 580.dp).fillMaxWidth().height(66.dp).padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        round.equipment.forEachIndexed { index, item ->
+            val here = round.atTarget(index)
+            val tint = when {
+                here == null -> Color(0xFFF9EEDC)
+                round.mismatch(index) -> Color(0xFFFFD6D0)
+                else -> Color(0xFFCBEFDF)
+            }
+            Column(Modifier.weight(1f).fillMaxHeight().background(tint, RoundedCornerShape(12.dp))
+                .testTag("warehouse-shelf-$index").answerClick(onPreview = { say(item.shelf) }) { say(item.shelf) }
+                .padding(horizontal = 5.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                WarehouseText("${index + 1} · ${item.shelf}", Teal)
+                if (here != null) WarehouseText(here, Ink, max = 15)
+            }
+        }
+    }
+}
+
+@Composable
 private fun WarehousePassage(round: WarehouseRound) {
+    val verse = checkNotNull(round.verse)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        WarehouseText(round.verse.source, Teal, Modifier.testTag("warehouse-source").semantics { heading() }, 17)
+        WarehouseText(verse.source, Teal, Modifier.testTag("warehouse-source").semantics { heading() }, 17)
         FlowRow(Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            round.verse.words.forEachIndexed { index, word ->
+            verse.words.forEachIndexed { index, word ->
                 val target = round.holes.indexOf(index)
                 if (target < 0) {
                     WarehouseText(word, Ink, Modifier.align(Alignment.CenterVertically), 21)
@@ -137,7 +160,12 @@ private fun WarehouseGrid(
                 cell == position.player -> "המחסנאי"
                 else -> "משבצת פנויה"
             }
-            val destination = if (target < 0) "" else if (round.wordMode) " יעד ${target + 1}" else " יעד"
+            val destination = when {
+                target < 0 -> ""
+                round.delivery -> " מדף ${round.equipment[target].shelf}"
+                round.wordMode -> " יעד ${target + 1}"
+                else -> " יעד"
+            }
             val step = WarehouseStep.entries.firstOrNull { map.adjacent(position.player, it) == cell }
             val possible = step != null && map.move(position, step) != null && !solved
             Box(puzzleArea(area).testTag("warehouse-cell-$cell").semantics {
@@ -147,7 +175,7 @@ private fun WarehouseGrid(
             } else Modifier), contentAlignment = Alignment.Center) {
                 if (word != null) {
                     Box(Modifier.fillMaxWidth(.81f).fillMaxHeight(.48f), contentAlignment = Alignment.Center) {
-                        WarehouseText(word, Color(0xFF573319), Modifier.testTag("warehouse-label-$box"), 23)
+                        WarehouseText(round.equipment.getOrNull(box)?.icon ?: word, Color(0xFF573319), Modifier.testTag("warehouse-label-$box"), 26)
                     }
                 }
                 if (target >= 0 && round.wordMode) {

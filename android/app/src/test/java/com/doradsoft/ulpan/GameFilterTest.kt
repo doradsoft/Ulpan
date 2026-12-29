@@ -36,13 +36,20 @@ class GameFilterTest {
     private val environment = listOf(Game.RECYCLING)
     private val safety = listOf(Game.ROAD_SAFETY, Game.EMERGENCY)
     private val services = setOf(Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE)
-    private val serviceGames = services.associateWith { listOf(Game.EMERGENCY) }
+    private val dedicated = mapOf(
+        Subcategory.IDF to listOf(Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT),
+        Subcategory.POLICE to listOf(Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT),
+        Subcategory.MDA to listOf(Game.MDA_RANKS, Game.MDA_UNITS, Game.MDA_DEPOT),
+        Subcategory.FIRE_RESCUE to listOf(Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT),
+    )
+    private val serviceGames = dedicated.mapValues { listOf(Game.EMERGENCY) + it.value }
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
     private val measurements = listOf(Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE)
     private val emotions = listOf(Game.EMOTIONS)
     private val timeGames = listOf(Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION, Game.HEBREW_CALENDAR)
     private val halachaGames = listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
-        Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.HAND_WASHING, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+        Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.OSEH_SHALOM, Game.HAND_WASHING,
+            Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
         Game.TERUMOT, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM)
     private val tanakhGames = listOf(Game.REFUGE, Game.TRIBES, Game.KOSHER_SIGNS, Game.CREATION)
     private val mishnaGames = listOf(Game.TEMPLE, Game.BLESSINGS, Game.FRAGRANCE, Game.SANCTITY, Game.AFTER_BLESSING)
@@ -193,6 +200,7 @@ class GameFilterTest {
             Game.ROAD_SAFETY to setOf(Subcategory.SAFETY),
             Game.EMERGENCY to services + Subcategory.SAFETY,
             Game.PRAYER_ORDER to setOf(Subcategory.HALACHA),
+            Game.OSEH_SHALOM to setOf(Subcategory.HALACHA),
             Game.HAND_WASHING to setOf(Subcategory.HALACHA),
             Game.SHABBAT_HAVDALAH to setOf(Subcategory.HALACHA),
             Game.SHABBAT_MELACHOT to setOf(Subcategory.HALACHA),
@@ -249,7 +257,7 @@ class GameFilterTest {
             Game.LANG_ROOM to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
             Game.LANG_STORY to setOf(Subcategory.LANG_READING, Subcategory.LANG_VOCABULARY),
             Game.LANG_SHOP to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_GRAMMAR),
-        )
+        ) + dedicated.flatMap { (topic, cards) -> cards.map { it to setOf(topic) } }
         assertEquals(assignments, Game.entries.associateWith { it.subcategories })
         for ((game, children) in assignments) {
             assertEquals(game.name, children.map { it.category }.toSet(), game.categories)
@@ -319,7 +327,7 @@ class GameFilterTest {
     fun selectingAParentIncludesAllItsGamesWhileAChildExcludesItsSiblings() {
         val byParent = mapOf(
             Category.MATH to (fractionGames + arithmeticGames + geometryGames + algebra).sortedBy { it.ordinal },
-            Category.DAILY_LIFE to (timeGames + safety + environment + economics + measurements + emotions).sortedBy { it.ordinal },
+            Category.DAILY_LIFE to (timeGames + safety + dedicated.values.flatten() + environment + economics + measurements + emotions).sortedBy { it.ordinal },
             Category.HEBREW to listOf(Game.GATES) + writingGames + points + Game.ARTICULATION + reading,
             Category.TORAH to (gateGames + writingGames + mishnaGames + halachaGames + tanakhGames).distinct().sortedBy { it.ordinal },
             Category.HISTORY to listOf(Game.FIRST_ZION, Game.CHIEF_RABBIS),
@@ -544,7 +552,12 @@ class GameFilterTest {
                 Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE) + (pictureGames - Game.SLIDING_PICTURE) +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
-            Difficulty.LITTLE to Game.entries - setOf(Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
+            Difficulty.LITTLE to Game.entries - setOf(
+                Game.IDF_RANKS, Game.IDF_UNITS,
+                Game.POLICE_RANKS, Game.POLICE_UNITS,
+                Game.MDA_RANKS, Game.MDA_UNITS,
+                Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS,
+                Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
                 Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.TEMPERATURE,
                 Game.MAGNETS, Game.ELEMENTS, Game.DOMAINS, Game.PHYLA, Game.LOGIC_GATES,
                 Game.VISUAL_MATRIX, Game.SHAPE_ANALOGY, Game.TRAVEL, Game.ELECTRIC_POWER,
@@ -556,7 +569,7 @@ class GameFilterTest {
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.PLURALS,
                 Game.ANIMAL_HOMES, Game.PHONEMES, Game.WEEKDAYS, Game.EMOTIONS, Game.RHYMES, Game.FACE_PARTS, Game.HAND_WASHING,
-                Game.DIRECTION_ODD, Game.CURSIVE_MATCH, Game.CREATION, Game.ANIMAL_DIET),
+                Game.DIRECTION_ODD, Game.CURSIVE_MATCH, Game.CREATION, Game.ANIMAL_DIET, Game.OSEH_SHALOM),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(age = level)

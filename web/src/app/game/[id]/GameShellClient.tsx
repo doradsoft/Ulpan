@@ -184,6 +184,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  osehShalom: dynamic(() => import("@/games/engines/OsehShalomEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   blockModels: dynamic(() => import("@/games/engines/BlockModelsEngine"), {
     ssr: false,
     loading: LoadingBoard,
@@ -204,6 +208,10 @@ const ENGINE_COMPONENTS: Record<
     loading: LoadingBoard,
   }),
   warehouse: dynamic(() => import("@/games/engines/WarehouseEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
+  services: dynamic(() => import("@/games/engines/ServicesEngine"), {
     ssr: false,
     loading: LoadingBoard,
   }),
@@ -267,6 +275,7 @@ export function GameShellClient({
     today: liveToday,
     markPlayed,
     returnSeriesId,
+    searchReturn,
   } = useUlpanSession();
 
   // Freeze Hebrew date on game entry across replays & level changes (spec.md)
@@ -319,13 +328,15 @@ export function GameShellClient({
 
   const goBack = useCallback(() => {
     reader.stop();
-    if (returnSeriesId) {
+    if (searchReturn?.game === card.id) {
+      router.back();
+    } else if (returnSeriesId) {
       router.push(`/series/${returnSeriesId.toLowerCase()}/`);
     } else {
       // Home restores both scroll axes after rendering the filtered library.
       router.push("/", { scroll: false });
     }
-  }, [reader, returnSeriesId, router]);
+  }, [reader, returnSeriesId, router, searchReturn, card.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
