@@ -135,6 +135,17 @@ struct LibraryFilter: Equatable {
         }
     }
 
+    /// Only Home repeats shared games. Search and random play use the unique eligible list.
+    func gamesByTopic(_ eligible: [Lesson]) -> [String: [Lesson]] {
+        var rows = [String: [Lesson]]()
+        for game in eligible {
+            for topic in game.topics where !selected || topics.isEmpty || topics.contains(topic) {
+                rows[topic, default: []].append(game)
+            }
+        }
+        return rows
+    }
+
     /// Collapse a row's eligible games into Series (2+), standalone Single (1), or omit (0).
     func rowItems(for rowGames: [Lesson]) -> [LibraryRowItem] {
         let byId = Dictionary(uniqueKeysWithValues: rowGames.map { ($0.id, $0) })

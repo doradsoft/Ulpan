@@ -124,7 +124,8 @@ class HomeTest {
     fun populatedSubcategoriesStackAtFullLibraryWidth() {
         val rows = arrayOf(
             Subcategory.ARITHMETIC, Subcategory.FRACTIONS, Subcategory.GEOMETRY, Subcategory.ALGEBRA,
-            Subcategory.TIME, Subcategory.SAFETY, Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
+            Subcategory.TIME, Subcategory.SAFETY, Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE,
+            Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS, Subcategory.WRITING, Subcategory.READING, Subcategory.NIQQUD, Subcategory.ARTICULATION,
             Subcategory.PARASHA, Subcategory.TANAKH, Subcategory.MISHNA, Subcategory.HALACHA, Subcategory.JERUSALEM,
             Subcategory.YISHUV,
             Subcategory.VISUAL_PERCEPTION, Subcategory.PUZZLES, Subcategory.MEMORY, Subcategory.QUANTITY,
@@ -431,7 +432,8 @@ class HomeTest {
         ui.onNodeWithTag("subcategory-EMOTIONS").assertIsOn()
         ui.onNodeWithTag("category-MATH").assertIsOff()
         apply()
-        assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS)
+        assertLibrary(Subcategory.TIME, Subcategory.SAFETY, Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE,
+            Subcategory.ENVIRONMENT, Subcategory.ECONOMICS, Subcategory.MEASUREMENTS, Subcategory.EMOTIONS)
         ui.inLibrary("subject-DAILY_LIFE").assertTextEquals("יום-יום")
         ui.inLibrary("carousel-TIME")
         ui.onNodeWithTag("series-ANALOG_CLOCK_SERIES").assertIsDisplayed()

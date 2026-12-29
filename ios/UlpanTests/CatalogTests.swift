@@ -6,7 +6,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 159)
+        XCTAssertEqual(catalog.cards.count, 160)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -18,10 +18,49 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(selected.allSatisfy { $0.topics == [history.id] })
         for card in catalog.cards {
             XCTAssertTrue(!card.levels.isEmpty && !card.topics.isEmpty)
+            XCTAssertEqual(Set(card.topics).count, card.topics.count, card.id)
             XCTAssertTrue(Set(card.topics).isSubset(of: ids))
             XCTAssertNotNil(Art.load(card.art), card.art)
             XCTAssertTrue(["Visual", "Hebrew", "Language", "Math", "Sacred", "Science", "Quiz", "Continents"].contains(card.screen))
         }
+    }
+
+    @MainActor
+    func testEmergencyAppearsInEachServiceRowButOnlyOnceInSearchAndRandomPlay() {
+        let day = HebrewDay.today()
+        let services = ["IDF", "POLICE", "MDA", "FIRE_RESCUE"]
+        let topics = Catalog.shared.topics.filter { $0.category == "יום-יום" && services.contains($0.id) }
+        XCTAssertEqual(topics.map(\.id), services)
+        XCTAssertEqual(topics.map(\.name), ["צה״ל", "משטרה", "מד״א", "כיבוי אש"])
+
+        var filter = LibraryFilter(selected: true, age: .little)
+        for service in services {
+            filter.topics = [service]
+            let games = filter.games(on: day)
+            XCTAssertEqual(games.map(\.id), ["EMERGENCY"], service)
+            XCTAssertEqual(Array(filter.gamesByTopic(games).keys), [service])
+        }
+
+        filter.topics = Set(services + ["SAFETY"])
+        let games = filter.games(on: day)
+        let rows = filter.gamesByTopic(games)
+        XCTAssertEqual(Set(rows.keys), filter.topics)
+        for service in services {
+            XCTAssertEqual(filter.rowItems(for: rows[service] ?? []).map(\.id), ["game-EMERGENCY"], service)
+        }
+        XCTAssertEqual(filter.rowItems(for: rows["SAFETY"] ?? []).map(\.id), ["series-DAILY_SAFETY"])
+        XCTAssertEqual(LibrarySearch.results(for: "חִירוּם", in: games).map(\.id), ["EMERGENCY"])
+        XCTAssertEqual(games.map(\.id), ["ROAD_SAFETY", "EMERGENCY"])
+        DealHistory.clear()
+        defer { DealHistory.clear() }
+        let picks = (0..<2).compactMap { _ in DealHistory.pickGame(games)?.id }
+        XCTAssertEqual(Set(picks), ["ROAD_SAFETY", "EMERGENCY"])
+
+        filter.age = .baby
+        let baby = filter.games(on: day)
+        XCTAssertEqual(baby.map(\.id), ["ROAD_SAFETY"])
+        XCTAssertEqual(Array(filter.gamesByTopic(baby).keys), ["SAFETY"])
+        XCTAssertTrue(LibrarySearch.results(for: "חירום", in: baby).isEmpty)
     }
 
     func testSearchNormalizesTitlesAndQueriesAndFindsIndividualSeriesMembers() {
