@@ -140,7 +140,8 @@ final class LessonBookUITests: XCTestCase {
                 card.press(forDuration: 0.08, thenDragTo: target)
             }
             XCTAssertEqual(target.value as? String, text)
-            XCTAssertFalse(card.exists && card.isHittable)
+            // XCTest raises, instead of answering false, when asked whether an empty frame is hittable.
+            XCTAssertFalse(card.exists && !card.frame.isEmpty && card.isHittable)
             if compact {
                 (page == 1 ? next : previous).tap()
                 assertPage(app, 3 - page)
