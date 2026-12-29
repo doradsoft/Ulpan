@@ -28,6 +28,7 @@ export type EngineFamily =
   | "world"
   | "shofar"
   | "lightSequence"
+  | "lulav"
   | "osehShalom"
   | "handWashing"
   | "blockModels"
@@ -258,6 +259,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   GENDER_NUMBERS: "wordsAndOrder",
   WORD_ROOTS: "wordsAndOrder",
   CREATION: "wordsAndOrder",
+  LULAV: "lulav",
   PRAYER_ORDER: "wordsAndOrder",
   OSEH_SHALOM: "osehShalom",
   SHABBAT_HAVDALAH: "wordsAndOrder",
