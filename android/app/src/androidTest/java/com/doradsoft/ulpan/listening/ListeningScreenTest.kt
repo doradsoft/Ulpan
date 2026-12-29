@@ -10,8 +10,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
@@ -54,17 +52,13 @@ class ListeningScreenTest {
         assertEquals(data.verses.map { it.source }.toSet(), verses)
     }
 
-    private lateinit var window: WindowInfo
     private fun show(game: Game, round: ListeningRound) {
         ui.setContent {
-            window = LocalWindowInfo.current
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalGameOptions provides GameOptions(round.level, {}, false, {})) {
-                Box(Modifier.background(Paper)) { ChallengeRounds(game, {}, round.level) { _, _ -> listOf(round) } }
+                FocusedWindow { Box(Modifier.background(Paper)) { ChallengeRounds(game, {}, round.level) { _, _ -> listOf(round) } } }
             }
         }
-        // The calls wait while another window has focus.
-        ui.waitUntil(8_000) { window.isWindowFocused }
         ui.onNodeWithTag("listening-start").performScrollTo()
         capture(round, "start")
         ui.onNodeWithTag("listening-start").performClick()
