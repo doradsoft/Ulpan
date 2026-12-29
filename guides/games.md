@@ -431,3 +431,9 @@ Tap or click a group, or press the key on its badge. Each shelf carries items ou
 In **אלקטרוניקה → מתח נמוך**, light the lamps on a simulated circuit board. Drag from one gold terminal to another or tap the two terminals in turn. Tap a connected terminal to remove its lead. Crossing leads stay separate. The hint shows a possible next connection.
 
 Little children start with a battery, one lamp and a fitted lead. Big children also operate a switch. Teens connect two lamps in series. Any order works if every component lies on a [single closed path](https://www.physicsclassroom.com/reviews/Electric-Circuits/Electric-Circuits-Review-Answers). Press the switch to close the path and see the lamps light up.
+
+### נענוע ארבעת המינים
+
+In **הלכה**, wave the four species in the hands of a boy who faces east. Pull them out toward an arrow and back to his chest, three times to every way. One touch can hold all of the waves. A tap on an arrow waves once. The order goes by the custom that the question names: מזרח, דרום, מערב, צפון, למעלה and למטה in מנהג אשכנז, and דרום, צפון, מזרח, למעלה, למטה and מערב in מנהג ספרד. A mistake keeps what was already done.
+
+Little children follow the arrow that glows. Big children have the order written above the board, and then wave from memory. Teens wave from memory to the words of הודו לה׳ in Hallel, and rest at the Name. Keys 1 to 6 are the arrows clockwise from the top. The hint lights up the next arrow.

@@ -27,6 +27,7 @@ export type EngineFamily =
   | "mitzvot"
   | "world"
   | "lightSequence"
+  | "lulav"
   | "blockModels"
   | "tangram"
   | "slidingPicture"
@@ -241,6 +242,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   GENDER_NUMBERS: "wordsAndOrder",
   WORD_ROOTS: "wordsAndOrder",
   CREATION: "wordsAndOrder",
+  LULAV: "lulav",
   PRAYER_ORDER: "wordsAndOrder",
   SHABBAT_HAVDALAH: "wordsAndOrder",
   SHABBAT_MELACHOT: "wordsAndOrder",
