@@ -28,16 +28,22 @@ final class SanctityUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["retry"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.buttons["mount-stop-2"].isSelected)
         app.buttons["רמז"].tap()
-        let hint = answers.matching(NSPredicate(format: "value == %@", "רמז")).firstMatch
+        let hint = answers.matching(NSPredicate(format: "label == %@ AND value == %@", "הר הבית", "רמז")).firstMatch
         XCTAssertTrue(hint.waitForExistence(timeout: 3))
-        XCTAssertEqual(hint.label, "הר הבית")
-        hint.tap()
+        // The timed hint can disappear between accessibility snapshots.
+        answers["mount-answer-2"].tap()
         let next = app.buttons["mount-next"]
         XCTAssertTrue(next.waitForExistence(timeout: 3))
         next.tap()
         XCTAssertTrue(app.buttons["mount-stop-3"].isSelected)
+        // Switch back during the approach. Its frame sheet must not cover navigation.
         app.buttons["mount-stop-2"].tap()
-        XCTAssertTrue(app.buttons["mount-identified"].label.contains("הר הבית"))
+        let identified = app.buttons["mount-identified"]
+        XCTAssertTrue(identified.waitForExistence(timeout: 5))
+        XCTAssertTrue(identified.label.contains("הר הבית"))
+        XCTAssertFalse(close.exists)
+        XCTAssertTrue(app.buttons["mount-stop-2"].isSelected)
+        XCTAssertFalse(app.buttons["mount-stop-3"].isSelected)
         XCTAssertEqual(answers.count, 0)
         next.tap()
         XCTAssertTrue(app.buttons["mount-stop-3"].isSelected)

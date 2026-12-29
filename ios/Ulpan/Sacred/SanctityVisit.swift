@@ -130,6 +130,8 @@ struct SanctityVisitBoard: View {
                             if done {
                                 Image(systemName: "checkmark.circle.fill").font(.caption)
                                     .foregroundStyle(Color.tealGame, Color.white)
+                                    .accessibilityHidden(true)
+                                    .allowsHitTesting(false)
                             }
                         }
                 }
@@ -138,6 +140,7 @@ struct SanctityVisitBoard: View {
                 .accessibilityValue(done ? lessons.degrees[v.stations[i]] : "טרם זוהתה")
                 .accessibilityIdentifier("mount-stop-\(i)")
                 .accessibilityAddTraits(current ? .isSelected : [])
+                .accessibilityRemoveTraits(current ? [] : .isSelected)
             }
         }.frame(maxWidth: 540)
     }

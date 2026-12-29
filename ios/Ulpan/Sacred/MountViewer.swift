@@ -29,6 +29,7 @@ struct MountViewer: View {
                         .padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Color.black.opacity(0.65), in: Capsule()).padding(6)
                 }
+                .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .accessibilityLabel(plan ? "הגדלת המפה" : "הגדלת התמונה")
         .accessibilityValue("הדמיית בית שני")
@@ -74,9 +75,14 @@ private struct MountPicture: View {
                     .position(x: w * station.x, y: h * station.y)
                     .accessibilityHidden(true)
             } else if animate, !reduceMotion, frame < 16, let strip = Art.load(station.walk) {
-                // The 4x4 contact sheet contains successive camera positions in the 3D model.
-                Image(uiImage: strip).resizable().frame(width: w * 4, height: h * 4)
-                    .offset(x: -w * CGFloat(frame % 4), y: -h * CGFloat(frame / 4))
+                // Draw only inside the viewport. A clipped, oversized Image can still
+                // intercept taps on the station strip when it moves behind the buttons.
+                Canvas { context, size in
+                    context.draw(Image(uiImage: strip), in: CGRect(
+                        x: -size.width * CGFloat(frame % 4), y: -size.height * CGFloat(frame / 4),
+                        width: size.width * 4, height: size.height * 4))
+                }
+                    .allowsHitTesting(false)
                     .accessibilityHidden(true)
                     .task {
                         while frame < 16 {
