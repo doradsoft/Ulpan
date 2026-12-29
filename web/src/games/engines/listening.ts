@@ -15,23 +15,30 @@ export interface Call {
   art?: string;
   /** The caller jumps to the wrong side. */
   trick?: boolean;
+  /** The time from a move to the next call. */
+  rest?: number;
+  /** Only sounds like a side, so the player stays. */
+  decoy?: boolean;
 }
 
 /** All times are in milliseconds. A window of 0 waits for the player and repeats a missed call. */
 export interface Pace {
   window: number;
-  rest: number;
   /** The least time of the noise, which then has to stop. 0 when the player stays in place. */
   noise: number;
   hush: number;
 }
 
+/** Everything but the window and the number of calls is by stage. */
 interface SeaPace {
   window: number;
-  rest: number;
   calls: number;
+  rests: number[][];
   things: number[];
   tricks: number[];
+  decoys: number[];
+  starts: number[];
+  nots: number[];
 }
 
 interface Verse {
@@ -45,6 +52,12 @@ export interface ListeningData {
   sea: {
     sides: [Spoken, Spoken];
     things: { word: Spoken; art: string; side: Place }[];
+    /** Words that sound like each side. */
+    decoys: [Spoken[], Spoken[]];
+    /** False starts before each side. */
+    starts: [Spoken[], Spoken[]];
+    /** Each side as "not" the other one. */
+    nots: [Spoken, Spoken];
     paces: SeaPace[];
   };
   haman: {
@@ -75,7 +88,12 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /** Sides for one run. Staying is as much an answer as jumping, but never three times in a row. */
-export function dealSides(count: number, level: Level, random: () => number) {
+export function dealSides(
+  count: number,
+  level: Level,
+  random: () => number,
+  least = 2,
+) {
   if (level === 0)
     return Array.from({ length: count }, (_, i) => (i % 2) as Place);
   for (;;) {
@@ -86,7 +104,7 @@ export function dealSides(count: number, level: Level, random: () => number) {
     const stays = sides.map((side, i) => side === (i ? sides[i - 1] : 1));
     const total = stays.filter(Boolean).length;
     if (
-      total >= 2 &&
+      total >= least &&
       count - total >= 3 &&
       !stays.some((stay, i) => stay && stays[i + 1] && stays[i + 2])
     )
@@ -102,9 +120,19 @@ export function dealSea(
   random = Math.random,
 ): ListeningRound {
   const pace = data.paces[level];
-  const sides = dealSides(pace.calls, level, random);
+  const least = Math.max(2, pace.decoys[stage] + 1);
+  const sides = dealSides(pace.calls, level, random, least);
   const places = sides.map((_, i) => i);
-  const things = new Set(shuffled(places, random).slice(0, pace.things[stage]));
+  // A decoy sounds like the other side, where the player must not go.
+  const stays = places.filter((i) => sides[i] === (i ? sides[i - 1] : 1));
+  const decoys = new Set(shuffled(stays, random).slice(0, pace.decoys[stage]));
+  const free = shuffled(
+    places.filter((i) => !decoys.has(i)),
+    random,
+  );
+  const starts = new Set(free.splice(0, pace.starts[stage]));
+  const nots = new Set(free.splice(0, pace.nots[stage]));
+  const things = new Set(free.splice(0, pace.things[stage]));
   const tricks = new Set(shuffled(places, random).slice(0, pace.tricks[stage]));
   const pools = [0, 1].map((side) =>
     shuffled(
@@ -112,18 +140,28 @@ export function dealSea(
       random,
     ),
   );
+  const sounds = data.decoys.map((words) => shuffled(words, random));
+  const one = <T>(items: T[]) => items[Math.floor(random() * items.length)];
   return {
     start: 1,
-    pace: { window: pace.window, rest: pace.rest, noise: 0, hush: 0 },
+    pace: { window: pace.window, noise: 0, hush: 0 },
     calls: sides.map((target, i) => {
       const thing = things.has(i) ? pools[target].pop() : undefined;
+      let spoken = thing?.word ?? data.sides[target];
+      if (decoys.has(i)) spoken = sounds[1 - target].pop() ?? spoken;
+      else if (starts.has(i)) spoken = one(data.starts[target]);
+      else if (nots.has(i)) spoken = data.nots[target];
+      const last = spoken[0].lastIndexOf(" ");
       return {
-        spoken: thing?.word ?? data.sides[target],
+        spoken,
         art: thing?.art,
         target,
         hold: pace.window,
-        key: 0,
+        // A move counts only once the caller really names the side.
+        key: last < 0 ? 0 : syllables(spoken[0].slice(0, last)),
         trick: tricks.has(i),
+        rest: one(pace.rests[stage]),
+        decoy: decoys.has(i),
       };
     }),
   };
@@ -136,7 +174,7 @@ export function dealHaman(
   random = Math.random,
 ): ListeningRound[] {
   const { window, hold, noise, hush } = data.paces[level];
-  const pace = { window, rest: 0, noise, hush };
+  const pace = { window, noise, hush };
   const phrase = (spoken: Spoken, kind: 0 | 1 | 2, art?: string): Call => ({
     spoken,
     target: kind === 1 ? 1 : 0,
@@ -281,9 +319,9 @@ export class CallRun {
   }
 
   private pass() {
-    const { noise, rest } = this.round.pace;
+    const { noise } = this.round.pace;
     this.phase = noise ? "noise" : "rest";
-    this.left = noise || rest;
+    this.left = noise || (this.call.rest ?? 0);
   }
 
   private next() {

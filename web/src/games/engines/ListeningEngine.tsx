@@ -158,9 +158,11 @@ function Board({
       autoReadQuestion: stage === 0,
       source: haman
         ? (round.source ?? "מרעישים, ואז משתתקים ומקשיבים")
-        : level
-          ? "מי שטועה חוזר להתחלה"
-          : "מקשיבים וקופצים",
+        : !level
+          ? "מקשיבים וקופצים"
+          : round.calls.some((call) => call.decoy)
+            ? "לא כל מילה מקפיצה, ומי שטועה חוזר להתחלה"
+            : "מי שטועה חוזר להתחלה",
       hasHint: !haman || level > 0,
       hintDurationMs: 5000,
     });
@@ -264,6 +266,8 @@ function Board({
       if (readerRef.current.activeText && run.phase !== "missed") return;
       if (haman) move(rattle.on(now) ? 1 : 0);
       run.tick(passed);
+      // Nothing of the next call was heard yet.
+      if (run.attempt !== had) setSyllable(-1);
       if (run.phase !== was || run.attempt !== had) redraw();
     }, 40);
     return () => window.clearInterval(timer);
@@ -403,11 +407,20 @@ function Shore({
   level,
   solved,
   hintActive,
+  syllable,
   move,
 }: Scene & { move: (to: Place) => void }) {
   const { call, phase, place, attempt } = run;
   const press = useRef<{ x: number; swiped: boolean } | null>(null);
   const calling = !solved && phase !== "ready" && phase !== "missed";
+  // What was heard until now, so that reading ahead does not help. After a
+  // mistake the whole call stays, to compare it with what was heard.
+  const whole = level === 0 || phase === "missed";
+  const heard = call.spoken[0]
+    .split(/(?=[| ])/)
+    .slice(0, whole ? undefined : syllable + 1)
+    .join("")
+    .replace(/\|/g, "");
   // A friend who shows toddlers the way, and teases the older ones.
   const hop =
     !calling || (level > 0 && !call.trick)
@@ -460,14 +473,14 @@ function Shore({
           className={styles.megaphone}
         />
       </div>
-      {calling && (
+      {(calling || phase === "missed") && (
         <output
           key={`bubble-${attempt}`}
           className={styles.bubble}
           data-testid="call"
         >
-          {call.art && <img src={art(call.art)} alt="" />}
-          <b>{call.spoken[0].replace(/\|/g, "")}</b>
+          {call.art && heard && <img src={art(call.art)} alt="" />}
+          <b>{heard}</b>
         </output>
       )}
       <div

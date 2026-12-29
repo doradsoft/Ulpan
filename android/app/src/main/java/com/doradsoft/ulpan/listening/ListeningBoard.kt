@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.science.illustration
+import com.doradsoft.ulpan.speech.Reading
 import com.doradsoft.ulpan.weather.rememberSceneClock
 import kotlin.math.PI
 import kotlin.math.abs
@@ -106,6 +107,9 @@ private fun once(key: Any, millis: Int, wait: Int = 0, atStart: Boolean = false)
 
 private fun shake(part: Float) = 9 * sin(part * 4 * PI.toFloat())
 
+/** What was heard until now, so that reading ahead does not help. */
+internal fun Reading.heard(syllable: Int) = if (syllable < 0) "" else text.take(syllables[minOf(syllable, syllables.lastIndex)].last + 1)
+
 @Composable
 internal fun Shore(round: ListeningRound, solved: Boolean) {
     val run = round.run
@@ -158,15 +162,17 @@ internal fun Shore(round: ListeningRound, solved: Boolean) {
             Picture("object_megaphone", Modifier.offset(-height * 0.21f, height * 0.14f).size(height * 0.37f)
                 .graphicsLayer { scaleX = -1f; rotationZ = 8f })
         }
-        if (live) {
+        // After a mistake the whole call stays, so that it can be compared with what was heard.
+        val missed = run.phase == CallPhase.MISSED
+        if (live || missed) {
             val pop = once(run.attempt, 220, atStart = true)
             Row(Modifier.align(Alignment.TopCenter).offset(x = w * 0.02f, y = h * 0.025f).height(minOf(h * 0.16f, 84.dp))
                 .graphicsLayer { scaleX = 0.5f + pop.value / 2; scaleY = scaleX }
                 .background(Color.White, RoundedCornerShape(20.dp)).border(3.dp, Outline, RoundedCornerShape(20.dp))
-                .padding(horizontal = 18.dp, vertical = 5.dp).testTag("call"),
-                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(call.spoken.text, maxLines = 1, style = words((h.value * 0.075f).coerceIn(22f, 42f), Outline))
-                call.art?.let { Picture(it, Modifier.fillMaxHeight().aspectRatio(1f)) }
+                .widthIn(min = 84.dp).padding(horizontal = 18.dp, vertical = 5.dp).testTag("call"),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (missed || round.level == Difficulty.BABY) call.spoken.text else call.spoken.heard(round.syllable), maxLines = 1, style = words((h.value * 0.075f).coerceIn(22f, 42f), Outline))
+                if (missed || round.level == Difficulty.BABY || round.syllable >= 0) call.art?.let { Picture(it, Modifier.fillMaxHeight().aspectRatio(1f)) }
             }
         }
         val x by animateFloatAsState(if (run.place == SEA) 0.25f else 0.78f, tween(360), label = "side")

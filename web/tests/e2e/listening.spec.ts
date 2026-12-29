@@ -27,6 +27,8 @@ test("Jump to the called side by tap, swipe and key, and start over after a mist
     await page.getByTestId(`side-${1 - Number(first.place)}`).click();
   await expect(board).toHaveAttribute("data-phase", "missed");
   await expect(page.getByText("נסו שוב")).toBeVisible();
+  // The whole call stays, to compare it with what was heard.
+  await expect(page.getByTestId("call")).toHaveText(/^(ים|יבשה)$/);
   await expect(board).toHaveAttribute("data-phase", /listen|open|react/);
   await expect(board).toHaveAttribute("data-index", "0");
   let jumps = 0;

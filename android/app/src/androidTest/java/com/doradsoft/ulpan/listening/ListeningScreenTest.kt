@@ -35,7 +35,21 @@ class ListeningScreenTest {
             assertEquals(3, sea.size)
             for (round in sea) {
                 assertFalse(round.haman)
-                for (call in round.first.calls) if (call.art != null) assertEquals(call.target, data.things.first { it.art == call.art }.mark)
+                var before = LAND
+                for (call in round.first.calls) {
+                    if (call.art != null) assertEquals(call.target, data.things.first { it.art == call.art }.mark)
+                    if (call.decoy) {
+                        assertEquals("Only a stay", before, call.target)
+                        assertTrue(call.spoken in data.lures.decoys[1 - before])
+                    } else if (' ' in call.spoken.text) {
+                        val not = call.spoken == data.lures.nots[call.target]
+                        assertTrue(call.spoken.text, not || call.spoken in data.lures.starts[call.target])
+                        val named = data.sides[if (not) 1 - call.target else call.target].text
+                        assertEquals("Moves count from the side itself", named,
+                            call.spoken.text.substring(call.spoken.syllables[call.key].first))
+                    }
+                    before = call.target
+                }
             }
             val megillah = listeningRounds(data, Game.HAMAN, level, Random(seed))
             assertEquals(3, megillah.size)

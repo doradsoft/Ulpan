@@ -19,13 +19,14 @@ internal const val LAND = 1
 
 /**
  * One call. [target] is the place where the player has to be, and [hold] is how long a call that
- * asks for no move still tempts the player. From the syllable [key] a move already counts.
+ * asks for no move still tempts the player. From the syllable [key] a move already counts. The next call
+ * comes [rest] after a move. A [decoy] only sounds like a side, so the player stays.
  */
 internal data class Call(val spoken: Reading, val target: Int, val hold: Long, val key: Int = 0, val art: String? = null,
-                         val trick: Boolean = false)
+                         val trick: Boolean = false, val rest: Long = 0, val decoy: Boolean = false)
 
 /** All times are in milliseconds. A window of 0 waits for the player and repeats a missed call. */
-internal data class Pace(val window: Long, val rest: Long = 0, val noise: Long = 0, val hush: Long = 0)
+internal data class Pace(val window: Long, val noise: Long = 0, val hush: Long = 0)
 
 internal data class Calls(val calls: List<Call>, val pace: Pace, val start: Int, val source: String? = null) {
     val signature get() = calls.joinToString(" ") { it.spoken.text }
@@ -33,48 +34,65 @@ internal data class Calls(val calls: List<Call>, val pace: Pace, val start: Int,
 
 /** The lines of listening.json, which every platform shares. */
 internal class ListeningData(
-    val sides: List<Reading>, val things: List<Thing>, val seaPaces: List<SeaPace>,
+    val sides: List<Reading>, val things: List<Thing>, val lures: Lures, val seaPaces: List<SeaPace>,
     val hamanPaces: List<HamanPace>, val bait: Long, val names: List<Thing>, val verses: List<Verse>,
 ) {
     data class Thing(val word: Reading, val art: String, val mark: Int)
-    data class SeaPace(val window: Long, val rest: Long, val calls: Int, val things: List<Int>, val tricks: List<Int>)
+    /** The ways of the caller to confuse, each by side: words that sound like it, false starts before it, and "not" the other one. */
+    class Lures(val decoys: List<List<Reading>>, val starts: List<List<Reading>>, val nots: List<Reading>)
+    /** Everything but the window and the number of calls is by stage. */
+    class SeaPace(val window: Long, val calls: Int, val rests: List<List<Long>>, val things: List<Int>, val tricks: List<Int>,
+                  val decoys: List<Int>, val starts: List<Int>, val nots: List<Int>)
     data class HamanPace(val window: Long, val hold: Long, val noise: Long, val hush: Long)
     data class Phrase(val spoken: Reading, val kind: Int)
     data class Verse(val source: String, val levels: List<Int>, val trap: Boolean, val phrases: List<Phrase>)
 
     /** Everything that can be called at sea, so that a new run after a mistake is ready to be heard. */
-    val seaWords get() = sides + things.map { it.word }
+    val seaWords get() = sides + things.map { it.word } + (lures.decoys + lures.starts).flatten() + lures.nots
 
     /** Sides for one run. Staying is as much an answer as jumping, but never three times in a row. */
-    fun dealSides(count: Int, level: Difficulty, random: Random): List<Int> {
+    fun dealSides(count: Int, level: Difficulty, random: Random, least: Int = 2): List<Int> {
         if (level == Difficulty.BABY) return List(count) { it % 2 }
         while (true) {
             val sides = List(count) { random.nextInt(2) }
             val stays = sides.mapIndexed { i, side -> side == if (i > 0) sides[i - 1] else LAND }
             val total = stays.count { it }
-            if (total >= 2 && count - total >= 3 && stays.windowed(3).none { run -> run.all { it } }) return sides
+            if (total >= least && count - total >= 3 && stays.windowed(3).none { run -> run.all { it } }) return sides
         }
     }
 
     /** Stage 0 to 2 of ים יבשה. The player starts every run on dry land. */
     fun dealSea(level: Difficulty, stage: Int, random: Random): Calls {
         val pace = seaPaces[level.ordinal]
-        val sides = dealSides(pace.calls, level, random)
-        val named = sides.indices.shuffled(random).take(pace.things[stage])
+        val sides = dealSides(pace.calls, level, random, maxOf(2, pace.decoys[stage] + 1))
+        // A decoy sounds like the other side, where the player must not go.
+        val decoys = sides.indices.filter { sides[it] == if (it > 0) sides[it - 1] else LAND }.shuffled(random).take(pace.decoys[stage])
+        val free = (sides.indices - decoys.toSet()).shuffled(random).toMutableList()
+        fun some(count: Int) = List(minOf(count, free.size)) { free.removeAt(0) }
+        val starts = some(pace.starts[stage])
+        val nots = some(pace.nots[stage])
+        val named = some(pace.things[stage])
         val tricks = sides.indices.shuffled(random).take(pace.tricks[stage])
         val pools = List(2) { side -> things.filter { it.mark == side }.shuffled(random).toMutableList() }
+        val sounds = lures.decoys.map { it.shuffled(random).toMutableList() }
         return Calls(sides.mapIndexed { i, side ->
             val thing = if (i in named) pools[side].removeLastOrNull() else null
-            Call(thing?.word ?: sides(side), side, pace.window, art = thing?.art, trick = i in tricks)
-        }, Pace(pace.window, pace.rest), LAND)
+            val spoken = when (i) {
+                in decoys -> sounds[1 - side].removeAt(0)
+                in starts -> lures.starts[side].random(random)
+                in nots -> lures.nots[side]
+                else -> thing?.word ?: this.sides[side]
+            }
+            // A move counts only once the caller really names the side.
+            val key = if (i in starts || i in nots) spoken.syllables.indexOfFirst { it.first > spoken.text.lastIndexOf(' ') } else 0
+            Call(spoken, side, pace.window, key, thing?.art, i in tricks, pace.rests[stage].random(random), i in decoys)
+        }, Pace(pace.window), LAND)
     }
-
-    private fun sides(side: Int) = sides[side]
 
     /** Names for toddlers, and whole verses from קטנים. */
     fun dealHaman(level: Difficulty, random: Random): List<Calls> {
         val (window, hold, noise, hush) = hamanPaces[level.ordinal]
-        val pace = Pace(window, 0, noise, hush)
+        val pace = Pace(window, noise, hush)
         fun call(spoken: Reading, kind: Int, art: String? = null) = Call(spoken, if (kind == 1) LAND else SEA,
             if (kind == 2) bait else hold, spoken.syllables.size - if (kind == 1) 2 else 0, art)
         if (level == Difficulty.BABY) {
@@ -97,6 +115,7 @@ internal class ListeningData(
         private fun <T> JSONArray.items(read: (JSONArray, Int) -> T) = List(length()) { read(this, it) }
         private fun JSONArray.objects() = items(JSONArray::getJSONObject)
         private fun JSONArray.numbers() = items(JSONArray::getInt)
+        private fun JSONArray.readings() = items(JSONArray::getJSONArray).map { it.reading() }
         private fun JSONArray.reading() = Reading(getString(0), getString(1))
 
         fun parse(text: String): ListeningData {
@@ -104,11 +123,15 @@ internal class ListeningData(
             val sea = root.getJSONObject("sea")
             val haman = root.getJSONObject("haman")
             return ListeningData(
-                sea.getJSONArray("sides").items(JSONArray::getJSONArray).map { it.reading() },
+                sea.getJSONArray("sides").readings(),
                 sea.getJSONArray("things").objects().map { Thing(it.getJSONArray("word").reading(), it.getString("art"), it.getInt("side")) },
+                Lures(sea.getJSONArray("decoys").items(JSONArray::getJSONArray).map { it.readings() },
+                    sea.getJSONArray("starts").items(JSONArray::getJSONArray).map { it.readings() }, sea.getJSONArray("nots").readings()),
                 sea.getJSONArray("paces").objects().map {
-                    SeaPace(it.getLong("window"), it.getLong("rest"), it.getInt("calls"),
-                        it.getJSONArray("things").numbers(), it.getJSONArray("tricks").numbers())
+                    fun stages(name: String) = it.getJSONArray(name).numbers()
+                    SeaPace(it.getLong("window"), it.getInt("calls"),
+                        it.getJSONArray("rests").items(JSONArray::getJSONArray).map { rests -> rests.items(JSONArray::getLong) },
+                        stages("things"), stages("tricks"), stages("decoys"), stages("starts"), stages("nots"))
                 },
                 haman.getJSONArray("paces").objects().map {
                     HamanPace(it.getLong("window"), it.getLong("hold"), it.getLong("noise"), it.getLong("hush"))
@@ -212,7 +235,7 @@ internal class CallRun(first: Calls) {
 
     private fun pass() {
         phase = if (staying) CallPhase.REST else CallPhase.NOISE
-        left = if (staying) round.pace.rest else round.pace.noise
+        left = if (staying) call.rest else round.pace.noise
     }
 
     private fun next() {

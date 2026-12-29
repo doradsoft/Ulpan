@@ -67,6 +67,7 @@ internal class ListeningRound(
     override val source = when {
         haman -> first.source ?: "מרעישים, ואז משתתקים ומקשיבים"
         level == Difficulty.BABY -> "מקשיבים וקופצים"
+        first.calls.any { it.decoy } -> "לא כל מילה מקפיצה, ומי שטועה חוזר להתחלה"
         else -> "מי שטועה חוזר להתחלה"
     }
     override val varietyKey get() = first.signature
@@ -91,7 +92,10 @@ internal class ListeningRound(
     internal fun tick() {
         now += TICK
         if (haman) move(if (rattle.on(now)) LAND else SEA)
+        val before = run.attempt
         run.tick(TICK)
+        // Nothing of the next call was heard yet.
+        if (run.attempt != before) syllable = -1
     }
 
     /** Reads the call of now. The run hears when its key word begins and when it ends. */

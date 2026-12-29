@@ -30,7 +30,25 @@ final class ListeningTests: XCTestCase {
                         guard let art = call.art else { continue }
                         XCTAssertEqual(book.sea.things.first { $0.art == art }?.side, call.target.rawValue)
                     }
-                    guard level != .baby else { continue }
+                    var before = CallPlace.land
+                    for call in round.calls {
+                        let text = call.spoken.text
+                        if call.decoy {
+                            // It sounds like the place where the player is not.
+                            XCTAssertEqual(call.target, before)
+                            XCTAssertTrue(book.sea.decoys[1 - before.rawValue].contains { $0.reading == call.spoken }, text)
+                        } else if text.contains(" ") {
+                            let not = call.spoken == book.sea.nots[call.target.rawValue].reading
+                            XCTAssertTrue(not || book.sea.starts[call.target.rawValue].contains { $0.reading == call.spoken }, text)
+                            let named = not ? 1 - call.target.rawValue : call.target.rawValue
+                            XCTAssertEqual(String(text[call.spoken.spans[call.key].lowerBound...]), book.sea.sides[named].reading.text)
+                        }
+                        before = call.target
+                    }
+                    guard level != .baby else {
+                        XCTAssertFalse(round.calls.contains { $0.decoy || $0.spoken.text.contains(" ") })
+                        continue
+                    }
                     let places = [CallPlace.land] + round.calls.map(\.target)
                     let stays = zip(places, places.dropFirst()).map { $0 == $1 }
                     XCTAssertGreaterThanOrEqual(stays.filter { $0 }.count, 2)
@@ -58,8 +76,8 @@ final class ListeningTests: XCTestCase {
     }
 
     private func sea(_ targets: CallPlace..., window: Int = 1000) -> CallRun {
-        CallRun(ListeningRound(calls: targets.map { ListeningCall(spoken: Reading("ים", "jˈam"), target: $0, hold: 1000) },
-                               pace: ListeningPace(window: window, rest: 400), start: .land))
+        CallRun(ListeningRound(calls: targets.map { ListeningCall(spoken: Reading("ים", "jˈam"), target: $0, hold: 1000, rest: 400) },
+                               pace: ListeningPace(window: window), start: .land))
     }
 
     private func haman(_ targets: CallPlace..., window: Int = 1000, hush: Int = 1000) -> CallRun {
@@ -183,6 +201,14 @@ final class ListeningTests: XCTestCase {
         XCTAssertFalse(rattle.on(5201))
         for step in 0...6 { rattle.follow(0, step % 2 == 0 ? 0 : 60, least: 22, 6000 + step * 100) }
         XCTAssertTrue(rattle.on(6601))
+    }
+
+    func testOnlyWhatWasHeardIsWritten() {
+        let call = Reading("י|ב… י|ב|שה", "ja|bˈa, ja|ba|ʃˈa")
+        XCTAssertEqual(call.heard(-1), "")
+        XCTAssertEqual(call.heard(1), "יב…")
+        XCTAssertEqual(call.heard(3), "יב… יב")
+        XCTAssertEqual(call.heard(5), "יב… יבשה")
     }
 
     func testTheWholeVerseFitsTheScroll() {

@@ -38,7 +38,11 @@ final class ListeningPlay: ObservableObject {
         if !same { objectWillChange.send() }
         run = next
         let date = Date()
-        if old.attempt != next.attempt { called = date }
+        if old.attempt != next.attempt {
+            called = date
+            // Nothing of the next call was heard yet.
+            syllable = -1
+        }
         if old.place != next.place { jumped = date }
         if old.phase != next.phase { turned = date }
     }
@@ -275,7 +279,8 @@ private struct ListeningBoard: View {
 
     private func begin() {
         let source = play.haman ? round.source ?? "מרעישים, ואז משתתקים ומקשיבים"
-            : s.level == .baby ? "מקשיבים וקופצים" : "מי שטועה חוזר להתחלה"
+            : s.level == .baby ? "מקשיבים וקופצים"
+            : round.calls.contains { $0.decoy } ? "לא כל מילה מקפיצה, ומי שטועה חוזר להתחלה" : "מי שטועה חוזר להתחלה"
         s.begin(total: total, question: (play.haman ? ListeningGame.hamanQuestion : ListeningGame.seaQuestion).text,
                 source: source, hint: !(play.haman && s.level == .baby), hintDuration: 5)
         s.onNumber = { index in
@@ -389,6 +394,14 @@ private struct Backdrop: View {
     }
 }
 
+extension Reading {
+    /// What was heard until now.
+    func heard(_ syllable: Int) -> String {
+        guard syllable >= 0, !spans.isEmpty else { return "" }
+        return String(text[..<spans[min(syllable, spans.count - 1)].upperBound])
+    }
+}
+
 private struct ShoreScene: View {
     @ObservedObject var play: ListeningPlay
     let level: Level
@@ -409,7 +422,7 @@ private struct ShoreScene: View {
             label("ים", "11506E").position(x: 42, y: h * 0.27)
             label("יבשה", "7A4D12").position(x: w - 52, y: h * 0.27)
             caller(run, live: live)
-            if live { bubble(run) }
+            if live || run.phase == .missed { bubble(run) }
             boy(run)
             CallSteps(run: run, solved: solved).position(x: w / 2, y: h - 20)
         }
@@ -438,12 +451,15 @@ private struct ShoreScene: View {
 
     private func bubble(_ run: CallRun) -> some View {
         let tall = min(84, size.height * 0.16)
+        // Reading ahead does not help. After a mistake the whole call stays, to compare it with what was heard.
+        let whole = level == .baby || run.phase == .missed
+        let text = whole ? run.call.spoken.text : run.call.spoken.heard(play.syllable)
         return HStack(spacing: 10) {
-            Text(run.call.spoken.text).font(.perek(fixed: min(42, max(22, size.height * 0.075)), .bold)).lineLimit(1)
+            Text(text).font(.perek(fixed: min(42, max(22, size.height * 0.075)), .bold)).lineLimit(1)
                 .accessibilityIdentifier("call")
-            if let art = run.call.art { Art(art).frame(width: tall - 10, height: tall - 10) }
+            if let art = run.call.art, !text.isEmpty { Art(art).frame(width: tall - 10, height: tall - 10) }
         }
-        .padding(.horizontal, 18).frame(height: tall).modifier(Bubble())
+        .padding(.horizontal, 18).frame(minWidth: tall).frame(height: tall).modifier(Bubble())
         .scaleEffect(0.5 + 0.5 * part(date, since: play.called, 0.22))
         .position(x: size.width * 0.52, y: size.height * 0.025 + tall / 2)
     }

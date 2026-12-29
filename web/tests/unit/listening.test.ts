@@ -18,18 +18,19 @@ const levels: Level[] = [0, 1, 2, 3];
 const sea = (targets: Place[], window = 1000) =>
   new CallRun({
     start: 1,
-    pace: { window, rest: 400, noise: 0, hush: 0 },
+    pace: { window, noise: 0, hush: 0 },
     calls: targets.map((target) => ({
       spoken: ["ים", "jˈam"],
       target,
       hold: 1000,
       key: 0,
+      rest: 400,
     })),
   });
 const haman = (targets: Place[], window = 1000, hush = 1000) =>
   new CallRun({
     start: 0,
-    pace: { window, rest: 0, noise: 1500, hush },
+    pace: { window, noise: 1500, hush },
     calls: targets.map((target) => ({
       spoken: ["ה|מן", "ha|mˈan"],
       target,
@@ -71,6 +72,47 @@ describe("Calls to listen to", () => {
           expect(stays.filter(Boolean).length).toBeGreaterThanOrEqual(2);
           expect(stays.join().includes("true,true,true")).toBe(false);
         }
+  });
+
+  test("The caller confuses only with fair calls, and more of them as players grow", () => {
+    const { decoys, starts, nots, sides, paces } = data.sea;
+    for (let n = 0; n < 60; n++)
+      for (const level of levels)
+        for (const stage of [0, 1, 2]) {
+          const { calls } = dealSea(data.sea, level, stage);
+          const pace = paces[level];
+          let before: Place = 1;
+          const seen = { decoys: 0, starts: 0, nots: 0 };
+          for (const { spoken, target, decoy, key, rest } of calls) {
+            expect(pace.rests[stage]).toContain(rest as number);
+            const words = spoken[0].split(" ");
+            const last = words[words.length - 1];
+            if (decoy) {
+              // It sounds like the place where the player is not.
+              seen.decoys++;
+              expect(target).toBe(before);
+              expect(decoys[1 - before].map((w) => w[0])).toContain(spoken[0]);
+            } else if (words.length > 1) {
+              const not = words[0] === "לא";
+              seen[not ? "nots" : "starts"]++;
+              expect(
+                (not ? [nots[target]] : starts[target]).map((w) => w[0]),
+              ).toContain(spoken[0]);
+              expect(last).toBe(sides[not ? 1 - target : target][0]);
+              expect(spoken[0].split(/[| ]/).slice(key).join("|")).toBe(last);
+            } else expect(key).toBe(0);
+            before = target;
+          }
+          expect(seen).toEqual({
+            decoys: pace.decoys[stage],
+            starts: pace.starts[stage],
+            nots: pace.nots[stage],
+          });
+        }
+    // The sounds of a decoy are close to its side, but never name a place.
+    for (const [text, ipa] of [...decoys, ...starts].flat()) {
+      expect(text.split(/[| ]/).length).toBe(ipa.split(/[| ]/).length);
+    }
   });
 
   test("Noise is expected wherever המן is named, and one verse for teens never names him", () => {

@@ -7,10 +7,10 @@ import org.junit.Test
 import kotlin.random.Random
 
 class ListeningTest {
-    private fun call(target: Int, hold: Long = 1000) = Call(Reading("ים", "jˈam"), target, hold)
-    private fun sea(vararg targets: Int, window: Long = 1000) = CallRun(Calls(targets.map(::call), Pace(window, 400), LAND))
+    private fun call(target: Int, hold: Long = 1000) = Call(Reading("ים", "jˈam"), target, hold, rest = 400)
+    private fun sea(vararg targets: Int, window: Long = 1000) = CallRun(Calls(targets.map(::call), Pace(window), LAND))
     private fun haman(vararg targets: Int, window: Long = 1000, hush: Long = 1000) =
-        CallRun(Calls(targets.map { call(it, 300) }, Pace(window, 0, 1500, hush), SEA))
+        CallRun(Calls(targets.map { call(it, 300) }, Pace(window, 1500, hush), SEA))
 
     private fun CallRun.hear() {
         open()
@@ -183,8 +183,17 @@ class ListeningTest {
     }
 
     @Test
+    fun onlyWhatWasHeardIsWritten() {
+        val call = Reading("י|ב… י|ב|שה", "ja|bˈa, ja|ba|ʃˈa")
+        assertEquals("", call.heard(-1))
+        assertEquals("יב…", call.heard(1))
+        assertEquals("יב… יב", call.heard(3))
+        assertEquals("יב… יבשה", call.heard(5))
+    }
+
+    @Test
     fun runsMixStayingWithJumping() {
-        val data = ListeningData(emptyList(), emptyList(), emptyList(), emptyList(), 0, emptyList(), emptyList())
+        val data = ListeningData(emptyList(), emptyList(), ListeningData.Lures(emptyList(), emptyList(), emptyList()), emptyList(), emptyList(), 0, emptyList(), emptyList())
         assertEquals(listOf(SEA, LAND, SEA, LAND), data.dealSides(4, Difficulty.BABY, Random(1)))
         val seen = mutableSetOf<List<Int>>()
         for (seed in 0..200) for ((level, count) in mapOf(Difficulty.LITTLE to 6, Difficulty.BIG to 8, Difficulty.TEEN to 10)) {

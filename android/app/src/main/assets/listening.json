@@ -17,11 +17,24 @@
       {"word": ["או|פ|ני|ים", "ʔo|fa|nˈa|jim"], "art": "object_bicycle", "side": 1},
       {"word": ["ב|ית", "bˈa|jit"], "art": "object_house", "side": 1}
     ],
+    "decoys": [
+      [["יד", "jˈad"], ["יום", "jˈom"], ["חם", "χˈam"], ["קם", "kˈam"], ["רם", "ʁˈam"], ["י|פה", "ja|fˈa"]],
+      [["י|ב|לת", "ja|bˈe|let"], ["ב|ק|שה", "ba|ka|ʃˈa"], ["לב|שה", "lav|ʃˈa"], ["ח|ל|שה", "χa|la|ʃˈa"], ["ח|ד|שה", "χa|da|ʃˈa"], ["י|ש|נה", "je|ʃa|nˈa"]]
+    ],
+    "starts": [
+      [["י… י… ים", "jˈa, jˈa, jˈam"], ["י|ב… ים", "ja|bˈa, jˈam"]],
+      [["י… י… י|ב|שה", "jˈa, jˈa, ja|ba|ʃˈa"], ["י|ב… י|ב|שה", "ja|bˈa, ja|ba|ʃˈa"]]
+    ],
+    "nots": [["לא י|ב|שה", "lˈo ja|ba|ʃˈa"], ["לא ים", "lˈo jˈam"]],
     "paces": [
-      {"window": 0, "rest": 700, "calls": 4, "things": [0, 0, 0], "tricks": [0, 0, 0]},
-      {"window": 2600, "rest": 600, "calls": 6, "things": [0, 0, 2], "tricks": [0, 0, 0]},
-      {"window": 1700, "rest": 450, "calls": 8, "things": [0, 4, 6], "tricks": [0, 0, 4]},
-      {"window": 1150, "rest": 350, "calls": 10, "things": [4, 7, 10], "tricks": [5, 5, 6]}
+      {"window": 0, "calls": 4, "rests": [[700], [700], [700]],
+       "things": [0, 0, 0], "tricks": [0, 0, 0], "decoys": [0, 0, 0], "starts": [0, 0, 0], "nots": [0, 0, 0]},
+      {"window": 2600, "calls": 6, "rests": [[600], [600], [600]],
+       "things": [0, 0, 2], "tricks": [0, 0, 0], "decoys": [0, 0, 1], "starts": [0, 1, 1], "nots": [0, 0, 0]},
+      {"window": 1700, "calls": 8, "rests": [[450], [450], [250, 450, 1400]],
+       "things": [0, 3, 3], "tricks": [0, 0, 4], "decoys": [1, 1, 2], "starts": [0, 1, 1], "nots": [0, 0, 0]},
+      {"window": 1150, "calls": 10, "rests": [[350], [150, 350, 1300], [100, 350, 1500]],
+       "things": [3, 4, 4], "tricks": [5, 5, 6], "decoys": [2, 2, 2], "starts": [1, 1, 1], "nots": [0, 1, 2]}
     ]
   },
   "haman": {
