@@ -97,6 +97,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Ulpan.xcresult" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             -parallel-testing-enabled NO -enableCodeCoverage YES \
             -test-iterations 2 -retry-tests-on-failure \
             -only-testing:UlpanTests -only-testing:UlpanUITests

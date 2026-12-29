@@ -21,8 +21,8 @@ import {
 const QUESTION = "איך נפרדים בסוף התפילה?";
 const words: Record<Bow, string> = {
   left: "עושה שלום במרומיו",
-  right: "יעשה שלום עלינו",
-  middle: "ואמרו אמן",
+  right: "הוא יעשה שלום עלינו",
+  middle: "ועל כל ישראל ואמרו אמן",
 };
 const names: Record<Bow, string> = {
   left: "שמאל",
@@ -33,7 +33,6 @@ const titles: Record<OsehRun["phase"], string> = {
   back: "שלוש פסיעות לאחור",
   bow: "שלוש קידות",
   wait: "מחכים רגע במקום",
-  return: "שלוש פסיעות לפנים",
   done: "עושה שלום",
 };
 const sides: Side[] = ["left", "right"];
@@ -130,11 +129,14 @@ function OsehBoard({
     });
   }, [configureStage, total]);
 
+  const finish = useRef(submitAnswer);
+  finish.current = submitAnswer;
   useEffect(() => {
     if (phase !== "wait" || paused) return;
     const timer = window.setTimeout(() => {
       setSaid(null);
       setRun(waited);
+      finish.current(true);
     }, waitMillis);
     return () => window.clearTimeout(timer);
   }, [phase, paused]);
@@ -149,12 +151,9 @@ function OsehBoard({
       submitAnswer(false);
       return;
     }
-    if (next.phase === "done") submitAnswer(true);
-    else {
-      // Clears the retry message of an earlier mistake.
-      submitAnswer(true, { partial: true });
-      if (speech) reader.speakText(speech);
-    }
+    // Clears the retry message of an earlier mistake.
+    submitAnswer(true, { partial: true });
+    if (speech) reader.speakText(speech);
   }
   function walk(side: Side) {
     if (!active || phase === "wait" || phase === "done") return;
@@ -208,10 +207,9 @@ function OsehBoard({
   const down = front ? -1 : 1;
   const floor = (back: number) => (front ? 870 : 650) + down * back * STEP;
   const x = (side: Side) => (at("left") === side ? 398 : 502);
-  const forward = phase === "return" ? -1 : 1;
   /** How far the finger pulls a foot, in steps. */
   const reach = (side: Side) =>
-    Math.abs((target(run, side) ?? run[side] + forward) - run[side]);
+    Math.abs((target(run, side) ?? run[side] + 1) - run[side]);
 
   function grab(event: PointerEvent<HTMLElement>, what: Side | "body") {
     if (!active || !event.isPrimary) return;
@@ -241,7 +239,7 @@ function OsehBoard({
       const lean = Math.max(-LEAN, Math.min(LEAN, dx / 6));
       setPull({ foot: 0, lean: Math.abs(dx) > Math.abs(dy) ? lean : 0 });
     } else {
-      const way = (dy * down * forward) / STEP;
+      const way = (dy * down) / STEP;
       setPull({ foot: Math.max(0, Math.min(reach(h.what), way)), lean: 0 });
     }
   }
@@ -257,7 +255,7 @@ function OsehBoard({
       if (Math.hypot(dx, dy) < 40) return;
       if (Math.abs(dx) < Math.abs(dy)) bend("middle");
       else bend(at(dx < 0 ? "left" : "right"));
-    } else if (dy * down * forward > 14) walk(h.what);
+    } else if (dy * down > 14) walk(h.what);
   }
   const handlers = (what: Side | "body") => ({
     onPointerDown: (e: PointerEvent<HTMLElement>) => grab(e, what),
@@ -280,8 +278,8 @@ function OsehBoard({
   const pose = useGlide({ left: run.left, right: run.right, lean: leaning });
   const pulled = held.current?.what;
   const feet = {
-    left: pose.left + (pulled === "left" ? pull.foot * forward : 0),
-    right: pose.right + (pulled === "right" ? pull.foot * forward : 0),
+    left: pose.left + (pulled === "left" ? pull.foot : 0),
+    right: pose.right + (pulled === "right" ? pull.foot : 0),
   };
   const lean = pulled === "body" && pull.lean ? pull.lean : pose.lean;
   const hip = (floor(feet.left) + floor(feet.right)) / 2 - 150;
@@ -302,12 +300,6 @@ function OsehBoard({
           lit: glowing && i === 0,
         }))
       : [];
-  if (phase === "return" && next?.kind === "step")
-    printed.push({
-      side: next.side,
-      to: target(run, next.side) ?? 0,
-      lit: glowing,
-    });
   const prints = printed.filter((p) => p.lit || guide !== "none");
   const arrows = phase === "bow" && (glowing || guide !== "none");
 

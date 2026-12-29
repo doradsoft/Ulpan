@@ -22,17 +22,17 @@ internal class WarehouseSession {
 }
 
 @Composable
-internal fun WarehouseScreen(home: () -> Unit, level: Difficulty) {
+internal fun WarehouseScreen(home: () -> Unit, level: Difficulty, game: Game = Game.WAREHOUSE, equipment: List<Equipment> = emptyList()) {
     val assets = LocalContext.current.assets
     val catalog = remember(assets) {
         assets.open("warehouse.json").bufferedReader().use { Warehouses.parse(it.readText()) }
     }
-    WarehouseGame(home, level, catalog::deal)
+    WarehouseGame(home, level, game) { age, random, session -> catalog.deal(age, random, session, equipment) }
 }
 
 @Composable
 internal fun WarehouseGame(
-    home: () -> Unit, level: Difficulty, deal: (Difficulty, Random, WarehouseSession) -> List<WarehouseRound>,
+    home: () -> Unit, level: Difficulty, game: Game = Game.WAREHOUSE, deal: (Difficulty, Random, WarehouseSession) -> List<WarehouseRound>,
 ) {
     val session = remember(level) { WarehouseSession() }
     Box(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
@@ -51,26 +51,29 @@ internal fun WarehouseGame(
         if (key.repeatCount == 0) move(step)
         true
     }) {
-        ChallengeRounds(Game.WAREHOUSE, home, level) { age, random -> deal(age, random, session) }
+        ChallengeRounds(game, home, level) { age, random -> deal(age, random, session) }
     }
 }
 
 internal class WarehouseRound(
-    val map: WarehouseMap, val verse: WarehouseVerse, private val session: WarehouseSession,
+    val map: WarehouseMap, val verse: WarehouseVerse?, private val session: WarehouseSession,
+    val equipment: List<Equipment> = emptyList(),
 ) : Challenge {
     private val history = mutableStateListOf(map.initial)
     val position get() = history.last()
     val canUndo get() = history.size > 1
-    val holes = verse.holes(map.count)
-    private val labels = holes.map { verse.words[it] }
-    val wordMode get() = session.words
+    val delivery = equipment.isNotEmpty()
+    val holes = verse?.holes(map.count) ?: equipment.indices.toList()
+    private val labels = if (verse == null) equipment.map { it.name } else holes.map { verse.words[it] }
+    val wordMode get() = delivery || session.words
     val words get() = if (wordMode) labels else emptyList()
     private var suggestion by mutableStateOf<WarehouseStep?>(null)
     private var stuck by mutableStateOf(false)
     val guide get() = suggestion.takeIf { hint.visible }
     val suggestUndo get() = stuck && hint.visible
 
-    override val question = Reading("דח|פו את ה|אר|ג|זים ל|מ|קום", "diχ|fˈu ʔˈet ha|ʔaʁ|ɡa|zˈim la|ma|kˈom")
+    override val question = if (delivery) Reading("דחפו כל ארגז למדף המתאים", "diχfˈu kˈol ʔaʁɡˈaz lamadˈaf hamatʔˈim")
+        else Reading("דח|פו את ה|אר|ג|זים ל|מ|קום", "diχ|fˈu ʔˈet ha|ʔaʁ|ɡa|zˈim la|ma|kˈom")
     override val hint = TimedHint(5500)
     override val varietyKey = "${map.rows}:${map.initial}:${map.targets}"
     override val progressValue get() = history.size - 1
@@ -78,6 +81,8 @@ internal class WarehouseRound(
     override val source: String get() = when {
         suggestUndo -> "הדרך חסומה. בטלו מהלך ונסו דרך אחרת"
         guide != null -> "התקדמו צעד אחד ${guide?.label}"
+        delivery && holes.indices.any(::mismatch) -> "הארגז באדום שייך למדף אחר"
+        delivery -> "המספרים על הלוח מסמנים את המדפים במחסן הדמיוני"
         wordMode && holes.indices.any(::mismatch) -> "המילה שבאדום שייכת למקום אחר"
         wordMode -> "דחפו כל מילה למספר המתאים בקטע"
         else -> "הזיזו את המחסנאי ודחפו את הארגזים לסימנים"
@@ -140,6 +145,6 @@ internal class WarehouseRound(
             if (!solved) session.arrow = ::walk
             onDispose { session.arrow = null }
         }
-        WarehouseBoard(this, solved, ::walk)
+        WarehouseBoard(this, solved, ::walk) { reader.preview(it) }
     }
 }

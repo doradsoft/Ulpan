@@ -452,6 +452,6 @@ Little children follow the arrow that glows. Big children have the order written
 
 ### עושה שלום
 
-In **הלכה**, finish the Amidah with the feet of the boy. Pull a foot back along the floor, or tap it: a tiny step with the right foot, then left, right and left. Starting with the left foot at once is right too. Then pull him, or tap beside him, to his left, to his right and forward. After a short wait, take three steps forward with alternating feet. A mistake in the order starts again.
+In **הלכה**, finish the Amidah with the feet of the boy. Pull a foot back along the floor, or tap it: a tiny step with the right foot, then left, right and left. Starting with the left foot at once is right too. Then pull him, or tap beside him, to his left, to his right and forward. After a short wait in place the round ends by itself. A mistake in the order starts again.
 
 Keys 1, 2 and 3 are left, right and forward as seen on the screen. Little children always see him from behind. In the last round for big children he faces the player, so his left is at the right of the screen. The hint lights up the next movement.

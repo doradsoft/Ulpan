@@ -6,8 +6,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
@@ -22,16 +20,13 @@ class ShofarScreenTest {
 
     private fun open(set: ShofarSet, mode: ShofarMode, level: Difficulty): ShofarRound {
         val round = ShofarRound(set, mode, level, first = true) { time }
-        lateinit var window: WindowInfo
         ui.setContent {
-            window = LocalWindowInfo.current
             val options = GameOptions(level, {}, false, {})
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
-                Box(Modifier.background(Paper)) { ChallengeRounds(Game.SHOFAR, {}, level) { _, _ -> listOf(round) } }
+                // The board takes no breath before its window has focus.
+                FocusedWindow { Box(Modifier.background(Paper)) { ChallengeRounds(Game.SHOFAR, {}, level) { _, _ -> listOf(round) } } }
             }
         }
-        // The board takes no breath before its window has focus, which can come late on a slow device.
-        ui.waitUntil(8_000) { window.isWindowFocused }
         ui.waitForIdle()
         return round
     }
