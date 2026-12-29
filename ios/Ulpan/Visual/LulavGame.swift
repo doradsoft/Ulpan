@@ -261,23 +261,18 @@ private struct LulavBoard: View {
             ZStack(alignment: .topLeading) {
                 LulavScene(hallel: round.hallel, glowing: glowing, x: pull.width, y: pull.height).accessibilityHidden(true)
                 // For tests and screen readers. The touches belong to the whole stage.
-                ForEach(LulavWay.allCases, id: \.self) { way in
-                    let spot = LulavScene.spot(way)
-                    Text(way.name).font(.perek(min(21, max(12, area.size.width / 27)), .heavy)).foregroundStyle(Color.ink).lineLimit(1).fixedSize()
-                        .padding(.horizontal, 7).background(Color.paper.opacity(0.85), in: Capsule())
-                        .frame(width: 190 * u, height: 150 * u, alignment: .bottom)
-                        .accessibilityElement(children: .ignore).accessibilityLabel(way.name)
-                        .accessibilityIdentifier("lulav-way-\(way)").accessibilityAddTraits(way == glowing ? [.isButton, .isSelected] : .isButton)
-                        .accessibilityAction { tap(way) }
-                        .offset(x: (spot.x - 95) * u, y: (spot.y - 50) * u)
-                }
+                ForEach(LulavWay.allCases, id: \.self) { way in label(way, u, area.size.width) }
             }
             .clipShape(RoundedRectangle(cornerRadius: 26))
             .contentShape(Rectangle())
             .teaches("wave", !s.solved && run.step == 0 && run.waved == 0 && round.guide != .none) { size in
                 let way = round.custom.order[0]
-                return [CGFloat(0), 1, 0, 1, 0].map {
-                    CGPoint(x: (LulavScene.hands.x + way.x * Self.reach * $0) * size.width / 900, y: (LulavScene.hands.y + way.y * Self.reach * $0) * size.width / 900)
+                let u: CGFloat = size.width / 900
+                let far: CGFloat = Self.reach * u
+                let hands = CGPoint(x: LulavScene.hands.x * u, y: LulavScene.hands.y * u)
+                let steps: [CGFloat] = [0, 1, 0, 1, 0]
+                return steps.map { (step: CGFloat) -> CGPoint in
+                    CGPoint(x: hands.x + way.x * far * step, y: hands.y + way.y * far * step)
                 }
             }
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag($0, u) }.onEnded { drop($0, u) })
@@ -285,6 +280,21 @@ private struct LulavBoard: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("lulav-stage")
         }
+    }
+
+    private func label(_ way: LulavWay, _ u: CGFloat, _ width: CGFloat) -> some View {
+        let spot = LulavScene.spot(way)
+        let font: CGFloat = min(21, max(12, width / 27))
+        let x: CGFloat = (spot.x - 95) * u
+        let y: CGFloat = (spot.y - 50) * u
+        let traits: AccessibilityTraits = way == glowing ? [.isButton, .isSelected] : .isButton
+        return Text(way.name).font(.perek(font, .heavy)).foregroundStyle(Color.ink).lineLimit(1).fixedSize()
+            .padding(.horizontal, 7).background(Color.paper.opacity(0.85), in: Capsule())
+            .frame(width: 190 * u, height: 150 * u, alignment: .bottom)
+            .accessibilityElement(children: .ignore).accessibilityLabel(way.name)
+            .accessibilityIdentifier("lulav-way-\(way)").accessibilityAddTraits(traits)
+            .accessibilityAction { tap(way) }
+            .offset(x: x, y: y)
     }
 
     private func drag(_ touch: DragGesture.Value, _ u: CGFloat) {
