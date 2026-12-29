@@ -40,7 +40,8 @@ class GameFilterTest {
     private val emotions = listOf(Game.EMOTIONS)
     private val timeGames = listOf(Game.CLOCK, Game.WEEKDAYS, Game.DIGITAL_CLOCK, Game.DIGITAL_DURATION, Game.ANALOG_DURATION, Game.HEBREW_CALENDAR)
     private val halachaGames = listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
-        Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.HAND_WASHING, Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
+        Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.OSEH_SHALOM, Game.HAND_WASHING,
+            Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
         Game.TERUMOT, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM)
     private val tanakhGames = listOf(Game.REFUGE, Game.TRIBES, Game.KOSHER_SIGNS, Game.CREATION)
     private val mishnaGames = listOf(Game.TEMPLE, Game.BLESSINGS, Game.FRAGRANCE, Game.SANCTITY, Game.AFTER_BLESSING)
@@ -191,6 +192,7 @@ class GameFilterTest {
             Game.ROAD_SAFETY to setOf(Subcategory.SAFETY),
             Game.EMERGENCY to setOf(Subcategory.SAFETY),
             Game.PRAYER_ORDER to setOf(Subcategory.HALACHA),
+            Game.OSEH_SHALOM to setOf(Subcategory.HALACHA),
             Game.HAND_WASHING to setOf(Subcategory.HALACHA),
             Game.SHABBAT_HAVDALAH to setOf(Subcategory.HALACHA),
             Game.SHABBAT_MELACHOT to setOf(Subcategory.HALACHA),
@@ -554,7 +556,7 @@ class GameFilterTest {
             Difficulty.TEEN to Game.entries - setOf(Game.GATES, Game.COLORS, Game.SHELF_COLORS,
                 Game.ANIMAL_SILHOUETTES, Game.MIX_COLORS, Game.DOT_PUZZLES, Game.PLURALS,
                 Game.ANIMAL_HOMES, Game.PHONEMES, Game.WEEKDAYS, Game.EMOTIONS, Game.RHYMES, Game.FACE_PARTS, Game.HAND_WASHING,
-                Game.DIRECTION_ODD, Game.CURSIVE_MATCH, Game.CREATION, Game.ANIMAL_DIET),
+                Game.DIRECTION_ODD, Game.CURSIVE_MATCH, Game.CREATION, Game.ANIMAL_DIET, Game.OSEH_SHALOM),
         )
         for ((level, games) in supported) {
             val filter = GameFilter(age = level)
