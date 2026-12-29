@@ -10,8 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
@@ -36,7 +34,7 @@ class LightSequenceScreenTest {
         val lights = run.sequence
         val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six)
         fun tap(tag: String) = ui.onNodeWithTag(tag).performScrollTo().performClick()
-        lateinit var window: WindowInfo
+        val focused = mutableStateOf(true)
         fun listen() {
             // The flashes and the audio-loading timeout run on the Compose clock. A busy
             // emulator can take more wall time than this to render those same frames.
@@ -45,8 +43,7 @@ class LightSequenceScreenTest {
         }
         fun key(index: Int) = ui.onRoot().performKeyInput { pressKey(keys[index]) }
         try {
-            ui.setContent {
-                window = LocalWindowInfo.current
+            ui.setWindowContent(focused) {
                 val options = GameOptions(Difficulty.TEEN, {}, sound.value, { sound.value = it })
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
                     Box(Modifier.background(Paper)) {
@@ -54,8 +51,6 @@ class LightSequenceScreenTest {
                     }
                 }
             }
-            // Playback intentionally pauses while another window has focus.
-            ui.waitUntil(8_000) { window.isWindowFocused }
             for (i in 0..5) ui.onNodeWithTag("light-$i").assertIsNotEnabled()
             tap("lights-start")
             key(lights.first())
@@ -70,6 +65,17 @@ class LightSequenceScreenTest {
                     check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
                 }
             }
+            listen()
+            tap("light-${lights.first()}")
+            assertEquals(1, run.entered)
+            // Losing the window mid-answer restarts the demonstration only after focus returns.
+            focused.value = false
+            ui.waitForIdle()
+            ui.mainClock.advanceTimeBy(8_000)
+            assertEquals(LightPhase.SHOWING, run.phase)
+            assertEquals(0, run.entered)
+            assertEquals(lights, run.sequence)
+            focused.value = true
             listen()
             tap("light-${lights.first()}")
             assertEquals(1, run.entered)
