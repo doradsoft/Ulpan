@@ -28,6 +28,7 @@ export type EngineFamily =
   | "world"
   | "shofar"
   | "lightSequence"
+  | "handWashing"
   | "blockModels"
   | "tangram"
   | "slidingPicture"
@@ -247,6 +248,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   SHABBAT_HAVDALAH: "wordsAndOrder",
   SHABBAT_MELACHOT: "wordsAndOrder",
   BEIN_ADAM: "wordsAndOrder",
+  HAND_WASHING: "handWashing",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(

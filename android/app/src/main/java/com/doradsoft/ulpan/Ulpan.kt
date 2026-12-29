@@ -148,6 +148,7 @@ import com.doradsoft.ulpan.temple.TempleScreen
 import com.doradsoft.ulpan.terumot.terumotRounds
 import com.doradsoft.ulpan.tour.TourScreen
 import com.doradsoft.ulpan.tzitzit.tzitzitRounds
+import com.doradsoft.ulpan.washing.handWashingRounds
 import com.doradsoft.ulpan.weather.weatherRounds
 import com.doradsoft.ulpan.week.weekRounds
 import com.doradsoft.ulpan.writing.CursiveMatchScreen
@@ -311,6 +312,7 @@ fun Ulpan() {
                     Game.TZITZIT -> key(level) { ChallengeRounds(current, home, level, ::tzitzitRounds) }
                     Game.TEFILLIN -> key(level) { ChallengeRounds(current, home, level, ::tefillinRounds) }
                     Game.SHABBAT_MELACHOT -> key(level) { ChallengeRounds(current, home, level, ::melachotRounds) }
+                    Game.HAND_WASHING -> key(level) { ChallengeRounds(current, home, level, ::handWashingRounds) }
                     Game.BEIN_ADAM -> key(level) { ChallengeRounds(current, home, level, ::friendsRounds) }
                     Game.KOSHER_SIGNS -> key(level) { ChallengeRounds(current, home, level, ::signRounds) }
                     Game.OPPOSITES -> key(level) { ChallengeRounds(current, home, level, ::oppositeRounds) }
