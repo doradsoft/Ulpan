@@ -79,12 +79,16 @@ final class LessonBookUITests: XCTestCase {
         XCTAssertFalse(app.buttons["flip-prev"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["flip-book"].exists)
         let original = month.label
-        day.swipeRight()
-        day.swipeLeft()
+        let question = app.staticTexts["cal-question"]
+        let prompt = question.label
+        // Day 15 can be the only answer. Start both swipes on the noninteractive header.
+        month.swipeRight()
+        month.swipeLeft()
         XCTAssertEqual(month.label, original)
+        XCTAssertEqual(question.label, prompt)
         app.buttons["רמז"].tap()
         let highlighted = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cal-day-0-' AND value == 'רמז'")).firstMatch
-        XCTAssertTrue(highlighted.waitForExistence(timeout: 3))
+        XCTAssertTrue(highlighted.waitForExistence(timeout: 3), app.debugDescription)
         let id = highlighted.identifier
         highlighted.tap()
         // A selected date stays marked, or completes a single-answer task.
