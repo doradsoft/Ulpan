@@ -26,7 +26,8 @@ export const stepsBack: [Side, number][] = [
   ["left", 2],
 ];
 export const bows: Bow[] = ["left", "right", "middle"];
-export const waitMillis = 1200;
+/** Long enough to hear and read the words of the last bow. */
+export const waitMillis = 2800;
 
 export const start: OsehRun = {
   phase: "back",

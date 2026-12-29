@@ -21,8 +21,8 @@ import {
 const QUESTION = "איך נפרדים בסוף התפילה?";
 const words: Record<Bow, string> = {
   left: "עושה שלום במרומיו",
-  right: "יעשה שלום עלינו",
-  middle: "ואמרו אמן",
+  right: "הוא יעשה שלום עלינו",
+  middle: "ועל כל ישראל ואמרו אמן",
 };
 const names: Record<Bow, string> = {
   left: "שמאל",

@@ -46,9 +46,14 @@ test("Pull the feet back, bow to every side and walk forward, from the start aft
   await page
     .getByTestId("oseh-bow-right")
     .click({ position: { x: 20, y: 40 } });
-  await expect(page.getByTestId("oseh-words")).toHaveText("יעשה שלום עלינו");
+  await expect(page.getByTestId("oseh-words")).toHaveText(
+    "הוא יעשה שלום עלינו",
+  );
   await pull(page, "oseh-bow-middle", 0, -70);
   await phase(page, "wait");
+  await expect(page.getByTestId("oseh-words")).toHaveText(
+    "ועל כל ישראל ואמרו אמן",
+  );
   await phase(page, "return");
   await pull(page, "oseh-foot-right", 0, -50);
   await foot(page, "left").click();

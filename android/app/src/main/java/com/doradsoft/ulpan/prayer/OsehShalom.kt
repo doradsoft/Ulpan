@@ -44,11 +44,11 @@ internal enum class Side(val label: String, val reading: Reading) {
     val other get() = if (this == LEFT) RIGHT else LEFT
 }
 
-/** Every נוסח shares the words of each bow. */
+/** The whole line, split between the bows as in שולחן ערוך and משנה ברורה קכ״ג. */
 internal enum class Bow(val side: Side?, val label: String, val reading: Reading) {
     LEFT(Side.LEFT, "קידה לצד שמאל", Reading("עו|שה ש|לום במ|רו|מיו", "ʔo|sˈe ʃa|lˈom bim|ʁo|mˈav")),
-    RIGHT(Side.RIGHT, "קידה לצד ימין", Reading("י|ע|שה ש|לום ע|לי|נו", "ja|ʔa|sˈe ʃa|lˈom ʔa|lˈej|nu")),
-    MIDDLE(null, "קידה לפנים", Reading("ו|אמ|רו א|מן", "ve|ʔim|ʁˈu ʔa|mˈen"));
+    RIGHT(Side.RIGHT, "קידה לצד ימין", Reading("הוא י|ע|שה ש|לום ע|לי|נו", "hˈu ja|ʔa|sˈe ʃa|lˈom ʔa|lˈej|nu")),
+    MIDDLE(null, "קידה לפנים", Reading("ו|על כל יש|ר|אל ו|אמ|רו א|מן", "ve|ʔˈal kol jis|ʁa|ʔˈel ve|ʔim|ʁˈu ʔa|mˈen"));
     companion object { fun to(side: Side?) = entries.first { it.side == side } }
 }
 
@@ -104,7 +104,8 @@ internal data class OsehWalk(
     companion object {
         /** A tiny step of the right foot, and then left, right and left until the feet are side by side. */
         val steps = listOf(Side.RIGHT to 0.25f, Side.LEFT to 1f, Side.RIGHT to 2f, Side.LEFT to 2f)
-        const val WAIT_MILLIS = 1200L
+        /** Long enough to hear and read the words of the last bow. */
+        const val WAIT_MILLIS = 2800L
     }
 }
 

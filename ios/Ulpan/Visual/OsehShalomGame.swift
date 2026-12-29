@@ -7,12 +7,12 @@ enum OsehSide: CaseIterable {
     var name: String { self == .left ? "שמאל" : "ימין" }
 }
 
-/// Every נוסח shares the words of each bow.
+/// The whole line, split between the bows as in שולחן ערוך and משנה ברורה קכ״ג.
 enum OsehBow: CaseIterable {
     case left, right, middle
     init(_ side: OsehSide?) { self = side == .left ? .left : side == .right ? .right : .middle }
     var side: OsehSide? { self == .left ? .left : self == .right ? .right : nil }
-    var words: String { ["עושה שלום במרומיו", "יעשה שלום עלינו", "ואמרו אמן"][Self.allCases.firstIndex(of: self)!] }
+    var words: String { ["עושה שלום במרומיו", "הוא יעשה שלום עלינו", "ועל כל ישראל ואמרו אמן"][Self.allCases.firstIndex(of: self)!] }
     var label: String { ["קידה לצד שמאל", "קידה לצד ימין", "קידה לפנים"][Self.allCases.firstIndex(of: self)!] }
 }
 
@@ -25,7 +25,8 @@ struct OsehWalk: Equatable {
     static let question = "איך נפרדים בסוף התפילה?"
     /// A tiny step of the right foot, and then left, right and left until the feet are side by side.
     static let steps: [(side: OsehSide, to: Double)] = [(.right, 0.25), (.left, 1), (.right, 2), (.left, 2)]
-    static let waiting = 1200
+    /// Long enough to hear and read the words of the last bow.
+    static let waiting = 2800
 
     private(set) var phase = Phase.back
     private(set) var count = 0

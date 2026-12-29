@@ -78,8 +78,8 @@ test("Levels change the view and the help, and every line can be spoken", () => 
   for (const line of [
     "איך נפרדים בסוף התפילה?",
     "עושה שלום במרומיו",
-    "יעשה שלום עלינו",
-    "ואמרו אמן",
+    "הוא יעשה שלום עלינו",
+    "ועל כל ישראל ואמרו אמן",
     "ימין",
     "שמאל",
   ])
