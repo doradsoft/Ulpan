@@ -115,6 +115,7 @@ import com.doradsoft.ulpan.perception.sizeRounds
 import com.doradsoft.ulpan.phonemes.trainRounds
 import com.doradsoft.ulpan.pictures.pictureRounds
 import com.doradsoft.ulpan.plurals.pluralRounds
+import com.doradsoft.ulpan.prayer.osehRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
 import com.doradsoft.ulpan.problems.ProblemsScreen
 import com.doradsoft.ulpan.quiz.ContinentScreen
@@ -308,6 +309,7 @@ fun Ulpan() {
                     Game.MDA_RANKS, Game.MDA_UNITS, Game.MDA_DEPOT,
                     Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT -> key(level) { ServiceScreen(current, home, level) }
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
+                    Game.OSEH_SHALOM -> key(level) { ChallengeRounds(current, home, level, ::osehRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
