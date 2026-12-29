@@ -43,7 +43,7 @@ final class UlpanUITests: XCTestCase {
         XCTAssertEqual(search.frame.minY, position, accuracy: 1)
     }
 
-    @MainActor func testSearchReturnsToTheSameResultsUntilExplicitlyClosed() {
+    @MainActor func testSearchReturnsToTheSameResultsUntilExplicitlyClosed() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(he)", "-AppleLocale", "he_IL"]
@@ -53,13 +53,22 @@ final class UlpanUITests: XCTestCase {
         search.tap()
         let field = app.textFields["game-search"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let results = app.scrollViews["search-results"]
+        let clear = app.buttons["search-clear"]
+        XCTAssertTrue(results.waitForExistence(timeout: 5))
+        // LazyVGrid only exposes the cards it has laid out for this device.
+        let original = try XCTUnwrap(results.buttons.allElementsBoundByIndex.first {
+            $0.identifier.hasPrefix("game-") && $0.isHittable && !$0.label.contains("?")
+        })
+        let unfiltered = results.buttons[original.identifier]
+        let emptyValue = field.value as? String
         field.tap()
         // A punctuation query matches several titles without requiring a Hebrew keyboard.
         field.typeText("?")
         for id in ["CLOCK", "SHELF_NUMBERS"] {
             let result = app.buttons["game-" + id]
             XCTAssertTrue(result.waitForExistence(timeout: 5))
-            XCTAssertFalse(app.buttons["game-GATES"].exists)
+            XCTAssertFalse(unfiltered.exists)
             result.tap()
             let home = app.buttons["home"].firstMatch
             XCTAssertTrue(home.waitForExistence(timeout: 25))
@@ -69,11 +78,14 @@ final class UlpanUITests: XCTestCase {
             XCTAssertTrue(result.isHittable)
             XCTAssertFalse(app.keyboards.firstMatch.exists)
         }
-        app.buttons["search-clear"].tap()
+        clear.tap()
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
-        XCTAssertTrue(app.buttons["game-GATES"].waitForExistence(timeout: 5))
-        XCTAssertNotEqual(field.value as? String, "?")
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, emptyValue)
+        XCTAssertEqual(clear.label, "סגירת החיפוש")
+        XCTAssertTrue(unfiltered.waitForExistence(timeout: 5), results.debugDescription)
+        XCTAssertTrue(unfiltered.isHittable)
     }
 
     @MainActor func testSearchKeepsScrollAndRevealsTheChosenCardAfterRotation() throws {
