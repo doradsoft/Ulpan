@@ -196,8 +196,11 @@ fun Ulpan() {
     }
     Box(
         Modifier.fillMaxSize().background(Paper).safeDrawingPadding().onPreviewKeyEvent {
-            if (it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ESCAPE && (game != null || activeSeries != null)) {
-                if (game != null) home() else leaveSeries()
+            // Handle Back here too. A focused board would spend the first press on giving up its focus.
+            val key = it.nativeKeyEvent
+            if (key.keyCode in listOf(KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BACK) && (game != null || activeSeries != null)) {
+                // One press takes one step, so its release and repeats do nothing more.
+                if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) { if (game != null) home() else leaveSeries() }
                 true
             } else false
         },

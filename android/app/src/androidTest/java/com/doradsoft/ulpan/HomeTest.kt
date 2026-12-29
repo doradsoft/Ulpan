@@ -591,6 +591,28 @@ class HomeTest {
     }
 
     @Test
+    fun oneBackOrEscapePressTakesOneStepEvenFromABoardThatHoldsTheFocus() {
+        for (key in listOf(Key.Back, Key.Escape)) {
+            // The shofar board takes the focus for the space bar, inside the screen's own focus.
+            ui.libraryCard(Subcategory.HALACHA, Game.SHOFAR).performClick()
+            ui.onNodeWithTag("shofar").assertExists()
+            ui.waitForIdle()
+            ui.onRoot().performKeyInput { pressKey(key) }
+            ui.onNodeWithTag("shofar").assertDoesNotExist()
+            ui.onNodeWithTag("library").assertIsDisplayed()
+
+            // Letting go of the key must not leave the series as well.
+            ui.libraryCard(Subcategory.GEOMETRY, Game.ANGLES).performClick()
+            ui.onNodeWithTag("game-toolbar").assertExists()
+            ui.waitForIdle()
+            ui.onRoot().performKeyInput { pressKey(key) }
+            ui.onNodeWithTag("series-view").assertIsDisplayed()
+            ui.onNodeWithContentDescription("לאולפן").performClick()
+            ui.onNodeWithTag("library").assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun languagesCategoryShowsHardcodedHebrewAndPrimarySecondaryPickers() {
         tap("filter-selection")
         tap("expand-LANGUAGES")
