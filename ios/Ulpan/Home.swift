@@ -91,10 +91,12 @@ struct Home: View {
                     .padding(.vertical, 10)
                 }
                 .accessibilityIdentifier("library")
+                .accessibilityHidden(libraryCovered || !enabled)
             }
             // Keep both scroll axes mounted and the library viewport stable as the keyboard appears.
             .ignoresSafeArea(.keyboard)
             .opacity(libraryCovered ? 0 : 1)
+            .allowsHitTesting(!libraryCovered)
             .disabled(libraryCovered)
             .accessibilityHidden(libraryCovered)
 
@@ -332,7 +334,7 @@ private struct GameSearch: View {
             .frame(width: width).frame(maxWidth: .infinity).padding(.top, 8)
         }
         .background(Color.paper.ignoresSafeArea())
-        .accessibilityAction(.escape) { dismiss() }
+        .accessibilityAction(.escape) { if enabled { dismiss() } }
         .onAppear { editing = enabled && openedID == nil }
         .onChange(of: query) { _, value in if value.isEmpty { dismiss() } }
     }
@@ -364,7 +366,8 @@ private struct GameSearch: View {
                 .focused($editing).submitLabel(.search).onSubmit { editing = false }
                 .accessibilityIdentifier("game-search")
             Button(action: dismiss) {
-                Image(systemName: "xmark.circle.fill").font(.title2).frame(width: 44, height: 44)
+                Image(systemName: "xmark.circle.fill").font(.title2)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain).keyboardShortcut(.cancelAction)
             .accessibilityLabel(query.isEmpty ? "סגירת החיפוש" : "ניקוי וסגירת החיפוש")
@@ -372,12 +375,11 @@ private struct GameSearch: View {
         }
         .foregroundStyle(Color.tealGame).padding(.leading, 14).padding(.trailing, 4)
         .padding(.vertical, 3).background(.white, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.tealGame, lineWidth: 1.5))
+        .overlay(Capsule().strokeBorder(Color.tealGame, lineWidth: 1.5).allowsHitTesting(false))
         .frame(maxWidth: 680)
     }
 
     private func dismiss() {
-        guard enabled else { return }
         editing = false
         openedID = nil
         query = ""

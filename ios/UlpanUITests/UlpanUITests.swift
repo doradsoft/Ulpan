@@ -2,6 +2,15 @@ import UIKit
 import XCTest
 
 final class UlpanUITests: XCTestCase {
+    @MainActor private func assertSearchClosed(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                             object: app.textFields["game-search"])
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, app.debugDescription, file: file, line: line)
+        let search = app.buttons["open-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5) && search.isEnabled && search.isHittable,
+                      app.debugDescription, file: file, line: line)
+    }
+
     @MainActor func testSearchClearsOnLastDeletionAndLaunchesASeriesMemberDirectly() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -19,7 +28,7 @@ final class UlpanUITests: XCTestCase {
         field.typeText("7")
         XCTAssertTrue(app.staticTexts["search-empty"].waitForExistence(timeout: 5))
         field.typeText(XCUIKeyboardKey.delete.rawValue)
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        assertSearchClosed(app)
         XCTAssertTrue(little.isSelected)
         XCTAssertEqual(search.frame.minY, position, accuracy: 1)
 
@@ -27,9 +36,9 @@ final class UlpanUITests: XCTestCase {
         let clear = app.buttons["search-clear"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
         clear.tap()
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        assertSearchClosed(app)
         search.tap()
-        let member = app.buttons["game-FRACTIONS"]
+        let member = app.scrollViews["search-results"].buttons["game-FRACTIONS"]
         XCTAssertTrue(member.waitForExistence(timeout: 5))
         member.tap()
         XCTAssertTrue(app.buttons["sound"].waitForExistence(timeout: 25))
@@ -38,7 +47,7 @@ final class UlpanUITests: XCTestCase {
         XCTAssertTrue(member.isHittable)
         XCTAssertFalse(app.keyboards.firstMatch.exists)
         clear.tap()
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        assertSearchClosed(app)
         XCTAssertTrue(little.isSelected)
         XCTAssertEqual(search.frame.minY, position, accuracy: 1)
     }
@@ -66,7 +75,7 @@ final class UlpanUITests: XCTestCase {
         // A punctuation query matches several titles without requiring a Hebrew keyboard.
         field.typeText("?")
         for id in ["CLOCK", "SHELF_NUMBERS"] {
-            let result = app.buttons["game-" + id]
+            let result = results.buttons["game-" + id]
             XCTAssertTrue(result.waitForExistence(timeout: 5))
             XCTAssertFalse(unfiltered.exists)
             result.tap()
@@ -74,13 +83,13 @@ final class UlpanUITests: XCTestCase {
             XCTAssertTrue(home.waitForExistence(timeout: 25))
             home.tap()
             XCTAssertTrue(field.waitForExistence(timeout: 5))
+            XCTAssertTrue(field.isEnabled && clear.isHittable, app.debugDescription)
             XCTAssertEqual(field.value as? String, "?")
             XCTAssertTrue(result.isHittable)
             XCTAssertFalse(app.keyboards.firstMatch.exists)
         }
         clear.tap()
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
-        XCTAssertFalse(field.exists)
+        assertSearchClosed(app)
         search.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, emptyValue)
@@ -109,7 +118,7 @@ final class UlpanUITests: XCTestCase {
             $0.identifier.hasPrefix("game-") && $0.identifier != "game-TYPING" &&
                 $0.isHittable && viewport.contains($0.frame)
         })
-        let selected = app.buttons[card.identifier]
+        let selected = results.buttons[card.identifier]
         let position = card.frame.minY
         let home = app.buttons["home"].firstMatch
         selected.tap()
