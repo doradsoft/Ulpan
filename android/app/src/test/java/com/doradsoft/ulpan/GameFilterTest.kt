@@ -50,7 +50,7 @@ class GameFilterTest {
     private val halachaGames = listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
         Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.OSEH_SHALOM, Game.HAND_WASHING,
             Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
-        Game.TERUMOT, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM)
+        Game.TERUMOT, Game.LULAV, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM)
     private val tanakhGames = listOf(Game.REFUGE, Game.TRIBES, Game.KOSHER_SIGNS, Game.CREATION)
     private val mishnaGames = listOf(Game.TEMPLE, Game.BLESSINGS, Game.FRAGRANCE, Game.SANCTITY, Game.AFTER_BLESSING)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
@@ -205,6 +205,7 @@ class GameFilterTest {
             Game.SHABBAT_HAVDALAH to setOf(Subcategory.HALACHA),
             Game.SHABBAT_MELACHOT to setOf(Subcategory.HALACHA),
             Game.TERUMOT to setOf(Subcategory.HALACHA),
+            Game.LULAV to setOf(Subcategory.HALACHA),
             Game.HANUKKIAH to setOf(Subcategory.HALACHA),
             Game.SHOFAR to setOf(Subcategory.HALACHA),
             Game.BEIN_ADAM to setOf(Subcategory.HALACHA),
@@ -502,7 +503,7 @@ class GameFilterTest {
         assertEquals(highHolidays, on(HebrewCalendar.ELUL, 29))
         assertEquals(highHolidays, on(HebrewCalendar.TISHRI, 1))
         assertEquals(highHolidays, on(HebrewCalendar.TISHRI, 10))
-        assertEquals(studyGames + pictureGames, on(HebrewCalendar.TISHRI, 11))
+        assertEquals((studyGames + pictureGames + Game.LULAV).sortedBy { it.ordinal }, on(HebrewCalendar.TISHRI, 11))
     }
 
     @Test
@@ -511,7 +512,7 @@ class GameFilterTest {
         assertEquals((listOf(Game.FRACTIONS, Game.SLICES, Game.PLATES) + studyGames + pictureGames).sortedBy { it.ordinal },
             games(5786, HebrewCalendar.HESHVAN, 11))
         assertEquals(listOf(Game.SCALES) + studyGames + Game.BEIN_ADAM, games(5786, HebrewCalendar.IYAR, 8)) // second of a double portion
-        assertEquals(studyGames + Game.SHOFAR, games(5787, HebrewCalendar.IYAR, 8))
+        assertEquals(studyGames + Game.LULAV + Game.SHOFAR, games(5787, HebrewCalendar.IYAR, 8)) // אמור
         assertEquals(listOf(Game.TEMPLE, Game.BASKET) + studyGames + Game.NUMBERS + Game.SANCTITY, games(5787, HebrewCalendar.ADAR_1, 6))
         val shoftim = HebrewDay.inYear(5786, HebrewCalendar.ELUL, 2)
         assertEquals(listOf(Game.GATES, Game.TOUR, Game.SCALES) + studyGames + Game.REFUGE + Game.SHOFAR, seasonal.games(shoftim))

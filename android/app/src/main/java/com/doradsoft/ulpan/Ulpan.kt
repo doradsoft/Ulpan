@@ -90,6 +90,7 @@ import com.doradsoft.ulpan.jigsaw.jigsawRounds
 import com.doradsoft.ulpan.kitchen.kitchenRounds
 import com.doradsoft.ulpan.kosher.kosherRounds
 import com.doradsoft.ulpan.length.lengthRounds
+import com.doradsoft.ulpan.lulav.lulavRounds
 import com.doradsoft.ulpan.melachot.melachotRounds
 import com.doradsoft.ulpan.memory.MemoryScreen
 import com.doradsoft.ulpan.mezuzah.mezuzahRounds
@@ -312,6 +313,7 @@ fun Ulpan() {
                     Game.OSEH_SHALOM -> key(level) { ChallengeRounds(current, home, level, ::osehRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
+                    Game.LULAV -> key(level) { ChallengeRounds(current, home, level, ::lulavRounds) }
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
                     Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
                     Game.SHOFAR -> key(level) { ChallengeRounds(current, home, level, ::shofarRounds) }
