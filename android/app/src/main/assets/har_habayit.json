@@ -1,0 +1,102 @@
+[
+  {
+    "id": "town",
+    "scene": "har_town",
+    "walk": "har_town_walk",
+    "plan": "har_town_plan",
+    "x": 0.5,
+    "y": 0.5757,
+    "clue": "חומות הקיפו עיירות כאלה בארץ ישראל עוד מימי יהושע בן נון.",
+    "source": "כלים א׳ ז׳ ופירוש ר׳ עובדיה מברטנורא"
+  },
+  {
+    "id": "jerusalem",
+    "scene": "har_jerusalem",
+    "walk": "har_jerusalem_walk",
+    "plan": "har_jerusalem_plan",
+    "x": 0.4838,
+    "y": 0.8032,
+    "clue": "בתוך חומת העיר הזאת אכלו מעשר שני.",
+    "source": "רמב״ם, בית הבחירה ז׳ י״ד"
+  },
+  {
+    "id": "mount",
+    "scene": "har_mount",
+    "walk": "har_mount_walk",
+    "plan": "har_courts_plan",
+    "x": 0.7917,
+    "y": 0.4255,
+    "clue": "ההר שהמקדש ניצב עליו היה חמש מאות אמה על חמש מאות אמה.",
+    "source": "מידות ב׳ א׳"
+  },
+  {
+    "id": "chel",
+    "scene": "har_chel",
+    "walk": "har_chel_walk",
+    "plan": "har_courts_plan",
+    "x": 0.6792,
+    "y": 0.5064,
+    "clue": "מעבר לסורג, מכאן עלו בשתים עשרה מעלות לעזרת נשים.",
+    "source": "מידות ב׳ ג׳ · רמב״ם, בית הבחירה ו׳ א׳"
+  },
+  {
+    "id": "women",
+    "scene": "har_women",
+    "walk": "har_women_walk",
+    "plan": "har_courts_plan",
+    "x": 0.3333,
+    "y": 0.4979,
+    "clue": "מכאן עלו בחמש עשרה מעלות מעוגלות לעזרת ישראל.",
+    "source": "מידות ב׳ ה׳"
+  },
+  {
+    "id": "israel",
+    "scene": "har_israel",
+    "walk": "har_israel_walk",
+    "plan": "har_court_plan",
+    "x": 0.7254,
+    "y": 0.5063,
+    "clue": "ממש מעבר לשער ניקנור, לפני המעלות לעזרת כהנים.",
+    "source": "מידות א׳ ד׳ · רמב״ם, בית הבחירה ו׳ ב׳–ג׳"
+  },
+  {
+    "id": "priests",
+    "scene": "har_priests",
+    "walk": "har_priests_walk",
+    "plan": "har_court_plan",
+    "x": 0.627,
+    "y": 0.4958,
+    "clue": "אחת עשרה אמות הפרידו כאן בין עזרת ישראל למזבח.",
+    "source": "מידות ה׳ א׳"
+  },
+  {
+    "id": "laver",
+    "scene": "har_laver",
+    "walk": "har_laver_walk",
+    "plan": "har_court_plan",
+    "x": 0.3033,
+    "y": 0.6633,
+    "clue": "כאן עמד הכיור, מדרום לדרך העולה אל האולם.",
+    "source": "מידות ג׳ ו׳"
+  },
+  {
+    "id": "hall",
+    "scene": "har_hall",
+    "walk": "har_hall_walk",
+    "plan": "har_house_plan",
+    "x": 0.6184,
+    "y": 0.5,
+    "clue": "כאן עמדו המנורה, השולחן ומזבח הזהב.",
+    "source": "רמב״ם, בית הבחירה א׳ ו׳–ז׳"
+  },
+  {
+    "id": "stone",
+    "scene": "har_stone",
+    "walk": "har_stone_walk",
+    "plan": "har_house_plan",
+    "x": 0.1579,
+    "y": 0.5,
+    "clue": "כאן הייתה אבן השתייה. הכהן הגדול נכנס לכאן לעבודת יום הכיפורים.",
+    "source": "יומא ה׳ ב׳ · כלים א׳ ט׳"
+  }
+]

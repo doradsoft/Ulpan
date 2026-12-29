@@ -6,6 +6,7 @@ struct SacredLessons: Decodable {
     }
 
     let degrees, camps: [String]
+    let mount: [MountStation]
     let banners: [[String]]
     let formations: [String: Texts]
     static let shared: Self = {
@@ -188,79 +189,26 @@ struct SacredFrames {
     }
 }
 
-struct SanctityMapModel {
-    let stations: [Int]
-    let optionsByStation: [[Int]]
-
-    static func deal(_ level: Level) -> Self {
-        let count = level == .little ? 4 : level == .big ? 5 : 6
-        let outer = Int.random(in: 0...2), middle = Int.random(in: 3...6), inner = Int.random(in: 7...9)
-        let rest = (0..<10).filter { ![outer, middle, inner].contains($0) }.shuffled().prefix(count - 3)
-        let stations = ([outer, middle, inner] + rest).shuffled()
-        let options = stations.map { correct -> [Int] in
-            let nearby = (0..<10).filter { $0 != correct && abs($0 - correct) <= 3 }.shuffled()
-            let others = (0..<10).filter { $0 != correct && !nearby.contains($0) }.shuffled()
-            return ([correct] + Array((nearby + others).prefix(3))).shuffled()
-        }
-        return Self(stations: stations, optionsByStation: options)
-    }
-}
-
-struct SanctityTourStep: Equatable {
-    let from: Int
-    let inward: Bool
-    var answer: Int { inward ? from + 1 : from - 1 }
-}
-
-struct SanctityTourModel {
-    let steps: [SanctityTourStep]
-    let optionsByStep: [[Int]]
-
-    static func deal(_ level: Level) -> Self {
-        let count = level == .little ? 4 : level == .big ? 5 : 6
-        let inwardStarts = Array(0...8).shuffled()
-        let outwardStarts = Array(1...9).shuffled()
-        var outIndex = 0
-        var steps = [SanctityTourStep]()
-        for i in 0..<count {
-            let inward = level == .little || i.isMultiple(of: 2)
-            let from = inward ? inwardStarts[i] : outwardStarts[outIndex]
-            if !inward { outIndex += 1 }
-            steps.append(SanctityTourStep(from: from, inward: inward))
-        }
-        let options = steps.map { step -> [Int] in
-            let nearby = [step.answer - 1, step.answer + 1, step.answer - 2, step.answer + 2]
-                .filter { (0..<10).contains($0) && $0 != step.answer && $0 != step.from }.shuffled()
-            let others = (0..<10).filter { $0 != step.answer && $0 != step.from && !nearby.contains($0) }.shuffled()
-            return ([step.answer] + Array((nearby + others).prefix(3))).shuffled()
-        }
-        return Self(steps: steps, optionsByStep: options)
-    }
-}
-
 private let tenSanctityColors = ["FFEDC1", "FFD997", "FFBC86", "F8D9B4", "E5EDB6",
                                  "C2E7B2", "9ADCC8", "76C4B0", "16786B", "0D514B"].map { Color(hex: $0) }
 
 struct SacredGame: View {
     @ObservedObject var s: GameSession
     @State private var pages: [SacredRound] = []
-    @State private var mapModel: SanctityMapModel?
-    @State private var tourModel: SanctityTourModel?
 
     var body: some View {
+        let sanctity = s.id == "SANCTITY"
+        let page = sanctity ? 0 : s.stage
         ZStack {
-            if s.id == "SANCTITY" {
-                if s.stage == 0, let first = pages.first {
-                    SacredBoard(s: s, round: first).id(0)
-                } else if s.stage == 1, let mapModel {
-                    SanctityMapBoard(s: s, model: mapModel, level: s.level).id(1)
-                } else if s.stage == 2, let tourModel {
-                    SanctityTourBoard(s: s, model: tourModel).id(2)
-                }
-            } else if pages.indices.contains(s.stage) {
-                SacredBoard(s: s, round: pages[s.stage]).id(s.stage)
+            if sanctity && s.stage < 2 {
+                SanctityVisitBoard(s: s).id(s.stage)
+            } else if pages.indices.contains(page) {
+                SacredBoard(s: s, round: pages[page]).id(s.stage)
             }
         }.task(id: s.stage) {
+            if sanctity && s.stage < 2 { return }
+            s.onNumber = nil
+            s.onEnter = nil
             if pages.isEmpty {
                 pages = DealHistory.dealFresh(key: "SACRED:\(s.id):\(s.level.rawValue)", signature: { deal in
                     let p = deal[0]
@@ -268,175 +216,10 @@ struct SacredGame: View {
                 }) {
                     SacredLessons.shared.deal(s.id, s.level)
                 }
-                if s.id == "SANCTITY" {
-                    mapModel = SanctityMapModel.deal(s.level)
-                    tourModel = SanctityTourModel.deal(s.level)
-                }
             }
-            if s.id == "SANCTITY" {
-                switch s.stage {
-                case 0:
-                    let text = pages[0].text
-                    s.begin(total: 3, question: text.question, source: text.title + "\n" + text.source, hint: true)
-                case 1:
-                    s.begin(total: 3, question: "איזו דרגת קדושה מסומנת במפה?",
-                            source: "מפת עשר הקדושות · תרשים סכמטי מן החוץ פנימה\nכלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב", hint: true)
-                default:
-                    s.begin(total: 3, question: "סיור בדרך אל הקודש",
-                            source: "סיור בעשר הקדושות · צעד אחר צעד\nכלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב", hint: true)
-                }
-            } else {
-                let text = pages[s.stage].text
-                s.begin(total: pages.count, question: text.question, source: text.title + "\n" + text.source, hint: true)
-            }
-        }
-    }
-}
-
-private struct SanctityMapBoard: View {
-    @ObservedObject var s: GameSession
-    let model: SanctityMapModel
-    let level: Level
-    @State private var step = 0
-    @State private var miss: Int?
-
-    var body: some View {
-        let degrees = SacredLessons.shared.degrees
-        let current = min(step, model.stations.count - 1)
-        let target = model.stations[current]
-        let opts = model.optionsByStation[current]
-        let completed = Set(model.stations.prefix(s.solved ? model.stations.count : current))
-        VStack(spacing: 8) {
-            Text("תחנה \(current + 1) מתוך \(model.stations.count) · מן החוץ (1) אל הקודש פנימה (10)")
-                .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
-            ZStack(alignment: .topTrailing) {
-                Canvas { ctx, size in
-                    let w = size.width, h = size.height
-                    for i in 0..<10 {
-                        let frac = CGFloat(i) / 10
-                        let left = w * (0.02 + frac * 0.44)
-                        let top = h * (0.04 + frac * 0.36)
-                        let right = w * (0.98 - frac * 0.28)
-                        let bottom = h * (0.96 - frac * 0.36)
-                        let rect = CGRect(x: left, y: top, width: max(16, right - left), height: max(16, bottom - top))
-                        let radius = 14 * (1 - frac * 0.5)
-                        let path = Path(roundedRect: rect, cornerRadius: radius)
-                        ctx.fill(path, with: .color(tenSanctityColors[i]))
-                        let strokeColor: Color = i == target ? Color(hex: "D63B1F") : completed.contains(i) ? .tealGame : .paper
-                        ctx.stroke(path, with: .color(strokeColor), lineWidth: i == target ? 4 : 1.5)
-                    }
-                    let tFrac = CGFloat(target) / 10
-                    let pinX = w * (0.045 + tFrac * 0.44) + (target == 9 ? w * 0.08 : w * 0.02)
-                    let pinY = h * 0.50
-                    for (radius, color): (CGFloat, Color) in [(14, .white), (10, Color(hex: "D63B1F")), (4, Color(hex: "FFD77C"))] {
-                        ctx.fill(Path(ellipseIn: CGRect(x: pinX - radius, y: pinY - radius, width: radius * 2, height: radius * 2)),
-                                 with: .color(color))
-                    }
-                }
-                if level == .little || s.hint || s.solved {
-                    Text("דרגה \(target + 1) מתוך 10")
-                        .font(.perek(.caption, .bold)).foregroundStyle(.white)
-                        .padding(.horizontal, 10).padding(.vertical, 3)
-                        .background(Color.tealGame, in: Capsule())
-                        .padding(8)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(red: 0.98, green: 0.92, blue: 0.80), in: RoundedRectangle(cornerRadius: 22))
-            .environment(\.layoutDirection, .leftToRight)
-
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                ForEach(opts.indices, id: \.self) { slot in
-                    let idx = opts[slot]
-                    let isHint = s.hint && idx == target
-                    Tile(degrees[idx], selected: (s.solved && idx == target) || isHint,
-                         preview: { s.reader.preview(degrees[idx]) }) {
-                        guard !s.solved else { return }
-                        s.dismissHint()
-                        if idx != target {
-                            miss = slot
-                            s.answer(false)
-                        } else if step + 1 < model.stations.count {
-                            miss = nil
-                            step += 1
-                            s.say(degrees[idx])
-                        } else {
-                            miss = nil
-                            s.answer(true)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private struct SanctityTourBoard: View {
-    @ObservedObject var s: GameSession
-    let model: SanctityTourModel
-    @State private var index = 0
-    @State private var miss: Int?
-
-    var body: some View {
-        let degrees = SacredLessons.shared.degrees
-        let current = min(index, model.steps.count - 1)
-        let tourStep = model.steps[current]
-        let opts = model.optionsByStep[current]
-        let walked = Set(model.steps.prefix(s.solved ? model.steps.count : current).map(\.answer))
-        VStack(spacing: 10) {
-            VStack(spacing: 8) {
-                Text("צעד \(current + 1) מתוך \(model.steps.count)")
-                    .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
-                HStack(spacing: 4) {
-                    ForEach(0..<10, id: \.self) { i in
-                        let isHere = i == tourStep.from
-                        let isTarget = (s.solved || s.hint) && i == tourStep.answer
-                        let bg: Color = isHere ? Color(hex: "FFD77C")
-                            : isTarget ? .tealGame
-                            : walked.contains(i) ? Color(hex: "76C4B0")
-                            : tenSanctityColors[i]
-                        Text("\(i + 1)")
-                            .font(.perek(.caption, .bold))
-                            .foregroundStyle((isTarget || (!isHere && i >= 8)) ? Color.white : Color.ink)
-                            .frame(maxWidth: .infinity).frame(height: 32)
-                            .background(bg, in: Circle())
-                            .overlay(Circle().stroke(isHere ? Color.ink : Color.paper, lineWidth: isHere || isTarget ? 2.5 : 1))
-                    }
-                }
-                Text(tourStep.inward
-                     ? "עומדים ב: \(degrees[tourStep.from]) ← מהי הדרגה הבאה פנימה?"
-                     : "עומדים ב: \(degrees[tourStep.from]) → מהי הדרגה שלפניה מבחוץ?")
-                    .font(.perek(.title3, .bold)).multilineTextAlignment(.center)
-                    .padding(.horizontal, 12).padding(.vertical, 10)
-                    .frame(maxWidth: .infinity)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 14))
-            }
-            .padding(12)
-            .background(Color(red: 0.98, green: 0.92, blue: 0.80), in: RoundedRectangle(cornerRadius: 20))
-
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                ForEach(opts.indices, id: \.self) { slot in
-                    let idx = opts[slot]
-                    let isHint = s.hint && idx == tourStep.answer
-                    Tile(degrees[idx], selected: (s.solved && idx == tourStep.answer) || isHint,
-                         preview: { s.reader.preview(degrees[idx]) }) {
-                        guard !s.solved else { return }
-                        s.dismissHint()
-                        if idx != tourStep.answer {
-                            miss = slot
-                            s.answer(false)
-                        } else if index + 1 < model.steps.count {
-                            miss = nil
-                            index += 1
-                            s.say(degrees[idx])
-                        } else {
-                            miss = nil
-                            s.answer(true)
-                        }
-                    }
-                }
-            }
-            Spacer(minLength: 0)
+            let text = pages[page].text
+            s.begin(total: sanctity ? 3 : pages.count, question: text.question,
+                    source: text.title + "\n" + text.source, hint: true)
         }
     }
 }

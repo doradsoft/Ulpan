@@ -124,7 +124,20 @@ export interface MathCurriculumJson {
   weights: Array<{ n: number; d: number; label: string }>;
 }
 
+export interface MountStation {
+  id: string;
+  scene: string;
+  walk: string;
+  plan: string;
+  /** Plan coordinates measured from the physical top left, regardless of UI direction. */
+  x: number;
+  y: number;
+  clue: string;
+  source: string;
+}
+
 export interface SacredCurriculumJson {
+  mount: MountStation[];
   degrees: string[];
   camps: string[];
   banners: string[][];

@@ -58,9 +58,9 @@ internal enum class Formation(val title: String, val citation: String, val promp
 }
 
 internal fun sanctityRounds(level: Difficulty, random: Random): List<Challenge> = listOf(
+    SanctityRound(SanctityStage.TOUR, level, random),
+    SanctityRound(SanctityStage.MAP, level, random),
     SacredRound(Formation.RANKS, degrees, level, random, 0),
-    SanctityMapRound(level, random),
-    SanctityTourRound(level, random),
 )
 
 internal fun campRounds(level: Difficulty, random: Random): List<SacredRound> {

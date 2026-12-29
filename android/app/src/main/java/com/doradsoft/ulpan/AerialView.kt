@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
-internal fun AerialView(photo: Int, description: String, tag: String) {
+internal fun AerialView(photo: Int, description: String, tag: String, overlay: @Composable (Float) -> Unit = {}) {
     val painter = painterResource(photo)
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
@@ -52,11 +52,14 @@ internal fun AerialView(photo: Int, description: String, tag: String) {
                 transform(center, centroid - center, pan, zoom)
             }
         }) {
-        Image(painter, null, Modifier.fillMaxSize().graphicsLayer {
+        Box(Modifier.fillMaxSize().graphicsLayer {
             scaleX = scale
             scaleY = scale
             translationX = offset.x
             translationY = offset.y
-        })
+        }) {
+            Image(painter, null, Modifier.fillMaxSize())
+            overlay(scale)
+        }
     }
 }
