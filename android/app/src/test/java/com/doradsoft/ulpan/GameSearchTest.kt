@@ -9,6 +9,23 @@ class GameSearchTest {
     private val tevet = HebrewDay(HebrewCalendar.TEVET, 10)
 
     @Test
+    fun emergencyIsSharedBetweenServicesWithoutGivingItExtraChances() {
+        val services = setOf(Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE)
+        for (selected in services.map { setOf(it) } + listOf(services, services + Subcategory.SAFETY)) {
+            val filter = GameFilter(selected = true, subcategories = selected)
+            val pool = filter.games(tevet)
+            assertEquals(1, pool.count { it == Game.EMERGENCY })
+            assertEquals(listOf(Game.EMERGENCY), pool.matchingTitles("חירום והצלה"))
+            val rows = filter.rowItems(pool).getValue(Category.DAILY_LIFE)
+            assertEquals(selected, rows.keys)
+            for (service in selected.intersect(services)) {
+                assertTrue(LibraryItem.Single(Game.EMERGENCY) in rows.getValue(service))
+                assertTrue(LibraryItem.Single(Game.ROAD_SAFETY) !in rows.getValue(service))
+            }
+        }
+    }
+
+    @Test
     fun matchingIgnoresMarksCaseAndExtraWhitespaceOnEitherSide() {
         assertEquals("שערי ירושלים", "  שַׁעֲרֵי\t יְרוּשָׁלַיִם ".titleSearchKey())
         assertEquals("hello world", "  Hello  \u00a0WORLD ".titleSearchKey())
