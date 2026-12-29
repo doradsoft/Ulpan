@@ -6,7 +6,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 156)
+        XCTAssertEqual(catalog.cards.count, 157)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])

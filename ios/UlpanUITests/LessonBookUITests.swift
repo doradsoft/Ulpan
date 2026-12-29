@@ -26,6 +26,15 @@ final class LessonBookUITests: XCTestCase {
         }
     }
 
+    /// A used slip can leave a node with an empty frame for a while, and asking whether that is hittable fails the test.
+    @MainActor private func assertGone(_ card: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<20 {
+            guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty, card.isHittable else { return }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        XCTFail("The used slip is still on the board", file: file, line: line)
+    }
+
     @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
@@ -74,7 +83,9 @@ final class LessonBookUITests: XCTestCase {
         XCTAssertEqual(month.label, original)
         app.buttons["רמז"].tap()
         let highlighted = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cal-day-0-' AND value == 'רמז'")).firstMatch
-        XCTAssertTrue(highlighted.waitForExistence(timeout: 3))
+        // The question becomes the hint's text while it is on, which tells a lost tap from a lost highlight.
+        XCTAssertTrue(highlighted.waitForExistence(timeout: 3),
+                      "\(app.staticTexts["cal-question"].label) | 15: \(day.value ?? "") selected \(day.isSelected)")
         let id = highlighted.identifier
         highlighted.tap()
         // A selected date stays marked, or completes a single-answer task.
@@ -140,7 +151,7 @@ final class LessonBookUITests: XCTestCase {
                 card.press(forDuration: 0.08, thenDragTo: target)
             }
             XCTAssertEqual(target.value as? String, text)
-            XCTAssertFalse(card.exists && card.isHittable)
+            assertGone(card)
             if compact {
                 (page == 1 ? next : previous).tap()
                 assertPage(app, 3 - page)

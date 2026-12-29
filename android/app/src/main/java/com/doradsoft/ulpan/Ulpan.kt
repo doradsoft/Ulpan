@@ -137,6 +137,7 @@ import com.doradsoft.ulpan.science.LogicGatesScreen
 import com.doradsoft.ulpan.science.PaintScreen
 import com.doradsoft.ulpan.science.TemperatureScreen
 import com.doradsoft.ulpan.sequences.SeriesScreen
+import com.doradsoft.ulpan.shofar.shofarRounds
 import com.doradsoft.ulpan.shopping.shoppingRounds
 import com.doradsoft.ulpan.signs.signRounds
 import com.doradsoft.ulpan.squares.squareRounds
@@ -306,6 +307,7 @@ fun Ulpan() {
                     Game.SHABBAT_HAVDALAH -> key(level) { ChallengeRounds(current, home, level, ::sabbathRounds) }
                     Game.TERUMOT -> key(level) { ChallengeRounds(current, home, level, ::terumotRounds) }
                     Game.MEZUZAH -> key(level) { ChallengeRounds(current, home, level, ::mezuzahRounds) }
+                    Game.SHOFAR -> key(level) { ChallengeRounds(current, home, level, ::shofarRounds) }
                     Game.HANUKKIAH -> key(level) { ChallengeRounds(current, home, level, ::hanukkiahRounds) }
                     Game.TZITZIT -> key(level) { ChallengeRounds(current, home, level, ::tzitzitRounds) }
                     Game.TEFILLIN -> key(level) { ChallengeRounds(current, home, level, ::tefillinRounds) }
