@@ -45,10 +45,149 @@ test("the pile fills the exact dropped slice once and ignores a release outside 
   await expect(page.getByText(/נבחרו 1 מתוך/)).toBeVisible();
 });
 
-test("a dragged degree takes precedence over the pending selection and locks its slot", async ({
+const degrees = [
+  "עיירות מוקפות חומה",
+  "ירושלים",
+  "הר הבית",
+  "החיל",
+  "עזרת נשים",
+  "עזרת ישראל",
+  "עזרת כהנים",
+  "בין האולם ולמזבח",
+  "ההיכל",
+  "קודש הקודשים",
+];
+
+test("the Temple Mount approach, physical plan and zoom keep the current stop on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/game/sanctity/");
+  const board = page.locator("[data-drop-board]");
+  const walk = board.locator('img[src$="/har_mount_walk.webp"]');
+  await expect(walk).toHaveAttribute("data-playing", "true");
+  await expect(walk).toHaveCSS("opacity", "0");
+  const scene = board.locator('img[src$="/har_mount.webp"]');
+  await expect(scene).toBeVisible();
+  await expect
+    .poll(() => scene.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-3").click();
+  await expect(board.locator("[data-drag-piece]")).toHaveCount(6);
+  await board.getByRole("button", { name: "מפה", exact: true }).click();
+  const pin = board.getByTestId("mount-pin");
+  const { mount } = await (
+    await page.request.get("/generated/data/sacred.json")
+  ).json();
+  const current = mount.find((spot: { id: string }) => spot.id === "mount");
+  const plan = board.locator(`img[src$="/${current.plan}.webp"]`);
+  await expect(plan).toBeVisible();
+  const box = (await plan.boundingBox())!;
+  const point = await center(pin);
+  expect((point.x - box.x) / box.width).toBeCloseTo(current.x, 2);
+  expect((point.y - box.y) / box.height).toBeCloseTo(current.y, 2);
+  await board.getByRole("button", { name: "הגדלת המפה" }).click();
+  const dialog = page.getByRole("dialog", { name: "מפה מוגדלת" });
+  await expect(dialog.getByTestId("mount-pin")).toBeInViewport();
+  const photo = dialog.locator("img");
+  const oldWidth = (await photo.boundingBox())!.width;
+  await dialog.getByRole("button", { name: "הגדלה", exact: true }).click();
+  expect((await photo.boundingBox())!.width).toBeGreaterThan(oldWidth);
+  const before = (await photo.boundingBox())!.x;
+  await page.mouse.move(190, 430);
+  await page.mouse.down();
+  await page.mouse.move(before < -100 ? 290 : 90, 430, { steps: 5 });
+  await page.mouse.up();
+  expect(Math.abs((await photo.boundingBox())!.x - before)).toBeGreaterThan(50);
+  await page.keyboard.press("1");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(board.locator('[aria-current="step"]')).toHaveText("3");
+  await expect(board.getByText("זיהיתם 0 מתוך 10")).toBeVisible();
+  await expect(page.getByTestId("feedback-footer")).not.toContainText(
+    "נסו שוב",
+  );
+  await expect(pin).toBeVisible();
+  await board.getByRole("button", { name: "תמונה", exact: true }).click();
+  await expect(scene).toBeVisible();
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-1").click();
+  await expect(board.locator("[data-drag-piece]")).toHaveCount(2);
+});
+
+test("ten stops, a marked map and dragging each degree to its own ring", async ({
   page,
 }) => {
   await open(page, "sanctity");
+  const board = page.locator("[data-drop-board]");
+  const active = board.locator('[aria-current="step"]');
+  const next = board.getByRole("button", { name: "לתחנה הבאה" });
+  const footer = page.getByTestId("feedback-footer");
+  const options = board.locator("[data-drag-piece]");
+  await expect(active).toHaveText("3");
+  await expect(options).toHaveCount(4);
+  await expect(board.getByText("הדמיית בית שני")).toBeVisible();
+  await expect(board.locator('img[src*="walk"]')).toHaveCount(0);
+  const first = board.getByRole("button", { name: "הר הבית", exact: true });
+  await first.click({ delay: 550 });
+  await expect(next).not.toBeVisible();
+  await board
+    .locator('[data-drag-piece]:not([aria-label="הר הבית"])')
+    .first()
+    .click();
+  await expect(footer).toContainText("נסו שוב");
+  await expect(active).toHaveText("3");
+  await expect(board.locator(".choice-tile--wrong")).toHaveCount(1);
+  await page.getByTestId("hint-button").click();
+  await expect(first).toHaveClass(/choice-tile--selected/);
+  await dragChoice(page, first, board.locator("[data-destination]"));
+  await expect(footer).not.toContainText("נסו שוב");
+  await expect(board.locator(".choice-tile--correct")).toHaveText("הר הבית");
+  await board.getByRole("button", { name: "תחנה 5" }).click();
+  await expect(active).toHaveText("5");
+  const women = board.getByRole("button", { name: "עזרת נשים", exact: true });
+  await page.keyboard.press(await women.locator(".key-badge").innerText());
+  await expect(board.locator(".choice-tile--correct")).toHaveText("עזרת נשים");
+  await page.keyboard.press("Enter");
+  await expect(active).toHaveText("6");
+  await board.getByRole("button", { name: /תחנה 3/ }).click();
+  await first.click();
+  await expect(board.getByText("זיהיתם 2 מתוך 10")).toBeVisible();
+  await expect(options).toHaveCount(0);
+  for (const rank of [4, 6, 7, 8, 9, 10, 1, 2]) {
+    await next.click();
+    await expect(active).toHaveText(String(rank));
+    await board
+      .locator("img")
+      .evaluate((img: HTMLImageElement) => img.decode());
+    await board
+      .getByRole("button", { name: degrees[rank - 1], exact: true })
+      .click();
+  }
+  await expect(board.getByText("זיהיתם 10 מתוך 10")).toBeVisible();
+  await page.getByTestId("advance-button").click();
+  await expect(page.getByTestId("game-question")).toContainText("מסומנת במפה");
+  const seen = new Set<number>();
+  for (let step = 1; step <= 5; step++) {
+    await expect(board.getByText(`תחנה ${step} מתוך 5`)).toBeVisible();
+    await expect(board.getByTestId("mount-pin")).toBeVisible();
+    await board
+      .locator("img")
+      .evaluate((img: HTMLImageElement) => img.decode());
+    await expect(board.getByText(/דרגה \d/)).toHaveCount(0);
+    await page.getByTestId("hint-button").click();
+    const label = await board.getByText(/דרגה \d/).innerText();
+    const rank = Number(label.split(" ")[1]);
+    seen.add(rank);
+    await board
+      .getByRole("button", { name: degrees[rank - 1], exact: true })
+      .click();
+  }
+  expect(seen.size).toBe(5);
+  await page.getByTestId("advance-button").click();
+  await expect(page.getByTestId("game-question")).toHaveText("מה סדר הקדושות?");
   const jerusalem = page.getByRole("button", { name: "ירושלים", exact: true });
   const mount = page.getByRole("button", { name: "הר הבית", exact: true });
   await mount.click();
@@ -67,6 +206,18 @@ test("a dragged degree takes precedence over the pending selection and locks its
   await mount.click();
   await page.getByRole("button", { name: "דרגה 3", exact: true }).click();
   await expect(page.getByRole("button", { name: "3. הר הבית" })).toBeVisible();
+  for (const rank of [1, 4, 5, 6, 7, 8, 9, 10]) {
+    await board
+      .getByRole("button", { name: degrees[rank - 1], exact: true })
+      .click();
+    await board
+      .getByRole("button", { name: `דרגה ${rank}`, exact: true })
+      .click();
+  }
+  await expect(page.getByTestId("advance-button")).toHaveText("משחק נוסף");
+  await page.getByTestId("advance-button").click();
+  await expect(active).toHaveText("3");
+  await expect(board.getByText("זיהיתם 0 מתוך 10")).toBeVisible();
 });
 
 test("a print letter must match the handwritten letter, then both stay locked", async ({

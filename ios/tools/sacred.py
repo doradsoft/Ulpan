@@ -16,7 +16,9 @@ def data():
             r'([A-Z]+)\("([^"]+)", "([^"]+)",\s*Reading\("([^"]+)"', rest)
     }
     assert set(formations) == {"INDIVIDUAL", "JOINT", "RANKS", "DESERT", "CITY", "REST", "BOX", "COLUMN"}
-    return dict(degrees=labels[:10], camps=labels[10:13],
+    mount = json.loads(Path("android/app/src/main/assets/har_habayit.json").read_text(encoding="utf8"))
+    assert len(mount) == len({place["id"] for place in mount}) == 10
+    return dict(degrees=labels[:10], mount=mount, camps=labels[10:13],
                 banners=[labels[i:i+3] for i in range(13, 25, 3)], formations=formations)
 
 

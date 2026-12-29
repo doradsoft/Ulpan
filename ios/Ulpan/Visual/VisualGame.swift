@@ -172,6 +172,7 @@ struct VisualGame: View {
         case "TZITZIT": TzitzitGame(s: s)
         case "TEFILLIN": TefillinGame(s: s)
         case "SHABBAT_MELACHOT": MelachotGame(s: s)
+        case "HAND_WASHING": HandWashingGame(s: s)
         case "BEIN_ADAM": FriendsGame(s: s)
         case "KOSHER_SIGNS": SignsGame(s: s)
         case "OPPOSITES": OppositesGame(s: s)

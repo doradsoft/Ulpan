@@ -220,7 +220,9 @@ Use a finger, stylus or mouse. Follow the start dot and arrow. Tap **הדגמה*
 
 ### עשר קדושות
 
-Place the names on three rings, moving from the outside in. The strip underneath shows the highlighted positions within all ten levels. Each round brings another part of the sequence into view. The boards cover the ten levels **within** ארץ ישראל following [Rambam, Beit HaBechirah 7:12–22](https://pnimi.org/corpus/rambam/הלכות%20בית%20הבחירה/7/1) and [Mishnah Kelim 1:6–9](https://he.wikisource.org/wiki/משנה_כלים_א).
+Start at הר הבית in the [Second Temple model](har-habayit.md). Identify the scene from its landmarks and clue. Select or drag a name, or press its number. After a correct answer, press **לתחנה הבאה** or **Enter** to continue. The numbered stops let you visit any of the ten levels and review answers. Tap **מפה** to see the same place from above, or enlarge either view and zoom in.
+
+Then identify places marked on the plans and arrange all ten names on the rings from the outside in. The order describes increasing sanctity **within** ארץ ישראל following [Rambam, Beit HaBechirah 7:12–22](https://he.wikisource.org/wiki/רמב%22ם_הלכות_בית_הבחירה_ז) and [Mishnah Kelim 1:6–9](https://he.wikisource.org/wiki/משנה_כלים_א). The walled town is a separate example.
 
 ### שלושת המחנות
 
