@@ -28,7 +28,9 @@ struct LibraryRoot: View {
                 session = GameSession(lesson: lesson, level: age, today: today, reader: reader)
             }
             .opacity(session == nil ? 1 : 0)
-            .disabled(session != nil).accessibilityHidden(session != nil)
+            .disabled(session != nil)
+            .accessibilityElement(children: .contain)
+            .accessibilityHidden(session != nil)
 
             if let s = session {
                 GameScreen(s: s, reader: reader, exit: {
