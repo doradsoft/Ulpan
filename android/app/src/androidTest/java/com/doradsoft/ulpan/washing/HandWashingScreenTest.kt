@@ -8,6 +8,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.LayoutDirection
@@ -60,7 +61,8 @@ class HandWashingScreenTest {
             }
             ui.waitUntil(5_000) { round.stream == null && round.poured == step + 1 }
         }
-        cup.performTouchInput { up() }
+        // The cup stays with the finished picture, so it can no longer be held.
+        ui.onRoot().performTouchInput { up() }
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 }
