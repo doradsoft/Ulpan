@@ -226,6 +226,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  listening: dynamic(() => import("@/games/engines/ListeningEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   puzzlesMazesBoards: dynamic(
     () => import("@/games/engines/PuzzlesMazesBoardsEngine"),
     {

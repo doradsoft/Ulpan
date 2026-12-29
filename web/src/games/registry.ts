@@ -37,7 +37,8 @@ export type EngineFamily =
   | "arrowCrossword"
   | "sumPyramid"
   | "magicTriangle"
-  | "wordsAndOrder";
+  | "wordsAndOrder"
+  | "listening";
 
 export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   ...Object.fromEntries(
@@ -245,6 +246,9 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   SHABBAT_HAVDALAH: "wordsAndOrder",
   SHABBAT_MELACHOT: "wordsAndOrder",
   BEIN_ADAM: "wordsAndOrder",
+
+  HAMAN: "listening",
+  SEA_LAND: "listening",
 };
 
 export const IMPLEMENTED_GAME_IDS = new Set<string>(

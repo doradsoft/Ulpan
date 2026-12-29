@@ -1,6 +1,12 @@
 import AVFoundation
 import Combine
 
+/// How a line that a board waits for ended.
+enum Heard { case whole, silent, stopped }
+
+@MainActor
+private final class Outcome { var heard = Heard.stopped }
+
 @MainActor
 final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var soundOn = true {
@@ -113,6 +119,35 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     /// The names that wait are not needed any more.
     func forget() { following.removeAll() }
+
+    /// Whether nothing is read and nothing waits to be read.
+    var idle: Bool { playback == nil }
+
+    /// Reads one line for a board that answers to the voice itself. `.silent` means that no voice
+    /// was heard, and `.stopped` that something else interrupted it.
+    func narrate(_ reading: Reading, onSyllable: @escaping (Int) -> Void) async -> Heard {
+        guard soundOn else { return .silent }
+        stop()
+        turn += 1
+        let mine = turn
+        let outcome = Outcome()
+        let job = Task { [weak self] in
+            guard let self else { return }
+            let clip = await engine.clip(reading)
+            guard !Task.isCancelled else { return }
+            if let clip { await playPCM(clip, onSyllable: onSyllable) } else { failed = true }
+            guard !Task.isCancelled else { return }
+            outcome.heard = failed ? .silent : .whole
+        }
+        playback = job
+        // The board may go away in the middle of the line.
+        await withTaskCancellationHandler { await job.value } onCancel: { job.cancel() }
+        if turn == mine {
+            playback = nil
+            syllable = nil
+        }
+        return outcome.heard
+    }
 
     func say(_ text: String) {
         guard !text.isEmpty else { return }
@@ -243,7 +278,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
     }
 
-    private func playPCM(_ clip: SpeechClip, speed: Float = 1) async {
+    private func playPCM(_ clip: SpeechClip, speed: Float = 1, onSyllable: ((Int) -> Void)? = nil) async {
         guard let audio = try? AVAudioPlayer(data: clip.wav) else {
             failed = true
             return
@@ -259,7 +294,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         while !Task.isCancelled, audio.isPlaying {
             let sample = Int(audio.currentTime * Double(SpeechClip.rate))
             let next = clip.frames.firstIndex { $0.contains(sample) }
-            if next != syllable { syllable = next }
+            if next != syllable {
+                syllable = next
+                if let next { onSyllable?(next) }
+            }
             try? await Task.sleep(for: .milliseconds(24))
         }
         if player === audio { player = nil }
