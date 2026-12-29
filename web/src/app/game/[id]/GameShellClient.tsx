@@ -717,7 +717,7 @@ export function GameShellClient({
           <AdvanceButton
             key={`${card.id}-${activeLevel}-${dealNonce}-${stage}`}
             isFinalStage={isFinalStage}
-            paused={studyOpen || difficultyOpen}
+            paused={studyOpen || difficultyOpen || stageCfg.pauseAdvance}
             label={stageCfg.advanceLabel}
             onAdvance={handleAdvance}
           />

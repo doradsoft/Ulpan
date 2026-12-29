@@ -517,7 +517,8 @@ private fun GameProgress(game: Game, board: Int, total: Int, completed: Set<Int>
 }
 
 @Composable
-private fun StepButtons(current: Int, total: Int, completed: Set<Int>, onStep: (Int) -> Unit) {
+internal fun StepButtons(current: Int, total: Int, completed: Set<Int>, onStep: (Int) -> Unit,
+                         label: String = "שער") {
     Row(Modifier.widthIn(max = (total * 52).dp).fillMaxWidth().height(40.dp)) {
         repeat(total) { index ->
             val done = index in completed
@@ -526,7 +527,7 @@ private fun StepButtons(current: Int, total: Int, completed: Set<Int>, onStep: (
                 .clip(CircleShape).clickable(role = Role.Button) { onStep(index) }
                 .semantics {
                     selected = active
-                    contentDescription = "שער ${index + 1}"
+                    contentDescription = "$label ${index + 1}"
                     stateDescription = if (done) "הושלם" else "טרם הושלם"
                 }, contentAlignment = Alignment.Center) {
                 val background = when {

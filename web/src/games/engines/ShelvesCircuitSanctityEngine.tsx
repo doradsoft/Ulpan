@@ -12,6 +12,7 @@ import {
 import { ChoiceButton } from "@/games/engines/ChoiceButton";
 import type { GameEngineProps } from "@/games/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SanctityTour } from "./SanctityTour";
 import { drag } from "./drag";
 
 /* ============================================================================
@@ -1998,7 +1999,7 @@ function CircuitBoard({
 }
 
 /* ============================================================================
- * 4. SANCTITY (עשר קדושות — Unified 3-Stage Game: Rings, Map, Tour)
+ * 4. SANCTITY (עשר קדושות — Unified 3-Stage Game: Tour, Map, Rings)
  * ========================================================================== */
 
 const SANCTITY_COLORS = [
@@ -2014,445 +2015,75 @@ const SANCTITY_COLORS = [
   "#0D514B",
 ];
 
-interface SanctityMapDeal {
-  stations: number[];
-  optionsByStation: number[][];
+function SanctityBoard(props: GameEngineProps) {
+  const [sacred, setSacred] = useState<SacredCurriculumJson | null>(null);
+  useEffect(() => {
+    loadGeneratedJson<SacredCurriculumJson>("sacred.json")
+      .then(setSacred)
+      .catch(() => {});
+  }, []);
+  if (!sacred) return null;
+  const key = `${props.dealNonce}:${props.stage}`;
+  return props.stage === 2 ? (
+    <SanctityRings key={key} {...props} degrees={sacred.degrees} />
+  ) : (
+    <SanctityTour key={key} {...props} sacred={sacred} />
+  );
 }
 
-interface SanctityTourStep {
-  from: number;
-  inward: boolean;
-  answer: number;
-}
-
-interface SanctityTourDeal {
-  steps: SanctityTourStep[];
-  optionsByStep: number[][];
-}
-
-function dealSanctityMap(level: Level): SanctityMapDeal {
-  const count = level === 1 ? 4 : level === 2 ? 5 : 6;
-  const outer = randInt(0, 2);
-  const middle = randInt(3, 6);
-  const inner = randInt(7, 9);
-  const rest = shuffleArray(
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
-      (i) => i !== outer && i !== middle && i !== inner,
-    ),
-  ).slice(0, count - 3);
-  const stations = shuffleArray([outer, middle, inner, ...rest]);
-  const optionsByStation = stations.map((correct) => {
-    const nearby = shuffleArray(
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
-        (x) => x !== correct && Math.abs(x - correct) <= 3,
-      ),
-    );
-    const others = shuffleArray(
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
-        (x) => x !== correct && !nearby.includes(x),
-      ),
-    );
-    return shuffleArray([correct, ...[...nearby, ...others].slice(0, 3)]);
-  });
-  return { stations, optionsByStation };
-}
-
-function dealSanctityTour(level: Level): SanctityTourDeal {
-  const count = level === 1 ? 4 : level === 2 ? 5 : 6;
-  const inwardStarts = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-  const outwardStarts = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  let outIdx = 0;
-  const steps: SanctityTourStep[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const inward = level === 1 || i % 2 === 0;
-    const from = inward ? inwardStarts[i] : outwardStarts[outIdx];
-    if (!inward) outIdx += 1;
-    steps.push({ from, inward, answer: inward ? from + 1 : from - 1 });
-  }
-  const optionsByStep = steps.map((step) => {
-    const nearby = shuffleArray(
-      [
-        step.answer - 1,
-        step.answer + 1,
-        step.answer - 2,
-        step.answer + 2,
-      ].filter((x) => x >= 0 && x < 10 && x !== step.answer && x !== step.from),
-    );
-    const others = shuffleArray(
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
-        (x) => x !== step.answer && x !== step.from && !nearby.includes(x),
-      ),
-    );
-    return shuffleArray([step.answer, ...[...nearby, ...others].slice(0, 3)]);
-  });
-  return { steps, optionsByStep };
-}
-
-function SanctityBoard({
+function SanctityRings({
   level,
-  stage,
-  dealNonce,
+  degrees,
   solved,
   hintActive,
   reader,
   configureStage,
   submitAnswer,
   dismissHint,
-}: GameEngineProps) {
-  const [sacred, setSacred] = useState<SacredCurriculumJson | null>(null);
-  const [trayOrder, setTrayOrder] = useState<number[]>([]);
+}: GameEngineProps & { degrees: string[] }) {
+  const [trayOrder] = useState(() =>
+    DealHistory.dealFresh(
+      `SANCTITY:rings:${level}`,
+      (ord) => ord.join(","),
+      () => shuffleArray(degrees.map((_, index) => index)),
+    ),
+  );
   const [placed, setPlaced] = useState<number[]>([]);
   const [selectedPiece, setSelectedPiece] = useState<number | null>(null);
   const [missSlot, setMissSlot] = useState<number | null>(null);
 
-  const [mapModel, setMapModel] = useState<SanctityMapDeal>(() =>
-    dealSanctityMap(level),
-  );
-  const [mapStep, setMapStep] = useState(0);
-  const [tourModel, setTourModel] = useState<SanctityTourDeal>(() =>
-    dealSanctityTour(level),
-  );
-  const [tourStep, setTourStep] = useState(0);
-
   useEffect(() => {
     configureStage({
       total: 3,
-      question:
-        stage === 0
-          ? "מה סדר הקדושות?"
-          : stage === 1
-            ? "איזו דרגת קדושה מסומנת במפה?"
-            : "סיור בדרך אל הקודש",
+      question: "מה סדר הקדושות?",
       source: "כלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב",
       hasHint: true,
     });
-  }, [configureStage, stage]);
+  }, [configureStage]);
 
-  useEffect(() => {
-    let active = true;
-    loadGeneratedJson<SacredCurriculumJson>("sacred.json")
-      .then((data) => {
-        if (!active) return;
-        setSacred(data);
-        setTrayOrder(
-          DealHistory.dealFresh(
-            `SANCTITY:${level}`,
-            (ord) => ord.join(","),
-            () => shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]),
-          ),
-        );
-        setMapModel(dealSanctityMap(level));
-        setTourModel(dealSanctityTour(level));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [dealNonce, level]);
-
-  useEffect(() => {
-    setPlaced([]);
-    setSelectedPiece(null);
+  const placeInto = (pieceIdx: number, slotIdx: number) => {
+    if (solved || placed.includes(pieceIdx) || placed.includes(slotIdx)) return;
+    dismissHint();
+    if (pieceIdx !== slotIdx) {
+      setMissSlot(slotIdx);
+      submitAnswer(false);
+      return;
+    }
     setMissSlot(null);
-    setMapStep(0);
-    setTourStep(0);
-  }, [stage, dealNonce]);
-
-  const degrees = useMemo(() => sacred?.degrees ?? [], [sacred]);
-  if (degrees.length < 10) return null;
-
-  // Stage 0: 10-Ring Ordering Board
-  if (stage === 0) {
-    const placeInto = (pieceIdx: number, slotIdx: number) => {
-      if (solved || placed.includes(pieceIdx) || placed.includes(slotIdx))
-        return;
-      dismissHint();
-      if (pieceIdx !== slotIdx) {
-        setMissSlot(slotIdx);
-        submitAnswer(false);
-        return;
-      }
-      setMissSlot(null);
-      const next = [...placed, slotIdx];
-      setPlaced(next);
-      setSelectedPiece(null);
-      if (next.length === 10) {
-        submitAnswer(true, { completionSpeech: degrees[slotIdx] });
-      } else {
-        reader.speakText(degrees[slotIdx]);
-      }
-    };
-
-    return (
-      <div
-        data-drop-board
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-          width: "100%",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 12,
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#FAEBD0",
-            borderRadius: 22,
-            padding: 12,
-          }}
-        >
-          {/* 10 Concentric Rings SVG */}
-          <svg
-            viewBox="0 0 220 220"
-            style={{ width: 170, height: 170, flexShrink: 0 }}
-            aria-hidden="true"
-          >
-            {Array.from({ length: 10 }, (_, i) => {
-              const r = 104 * (1 - i * 0.088);
-              return (
-                <circle
-                  key={i}
-                  cx={110}
-                  cy={110}
-                  r={r}
-                  fill={SANCTITY_COLORS[i]}
-                  stroke="#FFFAF1"
-                  strokeWidth={1.4}
-                />
-              );
-            })}
-          </svg>
-
-          {/* 10 Target Slots (Outer 1 -> Inner 10) */}
-          <div
-            style={{
-              flex: "1 1 300px",
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: 8,
-            }}
-          >
-            {Array.from({ length: 10 }, (_, i) => {
-              const isFilled = placed.includes(i) || solved;
-              const isWrong = missSlot === i;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  data-destination={isFilled ? undefined : String(i)}
-                  onClick={() => {
-                    if (isFilled) reader.speakText(degrees[i]);
-                    else if (selectedPiece !== null)
-                      placeInto(selectedPiece, i);
-                  }}
-                  style={{
-                    minHeight: 46,
-                    borderRadius: 12,
-                    padding: "6px 8px",
-                    fontWeight: 800,
-                    fontSize: "0.92rem",
-                    cursor: isFilled ? "default" : "pointer",
-                    background: isFilled
-                      ? "var(--teal)"
-                      : isWrong
-                        ? "#FFE1DC"
-                        : hintActive
-                          ? "#FFF3CD"
-                          : "#FFFFFF",
-                    color: isFilled ? "#FFFFFF" : "var(--ink)",
-                    border: `2px solid ${
-                      isWrong
-                        ? "#C62828"
-                        : isFilled
-                          ? "var(--teal)"
-                          : "var(--border-warm)"
-                    }`,
-                  }}
-                >
-                  {isFilled || hintActive
-                    ? `${i + 1}. ${degrees[i]}`
-                    : `דרגה ${i + 1}`}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Tray of unplaced degrees */}
-        {!solved && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fill, minmax(min(100%, 145px), 1fr))",
-              gap: 8,
-            }}
-          >
-            {trayOrder
-              .filter((idx) => !placed.includes(idx))
-              .map((idx) => (
-                <ChoiceButton
-                  key={idx}
-                  label={degrees[idx]}
-                  dragPiece={drag((slot) => placeInto(idx, Number(slot)))}
-                  selected={selectedPiece === idx}
-                  submitsOnTap={false}
-                  onPreview={() => reader.speakText(degrees[idx])}
-                  onSelect={() => {
-                    setSelectedPiece((prev) => (prev === idx ? null : idx));
-                    reader.speakText(degrees[idx]);
-                  }}
-                />
-              ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // Stage 1: Schematic Sanctity Map
-  if (stage === 1) {
-    const curIdx = Math.min(mapStep, mapModel.stations.length - 1);
-    const target = mapModel.stations[curIdx];
-    const opts = mapModel.optionsByStation[curIdx];
-    const completed = new Set(
-      mapModel.stations.slice(0, solved ? mapModel.stations.length : curIdx),
-    );
-    const tFrac = target / 10;
-    const pinX = 480 * (0.045 + tFrac * 0.44 + (target === 9 ? 0.08 : 0.02));
-
-    return (
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-          width: "100%",
-        }}
-      >
-        <div
-          style={{ textAlign: "center", fontWeight: 800, color: "var(--teal)" }}
-        >
-          תחנה {curIdx + 1} מתוך {mapModel.stations.length} · מן החוץ (1) אל
-          הקודש פנימה (10)
-        </div>
-        <div
-          className="physical-ltr"
-          style={{
-            position: "relative",
-            background: "#FAEBD0",
-            borderRadius: 22,
-            padding: 10,
-          }}
-        >
-          <svg
-            viewBox="0 0 480 230"
-            style={{ width: "100%", height: "auto", maxHeight: 230 }}
-          >
-            {Array.from({ length: 10 }, (_, i) => {
-              const frac = i / 10;
-              const left = 480 * (0.02 + frac * 0.44);
-              const top = 230 * (0.04 + frac * 0.36);
-              const right = 480 * (0.98 - frac * 0.28);
-              const bottom = 230 * (0.96 - frac * 0.36);
-              return (
-                <rect
-                  key={i}
-                  x={left}
-                  y={top}
-                  width={Math.max(18, right - left)}
-                  height={Math.max(18, bottom - top)}
-                  rx={12 * (1 - frac * 0.5)}
-                  fill={SANCTITY_COLORS[i]}
-                  stroke={
-                    i === target
-                      ? "#D63B1F"
-                      : completed.has(i)
-                        ? "#126558"
-                        : "#FFFAF1"
-                  }
-                  strokeWidth={i === target ? 4 : 1.5}
-                />
-              );
-            })}
-            <circle cx={pinX} cy={115} r={14} fill="#FFFFFF" />
-            <circle cx={pinX} cy={115} r={10} fill="#D63B1F" />
-            <circle cx={pinX} cy={115} r={4} fill="#FFD77C" />
-          </svg>
-          {(level === 1 || hintActive || solved) && (
-            <span
-              style={{
-                position: "absolute",
-                top: 14,
-                right: 14,
-                background: "var(--teal)",
-                color: "#FFFFFF",
-                borderRadius: 999,
-                padding: "3px 12px",
-                fontWeight: 800,
-                fontSize: "0.85rem",
-              }}
-            >
-              דרגה {target + 1} מתוך 10
-            </span>
-          )}
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: 8,
-          }}
-        >
-          {opts.map((degIdx, slot) => (
-            <ChoiceButton
-              key={degIdx}
-              label={degrees[degIdx]}
-              badge={slot + 1}
-              disabled={solved}
-              correct={solved && degIdx === target}
-              selected={hintActive && degIdx === target}
-              wrong={missSlot === slot}
-              onPreview={() => reader.speakText(degrees[degIdx])}
-              onSelect={() => {
-                if (solved) return;
-                dismissHint();
-                if (degIdx !== target) {
-                  setMissSlot(slot);
-                  submitAnswer(false);
-                } else if (curIdx + 1 < mapModel.stations.length) {
-                  setMissSlot(null);
-                  setMapStep((s) => s + 1);
-                  reader.speakText(degrees[degIdx]);
-                } else {
-                  setMissSlot(null);
-                  submitAnswer(true, { completionSpeech: degrees[degIdx] });
-                }
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // Stage 2: Step-by-Step Sanctity Tour
-  const curTourIdx = Math.min(tourStep, tourModel.steps.length - 1);
-  const stepObj = tourModel.steps[curTourIdx];
-  const tourOpts = tourModel.optionsByStep[curTourIdx];
-  const walked = new Set(
-    tourModel.steps
-      .slice(0, solved ? tourModel.steps.length : curTourIdx)
-      .map((s) => s.answer),
-  );
+    const next = [...placed, slotIdx];
+    setPlaced(next);
+    setSelectedPiece(null);
+    if (next.length === 10) {
+      submitAnswer(true, { completionSpeech: degrees[slotIdx] });
+    } else {
+      submitAnswer(true, { partial: true });
+      reader.speakText(degrees[slotIdx]);
+    }
+  };
 
   return (
     <div
+      data-drop-board
       style={{
         display: "flex",
         flexDirection: "column",
@@ -2462,111 +2093,121 @@ function SanctityBoard({
     >
       <div
         style={{
-          background: "#FAEBD0",
-          borderRadius: 20,
-          padding: 14,
           display: "flex",
-          flexDirection: "column",
-          gap: 10,
+          flexWrap: "wrap",
+          gap: 12,
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#FAEBD0",
+          borderRadius: 22,
+          padding: 12,
         }}
       >
-        <div
-          style={{ textAlign: "center", fontWeight: 800, color: "var(--teal)" }}
+        {/* 10 Concentric Rings SVG */}
+        <svg
+          viewBox="0 0 220 220"
+          style={{ width: 170, height: 170, flexShrink: 0 }}
+          aria-hidden="true"
         >
-          צעד {curTourIdx + 1} מתוך {tourModel.steps.length}
-        </div>
+          {Array.from({ length: 10 }, (_, i) => {
+            const r = 104 * (1 - i * 0.088);
+            return (
+              <circle
+                key={i}
+                cx={110}
+                cy={110}
+                r={r}
+                fill={SANCTITY_COLORS[i]}
+                stroke="#FFFAF1"
+                strokeWidth={1.4}
+              />
+            );
+          })}
+        </svg>
+
+        {/* 10 Target Slots (Outer 1 -> Inner 10) */}
         <div
           style={{
+            flex: "1 1 300px",
             display: "grid",
-            gridTemplateColumns: "repeat(10, minmax(0, 1fr))",
-            gap: 4,
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gap: 8,
           }}
         >
           {Array.from({ length: 10 }, (_, i) => {
-            const isHere = i === stepObj.from;
-            const isTarget = (solved || hintActive) && i === stepObj.answer;
-            const bg = isHere
-              ? "#FFD77C"
-              : isTarget
-                ? "#126558"
-                : walked.has(i)
-                  ? "#76C4B0"
-                  : SANCTITY_COLORS[i];
+            const isFilled = placed.includes(i) || solved;
+            const isWrong = missSlot === i;
             return (
-              <div
+              <button
                 key={i}
+                type="button"
+                data-destination={isFilled ? undefined : String(i)}
+                onClick={() => {
+                  if (isFilled) reader.speakText(degrees[i]);
+                  else if (selectedPiece !== null) placeInto(selectedPiece, i);
+                }}
                 style={{
-                  height: 32,
-                  borderRadius: 999,
-                  background: bg,
-                  color:
-                    isTarget || (!isHere && i >= 8) ? "#FFFFFF" : "var(--ink)",
-                  border: isHere
-                    ? "2.5px solid var(--ink)"
-                    : "1px solid var(--paper)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  minHeight: 46,
+                  borderRadius: 12,
+                  padding: "6px 8px",
                   fontWeight: 800,
-                  fontSize: "0.82rem",
+                  fontSize: "0.92rem",
+                  cursor: isFilled ? "default" : "pointer",
+                  background: isFilled
+                    ? "var(--teal)"
+                    : isWrong
+                      ? "#FFE1DC"
+                      : hintActive
+                        ? "#FFF3CD"
+                        : "#FFFFFF",
+                  color: isFilled ? "#FFFFFF" : "var(--ink)",
+                  border: `2px solid ${
+                    isWrong
+                      ? "#C62828"
+                      : isFilled
+                        ? "var(--teal)"
+                        : "var(--border-warm)"
+                  }`,
                 }}
               >
-                {i + 1}
-              </div>
+                {isFilled || hintActive
+                  ? `${i + 1}. ${degrees[i]}`
+                  : `דרגה ${i + 1}`}
+              </button>
             );
           })}
         </div>
-        <div
-          style={{
-            background: "#FFFFFF",
-            borderRadius: 14,
-            padding: "12px 14px",
-            textAlign: "center",
-            fontWeight: 800,
-            fontSize: "1.15rem",
-          }}
-        >
-          {stepObj.inward
-            ? `עומדים ב: ${degrees[stepObj.from]} ← מהי הדרגה הבאה פנימה?`
-            : `עומדים ב: ${degrees[stepObj.from]} → מהי הדרגה שלפניה מבחוץ?`}
-        </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-          gap: 8,
-        }}
-      >
-        {tourOpts.map((degIdx, slot) => (
-          <ChoiceButton
-            key={degIdx}
-            label={degrees[degIdx]}
-            badge={slot + 1}
-            disabled={solved}
-            correct={solved && degIdx === stepObj.answer}
-            selected={hintActive && degIdx === stepObj.answer}
-            wrong={missSlot === slot}
-            onPreview={() => reader.speakText(degrees[degIdx])}
-            onSelect={() => {
-              if (solved) return;
-              dismissHint();
-              if (degIdx !== stepObj.answer) {
-                setMissSlot(slot);
-                submitAnswer(false);
-              } else if (curTourIdx + 1 < tourModel.steps.length) {
-                setMissSlot(null);
-                setTourStep((s) => s + 1);
-                reader.speakText(degrees[degIdx]);
-              } else {
-                setMissSlot(null);
-                submitAnswer(true, { completionSpeech: degrees[degIdx] });
-              }
-            }}
-          />
-        ))}
-      </div>
+      {/* Tray of unplaced degrees */}
+      {!solved && (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(auto-fill, minmax(min(100%, 145px), 1fr))",
+            gap: 8,
+          }}
+        >
+          {trayOrder
+            .filter((idx) => !placed.includes(idx))
+            .map((idx) => (
+              <ChoiceButton
+                key={idx}
+                label={degrees[idx]}
+                badge={level === 1 ? idx + 1 : undefined}
+                highlight={reader.highlightFor(degrees[idx])}
+                dragPiece={drag((slot) => placeInto(idx, Number(slot)))}
+                selected={selectedPiece === idx}
+                submitsOnTap={false}
+                onPreview={() => reader.speakText(degrees[idx])}
+                onSelect={() => {
+                  setSelectedPiece((prev) => (prev === idx ? null : idx));
+                }}
+              />
+            ))}
+        </div>
+      )}
     </div>
   );
 }

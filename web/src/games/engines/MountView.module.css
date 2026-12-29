@@ -1,0 +1,165 @@
+.frame {
+  border-radius: 20px;
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 3px 0 #0d292524;
+}
+.open,
+.image {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  direction: ltr;
+}
+.open {
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--paper-warm);
+  cursor: zoom-in;
+}
+.image img {
+  display: block;
+  width: 100%;
+  user-select: none;
+}
+/* 16 rendered camera positions in a physical 4 x 4 contact sheet. */
+.image .walk {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .walk[data-playing="true"] {
+    animation: columns 250ms steps(4) 4, rows 1s steps(4), arrive 1s linear;
+  }
+}
+@keyframes columns {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes rows {
+  to {
+    translate: 0 -100%;
+  }
+}
+@keyframes arrive {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.frame svg {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  width: 22px;
+  height: 22px;
+}
+.frame .expand {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 34px;
+  height: 34px;
+  color: white;
+  padding: 5px;
+  border-radius: 50%;
+  background: #102b27ce;
+}
+.pin {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(15px, 2.6vw, 24px);
+  aspect-ratio: 1;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: radial-gradient(white 25%, #df381f 30%);
+  box-shadow: 0 0 0 1px #843018, 0 2px 4px #34211166;
+}
+.caption,
+.controls,
+.controls span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  gap: 8px;
+}
+.caption {
+  min-height: 46px;
+  padding: 4px 14px 4px 5px;
+}
+.caption button,
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  min-width: 42px;
+  padding: 3px 14px;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--gold);
+  color: var(--ink);
+  font: inherit;
+}
+.dialog {
+  margin: auto;
+  width: 98dvw;
+  max-width: none;
+  height: 96dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  background: #122923;
+  color: white;
+}
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.dialog::backdrop {
+  background: #071b17dc;
+}
+.controls {
+  padding: 8px;
+  font-size: 1.1rem;
+}
+.controls strong {
+  text-align: center;
+  font-size: clamp(.85rem, 4vw, 1.15rem);
+}
+.controls button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.viewport {
+  container-type: size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+}
+.viewport[data-zoomed="true"] {
+  cursor: grab;
+}
+.viewport[data-zoomed="true"]:active {
+  cursor: grabbing;
+}
+.viewport > div {
+  margin: auto;
+  flex: none;
+}

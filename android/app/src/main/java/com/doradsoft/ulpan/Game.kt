@@ -242,7 +242,7 @@ enum class Game(
         setOf(Subcategory.VISUAL_PERCEPTION), parashot = setOf(Parasha.BERESHIT, Parasha.NOACH)),
     COMPASS("רוחות השמים", "מקמו את הכיוונים על המצפן", "מצפן", allLevels - Difficulty.BABY,
         setOf(Subcategory.DIRECTIONS), parashot = setOf(Parasha.LECH_LECHA, Parasha.VAYETZEI)),
-    SANCTITY("עשר קדושות", "גלו מה קדוש יותר בדרך אל הקודש", "שלב", allLevels - Difficulty.BABY,
+    SANCTITY("עשר קדושות", "סיירו בהר הבית וזהו את דרגות הקדושה", "שלב", allLevels - Difficulty.BABY,
         setOf(Subcategory.MISHNA, Subcategory.GEOGRAPHY), templeDates, setOf(Parasha.TERUMAH)),
     CAMPS("שלושת המחנות", "הציבו את המחנות במדבר ובירושלים", "שלב", allLevels - Difficulty.BABY,
         setOf(Subcategory.HALACHA), parashot = setOf(Parasha.BAMIDBAR, Parasha.NASO)),

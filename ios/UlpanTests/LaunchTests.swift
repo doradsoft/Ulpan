@@ -25,6 +25,33 @@ final class LaunchTests: XCTestCase {
     }
 
     @MainActor
+    func testSanctityMovesFromTheTourToTheMapAndThenThePlacementBoard() async throws {
+        let lessons = SacredLessons.shared
+        try await checkRounds("SANCTITY", .little, [
+            "איזו דרגת קדושה רואים בתמונה?", "איזו דרגת קדושה מסומנת במפה?", lessons.formations["RANKS"]!.question,
+        ]) { s in
+            if s.stage == 0 {
+                XCTAssertTrue(s.source.contains(lessons.mount[2].source))
+                let choose = try XCTUnwrap(s.onNumber)
+                let advance = try XCTUnwrap(s.onEnter)
+                // LITTLE has two names. Once identified, another key must leave the answer intact.
+                choose(0)
+                choose(1)
+                XCTAssertFalse(s.retrying || s.solved || s.hint || s.hasHint)
+                advance()
+                XCTAssertTrue(s.source.contains(lessons.mount[3].source))
+                XCTAssertTrue(s.hasHint)
+            } else if s.stage == 1 {
+                XCTAssertNotNil(s.onNumber)
+                XCTAssertTrue(lessons.mount.contains { s.source.contains($0.source) })
+            } else {
+                XCTAssertNil(s.onNumber)
+                XCTAssertNil(s.onEnter)
+            }
+        }
+    }
+
+    @MainActor
     func testShoppingMovesFromOffersToExpiryDatesAndAReceiptWithTwoErrors() async throws {
         try await checkRounds("SMART_SHOPPING", .teen, [
             ShopTrip.question, ShopTrip.question, MealPlan.question,
