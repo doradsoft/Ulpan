@@ -33,7 +33,7 @@ final class LessonBookUITests: XCTestCase {
             guard card.exists, let slip = try? card.snapshot(), !slip.frame.isEmpty else { return }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        XCTFail("The used slip is still on the board", file: file, line: line)
+        XCTFail("The used slip is still on the board: \(card.debugDescription)", file: file, line: line)
     }
 
     @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
