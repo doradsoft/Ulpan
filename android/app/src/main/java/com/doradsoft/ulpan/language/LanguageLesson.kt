@@ -14,6 +14,7 @@ import org.json.JSONObject
 internal data class Entry(
     val he: String, val text: String, val art: String,
     val source: String = "", val portion: Parasha? = null,
+    val meanings: Map<String, String> = emptyMap(),
 )
 
 internal enum class Mode { PICTURE, SPELL, SENTENCE }
@@ -23,7 +24,13 @@ internal data class LanguagePack(
     val label: String, val locale: String, val rtl: Boolean, val deck: Deck,
     val entries: List<Entry>, val readings: Map<String, Reading>, val instructions: Map<Mode, Reading>,
     val pronunciations: Map<String, Reading>,
-)
+    val spellingWords: Map<String, String> = emptyMap(),
+) {
+    fun spellingMeaning(input: String): Reading? = spellingWords[input.trim().lowercase()]?.let(readings::get)
+
+    fun tileReadings(sentence: Entry, tile: String): List<Reading> =
+        listOfNotNull(pronunciations[tile], sentence.meanings[tile]?.let(readings::get))
+}
 
 internal fun loadLanguagePack(assets: AssetManager, game: Game): LanguagePack {
     val root = assets.open("languages.json").bufferedReader().use { JSONObject(it.readText()) }
@@ -43,6 +50,14 @@ internal fun JSONObject.pronunciations(): Map<String, Reading> {
     }
 }
 
+internal fun JSONObject.hebrewReadings(): Map<String, Reading> {
+    val readings = getJSONArray("readings")
+    return List(readings.length()) { index ->
+        val item = readings.getJSONObject(index)
+        Reading(item.getString("marked"), item.getString("ipa"))
+    }.associateBy { it.text }
+}
+
 internal fun parseLanguagePack(root: JSONObject, id: String, card: String): LanguagePack {
     val language = root.language(id)
     val cards = language.getJSONObject("cards")
@@ -50,18 +65,25 @@ internal fun parseLanguagePack(root: JSONObject, id: String, card: String): Lang
     val deck = language.getJSONArray(type.name.lowercase())
     val entries = List(deck.length()) { index ->
         val entry = deck.getJSONObject(index)
+        val meanings = entry.optJSONObject("meanings")
         Entry(entry.getString("he"), entry.getString("text"), entry.getString("art"),
-            entry.optString("source"), entry.optString("portion").takeIf { it.isNotBlank() }?.let(Parasha::valueOf))
+            entry.optString("source"), entry.optString("portion").takeIf { it.isNotBlank() }?.let(Parasha::valueOf),
+            meanings?.keys()?.asSequence()?.associateWith { meanings.getString(it) }.orEmpty())
     }
-    val readings = root.getJSONArray("readings")
-    val hebrew = List(readings.length()) { index ->
-        val item = readings.getJSONObject(index)
-        Reading(item.getString("marked"), item.getString("ipa"))
-    }.associateBy { it.text }
+    val hebrew = root.hebrewReadings()
+    // A known word can be an incorrect spelling answer. Prefer this deck's meaning for a homograph.
+    val spelling = if (id == "ENGLISH" && type != Deck.CONVERSATION) buildMap {
+        val other = language.getJSONArray(if (type == Deck.DAILY) "parasha" else "daily")
+        for (i in 0 until other.length()) {
+            val word = other.getJSONObject(i)
+            put(word.getString("text").lowercase(), word.getString("he"))
+        }
+        for (entry in entries) put(entry.text.lowercase(), entry.he)
+    } else emptyMap()
     val instructions = language.getJSONObject("instructions")
     val prompts = Mode.entries.associateWith { hebrew.getValue(instructions.getString(it.name.lowercase())) }
     return LanguagePack(language.getString("label"), language.getString("locale"), language.getBoolean("rtl"),
-        type, entries, hebrew, prompts, language.pronunciations())
+        type, entries, hebrew, prompts, language.pronunciations(), spelling)
 }
 
 internal data class Exercise(

@@ -4,7 +4,13 @@ export async function monitorSpeech(page: Page) {
   test.setTimeout(75_000);
   type AudioTrace = {
     requests: { speaker: string; text: string }[];
-    playback: { peak: number; length: number; rate: number; state: string }[];
+    playback: {
+      peak: number;
+      length: number;
+      rate: number;
+      state: string;
+      stopped: boolean;
+    }[];
   };
   await page.addInitScript(() => {
     Object.defineProperty(window, "speechSynthesis", { value: undefined });
@@ -26,12 +32,19 @@ export async function monitorSpeech(page: Page) {
       const samples = this.buffer.getChannelData(0);
       let peak = 0;
       for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-      trace.playback.push({
+      const clip = {
         peak,
         length: samples.length,
         rate: this.buffer.sampleRate,
         state: this.context.state,
-      });
+        stopped: false,
+      };
+      trace.playback.push(clip);
+      const stop = this.stop.bind(this);
+      this.stop = (when) => {
+        clip.stopped = true;
+        stop(when);
+      };
     };
   });
   const trace = () =>

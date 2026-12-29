@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ChoiceButton } from "../ChoiceButton";
 import { drag } from "../drag";
 import { type Activity, Prompt } from "./Prompt";
-import { basketMatches } from "./deal";
+import { type Word, basketMatches } from "./deal";
 
 export function Shop(game: Activity<"shop">) {
   const {
@@ -21,6 +21,11 @@ export function Shop(game: Activity<"shop">) {
   const change = (contents: string[]) => {
     setMiss(false);
     setBasket(contents);
+  };
+  const add = (word: Word) => {
+    if (solved || full) return;
+    reader.speakSelection(pack, word.he, word.text);
+    change([...basket, word.id]);
   };
   const serve = () => {
     const correct = basketMatches(lines, basket);
@@ -63,10 +68,9 @@ export function Shop(game: Activity<"shop">) {
             key={word.id}
             label={word.he}
             testId={`shop-product-${word.id}`}
-            submitsOnTap={false}
             disabled={solved || full}
-            dragPiece={drag(() => change([...basket, word.id]), "img")}
-            onSelect={() => change([...basket, word.id])}
+            dragPiece={drag(() => add(word), "img")}
+            onSelect={() => add(word)}
             onPreview={() => reader.speakLanguage(word.text, pack)}
           >
             <ArtImage stem={word.art} />

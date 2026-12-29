@@ -16,6 +16,7 @@ final class AdventureTests: XCTestCase {
         for word in pack.words {
             speech.append(word.text)
             art.append(word.art)
+            XCTAssertNotNil(Reading.lookup(word.he), word.he)
             XCTAssertTrue(standard.daily.contains { $0.text == word.text && $0.art == word.art }, word.text)
         }
         for command in pack.room {
@@ -37,6 +38,11 @@ final class AdventureTests: XCTestCase {
             XCTAssertFalse(story.questionHe.isEmpty || story.he.isEmpty)
             speech += [story.title, story.question, story.text] + story.scenes.map(\.text)
             art += story.scenes.map(\.art)
+            for scene in story.scenes {
+                let spoken = try XCTUnwrap(Reading.lookup(scene.he), scene.he)
+                XCTAssertFalse(spoken.ipa.isEmpty)
+                XCTAssertEqual(spoken.spans.count, spoken.sounds.count)
+            }
         }
         for name in Set(art) { XCTAssertNotNil(Art.load(name), name) }
         struct Voice: Decodable {
@@ -67,12 +73,21 @@ final class AdventureTests: XCTestCase {
         for command in pack.room {
             var task = RoomTask(steps: [command], places: RoomPlace.allCases, tray: pack.words)
             for place in RoomPlace.allCases where place != command.place {
-                XCTAssertEqual(task.place(command.item, at: place), false)
+                XCTAssertEqual(task.place(command.item, at: place)?.correct, false)
             }
             let wrong = try XCTUnwrap(pack.words.first { $0.id != command.item })
-            XCTAssertEqual(task.place(wrong.id, at: command.place), false)
+            let miss = try XCTUnwrap(task.place(wrong.id, at: command.place))
+            XCTAssertFalse(miss.correct)
+            XCTAssertEqual(miss.direct, wrong)
             XCTAssertEqual(task.completed, 0)
-            XCTAssertEqual(task.place(command.item, at: command.place), true)
+            XCTAssertEqual(task.select(command.item)?.id, command.item)
+            XCTAssertNil(task.select(command.item))
+            XCTAssertNil(task.selected)
+            XCTAssertEqual(task.select(command.item)?.id, command.item)
+            let placement = try XCTUnwrap(task.place(command.item, at: command.place))
+            XCTAssertTrue(placement.correct)
+            XCTAssertNil(placement.direct, "Tapping before placement already announced the word")
+            XCTAssertNil(task.selected)
             XCTAssertTrue(task.finished)
             XCTAssertNil(task.place(command.item, at: command.place))
         }
@@ -93,7 +108,9 @@ final class AdventureTests: XCTestCase {
                         XCTAssertTrue(heard.insert(command.text).inserted)
                         XCTAssertEqual(Adventure.room(task).lines, [command.text])
                         XCTAssertEqual(Adventure.room(task).meaning, command.he)
-                        XCTAssertEqual(task.place(command.item, at: command.place), true)
+                        let placement = try XCTUnwrap(task.place(command.item, at: command.place))
+                        XCTAssertTrue(placement.correct)
+                        XCTAssertEqual(placement.direct?.id, command.item)
                         XCTAssertNil(task.place(command.item, at: command.place))
                         XCTAssertTrue(task.placed.contains(command))
                     }

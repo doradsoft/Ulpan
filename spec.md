@@ -190,6 +190,15 @@ Check the order of speeds, the unchanged pitch, the word that is read and highli
 
 ### English in context
 
+When sound is enabled, a committed choice in an English lesson automatically
+speaks the Hebrew meaning of the actual selection. Include the selected English
+entry where it is already narrated. An error never gives away the correct
+alternative. Apply the same rule to pictures, words, sentence tokens, room
+items, story choices and basket additions where translations exist. Queue the
+translation before retry or celebration. Merely previewing or replaying is
+optional. Preserve rapid selections in order, and stop pending speech on mute,
+exit or a change of game.
+
 The three companion cards share the daily English vocabulary and an offline adventure pack. Use the same language eligibility, toolbar, feedback, hint, mute, replay and level controls as the other language cards. Play the complete English instruction on round entry and replay using the bundled speaker, even without installed voices. Keep English left to right. Display its Hebrew meaning as a hint and on success. Offer speech-only previews without grading. Retain progress on resizing and clear temporary state on a new board. Use shuffled, different prompts and plausible distractors. Do not store personal data or use a microphone.
 
 - **החדר שלי באנגלית**. Hear an instruction and drag a real pictured item onto, under or next to the illustrated table in a room. Also allow tap then tap. Place drop zones spatially against the same table, distinct from the tray. No answer is implied by highlighting. LITTLE gets two items and on/under. BIG and TEEN get three and four items and all positions. Use 3, 4 or 5 boards. TEEN follows two instructions in turn per board with distinct objects and positions. Keep the first result visible.

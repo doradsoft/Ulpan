@@ -19,9 +19,11 @@ export function StoryBook(game: Activity<"story">) {
   const [mistake, setMistake] = useState<string>();
   const read = (scene: Scene) => reader.speakLanguage(scene.text, pack);
   function choose(scene: Scene) {
+    if (solved || order.includes(scene.item)) return;
+    reader.speakSelection(pack, scene.he, ordering ? scene.text : undefined);
     setMistake(undefined);
     if (ordering) {
-      if (!order.includes(scene.item)) setOrder([...order, scene.item]);
+      setOrder([...order, scene.item]);
     } else if (scene.item !== story.answer) {
       setMistake(scene.item);
       submitAnswer(false);
@@ -93,7 +95,6 @@ export function StoryBook(game: Activity<"story">) {
               }
               onSelect={() => choose(scene)}
               onPreview={() => read(scene)}
-              submitsOnTap={!ordering}
               disabled={solved || used}
               wrong={!ordering && mistake === scene.item}
               correct={!ordering && solved && scene.item === story.answer}

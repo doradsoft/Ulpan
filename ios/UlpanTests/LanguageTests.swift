@@ -81,6 +81,61 @@ final class LanguageTests: XCTestCase {
         XCTAssertNil(pack.reading("unlisted"))
     }
 
+    func testEveryEnglishTileHasTheMeaningInItsOwnSentence() throws {
+        for phrase in pack.conversation {
+            let meanings = try XCTUnwrap(phrase.meanings, phrase.text)
+            let shuffled = LanguageExercise(.sentence, phrase)
+            XCTAssertEqual(Set(meanings.keys), Set(shuffled.tiles))
+            for tile in shuffled.tiles {
+                let he = try XCTUnwrap(meanings[tile], tile)
+                let spoken = try XCTUnwrap(Reading.lookup(he), he)
+                XCTAssertFalse(spoken.ipa.isEmpty)
+                XCTAssertEqual(spoken.spans.count, spoken.sounds.count)
+            }
+        }
+        let request = try XCTUnwrap(pack.conversation.first { $0.text == "May I have some milk?" })
+        let statement = try XCTUnwrap(pack.conversation.first { $0.text == "I have a book." })
+        XCTAssertEqual(request.meanings?["have"], "לקבל")
+        XCTAssertEqual(statement.meanings?["have"], "יש לי")
+        XCTAssertEqual(request.meanings?["milk?"], "חלב")
+    }
+
+    func testSpellingUsesTheActualTypedEntryAndKeepsUnknownDraftsSilent() {
+        for term in pack.daily + pack.parasha {
+            XCTAssertEqual(pack.spellingMeaning(" \n\(term.text.uppercased())\t"), term.he)
+        }
+        XCTAssertNil(pack.spellingMeaning("cupp"))
+        XCTAssertNil(pack.spellingMeaning(""))
+        XCTAssertNil(pack.spellingMeaning("my name is ..."))
+    }
+
+    @MainActor
+    func testRapidChoicesSurviveFeedbackAndNewInstructionsUntilMuteOrExit() throws {
+        let reader = BoardReader()
+        defer { reader.stop() }
+        let lesson = try XCTUnwrap(Catalog.shared.cards.first { $0.id == pack.cards.daily })
+        let session = GameSession(lesson: lesson, level: .little, today: .today(), reader: reader)
+        let cup = try XCTUnwrap(pack.reading("cup"))
+        let book = try XCTUnwrap(pack.reading("book"))
+        reader.choose("ספל", after: cup)
+        session.answer(false)
+        XCTAssertEqual(reader.choiceLines.map(\.text), ["cup", "ספל"])
+        session.speakInstructions([book])
+        reader.choose("ספר", after: book)
+        reader.choose("ספר", after: book)
+        session.answer(true)
+        XCTAssertEqual(reader.choiceLines.map(\.text), ["cup", "ספל", "book", "ספר", "book", "ספר"])
+        XCTAssertEqual(reader.choiceLines.map(\.speaker), ["ljspeech", "noa", "ljspeech", "noa", "ljspeech", "noa"])
+        reader.soundOn = false
+        XCTAssertTrue(reader.choiceLines.isEmpty)
+        reader.choose("ספר", after: book)
+        XCTAssertTrue(reader.choiceLines.isEmpty)
+        reader.soundOn = true
+        reader.choose("ספל", after: cup)
+        session.leave()
+        XCTAssertTrue(reader.choiceLines.isEmpty)
+    }
+
     func testAdditionalPackUsesItsOwnCardsInstructionsAndDirection() throws {
         // A pack with different IDs must work without a new switch over lesson names.
         let other = LanguagePack(id: .arabic, label: "ערבית", locale: "ar", rtl: true,
@@ -123,6 +178,13 @@ final class LanguageTests: XCTestCase {
                     XCTAssertEqual(Set(item.choices.map(\.art)).count, count - 1)
                     XCTAssertEqual(Set(item.choices.map(\.he)).count, count - 1)
                     XCTAssertEqual(item.choices.filter { $0 == item.target }.count, 1)
+                    for (index, picture) in item.choices.enumerated() {
+                        let selection = try XCTUnwrap(item.pictureChoice(index))
+                        XCTAssertEqual(selection.correct, picture == item.target)
+                        XCTAssertEqual(selection.meaning, picture.he)
+                        if !selection.correct { XCTAssertNotEqual(selection.meaning, item.target.he) }
+                    }
+                    XCTAssertNil(item.pictureChoice(item.choices.count))
                 }
                 let writing = course.exercises.dropFirst(count)
                 if level == .little {
@@ -164,7 +226,8 @@ final class LanguageTests: XCTestCase {
                 XCTAssertFalse(item.accepts(positions: Array(item.tiles.indices)))
             }
         }
-        let phrase = LanguageTerm(he: "לאט לאט", text: "Step by step by step!", art: "test", source: nil, portion: nil)
+        let phrase = LanguageTerm(he: "לאט לאט", text: "Step by step by step!", art: "test", source: nil, portion: nil,
+                                  meanings: ["Step": "צעד", "step": "צעד", "step!": "צעד", "by": "אחר"])
         let exercise = LanguageExercise(.sentence, phrase)
         let by = exercise.tiles.indices.filter { exercise.tiles[$0] == "by" }
         let first = try XCTUnwrap(exercise.tiles.firstIndex(of: "Step"))

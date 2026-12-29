@@ -53,6 +53,17 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
     var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
     var progress by rememberSaveable { mutableStateOf(LessonProgress()) }
     val main = remember(seed) { deal(seed) }
+    // The advance timer can change the exercise before a rapid series of selections finishes.
+    // Keep the reader for the deal, preparing only the words on these boards.
+    val previews = remember(main, pack) {
+        main.flatMap { round ->
+            val prompt = pack.pronunciations[round.target.text]
+            round.pictures.map { pack.readings.getValue(it.he) } +
+                round.tiles.flatMap { pack.tileReadings(round.target, it) } +
+                listOfNotNull(prompt, pack.instructions[round.mode]) + prompt?.eachWord().orEmpty()
+        }.associateWith { it }
+    }
+    val reader = rememberBoardReader(previews, listOfNotNull(pack.pronunciations[main.first().target.text], retry))
     val review = remember(seed, progress.missed) { progress.review(main, pack.entries, seed) }
     val index = progress.index
     val reviewing = index >= main.size
@@ -69,12 +80,6 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
         if (studying) StudyUnit(game) { studying = false }
         val instruction = pack.instructions.getValue(mode)
         val prompt = pack.pronunciations[target.text]
-        val previews = remember(exercise) {
-            val pictures = exercise.pictures.map { pack.readings.getValue(it.he) }
-            val tiles = exercise.tiles.mapNotNull { pack.pronunciations[it] }
-            (pictures + tiles + prompt?.eachWord().orEmpty()).associateWith { it }
-        }
-        val reader = rememberBoardReader(previews, listOfNotNull(prompt, instruction, retry))
         val hint = remember { TimedHint(6000) }
         var incorrect by rememberSaveable { mutableStateOf(false) }
         var wrongPicture by rememberSaveable { mutableIntStateOf(-1) }
@@ -117,8 +122,8 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
             }
         }
 
-        fun submit(correct: Boolean) {
-            if (progress.solved || progress.index != index || seed != stageSeed) return
+        fun submit(correct: Boolean, meaning: Reading? = null) {
+            if (progress.solved || progress.index != index || seed != stageSeed || studying) return
             progress = progress.answer(correct, main.size)
             incorrect = !correct
             if (correct) {
@@ -127,7 +132,10 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
             } else Analytics.visit.mistake()
             voice?.stop()
             val finished = index + 1 == main.size + progress.missed.size
-            reader.read(null, if (correct) null else retry, Applause.forCompletion(correct, finished))
+            val applause = Applause.forCompletion(correct, finished)
+            val response = if (correct) null else retry
+            if (voice == null) reader.commit(listOfNotNull(meaning, response), applause)
+            else reader.read(null, response, applause)
         }
         fun advance() {
             if (!progress.solved || progress.index != index || seed != stageSeed) return
@@ -137,23 +145,24 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
             } else progress = progress.copy(index = index + 1, solved = false)
         }
         fun choose(slot: Int) {
-            if (progress.solved || studying) return
+            if (progress.solved || studying || progress.index != index || seed != stageSeed) return
             when (mode) {
                 Mode.PICTURE -> exercise.pictures.getOrNull(slot)?.let {
                     wrongPicture = if (it == target) -1 else slot
-                    submit(it == target)
+                    submit(it == target, pack.readings[it.he])
                 }
                 Mode.SENTENCE -> if (slot in exercise.tiles.indices && slot !in order) {
                     order = order + slot
                     incorrect = false
-                    pronounce(exercise.tiles[slot])
+                    val tile = exercise.tiles[slot]
+                    if (voice == null) reader.commit(pack.tileReadings(target, tile)) else pronounce(tile)
                 }
                 Mode.SPELL -> Unit
             }
         }
         fun checkInput() {
             when (mode) {
-                Mode.SPELL -> if (input.isNotBlank()) submit(exercise.matches(input))
+                Mode.SPELL -> if (input.isNotBlank()) submit(exercise.matches(input), pack.spellingMeaning(input))
                 Mode.SENTENCE -> if (order.size == exercise.tiles.size) submit(exercise.matches(order))
                 Mode.PICTURE -> Unit
             }

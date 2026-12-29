@@ -3,6 +3,8 @@ import Foundation
 struct LanguageTerm: Decodable, Equatable {
     let he, text, art: String
     let source, portion: String?
+    /// Exact tiles, including punctuation. A word can have different meanings in two phrases.
+    let meanings: [String: String]?
 }
 
 struct LanguagePack: Decodable {
@@ -33,6 +35,12 @@ struct LanguagePack: Decodable {
     func reading(_ text: String) -> Reading? {
         guard let speaker, let ipa = pronunciations?[text], !ipa.isEmpty else { return nil }
         return Reading(text, ipa, speaker: speaker)
+    }
+
+    /// Never fall back to the target when the typed word is not in the local vocabulary.
+    func spellingMeaning(_ input: String) -> String? {
+        let word = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (daily + parasha).first { $0.text.caseInsensitiveCompare(word) == .orderedSame }?.he
     }
 
     func entries(for card: String) -> [LanguageTerm] {
@@ -105,6 +113,12 @@ struct LanguageExercise {
             choices = []
         }
         tiles = kind == .sentence ? reordered(target.text.split(separator: " ").map(String.init)) : []
+    }
+
+    func pictureChoice(_ index: Int) -> (correct: Bool, meaning: String)? {
+        guard kind == .picture, choices.indices.contains(index) else { return nil }
+        let item = choices[index]
+        return (item == target, item.he)
     }
 
     func accepts(_ input: String) -> Bool {

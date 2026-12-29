@@ -6,6 +6,7 @@ import type { LanguageVoice } from "@/speech/WebBoardReader";
 export interface LanguageItem {
   text: string;
   he: string;
+  meanings?: Record<string, string>;
   art: string;
   source?: string;
   portion?: string;
@@ -28,6 +29,13 @@ type Random = () => number;
 
 export function spellingMatches(text: string, target: string) {
   return text.trim().toLowerCase() === target.toLowerCase();
+}
+
+/** Never send a learner's free-form draft to speech or substitute the expected answer. */
+export function spellingMeaning(pack: LanguagePack, draft: string) {
+  return [...pack.daily, ...pack.parasha].find((item) =>
+    spellingMatches(draft, item.text),
+  )?.he;
 }
 
 export function sentenceMatches(

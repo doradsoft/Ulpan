@@ -97,7 +97,11 @@ struct AdventureStory: View {
             return
         }
         s.dismissHint()
-        switch task.choose(scene.item) {
+        let selection = task.choose(scene.item)
+        if selection != .ignored, pack.id == .english {
+            s.reader.choose(scene.he, after: selection == .ordered ? pack.reading(scene.text) : nil)
+        }
+        switch selection {
         case .wrong:
             missed = scene.item
             s.answer(false)

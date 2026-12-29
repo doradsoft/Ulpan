@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type CharRange, Reading, lookupReading } from "../core/reading";
 import type { Level } from "../core/types";
+import {
+  type HebrewCurriculumJson,
+  loadGeneratedJson,
+} from "../games/clientData";
 import { speakOnDevice } from "./localVoice";
 import type { SynthesizeResponse, WorkerRequest } from "./noa.worker";
 import {
@@ -168,9 +172,26 @@ function packReading(line: string, voice: LanguageVoice): Reading | null {
     : null;
 }
 
+type Applause = "STAGE" | "GAME" | null;
+
+interface SequenceOptions {
+  speed?: number;
+  onStart?: () => void;
+  /** The line showing a single spoken word. */
+  within?: { text: string; range: CharRange };
+  /** Only a committed English selection starts a queue. */
+  translation?: string;
+}
+
 export interface BoardReaderController {
   soundOn: boolean;
   localVoiceUnavailable: boolean;
+  selectionPending: boolean;
+  speakSelection: (
+    voice: LanguageVoice & { id: string },
+    meaning: string | undefined,
+    english?: string,
+  ) => void;
   speakLanguage: (
     text: string,
     voice: LanguageVoice,
@@ -188,7 +209,7 @@ export interface BoardReaderController {
   failed: boolean;
   activeText: string | null;
   activeRange: CharRange | null;
-  stop: () => void;
+  stop: (options?: { preserveSelections?: boolean }) => void;
   speakReading: (
     reading: Reading,
     options?: {
@@ -231,9 +252,14 @@ export function useBoardReader(
   const cancelLocal = useRef<(() => void) | null>(null);
   const rafRef = useRef<number | null>(null);
   const tokenRef = useRef(0);
+  const selectionTail = useRef<Promise<void> | null>(null);
+  const [selectionPending, setSelectionPending] = useState(false);
   const recitation = useRef({ prompt: "", heard: 0 });
 
-  const stop = useCallback(() => {
+  const stop = useCallback((options?: { preserveSelections?: boolean }) => {
+    if (options?.preserveSelections && selectionTail.current) return;
+    selectionTail.current = null;
+    setSelectionPending(false);
     tokenRef.current += 1;
     cancelLocal.current?.();
     cancelLocal.current = null;
@@ -335,23 +361,28 @@ export function useBoardReader(
     [vocabulary?.readings, vocabulary?.answers],
   );
 
-  const runSequence = useCallback(
+  const playSequence = useCallback(
     async (
+      token: number,
       items: Reading[],
-      applause: "STAGE" | "GAME" | null,
+      applause: Applause,
       byLetter: boolean,
-      language?: {
-        speed?: number;
-        onStart?: () => void;
-        /** The line that shows the reading, when the reading is only a word of it. */
-        within?: { text: string; range: CharRange };
-      },
+      language?: SequenceOptions,
     ) => {
-      if (!soundRef.current) return;
-      // Unlock inside the tap, before the worker yields and loses the user gesture.
-      if (navigator.userActivation?.isActive) unlockWebAudio();
-      stop();
-      const token = tokenRef.current;
+      if (token !== tokenRef.current || !soundRef.current) return;
+      if (language?.translation) {
+        // A first tap can arrive before the shell's vocabulary has loaded.
+        const dict = await loadGeneratedJson<HebrewCurriculumJson>(
+          "hebrew.json",
+        ).catch(() => null);
+        if (token !== tokenRef.current || !soundRef.current) return;
+        const hebrew = lookupReading(
+          language.translation,
+          dict?.readings,
+          dict?.answers,
+        );
+        if (hebrew) items.push(hebrew);
+      }
       const speed = language?.speed ?? 1;
       const within = language?.within;
       let onStart = language?.onStart;
@@ -410,7 +441,39 @@ export function useBoardReader(
         }
       }
     },
-    [playSamples, stop],
+    [playSamples],
+  );
+
+  const runSequence = useCallback(
+    (
+      items: Reading[],
+      applause: Applause,
+      byLetter: boolean,
+      options?: SequenceOptions,
+    ) => {
+      if (!soundRef.current || document.hidden) return;
+      // Unlock before yielding the user's gesture to synthesis or a previous selection.
+      if (navigator.userActivation?.isActive) unlockWebAudio();
+      const previous = selectionTail.current;
+      if (!previous) stop();
+      const token = tokenRef.current;
+      const play = () =>
+        playSequence(token, items, applause, byLetter, options);
+      // Prompts and previews normally interrupt one another. A committed choice
+      // must finish before feedback, the next prompt or another rapid choice.
+      if (!previous && !options?.translation) return play();
+      const next = (previous ?? Promise.resolve()).then(play).catch(() => {
+        if (tokenRef.current === token) setFailed(true);
+      });
+      selectionTail.current = next;
+      setSelectionPending(true);
+      void next.then(() => {
+        if (selectionTail.current !== next) return;
+        selectionTail.current = null;
+        setSelectionPending(false);
+      });
+    },
+    [playSequence, stop],
   );
 
   const speakReading = useCallback(
@@ -495,6 +558,22 @@ export function useBoardReader(
     [speakPack],
   );
 
+  const speakSelection = useCallback(
+    (
+      voice: LanguageVoice & { id: string },
+      meaning: string | undefined,
+      english?: string,
+    ) => {
+      if (voice.id !== "ENGLISH" || !meaning) {
+        if (english) speakLanguage(english, voice);
+        return;
+      }
+      const entry = english && packReading(english, voice);
+      runSequence(entry ? [entry] : [], null, false, { translation: meaning });
+    },
+    [runSequence, speakLanguage],
+  );
+
   const recite = useCallback(
     (lines: readonly string[], voice: LanguageVoice, replay = false) => {
       const prompt = lines.join("\n");
@@ -557,6 +636,8 @@ export function useBoardReader(
   return useMemo(
     () => ({
       soundOn,
+      selectionPending,
+      speakSelection,
       speakLanguage,
       recite,
       speakWord,
@@ -575,6 +656,8 @@ export function useBoardReader(
     }),
     [
       soundOn,
+      selectionPending,
+      speakSelection,
       speakLanguage,
       recite,
       speakWord,

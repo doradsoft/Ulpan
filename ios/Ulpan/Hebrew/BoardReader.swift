@@ -19,6 +19,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private var waiting: Task<Void, Never>?
     /// Names that wait for the one that is read now.
     private var following = [Reading]()
+    /// Current and pending parts of committed selections, including deliberate repeats.
+    @Published private(set) var choiceLines = [Reading]()
+    private var afterChoices: (() -> Void)?
     private var requested: Reading?
     private var polite = false
     /// Whether an answer waits for the names that are read now.
@@ -86,6 +89,8 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     }
 
     func stop() {
+        if !choiceLines.isEmpty { choiceLines.removeAll() }
+        afterChoices = nil
         playback?.cancel()
         playback = nil
         waiting?.cancel()
@@ -169,6 +174,20 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play([reading] + followedBy)
     }
 
+    /// A new selection interrupts the prompt, never a selection already being pronounced.
+    func choose(_ meaning: String, after english: Reading? = nil) {
+        guard soundOn, !meaning.isEmpty else { return }
+        let translation = reading(meaning) ?? Reading(meaning, "")
+        let lines = [english].compactMap { $0 } + [translation]
+        if choiceLines.isEmpty {
+            play(lines, choice: true)
+        } else {
+            choiceLines += lines
+            // A later attempt supersedes a pending retry or a prompt it has already answered.
+            afterChoices = nil
+        }
+    }
+
     /// Speaks the name of the wrong pick first, so that the player hears what was picked.
     func retry(after name: String? = nil) {
         let again = Reading("נ|סו שוב", "na|sˈu ʃˈuv")
@@ -182,11 +201,22 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     }
 
     private func play(_ readings: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false,
-                      speed: Float = 1, within: (line: Reading, word: Range<String.Index>)? = nil, onStart: (() -> Void)? = nil) {
+                      speed: Float = 1, within: (line: Reading, word: Range<String.Index>)? = nil,
+                      choice: Bool = false, onStart: (() -> Void)? = nil) {
         guard soundOn else { return }
         let name = cue == nil && after == nil
+        if !choiceLines.isEmpty {
+            // Feedback or the next instruction follows the last translation. A preview cannot replace it.
+            if afterChoices == nil || !name || onStart != nil {
+                afterChoices = { [weak self] in
+                    self?.play(readings, cue: cue, cueBefore: cueBefore, after: after, brief: brief,
+                               speed: speed, within: within, onStart: onStart)
+                }
+            }
+            return
+        }
         func short(_ all: [Reading]) -> Bool { all.reduce(0) { $0 + $1.spans.count } <= 10 }
-        if polite, name, playback != nil {
+        if !choice, polite, name, playback != nil {
             for reading in readings where reading != requested && !following.contains(reading) { following.append(reading) }
             // An answer does not wait for whole sentences.
             patient = short(following + [requested].compactMap { $0 })
@@ -194,6 +224,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         }
         let before = patient && !name ? playback : nil
         if before == nil { stop() }
+        if choice { choiceLines = readings }
         waiting = before
         excerpt = within
         patient = polite && name && short(readings)
@@ -205,11 +236,17 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             guard let self, !Task.isCancelled else { return }
             var queue = readings, index = -1
             while true {
-                if queue.isEmpty {
-                    guard name, !following.isEmpty else { break }
-                    queue.append(following.removeFirst())
+                let reading: Reading
+                if choice {
+                    guard let first = choiceLines.first else { break }
+                    reading = first
+                } else {
+                    if queue.isEmpty {
+                        guard name, !following.isEmpty else { break }
+                        queue.append(following.removeFirst())
+                    }
+                    reading = queue.removeFirst()
                 }
-                let reading = queue.removeFirst()
                 index += 1
                 requested = reading
                 guard !Task.isCancelled else { return }
@@ -232,6 +269,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
                 active = nil
                 syllable = nil
                 excerpt = nil
+                if choice { choiceLines.removeFirst() }
             }
             if !Task.isCancelled, let after, let clip = SpeechClip.recording(after, brief: brief) {
                 await playPCM(clip)
@@ -239,6 +277,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             if turn == mine {
                 playback = nil
                 requested = nil
+                let next = afterChoices
+                afterChoices = nil
+                next?()
             }
         }
     }

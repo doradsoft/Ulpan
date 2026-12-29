@@ -119,9 +119,9 @@ struct AdventureShop: View {
     private func add(_ index: Int) {
         guard !s.solved, task.shelf.indices.contains(index) else { return }
         let word = task.shelf[index]
-        task.add(word.id)
+        guard task.add(word.id) else { return }
         s.dismissHint()
-        pack.preview([word.text], reader: s.reader)
+        pack.choose(word, reader: s.reader)
     }
 
     private func serve() {

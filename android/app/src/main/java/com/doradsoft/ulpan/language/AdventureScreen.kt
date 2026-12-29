@@ -51,6 +51,18 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
     var seed by rememberSaveable { mutableIntStateOf(nextSeed()) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     val boards = remember(seed, pack, level) { pack.deal(level, seed) }
+    val voice = pack.pronunciations
+    // Keep committed speech alive when the timer advances to another customer or story.
+    val previews = remember(boards, pack) {
+        boards.flatMap { board ->
+            val steps = if (board is RoomBoard) board.instructions.indices else 0..0
+            val lines = steps.flatMap(board::prompt).map(voice::getValue)
+            lines + board.previews(pack).map(voice::getValue) + lines.flatMap { it.eachWord() } +
+                board.choices.flatMap { pack.selection(board, it) }
+        }.associateWith { it }
+    }
+    val initial = remember(boards) { boards.first().prompt(0).map(voice::getValue) }
+    val reader = rememberBoardReader(previews, initial + retry)
     val stage = index
     val deal = seed
     val board = boards[stage]
@@ -67,15 +79,6 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
             }
         }
 
-        val voice = pack.pronunciations
-        // Keep one reader across both parts so that the story and its individual clips are already warm.
-        val previews = remember(board) {
-            val steps = if (board is RoomBoard) board.instructions.indices else 0..0
-            val words = steps.flatMap(board::prompt).flatMap { voice.getValue(it).eachWord() }
-            (board.previews(pack).map(voice::getValue) + words).associateWith { it }
-        }
-        val initial = remember(board) { board.prompt(0).map(voice::getValue) }
-        val reader = rememberBoardReader(previews, initial + retry)
         val lines = remember(board, play.step) { board.prompt(play.step).map(voice::getValue) }
         AutoReadQuestion(reader, lines.first(), play.step, reader.soundOn && !studying && !play.solved, lines.drop(1))
         fun replay() = reader.readPrompt(lines.first(), lines.drop(1), alternate = true)
@@ -86,28 +89,26 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
                 index = 0
             } else index++
         }
-        fun update(next: AdventurePlay) {
-            if (play.solved || stage != index || seed != deal || studying) return
-            when {
-                next.solved -> {
-                    hint.dismiss()
-                    reader.read(null, applause = Applause.forCompletion(true, last))
-                }
-                next.step != play.step -> {
-                    hint.dismiss()
-                    reader.stop()
-                }
-                next.wrong -> {
-                    Analytics.visit.mistake()
-                    reader.read(null, retry)
-                }
+        fun update(next: AdventurePlay, selection: List<Reading> = emptyList()) {
+            if (play.solved || stage != index || seed != deal || studying || next === play) return
+            if (next.solved || next.step != play.step) hint.dismiss()
+            if (next.wrong) Analytics.visit.mistake()
+            if (selection.isNotEmpty() || next.wrong || next.solved || next.step != play.step) {
+                reader.commit(if (next.wrong) selection + retry else selection, Applause.forCompletion(next.solved, last))
             }
             play = next
         }
         fun choose(item: String) {
-            if (play.solved || studying) return
-            if (board !is StoryBoard) reader.preview(voice.getValue(pack.words.getValue(item).text))
-            update(play.choose(board, item))
+            val next = play.choose(board, item)
+            if (next === play) return
+            val deselected = board is RoomBoard && next.picks.isEmpty()
+            update(next, if (deselected) emptyList() else pack.selection(board, item))
+        }
+        fun place(item: String, position: Position) {
+            if (board !is RoomBoard) return
+            val next = play.place(board, item, position)
+            if (next === play) return
+            update(next, pack.placement(play, item))
         }
         fun check() {
             if (play.canCheck(board)) update(play.check(board))
@@ -116,8 +117,8 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
             onNumber = { play.available(board).getOrNull(it)?.let(::choose) },
             onLetter = if (board !is RoomBoard) null else { slot ->
                 val item = play.picks.singleOrNull()
-                val place = board.places.getOrNull(slot)
-                if (item != null && place != null) update(play.place(board, item, place))
+                val position = board.places.getOrNull(slot)
+                if (item != null && position != null) place(item, position)
             }, onEnter = if (play.solved) ::advance else ::check)
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.TopCenter) {
             val gap = if (maxHeight < 510.dp) 5.dp else 10.dp
@@ -146,7 +147,7 @@ internal fun AdventureScreen(game: Game, onHome: () -> Unit, level: Difficulty) 
                         color = Teal, fontSize = 18.sp)
                     when (board) {
                         is RoomBoard -> Room(board, play, pack, reader, (height - 210.dp).coerceAtLeast(202.dp),
-                            ::choose, onPlace = { item, place -> update(play.place(board, item, place)) })
+                            ::choose, onPlace = ::place)
                         is StoryBoard -> StoryPictures(board, play, pack, reader, height, ::choose)
                         is ShopBoard -> Market(board, play, pack, reader, height, ::choose)
                     }

@@ -20,7 +20,18 @@ internal data class Story(val id: String, val title: String, val he: String, val
 internal data class AdventurePack(
     val activity: Adventure, val rtl: Boolean, val pronunciations: Map<String, Reading>,
     val words: Map<String, Entry>, val room: List<Instruction>, val shop: List<Request>, val stories: List<Story>,
-)
+    val readings: Map<String, Reading> = emptyMap(),
+) {
+    fun selection(board: AdventureBoard, item: String): List<Reading> {
+        val entry = if (board is StoryBoard) board.story.scenes.getValue(item) else words.getValue(item)
+        val english = if (board is StoryBoard) null else pronunciations[entry.text]
+        return listOfNotNull(english, readings[entry.he])
+    }
+
+    /** A preceding tap announced this item. Direct drops and destination-first taps only heard English. */
+    fun placement(play: AdventurePlay, item: String): List<Reading> =
+        if (item in play.picks && !play.wrong) emptyList() else listOfNotNull(readings[words.getValue(item).he])
+}
 
 private fun <T> JSONObject.rows(key: String, parse: (JSONObject) -> T): List<T> {
     val array = getJSONArray(key)
@@ -51,6 +62,7 @@ internal fun loadAdventurePack(assets: AssetManager, game: Game): AdventurePack 
                 story.getString("questionHe"), story.getString("answer"),
                 story.rows("scenes") { it.getString("item") to it.picture() }.toMap())
         },
+        assets.open("languages.json").bufferedReader().use { JSONObject(it.readText()).hebrewReadings() },
     )
 }
 

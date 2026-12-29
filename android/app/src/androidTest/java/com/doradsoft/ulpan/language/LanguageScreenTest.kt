@@ -86,12 +86,36 @@ class LanguageScreenTest {
                 }
                 assertNotEquals(item.art, 0, context.resources.getIdentifier(item.art, "drawable", context.packageName))
                 if (game != Game.LANG_TALK) assertTrue(item.he in pack.readings)
+                else {
+                    assertEquals(item.text.split(' ').toSet(), item.meanings.keys)
+                    for ((word, meaning) in item.meanings) {
+                        val pair = pack.tileReadings(item, word)
+                        assertEquals(listOf(word, meaning), pair.map { it.text })
+                        assertEquals(listOf("ljspeech", "noa"), pair.map { it.speaker })
+                    }
+                }
                 if (game == Game.LANG_TORAH) {
                     assertTrue(item.source.isNotBlank())
                     assertNotNull(item.portion)
                 }
             }
         }
+    }
+
+    @Test fun spellingUsesTheTypedWordFromEitherDeckAndPrefersTheCurrentSense() {
+        val daily = loadLanguagePack(context.assets, Game.LANG_DAILY)
+        val torah = loadLanguagePack(context.assets, Game.LANG_TORAH)
+        for (pack in listOf(daily, torah)) {
+            assertEquals("ספל", pack.spellingMeaning("  CUP ")?.text)
+            assertEquals("נהר", pack.spellingMeaning("River")?.text)
+            assertNull(pack.spellingMeaning("cyp"))
+            assertNull(pack.spellingMeaning("cu"))
+        }
+        val data = context.assets.open("languages.json").bufferedReader().use { JSONObject(it.readText()) }
+        val other = data.language("ENGLISH").getJSONArray("parasha")
+        other.put(JSONObject(other.getJSONObject(0).toString()).put("text", "cup").put("he", "נהר"))
+        assertEquals("ספל", parseLanguagePack(data, "ENGLISH", "LANG_DAILY").spellingMeaning("cup")?.text)
+        assertEquals("נהר", parseLanguagePack(data, "ENGLISH", "LANG_TORAH").spellingMeaning("cup")?.text)
     }
 
     @Test fun anotherPackCanMapAnUnrelatedCardAndSelectItsOwnPromptAndDirection() {

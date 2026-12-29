@@ -31,6 +31,14 @@ struct AdventureGame: View {
 }
 
 extension AdventurePack {
+    @MainActor func choose(_ word: Word, reader: BoardReader) {
+        if id == .english {
+            reader.choose(word.he, after: reading(word.text))
+        } else {
+            preview([word.text], reader: reader)
+        }
+    }
+
     @MainActor func preview(_ lines: [String], reader: BoardReader) {
         let readings = lines.compactMap(reading)
         if let first = readings.first { reader.read(first, followedBy: Array(readings.dropFirst())) }

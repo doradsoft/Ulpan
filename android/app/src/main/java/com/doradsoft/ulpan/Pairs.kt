@@ -69,7 +69,7 @@ internal class Pairs(private val reader: BoardReader<Reading>, private val round
         if (place == null) return click()
         val again = chosen?.center == place.center
         val before = state()
-        reader.stop()
+        reader.stopPreview()
         reader.politely {
             node.read()
             click()
