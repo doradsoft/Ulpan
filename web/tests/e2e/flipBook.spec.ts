@@ -298,7 +298,13 @@ test.describe("touchscreen", () => {
     const start = Number(await book.getAttribute("data-page"));
     const touch = await page.context().newCDPSession(page);
     const date = book.getByTestId("flip-page").getByRole("button").nth(13);
+    // Even a sub-millisecond CSS transition puts the day above the binding for one frame.
+    const sheet = book
+      .locator(".page")
+      .filter({ has: page.getByRole("button") });
+    await expect(sheet).toHaveCSS("transition-duration", "0s");
     await page.getByTestId("hint-button").tap();
+    const scrollY = await page.evaluate(() => window.scrollY);
     for (const [dy, end, result] of [
       [-105, "touchCancel", start],
       [-105, "touchEnd", start + 1],
@@ -321,6 +327,7 @@ test.describe("touchscreen", () => {
         touchPoints: [],
       });
       await expect(book).toHaveAttribute("data-page", String(result));
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
       await expect(page.getByTestId("advance-button")).toHaveCount(0);
       await expect(page.getByTestId("feedback-footer")).not.toContainText(
         "נסו שוב",

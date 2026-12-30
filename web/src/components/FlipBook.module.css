@@ -73,6 +73,14 @@
   overflow: clip;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  /* Override the global 0.01ms transition. After a backward jump the old
+     transform otherwise keeps the new tap targets off the sheet for a frame. */
+  .reader > [class~="page"] {
+    transition-duration: 0s !important;
+  }
+}
+
 .reader [class~="flipbook-page-content"] > .sheet {
   width: 100cqi;
   max-width: none;
