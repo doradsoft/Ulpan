@@ -37,6 +37,7 @@ export type EngineFamily =
   | "parking"
   | "warehouse"
   | "services"
+  | "serviceMap"
   | "colorPaths"
   | "wordSearch"
   | "arrowCrossword"
@@ -161,6 +162,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   MARK_ANGLES: "shelvesCircuitSanctity",
   CIRCUIT: "shelvesCircuitSanctity",
   SANCTITY: "shelvesCircuitSanctity",
+  JUDEA_SAMARIA_MAP: "serviceMap",
 
   // 18. Tours, Paintings, Jigsaw, Silhouettes & Anatomy Cutouts (11)
   TOUR: "visualToursAnatomyPaintings",
@@ -231,12 +233,14 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   IDF_DEPOT: "services",
   POLICE_RANKS: "services",
   POLICE_UNITS: "services",
+  POLICE_MAP: "serviceMap",
   POLICE_DEPOT: "services",
   MDA_RANKS: "services",
-  MDA_UNITS: "services",
+  MDA_MAP: "serviceMap",
   MDA_DEPOT: "services",
   FIRE_RESCUE_RANKS: "services",
   FIRE_RESCUE_UNITS: "services",
+  FIRE_RESCUE_MAP: "serviceMap",
   FIRE_RESCUE_DEPOT: "services",
   WEATHER: "world",
   MOON_PHASES: "world",

@@ -540,7 +540,7 @@ export default function DropClassificationEngine({
                   gap: 6,
                   width: "100%",
                   // Room for the first sample, so the board does not move when it lands.
-                  minHeight: chemistry ? 77 : undefined,
+                  minHeight: chemistry ? "clamp(77px, 12.4cqi, 116px)" : undefined,
                 }}
               >
                 {sortedHere.map((it) => (

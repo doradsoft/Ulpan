@@ -112,6 +112,10 @@ final class GameSession: ObservableObject {
     @Published private(set) var source = ""
     @Published private(set) var retrying = false
     @Published private(set) var writing = false
+    /// Later stages build on this one. After it was completed once, it can be skipped until the player leaves the game.
+    @Published private(set) var foundation = false
+    private(set) var built = false
+    var canSkip: Bool { foundation && built && !solved && next != nil }
 
     var nextStage: (() -> Int?)?
     var onNumber: ((Int) -> Void)?
@@ -142,6 +146,7 @@ final class GameSession: ObservableObject {
         let next = GameSession(lesson: lesson, level: nextLevel ?? level, today: today, reader: reader,
                                roundID: nextLevel == nil ? UUID() : roundID, teacher: nextLevel == nil ? teacher : nil)
         next.players = players
+        next.built = built
         return next
     }
 
@@ -151,7 +156,7 @@ final class GameSession: ObservableObject {
     }
 
     func begin(total: Int, question: String, source: String = "", hint: Bool = false,
-               hintDuration: Double = 4.2, narration: [Reading] = [], writing: Bool = false, autoplay: (() -> Void)? = nil) {
+               hintDuration: Double = 4.2, narration: [Reading] = [], writing: Bool = false, foundation: Bool = false, autoplay: (() -> Void)? = nil) {
         reader.stop()
         dismissHint()
         pairs.begin()
@@ -167,6 +172,7 @@ final class GameSession: ObservableObject {
         self.hintDuration = hintDuration
         self.narration = narration
         self.writing = writing
+        self.foundation = foundation
         spokenInstructions = []
         guard !solved else { return }
         if let autoplay { autoplay() } else { repeatPrompt() }
@@ -224,6 +230,7 @@ final class GameSession: ObservableObject {
         retrying = !correct
         if correct {
             solved = true
+            if foundation { built = true }
             Analytics.visit.board(last: next == nil)
             reader.applaud(last: next == nil, after: completionName)
         } else {

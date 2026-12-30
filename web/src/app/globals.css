@@ -1253,6 +1253,29 @@ select {
   border-color: var(--error-edge);
 }
 
+/* The instruction gives way, so the button never makes the footer taller. */
+.feedback-footer:has(.skip-btn) {
+  flex-wrap: nowrap;
+}
+
+.feedback-footer:has(.skip-btn) > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.skip-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--teal);
+  background: #fff;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* 1.8s translucent fill growing from the right across the next button (spec.md) */
 .advance-btn {
   position: relative;

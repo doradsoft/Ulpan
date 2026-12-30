@@ -260,7 +260,7 @@ private struct BuildBoard: View {
         }
         .padding(.vertical, 4)
         .onAppear {
-            s.begin(total: total, question: WeekBuild.question, source: "תלו את הימים לפי הסדר, מיום ראשון ועד שבת", hint: true)
+            s.begin(total: total, question: WeekBuild.question, source: "תלו את הימים לפי הסדר, מיום ראשון ועד שבת", hint: true, foundation: true)
             s.onNumber = { index in
                 if week.tray.indices.contains(index) { hang(week.tray[index]) }
             }

@@ -2146,7 +2146,7 @@ function PhonemesTrainBoard({
               }}
               style={{
                 width: 102,
-                minHeight: 112,
+                minHeight: 124,
                 borderRadius: 16,
                 background: item ? "#FFFFFF" : "#F9F4E8",
                 border: `3px solid ${

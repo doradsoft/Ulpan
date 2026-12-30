@@ -71,6 +71,7 @@ These are the owner's standing rules for every game, new or existing. An approva
 - Nothing moves by itself after a drop. The place of a used item stays empty, and the remaining items and the board stay where they are.
 - When joining pairs, let the player start from either side, by dragging or by tapping both.
 - Remove needless taps. Accept a correct answer by itself, without a "check" button, and move on to the next stage automatically. Keep a button only when pressing it is the answer.
+- When a later stage builds on an earlier one, such as stations on the regions of a map, offer a button that skips the earlier stage once it was completed. Remember this only until the player leaves the game. Entering again resets it.
 - Where it may be unclear that something moves, show a hand with a touching finger performing the gesture. Hide it at the first touch or after a few seconds. Prefer this to a spoken explanation.
 - Give feedback on the action: show too high or too low, too long or too short, instead of only "wrong". A mistake keeps the correct work, unless breaking a sequence is the point of the game.
 

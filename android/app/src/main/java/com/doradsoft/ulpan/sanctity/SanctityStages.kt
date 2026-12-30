@@ -66,6 +66,7 @@ internal class SanctityRound(val stage: SanctityStage, val level: Difficulty, ra
     override val source get() = (if (tour) "זיהיתם ${completed.size} מתוך ${stations.size}\n" else "") +
         "כלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב"
     override val hint = TimedHint(4200)
+    override val foundation = tour
     override val boardWidth = 1280.dp
     override fun minimumHeightFor(width: Dp): Dp = when {
         width >= 720.dp -> 490.dp

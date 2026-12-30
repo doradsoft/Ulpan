@@ -75,15 +75,68 @@ boards use one child per parent. They show selected branches rather than a compl
   identifies the volunteers department and its division. The formal orders for
   [traffic police](https://www.police.gov.il/menifa/01.02.12.04_4.pdf#page=1) and
   [forensics](https://www.police.gov.il/menifa/01.02.04.03_2.pdf#page=1) specify their parent divisions.
-- **מד״א** — [MDA annual report 2024, organizational chart, p. 5](https://www.mdais.org/media/5348/דין-וחשבון-שנתי-2024.pdf#page=5)
-  groups the paramedic school, central blood bank, bookkeeping and supplies under their respective branches.
-  The [blood service](https://www.mdais.org/blood-donation/blood-service) explains the role of blood banking.
+- **מד״א** has no chart. Its card is the map below.
 - **כיבוי אש** — Stations provide the same kind of help in different cities.
   The geographic clues distinguish the cities. See the regional station lists for
   [חוף](https://www.gov.il/he/departments/units/shore_disctrict),
   [צפון](https://www.gov.il/he/departments/Units/north_district),
   [דן](https://www.gov.il/he/departments/Units/dan_district) and
   [מרכז](https://www.gov.il/he/departments/Units/center_district).
+
+## Where the services work
+
+[service_regions.py](../tools/service_regions.py) draws the maps into
+[service_regions.json](../android/app/src/main/assets/service_regions.json). The outline of the
+land and the points of the towns come from Overture Maps. No service publishes borders that the
+script could read, so every spot of the land joins its nearest listed place. The borders are
+approximate, and the study cards say so. The script stops when a station falls outside of its region.
+After it, `node tools/service-map-art.mjs` draws the home cards and the study pictures from the same regions.
+
+| Service | Large division | Middle division | Source |
+| --- | --- | --- | --- |
+| משטרה | 7 מחוזות | מרחבים | [Settlements by station, מרחב and מחוז](https://data.gov.il/dataset/6dd02a0b-aba0-4a5d-bf0a-a84b15da290d), Israel Police |
+| מד״א | 11 מרחבים | None | [Stations by מרחב, 2008](https://www.mdais.org/media/1123/2008.pdf), checked against [later reports](https://www.mdais.org/media/2175/סיכום-שנתי.pdf) and [the appointment in מרחב דן](https://www.be106.net/238/116236) |
+| כבאות והצלה | 7 מחוזות | תחנות אזוריות | The unit pages of [צפון](https://www.gov.il/he/departments/Units/north_district), [חוף](https://www.gov.il/he/departments/units/shore_disctrict), [מרכז](https://www.gov.il/he/departments/Units/center_district), [דן](https://www.gov.il/he/departments/Units/dan_district) and the other districts |
+
+- **משטרה** — The list has more than a thousand settlements, so its borders are close to the real ones.
+  Cities that several stations share are divided by the neighborhoods of the stations. מחוז ירושלים
+  has no puzzle of its own, because the list has no lines inside the city.
+- **מד״א** — מרחב דן does not appear in some of the reports, which divide its towns between איילון and ירקון.
+- **כבאות והצלה** — The areas of the drawn districts are near the published ones, such as 4,294 of 4,449 km² in צפון and
+  14,459 of 14,534 km² in דרום. דן is drawn too large, 291 instead of 191 km². The [boundary layers](https://data.gov.il/dataset/aa664f7b-4cdc-4ff9-91b5-93dd3fcee69a)
+  of the service could replace the approximation.
+- **יהודה ושומרון** — This card is under גאוגרפיה and shares the maps. Its settlements belong to their councils by the
+  [government list of settlements](https://data.gov.il/dataset/citiesandsettelments), and the script checks every card against it.
+  The borders of מטה בנימין, גוש עציון, הר חברון and מגילות ים המלח come from OpenStreetMap. The areas of שומרון and ערבות הירדן
+  are many small parts, so there every spot joins the nearest settlement. The drawing is of regions and not of legal jurisdiction.
+- Station cards leave out a station with the name of its own region. Some stations of the lists are not on cards.
+
+## Outposts, hills and farms
+
+`BIG` and `TEEN` of יהודה ושומרון get a round of 39 outposts, hills and farms. These lists were compared on 2026-12-30:
+
+| Source | What it gave | Limits |
+| --- | --- | --- |
+| [Government list of settlements](https://data.gov.il/dataset/citiesandsettelments), 2026-12-27 | The council of every recognized settlement | Has no outposts before their approval |
+| [Peace Now's list](https://docs.google.com/spreadsheets/d/1Hs_JdYPEs4oXs09zG3Hd4tWBpYo0ImkJ6WuXAEgMi0U/edit), 99 outposts, and [its approvals table](https://peacenow.org.il/outpost-legalization-data) | Name, council and year of each outpost | The list ends in 2018, and the table in 2022 |
+| OpenStreetMap through Overture Maps | The point of each place, and the borders of four councils | Written by volunteers |
+| Military orders on jurisdiction, by reports of [November 2025](https://www.jns.org/israel-news/jurisdiction-zone-set-for-jewish-towns-in-samaria-and-jordan-valley), [March 2026](https://www.kipa.co.il/1220661-0) and [December 2026](https://www.jns.org/news/israel-news/israel-approves-new-municipal-jurisdiction-areas-across-judea-samaria) | עדי עד, אחיה, חרשה, מגרון, חוות יאיר, מעוז צבי, מלאכי השלום and others got a jurisdiction | Read in the press and not in the orders |
+| The Higher Planning Council, by reports on [מצפה דני](https://www.srugim.co.il/407180-בהובלת-בנט-אישרה-את-הרחבת-מצפה-דני) in 2020 and [נופי נחמיה](https://www.kipa.co.il/חדשות/התיישבות/1152291-0/) in 2023 | Plans of both places went forward | Read in the press and not in the plans |
+| Cabinet decisions, by reports of [2024](https://www.makorrishon.co.il/news/769700/), [22 settlements](https://www.jdn.co.il/news/2416263/) and [19 settlements](https://www.ynet.co.il/news/article/bk6abvfm11g) | אביתר is in שומרון and גבעת אסף is in מטה בנימין. קידה, אש קודש and גבעת הראל were approved | The reports on the 19 name no councils |
+| [MachsomWatch](https://www.machsomwatch.org/control-areas/) | Nothing for the cards. Its map shows checkpoints, areas A, B and C and the barrier | Names no councils |
+| GovMap | Not compared, because the site refuses automated requests | |
+
+The council of a card is the one in Peace Now's list, and its point on the map falls inside the same region. Exceptions:
+
+- **בית חוגלה** — Peace Now has "מול נבו בית חגלה" under the Jordan Valley. The government list and the map have it in מגילות ים המלח, so the card does too.
+- **קדם ערבה** — One [report](https://www.jdn.co.il/news/2416263/) names it under הר חברון as well. All the other lists have מגילות ים המלח.
+- **אביתר, עשהאל, מבואות יריחו, גבעת סלעית, מצפה דני, נופי נחמיה, מצפה אשתמוע, נתיב האבות, חוות שדה בר** — They are not in the list of 99. Their council comes from the government list, the press or the map.
+- **גבעת אסף** — Peace Now has it under the local council of בית אל. The report on the cabinet decision and the map have it in מטה בנימין.
+- **גבעה 851** — Peace Now calls it "הר גדעון גבעה 851".
+- **Left out** — אחיה, חרשה, מגרון, חומש and פני קדם are full settlements by now. היובל, מעוז צבי, כרמי דורון, חוות עומר, עוז וגאון and others have no reliable point on the map. רמת גלעד and אלוני שילה are under קרני שומרון in Peace Now's list, which is a local council.
+
+Some of the 39 were recognized since, such as עדי עד, אביגיל and מבואות יריחו. The study card says so.
+Status keeps changing, so the game asks about the council and never about the legal status.
 
 ## Moving supplies
 

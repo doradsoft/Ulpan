@@ -75,6 +75,7 @@ export function SanctityTour({
       source: "כלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב",
       hasHint: !done,
       pauseAdvance: enlarged,
+      foundation: !map,
     });
   }, [configureStage, done, enlarged, map]);
 

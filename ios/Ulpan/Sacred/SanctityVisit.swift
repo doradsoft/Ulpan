@@ -207,7 +207,7 @@ struct SanctityVisitBoard: View {
         let question = v.mode == .tour ? "איזו דרגת קדושה רואים בתמונה?" : "איזו דרגת קדושה מסומנת במפה?"
         let progress = v.mode == .tour ? "זיהיתם \(v.solved.count) מתוך \(v.stations.count) · " : ""
         let source = "\(progress)\(place.source)\nכלים א׳ ו׳–ט׳ · רמב״ם, בית הבחירה ז׳ י״ב–כ״ב"
-        s.begin(total: 3, question: question, source: source, hint: !v.currentSolved) {
+        s.begin(total: 3, question: question, source: source, hint: !v.currentSolved, foundation: v.mode == .tour) {
             if v.currentSolved { s.say(lessons.degrees[v.target]) }
             else if let name { s.say([name, question]) }
             else { s.repeatPrompt() }

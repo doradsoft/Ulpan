@@ -84,6 +84,7 @@ export function useQuestion(
   source?: string,
   narration: (string | Reading)[] = [],
   parts: (string | Reading)[] = [],
+  foundation = false,
 ) {
   const { resolveReading } = p.reader;
   useEffect(() => {
@@ -106,6 +107,7 @@ export function useQuestion(
       questionReading,
       narration: read(narration),
       hasHint: true,
+      foundation,
     });
   }, [
     question,
