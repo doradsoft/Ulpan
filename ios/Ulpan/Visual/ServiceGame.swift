@@ -2,17 +2,18 @@ import SwiftUI
 
 struct ServicePack: Decodable, Sendable {
     struct Rank: Decodable, Sendable { let name, art: String }
+    /// The ranks run from the lowest to the highest.
+    struct Track: Decodable, Sendable { let name: String, ranks: [Rank] }
     struct Unit: Decodable, Sendable { let name, role, parent: String }
     struct Equipment: Decodable, Sendable { let name, icon, shelf: String }
 
-    let track: String
-    let ranks: [Rank]
+    let tracks: [Track]
     let units: [Unit]
     let equipment: [Equipment]
 
     var vocabulary: [String] {
-        var labels = ServiceRound.Task.allCases.map(\.rawValue) + [WarehousePuzzle.depotQuestion, track]
-        labels += ranks.map(\.name)
+        var labels = ServiceRound.Task.allCases.map(\.rawValue) + [WarehousePuzzle.depotQuestion]
+        labels += tracks.flatMap { [$0.name] + $0.ranks.map(\.name) }
         labels += units.flatMap { [$0.name, $0.role, $0.parent] }
         labels += equipment.flatMap { [$0.name, $0.shelf] }
         return labels
@@ -63,10 +64,14 @@ struct ServiceRound {
         let teen = level == .teen
         if lesson.id.hasSuffix("_RANKS") {
             task = teen ? .order : .insignia
-            heading = pack.track
-            let ranks = teen ? pack.ranks : pack.ranks.shuffled()
-            targets = ranks.enumerated().map { index, rank in
-                Pair(name: rank.name, clue: Pairs.placeNames[index], badge: rank.art)
+            // Every rank opens the way to its own track, so long tracks come up more often.
+            let track = pack.tracks.flatMap { track in track.ranks.map { _ in track } }.randomElement()!
+            heading = track.name
+            // Only the numbered staircase uses the official order of the track.
+            let drawn = track.ranks.indices.shuffled().prefix(3)
+            targets = (teen ? drawn.sorted() : Array(drawn)).enumerated().map { index, place in
+                let rank = track.ranks[place]
+                return Pair(name: rank.name, clue: Pairs.placeNames[index], badge: rank.art)
             }
         } else {
             task = teen ? .parent : .role

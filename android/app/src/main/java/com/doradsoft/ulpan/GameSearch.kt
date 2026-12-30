@@ -3,7 +3,6 @@ package com.doradsoft.ulpan
 import android.view.KeyEvent
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,7 +17,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +33,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -166,9 +163,9 @@ internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Un
                         }) {
                             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Image(painterResource(art), null, Modifier.size(62.dp))
+                                LibraryArt(art, 62.dp)
                                 BasicText(game.title, Modifier.weight(1f), maxLines = 2,
-                                    autoSize = TextAutoSize.StepBased(13.sp, 22.sp, .5.sp),
+                                    autoSize = LibraryTextSize(13.sp, 22.sp),
                                     style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Ink))
                             }
                         }

@@ -14,9 +14,14 @@ export interface Equipment {
   shelf: string;
 }
 
-export interface Service {
-  track: string;
+export interface RankTrack {
+  name: string;
+  /** From the lowest rank to the highest. */
   ranks: { name: string; art: string }[];
+}
+
+export interface Service {
+  tracks: RankTrack[];
   units: { name: string; role: string; parent: string }[];
   equipment: Equipment[];
 }
@@ -35,9 +40,14 @@ export function dealService(
 ) {
   const advanced = level === 3;
   let slots: ServiceSlot[];
+  let track: RankTrack | undefined;
   if (ranks) {
+    // Every rank opens the way to its own track, so long tracks come up more often.
+    const pool = service.tracks.flatMap((t) => t.ranks.map(() => t));
+    track = pool[Math.floor(rng() * pool.length)];
+    const drawn = shuffleArray(track.ranks, rng).slice(0, 3);
     // Only the numbered staircase uses the official order of the track.
-    slots = advanced ? service.ranks : shuffleArray(service.ranks, rng);
+    slots = advanced ? track.ranks.filter((r) => drawn.includes(r)) : drawn;
   } else {
     const units = shuffleArray(service.units, rng);
     const distinct = new Map<string, ServiceSlot>();
@@ -59,7 +69,13 @@ export function dealService(
     : advanced
       ? "לאיזו מסגרת שייכת כל יחידה?"
       : "התאימו כל יחידה לתפקיד שלה";
-  return { question, slots, tray, ordered: ranks && advanced };
+  return {
+    question,
+    slots,
+    tray,
+    ordered: ranks && advanced,
+    track: track?.name,
+  };
 }
 
 export type ServiceRound = ReturnType<typeof dealService>;

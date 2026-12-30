@@ -1,14 +1,19 @@
 package com.doradsoft.ulpan
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
@@ -36,6 +41,66 @@ class CarouselHeaderTest {
 
     @Test
     fun wideMixedRowAlignsFacesAndLeavesRoomForTheStackAndBadge() = checkFaces(900.dp)
+
+    @Test
+    fun resizingReplacesOnlyTheOverflowPagerAndKeepsItsSelectedCard() {
+        val filter = GameFilter(selected = true, subcategories = setOf(Subcategory.JERUSALEM))
+        val wide = mutableStateOf(false)
+        ui.setContent {
+            BoxWithConstraints {
+                val width = if (wide.value) 1050.dp else 360.dp
+                val density = Density(LocalDensity.current.density * minOf(1f, maxWidth / width))
+                CompositionLocalProvider(LocalDensity provides density, LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(Modifier.width(width)) { Home(filter, {}, {}) }
+                }
+            }
+        }
+        val inRow = hasAnyAncestor(hasTestTag("carousel-JERUSALEM"))
+        val horizontal = inRow and SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+        val second = ui.onNode(inRow and hasContentDescription("הצגת ${Game.TOUR.title}"))
+        ui.inLibrary("carousel-JERUSALEM")
+        ui.onNode(horizontal).assertExists()
+        second.performClick().assertIsSelected()
+
+        ui.runOnIdle { wide.value = true }
+        ui.inLibrary("carousel-JERUSALEM")
+        ui.onNode(horizontal).assertDoesNotExist()
+        second.assertDoesNotExist()
+        for (game in listOf(Game.GATES, Game.TOUR, Game.TEMPLE)) {
+            ui.onNode(inRow and hasTestTag("game-${game.name}")).assertIsDisplayed().assertHasClickAction()
+        }
+
+        ui.runOnIdle { wide.value = false }
+        ui.inLibrary("carousel-JERUSALEM")
+        second.assertIsSelected()
+        ui.onNode(inRow and hasTestTag("game-TOUR")).assertIsDisplayed()
+    }
+
+    @Test
+    fun recycledSlotShowsTheNewIllustrationAndRestoresTheFirstWhenScrollingBack() {
+        val game = mutableStateOf(Game.ADDITION)
+        ui.setContent {
+            val (art) = gameCardStyle(game.value)
+            LibraryArt(art, 62.dp, Modifier.testTag("art").background(Color.White))
+        }
+        val slot = ui.onNodeWithTag("art")
+        val bounds = slot.getUnclippedBoundsInRoot()
+        fun picture() = slot.captureToImage().asAndroidBitmap()
+        fun hasInk(image: android.graphics.Bitmap): Boolean {
+            val pixels = IntArray(image.width * image.height)
+            image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
+            return pixels.count { it != android.graphics.Color.WHITE } > pixels.size / 100
+        }
+        ui.waitUntil(5_000) { hasInk(picture()) }
+        val first = picture()
+        // The addition logo is WebP and the after-blessing logo is a vector.
+        ui.runOnIdle { game.value = Game.AFTER_BLESSING }
+        ui.waitUntil(5_000) { picture().let { hasInk(it) && !it.sameAs(first) } }
+        assertEquals(bounds, slot.getUnclippedBoundsInRoot())
+        ui.runOnIdle { game.value = Game.ADDITION }
+        ui.waitUntil(5_000) { picture().sameAs(first) }
+        assertEquals(bounds, slot.getUnclippedBoundsInRoot())
+    }
 
     private fun checkFaces(width: Dp) {
         val filter = GameFilter(selected = true, subcategories = setOf(Subcategory.GEOMETRY), age = Difficulty.BIG)

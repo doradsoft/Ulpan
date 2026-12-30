@@ -2,11 +2,28 @@ import XCTest
 @testable import Ulpan
 
 final class ServiceTests: XCTestCase {
-    private let tracks = [
-        "IDF": ["סגן משנה", "סגן", "סרן"],
-        "POLICE": ["מפקח משנה", "מפקח", "פקד"],
-        "MDA": ["מתן", "מתן שני", "מתן מתקדם"],
-        "FIRE_RESCUE": ["להב משנה", "להב", "רשף"],
+    /// The full ranks of every track, from the lowest to the highest.
+    private let tracks: [String: [String: [String]]] = [
+        "IDF": [
+            "דרגות החוגרים בצה״ל": ["רב טוראי", "סמל", "סמל ראשון"],
+            "דרגות הנגדים בצה״ל": ["רב סמל", "רב סמל ראשון", "רב סמל מתקדם", "רב סמל בכיר", "רב נגד משנה", "רב נגד"],
+            "מסלול הקצונה בצה״ל": ["סגן משנה", "סגן", "סרן", "רב סרן", "סגן אלוף", "אלוף משנה", "תת אלוף", "אלוף", "רב אלוף"],
+        ],
+        "POLICE": [
+            "דרגות השוטרים במשטרה": ["רב שוטר", "סמל שני", "סמל ראשון", "רב סמל"],
+            "דרגות הנגדים במשטרה": ["רב סמל ראשון", "רב סמל מתקדם", "רב סמל בכיר", "רב נגד"],
+            "מסלול הקצונה במשטרה": ["מפקח משנה", "מפקח", "פקד", "רב פקד", "סגן ניצב", "ניצב משנה", "תת ניצב", "ניצב", "רב ניצב"],
+        ],
+        "MDA": [
+            "מסלול מתן במד״א": ["מתן", "מתן שני", "מתן מתקדם", "מתן בכיר", "מתן בכיר מתקדם", "רב מתן", "רב מתן בכיר"],
+            "מסלול מזר במד״א": ["מזר", "מזר שני", "מזר מתקדם", "מזר בכיר", "מזר בכיר מתקדם", "רב מזר"],
+            "מסלול מגן במד״א": ["מגן ראשון", "סגן מגן", "מגן משנה", "תת מגן", "מגן", "רב מגן"],
+        ],
+        "FIRE_RESCUE": [
+            "דרגות לוחמי האש": ["כבאי ראשון", "רב כבאי", "סמל"],
+            "דרגות הנגדים בכבאות והצלה": ["רב סמל", "רב סמל ראשון", "רב סמל מתקדם"],
+            "מסלול הקצונה בכבאות והצלה": ["להב משנה", "להב", "רשף", "רב רשף", "סגן טפסר", "טפסר משנה", "תת טפסר", "טפסר", "רב טפסר"],
+        ],
     ]
 
     private func lesson(_ topic: String, _ kind: String) throws -> Lesson {
@@ -34,31 +51,34 @@ final class ServiceTests: XCTestCase {
 
     func testBadgesStayWithTheirNamesAndOnlyTeenUsesTheTrackOrder() throws {
         XCTAssertEqual(Set(ServicePack.all.keys), Set(tracks.keys))
-        for (topic, names) in tracks {
+        for (topic, expected) in tracks {
             let card = try lesson(topic, "RANKS")
             let pack = ServicePack.pack(for: card)
-            XCTAssertEqual(pack.ranks.map(\.name), names)
-            XCTAssertFalse(pack.track.isEmpty)
-            let art = Dictionary(uniqueKeysWithValues: pack.ranks.map { ($0.name, $0.art) })
-            for (i, name) in names.enumerated() {
-                let file = try XCTUnwrap(art[name])
-                XCTAssertEqual(file, "rank_\(topic.lowercased())_\(i + 1)")
-                XCTAssertNotNil(Art.load(file), file)
-            }
+            XCTAssertEqual(Dictionary(uniqueKeysWithValues: pack.tracks.map { ($0.name, $0.ranks.map(\.name)) }), expected)
+            let badges = pack.tracks.flatMap { $0.ranks.map(\.art) }
+            XCTAssertEqual(Set(badges).count, badges.count)
+            for badge in badges { XCTAssertNotNil(Art.load(badge), badge) }
             for level in card.levels {
-                let round = ServiceRound(card, level: level)
-                XCTAssertEqual(round.heading, pack.track)
-                XCTAssertEqual(round.task, level == .teen ? .order : .insignia)
-                XCTAssertEqual(Set(round.targets.map(\.name)), Set(names))
-                for pair in round.targets {
-                    XCTAssertEqual(pair.badge, art[pair.name])
-                    XCTAssertFalse(names.contains(pair.clue))
+                var shown = Set<String>()
+                for _ in 0..<400 {
+                    let round = ServiceRound(card, level: level)
+                    let track = try XCTUnwrap(pack.tracks.first { $0.name == round.heading })
+                    XCTAssertEqual(round.task, level == .teen ? .order : .insignia)
+                    XCTAssertEqual(Set(round.targets.map(\.name)).count, 3)
+                    let places = try round.targets.map { pair in
+                        let place = try XCTUnwrap(track.ranks.firstIndex { $0.name == pair.name })
+                        XCTAssertEqual(pair.badge, track.ranks[place].art)
+                        XCTAssertFalse(track.ranks.map(\.name).contains(pair.clue))
+                        shown.insert(track.ranks[place].art)
+                        return place
+                    }
+                    if level == .teen {
+                        XCTAssertEqual(places, places.sorted())
+                        XCTAssertNotEqual(round.cards, [0, 1, 2])
+                    }
+                    checkCorrections(round)
                 }
-                if level == .teen {
-                    XCTAssertEqual(round.targets.map(\.name), names)
-                    XCTAssertNotEqual(round.cards, [0, 1, 2])
-                }
-                checkCorrections(round)
+                XCTAssertEqual(shown, Set(badges))
             }
         }
     }

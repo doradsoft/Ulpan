@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,10 +32,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -81,6 +85,7 @@ internal fun Home(
         .gameKeys(Unit, onEnter = if (searching) null else play), contentAlignment = Alignment.Center) {
         val wide = maxWidth >= 820.dp
         val margin = if (wide) 28.dp else 14.dp
+        val grid = remember(maxWidth) { LibraryGrid(maxWidth - margin * 2, wide) }
         val tall = maxHeight >= 720.dp
         val languagesSelected = filter.selected && filter.subcategories.any { it.category == Category.LANGUAGES }
         val sections = remember(filter, games) { filter.rowItems(games) }
@@ -118,10 +123,15 @@ internal fun Home(
                 for ((topic, items) in rows.orEmpty()) {
                     // A row whose cards change starts again from its first page.
                     val row = "${topic.name} ${items.joinToString { it.label }}"
-                    item(row, contentType = "row") {
-                        val pager = remember { PagerState(pages[row] ?: 0) { items.size } }
-                        LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { pages[row] = it } }
-                        GameCarousel(topic, items, pager, wide, played, open, openSeries, paused = searching)
+                    val paged = items.size > grid.slots
+                    item(row, contentType = if (paged) "pager" else "row") {
+                        val hasSeries = items.any { it is LibraryItem.SeriesGroup }
+                        LibraryRow(topic, items, grid, row, pages, paused = searching) { item ->
+                            when (item) {
+                                is LibraryItem.Single -> GameCard(item.game, grid.cardWidth, open, hasSeries)
+                                is LibraryItem.SeriesGroup -> SeriesCard(item.series, item.games, played, grid.cardWidth, openSeries)
+                            }
+                        }
                     }
                 }
             }
@@ -229,82 +239,101 @@ private fun SubjectHeading(subject: Category, wide: Boolean) {
     }
 }
 
+// All rows share the library viewport. Computing their geometry here avoids a
+// nested subcomposition per row during LazyColumn prefetch.
+private class LibraryGrid(width: Dp, val wide: Boolean) {
+    val gap = if (wide) 16.dp else 10.dp
+    val slots = ((width + gap) / ((if (wide) 210.dp else 156.dp) + gap)).toInt().coerceAtLeast(2)
+    val cardWidth = ((width + gap) / slots - gap).coerceAtMost(270.dp)
+    val buttonSize = 40.dp
+    val buttonsThatFit = (width / buttonSize).toInt().coerceAtLeast(1)
+}
+
 @Composable
-private fun GameCarousel(
+private fun TopicTitle(topic: Subcategory, wide: Boolean) {
+    Text(topic.label, Modifier.padding(end = 8.dp).semantics { heading() }, color = Ink, fontFamily = Body,
+        fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
+}
+
+@Composable
+private fun LibraryRow(
     topic: Subcategory,
     items: List<LibraryItem>,
-    pager: PagerState,
-    wide: Boolean,
-    played: Set<Game>,
-    open: (Game) -> Unit,
-    openSeries: (GameSeries) -> Unit,
+    grid: LibraryGrid,
+    row: String,
+    pages: MutableMap<String, Int>,
     paused: Boolean,
-) =
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // Allocate slots from the viewport, independent of how many items survive the filters.
-        val gap = if (wide) 16.dp else 10.dp
-        val slots = ((maxWidth + gap) / ((if (wide) 210.dp else 156.dp) + gap)).toInt().coerceAtLeast(2)
-        val cardWidth = ((maxWidth + gap) / slots - gap).coerceAtMost(270.dp)
-        // Reserve the same space across all pages, even when the stack scrolls off screen.
-        val hasSeries = items.any { it is LibraryItem.SeriesGroup }
-        val lastStart = (items.size - slots).coerceAtLeast(0)
-        // Balance wrapped rows of page buttons on especially narrow phones.
-        val buttonSize = 40.dp
-        val buttonsThatFit = (maxWidth / buttonSize).toInt().coerceAtLeast(1)
-        val buttonRows = lastStart / buttonsThatFit + 1
-        val scope = rememberCoroutineScope()
-        val dragging by pager.interactionSource.collectIsDraggedAsState()
-        val interaction = remember { MutableInteractionSource() }
-        val hovering by interaction.collectIsHoveredAsState()
-        var focused by remember { mutableStateOf(false) }
-        val lifecycle = LocalLifecycleOwner.current.lifecycle
-        val accessibility = LocalAccessibilityManager.current
-        if (lastStart > 0 && !paused && !dragging && !focused && !hovering) {
-            LaunchedEffect(lifecycle, pager.settledPage, lastStart) {
-                lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                    val interval = 8500L
-                    delay(accessibility?.calculateRecommendedTimeoutMillis(interval,
-                        containsIcons = true, containsText = true, containsControls = true) ?: interval)
-                    pager.animateScrollToPage((pager.settledPage + 1) % (lastStart + 1), animationSpec = tween(650))
-                }
+    card: @Composable (LibraryItem) -> Unit,
+) {
+    val modifier = Modifier.fillMaxWidth().testTag("carousel-${topic.name}")
+    val lastStart = items.size - grid.slots
+    if (lastStart <= 0) {
+        // Without overflow there is no horizontal scroll, timer or page to track.
+        Column(modifier.focusGroup()) {
+            Box(Modifier.heightIn(min = 36.dp), contentAlignment = Alignment.CenterStart) {
+                TopicTitle(topic, grid.wide)
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(grid.gap), verticalAlignment = Alignment.CenterVertically) {
+                for (item in items) Box(Modifier.width(grid.cardWidth)) { card(item) }
             }
         }
-        Column(Modifier.fillMaxWidth().testTag("carousel-${topic.name}").hoverable(interaction)
-            .onFocusChanged { focused = it.hasFocus }.focusGroup()) {
-            // Measure the title at its natural width. Move the page buttons together to the
-            // next line when needed, and wrap the buttons themselves on very narrow screens.
-            FlowRow(Modifier.fillMaxWidth().heightIn(min = 36.dp),
-                horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-                Text(topic.label, Modifier.padding(end = 8.dp).semantics { heading() }, color = Ink, fontFamily = Body,
-                    fontSize = if (wide) 23.sp else 20.sp, fontWeight = FontWeight.Bold)
-                if (lastStart > 0) FlowRow(
-                    modifier = if (buttonRows > 1) Modifier.fillMaxWidth() else Modifier,
-                    maxItemsInEachRow = lastStart / buttonRows + 1,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    for (index in 0..lastStart) {
-                        val current = pager.currentPage == index
-                        Box(Modifier.size(buttonSize).clip(CircleShape)
-                            .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
-                            .semantics {
-                                selected = current
-                                contentDescription = "הצגת ${items[index].label}"
-                            }, contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(if (current) 23.dp else 11.dp, 11.dp)
-                                .background(if (current) Teal else Color(0xFFCCB993), CircleShape))
-                        }
-                    }
-                }
-            }
-            HorizontalPager(state = pager, pageSize = PageSize.Fixed(cardWidth), pageSpacing = gap,
-                modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp)) { index ->
-                when (val item = items[index]) {
-                    is LibraryItem.Single -> GameCard(item.game, cardWidth, open, hasSeries)
-                    is LibraryItem.SeriesGroup -> SeriesCard(item.series, item.games, played, cardWidth, openSeries)
-                }
+        return
+    }
+
+    val pager = remember { PagerState((pages[row] ?: 0).coerceAtMost(lastStart)) { items.size } }
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { pages[row] = it } }
+    val buttonSize = grid.buttonSize
+    val buttonRows = lastStart / grid.buttonsThatFit + 1
+    val scope = rememberCoroutineScope()
+    val dragging by pager.interactionSource.collectIsDraggedAsState()
+    val interaction = remember { MutableInteractionSource() }
+    val hovering by interaction.collectIsHoveredAsState()
+    var focused by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val accessibility = LocalAccessibilityManager.current
+    if (!paused && !dragging && !focused && !hovering) {
+        LaunchedEffect(lifecycle, pager.settledPage, lastStart) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val interval = 8500L
+                delay(accessibility?.calculateRecommendedTimeoutMillis(interval,
+                    containsIcons = true, containsText = true, containsControls = true) ?: interval)
+                pager.animateScrollToPage((pager.settledPage + 1) % (lastStart + 1), animationSpec = tween(650))
             }
         }
     }
+    Column(modifier.hoverable(interaction)
+        .onFocusChanged { focused = it.hasFocus }.focusGroup()) {
+        // Measure the title at its natural width. Move the page buttons together to the
+        // next line when needed, and wrap the buttons themselves on very narrow screens.
+        FlowRow(Modifier.fillMaxWidth().heightIn(min = 36.dp),
+            horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            TopicTitle(topic, grid.wide)
+            FlowRow(
+                modifier = if (buttonRows > 1) Modifier.fillMaxWidth() else Modifier,
+                maxItemsInEachRow = lastStart / buttonRows + 1,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                for (index in 0..lastStart) {
+                    val current = pager.currentPage == index
+                    Box(Modifier.size(buttonSize).clip(CircleShape)
+                        .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
+                        .semantics {
+                            selected = current
+                            contentDescription = "הצגת ${items[index].label}"
+                        }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(if (current) 23.dp else 11.dp, 11.dp)
+                            .background(if (current) Teal else Color(0xFFCCB993), CircleShape))
+                    }
+                }
+            }
+        }
+        HorizontalPager(state = pager, pageSize = PageSize.Fixed(grid.cardWidth), pageSpacing = grid.gap,
+            modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 5.dp)) { index ->
+            card(items[index])
+        }
+    }
+}
 
 @Composable
 private fun GameCard(game: Game, width: Dp, open: (Game) -> Unit, hasSeries: Boolean = false) {
@@ -491,6 +520,20 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
     }
 }
 
+// Titles and two-line subtitles usually fit within a step or two of their
+// maximum. Keep the full stepped search for long labels and large font scales.
+internal data class LibraryTextSize(val minimum: TextUnit, val preferred: TextUnit) : TextAutoSize {
+    private val fallback = TextAutoSize.StepBased(minimum, preferred, .5.sp)
+
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        for (step in 0..2) {
+            val size = (preferred.value - step * .5f).sp
+            if (!performLayout(constraints, text, size).hasVisualOverflow) return size
+        }
+        return with(fallback) { getFontSize(constraints, text) }
+    }
+}
+
 @Composable
 private fun CardFace(
     style: Triple<Int, Color, Color>, title: String, subtitle: String, width: Dp, tag: String,
@@ -505,12 +548,12 @@ private fun CardFace(
         Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp,
             top = if (hasSeries) 15.dp else 10.dp, bottom = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Image(painterResource(image), null, Modifier.size((width * .54f).coerceAtMost(116.dp)).testTag("art-$tag"))
+            LibraryArt(image, (width * .54f).coerceAtMost(116.dp), Modifier.testTag("art-$tag"))
             BasicText(title, Modifier.height(if (large) 31.dp else 27.dp), maxLines = 1,
-                autoSize = TextAutoSize.StepBased(12.sp, if (large) 23.sp else 20.sp, .5.sp),
+                autoSize = LibraryTextSize(12.sp, if (large) 23.sp else 20.sp),
                 style = TextStyle(fontFamily = Body, fontWeight = FontWeight.ExtraBold, color = Ink))
             BasicText(subtitle, Modifier.height(if (large) 46.dp else 40.dp), maxLines = 2,
-                autoSize = TextAutoSize.StepBased(10.sp, if (large) 17.sp else 15.sp, .5.sp),
+                autoSize = LibraryTextSize(10.sp, if (large) 17.sp else 15.sp),
                 style = TextStyle(fontFamily = Body, color = Ink, textAlign = TextAlign.Center))
         }
     }
@@ -578,7 +621,7 @@ private fun SeriesCard(
         BasicText(badge, Modifier.widthIn(max = (width - 48.dp).coerceAtLeast(56.dp))
             .height(20.dp).testTag("series-badge-${series.name}")
             .background(Teal, RoundedCornerShape(999.dp)).padding(horizontal = 7.dp).wrapContentHeight(),
-            maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, if (width >= 200.dp) 12.sp else 11.sp, .5.sp),
+            maxLines = 1, autoSize = LibraryTextSize(8.sp, if (width >= 200.dp) 12.sp else 11.sp),
             style = TextStyle(fontFamily = Body, fontWeight = FontWeight.Bold, color = Color.White))
     }
 }
@@ -620,7 +663,7 @@ internal fun SeriesScreen(
                         fontWeight = FontWeight.ExtraBold, fontSize = if (wide) 34.sp else 26.sp)
                     Text(series.subtitle, color = Ink, fontFamily = Body, fontSize = if (wide) 18.sp else 15.sp)
                 }
-                Image(painterResource(image), null, Modifier.size(if (wide) 64.dp else 48.dp))
+                LibraryArt(image, if (wide) 64.dp else 48.dp)
             }
             Row(
                 Modifier.widthIn(max = 1080.dp).fillMaxWidth()

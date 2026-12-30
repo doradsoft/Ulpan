@@ -25,6 +25,7 @@ CHECKS = {
     "openApp": ("Open the app, to the first frame", 2_500),
     "returnHome": ("Press Home in a game, longest frame", 200),
     "scrollLibrary": ("Scroll the library, longest frame", 120),
+    "wheelLibrary": ("Wheel down and back on a wide screen, longest frame", 120),
 }
 # A slowdown must exceed both, because short measurements vary more from run to run.
 SLOWER, MARGIN = 1.35, 25

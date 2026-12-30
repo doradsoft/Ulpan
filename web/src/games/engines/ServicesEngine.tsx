@@ -56,7 +56,7 @@ export default function ServicesEngine(props: GameEngineProps) {
         key={`${key}:${dealNonce}`}
         round={round}
         chart={!ranks}
-        title={ranks ? service.track : serviceNames[topic]}
+        title={round.track ?? serviceNames[topic]}
       />
     )
   );
