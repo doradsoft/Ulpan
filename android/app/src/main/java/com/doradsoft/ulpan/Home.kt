@@ -67,10 +67,9 @@ internal fun Home(
     var searching by rememberSaveable { mutableStateOf(false) }
     // Search the filtered catalog before grouping it into rows or series. Keep the library
     // composed underneath the dialog so both scroll axes retain their exact positions.
-    if (searching) GameSearch(games, close = { searching = false }) {
-        searching = false
-        open(it)
-    }
+    // Home is held by the activity's SaveableStateHolder during a game. Only
+    // dismissing the dialog explicitly should discard its query and grid state.
+    if (searching) GameSearch(games, close = { searching = false }, open = open)
     var choosing by rememberSaveable { mutableStateOf(false) }
     if (choosing) FilterDialog(filter, today, close = { choosing = false }) {
         update(it)

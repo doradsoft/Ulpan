@@ -307,6 +307,7 @@ export function HomeClient({
     playedIds,
     carouselPages,
     setCarouselPage,
+    searchReturn,
     homeScrollY,
     setHomeScrollY,
     setReturnSeriesId,
@@ -319,7 +320,9 @@ export function HomeClient({
   );
 
   const [choosingCategories, setChoosingCategories] = useState(false);
-  const [searchY, setSearchY] = useState<number | null>(null);
+  const [searchY, setSearchY] = useState<number | null>(
+    searchReturn ? homeScrollY : null,
+  );
   const [infoModal, setInfoModal] = useState<
     "credits" | "privacy" | "offline" | null
   >(null);
@@ -358,12 +361,9 @@ export function HomeClient({
       unlockWebAudio();
       setHomeScrollY(searchY ?? window.scrollY);
       setReturnSeriesId(fromSeries);
-      if (searchY === null) router.push(path);
-      else {
-        // Replace only the search overlay's entry. Back goes to the same library.
-        setSearchY(null);
-        router.replace(path);
-      }
+      // Keep the overlay in history. Back from the game returns to the search,
+      // and a second Back dismisses it without leaving the library.
+      router.push(path);
     },
     [router, searchY, setHomeScrollY, setReturnSeriesId],
   );

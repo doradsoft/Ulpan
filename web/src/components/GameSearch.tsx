@@ -2,6 +2,7 @@
 
 import { ArtImage } from "@/components/ArtImage";
 import { searchGameTitles } from "@/core/catalog";
+import { useUlpanSession } from "@/core/sessionContext";
 import type { CardMeta } from "@/core/types";
 import Link from "next/link";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
@@ -56,27 +57,54 @@ function SearchDialog({
 }: SearchProps & { searchY: number }) {
   const ref = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
+  const { searchReturn, setSearchReturn } = useUlpanSession();
+  const [restore] = useState(searchReturn);
+  const [query, setQuery] = useState(restore?.query ?? "");
   const results = searchGameTitles(cards, query);
 
   useLayoutEffect(() => {
     const panel = ref.current!;
-    const leave = () => setSearchY(null);
+    const leave = () => {
+      setSearchReturn(null);
+      setSearchY(null);
+    };
     window.addEventListener("popstate", leave);
     document.documentElement.classList.add(styles.locked);
+    const field = panel.querySelector("input")!;
+    // showModal focuses the first control. Avoid opening a mobile keyboard
+    // over the restored result and changing the usable height of the grid.
+    field.readOnly = !!restore;
     panel.showModal();
-    panel.querySelector("input")?.focus({ preventScroll: true });
+    field.readOnly = false;
+    if (restore && list.current) {
+      const grid = list.current;
+      grid.scrollTop = restore.top;
+      const link = Array.from(grid.querySelectorAll("a")).find(
+        (element) => element.dataset.game === restore.game,
+      );
+      if (link) {
+        link.focus({ preventScroll: true });
+        const card = link.getBoundingClientRect();
+        const bounds = grid.getBoundingClientRect();
+        if (card.top < bounds.top) grid.scrollTop += card.top - bounds.top;
+        else if (card.bottom > bounds.bottom)
+          grid.scrollTop += card.bottom - bounds.bottom;
+      }
+    } else field.focus({ preventScroll: true });
     return () => {
       window.removeEventListener("popstate", leave);
       panel.close();
       document.documentElement.classList.remove(styles.locked);
       window.scrollTo({ top: searchY, behavior: "instant" });
     };
-  }, [searchY, setSearchY]);
+  }, [searchY, setSearchY, restore, setSearchReturn]);
 
   function close() {
     if (window.history.state?.ulpanSearch) window.history.back();
-    else setSearchY(null);
+    else {
+      setSearchReturn(null);
+      setSearchY(null);
+    }
   }
 
   return (
@@ -121,6 +149,7 @@ function SearchDialog({
           {results.map((card) => (
             <Link
               key={card.id}
+              data-game={card.id}
               href={`/game/${card.id.toLowerCase()}/`}
               className="library-card"
               style={
@@ -132,6 +161,11 @@ function SearchDialog({
               prefetch={false}
               onNavigate={(event) => {
                 event.preventDefault();
+                setSearchReturn({
+                  query,
+                  top: list.current?.scrollTop ?? 0,
+                  game: card.id,
+                });
                 onOpenGame(card);
               }}
             >

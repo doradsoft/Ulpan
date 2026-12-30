@@ -28,7 +28,9 @@ struct LibraryRoot: View {
                 session = GameSession(lesson: lesson, level: age, today: today, reader: reader)
             }
             .opacity(session == nil ? 1 : 0)
-            .disabled(session != nil).accessibilityHidden(session != nil)
+            .disabled(session != nil)
+            .accessibilityElement(children: .contain)
+            .accessibilityHidden(session != nil)
 
             if let s = session {
                 GameScreen(s: s, reader: reader, exit: {
@@ -106,8 +108,9 @@ struct GameScreen: View {
         .focusEffectDisabled()
         .focused($focused)
         .onAppear { if s.id != "TYPING" { focused = true } }
+        .accessibilityAction(.escape) { goBack() }
         .onKeyPress(.escape) {
-            if studying { studying = false } else { exit() }
+            goBack()
             return .handled
         }
         .onKeyPress(.return) {
@@ -145,6 +148,10 @@ struct GameScreen: View {
                 StudyPage(id: s.id, text: study) { studying = false }
             }
         }
+    }
+
+    private func goBack() {
+        if studying { studying = false } else { exit() }
     }
 
     @ViewBuilder private var board: some View {
