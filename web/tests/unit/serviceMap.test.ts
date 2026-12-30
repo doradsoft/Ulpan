@@ -1,21 +1,26 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { DealHistory } from "../../src/core/dealHistory";
 import type { CatalogData } from "../../src/core/types";
 import {
   type Point,
   type RegionBoard,
   type ServiceMap,
-  boardSize,
   dealMap,
+  handSlots,
   inLens,
   inside,
   landing,
   regionAt,
+  sizeOf,
 } from "../../src/games/engines/serviceMap";
 
 const read = (name: string) =>
   JSON.parse(readFileSync(`public/generated/data/${name}.json`, "utf8"));
 const maps: Record<string, ServiceMap> = read("service_regions");
+const world: ServiceMap = JSON.parse(
+  readFileSync("public/generated/data/world_regions.json", "utf8"),
+).CONTINENTS;
 const catalog: CatalogData = read("catalog");
 const boards = Object.values(maps).flatMap((m) => [
   m.country,
@@ -52,7 +57,7 @@ test("Every map has a card, whole regions and stations inside of them", () => {
       expect(inside(piece.outline, piece.label)).toBe(true);
       for (const [j, v] of piece.outline.entries())
         expect(
-          v >= 0 && v <= (j % 2 ? boardSize.height : boardSize.width),
+          v >= 0 && v <= (j % 2 ? sizeOf(board).height : sizeOf(board).width),
         ).toBe(true);
       for (const { name, at } of piece.stations) {
         expect(name === piece.name).toBe(false);
@@ -65,6 +70,89 @@ test("Every map has a card, whole regions and stations inside of them", () => {
       }
     }
   }
+});
+
+test("Countries go on the world, and then build their continent", () => {
+  expect(catalog.cards.find((c) => c.id === "CONTINENTS")?.topics).toEqual([
+    "WORLD",
+  ]);
+  expect(world.country.pieces.map((p) => p.name).sort()).toEqual(
+    [
+      "אסיה",
+      "אירופה",
+      "אפריקה",
+      "אמריקה הצפונית",
+      "אמריקה הדרומית",
+      "אוקיאניה",
+    ].sort(),
+  );
+  const cards = world.country.pieces.flatMap((p) => p.stations);
+  expect(cards.length >= 50).toBe(true);
+  expect(new Set(cards.map((c) => c.name)).size).toBe(cards.length);
+  expect(cards.every((c) => c.shape?.length)).toBe(true);
+  // A country on two continents has no single answer.
+  expect(
+    cards.filter((c) => ["רוסיה", "טורקיה", "קזחסטן"].includes(c.name)),
+  ).toEqual([]);
+  const home = (name: string) =>
+    world.country.pieces.find((p) => p.stations.some((s) => s.name === name))
+      ?.name;
+  expect(home("ישראל")).toBe("אסיה");
+  expect(home("מצרים")).toBe("אפריקה");
+  for (const board of [world.country, ...world.districts])
+    for (const [i, piece] of board.pieces.entries())
+      expect(regionAt(board, piece.label)).toBe(i);
+  // A country that is on both boards belongs to the same continent.
+  for (const board of world.districts)
+    for (const { name } of board.pieces)
+      if (home(name)) expect(board.puzzle).toBe(`הרכיבו את מפת ${home(name)}`);
+  const sizes = (level: 1 | 2 | 3) =>
+    dealMap(world, level).map((r) => r.cards.length);
+  expect(sizes(1)).toEqual([6, 4]);
+  expect(sizes(2)).toEqual([6, 6, 8]);
+  expect(sizes(3)).toEqual([6, 8, 12, 12]);
+});
+
+test("A new card takes the slot of the placed one, and the others stay", () => {
+  expect(handSlots(8, [])).toEqual([0, 1, 2, 3]);
+  expect(handSlots(8, [1])).toEqual([0, 4, 2, 3]);
+  expect(handSlots(8, [1, 4, 0])).toEqual([6, 5, 2, 3]);
+  expect(handSlots(8, [1, 4, 0, 5, 6, 7, 3])).toEqual([
+    undefined,
+    undefined,
+    2,
+    undefined,
+  ]);
+});
+
+test("A district comes back only after the others were played, on every level", () => {
+  DealHistory.resetForTests();
+  const pick = (service: ServiceMap, count: number) =>
+    DealHistory.pickSubjects(
+      service.country.puzzle,
+      service.districts,
+      (b) => b.puzzle,
+      count,
+    ).map((b) => b.puzzle);
+  for (const service of [maps.POLICE, maps.FIRE_RESCUE, world]) {
+    const size = service.districts.length;
+    let last: string[] = [];
+    for (let cycle = 0; cycle < 5; cycle++) {
+      const seen: string[] = [];
+      while (seen.length < size) {
+        const next = pick(
+          service,
+          seen.length + 2 <= size && cycle % 2 ? 2 : 1,
+        );
+        for (const name of next) expect(last.includes(name)).toBe(false);
+        seen.push(...next);
+        last = next;
+      }
+      expect(new Set(seen).size).toBe(size);
+    }
+  }
+  expect(pick(maps.MDA, 2)).toEqual([]);
+  DealHistory.resetForTests();
 });
 
 test("Outposts follow the settlements on the same map", () => {

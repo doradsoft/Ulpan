@@ -31,6 +31,59 @@ final class ServiceMapTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testCountriesGoOnTheWorldAndThenBuildTheirContinent() throws {
+        let card = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "CONTINENTS" })
+        let map = try XCTUnwrap(ServiceMap.map(for: card))
+        let reader = BoardReader()
+        reader.useVocabulary(for: card, level: .big)
+        for text in map.vocabulary { XCTAssertFalse(try XCTUnwrap(reader.reading(text), text).ipa.isEmpty, text) }
+        XCTAssertEqual(map.country.pieces.count, 6)
+        XCTAssertEqual(map.districts.count, 4)
+        let cards = map.country.pieces.flatMap(\.stations)
+        XCTAssertGreaterThanOrEqual(cards.count, 50)
+        XCTAssertEqual(Set(cards.map(\.name)).count, cards.count)
+        XCTAssertTrue(cards.allSatisfy { $0.shape != nil })
+        for board in map.boards {
+            XCTAssertFalse(board.inland)
+            for (i, piece) in board.pieces.enumerated() { XCTAssertEqual(board.region(at: piece.center), i, piece.name) }
+        }
+        XCTAssertEqual(map.deal(.little).map(\.cards.count), [6, 4])
+        XCTAssertEqual(map.deal(.big).map(\.cards.count), [6, 6, 8])
+        XCTAssertEqual(map.deal(.teen).map(\.cards.count), [6, 8, 12, 12])
+    }
+
+    func testANewCardTakesTheSlotOfThePlacedOne() throws {
+        var round = ServiceMap.world.deal(.teen)[1]
+        XCTAssertEqual(round.slots, [0, 1, 2, 3])
+        for card in [1, 4, 0] { XCTAssertEqual(round.put(card, on: round.cards[card].region), .placed) }
+        XCTAssertEqual(round.slots, [6, 5, 2, 3])
+        for card in [5, 6, 7, 3] { XCTAssertEqual(round.put(card, on: round.cards[card].region), .placed) }
+        XCTAssertEqual(round.slots, [nil, nil, 2, nil])
+    }
+
+    @MainActor
+    func testADistrictComesBackOnlyAfterTheOthersWerePlayed() throws {
+        DealHistory.clear()
+        defer { DealHistory.clear() }
+        let districts = try XCTUnwrap(ServiceMap.all["POLICE"]).districts
+        func pick(_ count: Int) -> [String] {
+            DealHistory.pickSubjects(key: "test", from: districts, count: count, id: \.puzzle).map(\.puzzle)
+        }
+        var last = [String]()
+        for count in [1, 2, 1] {
+            var seen = [String]()
+            while seen.count < districts.count {
+                let next = pick(min(count, districts.count - seen.count))
+                XCTAssertTrue(Set(next).isDisjoint(with: last))
+                seen += next
+                last = next
+            }
+            XCTAssertEqual(Set(seen).count, districts.count)
+        }
+        XCTAssertTrue(DealHistory.pickSubjects(key: "none", from: [ServiceMap.Board](), count: 2, id: \.puzzle).isEmpty)
+    }
+
     func testOutpostsFollowTheSettlementsOnTheSameMap() throws {
         for (topic, map) in ServiceMap.all { XCTAssertEqual((map.more ?? []).count, topic == "JUDEA_SAMARIA" ? 1 : 0) }
         let map = try XCTUnwrap(ServiceMap.all["JUDEA_SAMARIA"])

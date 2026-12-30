@@ -4,6 +4,7 @@ import { DealHistory } from "@/core/dealHistory";
 import { loadGeneratedJson } from "@/games/clientData";
 import type { GameEngineProps } from "@/games/types";
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   useEffect,
@@ -17,14 +18,17 @@ import {
   type Point,
   type RegionPiece,
   type ServiceMap,
-  boardSize,
   bounds,
   dealMap,
   handSize,
+  handSlots,
   inLens,
   landing,
   mapPoint,
+  partCount,
   regionAt,
+  ringsOf,
+  sizeOf,
 } from "./serviceMap";
 
 const palette = [
@@ -41,32 +45,43 @@ const palette = [
   "#7fd0ca",
   "#d9a9d0",
 ];
-const pathOf = ({ outline }: RegionPiece) =>
-  `M${outline.map((v, i) => (i && i % 2 === 0 ? `L${v}` : ` ${v}`)).join("")}Z`;
+const pathOf = (rings: number[][]) =>
+  rings
+    .map(
+      (ring) =>
+        `M${ring.map((v, i) => (i && i % 2 === 0 ? `L${v}` : ` ${v}`)).join("")}Z`,
+    )
+    .join("");
 
 export default function ServiceMapEngine(p: GameEngineProps) {
   const [data, setData] = useState<Record<string, ServiceMap>>();
   const [failed, setFailed] = useState(false);
+  const file =
+    p.card.id === "CONTINENTS" ? "world_regions.json" : "service_regions.json";
   useEffect(() => {
-    loadGeneratedJson<Record<string, ServiceMap>>("service_regions.json")
+    loadGeneratedJson<Record<string, ServiceMap>>(file)
       .then(setData)
       .catch(() => setFailed(true));
-  }, []);
+  }, [file]);
   const service = data?.[p.card.id.replace("_MAP", "")];
   const key = `${p.card.id}:${p.level}`;
-  const rounds = useMemo(
-    () =>
-      service &&
-      DealHistory.dealFresh(
-        key,
-        (deal) =>
-          deal
-            .map((r) => r.board.puzzle + r.cards.map((c) => c.name).join())
-            .join(";"),
-        () => dealMap(service, p.level),
-      ),
-    [key, service, p.level, p.dealNonce],
-  );
+  const rounds = useMemo(() => {
+    if (!service) return;
+    const parts = DealHistory.pickSubjects(
+      p.card.id,
+      service.districts,
+      (board) => board.puzzle,
+      partCount(p.level),
+    );
+    return DealHistory.dealFresh(
+      key,
+      (deal) =>
+        deal
+          .map((r) => r.board.puzzle + r.cards.map((c) => c.name).join())
+          .join(";"),
+      () => dealMap(service, p.level, Math.random, parts),
+    );
+  }, [key, service, p.card.id, p.level, p.dealNonce]);
   if (failed || (data && !service))
     return <p role="alert">לא ניתן לטעון את המשחק. נסו לרענן את הדף.</p>;
   if (!rounds) return <p role="status">טוענים…</p>;
@@ -103,6 +118,8 @@ function MapBoard({
 }: GameEngineProps & { round: MapRound; total: number }) {
   const { board, cards, question } = round;
   const puzzle = round.kind === "puzzle";
+  const foundation = puzzle && !!board.stations;
+  const size = sizeOf(board);
   const [placed, setPlaced] = useState<number[]>([]);
   const [selected, select] = useState<number>();
   const [missed, setMissed] = useState<number>();
@@ -117,19 +134,22 @@ function MapBoard({
       question,
       source: puzzle
         ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
-        : "גררו כל שם לאזור שלו, או געו בשם ואז באזור",
+        : cards[0].shape
+          ? "גררו כל מדינה ליבשת שלה, או געו במדינה ואז ביבשת"
+          : "גררו כל שם לאזור שלו, או געו בשם ואז באזור",
       hasHint: true,
       hintDurationMs: 4000,
-      foundation: puzzle,
+      foundation,
     });
-  }, [configureStage, question, puzzle, total]);
+  }, [configureStage, question, puzzle, foundation, cards, total]);
 
   const shown = new Set([
     ...round.ready,
     ...(puzzle ? placed.map((i) => cards[i].region) : []),
   ]);
   const waiting = cards.map((_, i) => i).filter((i) => !placed.includes(i));
-  const hand = waiting.slice(0, handSize);
+  const slots = handSlots(cards.length, placed);
+  const hand = slots.filter((i) => i !== undefined);
   const hinted = hintActive && !solved ? (selected ?? hand[0]) : undefined;
 
   function cancel() {
@@ -150,8 +170,8 @@ function MapBoard({
     const matrix = svg.current?.getScreenCTM();
     if (!matrix) return;
     const at = new DOMPoint(x, y).matrixTransform(matrix.inverse());
-    if (at.x < 0 || at.y < 0 || at.x > boardSize.width) return;
-    return at.y > boardSize.height ? undefined : [at.x, at.y];
+    if (at.x < 0 || at.y < 0 || at.x > size.width) return;
+    return at.y > size.height ? undefined : [at.x, at.y];
   }
 
   function put(card: number, region: number | undefined) {
@@ -257,7 +277,10 @@ function MapBoard({
     else if (!puzzle || !shown.has(region)) put(selected, region);
   }
 
-  const paths = useMemo(() => board.pieces.map(pathOf), [board]);
+  const paths = useMemo(
+    () => board.pieces.map((p) => pathOf(ringsOf(p))),
+    [board],
+  );
   const { lens } = board;
   // A piece grows to the size of the map, or of the lens, under the finger.
   const over = floating && boardPoint(floating.x, floating.y);
@@ -274,9 +297,13 @@ function MapBoard({
       .filter(({ at, i }) => at && (round.dots || placed.includes(i)));
     return (
       <>
+        {board.land && (
+          <path d={pathOf(board.land)} fill="#e8e0cb" fillRule="evenodd" />
+        )}
         {board.pieces.map((piece, i) => (
           <path
             key={piece.name}
+            fillRule="evenodd"
             d={paths[i]}
             fill={
               shown.has(i)
@@ -311,8 +338,13 @@ function MapBoard({
           />
         )}
         {board.pieces.map((piece, i) => {
-          const { w } = bounds(piece.outline);
-          const size = Math.min(11 * big, (w * 1.5) / piece.name.length);
+          const { w } = bounds(piece);
+          // The sea and the plain land leave room for the name of a small country.
+          const least = board.size ? 6.5 : 0;
+          const font = Math.min(
+            11 * big,
+            Math.max(least, (w * 1.5) / piece.name.length),
+          );
           if (
             !shown.has(i) ||
             inLens(board, piece.name, piece.label) !== zoomed
@@ -324,7 +356,7 @@ function MapBoard({
               x={piece.label[0]}
               y={piece.label[1]}
               className={styles.region}
-              fontSize={zoomed ? Math.min(4.2, size) : size}
+              fontSize={zoomed ? Math.min(4.2, font) : font}
               strokeWidth={zoomed ? 0.8 : 2}
               data-quiet={!puzzle || undefined}
             >
@@ -335,7 +367,7 @@ function MapBoard({
         {dots.map(({ at, name, i }) => (
           <g
             key={name}
-            transform={`translate(${at!.join(" ")}) scale(${zoomed ? 0.42 : big})`}
+            transform={`translate(${at!.join(" ")}) scale(${zoomed ? 0.42 : board.size ? 1.15 : big})`}
             data-station={zoomed ? undefined : name}
           >
             <path
@@ -371,10 +403,14 @@ function MapBoard({
         skipClick.current = false;
       }}
     >
-      <div className={styles.map} data-inland={!board.lens || undefined}>
+      <div
+        className={styles.map}
+        data-inland={(!board.lens && !board.size) || undefined}
+        style={{ "--ratio": size.width / size.height } as CSSProperties}
+      >
         <svg
           ref={svg}
-          viewBox={`0 0 ${boardSize.width} ${boardSize.height}`}
+          viewBox={`0 0 ${size.width} ${size.height}`}
           onPointerDown={pressMap}
           onClick={(e) => tapMap(e.clientX, e.clientY)}
           onContextMenu={(e) => e.preventDefault()}
@@ -429,9 +465,10 @@ function MapBoard({
       </div>
       {!solved && (
         <div className={styles.hand}>
-          {hand.map((i) => {
+          {slots.map((i, slot) => {
+            if (i === undefined) return <i key={`empty-${slot}`} />;
             const card = cards[i];
-            const { x, y, w, h } = bounds(board.pieces[card.region].outline);
+            const { x, y, w, h } = bounds(board.pieces[card.region]);
             const pad = Math.max(w, h) * 0.05;
             return (
               <button
@@ -454,12 +491,15 @@ function MapBoard({
                   >
                     <path
                       d={paths[card.region]}
+                      fillRule="evenodd"
                       fill={palette[card.region % palette.length]}
                       stroke="#3f5663"
                       strokeWidth={Math.max(w, h) / 45}
                       strokeLinejoin="round"
                     />
                   </svg>
+                ) : card.shape ? (
+                  <Shape rings={card.shape} />
                 ) : (
                   <Pin />
                 )}
@@ -467,9 +507,10 @@ function MapBoard({
               </button>
             );
           })}
-          {waiting.length > handSize && (
+          {cards.length > handSize && (
             <small aria-live="polite">
-              ועוד {waiting.length - handSize} בהמתנה
+              {waiting.length > handSize &&
+                `ועוד ${waiting.length - handSize} בהמתנה`}
             </small>
           )}
         </div>
@@ -487,6 +528,8 @@ function MapBoard({
               color={palette[cards[floating.card].region % palette.length]}
               unit={unit}
             />
+          ) : cards[floating.card].shape ? (
+            <Shape rings={cards[floating.card].shape!} />
           ) : (
             <Pin />
           )}
@@ -495,6 +538,19 @@ function MapBoard({
     </div>
   );
 }
+
+const Shape = ({ rings }: { rings: number[][] }) => (
+  <svg className={styles.shape} viewBox="0 0 100 100" aria-hidden="true">
+    <path
+      d={pathOf(rings)}
+      fill="#8fc58a"
+      fillRule="evenodd"
+      stroke="#3f5663"
+      strokeWidth={2}
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 const Pin = () => (
   <svg className={styles.pin} viewBox="-7 -15 14 16" aria-hidden="true">
@@ -513,7 +569,7 @@ function Loose({
   color,
   unit,
 }: { piece: RegionPiece; color: string; unit: number }) {
-  const { x, y, w, h } = bounds(piece.outline);
+  const { x, y, w, h } = bounds(piece);
   return (
     <svg
       viewBox={`${x} ${y} ${w} ${h}`}
@@ -527,7 +583,8 @@ function Loose({
       }}
     >
       <path
-        d={pathOf(piece)}
+        d={pathOf(ringsOf(piece))}
+        fillRule="evenodd"
         fill={color}
         stroke="#2f4450"
         strokeWidth={1.5 / unit}

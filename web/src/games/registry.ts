@@ -7,7 +7,6 @@ export type EngineFamily =
   | "lineMatching"
   | "sequences"
   | "dropClassification"
-  | "continents"
   | "patterns"
   | "numberLogic"
   | "storyProblems"
@@ -96,7 +95,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   CLASSES: "dropClassification",
 
   // 5. Continents (1)
-  CONTINENTS: "continents",
+  CONTINENTS: "serviceMap",
 
   // 6. Visual Reasoning Patterns (6)
   ODD_ONE: "patterns",

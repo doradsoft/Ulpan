@@ -8,7 +8,10 @@ export interface RegionPiece {
   label: Point;
   /** x, y, x, y… in board units, from the physical top left. */
   outline: number[];
-  stations: { name: string; at: Point }[];
+  /** More outlines: islands, and holes for a country within this one. */
+  islands?: number[][];
+  /** A country has a shape for its card, in a square of 100 units. */
+  stations: { name: string; at: Point; shape?: number[][] }[];
 }
 
 export interface Lens {
@@ -22,12 +25,16 @@ export interface Lens {
 }
 
 export interface RegionBoard {
-  /** What to do on the puzzle, and with the stations after it. */
+  /** What to do on the puzzle, and with the stations after it, if there are any. */
   puzzle: string;
   stations: string;
   pieces: RegionPiece[];
   /** An enlarged window over the sea, for the small regions of the center. */
   lens?: Lens;
+  /** The width and height of a board of the world. Other boards share one size. */
+  size?: Point;
+  /** Land without a name, behind the pieces. */
+  land?: number[][];
 }
 
 export interface ServiceMap {
@@ -43,6 +50,7 @@ export interface MapCard {
   region: number;
   /** Only a station has a place of its own. */
   at?: Point;
+  shape?: number[][];
 }
 
 export interface MapRound {
@@ -57,7 +65,18 @@ export interface MapRound {
   dots: boolean;
 }
 
-export const boardSize = { width: 360, height: 490 };
+export const sizeOf = ({ size = [360, 490] }: RegionBoard) => ({
+  width: size[0],
+  height: size[1],
+});
+/** The cards beside the map. A new card takes the slot of the placed one, and the others stay where they are. */
+export function handSlots(count: number, placed: number[]) {
+  const card = (i: number) => (i < count ? i : undefined);
+  const slots = Array.from({ length: handSize }, (_, i) => card(i));
+  for (const [i, done] of placed.entries())
+    slots[slots.indexOf(done)] = card(handSize + i);
+  return slots;
+}
 /** How many pieces wait beside the map at once. */
 export const handSize = 4;
 /** A piece snaps when its middle is this close to its place, in board units. */
@@ -70,7 +89,9 @@ function puzzle(board: RegionBoard, level: Level, rng: () => number): MapRound {
     board.pieces.map((_, i) => i),
     rng,
   );
-  const count = level === 1 ? Math.min(6, order.length) : order.length;
+  // A continent has more countries than fit in one round. The others help to find the place.
+  const most = board.stations ? order.length : level === 2 ? 8 : 12;
+  const count = Math.min(level === 1 ? 6 : most, order.length);
   return {
     board,
     kind: "puzzle",
@@ -110,24 +131,27 @@ function stations(
   };
 }
 
+/** How many large regions a deal goes on to. */
+export const partCount = (level: Level) => Math.max(0, level - 1);
+
 /**
  * The whole country first. Where a service divides its large regions, the older levels go on
  * to one or two of them and put the stations there. Otherwise the stations go on the country,
- * and the older levels get its other stations too.
+ * and the older levels get its other stations too. The countries always go on the world,
+ * and the older levels go on to build one or two of the continents.
  */
 export function dealMap(
   service: ServiceMap,
   level: Level,
   rng: () => number = Math.random,
+  parts = shuffleArray(service.districts, rng).slice(0, partCount(level)),
 ): MapRound[] {
   const rounds = [puzzle(service.country, level, rng)];
-  const parts =
-    level === 1
-      ? []
-      : shuffleArray(service.districts, rng).slice(0, level === 3 ? 2 : 1);
-  if (!parts.length) rounds.push(stations(service.country, level, rng));
+  if (parts.every((part) => !part.stations))
+    rounds.push(stations(service.country, level, rng));
   for (const part of parts) {
-    rounds.push(puzzle(part, level, rng), stations(part, level, rng));
+    rounds.push(puzzle(part, level, rng));
+    if (part.stations) rounds.push(stations(part, level, rng));
   }
   if (level > 1)
     for (const board of service.more ?? [])
@@ -149,6 +173,15 @@ export function inside(outline: number[], [x, y]: Point): boolean {
   }
   return hit;
 }
+
+export const ringsOf = ({ outline, islands = [] }: RegionPiece) => [
+  outline,
+  ...islands,
+];
+
+/** An odd number of rings around the point leaves out the holes. */
+export const holds = (piece: RegionPiece, at: Point) =>
+  ringsOf(piece).filter((ring) => inside(ring, at)).length % 2 === 1;
 
 /** The place on the map under a point of the board, which may be seen through the lens. */
 export function mapPoint(board: RegionBoard, [x, y]: Point) {
@@ -184,7 +217,7 @@ export function inLens(board: RegionBoard, name: string, [x, y]: Point) {
 /** The region under a point. Towns that lie inside another region come last, and win. */
 export function regionAt(board: RegionBoard, point: Point): number | undefined {
   const { at } = mapPoint(board, point);
-  const found = board.pieces.findLastIndex((p) => inside(p.outline, at));
+  const found = board.pieces.findLastIndex((p) => holds(p, at));
   return found < 0 ? undefined : found;
 }
 
@@ -212,7 +245,8 @@ export function landing(
   return taken ? undefined : under;
 }
 
-export function bounds(outline: number[]) {
+export function bounds(piece: RegionPiece) {
+  const outline = ringsOf(piece).flat();
   const xs = outline.filter((_, i) => i % 2 === 0);
   const ys = outline.filter((_, i) => i % 2 === 1);
   const x = Math.min(...xs);

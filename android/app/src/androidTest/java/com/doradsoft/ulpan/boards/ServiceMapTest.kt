@@ -31,6 +31,7 @@ class ServiceMapTest {
     private val voice by lazy { AnswerReadings(::read) }
     private val data = JSONObject(read("service_regions.json"))
     private val maps = listOf("POLICE", "MDA", "FIRE_RESCUE", "JUDEA_SAMARIA").associateWith { ServiceMap(data.getJSONObject(it)) }
+    private val world by lazy { ServiceMap(JSONObject(read("world_regions.json")).getJSONObject("CONTINENTS")) }
 
     @Test
     fun everyRegionHoldsItsLabelAndEveryNameHasAReading() {
@@ -47,6 +48,38 @@ class ServiceMapTest {
             assertNotNull(board.puzzle, voice.resolve(board.puzzle))
             assertNotNull(board.stations, voice.resolve(board.stations))
         }
+    }
+
+    @Test
+    fun countriesGoOnTheWorldAndThenBuildTheirContinent() {
+        assertEquals(6, world.country.pieces.size)
+        assertEquals(4, world.districts.size)
+        val cards = world.country.pieces.flatMap { it.stations }
+        assertTrue(cards.size >= 50 && cards.size == cards.distinctBy { it.name }.size && cards.all { it.shape.isNotEmpty() })
+        for (board in world.boards) {
+            for ((i, piece) in board.pieces.withIndex()) {
+                assertEquals(piece.name, i, board.regionAt(piece.label))
+                assertNotNull(piece.name, voice.resolve(piece.name))
+                for (station in piece.stations) assertNotNull(station.name, voice.resolve(station.name))
+            }
+            assertNotNull(board.puzzle, voice.resolve(board.puzzle))
+        }
+        assertNotNull(voice.resolve(world.country.stations))
+        for ((level, sizes) in listOf(Difficulty.LITTLE to listOf(6, 4), Difficulty.BIG to listOf(6, 6, 8), Difficulty.TEEN to listOf(6, 8, 12, 12))) {
+            val rounds = world.deal(level, Random(5)).map { ServiceMapRound(it, voice) }
+            assertEquals(sizes, rounds.map { it.cards.size })
+            // Only the world is the base of a later round.
+            assertEquals(rounds.indices.map { it == 0 }, rounds.map { it.foundation })
+        }
+    }
+
+    @Test
+    fun aNewCardTakesTheSlotOfThePlacedOne() {
+        val round = world.deal(Difficulty.TEEN, Random(2))[1]
+        assertEquals(listOf(0, 1, 2, 3), round.slots(emptyList()))
+        assertEquals(listOf(0, 4, 2, 3), round.slots(listOf(1)))
+        assertEquals(listOf(6, 5, 2, 3), round.slots(listOf(1, 4, 0)))
+        assertEquals(listOf(null, null, 2, null), round.slots(listOf(1, 4, 0, 5, 6, 7, 3)))
     }
 
     @Test

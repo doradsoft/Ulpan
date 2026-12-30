@@ -64,9 +64,18 @@ internal fun ServiceMapScreen(game: Game, home: () -> Unit, level: Difficulty) {
     val assets = LocalContext.current.assets
     val (map, voice) = remember(assets, game) {
         fun read(name: String) = assets.open(name).bufferedReader().use { it.readText() }
-        ServiceMap(JSONObject(read("service_regions.json")).getJSONObject(game.name.removeSuffix("_MAP"))) to AnswerReadings(::read)
+        val file = if (game == Game.CONTINENTS) "world_regions.json" else "service_regions.json"
+        ServiceMap(JSONObject(read(file)).getJSONObject(game.name.removeSuffix("_MAP"))) to AnswerReadings(::read)
     }
-    ChallengeRounds(game, home, level) { age, random -> map.deal(age, random).map { ServiceMapRound(it, voice) } }
+    ChallengeRounds(game, home, level, { age, random -> map.parts(age, random).map { it.puzzle } }) { age, random -> map.deal(age, random).map { ServiceMapRound(it, voice) } }
+}
+
+private fun outline(rings: List<MapRing>) = Path().apply {
+    fillType = PathFillType.EvenOdd
+    for (ring in rings) {
+        ring.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }
+        close()
+    }
 }
 
 internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadings) : Challenge {
@@ -80,18 +89,18 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     override val readings = (names + regions).distinctBy { it.text }
     override val varietyKey = board.puzzle + cards.joinToString { it.name }
     override val hint = TimedHint(4000)
-    override val foundation = deal.puzzle
+    override val foundation = deal.puzzle && board.stations.isNotEmpty()
     override val boardWidth = 1100.dp
-    override val source = if (deal.puzzle) "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
-        else "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
+    override val source = when {
+        deal.puzzle -> "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
+        cards.any { it.shape.isNotEmpty() } -> "גררו כל מדינה ליבשת שלה, או געו במדינה ואז ביבשת"
+        else -> "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
+    }
     override fun minimumHeightFor(width: Dp) = if (width < 600.dp) 680.dp else 470.dp
     override val progressValue get() = placed.size
-    val paths = board.pieces.map { piece ->
-        Path().apply {
-            piece.outline.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }
-            close()
-        }
-    }
+    val paths = board.pieces.map { outline(it.rings) }
+    val shapes = cards.map { outline(it.shape) }
+    val back = outline(board.land)
 
     var placed by mutableStateOf(emptyList<Int>())
         private set
@@ -100,12 +109,13 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     var missed by mutableStateOf<Int?>(null)
         private set
     private var attempt by mutableIntStateOf(0)
-    val hand get() = cards.indices.filter { it !in placed }.take(MapDeal.HAND)
+    val slots get() = deal.slots(placed)
+    val hand get() = slots.filterNotNull()
 
     fun shown(region: Int) = region in deal.ready || (deal.puzzle && placed.any { cards[it].region == region })
 
     fun place(card: Int, region: Int): Boolean? {
-        if (card !in cards.indices || card in placed || region !in board.pieces.indices) return null
+        if (card !in hand || region !in board.pieces.indices) return null
         if (cards[card].region != region) {
             selected = card
             missed = card
@@ -120,7 +130,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     }
 
     override fun onNumber(index: Int, reader: BoardReader<Reading>): Boolean? {
-        hand.getOrNull(index)?.let { choose(it, reader) }
+        slots.getOrNull(index)?.let { choose(it, reader) }
         return null
     }
 
@@ -137,7 +147,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
         var area by remember { mutableStateOf(Rect.Zero) }
         var drag by remember { mutableStateOf<Pair<Int, Offset>?>(null) }
         fun onBoard(at: Offset) = if (area.width == 0f || !area.contains(at)) null
-            else MapPoint((at.x - area.left) * RegionBoard.WIDTH / area.width, (at.y - area.top) * RegionBoard.HEIGHT / area.height)
+            else MapPoint((at.x - area.left) * board.width / area.width, (at.y - area.top) * board.height / area.height)
         fun give(card: Int, region: Int?) {
             if (solved || region == null) return
             val before = placed.size
@@ -151,7 +161,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             val wide = maxWidth > maxHeight
             val map: @Composable (Modifier) -> Unit = { modifier ->
                 Box(modifier, Alignment.Center) {
-                    Map(solved, Modifier.aspectRatio(RegionBoard.WIDTH / RegionBoard.HEIGHT)
+                    Map(solved, Modifier.aspectRatio(board.width / board.height)
                         .onGloballyPositioned { area = it.boundsInRoot() }
                         .pointerInput(solved) {
                             fun region(at: Offset) = onBoard(at + area.topLeft)?.let(board::regionAt)
@@ -164,12 +174,11 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             }
             val tray: @Composable (Modifier, Int, Dp) -> Unit = { modifier, columns, height ->
                 Column(modifier, Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
-                    for (row in hand.chunked(columns)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                        for (i in row) key(i) {
+                    for (row in slots.chunked(columns)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                        for (i in row) if (i == null) Spacer(Modifier.weight(1f).height(height)) else key(i) {
                             Card(i, drag?.first == i, if (missed == i) shake.value else 0f, { area }, reader,
                                 { at -> drag = at?.let { i to it } }, { drop(i, it) }, Modifier.weight(1f).height(height))
                         }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -188,7 +197,8 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     @Composable
     private fun Ghost(card: Int, at: Offset, root: Offset, area: Rect, over: MapPoint?) =
         Canvas(Modifier.absoluteOffset { IntOffset((at.x - root.x).roundToInt(), (at.y - root.y).roundToInt()) }.size(1.dp).zIndex(9f)) {
-            val unit = area.width / RegionBoard.WIDTH * (over?.let(board::zoomAt) ?: 1f)
+            val unit = area.width / board.width * (over?.let(board::zoomAt) ?: 1f)
+            if (shape(card, Offset.Zero, 72.dp.toPx())) return@Canvas
             if (!deal.puzzle) return@Canvas pin(Offset.Zero, 2.8.dp.toPx(), true)
             val region = cards[card].region
             val label = board.pieces[region].label
@@ -252,7 +262,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
                         drawPath(paths[card.region], palette[card.region % palette.size])
                         drawPath(paths[card.region], border, style = Stroke(1.5.dp.toPx() / unit, join = StrokeJoin.Round))
                     }
-                } else pin(Offset(center.x, size.height * .95f), size.height / 17f, true)
+                } else if (!shape(i, center, size.minDimension)) pin(Offset(center.x, size.height * .95f), size.height / 17f, true)
             }
             BasicText(card.name, Modifier.fillMaxWidth().height(30.dp).wrapContentHeight().clearAndSetSemantics {}, maxLines = 2,
                 autoSize = TextAutoSize.StepBased(9.sp, 17.sp, .5.sp),
@@ -266,12 +276,11 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
         val density = LocalDensity.current
         val hinted = if (hint.visible && !solved) (selected ?: hand.firstOrNull())?.let { cards[it].region } else null
         val shape = RoundedCornerShape(22.dp)
-        // A part of the country has land around it, and not sea.
-        val around = if (deal.board.lens == null) listOf(Color(0xFFDDE8D6), Color(0xFFCADBC3)) else listOf(Color(0xFFD9F0F8), Color(0xFFB9DFEE))
+        val around = if (board.inland) listOf(Color(0xFFDDE8D6), Color(0xFFCADBC3)) else listOf(Color(0xFFD9F0F8), Color(0xFFB9DFEE))
         BoxWithConstraints(modifier.clip(shape).background(Brush.verticalGradient(around))
             .border(3.dp, Color(0xFF91BBC1), shape).testTag("service-map"), AbsoluteAlignment.TopLeft) {
             Canvas(Modifier.fillMaxSize()) {
-                val unit = size.width / RegionBoard.WIDTH
+                val unit = size.width / board.width
                 layer(text, unit, Offset.Zero, 1f, hinted)
                 val lens = board.lens ?: return@Canvas
                 val box = Rect(Offset(lens.x, lens.y) * unit, Size(lens.w, lens.h) * unit)
@@ -287,7 +296,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
                 drawPath(window, Color(0xFF35707F), style = frame)
             }
             // The drawing answers to touch. These places serve a keyboard and a screen reader.
-            val unit = maxWidth / RegionBoard.WIDTH
+            val unit = maxWidth / board.width
             for ((i, piece) in board.pieces.withIndex()) Box(Modifier
                 .absoluteOffset(unit * piece.label.x - 5.dp, unit * piece.label.y - 5.dp).size(10.dp).testTag("map-region-$i")
                 .semantics {
@@ -313,6 +322,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             translate(origin.x, origin.y)
             scale(unit, unit, Offset.Zero)
         }) {
+            drawPath(back, land)
             for (i in board.pieces.indices) {
                 val shown = shown(i)
                 drawPath(paths[i], when {
@@ -339,17 +349,33 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
         }
         for ((i, piece) in board.pieces.withIndex()) {
             if (!shown(i) || !written(piece.name, piece.label)) continue
-            val height = minOf(11f * big / zoom, piece.width * 1.5f / piece.name.length) * unit * (if (zoom > 1f) 1.15f else 1f)
+            // The sea and the plain land leave room for the name of a small country.
+            val least = if (board.inland || board.lens != null) 0f else 6.5f
+            val height = minOf(11f * big / zoom, maxOf(least, piece.width * 1.5f / piece.name.length)) * unit * (if (zoom > 1f) 1.15f else 1f)
             write(piece.name, at(piece.label), height, Color(0xFF1F3340), if (deal.puzzle) 1f else .62f)
         }
         for ((i, card) in cards.withIndex()) {
             val spot = card.at?.let(::at) ?: continue
             val done = i in placed
             if (!done && !deal.dots) continue
-            val pinned = unit / zoom * (if (zoom > 1f) 1.25f else big)
+            val pinned = unit / zoom * (if (zoom > 1f) 1.25f else if (board.inland || board.lens != null) big else 1.15f)
             pin(spot, pinned, done)
             if (written(card.name, card.at)) write(card.name, spot + Offset(0f, 6.5f * pinned), 7 * pinned, Color(0xFF6D1712))
         }
+    }
+
+    /** The shape of a country, if the card has one. */
+    private fun DrawScope.shape(card: Int, at: Offset, side: Float): Boolean {
+        if (cards[card].shape.isEmpty()) return false
+        val unit = side / 100
+        withTransform({
+            translate(at.x - side / 2, at.y - side / 2)
+            scale(unit, unit, Offset.Zero)
+        }) {
+            drawPath(shapes[card], Color(0xFF8FC58A))
+            drawPath(shapes[card], border, style = Stroke(1.5.dp.toPx() / unit, join = StrokeJoin.Round))
+        }
+        return true
     }
 
     private fun DrawScope.pin(at: Offset, unit: Float, full: Boolean) = withTransform({

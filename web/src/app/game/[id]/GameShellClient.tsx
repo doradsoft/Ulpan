@@ -94,10 +94,6 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
-  continents: dynamic(() => import("@/games/engines/ContinentsEngine"), {
-    ssr: false,
-    loading: LoadingBoard,
-  }),
   patterns: dynamic(() => import("@/games/engines/PatternsEngine"), {
     ssr: false,
     loading: LoadingBoard,

@@ -21,7 +21,7 @@ final class CatalogTests: XCTestCase {
             XCTAssertEqual(Set(card.topics).count, card.topics.count, card.id)
             XCTAssertTrue(Set(card.topics).isSubset(of: ids))
             XCTAssertNotNil(Art.load(card.art), card.art)
-            XCTAssertTrue(["Visual", "Hebrew", "Language", "Math", "Sacred", "Science", "Quiz", "Continents"].contains(card.screen))
+            XCTAssertTrue(["Visual", "Hebrew", "Language", "Math", "Sacred", "Science", "Quiz"].contains(card.screen))
         }
     }
 

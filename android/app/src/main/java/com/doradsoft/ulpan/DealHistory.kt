@@ -7,6 +7,8 @@ internal object DealHistory {
     private const val MAX_RECENT = 3
     private data class Signature(val opening: String, val deal: String)
     private val recent = HashMap<String, ArrayDeque<Signature>>()
+    /** The subjects of the current cycle by game, and those of the last deal. */
+    private val subjectsPlayed = HashMap<String, Pair<Set<String>, Set<String>>>()
     private val recentGames = ArrayDeque<Game>()
 
     @Synchronized
@@ -15,6 +17,7 @@ internal object DealHistory {
         attempts: Int = 12,
         signature: (T) -> String,
         opening: ((T) -> String)? = null,
+        nextSeed: () -> Int = { Random.nextInt() },
         build: (Int) -> T,
     ): Pair<Int, T> {
         val history = recent.getOrPut(key) { ArrayDeque() }
@@ -29,13 +32,13 @@ internal object DealHistory {
             val full = history.indexOfLast { it.deal == sig.deal } + 1
             return start * (MAX_RECENT + 1) + full
         }
-        var bestSeed = Random.nextInt()
+        var bestSeed = nextSeed()
         var best = build(bestSeed)
         var bestSig = identify(best)
         var bestRank = rank(bestSig)
         for (attempt in 1 until attempts) {
             if (bestRank == 0) break
-            val seed = Random.nextInt()
+            val seed = nextSeed()
             val candidate = build(seed)
             val sig = identify(candidate)
             val priority = rank(sig)
@@ -50,6 +53,30 @@ internal object DealHistory {
         history.addLast(bestSig)
         while (history.size > MAX_RECENT) history.removeFirst()
         return bestSeed to best
+    }
+
+    /** A seed for a deal whose subjects were not played yet, such as the district of a map. */
+    @Synchronized
+    fun freshSubjectSeed(key: String, subjects: (Int) -> List<String>): Int {
+        val (played, last) = subjectsPlayed[key] ?: return Random.nextInt()
+        fun cost(seed: Int) = subjects(seed).sumOf { (if (it in played) 2 else 0) + (if (it in last) 1 else 0) }
+        // A small deal is quick to draw again. The bound only matters when every subject was played.
+        var best = Random.nextInt() to Int.MAX_VALUE
+        repeat(200) {
+            val seed = Random.nextInt()
+            val cost = cost(seed)
+            if (cost == 0) return seed
+            if (cost < best.second) best = seed to cost
+        }
+        return best.first
+    }
+
+    /** A subject comes back only after all of the others were played. */
+    @Synchronized
+    fun playSubjects(key: String, chosen: List<String>) {
+        if (chosen.isEmpty()) return
+        val played = subjectsPlayed[key]?.first.orEmpty()
+        subjectsPlayed[key] = (if (chosen.any { it in played }) chosen.toSet() else played + chosen) to chosen.toSet()
     }
 
     @Synchronized
@@ -67,6 +94,7 @@ internal object DealHistory {
     @Synchronized
     fun clear() {
         recent.clear()
+        subjectsPlayed.clear()
         recentGames.clear()
     }
 }

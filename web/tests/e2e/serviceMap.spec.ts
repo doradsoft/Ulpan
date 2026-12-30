@@ -5,6 +5,9 @@ import { type Page, expect, test } from "./test";
 const maps: Record<string, ServiceMap> = JSON.parse(
   readFileSync("public/generated/data/service_regions.json", "utf8"),
 );
+const world: ServiceMap = JSON.parse(
+  readFileSync("public/generated/data/world_regions.json", "utf8"),
+).CONTINENTS;
 
 async function open(page: Page, game: string, level: number) {
   await page.goto(`/game/${game}/`);
@@ -26,9 +29,10 @@ async function spot(page: Page, board: RegionBoard, name: string) {
     .first()
     .boundingBox())!;
   const [x, y] = board.pieces.find((p) => p.name === name)!.label;
+  const [w, h] = board.size ?? [360, 490];
   return {
-    x: box.x + (x * box.width) / 360,
-    y: box.y + (y * box.height) / 490,
+    x: box.x + (x * box.width) / w,
+    y: box.y + (y * box.height) / h,
   };
 }
 
@@ -177,3 +181,47 @@ test("The puzzle can be skipped after one success, until the game is opened agai
   await expect(map).toHaveAttribute("data-kind", "puzzle");
   await expect(skip).toHaveCount(0);
 });
+
+for (const [width, height] of [
+  [390, 844],
+  [1366, 768],
+]) {
+  test(`Continents build the world, and countries go on them at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const map = await open(page, "continents", 1);
+    const cards = page.getByTestId("map-card");
+    for (let left = 6; left > 0; left--) {
+      const name = (await cards.first().getAttribute("aria-label"))!;
+      const second = left > 1 && (await cards.nth(1).boundingBox())!;
+      await drag(page, await spot(page, world.country, name));
+      if (!second) continue;
+      await expect(map.locator(`[data-region="${name}"]`)).toHaveAttribute(
+        "data-placed",
+        "true",
+      );
+      // The other cards stay where they are.
+      const boxes = await Promise.all(
+        (await cards.all()).map((c) => c.boundingBox()),
+      );
+      expect(
+        boxes.some(
+          (b) => Math.abs(b!.x - second.x) < 2 && Math.abs(b!.y - second.y) < 2,
+        ),
+      ).toBe(true);
+    }
+    await expect(map).toHaveAttribute("data-kind", "stations", {
+      timeout: 15_000,
+    });
+    for (let left = 4; left > 0; left--) {
+      await expect(cards).toHaveCount(left);
+      const name = (await cards.first().getAttribute("aria-label"))!;
+      const home = world.country.pieces.find((p) =>
+        p.stations.some((s) => s.name === name),
+      )!;
+      await drag(page, await spot(page, world.country, home.name));
+    }
+    await expect(cards).toHaveCount(0);
+  });
+}

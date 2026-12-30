@@ -5,6 +5,8 @@ import Foundation
 struct ServiceMap: Decodable, Sendable {
     struct Station: Decodable, Sendable {
         let name: String
+        /// A country has a shape for its card, in a square of 100 units.
+        let shape: [[CGFloat]]?
         private let at: [CGFloat]
         var point: CGPoint { CGPoint(x: at[0], y: at[1]) }
     }
@@ -13,16 +15,27 @@ struct ServiceMap: Decodable, Sendable {
         let name: String
         private let label: [CGFloat]
         private let outline: [CGFloat]
+        /// More outlines: islands, and holes for a country within this one.
+        private let islands: [[CGFloat]]?
         let stations: [Station]
 
         var center: CGPoint { CGPoint(x: label[0], y: label[1]) }
-        var points: [CGPoint] { stride(from: 0, to: outline.count, by: 2).map { CGPoint(x: outline[$0], y: outline[$0 + 1]) } }
-        var path: CGPath {
-            let path = CGMutablePath()
-            path.addLines(between: points)
+        var points: [CGPoint] { ServiceMap.points(outline) }
+        var path: CGPath { ServiceMap.path([outline] + (islands ?? [])) }
+    }
+
+    static func points(_ ring: [CGFloat]) -> [CGPoint] {
+        stride(from: 0, to: ring.count, by: 2).map { CGPoint(x: ring[$0], y: ring[$0 + 1]) }
+    }
+
+    /// Fill it by the even-odd rule, for the holes.
+    static func path(_ rings: [[CGFloat]]) -> CGPath {
+        let path = CGMutablePath()
+        for ring in rings {
+            path.addLines(between: points(ring))
             path.closeSubpath()
-            return path
         }
+        return path
     }
 
     /// An enlarged window over the sea, for the small regions of the center.
@@ -40,11 +53,19 @@ struct ServiceMap: Decodable, Sendable {
     }
 
     struct Board: Decodable, Sendable {
-        static let size = CGSize(width: 360, height: 490)
-        /// What to do on the puzzle, and with the stations after it.
+        /// What to do on the puzzle, and with the stations after it, if there are any.
         let puzzle, stations: String
         let pieces: [Piece]
         let lens: Lens?
+        /// The width and height of a board of the world. Other boards share one size.
+        private let size: [CGFloat]?
+        /// Land without a name, behind the pieces.
+        let land: [[CGFloat]]?
+
+        var width: CGFloat { size?[0] ?? 360 }
+        var height: CGFloat { size?[1] ?? 490 }
+        /// Whether the board is a part of the country, with land around it and not sea.
+        var inland: Bool { lens == nil && size == nil }
 
         func zoom(at point: CGPoint) -> CGFloat { lens.map { $0.frame.contains(point) ? $0.zoom : 1 } ?? 1 }
 
@@ -57,7 +78,7 @@ struct ServiceMap: Decodable, Sendable {
         /// Towns that lie inside another region come last, and win.
         func region(at point: CGPoint) -> Int? {
             let at = mapPoint(point)
-            return pieces.lastIndex { $0.path.contains(at) }
+            return pieces.lastIndex { $0.path.contains(at, using: .evenOdd) }
         }
     }
 
@@ -69,33 +90,40 @@ struct ServiceMap: Decodable, Sendable {
 
     var boards: [Board] { [country] + districts + (more ?? []) }
     var vocabulary: [String] {
-        boards.flatMap { [$0.puzzle, $0.stations] + $0.pieces.flatMap { [$0.name] + $0.stations.map(\.name) } }
+        boards.flatMap { [$0.puzzle, $0.stations].filter { !$0.isEmpty } + $0.pieces.flatMap { [$0.name] + $0.stations.map(\.name) } }
     }
 
     /// The map of a card has its id without the ending.
     static func map(for lesson: Lesson) -> ServiceMap? {
-        lesson.id.hasSuffix("_MAP") ? all[String(lesson.id.dropLast(4))] : nil
+        lesson.id == "CONTINENTS" ? world : lesson.id.hasSuffix("_MAP") ? all[String(lesson.id.dropLast(4))] : nil
     }
 
-    static let all: [String: ServiceMap] = {
-        guard let url = Bundle.main.url(forResource: "service_regions", withExtension: "json"),
+    static let all = load("service_regions")
+    static let world = load("world_regions")["CONTINENTS"]!
+
+    private static func load(_ file: String) -> [String: ServiceMap] {
+        guard let url = Bundle.main.url(forResource: file, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let maps = try? JSONDecoder().decode([String: ServiceMap].self, from: data) else {
             preconditionFailure("Missing service maps")
         }
         return maps
-    }()
+    }
+
+    /// How many large regions a deal goes on to.
+    static func partCount(_ level: Level) -> Int { level == .little ? 0 : level == .teen ? 2 : 1 }
 
     /// The whole country first. Where a service divides its large regions, the older levels go on
     /// to one or two of them and put the stations there. Otherwise the stations go on the country,
-    /// and the older levels get its other stations too.
-    func deal(_ level: Level) -> [MapRound] {
+    /// and the older levels get its other stations too. The countries always go on the world,
+    /// and the older levels go on to build one or two of the continents.
+    func deal(_ level: Level, parts chosen: [Board]? = nil) -> [MapRound] {
         var rounds = [MapRound(puzzle: country, level: level)]
-        let parts = level == .little ? [] : Array(districts.shuffled().prefix(level == .teen ? 2 : 1))
-        if parts.isEmpty { rounds.append(MapRound(stations: country, level: level)) }
+        let parts = chosen ?? Array(districts.shuffled().prefix(Self.partCount(level)))
+        if parts.allSatisfy({ $0.stations.isEmpty }) { rounds.append(MapRound(stations: country, level: level)) }
         for part in parts {
             rounds.append(MapRound(puzzle: part, level: level))
-            rounds.append(MapRound(stations: part, level: level))
+            if !part.stations.isEmpty { rounds.append(MapRound(stations: part, level: level)) }
         }
         if level != .little {
             for board in more ?? [] { rounds.append(MapRound(stations: board, level: level)) }
@@ -106,7 +134,7 @@ struct ServiceMap: Decodable, Sendable {
 
 /// One board of a deal. Keep in sync with Kotlin and the website.
 struct MapRound {
-    struct Card { let name: String; let region: Int; var at: CGPoint? }
+    struct Card { let name: String; let region: Int; var at: CGPoint?; var shape: [[CGFloat]]? }
     enum Result: Equatable { case ignore, retry, placed, solved }
 
     /// A piece snaps when its middle is this close to its place, in board units.
@@ -125,11 +153,22 @@ struct MapRound {
     private(set) var placed = [Int]()
 
     var signature: String { board.puzzle + cards.map(\.name).joined(separator: ",") }
-    var hand: [Int] { Array(cards.indices.filter { !placed.contains($0) }.prefix(Self.handSize)) }
+    var hand: [Int] { slots.compactMap { $0 } }
+    /// The cards beside the map. A new card takes the slot of the placed one, and the others stay where they are.
+    var slots: [Int?] {
+        func card(_ i: Int) -> Int? { cards.indices.contains(i) ? i : nil }
+        var slots = (0..<Self.handSize).map(card)
+        for (i, done) in placed.enumerated() {
+            if let slot = slots.firstIndex(of: done) { slots[slot] = card(Self.handSize + i) }
+        }
+        return slots
+    }
 
     init(puzzle board: ServiceMap.Board, level: Level) {
         let order = board.pieces.indices.shuffled()
-        let count = level == .little ? min(6, order.count) : order.count
+        // A continent has more countries than fit in one round. The others help to find the place.
+        let most = board.stations.isEmpty ? (level == .big ? 8 : 12) : order.count
+        let count = min(level == .little ? 6 : most, order.count)
         self.board = board
         question = board.puzzle
         isPuzzle = true
@@ -142,7 +181,7 @@ struct MapRound {
     init(stations board: ServiceMap.Board, level: Level) {
         // Take one station of every region before a second one of any.
         let rows = board.pieces.enumerated().map { region, piece in
-            piece.stations.shuffled().map { Card(name: $0.name, region: region, at: $0.point) }
+            piece.stations.shuffled().map { Card(name: $0.name, region: region, at: $0.point, shape: $0.shape) }
         }.shuffled()
         let depth = rows.map(\.count).max() ?? 0
         let all = (0..<depth).flatMap { i in rows.compactMap { i < $0.count ? $0[i] : nil } }
@@ -170,7 +209,7 @@ struct MapRound {
     }
 
     mutating func put(_ card: Int, on region: Int) -> Result {
-        guard cards.indices.contains(card), !placed.contains(card), board.pieces.indices.contains(region) else { return .ignore }
+        guard hand.contains(card), board.pieces.indices.contains(region) else { return .ignore }
         guard cards[card].region == region else { return .retry }
         placed.append(card)
         return placed.count == cards.count ? .solved : .placed
