@@ -132,6 +132,12 @@ private struct ServiceMapBoard: View {
             context.stroke(path, with: .color(shown || round.outlined ? outlineInk : land),
                            style: StrokeStyle(lineWidth: line, lineJoin: .round, dash: dash))
         }
+        // The hidden places must not cover the border of a piece beside them.
+        if !round.outlined {
+            for (i, piece) in pieces.enumerated() where round.shows(i) {
+                context.stroke(Path(piece.path).applying(place), with: .color(outlineInk), style: StrokeStyle(lineWidth: line, lineJoin: .round))
+            }
+        }
         if let hinted {
             let path = Path(pieces[round.cards[hinted].region].path).applying(place)
             context.fill(path, with: .color(Color(hex: "FFD34D").opacity(0.4)))
@@ -142,7 +148,7 @@ private struct ServiceMapBoard: View {
             // The sea and the plain land leave room for the name of a small country, and every word gets a line.
             let lines = world ? piece.name.components(separatedBy: " ") : [piece.name]
             let fit = width * 1.5 / CGFloat(lines.map(\.count).max() ?? 1)
-            let height = min(11 * big / zoom, world ? max(6.5, fit) : fit) * unit * (zoom > 1 ? 1.15 : 1)
+            let height = min(11 * big / zoom, world ? max(7.5, fit) : fit) * unit * (zoom > 1 ? 1.15 : 1)
             let center = piece.center.applying(place)
             for (k, word) in lines.enumerated() {
                 let y = center.y + (CGFloat(k) - CGFloat(lines.count - 1) / 2) * height

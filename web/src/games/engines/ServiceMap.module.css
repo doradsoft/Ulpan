@@ -62,6 +62,13 @@
   stroke-width: 1.8;
 }
 
+.border {
+  fill: none;
+  stroke: #3f5663;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .hint {
   fill: #ffd34d66;
   stroke: #e79d13;

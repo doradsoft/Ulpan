@@ -128,6 +128,10 @@ final class ServiceMapTests: XCTestCase {
     func testPiecesSnapThroughTheLensAndOnlyAnEmptyPlaceIsAMistake() throws {
         let map = try XCTUnwrap(ServiceMap.all["POLICE"])
         var round = try XCTUnwrap(map.deal(.teen).first)
+        // Only the cards beside the map can be placed, so deal until both of the tested ones wait there.
+        while !Set(["צפון", "דרום"]).isSubset(of: round.hand.map { round.cards[$0].name }) {
+            round = try XCTUnwrap(map.deal(.teen).first)
+        }
         let lens = try XCTUnwrap(map.country.lens)
         func card(_ name: String) -> Int { round.cards.firstIndex { $0.name == name }! }
         func center(_ name: String) -> CGPoint { map.country.pieces.first { $0.name == name }!.center }
@@ -143,8 +147,9 @@ final class ServiceMapTests: XCTestCase {
         XCTAssertNil(round.landing(north, at: south))
         XCTAssertNil(round.landing(north, at: CGPoint(x: 20, y: 470)))
         XCTAssertEqual(round.placed, [card("דרום")])
-        for i in round.cards.indices where i != card("דרום") {
-            XCTAssertEqual(round.put(i, on: round.cards[i].region), round.placed.count == round.cards.count ? .solved : .placed)
+        while let next = round.hand.first {
+            let last = round.placed.count == round.cards.count - 1
+            XCTAssertEqual(round.put(next, on: round.cards[next].region), last ? .solved : .placed)
         }
         XCTAssertTrue(round.hand.isEmpty)
     }

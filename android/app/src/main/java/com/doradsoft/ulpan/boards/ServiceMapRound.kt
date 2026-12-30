@@ -334,6 +334,10 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
                 drawPath(paths[i], if (shown || deal.outlined) border else land,
                     style = Stroke(line / unit, join = StrokeJoin.Round, pathEffect = if (deal.outlined) dashes else null))
             }
+            // The hidden places must not cover the border of a piece beside them.
+            if (!deal.outlined) for (i in board.pieces.indices) if (shown(i)) {
+                drawPath(paths[i], border, style = Stroke(line / unit, join = StrokeJoin.Round))
+            }
             if (hinted != null) {
                 drawPath(paths[hinted], Color(0x66FFD34D))
                 drawPath(paths[hinted], amber, style = Stroke(3 * line / unit, join = StrokeJoin.Round))
@@ -352,7 +356,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             // The sea and the plain land leave room for the name of a small country, and every word gets a line.
             val lines = if (board.world) piece.name.split(' ') else listOf(piece.name)
             val fit = piece.width * 1.5f / lines.maxOf { it.length }
-            val height = minOf(11f * big / zoom, if (board.world) maxOf(6.5f, fit) else fit) * unit * (if (zoom > 1f) 1.15f else 1f)
+            val height = minOf(11f * big / zoom, if (board.world) maxOf(7.5f, fit) else fit) * unit * (if (zoom > 1f) 1.15f else 1f)
             for ((k, word) in lines.withIndex()) {
                 val middle = at(piece.label) + Offset(0f, (k - (lines.size - 1) / 2f) * height)
                 write(word, middle, height, Color(0xFF1F3340), if (deal.puzzle) 1f else .62f)

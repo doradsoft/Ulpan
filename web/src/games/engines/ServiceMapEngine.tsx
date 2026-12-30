@@ -330,6 +330,14 @@ function MapBoard({
               })}
           />
         ))}
+        {/* The hidden places must not cover the border of a piece beside them. */}
+        {!round.outlined && (
+          <path
+            d={[...shown].map((i) => paths[i]).join("")}
+            className={styles.border}
+            strokeWidth={line}
+          />
+        )}
         {hinted !== undefined && (
           <path
             d={paths[cards[hinted].region]}
@@ -343,7 +351,7 @@ function MapBoard({
           // The sea and the plain land leave room for the name of a small country, and every word gets a line.
           const lines = world ? piece.name.split(" ") : [piece.name];
           const fit = (w * 1.5) / Math.max(...lines.map((l) => l.length));
-          const font = Math.min(11 * big, world ? Math.max(6.5, fit) : fit);
+          const font = Math.min(11 * big, world ? Math.max(7.5, fit) : fit);
           if (
             !shown.has(i) ||
             inLens(board, piece.name, piece.label) !== zoomed
