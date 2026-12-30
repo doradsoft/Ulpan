@@ -36,14 +36,26 @@ final class LessonBookUITests: XCTestCase {
         XCTFail("The used slip is still on the board: \(card.debugDescription)", file: file, line: line)
     }
 
-    @MainActor private func swipe(_ app: XCUIApplication, forward: Bool, vertical: Bool = false) {
+    @MainActor private func swipe(_ app: XCUIApplication, forward: Bool) {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
         // Cross the halfway mark even on a tablet, then release without a fling.
-        let from = reader.coordinate(withNormalizedOffset: vertical ? CGVector(dx: 0.5, dy: 0.82) : CGVector(dx: 0.12, dy: 0.44))
-        let to = reader.coordinate(withNormalizedOffset: vertical ? CGVector(dx: 0.5, dy: 0.15) : CGVector(dx: 0.88, dy: 0.44))
+        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.44))
+        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.44))
         (forward ? from : to).press(forDuration: 0.08, thenDragTo: forward ? to : from,
                                    withVelocity: .fast, thenHoldForDuration: 0.15)
+    }
+
+    @MainActor private func swipeMonth(_ app: XCUIApplication, index: Int, forward: Bool) {
+        // These dates are four rows apart in the same column in every month.
+        // Anchor both ends inside the grid even when the question wraps.
+        let first = app.buttons["cal-day-\(index)-1"]
+        let lastWeek = app.buttons["cal-day-\(index)-29"]
+        XCTAssertTrue(first.isHittable && lastWeek.isHittable)
+        let top = first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let bottom = lastWeek.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        (forward ? bottom : top).press(forDuration: 0.08, thenDragTo: forward ? top : bottom,
+                                      withVelocity: .fast, thenHoldForDuration: 0.15)
     }
 
     @MainActor func testVerticalMonthTurnsKeepTheGridUprightAndNeverAnswer() throws {
@@ -61,11 +73,11 @@ final class LessonBookUITests: XCTestCase {
         swipe(app, forward: true)
         assertPage(app, start)
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
-        swipe(app, forward: true, vertical: true)
+        swipeMonth(app, index: start - 1, forward: true)
         assertPage(app, start + 1)
         app.buttons["flip-prev"].tap()
         assertPage(app, start)
-        swipe(app, forward: false, vertical: true)
+        swipeMonth(app, index: start - 1, forward: false)
         assertPage(app, start - 1)
         app.buttons["flip-next"].tap()
         assertPage(app, start)
