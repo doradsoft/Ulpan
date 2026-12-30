@@ -232,11 +232,11 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
                 detectDragGestures(onDragStart = {
                     at = bounds.topLeft + it
                     missed = null
-                    reader.preview(names[i])
+                    reader.lift(names[i])
                     move(at)
                 }, onDragCancel = { move(null) }, onDragEnd = {
                     move(null)
-                    release(at)
+                    reader.drop { release(at) }
                 }) { change, by ->
                     change.consume()
                     at += by

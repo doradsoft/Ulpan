@@ -238,7 +238,6 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   MDA_MAP: "serviceMap",
   MDA_DEPOT: "services",
   FIRE_RESCUE_RANKS: "services",
-  FIRE_RESCUE_UNITS: "services",
   FIRE_RESCUE_MAP: "serviceMap",
   FIRE_RESCUE_DEPOT: "services",
   WEATHER: "world",

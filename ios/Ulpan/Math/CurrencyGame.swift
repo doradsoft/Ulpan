@@ -384,7 +384,7 @@ private struct PostcardBoard: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("postcards")).onChanged { value in
             if held != money {
                 s.pairs.lift()
-                s.reader.preview(money.name)
+                s.reader.lift(money.name)
             }
             held = money
             drag = value.translation
@@ -588,7 +588,7 @@ private struct ExchangeBoard: View {
     private func cash(_ value: Int, _ width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18), lit = s.hint && round.next == value, reading = round.money.amount(value)
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("exchange")).onChanged { move in
-            if held != value { s.reader.preview(reading) }
+            if held != value { s.reader.lift(reading) }
             held = value
             drag = move.translation
             over = trayFrame.contains(move.location)
@@ -596,7 +596,7 @@ private struct ExchangeBoard: View {
             held = nil
             drag = .zero
             over = false
-            if trayFrame.contains(move.location) { pay(value) }
+            if trayFrame.contains(move.location) { s.reader.drop { pay(value) } }
         }
         return Button { pay(value) } label: {
             WorldPiece(money: round.money, value: value, width: min(width * 0.84, 92)).frame(width: width, height: min(width * 0.72, 70)).carried(held == value, drag).background(.white, in: shape)

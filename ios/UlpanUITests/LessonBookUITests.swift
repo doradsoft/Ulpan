@@ -16,14 +16,38 @@ final class LessonBookUITests: XCTestCase {
         return app
     }
 
-    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let label = app.staticTexts["flip-page-label"]
+    /// A loaded simulator can take several seconds to read the screen once, so allow the turn as long as FlipBook's own tests do.
+    @MainActor private func reaches(_ app: XCUIApplication, _ page: Int, timeout: TimeInterval = 30) -> Bool {
         let changed = NSPredicate(format: "value == %@", String(page))
-        let wait = XCTNSPredicateExpectation(predicate: changed, object: label)
-        if XCTWaiter.wait(for: [wait], timeout: 5) != .completed {
-            let actual = label.exists ? "\(label.label) (\(String(describing: label.value)))" : "no reader label"
-            XCTFail("Expected page \(page), found \(actual)", file: file, line: line)
+        let wait = XCTNSPredicateExpectation(predicate: changed, object: app.staticTexts["flip-page-label"])
+        return XCTWaiter.wait(for: [wait], timeout: timeout) == .completed
+    }
+
+    @MainActor private func reading(_ app: XCUIApplication) -> String {
+        let label = app.staticTexts["flip-page-label"]
+        return label.exists ? "\(label.label) (\(String(describing: label.value)))" : "no reader label"
+    }
+
+    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int, file: StaticString = #filePath, line: UInt = #line) {
+        if !reaches(app, page) {
+            XCTFail("Expected page \(page), found \(reading(app))", file: file, line: line)
         }
+    }
+
+    /// Swipe to the next or previous month. A failure tells a sheet that sprang back from one that turned without
+    /// updating the title.
+    @MainActor private func turnMonth(_ app: XCUIApplication, from page: Int, forward: Bool,
+                                      file: StaticString = #filePath, line: UInt = #line) {
+        let target = forward ? page + 1 : page - 1
+        swipeMonth(app, index: page - 1, forward: forward)
+        if reaches(app, target) { return }
+        func sheet(_ page: Int) -> String {
+            let day = app.buttons["cal-day-\(page - 1)-15"]
+            return "\(page): " + (day.exists ? "\(day.frame)" : "absent")
+        }
+        let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
+        let seen = "\(reading(app)); reader \(reader.frame); day 15 on sheet \(sheet(page)), on sheet \(sheet(target))"
+        XCTFail("Expected page \(target), found \(seen)", file: file, line: line)
     }
 
     /// A used slip can leave a node with an empty frame. Only a single snapshot is read: the slip can go between two reads,
@@ -36,14 +60,26 @@ final class LessonBookUITests: XCTestCase {
         XCTFail("The used slip is still on the board: \(card.debugDescription)", file: file, line: line)
     }
 
-    @MainActor private func swipe(_ app: XCUIApplication, forward: Bool, vertical: Bool = false) {
+    @MainActor private func swipe(_ app: XCUIApplication, forward: Bool) {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
         // Cross the halfway mark even on a tablet, then release without a fling.
-        let from = reader.coordinate(withNormalizedOffset: vertical ? CGVector(dx: 0.5, dy: 0.82) : CGVector(dx: 0.12, dy: 0.44))
-        let to = reader.coordinate(withNormalizedOffset: vertical ? CGVector(dx: 0.5, dy: 0.15) : CGVector(dx: 0.88, dy: 0.44))
+        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.44))
+        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.44))
         (forward ? from : to).press(forDuration: 0.08, thenDragTo: forward ? to : from,
                                    withVelocity: .fast, thenHoldForDuration: 0.15)
+    }
+
+    @MainActor private func swipeMonth(_ app: XCUIApplication, index: Int, forward: Bool) {
+        // These dates are four rows apart in the same column in every month.
+        // Anchor both ends inside the grid even when the question wraps.
+        let first = app.buttons["cal-day-\(index)-1"]
+        let lastWeek = app.buttons["cal-day-\(index)-29"]
+        XCTAssertTrue(first.isHittable && lastWeek.isHittable)
+        let top = first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let bottom = lastWeek.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        (forward ? bottom : top).press(forDuration: 0.08, thenDragTo: forward ? top : bottom,
+                                      withVelocity: .fast, thenHoldForDuration: 0.15)
     }
 
     @MainActor func testVerticalMonthTurnsKeepTheGridUprightAndNeverAnswer() throws {
@@ -61,12 +97,10 @@ final class LessonBookUITests: XCTestCase {
         swipe(app, forward: true)
         assertPage(app, start)
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
-        swipe(app, forward: true, vertical: true)
-        assertPage(app, start + 1)
+        turnMonth(app, from: start, forward: true)
         app.buttons["flip-prev"].tap()
         assertPage(app, start)
-        swipe(app, forward: false, vertical: true)
-        assertPage(app, start - 1)
+        turnMonth(app, from: start, forward: false)
         app.buttons["flip-next"].tap()
         assertPage(app, start)
         XCTAssertEqual(app.staticTexts["cal-question"].label, question)

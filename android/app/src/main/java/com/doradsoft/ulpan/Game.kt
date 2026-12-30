@@ -396,8 +396,6 @@ enum class Game(
         setOf(Subcategory.MDA)),
     FIRE_RESCUE_RANKS("דרגות בכבאות והצלה", "זהו וסדרו את הדרגות מכבאי ראשון עד רב טפסר", "סבב", setOf(Difficulty.BIG, Difficulty.TEEN),
         setOf(Subcategory.FIRE_RESCUE)),
-    FIRE_RESCUE_UNITS("יחידות בכבאות והצלה", "שייכו את תחנות הכיבוי למחוזות", "תרשים", setOf(Difficulty.BIG, Difficulty.TEEN),
-        setOf(Subcategory.FIRE_RESCUE)),
     FIRE_RESCUE_MAP("מחוזות כבאות והצלה", "הרכיבו את מפת המחוזות ומקמו בה תחנות כיבוי", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.FIRE_RESCUE)),
     FIRE_RESCUE_DEPOT("מחסן כיבוי אש", "דחפו את ציוד הכבאים למדף המתאים", "מחסן", allLevels - Difficulty.BABY,

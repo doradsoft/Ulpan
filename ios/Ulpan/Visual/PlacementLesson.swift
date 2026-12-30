@@ -504,13 +504,13 @@ private struct PlacementPlay: View {
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named("placement"))
             .updating($drag) { value, movement, _ in
                 if movement == nil {
-                    if let block = page.block { s.reader.read(block.elements[i].reading) }
-                    else if page.kind == .anatomy { s.say(page.name(i)) }
+                    if let block = page.block { s.reader.lift(block.elements[i].reading) }
+                    else if page.kind == .anatomy { s.reader.lift(page.name(i)) }
                 }
                 movement = (i, value.location)
             }
             .onEnded { value in
-                if let destination = frames.hit(value.location, for: i, on: page) { place(i, at: destination) }
+                if let destination = frames.hit(value.location, for: i, on: page) { s.reader.drop { place(i, at: destination) } }
             }
         return Button {
             picked = picked == i ? nil : i

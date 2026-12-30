@@ -316,7 +316,7 @@ fun Ulpan() {
                     Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT,
                     Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT,
                     Game.MDA_RANKS, Game.MDA_DEPOT,
-                    Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT -> key(level) { ServiceScreen(current, home, level) }
+                    Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_DEPOT -> key(level) { ServiceScreen(current, home, level) }
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
                     Game.OSEH_SHALOM -> key(level) { ChallengeRounds(current, home, level, ::osehRounds) }
                     Game.KOSHER_KITCHEN -> key(level) { ChallengeRounds(current, home, level, ::kosherRounds) }

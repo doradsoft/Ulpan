@@ -39,7 +39,7 @@ class ServiceScreenTest {
             val tracks = service.tracks().associateBy { it.name }
             val badges = tracks.values.flatMap { track -> track.ranks.map { art(it.second) } }.toSet()
             assertEquals(count, badges.size)
-            // The card of MDA is a map and not a chart.
+            // The cards of MDA and the fire service are maps and not a chart.
             val units = Game.entries.find { it.name == "${topic}_UNITS" }
             for (level in game.levels) {
                 val shown = mutableSetOf<Int>()
@@ -106,7 +106,7 @@ class ServiceScreenTest {
 
     @Test fun matchAnInsignia() = play(Game.MDA_RANKS, Difficulty.BIG)
     @Test fun orderOfficers() = play(Game.IDF_RANKS, Difficulty.TEEN)
-    @Test fun completeTheChart() = play(Game.FIRE_RESCUE_UNITS, Difficulty.BIG)
+    @Test fun completeTheChart() = play(Game.POLICE_UNITS, Difficulty.BIG)
     @Test fun takeSuppliesToShelves() = play(Game.POLICE_DEPOT, Difficulty.TEEN)
 
     private fun play(game: Game, level: Difficulty) {

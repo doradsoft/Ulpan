@@ -75,13 +75,7 @@ boards use one child per parent. They show selected branches rather than a compl
   identifies the volunteers department and its division. The formal orders for
   [traffic police](https://www.police.gov.il/menifa/01.02.12.04_4.pdf#page=1) and
   [forensics](https://www.police.gov.il/menifa/01.02.04.03_2.pdf#page=1) specify their parent divisions.
-- **מד״א** has no chart. Its card is the map below.
-- **כיבוי אש** — Stations provide the same kind of help in different cities.
-  The geographic clues distinguish the cities. See the regional station lists for
-  [חוף](https://www.gov.il/he/departments/units/shore_disctrict),
-  [צפון](https://www.gov.il/he/departments/Units/north_district),
-  [דן](https://www.gov.il/he/departments/Units/dan_district) and
-  [מרכז](https://www.gov.il/he/departments/Units/center_district).
+- **מד״א** and **כיבוי אש** have no chart. Their cards are the maps below.
 
 ## Where the services work
 

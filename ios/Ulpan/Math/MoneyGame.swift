@@ -500,13 +500,13 @@ private struct Shop: View {
         let unit = min(cell * (note ? 0.55 : 0.8), height * 0.92), lit = next == value
         let shape = RoundedRectangle(cornerRadius: 12)
         let movement = DragGesture(minimumDistance: 6).onChanged { move in
-            if held != value { s.reader.preview(Money.reading(value)) }
+            if held != value { s.reader.lift(Money.reading(value)) }
             held = value
             drag = move.translation
         }.onEnded { move in
             held = nil
             drag = .zero
-            if move.translation.height < -height * 0.5 { insert(value) }
+            if move.translation.height < -height * 0.5 { s.reader.drop { insert(value) } }
         }
         return Button { insert(value) } label: {
             ZStack {

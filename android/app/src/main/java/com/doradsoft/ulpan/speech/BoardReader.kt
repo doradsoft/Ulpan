@@ -41,6 +41,7 @@ class BoardReader<K : Any>(
     /** Names that wait for the one that is read now. */
     private val following = ArrayDeque<Reading>()
     private var polite = false
+    private val lifted = Lifted()
     /** Whether an answer waits for the names that are read now. */
     private var patient = false
     private var requested by mutableStateOf<Reading?>(null)
@@ -144,6 +145,17 @@ class BoardReader<K : Any>(
         }
     }
 
+    /** Something is lifted, and its name is read once for the whole drag. After a quick drag it goes on until the next one. */
+    internal fun lift(reading: Reading) {
+        stopPreview()
+        politely { preview(reading) }
+        lifted.reading = reading
+        patient = true
+    }
+
+    /** What was lifted is dropped. [act] does not read its name again, and what it does read waits for the names that are read now. */
+    internal fun drop(act: () -> Unit) = lifted.drop { politely(act) }
+
     /** The names that wait are not needed any more. */
     internal fun forget() = following.clear()
 
@@ -192,7 +204,7 @@ class BoardReader<K : Any>(
         // DragCard and Pairs are already pronouncing the item's English name and its destination.
         val previous = playback?.takeIf { polite && it.isActive }
         if (!choices.busy && previous == null) stop()
-        choices.enqueue(lines, applause, previous)
+        choices.enqueue(lifted.rest(lines), applause, previous)
     }
 
     internal fun stopPreview() {
@@ -214,9 +226,13 @@ class BoardReader<K : Any>(
     internal fun previewWord(line: Reading, index: Int) =
         playSequence(null, listOf(line.word(index)), null, within = line to line.words[index])
 
-    private fun playSequence(key: K?, followUps: List<Reading>, applause: Applause?, speed: Float = 1f,
+    private fun playSequence(line: K?, lines: List<Reading>, applause: Applause?, speed: Float = 1f,
                              within: Pair<Reading, IntRange>? = null, onStart: () -> Unit = {}) {
         if (!soundOn) return
+        if (!polite) lifted.reading = null
+        val key = line?.takeIf { name -> (readings[name] ?: name as? Reading)?.let { lifted.rest(listOf(it)).isNotEmpty() } != false }
+        val followUps = lifted.rest(lines)
+        if (key == null && followUps.isEmpty() && applause == null) return
         val name = key == null && applause == null
         if (choices.busy) {
             if (name && within == null) choices.enqueue(followUps)
@@ -227,7 +243,7 @@ class BoardReader<K : Any>(
         if (polite && name && now != null) {
             for (reading in followUps) if (reading != requested && reading !in following) following += reading
             // An answer does not wait for whole sentences.
-            patient = (following + listOfNotNull(requested)).sumOf { it.syllables.size } <= 10
+            patient = requested != null && requested == lifted.reading || (following + listOfNotNull(requested)).sumOf { it.syllables.size } <= 10
             return
         }
         val before = now?.takeIf { patient && !name }

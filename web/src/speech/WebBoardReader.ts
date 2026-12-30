@@ -191,9 +191,13 @@ interface SequenceOptions {
   /** Committed selections and letters must play in the order entered. */
   translation?: string;
   letters?: { language: Alphabet; text: string };
+  /** The name of a thing in the hand. What follows waits for it. */
+  lifted?: boolean;
 }
 
 export interface BoardReaderController {
+  lift: (text: string) => void;
+  drop: (act: () => void) => void;
   soundOn: boolean;
   localVoiceUnavailable: boolean;
   selectionPending: boolean;
@@ -273,6 +277,9 @@ export function useBoardReader(
   const tokenRef = useRef(0);
   const selectionTail = useRef<Promise<void> | null>(null);
   const [selectionPending, setSelectionPending] = useState(false);
+  /** The name that was read when a thing was lifted, which its drop leaves out. */
+  const lifted = useRef("");
+  const dropping = useRef(false);
   const recitation = useRef({ prompt: "", heard: 0 });
 
   const stop = useCallback((options?: { preserveSelections?: boolean }) => {
@@ -476,12 +483,16 @@ export function useBoardReader(
 
   const runSequence = useCallback(
     (
-      items: Reading[],
+      lines: Reading[],
       applause: Applause,
       byLetter: boolean,
       options?: SequenceOptions,
     ) => {
       if (!soundRef.current || document.hidden) return;
+      const items = dropping.current
+        ? lines.filter((line) => line.text !== lifted.current)
+        : lines;
+      if (lines.length && !items.length && !applause) return;
       // Unlock before yielding the user's gesture to synthesis or a previous selection.
       if (navigator.userActivation?.isActive) unlockWebAudio();
       const previous = selectionTail.current;
@@ -491,7 +502,12 @@ export function useBoardReader(
         playSequence(token, items, applause, byLetter, options);
       // Prompts and previews normally interrupt one another. A committed choice
       // must finish before feedback, the next prompt or another rapid choice.
-      if (!previous && !options?.translation && !options?.letters)
+      if (
+        !previous &&
+        !options?.translation &&
+        !options?.letters &&
+        !options?.lifted
+      )
         return play();
       const next = (previous ?? Promise.resolve()).then(play).catch(() => {
         if (tokenRef.current === token) setFailed(true);
@@ -552,6 +568,31 @@ export function useBoardReader(
     },
     [resolveReading, runSequence],
   );
+
+  /**
+   * Something is lifted, and its name is read once for the whole drag. After a
+   * quick drag it goes on, and the feedback waits for it, until the next one.
+   */
+  const lift = useCallback(
+    (text: string) => {
+      const reading = resolveReading(text);
+      lifted.current = reading?.text ?? "";
+      if (!reading) return;
+      stop();
+      runSequence([reading], null, false, { lifted: true });
+    },
+    [resolveReading, runSequence, stop],
+  );
+
+  /** What was lifted is dropped. `act` does not read its name again. */
+  const drop = useCallback((act: () => void) => {
+    dropping.current = true;
+    try {
+      act();
+    } finally {
+      dropping.current = false;
+    }
+  }, []);
 
   /** Reads with the pack's own speaker, or with a voice of the device when it has none. */
   const speakPack = useCallback(
@@ -712,6 +753,8 @@ export function useBoardReader(
       stop,
       speakReading,
       speakText,
+      lift,
+      drop,
       narrate,
       playRetry,
       playApplauseOnly,
@@ -734,6 +777,8 @@ export function useBoardReader(
       stop,
       speakReading,
       speakText,
+      lift,
+      drop,
       narrate,
       playRetry,
       playApplauseOnly,

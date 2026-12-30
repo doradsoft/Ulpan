@@ -94,7 +94,7 @@ internal class Pairs(private val reader: BoardReader<Reading>, private val round
     internal fun <T> drop(place: T, area: Rect?, card: Any?, act: (T) -> Unit) {
         chosen = null
         if (area != null) hear(area, card)
-        reader.politely { act(place) }
+        reader.drop { act(place) }
     }
 
     /** How much of both areas is common to them. */
