@@ -184,6 +184,14 @@ class FlipBookScreenTest {
         val round = hebrewCalendarRounds(Difficulty.TEEN, Random(191)).first { it.task.startPage == 0 }
         show(Game.HEBREW_CALENDAR, Difficulty.TEEN, round)
         val surface = tag("flip-viewport").performScrollTo()
+        // The native reader cancels an in-flight turn when a new viewport is laid out.
+        ui.waitUntil(5_000) {
+            ui.runOnUiThread {
+                root.allViews.filterIsInstance<NativeBook>().singleOrNull()?.run {
+                    isShown && isLaidOut && !isLayoutRequested && position == 0
+                } == true
+            }
+        }
         fun arrow(code: Int) = ui.runOnIdle {
             val book = root.allViews.filterIsInstance<NativeBook>().single()
             assertTrue(book.requestFocus())
