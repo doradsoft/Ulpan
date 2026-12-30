@@ -19,7 +19,7 @@ struct ServiceMapGame: View {
 
 private let palette = ["A9D8B8", "F3A6C0", "B0B9D9", "F5A676", "E6C79A", "CDB6EA", "FFD97A", "9CC9EC", "BFDC7A", "F7B7A3", "7FD0CA", "D9A9D0"]
     .map { Color(hex: $0) }
-private let border = Color(hex: "3F5663")
+private let outlineInk = Color(hex: "3F5663")
 private let land = Color(hex: "E8E0CB")
 private let amber = Color(hex: "E79D13")
 
@@ -125,7 +125,7 @@ private struct ServiceMapBoard: View {
             let shown = round.shows(i), path = Path(piece.path).applying(place)
             context.fill(path, with: .color(shown ? palette[i % palette.count] : round.outlined ? Color(hex: "F7F2E4") : land))
             let dash = shown || !round.outlined ? [] : [3 * line, 3 * line]
-            context.stroke(path, with: .color(shown || round.outlined ? border : land),
+            context.stroke(path, with: .color(shown || round.outlined ? outlineInk : land),
                            style: StrokeStyle(lineWidth: line, lineJoin: .round, dash: dash))
         }
         if let hinted {
@@ -176,6 +176,15 @@ private struct ServiceMapBoard: View {
         }
     }
 
+    @ViewBuilder
+    private func picture(_ region: Int) -> some View {
+        if round.isPuzzle {
+            let shape = PieceShape(piece: round.board.pieces[region])
+            shape.fill(palette[region % palette.count])
+                .overlay(shape.stroke(outlineInk, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round)))
+        } else { MapPin() }
+    }
+
     private func card(_ i: Int) -> some View {
         let lit = picked == i || hinted == i
         let shape = RoundedRectangle(cornerRadius: 16)
@@ -190,31 +199,23 @@ private struct ServiceMapBoard: View {
             held = nil
             drop(i, at: boardPoint(CGPoint(x: move.location.x - map.minX, y: move.location.y - map.minY)))
         }
-        return Button { pick(i) } label: {
-            VStack(spacing: 2) {
-                Group {
-                    if round.isPuzzle {
-                        PieceShape(piece: round.board.pieces[round.cards[i].region])
-                            .fill(palette[round.cards[i].region % palette.count])
-                            .overlay(PieceShape(piece: round.board.pieces[round.cards[i].region])
-                                .stroke(border, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round)))
-                    } else { MapPin() }
-                }
+        let label = VStack(spacing: 2) {
+            picture(round.cards[i].region)
                 .frame(maxWidth: .infinity, maxHeight: .infinity).opacity(held?.card == i ? 0 : 1)
-                Text(round.cards[i].name).font(.perek(16, .bold)).foregroundStyle(Color.ink)
-                    .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center).frame(height: 32)
+            Text(round.cards[i].name).font(.perek(16, .bold)).foregroundStyle(Color.ink)
+                .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center).frame(height: 32)
+        }
+        .padding(5).frame(maxWidth: .infinity, maxHeight: .infinity).background(.white, in: shape)
+        .overlay(shape.strokeBorder(lit ? amber : Color(hex: "DFD5BF"), lineWidth: lit ? 4 : 2))
+        return Button { pick(i) } label: { label }
+            .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(round.cards[i].name) }))
+            .teaches("map", !s.solved && i == round.hand.first) { size in
+                let middle = CGPoint(x: size.width / 2, y: size.height * 0.4)
+                return [middle, CGPoint(x: middle.x, y: middle.y - 150)]
             }
-            .padding(5).frame(maxWidth: .infinity, maxHeight: .infinity).background(.white, in: shape)
-            .overlay(shape.strokeBorder(lit ? amber : Color(hex: "DFD5BF"), lineWidth: lit ? 4 : 2))
-        }
-        .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { s.reader.preview(round.cards[i].name) }))
-        .teaches("map", !s.solved && i == round.hand.first) { size in
-            let middle = CGPoint(x: size.width / 2, y: size.height * 0.4)
-            return [middle, CGPoint(x: middle.x, y: middle.y - 150)]
-        }
-        .modifier(Shake(amount: missed == i ? shake : 0))
-        .accessibilityLabel(round.cards[i].name).accessibilityAddTraits(picked == i ? .isSelected : [])
-        .accessibilityIdentifier("map-card-\(i)")
+            .modifier(Shake(amount: missed == i ? shake : 0))
+            .accessibilityLabel(round.cards[i].name).accessibilityAddTraits(picked == i ? .isSelected : [])
+            .accessibilityIdentifier("map-card-\(i)")
     }
 
     /// A dragged piece has the size of the map, or of the lens, under the finger, which holds its middle.
@@ -230,7 +231,7 @@ private struct ServiceMapBoard: View {
                 let path = Path(piece.path).applying(place)
                 context.fill(path.offsetBy(dx: 3, dy: 6), with: .color(.black.opacity(0.25)))
                 context.fill(path, with: .color(palette[region % palette.count]))
-                context.stroke(path, with: .color(border), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                context.stroke(path, with: .color(outlineInk), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
             } else {
                 let pin = MapPin.shape.applying(CGAffineTransform(translationX: point.x, y: point.y).scaledBy(x: 2.8, y: 2.8))
                 context.fill(pin, with: .color(Color(hex: "C4372F")))
