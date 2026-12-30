@@ -126,7 +126,7 @@ A push to `main` that passes its checks goes to Google Play internal testing, Te
 | [Store listing texts](guides/store-listing.md) | Names, descriptions and keywords for both stores |
 | [Font](guides/font.md) | The Al HaPerek font and how new versions arrive |
 | [Credits](guides/credits.md) | Licenses and sources for pictures, fonts, sounds and the voice |
-| [Working on Ulpan](AGENTS.md) | Rules for Torah accuracy, game cards and platform parity |
+| [Working on Ulpan](AGENTS.md) | Rules for Torah accuracy, game design, game cards and platform parity |
 
 ## Contribute
 
