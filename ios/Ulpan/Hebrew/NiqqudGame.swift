@@ -296,11 +296,11 @@ private struct PointingBoard: View {
         .contentShape(Rectangle())
         let movement = DragGesture(minimumDistance: 8, coordinateSpace: .named(area))
             .updating($dragging) { event, drag, _ in
-                if drag == nil { reader.read(sign.label) }
+                if drag == nil { reader.lift(sign.label) }
                 drag = (sign, event.location)
             }
             .onEnded { event in
-                if let i = frames.first(where: { $0.value.contains(event.location) })?.key { place(sign, on: i) }
+                if let i = frames.first(where: { $0.value.contains(event.location) })?.key { reader.drop { place(sign, on: i) } }
             }
         return Button { select(sign) } label: { label }
             .buttonStyle(AnswerStyle(drag: AnyGesture(movement), preview: { reader.preview(sign.label) }))

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import { type HebrewDay, shuffleArray } from "@/core/hebrewCalendar";
 import { Reading } from "@/core/reading";
@@ -2200,65 +2201,67 @@ function PhonemesTrainBoard({
             gap: 10,
           }}
         >
-          {current.tray
-            .filter((w) => !loadedIds.has(w.id))
-            .map((w) => {
-              const isPicked = picked?.id === w.id;
-              const isHintWord =
-                hintActive &&
-                (inOrder
-                  ? nextEmptyWagon >= 0 && fitsWagon(w, nextEmptyWagon)
-                  : current.order.some(
-                      (_, wi) => !loaded[wi] && fitsWagon(w, wi),
-                    ));
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  aria-label={w.name}
-                  {...drag((idx) => tryLoad(w, Number(idx)), "img")}
-                  onClick={() => {
-                    if (inOrder) {
-                      tryLoad(w, nextEmptyWagon);
-                    } else {
-                      setPicked((prev) => (prev?.id === w.id ? null : w));
-                      reader.speakText(w.name);
-                    }
-                  }}
-                  style={{
-                    width: 96,
-                    padding: 8,
-                    borderRadius: 16,
-                    background:
-                      wrongId === w.id
-                        ? "#FFE1DC"
-                        : isPicked || isHintWord
-                          ? "#FFF3CD"
-                          : "#FFFFFF",
-                    border: `2.5px solid ${
-                      wrongId === w.id
-                        ? "#D32F2F"
-                        : isPicked || isHintWord
-                          ? "#FF9800"
-                          : "#DFD5BF"
-                    }`,
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <ArtImage
-                    stem={w.picture}
-                    style={{ width: 60, height: 60, objectFit: "contain" }}
-                  />
-                  <span style={{ fontWeight: 800, fontSize: "0.86rem" }}>
-                    {w.name}
-                  </span>
-                </button>
-              );
-            })}
+          <KeepPlaces>
+            {current.tray
+              .filter((w) => !loadedIds.has(w.id))
+              .map((w) => {
+                const isPicked = picked?.id === w.id;
+                const isHintWord =
+                  hintActive &&
+                  (inOrder
+                    ? nextEmptyWagon >= 0 && fitsWagon(w, nextEmptyWagon)
+                    : current.order.some(
+                        (_, wi) => !loaded[wi] && fitsWagon(w, wi),
+                      ));
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    aria-label={w.name}
+                    {...drag((idx) => tryLoad(w, Number(idx)), "img")}
+                    onClick={() => {
+                      if (inOrder) {
+                        tryLoad(w, nextEmptyWagon);
+                      } else {
+                        setPicked((prev) => (prev?.id === w.id ? null : w));
+                        reader.speakText(w.name);
+                      }
+                    }}
+                    style={{
+                      width: 96,
+                      padding: 8,
+                      borderRadius: 16,
+                      background:
+                        wrongId === w.id
+                          ? "#FFE1DC"
+                          : isPicked || isHintWord
+                            ? "#FFF3CD"
+                            : "#FFFFFF",
+                      border: `2.5px solid ${
+                        wrongId === w.id
+                          ? "#D32F2F"
+                          : isPicked || isHintWord
+                            ? "#FF9800"
+                            : "#DFD5BF"
+                      }`,
+                      cursor: "pointer",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 4,
+                    }}
+                  >
+                    <ArtImage
+                      stem={w.picture}
+                      style={{ width: 60, height: 60, objectFit: "contain" }}
+                    />
+                    <span style={{ fontWeight: 800, fontSize: "0.86rem" }}>
+                      {w.name}
+                    </span>
+                  </button>
+                );
+              })}
+          </KeepPlaces>
         </div>
       )}
     </div>

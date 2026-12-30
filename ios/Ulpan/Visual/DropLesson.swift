@@ -251,9 +251,9 @@ private struct DropPlay: View {
             guard !Task.isCancelled else { return }
             if page.items[move.piece].destination == page.targets[move.target] {
                 placed.append(move.piece)
-                if placed.count == page.items.count { s.answer(true) }
+                if placed.count == page.items.count { s.reader.drop { s.answer(true) } }
             } else {
-                s.answer(false)
+                s.reader.drop { s.answer(false) }
                 withAnimation(.easeOut(duration: 0.28)) { position = nil }
                 do { try await Task.sleep(for: .milliseconds(280)) } catch { return }
             }
@@ -287,7 +287,7 @@ private struct DropPlay: View {
                 guard !completed, flight == nil else { return }
                 if current == nil {
                     s.pairs.lift()
-                    if page.setting == nil { s.reader.preview(item.name) }
+                    if page.setting == nil { s.reader.lift(item.name) }
                 }
                 current = (i, value.location)
                 s.pairs.over("table", value.location)

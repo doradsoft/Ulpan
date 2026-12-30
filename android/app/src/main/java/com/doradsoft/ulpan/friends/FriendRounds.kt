@@ -185,7 +185,7 @@ internal class StoryRound(val story: Story) : Challenge {
                     Carried("mover-$i", mover.reading, picture, picked == i || hint.visible && i == 0, if (i == 0) shake.value else 0f, places, { over = it }, { give(i, it) }, {
                         picked = i
                         reader.preview(mover.reading)
-                    }, { reader.preview(mover.reading) }, standing(mover.actor, picture))
+                    }, { reader.preview(mover.reading) }, { reader.lift(mover.reading) }, standing(mover.actor, picture))
                 }
             }
         }
@@ -214,7 +214,7 @@ private fun DrawScope.heart(at: Offset, r: Float) = drawPath(Path().apply {
 
 /** A picture that follows the finger. It is let go on the place that its middle is over. */
 @Composable
-private fun Carried(tag: String, reading: Reading, picture: ImageBitmap, lit: Boolean, shake: Float, places: Map<Int, Rect>, hover: (Int?) -> Unit, drop: (Int) -> Unit, tap: () -> Unit, preview: () -> Unit, modifier: Modifier) {
+private fun Carried(tag: String, reading: Reading, picture: ImageBitmap, lit: Boolean, shake: Float, places: Map<Int, Rect>, hover: (Int?) -> Unit, drop: (Int) -> Unit, tap: () -> Unit, preview: () -> Unit, lift: () -> Unit, modifier: Modifier) {
     var drag by remember { mutableStateOf(Offset.Zero) }
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val onDrop by rememberUpdatedState(drop)
@@ -229,7 +229,7 @@ private fun Carried(tag: String, reading: Reading, picture: ImageBitmap, lit: Bo
     }.pointerInput(tag) {
         detectDragGestures(onDragStart = {
             pairs?.begin()
-            preview()
+            lift()
         }, onDragCancel = {
             drag = Offset.Zero
             over = null

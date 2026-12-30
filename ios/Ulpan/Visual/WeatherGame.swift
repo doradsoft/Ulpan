@@ -326,13 +326,13 @@ private struct DressBoard: View {
         let gone = round.worn.contains(item), shape = RoundedRectangle(cornerRadius: 18)
         let lit = s.hint && item == round.needs.first { !round.worn.contains($0) }
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("weather")).onChanged { value in
-            if held != item { s.reader.preview(item.name) }
+            if held != item { s.reader.lift(item.name) }
             held = item
             drag = value.translation
         }.onEnded { value in
             held = nil
             drag = .zero
-            if scene.contains(value.location) { give(item) }
+            if scene.contains(value.location) { s.reader.drop { give(item) } }
         }
         return Button { give(item) } label: {
             ZStack {
@@ -1106,7 +1106,7 @@ private struct PlanBoard: View {
         let gone = round.placed.contains(plan), lit = plan == round.picked || plan == hinted, shape = RoundedRectangle(cornerRadius: 18)
         func under(_ point: CGPoint) -> Int? { frames.first { $0.value.contains(point) }?.key }
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("week")).onChanged { value in
-            if held != plan { s.reader.preview(plan.name) }
+            if held != plan { s.reader.lift(plan.name) }
             held = plan
             drag = value.translation
             over = under(value.location)
@@ -1114,7 +1114,7 @@ private struct PlanBoard: View {
             held = nil
             drag = .zero
             over = nil
-            if let day = under(value.location) { give(plan, day) }
+            if let day = under(value.location) { s.reader.drop { give(plan, day) } }
         }
         return Button { pick(plan) } label: {
             ZStack {

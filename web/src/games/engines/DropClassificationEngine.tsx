@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import {
   type HebrewDay,
@@ -370,65 +371,69 @@ export default function DropClassificationEngine({
             gap: 10,
           }}
         >
-          {remaining.map((item) => {
-            const isSel = activeItem?.id === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                data-testid={`drop-item-${item.id}`}
-                className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-                {...drag(
-                  (destination) => dropOn(destination, item),
-                  "img, .physical-ltr",
-                )}
-                style={
-                  chemistry
-                    ? undefined
-                    : { flexDirection: "column", padding: 10, minHeight: 112 }
-                }
-                onClick={() => {
-                  setSelectedId(item.id);
-                  reader.speakText(item.name.replace(/\s*\(\d+\)$/, ""));
-                }}
-              >
-                {item.image && (
-                  <img
-                    src={`/generated/art/${item.image}.webp`}
-                    alt=""
-                    style={{
-                      width: item.sizePct
-                        ? `${Math.round(item.sizePct * 0.72)}px`
-                        : 60,
-                      height: item.sizePct
-                        ? `${Math.round(item.sizePct * 0.72)}px`
-                        : 60,
-                      objectFit: "contain",
-                    }}
-                  />
-                )}
-                {chemistry && item.symbol ? (
-                  <MatterSample name={item.name} symbol={item.symbol} />
-                ) : (
-                  <>
-                    {item.symbol && (
-                      <span
-                        className="physical-ltr"
-                        style={{
-                          fontSize: "1.3rem",
-                          fontWeight: 900,
-                          color: "var(--teal)",
-                        }}
-                      >
-                        {item.symbol}
-                      </span>
-                    )}
-                    <strong style={{ fontSize: "0.96rem" }}>{item.name}</strong>
-                  </>
-                )}
-              </button>
-            );
-          })}
+          <KeepPlaces>
+            {remaining.map((item) => {
+              const isSel = activeItem?.id === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={`drop-item-${item.id}`}
+                  className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
+                  {...drag(
+                    (destination) => dropOn(destination, item),
+                    "img, .physical-ltr",
+                  )}
+                  style={
+                    chemistry
+                      ? undefined
+                      : { flexDirection: "column", padding: 10, minHeight: 112 }
+                  }
+                  onClick={() => {
+                    setSelectedId(item.id);
+                    reader.speakText(item.name.replace(/\s*\(\d+\)$/, ""));
+                  }}
+                >
+                  {item.image && (
+                    <img
+                      src={`/generated/art/${item.image}.webp`}
+                      alt=""
+                      style={{
+                        width: item.sizePct
+                          ? `${Math.round(item.sizePct * 0.72)}px`
+                          : 60,
+                        height: item.sizePct
+                          ? `${Math.round(item.sizePct * 0.72)}px`
+                          : 60,
+                        objectFit: "contain",
+                      }}
+                    />
+                  )}
+                  {chemistry && item.symbol ? (
+                    <MatterSample name={item.name} symbol={item.symbol} />
+                  ) : (
+                    <>
+                      {item.symbol && (
+                        <span
+                          className="physical-ltr"
+                          style={{
+                            fontSize: "1.3rem",
+                            fontWeight: 900,
+                            color: "var(--teal)",
+                          }}
+                        >
+                          {item.symbol}
+                        </span>
+                      )}
+                      <strong style={{ fontSize: "0.96rem" }}>
+                        {item.name}
+                      </strong>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </KeepPlaces>
         </div>
       )}
 
@@ -534,6 +539,8 @@ export default function DropClassificationEngine({
                   justifyContent: "center",
                   gap: 6,
                   width: "100%",
+                  // Room for the first sample, so the board does not move when it lands.
+                  minHeight: chemistry ? 77 : undefined,
                 }}
               >
                 {sortedHere.map((it) => (

@@ -102,6 +102,18 @@ final class LessonBookTests: XCTestCase {
         XCTAssertEqual(AmidahPages(nil, [.fast]).page, 0)
     }
 
+    @MainActor func testADropDoesNotRepeatTheNameThatWasReadInTheHand() {
+        let reader = BoardReader()
+        let lion = Reading("אר|יה", "aʁ|jˈe"), again = Reading("נ|סו שוב", "na|sˈu ʃˈuv")
+        reader.soundOn = false
+        reader.drop { XCTAssertEqual(reader.rest([lion]), [lion]) }
+        reader.lift(lion)
+        XCTAssertEqual(reader.rest([lion]), [lion])
+        reader.drop { XCTAssertEqual(reader.rest([lion, again]), [again]) }
+        // A tap or a long press after the drop still reads it.
+        XCTAssertEqual(reader.rest([lion, again]), [lion, again])
+    }
+
     @MainActor func testHostedPageAndTrayUseOneDestinationForBothTapOrdersAndDrops() {
         let reader = BoardReader()
         reader.soundOn = false

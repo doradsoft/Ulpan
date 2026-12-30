@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import { type HebrewDay, shuffleArray } from "@/core/hebrewCalendar";
 import type { Level } from "@/core/types";
@@ -1395,36 +1396,38 @@ function JigsawBoard({
             width: "100%",
           }}
         >
-          {tray
-            .filter((id) => !placed.includes(id))
-            .map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-label={`חלק ${id + 1}`}
-                {...drag((slot) => placeAt(Number(slot), id), "div")}
-                onClick={() =>
-                  setSelectedPiece((prev) => (prev === id ? null : id))
-                }
-                style={{
-                  padding: 0,
-                  aspectRatio: `${scene.width / cols} / ${scene.height / rows}`,
-                  borderRadius: 10,
-                  overflow: "hidden",
-                  cursor: "pointer",
-                  border:
-                    selectedPiece === id
-                      ? "3px solid #FF9800"
-                      : "2px solid var(--teal)",
-                  boxShadow:
-                    selectedPiece === id
-                      ? "0 0 0 3px rgba(255,152,0,0.28)"
-                      : "none",
-                }}
-              >
-                {renderPieceCrop(id)}
-              </button>
-            ))}
+          <KeepPlaces>
+            {tray
+              .filter((id) => !placed.includes(id))
+              .map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={`חלק ${id + 1}`}
+                  {...drag((slot) => placeAt(Number(slot), id), "div")}
+                  onClick={() =>
+                    setSelectedPiece((prev) => (prev === id ? null : id))
+                  }
+                  style={{
+                    padding: 0,
+                    aspectRatio: `${scene.width / cols} / ${scene.height / rows}`,
+                    borderRadius: 10,
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    border:
+                      selectedPiece === id
+                        ? "3px solid #FF9800"
+                        : "2px solid var(--teal)",
+                    boxShadow:
+                      selectedPiece === id
+                        ? "0 0 0 3px rgba(255,152,0,0.28)"
+                        : "none",
+                  }}
+                >
+                  {renderPieceCrop(id)}
+                </button>
+              ))}
+          </KeepPlaces>
         </div>
       )}
       <PaintingCaption key={scene.image} scene={scene} />
@@ -1628,43 +1631,45 @@ function SilhouettesBoard({
           gap: 10,
         }}
       >
-        {current.tray
-          .filter((id) => !found.includes(id) && !solved)
-          .map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-label={animals[id].name}
-              {...drag((slot) => placeAnimal(Number(slot), id), "img")}
-              onClick={() => {
-                setSelected((prev) => (prev === id ? null : id));
-                reader.speakText(animals[id].name);
-              }}
-              style={{
-                minHeight: 105,
-                borderRadius: 14,
-                background: selected === id ? "#FFF3CD" : "#FFFFFF",
-                border: `2.5px solid ${
-                  selected === id ? "#FF9800" : "var(--teal)"
-                }`,
-                padding: 8,
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 4,
-              }}
-            >
-              <ArtImage
-                stem={animals[id].image}
-                style={{ width: "100%", maxHeight: 72, objectFit: "contain" }}
-              />
-              <span style={{ fontWeight: 800, fontSize: "0.9rem" }}>
-                {animals[id].name}
-              </span>
-            </button>
-          ))}
+        <KeepPlaces>
+          {current.tray
+            .filter((id) => !found.includes(id) && !solved)
+            .map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={animals[id].name}
+                {...drag((slot) => placeAnimal(Number(slot), id), "img")}
+                onClick={() => {
+                  setSelected((prev) => (prev === id ? null : id));
+                  reader.speakText(animals[id].name);
+                }}
+                style={{
+                  minHeight: 105,
+                  borderRadius: 14,
+                  background: selected === id ? "#FFF3CD" : "#FFFFFF",
+                  border: `2.5px solid ${
+                    selected === id ? "#FF9800" : "var(--teal)"
+                  }`,
+                  padding: 8,
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 4,
+                }}
+              >
+                <ArtImage
+                  stem={animals[id].image}
+                  style={{ width: "100%", maxHeight: 72, objectFit: "contain" }}
+                />
+                <span style={{ fontWeight: 800, fontSize: "0.9rem" }}>
+                  {animals[id].name}
+                </span>
+              </button>
+            ))}
+        </KeepPlaces>
       </div>
     </div>
   );
@@ -1887,45 +1892,47 @@ function AnatomyCutoutsBoard({
             gap: 10,
           }}
         >
-          {current.tray
-            .filter((idx) => !found.includes(idx) && !solved)
-            .map((idx) => {
-              const org = current.diagram.organs[idx];
-              return (
-                <button
-                  key={org.art}
-                  type="button"
-                  {...drag((slot) => placeOrgan(Number(slot), idx), "img")}
-                  onClick={() => {
-                    setSelected((prev) => (prev === idx ? null : idx));
-                    reader.speakText(org.name);
-                  }}
-                  style={{
-                    minHeight: 112,
-                    borderRadius: 16,
-                    background: selected === idx ? "#FFE6A3" : "#FFFFFF",
-                    border: `2.5px solid ${
-                      selected === idx ? "var(--teal)" : "#B3CFCB"
-                    }`,
-                    padding: 10,
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                  }}
-                >
-                  <ArtImage
-                    stem={org.art}
-                    style={{ width: 68, height: 68, objectFit: "contain" }}
-                  />
-                  <span style={{ fontWeight: 800, fontSize: "0.96rem" }}>
-                    {org.name}
-                  </span>
-                </button>
-              );
-            })}
+          <KeepPlaces>
+            {current.tray
+              .filter((idx) => !found.includes(idx) && !solved)
+              .map((idx) => {
+                const org = current.diagram.organs[idx];
+                return (
+                  <button
+                    key={org.art}
+                    type="button"
+                    {...drag((slot) => placeOrgan(Number(slot), idx), "img")}
+                    onClick={() => {
+                      setSelected((prev) => (prev === idx ? null : idx));
+                      reader.speakText(org.name);
+                    }}
+                    style={{
+                      minHeight: 112,
+                      borderRadius: 16,
+                      background: selected === idx ? "#FFE6A3" : "#FFFFFF",
+                      border: `2.5px solid ${
+                        selected === idx ? "var(--teal)" : "#B3CFCB"
+                      }`,
+                      padding: 10,
+                      cursor: "pointer",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <ArtImage
+                      stem={org.art}
+                      style={{ width: 68, height: 68, objectFit: "contain" }}
+                    />
+                    <span style={{ fontWeight: 800, fontSize: "0.96rem" }}>
+                      {org.name}
+                    </span>
+                  </button>
+                );
+              })}
+          </KeepPlaces>
         </div>
       </div>
     </div>

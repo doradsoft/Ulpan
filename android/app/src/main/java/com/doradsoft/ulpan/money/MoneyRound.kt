@@ -330,12 +330,12 @@ internal class MoneyRound(val task: MoneyTask, val goods: List<Goods>, val paid:
                 .testTag("cash-$value").teaches("card", true, 0.5f to 0.5f, 0.5f to -1.5f).pointerInput(value) {
                     detectDragGestures(onDragStart = {
                         held = true
-                        reader.preview(moneyReading(value))
+                        reader.lift(moneyReading(value))
                     }, onDragCancel = { held = false; drag = Offset.Zero }, onDragEnd = {
                         val moved = drag.y < -size.height * 0.5f
                         held = false
                         drag = Offset.Zero
-                        if (moved) insert(value)
+                        if (moved) reader.drop { insert(value) }
                     }) { change, move ->
                         change.consume()
                         drag += move

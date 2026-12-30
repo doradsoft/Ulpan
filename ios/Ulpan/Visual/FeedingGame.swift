@@ -332,7 +332,7 @@ private struct Restaurant: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("restaurant")).onChanged { value in
             if held != guest {
                 s.pairs.lift()
-                if !sitting.masked { s.reader.preview(guest.name) }
+                if !sitting.masked { s.reader.lift(guest.name) }
             }
             held = guest
             drag = value.translation

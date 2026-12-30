@@ -510,7 +510,7 @@ private struct FriendsStoryBoard: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("story")).onChanged { move in
             if held != i {
                 s.pairs.lift()
-                s.reader.preview(mover.name)
+                s.reader.lift(mover.name)
             }
             held = i
             drag = move.translation

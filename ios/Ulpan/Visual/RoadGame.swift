@@ -597,7 +597,7 @@ private struct SignBoard: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("signs")).onChanged { value in
             if held != sign {
                 s.pairs.lift()
-                s.reader.preview(sign.name)
+                s.reader.lift(sign.name)
             }
             held = sign
             drag = value.translation
