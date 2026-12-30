@@ -1,0 +1,12 @@
+{"insignia": [
+  {"art": "insignia_beret_golani", "file": "IDF_Infantry_Corps_Hat_Badge.png", "beret": "golani"},
+  {"art": "insignia_beret_givati", "file": "IDF_Infantry_Corps_Hat_Badge.png", "beret": "givati"},
+  {"art": "insignia_beret_nahal", "file": "IDF_Infantry_Corps_Hat_Badge.png", "beret": "nahal"},
+  {"art": "insignia_beret_paratroopers", "file": "IDF_Infantry_Corps_Hat_Badge.png", "beret": "paratroopers"},
+  {"art": "insignia_beret_kfir", "file": "IDF_Infantry_Corps_Hat_Badge.png", "beret": "kfir"},
+  {"art": "insignia_beret_armor", "file": "Sikat_heil_shiryon-2.png", "beret": "armor"},
+  {"art": "insignia_beret_engineering", "file": "SemelHandasaKravit-transparent.png", "beret": "engineering"},
+  {"art": "insignia_beret_artillery", "file": "סיכת_חיל_התותחנים.png", "beret": "artillery"},
+  {"art": "insignia_beret_border_defense", "file": "IDF_Border_Protection_Corps_Hat_Badge.png", "beret": "border_defense"},
+  {"art": "insignia_beret_home_front", "file": "Pikud_haOref_semel_kumta.jpg", "beret": "home_front", "cut": 40}
+]}

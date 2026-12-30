@@ -2,7 +2,6 @@
   width: min(100%, 790px);
   margin-inline: auto;
   text-align: center;
-  --link: #408f84;
   --gap: clamp(5px, 2cqi, 16px);
   --stem: clamp(10px, 3cqi, 19px);
   --badge: clamp(72px, min(34cqi, 19dvh), 170px);
@@ -71,13 +70,6 @@ button.piece > span {
   flex-direction: column;
 }
 
-.clue {
-  flex: 1;
-  display: grid;
-  align-content: center;
-  font-weight: 700;
-}
-
 .answer {
   width: 100%;
   min-height: 3em;
@@ -103,27 +95,40 @@ button.piece > span {
   object-fit: contain;
 }
 
-.board[data-chart] .slots::before,
-.board[data-chart] .slots::after,
-.board[data-chart] .branch::before {
-  content: "";
+.board[data-wear] {
+  --badge: clamp(58px, min(26cqi, 17dvh), 150px);
+}
+
+.board[data-wear="5"] {
+  --badge: clamp(52px, min(16cqi, 15dvh), 130px);
+}
+
+.board[data-wear="5"] .tray {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.board[data-wear] .slots {
+  margin-top: var(--stem);
+}
+
+.figure {
+  position: relative;
+  display: block;
+  width: min(100%, 30dvh, 220px);
+  aspect-ratio: 1;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.figure > span {
   position: absolute;
-  height: var(--stem);
-  width: 3px;
-  bottom: 100%;
-  left: calc(50% - 1.5px);
-  background: var(--link);
-}
-
-.board[data-chart] .slots::before {
-  bottom: calc(100% + var(--stem));
-}
-
-.board[data-chart] .slots::after {
-  height: 3px;
-  bottom: calc(100% + var(--stem) - 1px);
-  width: auto;
-  inset-inline: calc((100% - 2 * var(--gap)) / 6 - 1.5px);
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
 }
 
 .board[data-ordered] {

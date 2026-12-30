@@ -89,26 +89,71 @@
         ]
       }
     ],
-    "units": [
+    "insignia": [
       {
-        "name": "חיל השריון",
-        "role": "הכשרת צוותי טנקים",
-        "parent": "זרוע היבשה"
-      },
-      {
-        "name": "חיל החינוך והנוער",
-        "role": "פעילויות חינוך לחיילים",
-        "parent": "אגף כוח האדם"
-      },
-      {
-        "name": "חיל הרפואה",
-        "role": "טיפול רפואי בחיילים",
-        "parent": "אגף הטכנולוגיה והלוגיסטיקה"
-      },
-      {
-        "name": "חיל משאבי האנוש",
-        "role": "טיפול בשיבוץ חיילים",
-        "parent": "אגף כוח האדם"
+        "name": "כומתות צה״ל",
+        "question": "איזו כומתה שייכת לכל חייל?",
+        "levels": [
+          2
+        ],
+        "wear": {
+          "figure": "wear_idf_head",
+          "x": 0.5,
+          "y": 0.194,
+          "size": 0.74
+        },
+        "units": [
+          {
+            "name": "חטיבת גולני",
+            "look": "כומתה חומה",
+            "art": "insignia_beret_golani"
+          },
+          {
+            "name": "חטיבת גבעתי",
+            "look": "כומתה סגולה",
+            "art": "insignia_beret_givati"
+          },
+          {
+            "name": "חטיבת הנח״ל",
+            "look": "כומתה ירוקה בהירה",
+            "art": "insignia_beret_nahal"
+          },
+          {
+            "name": "חטיבת הצנחנים",
+            "look": "כומתה אדומה",
+            "art": "insignia_beret_paratroopers"
+          },
+          {
+            "name": "חטיבת כפיר",
+            "look": "כומתה מנומרת בירוק וחום",
+            "art": "insignia_beret_kfir"
+          },
+          {
+            "name": "חיל השריון",
+            "look": "כומתה שחורה",
+            "art": "insignia_beret_armor"
+          },
+          {
+            "name": "חיל ההנדסה הקרבית",
+            "look": "כומתה כסופה",
+            "art": "insignia_beret_engineering"
+          },
+          {
+            "name": "חיל התותחנים",
+            "look": "כומתה בצבע טורקיז",
+            "art": "insignia_beret_artillery"
+          },
+          {
+            "name": "חיל הגנת הגבולות",
+            "look": "כומתה מנומרת בצבעי המדבר",
+            "art": "insignia_beret_border_defense"
+          },
+          {
+            "name": "פיקוד העורף",
+            "look": "כומתה כתומה",
+            "art": "insignia_beret_home_front"
+          }
+        ]
       }
     ],
     "equipment": [
@@ -225,23 +270,7 @@
         ]
       }
     ],
-    "units": [
-      {
-        "name": "משטרת התנועה הארצית",
-        "role": "אכיפת חוקי התנועה בכבישים",
-        "parent": "אגף התנועה"
-      },
-      {
-        "name": "חטיבת הזיהוי הפלילי",
-        "role": "בדיקה של טביעות אצבע",
-        "parent": "אגף החקירות והמודיעין"
-      },
-      {
-        "name": "מחלקת מתנדבים",
-        "role": "ליווי אזרחים שמתנדבים במשטרה",
-        "parent": "אגף קהילות ומתנדבים"
-      }
-    ],
+    "insignia": [],
     "equipment": [
       {
         "name": "פנס",
@@ -364,7 +393,7 @@
         ]
       }
     ],
-    "units": [],
+    "insignia": [],
     "equipment": [
       {
         "name": "אגד מדבק",
@@ -471,7 +500,7 @@
         ]
       }
     ],
-    "units": [],
+    "insignia": [],
     "equipment": [
       {
         "name": "קסדה",

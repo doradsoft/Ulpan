@@ -20,17 +20,41 @@ export interface RankTrack {
   ranks: { name: string; art: string }[];
 }
 
+/** Where a figure wears an insignia, as fractions of the square picture. */
+export interface Wear {
+  figure: string;
+  x: number;
+  y: number;
+  size: number;
+}
+
+/** Berets, tags or pins that are worn in the same place. */
+export interface InsigniaSet {
+  name: string;
+  question: string;
+  levels: number[];
+  wear: Wear;
+  /** The look describes the insignia without naming its unit. */
+  units: { name: string; look: string; art: string }[];
+}
+
 export interface Service {
   tracks: RankTrack[];
-  units: { name: string; role: string; parent: string }[];
+  insignia: InsigniaSet[];
   equipment: Equipment[];
 }
 
 export interface ServiceSlot {
   name: string;
-  clue?: string;
-  art?: string;
+  look?: string;
+  art: string;
 }
+
+const pick = <T>(items: T[], size: (item: T) => number, rng: () => number) => {
+  // Every entry opens the way to its own group, so long groups come up more often.
+  const pool = items.flatMap((item) => Array<T>(size(item)).fill(item));
+  return pool[Math.floor(rng() * pool.length)];
+};
 
 export function dealService(
   service: Service,
@@ -39,42 +63,43 @@ export function dealService(
   rng: () => number = Math.random,
 ) {
   const advanced = level === 3;
-  let slots: ServiceSlot[];
-  let track: RankTrack | undefined;
-  if (ranks) {
-    // Every rank opens the way to its own track, so long tracks come up more often.
-    const pool = service.tracks.flatMap((t) => t.ranks.map(() => t));
-    track = pool[Math.floor(rng() * pool.length)];
-    const drawn = shuffleArray(track.ranks, rng).slice(0, 3);
-    // Only the numbered staircase uses the official order of the track.
-    slots = advanced ? track.ranks.filter((r) => drawn.includes(r)) : drawn;
-  } else {
-    const units = shuffleArray(service.units, rng);
-    const distinct = new Map<string, ServiceSlot>();
-    for (const unit of units) {
-      const clue = advanced ? unit.parent : unit.role;
-      if (!distinct.has(clue)) distinct.set(clue, { name: unit.name, clue });
-      if (distinct.size === 3) break;
-    }
-    slots = [...distinct.values()];
+  if (!ranks) {
+    const set = pick(
+      service.insignia.filter((s) => s.levels.includes(level)),
+      (s) => s.units.length,
+      rng,
+    );
+    // Two insignia of the older players belong to nobody on the board.
+    const drawn = shuffleArray(set.units, rng).slice(0, advanced ? 5 : 3);
+    const slots: ServiceSlot[] = drawn.slice(0, 3);
+    return {
+      question: set.question,
+      slots,
+      tray: shuffleArray<ServiceSlot>(drawn, rng),
+      ordered: false,
+      title: set.name,
+      wear: set.wear,
+    };
   }
-  // Avoid presenting an already completed ordering exercise.
+  const track = pick(service.tracks, (t) => t.ranks.length, rng);
+  const drawn = shuffleArray(track.ranks, rng).slice(0, 3);
+  // Only the numbered staircase uses the official order of the track.
+  const slots: ServiceSlot[] = advanced
+    ? track.ranks.filter((r) => drawn.includes(r))
+    : drawn;
   const tray = shuffleArray(slots, rng);
-  if (ranks && advanced && tray.every((item, i) => item === slots[i]))
+  // Avoid presenting an already completed ordering exercise.
+  if (advanced && tray.every((item, i) => item === slots[i]))
     tray.push(tray.shift()!);
-  const question = ranks
-    ? advanced
-      ? "סדרו את הדרגות מהנמוכה לגבוהה"
-      : "התאימו לכל סמל את שם הדרגה"
-    : advanced
-      ? "לאיזו מסגרת שייכת כל יחידה?"
-      : "התאימו כל יחידה לתפקיד שלה";
   return {
-    question,
+    question: advanced
+      ? "סדרו את הדרגות מהנמוכה לגבוהה"
+      : "התאימו לכל סמל את שם הדרגה",
     slots,
     tray,
-    ordered: ranks && advanced,
-    track: track?.name,
+    ordered: advanced,
+    title: track.name,
+    wear: undefined as Wear | undefined,
   };
 }
 

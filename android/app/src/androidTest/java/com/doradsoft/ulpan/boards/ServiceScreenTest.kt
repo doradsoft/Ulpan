@@ -31,7 +31,7 @@ class ServiceScreenTest {
         assertNotEquals(name, 0, it)
     }
 
-    @Test fun everyTrackUsesItsOwnOrderAndEveryParentIsUnambiguous() {
+    @Test fun everyTrackUsesItsOwnOrderAndEveryInsigniaIsWornByItsUnit() {
         val counts = mapOf("IDF" to 18, "POLICE" to 17, "MDA" to 19, "FIRE_RESCUE" to 15)
         for ((topic, count) in counts) {
             val game = Game.valueOf("${topic}_RANKS")
@@ -44,7 +44,7 @@ class ServiceScreenTest {
             for (level in game.levels) {
                 val shown = mutableSetOf<Int>()
                 repeat(400) { seed ->
-                    val rank = service.chart(game, level, Random(seed), ::art)
+                    val rank = service.deal(game, level, Random(seed), ::art)
                     val track = tracks.getValue(rank.header).ranks
                     val places = rank.items.map { item -> track.indexOfFirst { it.first == item.name.text } }
                     assertEquals(3, places.toSet().size)
@@ -56,10 +56,15 @@ class ServiceScreenTest {
                 assertEquals(badges, shown)
                 val deals = mutableSetOf<String>()
                 repeat(12) { seed ->
-                    val chart = service.chart(units ?: game, level, Random(seed), ::art)
-                    if (units != null) assertEquals(3, chart.items.map { it.clue!!.text }.toSet().size)
-                    deals += chart.varietyKey
-                    complete(chart)
+                    val deal = service.deal(units ?: game, level, Random(seed), ::art)
+                    if (units != null) {
+                        val set = service.insignia(::art).single { it.name == deal.header }
+                        assertTrue(level.ordinal in set.levels)
+                        assertEquals(if (level == Difficulty.TEEN) 5 else 3, deal.pieces.map { it.art }.toSet().size)
+                        assertTrue(set.units.containsAll(deal.pieces))
+                    }
+                    deals += deal.varietyKey
+                    complete(deal)
                 }
                 assertTrue(deals.size > 1)
             }
@@ -106,7 +111,7 @@ class ServiceScreenTest {
 
     @Test fun matchAnInsignia() = play(Game.MDA_RANKS, Difficulty.BIG)
     @Test fun orderOfficers() = play(Game.IDF_RANKS, Difficulty.TEEN)
-    @Test fun completeTheChart() = play(Game.POLICE_UNITS, Difficulty.BIG)
+    @Test fun dressTheFigures() = play(Game.POLICE_UNITS, Difficulty.BIG)
     @Test fun takeSuppliesToShelves() = play(Game.POLICE_DEPOT, Difficulty.TEEN)
 
     private fun play(game: Game, level: Difficulty) {
