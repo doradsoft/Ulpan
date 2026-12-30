@@ -6,7 +6,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 172)
+        XCTAssertEqual(catalog.cards.count, 174)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -29,6 +29,7 @@ final class CatalogTests: XCTestCase {
     func testEmergencyAppearsInEachServiceRowButOnlyOnceInSearchAndRandomPlay() {
         let day = HebrewDay.today()
         let services = ["IDF", "POLICE", "MDA", "FIRE_RESCUE"]
+        func maps(_ topics: [String]) -> [String] { topics.filter { $0 != "IDF" }.map { $0 + "_MAP" } }
         let topics = Catalog.shared.topics.filter { $0.category == "יום-יום" && services.contains($0.id) }
         XCTAssertEqual(topics.map(\.id), services)
         XCTAssertEqual(topics.map(\.name), ["צה״ל", "משטרה", "מד״א", "כיבוי אש"])
@@ -37,7 +38,7 @@ final class CatalogTests: XCTestCase {
         for service in services {
             filter.topics = [service]
             let games = filter.games(on: day)
-            XCTAssertEqual(games.map(\.id), ["EMERGENCY", service + "_DEPOT"], service)
+            XCTAssertEqual(games.map(\.id), ["EMERGENCY"] + maps([service]) + [service + "_DEPOT"], service)
             XCTAssertEqual(Array(filter.gamesByTopic(games).keys), [service])
         }
 
@@ -47,11 +48,11 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(Set(rows.keys), filter.topics)
         for service in services {
             XCTAssertEqual(filter.rowItems(for: rows[service] ?? []).map(\.id),
-                           ["game-EMERGENCY", "game-\(service)_DEPOT"], service)
+                           ["game-EMERGENCY"] + maps([service]).map { "game-" + $0 } + ["game-\(service)_DEPOT"], service)
         }
         XCTAssertEqual(filter.rowItems(for: rows["SAFETY"] ?? []).map(\.id), ["series-DAILY_SAFETY"])
         XCTAssertEqual(LibrarySearch.results(for: "חִירוּם", in: games).map(\.id), ["EMERGENCY"])
-        let expected = ["ROAD_SAFETY", "EMERGENCY"] + services.map { $0 + "_DEPOT" }
+        let expected = ["ROAD_SAFETY", "EMERGENCY"] + services.flatMap { maps([$0]) + [$0 + "_DEPOT"] }
         XCTAssertEqual(games.map(\.id), expected)
         DealHistory.clear()
         defer { DealHistory.clear() }
@@ -62,7 +63,8 @@ final class CatalogTests: XCTestCase {
         for service in services {
             filter.topics = [service]
             XCTAssertEqual(filter.games(on: day).map(\.id),
-                           ["EMERGENCY", service + "_RANKS", service + "_UNITS", service + "_DEPOT"])
+                           ["EMERGENCY", service + "_RANKS"] + (service == "MDA" ? [] : [service + "_UNITS"])
+                               + maps([service]) + [service + "_DEPOT"])
         }
 
         filter.topics = Set(services + ["SAFETY"])

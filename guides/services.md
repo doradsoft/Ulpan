@@ -51,15 +51,37 @@ boards use one child per parent. They show selected branches rather than a compl
   identifies the volunteers department and its division. The formal orders for
   [traffic police](https://www.police.gov.il/menifa/01.02.12.04_4.pdf#page=1) and
   [forensics](https://www.police.gov.il/menifa/01.02.04.03_2.pdf#page=1) specify their parent divisions.
-- **מד״א** — [MDA annual report 2024, organizational chart, p. 5](https://www.mdais.org/media/5348/דין-וחשבון-שנתי-2024.pdf#page=5)
-  groups the paramedic school, central blood bank, bookkeeping and supplies under their respective branches.
-  The [blood service](https://www.mdais.org/blood-donation/blood-service) explains the role of blood banking.
+- **מד״א** has no chart. Its card is the map below.
 - **כיבוי אש** — Stations provide the same kind of help in different cities.
   The geographic clues distinguish the cities. See the regional station lists for
   [חוף](https://www.gov.il/he/departments/units/shore_disctrict),
   [צפון](https://www.gov.il/he/departments/Units/north_district),
   [דן](https://www.gov.il/he/departments/Units/dan_district) and
   [מרכז](https://www.gov.il/he/departments/Units/center_district).
+
+## Where the services work
+
+[service_regions.py](../tools/service_regions.py) draws the maps into
+[service_regions.json](../android/app/src/main/assets/service_regions.json). The outline of the
+land and the points of the towns come from Overture Maps. No service publishes borders that the
+script could read, so every spot of the land joins its nearest listed place. The borders are
+approximate, and the study cards say so. The script stops when a station falls outside of its region.
+After it, `node tools/service-map-art.mjs` draws the home cards and the study pictures from the same regions.
+
+| Service | Large division | Middle division | Source |
+| --- | --- | --- | --- |
+| משטרה | 7 מחוזות | מרחבים | [Settlements by station, מרחב and מחוז](https://data.gov.il/dataset/6dd02a0b-aba0-4a5d-bf0a-a84b15da290d), Israel Police |
+| מד״א | 11 מרחבים | None | [Stations by מרחב, 2008](https://www.mdais.org/media/1123/2008.pdf), checked against [later reports](https://www.mdais.org/media/2175/סיכום-שנתי.pdf) and [the appointment in מרחב דן](https://www.be106.net/238/116236) |
+| כבאות והצלה | 7 מחוזות | תחנות אזוריות | The unit pages of [צפון](https://www.gov.il/he/departments/Units/north_district), [חוף](https://www.gov.il/he/departments/units/shore_disctrict), [מרכז](https://www.gov.il/he/departments/Units/center_district), [דן](https://www.gov.il/he/departments/Units/dan_district) and the other districts |
+
+- **משטרה** — The list has more than a thousand settlements, so its borders are close to the real ones.
+  Cities that several stations share are divided by the neighborhoods of the stations. מחוז ירושלים
+  has no puzzle of its own, because the list has no lines inside the city.
+- **מד״א** — מרחב דן does not appear in some of the reports, which divide its towns between איילון and ירקון.
+- **כבאות והצלה** — The areas of the drawn districts are near the published ones, such as 4,294 of 4,449 km² in צפון and
+  14,459 of 14,534 km² in דרום. דן is drawn too large, 291 instead of 191 km². The [boundary layers](https://data.gov.il/dataset/aa664f7b-4cdc-4ff9-91b5-93dd3fcee69a)
+  of the service could replace the approximation.
+- Station cards leave out a station with the name of its own region. Some stations of the lists are not on cards.
 
 ## Moving supplies
 

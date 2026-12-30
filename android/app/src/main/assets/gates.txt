@@ -35,6 +35,15 @@ CC BY-SA 4.0
 https://creativecommons.org/licenses/by-sa/4.0/
 קואורדינטות השערים לפי ויקינתונים (CC0).
 
+מפות המחוזות והמרחבים של המשטרה, מד״א וכבאות והצלה צוירו באולפן. הגבולות מקורבים.
+קו הארץ ומיקומי היישובים: © OpenStreetMap contributors, Esri Community Maps contributors, geoBoundaries, Overture Maps Foundation
+https://www.openstreetmap.org/copyright
+https://docs.overturemaps.org/attribution/
+נתוני המפות המעובדים זמינים ברישיון ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+היישובים לפי תחנות משטרה: משטרת ישראל, אתר הנתונים הממשלתי
+https://data.gov.il/dataset/6dd02a0b-aba0-4a5d-bf0a-a84b15da290d
+
 הר הבית במבט מדרום. תצלום האוויר הוקטן והומר לפורמט WebP.
 Andrew Shiva / Wikipedia
 ISR-2013-Aerial-Jerusalem-Temple Mount 02.jpg

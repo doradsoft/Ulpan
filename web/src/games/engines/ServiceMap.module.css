@@ -1,0 +1,183 @@
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 900px);
+  margin-inline: auto;
+  user-select: none;
+}
+
+.map {
+  width: min(100%, max(290px, 41dvh));
+  border: 3px solid #91bbc1;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #d9f0f8, #b9dfee);
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  direction: ltr;
+  touch-action: manipulation;
+}
+
+.map path[role="button"] {
+  cursor: pointer;
+}
+
+.map path[role="button"]:focus-visible {
+  outline: none;
+  stroke: #0c6b5c;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.region,
+.town {
+  text-anchor: middle;
+  dominant-baseline: central;
+  direction: rtl;
+  font-weight: 800;
+  fill: #1f3340;
+  stroke: #ffffffc9;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.region[data-quiet] {
+  opacity: 0.62;
+}
+
+.town {
+  fill: #6d1712;
+  stroke-width: 1.8;
+}
+
+.hint {
+  fill: #ffd34d66;
+  stroke: #e79d13;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.frame {
+  fill: none;
+  stroke: #35707f;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 520px);
+}
+
+.hand button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: clamp(84px, 15dvh, 124px);
+  padding: 6px 3px;
+  border: 2px solid var(--border-warm);
+  border-radius: 16px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(0.8rem, 3.6cqi, 1.05rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+  touch-action: none;
+  cursor: grab;
+}
+
+.hand button svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.hand button[aria-pressed="true"],
+.hand button[data-hint] {
+  border-color: #e79d13;
+  outline: 2px solid #e79d13;
+}
+
+.hand button[data-dragging] svg {
+  opacity: 0.15;
+}
+
+.hand button[data-missed] {
+  animation: shake 0.5s;
+  border-color: #cf4a43;
+}
+
+.hand small {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-weight: 700;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  direction: ltr;
+  filter: drop-shadow(0 5px 4px #173d3955);
+}
+
+.ghost .pin {
+  position: absolute;
+  width: 42px;
+  height: 48px;
+  left: -21px;
+  top: -45px;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand button[data-missed] {
+    animation: none;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+  .game {
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  .map {
+    width: min(55%, max(230px, 48dvh));
+  }
+
+  .hand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(40%, 330px);
+  }
+
+  .hand button {
+    height: clamp(96px, 22dvh, 170px);
+  }
+}

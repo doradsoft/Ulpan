@@ -1,0 +1,116 @@
+package com.doradsoft.ulpan.boards
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.platform.app.InstrumentationRegistry
+import com.doradsoft.ulpan.*
+import com.doradsoft.ulpan.speech.AnswerReadings
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import kotlin.random.Random
+
+class ServiceMapTest {
+    @get:Rule val ui = createComposeRule()
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private fun read(file: String) = context.assets.open(file).bufferedReader().use { it.readText() }
+    private val voice by lazy { AnswerReadings(::read) }
+    private val data = JSONObject(read("service_regions.json"))
+    private val maps = listOf("POLICE", "MDA", "FIRE_RESCUE").associateWith { ServiceMap(data.getJSONObject(it)) }
+
+    @Test
+    fun everyRegionHoldsItsLabelAndEveryNameHasAReading() {
+        assertEquals(maps.keys, data.keys().asSequence().toSet())
+        for (map in maps.values) for (board in map.boards) {
+            assertEquals(board === map.country, board.lens != null)
+            for ((i, piece) in board.pieces.withIndex()) {
+                assertTrue(piece.name, piece.label in piece)
+                // A point under the lens belongs to the enlarged map.
+                if (board.zoomAt(piece.label) == 1f) assertEquals(piece.name, i, board.regionAt(piece.label))
+                assertTrue(piece.name, piece.stations.none { it.name == piece.name })
+                for (name in piece.stations.map { it.name } + piece.name) assertNotNull(name, voice.resolve(name))
+            }
+            assertNotNull(board.puzzle, voice.resolve(board.puzzle))
+            assertNotNull(board.stations, voice.resolve(board.stations))
+        }
+    }
+
+    @Test
+    fun levelsGoFromTheCountryToItsDivisions() {
+        for (map in maps.values) for (level in Difficulty.entries - Difficulty.BABY) repeat(12) { seed ->
+            val rounds = map.deal(level, Random(seed))
+            val parts = when {
+                map.districts.isEmpty() || level == Difficulty.LITTLE -> 0
+                level == Difficulty.BIG -> 1
+                else -> 2
+            }
+            assertEquals(if (parts == 0) 2 else 1 + 2 * parts, rounds.size)
+            assertSame(map.country, rounds[0].board)
+            assertEquals(map.country.pieces.size, rounds[0].cards.size + rounds[0].ready.size)
+            for (round in rounds) {
+                assertEquals(!round.puzzle || level != Difficulty.TEEN, round.outlined)
+                assertEquals(round.cards.size, round.cards.distinctBy { it.name }.size)
+                for (card in round.cards) {
+                    val home = round.board.pieces[card.region]
+                    if (round.puzzle) assertEquals(home.name, card.name)
+                    else assertTrue(card.name, home.stations.any { it.name == card.name && it.at == card.at })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun piecesSnapThroughTheLensAndOnlyAnEmptyPlaceIsAMistake() {
+        val map = maps.getValue("POLICE")
+        val round = map.deal(Difficulty.TEEN, Random(1)).first()
+        val lens = map.country.lens!!
+        fun card(name: String) = round.cards.indexOfFirst { it.name == name }
+        fun home(name: String) = map.country.pieces.first { it.name == name }.label
+        val city = home("תל אביב")
+        for (point in listOf(city, MapPoint(city.x * lens.zoom + lens.dx, city.y * lens.zoom + lens.dy))) {
+            assertEquals(round.cards[card("תל אביב")].region, round.landing(emptyList(), card("תל אביב"), point))
+        }
+        val south = round.cards[card("דרום")].region
+        assertEquals(south, round.landing(emptyList(), card("צפון"), home("דרום")))
+        assertNull(round.landing(listOf(card("דרום")), card("צפון"), home("דרום")))
+        assertNull(round.landing(emptyList(), card("צפון"), MapPoint(20f, 470f)))
+    }
+
+    @Test
+    fun aMissKeepsTheCardAndTheLastPieceEndsTheRound() {
+        val map = maps.getValue("MDA")
+        val round = ServiceMapRound(map.deal(Difficulty.LITTLE, Random(3)).first(), voice)
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalGameOptions provides GameOptions(Difficulty.LITTLE, {}, false, {})) {
+                Box(Modifier.background(Paper)) {
+                    ChallengeRounds(Game.MDA_MAP, {}, Difficulty.LITTLE) { _, _ -> listOf(round) }
+                }
+            }
+        }
+        fun put(card: Int, region: Int) {
+            ui.onNodeWithTag("map-card-$card").performClick()
+            ui.onNodeWithTag("map-region-$region").performSemanticsAction(SemanticsActions.OnClick)
+            ui.waitForIdle()
+        }
+        ui.onNodeWithTag("service-map").assertIsDisplayed()
+        put(0, round.cards[1].region)
+        assertEquals(emptyList<Int>(), round.placed)
+        assertEquals(0, round.selected)
+        // The missed card stays selected.
+        ui.onNodeWithTag("map-region-${round.cards[0].region}").performSemanticsAction(SemanticsActions.OnClick)
+        ui.waitForIdle()
+        assertEquals(listOf(0), round.placed)
+        for (i in 1..<round.cards.size) put(i, round.cards[i].region)
+        assertEquals(round.cards.indices.toList(), round.placed)
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+}

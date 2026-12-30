@@ -215,6 +215,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  serviceMap: dynamic(() => import("@/games/engines/ServiceMapEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   services: dynamic(() => import("@/games/engines/ServicesEngine"), {
     ssr: false,
     loading: LoadingBoard,

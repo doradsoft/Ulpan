@@ -41,20 +41,21 @@ class ServiceScreenTest {
         for ((topic, ranks) in ascending) {
             val game = Game.valueOf("${topic}_RANKS")
             val service = data(game)
-            val units = Game.valueOf("${topic}_UNITS")
+            // The card of MDA is a map and not a chart.
+            val units = Game.entries.find { it.name == "${topic}_UNITS" }
             for (level in game.levels) {
                 val deals = mutableSetOf<String>()
                 repeat(12) { seed ->
                     val rank = service.chart(game, level, Random(seed), ::art)
-                    val chart = service.chart(units, level, Random(seed), ::art)
+                    val chart = units?.let { service.chart(it, level, Random(seed), ::art) }
                     assertEquals(ranks.toSet(), rank.items.map { it.name.text }.toSet())
                     if (level == Difficulty.TEEN) assertEquals(ranks, rank.items.map { it.name.text })
                     for (item in rank.items) {
                         assertEquals(art("rank_${topic.lowercase()}_${ranks.indexOf(item.name.text) + 1}"), item.art)
                     }
-                    assertEquals(3, chart.items.map { it.clue!!.text }.toSet().size)
-                    deals += chart.varietyKey
-                    for (round in listOf(chart, rank)) {
+                    if (chart != null) assertEquals(3, chart.items.map { it.clue!!.text }.toSet().size)
+                    deals += (chart ?: rank).varietyKey
+                    for (round in listOfNotNull(chart, rank)) {
                         assertEquals(false, round.place(0, 1))
                         assertEquals(0, round.progressValue)
                         assertNull(round.place(0, 0))

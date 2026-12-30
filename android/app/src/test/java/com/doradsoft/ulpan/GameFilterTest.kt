@@ -38,9 +38,9 @@ class GameFilterTest {
     private val services = setOf(Subcategory.IDF, Subcategory.POLICE, Subcategory.MDA, Subcategory.FIRE_RESCUE)
     private val dedicated = mapOf(
         Subcategory.IDF to listOf(Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT),
-        Subcategory.POLICE to listOf(Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT),
-        Subcategory.MDA to listOf(Game.MDA_RANKS, Game.MDA_UNITS, Game.MDA_DEPOT),
-        Subcategory.FIRE_RESCUE to listOf(Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT),
+        Subcategory.POLICE to listOf(Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_MAP, Game.POLICE_DEPOT),
+        Subcategory.MDA to listOf(Game.MDA_RANKS, Game.MDA_MAP, Game.MDA_DEPOT),
+        Subcategory.FIRE_RESCUE to listOf(Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_MAP, Game.FIRE_RESCUE_DEPOT),
     )
     private val serviceGames = dedicated.mapValues { listOf(Game.EMERGENCY) + it.value }
     private val economics = listOf(Game.SHEKELS, Game.SMART_SHOPPING, Game.CURRENCY)
@@ -558,7 +558,7 @@ class GameFilterTest {
             Difficulty.LITTLE to Game.entries - setOf(
                 Game.IDF_RANKS, Game.IDF_UNITS,
                 Game.POLICE_RANKS, Game.POLICE_UNITS,
-                Game.MDA_RANKS, Game.MDA_UNITS,
+                Game.MDA_RANKS,
                 Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS,
                 Game.TEMPLE, Game.MARK_ANGLES, Game.SHELF_SUBTRACT,
                 Game.SHELF_MULTIPLY, Game.SHELF_POWER, Game.ARTICULATION, Game.HORMONES, Game.TEMPERATURE,
