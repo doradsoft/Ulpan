@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { Level } from "@/core/types";
@@ -2189,23 +2190,25 @@ function SanctityRings({
             gap: 8,
           }}
         >
-          {trayOrder
-            .filter((idx) => !placed.includes(idx))
-            .map((idx) => (
-              <ChoiceButton
-                key={idx}
-                label={degrees[idx]}
-                badge={level === 1 ? idx + 1 : undefined}
-                highlight={reader.highlightFor(degrees[idx])}
-                dragPiece={drag((slot) => placeInto(idx, Number(slot)))}
-                selected={selectedPiece === idx}
-                submitsOnTap={false}
-                onPreview={() => reader.speakText(degrees[idx])}
-                onSelect={() => {
-                  setSelectedPiece((prev) => (prev === idx ? null : idx));
-                }}
-              />
-            ))}
+          <KeepPlaces>
+            {trayOrder
+              .filter((idx) => !placed.includes(idx))
+              .map((idx) => (
+                <ChoiceButton
+                  key={idx}
+                  label={degrees[idx]}
+                  badge={level === 1 ? idx + 1 : undefined}
+                  highlight={reader.highlightFor(degrees[idx])}
+                  dragPiece={drag((slot) => placeInto(idx, Number(slot)))}
+                  selected={selectedPiece === idx}
+                  submitsOnTap={false}
+                  onPreview={() => reader.speakText(degrees[idx])}
+                  onSelect={() => {
+                    setSelectedPiece((prev) => (prev === idx ? null : idx));
+                  }}
+                />
+              ))}
+          </KeepPlaces>
         </div>
       )}
     </div>

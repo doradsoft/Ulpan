@@ -522,7 +522,7 @@ struct PrayerHand<Card: Hashable, Face: View>: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named(space)).onChanged { move in
             if held != card {
                 s.pairs.lift()
-                s.reader.preview(name(card))
+                s.reader.lift(name(card))
             }
             held = card
             drag = move.translation

@@ -384,7 +384,7 @@ private struct ShopBoard: View {
         let scale = pack.amount == largest || pack.product == .yogurt ? 1 : 0.72 + 0.28 * CGFloat(pack.amount) / CGFloat(largest)
         let lit = s.hint && !s.solved && round.nextPack == i, chosen = s.solved && round.best[i] > 0
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("shop")).onChanged { value in
-            if held != i { s.reader.preview(pack.reading) }
+            if held != i { s.reader.lift(pack.reading) }
             held = i
             drag = value.translation
             over = cartFrame.contains(value.location)
@@ -392,7 +392,7 @@ private struct ShopBoard: View {
             held = nil
             drag = .zero
             over = false
-            if cartFrame.contains(value.location) { buy(i) }
+            if cartFrame.contains(value.location) { s.reader.drop { buy(i) } }
         }
         return Button { buy(i) } label: {
             VStack(spacing: 2) {
@@ -630,7 +630,7 @@ private struct MealBoard: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("meals")).onChanged { value in
             if held != food {
                 s.pairs.lift()
-                s.reader.preview(food.reading)
+                s.reader.lift(food.reading)
             }
             held = food
             drag = value.translation

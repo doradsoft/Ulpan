@@ -105,7 +105,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                                 .firstOrNull { it.id == down.id } ?: break
                             if (answerDragCancelled(down, move, dragging != null)) break
                             if (dragging == null && (move.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                                reader.read(mark.label)
+                                reader.lift(mark.label)
                                 dragging = mark
                             }
                             if (dragging != null) {
@@ -113,7 +113,7 @@ internal class NiqqudWord(val board: WordBoard) : Challenge {
                                 cursor = move.position
                             }
                             if (!move.pressed) {
-                                if (dragging != null) positions.letter(move.position)?.let { drop(it, mark) }
+                                if (dragging != null) positions.letter(move.position)?.let { reader.drop { drop(it, mark) } }
                                 break
                             }
                         }

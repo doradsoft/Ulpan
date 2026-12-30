@@ -20,6 +20,13 @@ final class LessonBookTests: XCTestCase {
         }
     }
 
+    func testBookIsMeasuredInWholePointsOnItsNativeAxis() {
+        // The calendar on a 3x phone, where a one-line question leaves a third of a point.
+        let book = CGSize(width: 416, height: 611.3333129882812).bookViewport
+        XCTAssertEqual(book, CGSize(width: 416, height: 611))
+        XCTAssertEqual(CGSize(width: 560, height: 900).bookViewport, CGSize(width: 560, height: 900))
+    }
+
     func testLockedAndSinglePageLessonsHaveNoTurnControls() {
         for (count, current, enabled) in [(12, 6, false), (1, 0, true), (1, 0, false)] {
             let pages = LessonBookPages(count: count, current: current, unlocked: enabled)
@@ -104,6 +111,18 @@ final class LessonBookTests: XCTestCase {
         XCTAssertEqual(round.put(.miracles, on: 18), true)
         XCTAssertEqual(round.placed.count, 3)
         XCTAssertEqual(AmidahPages(nil, [.fast]).page, 0)
+    }
+
+    @MainActor func testADropDoesNotRepeatTheNameThatWasReadInTheHand() {
+        let reader = BoardReader()
+        let lion = Reading("אר|יה", "aʁ|jˈe"), again = Reading("נ|סו שוב", "na|sˈu ʃˈuv")
+        reader.soundOn = false
+        reader.drop { XCTAssertEqual(reader.rest([lion]), [lion]) }
+        reader.lift(lion)
+        XCTAssertEqual(reader.rest([lion]), [lion])
+        reader.drop { XCTAssertEqual(reader.rest([lion, again]), [again]) }
+        // A tap or a long press after the drop still reads it.
+        XCTAssertEqual(reader.rest([lion, again]), [lion, again])
     }
 
     @MainActor func testHostedPageAndTrayUseOneDestinationForBothTapOrdersAndDrops() {

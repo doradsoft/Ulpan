@@ -21,6 +21,12 @@ struct LessonBookPages {
     }
 }
 
+extension CGSize {
+    /// Fractional lengths on 3x phones can leave the selection one page behind the sheet.
+    /// FlipBook's native vertical axis keeps the original width and height in place.
+    var bookViewport: CGSize { CGSize(width: width.rounded(.down), height: height.rounded(.down)) }
+}
+
 /// FlipBook owns gestures, transitions and cancellation. Only completed turns update
 /// the game's page binding. Destinations remain in the same hierarchy as the tray.
 struct LessonBook<Content: View, Destinations: View>: View {
@@ -44,19 +50,22 @@ struct LessonBook<Content: View, Destinations: View>: View {
             let layout = beside ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
             let controls = beside ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
-                FlipBookReader(
-                    pages: pages.descriptors,
-                    selection: $page,
-                    configuration: pages.configuration(axis: axis, reduceMotion: reduceMotion),
-                    turnController: turns,
-                    appearance: FlipBookAppearance(accessibilityIdentifier: "flip-book")
-                ) { index, _ in
-                    content(index)
-                        .environment(\.layoutDirection, .rightToLeft)
-                        .environment(\.locale, Locale(identifier: "he_IL"))
-                        .preferredColorScheme(.light)
+                GeometryReader { area in
+                    let size = area.size.bookViewport
+                    FlipBookReader(
+                        pages: pages.descriptors,
+                        selection: $page,
+                        configuration: pages.configuration(axis: axis, reduceMotion: reduceMotion),
+                        turnController: turns,
+                        appearance: FlipBookAppearance(accessibilityIdentifier: "flip-book")
+                    ) { index, _ in
+                        content(index)
+                            .environment(\.layoutDirection, .rightToLeft)
+                            .environment(\.locale, Locale(identifier: "he_IL"))
+                            .preferredColorScheme(.light)
+                    }
+                    .frame(width: size.width, height: size.height)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { destinations(page) }
                 controls {
                     navigation(next: beside, pages: pages)

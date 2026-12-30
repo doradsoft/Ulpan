@@ -140,7 +140,7 @@ final class Pairs: ObservableObject {
         watch?.cancel()
         chosen = nil
         if let id = under(space, point, card) { hear(id) }
-        reader.politely(act)
+        reader.drop(act)
         rest()
     }
 
