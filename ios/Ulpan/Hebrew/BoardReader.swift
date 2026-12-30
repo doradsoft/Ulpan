@@ -64,9 +64,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         if let topic = lesson.topics.first, lesson.id.hasPrefix(topic + "_"), let pack = ServicePack.all[topic] {
             // These cards share their prompts and spoken labels in answer_labels.tsv.
             for text in pack.vocabulary { vocabulary[text] = answerReading(text) }
-            if lesson.id.hasSuffix("_MAP"), let map = ServiceMap.all[topic] {
-                for text in map.vocabulary { vocabulary[text] = answerReading(text) }
-            }
+        }
+        if let map = ServiceMap.map(for: lesson) {
+            for text in map.vocabulary { vocabulary[text] = answerReading(text) }
         }
     }
 

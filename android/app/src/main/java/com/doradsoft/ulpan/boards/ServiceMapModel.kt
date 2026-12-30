@@ -88,7 +88,9 @@ internal class ServiceMap(data: JSONObject) {
     val country = board(data.getJSONObject("country"))
     /** The divisions of a large region, for the services that have them. */
     val districts = data.getJSONArray("districts").objects().map(::board)
-    val boards get() = listOf(country) + districts
+    /** The same country with more stations, for the older levels. */
+    val more = data.optJSONArray("more")?.objects().orEmpty().map(::board)
+    val boards get() = listOf(country) + districts + more
 
     private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
     private fun JSONArray.point(i: Int = 0) = MapPoint(getDouble(i).toFloat(), getDouble(i + 1).toFloat())
@@ -125,7 +127,8 @@ internal class ServiceMap(data: JSONObject) {
 
     /**
      * The whole country first. Where a service divides its large regions, the older levels go on
-     * to one or two of them and put the stations there. Otherwise the stations go on the country.
+     * to one or two of them and put the stations there. Otherwise the stations go on the country,
+     * and the older levels get its other stations too.
      */
     fun deal(level: Difficulty, random: Random): List<MapDeal> = buildList {
         add(puzzle(country, level, random))
@@ -135,5 +138,6 @@ internal class ServiceMap(data: JSONObject) {
             add(puzzle(part, level, random))
             add(stations(part, level, random))
         }
+        if (level != Difficulty.LITTLE) for (board in more) add(stations(board, level, random))
     }
 }

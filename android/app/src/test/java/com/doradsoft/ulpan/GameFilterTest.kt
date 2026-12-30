@@ -28,7 +28,7 @@ class GameFilterTest {
     private val physics = listOf(Game.TRAVEL, Game.ELECTRIC_POWER, Game.WEATHER, Game.MOON_PHASES)
     private val algebra = listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES, Game.PICTURE_EQUATIONS,
         Game.HIDDEN_DIGIT, Game.INEQUALITIES)
-    private val places = listOf(Game.GATES, Game.TOUR, Game.REFUGE, Game.SANCTITY)
+    private val places = listOf(Game.GATES, Game.TOUR, Game.REFUGE, Game.SANCTITY, Game.JUDEA_SAMARIA_MAP)
     private val anatomy = listOf(Game.CIRCULATION, Game.DIGESTION, Game.NERVES, Game.RESPIRATION, Game.SKELETON, Game.FACE_PARTS)
     private val matter = listOf(Game.STATES, Game.TEMPERATURE, Game.MAGNETS)
     private val taxonomy = listOf(Game.ARK, Game.DOMAINS, Game.KINGDOMS, Game.PHYLA, Game.CLASSES,
@@ -101,6 +101,7 @@ class GameFilterTest {
     fun catalogDerivesCategoriesFromTheAssignedSubcategories() {
         val assignments = mapOf(
             Game.SANCTITY to setOf(Subcategory.MISHNA, Subcategory.GEOGRAPHY),
+            Game.JUDEA_SAMARIA_MAP to setOf(Subcategory.GEOGRAPHY),
             Game.CAMPS to setOf(Subcategory.HALACHA),
             Game.TRIBES to setOf(Subcategory.TANAKH),
             Game.NIQQUD_NAMES to setOf(Subcategory.NIQQUD),
@@ -619,7 +620,7 @@ class GameFilterTest {
             age = Difficulty.BIG,
         )
         val games = filter.games(tevetFast)
-        assertEquals((gateGames + Game.BLESSINGS + Game.FRAGRANCE + Game.REFUGE + Game.SANCTITY + Game.AFTER_BLESSING + reading - Game.CURSIVE_MATCH).sortedBy { it.ordinal }, games)
+        assertEquals((gateGames + Game.BLESSINGS + Game.FRAGRANCE + Game.REFUGE + Game.SANCTITY + Game.JUDEA_SAMARIA_MAP + Game.AFTER_BLESSING + reading - Game.CURSIVE_MATCH).sortedBy { it.ordinal }, games)
         for (game in games) assertEquals(setOf(Difficulty.BIG), filter.levelsFor(game))
         assertEquals(places, filter.sections(games)[Category.GEOGRAPHY]?.get(Subcategory.GEOGRAPHY))
     }

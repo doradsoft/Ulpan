@@ -52,7 +52,7 @@ export default function ServiceMapEngine(p: GameEngineProps) {
       .then(setData)
       .catch(() => setFailed(true));
   }, []);
-  const service = data?.[p.card.topics[0]];
+  const service = data?.[p.card.id.replace("_MAP", "")];
   const key = `${p.card.id}:${p.level}`;
   const rounds = useMemo(
     () =>
@@ -117,7 +117,7 @@ function MapBoard({
       question,
       source: puzzle
         ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
-        : "גררו כל תחנה לאזור שלה, או געו בתחנה ואז באזור",
+        : "גררו כל שם לאזור שלו, או געו בשם ואז באזור",
       hasHint: true,
       hintDurationMs: 4000,
     });
@@ -370,7 +370,7 @@ function MapBoard({
         skipClick.current = false;
       }}
     >
-      <div className={styles.map}>
+      <div className={styles.map} data-inland={!board.lens || undefined}>
         <svg
           ref={svg}
           viewBox={`0 0 ${boardSize.width} ${boardSize.height}`}

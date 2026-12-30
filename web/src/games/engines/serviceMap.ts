@@ -34,6 +34,8 @@ export interface ServiceMap {
   country: RegionBoard;
   /** The divisions of a large region, for the services that have them. */
   districts: RegionBoard[];
+  /** The same country with more stations, for the older levels. */
+  more?: RegionBoard[];
 }
 
 export interface MapCard {
@@ -110,7 +112,8 @@ function stations(
 
 /**
  * The whole country first. Where a service divides its large regions, the older levels go on
- * to one or two of them and put the stations there. Otherwise the stations go on the country.
+ * to one or two of them and put the stations there. Otherwise the stations go on the country,
+ * and the older levels get its other stations too.
  */
 export function dealMap(
   service: ServiceMap,
@@ -126,6 +129,9 @@ export function dealMap(
   for (const part of parts) {
     rounds.push(puzzle(part, level, rng), stations(part, level, rng));
   }
+  if (level > 1)
+    for (const board of service.more ?? [])
+      rounds.push(stations(board, level, rng));
   return rounds;
 }
 

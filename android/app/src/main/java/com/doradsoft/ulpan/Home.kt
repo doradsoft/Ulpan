@@ -349,6 +349,7 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.CLOCK -> Triple(R.drawable.logo_clock, Color(0xFFFFE2D5), Color(0xFFDA9379))
         Game.ANIMAL_SILHOUETTES -> Triple(R.drawable.logo_animals, Color(0xFFDCEEFF), Color(0xFF86AEDD))
         Game.SANCTITY -> Triple(R.drawable.logo_mount_tour, Color(0xFFFFEDC1), Color(0xFFD8A751))
+        Game.JUDEA_SAMARIA_MAP -> Triple(R.drawable.logo_judea_samaria_map, Color(0xFFD7F0E7), Color(0xFF82B4A5))
         Game.CAMPS -> Triple(R.drawable.logo_camps, Color(0xFFD7F0E7), Color(0xFF82B6A7))
         Game.TRIBES -> Triple(R.drawable.logo_tribes, Color(0xFFDFEBFF), Color(0xFF8CAAD9))
         Game.NIQQUD_NAMES -> Triple(R.drawable.logo_niqqud_names, Color(0xFFFFE1E7), Color(0xFFD6828C))

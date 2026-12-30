@@ -310,7 +310,7 @@ fun Ulpan() {
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
-                    Game.POLICE_MAP, Game.MDA_MAP, Game.FIRE_RESCUE_MAP -> key(level) { ServiceMapScreen(current, home, level) }
+                    Game.JUDEA_SAMARIA_MAP, Game.POLICE_MAP, Game.MDA_MAP, Game.FIRE_RESCUE_MAP -> key(level) { ServiceMapScreen(current, home, level) }
                     Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT,
                     Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT,
                     Game.MDA_RANKS, Game.MDA_DEPOT,

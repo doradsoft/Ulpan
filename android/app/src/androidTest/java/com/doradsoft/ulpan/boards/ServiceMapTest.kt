@@ -24,13 +24,13 @@ class ServiceMapTest {
     private fun read(file: String) = context.assets.open(file).bufferedReader().use { it.readText() }
     private val voice by lazy { AnswerReadings(::read) }
     private val data = JSONObject(read("service_regions.json"))
-    private val maps = listOf("POLICE", "MDA", "FIRE_RESCUE").associateWith { ServiceMap(data.getJSONObject(it)) }
+    private val maps = listOf("POLICE", "MDA", "FIRE_RESCUE", "JUDEA_SAMARIA").associateWith { ServiceMap(data.getJSONObject(it)) }
 
     @Test
     fun everyRegionHoldsItsLabelAndEveryNameHasAReading() {
         assertEquals(maps.keys, data.keys().asSequence().toSet())
         for (map in maps.values) for (board in map.boards) {
-            assertEquals(board === map.country, board.lens != null)
+            assertEquals(board === map.country && map !== maps["JUDEA_SAMARIA"], board.lens != null)
             for ((i, piece) in board.pieces.withIndex()) {
                 assertTrue(piece.name, piece.label in piece)
                 // A point under the lens belongs to the enlarged map.
@@ -44,6 +44,17 @@ class ServiceMapTest {
     }
 
     @Test
+    fun outpostsFollowTheSettlementsOnTheSameMap() {
+        for ((name, map) in maps) assertEquals(if (name == "JUDEA_SAMARIA") 1 else 0, map.more.size)
+        val map = maps.getValue("JUDEA_SAMARIA")
+        val outposts = map.more.single()
+        assertEquals(map.country.pieces.map { it.name to it.outline }, outposts.pieces.map { it.name to it.outline })
+        val towns = map.country.pieces.flatMap { it.stations }.map { it.name }
+        for (piece in outposts.pieces) assertTrue(piece.name, piece.stations.size >= 2 && piece.stations.none { it.name in towns })
+        assertSame(outposts, map.deal(Difficulty.BIG, Random(1)).last().board)
+    }
+
+    @Test
     fun levelsGoFromTheCountryToItsDivisions() {
         for (map in maps.values) for (level in Difficulty.entries - Difficulty.BABY) repeat(12) { seed ->
             val rounds = map.deal(level, Random(seed))
@@ -52,7 +63,8 @@ class ServiceMapTest {
                 level == Difficulty.BIG -> 1
                 else -> 2
             }
-            assertEquals(if (parts == 0) 2 else 1 + 2 * parts, rounds.size)
+            val more = if (level == Difficulty.LITTLE) 0 else map.more.size
+            assertEquals((if (parts == 0) 2 else 1 + 2 * parts) + more, rounds.size)
             assertSame(map.country, rounds[0].board)
             assertEquals(map.country.pieces.size, rounds[0].cards.size + rounds[0].ready.size)
             for (round in rounds) {

@@ -6,7 +6,7 @@ final class CatalogTests: XCTestCase {
     func testTopicOrderAndLessonArtwork() throws {
         let catalog = Catalog.shared
         let ids = Set(catalog.topics.map(\.id))
-        XCTAssertEqual(catalog.cards.count, 174)
+        XCTAssertEqual(catalog.cards.count, 175)
         XCTAssertEqual(Set(catalog.cards.map(\.id)).count, catalog.cards.count)
         XCTAssertEqual(catalog.topics.filter { $0.category == "חשבון" }.map(\.name),
                        ["פעולות חשבון", "שברים", "הנדסה", "אלגברה"])
@@ -149,7 +149,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(filter.games(on: day).contains { $0.id == "SYMBOL_SERIES" })
         filter.age = nil
         filter.topics = ["GEOGRAPHY", "JERUSALEM"]
-        XCTAssertEqual(filter.games(on: day).map(\.id), ["GATES", "TOUR", "TEMPLE", "REFUGE", "SANCTITY"])
+        XCTAssertEqual(filter.games(on: day).map(\.id), ["GATES", "TOUR", "TEMPLE", "REFUGE", "SANCTITY", "JUDEA_SAMARIA_MAP"])
         filter.topics = ["QUANTITY"]
         XCTAssertEqual(filter.games(on: day).map(\.id), ["NUMBERS", "NUMBER_FIGURES", "DOT_PUZZLES"])
     }

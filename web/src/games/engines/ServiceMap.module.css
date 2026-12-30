@@ -17,6 +17,11 @@
   background: linear-gradient(160deg, #d9f0f8, #b9dfee);
 }
 
+/* A part of the country has land around it, and not sea. */
+.map[data-inland] {
+  background: linear-gradient(160deg, #dde8d6, #cadbc3);
+}
+
 .map svg {
   display: block;
   width: 100%;

@@ -162,6 +162,7 @@ export const GAME_ENGINE_REGISTRY: Record<string, EngineFamily> = {
   MARK_ANGLES: "shelvesCircuitSanctity",
   CIRCUIT: "shelvesCircuitSanctity",
   SANCTITY: "shelvesCircuitSanctity",
+  JUDEA_SAMARIA_MAP: "serviceMap",
 
   // 18. Tours, Paintings, Jigsaw, Silhouettes & Anatomy Cutouts (11)
   TOUR: "visualToursAnatomyPaintings",

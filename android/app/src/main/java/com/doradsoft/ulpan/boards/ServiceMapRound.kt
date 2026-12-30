@@ -63,7 +63,7 @@ internal fun ServiceMapScreen(game: Game, home: () -> Unit, level: Difficulty) {
     val assets = LocalContext.current.assets
     val (map, voice) = remember(assets, game) {
         fun read(name: String) = assets.open(name).bufferedReader().use { it.readText() }
-        ServiceMap(JSONObject(read("service_regions.json")).getJSONObject(game.subcategories.single().name)) to AnswerReadings(::read)
+        ServiceMap(JSONObject(read("service_regions.json")).getJSONObject(game.name.removeSuffix("_MAP"))) to AnswerReadings(::read)
     }
     ChallengeRounds(game, home, level) { age, random -> map.deal(age, random).map { ServiceMapRound(it, voice) } }
 }
@@ -81,7 +81,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     override val hint = TimedHint(4000)
     override val boardWidth = 1100.dp
     override val source = if (deal.puzzle) "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
-        else "גררו כל תחנה לאזור שלה, או געו בתחנה ואז באזור"
+        else "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
     override fun minimumHeightFor(width: Dp) = if (width < 600.dp) 680.dp else 470.dp
     override val progressValue get() = placed.size
     val paths = board.pieces.map { piece ->
@@ -264,7 +264,9 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
         val density = LocalDensity.current
         val hinted = if (hint.visible && !solved) (selected ?: hand.firstOrNull())?.let { cards[it].region } else null
         val shape = RoundedCornerShape(22.dp)
-        BoxWithConstraints(modifier.clip(shape).background(Brush.verticalGradient(listOf(Color(0xFFD9F0F8), Color(0xFFB9DFEE))))
+        // A part of the country has land around it, and not sea.
+        val around = if (deal.board.lens == null) listOf(Color(0xFFDDE8D6), Color(0xFFCADBC3)) else listOf(Color(0xFFD9F0F8), Color(0xFFB9DFEE))
+        BoxWithConstraints(modifier.clip(shape).background(Brush.verticalGradient(around))
             .border(3.dp, Color(0xFF91BBC1), shape).testTag("service-map"), AbsoluteAlignment.TopLeft) {
             Canvas(Modifier.fillMaxSize()) {
                 val unit = size.width / RegionBoard.WIDTH

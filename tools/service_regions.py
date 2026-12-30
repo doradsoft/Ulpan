@@ -107,7 +107,8 @@ FIRE = {
 }
 # Known places without a point of their own on the map.
 SPOTS = {"יפו": (34.754, 32.050), "גלילות": (34.806, 32.146), "צמח": (35.583, 32.704), "כדורי": (35.405, 32.700),
-         "צלמון": (35.38, 32.86), "ארגמן": (35.52, 32.17)}
+         "צלמון": (35.38, 32.86), "ארגמן": (35.52, 32.17), "צור שלם": (35.096, 31.6061),
+         "גבעת החי״ש": (35.1327, 31.6543), "נתיב האבות": (35.136, 31.666)}
 SPELLED = {"מודיעין": "מודיעין-מכבים-רעות", "תל אביב": "תל אביב - יפו", "עוספיה": "עוספייא",
            "צור יגאל": "כוכב יאיר - צור יגאל", "טבעון": "קריית טבעון"}
 
@@ -198,7 +199,24 @@ def around(places, land):
     return connected({key: shapely.intersection(unary_union(parts), land, grid_size=1) for key, parts in cells.items()})
 
 
-def drawing(puzzle, stations, regions, cards, land, country=True):
+def name_spot(region, name, towns, scale):
+    """The middle of a region name: inside of the region as far as it goes, and then away from the towns."""
+    left, bottom, right, top = region.bounds
+    size = min(11, (right - left) * scale * 1.5 / len(name)) / scale
+    wide, high = len(name) * size * .28, size * .6
+    best = None
+    for i in range(1, 40):
+        for j in range(1, 60):
+            x, y = left + (right - left) * i / 40, bottom + (top - bottom) * j / 60
+            if region.contains(Point(x, y)):
+                text = shapely.box(x - wide, y - high, x + wide, y + high)
+                fits = round(text.intersection(region).area / text.area, 2)
+                clear = min([region.boundary.distance(Point(x, y)), *(text.distance(town) for town in towns)])
+                best = max(best or (0, 0, 0, 0), (fits, clear, x, y))
+    return best[2:]
+
+
+def drawing(puzzle, stations, regions, cards, land, country=True, wide=False):
     """One board: the pieces in its own units, and a lens where the pieces are too small for a finger."""
     whole = unary_union(list(regions.values()))
     left, bottom, right, top = whole.bounds
@@ -224,7 +242,7 @@ def drawing(puzzle, stations, regions, cards, land, country=True):
                 if spot and spot.length > 12 / scale:
                     circle = spot
                     break
-        center = circle.coords[0]
+        center = name_spot(region, key, [land.place(name) for name in cards.get(key, [])], scale) if wide else circle.coords[0]
         towns = []
         for name in cards.get(key, []):
             point = land.place(name)
@@ -284,6 +302,65 @@ def fire(land):
     return divided("הרכיבו את מפת המחוזות של כבאות והצלה", "לאיזו תחנה אזורית שייכת כל תחנה?", cells, cards, land)
 
 
+# Settlements of the regional councils, by the list of the Central Bureau of Statistics.
+# The other towns of Judea and Samaria, such as אריאל and מעלה אדומים, have a council of their own.
+COUNCILS = {
+    "שומרון": "אלון מורה,איתמר,יצהר,שקד,ברוכין,רבבה,חרמש,אבני חפץ,יקיר,מגדלים",
+    "מטה בנימין": "שילה,עלי,עפרה,דולב,טלמון,פסגות,כוכב השחר,כפר אדומים",
+    "ערבות הירדן": "ארגמן,גלגל,מחולה,חמרה,יפית,תומר,נתיב הגדוד,פצאל,משואה",
+    "גוש עציון": "תקוע,אלון שבות,נוקדים,בת עין,אלעזר,הר גילה,מעלה עמוס,כרמי צור",
+    "מגילות ים המלח": "אלמוג,קליה,בית הערבה,מצפה שלם,ורד יריחו",
+    "הר חברון": "סוסיה,עתניאל,מעון,אדורה,אשכולות,נגוהות,שמעה,בית יתיר",
+}
+# Outposts, hills and farms. The council of each is the same in the lists that guides/services.md compares.
+OUTPOSTS = {
+    "שומרון": "חוות גלעד,חוות יאיר,חוות שקד,אביתר,הנקודה,גבעות עולם,חוות סקאלי,חוות אלומות,גבעה 851,נופי נחמיה,סנה יעקב",
+    "מטה בנימין": "עדי עד,אש קודש,קידה,גבעת אסף,גבעת הראל,מצפה כרמים,מצפה דני,מצפה חגית,נווה ארז,מעוז אסתר,בני אדם,נוף הרים",
+    "ערבות הירדן": "מבואות יריחו,גבעת סלעית,חוות נוף גלעד",
+    "גוש עציון": "שדה בועז,מעלה רחבעם,צור שלם,גבעת החי״ש,נתיב האבות,חוות שדה בר",
+    "מגילות ים המלח": "קדם ערבה,בית חוגלה",
+    "הר חברון": "חוות מעון,מצפה יאיר,מצפה אשתמוע,אביגיל,עשהאל",
+}
+COUNCIL_LIST = "https://data.gov.il/api/3/action/datastore_search?resource_id=5c78e9fa-c2e2-4771-93ff-7f400a12f7ba&limit=5000"
+
+
+def councils(land, folder):
+    """The regional councils of Judea and Samaria. Four have a drawn border on the map. The areas of the other two
+    are many small parts, so the rest of the land joins its nearest settlement."""
+    file = folder / "settlements.json"
+    if not file.exists():
+        file.write_bytes(urllib.request.urlopen(COUNCIL_LIST).read())
+    member = {}
+    for row in json.loads(file.read_text(encoding="utf-8"))["result"]["records"]:
+        member[spelling(row["שם_ישוב"].strip()).replace("עופרה", "עפרה")] = row["שם_מועצה"].strip()
+    wrong = [(name, council) for council, names in split(COUNCILS).items() for name in names if member.get(spelling(name)) != council]
+    wrong += [(name, council) for council, names in split(OUTPOSTS).items() for name in names if member.get(spelling(name), council) != council]
+    if wrong:
+        raise ValueError(f"Not in the council: {wrong}")
+    drawn = {}
+    for row in overture(folder, "division_area"):
+        name = row["names"]["primary"].removeprefix("מועצה אזורית ")
+        if row["country"] == "XW" and name != row["names"]["primary"] and name in COUNCILS:
+            area = shapely.set_precision(project(wkb.loads(row["geometry"])).simplify(60), 1)
+            if area.geom_type == "Polygon":
+                drawn[name] = shapely.intersection(area, land.hills, grid_size=1)
+    if len(drawn) != 4:
+        raise ValueError(f"Drawn councils: {list(drawn)}")
+    taken, regions = [], {}
+    for name, area in drawn.items():
+        regions[name] = shapely.difference(area, unary_union(taken), grid_size=1)
+        taken.append(area)
+    rest = shapely.difference(land.hills, unary_union(taken), grid_size=1)
+    places = [(land.place(name), council) for name, council in member.items() if council in COUNCILS and land.place(name)]
+    for name, cell in around(places, land.hills).items():
+        regions[name] = unary_union([g for g in (regions.get(name), shapely.intersection(cell, rest, grid_size=1)) if g])
+    regions = connected(regions)
+    board = drawing("הרכיבו את מפת המועצות האזוריות ביהודה ושומרון", "לאיזו מועצה אזורית שייך כל יישוב?",
+                    regions, split(COUNCILS), land, False, True)
+    outposts = drawing(board["puzzle"], "לאיזו מועצה אזורית שייכים המאחזים, הגבעות והחוות?", regions, split(OUTPOSTS), land, False, True)
+    return dict(country=board, districts=[], more=[outposts])
+
+
 def divided(puzzle, division, cells, cards, land):
     """The country by districts, and a board for every district that has divisions."""
     districts = connected({d: unary_union([g for (name, _), g in cells.items() if name == d]) for d in cards})
@@ -304,7 +381,8 @@ def divided(puzzle, division, cells, cards, land):
 def main(folder):
     folder.mkdir(parents=True, exist_ok=True)
     land = Land(folder)
-    boards = dict(POLICE=police(land, folder), MDA=mda(land), FIRE_RESCUE=fire(land))
+    boards = dict(POLICE=police(land, folder), MDA=mda(land), FIRE_RESCUE=fire(land),
+                  JUDEA_SAMARIA=councils(land, folder))
     lines = json.dumps(boards, ensure_ascii=False, separators=(",", ":")).replace('{"name":', '\n{"name":')
     (ROOT / "android/app/src/main/assets/service_regions.json").write_text(lines + "\n", encoding="utf-8")
 

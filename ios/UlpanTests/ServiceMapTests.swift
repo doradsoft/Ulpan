@@ -4,14 +4,15 @@ import XCTest
 final class ServiceMapTests: XCTestCase {
     private func lesson(_ topic: String) throws -> Lesson {
         let card = try XCTUnwrap(Catalog.shared.cards.first { $0.id == topic + "_MAP" })
-        XCTAssertEqual(card.topics, [topic])
+        XCTAssertEqual(card.topics, [topic == "JUDEA_SAMARIA" ? "GEOGRAPHY" : topic])
+        XCTAssertNotNil(ServiceMap.map(for: card))
         XCTAssertEqual(card.levels, [.little, .big, .teen])
         return card
     }
 
     @MainActor
     func testEveryNameOnTheMapsHasAReadingAndEveryRegionHoldsItsLabel() throws {
-        XCTAssertEqual(Set(ServiceMap.all.keys), ["POLICE", "MDA", "FIRE_RESCUE"])
+        XCTAssertEqual(Set(ServiceMap.all.keys), ["POLICE", "MDA", "FIRE_RESCUE", "JUDEA_SAMARIA"])
         let reader = BoardReader()
         for (topic, map) in ServiceMap.all {
             reader.useVocabulary(for: try lesson(topic), level: .big)
@@ -19,7 +20,7 @@ final class ServiceMapTests: XCTestCase {
                 XCTAssertFalse(try XCTUnwrap(reader.reading(text), text).ipa.isEmpty, text)
             }
             for board in map.boards {
-                XCTAssertEqual(board.lens != nil, board.puzzle == map.country.puzzle)
+                XCTAssertEqual(board.lens != nil, topic != "JUDEA_SAMARIA" && board.puzzle == map.country.puzzle)
                 for (i, piece) in board.pieces.enumerated() {
                     XCTAssertTrue(piece.path.contains(piece.center), piece.name)
                     XCTAssertFalse(piece.stations.contains { $0.name == piece.name }, piece.name)
@@ -30,12 +31,27 @@ final class ServiceMapTests: XCTestCase {
         }
     }
 
+    func testOutpostsFollowTheSettlementsOnTheSameMap() throws {
+        for (topic, map) in ServiceMap.all { XCTAssertEqual((map.more ?? []).count, topic == "JUDEA_SAMARIA" ? 1 : 0) }
+        let map = try XCTUnwrap(ServiceMap.all["JUDEA_SAMARIA"])
+        let outposts = try XCTUnwrap(map.more?.first)
+        XCTAssertEqual(outposts.pieces.map(\.name), map.country.pieces.map(\.name))
+        XCTAssertEqual(outposts.pieces.map(\.points), map.country.pieces.map(\.points))
+        let towns = Set(map.country.pieces.flatMap(\.stations).map(\.name))
+        for piece in outposts.pieces {
+            XCTAssertGreaterThanOrEqual(piece.stations.count, 2, piece.name)
+            XCTAssertTrue(towns.isDisjoint(with: piece.stations.map(\.name)), piece.name)
+        }
+        XCTAssertEqual(map.deal(.big).last?.question, outposts.stations)
+    }
+
     func testLevelsGoFromTheCountryToItsDivisions() throws {
         for map in ServiceMap.all.values {
             for level in [Level.little, .big, .teen] {
                 let rounds = map.deal(level)
                 let parts = map.districts.isEmpty ? 0 : level == .little ? 0 : level == .big ? 1 : 2
-                XCTAssertEqual(rounds.count, parts == 0 ? 2 : 1 + 2 * parts)
+                let more = level == .little ? 0 : (map.more ?? []).count
+                XCTAssertEqual(rounds.count, (parts == 0 ? 2 : 1 + 2 * parts) + more)
                 XCTAssertEqual(rounds[0].question, map.country.puzzle)
                 XCTAssertEqual(rounds[0].cards.count + rounds[0].ready.count, map.country.pieces.count)
                 for round in rounds {

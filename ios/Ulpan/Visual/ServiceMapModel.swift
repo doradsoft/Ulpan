@@ -64,10 +64,17 @@ struct ServiceMap: Decodable, Sendable {
     let country: Board
     /// The divisions of a large region, for the services that have them.
     let districts: [Board]
+    /// The same country with more stations, for the older levels.
+    let more: [Board]?
 
-    var boards: [Board] { [country] + districts }
+    var boards: [Board] { [country] + districts + (more ?? []) }
     var vocabulary: [String] {
         boards.flatMap { [$0.puzzle, $0.stations] + $0.pieces.flatMap { [$0.name] + $0.stations.map(\.name) } }
+    }
+
+    /// The map of a card has its id without the ending.
+    static func map(for lesson: Lesson) -> ServiceMap? {
+        lesson.id.hasSuffix("_MAP") ? all[String(lesson.id.dropLast(4))] : nil
     }
 
     static let all: [String: ServiceMap] = {
@@ -80,7 +87,8 @@ struct ServiceMap: Decodable, Sendable {
     }()
 
     /// The whole country first. Where a service divides its large regions, the older levels go on
-    /// to one or two of them and put the stations there. Otherwise the stations go on the country.
+    /// to one or two of them and put the stations there. Otherwise the stations go on the country,
+    /// and the older levels get its other stations too.
     func deal(_ level: Level) -> [MapRound] {
         var rounds = [MapRound(puzzle: country, level: level)]
         let parts = level == .little ? [] : Array(districts.shuffled().prefix(level == .teen ? 2 : 1))
@@ -88,6 +96,9 @@ struct ServiceMap: Decodable, Sendable {
         for part in parts {
             rounds.append(MapRound(puzzle: part, level: level))
             rounds.append(MapRound(stations: part, level: level))
+        }
+        if level != .little {
+            for board in more ?? [] { rounds.append(MapRound(stations: board, level: level)) }
         }
         return rounds
     }

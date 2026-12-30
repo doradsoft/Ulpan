@@ -11,7 +11,7 @@ struct ServiceMapGame: View {
             }
         }
         .onAppear {
-            guard rounds.isEmpty, let topic = s.lesson.topics.first, let map = ServiceMap.all[topic] else { return }
+            guard rounds.isEmpty, let map = ServiceMap.map(for: s.lesson) else { return }
             rounds = DealHistory.dealRounds(key: "\(s.id):\(s.level.rawValue)", signature: \.signature) { map.deal(s.level) }
         }
     }
@@ -53,7 +53,7 @@ private struct ServiceMapBoard: View {
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: 1000)
         .onAppear {
-            let source = round.isPuzzle ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום" : "גררו כל תחנה לאזור שלה, או געו בתחנה ואז באזור"
+            let source = round.isPuzzle ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום" : "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
             s.begin(total: total, question: round.question, source: source, hint: true, hintDuration: 4)
             s.onNumber = { i in if round.hand.indices.contains(i) { pick(round.hand[i]) } }
         }
@@ -64,7 +64,7 @@ private struct ServiceMapBoard: View {
     private var drawing: some View {
         let shape = RoundedRectangle(cornerRadius: 22)
         return Canvas { context, size in draw(&context, size) }
-            .background(LinearGradient(colors: [Color(hex: "D9F0F8"), Color(hex: "B9DFEE")], startPoint: .top, endPoint: .bottom))
+            .background(LinearGradient(colors: round.board.lens == nil ? [Color(hex: "DDE8D6"), Color(hex: "CADBC3")] : [Color(hex: "D9F0F8"), Color(hex: "B9DFEE")], startPoint: .top, endPoint: .bottom))
             .clipShape(shape).overlay(shape.strokeBorder(Color(hex: "91BBC1"), lineWidth: 3))
             .contentShape(shape)
             .modifier(AnswerSurface(preview: { hear(region($0)) }, answer: { point in

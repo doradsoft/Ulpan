@@ -17,7 +17,11 @@ const read = (name: string) =>
   JSON.parse(readFileSync(`public/generated/data/${name}.json`, "utf8"));
 const maps: Record<string, ServiceMap> = read("service_regions");
 const catalog: CatalogData = read("catalog");
-const boards = Object.values(maps).flatMap((m) => [m.country, ...m.districts]);
+const boards = Object.values(maps).flatMap((m) => [
+  m.country,
+  ...m.districts,
+  ...(m.more ?? []),
+]);
 
 /** A point of the small map, as it is seen through the lens. */
 function throughLens({ lens }: RegionBoard, [x, y]: Point): Point {
@@ -25,11 +29,17 @@ function throughLens({ lens }: RegionBoard, [x, y]: Point): Point {
 }
 
 test("Every map has a card, whole regions and stations inside of them", () => {
-  expect(Object.keys(maps)).toEqual(["POLICE", "MDA", "FIRE_RESCUE"]);
+  expect(Object.keys(maps)).toEqual([
+    "POLICE",
+    "MDA",
+    "FIRE_RESCUE",
+    "JUDEA_SAMARIA",
+  ]);
   for (const id of Object.keys(maps))
     expect(catalog.cards.find((c) => c.id === `${id}_MAP`)?.topics).toEqual([
-      id,
+      id === "JUDEA_SAMARIA" ? "GEOGRAPHY" : id,
     ]);
+  expect(maps.JUDEA_SAMARIA.country.pieces.length).toBe(6);
   expect(maps.POLICE.country.pieces.length).toBe(7);
   expect(maps.MDA.country.pieces.length).toBe(11);
   expect(maps.FIRE_RESCUE.country.pieces.length).toBe(7);
@@ -57,6 +67,21 @@ test("Every map has a card, whole regions and stations inside of them", () => {
   }
 });
 
+test("Outposts follow the settlements on the same map", () => {
+  for (const [id, service] of Object.entries(maps))
+    expect(service.more?.length ?? 0).toBe(id === "JUDEA_SAMARIA" ? 1 : 0);
+  const { country, more } = maps.JUDEA_SAMARIA;
+  const [outposts] = more!;
+  const shape = (b: RegionBoard) => b.pieces.map((p) => [p.name, p.outline]);
+  expect(shape(outposts)).toEqual(shape(country));
+  const towns = country.pieces.flatMap((p) => p.stations.map((s) => s.name));
+  for (const { stations } of outposts.pieces) {
+    expect(stations.length >= 2).toBe(true);
+    expect(stations.filter((s) => towns.includes(s.name))).toEqual([]);
+  }
+  expect(dealMap(maps.JUDEA_SAMARIA, 2).at(-1)!.board).toBe(outposts);
+});
+
 test("Every district of a board is a piece of the country", () => {
   for (const { country, districts } of Object.values(maps))
     for (const part of districts)
@@ -71,7 +96,8 @@ test("Levels go from the country to its divisions, and stations follow their own
       for (let i = 0; i < 20; i++) {
         const rounds = dealMap(service, level);
         const parts = service.districts.length ? level - 1 : 0;
-        expect(rounds.length).toBe(parts ? 1 + 2 * parts : 2);
+        const more = level > 1 ? (service.more?.length ?? 0) : 0;
+        expect(rounds.length).toBe((parts ? 1 + 2 * parts : 2) + more);
         expect(rounds[0].board).toBe(service.country);
         expect(rounds[0].cards.length + rounds[0].ready.length).toBe(
           service.country.pieces.length,
