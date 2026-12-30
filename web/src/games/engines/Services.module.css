@@ -5,6 +5,7 @@
   --link: #408f84;
   --gap: clamp(5px, 2cqi, 16px);
   --stem: clamp(10px, 3cqi, 19px);
+  --badge: clamp(72px, min(34cqi, 19dvh), 170px);
 }
 
 .heading {
@@ -98,7 +99,7 @@ button.piece > span {
 .badge {
   display: block;
   width: min(100%, 152px);
-  height: clamp(58px, 19cqi, 116px);
+  height: var(--badge);
   object-fit: contain;
 }
 
@@ -125,6 +126,10 @@ button.piece > span {
   inset-inline: calc((100% - 2 * var(--gap)) / 6 - 1.5px);
 }
 
+.board[data-ordered] {
+  --badge: clamp(72px, min(34cqi, 14dvh), 170px);
+}
+
 .board[data-ordered] .branch:first-child {
   padding-top: calc(var(--stem) * 3);
 }
@@ -141,7 +146,7 @@ button.piece > span {
 
 .board[data-ordered] .answer {
   flex: 1;
-  min-height: calc(clamp(58px, 19cqi, 116px) + 3.4em);
+  min-height: calc(var(--badge) + 3.4em);
 }
 
 .step {

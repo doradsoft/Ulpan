@@ -1,18 +1,92 @@
 {
   "IDF": {
-    "track": "מסלול הקצונה בצה״ל",
-    "ranks": [
+    "tracks": [
       {
-        "name": "סגן משנה",
-        "art": "rank_idf_1"
+        "name": "דרגות החוגרים בצה״ל",
+        "ranks": [
+          {
+            "name": "רב טוראי",
+            "art": "rank_idf_enlisted_1"
+          },
+          {
+            "name": "סמל",
+            "art": "rank_idf_enlisted_2"
+          },
+          {
+            "name": "סמל ראשון",
+            "art": "rank_idf_enlisted_3"
+          }
+        ]
       },
       {
-        "name": "סגן",
-        "art": "rank_idf_2"
+        "name": "דרגות הנגדים בצה״ל",
+        "ranks": [
+          {
+            "name": "רב סמל",
+            "art": "rank_idf_nco_1"
+          },
+          {
+            "name": "רב סמל ראשון",
+            "art": "rank_idf_nco_2"
+          },
+          {
+            "name": "רב סמל מתקדם",
+            "art": "rank_idf_nco_3"
+          },
+          {
+            "name": "רב סמל בכיר",
+            "art": "rank_idf_nco_4"
+          },
+          {
+            "name": "רב נגד משנה",
+            "art": "rank_idf_nco_5"
+          },
+          {
+            "name": "רב נגד",
+            "art": "rank_idf_nco_6"
+          }
+        ]
       },
       {
-        "name": "סרן",
-        "art": "rank_idf_3"
+        "name": "מסלול הקצונה בצה״ל",
+        "ranks": [
+          {
+            "name": "סגן משנה",
+            "art": "rank_idf_officers_1"
+          },
+          {
+            "name": "סגן",
+            "art": "rank_idf_officers_2"
+          },
+          {
+            "name": "סרן",
+            "art": "rank_idf_officers_3"
+          },
+          {
+            "name": "רב סרן",
+            "art": "rank_idf_officers_4"
+          },
+          {
+            "name": "סגן אלוף",
+            "art": "rank_idf_officers_5"
+          },
+          {
+            "name": "אלוף משנה",
+            "art": "rank_idf_officers_6"
+          },
+          {
+            "name": "תת אלוף",
+            "art": "rank_idf_officers_7"
+          },
+          {
+            "name": "אלוף",
+            "art": "rank_idf_officers_8"
+          },
+          {
+            "name": "רב אלוף",
+            "art": "rank_idf_officers_9"
+          }
+        ]
       }
     ],
     "units": [
@@ -66,19 +140,89 @@
     ]
   },
   "POLICE": {
-    "track": "מסלול הקצונה במשטרה",
-    "ranks": [
+    "tracks": [
       {
-        "name": "מפקח משנה",
-        "art": "rank_police_1"
+        "name": "דרגות השוטרים במשטרה",
+        "ranks": [
+          {
+            "name": "רב שוטר",
+            "art": "rank_police_constables_1"
+          },
+          {
+            "name": "סמל שני",
+            "art": "rank_police_constables_2"
+          },
+          {
+            "name": "סמל ראשון",
+            "art": "rank_police_constables_3"
+          },
+          {
+            "name": "רב סמל",
+            "art": "rank_police_constables_4"
+          }
+        ]
       },
       {
-        "name": "מפקח",
-        "art": "rank_police_2"
+        "name": "דרגות הנגדים במשטרה",
+        "ranks": [
+          {
+            "name": "רב סמל ראשון",
+            "art": "rank_police_nco_1"
+          },
+          {
+            "name": "רב סמל מתקדם",
+            "art": "rank_police_nco_2"
+          },
+          {
+            "name": "רב סמל בכיר",
+            "art": "rank_police_nco_3"
+          },
+          {
+            "name": "רב נגד",
+            "art": "rank_police_nco_4"
+          }
+        ]
       },
       {
-        "name": "פקד",
-        "art": "rank_police_3"
+        "name": "מסלול הקצונה במשטרה",
+        "ranks": [
+          {
+            "name": "מפקח משנה",
+            "art": "rank_police_officers_1"
+          },
+          {
+            "name": "מפקח",
+            "art": "rank_police_officers_2"
+          },
+          {
+            "name": "פקד",
+            "art": "rank_police_officers_3"
+          },
+          {
+            "name": "רב פקד",
+            "art": "rank_police_officers_4"
+          },
+          {
+            "name": "סגן ניצב",
+            "art": "rank_police_officers_5"
+          },
+          {
+            "name": "ניצב משנה",
+            "art": "rank_police_officers_6"
+          },
+          {
+            "name": "תת ניצב",
+            "art": "rank_police_officers_7"
+          },
+          {
+            "name": "ניצב",
+            "art": "rank_police_officers_8"
+          },
+          {
+            "name": "רב ניצב",
+            "art": "rank_police_officers_9"
+          }
+        ]
       }
     ],
     "units": [
@@ -127,19 +271,97 @@
     ]
   },
   "MDA": {
-    "track": "מסלול מתן במד״א",
-    "ranks": [
+    "tracks": [
       {
-        "name": "מתן",
-        "art": "rank_mda_1"
+        "name": "מסלול מתן במד״א",
+        "ranks": [
+          {
+            "name": "מתן",
+            "art": "rank_mda_matan_1"
+          },
+          {
+            "name": "מתן שני",
+            "art": "rank_mda_matan_2"
+          },
+          {
+            "name": "מתן מתקדם",
+            "art": "rank_mda_matan_3"
+          },
+          {
+            "name": "מתן בכיר",
+            "art": "rank_mda_matan_4"
+          },
+          {
+            "name": "מתן בכיר מתקדם",
+            "art": "rank_mda_matan_5"
+          },
+          {
+            "name": "רב מתן",
+            "art": "rank_mda_matan_6"
+          },
+          {
+            "name": "רב מתן בכיר",
+            "art": "rank_mda_matan_7"
+          }
+        ]
       },
       {
-        "name": "מתן שני",
-        "art": "rank_mda_2"
+        "name": "מסלול מזר במד״א",
+        "ranks": [
+          {
+            "name": "מזר",
+            "art": "rank_mda_mazor_1"
+          },
+          {
+            "name": "מזר שני",
+            "art": "rank_mda_mazor_2"
+          },
+          {
+            "name": "מזר מתקדם",
+            "art": "rank_mda_mazor_3"
+          },
+          {
+            "name": "מזר בכיר",
+            "art": "rank_mda_mazor_4"
+          },
+          {
+            "name": "מזר בכיר מתקדם",
+            "art": "rank_mda_mazor_5"
+          },
+          {
+            "name": "רב מזר",
+            "art": "rank_mda_mazor_6"
+          }
+        ]
       },
       {
-        "name": "מתן מתקדם",
-        "art": "rank_mda_3"
+        "name": "מסלול מגן במד״א",
+        "ranks": [
+          {
+            "name": "מגן ראשון",
+            "art": "rank_mda_magen_1"
+          },
+          {
+            "name": "סגן מגן",
+            "art": "rank_mda_magen_2"
+          },
+          {
+            "name": "מגן משנה",
+            "art": "rank_mda_magen_3"
+          },
+          {
+            "name": "תת מגן",
+            "art": "rank_mda_magen_4"
+          },
+          {
+            "name": "מגן",
+            "art": "rank_mda_magen_5"
+          },
+          {
+            "name": "רב מגן",
+            "art": "rank_mda_magen_6"
+          }
+        ]
       }
     ],
     "units": [
@@ -193,19 +415,81 @@
     ]
   },
   "FIRE_RESCUE": {
-    "track": "מסלול הקצונה בכבאות והצלה",
-    "ranks": [
+    "tracks": [
       {
-        "name": "להב משנה",
-        "art": "rank_fire_rescue_1"
+        "name": "דרגות לוחמי האש",
+        "ranks": [
+          {
+            "name": "כבאי ראשון",
+            "art": "rank_fire_rescue_fighters_1"
+          },
+          {
+            "name": "רב כבאי",
+            "art": "rank_fire_rescue_fighters_2"
+          },
+          {
+            "name": "סמל",
+            "art": "rank_fire_rescue_fighters_3"
+          }
+        ]
       },
       {
-        "name": "להב",
-        "art": "rank_fire_rescue_2"
+        "name": "דרגות הנגדים בכבאות והצלה",
+        "ranks": [
+          {
+            "name": "רב סמל",
+            "art": "rank_fire_rescue_nco_1"
+          },
+          {
+            "name": "רב סמל ראשון",
+            "art": "rank_fire_rescue_nco_2"
+          },
+          {
+            "name": "רב סמל מתקדם",
+            "art": "rank_fire_rescue_nco_3"
+          }
+        ]
       },
       {
-        "name": "רשף",
-        "art": "rank_fire_rescue_3"
+        "name": "מסלול הקצונה בכבאות והצלה",
+        "ranks": [
+          {
+            "name": "להב משנה",
+            "art": "rank_fire_rescue_officers_1"
+          },
+          {
+            "name": "להב",
+            "art": "rank_fire_rescue_officers_2"
+          },
+          {
+            "name": "רשף",
+            "art": "rank_fire_rescue_officers_3"
+          },
+          {
+            "name": "רב רשף",
+            "art": "rank_fire_rescue_officers_4"
+          },
+          {
+            "name": "סגן טפסר",
+            "art": "rank_fire_rescue_officers_5"
+          },
+          {
+            "name": "טפסר משנה",
+            "art": "rank_fire_rescue_officers_6"
+          },
+          {
+            "name": "תת טפסר",
+            "art": "rank_fire_rescue_officers_7"
+          },
+          {
+            "name": "טפסר",
+            "art": "rank_fire_rescue_officers_8"
+          },
+          {
+            "name": "רב טפסר",
+            "art": "rank_fire_rescue_officers_9"
+          }
+        ]
       }
     ],
     "units": [

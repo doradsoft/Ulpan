@@ -32,40 +32,46 @@ class ServiceScreenTest {
     }
 
     @Test fun everyTrackUsesItsOwnOrderAndEveryParentIsUnambiguous() {
-        val ascending = mapOf(
-            "MDA" to listOf("מתן", "מתן שני", "מתן מתקדם"),
-            "FIRE_RESCUE" to listOf("להב משנה", "להב", "רשף"),
-            "IDF" to listOf("סגן משנה", "סגן", "סרן"),
-            "POLICE" to listOf("מפקח משנה", "מפקח", "פקד"),
-        )
-        for ((topic, ranks) in ascending) {
+        val counts = mapOf("IDF" to 18, "POLICE" to 17, "MDA" to 19, "FIRE_RESCUE" to 15)
+        for ((topic, count) in counts) {
             val game = Game.valueOf("${topic}_RANKS")
             val service = data(game)
+            val tracks = service.tracks().associateBy { it.name }
+            val badges = tracks.values.flatMap { track -> track.ranks.map { art(it.second) } }.toSet()
+            assertEquals(count, badges.size)
             val units = Game.valueOf("${topic}_UNITS")
             for (level in game.levels) {
+                val shown = mutableSetOf<Int>()
+                repeat(400) { seed ->
+                    val rank = service.chart(game, level, Random(seed), ::art)
+                    val track = tracks.getValue(rank.header).ranks
+                    val places = rank.items.map { item -> track.indexOfFirst { it.first == item.name.text } }
+                    assertEquals(3, places.toSet().size)
+                    if (level == Difficulty.TEEN) assertEquals(places.sorted(), places)
+                    for ((item, place) in rank.items.zip(places)) assertEquals(art(track[place].second), item.art)
+                    shown += rank.items.map { it.art!! }
+                    complete(rank)
+                }
+                assertEquals(badges, shown)
                 val deals = mutableSetOf<String>()
                 repeat(12) { seed ->
-                    val rank = service.chart(game, level, Random(seed), ::art)
                     val chart = service.chart(units, level, Random(seed), ::art)
-                    assertEquals(ranks.toSet(), rank.items.map { it.name.text }.toSet())
-                    if (level == Difficulty.TEEN) assertEquals(ranks, rank.items.map { it.name.text })
-                    for (item in rank.items) {
-                        assertEquals(art("rank_${topic.lowercase()}_${ranks.indexOf(item.name.text) + 1}"), item.art)
-                    }
                     assertEquals(3, chart.items.map { it.clue!!.text }.toSet().size)
                     deals += chart.varietyKey
-                    for (round in listOf(chart, rank)) {
-                        assertEquals(false, round.place(0, 1))
-                        assertEquals(0, round.progressValue)
-                        assertNull(round.place(0, 0))
-                        assertNull(round.place(0, 0))
-                        assertNull(round.place(1, 1))
-                        assertEquals(true, round.place(2, 2))
-                    }
+                    complete(chart)
                 }
                 assertTrue(deals.size > 1)
             }
         }
+    }
+
+    private fun complete(round: ServiceRound) {
+        assertEquals(false, round.place(0, 1))
+        assertEquals(0, round.progressValue)
+        assertNull(round.place(0, 0))
+        assertNull(round.place(0, 0))
+        assertNull(round.place(1, 1))
+        assertEquals(true, round.place(2, 2))
     }
 
     @Test fun equipmentCanOnlyWinOnItsOwnShelfOnEveryLayout() {
