@@ -19,7 +19,8 @@ python3 tools/spec_sync.py --output ios/Resources/catalog.json
 for name in visual math hebrew sacred; do
   python3 "ios/tools/$name.py" ios/Resources
 done
-python3 ios/tools/onnx.py
+# Keep the lesson exporter math.py out of the installer's standard-library imports.
+python3 -I ios/tools/onnx.py
 cd ios
 ULPAN_VERSION="$version" ULPAN_BUILD="$build" xcodegen generate
 pod install
