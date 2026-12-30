@@ -16,14 +16,43 @@ final class LessonBookUITests: XCTestCase {
         return app
     }
 
-    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let label = app.staticTexts["flip-page-label"]
+    /// A loaded simulator can take several seconds to read the screen once, so allow the turn as long as FlipBook's own tests do.
+    @MainActor private func reaches(_ app: XCUIApplication, _ page: Int, timeout: TimeInterval = 30) -> Bool {
         let changed = NSPredicate(format: "value == %@", String(page))
-        let wait = XCTNSPredicateExpectation(predicate: changed, object: label)
-        if XCTWaiter.wait(for: [wait], timeout: 5) != .completed {
-            let actual = label.exists ? "\(label.label) (\(String(describing: label.value)))" : "no reader label"
-            XCTFail("Expected page \(page), found \(actual)", file: file, line: line)
+        let wait = XCTNSPredicateExpectation(predicate: changed, object: app.staticTexts["flip-page-label"])
+        return XCTWaiter.wait(for: [wait], timeout: timeout) == .completed
+    }
+
+    @MainActor private func reading(_ app: XCUIApplication) -> String {
+        let label = app.staticTexts["flip-page-label"]
+        return label.exists ? "\(label.label) (\(String(describing: label.value)))" : "no reader label"
+    }
+
+    @MainActor private func assertPage(_ app: XCUIApplication, _ page: Int, file: StaticString = #filePath, line: UInt = #line) {
+        if !reaches(app, page) {
+            XCTFail("Expected page \(page), found \(reading(app))", file: file, line: line)
         }
+    }
+
+    /// Swipe to the next or previous month. A failure tells a sheet that sprang back from one that turned without
+    /// updating the title, and whether another swipe works.
+    @MainActor private func turnMonth(_ app: XCUIApplication, from page: Int, forward: Bool,
+                                      file: StaticString = #filePath, line: UInt = #line) {
+        let target = forward ? page + 1 : page - 1
+        swipeMonth(app, index: page - 1, forward: forward)
+        if reaches(app, target) { return }
+        func sheet(_ page: Int) -> String {
+            let day = app.buttons["cal-day-\(page - 1)-15"]
+            return "\(page): " + (day.exists ? "\(day.frame)" : "absent")
+        }
+        let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
+        let seen = "\(reading(app)); reader \(reader.frame); day 15 on sheet \(sheet(page)), on sheet \(sheet(target))"
+        var again = "not tried"
+        if app.buttons["cal-day-\(page - 1)-1"].isHittable, app.buttons["cal-day-\(page - 1)-29"].isHittable {
+            swipeMonth(app, index: page - 1, forward: forward)
+            again = reaches(app, target, timeout: 10) ? "turned" : reading(app)
+        }
+        XCTFail("Expected page \(target), found \(seen); second swipe: \(again)", file: file, line: line)
     }
 
     /// A used slip can leave a node with an empty frame. Only a single snapshot is read: the slip can go between two reads,
@@ -73,12 +102,10 @@ final class LessonBookUITests: XCTestCase {
         swipe(app, forward: true)
         assertPage(app, start)
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
-        swipeMonth(app, index: start - 1, forward: true)
-        assertPage(app, start + 1)
+        turnMonth(app, from: start, forward: true)
         app.buttons["flip-prev"].tap()
         assertPage(app, start)
-        swipeMonth(app, index: start - 1, forward: false)
-        assertPage(app, start - 1)
+        turnMonth(app, from: start, forward: false)
         app.buttons["flip-next"].tap()
         assertPage(app, start)
         XCTAssertEqual(app.staticTexts["cal-question"].label, question)
