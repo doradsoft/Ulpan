@@ -10,6 +10,12 @@ This is the shared product specification for Android, iOS and the Ulpan website.
 4. A platform-specific adaptation must preserve the learning goal. Document the reason and evidence for a divergence here. Prefer equivalent algorithms and appearance. Investigate any performance or package-size regression over 15% on comparable hardware and inputs. Treat lost answers, crashes and inaccurate scoring as defects even below that threshold.
 5. Validate the catalog and routes, run affected tests and exercise both device classes. A successful build on one platform cannot stand in for checks on the other.
 
+## Offline installation
+
+Keep the complete lesson catalog, artwork, fonts, recordings and speech model in the initial installation. Packaging changes must preserve resource quality and work in airplane mode from first launch. Compare release builds on the same device profile, measuring download and installed size separately.
+
+On Android, check a game that looks up artwork by name, such as אנגלית בבית, and play a spoken prompt twice. Verify that the release build loads the native speech engine directly from the APK and still offers all four CPU architectures. On iOS, check the same offline content in the device archive.
+
 ## Product version
 
 Android, iOS and the website identify the same main commit with one display version and one integer build number. The commit that sets `VERSION` starts at that version. Each subsequent first-parent commit advances one patch, including commits that skip distribution. Rebuilding a commit yields the same pair. A release may start a higher series by raising `VERSION`.
