@@ -12,6 +12,7 @@ import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Condition
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Rule
@@ -89,14 +90,21 @@ class HomeBenchmark {
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         val portrait = device.displayHeight > device.displayWidth
         try {
-            if (portrait) device.setOrientationLandscape()
-            check(device.displaySizeDp.x >= 820) { "The library needs a wide screen for the wheel test" }
             rule.measureRepeated(
                 packageName = APP,
                 metrics = listOf(FrameTimingMetric()),
                 compilationMode = CompilationMode.Full(),
                 iterations = 6,
-                setupBlock = { openLibrary() },
+                setupBlock = {
+                    // A phone launcher can force portrait between benchmark processes.
+                    // Rotate with Ulpan in front and wait for its new window before timing.
+                    openLibrary()
+                    if (portrait && device.displayHeight > device.displayWidth) device.setOrientationLandscape()
+                    val wide = Condition<UiDevice, Boolean> { it.displaySizeDp.x >= 820 }
+                    check(device.wait(wide, WAIT) == true) { "Expected a wide library, got ${device.displaySizeDp} dp" }
+                    await(play)
+                    device.waitForIdle()
+                },
             ) {
                 val start = await(play).visibleBounds.top
                 wheel(-2f, 24)
