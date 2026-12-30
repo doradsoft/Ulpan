@@ -1,0 +1,81 @@
+name: Build Noa runtimes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86_64, x86]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: microsoft/onnxruntime
+          ref: a83fc4d58cb48eb68890dd689f94f28288cf2278 # v1.23.2
+          path: ort-src
+          persist-credentials: false
+      - name: Build with the stock JNI exports and the Noa operator list
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ort"
+          source "$RUNNER_TEMP/ort/bin/activate"
+          pip install 'cmake==3.31.10' 'ninja==1.13.0' 'packaging==25.0' 'sympy==1.14.0' 'onnx==1.20.1' 'onnxruntime==1.23.2'
+          python3 tools/voice/operators.py
+          bash tools/voice/build_android.sh ort-src tools/voice/noa.config "${{ matrix.abi }}" "$RUNNER_TEMP/android"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-${{ matrix.abi }}
+          path: ${{ runner.temp }}/android/libonnxruntime.so.xz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+  apple:
+    runs-on: xcode-27
+    timeout-minutes: 125
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [ios-arm64, sim-arm64, sim-x86_64]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: microsoft/onnxruntime
+          ref: f2c39fe2f838cf35ce7da92824f5a5e3ee6e88a7 # v1.30.0
+          path: ort-src
+          persist-credentials: false
+      - name: Build the static Apple framework for Noa
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ort"
+          source "$RUNNER_TEMP/ort/bin/activate"
+          pip install -r ort-src/requirements.txt
+          xcodebuild -version
+          cmake --version
+          bash tools/voice/build_apple.sh "$PWD/ort-src" "$PWD/tools/voice/noa.config" "${{ matrix.slice }}" "$RUNNER_TEMP/apple" > "$RUNNER_TEMP/build.log" 2>&1 || {
+            grep -E 'error:|CMake Error|Error:|FAILED' "$RUNNER_TEMP/build.log" | tail -50 || true
+            tail -70 "$RUNNER_TEMP/build.log"
+            exit 1
+          }
+          tail -6 "$RUNNER_TEMP/build.log"
+          cd "$RUNNER_TEMP/apple"
+          COPYFILE_DISABLE=1 tar -cJf onnxruntime.framework.tar.xz onnxruntime.framework
+          shasum -a 256 onnxruntime.framework.tar.xz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: apple-${{ matrix.slice }}
+          path: ${{ runner.temp }}/apple/onnxruntime.framework.tar.xz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

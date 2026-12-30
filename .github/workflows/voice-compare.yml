@@ -1,0 +1,106 @@
+name: Compare Noa runtimes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare both engines and the same Android NDK test for each ABI
+        run: |
+          set -euo pipefail
+          ndk="$ANDROID_HOME/ndk/27.3.13750724"
+          if [ ! -d "$ndk" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.3.13750724"
+          fi
+          mkdir -p "$RUNNER_TEMP/inputs"
+          curl -fsSL --retry 4 https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.23.2/onnxruntime-android-1.23.2.aar -o stock.aar
+          python3 android/package_voice.py native/voice/android reduced.aar stock.aar
+          unzip -q stock.aar 'headers/*'
+          for pair in arm64-v8a:aarch64-linux-android armeabi-v7a:armv7a-linux-androideabi x86:i686-linux-android x86_64:x86_64-linux-android; do
+            abi="${pair%:*}"
+            dest="$RUNNER_TEMP/inputs/$abi"
+            mkdir "$dest"
+            "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" --target="${pair#*:}26" \
+              -std=c++17 -O3 -fPIE -pie -static-libstdc++ -Iheaders tools/voice/compare.cc -ldl -o "$dest/compare"
+            unzip -p stock.aar "jni/$abi/libonnxruntime.so" > "$dest/liboriginal.so"
+            unzip -p reduced.aar "jni/$abi/libonnxruntime.so" > "$dest/libcandidate.so"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+          retention-days: 1
+          if-no-files-found: error
+
+  android:
+    needs: compile
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm64-v8a, runner: ubuntu-24.04-arm }
+          - { abi: armeabi-v7a, runner: ubuntu-24.04-arm }
+          - { abi: x86, runner: ubuntu-24.04 }
+          - { abi: x86_64, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+      - name: Compare both Android libraries on a native CPU
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          source "$RUNNER_TEMP/py/bin/activate"
+          pip install onnx==1.20.1
+          bash tools/voice/android_linux.sh "$RUNNER_TEMP/inputs/${{ matrix.abi }}" "${{ matrix.abi }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: measures-${{ matrix.abi }}
+          path: ${{ runner.temp }}/inputs/${{ matrix.abi }}/results
+          retention-days: 3
+
+  apple:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: xcode-27, slices: 'ios-arm64 sim-arm64' }
+          - { runner: macos-26-intel, slices: 'sim-x86_64' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Link iOS benchmarks and compare both engines on the simulator
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.runner }}" == xcode-27 ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
+          fi
+          xcodebuild -version
+          python3 -m venv "$RUNNER_TEMP/py"
+          source "$RUNNER_TEMP/py/bin/activate"
+          pip install onnx==1.20.1
+          bash tools/voice/apple_compare.sh "$RUNNER_TEMP/compare" ${{ matrix.slices }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: measures-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/compare/sim-*/compare/
+            ${{ runner.temp }}/compare/sim-*/timing/
+            ${{ runner.temp }}/compare/sim-*/*.txt
+          retention-days: 3

@@ -4,7 +4,7 @@ Ulpan supports iPhone and iPad on iOS 17 and later. Both apps implement [spec.md
 
 ## Build locally
 
-Use a Mac with Xcode 27.2, the iOS simulator, Git, CocoaPods, XcodeGen, Python 3.10 or later and Node 22 with npm. From the repository root run
+Use a Mac with Xcode 27.2, the iOS simulator, Git, CocoaPods, XcodeGen, Python 3.10 or later with `tarfile.data_filter` support and Node 22 with npm. From the repository root run
 
 ```sh
 bash ios/setup.sh
@@ -15,7 +15,7 @@ Select the Ulpan scheme, pick an iPhone or iPad simulator and run the app or its
 
 Setup runs [the shared version script](../tools/app_version.py) and passes its display version and build number to XcodeGen. The script needs full Git history. In a shallow clone, run `git fetch --unshallow` before setup. Run setup again after switching commits or changing [VERSION](../VERSION) so simulator builds and archives use the same [product version](../spec.md#product-version) as Android and the website.
 
-Microsoft's ONNX runtime comes from a pinned NuGet archive and Objective-C bindings from the corresponding release commit. The build checks the archive and podspec hashes. Update these together in `ios/tools/onnx.py` when changing versions.
+Setup verifies the three [Noa runtime](../tools/voice/README.md) archives, combines both simulator architectures and creates an XCFramework with the device library. It fetches the Objective-C bindings and notices from the matching Microsoft release commit and checks the podspec hashes in `ios/tools/onnx.py`.
 
 ## Keep a change in sync
 

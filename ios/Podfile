@@ -3,8 +3,8 @@ project 'Ulpan.xcodeproj'
 use_frameworks! :linkage => :static
 
 target 'Ulpan' do
-  # ios/tools/onnx.py prepares the pinned Microsoft 1.30.0 release and podspecs.
-  pod 'onnxruntime-c', :path => '.build/onnxruntime-c'
+  # ios/tools/onnx.py assembles the Noa runtime and matching 1.30.0 bindings.
+  pod 'onnxruntime-c', :path => '.build/voice/onnxruntime-c'
   pod 'onnxruntime-objc', :path => '.build/onnxruntime-objc'
 
   target 'UlpanTests' do

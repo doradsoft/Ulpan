@@ -11,10 +11,10 @@ plugins {
 }
 
 val impact = providers.gradleProperty("ulpanImpact").orNull == "true"
+val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
 // Gradle rechecks the output when reusing its configuration cache after a commit.
 val (appVersion, appBuild) = providers.exec {
     workingDir(rootDir.parentFile)
-    val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
     commandLine(python, "tools/app_version.py")
 }.standardOutput.asText.get().trim().split(" ")
 val jacocoVersion = "0.8.14"
@@ -30,6 +30,29 @@ val unpackPrompts by tasks.registering(Sync::class) {
     into(promptAssets)
 }
 tasks.named("preBuild") { dependsOn(unpackPrompts) }
+
+// Keep Microsoft's Java API and JNI bridge. Produce one AAR for all variants and ABIs.
+val stockVoice = "com.microsoft.onnxruntime:onnxruntime-android:1.23.2"
+val voiceSource = configurations.detachedConfiguration(dependencies.create("$stockVoice@aar"))
+val voiceAar = layout.buildDirectory.file("generated/voice/onnxruntime-android.aar")
+val voiceDirectory = rootProject.file("../native/voice/android")
+val prepareVoiceRuntime = tasks.register<Exec>("prepareVoiceRuntime") {
+    val script = rootProject.file("package_voice.py")
+    val source = voiceSource.elements.map { it.single().asFile.absolutePath }
+    inputs.file(script)
+    inputs.dir(voiceDirectory).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(voiceSource).withPathSensitivity(PathSensitivity.NONE)
+    outputs.file(voiceAar)
+    commandLine(python, script, voiceDirectory, voiceAar.get().asFile)
+    argumentProviders.add(CommandLineArgumentProvider { listOf(source.get()) })
+}
+val testVoicePackaging = tasks.register<Exec>("testVoicePackaging") {
+    dependsOn(prepareVoiceRuntime)
+    val source = voiceSource.elements.map { it.single().asFile.absolutePath }
+    commandLine(python, rootProject.file("test_package_voice.py"), voiceDirectory, voiceAar.get().asFile)
+    argumentProviders.add(CommandLineArgumentProvider { listOf(source.get()) })
+}
+tasks.named("check") { dependsOn(testVoicePackaging) }
 
 android {
     namespace = "com.doradsoft.ulpan"
@@ -111,7 +134,12 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("io.github.doradsoft:flip-book:0.1.6")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
+    val reducedVoice = files(voiceAar).builtBy(prepareVoiceRuntime)
+    // The stock comparison is available for local measurements only. Never change a release.
+    releaseImplementation(reducedVoice)
+    val compareStock = providers.gradleProperty("stockVoiceRuntime").orNull == "true"
+    debugImplementation(if (compareStock) stockVoice else reducedVoice)
+    add("benchmarkImplementation", if (compareStock) stockVoice else reducedVoice)
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(compose)
