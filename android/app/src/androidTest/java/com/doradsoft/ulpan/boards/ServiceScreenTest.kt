@@ -45,6 +45,7 @@ class ServiceScreenTest {
                 val shown = mutableSetOf<Int>()
                 repeat(400) { seed ->
                     val rank = service.deal(game, level, Random(seed), ::art)
+                    assertEquals(service.group(game, level, Random(seed)), rank.header)
                     val track = tracks.getValue(rank.header).ranks
                     val places = rank.items.map { item -> track.indexOfFirst { it.first == item.name.text } }
                     assertEquals(3, places.toSet().size)
@@ -58,6 +59,7 @@ class ServiceScreenTest {
                 repeat(12) { seed ->
                     val deal = service.deal(units ?: game, level, Random(seed), ::art)
                     if (units != null) {
+                        assertEquals(service.group(units, level, Random(seed)), deal.header)
                         val set = service.insignia(::art).single { it.name == deal.header }
                         assertTrue(level.ordinal in set.levels)
                         assertEquals(if (level == Difficulty.TEEN) 5 else 3, deal.pieces.map { it.art }.toSet().size)

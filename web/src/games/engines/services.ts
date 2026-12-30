@@ -50,25 +50,27 @@ export interface ServiceSlot {
   art: string;
 }
 
-const pick = <T>(items: T[], size: (item: T) => number, rng: () => number) => {
-  // Every entry opens the way to its own group, so long groups come up more often.
-  const pool = items.flatMap((item) => Array<T>(size(item)).fill(item));
-  return pool[Math.floor(rng() * pool.length)];
-};
+/** The names of the tracks or the sets of insignia that a level plays, one in each deal. */
+export const serviceGroups = (
+  service: Service,
+  ranks: boolean,
+  level: Level,
+): string[] =>
+  (ranks
+    ? service.tracks
+    : service.insignia.filter((set) => set.levels.includes(level))
+  ).map((group) => group.name);
 
 export function dealService(
   service: Service,
   ranks: boolean,
   level: Level,
   rng: () => number = Math.random,
+  group = shuffleArray(serviceGroups(service, ranks, level), rng)[0],
 ) {
   const advanced = level === 3;
   if (!ranks) {
-    const set = pick(
-      service.insignia.filter((s) => s.levels.includes(level)),
-      (s) => s.units.length,
-      rng,
-    );
+    const set = service.insignia.find((s) => s.name === group)!;
     // Two insignia of the older players belong to nobody on the board.
     const drawn = shuffleArray(set.units, rng).slice(0, advanced ? 5 : 3);
     const slots: ServiceSlot[] = drawn.slice(0, 3);
@@ -81,7 +83,7 @@ export function dealService(
       wear: set.wear,
     };
   }
-  const track = pick(service.tracks, (t) => t.ranks.length, rng);
+  const track = service.tracks.find((t) => t.name === group)!;
   const drawn = shuffleArray(track.ranks, rng).slice(0, 3);
   // Only the numbered staircase uses the official order of the track.
   const slots: ServiceSlot[] = advanced

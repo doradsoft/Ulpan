@@ -74,16 +74,29 @@ internal class ServiceData(private val data: JSONObject, private val voice: Answ
             })
     }
 
+    private val trackNames by lazy { tracks().map { it.name } }
+    private val setNames by lazy {
+        entries("insignia") { set ->
+            val levels = set.getJSONArray("levels")
+            set.getString("name") to List(levels.length(), levels::getInt)
+        }
+    }
+
+    /** The track or the set of insignia of a deal. It is the first choice of the same [random] in [deal]. */
+    fun group(game: Game, level: Difficulty, random: Random): String =
+        if (game.name.endsWith("_UNITS")) setNames.filter { level.ordinal in it.second }.random(random).first
+        else trackNames.random(random)
+
     fun deal(game: Game, level: Difficulty, random: Random, art: (String) -> Int): ServiceRound {
         val advanced = level == Difficulty.TEEN
-        // Every entry opens the way to its own group, so long groups come up more often.
+        val group = group(game, level, random)
         if (game.name.endsWith("_UNITS")) {
-            val set = insignia(art).filter { level.ordinal in it.levels }.flatMap { set -> set.units.map { set } }.random(random)
+            val set = insignia(art).first { it.name == group }
             // Two insignia of the older players belong to nobody on the board.
             val drawn = set.units.shuffled(random).take(if (advanced) 5 else 3)
             return ServiceRound(set.question, set.name, drawn, false, set.wear, random)
         }
-        val track = tracks().flatMap { track -> track.ranks.map { track } }.random(random)
+        val track = tracks().first { it.name == group }
         // Only the numbered staircase uses the official order of the track.
         val items = track.ranks.indices.shuffled(random).take(3).let { if (advanced) it.sorted() else it }
             .map { track.ranks[it].let { (name, badge) -> ServiceItem(say(name), null, art(badge)) } }
@@ -103,7 +116,8 @@ internal fun ServiceScreen(game: Game, home: () -> Unit, level: Difficulty) {
         WarehouseScreen(home, level, game, remember(data) { data.equipment() })
     } else {
         val context = LocalContext.current
-        ChallengeRounds(game, home, level) { age, random ->
+        // Both levels share the cycle, so a track or a set comes back after all the others.
+        ChallengeRounds(game, home, level, { age, random -> listOf(data.group(game, age, random)) }) { age, random ->
             listOf(data.deal(game, age, random) { name ->
                 context.resources.getIdentifier(name, "drawable", context.packageName).also { check(it != 0) { name } }
             })

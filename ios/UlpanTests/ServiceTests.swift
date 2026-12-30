@@ -119,6 +119,18 @@ final class ServiceTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testEverySetIsPlayedBeforeOneComesBack() throws {
+        let card = try lesson("IDF", "UNITS")
+        let groups = ServiceRound.groups(card, level: .teen)
+        XCTAssertGreaterThan(groups.count, 3)
+        let played = groups.map { _ in
+            DealHistory.pickSubjects(key: "sets", from: groups, count: 1, id: { $0 })[0]
+        }
+        XCTAssertEqual(Set(played), Set(groups))
+        for group in groups { XCTAssertEqual(ServiceRound(card, level: .teen, group: group).heading, group) }
+    }
+
     private func checkCorrections(_ deal: ServiceRound) {
         var round = deal
         XCTAssertEqual(round.cards.sorted(), Array(round.pieces.indices))

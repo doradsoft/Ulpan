@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { DealHistory } from "../../src/core/dealHistory";
 import type { CatalogData } from "../../src/core/types";
 import {
   type Service,
   dealService,
+  serviceGroups,
   serviceNames,
 } from "../../src/games/engines/services";
 import {
@@ -196,4 +198,18 @@ test("Every depot deals four solvable boards and only gives credit for the assig
       }
     }
   }
+});
+
+test("Every set of insignia is played before one comes back", () => {
+  DealHistory.resetForTests();
+  const groups = serviceGroups(services.IDF, false, 3);
+  expect(groups.length).toBeGreaterThan(3);
+  const played = groups.map(
+    () => DealHistory.pickSubjects("sets", groups, (name) => name, 1)[0],
+  );
+  expect(new Set(played)).toEqual(new Set(groups));
+  for (const group of groups)
+    expect(dealService(services.IDF, false, 3, Math.random, group).title).toBe(
+      group,
+    );
 });

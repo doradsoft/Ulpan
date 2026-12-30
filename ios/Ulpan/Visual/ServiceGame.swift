@@ -75,15 +75,22 @@ struct ServiceRound {
         targets.map(\.name).joined(separator: "|") + ":" + cards.description
     }
 
-    init(_ lesson: Lesson, level: Level) {
+    /// The names of the tracks or the sets of insignia that a level plays, one in each deal.
+    static func groups(_ lesson: Lesson, level: Level) -> [String] {
+        let pack = ServicePack.pack(for: lesson)
+        if lesson.id.hasSuffix("_RANKS") { return pack.tracks.map(\.name) }
+        return pack.insignia.filter { $0.levels.contains(level.rawValue) }.map(\.name)
+    }
+
+    init(_ lesson: Lesson, level: Level, group: String? = nil) {
         let pack = ServicePack.pack(for: lesson)
         let teen = level == .teen
-        // Every entry opens the way to its own group, so long groups come up more often.
+        let group = group ?? Self.groups(lesson, level: level).randomElement()!
         if lesson.id.hasSuffix("_RANKS") {
             question = (teen ? Task.order : .insignia).rawValue
             ordering = teen
             wear = nil
-            let track = pack.tracks.flatMap { track in track.ranks.map { _ in track } }.randomElement()!
+            let track = pack.tracks.first { $0.name == group }!
             heading = track.name
             // Only the numbered staircase uses the official order of the track.
             let drawn = track.ranks.indices.shuffled().prefix(3)
@@ -92,8 +99,7 @@ struct ServiceRound {
                 return Pair(name: rank.name, clue: Pairs.placeNames[index], badge: rank.art)
             }
         } else {
-            let sets = pack.insignia.filter { $0.levels.contains(level.rawValue) }
-            let set = sets.flatMap { set in set.units.map { _ in set } }.randomElement()!
+            let set = pack.insignia.first { $0.name == group }!
             question = set.question
             ordering = false
             wear = set.wear
@@ -127,8 +133,12 @@ struct ServiceGame: View {
         }
         .onAppear {
             guard deal == nil else { return }
+            // Both levels share the cycle, so a track or a set comes back after all the others.
+            let group = DealHistory.pickSubjects(
+                key: s.id, from: ServiceRound.groups(s.lesson, level: s.level), count: 1, id: { $0 }
+            ).first
             deal = DealHistory.dealFresh(key: "\(s.id):\(s.level.rawValue)", signature: \.signature) {
-                ServiceRound(s.lesson, level: s.level)
+                ServiceRound(s.lesson, level: s.level, group: group)
             }
         }
     }

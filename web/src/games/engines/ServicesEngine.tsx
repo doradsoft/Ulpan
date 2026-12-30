@@ -16,6 +16,7 @@ import {
   type ServiceRound,
   type ServiceSlot,
   dealService,
+  serviceGroups,
 } from "./services";
 
 export default function ServicesEngine(props: GameEngineProps) {
@@ -32,17 +33,21 @@ export default function ServicesEngine(props: GameEngineProps) {
   const ranks = card.id.endsWith("_RANKS");
   const depot = card.id.endsWith("_DEPOT");
   const key = `${card.id}:${level}`;
-  const round = useMemo(
-    () =>
-      service && !depot
-        ? DealHistory.dealFresh(
-            key,
-            (board) => JSON.stringify([board.slots, board.tray]),
-            () => dealService(service, ranks, level),
-          )
-        : null,
-    [key, service, ranks, depot, level, dealNonce],
-  );
+  const round = useMemo(() => {
+    if (!service || depot) return null;
+    // Both levels share the cycle, so a track or a set comes back after all the others.
+    const [group] = DealHistory.pickSubjects(
+      card.id,
+      serviceGroups(service, ranks, level),
+      (name) => name,
+      1,
+    );
+    return DealHistory.dealFresh(
+      key,
+      (board) => JSON.stringify([board.slots, board.tray]),
+      () => dealService(service, ranks, level, Math.random, group),
+    );
+  }, [key, card.id, service, ranks, depot, level, dealNonce]);
   if (failed || (data && !service))
     return <p role="alert">לא ניתן לטעון את המשחק. נסו לרענן את הדף.</p>;
   if (!service) return <p role="status">טוענים…</p>;
