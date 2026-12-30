@@ -5,7 +5,7 @@
     "": {
       "name": "ulpan-web",
       "dependencies": {
-        "html-flip-book-vanilla": "0.1.5",
+        "html-flip-book-vanilla": "0.1.6",
         "next": "^16.0.0",
         "onnxruntime-web": "^1.21.0",
         "react": "^19.1.0",
@@ -195,7 +195,7 @@
 
     "hammerjs": ["hammerjs@2.0.10", "", {}, "sha512-DiE7YOin4llGUKAENkcX6k3fPlTaTocH7kw3bclnavUxQ6z+wRsbf0Dl7EyPi/WluWqVkb6Wn6Lj02gwOJ/TJQ=="],
 
-    "html-flip-book-vanilla": ["html-flip-book-vanilla@0.1.5", "", { "dependencies": { "hammerjs": "^2.0.10", "throttle-debounce": "^5.0.2", "type-fest": "^6.0.3" } }, "sha512-hNoVpNlbqOMDqyrDg3IPb7qsB+0Chie+Lzb2rRqyw9HTUYs64Mb8EtBZPqbQS03cb1z542fcpxKBeiTDw452uA=="],
+    "html-flip-book-vanilla": ["html-flip-book-vanilla@0.1.6", "", { "dependencies": { "hammerjs": "^2.0.10", "throttle-debounce": "^5.0.2", "type-fest": "^6.0.3" } }, "sha512-Kd/7ROE5QfediE7mCizubeMujYy7l3DXs0LdsFMzkcUjRESdiwFOTydd/hz8nqfP4psuYy+zzPUGdRBzq/tLog=="],
 
     "long": ["long@5.3.2", "", {}, "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA=="],
 
