@@ -329,14 +329,14 @@ internal class TrainRound(
                             detectDragGestures(onDragStart = {
                                 held = true
                                 pairs?.begin()
-                                reader.preview(word.reading)
+                                reader.lift(word.reading)
                             }, onDragCancel = { held = false; drag = Offset.Zero; over = null }, onDragEnd = {
                                 val thrown = drag.y < -size.height * 0.4f
                                 held = false
                                 val wagon = under()
                                 drag = Offset.Zero
                                 over = null
-                                if (thrown && word !in loaded.values && wagon != null) pairs?.drop(wagon, wagons[wagon], word) { give(word, it) } ?: give(word, wagon)
+                                if (thrown && word !in loaded.values && wagon != null) pairs?.drop(wagon, wagons[wagon], word) { give(word, it) } ?: reader.drop { give(word, wagon) }
                             }) { change, move ->
                                 change.consume()
                                 drag += move

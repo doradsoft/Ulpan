@@ -520,7 +520,7 @@ private struct OppositeMirrorBoard: View {
             let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("mirror")).onChanged { move in
                 if held != i {
                     s.pairs.lift()
-                    s.reader.preview(name)
+                    s.reader.lift(name)
                 }
                 held = i
                 drag = move.translation

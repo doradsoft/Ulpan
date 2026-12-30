@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { RegionBoard, ServiceMap } from "@/games/engines/serviceMap";
+import { monitorSpeech } from "./speechMonitor";
 import { type Page, expect, test } from "./test";
 
 const maps: Record<string, ServiceMap> = JSON.parse(
@@ -176,4 +177,29 @@ test("The puzzle can be skipped after one success, until the game is opened agai
   await page.goto("/game/judea_samaria_map/");
   await expect(map).toHaveAttribute("data-kind", "puzzle");
   await expect(skip).toHaveCount(0);
+});
+
+test("A dragged region says its name once, and the drop lets it finish", async ({
+  page,
+}) => {
+  const { trace } = await monitorSpeech(page);
+  const map = await open(page, "mda_map", 1);
+  await page.getByTestId("sound-toggle").click();
+  const board = maps.MDA.country;
+  const card = page.getByTestId("map-card").first();
+  const name = (await card.getAttribute("aria-label"))!;
+  const ends = async () => (await trace()).playback.filter((p) => !p.stopped);
+  // A long press loads the voice, so the drag below is quicker than the name.
+  await card.click({ delay: 600 });
+  await expect.poll(ends, { timeout: 40_000 }).toHaveLength(1);
+  await page.waitForTimeout(1500);
+  const before = (await trace()).playback.length;
+  await drag(page, await spot(page, board, name));
+  await expect(map.locator(`[data-region="${name}"]`)).toHaveAttribute(
+    "data-placed",
+    "true",
+  );
+  await page.waitForTimeout(2500);
+  const after = (await trace()).playback.slice(before);
+  expect(after.map((p) => p.stopped)).toEqual([false]);
 });

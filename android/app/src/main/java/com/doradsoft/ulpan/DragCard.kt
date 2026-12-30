@@ -97,7 +97,7 @@ internal fun <T> DragCard(
             detectDragGestures(onDragStart = {
                 held = true
                 pairs?.begin()
-                reader.preview(reading)
+                reader.lift(reading)
             }, onDragCancel = {
                 held = false
                 drag = Offset.Zero
@@ -109,7 +109,7 @@ internal fun <T> DragCard(
                 drag = Offset.Zero
                 over = null
                 hover(null)
-                if (place != null) pairs?.drop(place, places[place], tag, drop) ?: drop(place)
+                if (place != null) pairs?.drop(place, places[place], tag, drop) ?: reader.drop { drop(place) }
             }) { change, move ->
                 change.consume()
                 drag += move

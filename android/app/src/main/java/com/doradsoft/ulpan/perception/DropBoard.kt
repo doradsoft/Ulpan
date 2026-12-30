@@ -134,13 +134,13 @@ private fun <T : Any, D : Any> DropBoard(
             fall.animateTo(1f, tween(400, easing = LinearEasing))
             val next = game.drop(state, drop.piece, drop.target)
             if (next === state) {
-                answer(false)
+                reader.drop { answer(false) }
                 fall.animateTo(0f, tween(280))
                 state = state.copy(first = null)
             } else {
                 state = next
                 newest = game.pieces[drop.piece]
-                if (game.solved(next)) answer(true)
+                if (game.solved(next)) reader.drop { answer(true) }
             }
             flight = null
         }
@@ -160,7 +160,7 @@ private fun <T : Any, D : Any> DropBoard(
                             change.consume()
                             if (drag == null) {
                                 pairs?.begin()
-                                if (game.labelled) game.reading(game.pieces[piece])?.let { reader.read(it) }
+                                if (game.labelled) game.reading(game.pieces[piece])?.let(reader::lift)
                             }
                             drag = Drag(piece, change.position)
                         }

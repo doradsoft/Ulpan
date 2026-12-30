@@ -75,6 +75,7 @@ These are the owner's standing rules for every game, new or existing. An approva
 - Support native touch. Wherever something can be moved, let the player drag and drop it directly with a finger or a mouse, on Android, iOS and the website, without tapping it first. Keep tapping, keyboard and accessibility actions as alternatives.
 - Act on the object itself: tilt the jug, turn the hand of the clock, move the magnifying glass. Avoid artificial buttons such as "pour".
 - Drag only the object. Its card, frame and label stay in place.
+- Nothing moves by itself after a drop. The place of a used item stays empty, and the remaining items and the board stay where they are.
 - When joining pairs, let the player start from either side, by dragging or by tapping both.
 - Remove needless taps. Accept a correct answer by itself, without a "check" button, and move on to the next stage automatically. Keep a button only when pressing it is the answer.
 - When a later stage builds on an earlier one, such as stations on the regions of a map, offer a button that skips the earlier stage once it was completed. Remember this only until the player leaves the game. Entering again resets it.
@@ -86,6 +87,7 @@ These are the owner's standing rules for every game, new or existing. An approva
 - A child who cannot read must be able to play. Read the question aloud when a stage opens, and again when it is tapped.
 - A tap on an item or a target reads it when that tap does not submit an answer. When a tap does submit, a long press reads instead. A long press always works, and never selects, scores or reveals a hidden answer.
 - When two items are joined, read both, one after the other.
+- Say the name of a dragged item once per drag, not both on the way and at the drop. After a quick drag it may go on until the next drag starts.
 - Keep narration short. Word it so that it belongs to the scene and says what to do: "מתי הרכבת תגיע?", not "מתי מסיימים?" or a bare "חצי שעה".
 - Check stress, dagesh and vowels by ear, including beginnings of words. Say "ממממ" for a blank to complete, not "חסר". Read foreign words in their own language.
 - Reserve room for enlarged words in advance, so nothing on the screen moves. Highlight syllables for young children and whole words for older ones.

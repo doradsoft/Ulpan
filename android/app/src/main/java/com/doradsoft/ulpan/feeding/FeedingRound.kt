@@ -270,14 +270,14 @@ internal class FeedingRound(val tray: List<Guest>, val masked: Boolean) : Challe
                             detectDragGestures(onDragStart = {
                                 held = true
                                 pairs?.begin()
-                                if (!masked) reader.preview(guest.reading)
+                                if (!masked) reader.lift(guest.reading)
                             }, onDragCancel = { held = false; drag = Offset.Zero; over = null }, onDragEnd = {
                                 val thrown = drag.y < -size.height * 0.4f
                                 held = false
                                 val table = under()
                                 drag = Offset.Zero
                                 over = null
-                                if (thrown && guest !in seated && table != null) pairs?.drop(table, tables[table], guest) { give(guest, it) } ?: give(guest, table)
+                                if (thrown && guest !in seated && table != null) pairs?.drop(table, tables[table], guest) { give(guest, it) } ?: reader.drop { give(guest, table) }
                             }) { change, move ->
                                 change.consume()
                                 drag += move

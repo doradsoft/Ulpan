@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { Level } from "@/core/types";
@@ -1826,39 +1827,46 @@ function MagicSquaresGame(props: GameEngineProps) {
               justifyContent: "center",
             }}
           >
-            {round.tray.map((num, idx) => {
-              const used = Object.values(put).includes(idx);
-              if (used) return null;
-              const active = pickedStone === idx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  dir="ltr"
-                  {...drag((cell) => placeStone(idx, Number(cell)))}
-                  onClick={() => {
-                    if (chosenCell !== null && put[chosenCell] === undefined) {
-                      placeStone(idx, chosenCell);
-                    } else {
-                      dismissHint();
-                      setPickedStone(active ? null : idx);
-                    }
-                  }}
-                  style={{
-                    minWidth: 56,
-                    height: 52,
-                    borderRadius: 14,
-                    background: active ? "#FFF4D1" : "#FFFFFF",
-                    border: active ? "3px solid #E79D13" : "2px solid #C8D6D3",
-                    fontWeight: 800,
-                    fontSize: "1.2rem",
-                    cursor: "pointer",
-                  }}
-                >
-                  {num < 0 ? `−${-num}` : num}
-                </button>
-              );
-            })}
+            <KeepPlaces>
+              {round.tray.map((num, idx) => {
+                const used = Object.values(put).includes(idx);
+                if (used) return null;
+                const active = pickedStone === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    dir="ltr"
+                    {...drag((cell) => placeStone(idx, Number(cell)))}
+                    onClick={() => {
+                      if (
+                        chosenCell !== null &&
+                        put[chosenCell] === undefined
+                      ) {
+                        placeStone(idx, chosenCell);
+                      } else {
+                        dismissHint();
+                        setPickedStone(active ? null : idx);
+                      }
+                    }}
+                    style={{
+                      minWidth: 56,
+                      height: 52,
+                      borderRadius: 14,
+                      background: active ? "#FFF4D1" : "#FFFFFF",
+                      border: active
+                        ? "3px solid #E79D13"
+                        : "2px solid #C8D6D3",
+                      fontWeight: 800,
+                      fontSize: "1.2rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {num < 0 ? `−${-num}` : num}
+                  </button>
+                );
+              })}
+            </KeepPlaces>
           </div>
         ) : (
           <div

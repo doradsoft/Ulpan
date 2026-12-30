@@ -271,11 +271,11 @@ private struct ScoopCard: View {
 
     var body: some View {
         let movement = DragGesture(minimumDistance: 6).onChanged { move in
-            if drag == nil { s.reader.preview(reading) }
+            if drag == nil { s.reader.lift(reading) }
             drag = move.translation
         }.onEnded { move in
             drag = nil
-            if move.translation.height < -50 { give() }
+            if move.translation.height < -50 { s.reader.drop(give) }
         }
         return Button(action: give) {
             ControlFace(name: name, lit: lit) { Canvas { ctx, size in KitchenArt.scoop(size, big, powder, in: &ctx) }.carried(drag != nil, drag ?? .zero) }

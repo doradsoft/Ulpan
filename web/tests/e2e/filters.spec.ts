@@ -109,10 +109,10 @@ test("Emergency stays in the safety series and opens directly from the service t
   for (const id of Object.keys(services)) {
     const row = page.getByTestId(`carousel-${id}`);
     await expect(row.getByTestId(/^game-card-/)).toHaveCount(
-      id === "IDF" || id === "MDA" ? 4 : 5,
+      id === "POLICE" ? 5 : 4,
     );
     const lessons = ["RANKS", "DEPOT"];
-    if (id !== "MDA") lessons.push("UNITS");
+    if (id === "IDF" || id === "POLICE") lessons.push("UNITS");
     if (id !== "IDF") lessons.push("MAP");
     for (const lesson of lessons)
       await expect(row.getByTestId(`game-card-${id}_${lesson}`)).toHaveCount(1);

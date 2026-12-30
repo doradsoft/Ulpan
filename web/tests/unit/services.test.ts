@@ -48,7 +48,7 @@ test("Each service owns age-appropriate cards and a complete ordered set of badg
       .map((c) => c.id.slice(id.length + 1));
     expect(owned).toEqual([
       "RANKS",
-      ...(id === "MDA" ? [] : ["UNITS"]),
+      ...(["MDA", "FIRE_RESCUE"].includes(id) ? [] : ["UNITS"]),
       ...(id === "IDF" ? [] : ["MAP"]),
       "DEPOT",
     ]);
