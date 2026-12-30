@@ -8,8 +8,8 @@ options:
 packages:
   FlipBook:
     url: https://github.com/doradsoft/flip-book.git
-    # swift-v0.1.0 has a platform-specific tag, not a SwiftPM semantic version.
-    revision: 10c59fb4b0f849ea2987c57c2d15591a8a57cdaf
+    # v0.1.5
+    revision: b43f42c2476b4a9e0fa3585c47f44abc643f446e
 settings:
   base:
     SWIFT_VERSION: "5.0"

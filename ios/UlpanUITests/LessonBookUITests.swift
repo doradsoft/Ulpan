@@ -36,17 +36,17 @@ final class LessonBookUITests: XCTestCase {
         XCTFail("The used slip is still on the board: \(card.debugDescription)", file: file, line: line)
     }
 
-    @MainActor private func swipe(_ app: XCUIApplication, right: Bool) {
+    @MainActor private func swipe(_ app: XCUIApplication, forward: Bool, vertical: Bool = false) {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
         // Cross the halfway mark even on a tablet, then release without a fling.
-        let left = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.44))
-        let rightSide = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.44))
-        (right ? left : rightSide).press(forDuration: 0.08, thenDragTo: right ? rightSide : left,
-                                        withVelocity: .fast, thenHoldForDuration: 0.15)
+        let from = reader.coordinate(withNormalizedOffset: vertical ? CGVector(dx: 0.5, dy: 0.82) : CGVector(dx: 0.12, dy: 0.44))
+        let to = reader.coordinate(withNormalizedOffset: vertical ? CGVector(dx: 0.5, dy: 0.15) : CGVector(dx: 0.88, dy: 0.44))
+        (forward ? from : to).press(forDuration: 0.08, thenDragTo: forward ? to : from,
+                                   withVelocity: .fast, thenHoldForDuration: 0.15)
     }
 
-    @MainActor func testMonthDragAndButtonsAgreeInHebrewAndKeepTheQuestion() throws {
+    @MainActor func testVerticalMonthTurnsKeepTheGridUprightAndNeverAnswer() throws {
         let app = start("HEBREW_CALENDAR")
         let title = app.staticTexts["flip-page-label"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -54,27 +54,38 @@ final class LessonBookUITests: XCTestCase {
         let question = app.staticTexts["cal-question"].label
         // All BIG opening tasks have an adjacent month on either side.
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
-        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
         let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
         assertPage(app, start)
-        swipe(app, right: true)
+        swipe(app, forward: true)
+        assertPage(app, start)
+        XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
+        swipe(app, forward: true, vertical: true)
         assertPage(app, start + 1)
         app.buttons["flip-prev"].tap()
         assertPage(app, start)
-        swipe(app, right: false)
+        swipe(app, forward: false, vertical: true)
         assertPage(app, start - 1)
         app.buttons["flip-next"].tap()
         assertPage(app, start)
         XCTAssertEqual(app.staticTexts["cal-question"].label, question)
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
+
+        // A week is one row below. The twelfth is never a BIG answer, so
+        // tapping it after the turns should give immediate retry feedback.
+        let day = app.buttons["cal-day-\(start - 1)-12"]
+        let weekLater = app.buttons["cal-day-\(start - 1)-19"]
+        XCTAssertTrue(day.isHittable && weekLater.isHittable)
+        XCTAssertEqual(day.frame.midX, weekLater.frame.midX, accuracy: 2)
+        XCTAssertLessThan(day.frame.midY, weekLater.frame.midY)
+        day.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["retry"].waitForExistence(timeout: 3))
     }
 
     @MainActor func testSingleMonthLocksBothDirectionsButDaysRemainInteractive() {
         let app = start("HEBREW_CALENDAR", level: "LITTLE")
         let month = app.staticTexts["cal-month-title"].firstMatch
-        // A swipe over a day also taps it. The tenth is never the only answer, so the board stays
-        // open, while the fifteenth solves ט״ו בשבט and takes the hint away.
         let day = app.buttons["cal-day-0-10"]
         XCTAssertTrue(day.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["flip-next"].exists)
@@ -83,9 +94,10 @@ final class LessonBookUITests: XCTestCase {
         let original = month.label
         let question = app.staticTexts["cal-question"]
         let prompt = question.label
-        // Day 15 can be the only answer. Start both swipes on the noninteractive header.
-        month.swipeRight()
-        month.swipeLeft()
+        day.swipeUp()
+        day.swipeDown()
+        XCTAssertFalse(day.isSelected)
+        XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
         XCTAssertEqual(month.label, original)
         XCTAssertEqual(question.label, prompt)
         app.buttons["רמז"].tap()
@@ -107,14 +119,14 @@ final class LessonBookUITests: XCTestCase {
         if compact {
             assertPage(app, 1)
             XCTAssertFalse(previous.isEnabled)
-            swipe(app, right: false)
+            swipe(app, forward: false)
             assertPage(app, 1)
-            next.tap()
+            swipe(app, forward: true)
             assertPage(app, 2)
             XCTAssertFalse(next.isEnabled)
-            swipe(app, right: true)
+            swipe(app, forward: true)
             assertPage(app, 2)
-            swipe(app, right: false)
+            swipe(app, forward: false)
             assertPage(app, 1)
         } else {
             XCTAssertFalse(next.exists)

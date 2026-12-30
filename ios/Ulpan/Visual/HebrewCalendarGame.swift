@@ -244,6 +244,7 @@ struct HebrewCalendarGame: View {
 
 private struct HebrewCalendarBoard: View {
     @ObservedObject var s: GameSession
+    @Environment(\.verticalSizeClass) private var verticalSize
     let task: CalendarTask
     let total: Int
     @State private var progress: CalendarProgress
@@ -263,19 +264,16 @@ private struct HebrewCalendarBoard: View {
                 .multilineTextAlignment(.center).padding(.horizontal, 6)
                 .accessibilityIdentifier("cal-question")
             LessonBook(count: task.pages.count, page: $progress.page, unlocked: task.canFlip && !s.solved,
-                       hintPage: hintTarget?.monthIndex,
+                       axis: .vertical, hintPage: hintTarget?.monthIndex,
                        title: { "\(task.pages[$0].name) \(task.pages[$0].yearLabel)" },
                        destinations: { _ in EmptyView() }) { idx in
                 GeometryReader { area in
-                    let month = monthSheet(task.pages[idx], pageIndex: idx, hintTarget: hintTarget, state: state)
-                    if area.size.height < 300 {
-                        ScrollView(.vertical) { month.frame(height: 320) }
-                    } else {
-                        month
-                    }
+                    // Keep vertical swipes with FlipBook, even on a short landscape screen.
+                    monthSheet(task.pages[idx], pageIndex: idx, hintTarget: hintTarget, state: state,
+                               compact: area.size.height < 300)
                 }
             }
-            .frame(maxWidth: 560, maxHeight: .infinity)
+            .frame(maxWidth: verticalSize == .compact ? 760 : 560, maxHeight: .infinity)
         }
         .onAppear {
             s.begin(total: total, question: "מצאו וסמנו בלוח השנה", source: task.prompt, hint: true)
@@ -288,35 +286,35 @@ private struct HebrewCalendarBoard: View {
     }
 
     private func monthSheet(_ month: HebrewMonthPage, pageIndex: Int, hintTarget: CalendarTarget?,
-                            state: CalendarProgress) -> some View {
+                            state: CalendarProgress, compact: Bool) -> some View {
         let firstG = month.gregorian(of: 1), lastG = month.gregorian(of: month.daysCount)
         let gregHeader = firstG.1 == lastG.1
             ? "\(HebrewCalendarEngine.gregMonths[firstG.1]) \(firstG.0)"
             : "\(HebrewCalendarEngine.gregMonths[firstG.1])–\(HebrewCalendarEngine.gregMonths[lastG.1]) \(lastG.0)"
         let weeks = (month.firstWeekday + month.daysCount + 6) / 7
-        return VStack(spacing: 6) {
+        return VStack(spacing: compact ? 2 : 6) {
             HStack {
                 Text("\(month.name) \(month.yearLabel)")
-                    .font(.perek(22, .bold)).foregroundStyle(.white)
+                    .font(.perek(compact ? 16 : 22, .bold)).foregroundStyle(.white)
                     .accessibilityIdentifier("cal-month-title")
                 Spacer()
                 Text(task.showGregorian ? "\(gregHeader) · \(month.daysCount) ימים" : "\(month.daysCount) ימים")
                     .font(.perek(.caption, .bold)).foregroundStyle(Color(hex: "FFF2C6"))
             }
-            .padding(.horizontal, 12).padding(.vertical, 6)
+            .padding(.horizontal, 12).padding(.vertical, compact ? 2 : 6)
             .background(Color.tealGame, in: RoundedRectangle(cornerRadius: 12))
 
             HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { wd in
                     Text(HebrewCalendarEngine.weekdayShort[wd])
                         .font(.perek(.caption, .bold)).foregroundStyle(Color.ink)
-                        .frame(maxWidth: .infinity).padding(.vertical, 3)
+                        .frame(maxWidth: .infinity).padding(.vertical, compact ? 0 : 3)
                         .background(wd == 6 ? Color(hex: "FFEDC1") : Color(hex: "E7F2EE"),
                                     in: RoundedRectangle(cornerRadius: 6))
                 }
             }
 
-            VStack(spacing: 4) {
+            VStack(spacing: compact ? 2 : 4) {
                 ForEach(0..<weeks, id: \.self) { w in
                     HStack(spacing: 4) {
                         ForEach(0..<7, id: \.self) { wd in
@@ -333,24 +331,13 @@ private struct HebrewCalendarBoard: View {
                                 let edge: Color = isFound ? Color(hex: "1F9D55") : isWrong ? Color(hex: "B52F1E")
                                     : isHint ? Color(hex: "D8943A") : Color(hex: "D4DDD9")
                                 Button { tap(pageIndex, day) } label: {
-                                    VStack(spacing: 1) {
-                                        Text(HebrewCalendarEngine.dayLetters[day])
-                                            .font(.perek(.caption, .bold)).foregroundStyle(Color.ink).lineLimit(1)
-                                        if let badge {
-                                            Text(badge).font(.perek(fixed: 9, .bold))
-                                                .foregroundStyle(Color.tealGame).lineLimit(1).minimumScaleFactor(0.75)
-                                        }
-                                        if task.showGregorian {
-                                            let g = month.gregorian(of: day)
-                                            Text("\(g.2)/\(g.1)").font(.perek(fixed: 9))
-                                                .foregroundStyle(Color(hex: "5D7673")).lineLimit(1)
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    .background(bg, in: RoundedRectangle(cornerRadius: 8))
-                                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(edge, lineWidth: isFound || isHint || isWrong ? 2 : 1))
+                                    dateLabel(month, day: day, badge: badge, compact: compact)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        .background(bg, in: RoundedRectangle(cornerRadius: 8))
+                                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(edge, lineWidth: isFound || isHint || isWrong ? 2 : 1))
                                 }
-                                .buttonStyle(.plain).disabled(s.solved)
+                                // Require a tap, even when a locked page has no pager to cancel a drag.
+                                .buttonStyle(AnswerStyle()).disabled(s.solved)
                                 .accessibilityAddTraits(isFound ? .isSelected : [])
                                 .accessibilityValue(isHint ? "רמז" : isWrong ? "נסו שוב" : "")
                                 .accessibilityIdentifier("cal-day-\(pageIndex)-\(day)")
@@ -362,7 +349,28 @@ private struct HebrewCalendarBoard: View {
                 }
             }
         }
-        .padding(10).background(Color(hex: "FFFCF5"))
+        .padding(compact ? 4 : 10).background(Color(hex: "FFFCF5"))
+    }
+
+    private func dateLabel(_ month: HebrewMonthPage, day: Int, badge: String?, compact: Bool) -> some View {
+        let layout = compact ? AnyLayout(HStackLayout(spacing: 2)) : AnyLayout(VStackLayout(spacing: 1))
+        return layout {
+            Text(HebrewCalendarEngine.dayLetters[day])
+                .font(.perek(.caption, .bold)).foregroundStyle(Color.ink).lineLimit(1)
+            if badge != nil || task.showGregorian {
+                VStack(spacing: compact ? 0 : 1) {
+                    if let badge {
+                        Text(badge).font(.perek(fixed: 9, .bold))
+                            .foregroundStyle(Color.tealGame).lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                    if task.showGregorian {
+                        let g = month.gregorian(of: day)
+                        Text("\(g.2)/\(g.1)").font(.perek(fixed: 9))
+                            .foregroundStyle(Color(hex: "5D7673")).lineLimit(1)
+                    }
+                }
+            }
+        }
     }
 
     private func tap(_ monthIndex: Int, _ day: Int) {

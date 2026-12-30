@@ -2,17 +2,16 @@ import XCTest
 @testable import Ulpan
 
 final class LessonBookTests: XCTestCase {
-    func testRightwardDragRevealsTheFollowingLogicalPage() {
+    func testHebrewReaderUsesLogicalPageIDsAndNativeRTLScrolling() {
         for count in [2, 12, 13] {
-            for current in 0..<count {
-                let pages = LessonBookPages(count: count, current: current, unlocked: true)
-                let leaves = Array(pages.physicalOrder)
-                let position = count - current - 1
-                XCTAssertEqual(leaves[position], current)
-                XCTAssertEqual(pages.nextEnabled, position > 0)
-                XCTAssertEqual(pages.previousEnabled, position + 1 < count)
-                if pages.nextEnabled { XCTAssertEqual(leaves[position - 1], current + 1) }
-                if pages.previousEnabled { XCTAssertEqual(leaves[position + 1], current - 1) }
+            let pages = LessonBookPages(count: count, current: 0, unlocked: true)
+            XCTAssertEqual(pages.descriptors.map(\.id), Array(0..<count))
+            XCTAssertTrue(pages.descriptors.allSatisfy { !$0.hasCompanion })
+            for reduced in [false, true] {
+                let reader = pages.configuration(reduceMotion: reduced)
+                XCTAssertEqual(reader.transitionStyle, .scroll)
+                XCTAssertEqual(reader.layoutDirection, .rightToLeft)
+                XCTAssertEqual(reader.reduceMotion, reduced)
             }
         }
     }
