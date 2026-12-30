@@ -10,6 +10,8 @@ export interface RegionPiece {
   outline: number[];
   /** More outlines: islands, and holes for a country within this one. */
   islands?: number[][];
+  /** Too small for a loose piece, so it is on the map from the start. */
+  fixed?: boolean;
   /** A country has a shape for its card, in a square of 100 units. */
   stations: { name: string; at: Point; shape?: number[][] }[];
 }
@@ -86,7 +88,7 @@ const cardCount: Record<number, number> = { 1: 4, 2: 6, 3: 8 };
 
 function puzzle(board: RegionBoard, level: Level, rng: () => number): MapRound {
   const order = shuffleArray(
-    board.pieces.map((_, i) => i),
+    board.pieces.map((_, i) => i).filter((i) => !board.pieces[i].fixed),
     rng,
   );
   // A continent has more countries than fit in one round. The others help to find the place.
@@ -99,7 +101,9 @@ function puzzle(board: RegionBoard, level: Level, rng: () => number): MapRound {
     cards: order
       .slice(0, count)
       .map((region) => ({ name: board.pieces[region].name, region })),
-    ready: order.slice(count),
+    ready: board.pieces
+      .map((_, i) => i)
+      .filter((i) => !order.slice(0, count).includes(i)),
     outlined: level < 3,
     dots: false,
   };

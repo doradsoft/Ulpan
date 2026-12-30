@@ -12,7 +12,11 @@ internal typealias MapRing = List<MapPoint>
 /** A country has a [shape] for its card, in a square of 100 units. */
 internal data class MapStation(val name: String, val at: MapPoint, val shape: List<MapRing> = emptyList())
 /** The first of the [rings] is the outline. The others are islands, or holes for a country within this one. */
-internal class MapPiece(val name: String, val label: MapPoint, val rings: List<MapRing>, val stations: List<MapStation>) {
+internal class MapPiece(
+    val name: String, val label: MapPoint, val rings: List<MapRing>, val stations: List<MapStation>,
+    /** Too small for a loose piece, so it is on the map from the start. */
+    val fixed: Boolean = false,
+) {
     val outline get() = rings.first()
     val left = rings.minOf { ring -> ring.minOf { it.x } }
     val top = rings.minOf { ring -> ring.minOf { it.y } }
@@ -51,6 +55,8 @@ internal class RegionBoard(
     /** Whether the board is a part of the country, with land around it and not sea. */
     val inland: Boolean,
 ) {
+    /** The map of the world, or of a continent. */
+    val world get() = !inland && lens == null
     fun zoomAt(point: MapPoint) = if (lens != null && point in lens) lens.zoom else 1f
 
     /** The place on the map under a point of the board, which may be seen through the lens. */
@@ -123,7 +129,7 @@ internal class ServiceMap(data: JSONObject) {
             listOf(piece.getJSONArray("outline").ring()) + piece.optJSONArray("islands")?.rings().orEmpty(),
             piece.getJSONArray("stations").objects().map {
                 MapStation(it.getString("name"), it.getJSONArray("at").point(), it.optJSONArray("shape")?.rings().orEmpty())
-            })
+            }, piece.optBoolean("fixed"))
     }, data.optJSONObject("lens")?.let { lens ->
         fun value(key: String) = lens.getDouble(key).toFloat()
         MapLens(value("x"), value("y"), value("w"), value("h"), value("zoom"), value("dx"), value("dy"))
@@ -131,7 +137,8 @@ internal class ServiceMap(data: JSONObject) {
         data.optJSONArray("land")?.rings().orEmpty(), !data.has("lens") && !data.has("size"))
 
     private fun puzzle(board: RegionBoard, level: Difficulty, random: Random): MapDeal {
-        val order = board.pieces.indices.shuffled(random)
+        val (fixed, loose) = board.pieces.indices.partition { board.pieces[it].fixed }
+        val order = loose.shuffled(random)
         val count = minOf(order.size, when {
             level == Difficulty.LITTLE -> 6
             // A continent has more countries than fit in one round. The others help to find the place.
@@ -139,7 +146,7 @@ internal class ServiceMap(data: JSONObject) {
             else -> order.size
         })
         return MapDeal(board, true, board.puzzle, order.take(count).map { MapCard(board.pieces[it].name, it) },
-            order.drop(count).toSet(), level != Difficulty.TEEN, false)
+            (order.drop(count) + fixed).toSet(), level != Difficulty.TEEN, false)
     }
 
     private fun stations(board: RegionBoard, level: Difficulty, random: Random): MapDeal {

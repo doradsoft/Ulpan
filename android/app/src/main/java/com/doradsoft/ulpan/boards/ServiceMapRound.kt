@@ -244,7 +244,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
                 }
             }
             .graphicsLayer { translationX = sin(shake * 22f) * 10.dp.toPx() * shake }
-            .background(Color.White, shape).border(if (lit) 4.dp else 2.dp, if (lit) amber else Color(0xFFDFD5BF), shape)
+            .clip(shape).background(Color.White).border(if (lit) 4.dp else 2.dp, if (lit) amber else Color(0xFFDFD5BF), shape)
             .answerClick(onPreview = { reader.preview(names[i]) }) { choose(i, reader) }
             .semantics(mergeDescendants = true) {
                 contentDescription = card.name
@@ -314,9 +314,9 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     /** Draws the map once at its own size and once through the lens. Lines and names don't grow with it. */
     private fun DrawScope.layer(text: TextMeasurer, unit: Float, origin: Offset, zoom: Float, hinted: Int?) {
         // A map of one district has room for large names.
-        val big = if (board.lens == null) 1.45f else 1f
+        val big = if (board.lens == null && !(board.world && board.stations.isNotEmpty())) 1.45f else 1f
         fun written(name: String, at: MapPoint) = (board.lens?.fits(name, at) == true) == zoom > 1f
-        val line = 1.2f * unit / zoom * (if (zoom > 1f) 1.4f else 1f)
+        val line = (if (board.world) .7f else 1.2f) * unit / zoom * (if (zoom > 1f) 1.4f else 1f)
         fun at(p: MapPoint) = origin + Offset(p.x, p.y) * unit
         withTransform({
             translate(origin.x, origin.y)
@@ -349,18 +349,22 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
         }
         for ((i, piece) in board.pieces.withIndex()) {
             if (!shown(i) || !written(piece.name, piece.label)) continue
-            // The sea and the plain land leave room for the name of a small country.
-            val least = if (board.inland || board.lens != null) 0f else 6.5f
-            val height = minOf(11f * big / zoom, maxOf(least, piece.width * 1.5f / piece.name.length)) * unit * (if (zoom > 1f) 1.15f else 1f)
-            write(piece.name, at(piece.label), height, Color(0xFF1F3340), if (deal.puzzle) 1f else .62f)
+            // The sea and the plain land leave room for the name of a small country, and every word gets a line.
+            val lines = if (board.world) piece.name.split(' ') else listOf(piece.name)
+            val fit = piece.width * 1.5f / lines.maxOf { it.length }
+            val height = minOf(11f * big / zoom, if (board.world) maxOf(6.5f, fit) else fit) * unit * (if (zoom > 1f) 1.15f else 1f)
+            for ((k, word) in lines.withIndex()) {
+                val middle = at(piece.label) + Offset(0f, (k - (lines.size - 1) / 2f) * height)
+                write(word, middle, height, Color(0xFF1F3340), if (deal.puzzle) 1f else .62f)
+            }
         }
         for ((i, card) in cards.withIndex()) {
             val spot = card.at?.let(::at) ?: continue
             val done = i in placed
             if (!done && !deal.dots) continue
-            val pinned = unit / zoom * (if (zoom > 1f) 1.25f else if (board.inland || board.lens != null) big else 1.15f)
+            val pinned = unit / zoom * (if (zoom > 1f) 1.25f else if (board.world) .85f else big)
             pin(spot, pinned, done)
-            if (written(card.name, card.at)) write(card.name, spot + Offset(0f, 6.5f * pinned), 7 * pinned, Color(0xFF6D1712))
+            if (written(card.name, card.at)) write(card.name, spot + Offset(0f, 6.5f * pinned), (if (board.world) 7.6f else 7f) * pinned, Color(0xFF6D1712))
         }
     }
 
@@ -373,7 +377,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             scale(unit, unit, Offset.Zero)
         }) {
             drawPath(shapes[card], Color(0xFF8FC58A))
-            drawPath(shapes[card], border, style = Stroke(1.5.dp.toPx() / unit, join = StrokeJoin.Round))
+            drawPath(shapes[card], border, style = Stroke(1.dp.toPx() / unit, join = StrokeJoin.Round))
         }
         return true
     }

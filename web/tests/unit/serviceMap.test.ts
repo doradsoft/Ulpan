@@ -100,8 +100,16 @@ test("Countries go on the world, and then build their continent", () => {
   expect(home("ישראל")).toBe("אסיה");
   expect(home("מצרים")).toBe("אפריקה");
   for (const board of [world.country, ...world.districts])
-    for (const [i, piece] of board.pieces.entries())
-      expect(regionAt(board, piece.label)).toBe(i);
+    for (const [i, piece] of board.pieces.entries()) {
+      // The name of a fixed piece stands beside it.
+      if (!piece.fixed) expect(regionAt(board, piece.label)).toBe(i);
+      for (const { name, at } of piece.stations)
+        expect(`${name} ${regionAt(board, at)}`).toBe(`${name} ${i}`);
+    }
+  const asia = dealMap(world, 3, Math.random, [world.districts[0]])[2];
+  const israel = asia.board.pieces.findIndex((p) => p.name === "ישראל");
+  expect(asia.ready).toContain(israel);
+  expect(asia.cards.filter((c) => c.region === israel)).toEqual([]);
   // A country that is on both boards belongs to the same continent.
   for (const board of world.districts)
     for (const { name } of board.pieces)

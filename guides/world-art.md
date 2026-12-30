@@ -68,6 +68,7 @@ Inspect the new ring, coastline and capital together at phone size.
 - **The world** is in the Equal Earth projection, which keeps the true areas, so Africa is seen in its real size.
   The map ends in the Bering Strait. Antarctica is left out, because it has no countries.
 - **A continent** is in an equal-area projection around its middle.
+  ארץ ישראל is on the map of אסיה from the start, with its name on the sea, because it is too small for a loose piece.
 - **Continents** follow the source. The line of the Urals divides Russia between Europe and Asia. Overseas lands,
   such as French Guiana, belong to the continent where they are. Far lands are left out of the shape of a country.
 - **Cards** leave out countries on two continents, and Somalia, whose borders are disputed.

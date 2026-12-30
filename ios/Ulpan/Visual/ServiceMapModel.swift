@@ -18,6 +18,9 @@ struct ServiceMap: Decodable, Sendable {
         /// More outlines: islands, and holes for a country within this one.
         private let islands: [[CGFloat]]?
         let stations: [Station]
+        /// Too small for a loose piece, so it is on the map from the start.
+        private let fixed: Bool?
+        var isFixed: Bool { fixed ?? false }
 
         var center: CGPoint { CGPoint(x: label[0], y: label[1]) }
         var points: [CGPoint] { ServiceMap.points(outline) }
@@ -66,6 +69,9 @@ struct ServiceMap: Decodable, Sendable {
         var height: CGFloat { size?[1] ?? 490 }
         /// Whether the board is a part of the country, with land around it and not sea.
         var inland: Bool { lens == nil && size == nil }
+
+        /// The map of the world, or of a continent.
+        var world: Bool { size != nil }
 
         func zoom(at point: CGPoint) -> CGFloat { lens.map { $0.frame.contains(point) ? $0.zoom : 1 } ?? 1 }
 
@@ -165,7 +171,7 @@ struct MapRound {
     }
 
     init(puzzle board: ServiceMap.Board, level: Level) {
-        let order = board.pieces.indices.shuffled()
+        let order = board.pieces.indices.filter { !board.pieces[$0].isFixed }.shuffled()
         // A continent has more countries than fit in one round. The others help to find the place.
         let most = board.stations.isEmpty ? (level == .big ? 8 : 12) : order.count
         let count = min(level == .little ? 6 : most, order.count)
@@ -173,7 +179,7 @@ struct MapRound {
         question = board.puzzle
         isPuzzle = true
         cards = order.prefix(count).map { Card(name: board.pieces[$0].name, region: $0) }
-        ready = Set(order.dropFirst(count))
+        ready = Set(board.pieces.indices).subtracting(order.prefix(count))
         outlined = level != .teen
         dots = false
     }

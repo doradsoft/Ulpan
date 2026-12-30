@@ -58,7 +58,9 @@ class ServiceMapTest {
         assertTrue(cards.size >= 50 && cards.size == cards.distinctBy { it.name }.size && cards.all { it.shape.isNotEmpty() })
         for (board in world.boards) {
             for ((i, piece) in board.pieces.withIndex()) {
-                assertEquals(piece.name, i, board.regionAt(piece.label))
+                // The name of a fixed piece stands beside it.
+                if (!piece.fixed) assertEquals(piece.name, i, board.regionAt(piece.label))
+                for (station in piece.stations) assertEquals(station.name, i, board.regionAt(station.at))
                 assertNotNull(piece.name, voice.resolve(piece.name))
                 for (station in piece.stations) assertNotNull(station.name, voice.resolve(station.name))
             }
@@ -68,6 +70,7 @@ class ServiceMapTest {
         for ((level, sizes) in listOf(Difficulty.LITTLE to listOf(6, 4), Difficulty.BIG to listOf(6, 6, 8), Difficulty.TEEN to listOf(6, 8, 12, 12))) {
             val rounds = world.deal(level, Random(5)).map { ServiceMapRound(it, voice) }
             assertEquals(sizes, rounds.map { it.cards.size })
+            for (round in rounds) assertTrue(round.cards.none { round.board.pieces[it.region].fixed })
             // Only the world is the base of a later round.
             assertEquals(rounds.indices.map { it == 0 }, rounds.map { it.foundation })
         }

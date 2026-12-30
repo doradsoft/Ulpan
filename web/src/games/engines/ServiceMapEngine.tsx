@@ -289,9 +289,10 @@ function MapBoard({
     (over ? mapPoint(board, over).zoom : 1);
 
   function layer(zoomed: boolean) {
-    const line = zoomed ? 0.5 : 1.1;
+    const world = !!board.size;
+    const line = zoomed ? 0.5 : world ? 0.7 : 1.1;
     // A map of one district has room for large names.
-    const big = lens ? 1 : 1.45;
+    const big = lens || (world && board.stations) ? 1 : 1.45;
     const dots = cards
       .map((card, i) => ({ ...card, i }))
       .filter(({ at, i }) => at && (round.dots || placed.includes(i)));
@@ -339,12 +340,10 @@ function MapBoard({
         )}
         {board.pieces.map((piece, i) => {
           const { w } = bounds(piece);
-          // The sea and the plain land leave room for the name of a small country.
-          const least = board.size ? 6.5 : 0;
-          const font = Math.min(
-            11 * big,
-            Math.max(least, (w * 1.5) / piece.name.length),
-          );
+          // The sea and the plain land leave room for the name of a small country, and every word gets a line.
+          const lines = world ? piece.name.split(" ") : [piece.name];
+          const fit = (w * 1.5) / Math.max(...lines.map((l) => l.length));
+          const font = Math.min(11 * big, world ? Math.max(6.5, fit) : fit);
           if (
             !shown.has(i) ||
             inLens(board, piece.name, piece.label) !== zoomed
@@ -360,14 +359,24 @@ function MapBoard({
               strokeWidth={zoomed ? 0.8 : 2}
               data-quiet={!puzzle || undefined}
             >
-              {piece.name}
+              {lines.length === 1
+                ? piece.name
+                : lines.map((word, k) => (
+                    <tspan
+                      key={word}
+                      x={piece.label[0]}
+                      y={piece.label[1] + (k - (lines.length - 1) / 2) * font}
+                    >
+                      {word}
+                    </tspan>
+                  ))}
             </text>
           );
         })}
         {dots.map(({ at, name, i }) => (
           <g
             key={name}
-            transform={`translate(${at!.join(" ")}) scale(${zoomed ? 0.42 : board.size ? 1.15 : big})`}
+            transform={`translate(${at!.join(" ")}) scale(${zoomed ? 0.42 : world ? 0.85 : big})`}
             data-station={zoomed ? undefined : name}
           >
             <path
@@ -377,7 +386,7 @@ function MapBoard({
               strokeWidth={0.8}
             />
             {inLens(board, name, at!) === zoomed && (
-              <text y={6.5} className={styles.town} fontSize={7}>
+              <text y={6.5} className={styles.town} fontSize={world ? 7.6 : 7}>
                 {name}
               </text>
             )}
@@ -546,7 +555,7 @@ const Shape = ({ rings }: { rings: number[][] }) => (
       fill="#8fc58a"
       fillRule="evenodd"
       stroke="#3f5663"
-      strokeWidth={2}
+      strokeWidth={1.2}
       strokeLinejoin="round"
     />
   </svg>

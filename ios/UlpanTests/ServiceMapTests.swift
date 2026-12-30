@@ -46,7 +46,11 @@ final class ServiceMapTests: XCTestCase {
         XCTAssertTrue(cards.allSatisfy { $0.shape != nil })
         for board in map.boards {
             XCTAssertFalse(board.inland)
-            for (i, piece) in board.pieces.enumerated() { XCTAssertEqual(board.region(at: piece.center), i, piece.name) }
+            for (i, piece) in board.pieces.enumerated() {
+                // The name of a fixed piece stands beside it.
+                if !piece.isFixed { XCTAssertEqual(board.region(at: piece.center), i, piece.name) }
+                for station in piece.stations { XCTAssertEqual(board.region(at: station.point), i, station.name) }
+            }
         }
         XCTAssertEqual(map.deal(.little).map(\.cards.count), [6, 4])
         XCTAssertEqual(map.deal(.big).map(\.cards.count), [6, 6, 8])

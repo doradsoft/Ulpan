@@ -119,9 +119,10 @@ private struct ServiceMapBoard: View {
     private func layer(_ context: inout GraphicsContext, unit: CGFloat, origin: CGPoint, zoom: CGFloat) {
         let place = CGAffineTransform(translationX: origin.x, y: origin.y).scaledBy(x: unit, y: unit)
         // A map of one district has room for large names.
-        let big: CGFloat = round.board.lens == nil ? 1.45 : 1, world = !round.board.inland && round.board.lens == nil
+        let world = round.board.world
+        let big: CGFloat = round.board.lens == nil && !(world && !round.board.stations.isEmpty) ? 1.45 : 1
         func written(_ name: String, _ point: CGPoint) -> Bool { (round.board.lens?.fits(name, at: point) ?? false) == (zoom > 1) }
-        let line = 1.2 * unit / zoom * (zoom > 1 ? 1.4 : 1)
+        let line = (world ? 0.7 : 1.2) * unit / zoom * (zoom > 1 ? 1.4 : 1)
         let pieces = round.board.pieces, whole = FillStyle(eoFill: true)
         if let rest = round.board.land { context.fill(Path(ServiceMap.path(rest)).applying(place), with: .color(land), style: whole) }
         for (i, piece) in pieces.enumerated() {
@@ -138,12 +139,17 @@ private struct ServiceMapBoard: View {
         }
         for (i, piece) in pieces.enumerated() where round.shows(i) && written(piece.name, piece.center) {
             let width = piece.path.boundingBox.width
-            // The sea and the plain land leave room for the name of a small country.
-            let least: CGFloat = world ? 6.5 : 0
-            let height = min(11 * big / zoom, max(least, width * 1.5 / CGFloat(piece.name.count))) * unit * (zoom > 1 ? 1.15 : 1)
-            write(piece.name, &context, at: piece.center.applying(place), height: height, ink: "1F3340", opacity: round.isPuzzle ? 1 : 0.62)
+            // The sea and the plain land leave room for the name of a small country, and every word gets a line.
+            let lines = world ? piece.name.components(separatedBy: " ") : [piece.name]
+            let fit = width * 1.5 / CGFloat(lines.map(\.count).max() ?? 1)
+            let height = min(11 * big / zoom, world ? max(6.5, fit) : fit) * unit * (zoom > 1 ? 1.15 : 1)
+            let center = piece.center.applying(place)
+            for (k, word) in lines.enumerated() {
+                let y = center.y + (CGFloat(k) - CGFloat(lines.count - 1) / 2) * height
+                write(word, &context, at: CGPoint(x: center.x, y: y), height: height, ink: "1F3340", opacity: round.isPuzzle ? 1 : 0.62)
+            }
         }
-        let pinned = unit / zoom * (zoom > 1 ? 1.25 : world ? 1.15 : big)
+        let pinned = unit / zoom * (zoom > 1 ? 1.25 : world ? 0.85 : big)
         for (i, card) in round.cards.enumerated() {
             let done = round.placed.contains(i)
             guard let spot = card.at, done || round.dots else { continue }
@@ -152,7 +158,7 @@ private struct ServiceMapBoard: View {
             context.fill(pin, with: .color(done ? Color(hex: "C4372F") : .white))
             context.stroke(pin, with: .color(Color(hex: "5B2320")), lineWidth: 0.8 * pinned)
             guard written(card.name, spot) else { continue }
-            write(card.name, &context, at: CGPoint(x: at.x, y: at.y + 6.5 * pinned), height: 7 * pinned, ink: "6D1712")
+            write(card.name, &context, at: CGPoint(x: at.x, y: at.y + 6.5 * pinned), height: (world ? 7.6 : 7) * pinned, ink: "6D1712")
         }
     }
 
@@ -310,7 +316,7 @@ private struct CountryShape: View {
         let path = Path(ServiceMap.path(rings)).applying(CGAffineTransform(translationX: box.minX, y: box.minY)
             .scaledBy(x: box.width / 100, y: box.width / 100))
         context.fill(path, with: .color(Color(hex: "8FC58A")), style: FillStyle(eoFill: true))
-        context.stroke(path, with: .color(outlineInk), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+        context.stroke(path, with: .color(outlineInk), style: StrokeStyle(lineWidth: 1, lineJoin: .round))
     }
 
     var body: some View {

@@ -151,8 +151,10 @@ def name_at(geometry, name, limit=11):
     """The middle of a name, inside of the largest part as far as it goes."""
     area = max(polygons(geometry), key=lambda g: g.area)
     left, top, right, bottom = area.bounds
-    size = min(limit, (right - left) * 1.5 / len(name))
-    wide, high = len(name) * size * .27, size * .5
+    # Every word has a line of its own.
+    longest, lines = max(map(len, name.split())), len(name.split())
+    size = min(limit, max(6.5, (right - left) * 1.5 / longest))
+    wide, high = longest * size * .27, size * .5 * lines
     best = (-1, -1, 0, 0)
     for i in range(1, 30):
         for j in range(1, 30):
@@ -195,9 +197,17 @@ def world_board(world):
     for place, area in lands.items():
         towns = []
         for code in CARDS[place].split():
-            spot = frame(project(past(world.main(code)))).representative_point()
+            largest = max(polygons(past(world.main(code))), key=lambda g: g.area)
+            spot = frame(project(largest)).representative_point()
             towns.append(dict(name=NAMES[code], at=[round(spot.x, 1), round(spot.y, 1)], shape=portrait(world, code)))
-        pieces.append(piece(place, frame(area), towns))
+        row = piece(place, frame(area), towns)
+        # A small island is seen when its country has a card.
+        for code, town in zip(CARDS[place].split(), towns):
+            if not sum(shapely.Polygon(list(zip(r[::2], r[1::2]))).contains(Point(town["at"])) for r in [row["outline"], *row.get("islands", [])]) % 2:
+                islands = max(polygons(past(world.main(code))), key=lambda g: g.area)
+                shown = frame(project(islands)).buffer(.3)
+                row.setdefault("islands", []).extend(rings(shown, .1, .1))
+        pieces.append(row)
     pieces.sort(key=lambda p: -shapely.Polygon(list(zip(p["outline"][::2], p["outline"][1::2]))).area)
     return dict(puzzle=WORLD_QUESTION, stations=COUNTRIES_QUESTION, size=[frame.width, frame.height], pieces=pieces)
 
@@ -212,6 +222,11 @@ def continent_board(world, place, at, window, pieces):
     rest = drawn(unary_union([g.buffer(.02) for code, _, g in world.parts() if code not in pieces]))
     rows = [piece(name, drawn(world.main(code)), limit=16) for code, name in pieces.items()]
     rows.sort(key=lambda p: -shapely.Polygon(list(zip(p["outline"][::2], p["outline"][1::2]))).area)
+    if place == "אסיה":
+        # ארץ ישראל is too small for a loose piece, so it is on the map from the start, with its name on the sea.
+        israel = piece(NAMES["ISR"], drawn(world.main("ISR")))
+        west = min(israel["outline"][::2])
+        rows.append(israel | dict(label=[round(west - 10, 1), israel["label"][1]], fixed=True))
     return dict(puzzle=f"הרכיבו את מפת {place}", stations="", size=[frame.width, frame.height], land=rings(rest), pieces=rows)
 
 
