@@ -47,6 +47,7 @@ export function KeepPlaces({ children }: { children: React.ReactNode }) {
       ? cloneElement(piece, {
           disabled: true,
           "data-drag-piece": undefined,
+          "aria-pressed": undefined,
           "data-testid": undefined,
           style: {
             ...(piece.props.style as React.CSSProperties),
