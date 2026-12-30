@@ -45,7 +45,7 @@ def inputs(suite, paths):
             return suite == "jvm"
         if path.startswith(("android/app/src/androidTest/", "android/app/src/impactAndroid/")):
             return suite == "device"
-        return path.startswith("android/") or path == "docs/index.html"
+        return path.startswith(("android/", "native/voice/android/")) or path == "docs/index.html"
 
     return {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
             for path in paths if relevant(path) and (ROOT / path).is_file()}

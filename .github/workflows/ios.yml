@@ -85,7 +85,7 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ios/.build
-          key: ios-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/setup.sh', 'ios/tools/onnx.py') }}
+          key: ios-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/setup.sh', 'ios/tools/onnx.py', 'native/voice/apple/SHA256SUMS') }}
       - name: Generate Ulpan workspace and install dependencies
         run: |
           if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi

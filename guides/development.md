@@ -38,7 +38,11 @@ To run lint and build the app, instrumentation APK and release bundle together, 
 
 To merge without uploading a new build while a release is under review, include `[skip distribution]` in the squash commit message on main. The Android and iOS checks still run. This skips only that push’s Google Play internal and TestFlight uploads. Manual runs and subsequent pushes keep their usual behavior.
 
-## Offline speech on 32-bit ARM
+## Offline speech
+
+Android and iOS use [CPU runtimes tailored to the bundled voice](../tools/voice/README.md). When changing models, check the combined operator list, rebuild the matching libraries and compare audio, read-along timing and synthesis performance on each supported architecture.
+
+### Offline speech on 32-bit ARM
 
 The T10 takes about 18 seconds to open Noa and another five to synthesize a question. For 32-bit ARM processes, Ulpan loads common prompts from [noa-prompts.zip](../android/app/src/main/noa-prompts.zip) before joining the live voice queue. Matching uses the exact IPA and punctuation. The app applies each reading's syllable boundaries to the saved phoneme timings. Missing or unreadable recordings fall back to Noa. Other architectures continue to synthesize directly.
 

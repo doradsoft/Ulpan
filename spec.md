@@ -16,6 +16,8 @@ Keep the complete lesson catalog, artwork, fonts, recordings and speech model in
 
 On Android, check a game that looks up artwork by name, such as אנגלית בבית, and play a spoken prompt twice. Verify that the release build loads the native speech engine directly from the APK and still offers all four CPU architectures. On iOS, check the same offline content in the device archive.
 
+When reducing a native speech runtime, keep Noa's model, voices, input scales, pronunciation, recorded prompts and highlighting unchanged. Compare the original and reduced libraries on each supported architecture using the same device and inputs. Check Hebrew and English speech, slow replay, audio samples and frame boundaries under controlled randomness, cold startup, repeated synthesis and memory use. Preserve the ARMv7 optimizer workaround and the offline fallback. A change in speech quality, timing or performance blocks rollout.
+
 ## Product version
 
 Android, iOS and the website identify the same main commit with one display version and one integer build number. The commit that sets `VERSION` starts at that version. Each subsequent first-parent commit advances one patch, including commits that skip distribution. Rebuilding a commit yields the same pair. A release may start a higher series by raising `VERSION`.

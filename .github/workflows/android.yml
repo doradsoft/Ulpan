@@ -69,7 +69,7 @@ jobs:
       - name: Lint and build the APK, device tests and app bundle
         working-directory: android
         run: |
-          ./gradlew --no-daemon --stacktrace lint assembleDebug assembleDebugAndroidTest bundleRelease
+          ./gradlew --no-daemon --stacktrace :app:testVoicePackaging lint assembleDebug assembleDebugAndroidTest bundleRelease
           expected=$(python3 ../tools/app_version.py)
           read -r version build <<< "$expected"
           apk=app/build/outputs/apk/debug/app-universal-debug.apk
