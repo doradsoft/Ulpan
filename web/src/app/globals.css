@@ -1021,6 +1021,18 @@ select {
     justify-self: end;
   }
 }
+@container game-stage (width < 390px) {
+  .game-toolbar:has(.game-icon--siddur) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "home controls controls" "title title progress";
+  }
+  .game-toolbar:has(.game-icon--siddur) h1 {
+    text-align: start;
+  }
+  .game-toolbar:has(.game-icon--siddur) .game-progress {
+    justify-self: end;
+  }
+}
 .difficulty-picker {
   width: min(480px, calc(100% - 24px));
   border: 1px solid #ddd4c2;

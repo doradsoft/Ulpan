@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.prayer.SiddurButton
 import com.doradsoft.ulpan.speech.*
 import kotlin.random.Random
 import kotlinx.coroutines.delay
@@ -36,6 +37,7 @@ internal interface Challenge {
     val source: String
     val varietyKey: String get() = "${question.text}|$source|${readings.joinToString(",") { it.text }}"
     val caption: (@Composable () -> Unit)? get() = null
+    val wideHeaderAction: (@Composable (Modifier) -> Unit)? get() = null
     val hint: TimedHint? get() = null
     val acceptsText: Boolean get() = false
     val minimumHeight: Dp get() = if (acceptsText) 318.dp else 400.dp
@@ -54,22 +56,36 @@ internal interface Challenge {
     fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit)
 }
 
-internal fun freshChallenges(game: Game, difficulty: Difficulty, build: (Int) -> List<Challenge>) =
-    DealHistory.dealFresh(
+internal fun freshChallenges(
+    game: Game, difficulty: Difficulty, subjects: ((Int) -> List<String>)? = null, build: (Int) -> List<Challenge>,
+): Pair<Int, List<Challenge>> {
+    val deal = DealHistory.dealFresh(
         key = "${game.name}:${difficulty.name}",
         attempts = 6,
         opening = { rounds -> rounds.first().varietyKey },
         signature = { rounds -> rounds.joinToString(";") { it.varietyKey } },
+        nextSeed = { if (subjects == null) Random.nextInt() else DealHistory.freshSubjectSeed(game.name, subjects) },
         build = build,
     )
+    // Another level of the same game goes on with the subjects that were not played.
+    if (subjects != null) DealHistory.playSubjects(game.name, subjects(deal.first))
+    return deal
+}
+
+@Composable
+internal fun ChallengeRounds(
+    game: Game, onHome: () -> Unit, difficulty: Difficulty, deal: (Difficulty, Random) -> List<Challenge>,
+) = ChallengeRounds(game, onHome, difficulty, null, deal)
 
 @Composable
 internal fun ChallengeRounds(
     game: Game, onHome: () -> Unit, difficulty: Difficulty,
+    /** What the same random deal is about, for a game that draws a part of its material, such as one district. */
+    subjects: ((Difficulty, Random) -> List<String>)?,
     deal: (Difficulty, Random) -> List<Challenge>,
 ) {
     fun build(seed: Int) = deal(difficulty, Random(seed))
-    fun nextDeal() = freshChallenges(game, difficulty, ::build)
+    fun nextDeal() = freshChallenges(game, difficulty, subjects?.let { { seed: Int -> it(difficulty, Random(seed)) } }, ::build)
     // Don't regenerate the chosen boards, even if a forced opening needed several attempts.
     // Only the seed is saved. Reconstruction must not consume another history entry.
     val saver = Saver<Pair<Int, List<Challenge>>, Int>(
@@ -166,12 +182,14 @@ internal fun ChallengeRounds(
         // Let the system text field own focus, digits and Enter while copying a word.
         val keys = if (game == Game.TYPING || (round.acceptsText && !solved)) Modifier else Modifier.gameKeys(index,
             onNumber = { if (!solved) round.onNumber(it, reader)?.let(::checkAnswer) },
-            onLetter = if (steps == null && game != Game.CONTINENTS) null else { slot ->
+            onLetter = if (steps == null) null else { slot ->
                 if (!solved) round.onLetter(slot, reader)?.let(::checkAnswer)
             },
             physicalLetters = steps != null, onEnter = if (solved) ::advance else round.onEnter)
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
+            val headerAction = if (maxWidth >= 600.dp) round.wideHeaderAction else null
+            val hasSiddur = game == Game.PRAYER_ORDER && difficulty in Difficulty.BIG..Difficulty.TEEN
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
             Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                 .height(maxHeight.coerceAtLeast(round.minimumHeightFor(maxWidth))).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -182,15 +200,23 @@ internal fun ChallengeRounds(
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                        val slot = 112.dp
+                        val prompt = when {
+                            headerAction != null -> Modifier.padding(horizontal = slot)
+                            hasSiddur -> Modifier.padding(start = 80.dp)
+                            else -> Modifier
+                        }
                         if (solved) {
                             Text(when {
                                 last -> "יישר כוח! סיימתם את כל הסבבים"
                                 endOfPhase -> "כל הכבוד! סיימתם את השלב"
                                 else -> "כל הכבוד!"
                             },
-                                Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
+                                prompt.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
                                 fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
-                        } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
+                        } else QuestionSign(reader, round.question, prompt.fillMaxWidth(), round.autoReadings)
+                        if (hasSiddur) SiddurButton(difficulty, Modifier.align(Alignment.CenterStart)) { reader.stop() }
+                        headerAction?.invoke(Modifier.align(Alignment.CenterEnd).width(slot))
                     }
                     Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Taught(teacher, Modifier.fillMaxSize()) { Paired(pairs) { round.Play(solved, reader, ::checkAnswer) } }

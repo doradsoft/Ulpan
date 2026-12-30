@@ -72,6 +72,7 @@ struct LibraryRoot: View {
 
 extension EnvironmentValues {
     @Entry var gameViewportWidth: CGFloat? = nil
+    @Entry var pageWideBook: Bool = false
 }
 
 struct GameScreen: View {
@@ -82,25 +83,29 @@ struct GameScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var choosing = false
     @State private var studying = false
+    @State private var pageWideBook = false
     @FocusState private var focused: Bool
+    private var readingSiddur: Bool { s.id == "PRAYER_ORDER" && s.showingDetail }
 
     var body: some View {
         GeometryReader { g in
             let compact = g.size.height < 500
             VStack(spacing: compact ? 2 : 6) {
-                toolbar
+                toolbar(width: g.size.width)
                 prompt.frame(height: compact ? 28 : 40)
                 Taught(teacher: s.teacher) { Paired(pairs: s.pairs) { board } }.frame(maxWidth: .infinity, maxHeight: .infinity)
                     .disabled(["LIGHT_SEQUENCE", "SHOFAR", "HAMAN", "SEA_LAND"].contains(s.id) && (studying || choosing))
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("board-" + s.id)
                     .environment(\.gameViewportWidth, g.size.width)
+                    .environment(\.pageWideBook, pageWideBook)
                 footer.frame(height: compact ? 44 : 60)
             }
             .frame(maxWidth: 1150).padding(.horizontal, compact ? 6 : 12)
             .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
+        .onChange(of: s.stage) { _, _ in pageWideBook = false }
         .focusable(!s.writing || s.solved)
         .onChange(of: !s.writing || s.solved) { _, acceptsFocus in focused = acceptsFocus }
         .focusEffectDisabled()
@@ -139,23 +144,32 @@ struct GameScreen: View {
             return .ignored
         }
         .onDisappear { s.onNumber = nil; s.onLetter = nil; s.onEnter = nil; s.onSpace = nil }
-        .allowsHitTesting(!studying)
-        .accessibilityHidden(studying)
+        .disabled(readingSiddur)
+        .allowsHitTesting(!studying && !readingSiddur)
+        .accessibilityHidden(studying || readingSiddur)
         .overlay {
-            if studying, let study = StudyText.units[s.id] {
+            if readingSiddur {
+                // Keep the board mounted and pause its automatic advance while reading.
+                SiddurReader(level: s.level, close: closeSiddur)
+            } else if studying, let study = StudyText.units[s.id] {
                 StudyPage(id: s.id, text: study) { studying = false }
             }
         }
     }
 
+    private func closeSiddur() {
+        s.showingDetail = false
+        focused = true
+    }
+
     private func goBack() {
+        if readingSiddur { closeSiddur(); return }
         if studying { studying = false } else { exit() }
     }
 
     @ViewBuilder private var board: some View {
         switch s.lesson.screen {
         case "Math": MathGame(s: s)
-        case "Continents": ContinentsGame(s: s)
         case "Quiz": QuizGame(s: s)
         case "Science": ScienceGame(s: s)
         case "Visual": VisualGame(s: s)
@@ -166,7 +180,7 @@ struct GameScreen: View {
         }
     }
 
-    private var toolbar: some View {
+    private func toolbar(width: CGFloat) -> some View {
         HStack(spacing: 1) {
             Button(action: exit) {
                 Art("ulpan").frame(width: 48, height: 44)
@@ -182,6 +196,29 @@ struct GameScreen: View {
                     .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
             }
             .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+            if s.id == "PRAYER_ORDER", s.level >= .big {
+                Button {
+                    reader.stop()
+                    s.showingDetail = true
+                } label: {
+                    VStack(spacing: 0) {
+                        Image(systemName: "book.fill").font(.headline)
+                        Text("סידור").font(.perek(.caption, .bold))
+                    }.frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("סידור").accessibilityIdentifier("siddur-open")
+            }
+            if s.id == "PRAYER_ORDER", s.level == .teen, !AmidahPages.compact(width) {
+                Button { pageWideBook.toggle() } label: {
+                    Text(pageWideBook ? "שני עמודים" : "דפדוף")
+                        .font(.perek(.subheadline, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(width: 96, height: 44)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.tealGame))
+                }
+                .accessibilityLabel(pageWideBook ? "הצגת שני עמודים יחד" : "מעבר לדפדוף בסידור")
+                .accessibilityIdentifier("amidah-layout")
+            }
             if StudyText.units[s.id] != nil {
                 Button {
                     reader.stop()

@@ -50,6 +50,12 @@ android {
     }
 
     buildTypes {
+        getByName("release") {
+            // Lessons also look up illustrations by name. Shrink code only.
+            isMinifyEnabled = true
+            isShrinkResources = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
         // The release code, installable for the performance tests in :benchmark.
         create("benchmark") {
             initWith(getByName("release"))
@@ -77,8 +83,6 @@ android {
     sourceSets.getByName("main").assets.srcDir("../../docs")
     sourceSets.getByName("main").assets.srcDir(promptAssets)
     androidResources { noCompress += "onnx" }
-    // Keep sideloads small, too. Play selects the device ABI from the app bundle.
-    packaging { jniLibs.useLegacyPackaging = true }
     val devAbi = providers.gradleProperty("devAbi").orNull
     splits {
         abi {
@@ -95,13 +99,18 @@ android {
     }
 }
 
+// Keep local debug APKs compact. Release and benchmark load native code directly from the APK.
+androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) {
+    it.packaging.jniLibs.useLegacyPackaging.set(true)
+}
+
 dependencies {
     val compose = platform("androidx.compose:compose-bom:2026.05.01")
     implementation(compose)
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    implementation("io.github.doradsoft:flip-book:0.1.5")
+    implementation("io.github.doradsoft:flip-book:0.1.6")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
 
     testImplementation("junit:junit:4.13.2")

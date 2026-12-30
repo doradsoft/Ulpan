@@ -55,6 +55,12 @@
 }
 
 .surface {
+  position: relative;
+  container-type: inline-size;
+  overflow: clip;
+}
+
+.sheet {
   display: grid;
   gap: 8px;
 }
@@ -63,26 +69,53 @@
   touch-action: pan-y pinch-zoom;
 }
 
-.book[data-axis="vertical"] {
+.reader [class~="flipbook-page-scrollport"] {
   overflow: clip;
-  overflow-clip-margin: 4px;
-  perspective: 800px;
+}
+
+.reader [class~="flipbook-page-content"] > .sheet {
+  width: 100cqi;
+  max-width: none;
+  min-height: 0;
+}
+
+/* Show the active half of the spread. RTL paper starts left of its spine. */
+.surface .reader {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+}
+
+.reader [data-back] {
+  background: linear-gradient(100deg, #f4e3bf, #fffaef 65%, #f2e4ca);
 }
 
 .book[data-axis="vertical"] .surface[data-turnable] {
   touch-action: pan-x pinch-zoom;
-  transform-origin: top center;
+  overflow-clip-margin: 10px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .surface {
-    transition: transform 160ms ease-out;
-    transform: perspective(700px) rotateY(var(--turn, 0deg));
-  }
-  .surface[data-moving] {
-    transition: none;
-  }
-  .book[data-axis="vertical"] .surface {
-    transform: translateY(var(--lift, 0px)) rotateX(var(--turn, 0deg));
-  }
+/* The engine reserves 14% for the free edge's perspective projection.
+   Keep the live face full width with room for the spiral around the seam. */
+.book[data-axis="vertical"] .reader {
+  height: 200%;
+  width: 118%;
+  left: -9%;
+}
+
+.book[data-axis="vertical"] .reader .sheet {
+  padding: 14px 2px 2px;
+}
+
+/* The calendar's reverse passes above the rings, briefly over the toolbar.
+   Keep already turned sheets out of that area. */
+.book[data-axis="vertical"] .surface[data-turning] {
+  overflow: visible;
+  clip-path: inset(-80px -10px -10px);
+}
+
+.book[data-axis="vertical"] [data-back]:not([class~="page--flipping"]) {
+  visibility: hidden;
 }

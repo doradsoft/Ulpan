@@ -7122,17 +7122,7 @@ function dealCalendarTasks(level: Level): CalendarTask[] {
 }
 
 function HebrewCalendarGame(props: GameEngineProps) {
-  const {
-    level,
-    stage,
-    dealNonce,
-    solved,
-    hintActive,
-    configureStage,
-    submitAnswer,
-    dismissHint,
-  } = props;
-
+  const { level, stage, dealNonce } = props;
   const tasks = useMemo(
     () =>
       DealHistory.dealFresh(
@@ -7143,36 +7133,44 @@ function HebrewCalendarGame(props: GameEngineProps) {
     [level, dealNonce],
   );
 
-  const task = tasks[stage] ?? tasks[0];
-  const [pageIdx, setPageIdx] = useState<number>(task?.startPage ?? 0);
+  return (
+    <CalendarBoard
+      key={`${level}:${dealNonce}:${stage}`}
+      {...props}
+      task={tasks[stage] ?? tasks[0]}
+      total={tasks.length}
+    />
+  );
+}
+
+function CalendarBoard({
+  task,
+  total,
+  solved,
+  hintActive,
+  configureStage,
+  submitAnswer,
+  dismissHint,
+}: GameEngineProps & { task: CalendarTask; total: number }) {
+  const [pageIdx, setPageIdx] = useState(task.startPage);
   const [found, setFound] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!task) return;
-    setPageIdx(task.startPage);
-    setFound([]);
-  }, [task]);
-
-  useEffect(() => {
-    if (!task) return;
     configureStage({
-      total: tasks.length,
+      total,
       question: task.prompt,
       source: hintActive ? task.hintText : "מצאו וסמנו בלוח השנה העברי",
       hasHint: true,
     });
-  }, [task, tasks.length, hintActive, configureStage]);
+  }, [task, total, hintActive, configureStage]);
 
-  if (!task) return null;
-
-  const month = task.pages[pageIdx] ?? task.pages[0]!;
+  const month = task.pages[pageIdx];
   const firstG = epochToGregorian(month.startEpochDay);
   const lastG = epochToGregorian(month.startEpochDay + month.daysCount - 1);
   const gregHeader =
     firstG[1] === lastG[1]
       ? `${CAL_GREG_MONTHS[firstG[1]]} ${firstG[0]}`
       : `${CAL_GREG_MONTHS[firstG[1]]}–${CAL_GREG_MONTHS[lastG[1]]} ${lastG[0]}`;
-  const weeks = Math.ceil((month.firstWeekday + month.daysCount) / 7);
   const hintKey =
     hintActive && !solved
       ? (task.targets.find((t) => !found.includes(t)) ?? null)
@@ -7223,7 +7221,6 @@ function HebrewCalendarGame(props: GameEngineProps) {
       )}
 
       <FlipBook
-        key={`${level}:${dealNonce}:${stage}`}
         axis="vertical"
         page={pageIdx}
         pageCount={task.canFlip ? task.pages.length : 1}
@@ -7245,116 +7242,139 @@ function HebrewCalendarGame(props: GameEngineProps) {
           </>
         }
       >
-        {/* Weekday Headers (RTL: א׳ .. ש׳) */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-            gap: 4,
-          }}
-        >
-          {CAL_WEEKDAY_SHORT.map((wd, i) => (
-            <div
-              key={wd}
-              style={{
-                textAlign: "center",
-                fontWeight: 800,
-                fontSize: "0.85rem",
-                padding: "4px 0",
-                borderRadius: 6,
-                background: i === 6 ? "#FFEDC1" : "#E7F2EE",
-              }}
-            >
-              {wd}
-            </div>
-          ))}
-        </div>
-
-        {/* Month Grid */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {Array.from({ length: weeks }, (_, w) => (
-            <div
-              key={w}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-                gap: 4,
-              }}
-            >
-              {Array.from({ length: 7 }, (_, wd) => {
-                const day = w * 7 + wd - month.firstWeekday + 1;
-                if (day < 1 || day > month.daysCount) {
-                  return <div key={wd} style={{ minHeight: 46 }} />;
-                }
-                const key = `${pageIdx}:${day}`;
-                const isFound =
-                  found.includes(key) || (solved && task.targets.includes(key));
-                const isHint = hintKey === key;
-                const badge = monthBadge(month.monthSlot, day);
-                const greg = epochToGregorian(month.startEpochDay + day - 1);
-
-                return (
-                  <button
+        {(index) => {
+          const month = task.pages[index];
+          const weeks = Math.ceil((month.firstWeekday + month.daysCount) / 7);
+          return (
+            <>
+              {/* Weekday Headers (RTL: א׳ .. ש׳) */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                  gap: 4,
+                }}
+              >
+                {CAL_WEEKDAY_SHORT.map((wd, i) => (
+                  <div
                     key={wd}
-                    type="button"
-                    disabled={solved}
-                    aria-pressed={isFound}
-                    data-hint={isHint || undefined}
-                    onClick={() => tapDay(day)}
                     style={{
-                      minHeight: 48,
-                      padding: "3px 2px",
-                      borderRadius: 8,
-                      background: isFound
-                        ? "#CCF1DF"
-                        : isHint
-                          ? "#FFE599"
-                          : wd === 6
-                            ? "#FFF6DD"
-                            : badge
-                              ? "#F0F7FF"
-                              : "#FFFFFF",
-                      border: isFound
-                        ? "2px solid #1F9D55"
-                        : isHint
-                          ? "2.5px solid #D8943A"
-                          : "1px solid #D4DDD9",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: solved ? "default" : "pointer",
+                      textAlign: "center",
+                      fontWeight: 800,
+                      fontSize: "0.85rem",
+                      padding: "4px 0",
+                      borderRadius: 6,
+                      background: i === 6 ? "#FFEDC1" : "#E7F2EE",
                     }}
                   >
-                    <span style={{ fontWeight: 800, fontSize: "0.86rem" }}>
-                      {CAL_DAY_LETTERS[day]}
-                    </span>
-                    {badge ? (
-                      <span
-                        style={{
-                          fontSize: "0.66rem",
-                          fontWeight: 800,
-                          color: "var(--teal)",
-                          lineHeight: 1.1,
-                        }}
-                      >
-                        {badge}
-                      </span>
-                    ) : null}
-                    {task.showGregorian ? (
-                      <span
-                        dir="ltr"
-                        style={{ fontSize: "0.66rem", color: "#5D7673" }}
-                      >
-                        {greg[2]}/{greg[1]}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+                    {wd}
+                  </div>
+                ))}
+              </div>
+
+              {/* Month Grid */}
+              <div
+                style={{
+                  display: "grid",
+                  // Five and six-week months share the same sheet. The last
+                  // date on the next month must fit even during a partial turn.
+                  gridAutoRows: "minmax(0, 1fr)",
+                  height: "max(356px, 22.25rem)",
+                  gap: 4,
+                }}
+              >
+                {Array.from({ length: weeks }, (_, w) => (
+                  <div
+                    key={w}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                      gap: 4,
+                    }}
+                  >
+                    {Array.from({ length: 7 }, (_, wd) => {
+                      const day = w * 7 + wd - month.firstWeekday + 1;
+                      if (day < 1 || day > month.daysCount) {
+                        return <div key={wd} style={{ minHeight: 46 }} />;
+                      }
+                      const key = `${index}:${day}`;
+                      const isFound =
+                        found.includes(key) ||
+                        (solved && task.targets.includes(key));
+                      const isHint = hintKey === key;
+                      const badge = monthBadge(month.monthSlot, day);
+                      const greg = epochToGregorian(
+                        month.startEpochDay + day - 1,
+                      );
+
+                      return (
+                        <button
+                          key={wd}
+                          type="button"
+                          disabled={solved}
+                          aria-pressed={isFound}
+                          data-hint={isHint || undefined}
+                          onClick={() => tapDay(day)}
+                          style={{
+                            minHeight: 48,
+                            lineHeight: 1.1,
+                            padding: "3px 2px",
+                            borderRadius: 8,
+                            background: isFound
+                              ? "#CCF1DF"
+                              : isHint
+                                ? "#FFE599"
+                                : wd === 6
+                                  ? "#FFF6DD"
+                                  : badge
+                                    ? "#F0F7FF"
+                                    : "#FFFFFF",
+                            border: isFound
+                              ? "2px solid #1F9D55"
+                              : isHint
+                                ? "2.5px solid #D8943A"
+                                : "1px solid #D4DDD9",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: solved ? "default" : "pointer",
+                          }}
+                        >
+                          <span
+                            style={{ fontWeight: 800, fontSize: "0.86rem" }}
+                          >
+                            {CAL_DAY_LETTERS[day]}
+                          </span>
+                          {badge ? (
+                            <span
+                              style={{
+                                fontSize: "0.66rem",
+                                fontWeight: 800,
+                                color: "var(--teal)",
+                                lineHeight: 1.1,
+                              }}
+                            >
+                              {badge}
+                            </span>
+                          ) : null}
+                          {task.showGregorian ? (
+                            <span
+                              dir="ltr"
+                              style={{ fontSize: "0.66rem", color: "#5D7673" }}
+                            >
+                              {greg[2]}/{greg[1]}
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </>
+          );
+        }}
       </FlipBook>
     </div>
   );

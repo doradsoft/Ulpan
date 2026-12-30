@@ -100,4 +100,20 @@ class DealHistoryTest {
             assertEquals(Game.ADDITION, DealHistory.pickGame(only))
         }
     }
+
+    @Test
+    fun aSubjectComesBackOnlyAfterTheOthersWerePlayed() {
+        val round = TypingRound("מים", "בראשית")
+        fun play(level: Difficulty, count: Int): List<String> {
+            fun subjects(seed: Int) = ('A'..'F').map { "$it" }.shuffled(Random(seed)).take(count)
+            return subjects(freshChallenges(Game.POLICE_MAP, level, ::subjects) { listOf(round) }.first)
+        }
+        val picks = List(12) { play(Difficulty.BIG, 1).single() }
+        for (cycle in picks.chunked(6)) assertEquals(6, cycle.toSet().size)
+        assertTrue(picks.zipWithNext().all { (a, b) -> a != b })
+        DealHistory.clear()
+        // Another level goes on with the same cycle.
+        val mixed = play(Difficulty.BIG, 1) + play(Difficulty.TEEN, 2) + play(Difficulty.TEEN, 2) + play(Difficulty.BIG, 1)
+        assertEquals(6, mixed.toSet().size)
+    }
 }

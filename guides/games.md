@@ -113,7 +113,7 @@ In every game, tap **לימוד** at the top to open a short [illustrated lesson
 | Word relationships | — | three choices | four choices | more complex connections |
 | Sentence completion, stories and passages | — | — | four choices | more complex connections |
 | Missing quantities | small totals | addition | missing terms | — |
-| Countries and continents | — | sort 6 countries into 3 continents | 8 into 4 | 10 into 6 |
+| Countries and continents | — | build the world, place 4 countries | place 6, build a continent | place 8, build two without borders |
 | Capitals | — | map and three choices | four choices | reverse questions |
 | Rabbinic appointments and joint terms | — | years on cards | mixed dates | closer dates |
 

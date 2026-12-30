@@ -30,6 +30,8 @@ import { useRouter } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+const Siddur = dynamic(() => import("@/components/Siddur"), { ssr: false });
+
 const LoadingBoard = () => (
   <div
     style={{
@@ -94,10 +96,6 @@ const ENGINE_COMPONENTS: Record<
       loading: LoadingBoard,
     },
   ),
-  continents: dynamic(() => import("@/games/engines/ContinentsEngine"), {
-    ssr: false,
-    loading: LoadingBoard,
-  }),
   patterns: dynamic(() => import("@/games/engines/PatternsEngine"), {
     ssr: false,
     loading: LoadingBoard,
@@ -305,6 +303,8 @@ export function GameShellClient({
   const [hintActive, setHintActive] = useState(false);
   const [difficultyOpen, setDifficultyOpen] = useState(false);
   const [studyOpen, setStudyOpen] = useState(false);
+  const [siddurOpen, setSiddurOpen] = useState(false);
+  const modalOpen = studyOpen || difficultyOpen || siddurOpen;
   const [stageCfg, setStageCfg] = useState<StageConfig>({
     total: 1,
     question: "",
@@ -354,7 +354,7 @@ export function GameShellClient({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (studyOpen || difficultyOpen) return;
+      if (modalOpen) return;
       if (e.key === "Escape") {
         e.preventDefault();
         goBack();
@@ -362,17 +362,17 @@ export function GameShellClient({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goBack, studyOpen, difficultyOpen]);
+  }, [goBack, modalOpen]);
 
   // Engines listen for game shortcuts on window. Modal keystrokes belong to the dialog.
   useEffect(() => {
-    if (!studyOpen && !difficultyOpen) return;
+    if (!modalOpen) return;
     const guard = (event: KeyboardEvent) => {
       if (event.key !== "Escape") event.stopPropagation();
     };
     document.addEventListener("keydown", guard);
     return () => document.removeEventListener("keydown", guard);
-  }, [studyOpen, difficultyOpen]);
+  }, [modalOpen]);
 
   const dismissHint = useCallback(() => {
     if (hintTimerRef.current !== null) {
@@ -418,6 +418,7 @@ export function GameShellClient({
   useEffect(() => {
     if (
       solved ||
+      modalOpen ||
       !soundOn ||
       !stageCfg.question ||
       stageCfg.autoReadQuestion === false
@@ -443,6 +444,7 @@ export function GameShellClient({
     activeLevel,
     card.id,
     dealNonce,
+    modalOpen,
     reader,
     solved,
     soundOn,
@@ -562,6 +564,36 @@ export function GameShellClient({
         </div>
         <h1>{card.title}</h1>
         <div className="toolbar-group">
+          {card.id === "PRAYER_ORDER" && activeLevel >= 2 && (
+            <button
+              type="button"
+              className="game-icon game-icon--siddur"
+              data-testid="siddur-open"
+              aria-haspopup="dialog"
+              aria-expanded={siddurOpen}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.stopPropagation();
+              }}
+              onClick={() => {
+                reader.stop({ preserveSelections: true });
+                setSiddurOpen(true);
+              }}
+            >
+              <svg viewBox="0 0 22 20" aria-hidden="true">
+                <rect
+                  x="3"
+                  y="1"
+                  width="16"
+                  height="18"
+                  rx="2"
+                  fill="var(--teal)"
+                />
+                <path d="M16 1V19M6 5H13M6 8H13" stroke="var(--gold)" />
+                <path d="M7 13H11V20L9 18L7 20Z" fill="var(--gold)" />
+              </svg>
+              סידור
+            </button>
+          )}
           {studyUnit && (
             <button
               type="button"
@@ -692,7 +724,7 @@ export function GameShellClient({
           stage={stage}
           dealNonce={dealNonce}
           solved={solved}
-          paused={studyOpen || difficultyOpen}
+          paused={modalOpen}
           hintActive={hintActive}
           reader={reader}
           configureStage={configureStage}
@@ -748,7 +780,7 @@ export function GameShellClient({
           <AdvanceButton
             key={`${card.id}-${activeLevel}-${dealNonce}-${stage}`}
             isFinalStage={isFinalStage}
-            paused={studyOpen || difficultyOpen || stageCfg.pauseAdvance}
+            paused={modalOpen || stageCfg.pauseAdvance}
             deferAutoAdvance={reader.selectionPending}
             label={stageCfg.advanceLabel}
             onAdvance={handleAdvance}
@@ -769,6 +801,12 @@ export function GameShellClient({
         )}
       </footer>
 
+      {siddurOpen && (
+        <Siddur
+          amidah={activeLevel === 3}
+          onClose={() => setSiddurOpen(false)}
+        />
+      )}
       {studyOpen && studyUnit && (
         <StudyUnitModal
           gameId={card.id}

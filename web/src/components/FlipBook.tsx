@@ -1,11 +1,15 @@
 "use client";
 
+import { FlipBook as PaperBook } from "html-flip-book-vanilla";
+import "html-flip-book-vanilla/style.css";
 import {
   type PointerEvent,
   type ReactNode,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import styles from "./FlipBook.module.css";
 import { type FlipAxis, pageAfterDrag, turnDistance } from "./pageTurn";
@@ -20,7 +24,13 @@ interface Props {
   next: string;
   hintPage?: number;
   disabled: boolean;
-  children: ReactNode;
+  children: (index: number) => ReactNode;
+}
+
+function displayPage(book: PaperBook, page: number) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    book.jumpToPage(page * 2);
+  else void book.flipToPage(page * 2);
 }
 
 export function FlipBook({
@@ -37,29 +47,112 @@ export function FlipBook({
 }: Props) {
   const vertical = axis === "vertical";
   const surface = useRef<HTMLDivElement>(null);
-  const start = useRef<{ id: number; x: number; y: number } | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const reader = useRef<PaperBook | null>(null);
+  const start = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    target?: number;
+  } | null>(null);
   const moved = useRef(false);
+  const keyboardIndex = useRef<number | null>(null);
+  const [leaf, setLeaf] = useState<number | null>(null);
+  const [size, setSize] = useState<{ width: number; height: number }>();
   const turnable = pageCount > 1 && !disabled;
-  function turn(target: number) {
-    if (!turnable || target === page || target < 0 || target >= pageCount)
-      return false;
-    if (
-      vertical &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const from = target > page ? 1 : -1;
-      surface.current?.animate(
-        [
-          {
-            transform: `translateY(${from * 24}px) rotateX(${from * 8}deg)`,
-            opacity: 0.65,
-          },
-          { transform: "none", opacity: 1 },
-        ],
-        { duration: 190, easing: "ease-out" },
-      );
+
+  // Fit one face to the actual grid, including wrapped Hebrew and larger fonts.
+  useLayoutEffect(() => {
+    const content = sheet.current;
+    if (!content || !turnable) return;
+    function measure() {
+      if (!content) return;
+      const width = content.offsetWidth;
+      const height = content.offsetHeight;
+      if (width && height)
+        setSize((old) =>
+          old?.width === width && old.height === height
+            ? old
+            : { width, height },
+        );
     }
-    onTurn(target);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [page, turnable]);
+
+  // Replacing a face removes its focused control. Let the next arrow key
+  // keep turning pages without asking the player to refocus a date or blessing.
+  useLayoutEffect(() => {
+    const index = keyboardIndex.current;
+    if (index === null) return;
+    keyboardIndex.current = null;
+    const buttons = sheet.current?.querySelectorAll("button");
+    buttons?.[Math.min(index, buttons.length - 1)]?.focus({
+      preventScroll: true,
+    });
+  }, [page]);
+
+  const selected = useEffectEvent(() => page);
+  const commit = useEffectEvent((index: number) => {
+    // Each lesson is the front of a sheet. The library reports the first
+    // visible face of a spread (the preceding sheet's reverse after a turn).
+    const next = Math.ceil(index / 2);
+    if (next !== page && next < pageCount) onTurn(next);
+  });
+  useLayoutEffect(() => {
+    if (!turnable || !host.current || !size) return;
+    const book = new PaperBook({
+      pagesCount: pageCount * 2,
+      flipAxis: axis,
+      direction: "rtl",
+      bindingSize: 20,
+      leafAspectRatio: size,
+      coverAspectRatio: size,
+      initialTurnedLeaves: Array.from({ length: selected() }, (_, i) => i),
+      enableHistory: false,
+      enableDownload: false,
+      externalGestures: true,
+      onLeafFlipActivity(index, active) {
+        if (reader.current === book) setLeaf(active ? index : null);
+      },
+      onPageChanged(index) {
+        if (reader.current === book) commit(index);
+      },
+    });
+    reader.current = book;
+    book.render(host.current);
+    return () => {
+      reader.current = null;
+      start.current = null;
+      keyboardIndex.current = null;
+      setLeaf(null);
+      book.destroy();
+    };
+  }, [axis, pageCount, size, turnable]);
+
+  // A lesson can navigate independently, e.g. to a hinted blessing.
+  useLayoutEffect(() => {
+    const book = reader.current;
+    if (!book || leaf !== null || Math.ceil(book.currentPageIndex / 2) === page)
+      return;
+    displayPage(book, page);
+  }, [page, leaf]);
+
+  function turn(target: number) {
+    const book = reader.current;
+    if (
+      !book ||
+      leaf !== null ||
+      !turnable ||
+      target === page ||
+      target < 0 ||
+      target >= pageCount
+    )
+      return false;
+    displayPage(book, target);
     return true;
   }
   const wheelTurn = useEffectEvent((step: number) => turn(page + step));
@@ -115,31 +208,35 @@ export function FlipBook({
     if (Math.hypot(dx, dy) > 7) moved.current = true;
     if (!moved.current || !turnable) return;
     const travel = turnDistance(axis, dx, dy);
-    const target = page + Math.sign(travel);
-    if (!travel || target < 0 || target >= pageCount) {
-      resetMotion(e.currentTarget);
-      return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (origin.target === undefined) {
+      const target = page + Math.sign(travel);
+      if (!travel || target < 0 || target >= pageCount) return;
+      origin.target = target;
     }
-    e.currentTarget.dataset.moving = "true";
-    e.currentTarget.style.setProperty(
-      "--turn",
-      `${Math.max(-12, Math.min(12, travel / 5))}deg`,
-    );
-    if (vertical)
-      e.currentTarget.style.setProperty(
-        "--lift",
-        `${Math.max(-48, Math.min(48, -travel / 2))}px`,
-      );
+    // Only one half of the physical spread is on screen. Map a sweep
+    // across it to the full travel of the free edge.
+    reader.current?.dragPage(origin, {
+      x: e.clientX + (vertical ? 0 : dx),
+      y: e.clientY + (vertical ? dy : 0),
+    });
   }
-  function resetMotion(sheet: HTMLDivElement) {
-    delete sheet.dataset.moving;
-    sheet.style.removeProperty("--turn");
-    sheet.style.removeProperty("--lift");
-  }
-  function cancel(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerId !== start.current?.id) return;
+  function release(e: PointerEvent<HTMLDivElement>, cancelled: boolean) {
+    const origin = start.current;
+    if (!origin || e.pointerId !== origin.id) return;
     start.current = null;
-    resetMotion(e.currentTarget);
+    const target = cancelled
+      ? page
+      : pageAfterDrag(
+          page,
+          pageCount,
+          e.clientX - origin.x,
+          e.clientY - origin.y,
+          axis,
+        );
+    if (origin.target !== undefined)
+      reader.current?.endPageDrag(target === origin.target);
+    else if (target !== page) turn(target);
   }
   function button(direction: -1 | 1) {
     const forward = direction === 1;
@@ -174,7 +271,15 @@ export function FlipBook({
         const back = vertical ? "ArrowDown" : "ArrowRight";
         if (e.key !== advance && e.key !== back) return;
         e.preventDefault();
-        turn(page + (e.key === advance ? 1 : -1));
+        const controls = sheet.current?.querySelectorAll("button");
+        const index =
+          controls && Array.from(controls).findIndex((b) => b === e.target);
+        if (
+          turn(page + (e.key === advance ? 1 : -1)) &&
+          index !== undefined &&
+          index >= 0
+        )
+          keyboardIndex.current = index;
       }}
     >
       <div className={styles.header}>
@@ -189,8 +294,10 @@ export function FlipBook({
         data-testid="flip-page"
         className={styles.surface}
         data-turnable={turnable || undefined}
+        data-turning={leaf !== null || undefined}
+        style={{ height: turnable ? size?.height : undefined }}
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
+          if (!e.isPrimary || e.button !== 0 || leaf !== null) return;
           moved.current = false;
           start.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
           if (!turnable) return;
@@ -199,32 +306,54 @@ export function FlipBook({
           (button ?? e.currentTarget).setPointerCapture(e.pointerId);
         }}
         onPointerMove={move}
-        onPointerUp={(e) => {
-          const origin = start.current;
-          if (!origin || e.pointerId !== origin.id) return;
-          move(e);
-          cancel(e);
-          turn(
-            pageAfterDrag(
-              page,
-              pageCount,
-              e.clientX - origin.x,
-              e.clientY - origin.y,
-              axis,
-            ),
-          );
-        }}
-        onPointerCancel={cancel}
-        onLostPointerCapture={cancel}
+        onPointerUp={(e) => release(e, false)}
+        onPointerCancel={(e) => release(e, true)}
+        onLostPointerCapture={(e) => release(e, true)}
         onClickCapture={(e) => {
           // A completed or short drag must never answer a question on release.
-          if (moved.current && e.detail !== 0) {
+          if (leaf !== null || (moved.current && e.detail !== 0)) {
             e.stopPropagation();
             moved.current = false;
           }
         }}
       >
-        {children}
+        {!turnable ? (
+          <div className={styles.sheet}>{children(page)}</div>
+        ) : (
+          <div className={styles.reader} ref={host}>
+            {Array.from({ length: pageCount * 2 }, (_, face) => {
+              const index = Math.floor(face / 2);
+              const front = face % 2 === 0;
+              const active = front && index === page;
+              const showing =
+                active ||
+                (front &&
+                  leaf !== null &&
+                  (index === leaf || index === leaf + 1));
+              return (
+                <div
+                  key={face}
+                  className="page"
+                  data-back={!front || undefined}
+                >
+                  <div className="flipbook-page-scrollport">
+                    <div className="flipbook-page-content" dir="rtl">
+                      {showing && (
+                        <div
+                          className={styles.sheet}
+                          ref={active ? sheet : undefined}
+                          inert={!active}
+                        >
+                          {children(index)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

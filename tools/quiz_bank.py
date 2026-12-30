@@ -104,8 +104,6 @@ def world(previews):
         previews.update(column)
     for country, city, region, point in nations:
         name, capital, place = country[0], city[0], region[0]
-        stem = 'world_' + point.split(',')[2]
-        banks['continents'].append('\t'.join([name, ipa(country[1]), place, ipa(region[1]), stem]))
         add('capitals', '123', name, 'city', *country,
             'הבירה נמצאת ב' + place + ' ושמה מתחיל באות ' + capital[0],
             capital, [c[0] for c in cities if c != city], point)
@@ -415,7 +413,7 @@ def answer_readings(previews):
     previews.update({'לבית הספר': 'levEyt hasEfer', 'ביום שני': 'beyOm SenI'})
     choices = set()
     for game, rows in banks.items():
-        if game in ('continents', 'dot_puzzles'):
+        if game == 'dot_puzzles':
             continue
         for row in rows:
             right, distractors = row.split('\t')[6:8]
@@ -440,7 +438,7 @@ def main():
     counters()
     answer_readings(previews)
     for game, rows in banks.items():
-        path = ASSETS / ('continents.tsv' if game == 'continents' else 'quiz_' + game + '.tsv')
+        path = ASSETS / ('quiz_' + game + '.tsv')
         data = ('\n'.join(rows) + '\n').encode('utf-8')
         if '--check' in sys.argv:
             assert path.read_bytes().replace(b'\r\n', b'\n') == data, path

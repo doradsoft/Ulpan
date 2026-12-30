@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -271,6 +273,17 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
     internal var currentPage by mutableIntStateOf(0)
         private set
 
+    private var pageOnWideScreen by mutableStateOf(false)
+    override val wideHeaderAction: @Composable (Modifier) -> Unit = { modifier ->
+        Pressable(modifier.height(44.dp), Color.White, Teal, tag = "amidah-layout",
+            onClick = { pageOnWideScreen = !pageOnWideScreen }) {
+            val label = if (pageOnWideScreen) "שני עמודים" else "דפדוף"
+            Line(label, 16.sp, Modifier.fillMaxSize().wrapContentHeight().semantics {
+                contentDescription = if (pageOnWideScreen) "הצגת שני עמודים יחד" else "מעבר לדפדוף בסידור"
+            }, lines = 1)
+        }
+    }
+
     internal fun setPage(index: Int) {
         if (index in sheets.indices) currentPage = index
     }
@@ -335,12 +348,12 @@ internal class AmidahRound(val day: AmidahDay?, val slips: List<Slip>) : Challen
                 .padding(vertical = 5.dp).testTag("day"), lines = 1)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 // ChallengeRounds pads the available window by 12 dp on each side.
-                val narrow = maxWidth + 24.dp < 600.dp
-                LaunchedEffect(narrow, next) {
+                val paged = maxWidth + 24.dp < 600.dp || pageOnWideScreen
+                LaunchedEffect(paged, next) {
                     pairs?.chosen = null
-                    if (narrow && next != null) showHintPage()
+                    if (paged && next != null) showHintPage()
                 }
-                if (narrow) {
+                if (paged) {
                     FlipBook(sheets.size, currentPage, ::setPage, Modifier.fillMaxSize()) { index ->
                         Box(Modifier.fillMaxSize().background(Color(0xFF2F4F8A)).padding(7.dp)
                             .background(Brush.horizontalGradient(listOf(Color(0xFFFFFAEB), Color(0xFFF3E6C6))),

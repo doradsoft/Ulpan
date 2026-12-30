@@ -8,6 +8,8 @@ enum DealHistory {
     private static var lastOpening: [String: String] = [:]
     private static var layouts: [String: [Int]] = [:]
     private static var recentGames: [String] = []
+    /// The subjects of the current cycle by game, and those of the last deal.
+    private static var subjects: [String: (played: [String], last: [String])] = [:]
 
     static func dealFresh<T>(
         key: String,
@@ -16,6 +18,19 @@ enum DealHistory {
         build: () -> T
     ) -> T {
         choose(key: key, attempts: attempts, identify: { (signature($0), nil) }, build: build)
+    }
+
+    /// Draws the subjects of a deal, such as the district of a map.
+    /// A subject comes back only after all of the others were played.
+    static func pickSubjects<T>(key: String, from items: [T], count: Int, id: (T) -> String) -> [T] {
+        let (played, last) = subjects[key] ?? ([], [])
+        func age(_ item: T) -> Int { last.contains(id(item)) ? 2 : played.contains(id(item)) ? 1 : 0 }
+        let mixed = items.shuffled()
+        let chosen = Array((0...2).flatMap { step in mixed.filter { age($0) == step } }.prefix(count))
+        guard !chosen.isEmpty else { return [] }
+        let ids = chosen.map(id)
+        subjects[key] = (chosen.contains { age($0) > 0 } ? ids : played + ids, ids)
+        return chosen
     }
 
     /// Compare the exercise the child sees first separately from the rest of the deal.
@@ -73,6 +88,7 @@ enum DealHistory {
 
     static func clear() {
         recent.removeAll()
+        subjects.removeAll()
         lastOpening.removeAll()
         layouts.removeAll()
         recentGames.removeAll()

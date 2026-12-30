@@ -58,7 +58,7 @@ These are the owner's standing rules for every game, new or existing. An approva
 
 - Cover the subject. Three ranks out of dozens is a sample, not a game. Collect the full list from a reliable source, then choose what fits each level.
 - Draw the items, distractors, order and layout anew in every game, at every level, so that children come back and cannot memorize answers. Check the hardest level too, where one fixed set often hides. Several stages must differ from each other.
-- Use the shared deal history to avoid repeating recent openings.
+- Avoid repeating the subject that a game draws, not only its opening or the order of its cards. When a game draws a part of its material, such as one district out of six, a part comes back only after all the others were played, across levels too. Use the shared deal history, which keeps both.
 - Prefer objects from the coming holiday or weekly portion when they fit.
 - Where a subject is truly closed, such as the days of the week, leave it small. Look for variety, but never pad with weak items or shuffle facts whose order is fixed.
 - Keep scoring sound under every draw: one clear target, no accidental second answer, and at least one real example of each kind the question depends on.
