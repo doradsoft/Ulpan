@@ -65,6 +65,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
             // These cards share their prompts and spoken labels in answer_labels.tsv.
             for text in pack.vocabulary { vocabulary[text] = answerReading(text) }
         }
+        if let map = ServiceMap.map(for: lesson) {
+            for text in map.vocabulary { vocabulary[text] = answerReading(text) }
+        }
     }
 
     /// Phrases that a game puts together, such as an amount or a time.

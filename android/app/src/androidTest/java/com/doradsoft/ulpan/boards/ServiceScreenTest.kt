@@ -39,7 +39,8 @@ class ServiceScreenTest {
             val tracks = service.tracks().associateBy { it.name }
             val badges = tracks.values.flatMap { track -> track.ranks.map { art(it.second) } }.toSet()
             assertEquals(count, badges.size)
-            val units = Game.valueOf("${topic}_UNITS")
+            // The card of MDA is a map and not a chart.
+            val units = Game.entries.find { it.name == "${topic}_UNITS" }
             for (level in game.levels) {
                 val shown = mutableSetOf<Int>()
                 repeat(400) { seed ->
@@ -55,8 +56,8 @@ class ServiceScreenTest {
                 assertEquals(badges, shown)
                 val deals = mutableSetOf<String>()
                 repeat(12) { seed ->
-                    val chart = service.chart(units, level, Random(seed), ::art)
-                    assertEquals(3, chart.items.map { it.clue!!.text }.toSet().size)
+                    val chart = service.chart(units ?: game, level, Random(seed), ::art)
+                    if (units != null) assertEquals(3, chart.items.map { it.clue!!.text }.toSet().size)
                     deals += chart.varietyKey
                     complete(chart)
                 }

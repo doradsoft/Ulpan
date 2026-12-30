@@ -10,6 +10,8 @@ The [photographs](../android/app/src/main/res/drawable-nodpi/) and [bundled voic
 
 The minimap uses [Avraham Graicer’s aerial photo of the Old City](https://commons.wikimedia.org/wiki/File:JERUSALEM_THE_OLD_CITY_%26_THE_TEMPLE_MOUNT.JPG). The photo was resized and converted to WebP. The image and the version with the route drawn on it are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [Temple Mount photograph](https://commons.wikimedia.org/wiki/File:ISR-2013-Aerial-Jerusalem-Temple_Mount_02.jpg) by Andrew Shiva / Wikipedia was resized and converted to WebP under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The verse is from [Psalms 122:2](https://he.wikisource.org/wiki/תהלים_קכב_ב).
 
+The [service maps](../android/app/src/main/assets/service_regions.json) are drawn for Ulpan by [service_regions.py](../tools/service_regions.py). The outline and the places come from [Overture Maps](https://docs.overturemaps.org/attribution/), which includes data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Esri Community Maps contributors and geoBoundaries. The adapted map data is available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [Where the services work](services.md#where-the-services-work) for the regions.
+
 ## Illustrations and fonts
 
 The [side view of the mouth and throat](articulation.svg) and [game card](../android/app/src/main/res/drawable/logo_articulation.xml) for מוצאות האותיות are original Ulpan illustrations. Both apps use the same [WebP export](../android/app/src/main/res/drawable-nodpi/articulation_profile.webp) and draw the numbered points separately.

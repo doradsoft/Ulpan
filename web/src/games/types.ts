@@ -18,6 +18,8 @@ export interface StageConfig {
   advanceLabel?: string;
   /** Keep the next button explicit, e.g. for typing or an open dialog. */
   pauseAdvance?: boolean;
+  /** Later stages build on this one. After it was completed once, it can be skipped until the player leaves the game. */
+  foundation?: boolean;
 }
 
 export interface GameEngineProps {

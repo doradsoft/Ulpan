@@ -32,7 +32,7 @@ const rankCounts: Record<string, number> = {
   FIRE_RESCUE: 15,
 };
 
-test("Each service owns three age-appropriate cards and a complete ordered set of badge images", () => {
+test("Each service owns age-appropriate cards and a complete ordered set of badge images", () => {
   expect(Object.keys(services).sort()).toEqual([
     "FIRE_RESCUE",
     "IDF",
@@ -43,10 +43,21 @@ test("Each service owns three age-appropriate cards and a complete ordered set o
     expect(serviceNames[id]).toBe(
       catalog.topics.find((t) => t.id === id)?.name,
     );
-    for (const suffix of ["RANKS", "UNITS", "DEPOT"]) {
+    const owned = catalog.cards
+      .filter((c) => c.topics.length === 1 && c.topics[0] === id)
+      .map((c) => c.id.slice(id.length + 1));
+    expect(owned).toEqual([
+      "RANKS",
+      ...(id === "MDA" ? [] : ["UNITS"]),
+      ...(id === "IDF" ? [] : ["MAP"]),
+      "DEPOT",
+    ]);
+    for (const suffix of owned) {
       const card = catalog.cards.find((c) => c.id === `${id}_${suffix}`)!;
       expect(card.topics).toEqual([id]);
-      expect(card.levels).toEqual(suffix === "DEPOT" ? [1, 2, 3] : [2, 3]);
+      expect(card.levels).toEqual(
+        suffix === "DEPOT" || suffix === "MAP" ? [1, 2, 3] : [2, 3],
+      );
     }
     const ranks = service.tracks.flatMap((track) => track.ranks);
     expect(ranks.length).toBe(rankCounts[id]);
@@ -96,6 +107,10 @@ test("Shuffling never changes the rank answers or asks children to choose betwee
             rank.name,
           );
           shown.add(rank.art!);
+        }
+        if (!service.units.length) {
+          arrangements.add(JSON.stringify([ranks.slots, ranks.tray]));
+          continue;
         }
         const units = dealService(service, false, level, rng);
         expect(new Set(units.slots.map((slot) => slot.clue)).size).toBe(3);

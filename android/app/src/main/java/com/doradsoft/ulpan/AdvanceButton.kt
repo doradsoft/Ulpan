@@ -3,6 +3,7 @@ package com.doradsoft.ulpan
 import android.os.SystemClock
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Text
@@ -67,5 +68,14 @@ internal fun AdvanceButton(
             }
         }.padding(12.dp), color = Color.White, fontSize = 21.sp, fontFamily = Body,
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    }
+}
+
+/** Passes over a round that later rounds build on, for a player who has already completed it. */
+@Composable
+internal fun SkipButton(onClick: () -> Unit) {
+    Pressable(Modifier.width(150.dp), Color.White, Teal, tag = "skip-round", onClick = onClick) {
+        Text("דילוג לשלב הבא", Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 12.dp), color = Teal, fontSize = 17.sp,
+            maxLines = 1, fontFamily = Body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }

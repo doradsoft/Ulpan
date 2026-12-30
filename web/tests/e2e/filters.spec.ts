@@ -108,8 +108,13 @@ test("Emergency stays in the safety series and opens directly from the service t
   );
   for (const id of Object.keys(services)) {
     const row = page.getByTestId(`carousel-${id}`);
-    await expect(row.getByTestId(/^game-card-/)).toHaveCount(4);
-    for (const lesson of ["RANKS", "UNITS", "DEPOT"])
+    await expect(row.getByTestId(/^game-card-/)).toHaveCount(
+      id === "IDF" || id === "MDA" ? 4 : 5,
+    );
+    const lessons = ["RANKS", "DEPOT"];
+    if (id !== "MDA") lessons.push("UNITS");
+    if (id !== "IDF") lessons.push("MAP");
+    for (const lesson of lessons)
       await expect(row.getByTestId(`game-card-${id}_${lesson}`)).toHaveCount(1);
     await expect(row.getByTestId("game-card-EMERGENCY")).toHaveAttribute(
       "href",
@@ -123,10 +128,10 @@ test("Emergency stays in the safety series and opens directly from the service t
   await page.keyboard.press("Escape");
   await expect(search).toBeHidden();
   await page.getByTestId("age-1").click();
-  await expect(page.getByTestId(/^game-card-/)).toHaveCount(8);
+  await expect(page.getByTestId(/^game-card-/)).toHaveCount(11);
   await page.getByTestId("play-random").click();
   await expect(page).toHaveURL(
-    /\/game\/(emergency|(idf|police|mda|fire_rescue)_depot)\/$/,
+    /\/game\/(emergency|(idf|police|mda|fire_rescue)_depot|(police|mda|fire_rescue)_map)\/$/,
   );
   await expect(page.getByTestId("game-question")).toBeVisible();
 });

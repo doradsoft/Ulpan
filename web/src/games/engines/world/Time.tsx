@@ -79,6 +79,7 @@ export function Week({
     jump ? undefined : "תלו את הימים לפי הסדר, מיום ראשון ועד שבת",
     [],
     jump ? [prefix, suffix] : [],
+    !jump,
   );
   const target = jump ? mod(today + jump) : hung;
   const { ok, fail, msg } = useFeedback(p);

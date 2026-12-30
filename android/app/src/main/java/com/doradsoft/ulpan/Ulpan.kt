@@ -52,6 +52,7 @@ import com.doradsoft.ulpan.boards.slidingPictureRounds
 import com.doradsoft.ulpan.boards.ParkingScreen
 import com.doradsoft.ulpan.boards.WarehouseScreen
 import com.doradsoft.ulpan.boards.ServiceScreen
+import com.doradsoft.ulpan.boards.ServiceMapScreen
 import com.doradsoft.ulpan.boards.ColorPathsScreen
 import com.doradsoft.ulpan.boards.WordSearchScreen
 import com.doradsoft.ulpan.boards.ArrowCrosswordScreen
@@ -165,6 +166,8 @@ internal class GameOptions(
     val setDifficulty: (Difficulty) -> Unit,
     val soundOn: Boolean,
     val setSound: (Boolean) -> Unit,
+    /** Whether a foundation was completed since the game was opened. Leaving the game forgets it. */
+    val built: MutableState<Boolean> = mutableStateOf(false),
 )
 
 internal val LocalGameOptions = compositionLocalOf { GameOptions(Difficulty.BIG, {}, true, {}) }
@@ -234,12 +237,13 @@ fun Ulpan() {
         } else {
             // Freeze the reading for this session, even if midnight passes during a game.
             val today = rememberSaveable { HebrewDay.today() }
+            val built = rememberSaveable { mutableStateOf(false) }
             val options = GameOptions(level, {
                 if (it in current.levels) {
                     level = it
                     Analytics.visit.level(it)
                 }
-            }, soundOn, { soundOn = it })
+            }, soundOn, { soundOn = it }, built)
             CompositionLocalProvider(LocalGameOptions provides options) {
                 when (current) {
                     Game.GATES -> key(level) { GatesScreen(home, level) }
@@ -309,9 +313,10 @@ fun Ulpan() {
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
+                    Game.JUDEA_SAMARIA_MAP, Game.POLICE_MAP, Game.MDA_MAP, Game.FIRE_RESCUE_MAP -> key(level) { ServiceMapScreen(current, home, level) }
                     Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT,
                     Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT,
-                    Game.MDA_RANKS, Game.MDA_UNITS, Game.MDA_DEPOT,
+                    Game.MDA_RANKS, Game.MDA_DEPOT,
                     Game.FIRE_RESCUE_RANKS, Game.FIRE_RESCUE_UNITS, Game.FIRE_RESCUE_DEPOT -> key(level) { ServiceScreen(current, home, level) }
                     Game.PRAYER_ORDER -> key(level) { ChallengeRounds(current, home, level, ::prayerRounds) }
                     Game.OSEH_SHALOM -> key(level) { ChallengeRounds(current, home, level, ::osehRounds) }
