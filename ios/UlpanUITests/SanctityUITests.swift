@@ -24,8 +24,12 @@ final class SanctityUITests: XCTestCase {
 
         let answers = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mount-answer-'"))
         let incorrect = answers.matching(NSPredicate(format: "label != %@", "הר הבית")).firstMatch
-        incorrect.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["retry"].waitForExistence(timeout: 2))
+        let choiceID = incorrect.identifier
+        app.buttons[choiceID].tap()
+        // The footer lasts two seconds. The chosen answer keeps its retry feedback
+        // even when the simulator takes longer to deliver an accessibility snapshot.
+        let marked = answers.matching(NSPredicate(format: "identifier == %@ AND value == %@", choiceID, "נסו שוב")).firstMatch
+        XCTAssertTrue(marked.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["mount-stop-2"].isSelected)
         app.buttons["רמז"].tap()
         let hint = answers.matching(NSPredicate(format: "label == %@ AND value == %@", "הר הבית", "רמז")).firstMatch
