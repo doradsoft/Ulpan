@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.first
 // Serialize model loads even if an activity is recreated during inference.
 private val synthesis = Dispatchers.Default.limitedParallelism(1)
 
+/** How a line that a board waits for ended. */
+internal enum class Heard { WHOLE, SILENT, STOPPED }
+
 class BoardReader<K : Any>(
     private val readings: Map<K, Reading>,
     private val prompts: List<Reading>,
@@ -102,6 +105,30 @@ class BoardReader<K : Any>(
                 warming = null
             }
         }
+    }
+
+    /** Whether nothing is read and nothing waits to be read. */
+    internal val idle get() = playback?.isActive != true
+
+    /**
+     * Reads one line for a board that answers to the voice itself. [Heard.SILENT] means that no voice was
+     * heard, and [Heard.STOPPED] that something else interrupted it.
+     */
+    internal suspend fun narrate(reading: Reading, onSyllable: (Int) -> Unit): Heard {
+        if (!soundOn) return Heard.SILENT
+        stop()
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            speak(reading, onSyllable = onSyllable)
+            requested = null
+        }
+        playback = job
+        try {
+            job.join()
+        } finally {
+            // The board went away in the middle of the line.
+            if (job.isActive) job.cancel()
+        }
+        return if (job.isCancelled) Heard.STOPPED else if (failed) Heard.SILENT else Heard.WHOLE
     }
 
     internal fun preview(reading: Reading) = playSequence(null, listOf(reading), null)
@@ -222,7 +249,7 @@ class BoardReader<K : Any>(
             // A name that was not prepared, such as a sum, is still read.
             (readings[key] ?: key as? Reading)?.let { speak(it) }
             active = null
-            for (reading in followUps) speak(reading, speed, onStart)
+            for (reading in followUps) speak(reading, speed, onStart = onStart)
             excerpt = null
             while (true) speak(following.removeFirstOrNull() ?: break)
             requested = null
@@ -248,7 +275,7 @@ class BoardReader<K : Any>(
     internal fun letterHighlightFor(prompt: Reading): IntRange? =
         if (requested === prompt) syllable?.let { prompt.syllables[it] } else null
 
-    private suspend fun speak(reading: Reading, speed: Float = 1f, onStart: () -> Unit = {}) {
+    private suspend fun speak(reading: Reading, speed: Float = 1f, onSyllable: (Int) -> Unit = {}, onStart: () -> Unit = {}) {
         requested = reading
         preparing = true
         val prepared = clips[reading]
@@ -260,6 +287,7 @@ class BoardReader<K : Any>(
             gameAudio.play(clip, speed = speed) { index ->
                 onStart()
                 syllable = index
+                index?.let(onSyllable)
             }
         } catch (e: CancellationException) {
             throw e

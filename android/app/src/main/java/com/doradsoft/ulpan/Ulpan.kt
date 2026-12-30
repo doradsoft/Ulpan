@@ -62,6 +62,7 @@ import com.doradsoft.ulpan.clock.clockLessons
 import com.doradsoft.ulpan.clock.dialRounds
 import com.doradsoft.ulpan.clock.digitalRounds
 import com.doradsoft.ulpan.clock.hebrewCalendarRounds
+import com.doradsoft.ulpan.listening.ListeningScreen
 import com.doradsoft.ulpan.language.AdventureScreen
 import com.doradsoft.ulpan.language.LanguageScreen
 import com.doradsoft.ulpan.clock.journeyRounds
@@ -377,6 +378,7 @@ fun Ulpan() {
                     Game.ARROW_CROSSWORD -> key(level) { ArrowCrosswordScreen(home, level) }
                     Game.SUM_PYRAMID -> key(level) { ChallengeRounds(current, home, level, ::sumPyramidRounds) }
                     Game.MAGIC_TRIANGLE -> key(level) { ChallengeRounds(current, home, level, ::magicTriangleRounds) }
+                    Game.HAMAN, Game.SEA_LAND -> key(level) { ListeningScreen(current, home, level) }
                     Game.HEBREW_CALENDAR -> key(level) { ChallengeRounds(current, home, level, ::hebrewCalendarRounds) }
                     Game.STATES, Game.MAGNETS, Game.HORMONES, Game.DOMAINS, Game.KINGDOMS,
                     Game.PHYLA, Game.CLASSES -> key(level) { ClassificationScreen(current, home, level) }

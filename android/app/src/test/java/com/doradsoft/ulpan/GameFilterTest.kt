@@ -24,7 +24,7 @@ class GameFilterTest {
         Game.PATTERN_PATCH, Game.PAPER_FOLDING, Game.SYMMETRY, Game.DIRECTION_ODD)
     private val reading = listOf(Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
         Game.OPPOSITES, Game.SYNONYMS, Game.PLURALS, Game.GENDER_NUMBERS, Game.WORD_ROOTS, Game.PHONEMES, Game.RHYMES, Game.CIPHER, Game.CURSIVE_MATCH, Game.WORD_SEARCH, Game.ARROW_CROSSWORD)
-    private val world = listOf(Game.CONTINENTS, Game.CAPITALS)
+    private val world = listOf(Game.CONTINENTS, Game.CAPITALS, Game.SEA_LAND)
     private val physics = listOf(Game.TRAVEL, Game.ELECTRIC_POWER, Game.WEATHER, Game.MOON_PHASES)
     private val algebra = listOf(Game.SHELF_POWER, Game.ARITHMETIC_SERIES, Game.PICTURE_EQUATIONS,
         Game.HIDDEN_DIGIT, Game.INEQUALITIES)
@@ -50,8 +50,8 @@ class GameFilterTest {
     private val halachaGames = listOf(Game.ROLES, Game.CAMPS, Game.MEZUZAH, Game.TZITZIT, Game.TEFILLIN,
         Game.KOSHER_KITCHEN, Game.KOSHER_SIGNS, Game.PRAYER_ORDER, Game.OSEH_SHALOM, Game.HAND_WASHING,
             Game.SHABBAT_HAVDALAH, Game.SHABBAT_MELACHOT,
-        Game.TERUMOT, Game.LULAV, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM)
-    private val tanakhGames = listOf(Game.REFUGE, Game.TRIBES, Game.KOSHER_SIGNS, Game.CREATION)
+        Game.TERUMOT, Game.LULAV, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM, Game.HAMAN)
+    private val tanakhGames = listOf(Game.REFUGE, Game.TRIBES, Game.KOSHER_SIGNS, Game.CREATION, Game.HAMAN)
     private val mishnaGames = listOf(Game.TEMPLE, Game.BLESSINGS, Game.FRAGRANCE, Game.SANCTITY, Game.AFTER_BLESSING)
     private val tevetFast = HebrewDay(HebrewCalendar.TEVET, 10)
 
@@ -251,6 +251,8 @@ class GameFilterTest {
             Game.ARROW_CROSSWORD to setOf(Subcategory.READING),
             Game.SUM_PYRAMID to setOf(Subcategory.ARITHMETIC),
             Game.MAGIC_TRIANGLE to setOf(Subcategory.ARITHMETIC),
+            Game.HAMAN to setOf(Subcategory.TANAKH, Subcategory.HALACHA),
+            Game.SEA_LAND to setOf(Subcategory.WORLD),
             Game.HEBREW_CALENDAR to setOf(Subcategory.TIME),
             Game.LANG_DAILY to setOf(Subcategory.LANG_VOCABULARY, Subcategory.LANG_WRITING),
             Game.LANG_TALK to setOf(Subcategory.LANG_GRAMMAR, Subcategory.LANG_READING),
@@ -488,7 +490,7 @@ class GameFilterTest {
     @Test
     fun adarAndElulStartOnTheFirstDayOfRoshChodeshAndSpanMonthAndYearChanges() {
         fun on(month: Int, day: Int) = seasonal.games(HebrewDay(month, day))
-        val adar = listOf(Game.BASKET) + studyGames
+        val adar = listOf(Game.BASKET) + studyGames + Game.HAMAN
         assertTrue(on(HebrewCalendar.SHEVAT, 29).isEmpty())
         assertEquals(adar, on(HebrewCalendar.SHEVAT, 30))
         assertEquals(adar, on(HebrewCalendar.ADAR_1, 1))
@@ -513,7 +515,7 @@ class GameFilterTest {
             games(5786, HebrewCalendar.HESHVAN, 11))
         assertEquals(listOf(Game.SCALES) + studyGames + Game.BEIN_ADAM, games(5786, HebrewCalendar.IYAR, 8)) // second of a double portion
         assertEquals(studyGames + Game.LULAV + Game.SHOFAR, games(5787, HebrewCalendar.IYAR, 8)) // אמור
-        assertEquals(listOf(Game.TEMPLE, Game.BASKET) + studyGames + Game.NUMBERS + Game.SANCTITY, games(5787, HebrewCalendar.ADAR_1, 6))
+        assertEquals(listOf(Game.TEMPLE, Game.BASKET) + studyGames + Game.NUMBERS + Game.SANCTITY + Game.HAMAN, games(5787, HebrewCalendar.ADAR_1, 6))
         val shoftim = HebrewDay.inYear(5786, HebrewCalendar.ELUL, 2)
         assertEquals(listOf(Game.GATES, Game.TOUR, Game.SCALES) + studyGames + Game.REFUGE + Game.SHOFAR, seasonal.games(shoftim))
         val math = seasonal.copy(selected = true, subcategories = Category.MATH.subcategories)
@@ -550,7 +552,7 @@ class GameFilterTest {
                 Game.KOSHER_KITCHEN, Game.CREATION, Game.ANIMAL_HOMES, Game.RECYCLING, Game.ROAD_SAFETY,
                 Game.PRAYER_ORDER, Game.HAND_WASHING, Game.SHABBAT_HAVDALAH, Game.HANUKKIAH, Game.SHOFAR, Game.BEIN_ADAM,
                 Game.PHONEMES, Game.WEEKDAYS, Game.WEATHER, Game.MOON_PHASES, Game.SHEKELS,
-                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE) + (pictureGames - Game.SLIDING_PICTURE) +
+                Game.LENGTH_MEASURE, Game.KITCHEN_MEASURE, Game.EMOTIONS, Game.TOWER_OF_HANOI, Game.SYMMETRY, Game.RHYMES, Game.FACE_PARTS, Game.DIRECTION_ODD, Game.MAZE, Game.HAMAN, Game.SEA_LAND) + (pictureGames - Game.SLIDING_PICTURE) +
                 (otherVisualGames - setOf(Game.MIX_COLORS, Game.ARK)) + Game.DOT_PUZZLES)
                 .sortedBy { it.ordinal },
             Difficulty.LITTLE to Game.entries - setOf(

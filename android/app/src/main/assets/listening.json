@@ -1,0 +1,142 @@
+{
+  "sea": {
+    "sides": [["ים", "jˈam"], ["י|ב|שה", "ja|ba|ʃˈa"]],
+    "things": [
+      {"word": ["דג", "dˈaɡ"], "art": "object_fish", "side": 0},
+      {"word": ["כ|ריש", "ka|ʁˈiʃ"], "art": "object_shark", "side": 0},
+      {"word": ["דול|פין", "dol|fˈin"], "art": "organism_dolphin", "side": 0},
+      {"word": ["לוו|יי|תן", "liv|ja|tˈan"], "art": "organism_whale", "side": 0},
+      {"word": ["תמ|נון", "tma|nˈun"], "art": "object_octopus", "side": 0},
+      {"word": ["סי|רה", "si|ʁˈa"], "art": "object_boat", "side": 0},
+      {"word": ["ג|מל", "ɡa|mˈal"], "art": "object_camel", "side": 1},
+      {"word": ["סוס", "sˈus"], "art": "object_horse", "side": 1},
+      {"word": ["פיל", "pˈil"], "art": "object_elephant", "side": 1},
+      {"word": ["אר|יה", "ʔaʁ|jˈe"], "art": "organism_lion", "side": 1},
+      {"word": ["מ|כו|נית", "me|χo|nˈit"], "art": "object_car", "side": 1},
+      {"word": ["ר|כ|בת", "ʁa|kˈe|vet"], "art": "object_train", "side": 1},
+      {"word": ["או|פ|ני|ים", "ʔo|fa|nˈa|jim"], "art": "object_bicycle", "side": 1},
+      {"word": ["ב|ית", "bˈa|jit"], "art": "object_house", "side": 1}
+    ],
+    "decoys": [
+      [["יד", "jˈad"], ["יום", "jˈom"], ["חם", "χˈam"], ["קם", "kˈam"], ["רם", "ʁˈam"], ["י|פה", "ja|fˈa"]],
+      [["י|ב|לת", "ja|bˈe|let"], ["ב|ק|שה", "ba|ka|ʃˈa"], ["לב|שה", "lav|ʃˈa"], ["ח|ל|שה", "χa|la|ʃˈa"], ["ח|ד|שה", "χa|da|ʃˈa"], ["י|ש|נה", "je|ʃa|nˈa"]]
+    ],
+    "starts": [
+      [["י… י… ים", "jˈa, jˈa, jˈam"], ["י|ב… ים", "ja|bˈa, jˈam"]],
+      [["י… י… י|ב|שה", "jˈa, jˈa, ja|ba|ʃˈa"], ["י|ב… י|ב|שה", "ja|bˈa, ja|ba|ʃˈa"]]
+    ],
+    "nots": [["לא י|ב|שה", "lˈo ja|ba|ʃˈa"], ["לא ים", "lˈo jˈam"]],
+    "paces": [
+      {"window": 0, "calls": 4, "rests": [[700], [700], [700]],
+       "things": [0, 0, 0], "tricks": [0, 0, 0], "decoys": [0, 0, 0], "starts": [0, 0, 0], "nots": [0, 0, 0]},
+      {"window": 2600, "calls": 6, "rests": [[600], [600], [600]],
+       "things": [0, 0, 2], "tricks": [0, 0, 0], "decoys": [0, 0, 1], "starts": [0, 1, 1], "nots": [0, 0, 0]},
+      {"window": 1700, "calls": 8, "rests": [[450], [450], [250, 450, 1400]],
+       "things": [0, 3, 3], "tricks": [0, 0, 4], "decoys": [1, 1, 2], "starts": [0, 1, 1], "nots": [0, 0, 0]},
+      {"window": 1150, "calls": 10, "rests": [[350], [150, 350, 1300], [100, 350, 1500]],
+       "things": [3, 4, 4], "tricks": [5, 5, 6], "decoys": [2, 2, 2], "starts": [1, 1, 1], "nots": [0, 1, 2]}
+    ]
+  },
+  "haman": {
+    "paces": [
+      {"window": 0, "hold": 900, "noise": 1500, "hush": 0},
+      {"window": 3200, "hold": 300, "noise": 1700, "hush": 3000},
+      {"window": 2200, "hold": 300, "noise": 1700, "hush": 2200},
+      {"window": 1500, "hold": 300, "noise": 1700, "hush": 1800}
+    ],
+    "bait": 850,
+    "names": [
+      {"word": ["ה|מן", "ha|mˈan"], "art": "object_purim_haman", "haman": true},
+      {"word": ["מר|ד|כי", "moʁ|de|χˈaj"], "art": "object_purim_mordechai"},
+      {"word": ["אס|תר", "ʔes|tˈeʁ"], "art": "object_purim_esther"},
+      {"word": ["א|חש|ו|רוש", "ʔa|χaʃ|ve|ʁˈoʃ"], "art": "object_purim_ahasuerus"}
+    ],
+    "verses": [
+      {"source": "אסתר ג׳, ה׳", "levels": [1, 2], "phrases": [
+        ["ו|ירא ה|מן", "va|jˈaʁ ha|mˈan", 1],
+        ["כי אין מר|ד|כי כ|ר|ע ו|מש|ת|ח|וה לו", "kˈi ʔˈejn moʁ|de|χˈaj ko|ʁˈe|a u|miʃ|ta|χa|vˈe lˈo", 0],
+        ["ו|י|מ|לא ה|מן", "va|ji|ma|lˈe ha|mˈan", 1],
+        ["ח|מה", "χe|mˈa", 0]
+      ]},
+      {"source": "אסתר ו׳, י״ב", "levels": [1], "phrases": [
+        ["ו|י|שב מר|ד|כי אל ש|ער ה|מ|לך", "va|jˈa|ʃov moʁ|de|χˈaj ʔˈel ʃˈa|ʔaʁ ha|mˈe|leχ", 0],
+        ["ו|ה|מן", "ve|ha|mˈan", 1],
+        ["נד|חף אל בי|תו", "nid|χˈaf ʔˈel bej|tˈo", 0],
+        ["א|בל ו|ח|פוי ראש", "ʔa|vˈel va|χa|fˈuj ʁˈoʃ", 0]
+      ]},
+      {"source": "אסתר ה׳, י׳", "levels": [1], "phrases": [
+        ["ו|ית|א|פק ה|מן", "va|jit|ʔa|pˈak ha|mˈan", 1],
+        ["ו|י|בוא אל בי|תו", "va|ja|vˈo ʔˈel bej|tˈo", 0],
+        ["ו|יש|לח ו|י|בא את א|ה|ביו", "va|jiʃ|lˈaχ va|ja|vˈe ʔˈet ʔo|ha|vˈav", 0],
+        ["ו|את ז|רש אש|תו", "ve|ʔˈet zˈe|ʁeʃ ʔiʃ|tˈo", 0]
+      ]},
+      {"source": "אסתר ז׳, ו׳", "levels": [1, 2], "phrases": [
+        ["ו|תא|מר אס|תר", "va|tˈo|meʁ ʔes|tˈeʁ", 0],
+        ["איש צר ו|או|יב", "ʔˈiʃ tsˈaʁ ve|ʔo|jˈev", 0],
+        ["ה|מן", "ha|mˈan", 1],
+        ["ה|רע ה|זה", "ha|ʁˈa ha|zˈe", 0],
+        ["ו|ה|מן", "ve|ha|mˈan", 1],
+        ["נב|עת מ|לפ|ני ה|מ|לך ו|ה|מל|כה", "niv|ʔˈat mi|lif|nˈej ha|mˈe|leχ ve|ha|mal|kˈa", 0]
+      ]},
+      {"source": "אסתר ה׳, ה׳", "levels": [2, 3], "phrases": [
+        ["ו|יא|מר ה|מ|לך", "va|jˈo|meʁ ha|mˈe|leχ", 2],
+        ["מ|ה|רו את ה|מן", "ma|ha|ʁˈu ʔˈet ha|mˈan", 1],
+        ["ל|ע|שות את דבר אס|תר", "la|ʔa|sˈot ʔˈet dvˈaʁ ʔes|tˈeʁ", 0],
+        ["ו|י|בא ה|מ|לך", "va|ja|vˈo ha|mˈe|leχ", 2],
+        ["ו|ה|מן", "ve|ha|mˈan", 1],
+        ["אל ה|מש|תה א|שר עש|תה אס|תר", "ʔˈel ha|miʃ|tˈe ʔa|ʃˈeʁ ʔas|tˈa ʔes|tˈeʁ", 0]
+      ]},
+      {"source": "אסתר ג׳, א׳", "levels": [2, 3], "phrases": [
+        ["א|חר ה|דב|רים ה|א|לה", "ʔa|χˈaʁ ha|dva|ʁˈim ha|ʔˈe|le", 0],
+        ["ג|דל ה|מ|לך א|חש|ו|רוש", "ɡi|dˈal ha|mˈe|leχ ʔa|χaʃ|ve|ʁˈoʃ", 2],
+        ["את ה|מן", "ʔˈet ha|mˈan", 1],
+        ["בן ה|מ|ד|תא ה|א|ג|גי", "bˈen ha|me|da|tˈa ha|ʔa|ɡa|ɡˈi", 2],
+        ["וי|נש|א|הו", "vaj|nas|ʔˈe|hu", 0],
+        ["ו|י|שם את כס|או", "va|jˈa|sem ʔˈet kis|ʔˈo", 0],
+        ["מ|על כל ה|ש|רים א|שר א|תו", "me|ʔˈal kˈol ha|sa|ʁˈim ʔa|ʃˈeʁ ʔi|tˈo", 0]
+      ]},
+      {"source": "אסתר ו׳, י״א", "levels": [2], "phrases": [
+        ["ו|י|קח ה|מן", "va|ji|kˈaχ ha|mˈan", 1],
+        ["את ה|ל|בוש ו|את ה|סוס", "ʔˈet ha|le|vˈuʃ ve|ʔˈet ha|sˈus", 0],
+        ["ו|יל|בש את מר|ד|כי", "va|jal|bˈeʃ ʔˈet moʁ|de|χˈaj", 0],
+        ["ו|יר|כי|ב|הו בר|חוב ה|עיר", "va|jaʁ|ki|vˈe|hu biʁ|χˈov ha|ʔˈiʁ", 0],
+        ["ו|יק|רא ל|פ|ניו", "va|jik|ʁˈa le|fa|nˈav", 0],
+        ["כ|כה י|ע|שה ל|איש", "kˈa|χa je|ʔa|sˈe la|ʔˈiʃ", 0],
+        ["א|שר ה|מ|לך ח|פץ בי|ק|רו", "ʔa|ʃˈeʁ ha|mˈe|leχ χa|fˈets bi|ka|ʁˈo", 0]
+      ]},
+      {"source": "אסתר ח׳, ב׳", "levels": [2, 3], "phrases": [
+        ["ו|י|סר ה|מ|לך את ט|בע|תו", "va|jˈa|saʁ ha|mˈe|leχ ʔˈet ta|baʔ|tˈo", 2],
+        ["א|שר ה|ע|ביר מ|ה|מן", "ʔa|ʃˈeʁ he|ʔe|vˈiʁ me|ha|mˈan", 1],
+        ["ו|ית|נה ל|מר|ד|כי", "va|jit|nˈa le|moʁ|de|χˈaj", 2],
+        ["ו|ת|שם אס|תר את מר|ד|כי", "va|tˈa|sem ʔes|tˈeʁ ʔˈet moʁ|de|χˈaj", 0],
+        ["על בית ה|מן", "ʔˈal bˈejt ha|mˈan", 1]
+      ]},
+      {"source": "אסתר ה׳, ט׳", "levels": [3], "phrases": [
+        ["ו|י|צא ה|מן", "va|je|tsˈe ha|mˈan", 1],
+        ["ב|יום ה|הוא ש|מ|ח ו|טוב לב", "ba|jˈom ha|hˈu sa|mˈe|aχ ve|tˈov lˈev", 0],
+        ["ו|כר|אות ה|מן", "ve|χiʁ|ʔˈot ha|mˈan", 1],
+        ["את מר|ד|כי ב|ש|ער ה|מ|לך", "ʔˈet moʁ|de|χˈaj be|ʃˈa|ʔaʁ ha|mˈe|leχ", 2],
+        ["ו|לא קם ו|לא זע מ|מ|נו", "ve|lˈo kˈam ve|lˈo zˈa mi|mˈe|nu", 0],
+        ["ו|י|מ|לא ה|מן", "va|ji|ma|lˈe ha|mˈan", 1],
+        ["על מר|ד|כי ח|מה", "ʔˈal moʁ|de|χˈaj χe|mˈa", 0]
+      ]},
+      {"source": "אסתר ג׳, ז׳", "levels": [3], "phrases": [
+        ["ב|ח|דש ה|רא|שון", "ba|χˈo|deʃ ha|ʁi|ʃˈon", 0],
+        ["הוא ח|דש ני|סן", "hˈu χˈo|deʃ ni|sˈan", 2],
+        ["בש|נת שתים עש|רה ל|מ|לך א|חש|ו|רוש", "biʃ|nˈat ʃtˈejm ʔes|ʁˈe la|mˈe|leχ ʔa|χaʃ|ve|ʁˈoʃ", 0],
+        ["ה|פיל פור הוא ה|גו|רל", "hi|pˈil pˈuʁ hˈu ha|ɡo|ʁˈal", 0],
+        ["לפ|ני ה|מן", "lif|nˈej ha|mˈan", 1],
+        ["מ|יום ל|יום ו|מ|ח|דש ל|ח|דש", "mi|jˈom le|jˈom u|me|χˈo|deʃ le|χˈo|deʃ", 0],
+        ["שנים ע|שר הוא ח|דש א|דר", "ʃnˈejm ʔa|sˈaʁ hˈu χˈo|deʃ ʔa|dˈaʁ", 2]
+      ]},
+      {"source": "אסתר א׳, י׳", "levels": [3], "trap": true, "phrases": [
+        ["ב|יום הש|בי|עי", "ba|jˈom haʃ|vi|ʔˈi", 0],
+        ["כ|טוב לב ה|מ|לך ב|י|ין", "ke|tˈov lˈev ha|mˈe|leχ ba|jˈa|jin", 0],
+        ["א|מר ל|מ|הו|מן", "ʔa|mˈaʁ li|me|hu|mˈan", 2],
+        ["בז|תא חר|בו|נא בג|תא ו|א|בג|תא", "biz|tˈa χaʁ|vo|nˈa biɡ|tˈa va|ʔa|vaɡ|tˈa", 2],
+        ["ז|תר ו|כר|כס שב|עת ה|ס|רי|סים", "ze|tˈaʁ ve|χaʁ|kˈas ʃiv|ʔˈat ha|sa|ʁi|sˈim", 0],
+        ["המ|שר|תים את פני ה|מ|לך א|חש|ו|רוש", "ham|ʃaʁ|tˈim ʔˈet pnˈej ha|mˈe|leχ ʔa|χaʃ|ve|ʁˈoʃ", 0]
+      ]}
+    ]
+  }
+}

@@ -61,6 +61,13 @@ elif [[ -n "${PERF:-}" ]]; then
   unset assembly
   runner=(tools/perf_check.py run --device "$serial")
 fi
+# The Android system can crash and restart while the build loads the runner. Until it has unlocked
+# the user again, an installed app has no data folder and its tests can't start.
+if ! timeout 180 bash -c 'until [[ "$(timeout 10 adb -s "$1" shell am get-started-user-state 0 2>/dev/null)" == *RUNNING_UNLOCKED* ]]; do sleep 2; done' ready "$serial"; then
+  echo "The Android system on $serial is not ready." >&2
+  tail -60 "$RUNNER_TEMP/emulator.log"
+  exit 1
+fi
 if ! python "${runner[@]}"; then
   tail -60 "$RUNNER_TEMP/emulator.log"
   # A resumed activity can still be waiting for an input window. Correlate these
