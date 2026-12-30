@@ -4,7 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Main-thread queue for English lessons. Repeated words and repeated purchases are distinct choices. */
+/** Main-thread queue for language exercises. Repeated letters, words and purchases are distinct choices. */
 internal class ChoiceSpeech(
     private val scope: CoroutineScope,
     private val speak: suspend (Reading) -> Unit,

@@ -1039,5 +1039,223 @@
       "marked": "הוא מקלף בננה.",
       "ipa": "hˈu mekalˈef banˈana"
     }
-  ]
+  ],
+  "letterNames": {
+    "HEBREW": {
+      "א": {
+        "marked": "א|לף",
+        "ipa": "ʔˈa|lef"
+      },
+      "ב": {
+        "marked": "בית",
+        "ipa": "bˈet"
+      },
+      "ג": {
+        "marked": "גי|מל",
+        "ipa": "ɡˈi|mel"
+      },
+      "ד": {
+        "marked": "ד|לת",
+        "ipa": "dˈa|let"
+      },
+      "ה": {
+        "marked": "הא",
+        "ipa": "hˈe"
+      },
+      "ו": {
+        "marked": "ויו",
+        "ipa": "vˈav"
+      },
+      "ז": {
+        "marked": "ז|ין",
+        "ipa": "zˈa|jin"
+      },
+      "ח": {
+        "marked": "חית",
+        "ipa": "χˈet"
+      },
+      "ט": {
+        "marked": "טית",
+        "ipa": "tˈet"
+      },
+      "י": {
+        "marked": "יוד",
+        "ipa": "jˈud"
+      },
+      "כ": {
+        "marked": "כף",
+        "ipa": "kˈaf"
+      },
+      "ל": {
+        "marked": "ל|מד",
+        "ipa": "lˈa|med"
+      },
+      "מ": {
+        "marked": "מם",
+        "ipa": "mˈem"
+      },
+      "נ": {
+        "marked": "נון",
+        "ipa": "nˈun"
+      },
+      "ס": {
+        "marked": "ס|מך",
+        "ipa": "sˈa|meχ"
+      },
+      "ע": {
+        "marked": "ע|ין",
+        "ipa": "ʔˈa|jin"
+      },
+      "פ": {
+        "marked": "פה",
+        "ipa": "pˈe"
+      },
+      "צ": {
+        "marked": "צ|די",
+        "ipa": "tsˈa|di"
+      },
+      "ק": {
+        "marked": "קוף",
+        "ipa": "kˈuf"
+      },
+      "ר": {
+        "marked": "ריש",
+        "ipa": "ʁˈeʃ"
+      },
+      "ש": {
+        "marked": "שין",
+        "ipa": "ʃˈin"
+      },
+      "ת": {
+        "marked": "תו",
+        "ipa": "tˈav"
+      },
+      "ך": {
+        "marked": "כף סו|פית",
+        "ipa": "kˈaf so|fˈit"
+      },
+      "ם": {
+        "marked": "מם סו|פית",
+        "ipa": "mˈem so|fˈit"
+      },
+      "ן": {
+        "marked": "נון סו|פית",
+        "ipa": "nˈun so|fˈit"
+      },
+      "ף": {
+        "marked": "פה סו|פית",
+        "ipa": "pˈe so|fˈit"
+      },
+      "ץ": {
+        "marked": "צ|די סו|פית",
+        "ipa": "tsˈa|di so|fˈit"
+      }
+    },
+    "ENGLISH": {
+      "a": {
+        "marked": "A",
+        "ipa": "ˈeɪ"
+      },
+      "b": {
+        "marked": "B",
+        "ipa": "bˈiː"
+      },
+      "c": {
+        "marked": "C",
+        "ipa": "sˈiː"
+      },
+      "d": {
+        "marked": "D",
+        "ipa": "dˈiː"
+      },
+      "e": {
+        "marked": "E",
+        "ipa": "ˈiː"
+      },
+      "f": {
+        "marked": "F",
+        "ipa": "ˈɛf"
+      },
+      "g": {
+        "marked": "G",
+        "ipa": "dʒˈiː"
+      },
+      "h": {
+        "marked": "H",
+        "ipa": "ˈeɪtʃ"
+      },
+      "i": {
+        "marked": "I",
+        "ipa": "ˈaɪ"
+      },
+      "j": {
+        "marked": "J",
+        "ipa": "dʒˈeɪ"
+      },
+      "k": {
+        "marked": "K",
+        "ipa": "kˈeɪ"
+      },
+      "l": {
+        "marked": "L",
+        "ipa": "ˈɛl"
+      },
+      "m": {
+        "marked": "M",
+        "ipa": "ˈɛm"
+      },
+      "n": {
+        "marked": "N",
+        "ipa": "ˈɛn"
+      },
+      "o": {
+        "marked": "O",
+        "ipa": "ˈoʊ"
+      },
+      "p": {
+        "marked": "P",
+        "ipa": "pˈiː"
+      },
+      "q": {
+        "marked": "Q",
+        "ipa": "kjˈuː"
+      },
+      "r": {
+        "marked": "R",
+        "ipa": "ˈɑːɹ"
+      },
+      "s": {
+        "marked": "S",
+        "ipa": "ˈɛs"
+      },
+      "t": {
+        "marked": "T",
+        "ipa": "tˈiː"
+      },
+      "u": {
+        "marked": "U",
+        "ipa": "jˈuː"
+      },
+      "v": {
+        "marked": "V",
+        "ipa": "vˈiː"
+      },
+      "w": {
+        "marked": "W",
+        "ipa": "dˈʌbəljˌuː"
+      },
+      "x": {
+        "marked": "X",
+        "ipa": "ˈɛks"
+      },
+      "y": {
+        "marked": "Y",
+        "ipa": "wˈaɪ"
+      },
+      "z": {
+        "marked": "Z",
+        "ipa": "zˈiː"
+      }
+    }
+  }
 }

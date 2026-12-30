@@ -70,6 +70,9 @@ if ! timeout 180 bash -c 'until [[ "$(timeout 10 adb -s "$1" shell am get-starte
 fi
 if ! python "${runner[@]}"; then
   tail -60 "$RUNNER_TEMP/emulator.log"
+  # A resumed activity can still be waiting for an input window. Correlate these
+  # system events with the TestRunner timestamps on this disposable device.
+  timeout 10 adb -s "$serial" logcat -d -b events -v time input_focus:I wm_set_resumed_activity:I '*:S' || true
   timeout 10 adb -s "$serial" logcat -d -t 150 TestRunner:I AndroidRuntime:E '*:S' || true
   exit 1
 fi

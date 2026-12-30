@@ -98,9 +98,11 @@ private fun CurrentClue(round: ArrowCrosswordRound, solved: Boolean, enter: (Str
         // The selected cell is the input's selected range. IME edits and pasting update the grid itself.
         val text = round.cells.map { round.letters[it] ?: '·' }.joinToString("")
         val current = round.index
-        BasicTextField(value = TextFieldValue(text, TextRange(current, current + 1)), onValueChange = { proposal ->
+        var composing by remember(text, current) { mutableStateOf<TextFieldValue?>(null) }
+        BasicTextField(value = composing ?: TextFieldValue(text, TextRange(current, current + 1)), onValueChange = { proposal ->
+            composing = proposal.takeIf { it.composition != null }
             val next = proposal.text
-            if (next != text) {
+            if (composing == null && next != text) {
                 val before = text.take(current)
                 val after = text.drop(current + 1)
                 val input = if (next.length >= before.length + after.length && next.startsWith(before) && next.endsWith(after))

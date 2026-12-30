@@ -32,6 +32,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -216,7 +218,9 @@ private fun Story(problem: Problem, reader: BoardReader<Reading>, pictures: List
 @Composable
 private fun ScratchButton(problem: Problem, table: ScratchTable, reader: BoardReader<Reading>, pictures: List<ImageBitmap>) {
     var open by rememberSaveable { mutableStateOf(false) }
-    var cells by rememberSaveable { mutableStateOf(ArrayList(List(6) { "" })) }
+    val cells = List(table.rows.size * table.headers.size) {
+        rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    }
     Pressable(Modifier.widthIn(max = 240.dp).fillMaxWidth(), Color(0xFFFFEDC1), Color(0xFFC08B3D),
         tag = "problem-table", onClick = { open = true }) {
         Text("טבלת עזר", Modifier.fillMaxWidth().padding(10.dp), color = Ink,
@@ -248,14 +252,13 @@ private fun ScratchButton(problem: Problem, table: ScratchTable, reader: BoardRe
                         table.headers.forEachIndexed { col, header ->
                             val index = row * table.headers.size + col
                             val shape = RoundedCornerShape(10.dp)
-                            BasicTextField(value = cells[index], onValueChange = { value ->
-                                if (value.length <= 5 && value.all(Char::isDigit))
-                                    cells = ArrayList(cells).apply { set(index, value) }
+                            BasicTextField(value = cells[index].value, onValueChange = { value ->
+                                if (value.text.length <= 5 && value.text.all(Char::isDigit)) cells[index].value = value
                             }, modifier = Modifier.weight(1f).background(Color.White, shape)
                                 .border(1.dp, Teal, shape).testTag("problem-cell-$index")
                                 .semantics { contentDescription = "$name · $header" }.padding(vertical = 12.dp),
                                 singleLine = true, textStyle = TextStyle(fontSize = 18.sp, color = Ink,
-                                    textAlign = TextAlign.Center, fontFamily = Body),
+                                    textAlign = TextAlign.Center, fontFamily = Body, textDirection = TextDirection.Ltr),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number,
                                     imeAction = if (index == cells.lastIndex) ImeAction.Done else ImeAction.Next),
                                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))

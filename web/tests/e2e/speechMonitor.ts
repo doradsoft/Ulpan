@@ -1,6 +1,9 @@
 import { type Page, expect, test } from "./test";
 
-export async function monitorSpeech(page: Page) {
+export async function monitorSpeech(
+  page: Page,
+  options?: { suspendAt: number },
+) {
   test.setTimeout(75_000);
   type AudioTrace = {
     requests: { speaker: string; text: string }[];
@@ -12,7 +15,7 @@ export async function monitorSpeech(page: Page) {
       stopped: boolean;
     }[];
   };
-  await page.addInitScript(() => {
+  await page.addInitScript((suspendAt) => {
     Object.defineProperty(window, "speechSynthesis", { value: undefined });
     const trace: AudioTrace = { requests: [], playback: [] };
     Object.assign(window, { audioTrace: trace });
@@ -40,13 +43,25 @@ export async function monitorSpeech(page: Page) {
         stopped: false,
       };
       trace.playback.push(clip);
+      // Hold the real source open for an interruption test, even on a slow runner.
+      if (
+        trace.playback.length === suspendAt &&
+        this.context instanceof AudioContext
+      )
+        void this.context.suspend();
       const stop = this.stop.bind(this);
       this.stop = (when) => {
         clip.stopped = true;
         stop(when);
       };
     };
-  });
+  }, options?.suspendAt);
+  const resume = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as { speechContext: AudioContext }
+      ).speechContext.resume(),
+    );
   const trace = () =>
     page.evaluate(
       () => (window as unknown as { audioTrace: AudioTrace }).audioTrace,
@@ -55,5 +70,5 @@ export async function monitorSpeech(page: Page) {
     expect
       .poll(async () => (await trace()).playback.length, { timeout: 25_000 })
       .toBe(count);
-  return { trace, played };
+  return { trace, played, resume };
 }

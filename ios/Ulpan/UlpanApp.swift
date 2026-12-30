@@ -101,32 +101,30 @@ struct GameScreen: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color.paper)
-        .focusable(s.id != "TYPING" || s.solved)
-        .onChange(of: s.solved) { _, solved in
-            if s.id == "TYPING" { focused = solved }
-        }
+        .focusable(!s.writing || s.solved)
+        .onChange(of: !s.writing || s.solved) { _, acceptsFocus in focused = acceptsFocus }
         .focusEffectDisabled()
         .focused($focused)
-        .onAppear { if s.id != "TYPING" { focused = true } }
+        .onAppear { if !s.writing || s.solved { focused = true } }
         .accessibilityAction(.escape) { goBack() }
         .onKeyPress(.escape) {
             goBack()
             return .handled
         }
         .onKeyPress(.return) {
-            guard !studying, !choosing, !s.showingDetail else { return .ignored }
+            guard !studying, !choosing, !s.showingDetail, !s.writing else { return .ignored }
             if s.solved { advance(); return .handled }
             guard let enter = s.onEnter else { return .ignored }
             enter()
             return .handled
         }
         .onKeyPress(.space, phases: [.down, .up]) { press in
-            guard !studying, !choosing, let hold = s.onSpace else { return .ignored }
+            guard !studying, !choosing, !s.writing, let hold = s.onSpace else { return .ignored }
             hold(press.phase == .down)
             return .handled
         }
         .onKeyPress(phases: .down) { press in
-            guard !studying, !choosing, !s.showingDetail, !s.solved, press.modifiers.intersection([.command, .control, .option]).isEmpty,
+            guard !studying, !choosing, !s.showingDetail, !s.writing, !s.solved, press.modifiers.intersection([.command, .control, .option]).isEmpty,
                   let c = press.characters.lowercased().first else { return .ignored }
             if let digit = c.wholeNumberValue, digit > 0, let number = s.onNumber {
                 number(digit - 1)
@@ -245,7 +243,7 @@ struct GameScreen: View {
     @ViewBuilder private var footer: some View {
         if s.solved {
             AdvanceButton(final: s.next == nil,
-                          active: scenePhase == .active && !choosing && !studying && !s.showingDetail && reader.choiceLines.isEmpty,
+                          active: !s.writing && scenePhase == .active && !choosing && !studying && !s.showingDetail && reader.choiceLines.isEmpty,
                           advance: advance)
                 .id(s.boardID).frame(maxWidth: 420).accessibilityIdentifier("advance")
         } else if s.retrying {

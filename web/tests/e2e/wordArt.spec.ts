@@ -40,7 +40,7 @@ test("writing an illustrated long word preserves the letter targets and keyboard
   await expect(pictures).toBeInViewport();
   await expect(page.locator(".typing-letters button")).toHaveCount(7);
   await input.fill("אבטיחים");
-  await input.press("Enter");
+  await expect(input).toBeDisabled();
   await expect(page.getByTestId("advance-button")).toBeVisible();
 
   await page.setViewportSize({ width: 320, height: 720 });

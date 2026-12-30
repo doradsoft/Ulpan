@@ -75,7 +75,7 @@ test("Real mouse drags, swaps, undo, both ways back to the tray and a timed hint
   await expect(game.getByRole("button", { name: "ביטול מהלך" })).toBeDisabled();
 });
 
-test("A full but unequal board can be corrected and explicitly checked with the alternate sum 12", async ({
+test("A full but unequal board is accepted when corrected to the alternate sum 12", async ({
   page,
 }) => {
   const game = await open(page, 2);
@@ -90,8 +90,7 @@ test("A full but unequal board can be corrected and explicitly checked with the 
   await slot(game, 0).click();
   await slot(game, 1).click();
   await expect(sums(game)).toHaveText(["12", "12", "12"]);
-  await expect(page.getByTestId("advance-button")).toHaveCount(0);
-  await check.click();
+  await expect(check).toBeDisabled();
   await page.getByTestId("advance-button").click();
   await expect(page.getByTestId("game-progress")).toContainText("2 מתוך 4");
   await expect(game.locator('[data-tile="1"]')).toHaveCount(0);
@@ -137,7 +136,6 @@ test.describe("Touch", () => {
     expect(await game.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
       true,
     );
-    await game.getByRole("button", { name: "בדיקה" }).tap();
     await expect(page.getByTestId("advance-button")).toBeVisible();
     await expect(page.getByTestId("advance-button")).toBeInViewport({
       ratio: 0.99,

@@ -16,7 +16,7 @@ export interface StageConfig {
   hasHint?: boolean;
   hintDurationMs?: number;
   advanceLabel?: string;
-  /** A board-specific dialog is covering the completed activity. */
+  /** Keep the next button explicit, e.g. for typing or an open dialog. */
   pauseAdvance?: boolean;
 }
 

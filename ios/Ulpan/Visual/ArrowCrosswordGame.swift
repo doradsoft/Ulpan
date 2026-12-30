@@ -128,26 +128,27 @@ struct ArrowCrosswordRound {
     }
 
     /// A pasted answer includes any crossing letters the child has already filled.
-    mutating func insert(_ text: String) {
+    @discardableResult
+    mutating func insert(_ text: String) -> String {
         let input = text.unicodeScalars.filter { (0x05D0...0x05EA).contains($0.value) }
-        guard !complete, !input.isEmpty else { return }
+        guard !complete, !input.isEmpty else { return "" }
+        var inserted = ""
         let start = input.count == path.count ? 0 : offset
         for (i, scalar) in input.enumerated() {
             guard start + i < path.count else { break }
             offset = start + i
             let cell = cursor
             let typed = Character(String(scalar))
-            if let final = Self.finals[typed], final == puzzle.letters[cell] {
-                ink[cell] = final
-            } else {
-                ink[cell] = typed
-            }
+            let letter = Self.finals[typed].flatMap { $0 == puzzle.letters[cell] ? $0 : nil } ?? typed
+            if ink[cell] != letter { inserted.append(letter) }
+            ink[cell] = letter
         }
-        guard correct(cursor) else { return }
+        guard correct(cursor) else { return inserted }
         for step in 1..<path.count {
             let next = (offset + step) % path.count
-            if !correct(path[next]) { offset = next; return }
+            if !correct(path[next]) { offset = next; break }
         }
+        return inserted
     }
 
     mutating func erase() {
@@ -437,7 +438,8 @@ private struct ArrowBoard: View {
     private func insert(_ text: String) {
         guard !s.solved else { return }
         s.dismissHint()
-        round.insert(text)
+        let inserted = round.insert(text)
+        s.reader.spell(inserted, in: .hebrew)
         if round.complete {
             native = false
             s.answer(true)

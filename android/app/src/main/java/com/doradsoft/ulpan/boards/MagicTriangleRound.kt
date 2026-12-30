@@ -96,6 +96,9 @@ internal class MagicTriangleRound(val triangle: MagicTriangle, val tray: List<In
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
+        LaunchedEffect(slots) {
+            if (!solved && full && triangle.solved(slots)) check()?.let(answer)
+        }
         MagicTriangleBoard(this, solved, { value ->
             reader.read(readings[triangle.numbers.indexOf(value)])
         }) { check()?.let(answer) }

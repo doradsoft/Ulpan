@@ -40,7 +40,7 @@ private struct LanguageCourseGame: View {
     }
 }
 
-private struct LanguageBoard: View {
+struct LanguageBoard: View {
     @ObservedObject var s: GameSession
     @ObservedObject var reader: BoardReader
     let pack: LanguagePack
@@ -53,15 +53,11 @@ private struct LanguageBoard: View {
     @State private var draft = ""
     @State private var positions = [Int]()
     @State private var rejected = false
-    @FocusState private var editing: Bool
 
     private var target: LanguageTerm { exercise.target }
     private var direction: LayoutDirection { pack.rtl ? .rightToLeft : .leftToRight }
     private var showModel: Bool { exercise.kind == .picture || s.level == .big || s.solved || s.hint }
-    private var canSubmit: Bool {
-        exercise.kind == .spelling ? !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty :
-            positions.count == exercise.tiles.count
-    }
+    private var canSubmit: Bool { positions.count == exercise.tiles.count }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -73,6 +69,8 @@ private struct LanguageBoard: View {
             if exercise.kind == .picture {
                 listenButton
                 pictures
+            } else if exercise.kind == .spelling {
+                spelling
             } else {
                 practice
             }
@@ -81,7 +79,8 @@ private struct LanguageBoard: View {
             s.onNumber = exercise.kind == .spelling ? nil : choose
             s.onEnter = exercise.kind == .sentence ? submit : nil
             let source = exercise.kind == .picture ? "לחיצה ארוכה על תמונה משמיעה את שמה בעברית" : target.source ?? ""
-            s.begin(total: total, question: pack.instructions[exercise.kind], source: source, hint: true, autoplay: { listen(replay: false) })
+            s.begin(total: total, question: pack.instructions[exercise.kind], source: source, hint: true,
+                    writing: exercise.kind == .spelling, autoplay: { listen(replay: false) })
         }
     }
 
@@ -189,6 +188,7 @@ private struct LanguageBoard: View {
                 reader.say(tile, in: pack)
             }
             s.dismissHint()
+            if exercise.accepts(positions: positions) { submit() }
             return
         }
         guard let (right, meaning) = exercise.pictureChoice(index) else { return }
@@ -213,7 +213,7 @@ private struct LanguageBoard: View {
                                height: wide ? max(80, area.size.height - 10) : min(230, max(66, area.size.height * 0.32)))
                     VStack(spacing: 10) {
                         listenButton
-                        if exercise.kind == .spelling { spelling } else { sentence }
+                        sentence
                         if !s.solved {
                             Tile("בדיקה", selected: true, action: submit)
                                 .disabled(!canSubmit).opacity(canSubmit ? 1 : 0.45)
@@ -231,17 +231,16 @@ private struct LanguageBoard: View {
     }
 
     private var spelling: some View {
-        TextField("", text: $draft)
-            .font(.perek(.title2, .bold)).multilineTextAlignment(.center)
-            .keyboardType(target.text.allSatisfy(\.isASCII) ? .asciiCapable : .default)
-            .textInputAutocapitalization(.never).autocorrectionDisabled()
-            .environment(\.layoutDirection, direction)
-            .submitLabel(.done).focused($editing).onSubmit(submit)
-            .onChange(of: draft) { _, _ in rejected = false }
-            .frame(minHeight: 50).background(.white, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(rejected ? Color.red : .tealGame, lineWidth: 2))
-            .accessibilityLabel("המילה ב\(pack.label)").accessibilityIdentifier("language-spelling")
-            .disabled(s.solved)
+        ExerciseInput(s: s, language: .english, target: target.text, draft: Binding(get: { draft }, set: { value in
+            draft = value
+            rejected = false
+            if exercise.accepts(value) { submitSpelling(value) }
+        }), rejected: rejected, submit: { submitSpelling(draft) }) { height in
+            VStack(spacing: 4) {
+                Art(target.art).frame(height: max(44, height - 68))
+                listenButton
+            }
+        }
     }
 
     private var sentence: some View {
@@ -286,13 +285,21 @@ private struct LanguageBoard: View {
     }
 
     private func submit() {
-        guard canSubmit, !s.solved else { return }
-        let correct = exercise.kind == .spelling ? exercise.accepts(draft) : exercise.accepts(positions: positions)
-        rejected = !correct
-        if correct { editing = false } else { onMiss() }
-        if exercise.kind == .spelling, pack.id == .english, let meaning = pack.spellingMeaning(draft) {
+        guard exercise.kind == .sentence, canSubmit, !s.solved else { return }
+        grade(exercise.accepts(positions: positions))
+    }
+
+    private func submitSpelling(_ value: String) {
+        guard !s.solved, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        if pack.id == .english, let meaning = pack.spellingMeaning(value) {
             reader.choose(meaning)
         }
+        grade(exercise.accepts(value))
+    }
+
+    private func grade(_ correct: Bool) {
+        rejected = !correct
+        if !correct { onMiss() }
         s.answer(correct)
     }
 }

@@ -28,7 +28,7 @@ internal const val AdvanceDelayMillis = 1800L
 /** Sharing a button keeps the countdown scoped to the visible, solved board. */
 @Composable
 internal fun AdvanceButton(
-    label: String, final: Boolean, stage: Any, tag: String? = null, onClick: () -> Unit,
+    label: String, manual: Boolean, stage: Any, tag: String? = null, onClick: () -> Unit,
 ) {
     val advance by rememberUpdatedState(onClick)
     val visibility = remember { BringIntoViewRequester() }
@@ -41,15 +41,15 @@ internal fun AdvanceButton(
     val duration = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
         AdvanceDelayMillis, containsIcons = false, containsText = true, containsControls = true,
     ) ?: AdvanceDelayMillis
-    var elapsed by remember(stage, final) { mutableLongStateOf(0L) }
-    var used by remember(stage, final) { mutableStateOf(false) }
+    var elapsed by remember(stage, manual) { mutableLongStateOf(0L) }
+    var used by remember(stage, manual) { mutableStateOf(false) }
     fun go() {
         if (used) return
         used = true
         advance()
     }
-    LaunchedEffect(stage, final, focused, lifecycle, duration) {
-        if (final || !focused || duration == Long.MAX_VALUE) return@LaunchedEffect
+    LaunchedEffect(stage, manual, focused, lifecycle, duration) {
+        if (manual || !focused || duration == Long.MAX_VALUE) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val start = SystemClock.uptimeMillis() - elapsed
             while (!used && elapsed < duration) {
@@ -61,7 +61,7 @@ internal fun AdvanceButton(
     }
     Pressable(Modifier.fillMaxWidth().bringIntoViewRequester(visibility), Teal, Ink, tag = tag, onClick = ::go) {
         Text(label, Modifier.fillMaxWidth().drawBehind {
-            if (!final) {
+            if (!manual) {
                 val width = size.width * (elapsed.toFloat() / duration).coerceIn(0f, 1f)
                 drawRect(Color.White.copy(alpha = .19f), Offset(size.width - width, 0f), Size(width, size.height))
             }

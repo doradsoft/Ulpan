@@ -133,7 +133,9 @@ test("BIG spells the same four words after the pictures and can edit a miss", as
       await expect(footer(page)).toContainText("נסו שוב");
     }
     await input.fill(`  ${word.toUpperCase()} `);
-    await input.press("Enter");
+    await expect(input).toBeDisabled();
+    await page.keyboard.press("Enter");
+    await expect(input).toBeDisabled();
     if (i !== 4) await advance(page).click();
   }
   expect(spelling.pop()).toBe(spelling[0]);
@@ -171,7 +173,7 @@ test("TEEN builds a left-to-right sentence with a hint, undo and whole-answer sc
       .click();
   }
   await expect(answer).toHaveText(phrase);
-  await check(page).click();
+  await expect(check(page)).toBeDisabled();
   await expect(advance(page)).toBeVisible();
   await expect(page.getByTestId("game-progress")).toContainText("מתוך 6");
 });

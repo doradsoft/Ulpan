@@ -113,6 +113,10 @@ struct SumPyramidRound {
     }
 
     var complete: Bool { known.count == puzzle.values.count }
+    var entryCorrect: Bool {
+        guard let selected else { return false }
+        return Int(drafts[selected]) == puzzle.values[selected]
+    }
     var hint: SumPyramid.Step? { puzzle.deduction(known, preferred: selected) }
 
     func display(_ cell: Int) -> String {
@@ -138,7 +142,7 @@ struct SumPyramidRound {
 
     mutating func check() -> Check {
         guard let cell = selected, !drafts[cell].isEmpty else { return .empty }
-        guard Int(drafts[cell]) == puzzle.values[cell] else {
+        guard entryCorrect else {
             errors.insert(cell)
             return .wrong
         }
@@ -326,7 +330,7 @@ private struct PyramidBoard: View {
             } else if let cell = active, round.errors.contains(cell) {
                 Text("נסו שוב").foregroundStyle(Color(hex: "BA2D31"))
             } else {
-                Text("הקלידו מספר ולחצו על בדיקה")
+                Text("הקלידו מספר")
             }
         }
         .font(.perek(.headline, .bold))
@@ -353,19 +357,18 @@ private struct PyramidBoard: View {
         s.dismissHint()
         round.select(active)
         action(&round)
+        if round.entryCorrect { check() }
     }
 
     private func check() {
-        guard canCheck else { return }
-        edit { state in
-            let cell = state.selected
-            switch state.check() {
-            case .empty: break
-            case .wrong: s.answer(false)
-            case .correct:
-                if let cell { s.reader.preview(spokenNumber(state.puzzle.values[cell])) }
-            case .finished: s.answer(true)
-            }
+        guard !s.solved, canCheck, let active else { return }
+        s.dismissHint()
+        round.select(active)
+        switch round.check() {
+        case .empty: break
+        case .wrong: s.answer(false)
+        case .correct: s.reader.preview(spokenNumber(round.puzzle.values[active]))
+        case .finished: s.answer(true)
         }
     }
 }

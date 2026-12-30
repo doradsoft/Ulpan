@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import com.doradsoft.ulpan.ChallengeRounds
@@ -18,6 +19,7 @@ import com.doradsoft.ulpan.MainActivity
 import com.doradsoft.ulpan.Subcategory
 import com.doradsoft.ulpan.awaitApplause
 import com.doradsoft.ulpan.libraryCard
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -32,39 +34,62 @@ class TypingScreenTest {
     private fun target() = card().fetchSemanticsNode().config[SemanticsProperties.Text].single()
 
     @Test
+    fun everyKeyHasTheExpectedOfflineLetterNameAndVoice() {
+        val root = ui.activity.assets.open("languages.json").bufferedReader().use { JSONObject(it.readText()) }
+        val hebrew = root.letterNames(hebrew = true)
+        val english = root.letterNames(hebrew = false)
+        assertEquals(('א'..'ת').toSet(), hebrew.keys)
+        assertEquals(('a'..'z').toSet(), english.keys)
+        for (key in hebrewKeys.joinToString("")) assertEquals(letterName(key), hebrew.getValue(key))
+        for (key in englishKeys.joinToString("")) {
+            val name = english.getValue(key)
+            assertEquals("ljspeech", name.speaker)
+            assertEquals(key.uppercase(), name.text)
+            assertTrue(name.ipa.isNotBlank())
+        }
+    }
+
+    @Test
     fun retryAfterRecreationAndFinishWithImeKeyboardAndTouch() {
         ui.libraryCard(Subcategory.WRITING, Game.TYPING).performClick()
-        val check = ui.onNodeWithTag("typing-check")
+        ui.onNodeWithTag("typing-check").assertDoesNotExist()
         val seen = mutableSetOf<String>()
         repeat(5) { index ->
             ui.onNodeWithText("מילה ${index + 1} מתוך 5").assertExists()
             val word = target().text
             assertTrue(seen.add(word))
             field().assertIsFocused().assert(hasImeAction(ImeAction.Done))
-            if (ui.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_INPUT_METHODS)) {
-                ui.onNodeWithTag("typing-language").assertIsDisplayed().assertHasClickAction()
+            ui.onNodeWithTag("exercise-keyboard").assertExists()
+            if (index == 0 && ui.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_INPUT_METHODS)) {
+                ui.onNodeWithTag("exercise-native").performSemanticsAction(SemanticsActions.OnClick)
+                ui.onNodeWithTag("typing-language").assertHasClickAction()
+                ui.onNodeWithTag("exercise-keys").performSemanticsAction(SemanticsActions.OnClick)
             }
             assertEquals("", input())
-            check.assertIsNotEnabled()
+
             if (index == 0) {
                 field().performImeAction()
                 ui.onNodeWithText("נסו שוב").assertDoesNotExist()
                 val incomplete = word.dropLast(1)
                 field().performTextInput(incomplete)
-                check.performClick()
+                field().performImeAction()
                 ui.onNodeWithText("נסו שוב").assertExists()
                 ui.onNodeWithTag("next-round").assertDoesNotExist()
                 ui.activityRule.scenario.recreate()
                 assertEquals(word, target().text)
                 assertEquals(incomplete, input())
+                field().assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange,
+                    TextRange(incomplete.length)))
                 field().assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, "המילה שונה מהדוגמה"))
                 field().performTextReplacement(" $word\u05B0 ")
                 field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+            } else if (index == 1) {
+                for (letter in word) ui.onNodeWithTag("exercise-key-$letter")
+                    .performSemanticsAction(SemanticsActions.OnClick)
             } else {
                 field().performTextInput(word)
             }
             // The whole word is right without a button.
-            check.assertIsNotEnabled()
             card().assertIsNotEnabled()
             if (index == 4) {
                 ui.awaitApplause()
@@ -74,14 +99,17 @@ class TypingScreenTest {
                     .performSemanticsAction(SemanticsActions.OnClick)
             } else {
                 val next = ui.onNodeWithTag("next-round").assertExists()
-                if (index == 1) ui.onRoot().performKeyInput { pressKey(Key.Enter) }
-                else next.performClick()
+                if (index == 1) {
+                    ui.onRoot().performKeyInput { pressKey(Key.Enter) }
+                    assertEquals(word, input())
+                    ui.onNodeWithText("מילה 2 מתוך 5").assertExists()
+                }
+                next.performSemanticsAction(SemanticsActions.OnClick)
             }
         }
         ui.onNodeWithText("מילה 1 מתוך 5").assertExists()
         assertEquals("", input())
         field().assertIsFocused()
-        check.assertIsNotEnabled()
     }
 
     @Test
@@ -123,7 +151,11 @@ class TypingScreenTest {
         fun letter(index: Int) = ui.onNodeWithTag("typing-letter-$index")
         fun backspace() = field().performKeyInput { pressKey(Key.Backspace) }
 
-        field().assertIsFocused().performTextInput("שמי")
+        for (letter in "ךםןףץ") ui.onNodeWithTag("exercise-key-$letter").assertTextEquals(letter.toString())
+        field().assertIsFocused()
+        for (letter in "שמי") ui.onNodeWithTag("exercise-key-$letter")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onRoot().captureKeys("hebrew")
         for (i in 0..2) letter(i).assert(hasStateDescription("נכון"))
         letter(3).assert(hasStateDescription("טרם הוקלד"))
         backspace()
@@ -138,7 +170,7 @@ class TypingScreenTest {
         letter(3).assert(hasStateDescription("שגוי"))
         letter(4).assert(hasStateDescription("טרם הוקלד"))
 
-        backspace()
+        ui.onNodeWithTag("exercise-backspace").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals("שמי", input())
         field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
         letter(2).assert(hasStateDescription("נכון"))

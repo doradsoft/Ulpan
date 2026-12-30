@@ -1,12 +1,15 @@
 package com.doradsoft.ulpan.boards
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import com.doradsoft.ulpan.writing.rememberLetterNames
 
 @Composable
 internal fun ArrowCrosswordScreen(home: () -> Unit, level: Difficulty) {
@@ -73,12 +76,13 @@ internal class ArrowCrosswordRound(val grid: ArrowGrid) : Challenge {
         letters.remove(focus)
     }
 
-    private fun write(cell: Int, letter: Char) {
+    private fun write(cell: Int, letter: Char, inserted: (Char) -> Unit) {
         val final = "ךםןףץ".getOrNull("כמנפצ".indexOf(letter))
-        letters[cell] = if (final != null && final == grid.expected[cell]) final else letter
+        val value = if (final != null && final == grid.expected[cell]) final else letter
+        if (letters.put(cell, value) != value) inserted(value)
     }
 
-    fun enter(raw: String): Boolean {
+    fun enter(raw: String, inserted: (Char) -> Unit = {}): Boolean {
         if (solved) return false
         val input = raw.filter { it in 'א'..'ת' }
         if (input.isEmpty()) return false
@@ -88,7 +92,7 @@ internal class ArrowCrosswordRound(val grid: ArrowGrid) : Challenge {
         for ((i, letter) in input.withIndex()) {
             if (start + i >= cells.size) break
             index = start + i
-            write(focus, letter)
+            write(focus, letter, inserted)
         }
         if (correct(focus)) {
             for (offset in 1 until cells.size) {
@@ -104,6 +108,22 @@ internal class ArrowCrosswordRound(val grid: ArrowGrid) : Challenge {
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        ArrowCrosswordBoard(this, solved) { if (enter(it)) answer(true) }
+        val names = rememberLetterNames(hebrew = true)
+        // The field's selected character is the active grid cell, including at a crossing.
+        rememberSaveable(saver = Saver<ArrowCrosswordRound, IntArray>(
+            save = { intArrayOf(chosen, index) + letters.flatMap { (cell, letter) -> listOf(cell, letter.code) } },
+            restore = { values ->
+                chosen = values[0]
+                index = values[1]
+                for (i in 2 until values.size step 2) letters[values[i]] = values[i + 1].toChar()
+                this
+            },
+        )) { this }
+        ArrowCrosswordBoard(this, solved) { raw ->
+            val inserted = mutableListOf<Reading>()
+            val finished = enter(raw) { inserted += names.getValue(it) }
+            if (inserted.isNotEmpty()) reader.commit(inserted)
+            if (finished) answer(true)
+        }
     }
 }

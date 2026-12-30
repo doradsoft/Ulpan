@@ -23,7 +23,9 @@ export function StoryBook(game: Activity<"story">) {
     reader.speakSelection(pack, scene.he, ordering ? scene.text : undefined);
     setMistake(undefined);
     if (ordering) {
-      setOrder([...order, scene.item]);
+      const next = [...order, scene.item];
+      setOrder(next);
+      if (storyMatches(story, next)) submitAnswer(true);
     } else if (scene.item !== story.answer) {
       setMistake(scene.item);
       submitAnswer(false);

@@ -38,6 +38,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.*
+import com.doradsoft.ulpan.writing.ExerciseEditor
+import com.doradsoft.ulpan.writing.rememberExerciseDraft
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -83,7 +85,7 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
         val hint = remember { TimedHint(6000) }
         var incorrect by rememberSaveable { mutableStateOf(false) }
         var wrongPicture by rememberSaveable { mutableIntStateOf(-1) }
-        var input by rememberSaveable { mutableStateOf("") }
+        val draft = rememberExerciseDraft()
         var order by rememberSaveable { mutableStateOf(emptyList<Int>()) }
         LaunchedEffect(hint.visible) {
             if (hint.visible) {
@@ -127,7 +129,10 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
             progress = progress.answer(correct, main.size)
             incorrect = !correct
             if (correct) {
-                if (mode == Mode.SPELL) focus.clearFocus()
+                if (mode == Mode.SPELL) {
+                    draft.lock()
+                    focus.clearFocus()
+                }
                 hint.dismiss()
             } else Analytics.visit.mistake()
             voice?.stop()
@@ -156,19 +161,20 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                     incorrect = false
                     val tile = exercise.tiles[slot]
                     if (voice == null) reader.commit(pack.tileReadings(target, tile)) else pronounce(tile)
+                    if (exercise.matches(order)) submit(true)
                 }
                 Mode.SPELL -> Unit
             }
         }
-        fun checkInput() {
-            when (mode) {
-                Mode.SPELL -> if (input.isNotBlank()) submit(exercise.matches(input), pack.spellingMeaning(input))
-                Mode.SENTENCE -> if (order.size == exercise.tiles.size) submit(exercise.matches(order))
-                Mode.PICTURE -> Unit
-            }
+        fun checkSentence() {
+            if (!incorrect && order.size == exercise.tiles.size) submit(exercise.matches(order))
         }
-        val keys = if (mode == Mode.SPELL && !solved) Modifier else Modifier.gameKeys(index, onNumber = ::choose,
-            onEnter = if (solved) ::advance else ::checkInput)
+        val keys = if (mode == Mode.SPELL) Modifier else Modifier.gameKeys(index, onNumber = ::choose,
+            onEnter = when {
+                solved -> ::advance
+                mode == Mode.SENTENCE -> ::checkSentence
+                else -> null
+            })
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.TopCenter) {
             val compact = maxHeight < 490.dp
             val gap = if (compact) 5.dp else 12.dp
@@ -192,7 +198,7 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                     }
                     val model = mode == Mode.PICTURE || level == Difficulty.BIG || hint.visible || solved
                     val letter = if (mode == Mode.SPELL && hint.visible)
-                        target.text.commonPrefixWith(input.trim(), ignoreCase = true).length else null
+                        target.text.commonPrefixWith(draft.text.trim(), ignoreCase = true).length else null
                     val highlight = prompt?.let(reader::highlightFor) ?: letter?.let { it..it }
                     val unavailable = voice?.unavailable ?: (prompt == null || reader.failed)
                     Target(pack, target.text.takeIf { model }, highlight, sound, unavailable,
@@ -202,11 +208,19 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                             voice?.stop()
                             reader.preview(pack.readings.getValue(it.he))
                         }
-                        Mode.SPELL -> Spelling(pack, input, solved, incorrect,
-                            onInput = { input = it; incorrect = false }, onCheck = ::checkInput)
+                        Mode.SPELL -> ExerciseEditor(draft, target.text, solved, incorrect, available < 710.dp, reader,
+                            onEdit = {
+                                incorrect = false
+                                if (exercise.matches(it)) submit(true, pack.spellingMeaning(it))
+                            }, onCheck = {
+                                val text = draft.text
+                                if (!incorrect && text.isNotBlank() && !exercise.matches(text)) {
+                                    submit(false, pack.spellingMeaning(text))
+                                }
+                            })
                         Mode.SENTENCE -> Sentence(pack, exercise, order, solved, incorrect, hint.visible,
                             onPick = ::choose, onUndo = { order = order.dropLast(1); incorrect = false },
-                            onSpeak = ::pronounce, onCheck = ::checkInput)
+                            onSpeak = ::pronounce, onCheck = ::checkSentence)
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -217,7 +231,7 @@ internal fun LanguageScreen(game: Game, onHome: () -> Unit, level: Difficulty, t
                             last -> "משחק נוסף"
                             mode == Mode.SENTENCE -> "למשפט הבא"
                             else -> "לתרגיל הבא"
-                        }, last, index, if (last) "replay-rounds" else "next-round", ::advance)
+                        }, last || mode == Mode.SPELL, index, if (last) "replay-rounds" else "next-round", ::advance)
                         incorrect -> RetryMessage(reader.highlightFor(retry))
                         mode == Mode.PICTURE && sound -> Text("לחיצה ארוכה על תמונה משמיעה את שמה בעברית",
                             color = Teal, fontFamily = Body, fontSize = 16.sp, textAlign = TextAlign.Center)

@@ -1,12 +1,19 @@
 package com.doradsoft.ulpan.boards
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.doradsoft.ulpan.Challenge
 import com.doradsoft.ulpan.TimedHint
 import com.doradsoft.ulpan.speech.BoardReader
 import com.doradsoft.ulpan.speech.Reading
+import java.io.Serializable
+
+private data class PyramidDraft(
+    val selected: Int?, val known: Set<Int>, val errors: Set<Int>, val entries: Map<Int, String>,
+) : Serializable
 
 internal class SumPyramidRound(
     val shape: PyramidShape, val values: List<Int>, val given: Set<Int>,
@@ -35,22 +42,24 @@ internal class SumPyramidRound(
         selected = id
     }
 
-    fun edit(key: Char) {
-        val id = focus ?: return
+    fun edit(key: Char): Boolean? {
+        val id = focus ?: return null
         val old = text(id)
         val next = when (key) {
             '⌫' -> old.dropLast(1)
             '×' -> ""
             in '0'..'9' -> {
                 val prefix = if (id in errors || old == "0") "" else old
-                if (prefix.length >= 3) return
+                if (prefix.length >= 3) return null
                 prefix + key
             }
-            else -> return
+            else -> return null
         }
         select(id)
         drafts[id] = next
         errors = errors - id
+        // A prefix of a multi-digit answer must never move the player to another brick.
+        return if (next == values[id].toString()) check() else null
     }
 
     fun check(): Boolean? {
@@ -68,6 +77,16 @@ internal class SumPyramidRound(
 
     @Composable
     override fun Play(solved: Boolean, reader: BoardReader<Reading>, answer: (Boolean) -> Unit) {
-        SumPyramidBoard(this, solved) { check()?.let(answer) }
+        rememberSaveable(saver = Saver<SumPyramidRound, PyramidDraft>(
+            save = { PyramidDraft(selected, known, errors, HashMap(drafts)) },
+            restore = { draft ->
+                selected = draft.selected
+                known = draft.known
+                errors = draft.errors
+                drafts.putAll(draft.entries)
+                this
+            },
+        )) { this }
+        SumPyramidBoard(this, solved, { key -> edit(key)?.let(answer) }) { check()?.let(answer) }
     }
 }

@@ -127,7 +127,7 @@ test("story holds are ungraded; TEEN listens, reads with a hint, orders, correct
   for (const _ of story.scenes) await page.getByTestId("story-undo").click();
   await fits(page);
   for (const scene of story.scenes) await card(scene.item).click();
-  await page.getByTestId("story-check").click();
+  await expect(page.getByTestId("story-check")).toBeDisabled();
   await expect(hint(page)).toContainText(story.he);
   await next(page).click();
   await expect(page.getByTestId("story-strip")).toHaveCount(0);

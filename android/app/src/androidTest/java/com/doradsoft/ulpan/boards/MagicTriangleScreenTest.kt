@@ -84,7 +84,7 @@ class MagicTriangleScreenTest {
         tap("slot-0")
         tap("slot-1")
         assertEquals(listOf(12, 12, 12), round.totals)
-        ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
+        ui.onNodeWithTag("replay-rounds").assertExists()
         if (InstrumentationRegistry.getArguments().getString("captureTriangle") == "true") {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val image = ui.onRoot().captureToImage().asAndroidBitmap()
@@ -92,8 +92,7 @@ class MagicTriangleScreenTest {
                 check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
         }
-        tap("check")
+        node("check").assertIsNotEnabled()
         assertTrue(round.complete)
-        ui.onNodeWithTag("replay-rounds").assertExists()
     }
 }

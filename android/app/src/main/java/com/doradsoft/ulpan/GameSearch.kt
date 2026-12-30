@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -88,9 +89,9 @@ private fun Magnifier() {
 
 @Composable
 internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var lastChoice by rememberSaveable { mutableStateOf<String?>(null) }
-    val results = remember(games, query) { games.matchingTitles(query) }
+    val results = remember(games, query.text) { games.matchingTitles(query.text) }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val focus = remember { FocusRequester() }
         val keyboard = LocalSoftwareKeyboardController.current
@@ -109,10 +110,10 @@ internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Un
                 .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Magnifier()
-                BasicTextField(query, onValueChange = { text ->
-                    if (text.isEmpty() && query.isNotEmpty()) close() else if (query != text) {
-                        query = text
-                        lastChoice = null
+                BasicTextField(query, onValueChange = { value ->
+                    if (value.text.isEmpty() && query.text.isNotEmpty()) close() else {
+                        if (query.text != value.text) lastChoice = null
+                        query = value
                     }
                 }, modifier = Modifier.weight(1f).focusRequester(focus).testTag("search-field")
                     .semantics { contentDescription = label },
@@ -122,7 +123,7 @@ internal fun GameSearch(games: List<Game>, close: () -> Unit, open: (Game) -> Un
                     keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                     decorationBox = { field ->
                         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
-                            if (query.isEmpty()) Text(label, Modifier.clearAndSetSemantics {},
+                            if (query.text.isEmpty()) Text(label, Modifier.clearAndSetSemantics {},
                                 fontFamily = Body, fontSize = 20.sp, color = Teal)
                             field()
                         }

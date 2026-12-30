@@ -160,7 +160,10 @@ internal data class AdventurePlay(
                 step == 0 && board.sequence.isEmpty() -> copy(picks = listOf(item), solved = true, wrong = false)
                 step == 0 -> AdventurePlay(step = 1)
                 item in picks -> this
-                else -> copy(picks = picks + item, wrong = false)
+                else -> {
+                    val order = picks + item
+                    copy(picks = order, wrong = false, solved = order == board.story.scenes.keys.toList())
+                }
             }
             // The largest order is 2 × 4. Allow an extra unit and grade only on Serve.
             is ShopBoard -> if (picks.size >= 9) this else copy(picks = picks + item, wrong = false)

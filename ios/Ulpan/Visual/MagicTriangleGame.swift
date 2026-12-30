@@ -81,6 +81,7 @@ struct MagicTriangleRound {
 
     var totals: [Int] { puzzle.sides.map { side in side.reduce(0) { $0 + (cells[$1] ?? 0) } } }
     var full: Bool { !cells.contains(nil) }
+    var equalSides: Bool { full && Set(totals).count == 1 }
     var canUndo: Bool { !history.isEmpty && verdict != true }
     var inTray: [Int] { puzzle.tray.filter { !cells.contains($0) } }
 
@@ -137,7 +138,7 @@ struct MagicTriangleRound {
     mutating func check() -> Bool? {
         guard full, verdict != true else { return nil }
         selected = nil
-        verdict = Set(totals).count == 1
+        verdict = equalSides
         return verdict
     }
 }
@@ -270,6 +271,9 @@ private struct MagicTriangleBoard: View {
             s.onEnter = check
         }
         .onChange(of: s.hint) { _, visible in guide = visible ? round.hint : nil }
+        .onChange(of: round.cells) { _, _ in
+            if round.equalSides { check() }
+        }
         .onDisappear { s.onNumber = nil; s.onEnter = nil }
     }
 

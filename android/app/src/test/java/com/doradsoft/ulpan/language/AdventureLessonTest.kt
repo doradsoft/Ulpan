@@ -148,7 +148,10 @@ class AdventureLessonTest {
             assertEquals(answered, partial.undo())
             for (first in sceneIds) for (second in sceneIds - first) {
                 val order = listOf(first, second) + ((sceneIds - first) - second)
-                val result = order.fold(answered) { p, id -> p.choose(board, id) }.check(board)
+                val placed = order.fold(answered) { p, id -> p.choose(board, id) }
+                assertEquals(order == sceneIds, placed.solved)
+                assertFalse(placed.wrong)
+                val result = placed.check(board)
                 assertEquals(order == sceneIds, result.solved)
                 assertEquals(order != sceneIds, result.wrong)
                 assertEquals(order, result.picks)

@@ -217,7 +217,16 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     func choose(_ meaning: String, after english: Reading? = nil) {
         guard soundOn, !meaning.isEmpty else { return }
         let translation = reading(meaning) ?? Reading(meaning, "")
-        let lines = [english].compactMap { $0 } + [translation]
+        enqueue([english].compactMap { $0 } + [translation])
+    }
+
+    func spell(_ inserted: String, in language: ExerciseLanguage) {
+        guard soundOn, !inserted.isEmpty else { return }
+        enqueue(LanguageLibrary.shared.letters(inserted, in: language))
+    }
+
+    private func enqueue(_ lines: [Reading]) {
+        guard !lines.isEmpty else { return }
         if choiceLines.isEmpty {
             play(lines, choice: true)
         } else {

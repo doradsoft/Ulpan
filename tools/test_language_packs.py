@@ -37,6 +37,20 @@ class LanguagePacksTest(unittest.TestCase):
                                   catalog.split("enum class Game(")[1].split("private constructor")[0], re.M)
         self.assertEqual(dict(declarations), bindings)
 
+    def test_spoken_key_names_match_the_hebrew_tracing_models_and_english_alphabet(self):
+        names = PACKS["letterNames"]
+        trace = (SRC / "writing/TraceLetters.kt").read_text(encoding="utf8")
+        rows = re.findall(r"""TraceLetter\('(.)', "([^"]+)", "([^"]+)",""", trace)
+        self.assertEqual(27, len(rows))
+        self.assertEqual({letter: {"marked": label, "ipa": ipa} for letter, label, ipa in rows}, names["HEBREW"])
+        self.assertEqual(set("abcdefghijklmnopqrstuvwxyz"), names["ENGLISH"].keys())
+        supported = json.loads((MAIN / "assets/noa.json").read_text(encoding="utf8"))["phoneme_id_map"]
+        for letter, record in names["ENGLISH"].items():
+            self.assertEqual(letter.upper(), record["marked"])
+            self.assertTrue(record["ipa"])
+            self.assertTrue(set(record["ipa"]) <= supported.keys())
+        self.assertEqual(26, len({record["ipa"] for record in names["ENGLISH"].values()}))
+
     def test_english_works_without_an_installed_voice(self):
         voice = json.loads((MAIN / "assets/noa.json").read_text(encoding="utf-8"))
         english = next(p for p in PACKS["languages"] if p["id"] == "ENGLISH")

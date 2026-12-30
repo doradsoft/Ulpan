@@ -3,6 +3,7 @@ package com.doradsoft.ulpan.shofar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -16,15 +17,17 @@ import org.junit.Test
 
 class ShofarScreenTest {
     @get:Rule val ui = createComposeRule()
+    private val focused = mutableStateOf(true)
     private var time = 0L
 
     private fun open(set: ShofarSet, mode: ShofarMode, level: Difficulty): ShofarRound {
         val round = ShofarRound(set, mode, level, first = true) { time }
         ui.setContent {
-            val options = GameOptions(level, {}, false, {})
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
-                // The board takes no breath before its window has focus.
-                FocusedWindow { Box(Modifier.background(Paper)) { ChallengeRounds(Game.SHOFAR, {}, level) { _, _ -> listOf(round) } } }
+            FocusedWindow(focused) {
+                val options = GameOptions(level, {}, false, {})
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
+                    Box(Modifier.background(Paper)) { ChallengeRounds(Game.SHOFAR, {}, level) { _, _ -> listOf(round) } }
+                }
             }
         }
         ui.waitForIdle()
@@ -57,6 +60,25 @@ class ShofarScreenTest {
         ui.onNodeWithTag("replay-rounds").assertDoesNotExist()
         blow(run.target)
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test
+    fun losingFocusCancelsTheBreathAndIgnoresBlowsUntilFocusReturns() {
+        val run = open(ShofarSet.TARAT, ShofarMode.GUIDED, Difficulty.BIG).run
+        val horn = ui.onNodeWithTag("shofar")
+        horn.performTouchInput { down(center) }
+        ui.runOnIdle { assertTrue(run.blowing) }
+        focused.value = false
+        ui.runOnIdle { assertFalse(run.blowing) }
+        time += run.target
+        horn.performTouchInput { up() }
+        blow(run.target)
+        assertEquals(0, run.part)
+        assertTrue(run.notes.all { it.isEmpty() })
+        focused.value = true
+        ui.waitForIdle()
+        blow(run.target)
+        assertEquals(1, run.part)
     }
 
     @Test

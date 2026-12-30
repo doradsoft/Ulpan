@@ -68,17 +68,20 @@ function Tower({
     (key: string) => {
       if (locked) return;
       const current = selected === work.selected ? work : { ...work, selected };
-      if (key === "Enter") {
-        const next = check(board, current);
-        if (next === current) return;
-        setWork(next);
-        submitAnswer(next.known[selected], { partial: next.selected >= 0 });
-      } else {
-        const next = edit(current, key);
-        if (next === current) return;
+      let proposal = current;
+      if (key !== "Enter") {
+        proposal = edit(current, key);
+        if (proposal === current) return;
         dismissHint();
-        setWork(next);
+        if (Number(proposal.drafts[selected]) !== board.values[selected]) {
+          setWork(proposal);
+          return;
+        }
       }
+      const next = check(board, proposal);
+      if (next === current) return;
+      setWork(next);
+      submitAnswer(next.known[selected], { partial: next.selected >= 0 });
     },
     [board, work, selected, locked, dismissHint, submitAnswer],
   );
@@ -173,7 +176,7 @@ function Tower({
           ) : errors[selected] ? (
             "נסו שוב"
           ) : (
-            "הקלידו מספר ולחצו על בדיקה"
+            "הקלידו את המספר החסר"
           )}
         </div>
         <div

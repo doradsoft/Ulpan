@@ -46,6 +46,21 @@ class ArrowCrosswordTest {
     }
 
     @Test
+    fun onlyNewCellValuesAreSpokenInReadingOrderIncludingFinals() {
+        val round = editor()
+        val heard = mutableListOf<Char>()
+        round.enter("אא") { heard += it }
+        round.enter("א") { heard += it }
+        assertEquals("אא", heard.joinToString(""))
+        round.backspace()
+        round.enter("ארונ") { heard += it }
+        assertEquals("אארון", heard.joinToString(""))
+        round.selectClue(1)
+        round.enter("לימון") { heard += it }
+        assertEquals("אארוןלימו", heard.joinToString(""))
+    }
+
+    @Test
     fun wrongLetterRemainsEditableAndTimedHintNeverWritesTheAnswer() {
         val round = editor()
         assertFalse(round.enter("A 123"))

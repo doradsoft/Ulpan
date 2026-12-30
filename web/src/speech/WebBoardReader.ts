@@ -173,20 +173,31 @@ function packReading(line: string, voice: LanguageVoice): Reading | null {
 }
 
 type Applause = "STAGE" | "GAME" | null;
+type Alphabet = "HEBREW" | "ENGLISH";
+
+interface SpellingData {
+  languages: { id: string; speaker?: string }[];
+  letterNames: Record<
+    Alphabet,
+    Record<string, { marked: string; ipa: string }>
+  >;
+}
 
 interface SequenceOptions {
   speed?: number;
   onStart?: () => void;
   /** The line showing a single spoken word. */
   within?: { text: string; range: CharRange };
-  /** Only a committed English selection starts a queue. */
+  /** Committed selections and letters must play in the order entered. */
   translation?: string;
+  letters?: { language: Alphabet; text: string };
 }
 
 export interface BoardReaderController {
   soundOn: boolean;
   localVoiceUnavailable: boolean;
   selectionPending: boolean;
+  speakLetters: (language: Alphabet, text: string) => void;
   speakSelection: (
     voice: LanguageVoice & { id: string },
     meaning: string | undefined,
@@ -378,6 +389,17 @@ export function useBoardReader(
       language?: SequenceOptions,
     ) => {
       if (token !== tokenRef.current || !soundRef.current) return;
+      if (language?.letters) {
+        const { language: id, text } = language.letters;
+        const data = await loadGeneratedJson<SpellingData>("languages.json");
+        const speaker = data.languages.find((pack) => pack.id === id)?.speaker;
+        const names = data.letterNames[id];
+        for (const ch of text.toLowerCase()) {
+          const name = names[ch];
+          if (name)
+            items.push(new Reading(name.marked, name.ipa, undefined, speaker));
+        }
+      }
       if (language?.translation) {
         // A first tap can arrive before the shell's vocabulary has loaded.
         const dict = await loadGeneratedJson<HebrewCurriculumJson>(
@@ -469,7 +491,8 @@ export function useBoardReader(
         playSequence(token, items, applause, byLetter, options);
       // Prompts and previews normally interrupt one another. A committed choice
       // must finish before feedback, the next prompt or another rapid choice.
-      if (!previous && !options?.translation) return play();
+      if (!previous && !options?.translation && !options?.letters)
+        return play();
       const next = (previous ?? Promise.resolve()).then(play).catch(() => {
         if (tokenRef.current === token) setFailed(true);
       });
@@ -482,6 +505,13 @@ export function useBoardReader(
       });
     },
     [playSequence, stop],
+  );
+
+  const speakLetters = useCallback(
+    (language: Alphabet, text: string) => {
+      if (text) runSequence([], null, false, { letters: { language, text } });
+    },
+    [runSequence],
   );
 
   const speakReading = useCallback(
@@ -669,6 +699,7 @@ export function useBoardReader(
     () => ({
       soundOn,
       selectionPending,
+      speakLetters,
       speakSelection,
       speakLanguage,
       recite,
@@ -690,6 +721,7 @@ export function useBoardReader(
     [
       soundOn,
       selectionPending,
+      speakLetters,
       speakSelection,
       speakLanguage,
       recite,

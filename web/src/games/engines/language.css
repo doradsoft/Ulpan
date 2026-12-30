@@ -1,5 +1,6 @@
 .language-exercise {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
   width: min(100%, 1040px);
@@ -130,7 +131,6 @@
   width: min(100%, 560px);
 }
 
-.language-response input,
 .language-answer {
   width: 100%;
   min-width: 0;
@@ -168,17 +168,11 @@
   color: var(--error-edge);
 }
 
-.language-response input {
-  border-style: solid;
-}
-
-.language-response [aria-invalid="true"],
 .language-answer[data-wrong="true"] {
   background: var(--error-bg);
   border-color: var(--error-edge);
 }
 
-.language-response input:disabled,
 .language-answer[data-solved="true"] {
   background: var(--success-bg);
   border-color: var(--teal);

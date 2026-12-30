@@ -70,14 +70,27 @@ class SumPyramidTest {
     }
 
     @Test
-    fun independentDraftsAllowCorrectionsAndCommittedNumbersStayLockedUntilFinalCheck() {
+    fun aMatchingPrefixDoesNotCommitAMultiDigitBrick() {
+        val round = SumPyramidRound(PyramidShape(3), listOf(13, 6, 7, 3, 3, 4), setOf(3, 4, 5))
+        round.select(0)
+        assertNull(round.edit('1'))
+        assertEquals(0, round.focus)
+        assertFalse(0 in round.known)
+        assertTrue(round.canCheck)
+        assertNull(round.edit('3'))
+        assertTrue(0 in round.known)
+        assertEquals(1, round.focus)
+    }
+
+    @Test
+    fun independentDraftsAllowCorrectionsAndCorrectNumbersLockOnEntry() {
         val round = SumPyramidRound(PyramidShape(3), listOf(7, 3, 4, 1, 2, 2), setOf(3, 4, 5))
         assertFalse(round.canCheck)
         assertNull(round.check())
         round.select(0)
         round.edit('7')
         round.select(1)
-        "01234".forEach(round::edit)
+        "01234".forEach { round.edit(it) }
         assertEquals("123", round.text(1))
         round.edit('⌫')
         assertEquals("12", round.text(1))
@@ -89,15 +102,15 @@ class SumPyramidTest {
         round.edit('3')
         assertEquals("3", round.text(1))
         assertTrue(round.errors.isEmpty())
-        assertFalse(1 in round.known)
+        assertTrue(1 in round.known)
         assertNull(round.check())
         round.select(1)
         assertEquals(2, round.focus)
-        round.edit('4')
+        assertEquals(true, round.edit('4'))
         assertEquals("3", round.text(1))
         assertNull(round.check())
         assertEquals("7", round.text(0))
-        assertEquals(true, round.check())
+        assertNull(round.check())
         assertNull(round.focus)
         assertNull(round.check())
     }

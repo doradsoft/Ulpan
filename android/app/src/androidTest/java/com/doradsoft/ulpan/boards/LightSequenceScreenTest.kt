@@ -34,6 +34,7 @@ class LightSequenceScreenTest {
         val lights = run.sequence
         val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six)
         fun tap(tag: String) = ui.onNodeWithTag(tag).performScrollTo().performClick()
+        val focused = mutableStateOf(true)
         fun listen() {
             // The flashes and the audio-loading timeout run on the Compose clock. A busy
             // emulator can take more wall time than this to render those same frames.
@@ -43,9 +44,9 @@ class LightSequenceScreenTest {
         fun key(index: Int) = ui.onRoot().performKeyInput { pressKey(keys[index]) }
         try {
             ui.setContent {
-                val options = GameOptions(Difficulty.TEEN, {}, sound.value, { sound.value = it })
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
-                    FocusedWindow {
+                FocusedWindow(focused) {
+                    val options = GameOptions(Difficulty.TEEN, {}, sound.value, { sound.value = it })
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalGameOptions provides options) {
                         Box(Modifier.background(Paper)) {
                             ChallengeRounds(Game.LIGHT_SEQUENCE, {}, Difficulty.TEEN) { _, _ -> listOf(run) }
                         }
@@ -66,6 +67,17 @@ class LightSequenceScreenTest {
                     check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
                 }
             }
+            listen()
+            tap("light-${lights.first()}")
+            assertEquals(1, run.entered)
+            // Losing the window mid-answer restarts the demonstration only after focus returns.
+            focused.value = false
+            ui.waitForIdle()
+            ui.mainClock.advanceTimeBy(8_000)
+            assertEquals(LightPhase.SHOWING, run.phase)
+            assertEquals(0, run.entered)
+            assertEquals(lights, run.sequence)
+            focused.value = true
             listen()
             tap("light-${lights.first()}")
             assertEquals(1, run.entered)
