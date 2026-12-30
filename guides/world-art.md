@@ -64,6 +64,7 @@ Inspect the new ring, coastline and capital together at phone size.
 `uv run tools/world_regions.py <folder>`. It downloads the 1:10 million countries of Natural Earth
 [as Israel draws them](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/), from the same commit as above.
 
+- **Pins** stand inside their country, where they and their names cover the least of the continent's name.
 - **Israel** is one land with the areas that the source draws apart, as in the capital maps.
 - **The world** is in the Equal Earth projection, which keeps the true areas, so Africa is seen in its real size.
   The map ends in the Bering Strait. Antarctica is left out, because it has no countries.
@@ -73,4 +74,5 @@ Inspect the new ring, coastline and capital together at phone size.
   such as French Guiana, belong to the continent where they are. Far lands are left out of the shape of a country.
 - **Cards** leave out countries on two continents, and Somalia, whose borders are disputed.
   קזחסטן is only in the puzzle of אסיה, where most of it is, and never a question about its continent.
+  The source leaves out Abyei, on the southern border of סודן. It is drawn as plain land, so that it does not look like a lake.
   Lands without a name on a board are drawn as plain land. No border here is a statement about a dispute.
