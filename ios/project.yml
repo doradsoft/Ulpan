@@ -8,8 +8,8 @@ options:
 packages:
   FlipBook:
     url: https://github.com/doradsoft/flip-book.git
-    # v0.1.5
-    revision: b43f42c2476b4a9e0fa3585c47f44abc643f446e
+    # v0.1.6
+    revision: 9cfc1717fc6cbabb74e2472509e500d33583945b
 settings:
   base:
     SWIFT_VERSION: "5.0"

@@ -54,7 +54,7 @@ test("Calendar buttons, drags starting on dates and focused arrow keys agree wit
   );
   await date.press("ArrowUp");
   await expect(book).toHaveAttribute("data-page", String(start + 1));
-  await date.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
   await expect(book).toHaveAttribute("data-page", String(start));
   for (let i = 0; i < start; i++) await previous.click();
   await expect(previous).toBeDisabled();
@@ -204,6 +204,88 @@ test("Amidah preserves tapped and dragged slips, manual turns after hints and th
   await expect(book).toHaveAttribute("data-page", "0");
   await expect(slips).toHaveCount(6);
   await expect(slot(1)).toHaveText("גבורות");
+});
+
+test("the spiral sheet follows the drag before committing a new month", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const book = await open(page, "hebrew_calendar", 3);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const start = Number(await book.getAttribute("data-page"));
+  const pages = book.locator(".flipbook--vertical .page");
+  const front = pages.nth(2 * start);
+  const back = pages.nth(2 * start + 1);
+  const next = pages.nth(2 * start + 2);
+  const box = (await front.getByRole("button").nth(20).boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const height = (await front.boundingBox())!.height;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 120, { steps: 8 });
+  await expect(front).toHaveClass(/page--flipping/);
+  await expect(back).toHaveClass(/page--flipping/);
+  await expect(next.locator("button").nth(20)).toBeAttached();
+  await expect(book).toHaveAttribute("data-page", String(start));
+  expect((await front.boundingBox())!.height).toBeLessThan(height);
+  const underlay = (await next.boundingBox())!;
+  const lastDate = (await next.locator("button").last().boundingBox())!;
+  expect(lastDate.y + lastDate.height).toBeLessThanOrEqual(
+    underlay.y + underlay.height,
+  );
+  await page.mouse.move(x, y - height * 0.6, { steps: 4 });
+  await expect(back).toBeVisible();
+  expect((await back.boundingBox())!.y).toBeLessThan(
+    (await next.boundingBox())!.y,
+  );
+  await page.mouse.up();
+  await expect(book).toHaveAttribute("data-page", String(start + 1));
+  await expect(page.getByTestId("feedback-footer")).not.toContainText(
+    "נסו שוב",
+  );
+  await expect(next.getByRole("button").nth(20)).toBeVisible();
+  await book.getByTestId("flip-prev").click();
+  await expect(book).toHaveAttribute("data-page", String(start));
+});
+
+test("a wide siddur can fold a single leaf and return to the spread without losing a slip", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 950 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/game/prayer_order/");
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-3").click();
+  const toggle = page.getByTestId("amidah-layout");
+  const slots = page.locator('[data-layout="amidah"]');
+  await expect(slots.getByRole("button")).toHaveCount(19);
+  const slip = page
+    .getByTestId("words-board")
+    .locator("button[aria-pressed]")
+    .first();
+  await slip.click();
+  await toggle.click();
+  await expect(toggle).toHaveText("שני עמודים");
+  const book = page.getByTestId("flip-book");
+  await expect(slots.getByRole("button")).toHaveCount(10);
+  const box = (await book.getByTestId("flip-page").boundingBox())!;
+  const x = box.x + box.width * 0.15;
+  const y = box.y + box.height * 0.75;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + box.width * 0.5, y - 40, { steps: 6 });
+  await expect(book.locator(".page--folded")).toHaveCount(2);
+  await expect(book).toHaveAttribute("data-page", "0");
+  await page.mouse.up();
+  await expect(book).toHaveAttribute("data-page", "1");
+  await expect(slots.getByRole("button")).toHaveCount(9);
+  await expect(slip).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(slots.getByRole("button")).toHaveCount(19);
+  await expect(slip).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(book).toHaveAttribute("data-page", "1");
 });
 
 test.describe("touchscreen", () => {

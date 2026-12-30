@@ -73,6 +73,7 @@ internal fun FlipBook(
                             .then(if (topBound) Modifier.monthWheel { book } else Modifier),
                         factory = { context ->
                             val host = NativeBook.rightBound(context, 0 until pageCount)
+                            host.transitionStyle = NativeBook.TransitionStyle.PAGE_CURL
                             book = host
                             host.adapter = object : NativeBook.PageAdapter {
                                 override fun bindPage(position: Int, recycled: View?): View {
@@ -135,7 +136,7 @@ internal fun FlipBook(
     }
 }
 
-// Flip Book 0.1.5 pages horizontally. Rotate the right-bound track so a rightward
+// Flip Book pages horizontally. Rotate the right-bound track so a rightward
 // drag becomes an upward drag, then undo that rotation on each sheet. The native
 // transforms apply to touch coordinates and accessibility bounds as well as drawing.
 private open class QuarterTurn(val child: View, clockwise: Boolean) : ViewGroup(child.context) {

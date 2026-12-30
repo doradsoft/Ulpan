@@ -14,35 +14,17 @@ struct LessonBookPages {
         (0..<count).map { FlipBookPageDescriptor(id: $0, hasCompanion: false) }
     }
 
-    func configuration(reduceMotion: Bool) -> FlipBookConfiguration {
-        // Scroll leaves the edges tappable for days and blessings, even at the spine.
-        FlipBookConfiguration(transitionStyle: .scroll, layoutDirection: .rightToLeft, reduceMotion: reduceMotion)
+    func configuration(axis: FlipBookAxis, reduceMotion: Bool) -> FlipBookConfiguration {
+        // Dates and blessings own taps, including those on the turning edge.
+        FlipBookConfiguration(transitionStyle: .pageCurl, layoutDirection: .rightToLeft,
+                              reduceMotion: reduceMotion, allowsTapToTurn: false, axis: axis)
     }
 }
 
 extension CGSize {
-    /// The bounds of a book turned on its side, in whole points.
-    var turnedBook: CGSize { CGSize(width: height.rounded(.down), height: width.rounded(.down)) }
-}
-
-private extension View {
-    /// FlipBook scrolls horizontally. Rotate the Hebrew reader so a rightward
-    /// turn goes up, then rotate each sheet back inside its swapped bounds.
-    /// The pager needs whole points: when it is 611⅓ points long, as on a 3x phone,
-    /// a swipe turns the sheet without reporting it, and the title stays on the old month.
-    @ViewBuilder func orientBook(_ axis: Axis, sheet: Bool = false) -> some View {
-        if axis == .vertical {
-            GeometryReader { area in
-                let book = area.size.turnedBook
-                self.frame(width: book.width, height: book.height)
-                    .rotationEffect(.degrees(sheet ? 90 : -90))
-                    .position(x: area.size.width / 2, y: area.size.height / 2)
-            }
-            .environment(\.layoutDirection, .leftToRight)
-        } else {
-            self
-        }
-    }
+    /// Fractional lengths on 3x phones can leave the selection one page behind the sheet.
+    /// FlipBook's native vertical axis keeps the original width and height in place.
+    var bookViewport: CGSize { CGSize(width: width.rounded(.down), height: height.rounded(.down)) }
 }
 
 /// FlipBook owns gestures, transitions and cancellation. Only completed turns update
@@ -51,7 +33,7 @@ struct LessonBook<Content: View, Destinations: View>: View {
     let count: Int
     @Binding var page: Int
     let unlocked: Bool
-    var axis: Axis = .horizontal
+    var axis: FlipBookAxis = .horizontal
     let hintPage: Int?
     let title: (Int) -> String
     @ViewBuilder let destinations: (Int) -> Destinations
@@ -63,26 +45,27 @@ struct LessonBook<Content: View, Destinations: View>: View {
     var body: some View {
         let pages = LessonBookPages(count: count, current: page, unlocked: unlocked)
         if pages.showsReader {
-            // Give a landscape phone's full height to the calendar grid.
-            let beside = axis == .vertical && verticalSize == .compact
+            // Give a landscape phone's full height to the grid or blessing rows.
+            let beside = verticalSize == .compact
             let layout = beside ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
             let controls = beside ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
-                FlipBookReader(
-                    pages: pages.descriptors,
-                    selection: $page,
-                    configuration: pages.configuration(reduceMotion: reduceMotion),
-                    turnController: turns,
-                    appearance: FlipBookAppearance(accessibilityIdentifier: "flip-book")
-                ) { index, _ in
-                    content(index)
-                        .environment(\.layoutDirection, .rightToLeft)
-                        .environment(\.locale, Locale(identifier: "he_IL"))
-                        .preferredColorScheme(.light)
-                        .orientBook(axis, sheet: true)
+                GeometryReader { area in
+                    let size = area.size.bookViewport
+                    FlipBookReader(
+                        pages: pages.descriptors,
+                        selection: $page,
+                        configuration: pages.configuration(axis: axis, reduceMotion: reduceMotion),
+                        turnController: turns,
+                        appearance: FlipBookAppearance(accessibilityIdentifier: "flip-book")
+                    ) { index, _ in
+                        content(index)
+                            .environment(\.layoutDirection, .rightToLeft)
+                            .environment(\.locale, Locale(identifier: "he_IL"))
+                            .preferredColorScheme(.light)
+                    }
+                    .frame(width: size.width, height: size.height)
                 }
-                .orientBook(axis)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { destinations(page) }
                 controls {
                     navigation(next: beside, pages: pages)

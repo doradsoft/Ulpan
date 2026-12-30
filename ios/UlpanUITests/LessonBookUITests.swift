@@ -64,8 +64,8 @@ final class LessonBookUITests: XCTestCase {
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
         // Cross the halfway mark even on a tablet, then release without a fling.
-        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.44))
-        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.44))
+        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.44))
+        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.44))
         (forward ? from : to).press(forDuration: 0.08, thenDragTo: forward ? to : from,
                                    withVelocity: .fast, thenHoldForDuration: 0.15)
     }
@@ -90,8 +90,8 @@ final class LessonBookUITests: XCTestCase {
         let question = app.staticTexts["cal-question"].label
         // All BIG opening tasks have an adjacent month on either side.
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
-        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let from = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97))
+        let to = reader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.87))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
         assertPage(app, start)
         swipe(app, forward: true)
@@ -106,15 +106,19 @@ final class LessonBookUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["cal-question"].label, question)
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
 
-        // A week is one row below. The twelfth is never a BIG answer, so
-        // tapping it after the turns should give immediate retry feedback.
+        // A week is one row below, even on a vertically bound sheet.
         let day = app.buttons["cal-day-\(start - 1)-12"]
         let weekLater = app.buttons["cal-day-\(start - 1)-19"]
         XCTAssertTrue(day.isHittable && weekLater.isHittable)
         XCTAssertEqual(day.frame.midX, weekLater.frame.midX, accuracy: 2)
         XCTAssertLessThan(day.frame.midY, weekLater.frame.midY)
-        day.tap()
+        // Tapping the bottom edge must answer the date, not turn the page.
+        // All BIG tasks have their answer before the last day of the month.
+        let last = app.buttons["cal-day-\(start - 1)-30"]
+        let edge = last.exists ? last : app.buttons["cal-day-\(start - 1)-29"]
+        edge.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).tap()
         XCTAssertTrue(app.descendants(matching: .any)["retry"].waitForExistence(timeout: 3))
+        assertPage(app, start)
     }
 
     @MainActor func testSingleMonthLocksBothDirectionsButDaysRemainInteractive() {
@@ -144,29 +148,76 @@ final class LessonBookUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
     }
 
+    @MainActor func testWeekdaySiddurTurnsChangesRiteAndRemembersItAfterRelaunch() throws {
+        let app = start("PRAYER_ORDER")
+        let open = app.buttons["siddur-open"], close = app.buttons["siddur-close"]
+        let prompt = app.buttons["prompt"].label
+        open.tap()
+        let service = app.buttons["siddur-service"], rite = app.buttons["siddur-rite"]
+        XCTAssertTrue(service.waitForExistence(timeout: 10))
+        XCTAssertEqual(service.value as? String, "שחרית")
+        assertPage(app, 1)
+        swipe(app, forward: true)
+        assertPage(app, 2)
+        app.buttons["flip-prev"].tap()
+        assertPage(app, 1)
+        service.tap()
+        app.buttons["מנחה"].tap()
+        app.buttons["siddur-section"].tap()
+        app.buttons["עמידה · אבות"].tap()
+        let title = app.staticTexts.matching(NSPredicate(
+            format: "identifier == 'siddur-title' AND label == 'עמידה · אבות'"
+        )).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let saved = try XCTUnwrap(rite.value as? String)
+        let changeTo = saved == "אשכנז" ? "ספרד" : "אשכנז"
+        rite.tap()
+        app.buttons[changeTo].tap()
+        XCTAssertEqual(rite.value as? String, changeTo)
+        XCTAssertEqual(service.value as? String, "מנחה")
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertEqual(app.buttons["prompt"].label, prompt)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(open.waitForExistence(timeout: 25))
+        open.tap()
+        XCTAssertTrue(rite.waitForExistence(timeout: 10))
+        XCTAssertEqual(rite.value as? String, changeTo)
+        XCTAssertEqual(service.value as? String, "שחרית")
+        close.tap()
+        app.buttons["age"].tap()
+        app.buttons["level-LITTLE"].tap()
+        XCTAssertFalse(open.exists)
+    }
+
     @MainActor func testAmidahTurnsStopAtEdgesAndSlipsSurviveTapsAndDrags() throws {
         let app = start("PRAYER_ORDER", level: "TEEN")
         let first = app.buttons["blessing-1"].firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         let next = app.buttons["flip-next"], previous = app.buttons["flip-prev"]
+        let layout = app.buttons["amidah-layout"]
         let compact = app.frame.width < 600
         if compact {
-            assertPage(app, 1)
-            XCTAssertFalse(previous.isEnabled)
-            swipe(app, forward: false)
-            assertPage(app, 1)
-            swipe(app, forward: true)
-            assertPage(app, 2)
-            XCTAssertFalse(next.isEnabled)
-            swipe(app, forward: true)
-            assertPage(app, 2)
-            swipe(app, forward: false)
-            assertPage(app, 1)
+            XCTAssertFalse(layout.exists)
         } else {
             XCTAssertFalse(next.exists)
             XCTAssertFalse(previous.exists)
             XCTAssertGreaterThan(first.frame.midX, app.buttons["blessing-11"].frame.midX)
+            XCTAssertTrue(layout.isHittable)
+            layout.tap()
         }
+        assertPage(app, 1)
+        XCTAssertFalse(previous.isEnabled)
+        swipe(app, forward: false)
+        assertPage(app, 1)
+        swipe(app, forward: true)
+        assertPage(app, 2)
+        XCTAssertFalse(next.isEnabled)
+        swipe(app, forward: true)
+        assertPage(app, 2)
+        swipe(app, forward: false)
+        assertPage(app, 1)
 
         // The opening task has three shuffled slips. Its answers span either page.
         let answers = ["משיב הרוח ומוריד הגשם": 2, "ותן טל ומטר": 9, "אתה חוננתנו": 4,
@@ -184,13 +235,12 @@ final class LessonBookUITests: XCTestCase {
             let target = app.buttons["blessing-\(blessing)"].firstMatch
             if i == 0 {
                 card.tap()
-                if compact {
-                    if page == 1 { next.tap() }
-                    assertPage(app, 3 - page)
-                    app.buttons["רמז"].tap()
-                    assertPage(app, page)
-                }
-                target.tap()
+                if page == 1 { next.tap() }
+                assertPage(app, 3 - page)
+                app.buttons["רמז"].tap()
+                assertPage(app, page)
+                // The native curl's tap zones must not steal a blessing.
+                target.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
             } else {
                 if compact {
                     if page == 1 && previous.isEnabled { previous.tap() }
@@ -203,12 +253,31 @@ final class LessonBookUITests: XCTestCase {
             }
             XCTAssertEqual(target.value as? String, text)
             assertGone(card)
-            if compact {
+            if i == 0 {
+                app.buttons["siddur-open"].tap()
+                let heading = app.staticTexts["siddur-title"].firstMatch
+                XCTAssertTrue(heading.waitForExistence(timeout: 10))
+                XCTAssertEqual(heading.label, "עמידה · אבות")
+                app.buttons["siddur-close"].tap()
+                assertPage(app, page)
+                XCTAssertEqual(target.value as? String, text)
+            }
+            if compact || i == 0 {
                 (page == 1 ? next : previous).tap()
                 assertPage(app, 3 - page)
                 (page == 1 ? previous : next).tap()
                 assertPage(app, page)
                 XCTAssertEqual(target.value as? String, text)
+            }
+            if !compact && i == 0 {
+                layout.tap()
+                XCTAssertFalse(next.exists)
+                XCTAssertEqual(target.value as? String, text)
+                layout.tap()
+                assertPage(app, page)
+                XCTAssertEqual(target.value as? String, text)
+                // Keep exercising the spread's drag destinations on wide devices.
+                layout.tap()
             }
         }
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)

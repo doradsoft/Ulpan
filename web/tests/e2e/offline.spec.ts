@@ -37,6 +37,14 @@ test("An interrupted download can be retried, played offline and removed from Ho
   expect(await saved("/generated/audio/noa.onnx")).toBe(true);
   expect(await saved("/game/addition/index.html")).toBe(true);
 
+  // Both the lazy reader chunk and its Hebrew text must be available on first use.
+  await page.goto("/game/prayer_order/");
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-2").click();
+  await page.getByTestId("siddur-open").click();
+  await expect(page.getByTestId("siddur-text")).toContainText("מוֹדֶה אֲנִי");
+  await page.getByTestId("siddur-close").click();
+
   await page.goto("/");
   await page.getByTestId("open-offline").click();
   await clear.click();

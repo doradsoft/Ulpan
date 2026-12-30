@@ -197,10 +197,15 @@ export function loadGeneratedJson<T>(filename: string): Promise<T> {
 export function loadGeneratedText(filename: string): Promise<string> {
   const existing = textPromises.get(filename);
   if (existing) return existing;
-  const p = fetch(`/generated/data/${filename}`).then((r) => {
-    if (!r.ok) throw new Error(`Failed loading ${filename}: ${r.status}`);
-    return r.text();
-  });
+  const p = fetch(`/generated/data/${filename}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`Failed loading ${filename}: ${r.status}`);
+      return r.text();
+    })
+    .catch((error) => {
+      textPromises.delete(filename);
+      throw error;
+    });
   textPromises.set(filename, p);
   return p;
 }

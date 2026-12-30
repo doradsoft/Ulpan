@@ -6,16 +6,19 @@ import android.view.KeyEvent
 import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.allViews
@@ -33,14 +36,21 @@ class FlipBookScreenTest {
     @get:Rule val ui = createComposeRule()
     private lateinit var root: View
 
-    private fun show(game: Game, level: Difficulty, round: Challenge, narrow: Boolean = false) {
+    private fun show(game: Game, level: Difficulty, round: Challenge, narrow: Boolean = false, wide: Boolean = false) {
         ui.setContent {
             root = LocalView.current.rootView
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalGameOptions provides GameOptions(level, {}, true, {})) {
                 val width = if (narrow) Modifier.widthIn(max = 390.dp) else Modifier
-                Box(width.background(Paper).testTag("book-stage")) {
-                    ChallengeRounds(game, {}, level) { _, _ -> listOf(round) }
+                BoxWithConstraints(width) {
+                    // Exercise the desktop control on the phone-only CI jobs too.
+                    val density = LocalDensity.current
+                    val window = if (wide && maxWidth < 720.dp) Density(density.density * (maxWidth / 720.dp)) else density
+                    CompositionLocalProvider(LocalDensity provides window) {
+                        Box(Modifier.background(Paper).testTag("book-stage")) {
+                            ChallengeRounds(game, {}, level) { _, _ -> listOf(round) }
+                        }
+                    }
                 }
             }
         }
@@ -68,6 +78,33 @@ class FlipBookScreenTest {
         tag("flip-viewport").performScrollTo().performTouchInput {
             swipe(Offset(width * .17f, center.y), Offset(width * .83f, center.y), 350)
         }
+    }
+
+    private fun turnFirstSheet(vertical: Boolean) {
+        val viewport = tag("flip-viewport").performScrollTo()
+        val reader = ui.runOnIdle {
+            root.allViews.filterIsInstance<NativeBook>().single().also {
+                assertEquals(NativeBook.TransitionStyle.PAGE_CURL, it.transitionStyle)
+                // Device farms often disable animations. Override only this test reader.
+                it.reducedMotionProvider = { false }
+            }
+        }
+        viewport.performTouchInput {
+            val travel = if (vertical) Offset(0f, -height * .45f) else Offset(width * .45f, 0f)
+            val start = center - travel * .90f
+            down(start)
+            moveTo(start + travel * .25f, 50)
+            moveTo(start + travel, 120)
+        }
+        // Keep the actual pointer down across the frame capture. The game still owns page zero.
+        ui.runOnIdle {
+            assertEquals(0, reader.position)
+            val sheet = requireNotNull(reader.currentPage())
+            assertTrue(sheet.left in 1 until reader.width)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, sheet.importantForAccessibility)
+        }
+        capture(if (vertical) "calendar-curl" else "amidah-curl")
+        viewport.performTouchInput { up() }
     }
 
     @Test fun lockedMonthAcceptsTapsAndIgnoresBothDrags() {
@@ -107,7 +144,9 @@ class FlipBookScreenTest {
         val answer = tag("cal-day-${target.monthIndex}-${target.day}")
         tag("flip-prev").assertIsNotEnabled()
         answer.assertDoesNotExist()
+        val sheet = ui.runOnIdle { requireNotNull(root.allViews.filterIsInstance<NativeBook>().single().currentPage()) }
         swipeRight()
+        ui.runOnIdle { assertEquals(0, sheet.left) }
         assertEquals(0, round.currentPage())
         tag("flip-viewport").performTouchInput {
             down(Offset(center.x, height * .85f))
@@ -115,10 +154,15 @@ class FlipBookScreenTest {
             moveTo(Offset(center.x, height * .20f))
             cancel()
         }
-        // Android's native scroller returns the cancelled page on its own frame clock.
-        ui.waitUntil(5_000) { first.isDisplayed() }
+        // The first day can already be visible partway through the native rollback.
+        ui.waitUntil(5_000) {
+            ui.runOnUiThread {
+                sheet.left == 0 && sheet.importantForAccessibility != View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            }
+        }
+        first.assertIsDisplayed()
         assertEquals(0, round.currentPage())
-        swipeMonth(true)
+        turnFirstSheet(vertical = true)
         ui.waitUntil(5_000) { round.currentPage() == 1 }
         first.assertDoesNotExist()
         answer.assertIsDisplayed()
@@ -140,6 +184,14 @@ class FlipBookScreenTest {
         val round = hebrewCalendarRounds(Difficulty.TEEN, Random(191)).first { it.task.startPage == 0 }
         show(Game.HEBREW_CALENDAR, Difficulty.TEEN, round)
         val surface = tag("flip-viewport").performScrollTo()
+        // The native reader cancels an in-flight turn when a new viewport is laid out.
+        ui.waitUntil(5_000) {
+            ui.runOnUiThread {
+                root.allViews.filterIsInstance<NativeBook>().singleOrNull()?.run {
+                    isShown && isLaidOut && !isLayoutRequested && position == 0
+                } == true
+            }
+        }
         fun arrow(code: Int) = ui.runOnIdle {
             val book = root.allViews.filterIsInstance<NativeBook>().single()
             assertTrue(book.requestFocus())
@@ -160,6 +212,7 @@ class FlipBookScreenTest {
     @Test fun narrowAmidahKeepsMatchesOnBothPagesAndShowsTheHintedBlessing() {
         val round = AmidahRound(null, listOf(Slip.RAIN, Slip.COME, Slip.MIRACLES))
         show(Game.PRAYER_ORDER, Difficulty.TEEN, round, narrow = true)
+        tag("amidah-layout").assertDoesNotExist()
         tag("blessing-10").assertExists()
         tag("blessing-11").assertDoesNotExist()
         tag("flip-prev").assertIsNotEnabled()
@@ -179,7 +232,7 @@ class FlipBookScreenTest {
         tag("flip-prev").performClick()
         ui.waitUntil(5_000) { round.currentPage == 0 }
         tag("slip-RAIN").assertDoesNotExist()
-        swipeRight()
+        turnFirstSheet(vertical = false)
         ui.waitUntil(5_000) { round.currentPage == 1 }
         tag("slip-COME").assertDoesNotExist()
         val card = tag("slip-MIRACLES").performScrollTo()
@@ -212,5 +265,31 @@ class FlipBookScreenTest {
         assertTrue(tag("blessing-1").fetchSemanticsNode().boundsInRoot.center.x >
             tag("blessing-11").fetchSemanticsNode().boundsInRoot.center.x)
         capture("amidah-spread")
+    }
+
+    @Test fun wideAmidahCanSwitchLayoutsWithoutLosingTheSelectedSlipOrItsHint() {
+        val round = AmidahRound(null, listOf(Slip.LEADER, Slip.COME))
+        show(Game.PRAYER_ORDER, Difficulty.TEEN, round, wide = true)
+        val layout = tag("amidah-layout")
+        tag("amidah-spread").assertIsDisplayed()
+        tag("slip-LEADER").performClick()
+        tag("blessing-8").performClick()
+        tag("slip-COME").performClick()
+        tag("hint").performClick()
+        layout.assertTextContains("דפדוף").performClick()
+        tag("amidah-spread").assertDoesNotExist()
+        ui.waitUntil(5_000) { round.currentPage == 1 }
+        tag("blessing-17").assertExists()
+        assertEquals(Slip.COME, round.picked)
+        tag("flip-prev").performClick()
+        ui.waitUntil(5_000) { round.currentPage == 0 }
+        tag("blessing-8").assertTextContains(Slip.LEADER.reading.text)
+        layout.assertTextContains("שני עמודים").performClick()
+        tag("flip-next").assertDoesNotExist()
+        tag("amidah-spread").assertIsDisplayed()
+        tag("blessing-8").assertTextContains(Slip.LEADER.reading.text)
+        tag("blessing-17").performClick()
+        tag("replay-rounds").assertExists()
+        assertEquals(mapOf(Slip.LEADER to 8, Slip.COME to 17), round.placed)
     }
 }
