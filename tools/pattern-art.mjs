@@ -71,7 +71,7 @@ async function save(id) {
       top: Math.floor(i / 8) * side, left: i % 8 * side,
     })))
     const create = {width: 8 * side, height: Math.ceil(sprites.length / 8) * side, channels: 4, background: '#fff'}
-    const options = id === 'odd_one' ? {quality: 93} : {lossless: true}
+    const options = id === 'odd_one' ? {quality: 93} : {lossless: true, quality: 100, effort: 6}
     const file = `${stem}_${offset / page}.webp`
     await sharp({create}).composite(layers).webp(options).toFile(file)
     // Compare decoded tiles at a small phone size. Different SVG paths can
