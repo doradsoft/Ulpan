@@ -36,6 +36,7 @@ internal interface Challenge {
     val source: String
     val varietyKey: String get() = "${question.text}|$source|${readings.joinToString(",") { it.text }}"
     val caption: (@Composable () -> Unit)? get() = null
+    val wideHeaderAction: (@Composable (Modifier) -> Unit)? get() = null
     val hint: TimedHint? get() = null
     val acceptsText: Boolean get() = false
     val minimumHeight: Dp get() = if (acceptsText) 318.dp else 400.dp
@@ -172,6 +173,7 @@ internal fun ChallengeRounds(
             physicalLetters = steps != null, onEnter = if (solved) ::advance else round.onEnter)
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
+            val headerAction = if (maxWidth >= 600.dp) round.wideHeaderAction else null
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
             Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                 .height(maxHeight.coerceAtLeast(round.minimumHeightFor(maxWidth))).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -182,15 +184,18 @@ internal fun ChallengeRounds(
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                        val slot = 112.dp
+                        val prompt = if (headerAction == null) Modifier else Modifier.padding(horizontal = slot)
                         if (solved) {
                             Text(when {
                                 last -> "יישר כוח! סיימתם את כל הסבבים"
                                 endOfPhase -> "כל הכבוד! סיימתם את השלב"
                                 else -> "כל הכבוד!"
                             },
-                                Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
+                                prompt.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
                                 fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
-                        } else QuestionSign(reader, round.question, Modifier.fillMaxWidth(), round.autoReadings)
+                        } else QuestionSign(reader, round.question, prompt.fillMaxWidth(), round.autoReadings)
+                        headerAction?.invoke(Modifier.align(Alignment.CenterEnd).width(slot))
                     }
                     Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Taught(teacher, Modifier.fillMaxSize()) { Paired(pairs) { round.Play(solved, reader, ::checkAnswer) } }

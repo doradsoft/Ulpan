@@ -88,6 +88,7 @@ export function getServerCreditsData(): Array<{ title: string; text: string }> {
   for (const [file, label] of [
     ["AlHeperek.txt", "Al HaPerek Font License"],
     ["GveretLevin.txt", "Gveret Levin Font License (SIL OFL)"],
+    ["FlipBook.txt", "DoradSoft Flip Book (MIT License)"],
     ["onnxruntime-web-LICENSE", "ONNX Runtime Web (MIT License)"],
     ["onnxruntime-LICENSE", "ONNX Runtime License"],
   ]) {

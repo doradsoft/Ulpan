@@ -723,6 +723,7 @@ private struct SiddurPackBoard: View {
 
 private struct AmidahBoard: View {
     @Environment(\.gameViewportWidth) private var viewportWidth
+    @Environment(\.pageWideBook) private var pageWideBook
     @ObservedObject var s: GameSession
     @State var round: AmidahPages
     let total: Int
@@ -740,10 +741,10 @@ private struct AmidahBoard: View {
 
     var body: some View {
         GeometryReader { area in
-            let compact = AmidahPages.compact(viewportWidth ?? area.size.width)
-            content(compact: compact, height: area.size.height)
-                .onChange(of: s.hint) { _, visible in
-                    if visible, compact, let next { round.reveal(next) }
+            let paged = AmidahPages.compact(viewportWidth ?? area.size.width) || pageWideBook
+            content(compact: paged, height: area.size.height)
+                .onChange(of: paged && s.hint) { _, showHint in
+                    if showHint, let next { round.reveal(next) }
                 }
         }
         .coordinateSpace(name: "amidah")

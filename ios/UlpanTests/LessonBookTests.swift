@@ -2,16 +2,20 @@ import XCTest
 @testable import Ulpan
 
 final class LessonBookTests: XCTestCase {
-    func testHebrewReaderUsesLogicalPageIDsAndNativeRTLScrolling() {
+    func testHebrewReaderCurlsCalendarUpAndSiddurRightUnlessMotionIsReduced() {
         for count in [2, 12, 13] {
             let pages = LessonBookPages(count: count, current: 0, unlocked: true)
             XCTAssertEqual(pages.descriptors.map(\.id), Array(0..<count))
             XCTAssertTrue(pages.descriptors.allSatisfy { !$0.hasCompanion })
             for reduced in [false, true] {
-                let reader = pages.configuration(reduceMotion: reduced)
-                XCTAssertEqual(reader.transitionStyle, .scroll)
+                let calendar = count > 2
+                let reader = pages.configuration(axis: calendar ? .vertical : .horizontal, reduceMotion: reduced)
+                XCTAssertEqual(reader.transitionStyle, reduced ? .scroll : .pageCurl)
+                XCTAssertEqual(reader.axis, calendar ? .vertical : .horizontal)
+                XCTAssertEqual(reader.spineLocation, calendar ? .minimum : .maximum)
                 XCTAssertEqual(reader.layoutDirection, .rightToLeft)
                 XCTAssertEqual(reader.reduceMotion, reduced)
+                XCTAssertFalse(reader.allowsTapToTurn)
             }
         }
     }

@@ -326,6 +326,16 @@
   background: #e7bf8d;
   border-style: solid;
 }
+.board .layout {
+  background: white;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  border-radius: 12px;
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 1rem;
+}
+
 .slots[data-layout="amidah"],
 .book {
   background: linear-gradient(

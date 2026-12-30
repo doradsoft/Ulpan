@@ -14,26 +14,10 @@ struct LessonBookPages {
         (0..<count).map { FlipBookPageDescriptor(id: $0, hasCompanion: false) }
     }
 
-    func configuration(reduceMotion: Bool) -> FlipBookConfiguration {
-        // Scroll leaves the edges tappable for days and blessings, even at the spine.
-        FlipBookConfiguration(transitionStyle: .scroll, layoutDirection: .rightToLeft, reduceMotion: reduceMotion)
-    }
-}
-
-private extension View {
-    /// FlipBook scrolls horizontally. Rotate the Hebrew reader so a rightward
-    /// turn goes up, then rotate each sheet back inside its swapped bounds.
-    @ViewBuilder func orientBook(_ axis: Axis, sheet: Bool = false) -> some View {
-        if axis == .vertical {
-            GeometryReader { area in
-                self.frame(width: area.size.height, height: area.size.width)
-                    .rotationEffect(.degrees(sheet ? 90 : -90))
-                    .position(x: area.size.width / 2, y: area.size.height / 2)
-            }
-            .environment(\.layoutDirection, .leftToRight)
-        } else {
-            self
-        }
+    func configuration(axis: FlipBookAxis, reduceMotion: Bool) -> FlipBookConfiguration {
+        // Dates and blessings own taps, including those on the turning edge.
+        FlipBookConfiguration(transitionStyle: .pageCurl, layoutDirection: .rightToLeft,
+                              reduceMotion: reduceMotion, allowsTapToTurn: false, axis: axis)
     }
 }
 
@@ -43,7 +27,7 @@ struct LessonBook<Content: View, Destinations: View>: View {
     let count: Int
     @Binding var page: Int
     let unlocked: Bool
-    var axis: Axis = .horizontal
+    var axis: FlipBookAxis = .horizontal
     let hintPage: Int?
     let title: (Int) -> String
     @ViewBuilder let destinations: (Int) -> Destinations
@@ -55,15 +39,15 @@ struct LessonBook<Content: View, Destinations: View>: View {
     var body: some View {
         let pages = LessonBookPages(count: count, current: page, unlocked: unlocked)
         if pages.showsReader {
-            // Give a landscape phone's full height to the calendar grid.
-            let beside = axis == .vertical && verticalSize == .compact
+            // Give a landscape phone's full height to the grid or blessing rows.
+            let beside = verticalSize == .compact
             let layout = beside ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 4))
             let controls = beside ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
                 FlipBookReader(
                     pages: pages.descriptors,
                     selection: $page,
-                    configuration: pages.configuration(reduceMotion: reduceMotion),
+                    configuration: pages.configuration(axis: axis, reduceMotion: reduceMotion),
                     turnController: turns,
                     appearance: FlipBookAppearance(accessibilityIdentifier: "flip-book")
                 ) { index, _ in
@@ -71,9 +55,7 @@ struct LessonBook<Content: View, Destinations: View>: View {
                         .environment(\.layoutDirection, .rightToLeft)
                         .environment(\.locale, Locale(identifier: "he_IL"))
                         .preferredColorScheme(.light)
-                        .orientBook(axis, sheet: true)
                 }
-                .orientBook(axis)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { destinations(page) }
                 controls {
