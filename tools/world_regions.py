@@ -77,6 +77,10 @@ class World:
             code = {"PSX": "ISR", "CYN": "CYP"}.get(code, code)
             self.land[code] = unary_union([self.land[code], area.buffer(.01)]).buffer(-.01) if code in self.land else area
             self.continent.setdefault(code, CONTINENT.get(place))
+        # The file leaves out disputed land on the border of Sudan. Without it a lake would seem to be there.
+        around = unary_union([area.buffer(.005) for code, area in self.land.items() if self.continent[code] == "אפריקה"])
+        gap = next(g for g in map(shapely.Polygon, (r for g in polygons(around) for r in g.interiors)) if g.contains(Point(28.4, 9.8)))
+        self.land["-"], self.continent["-"] = gap.buffer(.01), "אפריקה"
 
     def parts(self):
         """Every piece of land with its continent. Overseas lands belong where they are and not where their state is."""
@@ -165,6 +169,26 @@ def name_at(geometry, name, limit=11):
     return [round(best[2], 1), round(best[3], 1)]
 
 
+def pin_at(country, continent):
+    """A place for a pin inside a country. Where there is room, the pin and its name leave the name of the continent clear."""
+    words = continent["name"].split()
+    longest = max(map(len, words))
+    outline = shapely.Polygon(list(zip(continent["outline"][::2], continent["outline"][1::2]))).bounds
+    size = min(11, max(7.5, (outline[2] - outline[0]) * 1.5 / longest))
+    x, y = continent["label"]
+    taken = shapely.box(x - longest * size * .27, y - size * .5 * len(words), x + longest * size * .27, y + size * .5 * len(words))
+    first = country.representative_point()
+    left, top, right, bottom = country.bounds
+    spots = [first] + [Point(left + (right - left) * i / 24, top + (bottom - top) * j / 24) for i in range(1, 24) for j in range(1, 24)]
+    spots = [(p, country.boundary.distance(p)) for p in spots if country.contains(p)]
+    deep = max(d for _, d in spots)
+
+    def covered(p):
+        return round(shapely.box(p.x - 9, p.y - 5, p.x + 9, p.y + 10).intersection(taken).area)
+    # Of the clear places, take the one deepest inside the country.
+    return min((s for s in spots if s[1] >= min(1.5, deep * .4)), key=lambda s: (covered(s[0]), -s[1]))[0]
+
+
 def piece(name, geometry, stations=(), limit=11):
     outlines = rings(geometry)
     row = dict(name=name, label=name_at(geometry, name, limit), outline=outlines[0], stations=list(stations))
@@ -195,12 +219,12 @@ def world_board(world):
     frame = Frame((left, project(Point(0, -56)).y, project(Point(186, -18)).x, project(Point(0, 81)).y))
     pieces = []
     for place, area in lands.items():
-        towns = []
+        row = piece(place, frame(area))
+        towns = row["stations"]
         for code in CARDS[place].split():
             largest = max(polygons(past(world.main(code))), key=lambda g: g.area)
-            spot = frame(project(largest)).representative_point()
+            spot = pin_at(frame(project(largest)), row)
             towns.append(dict(name=NAMES[code], at=[round(spot.x, 1), round(spot.y, 1)], shape=portrait(world, code)))
-        row = piece(place, frame(area), towns)
         # A small island is seen when its country has a card.
         for code, town in zip(CARDS[place].split(), towns):
             if not sum(shapely.Polygon(list(zip(r[::2], r[1::2]))).contains(Point(town["at"])) for r in [row["outline"], *row.get("islands", [])]) % 2:
