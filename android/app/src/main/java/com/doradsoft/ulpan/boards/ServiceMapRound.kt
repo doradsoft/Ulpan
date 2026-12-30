@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -173,8 +174,8 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
                 }
             }
             if (wide) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                map(Modifier.weight(1f).fillMaxHeight())
-                if (!solved) tray(Modifier.widthIn(max = 340.dp).fillMaxWidth(.4f), 2, minOf(150.dp, this@BoxWithConstraints.maxHeight / 2 - 10.dp))
+                map(Modifier.weight(1f, fill = false).fillMaxHeight())
+                if (!solved) tray(Modifier.width(minOf(340.dp, this@BoxWithConstraints.maxWidth * .4f)), 2, minOf(150.dp, this@BoxWithConstraints.maxHeight / 2 - 10.dp))
             } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                 map(Modifier.weight(1f).fillMaxWidth())
                 if (!solved) tray(Modifier.widthIn(max = 560.dp).fillMaxWidth(), 4, 92.dp)
@@ -333,7 +334,8 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             val drawn = text.measure(name, style, maxLines = 1, softWrap = false)
             val corner = center - Offset(drawn.size.width / 2f, drawn.size.height / 2f)
             drawText(drawn, Color.White.copy(alpha = .8f * alpha), corner, drawStyle = Stroke(height * .22f, join = StrokeJoin.Round))
-            drawText(drawn, ink.copy(alpha = alpha), corner)
+            // A text without a style keeps the last one, which is the outline.
+            drawText(drawn, ink.copy(alpha = alpha), corner, drawStyle = Fill)
         }
         for ((i, piece) in board.pieces.withIndex()) {
             if (!shown(i) || !written(piece.name, piece.label)) continue

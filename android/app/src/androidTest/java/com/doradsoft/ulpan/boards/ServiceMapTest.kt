@@ -2,6 +2,7 @@ package com.doradsoft.ulpan.boards
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -10,9 +11,13 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import androidx.test.platform.app.InstrumentationRegistry
 import com.doradsoft.ulpan.*
 import com.doradsoft.ulpan.speech.AnswerReadings
+import com.doradsoft.ulpan.speech.rememberBoardReader
+import com.doradsoft.ulpan.speech.Reading
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Rule
@@ -125,6 +130,20 @@ class ServiceMapTest {
         for (i in 1..<round.cards.size) put(i, round.cards[i].region)
         assertEquals(round.cards.indices.toList(), round.placed)
         ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test
+    fun aWideScreenGivesTheCardsTheirFullWidth() {
+        val round = ServiceMapRound(maps.getValue("POLICE").deal(Difficulty.LITTLE, Random(3)).first(), voice)
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalGameOptions provides GameOptions(Difficulty.LITTLE, {}, false, {})) {
+                val reader = rememberBoardReader(emptyMap<Reading, Reading>())
+                Box(Modifier.requiredSize(960.dp, 440.dp)) { round.Play(false, reader) {} }
+            }
+        }
+        val card = ui.onNodeWithTag("map-card-0").getUnclippedBoundsInRoot()
+        assertTrue("${card.width}", card.width > 160.dp)
     }
 
     @Test
