@@ -146,7 +146,7 @@ test("Shuffling never changes the rank answers and every insignia is worn by its
           worn.add(slot.art);
         }
         for (const piece of units.tray)
-          expect(set.units).toContainEqual(piece as never);
+          expect(set.units as unknown[]).toContain(piece);
         arrangements.add(JSON.stringify(units.slots));
       }
       expect(worn).toEqual(

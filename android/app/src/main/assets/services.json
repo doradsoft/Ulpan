@@ -152,6 +152,338 @@
             "name": "פיקוד העורף",
             "look": "כומתה כתומה",
             "art": "insignia_beret_home_front"
+          },
+          {
+            "name": "חיל התקשוב",
+            "look": "כומתה תכולה",
+            "art": "insignia_beret_signals"
+          },
+          {
+            "name": "המשטרה הצבאית",
+            "look": "כומתה כחולה",
+            "art": "insignia_beret_military_police"
+          },
+          {
+            "name": "חיל הים",
+            "look": "כומתה כחולה כהה",
+            "art": "insignia_beret_navy"
+          },
+          {
+            "name": "חיל המודיעין",
+            "look": "כומתה ירוקה כהה",
+            "art": "insignia_beret_intelligence"
+          },
+          {
+            "name": "חיל האוויר",
+            "look": "כומתה אפורה כהה",
+            "art": "insignia_beret_air_force"
+          }
+        ]
+      },
+      {
+        "name": "תגי הפיקודים והזרועות",
+        "question": "איזה תג שייך לכל חייל?",
+        "levels": [
+          2,
+          3
+        ],
+        "wear": {
+          "figure": "wear_idf_chest",
+          "x": 0.74,
+          "y": 0.5,
+          "size": 0.46
+        },
+        "units": [
+          {
+            "name": "פיקוד הצפון",
+            "look": "ראש של צבי",
+            "art": "insignia_command_north"
+          },
+          {
+            "name": "פיקוד המרכז",
+            "look": "אריה הולך",
+            "art": "insignia_command_center"
+          },
+          {
+            "name": "פיקוד הדרום",
+            "look": "שועל יושב",
+            "art": "insignia_command_south"
+          },
+          {
+            "name": "פיקוד העורף",
+            "look": "בניין, הר וענף זית",
+            "art": "insignia_command_home"
+          },
+          {
+            "name": "מפקדת חיל הים",
+            "look": "עוגן בתוך חבל",
+            "art": "insignia_navy_hq"
+          },
+          {
+            "name": "זרוע היבשה",
+            "look": "חרב בתוך עיגולים",
+            "art": "insignia_ground_forces"
+          },
+          {
+            "name": "אגף המודיעין",
+            "look": "כוכב לבן וירוק",
+            "art": "insignia_intelligence"
+          }
+        ]
+      },
+      {
+        "name": "תגי החטיבות",
+        "question": "איזה תג שייך לכל חייל?",
+        "levels": [
+          2,
+          3
+        ],
+        "wear": {
+          "figure": "wear_idf_chest",
+          "x": 0.74,
+          "y": 0.5,
+          "size": 0.46
+        },
+        "units": [
+          {
+            "name": "חטיבת גולני",
+            "look": "עץ ירוק עם שורשים",
+            "art": "insignia_brigade_golani"
+          },
+          {
+            "name": "חטיבת הצנחנים",
+            "look": "נחש עם כנפיים",
+            "art": "insignia_brigade_paratroopers"
+          },
+          {
+            "name": "חטיבת הנח״ל",
+            "look": "חרב, חץ ושיבולת על רקע ירוק",
+            "art": "insignia_brigade_nahal"
+          },
+          {
+            "name": "חטיבת כפיר",
+            "look": "חרב לבנה עם כנפיים",
+            "art": "insignia_brigade_kfir"
+          },
+          {
+            "name": "חטיבת הקומנדו",
+            "look": "סכין וחץ מעוקל",
+            "art": "insignia_brigade_commando"
+          },
+          {
+            "name": "חטיבה שבע",
+            "look": "דגל לבן, חרב וברק",
+            "art": "insignia_brigade_7"
+          },
+          {
+            "name": "חטיבת ברק",
+            "look": "חרב שחורה על כחול ולבן",
+            "art": "insignia_brigade_barak"
+          },
+          {
+            "name": "חטיבת ירושלים",
+            "look": "חרב ופרח אדום",
+            "art": "insignia_brigade_jerusalem"
+          },
+          {
+            "name": "חטיבת החשמונאים",
+            "look": "מנורה עם חרב",
+            "art": "insignia_brigade_hashmonaim"
+          },
+          {
+            "name": "חטיבת חיצי האש",
+            "look": "חמישה חיצים צבעוניים",
+            "art": "insignia_brigade_551"
+          }
+        ]
+      },
+      {
+        "name": "חטיבות מלחמת העצמאות",
+        "question": "איזה תג שייך לכל חייל?",
+        "levels": [
+          3
+        ],
+        "wear": {
+          "figure": "wear_idf_chest",
+          "x": 0.74,
+          "y": 0.5,
+          "size": 0.46
+        },
+        "units": [
+          {
+            "name": "חטיבת גולני",
+            "look": "עץ ירוק עם שורשים",
+            "art": "insignia_brigade_golani"
+          },
+          {
+            "name": "חטיבת גבעתי",
+            "look": "חרב בין שיחי צבר",
+            "art": "insignia_brigade_1948_givati"
+          },
+          {
+            "name": "חטיבת כרמלי",
+            "look": "הר, ים ושמש",
+            "art": "insignia_brigade_1948_carmeli"
+          },
+          {
+            "name": "חטיבת אלכסנדרוני",
+            "look": "חרב ומגן דוד על רקע כתום",
+            "art": "insignia_brigade_1948_alexandroni"
+          },
+          {
+            "name": "חטיבת עציוני",
+            "look": "חומה כתומה",
+            "art": "insignia_brigade_1948_etzioni"
+          },
+          {
+            "name": "חטיבת קרייתי",
+            "look": "מגן צהוב עם ענף",
+            "art": "insignia_brigade_1948_kiryati"
+          },
+          {
+            "name": "חטיבת הראל",
+            "look": "שיבולים על רקע שחור",
+            "art": "insignia_brigade_1948_harel"
+          },
+          {
+            "name": "חטיבת הנגב",
+            "look": "שיבולים על רקע חום",
+            "art": "insignia_brigade_1948_negev"
+          }
+        ]
+      },
+      {
+        "name": "סיכות לוחם",
+        "question": "איזו סיכה שייכת לכל לוחם?",
+        "levels": [
+          3
+        ],
+        "wear": {
+          "figure": "wear_idf_chest",
+          "x": 0.74,
+          "y": 0.5,
+          "size": 0.52
+        },
+        "units": [
+          {
+            "name": "יחידת החילוץ שש שש תשע",
+            "look": "חתול עם כנפיים",
+            "art": "insignia_pin_669"
+          },
+          {
+            "name": "יחידת עוקץ",
+            "look": "כלב עם כנפיים",
+            "art": "insignia_pin_oketz"
+          },
+          {
+            "name": "יחידת יהלום",
+            "look": "מצודה ולהבות אדומות",
+            "art": "insignia_pin_yahalom"
+          },
+          {
+            "name": "יחידת מגלן",
+            "look": "ציפור עם צוואר מעוקל",
+            "art": "insignia_pin_maglan"
+          },
+          {
+            "name": "יחידת אגוז",
+            "look": "חרב בין עלים",
+            "art": "insignia_pin_egoz"
+          },
+          {
+            "name": "יחידת שלדג",
+            "look": "ראש של ציפור עם כנפיים שחורות",
+            "art": "insignia_pin_shaldag"
+          },
+          {
+            "name": "שייטת שלוש עשרה",
+            "look": "כנפי עטלף",
+            "art": "insignia_pin_shayetet"
+          },
+          {
+            "name": "סיירת מטכ״ל",
+            "look": "להב עם כנפיים",
+            "art": "insignia_pin_matkal"
+          },
+          {
+            "name": "חטיבת גבעתי",
+            "look": "שועל, חרב וכנף",
+            "art": "insignia_pin_givati"
+          },
+          {
+            "name": "חטיבת כפיר",
+            "look": "ראש של אריה, חרב וכנפיים",
+            "art": "insignia_pin_kfir"
+          },
+          {
+            "name": "חטיבת גולני",
+            "look": "עץ מעל סכין",
+            "art": "insignia_pin_golani"
+          }
+        ]
+      },
+      {
+        "name": "סמלי החילות",
+        "question": "איזה סמל שייך לכל חייל?",
+        "levels": [
+          3
+        ],
+        "wear": {
+          "figure": "wear_idf_chest",
+          "x": 0.74,
+          "y": 0.5,
+          "size": 0.46
+        },
+        "units": [
+          {
+            "name": "חיל הלוגיסטיקה",
+            "look": "הגה, חרב וענף זית",
+            "art": "insignia_corps_logistics"
+          },
+          {
+            "name": "חיל הטכנולוגיה והאחזקה",
+            "look": "לפיד, חרב וגלגל שיניים",
+            "art": "insignia_corps_maintenance"
+          },
+          {
+            "name": "חיל הרפואה",
+            "look": "נחש כרוך על מטה",
+            "art": "insignia_corps_medical"
+          },
+          {
+            "name": "חיל משאבי האנוש",
+            "look": "חרב, ענף זית וספר",
+            "art": "insignia_corps_human_resources"
+          },
+          {
+            "name": "הפרקליטות הצבאית",
+            "look": "מאזניים וחרב",
+            "art": "insignia_corps_advocate"
+          },
+          {
+            "name": "חיל החינוך והנוער",
+            "look": "מגן דוד, ספר וחץ וקשת",
+            "art": "insignia_corps_education"
+          },
+          {
+            "name": "חיל המודיעין",
+            "look": "פרח שושן זהוב",
+            "art": "insignia_corps_intelligence"
+          },
+          {
+            "name": "חיל התקשוב",
+            "look": "חרב, כנפיים וברקים",
+            "art": "insignia_corps_signals"
+          },
+          {
+            "name": "המשטרה הצבאית",
+            "look": "מגן ולהבה",
+            "art": "insignia_corps_military_police"
+          },
+          {
+            "name": "חיל התותחנים",
+            "look": "תותח ישן עם גלגל",
+            "art": "insignia_corps_artillery"
           }
         ]
       }
@@ -270,7 +602,69 @@
         ]
       }
     ],
-    "insignia": [],
+    "insignia": [
+      {
+        "name": "סמלי יחידות המשטרה",
+        "question": "איזה סמל שייך לכל שוטר?",
+        "levels": [
+          2,
+          3
+        ],
+        "wear": {
+          "figure": "wear_police_chest",
+          "x": 0.74,
+          "y": 0.5,
+          "size": 0.46
+        },
+        "units": [
+          {
+            "name": "יחידת הימ״ם",
+            "look": "רימון, כנפיים וענפי זית",
+            "art": "insignia_police_yamam"
+          },
+          {
+            "name": "המערך האווירי",
+            "look": "כוכב עם כנפיים כסופות",
+            "art": "insignia_police_air"
+          },
+          {
+            "name": "חטיבת השיטור",
+            "look": "חרב כחולה עם כנפיים",
+            "art": "insignia_police_patrol"
+          },
+          {
+            "name": "חטיבת רישוי ואבטחה",
+            "look": "מגן עם מנעול וחרב",
+            "art": "insignia_police_licensing"
+          },
+          {
+            "name": "מערך החבלה",
+            "look": "פצצה עם להבה וכנפיים אדומות",
+            "art": "insignia_police_bombs"
+          },
+          {
+            "name": "היחידה למשא ומתן",
+            "look": "לחיצת יד וכוכב",
+            "art": "insignia_police_negotiation"
+          },
+          {
+            "name": "חטיבת התביעות",
+            "look": "מאזניים וכוכב תכול",
+            "art": "insignia_police_prosecution"
+          },
+          {
+            "name": "משמר הגבול",
+            "look": "מגדל שמירה על רקע ירוק",
+            "art": "insignia_police_border"
+          },
+          {
+            "name": "המשמר האזרחי",
+            "look": "משפחה ליד סמל המשטרה",
+            "art": "insignia_police_civil_guard"
+          }
+        ]
+      }
+    ],
     "equipment": [
       {
         "name": "פנס",

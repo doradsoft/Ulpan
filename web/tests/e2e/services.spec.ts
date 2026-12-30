@@ -90,42 +90,65 @@ test("An illustrated badge accepts its rank after a miss, then switches to order
   await expect(page.getByTestId("advance-button")).toBeVisible();
 });
 
-test("A held role is read without placing the unit, and the completed branch survives a resize", async ({
+type Insignia = { name: string; look: string };
+
+/** The insignia of the set that this deal drew, by the unit that wears them. */
+async function dealtUnits(page: Page, board: Locator, service: string) {
+  const data = await page.request.get("/generated/data/services.json");
+  const { insignia } = (await data.json())[service] as {
+    insignia: { name: string; units: Insignia[] }[];
+  };
+  const title = await board.getByRole("button").first().innerText();
+  return insignia.find((set) => set.name === title.trim())!.units;
+}
+
+test("A held unit is read without dressing the figure, and the insignia fit from either side", async ({
   page,
 }) => {
   const { trace } = await monitorSpeech(page);
   const board = await open(page, "police_units");
   await page.getByTestId("sound-toggle").click();
-  const item = board.getByRole("button", {
-    name: "חטיבת הזיהוי הפלילי",
-    exact: true,
-  });
-  const target = board.getByRole("button", { name: /בדיקה של טביעות אצבע/ });
-  await item.click();
   const requests = async () =>
     (await trace()).requests.map((request) => request.text);
-  await expect.poll(requests).toContain("חטיבת הזיהוי הפלילי");
-  await target.click({ delay: 600 });
-  await expect.poll(requests).toContain("בדיקה של טביעות אצבע");
-  await expect(board.locator("[data-drag-piece]")).toHaveCount(3);
-  await target.click();
-  await expect(target).toContainText("חטיבת הזיהוי הפלילי");
+  const pieces = board.locator("[data-drag-piece]");
+  const slots = board.locator("[data-destination]");
+  const next = async (index: number) => {
+    const units = await dealtUnits(page, board, "POLICE");
+    const name = await slots.nth(index).getAttribute("aria-label");
+    const unit = units.find((one) => one.name === name)!;
+    return {
+      unit,
+      slot: slots.nth(index),
+      piece: pieces.and(
+        board.getByRole("button", { name: unit.look, exact: true }),
+      ),
+    };
+  };
+  const first = await next(0);
+  await first.piece.click();
+  await expect.poll(requests).toContain(first.unit.look);
+  await first.slot.click({ delay: 600 });
+  await expect.poll(requests).toContain(first.unit.name);
+  await expect(pieces).toHaveCount(3);
+  await first.slot.click();
+  const dressed = board.getByRole("button", {
+    name: `${first.unit.name}, ${first.unit.look}`,
+  });
+  await expect(dressed.locator("img")).toHaveCount(2);
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(target).toContainText("חטיבת הזיהוי הפלילי");
+  await expect(dressed.locator("img")).toHaveCount(2);
+  // Starting from the figure works too.
+  const second = await next(0);
+  await second.slot.click();
+  await second.piece.click();
+  await expect(pieces).toHaveCount(1);
   await page.getByTestId("difficulty-button").click();
   await page.getByTestId("level-stop-3").click();
-  const pairs = [
-    ["משטרת התנועה הארצית", "אגף התנועה"],
-    ["חטיבת הזיהוי הפלילי", "אגף החקירות והמודיעין"],
-    ["מחלקת מתנדבים", "אגף קהילות ומתנדבים"],
-  ];
-  for (const [unit, parent] of pairs) {
-    const piece = board.getByRole("button", { name: unit, exact: true });
-    const slot = board.getByRole("button", { name: parent, exact: true });
+  await expect(pieces).toHaveCount(5);
+  for (let left = 3; left > 0; left--) {
+    const { piece, slot } = await next(0);
     await piece.dragTo(slot);
-    await expect(
-      board.getByRole("button", { name: `${parent}, ${unit}` }),
-    ).toBeVisible();
+    await expect(slots).toHaveCount(left - 1);
   }
   await expect(page.getByTestId("advance-button")).toBeVisible();
 });

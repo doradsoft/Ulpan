@@ -62,20 +62,85 @@ The illustrations are original diagrams simplified for small screens, drawn by
 artwork, check the symbol counts on a white card at phone size. On a home card the helmet,
 cap or medical bag identifies the service and sits clear of the rank markings.
 
-## Who belongs where
+## Insignia of units
 
-The short clues describe one activity that distinguishes a unit on a board. The more advanced
-boards use one child per parent. They show selected branches rather than a complete hierarchy.
+The boards use the real berets, shoulder tags, pins and badges. [insignia-art.mjs](../tools/insignia-art.mjs)
+draws the figures and the berets, and cuts the insignia out of the files from Wikimedia Commons listed below and in
+[insignia.json](../tools/insignia.json). An emblem that contains the name of its unit is cropped to a circle without it,
+because the name is the answer. The small cap badges on the berets keep their ribbons.
 
-- **צה״ל** — [Introduction to the IDF, slide 4](https://www.idf.il/media/dnpnai4y/היכרות-עם-הצבא-מצגת.pdf#page=4)
-  places the Armored Corps in the ground forces and the Medical Corps in the Technology
-  and Logistics Directorate. Education and Youth and [Human Resources](https://m.www.idf.il/אתרי-יחידות/חיל-משאבי-האנוש/אודות/)
-  both belong to the Personnel Directorate. Only one of those two appears on a parent board.
-- **משטרה** — [The national police structure](https://www.police.gov.il/site/organizational-structure)
-  identifies the volunteers department and its division. The formal orders for
-  [traffic police](https://www.police.gov.il/menifa/01.02.12.04_4.pdf#page=1) and
-  [forensics](https://www.police.gov.il/menifa/01.02.04.03_2.pdf#page=1) specify their parent divisions.
-- **מד״א** and **כיבוי אש** have no chart. Their cards are the maps below.
+- **Berets** — The colors were compared with the shop lists of [trekomania](https://trekomania.co.il) and
+  [tacticalplus](https://tacticalplus.co.il). גולני, גבעתי, הנח״ל, הצנחנים and כפיר wear the badge of the Infantry Corps.
+- **חטיבת הקומנדו** — The knife and the arrow form the letter ק, as [Oz Brigade](https://en.wikipedia.org/wiki/Oz_Brigade) describes.
+  Its tag and the winged sword of חטיבת כפיר are easy to confuse.
+- **1948** — The tags of the War of Independence have a set of their own. The old tag of גבעתי does not appear among today's tags.
+- **מד״א** and **כיבוי אש** have no card, because no free pictures of distinct pins were found. Their cards are the maps below.
+
+The adapted insignia keep the license of their source.
+
+| Unit | File | Author | License |
+| --- | --- | --- | --- |
+| חטיבת גולני, חטיבת גבעתי, חטיבת הנח״ל, חטיבת הצנחנים, חטיבת כפיר | [IDF Infantry Corps Hat Badge.png](https://commons.wikimedia.org/wiki/File:IDF_Infantry_Corps_Hat_Badge.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל השריון | [Sikat heil shiryon-2.png](https://commons.wikimedia.org/wiki/File:Sikat_heil_shiryon-2.png) | רוני ב. | Attribution |
+| חיל ההנדסה הקרבית | [SemelHandasaKravit-transparent.png](https://commons.wikimedia.org/wiki/File:SemelHandasaKravit-transparent.png) | MathKnight / IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל התותחנים | [סיכת חיל התותחנים.png](https://commons.wikimedia.org/wiki/File:%D7%A1%D7%99%D7%9B%D7%AA_%D7%97%D7%99%D7%9C_%D7%94%D7%AA%D7%95%D7%AA%D7%97%D7%A0%D7%99%D7%9D.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל הגנת הגבולות | [IDF Border Protection Corps Hat Badge.png](https://commons.wikimedia.org/wiki/File:IDF_Border_Protection_Corps_Hat_Badge.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| פיקוד העורף | [Pikud haOref semel kumta.jpg](https://commons.wikimedia.org/wiki/File:Pikud_haOref_semel_kumta.jpg) | McKaby / IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל התקשוב | [IDF C4I Corps Hat Badge .png](https://commons.wikimedia.org/wiki/File:IDF_C4I_Corps_Hat_Badge_.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| המשטרה הצבאית | [סמל המשטרה הצבאית.png](https://commons.wikimedia.org/wiki/File:%D7%A1%D7%9E%D7%9C_%D7%94%D7%9E%D7%A9%D7%98%D7%A8%D7%94_%D7%94%D7%A6%D7%91%D7%90%D7%99%D7%AA.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל הים | [סמל חיל הים.png](https://commons.wikimedia.org/wiki/File:%D7%A1%D7%9E%D7%9C_%D7%97%D7%99%D7%9C_%D7%94%D7%99%D7%9D.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל המודיעין | [Modiin.jpg](https://commons.wikimedia.org/wiki/File:Modiin.jpg) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל האוויר | [Coat of arms of the Israeli Air Force.png](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_Israeli_Air_Force.png) | Fry1989 | Public domain |
+| פיקוד הצפון | [PazanLogo.svg](https://commons.wikimedia.org/wiki/File:PazanLogo.svg) | רונאלדיניו המלך / Israel Defense Forces | CC BY-SA 3.0 |
+| פיקוד המרכז | [PakmazLogo.svg](https://commons.wikimedia.org/wiki/File:PakmazLogo.svg) | רונאלדיניו המלך / Israel Defense Forces | CC BY-SA 3.0 |
+| פיקוד הדרום | [PadamLogoFrom2019.svg](https://commons.wikimedia.org/wiki/File:PadamLogoFrom2019.svg) | Matankic / Israel Defense Forces | CC BY-SA 3.0 |
+| פיקוד העורף | [OrefPikudLogo.svg](https://commons.wikimedia.org/wiki/File:OrefPikudLogo.svg) | רונאלדיניו המלך / Israel Defense Forces | CC BY-SA 3.0 |
+| מפקדת חיל הים | [NewTagNavyHQ Tag.svg](https://commons.wikimedia.org/wiki/File:NewTagNavyHQ_Tag.svg) | Matankic / Israel Defense Forces | CC BY-SA 3.0 |
+| זרוע היבשה | [Israeli Ground Forces Tag.svg](https://commons.wikimedia.org/wiki/File:Israeli_Ground_Forces_Tag.svg) | Matankic / Israel Defense Forces | CC BY-SA 3.0 |
+| אגף המודיעין | [AmanLogo.svg](https://commons.wikimedia.org/wiki/File:AmanLogo.svg) | רונאלדיניו המלך / Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת גולני | [Golani tree color.svg](https://commons.wikimedia.org/wiki/File:Golani_tree_color.svg) | Ynhockey / Haganah | CC BY-SA 3.0 |
+| חטיבת הצנחנים | [35th Brigade IDF.svg](https://commons.wikimedia.org/wiki/File:35th_Brigade_IDF.svg) | Matankic / Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת הנח״ל | [Nahal Brigade.svg](https://commons.wikimedia.org/wiki/File:Nahal_Brigade.svg) | Matankic / Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת כפיר | [Logo hativa 900.png](https://commons.wikimedia.org/wiki/File:Logo_hativa_900.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חטיבת הקומנדו | [Komando.png](https://commons.wikimedia.org/wiki/File:Komando.png) | Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבה שבע | [7thArmoredBrigade.svg](https://commons.wikimedia.org/wiki/File:7thArmoredBrigade.svg) | Haganah | CC BY-SA 3.0 |
+| חטיבת ברק | [Hativa188.PNG](https://commons.wikimedia.org/wiki/File:Hativa188.PNG) | Matankic / Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת ירושלים | [JerusalemBrigade.png](https://commons.wikimedia.org/wiki/File:JerusalemBrigade.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חטיבת החשמונאים | [Hashmonaim Brigade idf.png](https://commons.wikimedia.org/wiki/File:Hashmonaim_Brigade_idf.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חטיבת חיצי האש | [Logo hativa 551.png](https://commons.wikimedia.org/wiki/File:Logo_hativa_551.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חטיבת גבעתי | [GivatiBrigade.svg](https://commons.wikimedia.org/wiki/File:GivatiBrigade.svg) | Ynhockey / Haganah | CC BY-SA 3.0 |
+| חטיבת כרמלי | [Carmeli.svg](https://commons.wikimedia.org/wiki/File:Carmeli.svg) | Ynhockey / Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת אלכסנדרוני | [Alexandroni.svg](https://commons.wikimedia.org/wiki/File:Alexandroni.svg) | Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת עציוני | [Etzioni.svg](https://commons.wikimedia.org/wiki/File:Etzioni.svg) | Ynhockey / Haganah | CC BY-SA 3.0 |
+| חטיבת קרייתי | [Kiryati.svg](https://commons.wikimedia.org/wiki/File:Kiryati.svg) | Ynhockey / Haganah | CC BY-SA 3.0 |
+| חטיבת הראל | [HarelBrigade.svg](https://commons.wikimedia.org/wiki/File:HarelBrigade.svg) | Ynhockey / Palmach | CC BY-SA 3.0 |
+| חטיבת הנגב | [NegevBrigade.svg](https://commons.wikimedia.org/wiki/File:NegevBrigade.svg) | Ynhockey / Palmach | CC BY-SA 3.0 |
+| יחידת החילוץ שש שש תשע | [Unit669logo.png](https://commons.wikimedia.org/wiki/File:Unit669logo.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| יחידת עוקץ | [Oketz.png](https://commons.wikimedia.org/wiki/File:Oketz.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| יחידת יהלום | [YahalomPin01.png](https://commons.wikimedia.org/wiki/File:YahalomPin01.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| יחידת מגלן | [Magalan Unit.png](https://commons.wikimedia.org/wiki/File:Magalan_Unit.png) | ירונש / Israel Defense Forces | CC BY-SA 3.0 |
+| יחידת אגוז | [Egoz Unit.png](https://commons.wikimedia.org/wiki/File:Egoz_Unit.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| יחידת שלדג | [Shaldag-logo.gif](https://commons.wikimedia.org/wiki/File:Shaldag-logo.gif) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| שייטת שלוש עשרה | [Shayetet-13-pin.jpg](https://commons.wikimedia.org/wiki/File:Shayetet-13-pin.jpg) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| סיירת מטכ״ל | [Sayeret Matkal.gif](https://commons.wikimedia.org/wiki/File:Sayeret_Matkal.gif) | Israel Defense Forces | CC BY-SA 3.0 |
+| חטיבת גבעתי | [Givaty lohem.png](https://commons.wikimedia.org/wiki/File:Givaty_lohem.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חטיבת כפיר | [Kfirpin.JPG](https://commons.wikimedia.org/wiki/File:Kfirpin.JPG) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חטיבת גולני | [Golani sika.jpg](https://commons.wikimedia.org/wiki/File:Golani_sika.jpg) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל הלוגיסטיקה | [Logistics Corps hat badge IDF.png](https://commons.wikimedia.org/wiki/File:Logistics_Corps_hat_badge_IDF.png) | McKaby / IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל הטכנולוגיה והאחזקה | [IDF Technology and Maintenance Corps Hat badge from 2015.png](https://commons.wikimedia.org/wiki/File:IDF_Technology_and_Maintenance_Corps_Hat_badge_from_2015.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל הרפואה | [IDF Medical corps Cap badge.jpg](https://commons.wikimedia.org/wiki/File:IDF_Medical_corps_Cap_badge.jpg) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל משאבי האנוש | [IDF Adjutant Corps Hat Badge.png](https://commons.wikimedia.org/wiki/File:IDF_Adjutant_Corps_Hat_Badge.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| הפרקליטות הצבאית | [IDF Military Advocate General Hat Badge-since 2014.png](https://commons.wikimedia.org/wiki/File:IDF_Military_Advocate_General_Hat_Badge-since_2014.png) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| חיל החינוך והנוער | [Education and Youth Corps badge.svg](https://commons.wikimedia.org/wiki/File:Education_and_Youth_Corps_badge.svg) | IDF Spokesperson's Unit | CC BY-SA 3.0 |
+| יחידת הימ״ם | [YAMAM Counter-Terror Unit.png](https://commons.wikimedia.org/wiki/File:YAMAM_Counter-Terror_Unit.png) | Yamam | CC BY-SA 4.0 |
+| המערך האווירי | [המערך האווירי משטרת ישראל.png](https://commons.wikimedia.org/wiki/File:%D7%94%D7%9E%D7%A2%D7%A8%D7%9A_%D7%94%D7%90%D7%95%D7%95%D7%99%D7%A8%D7%99_%D7%9E%D7%A9%D7%98%D7%A8%D7%AA_%D7%99%D7%A9%D7%A8%D7%90%D7%9C.png) | Israel Police | CC BY-SA 3.0 |
+| חטיבת השיטור | [חטיבת השיטור.png](https://commons.wikimedia.org/wiki/File:%D7%97%D7%98%D7%99%D7%91%D7%AA_%D7%94%D7%A9%D7%99%D7%98%D7%95%D7%A8.png) | Israel Police | CC BY-SA 3.0 |
+| חטיבת רישוי ואבטחה | [חטיבת רישוי ואבטחה משטרת ישראל.png](https://commons.wikimedia.org/wiki/File:%D7%97%D7%98%D7%99%D7%91%D7%AA_%D7%A8%D7%99%D7%A9%D7%95%D7%99_%D7%95%D7%90%D7%91%D7%98%D7%97%D7%94_%D7%9E%D7%A9%D7%98%D7%A8%D7%AA_%D7%99%D7%A9%D7%A8%D7%90%D7%9C.png) | Israel Police | CC BY-SA 3.0 |
+| מערך החבלה | [מערך החבלה משטרת ישראל.jpg](https://commons.wikimedia.org/wiki/File:%D7%9E%D7%A2%D7%A8%D7%9A_%D7%94%D7%97%D7%91%D7%9C%D7%94_%D7%9E%D7%A9%D7%98%D7%A8%D7%AA_%D7%99%D7%A9%D7%A8%D7%90%D7%9C.jpg) | Israel Police | CC BY-SA 3.0 |
+| היחידה למשא ומתן | [סמל היחידה למשא ומתן במצבי משבר.png](https://commons.wikimedia.org/wiki/File:%D7%A1%D7%9E%D7%9C_%D7%94%D7%99%D7%97%D7%99%D7%93%D7%94_%D7%9C%D7%9E%D7%A9%D7%90_%D7%95%D7%9E%D7%AA%D7%9F_%D7%91%D7%9E%D7%A6%D7%91%D7%99_%D7%9E%D7%A9%D7%91%D7%A8.png) | Israel Police | CC BY-SA 3.0 |
+| חטיבת התביעות | [סמל חטיבת התביעות במשטרת ישראל, 2015.jpg](https://commons.wikimedia.org/wiki/File:%D7%A1%D7%9E%D7%9C_%D7%97%D7%98%D7%99%D7%91%D7%AA_%D7%94%D7%AA%D7%91%D7%99%D7%A2%D7%95%D7%AA_%D7%91%D7%9E%D7%A9%D7%98%D7%A8%D7%AA_%D7%99%D7%A9%D7%A8%D7%90%D7%9C%2C_2015.jpg) | בני לוין / Israel Police | CC BY-SA 3.0 |
+| משמר הגבול | [Emblem of Magav.svg](https://commons.wikimedia.org/wiki/File:Emblem_of_Magav.svg) | Unknown author | Public domain |
+| המשמר האזרחי | [Logo of Mishmar Ezrahi.svg](https://commons.wikimedia.org/wiki/File:Logo_of_Mishmar_Ezrahi.svg) | Юкатан | CC BY-SA 4.0 |
 
 ## Where the services work
 

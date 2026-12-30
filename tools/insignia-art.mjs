@@ -75,13 +75,44 @@ async function cut(file, tolerance) {
   }
   return sharp(await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer()).trim({ background: '#00000000', threshold: 12 }).png().toBuffer()
 }
-for (const { art, file, beret: color, cut: tolerance = 0, crop } of insignia) {
+/** Keeps a round part of the picture, without the written name of the unit, on a plate of its own color. */
+async function plate(mark, [x, y, r], fill) {
+  const { width, height } = await sharp(mark).metadata()
+  const radius = Math.round(r * width), size = radius * 2
+  const left = Math.round(x * width) - radius, top = Math.round(y * height) - radius
+  const inside = { left: Math.max(0, left), top: Math.max(0, top) }
+  const part = await sharp(mark).extract({ ...inside, width: Math.min(width, left + size) - inside.left, height: Math.min(height, top + size) - inside.top }).toBuffer()
+  const circle = (fill, extra = '') => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${radius}" cy="${radius}" r="${radius * .975}" fill="${fill}" ${extra}/></svg>`)
+  const round = await sharp(circle(fill)).composite([{ input: part, left: inside.left - left, top: inside.top - top }]).png().toBuffer()
+  const clipped = await sharp(round).composite([{ input: circle('#fff'), blend: 'dest-in' }]).png().toBuffer()
+  return sharp(clipped).composite([{ input: circle('none', `stroke="#4b4637" stroke-width="${radius * .05}"`) }]).png().toBuffer()
+}
+/** Leaves only what is inside a polygon, given in parts of the width and the height. */
+async function keep(mark, points) {
+  const { width, height } = await sharp(mark).metadata()
+  const shape = points.map(([x, y]) => `${x * width},${y * height}`).join(' ')
+  const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><polygon points="${shape}"/></svg>`)
+  return sharp(mark).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer()
+}
+for (const { art, file, beret: color, cut: tolerance = 0, inside, light, round, plate: fill = '#e9e2cb' } of insignia) {
   const path = `${source}/${file}`
   if (!existsSync(path)) { console.log('missing', file); continue }
-  const input = crop ? await sharp(path).extract(crop).toBuffer() : path
-  const mark = await cut(input, tolerance)
+  let mark = await cut(path, tolerance)
+  if (inside) mark = await keep(mark, inside)
+  if (light) mark = await sharp(mark).modulate({ brightness: light }).png().toBuffer()
+  if (round) mark = await plate(mark, round, fill)
   if (color) {
     const badge = await sharp(mark).resize(112, 128, { fit: 'inside' }).toBuffer({ resolveWithObject: true })
     await save(sharp(page(beret(BERETS[color]))).composite([{ input: badge.data, left: Math.round(206 - badge.info.width / 2), top: Math.round(166 - badge.info.height / 2) }]), art)
   } else await save(sharp(mark).resize(SIZE - 8, SIZE - 8, { fit: 'contain', background: '#00000000' }).extend({ top: 4, bottom: 4, left: 4, right: 4, background: '#00000000' }), art)
+}
+// The home cards show a dressed figure, in the places that services.json gives the insignia.
+for (const [logo, figure, art, x, y, size] of [['logo_idf_units', 'wear_idf_head', 'insignia_beret_golani', .5, .194, .74], ['logo_police_units', 'wear_police_chest', 'insignia_police_border', .74, .5, .46]]) {
+  // A beret rises above the figure, so the figure starts lower on the card.
+  const side = 324, room = 60, mark = Math.round(size * side), top = Math.round(room + y * side - mark / 2)
+  const badge = await sharp(await sharp(`${destination}${art}.webp`).resize(mark, mark).toBuffer()).extract({ left: 0, top: Math.max(0, -top), width: mark, height: mark + Math.min(0, top) }).toBuffer()
+  const body = await sharp(`${destination}${figure}.webp`).resize(side, side).toBuffer()
+  const dressed = await sharp({ create: { width: 384, height: 384, channels: 4, background: '#00000000' } })
+    .composite([{ input: body, left: 30, top: room }, { input: badge, left: Math.round(30 + x * side - mark / 2), top: Math.max(0, top) }]).png().toBuffer()
+  await save(sharp(dressed), logo)
 }
