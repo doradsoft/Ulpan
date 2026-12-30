@@ -63,6 +63,17 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.book[data-axis="vertical"] {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  perspective: 800px;
+}
+
+.book[data-axis="vertical"] .surface[data-turnable] {
+  touch-action: pan-x pinch-zoom;
+  transform-origin: top center;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .surface {
     transition: transform 160ms ease-out;
@@ -70,5 +81,8 @@
   }
   .surface[data-moving] {
     transition: none;
+  }
+  .book[data-axis="vertical"] .surface {
+    transform: translateY(var(--lift, 0px)) rotateX(var(--turn, 0deg));
   }
 }

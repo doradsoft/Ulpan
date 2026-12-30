@@ -1,7 +1,9 @@
 package com.doradsoft.ulpan
 
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -13,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.ComposeView
@@ -37,6 +42,7 @@ internal fun FlipBook(
     onPageChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     canFlip: Boolean = true,
+    topBound: Boolean = false,
     pageLabel: (Int) -> String = { "עמוד ${it + 1} מתוך $pageCount" },
     pageContent: @Composable (Int) -> Unit,
 ) {
@@ -56,20 +62,24 @@ internal fun FlipBook(
                 if (!enabled) {
                     // No hidden neighbors or gesture interception on a locked, interactive page.
                     pageContent(currentPage)
-                } else key(pageCount) {
+                } else key(pageCount, topBound) {
                     val parent = rememberCompositionContext()
                     val selected by rememberUpdatedState(currentPage)
                     val content by rememberUpdatedState(pageContent)
                     val commit by rememberUpdatedState(onPageChange)
                     var origin by remember { mutableStateOf(Offset.Zero) }
                     AndroidView(
-                        modifier = Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() },
+                        modifier = Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }
+                            .then(if (topBound) Modifier.monthWheel { book } else Modifier),
                         factory = { context ->
                             val host = NativeBook.rightBound(context, 0 until pageCount)
                             book = host
                             host.adapter = object : NativeBook.PageAdapter {
                                 override fun bindPage(position: Int, recycled: View?): View {
-                                    val page = recycled as? ComposeView ?: ComposeView(context)
+                                    val sheet = recycled ?: ComposeView(context).let {
+                                        if (topBound) QuarterTurn(it, clockwise = true) else it
+                                    }
+                                    val page = sheet.upright as ComposeView
                                     page.layoutDirection = View.LAYOUT_DIRECTION_RTL
                                     page.setParentCompositionContext(parent)
                                     page.setContent {
@@ -87,7 +97,7 @@ internal fun FlipBook(
                                             }
                                         }
                                     }
-                                    return page
+                                    return sheet
                                 }
 
                                 override fun onPositionCommitted(position: Int) {
@@ -95,12 +105,14 @@ internal fun FlipBook(
                                     commit(position)
                                 }
                             }
-                            host
+                            if (topBound) TopBoundBook(host) else host
                         },
-                        update = { host ->
+                        update = { viewport ->
+                            val host = viewport.upright as NativeBook
                             if (host.position != currentPage) host.snapTo(currentPage)
                         },
-                        onRelease = { host ->
+                        onRelease = { viewport ->
+                            val host = viewport.upright as NativeBook
                             host.adapter = null
                             if (book === host) book = null
                         },
@@ -109,13 +121,13 @@ internal fun FlipBook(
             }
             if (enabled) {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-                    PageButton(false, currentPage > 0) {
-                        book?.handlePageTurnKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_PAGE_UP))
+                    PageButton(false, currentPage > 0, topBound) {
+                        book?.turn(next = false)
                     }
                     Text(pageLabel(currentPage), Modifier.weight(1f).testTag("flip-page-label"), color = Ink,
                         fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
-                    PageButton(true, currentPage < pageCount - 1) {
-                        book?.handlePageTurnKey(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_PAGE_DOWN))
+                    PageButton(true, currentPage < pageCount - 1, topBound) {
+                        book?.turn(next = true)
                     }
                 }
             }
@@ -123,15 +135,79 @@ internal fun FlipBook(
     }
 }
 
+// Flip Book 0.1.5 pages horizontally. Rotate the right-bound track so a rightward
+// drag becomes an upward drag, then undo that rotation on each sheet. The native
+// transforms apply to touch coordinates and accessibility bounds as well as drawing.
+private open class QuarterTurn(val child: View, clockwise: Boolean) : ViewGroup(child.context) {
+    init {
+        child.pivotX = 0f
+        child.pivotY = 0f
+        child.rotation = if (clockwise) 90f else -90f
+        addView(child)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        child.measure(heightMeasureSpec, widthMeasureSpec)
+        setMeasuredDimension(child.measuredHeight, child.measuredWidth)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        if (child.rotation > 0) child.translationX = width.toFloat() else child.translationY = height.toFloat()
+        child.layout(0, 0, height, width)
+    }
+}
+
+private val View.upright: View get() = if (this is QuarterTurn) child else this
+
+private class TopBoundBook(private val reader: NativeBook) : QuarterTurn(reader, clockwise = false) {
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        // The challenge also scrolls on short screens. Reserve drags starting inside the month.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) parent.requestDisallowInterceptTouchEvent(true)
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = when (event.keyCode) {
+        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                reader.turn(next = event.keyCode == KeyEvent.KEYCODE_DPAD_UP)
+            }
+            true
+        }
+        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> !reader.isFocused && super.dispatchKeyEvent(event)
+        else -> super.dispatchKeyEvent(event)
+    }
+}
+
+private fun NativeBook.turn(next: Boolean) = handlePageTurnKey(
+    KeyEvent(KeyEvent.ACTION_DOWN, if (next) KeyEvent.KEYCODE_PAGE_DOWN else KeyEvent.KEYCODE_PAGE_UP)
+)
+
+private fun Modifier.monthWheel(reader: () -> NativeBook?) = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type != PointerEventType.Scroll) continue
+            val change = event.changes.first()
+            val dy = change.scrollDelta.y
+            val book = reader() ?: continue
+            val page = book.position ?: continue
+            if (dy == 0f || change.isConsumed || page + (if (dy > 0) 1 else -1) !in book.pageRange) continue
+            if (book.turn(next = dy > 0)) change.consume()
+        }
+    }
+}
+
 @Composable
-private fun PageButton(next: Boolean, enabled: Boolean, turn: () -> Unit) {
+private fun PageButton(next: Boolean, enabled: Boolean, topBound: Boolean, turn: () -> Unit) {
     val label = if (next) "הבא" else "הקודם"
+    val arrow = if (topBound) (if (next) "↑" else "↓") else (if (next) "←" else "→")
     Pressable(Modifier.width(86.dp).height(44.dp),
         if (enabled) Color.White else Color(0xFFEDE8DF),
         if (enabled) Teal else Color(0xFFB5B0A6),
         enabled = enabled, tag = if (next) "flip-next" else "flip-prev", onClick = turn,
     ) {
-        Text(label, Modifier.fillMaxSize().wrapContentHeight().semantics { contentDescription = "דפדוף לעמוד $label" },
+        Text(if (next) "$label $arrow" else "$arrow $label",
+            Modifier.fillMaxSize().wrapContentHeight().semantics { contentDescription = "דפדוף לעמוד $label" },
             color = if (enabled) Ink else Color(0xFF8C867B), fontFamily = Body,
             fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
     }

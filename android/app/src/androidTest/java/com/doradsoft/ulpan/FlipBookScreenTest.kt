@@ -56,11 +56,17 @@ class FlipBookScreenTest {
         }
     }
 
-    private fun swipePage(forward: Boolean) {
+    private fun swipeMonth(forward: Boolean) {
         tag("flip-viewport").performScrollTo().performTouchInput {
-            val left = Offset(width * .17f, center.y)
-            val right = Offset(width * .83f, center.y)
-            if (forward) swipe(left, right, 350) else swipe(right, left, 350)
+            val top = Offset(center.x, height * .17f)
+            val bottom = Offset(center.x, height * .83f)
+            if (forward) swipe(bottom, top, 350) else swipe(top, bottom, 350)
+        }
+    }
+
+    private fun swipeRight() {
+        tag("flip-viewport").performScrollTo().performTouchInput {
+            swipe(Offset(width * .17f, center.y), Offset(width * .83f, center.y), 350)
         }
     }
 
@@ -71,8 +77,8 @@ class FlipBookScreenTest {
         tag("flip-prev").assertDoesNotExist()
         val days = round.task.targets.map { tag("cal-day-0-${it.day}") }
         days.first().performClick()
-        swipePage(true)
-        swipePage(false)
+        swipeMonth(true)
+        swipeMonth(false)
         assertEquals(0, round.currentPage())
         for (day in days.drop(1)) day.performClick()
         tag("replay-rounds").assertExists()
@@ -101,37 +107,54 @@ class FlipBookScreenTest {
         val answer = tag("cal-day-${target.monthIndex}-${target.day}")
         tag("flip-prev").assertIsNotEnabled()
         answer.assertDoesNotExist()
+        swipeRight()
+        assertEquals(0, round.currentPage())
         tag("flip-viewport").performTouchInput {
-            down(Offset(width * .15f, center.y))
+            down(Offset(center.x, height * .85f))
             moveTo(center)
-            moveTo(Offset(width * .80f, center.y))
+            moveTo(Offset(center.x, height * .20f))
             cancel()
         }
         // Android's native scroller returns the cancelled page on its own frame clock.
         ui.waitUntil(5_000) { first.isDisplayed() }
         assertEquals(0, round.currentPage())
-        swipePage(true)
+        swipeMonth(true)
         ui.waitUntil(5_000) { round.currentPage() == 1 }
         first.assertDoesNotExist()
         answer.assertIsDisplayed()
         capture("calendar-book")
-        swipePage(false)
-        ui.waitUntil(5_000) { round.currentPage() == 0 }
-        fun arrow(code: Int) = ui.runOnIdle {
-            val book = root.allViews.filterIsInstance<NativeBook>().single()
-            assertTrue(book.requestFocus())
-            assertTrue(book.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)))
-            book.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
-        }
-        arrow(KeyEvent.KEYCODE_DPAD_LEFT)
-        ui.waitUntil(5_000) { round.currentPage() == 1 }
-        arrow(KeyEvent.KEYCODE_DPAD_RIGHT)
+        swipeMonth(false)
         ui.waitUntil(5_000) { round.currentPage() == 0 }
         tag("flip-next").performClick()
         ui.waitUntil(5_000) { round.currentPage() == 1 }
         tag("replay-rounds").assertDoesNotExist()
-        answer.performClick()
+        // Tap the actual date on the outer surface to exercise native hit testing.
+        val surface = tag("flip-viewport")
+        val offset = answer.fetchSemanticsNode().boundsInWindow.center -
+            surface.fetchSemanticsNode().boundsInWindow.topLeft
+        surface.performTouchInput { click(offset) }
         tag("replay-rounds").assertExists()
+    }
+
+    @Test fun calendarUsesVerticalArrowsAndMouseWheelForMonthTurns() {
+        val round = hebrewCalendarRounds(Difficulty.TEEN, Random(191)).first { it.task.startPage == 0 }
+        show(Game.HEBREW_CALENDAR, Difficulty.TEEN, round)
+        val surface = tag("flip-viewport").performScrollTo()
+        fun arrow(code: Int) = ui.runOnIdle {
+            val book = root.allViews.filterIsInstance<NativeBook>().single()
+            assertTrue(book.requestFocus())
+            assertTrue(root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)))
+            root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        }
+        arrow(KeyEvent.KEYCODE_DPAD_UP)
+        ui.waitUntil(5_000) { round.currentPage() == 1 }
+        arrow(KeyEvent.KEYCODE_DPAD_DOWN)
+        ui.waitUntil(5_000) { round.currentPage() == 0 }
+        surface.performMouseInput { moveTo(center); scroll(1f) }
+        ui.waitUntil(5_000) { round.currentPage() == 1 }
+        surface.performMouseInput { scroll(-1f) }
+        ui.waitUntil(5_000) { round.currentPage() == 0 }
+        tag("replay-rounds").assertDoesNotExist()
     }
 
     @Test fun narrowAmidahKeepsMatchesOnBothPagesAndShowsTheHintedBlessing() {
@@ -156,7 +179,7 @@ class FlipBookScreenTest {
         tag("flip-prev").performClick()
         ui.waitUntil(5_000) { round.currentPage == 0 }
         tag("slip-RAIN").assertDoesNotExist()
-        swipePage(true)
+        swipeRight()
         ui.waitUntil(5_000) { round.currentPage == 1 }
         tag("slip-COME").assertDoesNotExist()
         val card = tag("slip-MIRACLES").performScrollTo()

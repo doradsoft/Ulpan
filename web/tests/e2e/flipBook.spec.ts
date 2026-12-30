@@ -18,13 +18,13 @@ async function open(
   return book;
 }
 
-async function swipe(page: Page, leaf: Locator, dx: number) {
+async function swipe(page: Page, leaf: Locator, dy: number, dx = 0) {
   const box = (await leaf.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + dx, y, { steps: 6 });
+  await page.mouse.move(x + dx, y + dy, { steps: 6 });
   await page.mouse.up();
 }
 
@@ -39,22 +39,26 @@ test("Calendar buttons, drags starting on dates and focused arrow keys agree wit
   const initial = await question.innerText();
   const start = Number(await book.getAttribute("data-page"));
   const date = dates.nth(12);
-  await swipe(page, date, 90);
-  await expect(book).toHaveAttribute("data-page", String(start + 1));
+  await expect(next).toContainText("↑");
+  await expect(previous).toContainText("↓");
   await swipe(page, date, -90);
+  await expect(book).toHaveAttribute("data-page", String(start + 1));
+  await swipe(page, date, 90);
   await expect(book).toHaveAttribute("data-page", String(start));
-  await swipe(page, date, 18);
+  await swipe(page, date, -18);
+  await swipe(page, date, 3, 96);
+  await date.press("ArrowLeft");
   await expect(book).toHaveAttribute("data-page", String(start));
   await expect(page.getByTestId("feedback-footer")).not.toContainText(
     "נסו שוב",
   );
-  await date.press("ArrowLeft");
+  await date.press("ArrowUp");
   await expect(book).toHaveAttribute("data-page", String(start + 1));
-  await date.press("ArrowRight");
+  await date.press("ArrowDown");
   await expect(book).toHaveAttribute("data-page", String(start));
   for (let i = 0; i < start; i++) await previous.click();
   await expect(previous).toBeDisabled();
-  await swipe(page, date, -90);
+  await swipe(page, date, 90);
   await expect(book).toContainText("תשרי");
   for (let i = 0; i < 11; i++) {
     await next.click();
@@ -65,7 +69,7 @@ test("Calendar buttons, drags starting on dates and focused arrow keys agree wit
     }
   }
   await expect(next).toBeDisabled();
-  await swipe(page, date, 90);
+  await swipe(page, date, -90);
   await expect(book).toContainText("אלול");
   await expect(question).toHaveText(initial);
   await expect(page.getByTestId("game-progress")).toContainText("1 מתוך 4");
@@ -75,6 +79,22 @@ test("Calendar buttons, drags starting on dates and focused arrow keys agree wit
   );
 });
 
+test("a wheel turn moves one month even with trackpad momentum", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 1000 });
+  const book = await open(page, "hebrew_calendar", 2);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const start = Number(await book.getAttribute("data-page"));
+  await book.getByTestId("flip-page").hover();
+  await page.mouse.wheel(0, 100);
+  await page.mouse.wheel(0, 60);
+  await expect(book).toHaveAttribute("data-page", String(start + 1));
+  await page.mouse.wheel(0, -100);
+  await expect(book).toHaveAttribute("data-page", String(start));
+  await expect(page.getByTestId("game-progress")).toContainText("1 מתוך 4");
+});
+
 test("LITTLE keeps a single month and dates still work", async ({ page }) => {
   const book = await open(page, "hebrew_calendar", 1);
   await expect(book.getByTestId("flip-prev")).toHaveCount(0);
@@ -82,8 +102,8 @@ test("LITTLE keeps a single month and dates still work", async ({ page }) => {
   const month = book.locator('[aria-live="polite"]');
   const title = await month.textContent();
   const date = book.getByRole("button").nth(10);
-  await swipe(page, date, 95);
-  await date.press("ArrowLeft");
+  await swipe(page, date, -95);
+  await date.press("ArrowUp");
   await expect(month).toHaveText(title!);
   await page.getByTestId("hint-button").click();
   await book.locator("button[data-hint]").click();
@@ -139,6 +159,10 @@ test("Amidah preserves tapped and dragged slips, manual turns after hints and th
   await expect(blessed.getByRole("button")).toHaveCount(10);
   await expect(slot(0)).toHaveText("אבות");
   await expect(slot(9)).toHaveText("קיבוץ גלויות");
+  await slot(5).press("ArrowLeft");
+  await expect(slot(18)).toBeVisible();
+  await slot(15).press("ArrowRight");
+  await expect(slot(0)).toBeVisible();
   await expect(slips).toHaveCount(3);
   const [first, second, third] = await slips.allInnerTexts();
   const id = destinations[first];
@@ -184,6 +208,45 @@ test("Amidah preserves tapped and dragged slips, manual turns after hints and th
 
 test.describe("touchscreen", () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+
+  test("a vertical touch over a date can cancel, advance, return and still tap the answer", async ({
+    page,
+  }) => {
+    const book = await open(page, "hebrew_calendar", 3);
+    const start = Number(await book.getAttribute("data-page"));
+    const touch = await page.context().newCDPSession(page);
+    const date = book.getByTestId("flip-page").getByRole("button").nth(13);
+    await page.getByTestId("hint-button").tap();
+    for (const [dy, end, result] of [
+      [-105, "touchCancel", start],
+      [-105, "touchEnd", start + 1],
+      [105, "touchEnd", start],
+      [-105, "touchEnd", start + 1],
+    ] as const) {
+      const box = (await date.boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: y + dy }],
+      });
+      await touch.send("Input.dispatchTouchEvent", {
+        type: end,
+        touchPoints: [],
+      });
+      await expect(book).toHaveAttribute("data-page", String(result));
+      await expect(page.getByTestId("advance-button")).toHaveCount(0);
+      await expect(page.getByTestId("feedback-footer")).not.toContainText(
+        "נסו שוב",
+      );
+    }
+    await book.getByTestId("flip-page").locator("button[data-hint]").tap();
+    await expect(page.getByTestId("advance-button")).toBeVisible();
+  });
 
   test("a cancelled turn preserves a selected slip and turning over a blessing never drops it", async ({
     page,

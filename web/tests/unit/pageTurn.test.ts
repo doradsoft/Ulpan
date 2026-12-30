@@ -2,6 +2,27 @@ import { describe, expect, test } from "bun:test";
 import { pageAfterDrag } from "../../src/components/pageTurn";
 
 describe("Hebrew page turns", () => {
+  test("a top-bound month advances up and returns down without wrapping", () => {
+    for (const count of [1, 12, 13]) {
+      for (let page = 0; page < count; page++) {
+        expect(pageAfterDrag(page, count, 7, -36, "vertical")).toBe(
+          Math.min(page + 1, count - 1),
+        );
+        expect(pageAfterDrag(page, count, 4, 300, "vertical")).toBe(
+          Math.max(page - 1, 0),
+        );
+        for (const [dx, dy] of [
+          [0, -35],
+          [62, 62],
+          [140, -52],
+          [-44, 0],
+        ]) {
+          expect(pageAfterDrag(page, count, dx, dy, "vertical")).toBe(page);
+        }
+      }
+    }
+  });
+
   test("a rightward drag advances just one leaf, leftward returns", () => {
     for (const count of [2, 12, 13]) {
       for (let page = 0; page < count - 1; page++) {

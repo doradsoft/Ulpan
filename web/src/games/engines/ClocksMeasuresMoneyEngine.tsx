@@ -7212,6 +7212,7 @@ function HebrewCalendarGame(props: GameEngineProps) {
 
       <FlipBook
         key={`${level}:${dealNonce}:${stage}`}
+        axis="vertical"
         page={pageIdx}
         pageCount={task.canFlip ? task.pages.length : 1}
         onTurn={setPageIdx}

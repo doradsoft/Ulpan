@@ -361,6 +361,7 @@ internal class HebrewCalendarRound(val task: CalendarTask) : Challenge {
                 onPageChange = ::setPage,
                 modifier = Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth(),
                 canFlip = task.canFlip && !solved,
+                topBound = true,
                 pageLabel = { idx -> "${task.pages[idx].name} ${task.pages[idx].yearLabel}" },
             ) { pageIndex ->
                 CalendarMonthSheet(
