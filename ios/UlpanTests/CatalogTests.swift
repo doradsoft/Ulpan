@@ -56,8 +56,10 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(games.map(\.id), expected)
         DealHistory.clear()
         defer { DealHistory.clear() }
-        let picks = expected.indices.compactMap { _ in DealHistory.pickGame(games)?.id }
-        XCTAssertEqual(Set(picks), Set(expected))
+        // Random play remembers the last six games, so seven in a row are different.
+        let picks = (0..<7).compactMap { _ in DealHistory.pickGame(games)?.id }
+        XCTAssertEqual(Set(picks).count, 7)
+        XCTAssertTrue(Set(picks).isSubset(of: expected))
 
         filter.age = .big
         for service in services {
