@@ -242,6 +242,10 @@ const ENGINE_COMPONENTS: Record<
     ssr: false,
     loading: LoadingBoard,
   }),
+  listening: dynamic(() => import("@/games/engines/ListeningEngine"), {
+    ssr: false,
+    loading: LoadingBoard,
+  }),
   handWashing: dynamic(() => import("@/games/engines/HandWashingEngine"), {
     ssr: false,
     loading: LoadingBoard,

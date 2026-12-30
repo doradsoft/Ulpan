@@ -73,7 +73,9 @@ final class LessonBookUITests: XCTestCase {
     @MainActor func testSingleMonthLocksBothDirectionsButDaysRemainInteractive() {
         let app = start("HEBREW_CALENDAR", level: "LITTLE")
         let month = app.staticTexts["cal-month-title"].firstMatch
-        let day = app.buttons["cal-day-0-15"]
+        // A swipe over a day also taps it. The tenth is never the only answer, so the board stays
+        // open, while the fifteenth solves ט״ו בשבט and takes the hint away.
+        let day = app.buttons["cal-day-0-10"]
         XCTAssertTrue(day.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["flip-next"].exists)
         XCTAssertFalse(app.buttons["flip-prev"].exists)

@@ -222,6 +222,14 @@ export interface BoardReaderController {
     text: string,
     options?: { followUps?: string[]; applause?: "STAGE" | "GAME" | null },
   ) => void;
+  /**
+   * Reads one line for a board that answers to the voice itself. "silent" means
+   * that no voice was heard, and "stopped" that something else interrupted it.
+   */
+  narrate: (
+    reading: Reading,
+    onSyllable: (index: number) => void,
+  ) => Promise<"heard" | "silent" | "stopped">;
   playRetry: (word?: string | Reading) => void;
   playApplauseOnly: (kind: "STAGE" | "GAME") => void;
   highlightFor: (text: string) => CharRange | null;
@@ -606,6 +614,30 @@ export function useBoardReader(
     [runSequence, speakPack],
   );
 
+  const narrate = useCallback(
+    async (reading: Reading, onSyllable: (index: number) => void) => {
+      if (!soundRef.current) return "silent";
+      stop();
+      const token = tokenRef.current;
+      setPreparing(true);
+      const clip = await synthesizeReading(reading);
+      if (tokenRef.current !== token) return "stopped";
+      setPreparing(false);
+      setFailed(!clip);
+      if (!clip) return "silent";
+      let last = -1;
+      const whole = await playSamples(clip.samples, token, (sample) => {
+        const index = syllableIndexAtSample(clip.spans, sample) ?? last;
+        if (index === last) return;
+        last = index;
+        onSyllable(index);
+      });
+      if (whole) return "heard";
+      return tokenRef.current === token ? "silent" : "stopped";
+    },
+    [playSamples, stop],
+  );
+
   const playRetry = useCallback(
     (word?: string | Reading) => {
       const spoken = typeof word === "string" ? resolveReading(word) : word;
@@ -649,6 +681,7 @@ export function useBoardReader(
       stop,
       speakReading,
       speakText,
+      narrate,
       playRetry,
       playApplauseOnly,
       highlightFor,
@@ -669,6 +702,7 @@ export function useBoardReader(
       stop,
       speakReading,
       speakText,
+      narrate,
       playRetry,
       playApplauseOnly,
       highlightFor,

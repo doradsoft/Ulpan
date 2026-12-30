@@ -406,6 +406,12 @@ In **אטום**, **הטבלה המחזורית** shows four different parts of t
 
 Sort examples by the rank named in the question. Each organism has its own [illustration](organisms.md) above the Hebrew name. **על־ממלכות** uses the [three-domain model](https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology), including archaea such as [Methanococcus](https://pubchem.ncbi.nlm.nih.gov/taxonomy/2184). **ממלכות החיים** uses plants, animals and fungi. **מערכות בעלי החיים** covers arthropods, mollusks and chordates. **מחלקות המיתרניים** compares mammals, birds and amphibians within the [vertebrates](https://openstax.org/books/concepts-biology/pages/15-6-vertebrates). These are selected examples of each rank. **תיבת נח** is also available here and uses the Torah’s distinction between טהורה and טמאה.
 
+### ים יבשה and רעשן במגילה
+
+Both are listening games, and one mistake returns to the start. In **ים יבשה**, under **גאוגרפיה**, jump to the side that is called, and stay when it is called twice. Tap a side, swipe, or press 1 for ים and 2 for יבשה. Later rounds call things such as a fish or a camel. Older players should trust their ears, because the friend with the megaphone sometimes jumps the wrong way. From קטנים the friend also tries to confuse: words that only sound alike, such as יד or יבלת (stay where you are), false starts such as "יב… ים", and for נוער also "לא ים", which means dry land. The pauses change too, so wait for the call.
+
+In **רעשן במגילה**, under **תורה**, listen to verses from the Megillah and make noise only at המן. Shake the phone, swing the gragger from side to side, move the mouse back and forth, or tap the gragger. When the man lifts his hand, stop and listen. נוער don't see the coming words, and one of their verses only sounds as if it names him.
+
 ### מה הסמל הבא? and סדרות חשבוניות
 
 Choose **לוגיקה → תפיסה חזותית** for picture patterns. Follow the arrow and complete the repeating pattern. For numbers, open **חשבון → אלגברה**. Work out the constant difference between neighboring values and fill the gap.
