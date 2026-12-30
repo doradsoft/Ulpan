@@ -156,10 +156,6 @@ def data():
         else:
             add(f"{name} היא עיר ה|בי|רה של אי|זו מ|די|נה?",
                 f"{sound} hˈi ʔˈiʁ ha|bi|ʁˈa ʃˈel ʔˈej|zo me|di|nˈa")
-    for row in (assets / "continents.tsv").read_text(encoding="utf8").splitlines():
-        name, sound, area, area_sound, _ = row.split("\t")
-        add(name, sound)
-        add(area, area_sound)
 
     # Recreate composed prompts using the same stressed word parts as Kotlin.
     for name in ("SliceRound", "Basket"):

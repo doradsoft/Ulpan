@@ -12,7 +12,8 @@ struct ServiceMapGame: View {
         }
         .onAppear {
             guard rounds.isEmpty, let map = ServiceMap.map(for: s.lesson) else { return }
-            rounds = DealHistory.dealRounds(key: "\(s.id):\(s.level.rawValue)", signature: \.signature) { map.deal(s.level) }
+            let parts = DealHistory.pickSubjects(key: s.id, from: map.districts, count: ServiceMap.partCount(s.level), id: \.puzzle)
+            rounds = DealHistory.dealRounds(key: "\(s.id):\(s.level.rawValue)", signature: \.signature) { map.deal(s.level, parts: parts) }
         }
     }
 }
@@ -53,9 +54,10 @@ private struct ServiceMapBoard: View {
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: 1000)
         .onAppear {
-            let source = round.isPuzzle ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום" : "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
-            s.begin(total: total, question: round.question, source: source, hint: true, hintDuration: 4, foundation: round.isPuzzle)
-            s.onNumber = { i in if round.hand.indices.contains(i) { pick(round.hand[i]) } }
+            let source = round.isPuzzle ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
+                : round.cards.contains { $0.shape != nil } ? "גררו כל מדינה ליבשת שלה, או געו במדינה ואז ביבשת" : "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
+            s.begin(total: total, question: round.question, source: source, hint: true, hintDuration: 4, foundation: round.isPuzzle && !round.board.stations.isEmpty)
+            s.onNumber = { i in if round.slots.indices.contains(i), let card = round.slots[i] { pick(card) } }
         }
     }
 
@@ -64,7 +66,7 @@ private struct ServiceMapBoard: View {
     private var drawing: some View {
         let shape = RoundedRectangle(cornerRadius: 22)
         return Canvas { context, size in draw(&context, size) }
-            .background(LinearGradient(colors: round.board.lens == nil ? [Color(hex: "DDE8D6"), Color(hex: "CADBC3")] : [Color(hex: "D9F0F8"), Color(hex: "B9DFEE")], startPoint: .top, endPoint: .bottom))
+            .background(LinearGradient(colors: round.board.inland ? [Color(hex: "DDE8D6"), Color(hex: "CADBC3")] : [Color(hex: "D9F0F8"), Color(hex: "B9DFEE")], startPoint: .top, endPoint: .bottom))
             .clipShape(shape).overlay(shape.strokeBorder(Color(hex: "91BBC1"), lineWidth: 3))
             .contentShape(shape)
             .modifier(AnswerSurface(preview: { hear(region($0)) }, answer: { point in
@@ -81,7 +83,7 @@ private struct ServiceMapBoard: View {
                 }
             }
             .accessibilityIdentifier("service-map")
-            .aspectRatio(ServiceMap.Board.size.width / ServiceMap.Board.size.height, contentMode: .fit)
+            .aspectRatio(round.board.width / round.board.height, contentMode: .fit)
             .background(GeometryReader { area in
                 let frame = area.frame(in: .named("map"))
                 Color.clear.onAppear { map = frame }.onChange(of: frame) { _, new in map = new }
@@ -91,13 +93,13 @@ private struct ServiceMapBoard: View {
     /// `point` is measured from the corner of the map.
     private func boardPoint(_ point: CGPoint) -> CGPoint? {
         guard map.width > 0, CGRect(origin: .zero, size: map.size).contains(point) else { return nil }
-        return CGPoint(x: point.x * ServiceMap.Board.size.width / map.width, y: point.y * ServiceMap.Board.size.height / map.height)
+        return CGPoint(x: point.x * round.board.width / map.width, y: point.y * round.board.height / map.height)
     }
 
     private func region(_ point: CGPoint) -> Int? { boardPoint(point).flatMap(round.board.region) }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
-        let unit = size.width / ServiceMap.Board.size.width
+        let unit = size.width / round.board.width
         layer(&context, unit: unit, origin: .zero, zoom: 1)
         guard let lens = round.board.lens else { return }
         let window = Path(roundedRect: lens.frame, cornerRadius: 16).applying(CGAffineTransform(scaleX: unit, y: unit))
@@ -117,16 +119,24 @@ private struct ServiceMapBoard: View {
     private func layer(_ context: inout GraphicsContext, unit: CGFloat, origin: CGPoint, zoom: CGFloat) {
         let place = CGAffineTransform(translationX: origin.x, y: origin.y).scaledBy(x: unit, y: unit)
         // A map of one district has room for large names.
-        let big: CGFloat = round.board.lens == nil ? 1.45 : 1
+        let world = round.board.world
+        let big: CGFloat = round.board.lens == nil && !(world && !round.board.stations.isEmpty) ? 1.45 : 1
         func written(_ name: String, _ point: CGPoint) -> Bool { (round.board.lens?.fits(name, at: point) ?? false) == (zoom > 1) }
-        let line = 1.2 * unit / zoom * (zoom > 1 ? 1.4 : 1)
-        let pieces = round.board.pieces
+        let line = (world ? 0.7 : 1.2) * unit / zoom * (zoom > 1 ? 1.4 : 1)
+        let pieces = round.board.pieces, whole = FillStyle(eoFill: true)
+        if let rest = round.board.land { context.fill(Path(ServiceMap.path(rest)).applying(place), with: .color(land), style: whole) }
         for (i, piece) in pieces.enumerated() {
             let shown = round.shows(i), path = Path(piece.path).applying(place)
-            context.fill(path, with: .color(shown ? palette[i % palette.count] : round.outlined ? Color(hex: "F7F2E4") : land))
+            context.fill(path, with: .color(shown ? palette[i % palette.count] : round.outlined ? Color(hex: "F7F2E4") : land), style: whole)
             let dash = shown || !round.outlined ? [] : [3 * line, 3 * line]
             context.stroke(path, with: .color(shown || round.outlined ? outlineInk : land),
                            style: StrokeStyle(lineWidth: line, lineJoin: .round, dash: dash))
+        }
+        // The hidden places must not cover the border of a piece beside them.
+        if !round.outlined {
+            for (i, piece) in pieces.enumerated() where round.shows(i) {
+                context.stroke(Path(piece.path).applying(place), with: .color(outlineInk), style: StrokeStyle(lineWidth: line, lineJoin: .round))
+            }
         }
         if let hinted {
             let path = Path(pieces[round.cards[hinted].region].path).applying(place)
@@ -135,10 +145,17 @@ private struct ServiceMapBoard: View {
         }
         for (i, piece) in pieces.enumerated() where round.shows(i) && written(piece.name, piece.center) {
             let width = piece.path.boundingBox.width
-            let height = min(11 * big / zoom, width * 1.5 / CGFloat(piece.name.count)) * unit * (zoom > 1 ? 1.15 : 1)
-            write(piece.name, &context, at: piece.center.applying(place), height: height, ink: "1F3340", opacity: round.isPuzzle ? 1 : 0.62)
+            // The sea and the plain land leave room for the name of a small country, and every word gets a line.
+            let lines = world ? piece.name.components(separatedBy: " ") : [piece.name]
+            let fit = width * 1.5 / CGFloat(lines.map(\.count).max() ?? 1)
+            let height = min(11 * big / zoom, world ? max(7.5, fit) : fit) * unit * (zoom > 1 ? 1.15 : 1)
+            let center = piece.center.applying(place)
+            for (k, word) in lines.enumerated() {
+                let y = center.y + (CGFloat(k) - CGFloat(lines.count - 1) / 2) * height
+                write(word, &context, at: CGPoint(x: center.x, y: y), height: height, ink: "1F3340", opacity: round.isPuzzle ? 1 : 0.62)
+            }
         }
-        let pinned = unit / zoom * (zoom > 1 ? 1.25 : big)
+        let pinned = unit / zoom * (zoom > 1 ? 1.25 : world ? 0.85 : big)
         for (i, card) in round.cards.enumerated() {
             let done = round.placed.contains(i)
             guard let spot = card.at, done || round.dots else { continue }
@@ -147,7 +164,7 @@ private struct ServiceMapBoard: View {
             context.fill(pin, with: .color(done ? Color(hex: "C4372F") : .white))
             context.stroke(pin, with: .color(Color(hex: "5B2320")), lineWidth: 0.8 * pinned)
             guard written(card.name, spot) else { continue }
-            write(card.name, &context, at: CGPoint(x: at.x, y: at.y + 6.5 * pinned), height: 7 * pinned, ink: "6D1712")
+            write(card.name, &context, at: CGPoint(x: at.x, y: at.y + 6.5 * pinned), height: (world ? 7.6 : 7) * pinned, ink: "6D1712")
         }
     }
 
@@ -164,23 +181,27 @@ private struct ServiceMapBoard: View {
     // MARK: - The cards
 
     private func hand(columns: Int, height: CGFloat) -> some View {
-        let cards = round.hand
+        let slots = round.slots
         return VStack(spacing: 8) {
-            ForEach(Array(stride(from: 0, to: cards.count, by: columns)), id: \.self) { start in
+            ForEach(Array(stride(from: 0, to: slots.count, by: columns)), id: \.self) { start in
                 HStack(spacing: 8) {
-                    let row = Array(cards[start..<min(start + columns, cards.count)])
-                    ForEach(0..<(columns - row.count), id: \.self) { _ in Color.clear.frame(height: height) }
-                    ForEach(row.reversed(), id: \.self) { card($0).frame(height: height) }
+                    // The first card is on the right.
+                    ForEach((start..<start + columns).reversed(), id: \.self) { slot in
+                        if let i = slots[slot] { card(i).id(i).frame(height: height) } else { Color.clear.frame(height: height) }
+                    }
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func picture(_ region: Int) -> some View {
-        if round.isPuzzle {
+    private func picture(_ i: Int) -> some View {
+        let region = round.cards[i].region
+        if let rings = round.cards[i].shape {
+            CountryShape(rings: rings).aspectRatio(1, contentMode: .fit)
+        } else if round.isPuzzle {
             let shape = PieceShape(piece: round.board.pieces[region])
-            shape.fill(palette[region % palette.count])
+            shape.fill(palette[region % palette.count], style: FillStyle(eoFill: true))
                 .overlay(shape.stroke(outlineInk, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round)))
         } else { MapPin() }
     }
@@ -200,7 +221,7 @@ private struct ServiceMapBoard: View {
             s.reader.drop { drop(i, at: boardPoint(CGPoint(x: move.location.x - map.minX, y: move.location.y - map.minY))) }
         }
         let label = VStack(spacing: 2) {
-            picture(round.cards[i].region)
+            picture(i)
                 .frame(maxWidth: .infinity, maxHeight: .infinity).opacity(held?.card == i ? 0 : 1)
             Text(round.cards[i].name).font(.perek(16, .bold)).foregroundStyle(Color.ink)
                 .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center).frame(height: 32)
@@ -222,15 +243,17 @@ private struct ServiceMapBoard: View {
     @ViewBuilder
     private func ghost(_ card: Int, at point: CGPoint) -> some View {
         let over = boardPoint(CGPoint(x: point.x - map.minX, y: point.y - map.minY))
-        let unit = map.width / ServiceMap.Board.size.width * (over.map(round.board.zoom) ?? 1)
+        let unit = map.width / round.board.width * (over.map(round.board.zoom) ?? 1)
         Canvas { context, _ in
-            if round.isPuzzle {
+            if let rings = round.cards[card].shape {
+                CountryShape.draw(rings, &context, in: CGRect(x: point.x - 36, y: point.y - 36, width: 72, height: 72))
+            } else if round.isPuzzle {
                 let region = round.cards[card].region, piece = round.board.pieces[region]
                 let place = CGAffineTransform(translationX: point.x, y: point.y).scaledBy(x: unit, y: unit)
                     .translatedBy(x: -piece.center.x, y: -piece.center.y)
                 let path = Path(piece.path).applying(place)
                 context.fill(path.offsetBy(dx: 3, dy: 6), with: .color(.black.opacity(0.25)))
-                context.fill(path, with: .color(palette[region % palette.count]))
+                context.fill(path, with: .color(palette[region % palette.count]), style: FillStyle(eoFill: true))
                 context.stroke(path, with: .color(outlineInk), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
             } else {
                 let pin = MapPin.shape.applying(CGAffineTransform(translationX: point.x, y: point.y).scaledBy(x: 2.8, y: 2.8))
@@ -288,6 +311,22 @@ private struct PieceShape: Shape {
         let box = piece.path.boundingBox, unit = min(rect.width / box.width, rect.height / box.height) * 0.92
         return Path(piece.path).applying(CGAffineTransform(translationX: rect.midX, y: rect.midY).scaledBy(x: unit, y: unit)
             .translatedBy(x: -box.midX, y: -box.midY))
+    }
+}
+
+/// The shape of a country, from a square of 100 units.
+private struct CountryShape: View {
+    let rings: [[CGFloat]]
+
+    static func draw(_ rings: [[CGFloat]], _ context: inout GraphicsContext, in box: CGRect) {
+        let path = Path(ServiceMap.path(rings)).applying(CGAffineTransform(translationX: box.minX, y: box.minY)
+            .scaledBy(x: box.width / 100, y: box.width / 100))
+        context.fill(path, with: .color(Color(hex: "8FC58A")), style: FillStyle(eoFill: true))
+        context.stroke(path, with: .color(outlineInk), style: StrokeStyle(lineWidth: 1, lineJoin: .round))
+    }
+
+    var body: some View {
+        Canvas { context, size in Self.draw(rings, &context, in: CGRect(origin: .zero, size: size)) }
     }
 }
 

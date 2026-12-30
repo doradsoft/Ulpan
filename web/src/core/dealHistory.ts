@@ -2,6 +2,7 @@ import { shuffleArray } from "./hebrewCalendar";
 
 const recentSignatures = new Map<string, string[]>();
 const lastOpeners = new Map<string, string>();
+const playedSubjects = new Map<string, { played: string[]; last: string[] }>();
 const recentLayouts = new Map<string, number[]>();
 let lastRandomGameId: string | null = null;
 
@@ -73,6 +74,37 @@ export const DealHistory = {
     return best;
   },
 
+  /**
+   * Draws the subjects of a deal, such as the district of a map.
+   * A subject comes back only after all of the others were played.
+   */
+  pickSubjects<T>(
+    key: string,
+    items: readonly T[],
+    identify: (item: T) => string,
+    count: number,
+    rng: () => number = Math.random,
+  ): T[] {
+    const { played, last } = playedSubjects.get(key) ?? {
+      played: [],
+      last: [],
+    };
+    const age = (item: T) => {
+      const id = identify(item);
+      return last.includes(id) ? 2 : played.includes(id) ? 1 : 0;
+    };
+    const chosen = shuffleArray([...items], rng)
+      .sort((a, b) => age(a) - age(b))
+      .slice(0, count);
+    const ids = chosen.map(identify);
+    if (ids.length)
+      playedSubjects.set(key, {
+        played: chosen.some(age) ? ids : [...played, ...ids],
+        last: ids,
+      });
+    return chosen;
+  },
+
   pickRandomGame<T extends { id: string }>(
     eligible: readonly T[],
     rng: () => number = Math.random,
@@ -103,6 +135,7 @@ export const DealHistory = {
   resetForTests(): void {
     lastOpeners.clear();
     recentSignatures.clear();
+    playedSubjects.clear();
     recentLayouts.clear();
     lastRandomGameId = null;
   },

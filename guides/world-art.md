@@ -56,3 +56,21 @@ When country data changes, regenerate the question banks with
 `python tools/quiz_bank.py` first. The map generator checks for duplicate
 codes, pins off the selected land and adequate space around the marker.
 Inspect the new ring, coastline and capital together at phone size.
+
+## The map puzzle
+
+[world_regions.py](../tools/world_regions.py) draws the boards of יבשות ומדינות into
+[world_regions.json](../android/app/src/main/assets/world_regions.json). Run it with
+`uv run tools/world_regions.py <folder>`. It downloads the 1:10 million countries of Natural Earth
+[as Israel draws them](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/), from the same commit as above.
+
+- **Israel** is one land with the areas that the source draws apart, as in the capital maps.
+- **The world** is in the Equal Earth projection, which keeps the true areas, so Africa is seen in its real size.
+  The map ends in the Bering Strait. Antarctica is left out, because it has no countries.
+- **A continent** is in an equal-area projection around its middle.
+  ארץ ישראל is on the map of אסיה from the start, with its name on the sea, because it is too small for a loose piece.
+- **Continents** follow the source. The line of the Urals divides Russia between Europe and Asia. Overseas lands,
+  such as French Guiana, belong to the continent where they are. Far lands are left out of the shape of a country.
+- **Cards** leave out countries on two continents, and Somalia, whose borders are disputed.
+  קזחסטן is only in the puzzle of אסיה, where most of it is, and never a question about its continent.
+  Lands without a name on a board are drawn as plain land. No border here is a statement about a dispute.

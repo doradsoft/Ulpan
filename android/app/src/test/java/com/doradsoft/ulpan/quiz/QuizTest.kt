@@ -59,12 +59,7 @@ class QuizTest {
 
     @Test fun capitalsUseFullSpokenQuestionsAndCountrySpecificMapsInBothDirections() {
         val capitals = rows(Game.CAPITALS).filter { it[2] == "city" }.associate { it[3] to it[6] }
-        val world = File("src/main/assets/continents.tsv").readLines().map { it.split('\t') }
-        val regions = world.associate { it[0] to it[2] }
         assertEquals("ירושלים", capitals["ישראל"])
-        assertEquals("אסיה", regions["ישראל"])
-        assertEquals(6, regions.values.toSet().size)
-        assertEquals(capitals.keys, regions.keys)
         assertEquals(39, capitals.size)
         for (row in rows(Game.CAPITALS)) {
             if (row[2] == "country") {
@@ -81,7 +76,6 @@ class QuizTest {
                 stage.text + " היא עיר הבירה של איזו מדינה?"
             assertEquals(title, stage.question.text)
             assertTrue(stage.question.ipa.contains(stage.body!!.ipa))
-            assertEquals(world.single { it[0] == country }[4], stage.mapArt)
             assertTrue(File("src/main/assets/world/" + stage.mapArt + ".webp").isFile)
             assertTrue(stage.matches(stage.choices.indexOf(row[6])) == true)
         }

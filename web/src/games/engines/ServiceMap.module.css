@@ -4,13 +4,13 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  width: min(100%, 900px);
+  width: min(100%, 1100px);
   margin-inline: auto;
   user-select: none;
 }
 
 .map {
-  width: min(100%, max(290px, 41dvh));
+  width: min(100%, max(290px, 56dvh * var(--ratio)));
   border: 3px solid #91bbc1;
   border-radius: 22px;
   overflow: hidden;
@@ -62,6 +62,13 @@
   stroke-width: 1.8;
 }
 
+.border {
+  fill: none;
+  stroke: #3f5663;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .hint {
   fill: #ffd34d66;
   stroke: #e79d13;
@@ -83,13 +90,17 @@
   width: min(100%, 520px);
 }
 
+.hand i,
+.hand button {
+  height: clamp(84px, 15dvh, 124px);
+}
+
 .hand button {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  height: clamp(84px, 15dvh, 124px);
   padding: 6px 3px;
   border: 2px solid var(--border-warm);
   border-radius: 16px;
@@ -128,6 +139,7 @@
 
 .hand small {
   grid-column: 1 / -1;
+  min-height: 1.5em;
   text-align: center;
   font-weight: 700;
 }
@@ -140,6 +152,14 @@
   pointer-events: none;
   direction: ltr;
   filter: drop-shadow(0 5px 4px #173d3955);
+}
+
+.ghost .shape {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  left: -36px;
+  top: -36px;
 }
 
 .ghost .pin {
@@ -174,14 +194,15 @@
   }
 
   .map {
-    width: min(55%, max(230px, 48dvh));
+    width: min(65%, max(230px, 65dvh * var(--ratio)));
   }
 
   .hand {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(40%, 330px);
+    width: min(32%, 330px);
   }
 
+  .hand i,
   .hand button {
     height: clamp(96px, 22dvh, 170px);
   }

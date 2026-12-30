@@ -155,7 +155,6 @@ struct GameScreen: View {
     @ViewBuilder private var board: some View {
         switch s.lesson.screen {
         case "Math": MathGame(s: s)
-        case "Continents": ContinentsGame(s: s)
         case "Quiz": QuizGame(s: s)
         case "Science": ScienceGame(s: s)
         case "Visual": VisualGame(s: s)

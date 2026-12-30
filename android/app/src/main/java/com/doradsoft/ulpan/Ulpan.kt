@@ -121,7 +121,6 @@ import com.doradsoft.ulpan.plurals.pluralRounds
 import com.doradsoft.ulpan.prayer.osehRounds
 import com.doradsoft.ulpan.prayer.prayerRounds
 import com.doradsoft.ulpan.problems.ProblemsScreen
-import com.doradsoft.ulpan.quiz.ContinentScreen
 import com.doradsoft.ulpan.quiz.QuizScreen
 import com.doradsoft.ulpan.recycling.recyclingRounds
 import com.doradsoft.ulpan.refuge.refugeRounds
@@ -313,7 +312,7 @@ fun Ulpan() {
                     Game.EMERGENCY -> key(level) { ChallengeRounds(current, home, level, ::emergencyRounds) }
                     Game.SMART_SHOPPING -> key(level) { ChallengeRounds(current, home, level, ::shoppingRounds) }
                     Game.AFTER_BLESSING -> key(level) { ChallengeRounds(current, home, level, ::tableRounds) }
-                    Game.JUDEA_SAMARIA_MAP, Game.POLICE_MAP, Game.MDA_MAP, Game.FIRE_RESCUE_MAP -> key(level) { ServiceMapScreen(current, home, level) }
+                    Game.CONTINENTS, Game.JUDEA_SAMARIA_MAP, Game.POLICE_MAP, Game.MDA_MAP, Game.FIRE_RESCUE_MAP -> key(level) { ServiceMapScreen(current, home, level) }
                     Game.IDF_RANKS, Game.IDF_UNITS, Game.IDF_DEPOT,
                     Game.POLICE_RANKS, Game.POLICE_UNITS, Game.POLICE_DEPOT,
                     Game.MDA_RANKS, Game.MDA_DEPOT,
@@ -393,7 +392,6 @@ fun Ulpan() {
                         key(level) { NumberLogicScreen(current, home, level) }
                     Game.WORD_PROBLEMS, Game.TRAVEL, Game.ELECTRIC_POWER ->
                         key(level) { ProblemsScreen(current, home, level) }
-                    Game.CONTINENTS -> key(level) { ContinentScreen(current, home, level) }
                     Game.WORD_RELATIONS, Game.COMPLETE_SENTENCE, Game.NEXT_SENTENCE, Game.PASSAGES,
                     Game.DOT_PUZZLES, Game.CAPITALS ->
                         key(level) { QuizScreen(current, home, level) }

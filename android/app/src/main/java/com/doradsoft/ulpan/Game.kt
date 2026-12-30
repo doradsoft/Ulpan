@@ -336,7 +336,7 @@ enum class Game(
         setOf(Subcategory.READING)),
     DOT_PUZZLES("כמה חסר?", "השלימו את הכמות בעזרת הנקודות", "סבב", allLevels - Difficulty.TEEN,
         setOf(Subcategory.QUANTITY)),
-    CONTINENTS("יבשות ומדינות", "גררו כל מדינה ליבשת שלה", "סבב", allLevels - Difficulty.BABY,
+    CONTINENTS("יבשות ומדינות", "הרכיבו את מפת היבשות ומקמו בה מדינות", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.WORLD)),
     CAPITALS("ערי בירה", "התאימו בין מדינה לעיר הבירה שלה", "סבב", allLevels - Difficulty.BABY,
         setOf(Subcategory.WORLD)),
