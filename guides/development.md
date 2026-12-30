@@ -12,6 +12,14 @@ Compare all three platforms against [spec.md](../spec.md). In the calendar, swip
 
 The booklet in ברכה אחרונה groups completed answers on a single drop target. The other siddur activities order cards or pack a book. Keep those interactions and the Home carousels independent of the page reader.
 
+### Weekday siddur
+
+Open סידור in any BIG or TEEN prayer round. Change נוסח, jump to a prayer, turn a sheet, scroll a long note, and return to the same board. Check a placed slip and the next selected slip. Reopen the reader and check the selected rite. The reading aid opens at Shacharit for BIG and at the first blessing of the weekday Amidah for TEEN.
+
+The three platforms share [siddur.tsv](../android/app/src/main/assets/siddur.tsv) and its [credits](../android/app/src/main/assets/licenses/Siddur.txt). Each line contains the rite ID, rite name, service ID, service name, section heading and one page of text. A literal `\n` separates paragraphs. Square brackets distinguish small print, including directions and seasonal alternatives. The collection covers weekday Shacharit, Mincha, Arvit, bedtime Shema and Birkat Hamazon. It keeps the order and variants of each edition, including directions for different locations. Exercise scoring still follows the specified custom and location in [the lesson](../spec.md).
+
+The Hebrew editions come from [Sefaria-Export](https://github.com/Sefaria/Sefaria-Export). [Ashkenaz](https://www.sefaria.org/Siddur_Ashkenaz?tab=versions) and [Sefard](https://www.sefaria.org/Siddur_Sefard?tab=versions) use The Metsudah siddur, 1981 (CC BY). [Edot HaMizrach](https://www.sefaria.org/Siddur_Edot_HaMizrach?tab=versions) uses the Shaliehsaboo Edition (CC0). To reproduce the resource run `python tools/build_siddur.py <cache-directory>` and `python -m unittest discover -s tools -p test_siddur.py`. A regular build uses the checked-in text offline. Before accepting an updated edition, check its license and paragraph boundaries against all nineteen blessings and the exercise inserts. The importer verifies source hashes and refuses a changed or merged edition.
+
 ## Shared version
 
 Run `python tools/app_version.py` at the repository root in a full Git checkout. The output gives the display version and the numeric build shared by Google Play, TestFlight and [the website](https://ulpan.games/version.json). The website's `release.txt` tracks deployment attempts separately.

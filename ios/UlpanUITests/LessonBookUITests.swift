@@ -126,6 +126,49 @@ final class LessonBookUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["retry"].exists)
     }
 
+    @MainActor func testWeekdaySiddurTurnsChangesRiteAndRemembersItAfterRelaunch() throws {
+        let app = start("PRAYER_ORDER")
+        let open = app.buttons["siddur-open"], close = app.buttons["siddur-close"]
+        let prompt = app.buttons["prompt"].label
+        open.tap()
+        let service = app.buttons["siddur-service"], rite = app.buttons["siddur-rite"]
+        XCTAssertTrue(service.waitForExistence(timeout: 10))
+        XCTAssertEqual(service.value as? String, "שחרית")
+        assertPage(app, 1)
+        swipe(app, forward: true)
+        assertPage(app, 2)
+        app.buttons["flip-prev"].tap()
+        assertPage(app, 1)
+        service.tap()
+        app.buttons["מנחה"].tap()
+        app.buttons["siddur-section"].tap()
+        app.buttons["עמידה · אבות"].tap()
+        let title = app.staticTexts.matching(NSPredicate(
+            format: "identifier == 'siddur-title' AND label == 'עמידה · אבות'"
+        )).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let saved = try XCTUnwrap(rite.value as? String)
+        let changeTo = saved == "אשכנז" ? "ספרד" : "אשכנז"
+        rite.tap()
+        app.buttons[changeTo].tap()
+        XCTAssertEqual(rite.value as? String, changeTo)
+        XCTAssertEqual(service.value as? String, "מנחה")
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertEqual(app.buttons["prompt"].label, prompt)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(open.waitForExistence(timeout: 25))
+        open.tap()
+        XCTAssertTrue(rite.waitForExistence(timeout: 10))
+        XCTAssertEqual(rite.value as? String, changeTo)
+        XCTAssertEqual(service.value as? String, "שחרית")
+        close.tap()
+        app.buttons["age"].tap()
+        app.buttons["level-LITTLE"].tap()
+        XCTAssertFalse(open.exists)
+    }
+
     @MainActor func testAmidahTurnsStopAtEdgesAndSlipsSurviveTapsAndDrags() throws {
         let app = start("PRAYER_ORDER", level: "TEEN")
         let first = app.buttons["blessing-1"].firstMatch
@@ -188,6 +231,15 @@ final class LessonBookUITests: XCTestCase {
             }
             XCTAssertEqual(target.value as? String, text)
             assertGone(card)
+            if i == 0 {
+                app.buttons["siddur-open"].tap()
+                let heading = app.staticTexts["siddur-title"].firstMatch
+                XCTAssertTrue(heading.waitForExistence(timeout: 10))
+                XCTAssertEqual(heading.label, "עמידה · אבות")
+                app.buttons["siddur-close"].tap()
+                assertPage(app, page)
+                XCTAssertEqual(target.value as? String, text)
+            }
             if compact || i == 0 {
                 (page == 1 ? next : previous).tap()
                 assertPage(app, 3 - page)

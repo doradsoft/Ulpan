@@ -422,7 +422,7 @@ internal fun InfoDialog(page: InfoPage, close: () -> Unit) {
         val text = assets.open(page.asset).bufferedReader().use { it.readText() }
         if (page == InfoPage.CREDITS) buildList {
             add("" to listOf(text))
-            for (name in listOf("AlHeperek.txt", "GveretLevin.txt", "NotoEmoji.txt", "FlipBook.txt", "onnxruntime-LICENSE")) {
+            for (name in listOf("AlHeperek.txt", "GveretLevin.txt", "NotoEmoji.txt", "FlipBook.txt", "Siddur.txt", "onnxruntime-LICENSE")) {
                 val license = assets.open("licenses/$name").bufferedReader().use { it.readText() }
                 add(name.substringBefore('.') to listOf(license))
             }

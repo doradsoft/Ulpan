@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.doradsoft.ulpan.prayer.SiddurButton
 import com.doradsoft.ulpan.speech.*
 import kotlin.random.Random
 import kotlinx.coroutines.delay
@@ -174,6 +175,7 @@ internal fun ChallengeRounds(
         BoxWithConstraints(Modifier.fillMaxSize().then(keys), contentAlignment = Alignment.Center) {
             val captionHeight = if (maxHeight < 500.dp) 58.dp else 86.dp
             val headerAction = if (maxWidth >= 600.dp) round.wideHeaderAction else null
+            val hasSiddur = game == Game.PRAYER_ORDER && difficulty in Difficulty.BIG..Difficulty.TEEN
             // Extra-short windows can scroll without shrinking the fruit or the answer controls.
             Column(Modifier.widthIn(max = round.boardWidth).fillMaxWidth().verticalScroll(rememberScrollState())
                 .height(maxHeight.coerceAtLeast(round.minimumHeightFor(maxWidth))).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -185,7 +187,11 @@ internal fun ChallengeRounds(
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
                         val slot = 112.dp
-                        val prompt = if (headerAction == null) Modifier else Modifier.padding(horizontal = slot)
+                        val prompt = when {
+                            headerAction != null -> Modifier.padding(horizontal = slot)
+                            hasSiddur -> Modifier.padding(start = 80.dp)
+                            else -> Modifier
+                        }
                         if (solved) {
                             Text(when {
                                 last -> "יישר כוח! סיימתם את כל הסבבים"
@@ -195,6 +201,7 @@ internal fun ChallengeRounds(
                                 prompt.semantics { liveRegion = LiveRegionMode.Polite }, color = Teal,
                                 fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp)
                         } else QuestionSign(reader, round.question, prompt.fillMaxWidth(), round.autoReadings)
+                        if (hasSiddur) SiddurButton(difficulty, Modifier.align(Alignment.CenterStart)) { reader.stop() }
                         headerAction?.invoke(Modifier.align(Alignment.CenterEnd).width(slot))
                     }
                     Box(Modifier.weight(1f, fill = caption == null).fillMaxWidth(), contentAlignment = Alignment.Center) {

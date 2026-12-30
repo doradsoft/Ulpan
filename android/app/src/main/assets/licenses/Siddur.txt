@@ -1,0 +1,20 @@
+סידור לימות החול
+
+אשכנז וספרד
+The Metsudah siddur, 1981, Avrohom Davis
+Hebrew text via Sefaria, CC BY
+https://www.sefaria.org/Siddur_Ashkenaz?tab=versions
+https://www.sefaria.org/Siddur_Sefard?tab=versions
+https://www.nli.org.il/he/books/NNL_ALEPH002211687
+https://creativecommons.org/licenses/by/4.0/
+
+עדות המזרח
+Siddur Edot HaMizrach, Shaliehsaboo Edition
+Hebrew text via Sefaria, CC0
+https://www.sefaria.org/Siddur_Edot_HaMizrach?tab=versions
+https://creativecommons.org/publicdomain/zero/1.0/
+
+אולפן בחרה מתוך המהדורות את תפילות החול, קריאת שמע שעל המיטה וברכת המזון, חילקה לעמודים והוסיפה כותרות לניווט. סוגריים מרובעים מציינים הוראות והערות שנדפסו באות קטנה. פרטי המנהג וההוספות לזמנים שונים מופיעים לפי המהדורה שנבחרה.
+
+Ulpan selected the Hebrew weekday services, bedtime Shema and Grace after Meals, converted the original markup to plain text, marked small print with brackets and added headings and page breaks.
+https://github.com/Sefaria/Sefaria-Export

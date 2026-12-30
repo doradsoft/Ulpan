@@ -85,6 +85,7 @@ struct GameScreen: View {
     @State private var studying = false
     @State private var pageWideBook = false
     @FocusState private var focused: Bool
+    private var readingSiddur: Bool { s.id == "PRAYER_ORDER" && s.showingDetail }
 
     var body: some View {
         GeometryReader { g in
@@ -143,16 +144,26 @@ struct GameScreen: View {
             return .ignored
         }
         .onDisappear { s.onNumber = nil; s.onLetter = nil; s.onEnter = nil; s.onSpace = nil }
-        .allowsHitTesting(!studying)
-        .accessibilityHidden(studying)
+        .disabled(readingSiddur)
+        .allowsHitTesting(!studying && !readingSiddur)
+        .accessibilityHidden(studying || readingSiddur)
         .overlay {
-            if studying, let study = StudyText.units[s.id] {
+            if readingSiddur {
+                // Keep the board mounted and pause its automatic advance while reading.
+                SiddurReader(level: s.level, close: closeSiddur)
+            } else if studying, let study = StudyText.units[s.id] {
                 StudyPage(id: s.id, text: study) { studying = false }
             }
         }
     }
 
+    private func closeSiddur() {
+        s.showingDetail = false
+        focused = true
+    }
+
     private func goBack() {
+        if readingSiddur { closeSiddur(); return }
         if studying { studying = false } else { exit() }
     }
 
@@ -186,6 +197,18 @@ struct GameScreen: View {
                     .font(.perek(.subheadline, .bold)).foregroundStyle(Color.tealGame)
             }
             .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+            if s.id == "PRAYER_ORDER", s.level >= .big {
+                Button {
+                    reader.stop()
+                    s.showingDetail = true
+                } label: {
+                    VStack(spacing: 0) {
+                        Image(systemName: "book.fill").font(.headline)
+                        Text("סידור").font(.perek(.caption, .bold))
+                    }.frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("סידור").accessibilityIdentifier("siddur-open")
+            }
             if s.id == "PRAYER_ORDER", s.level == .teen, !AmidahPages.compact(width) {
                 Button { pageWideBook.toggle() } label: {
                     Text(pageWideBook ? "שני עמודים" : "דפדוף")

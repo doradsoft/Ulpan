@@ -1,0 +1,175 @@
+.locked {
+  overflow: hidden;
+}
+
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: none;
+  padding: max(env(safe-area-inset-top), 8px)
+    max(env(safe-area-inset-right), 10px) max(env(safe-area-inset-bottom), 10px)
+    max(env(safe-area-inset-left), 10px);
+  background: linear-gradient(var(--paper), var(--paper-warm));
+  color: var(--ink);
+}
+
+.frame {
+  max-width: 780px;
+  height: 100%;
+  margin: auto;
+  display: grid;
+  grid-template:
+    "title rite return" auto
+    "menus menus menus" auto
+    "book book book" minmax(180px, 1fr)
+    / auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.frame h2 {
+  grid-area: title;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.frame button,
+.frame select {
+  cursor: pointer;
+}
+
+.frame select,
+.close,
+.notice button {
+  min-height: 44px;
+  border: 1px solid var(--teal);
+  border-radius: 13px;
+  background: white;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  font-weight: 700;
+  color: var(--ink);
+  padding: 4px 8px;
+}
+
+.frame select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.rite {
+  grid-area: rite;
+  justify-self: center;
+  max-width: 18rem;
+}
+
+.close {
+  grid-area: return;
+  background: transparent;
+  color: var(--teal);
+}
+
+.menus {
+  grid-area: menus;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 8px;
+}
+
+.notice {
+  grid-area: book;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+.binding {
+  grid-area: book;
+  align-self: stretch;
+  container-type: size;
+}
+
+.page {
+  /* Leave space for the FlipBook toolbar and the gap above the paper. */
+  height: calc(100cqh - 65px);
+  overflow-y: auto;
+  /* A browser resolves touch gestures at the nearest scroll container. */
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a08964 transparent;
+  border: 1px solid var(--border-warm);
+  border-inline-start: 5px solid var(--teal);
+  border-radius: 14px 4px 4px 14px;
+  background: linear-gradient(90deg, #fffdf8 85%, #f8edd7);
+  padding: 16px clamp(16px, 5vw, 48px) 28px;
+  color: #1f3330;
+  overflow-wrap: anywhere;
+}
+
+.page:focus-visible {
+  outline-offset: -4px;
+}
+
+.page h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.3vw, 1.7rem);
+  color: var(--teal);
+}
+
+.page h3::after {
+  display: block;
+  content: "";
+  width: 90px;
+  margin: 10px auto 14px;
+  border-bottom: 2px solid #c9a76c;
+}
+
+.page p {
+  margin: 0;
+  white-space: pre-line;
+  text-align: start;
+  font-size: clamp(1.38rem, 3.2vw, 1.65rem);
+  line-height: 1.65;
+}
+
+.page small {
+  font-size: 0.8em;
+  color: #72502b;
+}
+
+@media (max-width: 540px) {
+  .frame {
+    gap: 6px;
+  }
+
+  .frame h2 {
+    text-align: center;
+    font-size: 1.48rem;
+  }
+
+  .frame h2 span {
+    display: block;
+    font-size: 0.92rem;
+  }
+
+  .frame select,
+  .close {
+    padding: 3px;
+  }
+}
+
+@media (max-width: 365px) {
+  .close {
+    max-width: 4rem;
+    line-height: 1.1;
+  }
+
+  .frame h2 span {
+    font-size: 0.85rem;
+  }
+}
