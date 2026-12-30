@@ -32,6 +32,7 @@ import org.json.JSONObject
 import kotlin.random.Random
 
 internal data class Equipment(val name: String, val icon: String, val shelf: String)
+internal data class RankTrack(val name: String, val ranks: List<Pair<String, String>>)
 internal data class ServiceItem(val name: Reading, val clue: Reading?, val art: Int?)
 
 /** The chart, rank and supply pools are scoped to one organization before shuffling. */
@@ -45,14 +46,25 @@ internal class ServiceData(private val data: JSONObject, private val voice: Answ
         Equipment(it.getString("name"), it.getString("icon"), it.getString("shelf"))
     }
 
+    /** The ranks of each track run from the lowest to the highest. */
+    fun tracks() = entries("tracks") { track ->
+        val ranks = track.getJSONArray("ranks")
+        RankTrack(track.getString("name"), List(ranks.length()) { i ->
+            ranks.getJSONObject(i).let { it.getString("name") to it.getString("art") }
+        })
+    }
+
     private fun say(text: String) = checkNotNull(voice.resolve(text)) { text }
 
     fun chart(game: Game, level: Difficulty, random: Random, art: (String) -> Int): ServiceRound {
         val ranks = game.name.endsWith("_RANKS")
         val advanced = level == Difficulty.TEEN
-        val items = if (ranks) {
-            entries("ranks") { ServiceItem(say(it.getString("name")), null, art(it.getString("art"))) }
-                .let { if (advanced) it else it.shuffled(random) }
+        // Every rank opens the way to its own track, so long tracks come up more often.
+        val track = if (ranks) tracks().flatMap { track -> track.ranks.map { track } }.random(random) else null
+        val items = if (track != null) {
+            // Only the numbered staircase uses the official order of the track.
+            track.ranks.indices.shuffled(random).take(3).let { if (advanced) it.sorted() else it }
+                .map { track.ranks[it].let { (name, badge) -> ServiceItem(say(name), null, art(badge)) } }
         } else {
             val key = if (advanced) "parent" else "role"
             entries("units") { ServiceItem(say(it.getString("name")), say(it.getString(key)), null) }
@@ -64,7 +76,7 @@ internal class ServiceData(private val data: JSONObject, private val voice: Answ
             advanced -> "לאיזו מסגרת שייכת כל יחידה?"
             else -> "התאימו כל יחידה לתפקיד שלה"
         }
-        val header = if (ranks) data.getString("track") else game.subcategories.single().label
+        val header = track?.name ?: game.subcategories.single().label
         return ServiceRound(say(prompt), header, items, ranks && advanced, random)
     }
 }

@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { monitorSpeech } from "./speechMonitor";
 import { type Page, expect, test } from "./test";
 
@@ -12,54 +13,78 @@ async function open(page: Page, game: string) {
   return board;
 }
 
+type Rank = { name: string; art: string };
+
+/** The ranks of the track that this deal drew, from the lowest to the highest. */
+async function dealtTrack(page: Page, board: Locator) {
+  const data = await page.request.get("/generated/data/services.json");
+  const { tracks } = (await data.json()).IDF as {
+    tracks: { name: string; ranks: Rank[] }[];
+  };
+  const title = await board.getByRole("button").first().innerText();
+  return tracks.find((track) => track.name === title.trim())!.ranks;
+}
+
 test("An illustrated badge accepts its rank after a miss, then switches to ordering named badges", async ({
   page,
 }) => {
   const board = await open(page, "idf_ranks");
-  await expect(board.getByText("מסלול הקצונה בצה״ל")).toBeVisible();
-  const badge = (index: number) =>
+  const badge = (rank: Rank) =>
     board.locator("[data-destination]").filter({
-      has: page.locator(`img[src$="rank_idf_${index}.webp"]`),
+      has: page.locator(`img[src$="/${rank.art}.webp"]`),
     });
-  const name = (title: string) =>
-    board.getByRole("button", { name: title, exact: true });
-  await expect(badge(1)).not.toHaveAccessibleName(/סגן/);
-  await name("סגן משנה").dragTo(badge(1));
+  const name = (rank: Rank) =>
+    board
+      .locator("[data-drag-piece]")
+      .and(board.getByRole("button", { name: rank.name, exact: true }));
+  const names = async () =>
+    board
+      .locator("[data-drag-piece]")
+      .evaluateAll((all) => all.map((one) => one.getAttribute("aria-label")));
+  const track = await dealtTrack(page, board);
+  const shown = await names();
+  const [first, second, third] = track.filter((r) => shown.includes(r.name));
+  for (const rank of [first, second, third])
+    await expect(badge(first)).not.toHaveAccessibleName(rank.name);
+  await name(first).dragTo(badge(first));
   await expect(board.locator("[data-drag-piece]")).toHaveCount(2);
-  await name("סגן").click();
-  await expect(name("סגן")).toHaveAttribute("aria-pressed", "true");
-  await badge(3).click({ delay: 600 });
+  await name(second).click();
+  await expect(name(second)).toHaveAttribute("aria-pressed", "true");
+  await badge(third).click({ delay: 600 });
   await expect(page.getByTestId("feedback-footer")).not.toContainText(
     "נסו שוב",
   );
-  await badge(3).click();
+  await badge(third).click();
   await expect(page.getByTestId("feedback-footer")).toContainText("נסו שוב");
   await expect(board.locator("[data-destination]")).toHaveCount(2);
   await page.getByTestId("hint-button").click();
   await expect(board.locator("[data-hint] img")).toHaveAttribute(
     "src",
-    /rank_idf_2.webp$/,
+    new RegExp(`${second.art}\\.webp$`),
   );
-  await badge(2).click();
+  await badge(second).click();
   await expect(page.getByTestId("feedback-footer")).not.toContainText(
     "נסו שוב",
   );
-  await name("סרן").dragTo(badge(3));
+  await name(third).dragTo(badge(third));
   await expect(page.getByTestId("advance-button")).toBeVisible();
   await page.getByTestId("advance-button").click();
   await expect(board.locator("[data-destination]")).toHaveCount(3);
   await page.getByTestId("difficulty-button").click();
   await page.getByTestId("level-stop-3").click();
   await expect(board.locator("[data-drag-piece] img")).toHaveCount(3);
-  const names = ["סגן משנה", "סגן", "סרן"];
-  for (const [i, rank] of names.entries()) {
+  const ladder = await dealtTrack(page, board);
+  const drawn = await names();
+  for (const [i, rank] of ladder
+    .filter((r) => drawn.includes(r.name))
+    .entries()) {
     const slot = page.getByTestId(`service-slot-${i}`);
     await name(rank).click();
     await slot.click();
-    await expect(slot).toContainText(rank);
+    await expect(slot).toContainText(rank.name);
     await expect(slot.locator("img")).toHaveAttribute(
       "src",
-      new RegExp(`rank_idf_${i + 1}\\.webp$`),
+      new RegExp(`${rank.art}\\.webp$`),
     );
   }
   await expect(page.getByTestId("advance-button")).toBeVisible();
