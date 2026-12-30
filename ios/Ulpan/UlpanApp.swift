@@ -240,7 +240,17 @@ struct GameScreen: View {
         .buttonStyle(.plain).accessibilityIdentifier("prompt").disabled(s.solved)
     }
 
-    @ViewBuilder private var footer: some View {
+    private var footer: some View {
+        HStack(spacing: 8) {
+            message.frame(maxWidth: .infinity)
+            if s.canSkip {
+                Tile("דילוג לשלב הבא") { if let next = s.next, s.canSkip { s.jump(to: next, solved: false) } }
+                    .frame(width: 130).accessibilityIdentifier("skip")
+            }
+        }
+    }
+
+    @ViewBuilder private var message: some View {
         if s.solved {
             AdvanceButton(final: s.next == nil,
                           active: !s.writing && scenePhase == .active && !choosing && !studying && !s.showingDetail && reader.choiceLines.isEmpty,

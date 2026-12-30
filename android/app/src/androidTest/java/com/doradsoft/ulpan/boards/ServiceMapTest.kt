@@ -3,6 +3,7 @@ package com.doradsoft.ulpan.boards
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
@@ -123,6 +124,40 @@ class ServiceMapTest {
         assertEquals(listOf(0), round.placed)
         for (i in 1..<round.cards.size) put(i, round.cards[i].region)
         assertEquals(round.cards.indices.toList(), round.placed)
+        ui.onNodeWithTag("replay-rounds").assertExists()
+    }
+
+    @Test
+    fun aPuzzleCanBeSkippedOnlyAfterItWasBuiltOnce() {
+        val map = maps.getValue("JUDEA_SAMARIA")
+        val deals = mutableListOf<List<ServiceMapRound>>()
+        val built = mutableStateOf(false)
+        ui.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalGameOptions provides GameOptions(Difficulty.LITTLE, {}, false, {}, built)) {
+                ChallengeRounds(Game.JUDEA_SAMARIA_MAP, {}, Difficulty.LITTLE) { level, random ->
+                    map.deal(level, random).map { ServiceMapRound(it, voice) }.also { deals += it }
+                }
+            }
+        }
+        fun finish(round: ServiceMapRound) {
+            for (i in round.cards.indices) {
+                ui.onNodeWithTag("map-card-$i").performClick()
+                ui.onNodeWithTag("map-region-${round.cards[i].region}").performSemanticsAction(SemanticsActions.OnClick)
+                ui.waitForIdle()
+            }
+        }
+        ui.onNodeWithTag("skip-round").assertDoesNotExist()
+        finish(deals.last()[0])
+        ui.onNodeWithTag("next-round").performClick()
+        // The stations are not a foundation, so they are always played.
+        ui.onNodeWithTag("skip-round").assertDoesNotExist()
+        finish(deals.last()[1])
+        ui.onNodeWithTag("replay-rounds").performClick()
+        ui.onNodeWithTag("skip-round").performClick()
+        ui.waitForIdle()
+        ui.onNodeWithTag("skip-round").assertDoesNotExist()
+        finish(deals.last()[1])
         ui.onNodeWithTag("replay-rounds").assertExists()
     }
 }

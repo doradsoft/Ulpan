@@ -54,7 +54,7 @@ private struct ServiceMapBoard: View {
         .frame(maxWidth: 1000)
         .onAppear {
             let source = round.isPuzzle ? "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום" : "גררו כל שם לאזור שלו, או געו בשם ואז באזור"
-            s.begin(total: total, question: round.question, source: source, hint: true, hintDuration: 4)
+            s.begin(total: total, question: round.question, source: source, hint: true, hintDuration: 4, foundation: round.isPuzzle)
             s.onNumber = { i in if round.hand.indices.contains(i) { pick(round.hand[i]) } }
         }
     }

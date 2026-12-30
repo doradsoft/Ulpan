@@ -130,3 +130,50 @@ test("The keyboard builds the country and goes on to one district", async ({
   );
   await expect(map.locator('[data-region][data-placed="true"]')).toHaveCount(0);
 });
+
+test("The puzzle can be skipped after one success, until the game is opened again", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const map = await open(page, "judea_samaria_map", 1);
+  const board = maps.JUDEA_SAMARIA.country;
+  const cards = page.getByTestId("map-card");
+  const skip = page.getByTestId("skip-button");
+  const finish = async (count: number) => {
+    for (let left = count; left > 0; left--) {
+      const name = (await cards.first().getAttribute("aria-label"))!;
+      const home = board.pieces.find(
+        (p) => p.name === name || p.stations.some((s) => s.name === name),
+      )!;
+      await cards.first().click();
+      await map.locator(`[data-region="${home.name}"]`).focus();
+      await page.keyboard.press("Enter");
+      // The last card of the puzzle starts the next stage by itself.
+      if (left > 1)
+        await expect(
+          map.getByLabel(name, { exact: true }).and(cards),
+        ).toHaveCount(0);
+    }
+  };
+  await expect(skip).toHaveCount(0);
+  await finish(board.pieces.length);
+  await expect(map).toHaveAttribute("data-kind", "stations", {
+    timeout: 15_000,
+  });
+  // Stations are not a foundation.
+  await expect(skip).toHaveCount(0);
+  await finish(4);
+  // The next deal starts by itself as well.
+  await expect(map).toHaveAttribute("data-kind", "puzzle", {
+    timeout: 15_000,
+  });
+  await skip.click();
+  await expect(map).toHaveAttribute("data-kind", "stations");
+  // Another level is the same visit, and a new visit starts over.
+  await page.getByTestId("difficulty-button").click();
+  await page.getByTestId("level-stop-2").click();
+  await expect(skip).toBeVisible();
+  await page.goto("/game/judea_samaria_map/");
+  await expect(map).toHaveAttribute("data-kind", "puzzle");
+  await expect(skip).toHaveCount(0);
+});

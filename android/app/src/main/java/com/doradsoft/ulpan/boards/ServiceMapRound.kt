@@ -79,6 +79,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     override val readings = (names + regions).distinctBy { it.text }
     override val varietyKey = board.puzzle + cards.joinToString { it.name }
     override val hint = TimedHint(4000)
+    override val foundation = deal.puzzle
     override val boardWidth = 1100.dp
     override val source = if (deal.puzzle) "גררו כל חלק למקומו במפה, או געו בחלק ואז במקום"
         else "גררו כל שם לאזור שלו, או געו בשם ואז באזור"

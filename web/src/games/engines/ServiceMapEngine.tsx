@@ -120,6 +120,7 @@ function MapBoard({
         : "גררו כל שם לאזור שלו, או געו בשם ואז באזור",
       hasHint: true,
       hintDurationMs: 4000,
+      foundation: puzzle,
     });
   }, [configureStage, question, puzzle, total]);
 

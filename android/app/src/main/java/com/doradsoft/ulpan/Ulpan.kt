@@ -166,6 +166,8 @@ internal class GameOptions(
     val setDifficulty: (Difficulty) -> Unit,
     val soundOn: Boolean,
     val setSound: (Boolean) -> Unit,
+    /** Whether a foundation was completed since the game was opened. Leaving the game forgets it. */
+    val built: MutableState<Boolean> = mutableStateOf(false),
 )
 
 internal val LocalGameOptions = compositionLocalOf { GameOptions(Difficulty.BIG, {}, true, {}) }
@@ -235,12 +237,13 @@ fun Ulpan() {
         } else {
             // Freeze the reading for this session, even if midnight passes during a game.
             val today = rememberSaveable { HebrewDay.today() }
+            val built = rememberSaveable { mutableStateOf(false) }
             val options = GameOptions(level, {
                 if (it in current.levels) {
                     level = it
                     Analytics.visit.level(it)
                 }
-            }, soundOn, { soundOn = it })
+            }, soundOn, { soundOn = it }, built)
             CompositionLocalProvider(LocalGameOptions provides options) {
                 when (current) {
                     Game.GATES -> key(level) { GatesScreen(home, level) }

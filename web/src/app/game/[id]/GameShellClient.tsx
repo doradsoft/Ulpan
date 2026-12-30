@@ -298,6 +298,8 @@ export function GameShellClient({
   const [stage, setStage] = useState(0);
   const [dealNonce, setDealNonce] = useState(0);
   const [solved, setSolved] = useState(false);
+  // Whether a foundation was completed. It lives with the screen, so opening the game again forgets it.
+  const [built, setBuilt] = useState(false);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [retryNotice, setRetryNotice] = useState(false);
   const [hintActive, setHintActive] = useState(false);
@@ -508,6 +510,7 @@ export function GameShellClient({
         return;
       }
       setSolved(true);
+      if (stageCfg.foundation) setBuilt(true);
       setExplanation(options?.explanation ?? null);
 
       const isFinal = stage + 1 >= stageCfg.total;
@@ -522,7 +525,7 @@ export function GameShellClient({
         reader.playApplauseOnly(applauseKind);
       }
     },
-    [dismissHint, reader, solved, stage, stageCfg.total],
+    [dismissHint, reader, solved, stage, stageCfg.foundation, stageCfg.total],
   );
 
   const handleAdvance = useCallback(() => {
@@ -750,6 +753,19 @@ export function GameShellClient({
             label={stageCfg.advanceLabel}
             onAdvance={handleAdvance}
           />
+        )}
+        {!solved && built && stageCfg.foundation && !isFinalStage && (
+          <button
+            type="button"
+            className="skip-btn"
+            data-testid="skip-button"
+            onClick={() => {
+              dismissHint();
+              handleAdvance();
+            }}
+          >
+            דילוג לשלב הבא
+          </button>
         )}
       </footer>
 

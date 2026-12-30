@@ -159,6 +159,7 @@ private fun Cabin(day: Day, side: Dp, lit: Boolean, modifier: Modifier, masked: 
 
 /** The player hangs the seven cabins in their order. The wheel turns by one day each time, and spins when the week is whole. */
 internal class BuildWeekRound(val tray: List<Day>) : Challenge {
+    override val foundation = true
     override val question = buildQuestion
     override val source = "תלו את הימים לפי הסדר, מיום ראשון ועד שבת"
     override val readings = Day.entries.map { it.label }

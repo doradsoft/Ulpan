@@ -91,4 +91,27 @@ final class ServiceMapTests: XCTestCase {
         }
         XCTAssertTrue(round.hand.isEmpty)
     }
+
+    @MainActor
+    func testAFoundationCanBeSkippedOnlyAfterItWasCompletedInThisVisit() throws {
+        let card = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "JUDEA_SAMARIA_MAP" })
+        let reader = BoardReader()
+        reader.soundOn = false
+        let first = GameSession(lesson: card, level: .big, today: .today(), reader: reader)
+        first.begin(total: 3, question: "", foundation: true)
+        XCTAssertFalse(first.canSkip)
+        first.answer(true)
+        first.jump(to: 1, solved: false)
+        first.begin(total: 3, question: "")
+        XCTAssertFalse(first.canSkip)
+        for next in [first.restarted(at: nil), first.restarted(at: .little)] {
+            next.begin(total: 3, question: "", foundation: true)
+            XCTAssertTrue(next.canSkip)
+            next.answer(true)
+            XCTAssertFalse(next.canSkip)
+        }
+        let opened = GameSession(lesson: card, level: .big, today: .today(), reader: reader)
+        opened.begin(total: 3, question: "", foundation: true)
+        XCTAssertFalse(opened.canSkip)
+    }
 }

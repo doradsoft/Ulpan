@@ -42,6 +42,8 @@ internal interface Challenge {
     fun minimumHeightFor(width: Dp): Dp = minimumHeight
     val boardWidth: Dp get() = 940.dp
     val stepsPerPhase: Int? get() = null
+    /** Later rounds build on this one. After it was completed once, it can be skipped until the player leaves the game. */
+    val foundation: Boolean get() = false
     val progressValue: Int get() = 0
     val onEnter: (() -> Unit)? get() = null
     fun onNumber(index: Int): Boolean? = null
@@ -94,6 +96,7 @@ internal fun ChallengeRounds(
             }
         }
         val last = index == rounds.lastIndex
+        var built by LocalGameOptions.current.built
         val steps = round.stepsPerPhase
         val phaseSize = steps ?: 1
         val phase = index / phaseSize + 1
@@ -135,6 +138,7 @@ internal fun ChallengeRounds(
                 Analytics.visit.mistake()
             }
             solved = correct
+            if (correct && round.foundation) built = true
             val applause = Applause.forCompletion(correct, last)
             val response = if (correct) round.completionReading else round.missReading
             val followUp = if (correct) null else retry
@@ -152,6 +156,11 @@ internal fun ChallengeRounds(
                 current = nextDeal()
                 index = 0
             } else index++
+        }
+        fun skip() {
+            if (solved || last || index != boardIndex || current.first != seed) return
+            reader.stop()
+            index++
         }
 
         // Let the system text field own focus, digits and Enter while copying a word.
@@ -192,28 +201,32 @@ internal fun ChallengeRounds(
                     }
                     val footer = if (!solved && caption != null) Modifier.height(captionHeight)
                         else Modifier.widthIn(max = 420.dp).height(64.dp)
-                    Box(footer.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        when {
-                            solved -> AdvanceButton(
-                                when {
-                                    last -> "משחק נוסף"
-                                    endOfPhase -> "לשלב הבא"
-                                    else -> "לסבב הבא"
-                                }, last || game == Game.TYPING, index, if (last) "replay-rounds" else "next-round", ::advance,
-                            )
-                            mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
-                            reader.failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("ההקראה אינה זמינה", color = Teal, fontFamily = Body,
-                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                                caption?.invoke()
+                    val skippable = round.foundation && built && !solved && !last
+                    Row(footer.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            when {
+                                solved -> AdvanceButton(
+                                    when {
+                                        last -> "משחק נוסף"
+                                        endOfPhase -> "לשלב הבא"
+                                        else -> "לסבב הבא"
+                                    }, last || game == Game.TYPING, index, if (last) "replay-rounds" else "next-round", ::advance,
+                                )
+                                mistakes > 0 -> RetryMessage(reader.highlightFor(retry))
+                                reader.failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("ההקראה אינה זמינה", color = Teal, fontFamily = Body,
+                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                    caption?.invoke()
+                                }
+                                caption != null -> caption()
+                                else -> BasicText(if (steps == null) round.source
+                                    else "סבב $step מתוך $steps · ${round.source}", maxLines = 2,
+                                    autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),
+                                    style = TextStyle(color = Color(0xFF795124), fontFamily = Heading,
+                                        fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center))
                             }
-                            caption != null -> caption()
-                            else -> BasicText(if (steps == null) round.source
-                                else "סבב $step מתוך $steps · ${round.source}", maxLines = 2,
-                                autoSize = TextAutoSize.StepBased(11.sp, 18.sp, 0.5.sp),
-                                style = TextStyle(color = Color(0xFF795124), fontFamily = Heading,
-                                    fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center))
                         }
+                        if (skippable) SkipButton(::skip)
                     }
                 }
             }
