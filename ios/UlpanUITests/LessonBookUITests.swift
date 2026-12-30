@@ -35,7 +35,7 @@ final class LessonBookUITests: XCTestCase {
     }
 
     /// Swipe to the next or previous month. A failure tells a sheet that sprang back from one that turned without
-    /// updating the title, and whether another swipe works.
+    /// updating the title.
     @MainActor private func turnMonth(_ app: XCUIApplication, from page: Int, forward: Bool,
                                       file: StaticString = #filePath, line: UInt = #line) {
         let target = forward ? page + 1 : page - 1
@@ -47,12 +47,7 @@ final class LessonBookUITests: XCTestCase {
         }
         let reader = app.descendants(matching: .any).matching(identifier: "flip-book").firstMatch
         let seen = "\(reading(app)); reader \(reader.frame); day 15 on sheet \(sheet(page)), on sheet \(sheet(target))"
-        var again = "not tried"
-        if app.buttons["cal-day-\(page - 1)-1"].isHittable, app.buttons["cal-day-\(page - 1)-29"].isHittable {
-            swipeMonth(app, index: page - 1, forward: forward)
-            again = reaches(app, target, timeout: 10) ? "turned" : reading(app)
-        }
-        XCTFail("Expected page \(target), found \(seen); second swipe: \(again)", file: file, line: line)
+        XCTFail("Expected page \(target), found \(seen)", file: file, line: line)
     }
 
     /// A used slip can leave a node with an empty frame. Only a single snapshot is read: the slip can go between two reads,

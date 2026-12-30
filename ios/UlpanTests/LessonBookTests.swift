@@ -16,6 +16,13 @@ final class LessonBookTests: XCTestCase {
         }
     }
 
+    func testATurnedBookIsMeasuredInWholePoints() {
+        // The calendar on a 3x phone, where a one-line question leaves a third of a point.
+        let book = CGSize(width: 416, height: 611.3333129882812).turnedBook
+        XCTAssertEqual(book, CGSize(width: 611, height: 416))
+        XCTAssertEqual(CGSize(width: 560, height: 900).turnedBook, CGSize(width: 900, height: 560))
+    }
+
     func testLockedAndSinglePageLessonsHaveNoTurnControls() {
         for (count, current, enabled) in [(12, 6, false), (1, 0, true), (1, 0, false)] {
             let pages = LessonBookPages(count: count, current: current, unlocked: enabled)

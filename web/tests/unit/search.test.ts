@@ -47,7 +47,7 @@ describe("Home game search", () => {
       expect(eligible({ selectedTopics }).map((card) => card.id)).toEqual([
         "EMERGENCY",
         `${topic}_RANKS`,
-        ...(topic === "MDA" ? [] : [`${topic}_UNITS`]),
+        ...(["MDA", "FIRE_RESCUE"].includes(topic) ? [] : [`${topic}_UNITS`]),
         ...(topic === "IDF" ? [] : [`${topic}_MAP`]),
         `${topic}_DEPOT`,
       ]);
@@ -61,8 +61,8 @@ describe("Home game search", () => {
     }
     const selectedTopics = ["SAFETY", ...services];
     const pool = eligible({ selectedTopics });
-    expect(pool.length).toBe(16);
-    expect(new Set(pool.map((card) => card.id)).size).toBe(16);
+    expect(pool.length).toBe(15);
+    expect(new Set(pool.map((card) => card.id)).size).toBe(15);
     expect(pool.map((card) => card.id)).toContain("ROAD_SAFETY");
     expect(search("חירום", { selectedTopics })).toEqual(["EMERGENCY"]);
   });

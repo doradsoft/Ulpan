@@ -452,7 +452,6 @@ internal fun gameCardStyle(game: Game): Triple<Int, Color, Color> {
         Game.MDA_MAP -> Triple(R.drawable.logo_mda_map, Color(0xFFFFE3E0), Color(0xFFDE9A96))
         Game.MDA_DEPOT -> Triple(R.drawable.logo_mda_depot, Color(0xFFFFE3E0), Color(0xFFDE9A96))
         Game.FIRE_RESCUE_RANKS -> Triple(R.drawable.logo_fire_rescue_ranks, Color(0xFFFFF0CD), Color(0xFFDDA956))
-        Game.FIRE_RESCUE_UNITS -> Triple(R.drawable.logo_fire_rescue_units, Color(0xFFFFF0CD), Color(0xFFDDA956))
         Game.FIRE_RESCUE_MAP -> Triple(R.drawable.logo_fire_rescue_map, Color(0xFFFFF0CD), Color(0xFFDDA956))
         Game.FIRE_RESCUE_DEPOT -> Triple(R.drawable.logo_fire_rescue_depot, Color(0xFFFFF0CD), Color(0xFFDDA956))
         Game.EMERGENCY -> Triple(R.drawable.logo_emergency, Color(0xFFDDF3F7), Color(0xFF77B4C4))
