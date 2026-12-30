@@ -1,5 +1,6 @@
 "use client";
 
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import { Reading } from "@/core/reading";
@@ -507,40 +508,42 @@ export default function PlacementElementsEngine({
 
       {/* Shuffled Piece Tray */}
       <div className={elements ? "element-tray" : "choice-grid"}>
-        {remaining.map((item) => {
-          const isSel = activePiece?.id === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              data-testid={`spatial-piece-${item.id}`}
-              className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-              {...drag((id) => {
-                const slot = current.slots.find((s) => s.id === id);
-                if (slot) placeOn(slot, item);
-              }, "img")}
-              style={
-                elements
-                  ? undefined
-                  : { flexDirection: "column", minHeight: 64 }
-              }
-              onClick={() => {
-                setSelectedId(item.id);
-                speakPiece(item);
-              }}
-            >
-              {item.symbol ? (
-                <MatterSample
-                  name={item.label}
-                  symbol={item.symbol}
-                  number={item.atomicNumber}
-                />
-              ) : (
-                <strong>{item.label}</strong>
-              )}
-            </button>
-          );
-        })}
+        <KeepPlaces>
+          {remaining.map((item) => {
+            const isSel = activePiece?.id === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`spatial-piece-${item.id}`}
+                className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
+                {...drag((id) => {
+                  const slot = current.slots.find((s) => s.id === id);
+                  if (slot) placeOn(slot, item);
+                }, "img")}
+                style={
+                  elements
+                    ? undefined
+                    : { flexDirection: "column", minHeight: 64 }
+                }
+                onClick={() => {
+                  setSelectedId(item.id);
+                  speakPiece(item);
+                }}
+              >
+                {item.symbol ? (
+                  <MatterSample
+                    name={item.label}
+                    symbol={item.symbol}
+                    number={item.atomicNumber}
+                  />
+                ) : (
+                  <strong>{item.label}</strong>
+                )}
+              </button>
+            );
+          })}
+        </KeepPlaces>
       </div>
     </div>
   );

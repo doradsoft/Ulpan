@@ -150,12 +150,12 @@ private fun <L : PuzzleGeometry> PuzzleStage(
                         // Leave stationary presses to the same clickable controls as keyboard users.
                         if (drag != null || (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                             // A drag only borrows the highlight. Canceling preserves any tap selection.
-                            if (drag == null) round.pieceReading(id)?.let { reader.read(it) }
+                            if (drag == null) round.pieceReading(id)?.let(reader::lift)
                             change.consume()
                             drag = Drag(id, change.position)
                             if (!change.pressed && change.position.x >= 0 && change.position.x < size.width &&
                                 change.position.y >= 0 && change.position.y < size.height) {
-                                layout.dropAt(change.position, id)?.let { place(id, it) }
+                                layout.dropAt(change.position, id)?.let { reader.drop { place(id, it) } }
                             }
                         }
                         if (!change.pressed) break

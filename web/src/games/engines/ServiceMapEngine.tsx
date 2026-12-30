@@ -218,7 +218,7 @@ function MapBoard({
       held.moved = true;
       skipClick.current = true;
       setMissed(undefined);
-      reader.speakText(cards[held.card].name);
+      reader.lift(cards[held.card].name);
     }
     float({ card: held.card, x, y });
   }
@@ -227,7 +227,8 @@ function MapBoard({
     if (!held || held.pointer !== event.pointerId) return;
     cancel();
     const at = held.moved && boardPoint(event.clientX, event.clientY);
-    if (at) put(held.card, landing(round, placed, held.card, at));
+    if (at)
+      reader.drop(() => put(held.card, landing(round, placed, held.card, at)));
   }
 
   // A short tap on the map answers with the chosen card. A hold only reads.

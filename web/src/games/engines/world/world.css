@@ -154,6 +154,13 @@
   border-radius: 12px;
   padding: 3px 12px;
   animation: world-shake .34s;
+  /* Out of the layout, so a mistake never moves the board. */
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  width: fit-content;
+  margin-inline: auto;
+  z-index: 2;
+  pointer-events: none;
 }
 .world-face {
   position: relative;

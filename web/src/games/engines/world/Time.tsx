@@ -1,3 +1,4 @@
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { Reading } from "@/core/reading";
 import { type PointerEvent, useState } from "react";
 import {
@@ -165,7 +166,9 @@ export function Week({
       </div>
       {!jump && (
         <div className="world-row world-cabins">
-          {tray.filter((i) => i >= hung).map((i) => cabin(i, true))}
+          <KeepPlaces>
+            {tray.filter((i) => i >= hung).map((i) => cabin(i, true))}
+          </KeepPlaces>
         </div>
       )}
       {msg}

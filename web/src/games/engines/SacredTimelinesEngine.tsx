@@ -1,6 +1,7 @@
 "use client";
 
 import { ArtImage } from "@/components/ArtImage";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import type { Level } from "@/core/types";
@@ -351,35 +352,37 @@ export default function SacredTimelinesEngine({
           width: "100%",
         }}
       >
-        {remaining.map((item) => {
-          const isSel = activePiece?.id === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              {...drag((destination) => placeAt(Number(destination), item))}
-              data-testid={`sacred-piece-${item.id}`}
-              className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
-              style={{ minHeight: 68, justifyContent: "center", gap: 10 }}
-              onClick={() => {
-                setSelectedId(item.id);
-                reader.speakText(item.label.replace(/ · /g, " "));
-              }}
-            >
-              {item.portraits?.map((stem) => (
-                <ArtImage key={stem} stem={stem} className="rabbi-thumb" />
-              ))}
-              <div>
-                {level === 1 && item.yearLabel && (
-                  <div style={{ fontSize: "0.82rem", color: "var(--teal)" }}>
-                    {item.yearLabel}
-                  </div>
-                )}
-                <strong>{item.label}</strong>
-              </div>
-            </button>
-          );
-        })}
+        <KeepPlaces>
+          {remaining.map((item) => {
+            const isSel = activePiece?.id === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                {...drag((destination) => placeAt(Number(destination), item))}
+                data-testid={`sacred-piece-${item.id}`}
+                className={`choice-tile spoken-control ${isSel ? "choice-tile--selected" : ""}`}
+                style={{ minHeight: 68, justifyContent: "center", gap: 10 }}
+                onClick={() => {
+                  setSelectedId(item.id);
+                  reader.speakText(item.label.replace(/ · /g, " "));
+                }}
+              >
+                {item.portraits?.map((stem) => (
+                  <ArtImage key={stem} stem={stem} className="rabbi-thumb" />
+                ))}
+                <div>
+                  {level === 1 && item.yearLabel && (
+                    <div style={{ fontSize: "0.82rem", color: "var(--teal)" }}>
+                      {item.yearLabel}
+                    </div>
+                  )}
+                  <strong>{item.label}</strong>
+                </div>
+              </button>
+            );
+          })}
+        </KeepPlaces>
       </div>
     </div>
   );

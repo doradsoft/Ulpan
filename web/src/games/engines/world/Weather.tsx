@@ -1,3 +1,4 @@
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { Reading } from "@/core/reading";
 import { useState } from "react";
 import { NumericGuide } from "../NumericGuide";
@@ -256,20 +257,22 @@ function Clothes({ p, round }: { p: Board; round: Dress }) {
         />
       </div>
       <div className="world-row">
-        {tray
-          .filter((id) => !worn.includes(id))
-          .map((id) => (
-            <button
-              key={id}
-              type="button"
-              {...drag(() => add(id))}
-              onClick={() => add(id)}
-              data-lit={p.hintActive && day.fits.includes(id)}
-            >
-              <Art pic={`item_${wearFile(id)}`} />
-              {p.data.wear[id].name}
-            </button>
-          ))}
+        <KeepPlaces>
+          {tray
+            .filter((id) => !worn.includes(id))
+            .map((id) => (
+              <button
+                key={id}
+                type="button"
+                {...drag(() => add(id))}
+                onClick={() => add(id)}
+                data-lit={p.hintActive && day.fits.includes(id)}
+              >
+                <Art pic={`item_${wearFile(id)}`} />
+                {p.data.wear[id].name}
+              </button>
+            ))}
+        </KeepPlaces>
       </div>
       {msg}
     </>
