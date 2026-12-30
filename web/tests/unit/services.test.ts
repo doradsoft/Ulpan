@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { DealHistory } from "../../src/core/dealHistory";
 import type { CatalogData } from "../../src/core/types";
 import {
   type Service,
   dealService,
+  serviceGroups,
   serviceNames,
 } from "../../src/games/engines/services";
 import {
@@ -76,11 +78,33 @@ test("Each service owns age-appropriate cards and a complete ordered set of badg
   }
 });
 
-test("Shuffling never changes the rank answers or asks children to choose between identical parents", () => {
+test("Every insignia has its own picture and a description that does not name its unit", () => {
+  for (const [id, { insignia }] of Object.entries(services)) {
+    expect(insignia.length > 0).toBe(["IDF", "POLICE"].includes(id));
+    if (insignia.length)
+      for (const level of [2, 3])
+        expect(insignia.some((set) => set.levels.includes(level))).toBe(true);
+    for (const set of insignia) {
+      expect(set.units.length).toBeGreaterThanOrEqual(6);
+      for (const key of ["name", "look", "art"] as const)
+        expect(new Set(set.units.map((unit) => unit[key])).size).toBe(
+          set.units.length,
+        );
+      for (const { art } of set.units)
+        expect(existsSync(`public/generated/art/${art}.webp`)).toBe(true);
+      expect(existsSync(`public/generated/art/${set.wear.figure}.webp`)).toBe(
+        true,
+      );
+    }
+  }
+});
+
+test("Shuffling never changes the rank answers and every insignia is worn by its own unit", () => {
   for (const service of Object.values(services)) {
     for (const level of [2, 3] as const) {
       const arrangements = new Set<string>();
       const shown = new Set<string>();
+      const worn = new Set<string>();
       for (let seed = 1; seed <= 400; seed++) {
         // Spread the seeds, since close ones open with close numbers.
         let state = (seed * 5_000_011) % 2147483647;
@@ -89,7 +113,7 @@ test("Shuffling never changes the rank answers or asks children to choose betwee
           return state / 2147483647;
         };
         const ranks = dealService(service, true, level, rng);
-        const track = service.tracks.find((t) => t.name === ranks.track)!;
+        const track = service.tracks.find((t) => t.name === ranks.title)!;
         expect(ranks.slots.length).toBe(3);
         expect(new Set(ranks.slots).size).toBe(3);
         if (level === 3) {
@@ -108,19 +132,32 @@ test("Shuffling never changes the rank answers or asks children to choose betwee
           );
           shown.add(rank.art!);
         }
-        if (!service.units.length) {
+        if (!service.insignia.length) {
           arrangements.add(JSON.stringify([ranks.slots, ranks.tray]));
           continue;
         }
         const units = dealService(service, false, level, rng);
-        expect(new Set(units.slots.map((slot) => slot.clue)).size).toBe(3);
+        const set = service.insignia.find((s) => s.name === units.title)!;
+        expect(set.levels).toContain(level);
+        expect(units.wear).toEqual(set.wear);
+        expect(units.slots.length).toBe(3);
+        // Two insignia of the older players have no place.
+        expect(new Set(units.tray).size).toBe(level === 3 ? 5 : 3);
         for (const slot of units.slots) {
-          const unit = service.units.find((item) => item.name === slot.name)!;
-          expect(slot.clue).toBe(level === 2 ? unit.role : unit.parent);
           expect(units.tray).toContain(slot);
+          worn.add(slot.art);
         }
+        for (const piece of units.tray)
+          expect(set.units as unknown[]).toContain(piece);
         arrangements.add(JSON.stringify(units.slots));
       }
+      expect(worn).toEqual(
+        new Set(
+          service.insignia
+            .filter((set) => set.levels.includes(level))
+            .flatMap((set) => set.units.map((unit) => unit.art)),
+        ),
+      );
       expect(arrangements.size).toBeGreaterThan(1);
       expect(shown.size).toBe(
         service.tracks.flatMap((track) => track.ranks).length,
@@ -161,4 +198,18 @@ test("Every depot deals four solvable boards and only gives credit for the assig
       }
     }
   }
+});
+
+test("Every set of insignia is played before one comes back", () => {
+  DealHistory.resetForTests();
+  const groups = serviceGroups(services.IDF, false, 3);
+  expect(groups.length).toBeGreaterThan(3);
+  const played = groups.map(
+    () => DealHistory.pickSubjects("sets", groups, (name) => name, 1)[0],
+  );
+  expect(new Set(played)).toEqual(new Set(groups));
+  for (const group of groups)
+    expect(dealService(services.IDF, false, 3, Math.random, group).title).toBe(
+      group,
+    );
 });

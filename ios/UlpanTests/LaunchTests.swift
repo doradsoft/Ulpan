@@ -26,12 +26,13 @@ final class LaunchTests: XCTestCase {
 
     @MainActor
     func testServiceChartsAcceptCorrectionsThroughTheHostedBoard() async throws {
-        let charts: [(String, ServiceRound.Task)] = [("POLICE_RANKS", .order), ("IDF_UNITS", .parent)]
-        for (id, task) in charts {
-            try await checkRounds(id, .teen, [task.rawValue]) { s in
+        // Two of the five insignia belong to nobody, so every place turns them down.
+        let charts = [("POLICE_RANKS", ServiceRound.Task.order.rawValue, 3), ("POLICE_UNITS", "איזה סמל שייך לכל שוטר?", 5)]
+        for (id, question, cards) in charts {
+            try await checkRounds(id, .teen, [question]) { s in
                 let choose = try XCTUnwrap(s.onNumber)
                 var open = Set(0..<3)
-                for card in 0..<3 {
+                for card in 0..<cards where !s.solved {
                     for target in open.sorted() {
                         let before = s.pairs.answers
                         choose(card)
@@ -42,9 +43,10 @@ final class LaunchTests: XCTestCase {
                         }
                         XCTAssertTrue(s.retrying)
                     }
-                    XCTAssertEqual(open.count, 2 - card)
-                    XCTAssertEqual(s.solved, card == 2)
+                    XCTAssertGreaterThanOrEqual(open.count, 2 - card)
+                    XCTAssertEqual(s.solved, open.isEmpty)
                 }
+                XCTAssertTrue(s.solved)
                 XCTAssertFalse(s.hint)
             }
         }

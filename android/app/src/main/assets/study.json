@@ -1626,15 +1626,28 @@
   "IDF_UNITS": {
     "title": "יחידות בצה״ל",
     "passages": [],
-    "explanation": "החילות בתרשים שייכים לזרועות או לאגפים בצה״ל. לפעמים שני חילות שייכים לאותו אגף.",
-    "diagram": "מה עושה כל חיל ולמי הוא שייך?",
+    "explanation": "חייל עונד סימנים שמראים לאיזו יחידה הוא שייך: כומתה על הראש, תג על הכתף וסיכה על החזה.",
+    "diagram": "איך מזהים חייל לפי המדים?",
     "cards": [
-      {"title": "חיל השריון", "detail": "חיל השריון שייך לזרוע היבשה. בחיל מכשירים צוותי טנקים.", "art": ["logo_idf_units"]},
-      {"title": "חיל החינוך והנוער", "detail": "חיל החינוך והנוער שייך לאגף כוח האדם. הוא מארגן פעילויות חינוך לחיילים.", "art": ["logo_idf_units", "object_books"]},
-      {"title": "חיל הרפואה", "detail": "חיל הרפואה שייך לאגף הטכנולוגיה והלוגיסטיקה. הוא מעניק טיפול רפואי לחיילים.", "art": ["logo_idf_units", "🩺"]},
-      {"title": "חיל משאבי האנוש", "detail": "חיל משאבי האנוש שייך לאגף כוח האדם. הוא עוסק בשיבוץ חיילים לתפקידים.", "art": ["logo_idf_units", "📋"]}
+      {"title": "גולני", "subtitle": "כומתות", "detail": "כומתה חומה.", "art": ["insignia_beret_golani"]},
+      {"title": "גבעתי", "subtitle": "כומתות", "detail": "כומתה סגולה.", "art": ["insignia_beret_givati"]},
+      {"title": "הצנחנים", "subtitle": "כומתות", "detail": "כומתה אדומה.", "art": ["insignia_beret_paratroopers"]},
+      {"title": "הנח״ל", "subtitle": "כומתות", "detail": "כומתה ירוקה בהירה.", "art": ["insignia_beret_nahal"]},
+      {"title": "כפיר", "subtitle": "כומתות", "detail": "כומתה מנומרת.", "art": ["insignia_beret_kfir"]},
+      {"title": "חיל השריון", "subtitle": "כומתות", "detail": "כומתה שחורה, ובסמל שעליה טנק.", "art": ["insignia_beret_armor"]},
+      {"title": "חטיבת גולני", "subtitle": "תגי החטיבות", "detail": "עץ ירוק עם שורשים.", "art": ["insignia_brigade_golani"]},
+      {"title": "חטיבת הצנחנים", "subtitle": "תגי החטיבות", "detail": "נחש עם כנפיים.", "art": ["insignia_brigade_paratroopers"]},
+      {"title": "חטיבת הקומנדו", "subtitle": "תגי החטיבות", "detail": "סכין וחץ מעוקל, שיוצרים יחד את האות קו״ף.", "art": ["insignia_brigade_commando"]},
+      {"title": "פיקוד הצפון", "subtitle": "תגי הפיקודים והזרועות", "detail": "ראש של צבי.", "art": ["insignia_command_north"]},
+      {"title": "פיקוד המרכז", "subtitle": "תגי הפיקודים והזרועות", "detail": "אריה הולך.", "art": ["insignia_command_center"]},
+      {"title": "פיקוד הדרום", "subtitle": "תגי הפיקודים והזרועות", "detail": "שועל יושב.", "art": ["insignia_command_south"]},
+      {"title": "חטיבת הראל", "subtitle": "מלחמת העצמאות", "detail": "שיבולים על רקע שחור. לחטיבת הנגב תג דומה, על רקע חום.", "art": ["insignia_brigade_1948_harel", "insignia_brigade_1948_negev"]},
+      {"title": "יחידת עוקץ", "subtitle": "סיכות לוחם", "detail": "כלב עם כנפיים. ביחידה משרתים כלבים עם הלוחמים.", "art": ["insignia_pin_oketz"]},
+      {"title": "שייטת שלוש עשרה", "subtitle": "סיכות לוחם", "detail": "כנפי עטלף.", "art": ["insignia_pin_shayetet"]},
+      {"title": "חיל הרפואה", "subtitle": "סמלי החילות", "detail": "נחש כרוך על מטה.", "art": ["insignia_corps_medical"]},
+      {"title": "הפרקליטות הצבאית", "subtitle": "סמלי החילות", "detail": "מאזניים וחרב.", "art": ["insignia_corps_advocate"]}
     ],
-    "caption": "מצאו שני חילות ששייכים לאגף כוח האדם. במה שונים התפקידים שלהם?"
+    "caption": "שלושת הפיקודים בחרו בעלי חיים. איזה בעל חיים מופיע בתג של כל פיקוד?"
   },
   "IDF_DEPOT": {
     "title": "מחסן צה״ל",
@@ -1679,14 +1692,20 @@
   "POLICE_UNITS": {
     "title": "יחידות במשטרה",
     "passages": [],
-    "explanation": "אגף במשטרה כולל כמה יחידות. כל יחידה מתמחה בתחום מסוים. נסו לזהות את התחום לפי שם האגף.",
-    "diagram": "מה הקשר בין היחידה לאגף?",
+    "explanation": "לכל יחידה במשטרה יש סמל משלה. בסמל מופיע לפעמים רמז לתפקיד: מנעול, מאזניים או לחיצת יד.",
+    "diagram": "מה הסמל מגלה על היחידה?",
     "cards": [
-      {"title": "משטרת התנועה הארצית", "detail": "משטרת התנועה הארצית שייכת לאגף התנועה. השוטרים אוכפים את חוקי התנועה בכבישים.", "art": ["logo_police_units", "object_symbol_light"]},
-      {"title": "חטיבת הזיהוי הפלילי", "detail": "חטיבת הזיהוי הפלילי שייכת לאגף החקירות והמודיעין. בחטיבה בודקים בין השאר טביעות אצבע.", "art": ["logo_police_units", "🔍"]},
-      {"title": "מחלקת מתנדבים", "detail": "מחלקת מתנדבים שייכת לאגף קהילות ומתנדבים. היא מלווה אזרחים שמתנדבים במשטרה.", "art": ["logo_police_units", "🤝"]}
+      {"title": "משמר הגבול", "subtitle": "סמלי יחידות המשטרה", "detail": "מגדל שמירה על רקע ירוק.", "art": ["insignia_police_border"]},
+      {"title": "המערך האווירי", "subtitle": "סמלי יחידות המשטרה", "detail": "כוכב עם כנפיים כסופות. השוטרים במערך טסים במסוקים.", "art": ["insignia_police_air"]},
+      {"title": "מערך החבלה", "subtitle": "סמלי יחידות המשטרה", "detail": "פצצה עם להבה וכנפיים אדומות. החבלנים בודקים חפצים חשודים.", "art": ["insignia_police_bombs"]},
+      {"title": "חטיבת רישוי ואבטחה", "subtitle": "סמלי יחידות המשטרה", "detail": "מגן עם מנעול וחרב.", "art": ["insignia_police_licensing"]},
+      {"title": "חטיבת התביעות", "subtitle": "סמלי יחידות המשטרה", "detail": "מאזניים, סימן למשפט, וכוכב תכול.", "art": ["insignia_police_prosecution"]},
+      {"title": "היחידה למשא ומתן", "subtitle": "סמלי יחידות המשטרה", "detail": "לחיצת יד על כוכב.", "art": ["insignia_police_negotiation"]},
+      {"title": "חטיבת השיטור", "subtitle": "סמלי יחידות המשטרה", "detail": "חרב כחולה עם כנפיים.", "art": ["insignia_police_patrol"]},
+      {"title": "יחידת הימ״ם", "subtitle": "סמלי יחידות המשטרה", "detail": "רימון, כנפיים וענפי זית.", "art": ["insignia_police_yamam"]},
+      {"title": "המשמר האזרחי", "subtitle": "סמלי יחידות המשטרה", "detail": "משפחה ליד סמל המשטרה.", "art": ["insignia_police_civil_guard"]}
     ],
-    "caption": "באיזה אגף אוכפים את חוקי התנועה? באיזה אגף בודקים טביעות אצבע?"
+    "caption": "באילו סמלים יש כנפיים? באילו מהם הכנפיים מרמזות על תעופה?"
   },
   "POLICE_MAP": {
     "title": "מחוזות המשטרה",

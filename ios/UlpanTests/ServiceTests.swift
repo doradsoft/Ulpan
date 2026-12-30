@@ -63,7 +63,7 @@ final class ServiceTests: XCTestCase {
                 for _ in 0..<400 {
                     let round = ServiceRound(card, level: level)
                     let track = try XCTUnwrap(pack.tracks.first { $0.name == round.heading })
-                    XCTAssertEqual(round.task, level == .teen ? .order : .insignia)
+                    XCTAssertEqual(round.ordering, level == .teen)
                     XCTAssertEqual(Set(round.targets.map(\.name)).count, 3)
                     let places = try round.targets.map { pair in
                         let place = try XCTUnwrap(track.ranks.firstIndex { $0.name == pair.name })
@@ -83,33 +83,58 @@ final class ServiceTests: XCTestCase {
         }
     }
 
-    func testUnitCluesAreDistinctEvenWithSeveralUnitsUnderOneParent() throws {
+    func testEveryInsigniaIsDescribedAndWornByItsOwnUnit() throws {
+        for topic in tracks.keys {
+            let sets = try XCTUnwrap(ServicePack.all[topic]).insignia
+            XCTAssertEqual(sets.isEmpty, !["IDF", "POLICE"].contains(topic))
+            for set in sets {
+                XCTAssertNotNil(Art.load(set.wear.figure), set.wear.figure)
+                XCTAssertEqual(Set(set.units.map(\.look)).count, set.units.count)
+                for unit in set.units { XCTAssertNotNil(Art.load(unit.art), unit.art) }
+            }
+        }
         for topic in ["IDF", "POLICE"] {
             let card = try lesson(topic, "UNITS")
-            let pack = ServicePack.pack(for: card)
-            let title = try XCTUnwrap(Catalog.shared.topics.first { $0.id == topic })
-            XCTAssertEqual(answerReading(title.name)?.text, title.name)
+            let sets = ServicePack.pack(for: card).insignia
             for level in card.levels {
-                for _ in 0..<8 {
+                var shown = Set<String>()
+                for _ in 0..<1000 {
                     let round = ServiceRound(card, level: level)
-                    XCTAssertEqual(round.heading, title.name)
-                    XCTAssertEqual(round.task, level == .teen ? .parent : .role)
-                    XCTAssertEqual(Set(round.targets.map(\.clue)).count, 3)
-                    XCTAssertEqual(Set(round.targets.map(\.name)).count, 3)
-                    for pair in round.targets {
-                        let unit = try XCTUnwrap(pack.units.first { $0.name == pair.name })
-                        XCTAssertEqual(pair.clue, level == .teen ? unit.parent : unit.role)
-                        XCTAssertNil(pair.badge)
+                    let set = try XCTUnwrap(sets.first { $0.name == round.heading })
+                    XCTAssertTrue(set.levels.contains(level.rawValue))
+                    XCTAssertEqual(round.question, set.question)
+                    XCTAssertEqual(round.wear?.figure, set.wear.figure)
+                    XCTAssertEqual(round.targets.count, 3)
+                    // Two insignia of the older players have no place.
+                    XCTAssertEqual(Set(round.pieces.map(\.badge)).count, level == .teen ? 5 : 3)
+                    for piece in round.pieces {
+                        let unit = try XCTUnwrap(set.units.first { $0.art == piece.badge })
+                        XCTAssertEqual([piece.name, piece.clue], [unit.name, unit.look])
                     }
+                    shown.formUnion(round.targets.map(\.badge))
                     checkCorrections(round)
                 }
+                XCTAssertEqual(shown, Set(sets.filter { $0.levels.contains(level.rawValue) }.flatMap { $0.units.map(\.art) }))
             }
         }
     }
 
+    @MainActor
+    func testEverySetIsPlayedBeforeOneComesBack() throws {
+        let card = try lesson("IDF", "UNITS")
+        let groups = ServiceRound.groups(card, level: .teen)
+        XCTAssertGreaterThan(groups.count, 3)
+        let played = groups.map { _ in
+            DealHistory.pickSubjects(key: "sets", from: groups, count: 1, id: { $0 })[0]
+        }
+        XCTAssertEqual(Set(played), Set(groups))
+        for group in groups { XCTAssertEqual(ServiceRound(card, level: .teen, group: group).heading, group) }
+    }
+
     private func checkCorrections(_ deal: ServiceRound) {
         var round = deal
-        XCTAssertEqual(round.cards.sorted(), [0, 1, 2])
+        XCTAssertEqual(round.cards.sorted(), Array(round.pieces.indices))
+        if round.pieces.count > 3 { XCTAssertEqual(round.put(3, at: 0), .retry) }
         XCTAssertEqual(round.put(2, at: 2), .placed)
         XCTAssertEqual(round.put(0, at: 2), .ignore)
         XCTAssertEqual(round.put(2, at: 0), .ignore)

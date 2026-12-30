@@ -16,7 +16,7 @@ import {
   type ServiceRound,
   type ServiceSlot,
   dealService,
-  serviceNames,
+  serviceGroups,
 } from "./services";
 
 export default function ServicesEngine(props: GameEngineProps) {
@@ -33,17 +33,21 @@ export default function ServicesEngine(props: GameEngineProps) {
   const ranks = card.id.endsWith("_RANKS");
   const depot = card.id.endsWith("_DEPOT");
   const key = `${card.id}:${level}`;
-  const round = useMemo(
-    () =>
-      service && !depot
-        ? DealHistory.dealFresh(
-            key,
-            (board) => JSON.stringify([board.slots, board.tray]),
-            () => dealService(service, ranks, level),
-          )
-        : null,
-    [key, service, ranks, depot, level, dealNonce],
-  );
+  const round = useMemo(() => {
+    if (!service || depot) return null;
+    // Both levels share the cycle, so a track or a set comes back after all the others.
+    const [group] = DealHistory.pickSubjects(
+      card.id,
+      serviceGroups(service, ranks, level),
+      (name) => name,
+      1,
+    );
+    return DealHistory.dealFresh(
+      key,
+      (board) => JSON.stringify([board.slots, board.tray]),
+      () => dealService(service, ranks, level, Math.random, group),
+    );
+  }, [key, card.id, service, ranks, depot, level, dealNonce]);
   if (failed || (data && !service))
     return <p role="alert">לא ניתן לטעון את המשחק. נסו לרענן את הדף.</p>;
   if (!service) return <p role="status">טוענים…</p>;
@@ -51,21 +55,13 @@ export default function ServicesEngine(props: GameEngineProps) {
     return <WarehouseEngine {...props} equipment={service.equipment} />;
   return (
     round && (
-      <MatchingBoard
-        {...props}
-        key={`${key}:${dealNonce}`}
-        round={round}
-        chart={!ranks}
-        title={round.track ?? serviceNames[topic]}
-      />
+      <MatchingBoard {...props} key={`${key}:${dealNonce}`} round={round} />
     )
   );
 }
 
 function MatchingBoard({
   round,
-  title,
-  chart,
   configureStage,
   solved,
   paused,
@@ -74,12 +70,11 @@ function MatchingBoard({
   reader,
 }: GameEngineProps & {
   round: ServiceRound;
-  title: string;
-  chart: boolean;
 }) {
-  const { slots, tray, ordered, question } = round;
+  const { slots, tray, ordered, question, title, wear } = round;
   const [placed, setPlaced] = useState<ServiceSlot[]>([]);
   const [selected, select] = useState<ServiceSlot>();
+  const [target, setTarget] = useState<number>();
   const [wrong, setWrong] = useState<number>();
   useEffect(() => {
     configureStage({
@@ -90,7 +85,9 @@ function MatchingBoard({
     });
   }, [configureStage, question]);
   const hint = hintActive
-    ? (selected ?? tray.find((item) => !placed.includes(item)))
+    ? slots.includes(selected!)
+      ? selected
+      : slots.find((item) => !placed.includes(item))
     : undefined;
   function place(piece: ServiceSlot, index: number) {
     if (
@@ -100,6 +97,7 @@ function MatchingBoard({
       placed.includes(slots[index])
     )
       return;
+    setTarget(undefined);
     if (piece !== slots[index]) {
       setWrong(index);
       select(piece);
@@ -125,7 +123,7 @@ function MatchingBoard({
       className={styles.board}
       data-testid="service-board"
       data-drop-board
-      data-chart={chart || undefined}
+      data-wear={wear ? tray.length : undefined}
       data-ordered={ordered || undefined}
     >
       <button
@@ -138,17 +136,20 @@ function MatchingBoard({
       <div className={styles.slots} data-drop-tolerance="0.08">
         {slots.map((slot, index) => {
           const filled = placed.includes(slot);
-          const prompt = ordered ? String(index + 1) : slot.clue;
+          const prompt = ordered
+            ? String(index + 1)
+            : wear
+              ? slot.name
+              : undefined;
           const label = filled
-            ? [prompt, slot.name].filter(Boolean).join(", ")
+            ? [prompt, wear ? slot.look : slot.name].filter(Boolean).join(", ")
             : (prompt ?? `סמל דרגה ${index + 1}`);
           // Reading the name of an unlabelled insignia would give away the answer.
-          const preview = filled
-            ? () => reader.speakText(slot.name)
-            : ordered
-              ? () => reader.speakReading(spokenNumber(index + 1))
-              : slot.clue
-                ? () => reader.speakText(slot.clue!)
+          const preview =
+            filled || wear
+              ? () => reader.speakText(slot.name)
+              : ordered
+                ? () => reader.speakReading(spokenNumber(index + 1))
                 : reader.stop;
           return (
             <div
@@ -161,25 +162,43 @@ function MatchingBoard({
                 testId={`service-slot-${index}`}
                 destination={filled ? undefined : String(index)}
                 correct={filled}
+                selected={target === index}
                 wrong={wrong === index}
                 disabled={paused}
                 submitsOnTap={!!selected && !filled}
                 onPreview={preview}
                 onSelect={() => {
-                  if (!filled && selected) place(selected, index);
+                  if (filled) return;
+                  if (selected) place(selected, index);
+                  else setTarget(target === index ? undefined : index);
                 }}
               >
                 {ordered ? (
                   <span className={styles.step}>{index + 1}</span>
-                ) : slot.art ? (
-                  <ArtImage stem={slot.art} className={styles.badge} eager />
+                ) : wear ? (
+                  <span className={styles.figure}>
+                    <ArtImage stem={wear.figure} eager />
+                    {filled && (
+                      <span
+                        style={{
+                          left: `${wear.x * 100}%`,
+                          top: `${wear.y * 100}%`,
+                          width: `${wear.size * 100}%`,
+                        }}
+                      >
+                        <ArtImage stem={slot.art} eager />
+                      </span>
+                    )}
+                  </span>
                 ) : (
-                  <span className={styles.clue}>{text(slot.clue!)}</span>
+                  <ArtImage stem={slot.art} className={styles.badge} eager />
                 )}
                 <span className={styles.answer}>
-                  {filled ? (
+                  {wear ? (
+                    text(slot.name)
+                  ) : filled ? (
                     <>
-                      {ordered && slot.art && (
+                      {ordered && (
                         <ArtImage stem={slot.art} className={styles.badge} />
                       )}
                       {text(slot.name)}
@@ -198,23 +217,27 @@ function MatchingBoard({
           <div key={item.name} data-hint={hint === item || undefined}>
             {!placed.includes(item) && (
               <ChoiceButton
-                label={item.name}
+                label={item.look ?? item.name}
                 className={styles.piece}
                 selected={selected === item}
                 pressed={selected === item}
                 disabled={paused || solved}
-                submitsOnTap={false}
-                onPreview={() => reader.speakText(item.name)}
+                submitsOnTap={target !== undefined}
+                onPreview={() => reader.speakText(item.look ?? item.name)}
                 onSelect={() => {
+                  if (target !== undefined) return place(item, target);
                   setWrong(undefined);
                   select(selected === item ? undefined : item);
                 }}
-                dragPiece={drag((target) => place(item, Number(target)))}
+                dragPiece={drag(
+                  (target) => place(item, Number(target)),
+                  wear && "img",
+                )}
               >
-                {ordered && item.art && (
+                {(ordered || wear) && (
                   <ArtImage stem={item.art} className={styles.badge} eager />
                 )}
-                {text(item.name)}
+                {!wear && text(item.name)}
               </ChoiceButton>
             )}
           </div>
