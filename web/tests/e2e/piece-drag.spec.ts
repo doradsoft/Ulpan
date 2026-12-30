@@ -55,6 +55,34 @@ test("dragging the animal itself overrides an earlier selection and leaves a loc
   await expect(animals).toHaveCount(before - 2);
 });
 
+for (const [name, waiting] of [
+  ["animal_silhouettes", "[data-drag-piece]"],
+  ["animal_homes", "[data-drag-piece], [data-destination]"],
+])
+  test(`nothing moves by itself after a drop in ${name}`, async ({ page }) => {
+    await start(page, name);
+    const places = () =>
+      page.locator(waiting).evaluateAll((all) =>
+        all.map((e) => {
+          const { x, y } = e.getBoundingClientRect();
+          return [e.innerHTML, `${Math.round(x)},${Math.round(y)}`] as const;
+        }),
+      );
+    const count = await tray(page).count();
+    for (let i = 0; (await tray(page).count()) === count; i++) {
+      const before = new Map(await places());
+      await tray(page).first().dragTo(openSlots(page).nth(i));
+      await page.waitForTimeout(250);
+      let same = 0;
+      for (const [face, at] of await places()) {
+        if (!before.has(face)) continue;
+        expect(at).toBe(before.get(face));
+        same++;
+      }
+      expect(same).toBeGreaterThan(1);
+    }
+  });
+
 test("a missed drop highlights the attempted shadow, then accepts the right animal without a prior tap", async ({
   page,
 }) => {

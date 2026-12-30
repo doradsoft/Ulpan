@@ -479,7 +479,7 @@ private struct YardBoard: View {
         let lit = thing == yard.picked || thing == hinted, shape = RoundedRectangle(cornerRadius: 18)
         func under(_ point: CGPoint) -> WastePlace? { frames.first { $0.value.contains(point) }?.key }
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("yard")).onChanged { value in
-            if held != thing { s.reader.preview(thing.name) }
+            if held != thing { s.reader.lift(thing.name) }
             held = thing
             drag = value.translation
             over = under(value.location)
@@ -487,7 +487,7 @@ private struct YardBoard: View {
             held = nil
             drag = .zero
             over = nil
-            if let place = under(value.location) { give(thing, place) }
+            if let place = under(value.location) { s.reader.drop { give(thing, place) } }
         }
         return Button { pick(thing) } label: {
             ZStack(alignment: .bottomLeading) {

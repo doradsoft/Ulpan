@@ -20,13 +20,21 @@ struct LessonBookPages {
     }
 }
 
+extension CGSize {
+    /// The bounds of a book turned on its side, in whole points.
+    var turnedBook: CGSize { CGSize(width: height.rounded(.down), height: width.rounded(.down)) }
+}
+
 private extension View {
     /// FlipBook scrolls horizontally. Rotate the Hebrew reader so a rightward
     /// turn goes up, then rotate each sheet back inside its swapped bounds.
+    /// The pager needs whole points: when it is 611⅓ points long, as on a 3x phone,
+    /// a swipe turns the sheet without reporting it, and the title stays on the old month.
     @ViewBuilder func orientBook(_ axis: Axis, sheet: Bool = false) -> some View {
         if axis == .vertical {
             GeometryReader { area in
-                self.frame(width: area.size.height, height: area.size.width)
+                let book = area.size.turnedBook
+                self.frame(width: book.width, height: book.height)
                     .rotationEffect(.degrees(sheet ? 90 : -90))
                     .position(x: area.size.width / 2, y: area.size.height / 2)
             }

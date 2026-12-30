@@ -24,6 +24,7 @@ export function ChoiceButton({
   dragPiece,
   destination,
   dir,
+  style,
 }: {
   label: string;
   className?: string;
@@ -42,6 +43,7 @@ export function ChoiceButton({
   dragPiece?: ReturnType<typeof drag>;
   destination?: string;
   dir?: "ltr" | "rtl";
+  style?: React.CSSProperties;
 }) {
   const handlers = useSpokenControl({
     submitsOnTap,
@@ -70,6 +72,7 @@ export function ChoiceButton({
       data-testid={testId}
       data-destination={disabled ? undefined : destination}
       className={cls}
+      style={style}
       {...handlers}
       {...(dragPiece &&
         !disabled && {

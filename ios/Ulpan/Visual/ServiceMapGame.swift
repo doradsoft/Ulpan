@@ -191,13 +191,13 @@ private struct ServiceMapBoard: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("map")).onChanged { move in
             if held?.card != i {
                 missed = nil
-                s.reader.preview(round.cards[i].name)
+                s.reader.lift(round.cards[i].name)
                 s.pairs.lift()
             }
             held = (i, move.location)
         }.onEnded { move in
             held = nil
-            drop(i, at: boardPoint(CGPoint(x: move.location.x - map.minX, y: move.location.y - map.minY)))
+            s.reader.drop { drop(i, at: boardPoint(CGPoint(x: move.location.x - map.minX, y: move.location.y - map.minY))) }
         }
         let label = VStack(spacing: 2) {
             picture(round.cards[i].region)

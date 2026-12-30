@@ -2,6 +2,7 @@
 
 import { ArtImage } from "@/components/ArtImage";
 import { FlipBook } from "@/components/FlipBook";
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { SpokenText } from "@/components/SpokenText";
 import { DealHistory } from "@/core/dealHistory";
 import { shuffleArray } from "@/core/hebrewCalendar";
@@ -852,37 +853,39 @@ function AnalogClockGame(props: GameEngineProps) {
                 justifyContent: "center",
               }}
             >
-              {lesson.pieces
-                .filter((p) => !placed.includes(p))
-                .map((p) => {
-                  const lbl =
-                    lesson.mode === "minutes"
-                      ? String(p * 5).padStart(2, "0")
-                      : String(p === 0 ? 12 : p);
-                  const active = selectedPiece === p;
-                  return (
-                    <button
-                      key={p}
-                      type="button"
-                      {...drag((mark) => placeSlot(Number(mark), p))}
-                      onClick={() => setSelectedPiece(p)}
-                      style={{
-                        minWidth: 46,
-                        height: 44,
-                        borderRadius: 12,
-                        border: active
-                          ? "3px solid #E79D13"
-                          : "2px solid #C8D6D3",
-                        background: active ? "#FFF4D1" : "#FFFFFF",
-                        fontWeight: 800,
-                        fontSize: "1.05rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {lbl}
-                    </button>
-                  );
-                })}
+              <KeepPlaces>
+                {lesson.pieces
+                  .filter((p) => !placed.includes(p))
+                  .map((p) => {
+                    const lbl =
+                      lesson.mode === "minutes"
+                        ? String(p * 5).padStart(2, "0")
+                        : String(p === 0 ? 12 : p);
+                    const active = selectedPiece === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        {...drag((mark) => placeSlot(Number(mark), p))}
+                        onClick={() => setSelectedPiece(p)}
+                        style={{
+                          minWidth: 46,
+                          height: 44,
+                          borderRadius: 12,
+                          border: active
+                            ? "3px solid #E79D13"
+                            : "2px solid #C8D6D3",
+                          background: active ? "#FFF4D1" : "#FFFFFF",
+                          fontWeight: 800,
+                          fontSize: "1.05rem",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {lbl}
+                      </button>
+                    );
+                  })}
+              </KeepPlaces>
             </div>
           </div>
         )}
@@ -903,32 +906,34 @@ function AnalogClockGame(props: GameEngineProps) {
               בחרו מחוג והקישו על השעה או הדקה המתאימה בשעון:
             </div>
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-              {lesson.pieces
-                .filter((p) => !placed.includes(p))
-                .map((p) => {
-                  const active = selectedPiece === p;
-                  return (
-                    <button
-                      key={p}
-                      type="button"
-                      {...drag((mark) => placeSlot(Number(mark), p))}
-                      onClick={() => setSelectedPiece(p)}
-                      style={{
-                        padding: "10px 16px",
-                        borderRadius: 12,
-                        border: active
-                          ? "3px solid #E79D13"
-                          : "2px solid #C8D6D3",
-                        background: active ? "#FFF4D1" : "#FFFFFF",
-                        fontWeight: 800,
-                        color: p === 0 ? "#173836" : "#D95338",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {p === 0 ? "מחוג קצר (שעות)" : "מחוג ארוך (דקות)"}
-                    </button>
-                  );
-                })}
+              <KeepPlaces>
+                {lesson.pieces
+                  .filter((p) => !placed.includes(p))
+                  .map((p) => {
+                    const active = selectedPiece === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        {...drag((mark) => placeSlot(Number(mark), p))}
+                        onClick={() => setSelectedPiece(p)}
+                        style={{
+                          padding: "10px 16px",
+                          borderRadius: 12,
+                          border: active
+                            ? "3px solid #E79D13"
+                            : "2px solid #C8D6D3",
+                          background: active ? "#FFF4D1" : "#FFFFFF",
+                          fontWeight: 800,
+                          color: p === 0 ? "#173836" : "#D95338",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {p === 0 ? "מחוג קצר (שעות)" : "מחוג ארוך (דקות)"}
+                      </button>
+                    );
+                  })}
+              </KeepPlaces>
             </div>
           </div>
         )}
@@ -2816,33 +2821,35 @@ function LengthMeasureGame(props: GameEngineProps) {
               justifyContent: "center",
             }}
           >
-            {round.tags
-              .filter((id) => !placedSizes.includes(id))
-              .map((id) => {
-                const it = round.items.find((x) => x.id === id)!;
-                const active = pickedTag === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    {...drag((target) => placeTag(id, target))}
-                    onClick={() => setPickedTag(active ? null : id)}
-                    style={{
-                      padding: "10px 18px",
-                      borderRadius: 14,
-                      border: active
-                        ? "3px solid #E79D13"
-                        : "2px solid #C8D6D3",
-                      background: active ? "#FFF4D1" : "#FFFFFF",
-                      fontWeight: 800,
-                      fontSize: "1.05rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {it.tag}
-                  </button>
-                );
-              })}
+            <KeepPlaces>
+              {round.tags
+                .filter((id) => !placedSizes.includes(id))
+                .map((id) => {
+                  const it = round.items.find((x) => x.id === id)!;
+                  const active = pickedTag === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      {...drag((target) => placeTag(id, target))}
+                      onClick={() => setPickedTag(active ? null : id)}
+                      style={{
+                        padding: "10px 18px",
+                        borderRadius: 14,
+                        border: active
+                          ? "3px solid #E79D13"
+                          : "2px solid #C8D6D3",
+                        background: active ? "#FFF4D1" : "#FFFFFF",
+                        fontWeight: 800,
+                        fontSize: "1.05rem",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {it.tag}
+                    </button>
+                  );
+                })}
+            </KeepPlaces>
           </div>
         )}
       </div>
@@ -5499,56 +5506,61 @@ function SmartShoppingGame(props: GameEngineProps) {
               justifyContent: "center",
             }}
           >
-            {round.foods
-              .filter((f) => !usedIds.has(f.id))
-              .map((food) => {
-                const def = SHOP_PRODUCTS[food.product]!;
-                const active =
-                  pickedFood === food.id || hintFood?.id === food.id;
-                return (
-                  <button
-                    key={food.id}
-                    type="button"
-                    {...drag((day) => assignToDay(Number(day), food.id), "img")}
-                    onClick={() =>
-                      setPickedFood(pickedFood === food.id ? null : food.id)
-                    }
-                    style={{
-                      width: 118,
-                      padding: 8,
-                      borderRadius: 16,
-                      background: "#FFFFFF",
-                      border: active
-                        ? "3px solid #E79D13"
-                        : "2px solid #DFD5BF",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: 4,
-                      cursor: "pointer",
-                    }}
-                  >
-                    <ArtImage
-                      stem={def.pic}
-                      style={{ width: 48, height: 48, objectFit: "contain" }}
-                    />
-                    <span style={{ fontWeight: 800, fontSize: "0.9rem" }}>
-                      {def.he}
-                    </span>
-                    <span
+            <KeepPlaces>
+              {round.foods
+                .filter((f) => !usedIds.has(f.id))
+                .map((food) => {
+                  const def = SHOP_PRODUCTS[food.product]!;
+                  const active =
+                    pickedFood === food.id || hintFood?.id === food.id;
+                  return (
+                    <button
+                      key={food.id}
+                      type="button"
+                      {...drag(
+                        (day) => assignToDay(Number(day), food.id),
+                        "img",
+                      )}
+                      onClick={() =>
+                        setPickedFood(pickedFood === food.id ? null : food.id)
+                      }
                       style={{
-                        background: "#FFE36B",
-                        borderRadius: 8,
-                        padding: "2px 6px",
-                        fontSize: "0.78rem",
-                        fontWeight: 800,
+                        width: 118,
+                        padding: 8,
+                        borderRadius: 16,
+                        background: "#FFFFFF",
+                        border: active
+                          ? "3px solid #E79D13"
+                          : "2px solid #DFD5BF",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: 4,
+                        cursor: "pointer",
                       }}
                     >
-                      טוב עד {MEAL_DAYS[food.last]}
-                    </span>
-                  </button>
-                );
-              })}
+                      <ArtImage
+                        stem={def.pic}
+                        style={{ width: 48, height: 48, objectFit: "contain" }}
+                      />
+                      <span style={{ fontWeight: 800, fontSize: "0.9rem" }}>
+                        {def.he}
+                      </span>
+                      <span
+                        style={{
+                          background: "#FFE36B",
+                          borderRadius: 8,
+                          padding: "2px 6px",
+                          fontSize: "0.78rem",
+                          fontWeight: 800,
+                        }}
+                      >
+                        טוב עד {MEAL_DAYS[food.last]}
+                      </span>
+                    </button>
+                  );
+                })}
+            </KeepPlaces>
           </div>
         )}
       </div>

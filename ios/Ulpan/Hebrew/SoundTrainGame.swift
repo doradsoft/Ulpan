@@ -383,7 +383,7 @@ private struct TrainStation: View {
         let movement = DragGesture(minimumDistance: 6, coordinateSpace: .named("station")).onChanged { value in
             if held != word {
                 s.pairs.lift()
-                s.reader.preview(word.name)
+                s.reader.lift(word.name)
             }
             held = word
             drag = value.translation

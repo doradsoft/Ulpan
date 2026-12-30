@@ -1,3 +1,4 @@
+import { KeepPlaces } from "@/components/KeepPlaces";
 import { shuffleArray } from "@/core/hebrewCalendar";
 import { Reading } from "@/core/reading";
 import type { GameEngineProps } from "@/games/types";
@@ -231,23 +232,25 @@ export function Sort({ p, round }: { p: Board; round: Sorting }) {
       </div>
       <div className="world-row">{targets(true)}</div>
       <div className="world-row">
-        {tray.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            {...drag((id) => put(t, id))}
-            aria-pressed={current === t}
-            data-lit={p.hintActive && !current && tray[0] === t}
-            onClick={() => {
-              if (!tray.includes(t)) return;
-              select(t.id);
-              if (t.name) p.reader.speakText(t.name);
-            }}
-          >
-            {t.display ?? <Art pic={t.pic ?? t.id} />}
-            {t.name}
-          </button>
-        ))}
+        <KeepPlaces>
+          {tray.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              {...drag((id) => put(t, id))}
+              aria-pressed={current === t}
+              data-lit={p.hintActive && !current && tray[0] === t}
+              onClick={() => {
+                if (!tray.includes(t)) return;
+                select(t.id);
+                if (t.name) p.reader.speakText(t.name);
+              }}
+            >
+              {t.display ?? <Art pic={t.pic ?? t.id} />}
+              {t.name}
+            </button>
+          ))}
+        </KeepPlaces>
       </div>
       {msg}
     </>

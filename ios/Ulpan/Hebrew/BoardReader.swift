@@ -30,6 +30,9 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     private var afterChoices: (() -> Void)?
     private var requested: Reading?
     private var polite = false
+    /// The thing in the hand, or the one that was dropped last. Its name is read when it is lifted, and its drop does not read it again.
+    private var lifted: Reading?
+    private var dropping = false
     /// Whether an answer waits for the names that are read now.
     private var patient = false
     private var turn = 0
@@ -129,6 +132,27 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         polite = before
     }
 
+    /// Something is lifted, and its name is read once for the whole drag. After a quick drag it goes on until the next one.
+    func lift(_ reading: Reading) {
+        if choiceLines.isEmpty { stop() }
+        politely { preview(reading) }
+        lifted = reading
+        patient = true
+    }
+
+    func lift(_ text: String) { lift(previewed(text)) }
+
+    /// What was lifted is dropped. `act` does not read its name again, and what it does read waits for the names that are read now.
+    func drop(_ act: () -> Void) {
+        let before = dropping
+        dropping = true
+        politely(act)
+        dropping = before
+    }
+
+    /// What is still to be read of `lines`.
+    func rest(_ lines: [Reading]) -> [Reading] { dropping ? lines.filter { $0.text != lifted?.text } : lines }
+
     /// The names that wait are not needed any more.
     func forget() { following.removeAll() }
 
@@ -209,8 +233,10 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
 
     func preview(_ text: String) {
         guard soundOn, !text.isEmpty else { return }
-        read(vocabulary[text] ?? answerReading(text) ?? composed(text) ?? Reading(text, ""))
+        read(previewed(text))
     }
+
+    private func previewed(_ text: String) -> Reading { vocabulary[text] ?? answerReading(text) ?? composed(text) ?? Reading(text, "") }
 
     func read(_ reading: Reading, followedBy: [Reading] = []) {
         play([reading] + followedBy)
@@ -242,8 +268,8 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
     /// Speaks the name of the wrong pick first, so that the player hears what was picked.
     func retry(after name: String? = nil) {
         let again = Reading("נ|סו שוב", "na|sˈu ʃˈuv")
-        guard let name else { return play([again], cue: "uh_oh") }
-        play([reading(name) ?? Reading(name, ""), again], cue: "uh_oh", cueBefore: 1)
+        let names = rest(name.map { [reading($0) ?? Reading($0, "")] } ?? [])
+        play(names + [again], cue: "uh_oh", cueBefore: names.count)
     }
 
     func applaud(last: Bool, after name: String? = nil) {
@@ -251,11 +277,13 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         play(words, after: "applause", brief: !last)
     }
 
-    private func play(_ readings: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false,
+    private func play(_ lines: [Reading], cue: String? = nil, cueBefore: Int = 0, after: String? = nil, brief: Bool = false,
                       speed: Float = 1, within: (line: Reading, word: Range<String.Index>)? = nil,
                       choice: Bool = false, onStart: (() -> Void)? = nil) {
         guard soundOn else { return }
-        let name = cue == nil && after == nil
+        if !polite { lifted = nil }
+        let name = cue == nil && after == nil, readings = rest(lines)
+        if name, readings.isEmpty { return }
         if !choiceLines.isEmpty {
             // Feedback or the next instruction follows the last translation. A preview cannot replace it.
             if afterChoices == nil || !name || onStart != nil {
@@ -270,7 +298,7 @@ final class BoardReader: NSObject, ObservableObject, AVSpeechSynthesizerDelegate
         if !choice, polite, name, playback != nil {
             for reading in readings where reading != requested && !following.contains(reading) { following.append(reading) }
             // An answer does not wait for whole sentences.
-            patient = short(following + [requested].compactMap { $0 })
+            patient = requested != nil && requested == lifted || short(following + [requested].compactMap { $0 })
             return
         }
         let before = patient && !name ? playback : nil

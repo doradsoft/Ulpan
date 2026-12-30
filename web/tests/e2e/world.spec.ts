@@ -76,7 +76,9 @@ test("the weekdays wheel sends the ordinal pronunciation to the voice on both re
     const tray = page.locator(".world-cabins");
     if (!misplaced) await tray.getByRole("button", { name: "ראשון" }).click();
     await tray.getByRole("button", { name: "שני" }).click();
-    await expect(tray.locator("button")).toHaveCount(misplaced ? 7 : 5);
+    await expect(tray.locator("[data-drag-piece]")).toHaveCount(
+      misplaced ? 7 : 5,
+    );
     await expect
       .poll(() =>
         page.evaluate(() => (window as unknown as { monday: string[] }).monday),
