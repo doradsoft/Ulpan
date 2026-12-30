@@ -72,6 +72,8 @@ The [Android workflow](../.github/workflows/android.yml) plans affected device t
 
 The Performance job runs on top of the unit and device tests. [HomeBenchmark](../android/benchmark/src/main/java/com/doradsoft/ulpan/benchmark/HomeBenchmark.kt) uses [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview) to open the app, return Home from a game and scroll the library. It measures the release code, compiled ahead of time so the numbers don't depend on the JIT.
 
+The touch test swipes up five times. A separate test rotates a portrait emulator to landscape for the wide library (at least 820 dp) and restores portrait afterward. It sends mouse wheel events down the list and back up. Each iteration checks that the Play button leaves the screen and returns to its original position. Both scrolling tests use the median of the longest CPU frame in each iteration. CI runs the same benchmark APK against both app builds.
+
 As in Bible On Site, each change is compared with its base and also has absolute limits. Hosted runners differ in speed, so [perf_check.py](../tools/perf_check.py) builds both commits and measures them one after the other on the same emulator. The job fails if a measurement is over its limit, or is over 35% and 25 ms slower than the base. The table is in the run's summary. The raw measurements and Perfetto traces are in its `ulpan-performance` artifact for 14 days. Open a trace in [Perfetto](https://ui.perfetto.dev) to see what a slow frame was doing.
 
 To measure on your own x86-64 emulator, run these commands from the repository root. They replace the installed app and its data.

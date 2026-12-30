@@ -1,13 +1,18 @@
 package com.doradsoft.ulpan.benchmark
 
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
@@ -77,5 +82,61 @@ class HomeBenchmark {
             device.swipe(x, device.displayHeight * 4 / 5, x, device.displayHeight / 5, 20)
         }
         device.waitForIdle()
+    }
+
+    @Test
+    fun wheelLibrary() {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val portrait = device.displayHeight > device.displayWidth
+        try {
+            if (portrait) device.setOrientationLandscape()
+            check(device.displaySizeDp.x >= 820) { "The library needs a wide screen for the wheel test" }
+            rule.measureRepeated(
+                packageName = APP,
+                metrics = listOf(FrameTimingMetric()),
+                compilationMode = CompilationMode.Full(),
+                iterations = 6,
+                setupBlock = { openLibrary() },
+            ) {
+                val start = await(play).visibleBounds.top
+                wheel(-2f, 24)
+                check(device.wait(Until.gone(play), WAIT)) { "The wheel did not move past the welcome row" }
+                // A few extra notches absorb rounding and any motion still settling at reversal.
+                wheel(2f, 28)
+                device.waitForIdle()
+                check(await(play).visibleBounds.top == start) { "The wheel did not return to the top" }
+            }
+        } finally {
+            if (portrait) {
+                device.setOrientationPortrait()
+                device.unfreezeRotation()
+            }
+        }
+    }
+
+    private fun MacrobenchmarkScope.wheel(delta: Float, notches: Int) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val mouse = MotionEvent.PointerProperties().apply {
+            id = 0
+            toolType = MotionEvent.TOOL_TYPE_MOUSE
+        }
+        val position = MotionEvent.PointerCoords().apply {
+            x = device.displayWidth / 2f
+            y = device.displayHeight / 2f
+            setAxisValue(MotionEvent.AXIS_VSCROLL, delta)
+        }
+        repeat(notches) {
+            val now = SystemClock.uptimeMillis()
+            val event = MotionEvent.obtain(
+                now, now, MotionEvent.ACTION_SCROLL, 1, arrayOf(mouse), arrayOf(position),
+                0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0,
+            )
+            try {
+                check(automation.injectInputEvent(event, false)) { "Mouse wheel injection failed" }
+            } finally {
+                event.recycle()
+            }
+            SystemClock.sleep(40)
+        }
     }
 }
