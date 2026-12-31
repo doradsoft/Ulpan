@@ -32,6 +32,25 @@ final class ServiceMapTests: XCTestCase {
     }
 
     @MainActor
+    func testTheRegionsBesideGazaCoverIt() throws {
+        // The city of Gaza, Khan Yunis and Rafah, on the map of the country and on the board of the southern district.
+        let country = [CGPoint(x: 200.4, y: 234.4), CGPoint(x: 184.3, y: 254), CGPoint(x: 178.5, y: 260.2)]
+        func names(_ board: ServiceMap.Board, _ points: [CGPoint]) -> [String] {
+            points.map { point in board.region(at: point).map { board.pieces[$0].name } ?? "" }
+        }
+        func map(_ id: String) throws -> ServiceMap { try XCTUnwrap(ServiceMap.all[id]) }
+        func south(_ id: String) throws -> ServiceMap.Board {
+            try XCTUnwrap(try map(id).districts.first { $0.puzzle.hasSuffix("דרום") })
+        }
+        XCTAssertEqual(names(try map("POLICE").country, country), ["דרום", "דרום", "דרום"])
+        XCTAssertEqual(names(try map("MDA").country, country), ["לכיש", "נגב", "נגב"])
+        XCTAssertEqual(names(try map("FIRE_RESCUE").country, country), ["דרום", "דרום", "דרום"])
+        XCTAssertEqual(names(try south("POLICE"), [CGPoint(x: 112.5, y: 82.7), CGPoint(x: 86.7, y: 114.4), CGPoint(x: 77.2, y: 124.3)]),
+                       ["נגב מערבי", "נגב מערבי", "נגב מערבי"])
+        XCTAssertEqual(names(try south("FIRE_RESCUE"), [CGPoint(x: 111.5, y: 80.2), CGPoint(x: 85.5, y: 112.1), CGPoint(x: 76, y: 122)]),
+                       ["אשקלון", "באר שבע", "באר שבע"])
+    }
+
     func testCountriesGoOnTheWorldAndThenBuildTheirContinent() throws {
         let card = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "CONTINENTS" })
         let map = try XCTUnwrap(ServiceMap.map(for: card))

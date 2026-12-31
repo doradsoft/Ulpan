@@ -28,7 +28,7 @@ for (const [id, { country }] of Object.entries(boards)) {
   for (const [i, piece] of country.pieces.entries()) {
     const shapes = country.pieces.map(p => `<path d="${path(p)}" fill="${p === piece ? colors[id][2] : '#f3ead6'}" stroke="#6b5c52" stroke-width="${p === piece ? 2.4 : 1.4}" stroke-linejoin="round"/>`)
     const [mark] = shapes.splice(i, 1)
-    const study = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="700" viewBox="${country.lens ? '178 4 178 480' : '62 4 248 484'}">${shapes.join('')}${mark}</svg>`
+    const study = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="700" viewBox="${country.lens ? '173 4 183 480' : '62 4 248 484'}">${shapes.join('')}${mark}</svg>`
     await sharp(Buffer.from(study)).webp({ quality: 85, alphaQuality: 90, effort: 6 }).toFile(`android/app/src/main/assets/study/study_map_${id.toLowerCase()}_${i + 1}.webp`)
   }
 }

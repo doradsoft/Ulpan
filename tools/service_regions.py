@@ -146,7 +146,8 @@ class Land:
             whole = unary_union([project(wkb.loads(row["geometry"])) for row in rows if keep(row)])
             return shapely.set_precision(whole.buffer(300).buffer(-300).simplify(100), 1)
         rows = [row for row in overture(folder, "division_area") if row["class"] == "land"]
-        whole = areas(lambda row: row["country"] in ("IL", "XW", "XH", "XZ") and row["subtype"] == "country")
+        # The Gaza Strip (XG) is in ארץ ישראל. No service lists stations there today, so its neighbors stretch over it.
+        whole = areas(lambda row: row["country"] in ("IL", "XW", "XH", "XZ", "XG") and row["subtype"] == "country")
         largest = max(getattr(whole, "geoms", [whole]), key=lambda g: g.area)
         self.outline = Polygon(largest.exterior)
         # Judea and Samaria without Jerusalem, which one station serves as a whole.
