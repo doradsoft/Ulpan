@@ -181,6 +181,17 @@ test("Every stage of the unit games has one answer for each place, and every uni
           expect(completes(round, owned.slice(1))).toBe(false);
           expect(completes(round, owned)).toBe(true);
           const spare = homes.length - owned.length;
+          if (round.kind === "places") {
+            const beret = round.items.find((i) => i.spot === "beret")?.art;
+            const rank = round.items.find((i) => i.spot === "rank")!.art;
+            const branch =
+              {
+                insignia_beret_air_force: "idf_air",
+                insignia_beret_navy: "idf_navy",
+              }[beret ?? ""] ?? (beret ? "idf_officers" : "police_officers");
+            expect(rank.startsWith(`rank_${branch}_`)).toBe(true);
+            expect(existsSync(`public/generated/art/${rank}.webp`)).toBe(true);
+          }
           if (round.kind === "line") {
             expect(spare).toBe(level === 3 ? 2 : 0);
             const set = service.insignia.find((s) =>

@@ -79,7 +79,17 @@ class ServiceScreenTest {
                         for (target in 0 until round.targets) assertTrue(round.items.any { it.home == target })
                         val spare = round.items.count { it.home == null }
                         when (round.stage) {
-                            UniformStage.PLACES -> assertEquals(0, spare)
+                            UniformStage.PLACES -> {
+                                assertEquals(0, spare)
+                                val beret = round.items.firstOrNull { it.spot == "beret" }?.art
+                                val branch = when (beret) {
+                                    null -> "police_officers"
+                                    art("insignia_beret_air_force") -> "idf_air"
+                                    art("insignia_beret_navy") -> "idf_navy"
+                                    else -> "idf_officers"
+                                }
+                                assertTrue(round.items.single { it.spot == "rank" }.art in (1..9).map { art("rank_${branch}_$it") })
+                            }
                             UniformStage.DRESS -> {
                                 val kit = uniforms.kits.single { it.question.text == round.question.text }
                                 assertTrue("kit:${kit.name.text}" in subjects)

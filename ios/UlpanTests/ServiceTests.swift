@@ -101,6 +101,16 @@ final class ServiceTests: XCTestCase {
                     XCTAssertEqual(rounds.map(\.stage), stages)
                     for round in rounds {
                         XCTAssertNotNil(uniform.views[round.view])
+                        if round.stage == .places {
+                            let branch = switch round.items.first(where: { $0.spot == "beret" })?.art {
+                            case nil: "police_officers"
+                            case "insignia_beret_air_force": "idf_air"
+                            case "insignia_beret_navy": "idf_navy"
+                            default: "idf_officers"
+                            }
+                            let rank = try XCTUnwrap(round.items.first { $0.spot == "rank" })
+                            XCTAssertTrue(rank.art.hasPrefix("rank_\(branch)_"), rank.art)
+                        }
                         XCTAssertEqual(Set(round.items.map(\.art)).count, round.items.count)
                         XCTAssertEqual(Set(round.items.map(\.label)).count, round.items.count)
                         for item in round.items {

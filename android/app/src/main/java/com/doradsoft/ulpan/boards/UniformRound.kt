@@ -46,7 +46,9 @@ internal data class Insignia(val name: Reading, val look: Reading, val art: Int,
 /** Berets, tags or pins that are worn in the same place, over what everybody has [worn]. */
 internal class InsigniaSet(val name: String, val question: Reading, val levels: Set<Int>, val spot: String, val view: String, val worn: Worn?, val units: List<Insignia>)
 /** What one unit wears. The first item is the beret. */
-internal class Kit(val name: Reading, val question: Reading, val cloth: String, val items: List<UniformItem>)
+internal class Kit(val name: Reading, val question: Reading, val cloth: String, val items: List<UniformItem>,
+    /** The air force and the navy have officer ranks in their own colors. */
+    val ranks: List<Int>?)
 /** The [label] never names the unit. An item without a [home] belongs to nobody on the board. */
 internal data class UniformItem(val label: Reading, val spot: String, val art: Int, val home: Int? = null)
 internal data class Figure(val art: Int, val name: Reading? = null, val worn: Worn? = null)
@@ -72,7 +74,7 @@ internal class UniformData(service: JSONObject, private val say: (String) -> Rea
     val kits = uniform.getJSONArray("kits").objects().map { kit ->
         Kit(say(kit.getString("name")), say(kit.getString("question")), kit.getString("cloth"), kit.getJSONArray("items").objects().map {
             UniformItem(say(it.getString("look")), it.getString("spot"), art(it.getString("art")))
-        })
+        }, kit.optJSONArray("ranks")?.let { all -> all.map { art(all.getString(it)) } })
     }
     val sets = service.getJSONArray("insignia").objects().map { set ->
         val levels = set.getJSONArray("levels")
@@ -107,7 +109,7 @@ internal class UniformData(service: JSONObject, private val say: (String) -> Rea
 
         val parade = others.firstOrNull()
         val all = places.mapNotNull { (label, spot, arts) ->
-            (arts?.random(random) ?: parade?.items?.firstOrNull { it.spot == spot }?.art)?.let { UniformItem(label, spot, it) }
+            ((parade?.ranks?.takeIf { spot == "rank" } ?: arts)?.random(random) ?: parade?.items?.firstOrNull { it.spot == spot }?.art)?.let { UniformItem(label, spot, it) }
         }.shuffled(random).mapIndexed { home, item -> item.copy(home = home) }
         val rounds = mutableListOf(UniformRound(UniformStage.PLACES, question, views.getValue("whole"),
             listOf(Figure(figure(parade?.cloth ?: cloth, faces().first()))), all, spots))
@@ -201,7 +203,8 @@ internal class UniformRound(
         fun give(card: Int, target: Int) {
             if (!solved) place(card, target % TWIN)?.let(answer)
         }
-        val columns = if (items.size == 6) 3 else items.size
+        // Small insignia need wide cards. Only the first stage has a large figure and no room for two rows.
+        val columns = if (places) items.size else minOf(items.size, 3)
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             Row(Modifier.weight(1f, fill = false), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                 for ((i, figure) in figures.withIndex()) {
@@ -236,7 +239,7 @@ internal class UniformRound(
                     }
                 }
             }
-            if (!solved) Hand(items.indices.toList(), { it !in placed }, if (items.size == 6) 76.dp else 92.dp, columns) { i, modifier ->
+            if (!solved) Hand(items.indices.toList(), { it !in placed }, if (items.size > columns) 76.dp else 92.dp, columns) { i, modifier ->
                 val item = items[i]
                 DragCard("uniform-card-$i", item.label, i == selected || i == help, if (missed == i) shake.value else 0f,
                     areas, reader, { over = it?.rem(TWIN) }, { give(i, it) }, {
@@ -292,7 +295,7 @@ internal class UniformRound(
         val target = i + side * TWIN
         DisposableEffect(target) { onDispose { areas.remove(target) } }
         fun hear() = reader.preview(placeNames[i])
-        Box(on(spot.width * .85f, maxOf(spot.height * .85f, .07f))
+        Box(on(maxOf(spot.width * .85f, .12f), maxOf(spot.height * .85f, .1f))
             .onGloballyPositioned { areas[target] = it.boundsInRoot() }
             .then(if (side == 0) Modifier.testTag("uniform-place-$i") else Modifier)
             .semantics { contentDescription = placeNames[i].text }

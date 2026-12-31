@@ -37,6 +37,8 @@ export interface Kit {
   name: string;
   question: string;
   cloth: string;
+  /** The air force and the navy have officer ranks in their own colors. */
+  ranks?: string[];
   items: (Worn & { look: string })[];
 }
 
@@ -106,7 +108,8 @@ export function dealUniform(
 
   const parade = others[0];
   const places = shuffleArray(
-    uniform.places.flatMap(({ name, spot, arts }) => {
+    uniform.places.flatMap(({ name, spot, arts: usual }) => {
+      const arts = (spot === "rank" && parade?.ranks) || usual;
       const art = arts
         ? shuffleArray(arts, rng)[0]
         : parade.items.find((item) => item.spot === spot)?.art;

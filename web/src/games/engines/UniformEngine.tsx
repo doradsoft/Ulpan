@@ -264,7 +264,8 @@ function UniformBoard({
         className={styles.tray}
         style={
           {
-            "--columns": items.length === 6 ? 3 : items.length,
+            // Small insignia need wide cards. Only the first stage has a large figure and no room for two rows.
+            "--columns": places ? items.length : Math.min(items.length, 3),
             "--wide": items.length,
           } as CSSProperties
         }

@@ -25,6 +25,8 @@ struct Uniform: Decodable, Sendable {
     struct Kit: Decodable, Sendable {
         let name, question, cloth: String
         let items: [Piece]
+        /// The air force and the navy have officer ranks in their own colors.
+        let ranks: [String]?
     }
 
     let question, cloth: String
@@ -106,7 +108,8 @@ struct UniformRound {
 
         let parade = others.first
         var places = uniform.places.compactMap { place -> Item? in
-            let art = place.arts?.randomElement() ?? parade?.items.first { $0.spot == place.spot }?.art
+            let arts = place.spot == "rank" ? parade?.ranks ?? place.arts : place.arts
+            let art = arts?.randomElement() ?? parade?.items.first { $0.spot == place.spot }?.art
             return art.map { Item(label: place.name, spot: place.spot, art: $0) }
         }.shuffled()
         for i in places.indices { places[i].home = i }
@@ -196,6 +199,8 @@ private struct UniformBoard: View {
         let part = uniform.views[round.view] ?? [0, 0, 1, 1]
         return CGRect(x: part[0], y: part[1], width: part[2], height: part[3])
     }
+    /// Small insignia need wide cards. Only the first stage has a large figure and no room for two rows.
+    private var columns: Int { places ? round.items.count : min(round.items.count, 3) }
     private var hint: Int? {
         guard s.hint, !s.solved else { return nil }
         if let picked, round.items[picked].home != nil { return picked }
@@ -204,9 +209,8 @@ private struct UniformBoard: View {
 
     var body: some View {
         GeometryReader { area in
-            let six = round.items.count == 6, wide = area.size.width > 620
-            let rows: CGFloat = six && !wide ? 2 : 1
-            let tray = min(six ? 76 : 92, area.size.height * 0.36 / rows)
+            let rows: CGFloat = round.items.count > columns && area.size.width <= 620 ? 2 : 1
+            let tray = min(round.items.count > columns ? 76 : 92, area.size.height * 0.36 / rows)
             let used = s.solved ? 0 : tray * rows + 8 * (rows - 1) + 12
             VStack(spacing: 12) {
                 people(in: CGSize(width: area.size.width, height: max(60, area.size.height - used)))
@@ -294,7 +298,7 @@ private struct UniformBoard: View {
                             .rotationEffect(.degrees(spot.turn)).position(middle(spot.x, spot.y)).allowsHitTesting(false)
                         if places {
                             target(i, side: side)
-                                .frame(width: spot.width * whole.width * 0.85, height: max(spot.height * 0.85, 0.07) * whole.height)
+                                .frame(width: max(spot.width * 0.85, 0.12) * whole.width, height: max(spot.height * 0.85, 0.1) * whole.height)
                                 .modifier(Placed(space: "uniform") { frames[i + side * Self.twin] = $0 })
                                 .position(middle(spot.x, spot.y))
                         }
@@ -321,7 +325,7 @@ private struct UniformBoard: View {
     }
 
     private func hand(height: CGFloat) -> some View {
-        PrayerHand(s: s, cards: Array(round.items.indices), height: height, narrow: round.items.count == 6 ? 3 : round.items.count, space: "uniform",
+        PrayerHand(s: s, cards: Array(round.items.indices), height: height, narrow: columns, space: "uniform",
                    name: { round.items[$0].label }, shown: { !round.placed.contains($0) },
                    lit: { picked == $0 || hint == $0 }, shake: { missed == $0 ? shake : 0 },
                    hover: { over = $0.flatMap(under) },
