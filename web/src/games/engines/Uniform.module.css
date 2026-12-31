@@ -1,0 +1,170 @@
+.board {
+  width: min(100%, 860px);
+  margin-inline: auto;
+  text-align: center;
+  user-select: none;
+}
+
+.figures {
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 2cqi, 16px);
+}
+
+.figures .stand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #c9b98f;
+  border-radius: 20px;
+  background: linear-gradient(#e2f0f4, #f7f1df 78%, #e6d9b8);
+}
+
+.board[data-kind="places"] .stand,
+.board[data-kind="dress"] .stand {
+  width: min(100%, 47dvh, 520px);
+}
+
+.board[data-kind="line"] .stand,
+.board[data-kind="mixed"] .stand {
+  flex: 1 1 0;
+  max-width: min(260px, 27dvh);
+}
+
+.figures .stand[data-over] {
+  border-color: #eaa311;
+  box-shadow: 0 0 0 3px #eaa31166;
+}
+
+.scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  direction: ltr;
+}
+
+.whole,
+.worn,
+.place {
+  position: absolute;
+  display: block;
+}
+
+.person {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.worn {
+  pointer-events: none;
+  animation: fasten 260ms ease-out;
+}
+
+.worn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.place {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px dashed #fffdf4;
+  border-radius: 10px;
+  background: #ffffff38;
+  outline: 1.5px solid #3d3a2c80;
+  cursor: pointer;
+}
+
+.place[data-over],
+.place[data-selected],
+.place[data-hint] {
+  border: 3px solid #eaa311;
+  background: #ffd45a70;
+}
+
+.place[data-wrong] {
+  border-color: #c4372f;
+}
+
+.name {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  width: 100%;
+  min-height: 2.7em;
+  padding: 3px 4px;
+  color: var(--teal);
+  background: #fffdf6;
+  font-size: clamp(0.92rem, 3.8cqi, 1.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(5px, 2cqi, 12px);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--border-warm);
+}
+
+.tray > div {
+  height: clamp(74px, 11.5dvh, 120px);
+}
+
+.tray button.piece {
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  gap: 2px;
+  line-height: 1.15;
+  font-size: clamp(0.8rem, 3.6cqi, 1.1rem);
+  box-shadow: 0 3px 0 #b0c3bc;
+}
+
+.piece img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.board [data-hint] > button {
+  outline: 3px solid #eaa311;
+  background: var(--amber-highlight);
+}
+
+@keyframes fasten {
+  from {
+    scale: 1.35;
+    opacity: 0.4;
+  }
+}
+
+@container game-stage (min-width: 620px) {
+  .tray {
+    grid-template-columns: repeat(var(--wide), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worn {
+    animation: none;
+  }
+}

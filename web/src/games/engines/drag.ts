@@ -118,7 +118,12 @@ function movePreview(el: DragSource, gesture: Gesture, x: number, y: number) {
   });
 }
 
-export function drag(put: (id: string) => void, selector?: string) {
+/** `onLift` runs once, when the object starts to move. */
+export function drag(
+  put: (id: string) => void,
+  selector?: string,
+  onLift?: () => void,
+) {
   return {
     "data-drag-piece": true,
     onDragStart: (e: DragEvent<DragSource>) => e.preventDefault(),
@@ -165,6 +170,7 @@ export function drag(put: (id: string) => void, selector?: string) {
         if (Math.hypot(x - gesture.x, y - gesture.y) < 8) return;
         gesture.preview = previewOf(el, selector);
         el.dataset.dragging = "true";
+        onLift?.();
       }
       movePreview(el, gesture, x, y);
     },

@@ -5,17 +5,16 @@ struct ServicePack: Decodable, Sendable {
     /// The ranks run from the lowest to the highest.
     struct Track: Decodable, Sendable { let name: String, ranks: [Rank] }
     /// The look describes the insignia without naming its unit.
-    struct Unit: Decodable, Sendable { let name, look, art: String }
-    /// Where a figure wears an insignia, as fractions of the square picture.
-    struct Wear: Decodable, Sendable {
-        let figure: String
-        let x, y, size: CGFloat
+    struct Unit: Decodable, Sendable {
+        let name, look, art: String
+        let cloth: String?
     }
     /// Berets, tags or pins that are worn in the same place.
     struct Insignia: Decodable, Sendable {
-        let name, question: String
+        let name, question, cloth, spot, view: String
         let levels: [Int]
-        let wear: Wear
+        /// What everybody has under the insignia.
+        let worn: Uniform.Worn?
         let units: [Unit]
     }
     struct Equipment: Decodable, Sendable { let name, icon, shelf: String }
@@ -23,11 +22,14 @@ struct ServicePack: Decodable, Sendable {
     let tracks: [Track]
     let insignia: [Insignia]
     let equipment: [Equipment]
+    /// Only the services that have unit games.
+    let uniform: Uniform?
 
     var vocabulary: [String] {
         var labels = ServiceRound.Task.allCases.map(\.rawValue) + [WarehousePuzzle.depotQuestion]
         labels += tracks.flatMap { [$0.name] + $0.ranks.map(\.name) }
         labels += insignia.flatMap { [$0.name, $0.question] + $0.units.flatMap { [$0.name, $0.look] } }
+        labels += uniform?.vocabulary ?? []
         labels += equipment.flatMap { [$0.name, $0.shelf] }
         return labels
     }
@@ -50,7 +52,6 @@ struct ServicePack: Decodable, Sendable {
 }
 
 struct ServiceRound {
-    /// The questions about ranks. A set of insignia has its own question.
     enum Task: String, CaseIterable {
         case insignia = "התאימו לכל סמל את שם הדרגה"
         case order = "סדרו את הדרגות מהנמוכה לגבוהה"
@@ -64,10 +65,7 @@ struct ServiceRound {
     let question, heading: String
     /// Only the staircase of ranks has an order.
     let ordering: Bool
-    let wear: ServicePack.Wear?
-    /// The first three pieces are the targets. The others are left over.
-    let pieces: [Pair]
-    var targets: ArraySlice<Pair> { pieces.prefix(3) }
+    let targets: [Pair]
     let cards: [Int]
     private(set) var placed = Set<Int>()
 
@@ -75,47 +73,27 @@ struct ServiceRound {
         targets.map(\.name).joined(separator: "|") + ":" + cards.description
     }
 
-    /// The names of the tracks or the sets of insignia that a level plays, one in each deal.
-    static func groups(_ lesson: Lesson, level: Level) -> [String] {
-        let pack = ServicePack.pack(for: lesson)
-        if lesson.id.hasSuffix("_RANKS") { return pack.tracks.map(\.name) }
-        return pack.insignia.filter { $0.levels.contains(level.rawValue) }.map(\.name)
-    }
-
-    init(_ lesson: Lesson, level: Level, group: String? = nil) {
-        let pack = ServicePack.pack(for: lesson)
-        let teen = level == .teen
-        let group = group ?? Self.groups(lesson, level: level).randomElement()!
-        if lesson.id.hasSuffix("_RANKS") {
-            question = (teen ? Task.order : .insignia).rawValue
-            ordering = teen
-            wear = nil
-            let track = pack.tracks.first { $0.name == group }!
-            heading = track.name
-            // Only the numbered staircase uses the official order of the track.
-            let drawn = track.ranks.indices.shuffled().prefix(3)
-            pieces = (teen ? drawn.sorted() : Array(drawn)).enumerated().map { index, place in
-                let rank = track.ranks[place]
-                return Pair(name: rank.name, clue: Pairs.placeNames[index], badge: rank.art)
-            }
-        } else {
-            let set = pack.insignia.first { $0.name == group }!
-            question = set.question
-            ordering = false
-            wear = set.wear
-            heading = set.name
-            // Two insignia of the older players belong to nobody on the board.
-            pieces = set.units.shuffled().prefix(teen ? 5 : 3).map { Pair(name: $0.name, clue: $0.look, badge: $0.art) }
+    init(_ lesson: Lesson, level: Level, track name: String? = nil) {
+        let tracks = ServicePack.pack(for: lesson).tracks
+        let track = tracks.first { $0.name == name } ?? tracks.randomElement()!
+        ordering = level == .teen
+        question = (level == .teen ? Task.order : .insignia).rawValue
+        heading = track.name
+        // Only the numbered staircase uses the official order of the track.
+        let drawn = track.ranks.indices.shuffled().prefix(3)
+        targets = (level == .teen ? drawn.sorted() : Array(drawn)).enumerated().map { index, place in
+            let rank = track.ranks[place]
+            return Pair(name: rank.name, clue: Pairs.placeNames[index], badge: rank.art)
         }
-        var tray = pieces.indices.shuffled()
-        if ordering && tray.elementsEqual(pieces.indices) { tray.swapAt(0, 1) }
+        var tray = targets.indices.shuffled()
+        if ordering && tray.elementsEqual(targets.indices) { tray.swapAt(0, 1) }
         cards = tray
     }
 
     enum Result: Equatable { case ignore, retry, placed, solved }
 
     mutating func put(_ card: Int, at target: Int) -> Result {
-        guard pieces.indices.contains(card), targets.indices.contains(target),
+        guard targets.indices.contains(card), targets.indices.contains(target),
               !placed.contains(card), !placed.contains(target) else { return .ignore }
         guard card == target else { return .retry }
         placed.insert(card)
@@ -133,12 +111,10 @@ struct ServiceGame: View {
         }
         .onAppear {
             guard deal == nil else { return }
-            // Both levels share the cycle, so a track or a set comes back after all the others.
-            let group = DealHistory.pickSubjects(
-                key: s.id, from: ServiceRound.groups(s.lesson, level: s.level), count: 1, id: { $0 }
-            ).first
+            // Both levels share the cycle, so a track comes back after all the others.
+            let track = DealHistory.pickSubjects(key: s.id, from: ServicePack.pack(for: s.lesson).tracks, count: 1, id: \.name).first
             deal = DealHistory.dealFresh(key: "\(s.id):\(s.level.rawValue)", signature: \.signature) {
-                ServiceRound(s.lesson, level: s.level, group: group)
+                ServiceRound(s.lesson, level: s.level, track: track?.name)
             }
         }
     }
@@ -203,17 +179,14 @@ private struct ServiceChart: View {
         let shape = RoundedRectangle(cornerRadius: 16)
         let fill = done ? Color(hex: "D8F3DC") : Color(hex: s.lesson.fill)
         let face = VStack(spacing: 2) {
-            if let wear = round.wear {
-                figure(wear, badge: done ? item.badge : nil).frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if round.ordering {
+            if round.ordering {
                 Text("\(i + 1)").font(.perek(compact ? 16 : 22, .bold)).foregroundStyle(.white)
                     .padding(.horizontal, 10).background(Color.tealGame, in: Capsule())
             } else {
                 Art(item.badge).frame(maxHeight: .infinity)
             }
             Group {
-                if round.wear != nil { label(item.name, size: compact ? 15 : 18) }
-                else if done { cardFace(i) }
+                if done { cardFace(i) }
                 else { Text("?").font(.perek(.title, .bold)).foregroundStyle(Color.tealGame) }
             }
             .frame(maxWidth: .infinity, maxHeight: round.ordering ? .infinity : (compact ? 36 : 80))
@@ -227,27 +200,15 @@ private struct ServiceChart: View {
         return Group {
             if done {
                 Button { s.reader.preview(item.name) } label: { face }
-                    .buttonStyle(.plain).accessibilityLabel(round.wear == nil ? item.clue + ", " + item.name : item.name + ", " + item.clue)
+                    .buttonStyle(.plain).accessibilityLabel(item.clue + ", " + item.name)
             } else {
                 Button { if let picked { place(picked, at: i) } } label: { face }
-                    .buttonStyle(AnswerStyle(preview: { s.reader.preview(round.wear == nil ? String(i + 1) : item.name) }))
+                    .buttonStyle(AnswerStyle(preview: { s.reader.preview(String(i + 1)) }))
                     .modifier(Placed(space: "service") { frames[i] = $0 })
-                    .accessibilityLabel(round.wear == nil ? item.clue : item.name)
+                    .accessibilityLabel(item.clue)
             }
         }
         .accessibilityIdentifier("service-target-\(i)")
-    }
-
-    /// A person who wears the insignia once it was given to them.
-    private func figure(_ wear: ServicePack.Wear, badge: String?) -> some View {
-        Art(wear.figure).overlay {
-            GeometryReader { area in
-                if let badge {
-                    Art(badge).frame(width: area.size.width * wear.size, height: area.size.height * wear.size)
-                        .position(x: area.size.width * wear.x, y: area.size.height * wear.y)
-                }
-            }
-        }
     }
 
     private func label(_ text: String, size: CGFloat, lines: Int = 3) -> some View {
@@ -257,16 +218,16 @@ private struct ServiceChart: View {
     }
 
     private func cardFace(_ i: Int) -> some View {
-        let item = round.pieces[i]
+        let item = round.targets[i]
         return VStack(spacing: 1) {
-            if round.ordering || round.wear != nil { Art(item.badge) }
-            if round.wear == nil { label(item.name, size: 19).layoutPriority(1) }
+            if round.ordering { Art(item.badge) }
+            label(item.name, size: 19).layoutPriority(1)
         }
     }
 
     private func tray(height: CGFloat) -> some View {
-        PrayerHand(s: s, cards: round.cards, height: height, narrow: round.cards.count, words: round.wear == nil, space: "service",
-                   name: spoken, shown: { !round.placed.contains($0) },
+        PrayerHand(s: s, cards: round.cards, height: height, narrow: round.cards.count, words: true, space: "service",
+                   name: { round.targets[$0].name }, shown: { !round.placed.contains($0) },
                    lit: { picked == $0 || hint == $0 }, shake: { missed == $0 ? shake : 0 },
                    hover: { over = $0.flatMap(under) },
                    drop: { card, point in if let i = under(point) { place(card, at: i) } },
@@ -281,12 +242,7 @@ private struct ServiceChart: View {
         guard !s.solved, !round.placed.contains(card) else { return }
         s.dismissHint()
         picked = picked == card ? nil : card
-        s.reader.preview(spoken(card))
-    }
-
-    /// An insignia is described on the way, because its unit is the answer.
-    private func spoken(_ card: Int) -> String {
-        round.wear == nil ? round.pieces[card].name : round.pieces[card].clue
+        s.reader.preview(round.targets[card].name)
     }
 
     private func place(_ card: Int, at i: Int) {

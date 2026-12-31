@@ -95,42 +95,6 @@ button.piece > span {
   object-fit: contain;
 }
 
-.board[data-wear] {
-  --badge: clamp(58px, min(26cqi, 17dvh), 150px);
-}
-
-.board[data-wear="5"] {
-  --badge: clamp(52px, min(16cqi, 15dvh), 130px);
-}
-
-.board[data-wear="5"] .tray {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.board[data-wear] .slots {
-  margin-top: var(--stem);
-}
-
-.figure {
-  position: relative;
-  display: block;
-  width: min(100%, 30dvh, 220px);
-  aspect-ratio: 1;
-}
-
-.figure img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.figure > span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  aspect-ratio: 1;
-}
-
 .board[data-ordered] {
   --badge: clamp(72px, min(34cqi, 14dvh), 170px);
 }

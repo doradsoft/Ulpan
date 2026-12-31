@@ -65,11 +65,32 @@ cap or medical bag identifies the service and sits clear of the rank markings.
 ## Insignia of units
 
 The boards use the real berets, shoulder tags, pins and badges. [insignia-art.mjs](../tools/insignia-art.mjs)
-draws the figures and the berets, and cuts the insignia out of the files from Wikimedia Commons listed below and in
+draws the people, their uniforms, the berets and the cloth of the tags, and cuts the insignia out of the files from Wikimedia Commons listed below and in
 [insignia.json](../tools/insignia.json). An emblem that contains the name of its unit is cropped to a circle without it,
 because the name is the answer. The small cap badges on the berets keep their ribbons.
 
-- **Berets** — The colors were compared with the shop lists of [trekomania](https://trekomania.co.il) and
+The uniforms were drawn next to photographs, and each thing has one place on them, which `services.json` gives as parts
+of the figure. The left side of the wearer is on the right of the picture.
+
+- **Beret, worn** — As wide as the head, with a thin black band above the brows. The cloth falls to the right ear, and the badge
+  stands over the left eye. Photographs: [כומתות בצה״ל](https://he.wikipedia.org/wiki/כומתות_בצה"ל). The same page says that it is
+  worn at ceremonies and parades and otherwise carried under the left shoulder strap. The first stage therefore dresses for a parade.
+- **Tag** — A strip of cloth that hangs from the end of the left shoulder strap over the sleeve, with the emblem at its lower end.
+  See [wearing symbols](https://army.co.il/wearing-symbols/) and [the tags of the Paratroopers](https://202.org.il/paratroopers-symbols-what-you-can-wear-when-and-why/).
+  The strip is dark in every picture, because the real color of most strips is not documented. זרוע היבשה and מפקדת חיל הים keep the strip of their source.
+- **Pin** — On the flap of the left pocket, above the button. The order prefers the left pocket and moves a second pin to the right one.
+  Some unofficial pages place a warrior pin on the right, so the game never offers the right pocket as a wrong answer.
+- **Ranks** — Officers wear them on both shoulder straps. Enlisted ranks are on the sleeves, so the figures wear officer ranks.
+- **Pockets** — Two patch pockets with a stitched flap, cut corners and one button in the middle.
+- **Cloth** — Olive for the ground forces and beige for the navy and the air force, as in
+  [IDF insignia](https://en.wikipedia.org/wiki/Israel_Defense_Forces_insignia).
+- **Corps badges** — Worn on the beret and not on the chest. The set has only corps without a beret color of their own, who
+  [wear the olive one](https://he.wikipedia.org/wiki/כומתות_בצה"ל).
+- **Police** — Light blue shirt, ranks on dark straps, the police patch on the left sleeve, the pin on the left pocket and a metal name
+  tag above the right one. משמר הגבול wears grey-green. Checked against press photographs of officers in uniform.
+- **Units with several items** — A unit is dressed only in things that the sources above connect with it. Units that share a beret
+  color, such as חטיבה שבע and חטיבת ברק, never stand together in the last stage.
+- **Beret colors** — The colors were compared with the shop lists of [trekomania](https://trekomania.co.il) and
   [tacticalplus](https://tacticalplus.co.il). גולני, גבעתי, הנח״ל, הצנחנים and כפיר wear the badge of the Infantry Corps.
 - **חטיבת הקומנדו** — The knife and the arrow form the letter ק, as [Oz Brigade](https://en.wikipedia.org/wiki/Oz_Brigade) describes.
   Its tag and the winged sword of חטיבת כפיר are easy to confuse.
