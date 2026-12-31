@@ -102,7 +102,7 @@ FIRE = {
     "ירושלים": {"": "+ירושלים,בית שמש,+מבשרת ציון,+נחשון"},
     "יהודה ושומרון": {"בנימין": "מעלה אדומים,גבעת זאב,עפרה,+מתתיהו", "שומרון": "אריאל,קרני שומרון,אלקנה,+שקד,+ארגמן",
                        "יהודה": "ביתר עילית,קריית ארבע,+כפר עציון"},
-    "דרום": {"אילת": "+אילת,+יטבתה", "אשקלון": "+אשקלון,קריית גת,שדרות", "אשדוד": "+אשדוד,קריית מלאכי,גן יבנה",
+    "דרום": {"אילת": "+אילת,+יטבתה", "אשקלון": "+אשקלון,קריית גת,שדרות", "אשדוד": "+אשדוד,קריית מלאכי,+גן יבנה",
               "באר שבע": "+באר שבע,דימונה,ערד,אופקים,נתיבות,מצפה רמון,ירוחם,רהט,+מגן,+נווה זוהר,+ספיר,+חורה"},
 }
 # Known places without a point of their own on the map.
@@ -233,7 +233,7 @@ def around(places, land):
     return connected({key: shapely.intersection(unary_union(parts), land, grid_size=1) for key, parts in cells.items()})
 
 
-def name_spot(region, name, towns, scale, limit=11):
+def name_spot(region, name, towns, scale, limit=11, home=None):
     """The middle of a region name: inside of the region as far as it goes, and then away from the towns."""
     left, bottom, right, top = region.bounds
     size = min(limit, (right - left) * scale * 1.5 / len(name)) / scale
@@ -247,7 +247,10 @@ def name_spot(region, name, towns, scale, limit=11):
                 fits = text.intersection(region).area / text.area
                 fits = round(fits, 2) if limit == 11 else int(fits * 10 + .001) / 10
                 clear = min([region.boundary.distance(Point(x, y)), *(text.distance(town) for town in towns)])
-                best = max(best or (0, 0, 0, 0), (fits, clear, x, y))
+                if home:
+                    # A region with the name of a city has its name near the city, and so never far away in the desert.
+                    clear = (clear > 0, -Point(x, y).distance(home))
+                best = max(best, (fits, clear, x, y)) if best else (fits, clear, x, y)
     return best[2:]
 
 
@@ -270,9 +273,12 @@ def drawing(puzzle, stations, regions, cards, land, country=True, wide=False):
     pieces = []
     for key, region in zip(keys, simple):
         region = max(getattr(region, "geoms", [region]), key=lambda g: g.area)
+        # Only regions of the fire service, and אילת, have the name of a city. לכיש and אייל are villages as well.
+        named = any("+" + key in names.split(",") for regions in FIRE.values() for names in regions.values())
+        city = land.place(key) if named and not country and not wide else None
         # The name of a region keeps clear of its towns where it can. A board of a district writes larger.
         center = shapely.maximum_inscribed_circle(region).coords[0] if country else \
-            name_spot(region, key, towns_on(land, cards.get(key, []), scale, wide), scale, 11 if wide else 16)
+            name_spot(region, key, towns_on(land, cards.get(key, []), scale, wide), scale, 11 if wide else 16, city)
         towns = []
         for name in cards.get(key, []):
             point = land.place(name)
