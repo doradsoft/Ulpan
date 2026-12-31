@@ -69,21 +69,28 @@ const track = (name, ...ranks) => ranks.forEach((svg, i) => { art[`rank_${name}_
 
 // IDF: the general field uniform. Enlisted ranks are sewn on the sleeve.
 {
+  // Order 33.0602, §16: dark green on khaki, white on dark blue in the air force and yellow on dark blue in the navy.
+  const officers = (name, field, mark, edge, vein) => {
+    const bar = { tall: 42, body: `<rect x="-82" y="-21" width="164" height="42" rx="3" fill="${mark}" stroke="${edge}" stroke-width="2"/>${at(0, sprig(vein, 5, 120), 0, 90, 1.02)}` }
+    const vine = leaf({ fill: mark, edge, vein })
+    const crossed = { tall: 100, body: at(0, sprig(mark), 0, -52, 1.12) + at(0, `<g stroke="${field.color}" stroke-width="5">${sword(mark)}</g>` + sword(mark), 0, 52, 1.12) }
+    track(name, ...[1, 2, 3].map(n => stack(field.cloth, times(n, bar), 20)), ...[1, 2, 3].map(n => stack(field.cloth, times(n, vine))),
+      ...[0, 1, 2].map(n => stack(field.cloth, [crossed, ...times(n, vine)], 4)))
+  }
   const green = '#1d4a32'
   const field = slide('#b3b873', '#38472b')
+  const blue = { cloth: slide('#1f2b4d', '#0d1530'), color: '#1f2b4d' }
   const ink = `fill="${green}" stroke="#143524" stroke-width="2"`
   const sleeve = cloth('M22 8H208Q216 8 216 18L222 376H8L14 18Q14 8 22 8Z', 'M8 338H222M8 350H222', '#8b8f57', '#38472b')
   const stripe = i => `<path d="M-83 ${-i * 46 - 18}L55 ${-i * 46 - 18}L83 ${-i * 46 + 18}L-55 ${-i * 46 + 18}Z" fill="url(#weave)" stroke="#38472b" stroke-width="5"/>`
   const stripes = (count, top = '') => page(sleeve + at(180 + (count - 1) * 23, Array.from({ length: count }, (_, i) => stripe(i)).join('')) + (top && at(180, top)))
-  const bar = { tall: 42, body: `<rect x="-82" y="-21" width="164" height="42" rx="3" fill="${green}" stroke="#143524" stroke-width="2"/>${at(0, sprig('#c3ca8e', 5, 120), 0, 90, 1.02)}` }
-  const vine = leaf({ fill: green, edge: '#143524', vein: '#c3ca8e' })
-  const crossed = { tall: 100, body: at(0, sprig(green), 0, -52, 1.12) + at(0, `<g stroke="#b3b873" stroke-width="5">${sword(green)}</g>` + sword(green), 0, 52, 1.12) }
   const david = { tall: 44, body: `<path d="${star(6, 24, 13.8)}" ${ink}/>` }
   const v = count => chevrons(count, ink, { step: 30, band: 20 })
   track('idf_enlisted', stripes(2), stripes(3), stripes(3, leaf({ fill: '#4d5a30', edge: '#dfe3b6', vein: '#dfe3b6' }).body))
   track('idf_nco', stack(field, [v(1)]), stack(field, [v(2)]), stack(field, [v(1), david], -14), stack(field, [v(2), david], -14), stack(field, [v(3)]), stack(field, [v(3), david], -14))
-  track('idf_officers', ...[1, 2, 3].map(n => stack(field, times(n, bar), 20)), ...[1, 2, 3].map(n => stack(field, times(n, vine))),
-    ...[0, 1, 2].map(n => stack(field, [crossed, ...times(n, vine)], 4)))
+  officers('idf_officers', { cloth: field, color: '#b3b873' }, green, '#143524', '#c3ca8e')
+  officers('idf_air', blue, '#f4f6fa', '#0d1530', '#1f2b4d')
+  officers('idf_navy', blue, '#f2c230', '#0d1530', '#1f2b4d')
 }
 
 const silver = { fill: 'url(#silver)', edge: '#101d4d', vein: '#26366e' }

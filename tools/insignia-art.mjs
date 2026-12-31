@@ -36,8 +36,8 @@ const pocket = (x, c) => `
   <path d="M${x - 35.5} 314.500H${x + 35.5}V344L${x + 24} 355.500H${x - 24}L${x - 35.5} 344Z" fill="none" stroke="${c.line}" stroke-width="1.1" stroke-dasharray="3.2 2.4" opacity=".8"/>
   <circle cx="${x}" cy="349" r="4.2" fill="${c.button}" stroke="${c.line}" stroke-width="1.2"/><path d="M${x - 1.3} 349h.1M${x + 1.3} 349h.1" stroke="${c.line}" stroke-width="1.3" stroke-linecap="round"/>`
 const strap = (c, flip) => `<g ${flip ? 'transform="translate(400 0) scale(-1 1)"' : ''}>
-  <path d="M243 207L332 238Q341 242 337 251Q334 260 325 257L238 227Z" fill="${c.strap ?? c.light}" stroke="${c.line}" stroke-width="2.2"/>
-  <path d="M245 212L329 242Q335 245 333 249Q331 254 325 252L241 223" fill="none" stroke="${c.strap ? '#8fa3c4' : c.line}" stroke-width="1" stroke-dasharray="3 2.4" opacity=".7"/>
+  <path d="M245 203L333 234Q343 238 338 250Q334 263 323 260L235 230Z" fill="${c.strap ?? c.light}" stroke="${c.line}" stroke-width="2.2"/>
+  <path d="M247 208L330 238Q337 241 334 248Q331 257 323 255L239 226" fill="none" stroke="${c.strap ? '#8fa3c4' : c.line}" stroke-width="1" stroke-dasharray="3 2.4" opacity=".7"/>
   <circle cx="254" cy="218" r="3.8" fill="${c.button}" stroke="${c.line}" stroke-width="1.2"/></g>`
 const body = (p, c) => `${defs(p, c)}
   <g stroke-linejoin="round" stroke-linecap="round">
@@ -88,8 +88,8 @@ const folded = ([color, camouflage], c, badge) => {
   <path d="${cloth}" fill="url(#b)" stroke="#1c1a17" stroke-opacity=".75" stroke-width="2.4"/>
   <path d="M288 250C300 262 312 275 325 268C334 263 343 260 349 249" fill="none" stroke="#1d1a18" stroke-width="5"/>
   <path d="M284 206C300 200 322 206 340 222" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
-  <path d="M243 207L332 238Q341 242 337 251Q334 260 325 257L238 227Z" fill="${c.light}" stroke="${c.line}" stroke-width="2.2"/>
-  <path d="M245 212L329 242Q335 245 333 249Q331 254 325 252L241 223" fill="none" stroke="${c.line}" stroke-width="1" stroke-dasharray="3 2.4" opacity=".7"/>
+  <path d="M245 203L333 234Q343 238 338 250Q334 263 323 260L235 230Z" fill="${c.light}" stroke="${c.line}" stroke-width="2.2"/>
+  <path d="M247 208L330 238Q337 241 334 248Q331 257 323 255L239 226" fill="none" stroke="${c.line}" stroke-width="1" stroke-dasharray="3 2.4" opacity=".7"/>
   <circle cx="254" cy="218" r="3.8" fill="${c.button}" stroke="${c.line}" stroke-width="1.2"/></g>${badge ? `<g transform="rotate(18 306 252)">${image(badge, 293, 239, 26, 24)}</g>` : ''}`
 }
 /** The tag hangs from the shoulder strap on a strip of cloth, with the emblem at its lower end. */
@@ -188,7 +188,8 @@ for (const { art, file, beret: color, tag: hangs, cut: tolerance = 0, inside, li
   if (color) await save(sharp(svg(beret(BERETS[color]) + image(await png(mark), 209, 44, 38, 36), box(spots.beret[0]), 364, 229)), art)
   else if (hangs === 'whole') await save(sharp(mark).resize(145, 320, { fit: 'fill' }), art)
   else if (hangs) await save(sharp(svg(tag(await png(mark)), '0 0 50 110', 145, 320)), art)
-  else await save(sharp(mark).resize(SIZE - 8, SIZE - 8, { fit: 'contain', background: '#00000000' }).extend({ top: 4, bottom: 4, left: 4, right: 4, background: '#00000000' }), art)
+  // Without empty margins, so that a wide pin fills its card and its place on the pocket.
+  else await save(sharp(mark).resize(SIZE, SIZE, { fit: 'inside' }), art)
 }
 // The study section and the home cards show the whole uniform.
 const own = name => png(`${destination}${name}.webp`)

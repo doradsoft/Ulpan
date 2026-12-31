@@ -78,9 +78,11 @@ of the figure. The left side of the wearer is on the right of the picture.
 - **Tag** — A strip of cloth that hangs from the end of the left shoulder strap over the sleeve, with the emblem at its lower end.
   See [wearing symbols](https://army.co.il/wearing-symbols/) and [the tags of the Paratroopers](https://202.org.il/paratroopers-symbols-what-you-can-wear-when-and-why/).
   The strip is dark in every picture, because the real color of most strips is not documented. זרוע היבשה and מפקדת חיל הים keep the strip of their source.
-- **Pin** — On the flap of the left pocket, above the button. The order prefers the left pocket and moves a second pin to the right one.
+- **Pin** — On the flap of the left pocket, above the button, which stays visible. The order prefers the left pocket and moves a second pin to the right one.
   Some unofficial pages place a warrior pin on the right, so the game never offers the right pocket as a wrong answer.
-- **Ranks** — Officers wear them on both shoulder straps. Enlisted ranks are on the sleeves, so the figures wear officer ranks.
+- **Ranks** — Officers wear them on both shoulder straps, on a slide as wide as the strap. Enlisted ranks are on the sleeves, so the figures wear officer ranks.
+  Their colors follow the table of field ranks in [order 33.0602, §16](https://www.army.co.il/231/), read in an unofficial copy: dark green on
+  khaki in the ground forces, white on dark blue in the air force and yellow on dark blue in the navy.
 - **Pockets** — Two patch pockets with a stitched flap, cut corners and one button in the middle.
 - **Cloth** — Olive for the ground forces and beige for the navy and the air force, as in
   [IDF insignia](https://en.wikipedia.org/wiki/Israel_Defense_Forces_insignia).
