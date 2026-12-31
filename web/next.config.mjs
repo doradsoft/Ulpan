@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import os from "node:os";
 import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
@@ -21,8 +22,13 @@ export default function config(phase) {
   if (phase !== PHASE_PRODUCTION_BUILD) {
     return baseConfig;
   }
+  // prepare.mjs writes it before the build. An open Home compares it with the site.
+  const { version } = JSON.parse(
+    fs.readFileSync(new URL("./public/version.json", import.meta.url), "utf8"),
+  );
   return {
     ...baseConfig,
+    env: { NEXT_PUBLIC_VERSION: version },
     experimental: {
       ...(process.platform === "win32"
         ? { staticGenerationMaxConcurrency: 1 }

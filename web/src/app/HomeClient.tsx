@@ -19,6 +19,7 @@ import {
 import { DealHistory } from "@/core/dealHistory";
 import { FIRST_COPYRIGHT_YEAR, copyrightYears } from "@/core/hebrewCalendar";
 import { hasLanguageLessons } from "@/core/languages";
+import { useCurrentRelease } from "@/core/release";
 import { useUlpanSession } from "@/core/sessionContext";
 import type {
   CardMeta,
@@ -326,6 +327,10 @@ export function HomeClient({
   const [infoModal, setInfoModal] = useState<
     "credits" | "privacy" | "offline" | null
   >(null);
+
+  useCurrentRelease(
+    !choosingCategories && searchY === null && infoModal === null,
+  );
 
   const vectorSet = useMemo(() => {
     registerVectorLogoStems(vectorStems);
