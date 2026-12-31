@@ -11,6 +11,7 @@ import {
 } from "react";
 import { DEFAULT_FILTER } from "./catalog";
 import { HebrewDay } from "./hebrewCalendar";
+import { markReturn } from "./release";
 import type { GameFilterState, Level } from "./types";
 
 // Local to this tab's mounted app. Search text never enters the URL or history.
@@ -70,7 +71,9 @@ export function UlpanSessionProvider({
     refresh();
     const id = window.setInterval(refresh, 30_000);
     const onVis = () => {
-      if (document.visibilityState === "visible") refresh();
+      if (document.visibilityState !== "visible") return;
+      refresh();
+      markReturn();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {

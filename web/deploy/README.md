@@ -24,6 +24,16 @@ The published build sends the events under Play counts in [spec.md](../../spec.m
 Its key is the repository secret `GA_WEB_SECRET`, a Measurement Protocol API secret of the
 website's stream. Without it the site sends nothing.
 
+## Browser caching
+
+The service worker, `web/public/sw.js`, saves the site for offline play. On every
+page opened online it first compares `version.json` with the saved release. When they
+differ, it takes each changed file from the site and the rest from the browser, while
+the new worker updates the saved copy. A failed update therefore cannot leave a
+player on an old release. Files under `/_next/static/` carry a hash in their name.
+Those under `/generated/` do not, so the worker always asks the site again before
+saving one.
+
 ## AWS setup
 
 `aws.yaml` holds the role and the document. After changing it, test the script as
