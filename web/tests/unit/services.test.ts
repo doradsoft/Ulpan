@@ -11,6 +11,7 @@ import {
   type UniformRound,
   completes,
   dealUniform,
+  paradeOf,
   targetCount,
   uniformSets,
 } from "../../src/games/engines/uniforms";
@@ -143,6 +144,20 @@ test("Shuffling never changes the rank answers", () => {
         service.tracks.flatMap((track) => track.ranks).length,
       );
     }
+  }
+});
+
+test("Every unit is on parade once before one comes back, and never the dressed one", () => {
+  const { kits } = services.IDF.uniform!;
+  expect(new Set(kits.map((kit) => paradeOf(kits, kit))).size).toBe(
+    kits.length,
+  );
+  for (const kit of kits) {
+    const parade = paradeOf(kits, kit);
+    expect(parade === kit).toBe(false);
+    const [first] = dealUniform(services.IDF, 2, Math.random, undefined, kit);
+    const shown = first.items.map((item) => item.art);
+    for (const { art } of parade.items) expect(shown).toContain(art);
   }
 });
 

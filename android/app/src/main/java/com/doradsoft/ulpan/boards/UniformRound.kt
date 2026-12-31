@@ -60,6 +60,9 @@ private fun JSONArray.objects() = map(::getJSONObject)
 private fun JSONArray.floats() = map { getDouble(it).toFloat() }
 private fun <T> JSONObject.values(parse: (String) -> T) = keys().asSequence().associateWith(parse)
 
+/** The unit on parade is this many steps after the dressed one, so it also comes back only after all the others. */
+private val stride = Random.nextInt(Int.MAX_VALUE)
+
 /** The uniforms and the insignia of the IDF or of the police. */
 internal class UniformData(service: JSONObject, private val say: (String) -> Reading, private val art: (String) -> Int) {
     private val uniform = service.getJSONObject("uniform")
@@ -92,6 +95,9 @@ internal class UniformData(service: JSONObject, private val say: (String) -> Rea
     private fun first(level: Difficulty, random: Random): Pair<InsigniaSet, Kit?> =
         sets.filter { level.ordinal in it.levels }.random(random) to kits.randomOrNull(random)
 
+    /** The unit of the first stage, which is never the dressed one. */
+    fun parade(own: Kit) = kits[(kits.indexOf(own) + 1 + stride % (kits.size - 1)) % kits.size]
+
     /** The set and the unit of a deal, which are the first choices of the same [random] in [deal]. */
     fun subjects(level: Difficulty, random: Random): List<String> {
         val (set, kit) = first(level, random)
@@ -107,7 +113,7 @@ internal class UniformData(service: JSONObject, private val say: (String) -> Rea
         fun round(stage: UniformStage, question: Reading, view: String, figures: List<Figure>, items: List<UniformItem>) =
             UniformRound(stage, question, views.getValue(view), figures, items.shuffled(random), spots)
 
-        val parade = others.firstOrNull()
+        val parade = own?.let(::parade)
         val all = places.mapNotNull { (label, spot, arts) ->
             ((parade?.ranks?.takeIf { spot == "rank" } ?: arts)?.random(random) ?: parade?.items?.firstOrNull { it.spot == spot }?.art)?.let { UniformItem(label, spot, it) }
         }.shuffled(random).mapIndexed { home, item -> item.copy(home = home) }
