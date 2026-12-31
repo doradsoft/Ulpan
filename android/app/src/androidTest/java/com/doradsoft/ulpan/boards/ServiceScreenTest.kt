@@ -178,6 +178,8 @@ class ServiceScreenTest {
     @Test fun dressTheOfficer() {
         show(Game.POLICE_UNITS, Difficulty.BIG)
         fun tap(tag: String) = ui.onNodeWithTag("uniform-$tag").performScrollTo().performClick()
+        // A screen reader names an empty place by its number.
+        for (i in 0..4) ui.onNodeWithTag("uniform-place-$i").assertContentDescriptionEquals(placeNames[i].text)
         tap("card-1")
         tap("place-0")
         ui.onNodeWithTag("uniform-card-1").assertExists()

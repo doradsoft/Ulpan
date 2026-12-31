@@ -20,6 +20,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -223,6 +225,7 @@ internal class UniformRound(
                         Column((if (figures.size > 1) Modifier.weight(1f, fill = false).widthIn(max = 260.dp) else Modifier).then(stand)
                             .onGloballyPositioned { if (done) areas.remove(i) else areas[i] = it.boundsInRoot() }
                             .testTag("uniform-figure-$i")
+                            .semantics { if (figure.name == null) contentDescription = "החייל" }
                             .answerClick(onPreview = { hear() }) { if (selected >= 0 && !done) give(selected, i) else hear() },
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             scene(Modifier.weight(1f, fill = false))
@@ -292,6 +295,7 @@ internal class UniformRound(
         Box(on(spot.width * .85f, maxOf(spot.height * .85f, .07f))
             .onGloballyPositioned { areas[target] = it.boundsInRoot() }
             .then(if (side == 0) Modifier.testTag("uniform-place-$i") else Modifier)
+            .semantics { contentDescription = placeNames[i].text }
             .answerClick(onPreview = ::hear) { if (selected >= 0 && !solved) give(selected, target) else hear() })
     }
 
