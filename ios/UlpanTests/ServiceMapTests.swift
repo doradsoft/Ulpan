@@ -31,7 +31,6 @@ final class ServiceMapTests: XCTestCase {
         }
     }
 
-    @MainActor
     func testTheRegionsBesideGazaCoverIt() throws {
         // The city of Gaza, Khan Yunis and Rafah, on the map of the country and on the board of the southern district.
         let country = [CGPoint(x: 200.4, y: 234.4), CGPoint(x: 184.3, y: 254), CGPoint(x: 178.5, y: 260.2)]
@@ -51,6 +50,7 @@ final class ServiceMapTests: XCTestCase {
                        ["אשקלון", "באר שבע", "באר שבע"])
     }
 
+    @MainActor
     func testCountriesGoOnTheWorldAndThenBuildTheirContinent() throws {
         let card = try XCTUnwrap(Catalog.shared.cards.first { $0.id == "CONTINENTS" })
         let map = try XCTUnwrap(ServiceMap.map(for: card))
