@@ -162,8 +162,8 @@ struct VisualGame: View {
         case "ROAD_SAFETY": RoadGame(s: s)
         case "WEATHER": WeatherGame(s: s)
         case "EMERGENCY": EmergencyGame(s: s)
-        case "IDF_RANKS", "POLICE_RANKS", "MDA_RANKS", "FIRE_RESCUE_RANKS",
-             "IDF_UNITS", "POLICE_UNITS": ServiceGame(s: s)
+        case "IDF_RANKS", "POLICE_RANKS", "MDA_RANKS", "FIRE_RESCUE_RANKS": ServiceGame(s: s)
+        case "IDF_UNITS", "POLICE_UNITS": UniformGame(s: s)
         case "CONTINENTS", "JUDEA_SAMARIA_MAP", "POLICE_MAP", "MDA_MAP", "FIRE_RESCUE_MAP": ServiceMapGame(s: s)
         case "IDF_DEPOT", "POLICE_DEPOT", "MDA_DEPOT", "FIRE_RESCUE_DEPOT":
             WarehouseGame(s: s, equipment: ServicePack.pack(for: s.lesson).equipment)

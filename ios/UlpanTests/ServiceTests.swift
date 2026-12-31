@@ -83,58 +83,90 @@ final class ServiceTests: XCTestCase {
         }
     }
 
-    func testEveryInsigniaIsDescribedAndWornByItsOwnUnit() throws {
+    func testEveryStageOfTheUnitsHasOneAnswerForEachPlace() throws {
         for topic in tracks.keys {
-            let sets = try XCTUnwrap(ServicePack.all[topic]).insignia
-            XCTAssertEqual(sets.isEmpty, !["IDF", "POLICE"].contains(topic))
-            for set in sets {
-                XCTAssertNotNil(Art.load(set.wear.figure), set.wear.figure)
-                XCTAssertEqual(Set(set.units.map(\.look)).count, set.units.count)
-                for unit in set.units { XCTAssertNotNil(Art.load(unit.art), unit.art) }
-            }
+            let pack = try XCTUnwrap(ServicePack.all[topic])
+            XCTAssertEqual(pack.insignia.isEmpty, !["IDF", "POLICE"].contains(topic))
+            XCTAssertEqual(pack.uniform == nil, pack.insignia.isEmpty)
         }
         for topic in ["IDF", "POLICE"] {
             let card = try lesson(topic, "UNITS")
-            let sets = ServicePack.pack(for: card).insignia
+            let pack = ServicePack.pack(for: card), uniform = try XCTUnwrap(pack.uniform)
             for level in card.levels {
-                var shown = Set<String>()
-                for _ in 0..<1000 {
-                    let round = ServiceRound(card, level: level)
-                    let set = try XCTUnwrap(sets.first { $0.name == round.heading })
-                    XCTAssertTrue(set.levels.contains(level.rawValue))
-                    XCTAssertEqual(round.question, set.question)
-                    XCTAssertEqual(round.wear?.figure, set.wear.figure)
-                    XCTAssertEqual(round.targets.count, 3)
-                    // Two insignia of the older players have no place.
-                    XCTAssertEqual(Set(round.pieces.map(\.badge)).count, level == .teen ? 5 : 3)
-                    for piece in round.pieces {
-                        let unit = try XCTUnwrap(set.units.first { $0.art == piece.badge })
-                        XCTAssertEqual([piece.name, piece.clue], [unit.name, unit.look])
+                let teen = level == .teen
+                let stages: [UniformRound.Stage] = topic == "POLICE" ? [.places, .line, .line] : [.places, .dress, .line] + (teen ? [.mixed] : [])
+                var worn = Set<String>(), dressed = Set<String>()
+                for _ in 0..<600 {
+                    let rounds = UniformRound.deal(pack, level: level)
+                    XCTAssertEqual(rounds.map(\.stage), stages)
+                    for round in rounds {
+                        XCTAssertNotNil(uniform.views[round.view])
+                        XCTAssertEqual(Set(round.items.map(\.art)).count, round.items.count)
+                        XCTAssertEqual(Set(round.items.map(\.label)).count, round.items.count)
+                        for item in round.items {
+                            XCTAssertNotNil(Art.load(item.art), item.art)
+                            XCTAssertNotNil(uniform.spots[item.spot])
+                        }
+                        for figure in round.figures { XCTAssertNotNil(Art.load(figure.art), figure.art) }
+                        let spare = round.items.filter { $0.home == nil }.count
+                        switch round.stage {
+                        case .places: XCTAssertEqual(spare, 0)
+                        case .dress:
+                            let kit = try XCTUnwrap(uniform.kits.first { $0.question == round.question })
+                            XCTAssertEqual(Set(round.items.filter { $0.home == 0 }.map(\.art)), Set(kit.items.map(\.art)))
+                            XCTAssertEqual(round.items.count, teen ? 6 : kit.items.count + 2)
+                            dressed.insert(kit.name)
+                        case .line:
+                            XCTAssertEqual(spare, teen ? 2 : 0)
+                            for item in round.items {
+                                guard let home = item.home else { continue }
+                                let name = round.figures[home].name
+                                XCTAssertTrue(pack.insignia.contains { $0.units.contains { $0.art == item.art && $0.name == name } })
+                                worn.insert(item.art)
+                            }
+                        case .mixed:
+                            XCTAssertEqual(Set(round.items.filter { $0.spot == "beret" }.map(\.art)).count, 3)
+                            for item in round.items {
+                                let name = round.figures[try XCTUnwrap(item.home)].name
+                                let kit = try XCTUnwrap(uniform.kits.first { $0.name == name })
+                                XCTAssertTrue(kit.items.contains { $0.art == item.art })
+                            }
+                        }
+                        finish(round)
                     }
-                    shown.formUnion(round.targets.map(\.badge))
-                    checkCorrections(round)
+                    if topic == "POLICE" { XCTAssertEqual(Set(rounds.dropFirst().flatMap { $0.figures.compactMap(\.name) }).count, 6) }
                 }
-                XCTAssertEqual(shown, Set(sets.filter { $0.levels.contains(level.rawValue) }.flatMap { $0.units.map(\.art) }))
+                XCTAssertEqual(worn, Set(UniformRound.sets(pack, level: level).flatMap { $0.units.map(\.art) }))
+                XCTAssertEqual(dressed.count, uniform.kits.count)
             }
+        }
+    }
+
+    private func finish(_ deal: UniformRound) {
+        var round = deal
+        for i in round.items.indices where round.items[i].home != 0 { XCTAssertEqual(round.put(i, at: 0), .retry) }
+        XCTAssertTrue(round.placed.isEmpty)
+        let owned = round.items.indices.filter { round.items[$0].home != nil }
+        for i in owned {
+            guard let home = round.items[i].home else { continue }
+            XCTAssertEqual(round.put(i, at: home), i == owned.last ? .solved : .placed)
+            XCTAssertEqual(round.put(i, at: home), .ignore)
         }
     }
 
     @MainActor
     func testEverySetIsPlayedBeforeOneComesBack() throws {
-        let card = try lesson("IDF", "UNITS")
-        let groups = ServiceRound.groups(card, level: .teen)
-        XCTAssertGreaterThan(groups.count, 3)
-        let played = groups.map { _ in
-            DealHistory.pickSubjects(key: "sets", from: groups, count: 1, id: { $0 })[0]
-        }
-        XCTAssertEqual(Set(played), Set(groups))
-        for group in groups { XCTAssertEqual(ServiceRound(card, level: .teen, group: group).heading, group) }
+        let pack = ServicePack.pack(for: try lesson("IDF", "UNITS"))
+        let sets = UniformRound.sets(pack, level: .teen)
+        XCTAssertGreaterThan(sets.count, 3)
+        let played = sets.compactMap { _ in DealHistory.pickSubjects(key: "sets", from: sets, count: 1, id: \.name).first?.name }
+        XCTAssertEqual(Set(played), Set(sets.map(\.name)))
+        for set in sets { XCTAssertEqual(UniformRound.deal(pack, level: .teen, set: set)[2].question, set.question) }
     }
 
     private func checkCorrections(_ deal: ServiceRound) {
         var round = deal
-        XCTAssertEqual(round.cards.sorted(), Array(round.pieces.indices))
-        if round.pieces.count > 3 { XCTAssertEqual(round.put(3, at: 0), .retry) }
+        XCTAssertEqual(round.cards.sorted(), Array(round.targets.indices))
         XCTAssertEqual(round.put(2, at: 2), .placed)
         XCTAssertEqual(round.put(0, at: 2), .ignore)
         XCTAssertEqual(round.put(2, at: 0), .ignore)

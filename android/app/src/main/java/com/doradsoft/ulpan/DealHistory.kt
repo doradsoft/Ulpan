@@ -62,7 +62,7 @@ internal object DealHistory {
         fun cost(seed: Int) = subjects(seed).sumOf { (if (it in played) 2 else 0) + (if (it in last) 1 else 0) }
         // A small deal is quick to draw again. The bound only matters when every subject was played.
         var best = Random.nextInt() to Int.MAX_VALUE
-        repeat(200) {
+        repeat(600) {
             val seed = Random.nextInt()
             val cost = cost(seed)
             if (cost == 0) return seed
@@ -71,12 +71,14 @@ internal object DealHistory {
         return best.first
     }
 
-    /** A subject comes back only after all of the others were played. */
+    /** A subject comes back only after all of the others were played. Subjects with a prefix, such as `kit:`, have a cycle of their own. */
     @Synchronized
     fun playSubjects(key: String, chosen: List<String>) {
         if (chosen.isEmpty()) return
+        fun cycle(subject: String) = subject.substringBefore(':', "")
         val played = subjectsPlayed[key]?.first.orEmpty()
-        subjectsPlayed[key] = (if (chosen.any { it in played }) chosen.toSet() else played + chosen) to chosen.toSet()
+        val finished = chosen.filter { it in played }.map(::cycle)
+        subjectsPlayed[key] = (played.filter { cycle(it) !in finished } + chosen).toSet() to chosen.toSet()
     }
 
     @Synchronized

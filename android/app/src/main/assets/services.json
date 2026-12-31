@@ -93,15 +93,10 @@
       {
         "name": "כומתות צה״ל",
         "question": "איזו כומתה שייכת לכל חייל?",
-        "levels": [
-          2
-        ],
-        "wear": {
-          "figure": "wear_idf_head",
-          "x": 0.5,
-          "y": 0.194,
-          "size": 0.74
-        },
+        "levels": [2],
+        "cloth": "olive",
+        "spot": "beret",
+        "view": "head",
         "units": [
           {
             "name": "חטיבת גולני",
@@ -166,7 +161,8 @@
           {
             "name": "חיל הים",
             "look": "כומתה כחולה כהה",
-            "art": "insignia_beret_navy"
+            "art": "insignia_beret_navy",
+            "cloth": "beige"
           },
           {
             "name": "חיל המודיעין",
@@ -176,23 +172,18 @@
           {
             "name": "חיל האוויר",
             "look": "כומתה אפורה כהה",
-            "art": "insignia_beret_air_force"
+            "art": "insignia_beret_air_force",
+            "cloth": "beige"
           }
         ]
       },
       {
         "name": "תגי הפיקודים והזרועות",
         "question": "איזה תג שייך לכל חייל?",
-        "levels": [
-          2,
-          3
-        ],
-        "wear": {
-          "figure": "wear_idf_chest",
-          "x": 0.74,
-          "y": 0.5,
-          "size": 0.46
-        },
+        "levels": [2, 3],
+        "cloth": "olive",
+        "spot": "tag",
+        "view": "shoulder",
         "units": [
           {
             "name": "פיקוד הצפון",
@@ -217,7 +208,8 @@
           {
             "name": "מפקדת חיל הים",
             "look": "עוגן בתוך חבל",
-            "art": "insignia_navy_hq"
+            "art": "insignia_navy_hq",
+            "cloth": "beige"
           },
           {
             "name": "זרוע היבשה",
@@ -234,16 +226,10 @@
       {
         "name": "תגי החטיבות",
         "question": "איזה תג שייך לכל חייל?",
-        "levels": [
-          2,
-          3
-        ],
-        "wear": {
-          "figure": "wear_idf_chest",
-          "x": 0.74,
-          "y": 0.5,
-          "size": 0.46
-        },
+        "levels": [2, 3],
+        "cloth": "olive",
+        "spot": "tag",
+        "view": "shoulder",
         "units": [
           {
             "name": "חטיבת גולני",
@@ -300,15 +286,10 @@
       {
         "name": "חטיבות מלחמת העצמאות",
         "question": "איזה תג שייך לכל חייל?",
-        "levels": [
-          3
-        ],
-        "wear": {
-          "figure": "wear_idf_chest",
-          "x": 0.74,
-          "y": 0.5,
-          "size": 0.46
-        },
+        "levels": [3],
+        "cloth": "olive",
+        "spot": "tag",
+        "view": "shoulder",
         "units": [
           {
             "name": "חטיבת גולני",
@@ -355,20 +336,16 @@
       {
         "name": "סיכות לוחם",
         "question": "איזו סיכה שייכת לכל לוחם?",
-        "levels": [
-          3
-        ],
-        "wear": {
-          "figure": "wear_idf_chest",
-          "x": 0.74,
-          "y": 0.5,
-          "size": 0.52
-        },
+        "levels": [3],
+        "cloth": "olive",
+        "spot": "pin",
+        "view": "pocket",
         "units": [
           {
             "name": "יחידת החילוץ שש שש תשע",
             "look": "חתול עם כנפיים",
-            "art": "insignia_pin_669"
+            "art": "insignia_pin_669",
+            "cloth": "beige"
           },
           {
             "name": "יחידת עוקץ",
@@ -393,12 +370,14 @@
           {
             "name": "יחידת שלדג",
             "look": "ראש של ציפור עם כנפיים שחורות",
-            "art": "insignia_pin_shaldag"
+            "art": "insignia_pin_shaldag",
+            "cloth": "beige"
           },
           {
             "name": "שייטת שלוש עשרה",
             "look": "כנפי עטלף",
-            "art": "insignia_pin_shayetet"
+            "art": "insignia_pin_shayetet",
+            "cloth": "beige"
           },
           {
             "name": "סיירת מטכ״ל",
@@ -425,14 +404,13 @@
       {
         "name": "סמלי החילות",
         "question": "איזה סמל שייך לכל חייל?",
-        "levels": [
-          3
-        ],
-        "wear": {
-          "figure": "wear_idf_chest",
-          "x": 0.74,
-          "y": 0.5,
-          "size": 0.46
+        "levels": [3],
+        "cloth": "olive",
+        "spot": "badge",
+        "view": "head",
+        "worn": {
+          "spot": "beret",
+          "art": "insignia_beret_general"
         },
         "units": [
           {
@@ -464,26 +442,6 @@
             "name": "חיל החינוך והנוער",
             "look": "מגן דוד, ספר וחץ וקשת",
             "art": "insignia_corps_education"
-          },
-          {
-            "name": "חיל המודיעין",
-            "look": "פרח שושן זהוב",
-            "art": "insignia_corps_intelligence"
-          },
-          {
-            "name": "חיל התקשוב",
-            "look": "חרב, כנפיים וברקים",
-            "art": "insignia_corps_signals"
-          },
-          {
-            "name": "המשטרה הצבאית",
-            "look": "מגן ולהבה",
-            "art": "insignia_corps_military_police"
-          },
-          {
-            "name": "חיל התותחנים",
-            "look": "תותח ישן עם גלגל",
-            "art": "insignia_corps_artillery"
           }
         ]
       }
@@ -514,7 +472,316 @@
         "icon": "💧",
         "shelf": "שתייה"
       }
-    ]
+    ],
+    "uniform": {
+      "question": "מתלבשים למסדר! איפה מקומו של כל דבר?",
+      "mixed": "הציוד התערבב! החזירו לכל חייל את שלו",
+      "cloth": "olive",
+      "places": [
+        {
+          "name": "כומתה",
+          "spot": "beret"
+        },
+        {
+          "name": "תג יחידה",
+          "spot": "tag"
+        },
+        {
+          "name": "סיכת לוחם",
+          "spot": "pin"
+        },
+        {
+          "name": "דרגות קצין",
+          "spot": "rank",
+          "arts": [
+            "rank_idf_officers_1",
+            "rank_idf_officers_2",
+            "rank_idf_officers_3",
+            "rank_idf_officers_4",
+            "rank_idf_officers_5",
+            "rank_idf_officers_6",
+            "rank_idf_officers_7",
+            "rank_idf_officers_8",
+            "rank_idf_officers_9"
+          ]
+        }
+      ],
+      "kits": [
+        {
+          "name": "חטיבת גולני",
+          "question": "הלבישו חייל של חטיבת גולני",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה חומה",
+              "art": "insignia_beret_golani"
+            },
+            {
+              "spot": "tag",
+              "look": "עץ ירוק עם שורשים",
+              "art": "insignia_brigade_golani"
+            },
+            {
+              "spot": "pin",
+              "look": "עץ מעל סכין",
+              "art": "insignia_pin_golani"
+            }
+          ]
+        },
+        {
+          "name": "חטיבת כפיר",
+          "question": "הלבישו חייל של חטיבת כפיר",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה מנומרת בירוק וחום",
+              "art": "insignia_beret_kfir"
+            },
+            {
+              "spot": "tag",
+              "look": "חרב לבנה עם כנפיים",
+              "art": "insignia_brigade_kfir"
+            },
+            {
+              "spot": "pin",
+              "look": "ראש של אריה, חרב וכנפיים",
+              "art": "insignia_pin_kfir"
+            }
+          ]
+        },
+        {
+          "name": "חטיבת הנח״ל",
+          "question": "הלבישו חייל של חטיבת הנח״ל",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה ירוקה בהירה",
+              "art": "insignia_beret_nahal"
+            },
+            {
+              "spot": "tag",
+              "look": "חרב, חץ ושיבולת על רקע ירוק",
+              "art": "insignia_brigade_nahal"
+            }
+          ]
+        },
+        {
+          "name": "חטיבת הצנחנים",
+          "question": "הלבישו חייל של חטיבת הצנחנים",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה אדומה",
+              "art": "insignia_beret_paratroopers"
+            },
+            {
+              "spot": "tag",
+              "look": "נחש עם כנפיים",
+              "art": "insignia_brigade_paratroopers"
+            }
+          ]
+        },
+        {
+          "name": "חטיבת הקומנדו",
+          "question": "הלבישו חייל של חטיבת הקומנדו",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה אדומה",
+              "art": "insignia_beret_paratroopers"
+            },
+            {
+              "spot": "tag",
+              "look": "סכין וחץ מעוקל",
+              "art": "insignia_brigade_commando"
+            }
+          ]
+        },
+        {
+          "name": "חטיבת גבעתי",
+          "question": "הלבישו חייל של חטיבת גבעתי",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה סגולה",
+              "art": "insignia_beret_givati"
+            },
+            {
+              "spot": "pin",
+              "look": "שועל, חרב וכנף",
+              "art": "insignia_pin_givati"
+            }
+          ]
+        },
+        {
+          "name": "חטיבה שבע",
+          "question": "הלבישו חייל של חטיבה שבע",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה שחורה",
+              "art": "insignia_beret_armor"
+            },
+            {
+              "spot": "tag",
+              "look": "דגל לבן, חרב וברק",
+              "art": "insignia_brigade_7"
+            }
+          ]
+        },
+        {
+          "name": "חטיבת ברק",
+          "question": "הלבישו חייל של חטיבת ברק",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה שחורה",
+              "art": "insignia_beret_armor"
+            },
+            {
+              "spot": "tag",
+              "look": "חרב שחורה על כחול ולבן",
+              "art": "insignia_brigade_barak"
+            }
+          ]
+        },
+        {
+          "name": "פיקוד העורף",
+          "question": "הלבישו חייל של פיקוד העורף",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה כתומה",
+              "art": "insignia_beret_home_front"
+            },
+            {
+              "spot": "tag",
+              "look": "בניין, הר וענף זית",
+              "art": "insignia_command_home"
+            }
+          ]
+        },
+        {
+          "name": "חיל המודיעין",
+          "question": "הלבישו חייל של חיל המודיעין",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה ירוקה כהה",
+              "art": "insignia_beret_intelligence"
+            },
+            {
+              "spot": "tag",
+              "look": "כוכב לבן וירוק",
+              "art": "insignia_intelligence"
+            }
+          ]
+        },
+        {
+          "name": "שייטת שלוש עשרה",
+          "question": "הלבישו חייל של שייטת שלוש עשרה",
+          "cloth": "beige",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה כחולה כהה",
+              "art": "insignia_beret_navy"
+            },
+            {
+              "spot": "pin",
+              "look": "כנפי עטלף",
+              "art": "insignia_pin_shayetet"
+            }
+          ]
+        },
+        {
+          "name": "יחידת שלדג",
+          "question": "הלבישו חייל של יחידת שלדג",
+          "cloth": "beige",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה אפורה כהה",
+              "art": "insignia_beret_air_force"
+            },
+            {
+              "spot": "pin",
+              "look": "ראש של ציפור עם כנפיים שחורות",
+              "art": "insignia_pin_shaldag"
+            }
+          ]
+        },
+        {
+          "name": "יחידת החילוץ שש שש תשע",
+          "question": "הלבישו חייל של יחידת החילוץ שש שש תשע",
+          "cloth": "beige",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה אפורה כהה",
+              "art": "insignia_beret_air_force"
+            },
+            {
+              "spot": "pin",
+              "look": "חתול עם כנפיים",
+              "art": "insignia_pin_669"
+            }
+          ]
+        },
+        {
+          "name": "יחידת יהלום",
+          "question": "הלבישו חייל של יחידת יהלום",
+          "cloth": "olive",
+          "items": [
+            {
+              "spot": "beret",
+              "look": "כומתה כסופה",
+              "art": "insignia_beret_engineering"
+            },
+            {
+              "spot": "pin",
+              "look": "מצודה ולהבות אדומות",
+              "art": "insignia_pin_yahalom"
+            }
+          ]
+        }
+      ],
+      "spots": {
+        "beret": [
+          [0.49, 0.15, 0.35, 0.2, 0]
+        ],
+        "tag": [
+          [0.8725, 0.6682, 0.105, 0.2136, -13]
+        ],
+        "pin": [
+          [0.655, 0.7477, 0.135, 0.1227, 0]
+        ],
+        "rank": [
+          [0.25, 0.5261, 0.175, 0.1591, 71],
+          [0.75, 0.5261, 0.175, 0.1591, -71]
+        ],
+        "badge": [
+          [0.57, 0.1409, 0.095, 0.0864, 0]
+        ]
+      },
+      "views": {
+        "whole": [0.0, 0.0, 1.0, 1.0],
+        "head": [0.295, 0.0273, 0.4, 0.4545],
+        "shoulder": [0.64, 0.4227, 0.34, 0.4318],
+        "pocket": [0.49, 0.5364, 0.33, 0.4182],
+        "half": [0.305, 0.0318, 0.66, 0.8864]
+      }
+    }
   },
   "POLICE": {
     "tracks": [
@@ -606,16 +873,10 @@
       {
         "name": "סמלי יחידות המשטרה",
         "question": "איזה סמל שייך לכל שוטר?",
-        "levels": [
-          2,
-          3
-        ],
-        "wear": {
-          "figure": "wear_police_chest",
-          "x": 0.74,
-          "y": 0.5,
-          "size": 0.46
-        },
+        "levels": [2, 3],
+        "cloth": "police",
+        "spot": "unit",
+        "view": "pocket",
         "units": [
           {
             "name": "יחידת הימ״ם",
@@ -655,7 +916,8 @@
           {
             "name": "משמר הגבול",
             "look": "מגדל שמירה על רקע ירוק",
-            "art": "insignia_police_border"
+            "art": "insignia_police_border",
+            "cloth": "border"
           },
           {
             "name": "המשמר האזרחי",
@@ -691,7 +953,86 @@
         "icon": "🚲",
         "shelf": "רכיבה"
       }
-    ]
+    ],
+    "uniform": {
+      "question": "מתלבשים למסדר! איפה מקומו של כל דבר?",
+      "cloth": "police",
+      "places": [
+        {
+          "name": "כובע",
+          "spot": "cap",
+          "arts": [
+            "uniform_police_cap"
+          ]
+        },
+        {
+          "name": "דרגות קצין",
+          "spot": "rank",
+          "arts": [
+            "rank_police_officers_1",
+            "rank_police_officers_2",
+            "rank_police_officers_3",
+            "rank_police_officers_4",
+            "rank_police_officers_5",
+            "rank_police_officers_6",
+            "rank_police_officers_7",
+            "rank_police_officers_8",
+            "rank_police_officers_9"
+          ]
+        },
+        {
+          "name": "תג המשטרה",
+          "spot": "patch",
+          "arts": [
+            "uniform_police_patch"
+          ]
+        },
+        {
+          "name": "סיכת יחידה",
+          "spot": "unit",
+          "arts": [
+            "insignia_police_yamam",
+            "insignia_police_air",
+            "insignia_police_patrol",
+            "insignia_police_licensing",
+            "insignia_police_bombs",
+            "insignia_police_negotiation",
+            "insignia_police_prosecution",
+            "insignia_police_civil_guard"
+          ]
+        },
+        {
+          "name": "תג שם",
+          "spot": "name",
+          "arts": [
+            "uniform_police_name"
+          ]
+        }
+      ],
+      "kits": [],
+      "spots": {
+        "cap": [
+          [0.5, 0.1523, 0.38, 0.2136, 0]
+        ],
+        "rank": [
+          [0.25, 0.5261, 0.175, 0.1591, 71],
+          [0.75, 0.5261, 0.175, 0.1591, -71]
+        ],
+        "patch": [
+          [0.905, 0.7318, 0.115, 0.125, -7]
+        ],
+        "unit": [
+          [0.655, 0.7477, 0.115, 0.1045, 0]
+        ],
+        "name": [
+          [0.345, 0.6818, 0.175, 0.0414, 0]
+        ]
+      },
+      "views": {
+        "whole": [0.0, 0.0, 1.0, 1.0],
+        "pocket": [0.49, 0.5364, 0.33, 0.4182]
+      }
+    }
   },
   "MDA": {
     "tracks": [

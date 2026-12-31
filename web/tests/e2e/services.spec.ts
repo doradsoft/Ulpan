@@ -90,65 +90,131 @@ test("An illustrated badge accepts its rank after a miss, then switches to order
   await expect(page.getByTestId("advance-button")).toBeVisible();
 });
 
-type Insignia = { name: string; look: string };
-
-/** The insignia of the set that this deal drew, by the unit that wears them. */
-async function dealtUnits(page: Page, board: Locator, service: string) {
-  const data = await page.request.get("/generated/data/services.json");
-  const { insignia } = (await data.json())[service] as {
-    insignia: { name: string; units: Insignia[] }[];
-  };
-  const title = await board.getByRole("button").first().innerText();
-  return insignia.find((set) => set.name === title.trim())!.units;
-}
-
-test("A held unit is read without dressing the figure, and the insignia fit from either side", async ({
+test("An officer is dressed from either side, and every later pin finds its own unit", async ({
   page,
 }) => {
   const { trace } = await monitorSpeech(page);
-  const board = await open(page, "police_units");
-  await page.getByTestId("sound-toggle").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/game/police_units/");
+  const board = page.getByTestId("uniform-board");
+  await expect(board).toHaveAttribute("data-kind", "places");
   const requests = async () =>
     (await trace()).requests.map((request) => request.text);
   const pieces = board.locator("[data-drag-piece]");
-  const slots = board.locator("[data-destination]");
-  const next = async (index: number) => {
-    const units = await dealtUnits(page, board, "POLICE");
-    const name = await slots.nth(index).getAttribute("aria-label");
-    const unit = units.find((one) => one.name === name)!;
-    return {
-      unit,
-      slot: slots.nth(index),
-      piece: pieces.and(
-        board.getByRole("button", { name: unit.look, exact: true }),
-      ),
-    };
-  };
-  const first = await next(0);
-  await first.piece.click();
-  await expect.poll(requests).toContain(first.unit.look);
-  await first.slot.click({ delay: 600 });
-  await expect.poll(requests).toContain(first.unit.name);
+  const piece = (name: string) =>
+    pieces.and(board.getByRole("button", { name, exact: true }));
+  const names = await pieces.evaluateAll((all) =>
+    all.map((one) => one.getAttribute("aria-label")!),
+  );
+  expect(names.toSorted()).toEqual(
+    ["דרגות קצין", "כובע", "סיכת יחידה", "תג המשטרה", "תג שם"].toSorted(),
+  );
+  const place = (name: string) =>
+    page.getByTestId(`uniform-place-${names.indexOf(name)}`);
+  const cap = "כובע";
+  // The dashes show where to try, and a wrong place keeps the item in the tray.
+  await piece(cap).click();
+  await expect.poll(requests).toContain(cap);
+  await place("תג שם").click();
+  await expect(page.getByTestId("feedback-footer")).toContainText("נסו שוב");
+  await expect(pieces).toHaveCount(5);
+  await place(cap).click();
+  await expect(board.locator(`[data-worn="${cap}"] img`)).toBeVisible();
+  // Starting from the place works too.
+  await place("תג שם").click();
+  await piece("תג שם").click();
   await expect(pieces).toHaveCount(3);
-  await first.slot.click();
-  const dressed = board.getByRole("button", {
-    name: `${first.unit.name}, ${first.unit.look}`,
-  });
-  await expect(dressed.locator("img")).toHaveCount(2);
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(dressed.locator("img")).toHaveCount(2);
-  // Starting from the figure works too.
-  const second = await next(0);
-  await second.slot.click();
-  await second.piece.click();
-  await expect(pieces).toHaveCount(1);
+  await piece("תג המשטרה").dragTo(place("תג המשטרה"));
+  await piece("סיכת יחידה").dragTo(place("סיכת יחידה"));
+  // The ranks go to either shoulder and appear on both.
+  await piece("דרגות קצין").dragTo(place("דרגות קצין"));
+  await expect(board.locator('img[src*="rank_police_officers"]')).toHaveCount(
+    2,
+  );
+  await page.getByTestId("advance-button").click();
+  await expect(board).toHaveAttribute("data-kind", "line");
+
+  const data = await page.request.get("/generated/data/services.json");
+  const { units } = (await data.json()).POLICE.insignia[0] as {
+    units: { name: string; look: string }[];
+  };
+  const people = board.locator("[data-destination]");
+  const look = async (index: number) => {
+    const name = await people.nth(index).getAttribute("aria-label");
+    return units.find((unit) => unit.name === name)!;
+  };
+  await expect(people).toHaveCount(3);
+  const first = await look(0);
+  await people.first().click({ delay: 600 });
+  await expect.poll(requests).toContain(first.name);
+  await expect(pieces).toHaveCount(3);
+  for (let left = 3; left > 0; left--) {
+    await piece((await look(0)).look).dragTo(people.first());
+    await expect(people).toHaveCount(left - 1);
+  }
+  await expect(page.getByTestId("advance-button")).toBeVisible();
+});
+
+test("A soldier takes only the items of the named unit, and the older players sort a mixed kit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/game/idf_units/");
+  const board = page.getByTestId("uniform-board");
   await page.getByTestId("difficulty-button").click();
   await page.getByTestId("level-stop-3").click();
+  await expect(board).toHaveAttribute("data-kind", "places");
+  const data = await page.request.get("/generated/data/services.json");
+  const { insignia, uniform } = (await data.json()).IDF as {
+    insignia: { units: { name: string; look: string }[] }[];
+    uniform: {
+      kits: {
+        name: string;
+        question: string;
+        items: { look: string }[];
+      }[];
+    };
+  };
+  const pieces = board.locator("[data-drag-piece]");
+  const people = board.locator("[data-destination]");
+  const put = async (name: string, target: Locator) =>
+    pieces.and(board.getByRole("button", { name, exact: true })).dragTo(target);
+  const labels = await pieces.evaluateAll((all) =>
+    all.map((one) => one.getAttribute("aria-label")!),
+  );
+  for (const [i, label] of labels.entries())
+    await put(label, page.getByTestId(`uniform-place-${i}`));
+  await page.getByTestId("advance-button").click();
+
+  await expect(board).toHaveAttribute("data-kind", "dress");
+  await expect(pieces).toHaveCount(6);
+  const text = await page.locator("main").innerText();
+  const kit = uniform.kits.find((one) => text.includes(one.question))!;
+  for (const { look } of kit.items) await put(look, people.first());
+  await page.getByTestId("advance-button").click();
+
+  await expect(board).toHaveAttribute("data-kind", "line");
   await expect(pieces).toHaveCount(5);
   for (let left = 3; left > 0; left--) {
-    const { piece, slot } = await next(0);
-    await piece.dragTo(slot);
-    await expect(slots).toHaveCount(left - 1);
+    const name = await people.first().getAttribute("aria-label");
+    const tray = await pieces.evaluateAll((all) =>
+      all.map((one) => one.getAttribute("aria-label")),
+    );
+    const unit = insignia
+      .flatMap((set) => set.units)
+      .find((one) => one.name === name && tray.includes(one.look))!;
+    await put(unit.look, people.first());
+    await expect(people).toHaveCount(left - 1);
+  }
+  await page.getByTestId("advance-button").click();
+
+  await expect(board).toHaveAttribute("data-kind", "mixed");
+  await expect(pieces).toHaveCount(6);
+  for (let left = 3; left > 0; left--) {
+    const name = await people.first().getAttribute("aria-label");
+    const { items } = uniform.kits.find((one) => one.name === name)!;
+    for (const { look } of items.slice(0, 2)) await put(look, people.first());
+    await expect(people).toHaveCount(left - 1);
   }
   await expect(page.getByTestId("advance-button")).toBeVisible();
 });
