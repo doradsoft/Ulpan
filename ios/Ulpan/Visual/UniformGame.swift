@@ -96,6 +96,15 @@ struct UniformRound {
         pack.insignia.filter { $0.levels.contains(level.rawValue) }
     }
 
+    /// The unit on parade is this many steps after the dressed one, so it also comes back only after all the others.
+    private static let stride = Int.random(in: 0..<Int(Int32.max))
+
+    /// The unit of the first stage, which is never the dressed one.
+    static func parade(_ kits: [Uniform.Kit], own: Uniform.Kit) -> Uniform.Kit? {
+        guard kits.count > 1, let place = kits.firstIndex(where: { $0.name == own.name }) else { return nil }
+        return kits[(place + 1 + stride % (kits.count - 1)) % kits.count]
+    }
+
     static func deal(_ pack: ServicePack, level: Level, set: ServicePack.Insignia? = nil, kit: Uniform.Kit? = nil) -> [UniformRound] {
         guard let uniform = pack.uniform else { preconditionFailure("A service without uniforms") }
         let teen = level == .teen
@@ -106,7 +115,7 @@ struct UniformRound {
         func figure(_ cloth: String, _ face: Int) -> String { "figure_\(cloth)_\(face)" }
         func item(_ piece: Uniform.Piece, home: Int? = nil) -> Item { Item(label: piece.look, spot: piece.spot, art: piece.art, home: home) }
 
-        let parade = others.first
+        let parade = own.flatMap { Self.parade(uniform.kits, own: $0) }
         var places = uniform.places.compactMap { place -> Item? in
             let arts = place.spot == "rank" ? parade?.ranks ?? place.arts : place.arts
             let art = arts?.randomElement() ?? parade?.items.first { $0.spot == place.spot }?.art

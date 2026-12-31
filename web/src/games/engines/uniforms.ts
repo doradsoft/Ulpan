@@ -82,6 +82,16 @@ export const targetCount = (round: UniformRound): number =>
 export const completes = (round: UniformRound, placed: number[]): boolean =>
   round.items.every((item, i) => item.home === undefined || placed.includes(i));
 
+// The unit on parade is this many steps after the dressed one, so it also comes back only after all the others.
+const stride = Math.random();
+
+/** The unit of the first stage, which is never the dressed one. */
+export const paradeOf = (kits: Kit[], own: Kit): Kit =>
+  kits[
+    (kits.indexOf(own) + 1 + Math.floor(stride * (kits.length - 1))) %
+      kits.length
+  ];
+
 const beret = (kit: Kit) => kit.items[0].art;
 
 export function dealUniform(
@@ -106,7 +116,7 @@ export function dealUniform(
     );
   const figure = (cloth: string, face: number) => `figure_${cloth}_${face}`;
 
-  const parade = others[0];
+  const parade = own && paradeOf(kits, own);
   const places = shuffleArray(
     uniform.places.flatMap(({ name, spot, arts: usual }) => {
       const arts = (spot === "rank" && parade?.ranks) || usual;

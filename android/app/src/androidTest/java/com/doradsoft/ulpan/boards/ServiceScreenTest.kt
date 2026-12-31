@@ -122,6 +122,18 @@ class ServiceScreenTest {
         }
     }
 
+    @Test fun everyUnitIsOnParadeOnceBeforeOneComesBack() {
+        val uniforms = data(Game.IDF_UNITS).uniforms(::art)
+        assertEquals(uniforms.kits.toSet(), uniforms.kits.map(uniforms::parade).toSet())
+        repeat(100) { seed ->
+            val (first, dress) = uniforms.deal(Difficulty.BIG, Random(seed))
+            val own = uniforms.kits.single { it.question.text == dress.question.text }
+            val parade = uniforms.parade(own)
+            assertNotEquals(own.name.text, parade.name.text)
+            assertTrue(first.items.map { it.art }.containsAll(parade.items.map { it.art }))
+        }
+    }
+
     private fun finish(round: UniformRound) {
         val owned = round.items.indices.filter { round.items[it].home != null }
         for (i in round.items.indices) if (round.items[i].home != 0) assertEquals(false, round.place(i, 0))

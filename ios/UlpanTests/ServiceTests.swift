@@ -152,6 +152,17 @@ final class ServiceTests: XCTestCase {
         }
     }
 
+    func testEveryUnitIsOnParadeOnceBeforeOneComesBack() throws {
+        let pack = ServicePack.pack(for: try lesson("IDF", "UNITS")), kits = try XCTUnwrap(pack.uniform).kits
+        let parades = try kits.map { try XCTUnwrap(UniformRound.parade(kits, own: $0)) }
+        XCTAssertEqual(Set(parades.map(\.name)), Set(kits.map(\.name)))
+        for (kit, parade) in zip(kits, parades) {
+            XCTAssertNotEqual(kit.name, parade.name)
+            let shown = UniformRound.deal(pack, level: .big, kit: kit)[0].items.map(\.art)
+            for piece in parade.items { XCTAssertTrue(shown.contains(piece.art), piece.art) }
+        }
+    }
+
     private func finish(_ deal: UniformRound) {
         var round = deal
         for i in round.items.indices where round.items[i].home != 0 { XCTAssertEqual(round.put(i, at: 0), .retry) }
