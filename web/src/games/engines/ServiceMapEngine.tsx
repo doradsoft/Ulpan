@@ -299,6 +299,7 @@ function MapBoard({
       .filter(({ at, i }) => at && (round.dots || placed.includes(i)));
     return (
       <>
+        {board.sea && <path d={pathOf(board.sea)} fill="#c5e5f2" />}
         {board.land && (
           <path d={pathOf(board.land)} fill="#e8e0cb" fillRule="evenodd" />
         )}

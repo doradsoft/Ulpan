@@ -146,9 +146,12 @@ class Land:
             whole = unary_union([project(wkb.loads(row["geometry"])) for row in rows if keep(row)])
             return shapely.set_precision(whole.buffer(300).buffer(-300).simplify(100), 1)
         rows = [row for row in overture(folder, "division_area") if row["class"] == "land"]
-        whole = areas(lambda row: row["country"] in ("IL", "XW", "XH", "XZ") and row["subtype"] == "country")
+        # The Gaza Strip (XG) is in ארץ ישראל. No service lists stations there today, so its neighbors stretch over it.
+        whole = areas(lambda row: row["country"] in ("IL", "XW", "XH", "XZ", "XG") and row["subtype"] == "country")
         largest = max(getattr(whole, "geoms", [whole]), key=lambda g: g.area)
         self.outline = Polygon(largest.exterior)
+        around = areas(lambda row: row["country"] not in ("IL", "XW", "XH", "XZ", "XG") and row["subtype"] in ("country", "region"))
+        self.dry = unary_union([self.outline, around])
         # Judea and Samaria without Jerusalem, which one station serves as a whole.
         city = areas(lambda row: row["subtype"] == "locality" and row["names"]["primary"].startswith("ירושלים"))
         hills = areas(lambda row: row["country"] == "XW" and row["subtype"] == "country")
@@ -189,6 +192,37 @@ def connected(regions):
     return regions
 
 
+def towns_on(land, names, scale, wide):
+    """The points of the towns. On a board of a district, all the room of the pin above the point and of its name below it."""
+    points = [land.place(name) for name in names]
+    if wide:
+        return points
+    return [shapely.box(p.x - 2.8 * len(name) / scale, p.y - 14 / scale, p.x + 2.8 * len(name) / scale, p.y + 17 / scale) for name, p in zip(names, points)]
+
+
+def trimmed(regions, width):
+    """Regions without spikes thinner than the width. Each of those joins the neighbor that it touches most, if there is one."""
+    kept = {}
+    for key, region in regions.items():
+        body = region.buffer(-width / 2, join_style="mitre").buffer(width / 2, join_style="mitre")
+        body = max(getattr(body, "geoms", [body]), key=lambda g: g.area)
+        kept[key] = shapely.intersection(shapely.set_precision(body, 1), region, grid_size=1)
+    for key, region in regions.items():
+        rest = shapely.difference(region, kept[key], grid_size=1)
+        for part in getattr(rest, "geoms", [rest]):
+            if part.is_empty or part.geom_type != "Polygon":
+                continue
+            edge = part.buffer(5)
+            shared = {k: kept[k].intersection(edge).area for k in kept if k != key}
+            near = max(shared, key=shared.get)
+            # A sliver along a neighbor changes hands. A spike into the sea or over the border is dropped.
+            if shared[near] > edge.area * .2 and part.area < width * width:
+                kept[near] = unary_union([kept[near], part.buffer(.01)])
+            elif part.area >= width * width:
+                kept[key] = unary_union([kept[key], part.buffer(.01)])
+    return {k: max(getattr(g, "geoms", [g]), key=lambda g: g.area) for k, g in kept.items()}
+
+
 def around(places, land):
     """Split the land between places [(point, region)] so that every spot belongs with its nearest place."""
     points = [point for point, _ in places]
@@ -199,10 +233,10 @@ def around(places, land):
     return connected({key: shapely.intersection(unary_union(parts), land, grid_size=1) for key, parts in cells.items()})
 
 
-def name_spot(region, name, towns, scale):
+def name_spot(region, name, towns, scale, limit=11):
     """The middle of a region name: inside of the region as far as it goes, and then away from the towns."""
     left, bottom, right, top = region.bounds
-    size = min(11, (right - left) * scale * 1.5 / len(name)) / scale
+    size = min(limit, (right - left) * scale * 1.5 / len(name)) / scale
     wide, high = len(name) * size * .28, size * .6
     best = None
     for i in range(1, 40):
@@ -210,7 +244,8 @@ def name_spot(region, name, towns, scale):
             x, y = left + (right - left) * i / 40, bottom + (top - bottom) * j / 60
             if region.contains(Point(x, y)):
                 text = shapely.box(x - wide, y - high, x + wide, y + high)
-                fits = round(text.intersection(region).area / text.area, 2)
+                fits = text.intersection(region).area / text.area
+                fits = round(fits, 2) if limit == 11 else int(fits * 10 + .001) / 10
                 clear = min([region.boundary.distance(Point(x, y)), *(text.distance(town) for town in towns)])
                 best = max(best or (0, 0, 0, 0), (fits, clear, x, y))
     return best[2:]
@@ -222,6 +257,8 @@ def drawing(puzzle, stations, regions, cards, land, country=True, wide=False):
     left, bottom, right, top = whole.bounds
     scale = min((WIDTH - 2 * EDGE) / (right - left), (HEIGHT - 2 * EDGE) / (top - bottom))
     tolerance = max(.7 / scale, 60)
+    if not wide:
+        regions = trimmed(regions, 4 / scale)
     keys = list(regions)
     simple = shapely.coverage_simplify([shapely.set_precision(regions[k], 1) for k in keys], tolerance)
     x0 = WIDTH - EDGE - (right - left) * scale if country else (WIDTH - (right - left) * scale) / 2
@@ -233,16 +270,9 @@ def drawing(puzzle, stations, regions, cards, land, country=True, wide=False):
     pieces = []
     for key, region in zip(keys, simple):
         region = max(getattr(region, "geoms", [region]), key=lambda g: g.area)
-        circle = shapely.maximum_inscribed_circle(region)
-        if not country:
-            # The name of a region keeps clear of its towns where it can.
-            for gap in (30, 22, 15):
-                free = region.difference(unary_union([land.place(name).buffer(gap / scale) for name in cards.get(key, [])]))
-                spot = None if free.is_empty else shapely.maximum_inscribed_circle(free)
-                if spot and spot.length > 12 / scale:
-                    circle = spot
-                    break
-        center = name_spot(region, key, [land.place(name) for name in cards.get(key, [])], scale) if wide else circle.coords[0]
+        # The name of a region keeps clear of its towns where it can. A board of a district writes larger.
+        center = shapely.maximum_inscribed_circle(region).coords[0] if country else \
+            name_spot(region, key, towns_on(land, cards.get(key, []), scale, wide), scale, 11 if wide else 16)
         towns = []
         for name in cards.get(key, []):
             point = land.place(name)
@@ -254,6 +284,13 @@ def drawing(puzzle, stations, regions, cards, land, country=True, wide=False):
     # Large pieces come first, so that a town inside another region is drawn above it.
     pieces.sort(key=lambda p: -Polygon(list(zip(p["outline"][::2], p["outline"][1::2]))).area)
     board = dict(puzzle=puzzle, stations=stations, pieces=pieces)
+    if not country and not wide:
+        # The sea beside a district, a little under the pieces so that no gap shows between them.
+        view = shapely.box(left - x0 / scale, bottom - y0 / scale, left + (WIDTH - x0) / scale, top + y0 / scale)
+        sea = view.difference(land.dry).buffer(1 / scale).intersection(view).simplify(tolerance)
+        parts = [g for g in getattr(sea, "geoms", [sea]) if g.geom_type == "Polygon" and g.area * scale * scale > 60]
+        if parts:
+            board["sea"] = [[v for x, y in g.exterior.coords[:-1] for v in at(x, y)] for g in parts]
     if country:
         zoom, (x, y) = 3, at(171500, 691500)
         lens = dict(x=8, y=150, w=150, h=190)

@@ -182,9 +182,21 @@ After it, `node tools/service-map-art.mjs` draws the home cards and the study pi
   Cities that several stations share are divided by the neighborhoods of the stations. מחוז ירושלים
   has no puzzle of its own, because the list has no lines inside the city.
 - **מד״א** — מרחב דן does not appear in some of the reports, which divide its towns between איילון and ירקון.
-- **כבאות והצלה** — The areas of the drawn districts are near the published ones, such as 4,294 of 4,449 km² in צפון and
-  14,459 of 14,534 km² in דרום. דן is drawn too large, 291 instead of 191 km². The [boundary layers](https://data.gov.il/dataset/aa664f7b-4cdc-4ff9-91b5-93dd3fcee69a)
+- **כבאות והצלה** — The areas of the drawn districts are near the published ones, such as 4,294 of 4,449 km² in צפון and,
+  before עזה was added, 14,459 of 14,534 km² in דרום. דן is drawn too large, 291 instead of 191 km². The [boundary layers](https://data.gov.il/dataset/aa664f7b-4cdc-4ff9-91b5-93dd3fcee69a)
   of the service could replace the approximation.
+- **עזה** — The owner asked that the maps include it. Its outline comes from Overture Maps, and its division is the game's own.
+  It is not an official border of any service. The current lists above have no settlement or station there, and a search on 2026-12-31
+  found no source that could be opened on how the services divided it before 2005. So the same rule applies as elsewhere, and every spot
+  joins its nearest listed place outside the strip:
+
+  | Service | The game's extension over עזה |
+  | --- | --- |
+  | משטרה | דרום, and in it all of the strip is in נגב מערבי, the region of שדרות, נתיבות and אופקים |
+  | מד״א | The north, with the city of עזה, is in לכיש, near שדרות. The south, with חאן יונס and רפיח, is in נגב |
+  | כבאות והצלה | דרום, and in it the north is in אשקלון, which has שדרות, and the south is in באר שבע, which has נתיבות and מגן |
+
+  No station card stands there. If a reliable source is found, replace the rule in the script and this note.
 - **יהודה ושומרון** — This card is under גאוגרפיה and shares the maps. Its settlements belong to their councils by the
   [government list of settlements](https://data.gov.il/dataset/citiesandsettelments), and the script checks every card against it.
   The borders of מטה בנימין, גוש עציון, הר חברון and מגילות ים המלח come from OpenStreetMap. The areas of שומרון and ערבות הירדן

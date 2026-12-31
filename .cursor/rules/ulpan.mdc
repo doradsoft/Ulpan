@@ -33,6 +33,9 @@ and Copilot. CI fails when a copy differs.
   pronunciation and examples used to teach general subjects. Check generated
   assets against the source at their actual display size. A prompt alone
   cannot establish that the resulting image is correct.
+- Every modern map of ארץ ישראל includes עזה, as well as יהודה ושומרון and the Golan.
+  Where a source gives no division there, stretch the neighboring regions over it
+  by a sensible rule, and say in the guide that this part is the game's own.
 - For example, check ברכת כהנים against [Orach Chaim 128:12 and Mishnah
   Berurah 43](https://he.wikisource.org/wiki/שולחן_ערוך_אורח_חיים_קכח_יב).
   In Ulpan’s illustration the kohen's right hand is slightly higher. On each

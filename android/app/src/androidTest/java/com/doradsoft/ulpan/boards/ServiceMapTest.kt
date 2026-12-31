@@ -51,6 +51,23 @@ class ServiceMapTest {
     }
 
     @Test
+    fun theRegionsBesideGazaCoverIt() {
+        // The city of Gaza, Khan Yunis and Rafah, on the map of the country and on the board of the southern district.
+        val country = listOf(MapPoint(200.4f, 234.4f), MapPoint(184.3f, 254f), MapPoint(178.5f, 260.2f))
+        fun RegionBoard.on(points: List<MapPoint>) = points.map { at -> regionAt(at)?.let { pieces[it].name } }
+        fun south(id: String) = maps.getValue(id).districts.first { it.puzzle.endsWith("דרום") }
+        assertEquals(List(3) { "דרום" }, maps.getValue("POLICE").country.on(country))
+        assertEquals(listOf("לכיש", "נגב", "נגב"), maps.getValue("MDA").country.on(country))
+        assertEquals(List(3) { "דרום" }, maps.getValue("FIRE_RESCUE").country.on(country))
+        assertEquals(List(3) { "נגב מערבי" },
+            south("POLICE").on(listOf(MapPoint(112.5f, 82.7f), MapPoint(86.7f, 114.4f), MapPoint(77.2f, 124.3f))))
+        assertEquals(listOf("אשקלון", "באר שבע", "באר שבע"),
+            south("FIRE_RESCUE").on(listOf(MapPoint(111.5f, 80.2f), MapPoint(85.5f, 112.1f), MapPoint(76f, 122f))))
+        // The coast is seen on the board of the district as well.
+        for (id in listOf("POLICE", "FIRE_RESCUE")) assertTrue(south(id).sea.isNotEmpty())
+    }
+
+    @Test
     fun countriesGoOnTheWorldAndThenBuildTheirContinent() {
         assertEquals(6, world.country.pieces.size)
         assertEquals(4, world.districts.size)

@@ -33,6 +33,46 @@ function throughLens({ lens }: RegionBoard, [x, y]: Point): Point {
   return [x * lens!.zoom + lens!.dx, y * lens!.zoom + lens!.dy];
 }
 
+test("The regions beside Gaza cover it", () => {
+  // The city of Gaza, Khan Yunis and Rafah, on the map of the country and on the board of the southern district.
+  const country: Point[] = [
+    [200.4, 234.4],
+    [184.3, 254],
+    [178.5, 260.2],
+  ];
+  const on = (board: RegionBoard, points: Point[]) =>
+    points.map((p) => board.pieces[regionAt(board, p)!]?.name);
+  const south = (id: string) =>
+    maps[id].districts.find((d) => d.puzzle.endsWith("דרום"))!;
+  expect(on(maps.POLICE.country, country)).toEqual(["דרום", "דרום", "דרום"]);
+  expect(on(maps.MDA.country, country)).toEqual(["לכיש", "נגב", "נגב"]);
+  expect(on(maps.FIRE_RESCUE.country, country)).toEqual([
+    "דרום",
+    "דרום",
+    "דרום",
+  ]);
+  expect(
+    on(south("POLICE"), [
+      [112.5, 82.7],
+      [86.7, 114.4],
+      [77.2, 124.3],
+    ]),
+  ).toEqual(["נגב מערבי", "נגב מערבי", "נגב מערבי"]);
+  expect(
+    on(south("FIRE_RESCUE"), [
+      [111.5, 80.2],
+      [85.5, 112.1],
+      [76, 122],
+    ]),
+  ).toEqual(["אשקלון", "באר שבע", "באר שבע"]);
+  // The coast is seen on the board of the district as well: west of Gaza is the sea, and Gaza itself is not.
+  for (const id of ["POLICE", "FIRE_RESCUE"]) {
+    const { sea } = south(id);
+    expect(sea!.some((ring) => inside(ring, [60, 60]))).toBe(true);
+    expect(sea!.some((ring) => inside(ring, [111.5, 82]))).toBe(false);
+  }
+});
+
 test("Every map has a card, whole regions and stations inside of them", () => {
   expect(Object.keys(maps)).toEqual([
     "POLICE",
