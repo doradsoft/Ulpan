@@ -48,6 +48,12 @@ final class ServiceMapTests: XCTestCase {
                        ["נגב מערבי", "נגב מערבי", "נגב מערבי"])
         XCTAssertEqual(names(try south("FIRE_RESCUE"), [CGPoint(x: 111.5, y: 80.2), CGPoint(x: 85.5, y: 112.1), CGPoint(x: 76, y: 122)]),
                        ["אשקלון", "באר שבע", "באר שבע"])
+        // The coast is seen on the board of the district as well.
+        for id in ["POLICE", "FIRE_RESCUE"] {
+            let sea = ServiceMap.path(try XCTUnwrap(try south(id).sea))
+            XCTAssertTrue(sea.contains(CGPoint(x: 60, y: 60)))
+            XCTAssertFalse(sea.contains(CGPoint(x: 111.5, y: 82)))
+        }
     }
 
     @MainActor

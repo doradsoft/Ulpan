@@ -37,6 +37,8 @@ export interface RegionBoard {
   size?: Point;
   /** Land without a name, behind the pieces. */
   land?: number[][];
+  /** The sea beside a board that is a part of the country, behind the pieces. */
+  sea?: number[][];
 }
 
 export interface ServiceMap {

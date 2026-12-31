@@ -101,6 +101,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
     val paths = board.pieces.map { outline(it.rings) }
     val shapes = cards.map { outline(it.shape) }
     val back = outline(board.land)
+    val water = outline(board.sea)
 
     var placed by mutableStateOf(emptyList<Int>())
         private set
@@ -322,6 +323,7 @@ internal class ServiceMapRound(val deal: MapDeal, private val voice: AnswerReadi
             translate(origin.x, origin.y)
             scale(unit, unit, Offset.Zero)
         }) {
+            drawPath(water, sea)
             drawPath(back, land)
             for (i in board.pieces.indices) {
                 val shown = shown(i)

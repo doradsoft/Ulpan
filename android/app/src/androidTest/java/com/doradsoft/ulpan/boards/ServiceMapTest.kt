@@ -63,6 +63,8 @@ class ServiceMapTest {
             south("POLICE").on(listOf(MapPoint(112.5f, 82.7f), MapPoint(86.7f, 114.4f), MapPoint(77.2f, 124.3f))))
         assertEquals(listOf("אשקלון", "באר שבע", "באר שבע"),
             south("FIRE_RESCUE").on(listOf(MapPoint(111.5f, 80.2f), MapPoint(85.5f, 112.1f), MapPoint(76f, 122f))))
+        // The coast is seen on the board of the district as well.
+        for (id in listOf("POLICE", "FIRE_RESCUE")) assertTrue(south(id).sea.isNotEmpty())
     }
 
     @Test

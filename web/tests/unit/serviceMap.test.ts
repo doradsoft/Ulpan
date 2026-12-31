@@ -65,6 +65,12 @@ test("The regions beside Gaza cover it", () => {
       [76, 122],
     ]),
   ).toEqual(["אשקלון", "באר שבע", "באר שבע"]);
+  // The coast is seen on the board of the district as well: west of Gaza is the sea, and Gaza itself is not.
+  for (const id of ["POLICE", "FIRE_RESCUE"]) {
+    const { sea } = south(id);
+    expect(sea!.some((ring) => inside(ring, [60, 60]))).toBe(true);
+    expect(sea!.some((ring) => inside(ring, [111.5, 82]))).toBe(false);
+  }
 });
 
 test("Every map has a card, whole regions and stations inside of them", () => {

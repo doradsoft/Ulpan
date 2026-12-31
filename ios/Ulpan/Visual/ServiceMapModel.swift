@@ -64,6 +64,8 @@ struct ServiceMap: Decodable, Sendable {
         private let size: [CGFloat]?
         /// Land without a name, behind the pieces.
         let land: [[CGFloat]]?
+        /// The sea beside an inland board, behind the pieces.
+        let sea: [[CGFloat]]?
 
         var width: CGFloat { size?[0] ?? 360 }
         var height: CGFloat { size?[1] ?? 490 }

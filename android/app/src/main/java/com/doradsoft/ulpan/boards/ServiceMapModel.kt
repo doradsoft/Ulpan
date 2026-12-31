@@ -54,6 +54,8 @@ internal class RegionBoard(
     val width: Float, val height: Float, val land: List<MapRing>,
     /** Whether the board is a part of the country, with land around it and not sea. */
     val inland: Boolean,
+    /** The sea beside an inland board, behind the pieces. */
+    val sea: List<MapRing> = emptyList(),
 ) {
     /** The map of the world, or of a continent. */
     val world get() = !inland && lens == null
@@ -134,7 +136,8 @@ internal class ServiceMap(data: JSONObject) {
         fun value(key: String) = lens.getDouble(key).toFloat()
         MapLens(value("x"), value("y"), value("w"), value("h"), value("zoom"), value("dx"), value("dy"))
     }, data.optJSONArray("size")?.getDouble(0)?.toFloat() ?: RegionBoard.WIDTH, data.optJSONArray("size")?.getDouble(1)?.toFloat() ?: RegionBoard.HEIGHT,
-        data.optJSONArray("land")?.rings().orEmpty(), !data.has("lens") && !data.has("size"))
+        data.optJSONArray("land")?.rings().orEmpty(), !data.has("lens") && !data.has("size"),
+        data.optJSONArray("sea")?.rings().orEmpty())
 
     private fun puzzle(board: RegionBoard, level: Difficulty, random: Random): MapDeal {
         val (fixed, loose) = board.pieces.indices.partition { board.pieces[it].fixed }

@@ -124,6 +124,7 @@ private struct ServiceMapBoard: View {
         func written(_ name: String, _ point: CGPoint) -> Bool { (round.board.lens?.fits(name, at: point) ?? false) == (zoom > 1) }
         let line = (world ? 0.7 : 1.2) * unit / zoom * (zoom > 1 ? 1.4 : 1)
         let pieces = round.board.pieces, whole = FillStyle(eoFill: true)
+        if let sea = round.board.sea { context.fill(Path(ServiceMap.path(sea)).applying(place), with: .color(Color(hex: "C5E5F2"))) }
         if let rest = round.board.land { context.fill(Path(ServiceMap.path(rest)).applying(place), with: .color(land), style: whole) }
         for (i, piece) in pieces.enumerated() {
             let shown = round.shows(i), path = Path(piece.path).applying(place)
